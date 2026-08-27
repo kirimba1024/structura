@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Build output: reproducible from source assets via tools/, not hand-maintained.
+generated/
