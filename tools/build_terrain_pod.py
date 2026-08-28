@@ -44,11 +44,21 @@ def build_pod(footprint, base_y, depth, profile):
 
 
 def pod_blocks(pod, soil_depth, grass, dirt, stone):
-    levels = np.arange(pod.shape[1])[None, :, None]
-    surface_y = np.where(pod, levels, -1).max(axis=1)
+    # True 3D distance to the nearest non-pod cell, not vertical column depth --
+    # keeps the soil skin a consistent thickness on flat tops, steep sides, and
+    # the tapering tail alike, instead of collapsing to "all soil" wherever a
+    # column happens to be short.
+    surface_dist = ndimage.distance_transform_edt(pod)
+    open_above = np.zeros_like(pod)
+    open_above[:, :-1, :] = pod[:, :-1, :] & ~pod[:, 1:, :]
+    open_above[:, -1, :] = pod[:, -1, :]
     for x, y, z in np.argwhere(pod):
-        depth = surface_y[x, z] - y
-        material = grass if depth == 0 else dirt if depth <= soil_depth else stone
+        if open_above[x, y, z]:
+            material = grass
+        elif surface_dist[x, y, z] <= soil_depth:
+            material = dirt
+        else:
+            material = stone
         yield (int(x), int(y), int(z)), material
 
 
