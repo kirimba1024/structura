@@ -10,7 +10,7 @@ from structlib import Structure, save_structure
 from voxel import closing, signed_distance
 
 
-def base_footprint(envelope, base_y, tolerance=4):
+def base_footprint(envelope, base_y, tolerance=1):
     top = min(envelope.shape[1], base_y + tolerance + 1)
     footprint = envelope[:, base_y:top, :].any(axis=1)
     return ndimage.binary_fill_holes(closing(footprint, 2.0))
@@ -42,6 +42,10 @@ def build_pod(footprint, base_y, depth, profile):
     return pod
 
 
+def hash3(x, y, z, salt):
+    return (x * 73856093 ^ y * 19349663 ^ z * 83492791 ^ salt) & 0xff
+
+
 def pod_blocks(pod, soil_depth, grass, dirt, stone):
     surface_dist = ndimage.distance_transform_edt(pod)
 
@@ -60,13 +64,14 @@ def pod_blocks(pod, soil_depth, grass, dirt, stone):
     slope_open = ndimage.uniform_filter(slope_open.astype(np.float32), size=3) >= 0.5
     grass_mask = pod & (open_above | (slope_open & (surface_dist <= 1.5)))
 
+    stone_variants = (stone, "minecraft:cobblestone", "minecraft:andesite")
     for x, y, z in np.argwhere(pod):
         if grass_mask[x, y, z]:
             material = grass
         elif surface_dist[x, y, z] <= soil_depth:
-            material = dirt
+            material = "minecraft:coarse_dirt" if hash3(x, y, z, 1) < 60 else dirt
         else:
-            material = stone
+            material = stone_variants[hash3(x, y, z, 2) % 3]
         yield (int(x), int(y), int(z)), material
 
 
@@ -78,8 +83,8 @@ def main():
     parser.add_argument("--depth", type=int, help="default: compact, from footprint inradius")
     parser.add_argument("--top-radius", type=float, default=1.0)
     parser.add_argument("--tail-radius", type=float, default=0.5)
-    parser.add_argument("--rounding", type=float, default=3.0)
-    parser.add_argument("--rounding-threshold", type=float, default=0.22)
+    parser.add_argument("--rounding", type=float, default=1.5)
+    parser.add_argument("--rounding-threshold", type=float, default=0.5)
     parser.add_argument("--soil-depth", type=int, default=3)
     parser.add_argument("--grass", default="minecraft:grass_block")
     parser.add_argument("--dirt", default="minecraft:dirt")
