@@ -44,8 +44,10 @@ Vanilla terrain adaptation можно отключать там, где она �
 Посадка структуры должна контролироваться нашими подготовленными terrain-interface данными, когда vanilla adaptation недостаточно качественна.
 Структуры должны тестироваться на плоскости, склоне, крутом склоне, краю обрыва, частичном погружении и других синтетических terrain-сценариях.
 Такие terrain-тесты можно считать математически без запуска полноценного Minecraft-мира.
-Подводные структуры используют отдельный профиль обработки и не обязаны иметь exterior air aura.
-Для закрытых подводных помещений особенно важно точно определить sealed interior air и утечки воды.
+Подводный профиль опционально добавляет сферическую bubble aura с защищённым воздухом и стеклянной оболочкой без стеклянного пола.
+Модель защиты: tight envelope → aura 1 → адаптивная cavern aura 2 → опциональная сферическая bubble aura 3 → стекло.
+Bubble aura по умолчанию использует плотно подогнанный rounded superellipsoid; sphere и hemisphere остаются опциями, стекло имеет толщину 1 или 2 блока.
+Подводный fitted-купол по умолчанию охватывает envelope и явный воздух исходника; внешний остаток aura 1/2 обрезается стеклом, режим dome-fit=cavern сохраняет полную вложенность аур.
 Подводный worldgen на первом этапе разумно ограничить ocean biomes и vanilla ocean-floor placement вместо собственного универсального water detector.
 Jigsaw connectors размечают логические входы, выходы и потенциальные соединения с дорогами или другими pieces.
 Все потенциально полезные входы лучше размечать заранее, даже если конкретный asset первоначально генерируется самостоятельно.
@@ -102,7 +104,7 @@ Python — основной язык всех dev-инструментов (им
 amulet-core/amulet-nbt читают legacy .schematic и переводят numeric id+meta в modern blockstate; писать vanilla Structure NBT приходится руками — у amulet нет для этого writer'а.
 numpy + scipy.ndimage закрывают всю геометрию (connected components, closing/fill_holes, envelope) библиотечно, без самописной математики.
 scikit-image подключать только когда понадобится что-то, чего нет в scipy.ndimage — не тащить заранее.
-Node/JS-рендерер рассматривали и отклонили (headless WebGL на Mac хрупкий) — сняли Node с системы; визуальный контроль отложен до native Swift+Metal Viewer.
+Шесть ортографических диагностических проекций строятся через Pillow; native Swift+Metal Viewer остаётся будущим интерактивным просмотрщиком.
 Целевая версия Minecraft — 1.21.1 осознанно, хотя на диске уже стоят 26.2/26.3-snapshot (календарное версионирование новее моей базы знаний, разбираться с ним отдельно).
 
 
@@ -126,9 +128,9 @@ terrain_adaptation (beard_thin и т.п.) работает по колонкам
 == СТАТУС (конец сессии) ==
 
 Milestone 1 полностью пройден и живьём подтверждён в игре: legacy .schematic → vanilla Structure NBT → /place → ротация → jigsaw-коннектор → мини template_pool → реальная worldgen-генерация через structure_set.
-Инструменты в tools/: convert_legacy.py (конвертер), analyze.py (StructureAnalyzer с библиотечными метриками), check_doors.py, check_leaks.py, slice_view.py (диагностика), structlib.py (общий NBT-загрузчик), make_jigsaw_test_pieces.py.
+Инструменты в tools/ дополнены morphology-envelope, адаптивной cavern aura, опциональной glass bubble, terrain pod и шестью диагностическими проекциями.
 Тестовый дом (DaveGR FantasyMedievalHome) проверен исчерпывающим автоматическим перебором — 0 протёкших комнат по всему зданию на момент конца сессии.
-Ещё не сделано: envelope/vacuum-shell на нескольких радиусах, clearance aura, adaptive foundation, синтетические terrain-тесты, Minecraft-semantic слой блоков, structura inspect паспорт, native Swift+Metal Viewer, полноценный variation/loot pipeline.
+Ещё не сделано: синтетические terrain-тесты, Minecraft-semantic слой блоков, structura inspect паспорт, native Swift+Metal Viewer, полноценный variation/loot pipeline.
 
 
 == ПРЕДПОЧТЕНИЯ ПОЛЬЗОВАТЕЛЯ ПО РАБОТЕ (важно соблюдать) ==

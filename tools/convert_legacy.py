@@ -35,72 +35,31 @@ def block_to_state_compound(block):
     return comp
 
 
-def _keep_largest_component(blocks):
-    """blocks: list of (pos, idx, entry_nbt). Returns (filtered_blocks, dropped_count)."""
-    from collections import deque
-
-    by_pos = {pos: i for i, (pos, _, _) in enumerate(blocks)}
-    visited = set()
-    components = []
-    for start in by_pos:
-        if start in visited:
-            continue
-        comp = []
-        q = deque([start])
-        visited.add(start)
-        while q:
-            x, y, z = q.popleft()
-            comp.append((x, y, z))
-            for dx, dy, dz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
-                np_ = (x + dx, y + dy, z + dz)
-                if np_ in by_pos and np_ not in visited:
-                    visited.add(np_)
-                    q.append(np_)
-        components.append(comp)
-
-    if len(components) <= 1:
-        return blocks, 0
-
-    largest = max(components, key=len)
-    keep_positions = set(largest)
-    filtered = [b for b in blocks if b[0] in keep_positions]
-    dropped = len(blocks) - len(filtered)
-    return filtered, dropped
-
-
 def _split_exterior_interior_air(air_positions, solid_positions, size_x, size_y, size_z):
     """Classify each air cell as "exterior" (open padding -- omit, so it
     doesn't carve craters into destination terrain) or "interior" (a real
     room -- place explicitly so it's hollowed out even when embedded in a
     hill).
 
-    Standard image-processing recipe, not hand-rolled: binary_closing seals
-    narrow gaps (a 1-block window or door) in the solid shell, then
-    binary_fill_holes floods in from the array border and marks everything
-    it can't reach as an enclosed hole. A real wide opening (an archway or
-    balcony, >= ~3 blocks) survives the closing and stays connected to the
-    border, so it's correctly left as exterior; a window-sized slit gets
-    sealed first and the room behind it is correctly filled.
+    Recipe: binary_closing with radius 1 seals 1-block windows/doors, then
+    binary_fill_holes marks cavities the border flood can't reach. Interior
+    air is those cavities, plus the sealed openings that actually touch a
+    cavity (the window/door cells themselves).
 
-    binary_closing = dilate then erode. scipy's erosion treats everything
-    OUTSIDE the array as background (border_value=0) by default -- which
-    means a wall of solid blocks sitting flush against ANY face of the
-    array (not just Y=0: any schematic selected tight against the actual
-    building on some side) can get eaten away by the erosion half of
-    closing before fill_holes ever runs, since erosion only survives where
-    the FULL structuring element fits, and near an edge with border=0 part
-    of that neighborhood is "outside" and counts as empty. An earlier fix
-    tried to patch this by manually padding a solid layer below Y=0, but
-    that padding was itself only 1 block thick -- thinner than the closing
-    radius -- so the erosion step ate straight through it too.
+    An earlier version used a 7x7x7 kernel (radius 3) and then took
+    `fill_holes(closed) & ~solid`. That second term includes the whole
+    morphological skin closing added around the outside of the building,
+    so most of the "interior" was actually a 1-3 block air shell around
+    the walls -- which /place then carves into the destination terrain
+    as a crater. Radius 3 also sealed 3-block eaves/yards into fake rooms.
+    Radius 1 matches the gaps we actually want to seal; keeping only
+    holes plus hole-adjacent sealed cells drops the exterior skin.
 
-    The correct, library-native fix: `border_value=1` tells binary_closing
-    to treat the space outside the array as solid for its internal erosion
-    step, so real walls touching the array border survive closing intact,
-    on every face, not just the one we happened to catch by testing.
-    fill_holes runs afterwards and still correctly treats the array border
-    as true exterior for classification purposes (that part was never
-    wrong) -- only the closing step needed the border-is-solid assumption.
+    border_value=1: scipy's erosion (the second half of closing) treats
+    the outside of the array as empty by default, so a wall sitting flush
+    against any face of the schematic gets eaten. Treating the outside as
+    solid keeps those walls intact. fill_holes still sees the array
+    border as true exterior -- only the closing step needs this.
     """
     import numpy as np
     from scipy import ndimage
@@ -110,14 +69,59 @@ def _split_exterior_interior_air(air_positions, solid_positions, size_x, size_y,
         solid[pos] = True
 
     closed = ndimage.binary_closing(
-        solid, structure=np.ones((7, 7, 7), dtype=bool), border_value=1
+        solid, structure=np.ones((3, 3, 3), dtype=bool), border_value=1
     )
-    filled = ndimage.binary_fill_holes(closed)
-    interior_mask = filled & ~solid
+    holes = ndimage.binary_fill_holes(closed) & ~closed
+    sealed = closed & ~solid
+    windows = sealed & ndimage.binary_dilation(holes)
+    interior_mask = holes | windows
 
     interior = {tuple(p) for p in np.argwhere(interior_mask)} & air_positions
     exterior = air_positions - interior
     return exterior, interior
+
+
+_DOOR_FACING = {
+    "north": (0, 0, -1), "south": (0, 0, 1),
+    "east": (1, 0, 0), "west": (-1, 0, 0),
+}
+
+
+def _door_clearance(blocks, palette_list, size, solid_positions, interior_air):
+    """Force explicit air 2 steps on both sides of every door.
+
+    Interior rooms already have air from the classifier. Exterior door
+    faces would otherwise be omitted, and destination terrain would plug
+    the opening. Facing says which way the leaf swings, not which side
+    is outside -- so both directions get cleared. Never overwrites solid.
+    """
+    sx, sy, sz = size
+    extra = set()
+    for pos, idx, _ in blocks:
+        name = str(palette_list[idx]["Name"])
+        if not name.endswith("_door"):
+            continue
+        props = palette_list[idx].get("Properties")
+        if props is None or str(props.get("half", "")) != "lower":
+            continue
+        if "facing" not in props:
+            continue
+        vec = _DOOR_FACING.get(str(props["facing"]))
+        if vec is None:
+            continue
+        x, y, z = pos
+        dx, _, dz = vec
+        for sign in (1, -1):
+            for step in (1, 2):
+                for dy in (0, 1):
+                    p = (x + dx * step * sign, y + dy, z + dz * step * sign)
+                    px, py, pz = p
+                    if not (0 <= px < sx and 0 <= py < sy and 0 <= pz < sz):
+                        continue
+                    if p in solid_positions or p in interior_air:
+                        continue
+                    extra.add(p)
+    return extra
 
 
 def convert(src_path: str, dst_path: str, data_version: int, quiet_errors: bool = True):
@@ -179,15 +183,6 @@ def convert(src_path: str, dst_path: str, data_version: int, quiet_errors: bool 
 
                     blocks.append((pos, idx, entry_nbt))
 
-        # Drop debris: legacy .schematic archives frequently carry stray
-        # single blocks left over from the original builder's WorldEdit
-        # selection corners (a wool/marker block dropped to eyeball the
-        # bounding box). Keep only the largest 6-connected component of
-        # actual building volume.
-        blocks, dropped = _keep_largest_component(blocks)
-        if dropped:
-            print(f"    dropped {dropped} disconnected debris block(s)")
-
         # Trim the bounding box to the actual building. The source
         # .schematic's WorldEdit selection is usually padded well beyond the
         # real structure (the original builder eyeballing a region), and
@@ -221,7 +216,11 @@ def convert(src_path: str, dst_path: str, data_version: int, quiet_errors: bool 
             air_positions, solid_positions, size_x, size_y, size_z
         )
 
-        air_to_place = interior_air
+        door_air = _door_clearance(
+            blocks, palette_list, (size_x, size_y, size_z),
+            solid_positions, interior_air,
+        )
+        air_to_place = interior_air | door_air
         if air_to_place:
             air_idx = palette_index.get("minecraft:air")
             if air_idx is None:
@@ -233,7 +232,8 @@ def convert(src_path: str, dst_path: str, data_version: int, quiet_errors: bool 
             for pos in air_to_place:
                 blocks.append((pos, air_idx, None))
         print(f"    air: {len(exterior_air)} exterior (omitted), "
-              f"{len(interior_air)} interior (placed explicitly)")
+              f"{len(interior_air)} interior, "
+              f"{len(door_air)} door-clearance (placed explicitly)")
 
         # Build the structure NBT root compound.
         root = CompoundTag()
