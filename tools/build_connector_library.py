@@ -82,19 +82,10 @@ class Piece:
         NamedTag(root, "").save_to(str(path))
 
 
-# Rounded tube cross-section (cave/underwater): a vault, not a lens -- full
-# walking width for the whole body height, rounded only where the ceiling
-# closes in. A lens/ellipse that also pinches at floor level leaves a
-# single-block-wide gap at foot height, which is exactly the "too tight to
-# walk" bug this replaced. Corners beyond the wall band are left alone
-# entirely (real terrain/water shows there, same "don't write padding you
-# don't need" rule as the envelope). Only used on the tunnel's interior
-# slices -- the two end faces stay the exact square 5x5/3x3 port standard so
-# every piece still docks flush.
 TUBE_CX = (WIDTH - 1) / 2
-TUBE_HALF_WIDTH = 2.0  # full body: 5 wide, x=1..5 -- same clearance as before
-TUBE_BODY_TOP = 3      # y=1..3 stays full width; y=4+ is the vaulted ceiling
-WALL = 1.0              # wall thickness beyond the open air
+TUBE_HALF_WIDTH = 2.0
+TUBE_BODY_TOP = 3
+WALL = 1.0
 
 
 def _half_width_at(y, half_width):
@@ -128,8 +119,6 @@ def square_slice(piece, profile, z, frame, floor, trim):
 
 
 def open_slice(piece, z, floor, trim):
-    """Surface/sky mid-length: just a floor and corner fence posts, no
-    walls or ceiling -- an open path/bridge, not a tunnel."""
     for x in range(1, WIDTH - 1):
         piece.put((x, 0, z), floor)
     piece.put((1, 1, z), trim)
@@ -158,9 +147,6 @@ def shell(piece, profile, *, cap=False):
                 elif cell == "wall":
                     piece.put((x, y, z), frame)
                 elif profile == "underwater":
-                    # seal the far corners solid too -- no gap for ocean
-                    # water to leak through. Cave leaves them unset (real
-                    # stone shows through, which is the point).
                     piece.put((x, y, z), frame)
     if profile == "sky":
         for x in (1, WIDTH - 2):

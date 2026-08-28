@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Carve a corridor from a house door out to the file boundary and place a
-structura:route_port Jigsaw there, per docs/connectors.md.
-
-First real per-structure adapter (task 2 in info.txt). One door, one
-direction -- proves the door-to-port pattern before generalizing it.
-"""
+structura:route_port Jigsaw there, per docs/connectors.md."""
 import argparse
 
 from amulet_nbt import (
@@ -17,8 +13,6 @@ FLOOR = "minecraft:dirt_path"
 
 
 def corridor_cells(axis, sign, boundary, cavern_edge, floor_y, center):
-    """3-wide x 3-tall air corridor + floor, from the cavern aura edge out
-    to the structure's boundary on the given axis."""
     lo, hi = sorted((boundary, cavern_edge - sign))
     for pos in range(lo, hi + 1):
         for w in (-1, 0, 1):

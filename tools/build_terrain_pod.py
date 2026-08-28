@@ -5,7 +5,6 @@ import math
 
 import numpy as np
 from scipy import ndimage
-from scipy.interpolate import PchipInterpolator
 
 from structlib import Structure, save_structure
 from voxel import closing, signed_distance
@@ -29,16 +28,9 @@ def inradius_of(footprint):
 
 
 def radius_profile(inradius, depth, top_radius, tail_radius):
-    """Monotonic taper only -- never wider than top_radius, so there's no
-    bulge to create a vertical wall/step under the building. A prior
-    version bulged out to a wider "belly" partway down; that extra width
-    was exactly the blunt vertical drop this replaces."""
     end_radius = min(0.0, tail_radius - inradius)
-    curve = PchipInterpolator(
-        [0.0, 0.55, 1.0],
-        [top_radius, top_radius * 0.4, end_radius],
-    )
-    return curve(np.linspace(0.0, 1.0, depth))
+    t = np.linspace(0.0, 1.0, depth)
+    return end_radius + (top_radius - end_radius) * np.cos(t * np.pi / 2)
 
 
 def build_pod(footprint, base_y, depth, profile):
@@ -51,16 +43,25 @@ def build_pod(footprint, base_y, depth, profile):
 
 
 def pod_blocks(pod, soil_depth, grass, dirt, stone):
-    # True 3D distance to the nearest non-pod cell, not vertical column depth --
-    # keeps the soil skin a consistent thickness on flat tops, steep sides, and
-    # the tapering tail alike, instead of collapsing to "all soil" wherever a
-    # column happens to be short.
     surface_dist = ndimage.distance_transform_edt(pod)
-    open_above = np.zeros_like(pod)
-    open_above[:, :-1, :] = pod[:, :-1, :] & ~pod[:, 1:, :]
-    open_above[:, -1, :] = pod[:, -1, :]
+
+    padded = np.pad(pod, 1)
+
+    def shifted(dx, dy, dz):
+        sx, sy, sz = pod.shape
+        return padded[1 + dx:1 + dx + sx, 1 + dy:1 + dy + sy, 1 + dz:1 + dz + sz]
+
+    open_above = pod & ~shifted(0, 1, 0)
+    slope_open = np.zeros_like(pod)
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            if dx or dz:
+                slope_open |= ~shifted(dx, 1, dz)
+    slope_open = ndimage.uniform_filter(slope_open.astype(np.float32), size=3) >= 0.5
+    grass_mask = pod & (open_above | (slope_open & (surface_dist <= 1.5)))
+
     for x, y, z in np.argwhere(pod):
-        if open_above[x, y, z]:
+        if grass_mask[x, y, z]:
             material = grass
         elif surface_dist[x, y, z] <= soil_depth:
             material = dirt
@@ -75,7 +76,7 @@ def main():
     parser.add_argument("dst")
     parser.add_argument("--envelope-masks", required=True)
     parser.add_argument("--depth", type=int, help="default: compact, from footprint inradius")
-    parser.add_argument("--top-radius", type=float, default=2.0)
+    parser.add_argument("--top-radius", type=float, default=1.0)
     parser.add_argument("--tail-radius", type=float, default=0.5)
     parser.add_argument("--rounding", type=float, default=3.0)
     parser.add_argument("--rounding-threshold", type=float, default=0.22)
@@ -110,9 +111,6 @@ def main():
         raw_footprint, args.rounding, args.rounding_threshold,
     )
     inradius = inradius_of(footprint)
-    # Compact by design: how far it needs to shrink (inradius), not how
-    # wide the building is -- a big building doesn't need a proportionally
-    # huge hanging root, just the same kind of taper, capped either way.
     depth = args.depth or int(np.clip(round(inradius) + 4, 8, 12))
     if depth < 4:
         parser.error("depth must be >= 4")
