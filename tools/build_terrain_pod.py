@@ -81,7 +81,7 @@ def main():
     parser.add_argument("dst")
     parser.add_argument("--envelope-masks", required=True)
     parser.add_argument("--depth", type=int, help="default: compact, from footprint inradius")
-    parser.add_argument("--top-radius", type=float, default=1.0)
+    parser.add_argument("--top-radius", type=float, default=0.0)
     parser.add_argument("--tail-radius", type=float, default=0.5)
     parser.add_argument("--rounding", type=float, default=1.5)
     parser.add_argument("--rounding-threshold", type=float, default=0.5)
