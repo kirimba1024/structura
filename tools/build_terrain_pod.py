@@ -27,10 +27,9 @@ def inradius_of(footprint):
     return float(ndimage.distance_transform_edt(footprint).max())
 
 
-def radius_profile(inradius, depth, top_radius, tail_radius):
-    end_radius = min(0.0, tail_radius - inradius)
-    t = np.linspace(0.0, 1.0, depth)
-    return top_radius + (end_radius - top_radius) * t
+def radius_profile(inradius, top_radius):
+    depth = int(math.ceil(top_radius + inradius)) + 1
+    return np.array([top_radius - layer for layer in range(depth)])
 
 
 def build_pod(footprint, base_y, depth, profile):
@@ -80,9 +79,7 @@ def main():
     parser.add_argument("src", help="enveloped Structure NBT")
     parser.add_argument("dst")
     parser.add_argument("--envelope-masks", required=True)
-    parser.add_argument("--depth", type=int, help="default: compact, from footprint inradius")
     parser.add_argument("--top-radius", type=float, default=0.0)
-    parser.add_argument("--tail-radius", type=float, default=0.5)
     parser.add_argument("--rounding", type=float, default=1.5)
     parser.add_argument("--rounding-threshold", type=float, default=0.5)
     parser.add_argument("--soil-depth", type=int, default=3)
@@ -105,7 +102,7 @@ def main():
         raw_footprint = ndimage.binary_fill_holes(
             closing(raw_footprint | glass_ring, 2.0),
         )
-    if min(args.top_radius, args.tail_radius, args.rounding) < 0:
+    if min(args.top_radius, args.rounding) < 0:
         parser.error("radii must be non-negative")
     if not 0 < args.rounding_threshold < 1:
         parser.error("rounding threshold must be between 0 and 1")
@@ -116,10 +113,8 @@ def main():
         raw_footprint, args.rounding, args.rounding_threshold,
     )
     inradius = inradius_of(footprint)
-    depth = args.depth or int(np.clip(round(inradius) + 4, 8, 12))
-    if depth < 4:
-        parser.error("depth must be >= 4")
-    profile = radius_profile(inradius, depth, args.top_radius, args.tail_radius)
+    profile = radius_profile(inradius, args.top_radius)
+    depth = len(profile)
     pod = build_pod(footprint, base_y, depth, profile)
 
     pod_xz = np.argwhere(pod.any(axis=1))
