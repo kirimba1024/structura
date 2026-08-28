@@ -196,14 +196,9 @@ def main():
     parser.add_argument("output")
     parser.add_argument("--envelope-masks")
     parser.add_argument("--pod-masks")
-    parser.add_argument("--scale", type=int, default=6, help="compact overview scale")
-    parser.add_argument(
-        "--detail-scale", type=int,
-        help="large detail render scale (default: 3x --scale)",
-    )
+    parser.add_argument("--scale", type=int, default=16, help="pixels per block")
     parser.add_argument("--color-mode", choices=("family", "block"), default="family")
     args = parser.parse_args()
-    detail_scale = args.detail_scale or args.scale * 3
 
     structure = Structure(args.src)
     states = np.full(structure.size, -1, dtype=np.int32)
@@ -254,13 +249,6 @@ def main():
         output,
     )
     print(output)
-
-    detail = output.with_stem(output.stem + "_detail")
-    compose(
-        [panel(image, view, detail_scale) for image, view in zip(rendered, views)],
-        detail,
-    )
-    print(detail)
 
 
 if __name__ == "__main__":
