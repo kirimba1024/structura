@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 from scipy import ndimage
+from scipy.interpolate import PchipInterpolator
 
 from structlib import Structure, save_structure
 from voxel import closing, signed_distance
@@ -27,17 +28,27 @@ def inradius_of(footprint):
     return float(ndimage.distance_transform_edt(footprint).max())
 
 
-def radius_profile(inradius, top_radius):
-    depth = int(math.ceil(top_radius + inradius)) + 1
-    return np.array([top_radius - layer for layer in range(depth)])
+def radius_profile(inradius, top_radius, bulge, depth):
+    end_radius = top_radius - inradius - 1
+    knots_t = [0.0, 0.2, 0.55, 1.0]
+    knots_r = [top_radius, top_radius + bulge, top_radius, end_radius]
+    curve = PchipInterpolator(knots_t, knots_r)
+    return curve(np.linspace(0.0, 1.0, depth))
 
 
-def build_pod(footprint, base_y, depth, profile):
+def pod_depth(inradius, top_radius, bulge):
+    return int(round((bulge + inradius) * 1.8)) + 6
+
+
+def build_pod(footprint, base_y, depth, profile, smoothing):
     field = signed_distance(footprint)
     pod = np.zeros((footprint.shape[0], base_y + depth, footprint.shape[1]), dtype=bool)
     top_y = base_y + depth - 1
     for layer, radius in enumerate(profile):
         pod[:, top_y - layer, :] = field <= radius
+    if smoothing > 0:
+        field3d = ndimage.gaussian_filter(pod.astype(np.float32), sigma=smoothing)
+        pod = field3d >= 0.5
     return pod
 
 
@@ -66,6 +77,8 @@ def main():
     parser.add_argument("dst")
     parser.add_argument("--envelope-masks", required=True)
     parser.add_argument("--top-radius", type=float, default=0.0)
+    parser.add_argument("--bulge", type=float, default=3.0)
+    parser.add_argument("--smoothing", type=float, default=1.2)
     parser.add_argument("--rounding", type=float, default=1.5)
     parser.add_argument("--rounding-threshold", type=float, default=0.5)
     parser.add_argument("--soil-depth", type=int, default=3)
@@ -88,20 +101,20 @@ def main():
         raw_footprint = ndimage.binary_fill_holes(
             closing(raw_footprint | glass_ring, 2.0),
         )
-    if min(args.top_radius, args.rounding) < 0:
+    if min(args.top_radius, args.bulge, args.rounding) < 0:
         parser.error("radii must be non-negative")
     if not 0 < args.rounding_threshold < 1:
         parser.error("rounding threshold must be between 0 and 1")
 
-    margin = math.ceil(args.top_radius + 2 * args.rounding) + 2
+    margin = math.ceil(args.top_radius + args.bulge + 2 * args.rounding + 2 * args.smoothing) + 2
     raw_footprint = np.pad(raw_footprint, margin)
     footprint = rounded_footprint(
         raw_footprint, args.rounding, args.rounding_threshold,
     )
     inradius = inradius_of(footprint)
-    profile = radius_profile(inradius, args.top_radius)
-    depth = len(profile)
-    pod = build_pod(footprint, base_y, depth, profile)
+    depth = pod_depth(inradius, args.top_radius, args.bulge)
+    profile = radius_profile(inradius, args.top_radius, args.bulge, depth)
+    pod = build_pod(footprint, base_y, depth, profile, args.smoothing)
 
     pod_xz = np.argwhere(pod.any(axis=1))
     x0 = min(margin, int(pod_xz[:, 0].min()))
