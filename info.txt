@@ -1,6 +1,6 @@
 STRUCTURA — ИСТОЧНИК ИСТИНЫ ДЛЯ СЛЕДУЮЩЕГО АГЕНТА
 Обновлено: 2026-08-28.
-Сначала прочитать этот файл целиком, потом смотреть код и generated/debug.
+Сначала прочитать этот файл целиком, потом смотреть код и build/debug.
 
 
 == ЧТО МЫ ДЕЛАЕМ ==
@@ -14,29 +14,29 @@ Runtime должен использовать vanilla Structure NBT, Jigsaw, tem
 Production pipeline: import → inspect → подтверждённая clean → envelope/aura → terrain pod → connectors → validate → preview → approve.
 
 
-== ИЕРАРХИЯ ПАПОК (sources / processed / generated) ==
+== ИЕРАРХИЯ ПАПОК (sources / canonical / build) ==
 
-sources/ — сырьё, никогда не редактируется руками, только читается: sources/schematics-structpro/ (2900+ legacy .schematic, бывший schematics/) и sources/connectors/ (процедурно генерируемая, но тоже каноническая и отслеживаемая библиотека route-piece — build_connector_library.py пишет прямо сюда).
-Название "schematics-structpro" явно указывает происхождение архива: это один конкретный источник, не единственно возможный формат — у будущих источников будут другие подпапки в sources/.
-processed/ — canonical clean NBT, путь и имя 1:1 как у соответствующего файла в sources/ (только расширение меняется), без envelope/aura/pod/glass dome.
-generated/ — финальный собираемый датапак (envelope+aura+terrain pod запечены в processed-структуры, sources/connectors/ скопирован рядом) — то, что реально уходит в /reload и в мир. Игнорируется Git, воспроизводимо из sources/+processed/+tools/.
-renders/ — канонические диагностические PNG, путь и имя 1:1 как у sources/, суффикс типа картинки (_projections/_projections_detail); коннекторы и другое без sources-аналога — в renders/_connectors/. Отслеживается Git, но пока не закоммичен (слишком тяжело растить прямо сейчас).
-Envelope, aura, terrain pod и glass dome — генерируемый слой поверх processed; их нельзя записывать обратно в processed или sources.
-processed NBT должен пересобираться воспроизводимо: envelope/pod можно пересчитать с другими параметрами, не трогая processed.
-Текущий canonical DaveGR: sources/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.schematic → processed/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt → generated/data/structura/structure/davegr_house.nbt.
-Деплой в мир — не просто rsync generated/ в датапак: сначала rsync sources/connectors/data/ в generated/data/ (собрать коннекторы в датапак), потом rsync generated/ в datapacks/structura-dev/.
+Три уровня, без лишнего: sources/ (сырьё) → canonical/ (чистый эталон) → build/ (одноразовая сборка). Каждый следующий уровень воспроизводим из предыдущего плюс tools/ — ничего не хранится дважды без причины.
+sources/ — сырьё, НИКОГДА не редактируется руками, только читается: sources/schematics-structpro/ (2900+ legacy .schematic, бывший schematics/) и sources/connectors/ (процедурно генерируемая, но тоже каноническая библиотека route-piece — build_connector_library.py пишет прямо сюда). Будущие источники — новые подпапки здесь же.
+canonical/ — чистый NBT, путь и имя 1:1 как у файла в sources/ (меняется только расширение), без envelope/aura/pod/glass dome. Это то, на что опирается остальной pipeline вместо .schematic.
+build/ — одноразовая сборка датапака (envelope+aura+terrain pod запечены поверх canonical/, sources/connectors/ скопирован рядом) — то, что реально уходит в /reload и в мир. Игнорируется Git, всегда можно стереть и пересобрать из sources/+canonical/+tools/.
+renders/ — диагностические PNG, путь и имя 1:1 как у sources/, суффикс типа картинки (_projections/_projections_detail); без sources-аналога (коннекторы и т.п.) — в renders/_connectors/. Отслеживается Git, пока не закоммичен (тяжело растить прямо сейчас).
+Envelope, aura, terrain pod и glass dome — генерируемый слой поверх canonical/; их нельзя записывать обратно в canonical/ или sources/.
+canonical NBT пересобирается воспроизводимо: envelope/pod можно пересчитать с другими параметрами, не трогая canonical/.
+Текущий эталон DaveGR: sources/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.schematic → canonical/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt → build/data/structura/structure/davegr_house.nbt.
+Деплой в мир — два rsync: сначала sources/connectors/data/ → build/data/ (собрать коннекторы в датапак), потом build/ → datapacks/structura-dev/.
 
 
 == ТЕКУЩИЙ ГЛАВНЫЙ ТЕСТОВЫЙ ДОМ ==
 
 Исходник: sources/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.schematic
-Чистый canonical (processed): processed/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt
-Текущий processed house + terrain pod (generated, для деплоя): generated/data/structura/structure/davegr_house.nbt
+Эталон (canonical/): canonical/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt
+Собранный дом + terrain pod (build/, для деплоя): build/data/structura/structure/davegr_house.nbt
 Канонический рендер: renders/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval_projections.png (+_detail.png)
-Envelope/pod masks (промежуточные, debug): generated/debug/davegr_house_envelope.npz, generated/debug/davegr_house_pod.npz
-Чистый source имеет размер 27×32×34, 2649 solid-блоков и ровно один connected component.
-Processed NBT имеет размер 41×53×48, 7157 solid-блоков и ровно один connected component.
-Текущий processed davegr_house.nbt собран с cavern aura, но без опционального стеклянного купола.
+Envelope/pod masks (промежуточные, debug): build/debug/davegr_house_envelope.npz, build/debug/davegr_house_pod.npz
+Эталонный NBT имеет размер 27×32×34, 2649 solid-блоков и ровно один connected component.
+Собранный (build/) NBT имеет размер 41×53×48, 7157 solid-блоков и ровно один connected component.
+Текущий собранный davegr_house.nbt сделан с cavern aura, но без опционального стеклянного купола.
 В legacy-схеме были два одиночных minecraft:blue_wool на противоположных углах.
 Эти два blue_wool подтверждены как мусор и удалены ДО envelope/pod.
 До очистки нижний blue_wool создавал отдельный земляной остров, верхний — отдельную ауру.
@@ -188,7 +188,7 @@ tools/build_envelope.py — envelope, aura 1, cavern aura 2, bubble aura 3 и gl
 tools/build_terrain_pod.py — органический terrain pod.
 tools/render_projections.py — TOP/BOTTOM/NORTH/SOUTH/WEST/EAST diagnostic PNG, всегда пара файлов: компактный overview и *_detail (крупнее, --detail-scale).
 Канонический рендер структуры кладётся в renders/<тот же относительный путь и имя, что у .schematic>_projections(.png|_detail.png) — путь/имя совпадают с исходником 1:1, кроме расширения.
-renders/ — отслеживаемый (не gitignore) постоянный каталог, как sources/, а не эфемерный generated/.
+renders/ — постоянный каталог по смыслу (как sources/), но пока в .gitignore (не закоммичен, тяжело растить сразу).
 tools/check_doors.py — диагностика дверей.
 tools/check_leaks.py — проверка протечек.
 tools/structlib.py — чтение/запись Structure NBT с сохранением properties, block NBT и entities.
@@ -206,7 +206,7 @@ Pillow используется только для быстрых диагно�
 AI получает компактные метрики и semantic report, а не миллионы voxel-координат.
 Человек остаётся финальным художественным судьёй результата.
 Изображения нужны для художественного QA, но не являются источником геометрической истины.
-generated/ содержит воспроизводимые output/debug-файлы и игнорируется Git.
+build/ содержит воспроизводимые output/debug-файлы и игнорируется Git.
 Работать через .venv/bin/python.
 Для Amulet в sandbox задавать AMULET_LEVEL_CACHE_DIR=/private/tmp/structura-amulet-cache.
 

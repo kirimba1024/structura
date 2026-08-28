@@ -221,7 +221,7 @@ def main():
         "--data-root", type=Path,
         default=Path("sources/connectors/data/structura"),
         help="connectors are their own generated source, not build output "
-             "-- tracked under sources/, copied into generated/ at deploy",
+             "-- tracked under sources/, copied into build/ at deploy",
     )
     args = parser.parse_args()
     build(args.data_root)

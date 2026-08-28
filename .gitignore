@@ -3,8 +3,8 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# Build output: reproducible from source assets via tools/, not hand-maintained.
-generated/
+# One-shot deploy build: reproducible from sources/+canonical/+tools/, not hand-maintained.
+build/
 
-# Canonical renders, mirroring schematics/ 1:1 -- tracked later, too heavy for now.
+# Canonical renders, mirroring sources/ 1:1 -- tracked later, too heavy for now.
 renders/

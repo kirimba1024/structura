@@ -87,7 +87,7 @@ def write_structure(path, size_x, size_y, size_z, grid, names,
 
 if __name__ == "__main__":
     import os
-    out_dir = "generated/data/structura/structure"
+    out_dir = "build/data/structura/structure"
     os.makedirs(out_dir, exist_ok=True)
 
     # --- start room: 5x4x5, door on +Z wall (south), 2 tall ---
