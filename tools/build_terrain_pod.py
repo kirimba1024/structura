@@ -30,7 +30,7 @@ def inradius_of(footprint):
 def radius_profile(inradius, depth, top_radius, tail_radius):
     end_radius = min(0.0, tail_radius - inradius)
     t = np.linspace(0.0, 1.0, depth)
-    return end_radius + (top_radius - end_radius) * np.cos(t * np.pi / 2)
+    return top_radius + (end_radius - top_radius) * t
 
 
 def build_pod(footprint, base_y, depth, profile):
