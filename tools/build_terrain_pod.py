@@ -47,24 +47,7 @@ def hash3(x, y, z, salt):
 
 def pod_blocks(pod, soil_depth, grass, dirt, stone):
     surface_dist = ndimage.distance_transform_edt(pod)
-
-    padded = np.pad(pod, 1)
-
-    def shifted(dx, dy, dz):
-        sx, sy, sz = pod.shape
-        return padded[1 + dx:1 + dx + sx, 1 + dy:1 + dy + sy, 1 + dz:1 + dz + sz]
-
-    open_above = pod & ~shifted(0, 1, 0)
-    slope_open = np.zeros_like(pod)
-    for dx in (-1, 0, 1):
-        for dz in (-1, 0, 1):
-            if dx or dz:
-                slope_open |= ~shifted(dx, 1, dz)
-    slope_open = ndimage.uniform_filter(slope_open.astype(np.float32), size=3) >= 0.5
-    grass_mask = pod & (open_above | (slope_open & (surface_dist <= 1.5)))
-    ys = np.arange(pod.shape[1])[None, :, None]
-    lowest_grass_y = np.where(grass_mask, ys, pod.shape[1]).min(axis=1, keepdims=True)
-    grass_mask &= ys == lowest_grass_y
+    grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
 
     stone_variants = (stone, "minecraft:cobblestone", "minecraft:andesite")
     for x, y, z in np.argwhere(pod):
