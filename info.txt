@@ -14,14 +14,26 @@ Runtime должен использовать vanilla Structure NBT, Jigsaw, tem
 Production pipeline: import → inspect → подтверждённая clean → envelope/aura → terrain pod → connectors → validate → preview → approve.
 
 
+== ИЕРАРХИЯ ПАПОК (sources / processed / generated) ==
+
+sources/ — сырьё, никогда не редактируется руками, только читается: sources/schematics-structpro/ (2900+ legacy .schematic, бывший schematics/) и sources/connectors/ (процедурно генерируемая, но тоже каноническая и отслеживаемая библиотека route-piece — build_connector_library.py пишет прямо сюда).
+Название "schematics-structpro" явно указывает происхождение архива: это один конкретный источник, не единственно возможный формат — у будущих источников будут другие подпапки в sources/.
+processed/ — canonical clean NBT, путь и имя 1:1 как у соответствующего файла в sources/ (только расширение меняется), без envelope/aura/pod/glass dome.
+generated/ — финальный собираемый датапак (envelope+aura+terrain pod запечены в processed-структуры, sources/connectors/ скопирован рядом) — то, что реально уходит в /reload и в мир. Игнорируется Git, воспроизводимо из sources/+processed/+tools/.
+renders/ — канонические диагностические PNG, путь и имя 1:1 как у sources/, суффикс типа картинки (_projections/_projections_detail); коннекторы и другое без sources-аналога — в renders/_connectors/. Отслеживается Git, но пока не закоммичен (слишком тяжело растить прямо сейчас).
+Envelope, aura, terrain pod и glass dome — генерируемый слой поверх processed; их нельзя записывать обратно в processed или sources.
+processed NBT должен пересобираться воспроизводимо: envelope/pod можно пересчитать с другими параметрами, не трогая processed.
+Текущий canonical DaveGR: sources/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.schematic → processed/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt → generated/data/structura/structure/davegr_house.nbt.
+Деплой в мир — не просто rsync generated/ в датапак: сначала rsync sources/connectors/data/ в generated/data/ (собрать коннекторы в датапак), потом rsync generated/ в datapacks/structura-dev/.
+
+
 == ТЕКУЩИЙ ГЛАВНЫЙ ТЕСТОВЫЙ ДОМ ==
 
-Исходник: schematics/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.schematic
-Чистый canonical source: generated/data/structura/structure/davegr_house_source.nbt
-Текущий processed house + terrain pod: generated/data/structura/structure/davegr_house.nbt
-Текущий рендер: generated/debug/davegr_house_projections.png
-Envelope masks: generated/debug/davegr_house_envelope.npz
-Pod masks: generated/debug/davegr_house_pod.npz
+Исходник: sources/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.schematic
+Чистый canonical (processed): processed/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt
+Текущий processed house + terrain pod (generated, для деплоя): generated/data/structura/structure/davegr_house.nbt
+Канонический рендер: renders/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval_projections.png (+_detail.png)
+Envelope/pod masks (промежуточные, debug): generated/debug/davegr_house_envelope.npz, generated/debug/davegr_house_pod.npz
 Чистый source имеет размер 27×32×34, 2649 solid-блоков и ровно один connected component.
 Processed NBT имеет размер 41×53×48, 7157 solid-блоков и ровно один connected component.
 Текущий processed davegr_house.nbt собран с cavern aura, но без опционального стеклянного купола.
@@ -70,6 +82,10 @@ Dome fit = cavern создаёт более крупный пузырь вокр
 Толщина стекла выбирается 1 или 2 блока.
 Подводная дорога — герметичная стеклянная труба с воздухом, шлюзом и безопасной заглушкой.
 Подводный connector должен прорезать контролируемое отверстие в куполе и не оставлять утечку.
+Некоторые подводные schematic уже содержат авторский купол/оболочку — по каждому случаю решаем: оставить авторскую геометрию или заменить на стандартный bubble+glass.
+Некоторые подводные schematic содержат реальную minecraft:water внутри выделения (сняты прямо под водой).
+Такую воду нужно превращать в explicit air ДО расчёта interior air и ДО построения bubble aura, иначе она не распознаётся как air и мешает герметичной посадке.
+Очистка воды — отдельный preprocessing-шаг для подводного профиля, выполняется до envelope, как и удаление disconnected-мусора.
 
 
 == УНИВЕРСАЛЬНЫЕ JIGSAW-КОННЕКТОРЫ ==
@@ -127,6 +143,15 @@ Connected components сначала анализируются, а не авто
 Для DaveGR ручная очистка должна удалять ровно 2 minecraft:blue_wool, не больше.
 
 
+== ЗАГРЯЗНЁННЫЙ ГРУНТ ВНУТРИ ГЛАВНОГО КОМПОНЕНТА (открытый вопрос) ==
+
+Некоторые legacy schematic могут содержать грунт/камень, случайно захваченный WorldEdit-выделением художника.
+Такой грунт физически связан с основным зданием (один component с архитектурой), поэтому largest_component.py его не ловит.
+Пока не известно, насколько часто это встречается в библиотеке — нужна отдельная проверка, а не предположение.
+Нужен отдельный детектор terrain-like материалов у подошвы/границ schematic, который только помечает кандидатов.
+Решение по каждому кандидату принимает человек, как и с любым другим мусором в проекте.
+
+
 == ВОЗДУХ, ДВЕРИ И УТЕЧКИ ==
 
 Внешний padding-air legacy schematic не пишется в NBT, иначе структура вырезает мир огромным кубом.
@@ -161,7 +186,9 @@ tools/largest_component.py — отдельная ручная очистка п
 tools/analyze.py — размеры, palette, connected components, density, debris и другие метрики.
 tools/build_envelope.py — envelope, aura 1, cavern aura 2, bubble aura 3 и glass dome.
 tools/build_terrain_pod.py — органический terrain pod.
-tools/render_projections.py — TOP/BOTTOM/NORTH/SOUTH/WEST/EAST diagnostic PNG.
+tools/render_projections.py — TOP/BOTTOM/NORTH/SOUTH/WEST/EAST diagnostic PNG, всегда пара файлов: компактный overview и *_detail (крупнее, --detail-scale).
+Канонический рендер структуры кладётся в renders/<тот же относительный путь и имя, что у .schematic>_projections(.png|_detail.png) — путь/имя совпадают с исходником 1:1, кроме расширения.
+renders/ — отслеживаемый (не gitignore) постоянный каталог, как sources/, а не эфемерный generated/.
 tools/check_doors.py — диагностика дверей.
 tools/check_leaks.py — проверка протечек.
 tools/structlib.py — чтение/запись Structure NBT с сохранением properties, block NBT и entities.
@@ -213,6 +240,13 @@ Underwater fitted dome с fit=envelope уже визуально одобрен 
 5. Собрать маленькую тестовую деревню из hub, routes и нескольких терминальных домов.
 6. После геометрии заняться coherent palettes, safe processors и semantic loot anchors.
 7. Позже сделать массовый inspect/meta pipeline и быстрый native Viewer.
+
+
+== БУДУЩАЯ ОБРАБОТКА БИБЛИОТЕКИ (отдельный трек, не блокирует DaveGR/коннекторы) ==
+
+Перевод всей библиотеки .schematic в canonical source NBT — независимый от route-port трек работы.
+Детектор захваченного грунта внутри главного компонента и препроцессинг воды для подводных исходников относятся к этому треку.
+Не начинать массовую обработку библиотеки, пока route-port и тестовая деревня не подтверждены на одном доме.
 
 
 == КАК РАБОТАТЬ С ПОЛЬЗОВАТЕЛЕМ ==
