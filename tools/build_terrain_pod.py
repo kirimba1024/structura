@@ -62,6 +62,9 @@ def pod_blocks(pod, soil_depth, grass, dirt, stone):
                 slope_open |= ~shifted(dx, 1, dz)
     slope_open = ndimage.uniform_filter(slope_open.astype(np.float32), size=3) >= 0.5
     grass_mask = pod & (open_above | (slope_open & (surface_dist <= 1.5)))
+    ys = np.arange(pod.shape[1])[None, :, None]
+    lowest_grass_y = np.where(grass_mask, ys, pod.shape[1]).min(axis=1, keepdims=True)
+    grass_mask &= ys == lowest_grass_y
 
     stone_variants = (stone, "minecraft:cobblestone", "minecraft:andesite")
     for x, y, z in np.argwhere(pod):
