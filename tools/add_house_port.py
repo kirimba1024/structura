@@ -13,8 +13,7 @@ from amulet_nbt import (
 from structlib import Structure, save_structure
 
 AXIS = {"west": (0, -1), "east": (0, 1), "north": (2, -1), "south": (2, 1)}
-FRAME = "minecraft:stone_bricks"
-FLOOR = "minecraft:oak_planks"
+FLOOR = "minecraft:dirt_path"
 
 
 def corridor_cells(axis, sign, boundary, cavern_edge, floor_y, center):

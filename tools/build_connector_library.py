@@ -14,7 +14,7 @@ WIDTH = 7
 HEIGHT = 6
 
 MATERIALS = {
-    "surface": ("minecraft:stone_bricks", "minecraft:oak_planks", "minecraft:oak_fence"),
+    "surface": ("minecraft:stone_bricks", "minecraft:dirt_path", "minecraft:oak_fence"),
     "cave": ("minecraft:deepslate_bricks", "minecraft:polished_deepslate", "minecraft:iron_bars"),
     "sky": ("minecraft:stripped_spruce_log", "minecraft:spruce_planks", "minecraft:spruce_fence"),
     "underwater": ("minecraft:oxidized_cut_copper", "minecraft:glass", "minecraft:sea_lantern"),
@@ -127,13 +127,25 @@ def square_slice(piece, profile, z, frame, floor, trim):
         piece.put((x, 4, z), frame)
 
 
+def open_slice(piece, z, floor, trim):
+    """Surface/sky mid-length: just a floor and corner fence posts, no
+    walls or ceiling -- an open path/bridge, not a tunnel."""
+    for x in range(1, WIDTH - 1):
+        piece.put((x, 0, z), floor)
+    piece.put((1, 1, z), trim)
+    piece.put((WIDTH - 2, 1, z), trim)
+
+
 def shell(piece, profile, *, cap=False):
     frame, floor, trim = MATERIALS[profile]
     end = piece.size[2] - 1
     round_tube = profile in ("cave", "underwater")
     for z in range(piece.size[2]):
-        if not round_tube or z in (0, end):
+        if z in (0, end):
             square_slice(piece, profile, z, frame, floor, trim)
+            continue
+        if not round_tube:
+            open_slice(piece, z, floor, trim)
             continue
         for x in range(WIDTH):
             if tube_cell(x, 1) == "air":

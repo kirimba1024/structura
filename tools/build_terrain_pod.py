@@ -24,12 +24,19 @@ def rounded_footprint(footprint, sigma, threshold):
     return ndimage.binary_fill_holes((field >= threshold) | footprint)
 
 
-def radius_profile(footprint, depth, top_radius, belly_radius, tail_radius):
-    inradius = float(ndimage.distance_transform_edt(footprint).max())
+def inradius_of(footprint):
+    return float(ndimage.distance_transform_edt(footprint).max())
+
+
+def radius_profile(inradius, depth, top_radius, tail_radius):
+    """Monotonic taper only -- never wider than top_radius, so there's no
+    bulge to create a vertical wall/step under the building. A prior
+    version bulged out to a wider "belly" partway down; that extra width
+    was exactly the blunt vertical drop this replaces."""
     end_radius = min(0.0, tail_radius - inradius)
     curve = PchipInterpolator(
-        [0.0, 0.12, 0.45, 1.0],
-        [top_radius, belly_radius, top_radius * 0.35, end_radius],
+        [0.0, 0.55, 1.0],
+        [top_radius, top_radius * 0.4, end_radius],
     )
     return curve(np.linspace(0.0, 1.0, depth))
 
@@ -67,9 +74,8 @@ def main():
     parser.add_argument("src", help="enveloped Structure NBT")
     parser.add_argument("dst")
     parser.add_argument("--envelope-masks", required=True)
-    parser.add_argument("--depth", type=int)
+    parser.add_argument("--depth", type=int, help="default: compact, from footprint inradius")
     parser.add_argument("--top-radius", type=float, default=2.0)
-    parser.add_argument("--belly-radius", type=float, default=3.5)
     parser.add_argument("--tail-radius", type=float, default=0.5)
     parser.add_argument("--rounding", type=float, default=3.0)
     parser.add_argument("--rounding-threshold", type=float, default=0.22)
@@ -93,24 +99,24 @@ def main():
         raw_footprint = ndimage.binary_fill_holes(
             closing(raw_footprint | glass_ring, 2.0),
         )
-    bounds = np.argwhere(raw_footprint)
-    width, length = bounds.max(axis=0) - bounds.min(axis=0) + 1
-    depth = args.depth or max(14, round(max(width, length) * 0.65))
-    if depth < 4 or min(
-        args.top_radius, args.belly_radius, args.tail_radius, args.rounding,
-    ) < 0:
-        parser.error("depth must be >= 4 and radii must be non-negative")
+    if min(args.top_radius, args.tail_radius, args.rounding) < 0:
+        parser.error("radii must be non-negative")
     if not 0 < args.rounding_threshold < 1:
         parser.error("rounding threshold must be between 0 and 1")
 
-    margin = math.ceil(max(args.top_radius, args.belly_radius) + 2 * args.rounding) + 2
+    margin = math.ceil(args.top_radius + 2 * args.rounding) + 2
     raw_footprint = np.pad(raw_footprint, margin)
     footprint = rounded_footprint(
         raw_footprint, args.rounding, args.rounding_threshold,
     )
-    profile = radius_profile(
-        footprint, depth, args.top_radius, args.belly_radius, args.tail_radius,
-    )
+    inradius = inradius_of(footprint)
+    # Compact by design: how far it needs to shrink (inradius), not how
+    # wide the building is -- a big building doesn't need a proportionally
+    # huge hanging root, just the same kind of taper, capped either way.
+    depth = args.depth or int(np.clip(round(inradius) + 4, 8, 12))
+    if depth < 4:
+        parser.error("depth must be >= 4")
+    profile = radius_profile(inradius, depth, args.top_radius, args.tail_radius)
     pod = build_pod(footprint, base_y, depth, profile)
 
     pod_xz = np.argwhere(pod.any(axis=1))
