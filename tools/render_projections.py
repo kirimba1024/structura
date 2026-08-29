@@ -158,20 +158,27 @@ def panel(image, title, scale):
     return panel_image
 
 
-def compose(panels, output):
+def compose(panels, output, caption=None):
     columns = 3
     gap = 18
     widths = [max(panels[i].width for i in range(col, len(panels), columns)) for col in range(columns)]
     rows = [max(panel.height for panel in panels[row * columns:(row + 1) * columns]) for row in range(2)]
     legend_height = 52
-    canvas = Image.new("RGB", (sum(widths) + gap * 4, sum(rows) + gap * 3 + legend_height), (238, 240, 243))
+    caption_height = 22 if caption else 0
+    canvas = Image.new(
+        "RGB",
+        (sum(widths) + gap * 4, sum(rows) + gap * 3 + legend_height + caption_height),
+        (238, 240, 243),
+    )
     for index, item in enumerate(panels):
         row, col = divmod(index, columns)
         x = gap + sum(widths[:col]) + gap * col
-        y = gap + sum(rows[:row]) + gap * row
+        y = gap + sum(rows[:row]) + gap * row + caption_height
         canvas.paste(item, (x, y))
 
     draw = ImageDraw.Draw(canvas)
+    if caption:
+        draw.text((gap, 4), caption, fill=(60, 64, 72))
     legend = [
         (GLASS_DOME, "glass dome"),
         (BUBBLE_AURA, "bubble aura"),
@@ -213,10 +220,16 @@ def main():
     bubble_aura = np.zeros(structure.size, dtype=bool)
     glass_dome = np.zeros(structure.size, dtype=bool)
     pod_shift = (0, 0, 0)
+    caption_parts = []
     if args.pod_masks:
         masks = np.load(args.pod_masks)
         pod = place_mask(structure.size, masks["pod"], (0, 0, 0))
         pod_shift = tuple(int(value) for value in masks["shift"])
+        if "profile" in masks:
+            profile = masks["profile"]
+            caption_parts.append(
+                f"pod top={profile[0]:.1f} peak={profile.max():.1f} tail={profile[-1]:.1f}",
+            )
     if args.envelope_masks:
         masks = np.load(args.envelope_masks)
         envelope = place_mask(structure.size, masks["surface"], pod_shift)
@@ -233,6 +246,13 @@ def main():
             bubble_aura = place_mask(
                 structure.size, masks["bubble_aura"], pod_shift,
             )
+        if "envelope_radius" in masks:
+            caption_parts.insert(0, (
+                f"envelope={float(masks['envelope_radius']):.1f} "
+                f"aura={float(masks['aura_radius']):.1f} "
+                f"cavern={float(masks['cavern_aura_radius']):.1f} "
+                f"glass_dome={'on' if glass_dome.any() else 'off'}"
+            ))
 
     views = ("top", "bottom", "north", "south", "west", "east")
     rendered = [
@@ -247,6 +267,7 @@ def main():
     compose(
         [panel(image, view, args.scale) for image, view in zip(rendered, views)],
         output,
+        caption=" | ".join(caption_parts) or None,
     )
     print(output)
 
