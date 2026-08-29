@@ -14,6 +14,7 @@ def main():
     parser.add_argument(
         "--data-root", type=Path, default=Path("build/data/structura"),
     )
+    parser.add_argument("--processors", default="minecraft:empty")
     args = parser.parse_args()
 
     namespace, pool_name = args.pool.split(":", 1)
@@ -26,7 +27,7 @@ def main():
             "element": {
                 "element_type": "minecraft:single_pool_element",
                 "location": args.house,
-                "processors": "minecraft:empty",
+                "processors": args.processors,
                 "projection": "rigid",
             },
         }],
