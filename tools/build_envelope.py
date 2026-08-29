@@ -11,9 +11,21 @@ from structlib import AIR_NAMES, Structure, save_structure
 from voxel import closing, dilation, erosion
 
 
+def layered_hull(solid, envelope_radius):
+    result = np.zeros_like(solid)
+    for y in range(solid.shape[1]):
+        layer = solid[:, y, :]
+        if not layer.any():
+            continue
+        closed_layer = closing(layer, envelope_radius) | layer
+        result[:, y, :] = ndimage.binary_fill_holes(closed_layer)
+    return result
+
+
 def compute_masks(solid, envelope_radius, aura_radius, cavern_radius, base_y):
     closed = closing(solid, envelope_radius) | solid
-    envelope = ndimage.binary_fill_holes(closed)
+    hull = ndimage.binary_fill_holes(closed) | layered_hull(solid, envelope_radius)
+    envelope = hull
     surface = envelope & ~erosion(envelope, 1.0)
     interior_air = envelope & ~solid
     aura_volume = dilation(envelope, aura_radius)
@@ -105,11 +117,12 @@ def main():
         else:
             solid[pos] = True
 
-    cavern_radius = (
-        args.cavern_aura_radius
-        if args.cavern_aura_radius is not None
-        else max(args.aura_radius, adaptive_cavern_radius(solid))
-    )
+    if args.cavern_aura_radius is not None:
+        cavern_radius = args.cavern_aura_radius
+    elif args.aura_radius <= 0:
+        cavern_radius = 0.0
+    else:
+        cavern_radius = max(args.aura_radius, adaptive_cavern_radius(solid))
     outer_radius = max(args.aura_radius, cavern_radius)
     margin = math.ceil(args.envelope_radius + outer_radius) + 1
     padding = ((margin, margin), (margin, margin), (margin, margin))
