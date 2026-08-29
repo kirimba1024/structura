@@ -3,7 +3,6 @@
 import argparse
 
 import numpy as np
-from scipy import ndimage
 
 from build_terrain_pod import base_footprint, hash3
 from structlib import Structure, save_structure
@@ -26,6 +25,7 @@ def main():
         "--footprint", choices=("building", "dome"), default="building",
         help="'dome' seals the full glass-dome floor, not just the building's own base",
     )
+    parser.add_argument("--masks", help="optional compressed NumPy debug file")
     args = parser.parse_args()
 
     src = Structure(args.src)
@@ -63,6 +63,11 @@ def main():
     shift = (0, args.thickness, 0)
     size = (pad.shape[0], src.size[1] + args.thickness, pad.shape[2])
     block_count = save_structure(src, args.dst, size, shift, pad_blocks(pad, args.stone))
+
+    if args.masks:
+        with open(args.masks, "wb") as output:
+            np.savez_compressed(output, pod=pad, shift=np.asarray(shift))
+
     print(f"size={size} blocks={block_count} pad={int(pad.sum())}")
 
 
