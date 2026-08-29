@@ -5,13 +5,12 @@ import math
 
 import numpy as np
 from scipy import ndimage
-from scipy.interpolate import PchipInterpolator
 
 from structlib import Structure, save_structure
 from voxel import closing, signed_distance
 
 
-def base_footprint(envelope, base_y, tolerance=1):
+def base_footprint(envelope, base_y, tolerance=2):
     top = min(envelope.shape[1], base_y + tolerance + 1)
     footprint = envelope[:, base_y:top, :].any(axis=1)
     return ndimage.binary_fill_holes(closing(footprint, 2.0))
@@ -28,16 +27,27 @@ def inradius_of(footprint):
     return float(ndimage.distance_transform_edt(footprint).max())
 
 
+def smootherstep(edge0, edge1, x):
+    t = np.clip((x - edge0) / (edge1 - edge0), 0.0, 1.0)
+    return t * t * t * (t * (t * 6 - 15) + 10)
+
+
 def radius_profile(inradius, top_radius, bulge, depth):
     end_radius = top_radius - inradius - 1
-    knots_t = [0.0, 0.2, 0.55, 1.0]
-    knots_r = [top_radius, top_radius + bulge, top_radius, end_radius]
-    curve = PchipInterpolator(knots_t, knots_r)
-    return curve(np.linspace(0.0, 1.0, depth))
+    peak_radius = top_radius + bulge
+    t = np.linspace(0.0, 1.0, depth)
+    belly_t = 0.28
+    rise = smootherstep(0.0, belly_t, t)
+    fall = smootherstep(belly_t, 1.0, t)
+    return np.where(
+        t <= belly_t,
+        top_radius + bulge * rise,
+        peak_radius - (peak_radius - end_radius) * fall,
+    )
 
 
 def pod_depth(inradius, top_radius, bulge):
-    return int(round((bulge + inradius) * 1.8)) + 6
+    return int(round((bulge + inradius) * 2.1)) + 6
 
 
 def build_pod(footprint, base_y, depth, profile, smoothing):
@@ -76,7 +86,7 @@ def main():
     parser.add_argument("src", help="enveloped Structure NBT")
     parser.add_argument("dst")
     parser.add_argument("--envelope-masks", required=True)
-    parser.add_argument("--top-radius", type=float, default=0.0)
+    parser.add_argument("--top-radius", type=float, default=2.0)
     parser.add_argument("--bulge", type=float, default=3.0)
     parser.add_argument("--smoothing", type=float, default=1.2)
     parser.add_argument("--rounding", type=float, default=1.5)
