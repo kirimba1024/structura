@@ -10,6 +10,9 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 from structlib import AIR_NAMES, Structure
+from voxel import dilation
+
+DIAGNOSTIC_CAVERN_RADIUS = 4.0
 
 
 COLORS = {
@@ -234,10 +237,8 @@ def main():
         masks = np.load(args.envelope_masks)
         envelope = place_mask(structure.size, masks["surface"], pod_shift)
         aura = place_mask(structure.size, masks["aura"], pod_shift)
-        if "cavern_aura" in masks:
-            cavern_aura = place_mask(
-                structure.size, masks["cavern_aura"], pod_shift,
-            )
+        full_envelope = place_mask(structure.size, masks["envelope"], pod_shift)
+        cavern_aura = dilation(full_envelope, DIAGNOSTIC_CAVERN_RADIUS) & ~full_envelope
         if "glass_dome" in masks:
             glass_dome = place_mask(
                 structure.size, masks["glass_dome"], pod_shift,
@@ -251,6 +252,7 @@ def main():
                 f"envelope={float(masks['envelope_radius']):.1f} "
                 f"aura={float(masks['aura_radius']):.1f} "
                 f"cavern={float(masks['cavern_aura_radius']):.1f} "
+                f"(viz cavern={DIAGNOSTIC_CAVERN_RADIUS:.1f}) "
                 f"glass_dome={'on' if glass_dome.any() else 'off'}"
             ))
 
