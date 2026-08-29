@@ -8,7 +8,14 @@ from structlib import AIR_NAMES, Structure, save_structure
 
 
 def keep_largest_component(blocks):
-    """Keep the largest 6-connected block component."""
+    """Keep the largest 26-connected (face+edge+corner) block component.
+
+    Face-only (6-connected) is too strict: diagonal seams (a tower or
+    buttress meeting the main build at one diagonal step) are common and
+    visually attached, but would be split into a separate, sometimes huge,
+    "component" and deleted -- confirmed on peakfortress, where it cut two
+    real towers (12075 and 4107 blocks) that only touch the hub diagonally.
+    """
     if not blocks:
         return blocks, 0
 
@@ -19,7 +26,7 @@ def keep_largest_component(blocks):
     mask[tuple(local.T)] = True
 
     labels, count = ndimage.label(
-        mask, structure=ndimage.generate_binary_structure(3, 1),
+        mask, structure=ndimage.generate_binary_structure(3, 3),
     )
     if count <= 1:
         return blocks, 0
