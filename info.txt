@@ -175,6 +175,13 @@ tools/check_leaks.py — проверка протечек.
 tools/structlib.py — чтение/запись Structure NBT с сохранением properties, block NBT и entities.
 tools/voxel.py — тонкий слой над SciPy morphology и distance transform.
 tools/make_jigsaw_test_pieces.py — старый Jigsaw proof-of-concept, не production connector library.
+tools/make_house_pool.py — обернуть готовый NBT в одноэлементный template_pool для теста через /place.
+tools/build_worldgen_structure.py — настоящий worldgen/structure + structure_set для генерации в реальном мире (не /place-тест).
+tools/build_biome_tags.py — тег structura:surface_land (широкий список сухопутных биомов) для biomes без искусственного сужения.
+tools/add_chest_loot.py / tools/add_default_loot.py / tools/build_loot_tables.py — эвристические сундуки и общая indirection loot table.
+tools/build_processor_list.py — cosmetic aging processor list.
+tools/build_stone_pad.py — тонкая каменная подошва под envelope для подземного/glass-dome размещения.
+tools/debug_interior_air.py — рендер envelope/interior_air сплошным блоком для визуальной проверки протечек в игре.
 
 
 == ТЕХСТЕК И ПРАВИЛА РАЗРАБОТКИ ==
@@ -201,6 +208,9 @@ terrain_adaptation по колонкам создаёт ступени на ск
 Разные structure_set не обязаны предотвращать взаимные пересечения.
 /reload не перечитывает новые worldgen registries в уже открытом мире; нужен перезаход или новый мир.
 Rotation и mirror каждого production asset обязательны для валидации.
+worldgen/structure с "size": 0 (без ветвления) вешает /locate и генерацию намертво на 1.21.1, даже для одного некустового куска без единого jigsaw-блока внутри — подтверждено бисекцией; держать size >= 1 (используем 6) всегда, даже когда ветвиться некуда.
+Датапак без pack.mcmeta в корне молча игнорируется ("Found non-pack entry ... ignoring") — деплоить его всегда вместе с data/, отдельно проверять после пересоздания мира (новый мир не наследует датапак от старого с тем же именем сохранения).
+biomes в worldgen/structure с тегом — строка "#namespace:tag", а не элемент JSON-массива; так же нельзя смешивать тег с обычным списком биомов.
 
 
 == КРУПНЫЕ ОТКРЫТЫЕ НАПРАВЛЕНИЯ (не статус, не порядок — что вообще ещё не построено) ==
