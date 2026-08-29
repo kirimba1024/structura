@@ -6,8 +6,10 @@ import argparse
 import numpy as np
 import pyvista as pv
 
-from render_projections import block_color
+from render_projections import block_color, family
 from structlib import AIR_NAMES, Structure
+
+GLASS_ALPHA = 90
 
 
 def main():
@@ -24,22 +26,24 @@ def main():
     sx, sy, sz = src.size
 
     solid = np.zeros((sx, sy, sz), dtype=bool)
-    colors = np.zeros((sx, sy, sz, 3), dtype=np.uint8)
+    colors = np.zeros((sx, sy, sz, 4), dtype=np.uint8)
     for pos, index in src.present.items():
         name = src.palette[index]
         if name in AIR_NAMES:
             continue
         solid[pos] = True
-        colors[pos] = block_color(name, args.color_mode)
+        alpha = GLASS_ALPHA if family(name) == "glass" else 255
+        colors[pos] = (*block_color(name, args.color_mode), alpha)
 
     grid = pv.ImageData(dimensions=(sx + 1, sy + 1, sz + 1))
     grid.cell_data["solid"] = solid.ravel(order="F")
-    grid.cell_data["color"] = colors.reshape(-1, 3, order="F")
+    grid.cell_data["color"] = colors.reshape(-1, 4, order="F")
     voxels = grid.threshold(0.5, scalars="solid")
 
     plotter = pv.Plotter(off_screen=True, window_size=(args.window, args.window))
     plotter.set_background("white")
-    plotter.add_mesh(voxels, scalars="color", rgb=True, show_edges=False)
+    plotter.enable_depth_peeling(number_of_peels=12, occlusion_ratio=0.0)
+    plotter.add_mesh(voxels, scalars="color", rgba=True, show_edges=False)
 
     center = np.array([sx, sy, sz]) / 2
     radius = max(sx, sy, sz) * 1.8
