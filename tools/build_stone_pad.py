@@ -5,15 +5,14 @@ import argparse
 import numpy as np
 from scipy import ndimage
 
-from build_terrain_pod import base_footprint
+from build_terrain_pod import base_footprint, hash3
 from structlib import Structure, save_structure
 
 
 def pad_blocks(pad, stone):
     stone_variants = (stone, "minecraft:cobblestone", "minecraft:andesite")
     for x, y, z in np.argwhere(pad):
-        salt = (x * 73856093 ^ y * 19349663 ^ z * 83492791) & 0xff
-        yield (int(x), int(y), int(z)), stone_variants[salt % 3]
+        yield (int(x), int(y), int(z)), stone_variants[hash3(x, y, z, 0) % 3]
 
 
 def main():

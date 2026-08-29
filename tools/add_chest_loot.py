@@ -5,6 +5,7 @@ Runs on the pristine source, before build_envelope.py, so every downstream
 variant (surface, underground, underwater) inherits the same chests.
 """
 import argparse
+import math
 
 import numpy as np
 from amulet_nbt import CompoundTag, StringTag
@@ -41,7 +42,9 @@ def find_chest_spots(interior_air, solid, max_chests):
             continue
         for x, y, z in room:
             for facing, (dx, dz) in FACING_DELTA.items():
-                if solid[x - dx, y, z - dz]:
+                nx, nz = x - dx, z - dz
+                in_bounds = 0 <= nx < solid.shape[0] and 0 <= nz < solid.shape[2]
+                if in_bounds and solid[nx, y, nz]:
                     spots.append(((int(x), int(y), int(z)), facing))
                     break
             else:
@@ -67,7 +70,11 @@ def main():
         if src.palette[idx] not in AIR_NAMES:
             solid[pos] = True
 
-    _, _, interior_air, _, _ = compute_masks(solid, args.envelope_radius, 0.0, 0.0, 0)
+    margin = math.ceil(args.envelope_radius) + 1
+    _, _, interior_air, _, _ = compute_masks(
+        np.pad(solid, margin), args.envelope_radius, 0.0, 0.0, 0,
+    )
+    interior_air = interior_air[margin:-margin, margin:-margin, margin:-margin]
     spots = find_chest_spots(interior_air, solid, args.max_chests)
     if not spots:
         print("no viable chest spots found")

@@ -13,7 +13,8 @@ from structlib import Structure, save_structure
 CONTAINER_HINTS = (
     "chest", "barrel", "shulker_box", "hopper", "dispenser", "dropper",
 )
-KNOWN_BLOCK_ENTITY_ID = {
+NO_LOOT_TABLE = ("ender_chest",)
+KNOWN_BLOCK_ENTITY_ID = sorted({
     "chest": "minecraft:chest",
     "trapped_chest": "minecraft:chest",
     "barrel": "minecraft:barrel",
@@ -21,19 +22,22 @@ KNOWN_BLOCK_ENTITY_ID = {
     "hopper": "minecraft:hopper",
     "dispenser": "minecraft:dispenser",
     "dropper": "minecraft:dropper",
-}
+}.items(), key=lambda kv: -len(kv[0]))
 
 
 def known_block_entity_id(name):
     suffix = name.split(":", 1)[-1]
-    for key, block_entity_id in KNOWN_BLOCK_ENTITY_ID.items():
+    if any(suffix == n or suffix.endswith(f"_{n}") for n in NO_LOOT_TABLE):
+        return None
+    for key, block_entity_id in KNOWN_BLOCK_ENTITY_ID:
         if suffix == key or suffix.endswith(f"_{key}"):
             return block_entity_id
     return None
 
 
 def is_container(name):
-    return any(hint in name for hint in CONTAINER_HINTS)
+    suffix = name.split(":", 1)[-1]
+    return any(hint in suffix for hint in CONTAINER_HINTS)
 
 
 def main():
