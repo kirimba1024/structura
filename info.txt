@@ -183,6 +183,8 @@ tools/add_chest_loot.py / tools/add_default_loot.py / tools/build_loot_tables.py
 tools/build_processor_list.py — cosmetic aging processor list.
 tools/build_stone_pad.py — тонкая каменная подошва под envelope для подземного/glass-dome размещения.
 tools/debug_interior_air.py — рендер envelope/interior_air сплошным блоком для визуальной проверки протечек в игре.
+tools/render_hero.py — одна perspective/изометрическая "hero shot" PNG поверх render_projections.py, через pyvista (voxel-рендер с освещением), путь рядом с *_projections.png как *_hero.png.
+tools/export_schematic.py — конвертер vanilla Structure NBT → Sponge Schematic v2 (.schem), чтобы облетать структуру в Amulet Map Editor (у amulet-core нет reader'а под наш NBT-формат, только schem/construction/mcstructure).
 
 
 == ТЕХСТЕК И ПРАВИЛА РАЗРАБОТКИ ==
@@ -190,6 +192,7 @@ tools/debug_interior_air.py — рендер envelope/interior_air сплошн�
 Python + NumPy + SciPy ndimage — основной стек геометрии.
 amulet/amulet-nbt используются для legacy import и NBT.
 Pillow используется только для быстрых диагностических проекций.
+pyvista (VTK) используется только для perspective hero-рендера (render_hero.py) — не для геометрии.
 Не писать собственную computational geometry, если зрелая библиотека уже решает задачу.
 Код должен быть коротким, читаемым и без длинных комментариев ради экономии AI-контекста.
 AI получает компактные метрики и semantic report, а не миллионы voxel-координат.
