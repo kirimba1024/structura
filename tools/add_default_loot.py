@@ -25,10 +25,13 @@ KNOWN_BLOCK_ENTITY_ID = sorted({
 }.items(), key=lambda kv: -len(kv[0]))
 
 
+def supports_loot_table(name):
+    suffix = name.split(":", 1)[-1]
+    return not any(suffix == n or suffix.endswith(f"_{n}") for n in NO_LOOT_TABLE)
+
+
 def known_block_entity_id(name):
     suffix = name.split(":", 1)[-1]
-    if any(suffix == n or suffix.endswith(f"_{n}") for n in NO_LOOT_TABLE):
-        return None
     for key, block_entity_id in KNOWN_BLOCK_ENTITY_ID:
         if suffix == key or suffix.endswith(f"_{key}"):
             return block_entity_id
@@ -53,7 +56,7 @@ def main():
     skipped_unknown = 0
     for pos, index in src.present.items():
         name = src.palette[index]
-        if not is_container(name):
+        if not is_container(name) or not supports_loot_table(name):
             continue
         existing = src.block_nbt.get(pos)
         if existing is not None:

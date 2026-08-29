@@ -24,8 +24,7 @@ def layered_hull(solid, envelope_radius):
 
 def compute_masks(solid, envelope_radius, aura_radius, cavern_radius, base_y):
     closed = closing(solid, envelope_radius) | solid
-    hull = ndimage.binary_fill_holes(closed) | layered_hull(solid, envelope_radius)
-    envelope = hull
+    envelope = ndimage.binary_fill_holes(closed) | layered_hull(solid, envelope_radius)
     surface = envelope & ~erosion(envelope, 1.0)
     interior_air = envelope & ~solid
     aura_volume = dilation(envelope, aura_radius)

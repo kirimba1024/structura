@@ -44,19 +44,16 @@ def main():
         power = float(masks["bubble_power"])
         shape2d = (envelope.shape[0], envelope.shape[2])
         x, z = np.ogrid[:shape2d[0], :shape2d[1]]
+        dy = abs(base_y - center[1]) / radii[1]
+        remaining = (1.0 - dy ** power) ** (1.0 / power) if dy < 1.0 else 0.0
+        footprint = (
+            (np.abs(x - center[0]) / radii[0]) ** power
+            + (np.abs(z - center[2]) / radii[2]) ** power
+            <= remaining ** power + 1e-9
+        )
         pad = np.zeros((shape2d[0], base_y + args.thickness, shape2d[1]), dtype=bool)
         for layer in range(args.thickness):
-            y = base_y - 1 - layer
-            dy = abs(y - center[1]) / radii[1]
-            if dy >= 1.0:
-                continue
-            remaining = (1.0 - dy ** power) ** (1.0 / power)
-            inside = (
-                (np.abs(x - center[0]) / radii[0]) ** power
-                + (np.abs(z - center[2]) / radii[2]) ** power
-                <= remaining ** power + 1e-9
-            )
-            pad[:, base_y + args.thickness - 1 - layer, :] = inside
+            pad[:, base_y + args.thickness - 1 - layer, :] = footprint
     else:
         footprint = base_footprint(envelope, base_y)
         pad = np.zeros((footprint.shape[0], base_y + args.thickness, footprint.shape[1]), dtype=bool)
