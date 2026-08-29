@@ -27,6 +27,8 @@ OCEAN = [
     "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean",
 ]
 
+SKY_ANYWHERE = ["#structura:surface_land", "#structura:ocean"]
+
 
 def write_tag(data_root, name, values):
     path = data_root / f"tags/worldgen/biome/{name}.json"
@@ -44,6 +46,7 @@ def main():
 
     write_tag(args.data_root, "surface_land", SURFACE_LAND)
     write_tag(args.data_root, "ocean", OCEAN)
+    write_tag(args.data_root, "sky_anywhere", SKY_ANYWHERE)
 
 
 if __name__ == "__main__":
