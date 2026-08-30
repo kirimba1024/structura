@@ -27,6 +27,17 @@ VEC_AXIS = {v: k for k, v in AXIS_VEC.items()}
 _blockstate_cache = {}
 _model_cache = {}
 
+_RESOLUTION_ERRORS = (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError)
+
+
+def safe(fn):
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except _RESOLUTION_ERRORS:
+            return None
+    return wrapper
+
 
 def strip_ns(name):
     name = name.split(":", 1)[-1]
@@ -101,22 +112,14 @@ def rotate_direction(direction, x_deg, y_deg):
     return VEC_AXIS[(dx, dy, dz)]
 
 
+@safe
 def post_texture(name):
-    try:
-        model = resolve_model(f"{strip_ns(name)}_post")
-        return resolve_texture(model["textures"].get("particle"), model["textures"])
-    except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
-        return None
+    model = resolve_model(f"{strip_ns(name)}_post")
+    return resolve_texture(model["textures"].get("particle"), model["textures"])
 
 
+@safe
 def block_elements(name, props):
-    try:
-        return _block_elements(name, props)
-    except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
-        return None
-
-
-def _block_elements(name, props):
     blockstate = load_blockstate(name)
     if blockstate is None or "variants" not in blockstate:
         return None
