@@ -11,8 +11,8 @@ $PY tools/build_envelope.py build/debug/${NAME}_loot.nbt build/debug/${NAME}_env
   --aura-radius 0 --cavern-aura-radius 0 --masks build/debug/${NAME}_envelope.npz
 $PY tools/build_terrain_pod.py build/debug/${NAME}_enveloped.nbt build/debug/${NAME}_final.nbt \
   --envelope-masks build/debug/${NAME}_envelope.npz --masks build/debug/${NAME}_pod.npz \
-  --top-radius 2 --bulge 3 --max-depth 40 --curve-amount 8 --curve-angle 40 \
-  --vine-density 0.1 --vine-length 4
+  --top-radius 2 --bulge 1.8 --max-depth 13 --curve-amount 11 --curve-angle 25 \
+  --curve-twist 65 --rounding 2.2 --roundness 0.12 --torch-density 0.08
 cp build/debug/${NAME}_final.nbt build/data/structura/structure/${NAME}.nbt
 
 $PY tools/build_biome_tags.py

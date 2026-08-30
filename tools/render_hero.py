@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--window", type=int, default=1600)
     parser.add_argument("--azimuth", type=float, default=35.0)
     parser.add_argument("--elevation", type=float, default=35.0)
+    parser.add_argument("--zoom", type=float, default=1.0)
     args = parser.parse_args()
 
     src = Structure(args.src)
@@ -46,7 +47,7 @@ def main():
     plotter.add_mesh(voxels, scalars="color", rgba=True, show_edges=False)
 
     center = np.array([sx, sy, sz]) / 2
-    radius = max(sx, sy, sz) * 1.8
+    radius = float(np.linalg.norm([sx, sy, sz])) * 1.1
     azimuth = np.radians(args.azimuth)
     elevation = np.radians(args.elevation)
     offset = radius * np.array([
@@ -57,7 +58,7 @@ def main():
     plotter.camera.up = (0, 1, 0)
     plotter.camera.focal_point = tuple(center)
     plotter.camera.position = tuple(center + offset)
-    plotter.camera.zoom(1.2)
+    plotter.camera.zoom(args.zoom)
     plotter.screenshot(args.output)
     print(f"{args.output} size={src.size} solid={int(solid.sum())}")
 

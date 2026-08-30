@@ -40,7 +40,8 @@ def radius_profile(inradius, top_radius, bulge, depth):
     end_radius = top_radius - inradius - 1
     peak_radius = top_radius + bulge
     t = np.linspace(0.0, 1.0, depth)
-    rise = smootherstep(0.0, BELLY_T, t)
+    u = np.clip(t / BELLY_T, 0.0, 1.0)
+    rise = 1 - (1 - u) ** 2
     fall = smootherstep(BELLY_T, 1.0, t)
     return np.where(
         t <= BELLY_T,
@@ -49,13 +50,13 @@ def radius_profile(inradius, top_radius, bulge, depth):
     )
 
 
-def curve_offsets(depth, amount, angle_degrees):
+def curve_offsets(depth, amount, angle_degrees, twist_degrees=0.0):
     if amount <= 0:
         return np.zeros((depth, 2))
     t = np.linspace(0.0, 1.0, depth)
     lean = smootherstep(BELLY_T, 0.9, t) * amount
-    angle = math.radians(angle_degrees)
-    return np.stack([lean * math.cos(angle), lean * math.sin(angle)], axis=1)
+    angle = math.radians(angle_degrees) + math.radians(twist_degrees) * smootherstep(0.55, 1.0, t)
+    return np.stack([lean * np.cos(angle), lean * np.sin(angle)], axis=1)
 
 
 def pod_depth(inradius, top_radius, bulge, max_depth=None):
@@ -63,23 +64,31 @@ def pod_depth(inradius, top_radius, bulge, max_depth=None):
     return depth if max_depth is None else min(depth, max_depth)
 
 
-def build_pod(footprint, base_y, depth, profile, smoothing, offsets=None, roundness=0.0):
+def build_pod(
+    footprint, base_y, depth, profile, smoothing, offsets=None, roundness=0.0,
+    side_bulge=0.0,
+):
     field = signed_distance(footprint)
     coords = np.argwhere(footprint)
     center = coords.mean(axis=0)
     circumscribing_radius = float(np.hypot(*(coords - center).T).max())
-    disk_dist = np.hypot(
-        *(np.mgrid[:footprint.shape[0], :footprint.shape[1]] - center[:, None, None]),
-    )
+    grid = np.mgrid[:footprint.shape[0], :footprint.shape[1]] - center[:, None, None]
+    disk_dist = np.hypot(*grid)
     circle_r_by_layer = (
         smootherstep(0.0, BELLY_T, np.linspace(0.0, 1.0, depth))
         * circumscribing_radius * roundness
     )
+    rise_frac = np.clip(
+        (profile - profile[0]) / (profile.max() - profile[0] + 1e-9), 0.0, None,
+    )
+    side_lobes = np.clip(np.cos(4 * np.arctan2(grid[1], grid[0])), 0.0, None)
     pod = np.zeros((footprint.shape[0], base_y + depth, footprint.shape[1]), dtype=bool)
     top_y = base_y + depth - 1
     for layer, radius in enumerate(profile):
         circle_r = circle_r_by_layer[layer]
         layer_field = field if circle_r <= 0 else np.minimum(field, disk_dist - circle_r)
+        if side_bulge > 0:
+            layer_field = layer_field - side_bulge * rise_frac[layer] * side_lobes
         dx, dz = offsets[layer] if offsets is not None else (0.0, 0.0)
         layer_field = layer_field if dx == 0 and dz == 0 else ndimage.shift(
             layer_field, (-dx, -dz), order=1, mode="constant", cval=layer_field.max() + 1,
@@ -91,6 +100,32 @@ def build_pod(footprint, base_y, depth, profile, smoothing, offsets=None, roundn
     return pod
 
 
+def pod_torch_blocks(pod, house_footprint, density, max_distance=6, rim_depth=3, bucket=3):
+    if density <= 0:
+        return
+    top_y = pod.shape[1] - 1
+    grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
+    grass_mask[:, :top_y - rim_depth, :] = False
+    free = grass_mask.any(axis=1) & ~house_footprint
+    distance = ndimage.distance_transform_edt(~house_footprint)
+    for bx in range(0, free.shape[0], bucket):
+        for bz in range(0, free.shape[1], bucket):
+            block = free[bx:bx + bucket, bz:bz + bucket]
+            if not block.any():
+                continue
+            xs, zs = np.nonzero(block)
+            pick = hash3(bx, bz, 1, 10) % len(xs)
+            x, z = bx + int(xs[pick]), bz + int(zs[pick])
+            d = float(distance[x, z])
+            if d > max_distance:
+                continue
+            local_density = density * (1 - d / max_distance)
+            if hash3(bx, bz, 0, 10) >= int(local_density * 255):
+                continue
+            y = int(np.argmax(grass_mask[x, :, z]))
+            yield (x, y + 1, z), "minecraft:torch"
+
+
 def hash3(x, y, z, salt):
     return (x * 73856093 ^ y * 19349663 ^ z * 83492791 ^ salt) & 0xff
 
@@ -100,7 +135,7 @@ STONE_PATCH = 4
 NATURAL_GROUND_BLOCKS = {
     "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
     "minecraft:podzol", "minecraft:mycelium", "minecraft:mud",
-    "minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone",
+    "minecraft:stone", "minecraft:mossy_cobblestone",
     "minecraft:andesite", "minecraft:diorite", "minecraft:granite",
     "minecraft:deepslate", "minecraft:moss_block",
     "minecraft:gravel", "minecraft:sand", "minecraft:red_sand",
@@ -135,7 +170,7 @@ def pod_blocks(pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None
         grass_mask[:, -1, :] &= ~hidden_top
 
     stone_variants = (
-        stone, "minecraft:cobblestone", "minecraft:andesite",
+        stone, "minecraft:andesite",
         "minecraft:mossy_cobblestone", "minecraft:moss_block",
     )
     for x, y, z in np.argwhere(pod):
@@ -166,15 +201,22 @@ def vine_blocks(pod, density, max_length, center=None, lean_angle=None, lean_boo
             local_density = min(1.0, density * (1 + lean_boost * alignment))
         if hash3(x, y, z, 3) >= int(local_density * 255):
             continue
+        anchor_y = y - 1
+        if anchor_y < 0 or pod[x, anchor_y, z]:
+            continue
+        if hash3(x, y, z, 5) < 25:
+            yield (int(x), int(anchor_y), int(z)), "minecraft:glow_lichen[up=true]"
+            continue
         length = 1 + hash3(x, y, z, 4) % max_length
-        material = (
-            "minecraft:glow_lichen[up=true]" if hash3(x, y, z, 5) < 25
-            else "minecraft:vine[up=true]"
-        )
+        segments = []
         for i in range(1, length + 1):
             py = y - i
             if py < 0 or pod[x, py, z]:
                 break
+            segments.append(py)
+        for i, py in enumerate(segments):
+            tip = i == len(segments) - 1
+            material = "minecraft:weeping_vines" if tip else "minecraft:weeping_vines_plant"
             yield (int(x), int(py), int(z)), material
 
 
@@ -191,10 +233,14 @@ def main():
     parser.add_argument("--soil-depth", type=int, default=3)
     parser.add_argument("--curve-amount", type=float, default=0.0)
     parser.add_argument("--curve-angle", type=float, default=0.0)
+    parser.add_argument("--curve-twist", type=float, default=0.0)
     parser.add_argument("--max-depth", type=int)
     parser.add_argument("--roundness", type=float, default=0.0)
+    parser.add_argument("--side-bulge", type=float, default=0.0)
     parser.add_argument("--vine-density", type=float, default=0.0)
     parser.add_argument("--vine-length", type=int, default=3)
+    parser.add_argument("--torch-density", type=float, default=0.0)
+    parser.add_argument("--torch-max-distance", type=float, default=6.0)
     parser.add_argument("--grass", default="minecraft:grass_block")
     parser.add_argument("--dirt", default="minecraft:dirt")
     parser.add_argument("--stone", default="minecraft:stone")
@@ -223,7 +269,7 @@ def main():
 
     margin = math.ceil(
         args.top_radius + args.bulge + 2 * args.rounding + 2 * args.smoothing
-        + args.curve_amount
+        + args.curve_amount + args.side_bulge
     ) + 2
     raw_footprint = np.pad(raw_footprint, margin)
     footprint = rounded_footprint(
@@ -232,9 +278,10 @@ def main():
     inradius = inradius_of(footprint)
     depth = pod_depth(inradius, args.top_radius, args.bulge, args.max_depth)
     profile = radius_profile(inradius, args.top_radius, args.bulge, depth)
-    offsets = curve_offsets(depth, args.curve_amount, args.curve_angle)
+    offsets = curve_offsets(depth, args.curve_amount, args.curve_angle, args.curve_twist)
     pod = build_pod(
         footprint, base_y, depth, profile, args.smoothing, offsets, args.roundness,
+        args.side_bulge,
     )
 
     pod_xz = np.argwhere(pod.any(axis=1))
@@ -260,6 +307,7 @@ def main():
                 pod, args.vine_density, args.vine_length,
                 pod_center, args.curve_angle,
             ),
+            pod_torch_blocks(pod, raw_footprint, args.torch_density, args.torch_max_distance),
         ),
     )
 

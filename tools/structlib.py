@@ -48,14 +48,31 @@ def save_structure(src, dst, size, shift=(0, 0, 0), additions=()):
         if isinstance(state, int):
             return state
         if state not in palette_index:
+            name, properties = state, None
+            if "[" in state:
+                name, props = state[:-1].split("[", 1)
+                properties = CompoundTag({
+                    k: StringTag(v)
+                    for k, v in (pair.split("=") for pair in props.split(","))
+                })
+            entry = {"Name": StringTag(name)}
+            if properties is not None:
+                entry["Properties"] = properties
             palette_index[state] = len(palette)
-            palette.append(CompoundTag({"Name": StringTag(state)}))
+            palette.append(CompoundTag(entry))
         return palette_index[state]
+
+    addition_map = {}
+    for pos, state in additions:
+        pos = tuple(int(value) for value in pos)
+        addition_map.setdefault(pos, state)
 
     blocks = ListTag()
     written = set()
     for pos, index in src.present.items():
         target = tuple(value + delta for value, delta in zip(pos, shift))
+        if target in addition_map and src.palette[index] in AIR_NAMES:
+            continue
         block = CompoundTag({
             "pos": ListTag([IntTag(int(value)) for value in target]),
             "state": IntTag(index),
@@ -65,8 +82,7 @@ def save_structure(src, dst, size, shift=(0, 0, 0), additions=()):
         blocks.append(block)
         written.add(target)
 
-    for pos, state in additions:
-        pos = tuple(int(value) for value in pos)
+    for pos, state in addition_map.items():
         if pos in written:
             continue
         blocks.append(CompoundTag({
