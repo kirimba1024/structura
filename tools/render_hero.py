@@ -70,6 +70,14 @@ def is_pane(name):
     return name.split(":", 1)[-1].endswith("_pane")
 
 
+def is_wall(name):
+    return name.split(":", 1)[-1].endswith("_wall")
+
+
+def is_bars(name):
+    return name.split(":", 1)[-1] == "iron_bars"
+
+
 def is_full_cube(name, props):
     base = name.split(":", 1)[-1]
     if is_cross(name):
@@ -193,6 +201,9 @@ FENCE_BAR_Y = ((0.75, 0.9375), (0.375, 0.5625))
 FENCE_BAR_THICKNESS = (0.4375, 0.5625)
 PANE_POST = ((0.4375, 0.0, 0.4375), (0.5625, 1.0, 0.5625))
 PANE_THICKNESS = (0.4375, 0.5625)
+WALL_POST = ((0.25, 0.0, 0.25), (0.75, 1.0, 0.75))
+WALL_THICKNESS = (0.3125, 0.6875)
+WALL_LOW_TOP = 0.875
 
 
 def arm_corners(direction, y_range, thickness):
@@ -232,6 +243,8 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     occluder = np.zeros_like(solid)
     fence_family = np.zeros_like(solid)
     pane_family = np.zeros_like(solid)
+    wall_family = np.zeros_like(solid)
+    bars_family = np.zeros_like(solid)
     for index, name in index_names.items():
         if is_full_cube(name, index_props.get(index, {})):
             occluder |= state == index
@@ -239,8 +252,14 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             fence_family |= state == index
         if is_pane(name):
             pane_family |= state == index
+        if is_wall(name):
+            wall_family |= state == index
+        if is_bars(name):
+            bars_family |= state == index
     fence_connectable = occluder | fence_family
     pane_connectable = occluder | pane_family
+    wall_connectable = occluder | wall_family
+    bars_connectable = occluder | bars_family
 
     atlas_image, rects = atlas.build()
     texture = pv.Texture(atlas_image)
@@ -275,11 +294,15 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             uv = uv_for_rect(rects[face_ids[key]])
             for plane in CROSS_PLANES:
                 append(positions, plane, uv)
-        elif is_fence(name) or is_pane(name):
+        elif is_fence(name) or is_pane(name) or is_wall(name):
             key = next(iter(face_ids))
             uv = uv_for_rect(rects[face_ids[key]])
-            connectable = fence_connectable if is_fence(name) else pane_connectable
-            post_lo, post_hi = FENCE_POST if is_fence(name) else PANE_POST
+            if is_fence(name):
+                connectable, (post_lo, post_hi) = fence_connectable, FENCE_POST
+            elif is_pane(name):
+                connectable, (post_lo, post_hi) = pane_connectable, PANE_POST
+            else:
+                connectable, (post_lo, post_hi) = wall_connectable, WALL_POST
             post_corners = box_corners(post_lo, post_hi)
             connects = {d: connects_mask(own, connectable, d) for d in ARM_AXIS}
             for direction in ("up", "down"):
@@ -296,12 +319,38 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                         corners = arm_corners(direction, y_range, FENCE_BAR_THICKNESS)
                         for face in ("up", "down", *ARM_SIDE_FACES[direction]):
                             append(pos, corners[CUBE_FACES[face]], uv)
-            else:
+            elif is_pane(name):
                 for direction, mask in connects.items():
                     pos = np.argwhere(mask).astype(np.float32)
                     corners = arm_corners(direction, (0.0, 1.0), PANE_THICKNESS)
                     for face in ARM_SIDE_FACES[direction]:
                         append(pos, corners[CUBE_FACES[face]], uv)
+            else:
+                tall_connects = {d: connects_mask(own, wall_family, d) for d in ARM_AXIS}
+                for direction, mask in connects.items():
+                    for sub_mask, y_top in (
+                        (mask & tall_connects[direction], 1.0),
+                        (mask & ~tall_connects[direction], WALL_LOW_TOP),
+                    ):
+                        pos = np.argwhere(sub_mask).astype(np.float32)
+                        corners = arm_corners(direction, (0.0, y_top), WALL_THICKNESS)
+                        for face in ("up", "down", *ARM_SIDE_FACES[direction]):
+                            append(pos, corners[CUBE_FACES[face]], uv)
+        elif is_bars(name):
+            key = next(iter(face_ids))
+            uv = uv_for_rect(rects[face_ids[key]])
+            plane_x, plane_z = torch_boxes((0.0, 0.0))
+            positions = np.argwhere(own).astype(np.float32)
+            for direction in ("west", "east"):
+                append(positions, plane_x[CUBE_FACES[direction]], uv)
+            for direction in ("north", "south"):
+                append(positions, plane_z[CUBE_FACES[direction]], uv)
+            connects = {d: connects_mask(own, bars_connectable, d) for d in ARM_AXIS}
+            for direction, mask in connects.items():
+                pos = np.argwhere(mask).astype(np.float32)
+                corners = arm_corners(direction, (0.0, 1.0), PANE_THICKNESS)
+                for face in ARM_SIDE_FACES[direction]:
+                    append(pos, corners[CUBE_FACES[face]], uv)
         elif name in TORCH_STANDING or name in TORCH_WALL:
             positions = np.argwhere(own).astype(np.float32)
             offset = WALL_TORCH_OFFSET.get(props.get("facing", ""), (0.0, 0.0)) if name in TORCH_WALL else (0.0, 0.0)
@@ -428,10 +477,10 @@ def main():
         grid.cell_data["solid"] = flat_solid.ravel(order="F")
         grid.cell_data["color"] = colors.reshape(-1, 4, order="F")
         voxels = grid.threshold(0.5, scalars="solid")
-        plotter.add_mesh(voxels, scalars="color", rgba=True, show_edges=False)
+        plotter.add_mesh(voxels, scalars="color", rgba=True, show_edges=False, lighting=False)
 
     for mesh, texture in textured_meshes:
-        plotter.add_mesh(mesh, texture=texture)
+        plotter.add_mesh(mesh, texture=texture, lighting=False)
 
     center = np.array([sx, sy, sz]) / 2
     radius = float(np.linalg.norm([sx, sy, sz])) * 1.1

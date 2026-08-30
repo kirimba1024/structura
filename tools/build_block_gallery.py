@@ -26,6 +26,7 @@ BLOCKS = [
     "minecraft:wall_torch[facing=east]", "minecraft:wall_torch[facing=west]",
     "minecraft:wall_torch[facing=north]", "minecraft:wall_torch[facing=south]",
     "minecraft:oak_fence", "minecraft:glass_pane", "minecraft:iron_bars",
+    "minecraft:cobblestone_wall", "minecraft:mossy_cobblestone_wall",
 ]
 
 
