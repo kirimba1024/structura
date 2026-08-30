@@ -25,10 +25,10 @@ $PY tools/build_worldgen_structure.py structura:${VARIANT}_structure structura:$
   --biomes "#structura:sky_anywhere"
 
 $PY tools/render_projections.py build/debug/${VARIANT}_final.nbt \
-  "renders/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval_sky_projections.png" \
+  "build/renders/[DaveGR]FantasyMedieval_sky_projections.png" \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --pod-masks build/debug/${VARIANT}_pod.npz
 $PY tools/render_hero.py build/data/structura/structure/${VARIANT}.nbt \
-  "renders/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval_sky_hero.png"
+  "build/renders/[DaveGR]FantasyMedieval_sky_hero.png"
 
 if [ -n "$1" ]; then
   DP="$HOME/Library/Application Support/minecraft/saves/$1/datapacks/structura-dev"

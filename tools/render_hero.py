@@ -8,7 +8,7 @@ import pyvista as pv
 
 from block_model import AXIS_VEC, block_elements, post_texture
 from entity_shapes import entity_shape
-from full_cube import is_full_cube_shape
+from full_cube import is_occluder as shape_is_occluder
 from mc_textures import TextureBank, tint_for
 from render_projections import block_color, family
 from structlib import AIR_NAMES, Structure
@@ -99,13 +99,13 @@ def flat_rgba(name, mode="family"):
     return (*block_color(name, mode), alpha)
 
 
-def is_full_cube(name, props):
+def is_occluder(name, props):
     if is_cross(name):
         return False
     base = name.split(":", 1)[-1]
     if base.endswith("_slab"):
         return props.get("type") == "double"
-    return is_full_cube_shape(name)
+    return shape_is_occluder(name)
 
 
 class Atlas:
@@ -360,7 +360,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     bars_family = np.zeros_like(solid)
     fence_gate_family = np.zeros_like(solid)
     for index, name in index_names.items():
-        if is_full_cube(name, index_props.get(index, {})):
+        if is_occluder(name, index_props.get(index, {})):
             occluder |= state == index
         if is_fence(name):
             fence_family |= state == index

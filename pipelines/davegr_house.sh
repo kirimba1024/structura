@@ -22,10 +22,10 @@ $PY tools/build_worldgen_structure.py structura:${NAME}_structure structura:${NA
   --spacing 34 --separation 8 --salt 918274 --start-height -27 --biomes "#structura:surface_land"
 
 $PY tools/render_projections.py build/debug/${NAME}_final.nbt \
-  "renders/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval_projections.png" \
+  "build/renders/[DaveGR]FantasyMedieval_projections.png" \
   --envelope-masks build/debug/${NAME}_envelope.npz --pod-masks build/debug/${NAME}_pod.npz
 $PY tools/render_hero.py build/data/structura/structure/${NAME}.nbt \
-  "renders/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval_hero.png"
+  "build/renders/[DaveGR]FantasyMedieval_hero.png"
 
 if [ -n "$1" ]; then
   DP="$HOME/Library/Application Support/minecraft/saves/$1/datapacks/structura-dev"
