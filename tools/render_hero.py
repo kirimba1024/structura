@@ -241,10 +241,6 @@ def arm_bounds(direction, y_range, thickness):
     return lo, hi
 
 
-def arm_corners(direction, y_range, thickness):
-    return box_corners(*arm_bounds(direction, y_range, thickness))
-
-
 def stair_boxes(half, facing):
     axis = FACING_AXIS.get(facing, 0)
     sign = FACING_SIGN.get(facing, 1)
