@@ -84,9 +84,10 @@ class TextureBank:
                 return {"top": top, "bottom": top, "side": side}
             if side:
                 return {"all": side}
-        top, bottom = self._read(f"{base}_top"), self._read(f"{base}_bottom")
-        if top and bottom:
-            return {"top": top, "bottom": bottom}
+        if not base.endswith(("_door", "_trapdoor")):
+            top, bottom = self._read(f"{base}_top"), self._read(f"{base}_bottom")
+            if top and bottom:
+                return {"top": top, "bottom": bottom}
         stripped = base
         for suffix in STRIP_SUFFIXES:
             if stripped.endswith(suffix):

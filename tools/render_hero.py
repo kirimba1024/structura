@@ -6,6 +6,7 @@ import argparse
 import numpy as np
 import pyvista as pv
 
+from full_cube import is_full_cube_shape
 from mc_textures import TextureBank
 from render_projections import block_color, family
 from structlib import AIR_NAMES, Structure
@@ -54,13 +55,6 @@ def is_cross(name):
     return family(name) == "plant"
 
 
-NON_FULL_SUBSTRINGS = (
-    "_stairs", "_fence", "_wall", "_pane", "_bars", "_door", "_trapdoor",
-    "_sign", "_button", "_pressure_plate", "ladder", "torch", "_carpet",
-    "rail", "lever", "lantern", "chain", "cobweb",
-)
-
-
 def is_fence(name):
     base = name.split(":", 1)[-1]
     return base.endswith("_fence")
@@ -78,13 +72,18 @@ def is_bars(name):
     return name.split(":", 1)[-1] == "iron_bars"
 
 
+def flat_rgba(name, mode="family"):
+    alpha = GLASS_ALPHA if family(name) == "glass" else 255
+    return (*block_color(name, mode), alpha)
+
+
 def is_full_cube(name, props):
-    base = name.split(":", 1)[-1]
     if is_cross(name):
         return False
+    base = name.split(":", 1)[-1]
     if base.endswith("_slab"):
         return props.get("type") == "double"
-    return not any(s in base for s in NON_FULL_SUBSTRINGS)
+    return is_full_cube_shape(name)
 
 
 class Atlas:
@@ -113,7 +112,11 @@ class Atlas:
             )
             v_max = 1 - row / rows
             v_min = 1 - (row + 1) / rows
-            rects.append((col / cols, (col + 1) / cols, v_min, v_max))
+            u_min, u_max = col / cols, (col + 1) / cols
+            inset_u, inset_v = (u_max - u_min) / (2 * size), (v_max - v_min) / (2 * size)
+            rects.append((
+                u_min + inset_u, u_max - inset_u, v_min + inset_v, v_max - inset_v,
+            ))
         return atlas, rects
 
 
@@ -132,6 +135,31 @@ def face_texture_key(direction, faces):
 def uv_for_rect(rect):
     u0, u1, v0, v1 = rect
     return np.array([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], dtype=np.float32)
+
+
+FACE_UV_AXES = {
+    "up": (0, False, 2, False), "down": (0, False, 2, False),
+    "north": (0, True, 1, False), "south": (0, False, 1, False),
+    "east": (2, True, 1, False), "west": (2, False, 1, False),
+}
+
+
+def cropped_uv(rect, direction, lo, hi):
+    u_axis, u_flip, v_axis, v_flip = FACE_UV_AXES[direction]
+    u_lo, u_hi = lo[u_axis], hi[u_axis]
+    v_lo, v_hi = lo[v_axis], hi[v_axis]
+    if u_flip:
+        u_lo, u_hi = 1.0 - u_hi, 1.0 - u_lo
+    if v_flip:
+        v_lo, v_hi = 1.0 - v_hi, 1.0 - v_lo
+    ru0, ru1, rv0, rv1 = rect
+    uspan, vspan = ru1 - ru0, rv1 - rv0
+    return np.array([
+        [ru0 + uspan * u_lo, rv0 + vspan * v_lo],
+        [ru0 + uspan * u_hi, rv0 + vspan * v_lo],
+        [ru0 + uspan * u_hi, rv0 + vspan * v_hi],
+        [ru0 + uspan * u_lo, rv0 + vspan * v_hi],
+    ], dtype=np.float32)
 
 
 def quads_from_positions(positions, corner_offsets, uv):
@@ -372,7 +400,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
                 offsets = corners[CUBE_FACES[direction]]
-                append(pos, offsets, uv_for_rect(rect))
+                append(pos, offsets, cropped_uv(rect, direction, lo, hi))
         elif name.endswith("_stairs"):
             half = props.get("half", "bottom")
             facing = props.get("facing", "north")
@@ -388,10 +416,10 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 pos = np.argwhere(mask).astype(np.float32)
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
-                append(pos, a_corners[CUBE_FACES[direction]], uv_for_rect(rect))
+                append(pos, a_corners[CUBE_FACES[direction]], cropped_uv(rect, direction, a_lo, a_hi))
             key = face_texture_key(inner_a, face_ids)
             rect = rects[face_ids.get(key, face_ids.get("all"))]
-            append(positions, in_corners[CUBE_FACES[inner_a]], uv_for_rect(rect))
+            append(positions, in_corners[CUBE_FACES[inner_a]], cropped_uv(rect, inner_a, in_lo, in_hi))
             riser = {"east": "west", "west": "east", "south": "north", "north": "south"}[facing]
             outer_b = "up" if half == "bottom" else "down"
             side_dirs = ("north", "south") if axis == 0 else ("east", "west")
@@ -400,10 +428,10 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 pos = np.argwhere(mask).astype(np.float32)
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
-                append(pos, b_corners[CUBE_FACES[direction]], uv_for_rect(rect))
+                append(pos, b_corners[CUBE_FACES[direction]], cropped_uv(rect, direction, b_lo, b_hi))
             key = face_texture_key(riser, face_ids)
             rect = rects[face_ids.get(key, face_ids.get("all"))]
-            append(positions, b_corners[CUBE_FACES[riser]], uv_for_rect(rect))
+            append(positions, b_corners[CUBE_FACES[riser]], cropped_uv(rect, riser, b_lo, b_hi))
         else:
             for direction in CUBE_FACES:
                 mask = exposed_mask(own, occluder, direction)
@@ -465,8 +493,7 @@ def main():
             continue
         mask = state == index
         flat_solid |= mask
-        alpha = GLASS_ALPHA if family(name) == "glass" else 255
-        colors[mask] = (*block_color(name, args.color_mode), alpha)
+        colors[mask] = flat_rgba(name, args.color_mode)
 
     plotter = pv.Plotter(off_screen=True, window_size=(args.window, args.window))
     plotter.set_background("white")

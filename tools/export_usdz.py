@@ -11,8 +11,65 @@ from PIL import Image
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils
 
 from mc_textures import TextureBank
-from render_hero import build_textured_meshes
+from render_hero import CUBE_FACES, box_corners, build_textured_meshes, shift_toward
+from render_projections import block_color, family
 from structlib import AIR_NAMES, Structure
+
+AURA_LAYERS = [
+    ("Envelope", "envelope", (0.75, 0.3, 0.9), 0.12),
+    ("CavernAura", "cavern_aura", (0.35, 0.5, 0.95), 0.10),
+]
+
+
+def build_flat_material(stage, root, name, color, opacity):
+    material = UsdShade.Material.Define(stage, root.AppendPath(name))
+    shader = UsdShade.Shader.Define(stage, material.GetPath().AppendPath("PBRShader"))
+    shader.CreateIdAttr("UsdPreviewSurface")
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(1.0)
+    shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(0.0)
+    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*color))
+    shader.CreateInput("opacity", Sdf.ValueTypeNames.Float).Set(opacity)
+    material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
+    return material
+
+
+def mask_surface(mask):
+    points, faces = [], []
+    for direction in CUBE_FACES:
+        exposed = mask & ~shift_toward(mask, direction)
+        positions = np.argwhere(exposed).astype(np.float32)
+        if len(positions) == 0:
+            continue
+        offsets = box_corners((0.0, 0.0, 0.0), (1.0, 1.0, 1.0))[CUBE_FACES[direction]]
+        quad_points = (positions[:, None, :] + offsets[None, :, :]).reshape(-1, 3)
+        base = len(points)
+        points.extend(quad_points.tolist())
+        for i in range(len(positions)):
+            start = base + i * 4
+            faces.append([start, start + 1, start + 2, start + 3])
+    return points, faces
+
+
+def add_flat_mesh(stage, root, name, points, faces, material, center):
+    if not points:
+        return
+    mesh = UsdGeom.Mesh.Define(stage, root.AppendPath(name))
+    mesh.CreatePointsAttr([
+        Gf.Vec3f(float(p[0] - center[0]), float(p[1] - center[1]), float(p[2] - center[2]))
+        for p in points
+    ])
+    counts = []
+    indices = []
+    for quad in faces:
+        counts.append(4)
+        indices.extend(quad)
+        counts.append(4)
+        indices.extend(quad[::-1])
+    mesh.CreateFaceVertexCountsAttr(counts)
+    mesh.CreateFaceVertexIndicesAttr(indices)
+    mesh.CreateSubdivisionSchemeAttr("none")
+    mesh.CreateDoubleSidedAttr(True)
+    UsdShade.MaterialBindingAPI(mesh).Bind(material)
 
 
 def build_material(stage, root, texture_path, name="AtlasMaterial"):
@@ -36,6 +93,7 @@ def build_material(stage, root, texture_path, name="AtlasMaterial"):
     )
     texture.CreateInput("wrapS", Sdf.ValueTypeNames.Token).Set("clamp")
     texture.CreateInput("wrapT", Sdf.ValueTypeNames.Token).Set("clamp")
+    texture.CreateInput("sourceColorSpace", Sdf.ValueTypeNames.Token).Set("sRGB")
     texture.CreateOutput("rgb", Sdf.ValueTypeNames.Float3)
     texture.CreateOutput("a", Sdf.ValueTypeNames.Float)
 
@@ -54,12 +112,21 @@ def add_mesh(stage, root, name, points, faces, uv, material, center):
         Gf.Vec3f(float(p[0] - center[0]), float(p[1] - center[1]), float(p[2] - center[2]))
         for p in points
     ])
-    quads = [faces[i + 1:i + 5] for i in range(0, len(faces), 5)]
-    counts = [4] * (len(quads) * 2)
+    quads = [tuple(int(v) for v in faces[i + 1:i + 5]) for i in range(0, len(faces), 5)]
+    rounded = np.round(np.asarray(points, dtype=np.float64), 4)
+    quad_keys = [frozenset(tuple(rounded[i]) for i in quad) for quad in quads]
+    coverage = {}
+    for key in quad_keys:
+        coverage[key] = coverage.get(key, 0) + 1
+
+    counts = []
     indices = []
-    for quad in quads:
-        indices.extend(int(v) for v in quad)
-        indices.extend(int(v) for v in quad[::-1])
+    for quad, key in zip(quads, quad_keys):
+        counts.append(4)
+        indices.extend(quad)
+        if coverage[key] < 2:
+            counts.append(4)
+            indices.extend(quad[::-1])
     mesh.CreateFaceVertexCountsAttr(counts)
     mesh.CreateFaceVertexIndicesAttr(indices)
     mesh.CreateSubdivisionSchemeAttr("none")
@@ -77,6 +144,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("src")
     parser.add_argument("output")
+    parser.add_argument("--envelope-masks")
+    parser.add_argument("--pod-masks")
     args = parser.parse_args()
 
     src = Structure(args.src)
@@ -131,6 +200,20 @@ def main():
             mesh_obj.points, mesh_obj.faces,
             mesh_obj.active_texture_coordinates, material, center,
         )
+
+        if args.envelope_masks:
+            masks = np.load(args.envelope_masks)
+            shift = np.zeros(3)
+            if args.pod_masks:
+                shift = np.load(args.pod_masks)["shift"]
+            for name, key, color, opacity in AURA_LAYERS:
+                if key not in masks or not masks[key].any():
+                    continue
+                points, faces = mask_surface(masks[key])
+                points = [(p[0] + shift[0], p[1] + shift[1], p[2] + shift[2]) for p in points]
+                aura_material = build_flat_material(stage, root, f"{name}Material", color, opacity)
+                add_flat_mesh(stage, root, name, points, faces, aura_material, center)
+
         stage.GetRootLayer().Save()
 
         out_path = Path(args.output).resolve()
