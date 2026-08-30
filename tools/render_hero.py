@@ -19,8 +19,8 @@ CUBE_CORNERS = np.array([
 
 CUBE_FACES = {
     "up": [4, 5, 6, 7], "down": [0, 1, 2, 3],
-    "north": [0, 1, 5, 4], "south": [3, 2, 6, 7],
-    "east": [1, 2, 6, 5], "west": [0, 3, 7, 4],
+    "north": [1, 0, 4, 5], "south": [3, 2, 6, 7],
+    "east": [2, 1, 5, 6], "west": [0, 3, 7, 4],
 }
 FACE_STEP = {
     "up": (0, 1, 0), "down": (0, -1, 0),
@@ -477,10 +477,10 @@ def main():
         grid.cell_data["solid"] = flat_solid.ravel(order="F")
         grid.cell_data["color"] = colors.reshape(-1, 4, order="F")
         voxels = grid.threshold(0.5, scalars="solid")
-        plotter.add_mesh(voxels, scalars="color", rgba=True, show_edges=False, lighting=False)
+        plotter.add_mesh(voxels, scalars="color", rgba=True, show_edges=False)
 
     for mesh, texture in textured_meshes:
-        plotter.add_mesh(mesh, texture=texture, lighting=False)
+        plotter.add_mesh(mesh, texture=texture)
 
     center = np.array([sx, sy, sz]) / 2
     radius = float(np.linalg.norm([sx, sy, sz])) * 1.1
