@@ -22,6 +22,8 @@ BLOCKS = [
     "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=inner_left]",
     "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=outer_right]",
     "minecraft:furnace[facing=east,lit=false]", "minecraft:furnace[facing=south,lit=false]",
+    "minecraft:chest[facing=north,type=single]",
+    "minecraft:skeleton_skull[rotation=0]",
     "minecraft:short_grass", "minecraft:fern", "minecraft:poppy",
     "minecraft:dandelion", "minecraft:oak_sapling", "minecraft:lilac[half=lower]",
     "minecraft:lilac[half=upper]", "minecraft:dead_bush",

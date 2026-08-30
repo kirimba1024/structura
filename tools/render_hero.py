@@ -7,6 +7,7 @@ import numpy as np
 import pyvista as pv
 
 from block_model import block_elements
+from entity_shapes import entity_shape
 from full_cube import is_full_cube_shape
 from mc_textures import TextureBank, tint_for
 from render_projections import block_color, family
@@ -217,6 +218,26 @@ def box_corners(lo, hi):
     ], dtype=np.float32)
 
 
+def box_mesh(own, occluder, lo, hi):
+    points_all, faces_all = [], []
+    corners = box_corners(lo, hi)
+    for direction, step in FACE_STEP.items():
+        axis = next(i for i, v in enumerate(step) if v != 0)
+        on_boundary = (lo[axis] == 0.0 and step[axis] < 0) or (hi[axis] == 1.0 and step[axis] > 0)
+        mask = exposed_mask(own, occluder, direction) if on_boundary else own
+        positions = np.argwhere(mask).astype(np.float32)
+        if len(positions) == 0:
+            continue
+        quad_points = (positions[:, None, :] + corners[CUBE_FACES[direction]][None, :, :]).reshape(-1, 3)
+        base = sum(len(p) for p in points_all)
+        idx = np.arange(len(positions) * 4).reshape(-1, 4) + base
+        faces_all.append(np.hstack([np.full((len(positions), 1), 4), idx]).ravel())
+        points_all.append(quad_points)
+    if not points_all:
+        return None, None
+    return np.vstack(points_all), np.concatenate(faces_all).astype(np.int64)
+
+
 TORCH_STANDING = ("minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch")
 TORCH_WALL = ("minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch")
 WALL_TORCH_OFFSET = {
@@ -263,6 +284,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     atlas = Atlas()
     resolved = {}
     generic = {}
+    entities = {}
     element_texture_cache = {}
 
     def element_rect_index(texture_name, tinted, block_name):
@@ -281,8 +303,13 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             if faces:
                 resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
             continue
-        elements = block_elements(name, index_props.get(index, {}))
+        props = index_props.get(index, {})
+        elements = block_elements(name, props)
         if elements is None:
+            shape = entity_shape(name, props)
+            if shape:
+                entities[index] = shape
+                continue
             faces = bank.resolve(name)
             if faces:
                 resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
@@ -299,8 +326,8 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 built.append({"lo": element["lo"], "hi": element["hi"], "faces": faces})
         if built:
             generic[index] = built
-    if not resolved and not generic:
-        return [], set(resolved) | set(generic)
+    if not resolved and not generic and not entities:
+        return [], [], set()
 
     occluder = np.zeros_like(solid)
     fence_family = np.zeros_like(solid)
@@ -447,13 +474,23 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
                 append(pos, CUBE_CORNERS[CUBE_FACES[direction]], uv_for_rect(rect))
 
-    textured_indices = set(resolved) | set(generic)
+    flat_entities = []
+    for index, (lo, hi) in entities.items():
+        own = state == index
+        if not own.any():
+            continue
+        points, faces = box_mesh(own, occluder, lo, hi)
+        if points is None:
+            continue
+        flat_entities.append((points, faces, block_color(index_names[index], "family"), 255))
+
+    textured_indices = set(resolved) | set(generic) | set(entities)
     if not points_all:
-        return [], textured_indices
+        return [], flat_entities, textured_indices
 
     mesh = pv.PolyData(np.vstack(points_all), np.concatenate(faces_all).astype(np.int64))
     mesh.active_texture_coordinates = np.vstack(uv_all)
-    return [(mesh, texture)], textured_indices
+    return [(mesh, texture)], flat_entities, textured_indices
 
 
 def main():
@@ -487,10 +524,10 @@ def main():
             if "Properties" in raw else {}
         )
 
-    textured_meshes, textured_indices = [], set()
+    textured_meshes, flat_entities, textured_indices = [], [], set()
     bank = TextureBank()
     if not args.no_textures and bank.available():
-        textured_meshes, textured_indices = build_textured_meshes(
+        textured_meshes, flat_entities, textured_indices = build_textured_meshes(
             src, solid, state, index_names, index_props, bank,
         )
 
@@ -516,6 +553,11 @@ def main():
 
     for mesh, texture in textured_meshes:
         plotter.add_mesh(mesh, texture=texture)
+
+    for points, faces, color, alpha in flat_entities:
+        mesh = pv.PolyData(points, faces)
+        mesh.cell_data["color"] = np.tile((*color, alpha), (mesh.n_cells, 1)).astype(np.uint8)
+        plotter.add_mesh(mesh, scalars="color", rgba=True, show_edges=False)
 
     center = np.array([sx, sy, sz]) / 2
     radius = float(np.linalg.norm([sx, sy, sz])) * 1.1

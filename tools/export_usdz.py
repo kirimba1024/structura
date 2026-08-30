@@ -166,24 +166,14 @@ def main():
         )
 
     bank = TextureBank()
-    meshes, textured_indices = build_textured_meshes(
+    meshes, flat_entities, textured_indices = build_textured_meshes(
         src, solid, state, index_names, index_props, bank,
     )
-    if not meshes:
+    if not meshes and not flat_entities:
         raise SystemExit("nothing textured -- structure may only contain unresolved blocks")
-    mesh_obj, texture = meshes[0]
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        texture_path = tmp / "atlas.png"
-        atlas_array = texture.to_array()
-        atlas_image = Image.fromarray(atlas_array)
-        scale = 8
-        atlas_image = atlas_image.resize(
-            (atlas_image.width * scale, atlas_image.height * scale), Image.NEAREST,
-        )
-        atlas_image.save(texture_path)
-
         usda_path = tmp / "model.usda"
         stage = Usd.Stage.CreateNew(str(usda_path))
         UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
@@ -191,14 +181,31 @@ def main():
         root = Sdf.Path("/Model")
         UsdGeom.Xform.Define(stage, root)
         stage.SetDefaultPrim(stage.GetPrimAtPath(root))
-
         center = np.asarray(src.size, dtype=np.float32) / 2.0
-        material = build_material(stage, root, "atlas.png")
-        add_mesh(
-            stage, root, "Blocks",
-            mesh_obj.points, mesh_obj.faces,
-            mesh_obj.active_texture_coordinates, material, center,
-        )
+
+        if meshes:
+            mesh_obj, texture = meshes[0]
+            texture_path = tmp / "atlas.png"
+            atlas_image = Image.fromarray(texture.to_array())
+            scale = 8
+            atlas_image = atlas_image.resize(
+                (atlas_image.width * scale, atlas_image.height * scale), Image.NEAREST,
+            )
+            atlas_image.save(texture_path)
+            material = build_material(stage, root, "atlas.png")
+            add_mesh(
+                stage, root, "Blocks",
+                mesh_obj.points, mesh_obj.faces,
+                mesh_obj.active_texture_coordinates, material, center,
+            )
+
+        for i, (points, faces, color, alpha) in enumerate(flat_entities):
+            quads = [tuple(int(v) for v in faces[j + 1:j + 5]) for j in range(0, len(faces), 5)]
+            entity_material = build_flat_material(
+                stage, root, f"Entity{i}Material",
+                tuple(c / 255 for c in color), alpha / 255,
+            )
+            add_flat_mesh(stage, root, f"Entity{i}", points.tolist(), quads, entity_material, center)
 
         for index, name in index_names.items():
             if index in textured_indices:
@@ -234,7 +241,8 @@ def main():
         if not ok:
             raise SystemExit("USDZ packaging failed")
 
-    print(f"{args.output} points={len(mesh_obj.points)} quads={len(mesh_obj.faces) // 5}")
+    total_points = sum(len(m.points) for m, _ in meshes) + sum(len(p) for p, *_ in flat_entities)
+    print(f"{args.output} points={total_points} entities={len(flat_entities)}")
 
 
 if __name__ == "__main__":
