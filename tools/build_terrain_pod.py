@@ -163,6 +163,19 @@ def pick_palette(names, cumulative, hash_value):
     return names[int(np.searchsorted(cumulative, hash_value / 255))]
 
 
+PATCH_CELL = 6
+
+
+def patch_noise(shape, cell, salt):
+    lattice_shape = (shape[0] // cell + 2, shape[1] // cell + 2)
+    lattice = np.array([
+        [hash3(gx, gz, 0, salt) for gz in range(lattice_shape[1])]
+        for gx in range(lattice_shape[0])
+    ], dtype=np.float64) / 255.0
+    smooth = ndimage.zoom(lattice, cell, order=1, mode="nearest")
+    return smooth[:shape[0], :shape[1]]
+
+
 def pod_blocks(pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None):
     surface_dist = ndimage.distance_transform_edt(pod)
     grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
@@ -173,10 +186,11 @@ def pod_blocks(pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None
         stone, "minecraft:andesite",
         "minecraft:mossy_cobblestone", "minecraft:moss_block",
     )
+    surface_noise = patch_noise((pod.shape[0], pod.shape[2]), PATCH_CELL, 6)
     for x, y, z in np.argwhere(pod):
         if grass_mask[x, y, z]:
             material = (
-                pick_palette(*ground, hash3(x, y, z, 6)) if ground else grass
+                pick_palette(*ground, int(surface_noise[x, z] * 255)) if ground else grass
             )
         elif surface_dist[x, y, z] <= soil_depth:
             material = "minecraft:coarse_dirt" if hash3(x, y, z, 1) < 60 else dirt

@@ -5,7 +5,7 @@ import itertools
 
 import numpy as np
 
-from build_terrain_pod import base_footprint, ground_palette, hash3, pick_palette
+from build_terrain_pod import PATCH_CELL, base_footprint, ground_palette, hash3, patch_noise, pick_palette
 from structlib import Structure, save_structure
 
 FLOOR_TORCH_DENSITY = 0.06
@@ -30,9 +30,10 @@ def pad_blocks(pad, stone, dome=False, ground=None):
         (stone, "minecraft:dirt", "minecraft:gravel") if dome
         else (stone, "minecraft:cobblestone", "minecraft:andesite")
     )
+    floor_noise = patch_noise((pad.shape[0], pad.shape[2]), PATCH_CELL, 7) if dome else None
     for x, y, z in np.argwhere(pad):
         if dome and y == top_y:
-            material = pick_palette(*floor_palette, hash3(x, y, z, 7))
+            material = pick_palette(*floor_palette, int(floor_noise[x, z] * 255))
         else:
             material = subsurface[hash3(x, y, z, 0) % len(subsurface)]
         yield (int(x), int(y), int(z)), material
