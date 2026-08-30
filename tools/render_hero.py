@@ -37,8 +37,18 @@ CROSS_PLANES = [
 ]
 
 
+FLOWER_NAMES = {
+    "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet",
+    "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
+    "oxeye_daisy", "cornflower", "lily_of_the_valley", "wither_rose",
+    "lilac", "rose_bush", "peony", "dead_bush", "sunflower",
+}
+
+
 def is_cross(name):
     base = name.split(":", 1)[-1]
+    if base in FLOWER_NAMES:
+        return True
     if base.endswith("_leaves") or "vine" in base or "lichen" in base:
         return False
     return family(name) == "plant"
