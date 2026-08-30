@@ -191,7 +191,7 @@ tools/add_chest_loot.py / tools/add_default_loot.py / tools/build_loot_tables.py
 tools/build_processor_list.py — cosmetic aging processor list.
 tools/build_stone_pad.py — тонкая каменная подошва под envelope для подземного/glass-dome размещения.
 tools/debug_interior_air.py — рендер envelope/interior_air сплошным блоком для визуальной проверки протечек в игре.
-tools/render_hero.py — одна perspective/изометрическая "hero shot" PNG поверх render_projections.py, через pyvista (voxel-рендер с освещением и RGBA — glass полупрозрачный, видно, что внутри купола), путь рядом с *_projections.png как *_hero.png; для env-вариантов того же ассета (underwater/sky и т.п.) — суффикс *_<variant>_hero.png.
+tools/render_hero.py — perspective PNG через pyvista. Реальные текстуры (tools/mc_textures.py, assets/minecraft/textures/block/ — извлечены из versions/1.21.1/1.21.1.jar игрока) + geometry для slab/stairs; glass намеренно не текстурится (плоский RGBA лучше мозаики окон на купол); нерезолвленное падает на старый flat-color путь. *_hero.png, вариант — *_<variant>_hero.png.
 tools/export_schematic.py — конвертер vanilla Structure NBT → Sponge Schematic v2 (.schem), чтобы облетать структуру в Amulet Map Editor (у amulet-core нет reader'а под наш NBT-формат, только schem/construction/mcstructure).
 
 
@@ -233,7 +233,7 @@ tools/add_house_port.py связывает дверь конкретного д�
 Palettes/aging processors/loot anchors, массовый inspect/meta pipeline и native Viewer — нужны, но кода под них пока нет вообще.
 Настоящая двойная стенка купола (два отдельных стеклянных слоя с воздушным зазором между ними, не просто --glass-thickness 2 — тот даёт просто более толстое сплошное стекло) — не сделано, идея зафиксирована, не начинать без запроса.
 Не-bubble обтяжка постройки (например прямо по форме aura 2/cavern, --dome-fit cavern уже даёт бОльший пузырь вокруг всей cavern aura, но это всё ещё bubble-superellipsoid, не альтернативная форма) — тоже не сделано, тоже зафиксировано, не начинать без запроса.
-Рендер render_hero.py — только сплошные вокселя-кубы одного цвета на семейство блоков; нет текстур, нет неполных форм (ступени/слэбы/решётки/половинки-стекла) и нет крестовых спрайтов для травы/цветов/листвы (сейчас всё кубики) — источник текстур под рукой: собственный клиентский .jar игрока (versions/1.21.1/1.21.1.jar содержит assets/minecraft/textures и models, лицензия уже оплачена владельцем клиента) вместо стороннего resource pack. Не начинать без запроса — это отдельная по объёму работа над рендерером, не разовая правка.
+render_hero.py текстурирован для cube/slab/stairs (2026-08-30). Не сделано: заборы/решётки/стекло-панели (нужна neighbor-aware геометрия), крестовые спрайты растений (пока полный куб + alpha — терпимо), stair inner/outer corners (straight-приближение). Не начинать без запроса.
 Актуальный прогресс по каждому пункту — в git log, не здесь.
 
 
