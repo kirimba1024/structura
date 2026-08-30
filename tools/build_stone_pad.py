@@ -9,9 +9,7 @@ from build_terrain_pod import base_footprint, ground_palette, hash3, pick_palett
 from structlib import Structure, save_structure
 
 FLOOR_TORCH_DENSITY = 0.06
-WALL_TORCH_DENSITY = 0.035
 TORCH_BUCKET = 3
-WALL_FACING = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}
 
 
 def dome_floor_palette(ground):
@@ -51,25 +49,6 @@ def floor_torch_blocks(footprint, house_footprint, top_y, bucket=TORCH_BUCKET):
             pick = hash3(bx, bz, 1, 8) % len(xs)
             x, z = bx + int(xs[pick]), bz + int(zs[pick])
             yield (x, top_y + 1, z), "minecraft:torch"
-
-
-def wall_torch_blocks(glass_dome, interior, y_shift, max_y, bucket=TORCH_BUCKET):
-    claimed = set()
-    for x, y, z in np.argwhere(glass_dome):
-        if y > max_y:
-            continue
-        for (dx, dz), facing in WALL_FACING.items():
-            nx, nz = x + dx, z + dz
-            if not (0 <= nx < interior.shape[0] and 0 <= nz < interior.shape[2]):
-                continue
-            if not interior[nx, y, nz]:
-                continue
-            key = (nx // bucket, y // bucket, nz // bucket)
-            if key in claimed or hash3(nx, y, nz, 9) >= int(WALL_TORCH_DENSITY * 255):
-                continue
-            claimed.add(key)
-            yield (int(nx), int(y + y_shift), int(nz)), f"minecraft:wall_torch[facing={facing}]"
-            break
 
 
 def main():
@@ -130,15 +109,7 @@ def main():
         ground = ground_palette(src, house_footprint, base_y)
         if not args.secret:
             top_y = pad.shape[1] - 1
-            wall_max_y = base_y
-            if "bubble_center" in masks and "bubble_radii" in masks:
-                wall_max_y = masks["bubble_center"][1] + masks["bubble_radii"][1] * 0.4
-            extras = itertools.chain(
-                floor_torch_blocks(footprint, house_footprint, top_y),
-                wall_torch_blocks(
-                    masks["glass_dome"], masks["bubble_aura"], args.thickness, wall_max_y,
-                ),
-            )
+            extras = floor_torch_blocks(footprint, house_footprint, top_y)
 
     shift = (0, args.thickness, 0)
     size = (pad.shape[0], src.size[1] + args.thickness, pad.shape[2])
