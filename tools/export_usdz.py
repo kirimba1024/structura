@@ -11,8 +11,7 @@ from PIL import Image
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils
 
 from mc_textures import TextureBank
-from render_hero import CUBE_FACES, box_corners, build_textured_meshes, shift_toward
-from render_projections import block_color, family
+from render_hero import CUBE_FACES, box_corners, build_textured_meshes, flat_rgba, shift_toward
 from structlib import AIR_NAMES, Structure
 
 AURA_LAYERS = [
@@ -200,6 +199,19 @@ def main():
             mesh_obj.points, mesh_obj.faces,
             mesh_obj.active_texture_coordinates, material, center,
         )
+
+        for index, name in index_names.items():
+            if index in textured_indices:
+                continue
+            mask = state == index
+            points, faces = mask_surface(mask)
+            if not points:
+                continue
+            r, g, b, a = flat_rgba(name)
+            flat_material = build_flat_material(
+                stage, root, f"Flat{index}Material", (r / 255, g / 255, b / 255), a / 255,
+            )
+            add_flat_mesh(stage, root, f"Flat{index}", points, faces, flat_material, center)
 
         if args.envelope_masks:
             masks = np.load(args.envelope_masks)
