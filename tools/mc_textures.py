@@ -14,6 +14,7 @@ FOLIAGE_TINT = (95, 158, 62)
 STRIP_SUFFIXES = (
     "_stairs", "_slab", "_fence_gate", "_fence", "_wall_sign", "_wall",
     "_door", "_trapdoor", "_pressure_plate", "_button", "_sign", "_carpet",
+    "_pane",
 )
 
 
@@ -44,6 +45,7 @@ class TextureBank:
 
     def resolve(self, block_name):
         base = block_name.split(":", 1)[-1]
+        base = base.replace("wall_torch", "torch")
         if base == "grass_block":
             return {
                 "top": _tint(self._read("grass_block_top"), GRASS_TINT),
@@ -65,6 +67,13 @@ class TextureBank:
         if base.endswith("_leaves") and "azalea" not in base:
             image = self._read(base)
             return {"all": _tint(image, FOLIAGE_TINT)} if image else None
+        if base in ("short_grass", "fern", "grass"):
+            image = self._read(base)
+            return {"all": _tint(image, GRASS_TINT)} if image else None
+        if base in ("tall_grass", "large_fern"):
+            top, bottom = self._read(f"{base}_top"), self._read(f"{base}_bottom")
+            if top and bottom:
+                return {"top": _tint(top, GRASS_TINT), "bottom": _tint(bottom, GRASS_TINT)}
         if base in ("water", "lava"):
             image = self._read(f"{base}_still")
             return {"all": image} if image else None
@@ -75,6 +84,9 @@ class TextureBank:
                 return {"top": top, "bottom": top, "side": side}
             if side:
                 return {"all": side}
+        top, bottom = self._read(f"{base}_top"), self._read(f"{base}_bottom")
+        if top and bottom:
+            return {"top": top, "bottom": bottom}
         stripped = base
         for suffix in STRIP_SUFFIXES:
             if stripped.endswith(suffix):

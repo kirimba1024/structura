@@ -29,6 +29,45 @@ FACE_STEP = {
 }
 UV_CORNERS = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=np.float32)
 
+CROSS_PLANES = [
+    np.array([[0, 0, 0], [1, 0, 1], [1, 1, 1], [0, 1, 0]], dtype=np.float32),
+    np.array([[0, 0, 0], [0, 1, 0], [1, 1, 1], [1, 0, 1]], dtype=np.float32),
+    np.array([[0, 0, 1], [1, 0, 0], [1, 1, 0], [0, 1, 1]], dtype=np.float32),
+    np.array([[0, 0, 1], [0, 1, 1], [1, 1, 0], [1, 0, 0]], dtype=np.float32),
+]
+
+
+def is_cross(name):
+    base = name.split(":", 1)[-1]
+    if base.endswith("_leaves") or "vine" in base or "lichen" in base:
+        return False
+    return family(name) == "plant"
+
+
+NON_FULL_SUBSTRINGS = (
+    "_stairs", "_fence", "_wall", "_pane", "_bars", "_door", "_trapdoor",
+    "_sign", "_button", "_pressure_plate", "ladder", "torch", "_carpet",
+    "rail", "lever", "lantern", "chain", "cobweb",
+)
+
+
+def is_fence(name):
+    base = name.split(":", 1)[-1]
+    return base.endswith("_fence")
+
+
+def is_pane(name):
+    return name.split(":", 1)[-1].endswith("_pane")
+
+
+def is_full_cube(name, props):
+    base = name.split(":", 1)[-1]
+    if is_cross(name):
+        return False
+    if base.endswith("_slab"):
+        return props.get("type") == "double"
+    return not any(s in base for s in NON_FULL_SUBSTRINGS)
+
 
 class Atlas:
     def __init__(self):
@@ -67,7 +106,9 @@ def face_texture_key(direction, faces):
         return "bottom"
     if "side" in faces:
         return "side"
-    return "all"
+    if "all" in faces:
+        return "all"
+    return next(iter(faces))
 
 
 def uv_for_rect(rect):
@@ -86,17 +127,25 @@ def quads_from_positions(positions, corner_offsets, uv):
     return points, faces, tcoords
 
 
-def exposed_mask(own_mask, solid, direction):
+def shift_toward(mask, direction):
     dx, dy, dz = FACE_STEP[direction]
-    shifted = np.zeros_like(solid)
-    tx = slice(max(0, -dx), solid.shape[0] - max(0, dx))
-    ty = slice(max(0, -dy), solid.shape[1] - max(0, dy))
-    tz = slice(max(0, -dz), solid.shape[2] - max(0, dz))
-    sx = slice(max(0, dx), solid.shape[0] + min(0, dx))
-    sy = slice(max(0, dy), solid.shape[1] + min(0, dy))
-    sz = slice(max(0, dz), solid.shape[2] + min(0, dz))
-    shifted[tx, ty, tz] = solid[sx, sy, sz]
-    return own_mask & ~shifted
+    shifted = np.zeros_like(mask)
+    tx = slice(max(0, -dx), mask.shape[0] - max(0, dx))
+    ty = slice(max(0, -dy), mask.shape[1] - max(0, dy))
+    tz = slice(max(0, -dz), mask.shape[2] - max(0, dz))
+    sx = slice(max(0, dx), mask.shape[0] + min(0, dx))
+    sy = slice(max(0, dy), mask.shape[1] + min(0, dy))
+    sz = slice(max(0, dz), mask.shape[2] + min(0, dz))
+    shifted[tx, ty, tz] = mask[sx, sy, sz]
+    return shifted
+
+
+def exposed_mask(own_mask, solid, direction):
+    return own_mask & ~shift_toward(solid, direction)
+
+
+def connects_mask(own_mask, connectable, direction):
+    return own_mask & shift_toward(connectable, direction)
 
 
 def box_corners(lo, hi):
@@ -110,6 +159,37 @@ def box_corners(lo, hi):
 
 FACING_AXIS = {"east": 0, "west": 0, "south": 2, "north": 2}
 FACING_SIGN = {"east": 1, "west": 0, "south": 1, "north": 0}
+
+TORCH_STANDING = ("minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch")
+TORCH_WALL = ("minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch")
+WALL_TORCH_OFFSET = {
+    "east": (-0.3, 0.0), "west": (0.3, 0.0), "south": (0.0, -0.3), "north": (0.0, 0.3),
+}
+
+
+def torch_boxes(offset=(0.0, 0.0)):
+    ox, oz = offset
+    plane_x = box_corners((0.4375 + ox, 0.0, 0.0 + oz), (0.5625 + ox, 1.0, 1.0 + oz))
+    plane_z = box_corners((0.0 + ox, 0.0, 0.4375 + oz), (1.0 + ox, 1.0, 0.5625 + oz))
+    return plane_x, plane_z
+
+
+ARM_AXIS = {"north": 2, "south": 2, "east": 0, "west": 0}
+ARM_SPAN = {"north": (0.0, 0.5625), "south": (0.4375, 1.0), "east": (0.4375, 1.0), "west": (0.0, 0.5625)}
+ARM_SIDE_FACES = {"north": ("east", "west"), "south": ("east", "west"), "east": ("north", "south"), "west": ("north", "south")}
+
+FENCE_POST = ((0.375, 0.0, 0.375), (0.625, 1.0, 0.625))
+FENCE_BAR_Y = ((0.75, 0.9375), (0.375, 0.5625))
+FENCE_BAR_THICKNESS = (0.4375, 0.5625)
+PANE_POST = ((0.4375, 0.0, 0.4375), (0.5625, 1.0, 0.5625))
+PANE_THICKNESS = (0.4375, 0.5625)
+
+
+def arm_corners(direction, y_range, thickness):
+    axis = ARM_AXIS[direction]
+    lo, hi = [thickness[0], y_range[0], thickness[0]], [thickness[1], y_range[1], thickness[1]]
+    lo[axis], hi[axis] = ARM_SPAN[direction]
+    return box_corners(lo, hi)
 
 
 def stair_boxes(half, facing):
@@ -131,7 +211,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     atlas = Atlas()
     resolved = {}
     for index, name in index_names.items():
-        if family(name) == "glass":
+        if family(name) == "glass" and "_pane" not in name:
             continue
         faces = bank.resolve(name)
         if faces:
@@ -139,8 +219,23 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     if not resolved:
         return [], set(resolved)
 
+    occluder = np.zeros_like(solid)
+    fence_family = np.zeros_like(solid)
+    pane_family = np.zeros_like(solid)
+    for index, name in index_names.items():
+        if is_full_cube(name, index_props.get(index, {})):
+            occluder |= state == index
+        if is_fence(name):
+            fence_family |= state == index
+        if is_pane(name):
+            pane_family |= state == index
+    fence_connectable = occluder | fence_family
+    pane_connectable = occluder | pane_family
+
     atlas_image, rects = atlas.build()
     texture = pv.Texture(atlas_image)
+    texture.SetInterpolate(False)
+    texture.mipmap = False
 
     points_all, faces_all, uv_all = [], [], []
 
@@ -161,13 +256,59 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
         if not own.any():
             continue
         props = index_props.get(index, {})
-        if name.endswith("_slab"):
+        if is_cross(name):
+            positions = np.argwhere(own).astype(np.float32)
+            if "top" in face_ids and "bottom" in face_ids:
+                key = "top" if props.get("half") == "upper" else "bottom"
+            else:
+                key = next(iter(face_ids))
+            uv = uv_for_rect(rects[face_ids[key]])
+            for plane in CROSS_PLANES:
+                append(positions, plane, uv)
+        elif is_fence(name) or is_pane(name):
+            key = next(iter(face_ids))
+            uv = uv_for_rect(rects[face_ids[key]])
+            connectable = fence_connectable if is_fence(name) else pane_connectable
+            post_lo, post_hi = FENCE_POST if is_fence(name) else PANE_POST
+            post_corners = box_corners(post_lo, post_hi)
+            connects = {d: connects_mask(own, connectable, d) for d in ARM_AXIS}
+            for direction in ("up", "down"):
+                mask = exposed_mask(own, occluder, direction)
+                pos = np.argwhere(mask).astype(np.float32)
+                append(pos, post_corners[CUBE_FACES[direction]], uv)
+            for direction in ARM_AXIS:
+                pos = np.argwhere(own & ~connects[direction]).astype(np.float32)
+                append(pos, post_corners[CUBE_FACES[direction]], uv)
+            if is_fence(name):
+                for direction, mask in connects.items():
+                    pos = np.argwhere(mask).astype(np.float32)
+                    for y_range in FENCE_BAR_Y:
+                        corners = arm_corners(direction, y_range, FENCE_BAR_THICKNESS)
+                        for face in ("up", "down", *ARM_SIDE_FACES[direction]):
+                            append(pos, corners[CUBE_FACES[face]], uv)
+            else:
+                for direction, mask in connects.items():
+                    pos = np.argwhere(mask).astype(np.float32)
+                    corners = arm_corners(direction, (0.0, 1.0), PANE_THICKNESS)
+                    for face in ARM_SIDE_FACES[direction]:
+                        append(pos, corners[CUBE_FACES[face]], uv)
+        elif name in TORCH_STANDING or name in TORCH_WALL:
+            positions = np.argwhere(own).astype(np.float32)
+            offset = WALL_TORCH_OFFSET.get(props.get("facing", ""), (0.0, 0.0)) if name in TORCH_WALL else (0.0, 0.0)
+            plane_x, plane_z = torch_boxes(offset)
+            key = next(iter(face_ids))
+            uv = uv_for_rect(rects[face_ids[key]])
+            for direction in ("west", "east"):
+                append(positions, plane_x[CUBE_FACES[direction]], uv)
+            for direction in ("north", "south"):
+                append(positions, plane_z[CUBE_FACES[direction]], uv)
+        elif name.endswith("_slab"):
             kind = props.get("type", "bottom")
             lo = (0.0, 0.0 if kind != "top" else 0.5, 0.0)
             hi = (1.0, 1.0 if kind == "double" else (1.0 if kind == "top" else 0.5), 1.0)
             corners = box_corners(lo, hi)
             for direction in CUBE_FACES:
-                mask = exposed_mask(own, solid, direction)
+                mask = exposed_mask(own, occluder, direction)
                 pos = np.argwhere(mask).astype(np.float32)
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
@@ -184,7 +325,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             outer_a = "down" if half == "bottom" else "up"
             inner_a = "up" if half == "bottom" else "down"
             for direction in ("north", "south", "east", "west", outer_a):
-                mask = exposed_mask(own, solid, direction)
+                mask = exposed_mask(own, occluder, direction)
                 pos = np.argwhere(mask).astype(np.float32)
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
@@ -196,7 +337,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             outer_b = "up" if half == "bottom" else "down"
             side_dirs = ("north", "south") if axis == 0 else ("east", "west")
             for direction in (*side_dirs, facing, outer_b):
-                mask = exposed_mask(own, solid, direction)
+                mask = exposed_mask(own, occluder, direction)
                 pos = np.argwhere(mask).astype(np.float32)
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
@@ -206,7 +347,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             append(positions, b_corners[CUBE_FACES[riser]], uv_for_rect(rect))
         else:
             for direction in CUBE_FACES:
-                mask = exposed_mask(own, solid, direction)
+                mask = exposed_mask(own, occluder, direction)
                 pos = np.argwhere(mask).astype(np.float32)
                 key = face_texture_key(direction, face_ids)
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
@@ -217,7 +358,6 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
 
     mesh = pv.PolyData(np.vstack(points_all), np.concatenate(faces_all).astype(np.int64))
     mesh.active_texture_coordinates = np.vstack(uv_all)
-    mesh = mesh.compute_normals(auto_orient_normals=True, consistent_normals=False)
     return [(mesh, texture)], set(resolved)
 
 

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Grid of blocks, each repeated a few times in height, for visually
+spot-checking render_hero.py's texturing/geometry without hunting through
+a real structure."""
+import argparse
+
+from structlib import save_structure
+
+DATA_VERSION = 3955
+
+BLOCKS = [
+    "minecraft:oak_planks", "minecraft:stone_bricks", "minecraft:cobblestone",
+    "minecraft:grass_block", "minecraft:dirt_path", "minecraft:oak_log",
+    "minecraft:oak_leaves", "minecraft:glass", "minecraft:white_wool",
+    "minecraft:oak_slab[type=bottom]", "minecraft:oak_slab[type=top]",
+    "minecraft:oak_slab[type=double]",
+    "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight]",
+    "minecraft:cobblestone_stairs[facing=west,half=bottom,shape=straight]",
+    "minecraft:cobblestone_stairs[facing=north,half=bottom,shape=straight]",
+    "minecraft:cobblestone_stairs[facing=south,half=bottom,shape=straight]",
+    "minecraft:cobblestone_stairs[facing=east,half=top,shape=straight]",
+    "minecraft:short_grass", "minecraft:fern", "minecraft:poppy",
+    "minecraft:dandelion", "minecraft:oak_sapling",
+    "minecraft:torch",
+    "minecraft:wall_torch[facing=east]", "minecraft:wall_torch[facing=west]",
+    "minecraft:wall_torch[facing=north]", "minecraft:wall_torch[facing=south]",
+    "minecraft:oak_fence", "minecraft:glass_pane", "minecraft:iron_bars",
+]
+
+
+class BlankSource:
+    def __init__(self):
+        self.data_version = DATA_VERSION
+        self.palette_raw = []
+        self.palette = []
+        self.present = {}
+        self.block_nbt = {}
+        self.entities = []
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("dst")
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--gap", type=int, default=1)
+    parser.add_argument("--cols", type=int, default=6)
+    parser.add_argument("--spacing", type=int, default=3)
+    args = parser.parse_args()
+
+    rows = -(-len(BLOCKS) // args.cols)
+    size = (args.cols * args.spacing, args.repeats * (1 + args.gap), rows * args.spacing)
+
+    additions = []
+    for i, block in enumerate(BLOCKS):
+        x = (i % args.cols) * args.spacing
+        z = (i // args.cols) * args.spacing
+        for r in range(args.repeats):
+            additions.append(((x, r * (1 + args.gap), z), block))
+
+    block_count = save_structure(BlankSource(), args.dst, size, (0, 0, 0), additions)
+    print(f"size={size} blocks={block_count} types={len(BLOCKS)}")
+
+
+if __name__ == "__main__":
+    main()
