@@ -24,12 +24,27 @@ def _tint(image, color):
     return Image.fromarray(np.clip(array * factor, 0, 255).astype(np.uint8), "RGBA")
 
 
+def tint_for(name):
+    base = name.split(":", 1)[-1]
+    if base == "grass_block":
+        return GRASS_TINT
+    if base.endswith("_leaves") and "azalea" not in base:
+        return FOLIAGE_TINT
+    if base in ("short_grass", "fern", "grass", "tall_grass", "large_fern"):
+        return GRASS_TINT
+    return None
+
+
 class TextureBank:
     def __init__(self):
         self._cache = {}
 
     def available(self):
         return BLOCK_TEXTURES.is_dir()
+
+    def read_texture(self, stem, tint=None):
+        image = self._read(stem)
+        return _tint(image, tint) if image and tint else image
 
     def _read(self, stem):
         if stem in self._cache:

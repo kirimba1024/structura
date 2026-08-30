@@ -6,8 +6,9 @@ import argparse
 import numpy as np
 import pyvista as pv
 
+from block_model import block_elements
 from full_cube import is_full_cube_shape
-from mc_textures import TextureBank
+from mc_textures import TextureBank, tint_for
 from render_projections import block_color, family
 from structlib import AIR_NAMES, Structure
 
@@ -144,6 +145,19 @@ FACE_UV_AXES = {
 }
 
 
+def atlas_uv(rect, uv):
+    u0, v0, u1, v1 = uv
+    v0, v1 = 1 - v1, 1 - v0
+    ru0, ru1, rv0, rv1 = rect
+    uspan, vspan = ru1 - ru0, rv1 - rv0
+    return np.array([
+        [ru0 + uspan * u0, rv0 + vspan * v0],
+        [ru0 + uspan * u1, rv0 + vspan * v0],
+        [ru0 + uspan * u1, rv0 + vspan * v1],
+        [ru0 + uspan * u0, rv0 + vspan * v1],
+    ], dtype=np.float32)
+
+
 def cropped_uv(rect, direction, lo, hi):
     u_axis, u_flip, v_axis, v_flip = FACE_UV_AXES[direction]
     u_lo, u_hi = lo[u_axis], hi[u_axis]
@@ -203,9 +217,6 @@ def box_corners(lo, hi):
     ], dtype=np.float32)
 
 
-FACING_AXIS = {"east": 0, "west": 0, "south": 2, "north": 2}
-FACING_SIGN = {"east": 1, "west": 0, "south": 1, "north": 0}
-
 TORCH_STANDING = ("minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch")
 TORCH_WALL = ("minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch")
 WALL_TORCH_OFFSET = {
@@ -241,32 +252,55 @@ def arm_bounds(direction, y_range, thickness):
     return lo, hi
 
 
-def stair_boxes(half, facing):
-    axis = FACING_AXIS.get(facing, 0)
-    sign = FACING_SIGN.get(facing, 1)
-    slab_y = (0.0, 0.5) if half == "bottom" else (0.5, 1.0)
-    box_y = (0.5, 1.0) if half == "bottom" else (0.0, 0.5)
-    step_lo, step_hi = (0.5, 1.0) if sign else (0.0, 0.5)
-    a_lo, a_hi = [0.0, slab_y[0], 0.0], [1.0, slab_y[1], 1.0]
-    b_lo, b_hi = [0.0, box_y[0], 0.0], [1.0, box_y[1], 1.0]
-    b_lo[axis], b_hi[axis] = step_lo, step_hi
-    inner_lo, inner_hi = [0.0, 0.5, 0.0], [1.0, 0.5, 1.0]
-    other_lo, other_hi = (0.0, step_lo) if sign else (step_hi, 1.0)
-    inner_lo[axis], inner_hi[axis] = other_lo, other_hi
-    return (a_lo, a_hi), (b_lo, b_hi), (inner_lo, inner_hi), axis, sign, slab_y[1]
+def is_connectable_family(name):
+    return (
+        is_fence(name) or is_pane(name) or is_wall(name) or is_bars(name)
+        or name in TORCH_STANDING or name in TORCH_WALL
+    )
 
 
 def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     atlas = Atlas()
     resolved = {}
+    generic = {}
+    element_texture_cache = {}
+
+    def element_rect_index(texture_name, tinted, block_name):
+        tint_color = tint_for(block_name) if tinted else None
+        cache_key = (texture_name, tint_color)
+        if cache_key not in element_texture_cache:
+            image = bank.read_texture(texture_name, tint_color)
+            element_texture_cache[cache_key] = atlas.add(image) if image is not None else None
+        return element_texture_cache[cache_key]
+
     for index, name in index_names.items():
         if family(name) == "glass" and "_pane" not in name:
             continue
-        faces = bank.resolve(name)
-        if faces:
-            resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
-    if not resolved:
-        return [], set(resolved)
+        if is_cross(name) or is_connectable_family(name):
+            faces = bank.resolve(name)
+            if faces:
+                resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
+            continue
+        elements = block_elements(name, index_props.get(index, {}))
+        if elements is None:
+            faces = bank.resolve(name)
+            if faces:
+                resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
+            continue
+        built = []
+        for element in elements:
+            faces = {}
+            for direction, face in element["faces"].items():
+                rect_index = element_rect_index(face["texture"], face["tinted"], name)
+                if rect_index is None:
+                    continue
+                faces[direction] = {"rect_index": rect_index, "uv": face["uv"], "cullface": face["cullface"]}
+            if faces:
+                built.append({"lo": element["lo"], "hi": element["hi"], "faces": faces})
+        if built:
+            generic[index] = built
+    if not resolved and not generic:
+        return [], set(resolved) | set(generic)
 
     occluder = np.zeros_like(solid)
     fence_family = np.zeros_like(solid)
@@ -306,6 +340,18 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
         points_all.append(points)
         faces_all.append(faces.ravel())
         uv_all.append(tcoords)
+
+    for index, elements in generic.items():
+        own = state == index
+        if not own.any():
+            continue
+        for element in elements:
+            corners = box_corners(element["lo"], element["hi"])
+            for direction, face in element["faces"].items():
+                mask = exposed_mask(own, occluder, face["cullface"]) if face["cullface"] else own
+                pos = np.argwhere(mask).astype(np.float32)
+                uv = atlas_uv(rects[face["rect_index"]], face["uv"])
+                append(pos, corners[CUBE_FACES[direction]], uv)
 
     for index, face_ids in resolved.items():
         name = index_names[index]
@@ -393,49 +439,6 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 append(positions, plane_x[CUBE_FACES[direction]], uv)
             for direction in ("north", "south"):
                 append(positions, plane_z[CUBE_FACES[direction]], uv)
-        elif name.endswith("_slab"):
-            kind = props.get("type", "bottom")
-            lo = (0.0, 0.0 if kind != "top" else 0.5, 0.0)
-            hi = (1.0, 1.0 if kind == "double" else (1.0 if kind == "top" else 0.5), 1.0)
-            corners = box_corners(lo, hi)
-            for direction in CUBE_FACES:
-                mask = exposed_mask(own, occluder, direction)
-                pos = np.argwhere(mask).astype(np.float32)
-                key = face_texture_key(direction, face_ids)
-                rect = rects[face_ids.get(key, face_ids.get("all"))]
-                offsets = corners[CUBE_FACES[direction]]
-                append(pos, offsets, cropped_uv(rect, direction, lo, hi))
-        elif name.endswith("_stairs"):
-            half = props.get("half", "bottom")
-            facing = props.get("facing", "north")
-            (a_lo, a_hi), (b_lo, b_hi), (in_lo, in_hi), axis, sign, seam_y = stair_boxes(half, facing)
-            a_corners = box_corners(a_lo, a_hi)
-            b_corners = box_corners(b_lo, b_hi)
-            in_corners = box_corners(in_lo, in_hi)
-            positions = np.argwhere(own).astype(np.float32)
-            outer_a = "down" if half == "bottom" else "up"
-            inner_a = "up" if half == "bottom" else "down"
-            for direction in ("north", "south", "east", "west", outer_a):
-                mask = exposed_mask(own, occluder, direction)
-                pos = np.argwhere(mask).astype(np.float32)
-                key = face_texture_key(direction, face_ids)
-                rect = rects[face_ids.get(key, face_ids.get("all"))]
-                append(pos, a_corners[CUBE_FACES[direction]], cropped_uv(rect, direction, a_lo, a_hi))
-            key = face_texture_key(inner_a, face_ids)
-            rect = rects[face_ids.get(key, face_ids.get("all"))]
-            append(positions, in_corners[CUBE_FACES[inner_a]], cropped_uv(rect, inner_a, in_lo, in_hi))
-            riser = {"east": "west", "west": "east", "south": "north", "north": "south"}[facing]
-            outer_b = "up" if half == "bottom" else "down"
-            side_dirs = ("north", "south") if axis == 0 else ("east", "west")
-            for direction in (*side_dirs, facing, outer_b):
-                mask = exposed_mask(own, occluder, direction)
-                pos = np.argwhere(mask).astype(np.float32)
-                key = face_texture_key(direction, face_ids)
-                rect = rects[face_ids.get(key, face_ids.get("all"))]
-                append(pos, b_corners[CUBE_FACES[direction]], cropped_uv(rect, direction, b_lo, b_hi))
-            key = face_texture_key(riser, face_ids)
-            rect = rects[face_ids.get(key, face_ids.get("all"))]
-            append(positions, b_corners[CUBE_FACES[riser]], cropped_uv(rect, riser, b_lo, b_hi))
         else:
             for direction in CUBE_FACES:
                 mask = exposed_mask(own, occluder, direction)
@@ -444,12 +447,13 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 rect = rects[face_ids.get(key, face_ids.get("all"))]
                 append(pos, CUBE_CORNERS[CUBE_FACES[direction]], uv_for_rect(rect))
 
+    textured_indices = set(resolved) | set(generic)
     if not points_all:
-        return [], set(resolved)
+        return [], textured_indices
 
     mesh = pv.PolyData(np.vstack(points_all), np.concatenate(faces_all).astype(np.int64))
     mesh.active_texture_coordinates = np.vstack(uv_all)
-    return [(mesh, texture)], set(resolved)
+    return [(mesh, texture)], textured_indices
 
 
 def main():
