@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """Grid of blocks, each repeated a few times in height, for visually
 spot-checking render_hero.py's texturing/geometry without hunting through
-a real structure."""
+a real structure. Every real (non-air) vanilla block appears at least once --
+CURATED below pins specific property combinations worth testing on purpose
+(a facing, a stair corner shape...); every other block is auto-appended
+plain, just to confirm it resolves to something at all."""
 import argparse
+from pathlib import Path
 
 from structlib import save_structure
 
 DATA_VERSION = 3955
 
-BLOCKS = [
+BLOCKSTATES = Path(__file__).resolve().parent.parent / "assets/minecraft/blockstates"
+EXCLUDED = {"air", "cave_air", "void_air"}
+
+CURATED = [
     "minecraft:oak_planks", "minecraft:stone_bricks", "minecraft:cobblestone",
     "minecraft:grass_block", "minecraft:dirt_path", "minecraft:oak_log",
     "minecraft:oak_leaves", "minecraft:glass", "minecraft:white_wool",
@@ -47,6 +54,19 @@ BLOCKS = [
 ]
 
 
+def all_blocks():
+    curated_names = {entry.split("[")[0] for entry in CURATED}
+    remaining = sorted(
+        f"minecraft:{path.stem}"
+        for path in BLOCKSTATES.glob("*.json")
+        if path.stem not in EXCLUDED and f"minecraft:{path.stem}" not in curated_names
+    )
+    return CURATED + remaining
+
+
+BLOCKS = all_blocks()
+
+
 class BlankSource:
     def __init__(self):
         self.data_version = DATA_VERSION
@@ -60,9 +80,9 @@ class BlankSource:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("dst")
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--gap", type=int, default=1)
-    parser.add_argument("--cols", type=int, default=6)
+    parser.add_argument("--cols", type=int, default=32)
     parser.add_argument("--spacing", type=int, default=3)
     args = parser.parse_args()
 

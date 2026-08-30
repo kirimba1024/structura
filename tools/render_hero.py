@@ -46,6 +46,8 @@ FLOWER_NAMES = {
 
 def is_cross(name):
     base = name.split(":", 1)[-1]
+    if base.startswith("potted_"):
+        return False
     if base in FLOWER_NAMES:
         return True
     if base.endswith("_leaves") or "vine" in base or "lichen" in base:
@@ -322,11 +324,16 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             if faces:
                 resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
             continue
-        if is_cross(name) or name in TORCH_STANDING or name in TORCH_WALL:
+        if name in TORCH_STANDING or name in TORCH_WALL:
             faces = bank.resolve(name)
             if faces:
                 resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
             continue
+        if is_cross(name):
+            faces = bank.resolve(name)
+            if faces:
+                resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
+                continue
         props = index_props.get(index, {})
         elements = block_elements(name, props)
         if elements is None:
