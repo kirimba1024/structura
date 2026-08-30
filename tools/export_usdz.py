@@ -76,8 +76,10 @@ def build_material(stage, root, texture_path, name="AtlasMaterial"):
     material = UsdShade.Material.Define(stage, root.AppendPath(name))
     shader = UsdShade.Shader.Define(stage, material.GetPath().AppendPath("PBRShader"))
     shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.9)
+    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(1.0)
     shader.CreateInput("metallic", Sdf.ValueTypeNames.Float).Set(0.0)
+    shader.CreateInput("useSpecularWorkflow", Sdf.ValueTypeNames.Int).Set(1)
+    shader.CreateInput("specularColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(0.0, 0.0, 0.0))
     material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
 
     st_reader = UsdShade.Shader.Define(stage, material.GetPath().AppendPath("stReader"))
@@ -106,6 +108,13 @@ def build_material(stage, root, texture_path, name="AtlasMaterial"):
     return material
 
 
+def face_normal(points, quad):
+    a, b, c = (np.asarray(points[i], dtype=np.float64) for i in quad[:3])
+    normal = np.cross(b - a, c - a)
+    length = np.linalg.norm(normal)
+    return normal / length if length > 0 else np.array([0.0, 1.0, 0.0])
+
+
 def add_mesh(stage, root, name, points, faces, uv, material, center):
     mesh = UsdGeom.Mesh.Define(stage, root.AppendPath(name))
     mesh.CreatePointsAttr([
@@ -121,14 +130,20 @@ def add_mesh(stage, root, name, points, faces, uv, material, center):
 
     counts = []
     indices = []
+    normals = []
     for quad, key in zip(quads, quad_keys):
         counts.append(4)
         indices.extend(quad)
+        normal = face_normal(points, quad)
+        normals.append(Gf.Vec3f(*normal))
         if coverage[key] < 2:
             counts.append(4)
             indices.extend(quad[::-1])
+            normals.append(Gf.Vec3f(*(-normal)))
     mesh.CreateFaceVertexCountsAttr(counts)
     mesh.CreateFaceVertexIndicesAttr(indices)
+    mesh.CreateNormalsAttr(normals)
+    mesh.SetNormalsInterpolation(UsdGeom.Tokens.uniform)
     mesh.CreateSubdivisionSchemeAttr("none")
     mesh.CreateDoubleSidedAttr(True)
     primvars = UsdGeom.PrimvarsAPI(mesh)
