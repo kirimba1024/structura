@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add an organic terrain pod below an enveloped structure."""
 import argparse
+import itertools
 import math
 
 import numpy as np
@@ -32,30 +33,58 @@ def smootherstep(edge0, edge1, x):
     return t * t * t * (t * (t * 6 - 15) + 10)
 
 
+BELLY_T = 0.28
+
+
 def radius_profile(inradius, top_radius, bulge, depth):
     end_radius = top_radius - inradius - 1
     peak_radius = top_radius + bulge
     t = np.linspace(0.0, 1.0, depth)
-    belly_t = 0.28
-    rise = smootherstep(0.0, belly_t, t)
-    fall = smootherstep(belly_t, 1.0, t)
+    rise = smootherstep(0.0, BELLY_T, t)
+    fall = smootherstep(BELLY_T, 1.0, t)
     return np.where(
-        t <= belly_t,
+        t <= BELLY_T,
         top_radius + bulge * rise,
         peak_radius - (peak_radius - end_radius) * fall,
     )
 
 
-def pod_depth(inradius, top_radius, bulge):
-    return int(round((bulge + inradius) * 2.1)) + 6
+def curve_offsets(depth, amount, angle_degrees):
+    if amount <= 0:
+        return np.zeros((depth, 2))
+    t = np.linspace(0.0, 1.0, depth)
+    lean = smootherstep(BELLY_T, 0.9, t) * amount
+    angle = math.radians(angle_degrees)
+    return np.stack([lean * math.cos(angle), lean * math.sin(angle)], axis=1)
 
 
-def build_pod(footprint, base_y, depth, profile, smoothing):
+def pod_depth(inradius, top_radius, bulge, max_depth=None):
+    depth = int(round((bulge + inradius) * 2.1)) + 6
+    return depth if max_depth is None else min(depth, max_depth)
+
+
+def build_pod(footprint, base_y, depth, profile, smoothing, offsets=None, roundness=0.0):
     field = signed_distance(footprint)
+    coords = np.argwhere(footprint)
+    center = coords.mean(axis=0)
+    circumscribing_radius = float(np.hypot(*(coords - center).T).max())
+    disk_dist = np.hypot(
+        *(np.mgrid[:footprint.shape[0], :footprint.shape[1]] - center[:, None, None]),
+    )
+    circle_r_by_layer = (
+        smootherstep(0.0, BELLY_T, np.linspace(0.0, 1.0, depth))
+        * circumscribing_radius * roundness
+    )
     pod = np.zeros((footprint.shape[0], base_y + depth, footprint.shape[1]), dtype=bool)
     top_y = base_y + depth - 1
     for layer, radius in enumerate(profile):
-        pod[:, top_y - layer, :] = field <= radius
+        circle_r = circle_r_by_layer[layer]
+        layer_field = field if circle_r <= 0 else np.minimum(field, disk_dist - circle_r)
+        dx, dz = offsets[layer] if offsets is not None else (0.0, 0.0)
+        layer_field = layer_field if dx == 0 and dz == 0 else ndimage.shift(
+            layer_field, (-dx, -dz), order=1, mode="constant", cval=layer_field.max() + 1,
+        )
+        pod[:, top_y - layer, :] = layer_field <= radius
     if smoothing > 0:
         field3d = ndimage.gaussian_filter(pod.astype(np.float32), sigma=smoothing)
         pod = field3d >= 0.5
@@ -66,19 +95,87 @@ def hash3(x, y, z, salt):
     return (x * 73856093 ^ y * 19349663 ^ z * 83492791 ^ salt) & 0xff
 
 
-def pod_blocks(pod, soil_depth, grass, dirt, stone):
+STONE_PATCH = 4
+
+NATURAL_GROUND_BLOCKS = {
+    "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
+    "minecraft:podzol", "minecraft:mycelium", "minecraft:mud",
+    "minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone",
+    "minecraft:andesite", "minecraft:diorite", "minecraft:granite",
+    "minecraft:deepslate", "minecraft:moss_block",
+    "minecraft:gravel", "minecraft:sand", "minecraft:red_sand",
+}
+
+
+def ground_palette(src, footprint, base_y):
+    counts = {}
+    for x, z in np.argwhere(footprint):
+        index = src.present.get((int(x), base_y, int(z)))
+        if index is None:
+            continue
+        name = src.palette[index]
+        if name not in NATURAL_GROUND_BLOCKS:
+            continue
+        counts[name] = counts.get(name, 0) + 1
+    if not counts:
+        return None
+    names = list(counts)
+    weights = np.array([counts[n] for n in names], dtype=float)
+    return names, np.cumsum(weights / weights.sum())
+
+
+def pick_palette(names, cumulative, hash_value):
+    return names[int(np.searchsorted(cumulative, hash_value / 255))]
+
+
+def pod_blocks(pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None):
     surface_dist = ndimage.distance_transform_edt(pod)
     grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
+    if hidden_top is not None:
+        grass_mask[:, -1, :] &= ~hidden_top
 
-    stone_variants = (stone, "minecraft:cobblestone", "minecraft:andesite")
+    stone_variants = (
+        stone, "minecraft:cobblestone", "minecraft:andesite",
+        "minecraft:mossy_cobblestone", "minecraft:moss_block",
+    )
     for x, y, z in np.argwhere(pod):
         if grass_mask[x, y, z]:
-            material = grass
+            material = (
+                pick_palette(*ground, hash3(x, y, z, 6)) if ground else grass
+            )
         elif surface_dist[x, y, z] <= soil_depth:
             material = "minecraft:coarse_dirt" if hash3(x, y, z, 1) < 60 else dirt
         else:
-            material = stone_variants[hash3(x, y, z, 2) % 3]
+            patch = hash3(x // STONE_PATCH, y // STONE_PATCH, z // STONE_PATCH, 2)
+            material = stone_variants[patch % len(stone_variants)]
         yield (int(x), int(y), int(z)), material
+
+
+def vine_blocks(pod, density, max_length, center=None, lean_angle=None, lean_boost=2.0):
+    if density <= 0:
+        return
+    overhang = pod.copy()
+    overhang[:, 1:, :] &= ~pod[:, :-1, :]
+    overhang[:, 0, :] = False
+    lean_rad = math.radians(lean_angle) if lean_angle else None
+    for x, y, z in np.argwhere(overhang):
+        local_density = density
+        if lean_rad is not None and center is not None:
+            angle = math.atan2(z - center[1], x - center[0])
+            alignment = max(0.0, math.cos(angle - lean_rad))
+            local_density = min(1.0, density * (1 + lean_boost * alignment))
+        if hash3(x, y, z, 3) >= int(local_density * 255):
+            continue
+        length = 1 + hash3(x, y, z, 4) % max_length
+        material = (
+            "minecraft:glow_lichen[up=true]" if hash3(x, y, z, 5) < 25
+            else "minecraft:vine[up=true]"
+        )
+        for i in range(1, length + 1):
+            py = y - i
+            if py < 0 or pod[x, py, z]:
+                break
+            yield (int(x), int(py), int(z)), material
 
 
 def main():
@@ -92,6 +189,12 @@ def main():
     parser.add_argument("--rounding", type=float, default=1.5)
     parser.add_argument("--rounding-threshold", type=float, default=0.5)
     parser.add_argument("--soil-depth", type=int, default=3)
+    parser.add_argument("--curve-amount", type=float, default=0.0)
+    parser.add_argument("--curve-angle", type=float, default=0.0)
+    parser.add_argument("--max-depth", type=int)
+    parser.add_argument("--roundness", type=float, default=0.0)
+    parser.add_argument("--vine-density", type=float, default=0.0)
+    parser.add_argument("--vine-length", type=int, default=3)
     parser.add_argument("--grass", default="minecraft:grass_block")
     parser.add_argument("--dirt", default="minecraft:dirt")
     parser.add_argument("--stone", default="minecraft:stone")
@@ -116,15 +219,23 @@ def main():
     if not 0 < args.rounding_threshold < 1:
         parser.error("rounding threshold must be between 0 and 1")
 
-    margin = math.ceil(args.top_radius + args.bulge + 2 * args.rounding + 2 * args.smoothing) + 2
+    ground = ground_palette(src, raw_footprint, base_y)
+
+    margin = math.ceil(
+        args.top_radius + args.bulge + 2 * args.rounding + 2 * args.smoothing
+        + args.curve_amount
+    ) + 2
     raw_footprint = np.pad(raw_footprint, margin)
     footprint = rounded_footprint(
         raw_footprint, args.rounding, args.rounding_threshold,
     )
     inradius = inradius_of(footprint)
-    depth = pod_depth(inradius, args.top_radius, args.bulge)
+    depth = pod_depth(inradius, args.top_radius, args.bulge, args.max_depth)
     profile = radius_profile(inradius, args.top_radius, args.bulge, depth)
-    pod = build_pod(footprint, base_y, depth, profile, args.smoothing)
+    offsets = curve_offsets(depth, args.curve_amount, args.curve_angle)
+    pod = build_pod(
+        footprint, base_y, depth, profile, args.smoothing, offsets, args.roundness,
+    )
 
     pod_xz = np.argwhere(pod.any(axis=1))
     x0 = min(margin, int(pod_xz[:, 0].min()))
@@ -137,10 +248,18 @@ def main():
 
     shift = (margin - x0, depth, margin - z0)
     size = (pod.shape[0], src.size[1] + depth, pod.shape[2])
+    pod_center = np.argwhere(raw_footprint).mean(axis=0)
     block_count = save_structure(
         src, args.dst, size, shift,
-        pod_blocks(
-            pod, args.soil_depth, args.grass, args.dirt, args.stone,
+        itertools.chain(
+            pod_blocks(
+                pod, args.soil_depth, args.grass, args.dirt, args.stone,
+                raw_footprint, ground,
+            ),
+            vine_blocks(
+                pod, args.vine_density, args.vine_length,
+                pod_center, args.curve_angle,
+            ),
         ),
     )
 
@@ -152,7 +271,8 @@ def main():
                 shift=np.asarray(shift), base_y=base_y + depth,
             )
 
-    print(f"size={size} blocks={block_count} pod={int(pod.sum())}")
+    ground_names = ", ".join(ground[0]) if ground else "none"
+    print(f"size={size} blocks={block_count} pod={int(pod.sum())} ground=[{ground_names}]")
     print(
         f"footprint={int(footprint.sum())} depth={depth} "
         f"radius={profile[0]:.1f}->{profile.max():.1f}->{profile[-1]:.1f}"

@@ -171,7 +171,8 @@ tools/convert_legacy.py — legacy schematic → vanilla Structure NBT, explicit
 tools/largest_component.py — отдельная ручная очистка подтверждённого disconnected-мусора.
 tools/analyze.py — размеры, palette, connected components, density, debris и другие метрики.
 tools/build_envelope.py — envelope, aura 1, cavern aura 2, bubble aura 3 и glass dome.
-tools/build_terrain_pod.py — органический terrain pod.
+tools/build_terrain_pod.py — органический terrain pod: bump+taper radius profile, боковой изгиб хвоста (--curve-amount/--curve-angle), свисающие лианы/glow_lichen на нависаниях (--vine-density/--vine-length), пятнистые камень/мох вместо шума по вокселю, --roundness для принудительно круглого профиля (по умолчанию 0 — «лампово криво» смотрится органичнее идеального круга). Авторский грунт под зданием (base_y) сканируется и его палитра (grass_block/dirt/cobblestone/gravel и т.п.) переиспользуется для видимой поверхности пода вместо жёстких --grass/--dirt/--stone; если авторского грунта нет (пол/платформа), используются CLI-дефолты.
+pipelines/<asset>.sh — один воспроизводимый shell-скрипт на ассет, повторяющий все вызовы tools/ от исходника до worldgen-регистрации и рендеров; опционально деплоит build/data в датапак указанного мира ($1).
 tools/render_projections.py — TOP/BOTTOM/NORTH/SOUTH/WEST/EAST diagnostic PNG, один файл, высокое разрешение (--scale, по умолчанию 16 px/блок).
 Канонический рендер структуры кладётся в renders/<тот же относительный путь и имя, что у .schematic>_projections.png — путь/имя совпадают с исходником 1:1, кроме расширения.
 renders/ — постоянный каталог по смыслу (как sources/), но пока в .gitignore (не закоммичен, тяжело растить сразу).

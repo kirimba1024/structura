@@ -10,7 +10,9 @@ $PY tools/add_default_loot.py build/debug/${NAME}_chests.nbt build/debug/${NAME}
 $PY tools/build_envelope.py build/debug/${NAME}_loot.nbt build/debug/${NAME}_enveloped.nbt \
   --aura-radius 0 --cavern-aura-radius 0 --masks build/debug/${NAME}_envelope.npz
 $PY tools/build_terrain_pod.py build/debug/${NAME}_enveloped.nbt build/debug/${NAME}_final.nbt \
-  --envelope-masks build/debug/${NAME}_envelope.npz --masks build/debug/${NAME}_pod.npz
+  --envelope-masks build/debug/${NAME}_envelope.npz --masks build/debug/${NAME}_pod.npz \
+  --top-radius 2 --bulge 3 --max-depth 40 --curve-amount 8 --curve-angle 40 \
+  --vine-density 0.1 --vine-length 4
 cp build/debug/${NAME}_final.nbt build/data/structura/structure/${NAME}.nbt
 
 $PY tools/build_biome_tags.py
