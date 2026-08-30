@@ -10,6 +10,7 @@ BLOCK_TEXTURES = Path(__file__).resolve().parent.parent / "assets/minecraft/text
 
 GRASS_TINT = (145, 189, 89)
 FOLIAGE_TINT = (95, 158, 62)
+WATER_TINT = (63, 118, 228)
 
 STRIP_SUFFIXES = (
     "_stairs", "_slab", "_fence_gate", "_fence", "_wall_sign", "_wall",
@@ -89,8 +90,11 @@ class TextureBank:
             top, bottom = self._read(f"{base}_top"), self._read(f"{base}_bottom")
             if top and bottom:
                 return {"top": _tint(top, GRASS_TINT), "bottom": _tint(bottom, GRASS_TINT)}
-        if base in ("water", "lava"):
-            image = self._read(f"{base}_still")
+        if base == "water":
+            image = self._read("water_still")
+            return {"all": _tint(image, WATER_TINT)} if image else None
+        if base == "lava":
+            image = self._read("lava_still")
             return {"all": image} if image else None
         if base.endswith(("_log", "_stem")):
             side = self._read(base)
