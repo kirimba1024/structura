@@ -73,9 +73,6 @@ class TextureBank:
                 "side": self._read("dirt_path_side"),
                 "bottom": self._read("dirt"),
             }
-        if base.startswith("potted_"):
-            image = self._read("flower_pot")
-            return {"all": image} if image else None
         if base == "farmland":
             return {
                 "top": self._read("farmland"),

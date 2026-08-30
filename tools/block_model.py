@@ -2,7 +2,13 @@
 real elements/uv/rotation from assets/minecraft, no per-block guessing. This
 is the single source of block shape+texture-mapping for both render_hero.py
 (PyVista PNG) and export_usdz.py (USDZ) -- render only consumes its output,
-never re-derives geometry of its own for blocks this module can resolve."""
+never re-derives geometry of its own for blocks this module can resolve.
+
+An element's own (non-blockstate) "rotation" -- a per-element tilt at an
+arbitrary angle, used for cross-plants, potted plants and coral fans -- is
+ignored rather than applied: the element renders at its un-tilted from/to.
+Fine for already-thin/degenerate elements (a coral fan's near-zero-height
+wafer, a plant's thin diagonal blade), which is what this ever appears on."""
 import json
 from pathlib import Path
 
@@ -113,9 +119,6 @@ def _block_elements(name, props):
         return None
     x_deg, y_deg = entry.get("x", 0), entry.get("y", 0)
     textures = model["textures"]
-
-    if any("rotation" in element for element in model["elements"]):
-        return None
 
     result = []
     for element in model["elements"]:
