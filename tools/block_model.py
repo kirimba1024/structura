@@ -65,9 +65,12 @@ def resolve_model(name, depth=0):
 def resolve_texture(ref, textures, depth=0):
     if ref is None or depth > 10:
         return None
+    key = ref[1:] if ref.startswith("#") else ref
+    if key in textures:
+        return resolve_texture(textures[key], textures, depth + 1)
     if not ref.startswith("#"):
         return strip_ns(ref)
-    return resolve_texture(textures.get(ref[1:]), textures, depth + 1)
+    return None
 
 
 def matching_variant(variants, props):
