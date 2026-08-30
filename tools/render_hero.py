@@ -89,12 +89,12 @@ def quads_from_positions(positions, corner_offsets, uv):
 def exposed_mask(own_mask, solid, direction):
     dx, dy, dz = FACE_STEP[direction]
     shifted = np.zeros_like(solid)
-    sx = slice(max(0, -dx), solid.shape[0] - max(0, dx))
-    sy = slice(max(0, -dy), solid.shape[1] - max(0, dy))
-    sz = slice(max(0, -dz), solid.shape[2] - max(0, dz))
-    tx = slice(max(0, dx), solid.shape[0] + min(0, dx))
-    ty = slice(max(0, dy), solid.shape[1] + min(0, dy))
-    tz = slice(max(0, dz), solid.shape[2] + min(0, dz))
+    tx = slice(max(0, -dx), solid.shape[0] - max(0, dx))
+    ty = slice(max(0, -dy), solid.shape[1] - max(0, dy))
+    tz = slice(max(0, -dz), solid.shape[2] - max(0, dz))
+    sx = slice(max(0, dx), solid.shape[0] + min(0, dx))
+    sy = slice(max(0, dy), solid.shape[1] + min(0, dy))
+    sz = slice(max(0, dz), solid.shape[2] + min(0, dz))
     shifted[tx, ty, tz] = solid[sx, sy, sz]
     return own_mask & ~shifted
 
