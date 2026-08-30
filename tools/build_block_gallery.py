@@ -8,9 +8,8 @@ plain, just to confirm it resolves to something at all."""
 import argparse
 from pathlib import Path
 
-from structlib import save_structure
-
-DATA_VERSION = 3955
+from structura_structures import save_structure
+from structura_structures.version import DATA_VERSION
 
 BLOCKSTATES = Path(__file__).resolve().parent.parent / "assets/minecraft/blockstates"
 EXCLUDED = {"air", "cave_air", "void_air"}

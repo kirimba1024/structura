@@ -8,9 +8,7 @@ slice" tool from the project's own stated AI-inspection philosophy: cheap,
 compact, no voxel dump.
 
 Legend: '#' solid, '.' air, ' ' no data at all (never touched by the
-original WorldEdit selection scan), '@' the interior/exterior boundary
-computed by convert_legacy.py's classifier, shown as 'i'=interior 'o'=open
--exterior when --classify is passed.
+original WorldEdit selection scan).
 """
 import argparse
 import logging
@@ -25,8 +23,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src", help="legacy .schematic path")
     ap.add_argument("y", type=int, help="Y level (local, 0-based from the selection's bottom)")
-    ap.add_argument("--classify", action="store_true",
-                     help="also run the interior/exterior classifier and overlay i/o")
     args = ap.parse_args()
 
     level = amulet.load_level(args.src)

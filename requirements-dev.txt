@@ -1,0 +1,2 @@
+-e ./libs/structura-structures[legacy]
+-e ./libs/structura-rendering[usdz]

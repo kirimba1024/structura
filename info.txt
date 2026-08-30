@@ -1,250 +1,117 @@
-STRUCTURA — ИСТОЧНИК ИСТИНЫ ДЛЯ СЛЕДУЮЩЕГО АГЕНТА
-Сначала прочитать этот файл целиком, потом смотреть код и build/debug.
-Здесь только durable-знание (концепции, стандарты, грабли, правила работы) — НЕ текущий статус/прогресс/числа по конкретному ассету: это git log и код, не переписывать их сюда.
+STRUCTURA — DURABLE PROJECT CONTEXT
+
+Purpose: curate legacy Minecraft builds into a vanilla Java 1.21.1 worldgen
+datapack. Quality beats volume; generated geometry is precomputed, never done
+at world-generation runtime.
 
 
-== ЧТО МЫ ДЕЛАЕМ ==
+SOURCE OF TRUTH
 
-Structura — curated-пак качественно подготовленных построек для vanilla worldgen Minecraft 1.21.1.
-Главный ресурс — большая библиотека legacy .schematic, из которой вручную выбираются хорошие здания.
-Legacy-файл один раз превращается в canonical vanilla Structure NBT и дальше не участвует в runtime.
-Runtime должен использовать vanilla Structure NBT, Jigsaw, template pools, processors и loot tables.
-Сложная геометрия рассчитывается заранее Python-инструментами, а не во время генерации мира.
-Качество важнее количества: авторский облик здания нельзя разрушать автоматической обработкой.
-Production pipeline: import → inspect → подтверждённая clean → envelope/aura → terrain pod → connectors → validate → preview → approve.
+sources/   immutable raw inputs and generated connector source library
+canonical/ cleaned vanilla Structure NBT, without generated environment layers
+build/     disposable datapack/debug output; always reproducible and gitignored
+renders/   approved visual QA output
+notes/     durable decisions about one asset, mirroring its source path
+archive/   exceptional non-reproducible historical outputs
 
-
-== ИЕРАРХИЯ ПАПОК (sources / canonical / build) ==
-
-Три уровня, без лишнего: sources/ (сырьё) → canonical/ (чистый эталон) → build/ (одноразовая сборка). Каждый следующий уровень воспроизводим из предыдущего плюс tools/ — ничего не хранится дважды без причины.
-sources/ — сырьё, НИКОГДА не редактируется руками, только читается: sources/schematics-structpro/ (2900+ legacy .schematic, бывший schematics/) и sources/connectors/ (процедурно генерируемая, но тоже каноническая библиотека route-piece — build_connector_library.py пишет прямо сюда). Будущие источники — новые подпапки здесь же.
-canonical/ — чистый NBT, путь и имя 1:1 как у файла в sources/ (меняется только расширение), без envelope/aura/pod/glass dome. Это то, на что опирается остальной pipeline вместо .schematic.
-build/ — одноразовая сборка датапака (envelope+aura+terrain pod запечены поверх canonical/, sources/connectors/ скопирован рядом) — то, что реально уходит в /reload и в мир. Игнорируется Git, всегда можно стереть и пересобрать из sources/+canonical/+tools/.
-renders/ — ровно один диагностический PNG на структуру (высокое разрешение, --scale=16 по умолчанию, а не пара mini+detail — блочный nearest-neighbor не теряет и не выдумывает детали при увеличении масштаба), путь и имя 1:1 как у sources/ плюс суффикс "_projections"; без sources-аналога (коннекторы и т.п.) — в renders/_connectors/. Отслеживается Git, пока не закоммичен (тяжело растить прямо сейчас).
-notes/ — один .md на структуру, путь и имя 1:1 как у sources/ (меняется только расширение). Durable факты именно про этот конкретный ассет, которые не следуют из кода/рендера: какие среды (surface/cave/sky/underwater) ему подходят и почему, стилистические решения, что осознанно не делать. НЕ статус/прогресс — это git log, как и везде. Каждый notes/-файл самодостаточен — не ссылаться на другие ассеты по имени (лишний контекст при точечном чтении).
-archive/ — редкий случай: готовый generated NBT (envelope+pod уже запечены), для которого рецепт/флаги пересборки утрачены или сознательно заменены на новый подход, но сам результат стоит сохранить "на всякий случай". Путь 1:1 как у sources/ плюс суффикс, поясняющий что это (например _old_pod). Не пайплайн, не воспроизводимо — просто последняя копия. Отслеживается Git (не build/).
-Envelope, aura, terrain pod и glass dome — генерируемый слой поверх canonical/; их нельзя записывать обратно в canonical/ или sources/.
-canonical NBT пересобирается воспроизводимо: envelope/pod можно пересчитать с другими параметрами, не трогая canonical/.
-Пример пути одного ассета (схема, не текущий статус): sources/schematics-structpro/<путь>/<имя>.schematic → canonical/schematics-structpro/<путь>/<имя>.nbt → build/data/structura/structure/<имя>.nbt.
-Деплой в мир — два rsync: сначала sources/connectors/data/ → build/data/ (собрать коннекторы в датапак), потом build/ → datapacks/структура-мира.
-Какой именно ассет сейчас тестовый, что в нём уже почищено/собрано и что ещё нет — смотреть в build/ и git log, не держать эти факты здесь: они устаревают на каждом шаге.
+Never write envelope, terrain pod or dome geometry back into sources/ or
+canonical/. Per-asset status belongs in git history and notes, not this file.
 
 
-== ЗАЩИТНАЯ ГЕОМЕТРИЯ ==
+CODE OWNERSHIP
 
-Interior air — явный воздух комнат, который должен расчистить грунт или воду внутри здания.
-Envelope — плотная «вакуумная упаковка» по крупной форме всех solid-блоков здания.
-Envelope строится SciPy morphology, а не bounding box, convex hull или самописной геометрией.
-Ни один тип solid-блока здания не игнорируется: двери, декор, растения, стекло и выступы участвуют.
-Aura 1 — минимальный внешний clearance на 1 блок вокруг envelope.
-Aura 2 / cavern aura — основная защищённая полость, по умолчанию всегда включена.
-Радиус cavern aura адаптивный, мягко зависит от размера здания и ограничен разумным диапазоном.
-Aura не должна уходить ниже уровня основания и отрывать terrain pod от здания.
-Protected air = interior air + выбранные уровни aura.
-Геометрическую истину дают voxel-маски и проверки, а не картинка и не мнение AI.
+libs/structura-structures
+  Validated Structure NBT, legacy conversion, analysis, SciPy voxel geometry,
+  envelope/pod/pad, loot, connectors and worldgen JSON. Minecraft target
+  constants live in structura_structures.version.
 
+libs/structura-rendering
+  Blockstate/model resolution, texture lookup, diagnostic projections, PyVista
+  hero rendering and USDZ. It does not redistribute client assets; external
+  users set STRUCTURA_MINECRAFT_ASSETS.
 
-== TERRAIN POD / ЛЕТАЮЩИЙ ОСТРОВ ==
+tools/
+  Project-only utilities. Reusable commands run directly from library modules;
+  do not add compatibility wrappers for old tool paths.
 
-Terrain pod — художественное естественное основание из grass/dirt/stone под зданием.
-Верх pod повторяет нижний footprint здания, но округляется и немного расширяется.
-Ниже pod сначала слегка расширяется, затем сужается в вытянутую каплю реального terrain.
-Он позволяет одному asset выглядеть нормально на земле, склоне, в воздухе и при частичном погружении.
-Pod строится от footprint/envelope, а не от прямоугольного bounding box.
-Используются SciPy distance transform/morphology и PCHIP-профиль радиуса.
-Vanilla terrain_adaptation обычно отключается, чтобы не получать квадратную beard-платформу.
-sources/.../Floating/ — отдельная категория: автор уже включил собственную летающую базу (скала/остров) в схематик, terrain_pod ей не нужен и не строится вообще (envelope+aura прямо в структуру, без pod-шага).
-Такой ассет спавнится только высоко в небе: без project_start_to_heightmap, фиксированный большой absolute Y (например 170), с запасом под собственную высоту здания и потолком мира 320 — так гарантированно не пересечётся с горой/землёй/водой/пещерой.
-Биомы для такого ассета не сужаем — раз он не касается земли, ему подходит и суша, и океан: тег structura:sky_anywhere (объединяет surface_land + ocean через вложенные теги).
-Per-asset исключение из этого дефолта (если конкретному Floating-ассету всё же нужен pod) — фиксировать в notes/<путь>.md, не здесь.
+pipelines/
+  Asset recipes. _env.sh owns environment setup. build_all.sh is the only
+  deployment entrypoint: it cleans build/, creates shared pack inputs, builds
+  approved assets and rsyncs with --delete so rejected output cannot survive.
+
+Do not split the libraries again until a stable public API requires it.
 
 
-== ПОДВОДНЫЙ ПРОФИЛЬ ==
+CORE INVARIANTS
 
-Подводный режим опционально добавляет aura 3: крупный защищённый воздушный пузырь вокруг здания.
-Поверх aura 3 ставится стеклянная оболочка; внутри неё остаётся явный защищённый воздух.
-Стеклянного пола нет: пузырь герметично садится на земляную платформу.
-Default dome shape = fitted: компактный rounded superellipsoid, плотно подогнанный к зданию.
-Дополнительные формы sphere и hemisphere сохранены как экспериментальные опции.
-Default dome fit = envelope: купол подтянут к envelope и explicit source air.
-Dome fit = cavern создаёт более крупный пузырь вокруг полной aura 2.
-Толщина стекла выбирается 1 или 2 блока.
-Подводная дорога — герметичная стеклянная труба с воздухом, шлюзом и безопасной заглушкой.
-Подводный connector должен прорезать контролируемое отверстие в куполе и не оставлять утечку.
-Некоторые подводные schematic уже содержат авторский купол/оболочку — по каждому случаю решаем: оставить авторскую геометрию или заменить на стандартный bubble+glass.
-Некоторые подводные schematic содержат реальную minecraft:water внутри выделения (сняты прямо под водой).
-Такую воду нужно превращать в explicit air ДО расчёта interior air и ДО построения bubble aura, иначе она не распознаётся как air и мешает герметичной посадке.
-Очистка воды — отдельный preprocessing-шаг для подводного профиля, выполняется до envelope, как и удаление disconnected-мусора.
+- Missing Structure-NBT block means untouched destination terrain.
+- Explicit air carves rooms, clearances and underwater air gaps.
+- Generated additions may replace explicit source air, never source solids.
+- Every emitted block must be within size and reference a valid palette entry.
+- Interior air, envelope, aura and terrain masks are geometric truth; renders
+  are visual QA only.
+- Double glass domes require explicit-air interlayer space and a foundation
+  supporting the outer shell.
+- Jigsaw route ports are aligned, rigid, on the piece boundary, with a 5x5
+  frame, 3x3 clearance and floor y=0. See docs/connectors.md.
+- worldgen jigsaw size must be >=1; size=0 hangs Minecraft 1.21.1 generation.
+- Rotation and mirror validation are mandatory before approving an asset.
 
 
-== УНИВЕРСАЛЬНЫЕ JIGSAW-КОННЕКТОРЫ ==
+DEFAULT PIPELINE
 
-Стандарт описан в docs/connectors.md.
-Генератор библиотеки: tools/build_connector_library.py.
-Единый ID порта: structura:route_port.
-Физический интерфейс: рамка 5×5, свободный проход 3×3, пол y=0, Jigsaw по центру на y=1.
-Все порты используют joint=aligned и rigid projection.
-Геометрия стыка одинакова для surface, cave, sky и underwater.
-Для каждого профиля уже генерируются adapter, straight и cap.
-Surface — открытая дорожка/пристань.
-Cave — освещённый закрытый каменный тоннель.
-Sky — открытый мост между terrain-pod островами с ограждением.
-Underwater — герметичная стеклянная труба с медной рамой и воздухом.
-Незавершённая ветвь обязана получать профильную безопасную заглушку.
-Повороты, развилки, подъёмы и спуски ещё НЕ сделаны: это следующая библиотека route pieces.
+import -> analyze -> reviewed cleanup -> loot -> envelope/aura -> terrain pod
+or dome pad -> connectors -> NBT/worldgen validation -> projections/hero ->
+human approval -> clean build/deploy
+
+Commands:
+
+  .venv/bin/pip install -r requirements-dev.txt
+  bash pipelines/build_all.sh
+  bash pipelines/build_all.sh <MinecraftWorldName>
+
+Asset-specific pipelines are preview/build recipes and do not deploy directly.
 
 
-== КАК ПОДКЛЮЧАТЬ КОНКРЕТНОЕ ЗДАНИЕ ==
+GEOMETRY
 
-У здания может быть до четырёх кандидатов портов: north, south, west, east относительно основания.
-Не нужно активировать все четыре: обычный дом чаще имеет 1 порт, важное здание может иметь 2–4.
-Сначала определяется настоящая внешняя дверь и её направление.
-От двери строится короткий удобный проход/крыльцо до внешней границы итогового piece.
-Jigsaw нельзя оставлять глубоко у двери внутри большого aura/pod bounding box.
-Порт ставится на внешней границе итогового NBT, иначе route-piece пересечёт bounds родителя и может быть отвергнута Jigsaw collision.
-Для подводного дома внешний порт находится на границе стеклянного купола.
-Для пещерного дома внешний порт находится на границе cavern cavity.
-Для sky/surface внешний порт находится на краю terrain pod.
-Домовой переход должен адаптировать реальную дверь к стандартному проходу 3×3.
-Автоматическое внедрение таких портов в DaveGR ещё НЕ сделано.
+Envelope uses SciPy morphology over all solid blocks. Protected air comprises
+interior air plus selected aura volumes. Aura never extends below the building
+base. Terrain pod follows the envelope footprint and uses deterministic patch
+noise. Floating-category assets normally keep their authored island and skip a
+generated pod. Underwater variants use a fitted glass dome and a full dome
+foundation; source water must be cleaned before envelope calculation.
 
 
-== ЧЕТЫРЕ СРЕДЫ ДЕРЕВНИ ==
+CURATION
 
-Surface: terrain-following dirt_path/дорога, дом rigid, старт проецируется к поверхности.
-Cave: освещённые тоннели, cavern aura создаёт полость, старт задаётся на подземной высоте.
-Sky: мосты между парящими terrain-pod островами, без heightmap projection, заданная высота в воздухе.
-Underwater: герметичные стеклянные трубы между куполами, отдельный ocean-floor профиль.
-Одна и та же логика сети использует разные тематические template pools.
-Jigsaw наращивает сеть от коннектора и не прокладывает идеальный путь между двумя заранее выбранными домами.
-Разумная схема деревни: центральный hub/магистраль → ветви → терминальные дома.
+Component analysis uses 26-connectivity so diagonal architectural joints are
+not classified as debris. Never automatically keep only the largest component
+for the whole archive: detached decoration can be intentional. Material and
+terrain heuristics are prefilters, not artistic decisions.
 
 
-== ОЧИСТКА И МУСОР ==
+DEPENDENCIES
 
-Connected components сначала анализируются, а не автоматически удаляются.
-Отдельный компонент может быть декором, деревом, мостом или частью ансамбля.
-Нельзя глобально включать keep-largest-component для тысяч построек без подтверждения.
-Подтверждённый мусор удаляется отдельным ручным шагом tools/largest_component.py.
-Очистка выполняется строго ДО envelope и terrain pod.
-После очистки нужно проверить component count, block names/positions и новый рендер.
+Python, NumPy, SciPy, amulet-nbt and amulet-core form the structure stack.
+Pillow and PyVista form the PNG stack; usd-core is optional for USDZ. Work via
+.venv/bin/python. Amulet sandbox runs use
+AMULET_LEVEL_CACHE_DIR=/private/tmp/structura-amulet-cache.
 
 
-== ЗАГРЯЗНЁННЫЙ ГРУНТ ВНУТРИ ГЛАВНОГО КОМПОНЕНТА (открытый вопрос) ==
+OPEN PRODUCT WORK
 
-Некоторые legacy schematic могут содержать грунт/камень, случайно захваченный WorldEdit-выделением художника.
-Такой грунт физически связан с основным зданием (один component с архитектурой), поэтому largest_component.py его не ловит.
-Пока не известно, насколько часто это встречается в библиотеке — нужна отдельная проверка, а не предположение.
-Нужен отдельный детектор terrain-like материалов у подошвы/границ schematic, который только помечает кандидатов.
-Решение по каждому кандидату принимает человек, как и с любым другим мусором в проекте.
-
-
-== ВОЗДУХ, ДВЕРИ И УТЕЧКИ ==
-
-Внешний padding-air legacy schematic не пишется в NBT, иначе структура вырезает мир огромным кубом.
-Внутренний воздух комнат пишется явно, иначе грунт/вода останутся внутри здания.
-Interior air определяется morphology closing + binary_fill_holes.
-Наивный flood fill протекает через окна и двери и здесь не подходит.
-binary_closing около границ обязан использовать border_value=1, иначе erosion съедает стены на краю массива.
-Door clearance форсируется с обеих сторон двери минимум на 2 блока высоты.
-Двери и любые другие solid-блоки нельзя исключать из envelope.
-Leak-check должен быть автоматическим и выполняться после любой смены геометрии.
+- Route library still lacks corners, junctions and vertical transitions.
+- House-port placement remains per-door and must be collision-validated.
+- Archive-scale import/inspection is intentionally deferred until the complete
+  house -> route -> village path is verified.
+- Native viewer and richer palette/loot authoring remain future work.
 
 
-== РАНДОМИЗАЦИЯ И LOOT: РЕШЁННОЕ НАПРАВЛЕНИЕ ==
+WORKING RULES
 
-Рандомизация должна сохранять силуэт, композицию и семейства blockstate.
-Несколько palettes внутри Structure NBT подходят для цельной замены материалов всего дома.
-Processors подходят только для редкого aging: cracked/mossy и похожих безопасных замен.
-Серьёзные изменения геометрии хранятся отдельными NBT-вариантами с одинаковыми bounds и connectors.
-Нельзя независимо рандомизировать крышу, основные брёвна, двери и окна так, чтобы стиль распадался.
-В текущем DaveGR source нет контейнеров и loot anchors.
-Планируемые loot IDs: structura:chests/village_house/common и structura:chests/village_house/rare.
-Контейнер хранит LootTable, а не фиксированный Items-инвентарь.
-Сторонние моды/datapacks расширяют лут через публичные item tags с replace=false.
-Fabric при необходимости может добавлять loot pools через LootTableEvents.MODIFY.
-NeoForge при необходимости может использовать Global Loot Modifiers/add_table.
-
-
-== ОСНОВНЫЕ ИНСТРУМЕНТЫ ==
-
-tools/convert_legacy.py — legacy schematic → vanilla Structure NBT, explicit interior air и door clearance.
-tools/largest_component.py — отдельная ручная очистка подтверждённого disconnected-мусора.
-tools/analyze.py — размеры, palette, connected components, density, debris и другие метрики.
-tools/build_envelope.py — envelope, aura 1, cavern aura 2, bubble aura 3 и glass dome.
-tools/build_terrain_pod.py — органический terrain pod: bump+taper radius profile, боковой изгиб хвоста с подкруткой кончика (--curve-amount/--curve-angle/--curve-twist), свисающие на нависаниях cave_vines-цепочки + одиночные glow_lichen-акценты (--vine-density/--vine-length; только для летающего/открытого-снизу профиля — для наземного пода низ либо закопан, либо это не тот силуэт, свисающие лианы там не нужны), редкие декоративные minecraft:torch на верхней площадке пода (--torch-density/--torch-max-distance/--torch-rim-depth, вес падает с расстоянием до footprint здания), пятнистые камень/мох вместо шума по вокселю (без cobblestone — слишком рукотворный для естественного грунта), --roundness для мягкого смягчения углов (по умолчанию 0 — «лампово криво» смотрится органичнее идеального круга, малое ненулевое значение просто скругляет углы квадрата). Авторский грунт под зданием (base_y) сканируется и его палитра (grass_block/dirt/gravel и т.п., без cobblestone) переиспользуется для видимой поверхности пода вместо жёстких --grass/--dirt/--stone; если авторского грунта нет (пол/платформа), используются CLI-дефолты.
-Свисающие "лианы" — minecraft:vine с повторяющимся [up=true] по всей цепочке невалиден: только самый верхний блок реально держится за твёрдый блок сверху, у всех остальных сверху висит другой vine (не solid) — они отваливаются, остаётся один плоский "прилипший" блок вместо свисающей нити. Правильный ванильный механизм для свободно висящей (без стены) цепочки — minecraft:cave_vines_plant (тело) + minecraft:cave_vines (кончик, последний сегмент, [berries=false]), тот же принцип, что kelp/twisting_vines/weeping_vines: только один конец нуждается в опоре, вся цепочка ниже держится сама по себе. weeping_vines механически подходит так же, но красная (Нижний мир) — не тот биом/тема; cave_vines зелёная и корректно тематическая. glow_lichen остаётся одиночным акцентом (не цепочкой) — это его штатное использование.
---torch-rim-depth ограничивает высоту, на которой могут стоять факелы, слоями от самого верха пода (по умолчанию 1 — практически только верхняя площадка на уровне дверей). Это принципиально для наземного/склонового пода: под предназначен встраиваться в реальный рельеф, и всё ниже верхней площадки концептуально уже "будущая земля" — факел там либо будет замурован, либо будет торчать нелепо на боку склона. Для sky-варианта (весь под открыт, ничего не встраивается) можно и нужно ослаблять (rim-depth 4+), там же уместны и --vine-density лианы.
-pipelines/<asset>.sh — один воспроизводимый shell-скрипт на ассет, повторяющий все вызовы tools/ от исходника до worldgen-регистрации и рендеров; опционально деплоит build/data в датапак указанного мира ($1).
-tools/render_projections.py — TOP/BOTTOM/NORTH/SOUTH/WEST/EAST diagnostic PNG, один файл, высокое разрешение (--scale, по умолчанию 16 px/блок).
-Канонический рендер структуры кладётся в renders/<тот же относительный путь и имя, что у .schematic>_projections.png — путь/имя совпадают с исходником 1:1, кроме расширения.
-renders/ — постоянный каталог по смыслу (как sources/), но пока в .gitignore (не закоммичен, тяжело растить сразу).
-tools/check_doors.py — диагностика дверей.
-tools/check_leaks.py — проверка протечек.
-tools/structlib.py — чтение/запись Structure NBT с сохранением properties, block NBT и entities.
-tools/voxel.py — тонкий слой над SciPy morphology и distance transform.
-tools/make_jigsaw_test_pieces.py — старый Jigsaw proof-of-concept, не production connector library.
-tools/make_house_pool.py — обернуть готовый NBT в одноэлементный template_pool для теста через /place.
-tools/build_worldgen_structure.py — настоящий worldgen/structure + structure_set для генерации в реальном мире (не /place-тест).
-tools/build_biome_tags.py — тег structura:surface_land (широкий список сухопутных биомов) для biomes без искусственного сужения.
-tools/add_chest_loot.py / tools/add_default_loot.py / tools/build_loot_tables.py — эвристические сундуки и общая indirection loot table.
-tools/build_processor_list.py — cosmetic aging processor list.
-tools/build_stone_pad.py — тонкая каменная подошва под envelope для подземного/glass-dome размещения.
-tools/debug_interior_air.py — рендер envelope/interior_air сплошным блоком для визуальной проверки протечек в игре.
-tools/render_hero.py — perspective PNG через pyvista; geometry/текстуры сама не угадывает, берёт из tools/block_model.py + tools/entity_shapes.py (см. ниже). Реальные текстуры — tools/mc_textures.py, assets/minecraft/textures/block/ (извлечены из versions/1.21.1/1.21.1.jar игрока). glass (не pane) намеренно не текстурится (плоский RGBA лучше мозаики окон на купол); occluder (не любой solid) решает какие грани резать — тонкие блоки (факел, крест, забор) не скрывают соседей. *_hero.png, вариант — *_<variant>_hero.png.
-tools/build_block_gallery.py + sources/block_gallery/ + pipelines/block_gallery.sh — сетка блоков (кубы/слэбы/ступени/кресты/факелы/заборы/панели), каждый повторён по высоте, для визуальной проверки render_hero.py без охоты по реальным домам; собирается тем же пайплайном, что и обычные ассеты, можно /place в игре.
-tools/export_schematic.py — конвертер vanilla Structure NBT → Sponge Schematic v2 (.schem), чтобы облетать структуру в Amulet Map Editor (у amulet-core нет reader'а под наш NBT-формат, только schem/construction/mcstructure).
-
-
-== ТЕХСТЕК И ПРАВИЛА РАЗРАБОТКИ ==
-
-Python + NumPy + SciPy ndimage — основной стек геометрии.
-amulet/amulet-nbt используются для legacy import и NBT.
-Pillow используется только для быстрых диагностических проекций.
-pyvista (VTK) используется только для perspective hero-рендера (render_hero.py) — не для геометрии.
-Не писать собственную computational geometry, если зрелая библиотека уже решает задачу.
-Код должен быть коротким, читаемым и без длинных комментариев ради экономии AI-контекста.
-AI получает компактные метрики и semantic report, а не миллионы voxel-координат.
-Человек остаётся финальным художественным судьёй результата.
-Изображения нужны для художественного QA, но не являются источником геометрической истины.
-build/ содержит воспроизводимые output/debug-файлы и игнорируется Git.
-Работать через .venv/bin/python.
-Для Amulet в sandbox задавать AMULET_LEVEL_CACHE_DIR=/private/tmp/structura-amulet-cache.
-
-
-== ВАЖНЫЕ VANILLA-ОГРАНИЧЕНИЯ ==
-
-Jigsaw collision учитывает bounds/VoxelShape целого piece, поэтому connector обязан быть на внешней границе.
-project_start_to_heightmap складывает start_height с поверхностью; start_height не становится абсолютным Y.
-WORLD_SURFACE_WG является ранним приближённым heightmap и может отличаться от финального terrain.
-terrain_adaptation по колонкам создаёт ступени на склонах; это ограничение vanilla, а не наш баг.
-Разные structure_set не обязаны предотвращать взаимные пересечения.
-/reload не перечитывает новые worldgen registries в уже открытом мире; нужен перезаход или новый мир.
-Rotation и mirror каждого production asset обязательны для валидации.
-worldgen/structure с "size": 0 (без ветвления) вешает /locate и генерацию намертво на 1.21.1, даже для одного некустового куска без единого jigsaw-блока внутри — подтверждено бисекцией; держать size >= 1 (используем 6) всегда, даже когда ветвиться некуда.
-Датапак без pack.mcmeta в корне молча игнорируется ("Found non-pack entry ... ignoring") — деплоить его всегда вместе с data/, отдельно проверять после пересоздания мира (новый мир не наследует датапак от старого с тем же именем сохранения).
-biomes в worldgen/structure с тегом — строка "#namespace:tag", а не элемент JSON-массива; так же нельзя смешивать тег с обычным списком биомов.
-
-
-== КРУПНЫЕ ОТКРЫТЫЕ НАПРАВЛЕНИЯ (не статус, не порядок — что вообще ещё не построено) ==
-
-Route pieces: пока есть только straight/adapter/cap; поворотов, развилок, подъёмов/спусков нет — без них сеть дорог не может обходить препятствия или соединять разную высоту.
-tools/add_house_port.py связывает дверь конкретного дома со стандартным route-port (коридор + Jigsaw на границе NBT), но пока вручную, по одной двери за раз, и только для west/east/north/south по одной оси — не для произвольной формы здания.
-Массовая обработка библиотеки (.schematic → canonical для тысяч ассетов, детектор захваченного грунта, чистка воды в подводных исходниках) — отдельный трек, не начинать его, пока схема "один дом → route-port → мини-деревня" не подтверждена целиком.
-Palettes/aging processors/loot anchors, массовый inspect/meta pipeline и native Viewer — нужны, но кода под них пока нет вообще.
-Настоящая двойная стенка купола (два отдельных стеклянных слоя с воздушным зазором между ними, не просто --glass-thickness 2 — тот даёт просто более толстое сплошное стекло) — не сделано, идея зафиксирована, не начинать без запроса.
-Не-bubble обтяжка постройки (например прямо по форме aura 2/cavern, --dome-fit cavern уже даёт бОльший пузырь вокруг всей cavern aura, но это всё ещё bubble-superellipsoid, не альтернативная форма) — тоже не сделано, тоже зафиксировано, не начинать без запроса.
-tools/block_model.py — резолвер blockstate→model→parent (assets/minecraft) в реальные elements (uv/cullface/поворот), общий источник геометрии для render_hero.py и export_usdz.py (второй просто импортирует build_textured_meshes — один путь, не два). Покрывает большинство ванильных блоков автоматически: полные/направленные кубы, слэбы, ступени (включая inner/outer углы), двери/люки (тонкая панель, не куб), горшки, коралловые fan-ы и т.п. Multipart-блоки резолвер не трогает (neighbor-connectivity — заборы/панели/стены/решётки остаются на ручной geometry); element-level "rotation" (декоративный не-90° наклон — кресты, коралл) игнорируется, элемент рисуется без наклона. `post_texture()` там же — настоящая текстура заборов/панелей/стен/решёток из их `*_post.json`, не угадывание по имени. block_elements() не бросает исключения — сбой резолва = None = откат на TextureBank.resolve()-эвристику, один плохой блок не валит весь рендер. tools/entity_shapes.py — ручные боксы для block-entity-рендер блоков (сундук/кровать/баннер/таблички/decorated_pot/chiseled_bookshelf), у них в vanilla вообще нет model-geometry. tools/data/full_cube_blocks.json (build_full_cube_list.py) — отдельно, occluder-классификация, перегенерировать при смене jar/версии.
-USDZ: glass/потерянные блоки экспортируются (flat-fallback через mask_surface/add_flat_mesh), pane/fence/wall/bars UV исправлен. "Молочный" вид — подтверждённая причина: RealityKit-освещение реагирует на specular UsdPreviewSurface, настоящий фикс требует proprietary realitykit:unlit_surface ShaderGraph-узла (не обычный UsdPreviewSurface); попытка через diffuseColor=0+emissiveColor сломала прозрачность, откачено. Не начинать без запроса.
-План на будущее (не начинать без запроса): выделить инструменты structura в 2 библиотеки, structura подключает их как зависимость. Либа A "структуры": structlib.py + build_envelope.py + build_terrain_pod.py + build_stone_pad.py + voxel.py (вход/выход — NBT), плюс подмодуль worldgen-регистрации (build_worldgen_structure.py, build_biome_tags.py, build_processor_list.py, make_house_pool.py — не своя 3-я либа, зависит только от чтения NBT). Либа B "рендеринг": block_model.py + entity_shapes.py + mc_textures.py + render_hero.py + export_usdz.py (вход NBT+ассеты жанра, выход PNG/USDZ). build_block_gallery.py/build_variant_collage.py/pipelines/*.sh остаются в structura (не библиотечный код, это процесс сборки). Пока всё в одном репозитории.
-
-Актуальный прогресс по каждому пункту — в git log, не здесь.
-
-
-== КАК РАБОТАТЬ С ПОЛЬЗОВАТЕЛЕМ ==
-
-Минимизировать ручное тестирование через Minecraft GUI; максимально автоматизировать проверки и рендеры.
-Предпочитать библиотечные решения и проверять niche Minecraft-факты по первичным источникам.
-Отвечать кратко, прямо и честно; не скрывать ошибки и не выдавать предположения за проверенные факты.
-Не задавать лишние вопросы, если безопасный следующий шаг понятен из этого файла и текущего кода.
-Не удалять архитектуру автоматически: сомнительное помечать, подтверждённое чистить отдельно.
+Prefer mature libraries over custom geometry. Keep reusable logic in one of the
+two packages, not tools/. Give AI compact semantic reports, not voxel dumps.
+Do not delete questionable architecture automatically. Minimize Minecraft GUI
+work through deterministic validators and renders. When code, notes and this
+file disagree, fix the stale text in the same change.

@@ -54,8 +54,8 @@ def main():
     for label, suffix in VARIANTS:
         proj = base.parent / f"{base.name}{suffix}_projections.png"
         hero = base.parent / f"{base.name}{suffix}_hero.png"
-        if proj.exists() and hero.exists():
-            rows.append((label, proj, hero))
+        if proj.exists():
+            rows.append((label, proj, hero if hero.exists() else None))
 
     if not rows:
         raise SystemExit(f"no variant renders found for {base}")
@@ -66,8 +66,8 @@ def main():
     for label, proj_path, hero_path in rows:
         proj_img = Image.open(proj_path).convert("RGB")
         row_height = proj_img.height
-        hero_img = scaled_to_height(hero_path, row_height)
-        row_width = proj_img.width + GAP + hero_img.width
+        hero_img = scaled_to_height(hero_path, row_height) if hero_path else None
+        row_width = proj_img.width + (GAP + hero_img.width if hero_img else 0)
         width = max(width, row_width)
         label_height = max(label_height, round(row_height * LABEL_SCALE))
         images.append((label, proj_img, hero_img, row_height))
@@ -88,7 +88,8 @@ def main():
         )
         y += label_height
         canvas.paste(proj_img, (0, y))
-        canvas.paste(hero_img, (proj_img.width + GAP, y))
+        if hero_img:
+            canvas.paste(hero_img, (proj_img.width + GAP, y))
         y += row_height + GAP
 
     canvas.save(args.output)

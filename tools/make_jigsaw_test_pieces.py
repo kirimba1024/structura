@@ -11,7 +11,7 @@ corridor    -- 3x3x5 tunnel, one jigsaw connector on its -Z (north) wall
 """
 from amulet_nbt import CompoundTag, ListTag, IntTag, StringTag, NamedTag
 
-DATA_VERSION = 3955
+from structura_structures.version import DATA_VERSION
 
 
 def box(size_x, size_y, size_z, wall="minecraft:cobblestone",

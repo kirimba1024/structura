@@ -23,7 +23,7 @@
 Сборка:
 
 ```bash
-python tools/build_connector_library.py
+.venv/bin/python -m structura_structures.connectors
 ```
 
 Домовой Jigsaw выбирает один из пулов `structura:connectors/<profile>`. Выход адаптера продолжает цепь через `structura:routes/<profile>`.
