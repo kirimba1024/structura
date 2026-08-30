@@ -43,7 +43,8 @@ GLASS_DOME = (116, 220, 240)
 
 
 def family(name):
-    if any(part in name for part in ("grass", "leaves", "flower", "sapling", "vine", "fern")):
+    plant_parts = ("grass", "leaves", "flower", "sapling", "vine", "fern", "lichen")
+    if any(part in name for part in plant_parts):
         return "plant" if "grass_block" not in name else "grass"
     if any(part in name for part in ("dirt", "mud", "podzol", "mycelium")):
         return "dirt"

@@ -100,7 +100,7 @@ def build_pod(
     return pod
 
 
-def pod_torch_blocks(pod, house_footprint, density, max_distance=6, rim_depth=3, bucket=3):
+def pod_torch_blocks(pod, house_footprint, density, max_distance=6, rim_depth=1, bucket=3):
     if density <= 0:
         return
     top_y = pod.shape[1] - 1
@@ -216,7 +216,10 @@ def vine_blocks(pod, density, max_length, center=None, lean_angle=None, lean_boo
             segments.append(py)
         for i, py in enumerate(segments):
             tip = i == len(segments) - 1
-            material = "minecraft:weeping_vines" if tip else "minecraft:weeping_vines_plant"
+            material = (
+                "minecraft:cave_vines[berries=false]" if tip
+                else "minecraft:cave_vines_plant[berries=false]"
+            )
             yield (int(x), int(py), int(z)), material
 
 
@@ -241,6 +244,7 @@ def main():
     parser.add_argument("--vine-length", type=int, default=3)
     parser.add_argument("--torch-density", type=float, default=0.0)
     parser.add_argument("--torch-max-distance", type=float, default=6.0)
+    parser.add_argument("--torch-rim-depth", type=int, default=1)
     parser.add_argument("--grass", default="minecraft:grass_block")
     parser.add_argument("--dirt", default="minecraft:dirt")
     parser.add_argument("--stone", default="minecraft:stone")
@@ -307,7 +311,10 @@ def main():
                 pod, args.vine_density, args.vine_length,
                 pod_center, args.curve_angle,
             ),
-            pod_torch_blocks(pod, raw_footprint, args.torch_density, args.torch_max_distance),
+            pod_torch_blocks(
+                pod, raw_footprint, args.torch_density, args.torch_max_distance,
+                args.torch_rim_depth,
+            ),
         ),
     )
 

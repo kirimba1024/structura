@@ -14,7 +14,7 @@ $PY tools/build_terrain_pod.py build/debug/${VARIANT}_enveloped.nbt build/debug/
   --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pod.npz \
   --top-radius 2 --bulge 1.8 --max-depth 13 --curve-amount 11 --curve-angle 25 \
   --curve-twist 65 --rounding 2.2 --roundness 0.12 --vine-density 0.12 --vine-length 4 \
-  --torch-density 0.08
+  --torch-density 0.08 --torch-rim-depth 4
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
 
 $PY tools/build_biome_tags.py
