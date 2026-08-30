@@ -169,4 +169,7 @@ FACE_UV_PLANE = {
 
 def default_uv(direction, lo, hi):
     a, b = FACE_UV_PLANE[direction]
-    return lo[a], lo[b], hi[a], hi[b]
+    lo_b, hi_b = lo[b], hi[b]
+    if b == 1:
+        lo_b, hi_b = 16 - hi[b], 16 - lo[b]
+    return lo[a], lo_b, hi[a], hi_b
