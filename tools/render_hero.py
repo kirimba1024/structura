@@ -393,8 +393,9 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             else:
                 key = next(iter(face_ids))
             uv = uv_for_rect(rects[face_ids[key]])
-            for plane in CROSS_PLANES:
-                append(positions, plane, uv)
+            reverse_uv = uv[[0, 3, 2, 1]]
+            for i, plane in enumerate(CROSS_PLANES):
+                append(positions, plane, reverse_uv if i % 2 else uv)
         elif is_fence(name) or is_pane(name) or is_wall(name):
             key = next(iter(face_ids))
             rect = rects[face_ids[key]]
