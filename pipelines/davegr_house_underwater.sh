@@ -9,7 +9,7 @@ VARIANT=${NAME}_underwater
 $PY tools/add_chest_loot.py "$SRC" build/debug/${NAME}_chests.nbt
 $PY tools/add_default_loot.py build/debug/${NAME}_chests.nbt build/debug/${NAME}_loot.nbt
 $PY tools/build_envelope.py build/debug/${NAME}_loot.nbt build/debug/${VARIANT}_enveloped.nbt \
-  --aura-radius 0 --cavern-aura-radius 0 --glass-dome --masks build/debug/${VARIANT}_envelope.npz
+  --aura-radius 0 --cavern-aura-radius 0 --glass-dome --glass-layers 2 --glass-gap 1 --masks build/debug/${VARIANT}_envelope.npz
 $PY tools/build_stone_pad.py build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_final.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --footprint dome \
   --masks build/debug/${VARIANT}_pad.npz

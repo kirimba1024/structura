@@ -86,6 +86,8 @@ def main():
     parser.add_argument("--glass-dome", action="store_true")
     parser.add_argument("--glass-block", default="minecraft:glass")
     parser.add_argument("--glass-thickness", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--glass-layers", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--glass-gap", type=int, default=1)
     parser.add_argument(
         "--dome-shape",
         choices=("fitted", "sphere", "hemisphere"),
@@ -142,8 +144,12 @@ def main():
         bubble_target = envelope | explicit_air
         if args.dome_fit == "cavern":
             bubble_target |= aura | cavern_aura
+        shell_extent = (
+            args.glass_thickness if args.glass_layers == 1
+            else args.glass_thickness * 2 + args.glass_gap
+        )
         bubble_padding, bubble_center, bubble_radii, bubble_power = bubble_geometry(
-            bubble_target, base_y, args.dome_shape, args.glass_thickness,
+            bubble_target, base_y, args.dome_shape, shell_extent,
         )
         solid, explicit_air, envelope, surface, interior_air, aura, cavern_aura = (
             np.pad(mask, bubble_padding)
@@ -168,9 +174,18 @@ def main():
         aura &= bubble_volume
         cavern_aura &= bubble_volume
         bubble_aura = bubble_volume & ~(envelope | aura | cavern_aura)
-        glass_dome = (
-            dilation(bubble_volume, float(args.glass_thickness)) & ~bubble_volume
-        )
+        if args.glass_layers == 2:
+            inner = dilation(bubble_volume, float(args.glass_thickness)) & ~bubble_volume
+            outer_start = args.glass_thickness + args.glass_gap
+            outer = (
+                dilation(bubble_volume, float(outer_start + args.glass_thickness))
+                & ~dilation(bubble_volume, float(outer_start))
+            )
+            glass_dome = inner | outer
+        else:
+            glass_dome = (
+                dilation(bubble_volume, float(args.glass_thickness)) & ~bubble_volume
+            )
         glass_dome[:, :base_y, :] = False
         shift_x = margin + bubble_padding[0][0]
         shift_z = margin + bubble_padding[2][0]
