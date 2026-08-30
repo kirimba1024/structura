@@ -11,8 +11,8 @@ from PIL import Image
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdUtils
 
 from mc_textures import TextureBank
-from render_hero import CUBE_FACES, box_corners, build_textured_meshes, flat_rgba, shift_toward
-from structlib import AIR_NAMES, Structure
+from render_hero import CUBE_FACES, box_corners, build_textured_meshes, flat_rgba, shift_toward, voxel_state
+from structlib import Structure
 
 AURA_LAYERS = [
     ("Envelope", "envelope", (0.75, 0.3, 0.9), 0.12),
@@ -32,10 +32,11 @@ def build_flat_material(stage, root, name, color, opacity):
     return material
 
 
-def mask_surface(mask):
+def mask_surface(mask, occluder=None):
+    occluder = mask if occluder is None else occluder
     points, faces = [], []
     for direction in CUBE_FACES:
-        exposed = mask & ~shift_toward(mask, direction)
+        exposed = mask & ~shift_toward(occluder, direction)
         positions = np.argwhere(exposed).astype(np.float32)
         if len(positions) == 0:
             continue
@@ -148,25 +149,10 @@ def main():
     args = parser.parse_args()
 
     src = Structure(args.src)
-    sx, sy, sz = src.size
-    state = np.full((sx, sy, sz), -1, dtype=np.int32)
-    for pos, index in src.present.items():
-        if src.palette[index] not in AIR_NAMES:
-            state[pos] = index
-    solid = state >= 0
-
-    index_names, index_props = {}, {}
-    for index in np.unique(state[solid]):
-        index = int(index)
-        index_names[index] = src.palette[index]
-        raw = src.palette_raw[index]
-        index_props[index] = (
-            {str(k): str(v) for k, v in raw["Properties"].items()}
-            if "Properties" in raw else {}
-        )
+    state, solid, index_names, index_props = voxel_state(src)
 
     bank = TextureBank()
-    meshes, flat_entities, textured_indices = build_textured_meshes(
+    meshes, flat_entities, textured_indices, occluder = build_textured_meshes(
         src, solid, state, index_names, index_props, bank,
     )
     if not meshes and not flat_entities:
@@ -207,11 +193,17 @@ def main():
             )
             add_flat_mesh(stage, root, f"Entity{i}", points.tolist(), quads, entity_material, center)
 
+        flat_solid = np.zeros_like(solid)
+        for index in index_names:
+            if index not in textured_indices:
+                flat_solid |= state == index
+        flat_occluder = occluder | flat_solid
+
         for index, name in index_names.items():
             if index in textured_indices:
                 continue
             mask = state == index
-            points, faces = mask_surface(mask)
+            points, faces = mask_surface(mask, flat_occluder)
             if not points:
                 continue
             r, g, b, a = flat_rgba(name)

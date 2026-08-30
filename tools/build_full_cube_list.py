@@ -3,9 +3,11 @@
 cube (occupies [0,0,0]-[16,16,16] with all 6 faces defined) by resolving
 its actual blockstate -> model -> parent chain from the game's own
 files -- not a name/substring guess. Writes tools/data/full_cube_blocks.json,
-loaded by render_hero.py's is_full_cube()."""
+loaded by full_cube.is_full_cube_shape()."""
 import json
 from pathlib import Path
+
+from block_model import DIRECTIONS
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets/minecraft"
 BLOCKSTATES = ASSETS / "blockstates"
@@ -45,9 +47,6 @@ def resolve_elements(model_name, depth=0):
     return resolve_elements(parent, depth + 1) if parent else None
 
 
-DIRECTIONS = ("up", "down", "north", "south", "east", "west")
-
-
 def is_full_cube_element(element):
     if element.get("from") != [0, 0, 0] or element.get("to") != [16, 16, 16]:
         return False
@@ -66,7 +65,7 @@ def variant_model_name(blockstate):
     return first.get("model")
 
 
-def is_full_cube(name, blockstate):
+def classify_full_cube(name, blockstate):
     if "multipart" in blockstate:
         return name in MULTIPART_SOLID_FULL_CUBES
     model_name = variant_model_name(blockstate)
@@ -78,7 +77,7 @@ def main():
     for path in sorted(BLOCKSTATES.glob("*.json")):
         name = f"minecraft:{path.stem}"
         blockstate = json.loads(path.read_text())
-        results[name] = is_full_cube(name, blockstate)
+        results[name] = classify_full_cube(name, blockstate)
 
     out_dir = Path(__file__).resolve().parent / "data"
     out_dir.mkdir(exist_ok=True)

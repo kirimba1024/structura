@@ -98,6 +98,14 @@ def rotate_direction(direction, x_deg, y_deg):
     return VEC_AXIS[(dx, dy, dz)]
 
 
+def post_texture(name):
+    try:
+        model = resolve_model(f"{strip_ns(name)}_post")
+        return resolve_texture(model["textures"].get("particle"), model["textures"])
+    except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
 def block_elements(name, props):
     try:
         return _block_elements(name, props)

@@ -6,7 +6,7 @@ import argparse
 import numpy as np
 import pyvista as pv
 
-from block_model import block_elements
+from block_model import AXIS_VEC, block_elements, post_texture
 from entity_shapes import entity_shape
 from full_cube import is_full_cube_shape
 from mc_textures import TextureBank, tint_for
@@ -25,11 +25,7 @@ CUBE_FACES = {
     "north": [1, 0, 4, 5], "south": [3, 2, 6, 7],
     "east": [2, 1, 5, 6], "west": [0, 3, 7, 4],
 }
-FACE_STEP = {
-    "up": (0, 1, 0), "down": (0, -1, 0),
-    "north": (0, 0, -1), "south": (0, 0, 1),
-    "east": (1, 0, 0), "west": (-1, 0, 0),
-}
+FACE_STEP = AXIS_VEC
 UV_CORNERS = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=np.float32)
 
 CROSS_PLANES = [
@@ -72,6 +68,30 @@ def is_wall(name):
 
 def is_bars(name):
     return name.split(":", 1)[-1] == "iron_bars"
+
+
+def is_fence_gate(name):
+    return name.split(":", 1)[-1].endswith("_fence_gate")
+
+
+def voxel_state(src):
+    sx, sy, sz = src.size
+    state = np.full((sx, sy, sz), -1, dtype=np.int32)
+    for pos, index in src.present.items():
+        if src.palette[index] not in AIR_NAMES:
+            state[pos] = index
+    solid = state >= 0
+
+    index_names, index_props = {}, {}
+    for index in np.unique(state[solid]):
+        index = int(index)
+        index_names[index] = src.palette[index]
+        raw = src.palette_raw[index]
+        index_props[index] = (
+            {str(k): str(v) for k, v in raw["Properties"].items()}
+            if "Properties" in raw else {}
+        )
+    return state, solid, index_names, index_props
 
 
 def flat_rgba(name, mode="family"):
@@ -273,11 +293,8 @@ def arm_bounds(direction, y_range, thickness):
     return lo, hi
 
 
-def is_connectable_family(name):
-    return (
-        is_fence(name) or is_pane(name) or is_wall(name) or is_bars(name)
-        or name in TORCH_STANDING or name in TORCH_WALL
-    )
+def is_post_family(name):
+    return is_fence(name) or is_pane(name) or is_wall(name) or is_bars(name)
 
 
 def build_textured_meshes(src, solid, state, index_names, index_props, bank):
@@ -298,7 +315,14 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
     for index, name in index_names.items():
         if family(name) == "glass" and "_pane" not in name:
             continue
-        if is_cross(name) or is_connectable_family(name):
+        if is_post_family(name):
+            texture_name = post_texture(name)
+            image = bank.read_texture(texture_name) if texture_name else None
+            faces = {"all": image} if image is not None else bank.resolve(name)
+            if faces:
+                resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
+            continue
+        if is_cross(name) or name in TORCH_STANDING or name in TORCH_WALL:
             faces = bank.resolve(name)
             if faces:
                 resolved[index] = {key: atlas.add(image) for key, image in faces.items()}
@@ -327,13 +351,14 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
         if built:
             generic[index] = built
     if not resolved and not generic and not entities:
-        return [], [], set()
+        return [], [], set(), np.zeros_like(solid)
 
     occluder = np.zeros_like(solid)
     fence_family = np.zeros_like(solid)
     pane_family = np.zeros_like(solid)
     wall_family = np.zeros_like(solid)
     bars_family = np.zeros_like(solid)
+    fence_gate_family = np.zeros_like(solid)
     for index, name in index_names.items():
         if is_full_cube(name, index_props.get(index, {})):
             occluder |= state == index
@@ -345,9 +370,11 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             wall_family |= state == index
         if is_bars(name):
             bars_family |= state == index
-    fence_connectable = occluder | fence_family
+        if is_fence_gate(name):
+            fence_gate_family |= state == index
+    fence_connectable = occluder | fence_family | fence_gate_family
     pane_connectable = occluder | pane_family
-    wall_connectable = occluder | wall_family
+    wall_connectable = occluder | wall_family | fence_gate_family
     bars_connectable = occluder | bars_family
 
     atlas_image, rects = atlas.build()
@@ -487,11 +514,11 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
 
     textured_indices = set(resolved) | set(generic) | set(entities)
     if not points_all:
-        return [], flat_entities, textured_indices
+        return [], flat_entities, textured_indices, occluder
 
     mesh = pv.PolyData(np.vstack(points_all), np.concatenate(faces_all).astype(np.int64))
     mesh.active_texture_coordinates = np.vstack(uv_all)
-    return [(mesh, texture)], flat_entities, textured_indices
+    return [(mesh, texture)], flat_entities, textured_indices, occluder
 
 
 def main():
@@ -508,27 +535,12 @@ def main():
 
     src = Structure(args.src)
     sx, sy, sz = src.size
-
-    state = np.full((sx, sy, sz), -1, dtype=np.int32)
-    for pos, index in src.present.items():
-        if src.palette[index] not in AIR_NAMES:
-            state[pos] = index
-    solid = state >= 0
-
-    index_names, index_props = {}, {}
-    for index in np.unique(state[solid]):
-        index = int(index)
-        index_names[index] = src.palette[index]
-        raw = src.palette_raw[index]
-        index_props[index] = (
-            {str(k): str(v) for k, v in raw["Properties"].items()}
-            if "Properties" in raw else {}
-        )
+    state, solid, index_names, index_props = voxel_state(src)
 
     textured_meshes, flat_entities, textured_indices = [], [], set()
     bank = TextureBank()
     if not args.no_textures and bank.available():
-        textured_meshes, flat_entities, textured_indices = build_textured_meshes(
+        textured_meshes, flat_entities, textured_indices, _ = build_textured_meshes(
             src, solid, state, index_names, index_props, bank,
         )
 
