@@ -234,11 +234,15 @@ WALL_THICKNESS = (0.3125, 0.6875)
 WALL_LOW_TOP = 0.875
 
 
-def arm_corners(direction, y_range, thickness):
+def arm_bounds(direction, y_range, thickness):
     axis = ARM_AXIS[direction]
     lo, hi = [thickness[0], y_range[0], thickness[0]], [thickness[1], y_range[1], thickness[1]]
     lo[axis], hi[axis] = ARM_SPAN[direction]
-    return box_corners(lo, hi)
+    return lo, hi
+
+
+def arm_corners(direction, y_range, thickness):
+    return box_corners(*arm_bounds(direction, y_range, thickness))
 
 
 def stair_boxes(half, facing):
@@ -324,7 +328,7 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                 append(positions, plane, uv)
         elif is_fence(name) or is_pane(name) or is_wall(name):
             key = next(iter(face_ids))
-            uv = uv_for_rect(rects[face_ids[key]])
+            rect = rects[face_ids[key]]
             if is_fence(name):
                 connectable, (post_lo, post_hi) = fence_connectable, FENCE_POST
             elif is_pane(name):
@@ -336,23 +340,25 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             for direction in ("up", "down"):
                 mask = exposed_mask(own, occluder, direction)
                 pos = np.argwhere(mask).astype(np.float32)
-                append(pos, post_corners[CUBE_FACES[direction]], uv)
+                append(pos, post_corners[CUBE_FACES[direction]], cropped_uv(rect, direction, post_lo, post_hi))
             for direction in ARM_AXIS:
                 pos = np.argwhere(own & ~connects[direction]).astype(np.float32)
-                append(pos, post_corners[CUBE_FACES[direction]], uv)
+                append(pos, post_corners[CUBE_FACES[direction]], cropped_uv(rect, direction, post_lo, post_hi))
             if is_fence(name):
                 for direction, mask in connects.items():
                     pos = np.argwhere(mask).astype(np.float32)
                     for y_range in FENCE_BAR_Y:
-                        corners = arm_corners(direction, y_range, FENCE_BAR_THICKNESS)
+                        lo, hi = arm_bounds(direction, y_range, FENCE_BAR_THICKNESS)
+                        corners = box_corners(lo, hi)
                         for face in ("up", "down", *ARM_SIDE_FACES[direction]):
-                            append(pos, corners[CUBE_FACES[face]], uv)
+                            append(pos, corners[CUBE_FACES[face]], cropped_uv(rect, face, lo, hi))
             elif is_pane(name):
                 for direction, mask in connects.items():
                     pos = np.argwhere(mask).astype(np.float32)
-                    corners = arm_corners(direction, (0.0, 1.0), PANE_THICKNESS)
+                    lo, hi = arm_bounds(direction, (0.0, 1.0), PANE_THICKNESS)
+                    corners = box_corners(lo, hi)
                     for face in ARM_SIDE_FACES[direction]:
-                        append(pos, corners[CUBE_FACES[face]], uv)
+                        append(pos, corners[CUBE_FACES[face]], cropped_uv(rect, face, lo, hi))
             else:
                 tall_connects = {d: connects_mask(own, wall_family, d) for d in ARM_AXIS}
                 for direction, mask in connects.items():
@@ -361,9 +367,10 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
                         (mask & ~tall_connects[direction], WALL_LOW_TOP),
                     ):
                         pos = np.argwhere(sub_mask).astype(np.float32)
-                        corners = arm_corners(direction, (0.0, y_top), WALL_THICKNESS)
+                        lo, hi = arm_bounds(direction, (0.0, y_top), WALL_THICKNESS)
+                        corners = box_corners(lo, hi)
                         for face in ("up", "down", *ARM_SIDE_FACES[direction]):
-                            append(pos, corners[CUBE_FACES[face]], uv)
+                            append(pos, corners[CUBE_FACES[face]], cropped_uv(rect, face, lo, hi))
         elif is_bars(name):
             key = next(iter(face_ids))
             uv = uv_for_rect(rects[face_ids[key]])
@@ -376,9 +383,10 @@ def build_textured_meshes(src, solid, state, index_names, index_props, bank):
             connects = {d: connects_mask(own, bars_connectable, d) for d in ARM_AXIS}
             for direction, mask in connects.items():
                 pos = np.argwhere(mask).astype(np.float32)
-                corners = arm_corners(direction, (0.0, 1.0), PANE_THICKNESS)
+                lo, hi = arm_bounds(direction, (0.0, 1.0), PANE_THICKNESS)
+                corners = box_corners(lo, hi)
                 for face in ARM_SIDE_FACES[direction]:
-                    append(pos, corners[CUBE_FACES[face]], uv)
+                    append(pos, corners[CUBE_FACES[face]], cropped_uv(rects[face_ids[key]], face, lo, hi))
         elif name in TORCH_STANDING or name in TORCH_WALL:
             positions = np.argwhere(own).astype(np.float32)
             offset = WALL_TORCH_OFFSET.get(props.get("facing", ""), (0.0, 0.0)) if name in TORCH_WALL else (0.0, 0.0)
