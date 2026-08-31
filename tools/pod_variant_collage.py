@@ -90,7 +90,8 @@ def main():
             hero_strip_height = LABEL_HEIGHT + max(image.height for image, _ in hero_images)
 
         label = f"{index + 1}. {variant_args.strip() or '(base)'}"
-        row_width = max(strip.width, sum(image.width for image, _ in hero_images) + 10 * len(hero_images))
+        hero_width = sum(image.width for image, _ in hero_images) + 10 * max(0, len(hero_images) - 1)
+        row_width = max(strip.width, hero_width)
         row = Image.new(
             "RGB", (row_width, LABEL_HEIGHT + strip.height + hero_strip_height), (255, 255, 255),
         )

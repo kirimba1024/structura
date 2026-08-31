@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Combine every existing environment variant of one asset (surface,
-underground, sky, underwater) -- projections + hero render each -- into
-one labeled PNG, at full native resolution so it can be zoomed into. A
-variant missing on disk is skipped, not blanked."""
+"""Combine every existing environment variant of one asset (surface, sky,
+underwater) -- projections + hero render each -- into one labeled PNG, at
+full native resolution so it can be zoomed into. A variant missing on disk
+is skipped, not blanked."""
 import argparse
 from pathlib import Path
 
@@ -10,7 +10,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 VARIANTS = [
     ("TERRAIN", ""),
-    ("UNDERGROUND", "_underground"),
     ("FLOATING", "_sky"),
     ("UNDERWATER", "_underwater"),
 ]
