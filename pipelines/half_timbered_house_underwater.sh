@@ -10,9 +10,11 @@ $PY -m structura_core.chest_loot "$SRC" build/debug/${NAME}_chests.nbt
 $PY -m structura_core.default_loot build/debug/${NAME}_chests.nbt build/debug/${NAME}_loot.nbt
 $PY -m structura_core.envelope build/debug/${NAME}_loot.nbt build/debug/${VARIANT}_enveloped.nbt \
   --aura-radius 0 --cavern-aura-radius 0 --glass-dome --glass-layers 1 --masks build/debug/${VARIANT}_envelope.npz
-$PY -m structura_core.stone_pad build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_final.nbt \
+$PY -m structura_core.stone_pad build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_pre_port.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --footprint dome \
   --masks build/debug/${VARIANT}_pad.npz
+$PY -m structura_core.house_port build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
+  --door-x 29 --door-y 4 --door-z 17 --facing south --pool structura:connectors/underwater
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
 
 $PY -m structura_core.biome_tags

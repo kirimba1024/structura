@@ -2,10 +2,28 @@
   "fallback": "minecraft:empty",
   "elements": [
     {
-      "weight": 4,
+      "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "structura:connectors/underwater_straight",
+        "location": "structura:connectors/underwater_straight_0",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structura:connectors/underwater_straight_1",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "structura:connectors/underwater_straight_2",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
