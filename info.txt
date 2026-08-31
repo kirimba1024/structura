@@ -114,6 +114,11 @@ OPEN PRODUCT WORK
 - Archive-scale import/inspection is intentionally deferred until the complete
   house -> route -> village path is verified.
 - Native viewer and richer palette/loot authoring remain future work.
+- Planned: publish structura-core and structura-render to PyPI (names free,
+  checked). structura-core must go first -- PyPI rejects uploaded packages
+  with a git-URL runtime dependency, so structura-render can't publish
+  until structura-core is already on the index. Needs the user's own PyPI
+  account; not done yet, still git-install only.
 
 
 WORKING RULES
