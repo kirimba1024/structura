@@ -95,9 +95,24 @@ VILLAGE GENERATION -- IMPLEMENTED (first pass)
 
 structura_core.village_set builds one weighted structure_set from several
 already-built structures (name:weight pairs) sharing one random_spread
-placement. pipelines/village_sets.sh runs it for all three environments
-(village_ground, village_underwater, village_sky), each listing both house
-types; wired into build_all.sh. Underwater houses get real route_ports via
+placement. pipelines/village_sets.sh runs it for all four environments
+(village_ground, village_underwater, village_sky, village_cave), each
+listing both house types; wired into build_all.sh.
+
+structura_core.route_house_link additionally makes sky/underwater/cave
+into REAL jigsaw-linked villages, not just proximity clusters: it appends
+both houses' own structures as weighted alternatives inside
+routes/{sky,underwater,cave}.json, alongside the existing straight/cap, so
+a route segment can terminate by attaching a whole second house instead of
+always capping. size bumped to 20 (Java's hard cap) and max-distance to
+120 on these three worldgen calls to give the graph room. Ground is
+deliberately NOT linked this way -- project_start_to_heightmap only
+anchors the very first piece in a jigsaw structure, so a chain of ground
+houses would drift off real terrain after the first one. Sky/underwater/
+cave don't have that problem (see below), so a real graph is the right
+call there, not just an option.
+
+Underwater houses get real route_ports via
 structura_core.dome_port, targeting structura:connectors/underwater --
 0 leaks (structura_core.check_leaks) verified on both houses.
 
@@ -131,10 +146,37 @@ Underwater connectors.py emits 3 glass variants for the "straight" route
 piece (glass, light_blue_stained_glass, tinted_glass), weighted evenly, so
 a route through water isn't one repeated look.
 
-Not yet done: sky's own direct-link chain (still just a cluster like
-ground/underwater for now, see below for why sky could be better) and the
-sky connector material swap (still the wood-bridge look, not pod
-material) -- both discussed, neither implemented yet.
+Underwater's terrain_pod call uses --top-radius 0 --bulge 0: the footprint
+is already the dome's own contour (terrain_pod auto-expands the footprint
+to match glass_dome, same code path as the stone_pad it replaced), so any
+top_radius/bulge > 0 pushes the pod wider than the glass itself -- visibly
+"leaking" ground past the dome boundary. 0/0 makes the pod start flush at
+the glass and taper immediately into a root, no widening hillock. This is
+different from ground/sky's own terrain_pod calls (top-radius 2, bulge
+1.8), which intentionally widen past the building -- don't copy those
+values here without checking which footprint mode is in play.
+
+Cave/underground (new 4th environment) needs no glass or pad-sealing at
+all -- cavern_aura carves protected air, and undefined space outside it is
+just real untouched rock, which is airtight by default. envelope.py with
+--aura-radius 1.0 and no --cavern-aura-radius (adaptive, picked
+3.0-6.5 by building size) is the whole "shell" step. terrain_pod still
+runs for the ground-contact look, with --soil-depth 0 so grass sits
+directly on stone/andesite/mossy-cobblestone/moss variants with no dirt
+band, matching that these houses are meant to read as sitting on grass
+with rock immediately underneath, not soil. house_port.py (open corridor,
+same as sky -- no leak risk underground either) needed a new --floor
+argument: it hardcoded minecraft:dirt_path for the corridor floor, which
+looked wrong (wood-toned path) inside a stone cavern; cave pipelines pass
+--floor minecraft:polished_deepslate to match connectors.py's own cave
+material. worldgen uses --heightmap none with a fixed --start-height (as
+negative Y, well underground) -- same reasoning as sky: no real terrain to
+anchor to, so no per-piece drift risk in a linked chain either.
+
+Not yet done: the sky connector material swap (still the wood-bridge look,
+railed with stripped_spruce_log/spruce_planks/spruce_fence, not a plain
+continuation of the pod's own grass/dirt/stone) -- discussed, not
+implemented yet. Sky's own direct-link chain is done (see above).
 
 Villages are independent structures placed near each other, not one jigsaw
 graph of houses linked by roads. Each house keeps its own random_spread
