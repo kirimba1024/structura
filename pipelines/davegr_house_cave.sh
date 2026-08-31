@@ -12,11 +12,13 @@ $PY -m structura_core.envelope build/debug/${NAME}_loot.nbt build/debug/${VARIAN
   --aura-radius 1.0 --masks build/debug/${VARIANT}_envelope.npz
 $PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_pre_port.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pod.npz \
-  --top-radius 2 --bulge 1.8 --max-depth 13 --soil-depth 0 --curve-amount 11 --curve-angle 25 \
-  --curve-twist 65 --rounding 2.2 --roundness 0.12
+  --top-radius 2 --bulge 4 --max-depth 20 --soil-depth 0 --curve-amount 11 --curve-angle 25 \
+  --curve-twist 65 --rounding 4.0 --roundness 0.2 \
+  --geoid-amount 10 --geoid-cell 6 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4 \
+  --grass minecraft:mossy_cobblestone --no-auto-ground
 $PY -m structura_core.house_port build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
-  --door-x 18 --door-y 14 --door-z 25 --facing west --pool structura:connectors/cave \
-  --floor minecraft:polished_deepslate
+  --auto-network --pod-masks build/debug/${VARIANT}_pod.npz --pool structura:connectors/cave \
+  --floor minecraft:polished_deepslate --torch minecraft:torch --salt 918295
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
 
 $PY -m structura_core.biome_tags
@@ -31,3 +33,9 @@ $PY -m structura_render.projections build/debug/${VARIANT}_final.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --pod-masks build/debug/${VARIANT}_pod.npz
 $PY -m structura_render.hero build/data/structura/structure/${VARIANT}.nbt \
   "build/renders/[DaveGR]FantasyMedieval_cave_hero.png" --allow-skip
+
+$PY tools/pod_variant_collage.py build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_envelope.npz \
+  "build/renders/[DaveGR]FantasyMedieval_cave_geoid_collage.png" \
+  --variant 8:5 --variant 8:6 --variant 8:8 --variant 12:5 --variant 12:6 --variant 12:8 \
+  --base-args "--top-radius 2 --bulge 4 --max-depth 20 --soil-depth 0 --curve-amount 11 --curve-angle 25 --curve-twist 65 --rounding 4.0 --roundness 0.2 --grass minecraft:mossy_cobblestone --no-auto-ground" \
+  --work-dir build/debug/${VARIANT}_pod_variants
