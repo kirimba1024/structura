@@ -29,7 +29,7 @@ $PY -m structura_core.worldgen structura:${NAME}_structure structura:${NAME}_poo
 $PY -m structura_render.projections build/debug/${NAME}_final.nbt \
   "build/renders/[DaveGR]FantasyMedieval_projections.png" \
   --envelope-masks build/debug/${NAME}_envelope.npz --pod-masks build/debug/${NAME}_pod.npz
-$PY -m structura_render.hero build/data/structura/structure/${NAME}.nbt \
+$PY tools/hero_multi.py build/data/structura/structure/${NAME}.nbt \
   "build/renders/[DaveGR]FantasyMedieval_hero.png" --allow-skip
 
 $PY tools/pod_variant_collage.py build/debug/${NAME}_enveloped.nbt build/debug/${NAME}_envelope.npz \

@@ -11,7 +11,7 @@ $PY -m structura_core.envelope build/debug/${NAME}_loot.nbt build/debug/${NAME}_
   --aura-radius 0 --cavern-aura-radius 0 --masks build/debug/${NAME}_envelope.npz
 POD_OUT=$($PY -m structura_core.terrain_pod build/debug/${NAME}_enveloped.nbt build/debug/${NAME}_final.nbt \
   --envelope-masks build/debug/${NAME}_envelope.npz --masks build/debug/${NAME}_pod.npz \
-  --top-radius 2 --bulge 4 --max-depth 20 --curve-amount 11 --curve-angle 25 \
+  --top-radius 2 --bulge 4 --max-depth 40 --curve-amount 11 --curve-angle 25 \
   --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2 \
   --geoid-amount 10 --geoid-cell 10 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4)
 echo "$POD_OUT"
@@ -29,7 +29,7 @@ $PY -m structura_core.worldgen structura:${NAME}_structure structura:${NAME}_poo
 $PY -m structura_render.projections build/debug/${NAME}_final.nbt \
   "build/renders/[Otium]HalfTimberedHouse_projections.png" \
   --envelope-masks build/debug/${NAME}_envelope.npz --pod-masks build/debug/${NAME}_pod.npz
-$PY -m structura_render.hero build/data/structura/structure/${NAME}.nbt \
+$PY tools/hero_multi.py build/data/structura/structure/${NAME}.nbt \
   "build/renders/[Otium]HalfTimberedHouse_hero.png" --allow-skip
 
 $PY tools/pod_variant_collage.py build/debug/${NAME}_enveloped.nbt build/debug/${NAME}_envelope.npz \
@@ -37,8 +37,8 @@ $PY tools/pod_variant_collage.py build/debug/${NAME}_enveloped.nbt build/debug/$
   --variant "" \
   --variant "--geoid-amount 6 --geoid-cell 14" \
   --variant "--geoid-amount 14 --geoid-cell 6" \
-  --variant "--max-depth 40" \
+  --variant "--max-depth 20" \
   --variant "--bulge 7 --top-radius 4" \
   --variant "--bulge 1.5 --top-radius 1 --max-depth 12" \
-  --base-args "--top-radius 2 --bulge 4 --max-depth 20 --curve-amount 11 --curve-angle 25 --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2 --geoid-amount 10 --geoid-cell 10" \
+  --base-args "--top-radius 2 --bulge 4 --max-depth 40 --curve-amount 11 --curve-angle 25 --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2 --geoid-amount 10 --geoid-cell 10" \
   --work-dir build/debug/${NAME}_pod_variants

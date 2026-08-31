@@ -12,6 +12,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 LABEL_HEIGHT = 34
+HERO_SHOTS = (
+    ("--azimuth 35 --elevation 35 --zoom 1.0", "side A"),
+    ("--azimuth 215 --elevation 35 --zoom 1.0", "side B"),
+    ("--azimuth 125 --elevation 45 --zoom 0.55", "far"),
+)
+HERO_WINDOW = 500
 
 
 def label_font():
@@ -40,6 +46,8 @@ def main():
                          help="shared terrain_pod flags as one string")
     parser.add_argument("--work-dir", type=Path, default=Path("build/debug/pod_variants"))
     parser.add_argument("--title", default=None)
+    parser.add_argument("--no-hero", action="store_true",
+                         help="skip the 3 textured 3D shots per variant (flat projections only)")
     args = parser.parse_args()
 
     args.work_dir.mkdir(parents=True, exist_ok=True)
@@ -64,10 +72,37 @@ def main():
         subprocess.run(cmd, shell=True, check=True, stdout=subprocess.DEVNULL)
 
         strip = Image.open(proj).convert("RGB")
+
+        hero_images = []
+        if not args.no_hero:
+            for shot_index, (shot_args, shot_name) in enumerate(HERO_SHOTS):
+                hero_png = args.work_dir / f"variant_{index}_{tag}_hero_{shot_index}.png"
+                cmd = (
+                    f"{py} -m structura_render.hero {nbt} {hero_png} "
+                    f"--window {HERO_WINDOW} {shot_args} --allow-skip"
+                )
+                subprocess.run(cmd, shell=True, check=True, stdout=subprocess.DEVNULL)
+                if hero_png.exists():
+                    hero_images.append((Image.open(hero_png).convert("RGB"), shot_name))
+
+        hero_strip_height = 0
+        if hero_images:
+            hero_strip_height = LABEL_HEIGHT + max(image.height for image, _ in hero_images)
+
         label = f"{index + 1}. {variant_args.strip() or '(base)'}"
-        row = Image.new("RGB", (strip.width, LABEL_HEIGHT + strip.height), (255, 255, 255))
+        row_width = max(strip.width, sum(image.width for image, _ in hero_images) + 10 * len(hero_images))
+        row = Image.new(
+            "RGB", (row_width, LABEL_HEIGHT + strip.height + hero_strip_height), (255, 255, 255),
+        )
         ImageDraw.Draw(row).text((10, 6), label, fill=(20, 20, 20), font=font)
         row.paste(strip, (0, LABEL_HEIGHT))
+        x = 0
+        y = LABEL_HEIGHT + strip.height
+        draw = ImageDraw.Draw(row)
+        for image, shot_name in hero_images:
+            draw.text((x + 6, y + 6), shot_name, fill=(20, 20, 20), font=font)
+            row.paste(image, (x, y + LABEL_HEIGHT))
+            x += image.width + 10
         rows.append(row)
 
     width = max(row.width for row in rows)

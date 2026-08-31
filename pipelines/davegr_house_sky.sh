@@ -27,5 +27,5 @@ $PY -m structura_core.worldgen structura:${VARIANT}_structure structura:${VARIAN
 $PY -m structura_render.projections build/debug/${VARIANT}_final.nbt \
   "build/renders/[DaveGR]FantasyMedieval_sky_projections.png" \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --pod-masks build/debug/${VARIANT}_pod.npz
-$PY -m structura_render.hero build/data/structura/structure/${VARIANT}.nbt \
+$PY tools/hero_multi.py build/data/structura/structure/${VARIANT}.nbt \
   "build/renders/[DaveGR]FantasyMedieval_sky_hero.png" --allow-skip

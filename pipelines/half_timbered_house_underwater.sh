@@ -12,7 +12,7 @@ $PY -m structura_core.envelope build/debug/${NAME}_loot.nbt build/debug/${VARIAN
   --aura-radius 0 --cavern-aura-radius 0 --glass-dome --glass-layers 1 --masks build/debug/${VARIANT}_envelope.npz
 $PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_pre_port.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pad.npz \
-  --top-radius 0 --bulge 0 --max-depth 10 --rounding 1.5 --roundness 0.1
+  --top-radius 0 --bulge 0 --max-depth 10 --rounding 1.5 --roundness 0.1 --no-hidden-top
 $PY -m structura_core.dome_doors build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
   --center-x 32 --center-y 10 --center-z 32
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
@@ -27,5 +27,5 @@ $PY -m structura_core.worldgen structura:${VARIANT}_structure structura:${VARIAN
 $PY -m structura_render.projections build/debug/${VARIANT}_final.nbt \
   "build/renders/[Otium]HalfTimberedHouse_underwater_projections.png" \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --pod-masks build/debug/${VARIANT}_pad.npz
-$PY -m structura_render.hero build/data/structura/structure/${VARIANT}.nbt \
+$PY tools/hero_multi.py build/data/structura/structure/${VARIANT}.nbt \
   "build/renders/[Otium]HalfTimberedHouse_underwater_hero.png" --allow-skip
