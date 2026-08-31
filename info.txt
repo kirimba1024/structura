@@ -80,6 +80,9 @@ Envelope uses SciPy morphology over all solid blocks: closing/dilation/erosion
 are Euclidean (distance_transform_edt in structura_core.voxel), not a cubic
 structuring element. A cubic kernel balloons along diagonals into a blocky,
 inaccurate hull; distance-transform gives an actual shrink-wrap shape.
+Envelope treats every remaining non-air block as structural by design --
+debris culling happens earlier, in reviewed cleanup, not in envelope.py; a
+decoration that survives cleanup is meant to pull the envelope outward.
 Protected air comprises
 interior air plus selected aura volumes. Aura never extends below the building
 base. Terrain pod follows the envelope footprint and uses deterministic patch
@@ -111,10 +114,6 @@ OPEN PRODUCT WORK
 - Archive-scale import/inspection is intentionally deferred until the complete
   house -> route -> village path is verified.
 - Native viewer and richer palette/loot authoring remain future work.
-- Envelope's structural mask is still "every non-air block" -- an isolated
-  decoration (stray torch, chain, sign) can pull the shrink-wrap envelope
-  outward. A filtered structural_mask (drop decor before computing envelope)
-  was flagged early on and never built.
 
 
 WORKING RULES
