@@ -14,7 +14,8 @@ $PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/deb
   --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pad.npz \
   --top-radius 0 --bulge 0 --max-depth 10 --rounding 1.5 --roundness 0.1
 $PY -m structura_core.dome_port build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
-  --center-x 21 --center-y 10 --center-z 26 --pool structura:connectors/underwater
+  --center-x 21 --center-y 10 --center-z 26 --pool structura:connectors/underwater \
+  --floor minecraft:sand --light minecraft:lantern --salt 918286
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
 
 $PY -m structura_core.biome_tags
