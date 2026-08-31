@@ -97,28 +97,39 @@ structura_core.village_set builds one weighted structure_set from several
 already-built structures (name:weight pairs) sharing one random_spread
 placement. pipelines/village_sets.sh runs it for all three environments
 (village_ground, village_underwater, village_sky), each listing both house
-types; wired into build_all.sh. Underwater houses also get a real
-route_port cut through the glass dome via structura_core.house_port,
-targeting structura:connectors/underwater -- door position is each
-building's real front door, translated by that build's actual
-envelope+pad shift (read from the .npz masks). 0 leaks
-(structura_core.check_leaks) verified on both houses.
+types; wired into build_all.sh. Underwater houses get real route_ports via
+structura_core.dome_port, targeting structura:connectors/underwater --
+0 leaks (structura_core.check_leaks) verified on both houses.
 
-The port hole is NOT in the plain deployed *_underwater.nbt -- that stays
-fully sealed, since house_port unconditionally carves the hole into
-whatever file it's given, and a jigsaw port with nothing attached does not
-reseal a whole carved corridor (only the single jigsaw block itself
-reverts via final_state, not the opening around it). The hole only exists
-in a second, separate *_underwater_village.nbt / *_village_structure,
-whose auto-generated solo structure_set is deleted right after building
-so it's reachable only through village_underwater's structure_set, never
-as an independent spawn. Caught live: the first version cut the hole into
-the same file the solo structure_set also used, so every standalone
-underwater spawn leaked, always -- not a hypothetical, it shipped once.
+dome_port.py, not house_port.py, is the real design for underwater ports.
+Two rejected approaches on the way here, both worth remembering:
 
-Underwater connectors.py now emits 3 glass variants for the "straight"
-route piece (glass, light_blue_stained_glass, tinted_glass), weighted
-evenly, so a route through water isn't one repeated look.
+- First cut an open corridor straight through the dome (house_port.py).
+  Since jigsaw pieces never overlap at connection points ("elements will
+  not overlap with other generated jigsaws" -- checked against the wiki),
+  a connector can't carve a hole into an already-sealed house after the
+  fact, and an unconnected jigsaw block's final_state only reseals the
+  single jigsaw block, not a whole carved corridor. So the open corridor
+  leaked on EVERY solo spawn, always, not just when nothing connected.
+  Caught live after it shipped once.
+- Patched that by splitting into two files (*_underwater.nbt sealed,
+  *_underwater_village.nbt with the hole, only the latter referenced by
+  village_underwater). Worked, but doubled the structure/pool/worldgen
+  entries per house for no real reason.
+
+dome_port.py instead places a permanently-closed real door directly in
+the glass shell, at up to 4 points computed from the dome's own contour
+(bubble_center/radii from the saved masks) -- NOT the original building's
+front door, and at ground level (base_y + pad shift), not the sphere's
+equator, so it's a walk-up entrance instead of floating mid-dome. A closed
+door blocks water on its own, connector or not, so one file covers both
+solo and village spawning -- no split needed. Each doorway gets a short
+(3-block) glass tube reinforcement, but only where the existing block is
+already air; it never overwrites solid geometry.
+
+Underwater connectors.py emits 3 glass variants for the "straight" route
+piece (glass, light_blue_stained_glass, tinted_glass), weighted evenly, so
+a route through water isn't one repeated look.
 
 Not yet done: sky's own direct-link chain (still just a cluster like
 ground/underwater for now, see below for why sky could be better) and the
