@@ -10,14 +10,11 @@ $PY -m structura_core.chest_loot "$SRC" build/debug/${NAME}_chests.nbt
 $PY -m structura_core.default_loot build/debug/${NAME}_chests.nbt build/debug/${NAME}_loot.nbt
 $PY -m structura_core.envelope build/debug/${NAME}_loot.nbt build/debug/${VARIANT}_enveloped.nbt \
   --aura-radius 0 --cavern-aura-radius 0 --masks build/debug/${VARIANT}_envelope.npz
-$PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_pre_port.nbt \
+$PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_final.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pod.npz \
   --top-radius 2 --bulge 4 --max-depth 20 --curve-amount 11 --curve-angle 25 \
   --curve-twist 65 --rounding 4.0 --roundness 0.2 --vine-density 0.12 --vine-length 4 \
   --geoid-amount 10 --geoid-cell 6 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4
-$PY -m structura_core.house_port build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
-  --auto-network --pod-masks build/debug/${VARIANT}_pod.npz --pool structura:connectors/sky \
-  --torch minecraft:torch --salt 918284
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
 
 $PY -m structura_core.biome_tags
@@ -25,7 +22,7 @@ $PY -m structura_core.processor_list structura:aged_stone
 $PY -m structura_core.house_pool structura:${VARIANT} structura:${VARIANT}_pool --processors structura:aged_stone
 $PY -m structura_core.worldgen structura:${VARIANT}_structure structura:${VARIANT}_pool \
   --spacing 34 --separation 8 --salt 918284 --start-height 170 --heightmap none \
-  --size 20 --max-distance 120 --biomes "#structura:sky_anywhere"
+  --biomes "#structura:sky_anywhere"
 
 $PY -m structura_render.projections build/debug/${VARIANT}_final.nbt \
   "build/renders/[DaveGR]FantasyMedieval_sky_projections.png" \

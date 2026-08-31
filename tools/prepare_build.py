@@ -25,10 +25,6 @@ def prepare(build_root: Path, clean=False):
     for path in (build_root / "debug", build_root / "renders", data_root / "structura/structure"):
         path.mkdir(parents=True, exist_ok=True)
 
-    connectors = ROOT / "sources/connectors/data"
-    if connectors.is_dir():
-        shutil.copytree(connectors, data_root, dirs_exist_ok=True)
-
     metadata = {
         "pack": {
             "pack_format": PACK_FORMAT,

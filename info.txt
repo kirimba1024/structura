@@ -7,7 +7,7 @@ at world-generation runtime.
 
 SOURCE OF TRUTH
 
-sources/   immutable raw inputs and generated connector source library
+sources/   immutable raw inputs
 canonical/ cleaned vanilla Structure NBT, without generated environment layers
 build/     disposable datapack/debug output; always reproducible and gitignored
 renders/   approved visual QA output
@@ -22,8 +22,8 @@ CODE OWNERSHIP
 
 libs/structura-core
   Validated Structure NBT, legacy conversion, analysis, SciPy voxel geometry,
-  envelope/pod/pad, loot, connectors and worldgen JSON. Minecraft target
-  constants live in structura_core.version.
+  envelope/pod/pad, loot and worldgen JSON. Minecraft target constants live
+  in structura_core.version.
 
 libs/structura-render
   Blockstate/model resolution, texture lookup, diagnostic projections, PyVista
@@ -53,17 +53,17 @@ CORE INVARIANTS
 - Underwater glass domes default to a single glass layer; --glass-layers 2
   requires explicit-air interlayer space and a foundation supporting the
   outer shell.
-- Jigsaw route ports are aligned, rigid, on the piece boundary, with a 5x5
-  frame, 3x3 clearance and floor y=0. See docs/connectors.md.
-- worldgen jigsaw size must be >=1; size=0 hangs Minecraft 1.21.1 generation.
+- worldgen jigsaw size must be >=1; size=0 hangs Minecraft 1.21.1 generation
+  (still relevant even though every structure is now a single, unconnected
+  jigsaw piece -- size just no longer matters beyond that minimum).
 - Rotation and mirror validation are mandatory before approving an asset.
 
 
 DEFAULT PIPELINE
 
 import -> analyze -> reviewed cleanup -> loot -> envelope/aura -> terrain pod
-or dome pad -> connectors -> NBT/worldgen validation -> projections/hero ->
-human approval -> clean build/deploy
+or dome pad -> NBT/worldgen validation -> projections/hero -> human approval
+-> clean build/deploy
 
 Commands:
 
@@ -91,145 +91,31 @@ generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
 
 
-VILLAGE GENERATION -- IMPLEMENTED (first pass)
+VILLAGES, CONNECTORS AND PATH NETWORKS -- BUILT, THEN REMOVED (2026-08-31)
 
-structura_core.village_set builds one weighted structure_set from several
-already-built structures (name:weight pairs) sharing one random_spread
-placement. pipelines/village_sets.sh runs it for all four environments
-(village_ground, village_underwater, village_sky, village_cave), each
-listing both house types; wired into build_all.sh.
+A full village system was built and shipped: village_set.py (independent
+clustered structure_sets), route_house_link.py + connectors.py (real
+jigsaw-linked graphs for sky/underwater/cave, with straight/cap/adapter
+pieces per environment), dome_port.py/house_port.py route ports, and later
+a yard/room path-network layer with auto-discovered doors, torches/lanterns
+and pod-surface-following corridors. All of it worked in the sense that it
+built and rendered -- but every layer kept surfacing new real bugs only
+visible after a live in-game pass (leaking corridors, floating connectors,
+paths blocked by a building's own authored yard, wrong torch height, wall
+detection false positives), each fix adding more surface area for the next
+bug. Judged not worth the maintenance cost: removed entirely, deliberately,
+not lost by accident. See git history around this date (structura and
+structura-core) for the removed code if any of it is ever worth revisiting.
 
-structura_core.route_house_link additionally makes sky/underwater/cave
-into REAL jigsaw-linked villages, not just proximity clusters: it appends
-both houses' own structures as weighted alternatives inside
-routes/{sky,underwater,cave}.json, alongside the existing straight/cap, so
-a route segment can terminate by attaching a whole second house instead of
-always capping. size bumped to 20 (Java's hard cap) and max-distance to
-120 on these three worldgen calls to give the graph room. Ground is
-deliberately NOT linked this way -- project_start_to_heightmap only
-anchors the very first piece in a jigsaw structure, so a chain of ground
-houses would drift off real terrain after the first one. Sky/underwater/
-cave don't have that problem (see below), so a real graph is the right
-call there, not just an option.
-
-Underwater houses get real route_ports via
-structura_core.dome_port, targeting structura:connectors/underwater --
-0 leaks (structura_core.check_leaks) verified on both houses.
-
-dome_port.py, not house_port.py, is the real design for underwater ports.
-Two rejected approaches on the way here, both worth remembering:
-
-- First cut an open corridor straight through the dome (house_port.py).
-  Since jigsaw pieces never overlap at connection points ("elements will
-  not overlap with other generated jigsaws" -- checked against the wiki),
-  a connector can't carve a hole into an already-sealed house after the
-  fact, and an unconnected jigsaw block's final_state only reseals the
-  single jigsaw block, not a whole carved corridor. So the open corridor
-  leaked on EVERY solo spawn, always, not just when nothing connected.
-  Caught live after it shipped once.
-- Patched that by splitting into two files (*_underwater.nbt sealed,
-  *_underwater_village.nbt with the hole, only the latter referenced by
-  village_underwater). Worked, but doubled the structure/pool/worldgen
-  entries per house for no real reason.
-
-dome_port.py instead places a permanently-closed real door directly in
-the glass shell, at up to 4 points computed from the dome's own contour
-(bubble_center/radii from the saved masks) -- NOT the original building's
-front door, and at ground level (base_y + pad shift), not the sphere's
-equator, so it's a walk-up entrance instead of floating mid-dome. A closed
-door blocks water on its own, connector or not, so one file covers both
-solo and village spawning -- no split needed. Each doorway gets a short
-(3-block) glass tube reinforcement, but only where the existing block is
-already air; it never overwrites solid geometry.
-
-Underwater connectors.py emits 3 glass variants for the "straight" route
-piece (glass, light_blue_stained_glass, tinted_glass), weighted evenly, so
-a route through water isn't one repeated look.
-
-Underwater's terrain_pod call uses --top-radius 0 --bulge 0: the footprint
-is already the dome's own contour (terrain_pod auto-expands the footprint
-to match glass_dome, same code path as the stone_pad it replaced), so any
-top_radius/bulge > 0 pushes the pod wider than the glass itself -- visibly
-"leaking" ground past the dome boundary. 0/0 makes the pod start flush at
-the glass and taper immediately into a root, no widening hillock. This is
-different from ground/sky's own terrain_pod calls (top-radius 2, bulge
-1.8), which intentionally widen past the building -- don't copy those
-values here without checking which footprint mode is in play.
-
-Cave/underground (new 4th environment) needs no glass or pad-sealing at
-all -- cavern_aura carves protected air, and undefined space outside it is
-just real untouched rock, which is airtight by default. envelope.py with
---aura-radius 1.0 and no --cavern-aura-radius (adaptive, picked
-3.0-6.5 by building size) is the whole "shell" step. terrain_pod still
-runs for the ground-contact look, with --soil-depth 0 so grass sits
-directly on stone/andesite/mossy-cobblestone/moss variants with no dirt
-band, matching that these houses are meant to read as sitting on grass
-with rock immediately underneath, not soil. house_port.py (open corridor,
-same as sky -- no leak risk underground either) needed a new --floor
-argument: it hardcoded minecraft:dirt_path for the corridor floor, which
-looked wrong (wood-toned path) inside a stone cavern; cave pipelines pass
---floor minecraft:polished_deepslate to match connectors.py's own cave
-material. worldgen uses --heightmap none with a fixed --start-height (as
-negative Y, well underground) -- same reasoning as sky: no real terrain to
-anchor to, so no per-piece drift risk in a linked chain either.
-
-Not yet done: the sky connector material swap (still the wood-bridge look,
-railed with stripped_spruce_log/spruce_planks/spruce_fence, not a plain
-continuation of the pod's own grass/dirt/stone) -- discussed, not
-implemented yet. Sky's own direct-link chain is done (see above).
-
-Villages are independent structures placed near each other, not one jigsaw
-graph of houses linked by roads. Each house keeps its own random_spread
-structure_set and its own project_start_to_heightmap anchor -- that anchor
-only happens once per structure, so a jigsaw chain of houses+bridges would
-only get the first house's position right and drift on every house after
-it. Standalone placement means every house is independently and correctly
-seated on real terrain, not just the first one in a chain.
-
-Practical consequence: to cluster several house types near each other
-without them spawning inside one another, use ONE structure_set with
-multiple weighted house pools (not one structure_set per house type) --
-separate independent structure_sets don't know about each other's
-footprint and can overlap. Tune spacing/separation for a tight-looking
-cluster; no explicit road/path piece between houses for the first version.
-
-Bridges, direct-touch packing, and a shared port-height standard (attach
-at each house's own computed ground level -- base_y + pod depth -- so two
-different houses' floors coincide when jigsaw aligns their ports in world
-space) are a real, viable follow-up if a plain cluster isn't enough
-visually, not the starting design. jigsaw size<=20 (hard cap, Java
-Edition) and max_distance_from_center<=128 both bound how large a single
-linked village structure could ever be if that's attempted later.
-
-Sky is the one exception where a real jigsaw-linked chain (not a cluster)
-is the right call, not just a viable future option. Sky structures use
-start_height: absolute with no project_start_to_heightmap at all, so
-every piece sits at the exact same fixed world Y regardless of position --
-the "only the first piece is anchored" problem above doesn't apply because
-there's no terrain anchor anywhere in the chain to begin with. So a sky
-village is literally same-height islands linked directly, pod platform to
-pod platform, at one shared absolute Y -- a real "village in the sky" via
-direct connection, not a scattered cluster.
-
-The sky connector profile in connectors.py currently builds its own
-railed-wood-bridge look (stripped_spruce_log/spruce_planks/spruce_fence),
-separate from terrain_pod's own grass/dirt/stone material. Decided:
-replace that with a plain continuation of the pod's own ground material --
-one look, one generator, not two parallel aesthetics to maintain.
-
-Underwater connector is already correct as built: sealed glass tube,
-copper frame, sea_lantern trim (connectors.py MATERIALS["underwater"],
-round_tube shape shared with cave) -- matches the planned "glass tube at
-the dome base" design already, nothing more to decide there.
-
-Underwater doesn't need terrain-matching or careful height anchoring at
-all, unlike surface/ground. The tube is sealed on every side (walls, not
-just a floor), so explicit air/wall blocks always carve their own space
-wherever placed -- partial embedding into the seafloor never breaks the
-seal, it just shows sand/rock through the glass on that side instead of
-water. Reads as a buried pipeline, not a bug, in either direction
-(embedded or slightly elevated above the floor). rigid projection (already
-what connectors.py uses for it) is fine as-is; no future work needed here.
+Current model: every structure is fully self-sufficient and standalone.
+No jigsaw route ports, no connector structures, no template-pool routes,
+no structure_set villages, no path networks, no auto torch/lantern
+placement. Underwater still gets sealed doors (dome_doors.py) purely for
+water-tightness -- a bubble needs a way out that doesn't leak -- with no
+jigsaw or pool attached to them; that part is a self-sufficiency need, not
+a village leftover. Ground/sky/cave get no door treatment at all: the
+source building's own door already opens onto solid pod material with
+nothing extra required.
 
 
 CURATION
@@ -248,7 +134,7 @@ Pillow and PyVista form the PNG stack; usd-core is optional for USDZ. Work via
 AMULET_LEVEL_CACHE_DIR=/private/tmp/structura-amulet-cache.
 
 
-TERRAIN POD SHAPE (geoid) AND YARD PATH NETWORK
+TERRAIN POD SHAPE (geoid)
 
 The pod's roundness/side_bulge params (true-circle blend below 28% depth;
 rigid cos(4theta) 4-lobe bulge) could never give the "amorphous, hand-molded
@@ -265,62 +151,16 @@ Noise/pit carving can pinch off and fully disconnect small chunks of the pod
 (seen live as floating debris in a hero render) -- terrain_pod.py now always
 keeps only the largest connected component as a safety net.
 
-house_port.py's --auto-network replaced the single hardcoded --door-x/y/z
-corridor with a yard path network: a hub at the building's ground-floor
-door(s) (find_doors, filtered to near the lowest door Y so upper-floor
-interior/bedroom doors aren't mistaken for entrances -- there is no detector
-yet for a raised entrance reached by steps; flagged as future work) spoked
-out via a midpoint-jittered polyline to one randomized exit per cardinal
-side. Every path cell's height comes from the pod's own top surface
-(column_top), so the path hugs the mound instead of floating -- this also
-replaced the old single-slab corridor floor, which floated once the pod's
-outward bulge left empty aura between the pod's real edge and the file
-boundary the port has to sit at (fixed generally with a multi-block
---embankment-depth). Independently-computed side corridors can cross near
-corners at different heights; cells are merged through a dict with a "solid
-beats air" rule so a crossing never eats a hole in another corridor's floor.
-Torches are placed alongside the path at intervals instead of scattered
-randomly (the old terrain_pod --torch-density/--torch-rim-depth scatter is
-superseded and removed from the pipelines that use --auto-network). Ground
-(standalone) pipelines use --auto-network --no-ports: paths and path-side
-torches only, no jigsaw exits, since ground houses are independent
-structure_set placements, not jigsaw-linked. A true multi-node network with
-loops (MST over waypoints) would look better still but was judged
-over-engineering for a decorative layer; hub-and-spokes is the deliberate
-choice, hardened against the crossing case above.
-
 tools/pod_variant_collage.py runs terrain_pod N times over one enveloped.nbt
 with different --geoid-amount/--geoid-cell and tiles the TOP projections
 into one labeled PNG -- wired into every house pipeline (6-variant grid) so
 re-tuning always has a standing comparison, per the user's explicit request
 that this run every time, not as a one-off scratch script.
 
-dome_port.py (underwater) got the same hub-and-spokes network treatment,
-initially assumed not to apply -- wrong: the fitted glass-dome bubble
-(--glass-dome, sized around the whole envelope with real clearance) is not
-flush the way the pod itself is; verified visually, the building's footprint
-sits well inside the bubble with a genuine open room around it. The pod
-being flush to the footprint (top-radius=0 bulge=0) only means no mound, not
-no yard. Since that floor is flat (no pod surface to follow), paths sit at
-a fixed Y instead of house_port's column_top, and are lit with lanterns
-(--light) instead of torches, which don't survive underwater. Shared
-line/hash/merge helpers were pulled out of house_port.py into paths.py so
-dome_port.py could reuse them instead of reimplementing.
-
 
 OPEN PRODUCT WORK
 
-- Route library still lacks corners, junctions and vertical transitions.
-- House-port placement remains per-door and must be collision-validated.
-- Entrance detection has no notion of a raised door reached by steps, or an
-  open gate/archway with no door block at all (e.g. a church with a canopy
-  entrance); ground_y filtering in --auto-network/--auto-network's underwater
-  counterpart assumes the true entrance is within 3 blocks of the lowest
-  door found, and falls back to a generic yard/room-centroid hub when no
-  door is found at all -- serviceable, not smart about the building's actual
-  entrance in that case.
-- Archive-scale import/inspection is intentionally deferred until the complete
-  house -> route -> village path is verified.
+- Archive-scale import/inspection is intentionally deferred.
 - Native viewer and richer palette/loot authoring remain future work.
 - Planned: publish structura-core and structura-render to PyPI (names free,
   checked). structura-core must go first -- PyPI rejects uploaded packages

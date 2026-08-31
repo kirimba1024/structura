@@ -4,7 +4,6 @@ $PY tools/prepare_build.py --clean
 
 bash pipelines/davegr_house_all.sh
 bash pipelines/half_timbered_house_all.sh
-bash pipelines/village_sets.sh
 
 if [ -n "${1:-}" ]; then
   DP="$HOME/Library/Application Support/minecraft/saves/$1/datapacks/structura-dev"
