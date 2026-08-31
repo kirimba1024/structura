@@ -29,9 +29,3 @@ $PY -m structura_render.projections build/debug/${VARIANT}_final.nbt \
   --envelope-masks build/debug/${VARIANT}_envelope.npz --pod-masks build/debug/${VARIANT}_pod.npz
 $PY -m structura_render.hero build/data/structura/structure/${VARIANT}.nbt \
   "build/renders/[Otium]HalfTimberedHouse_sky_hero.png" --allow-skip
-
-$PY tools/pod_variant_collage.py build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_envelope.npz \
-  "build/renders/[Otium]HalfTimberedHouse_sky_geoid_collage.png" \
-  --variant 8:5 --variant 8:6 --variant 8:8 --variant 12:5 --variant 12:6 --variant 12:8 \
-  --base-args "--top-radius 2 --bulge 4 --max-depth 40 --curve-amount 11 --curve-angle 25 --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2" \
-  --work-dir build/debug/${VARIANT}_pod_variants
