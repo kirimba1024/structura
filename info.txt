@@ -91,6 +91,32 @@ generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
 
 
+VILLAGE GENERATION -- DIRECTION DECIDED
+
+Villages are independent structures placed near each other, not one jigsaw
+graph of houses linked by roads. Each house keeps its own random_spread
+structure_set and its own project_start_to_heightmap anchor -- that anchor
+only happens once per structure, so a jigsaw chain of houses+bridges would
+only get the first house's position right and drift on every house after
+it. Standalone placement means every house is independently and correctly
+seated on real terrain, not just the first one in a chain.
+
+Practical consequence: to cluster several house types near each other
+without them spawning inside one another, use ONE structure_set with
+multiple weighted house pools (not one structure_set per house type) --
+separate independent structure_sets don't know about each other's
+footprint and can overlap. Tune spacing/separation for a tight-looking
+cluster; no explicit road/path piece between houses for the first version.
+
+Bridges, direct-touch packing, and a shared port-height standard (attach
+at each house's own computed ground level -- base_y + pod depth -- so two
+different houses' floors coincide when jigsaw aligns their ports in world
+space) are a real, viable follow-up if a plain cluster isn't enough
+visually, not the starting design. jigsaw size<=20 (hard cap, Java
+Edition) and max_distance_from_center<=128 both bound how large a single
+linked village structure could ever be if that's attempted later.
+
+
 CURATION
 
 Component analysis uses 26-connectivity so diagonal architectural joints are
