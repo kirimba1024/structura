@@ -91,7 +91,26 @@ generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
 
 
-VILLAGE GENERATION -- DIRECTION DECIDED
+VILLAGE GENERATION -- IMPLEMENTED (first pass)
+
+structura_core.village_set builds one weighted structure_set from several
+already-built structures (name:weight pairs) sharing one random_spread
+placement. pipelines/village_sets.sh runs it for all three environments
+(village_ground, village_underwater, village_sky), each listing both house
+types; wired into build_all.sh. Underwater houses also now get a real
+route_port cut through the glass dome via structura_core.house_port,
+targeting structura:connectors/underwater -- door position is each
+building's real front door, translated by that build's actual
+envelope+pad shift (read from the .npz masks). 0 leaks
+(structura_core.check_leaks) verified on both houses. Underwater
+connectors.py now emits 3 glass variants for the "straight" route piece
+(glass, light_blue_stained_glass, tinted_glass), weighted evenly, so a
+route through water isn't one repeated look.
+
+Not yet done: sky's own direct-link chain (still just a cluster like
+ground/underwater for now, see below for why sky could be better) and the
+sky connector material swap (still the wood-bridge look, not pod
+material) -- both discussed, neither implemented yet.
 
 Villages are independent structures placed near each other, not one jigsaw
 graph of houses linked by roads. Each house keeps its own random_spread
