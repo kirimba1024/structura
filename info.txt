@@ -137,6 +137,15 @@ copper frame, sea_lantern trim (connectors.py MATERIALS["underwater"],
 round_tube shape shared with cave) -- matches the planned "glass tube at
 the dome base" design already, nothing more to decide there.
 
+Underwater doesn't need terrain-matching or careful height anchoring at
+all, unlike surface/ground. The tube is sealed on every side (walls, not
+just a floor), so explicit air/wall blocks always carve their own space
+wherever placed -- partial embedding into the seafloor never breaks the
+seal, it just shows sand/rock through the glass on that side instead of
+water. Reads as a buried pipeline, not a bug, in either direction
+(embedded or slightly elevated above the floor). rigid projection (already
+what connectors.py uses for it) is fine as-is; no future work needed here.
+
 
 CURATION
 
