@@ -6,8 +6,8 @@ import json
 import shutil
 from pathlib import Path
 
-from structura_structures.loot_tables import build as build_loot_table
-from structura_structures.version import PACK_FORMAT
+from structura_core.loot_tables import build as build_loot_table
+from structura_core.version import PACK_FORMAT
 
 ROOT = Path(__file__).resolve().parent.parent
 

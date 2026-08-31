@@ -4,8 +4,8 @@ Curated Minecraft Java 1.21.1 structures and reproducible datapack recipes.
 
 The reusable implementation is split into two libraries:
 
-- `libs/structura-structures` — NBT, validation, conversion, geometry and worldgen;
-- `libs/structura-rendering` — block models, textures, PNG and USDZ rendering.
+- `libs/structura-core` — NBT, validation, conversion, geometry and worldgen;
+- `libs/structura-render` — block models, textures, PNG and USDZ rendering.
 
 The scripts under `tools/` are project-only utilities. Reusable commands run
 directly from one of the two library modules, so there is no compatibility

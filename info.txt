@@ -20,12 +20,12 @@ canonical/. Per-asset status belongs in git history and notes, not this file.
 
 CODE OWNERSHIP
 
-libs/structura-structures
+libs/structura-core
   Validated Structure NBT, legacy conversion, analysis, SciPy voxel geometry,
   envelope/pod/pad, loot, connectors and worldgen JSON. Minecraft target
-  constants live in structura_structures.version.
+  constants live in structura_core.version.
 
-libs/structura-rendering
+libs/structura-render
   Blockstate/model resolution, texture lookup, diagnostic projections, PyVista
   hero rendering and USDZ. It does not redistribute client assets; external
   users set STRUCTURA_MINECRAFT_ASSETS.
@@ -50,8 +50,9 @@ CORE INVARIANTS
 - Every emitted block must be within size and reference a valid palette entry.
 - Interior air, envelope, aura and terrain masks are geometric truth; renders
   are visual QA only.
-- Double glass domes require explicit-air interlayer space and a foundation
-  supporting the outer shell.
+- Underwater glass domes default to a single glass layer; --glass-layers 2
+  requires explicit-air interlayer space and a foundation supporting the
+  outer shell.
 - Jigsaw route ports are aligned, rigid, on the piece boundary, with a 5x5
   frame, 3x3 clearance and floor y=0. See docs/connectors.md.
 - worldgen jigsaw size must be >=1; size=0 hangs Minecraft 1.21.1 generation.
@@ -75,7 +76,11 @@ Asset-specific pipelines are preview/build recipes and do not deploy directly.
 
 GEOMETRY
 
-Envelope uses SciPy morphology over all solid blocks. Protected air comprises
+Envelope uses SciPy morphology over all solid blocks: closing/dilation/erosion
+are Euclidean (distance_transform_edt in structura_core.voxel), not a cubic
+structuring element. A cubic kernel balloons along diagonals into a blocky,
+inaccurate hull; distance-transform gives an actual shrink-wrap shape.
+Protected air comprises
 interior air plus selected aura volumes. Aura never extends below the building
 base. Terrain pod follows the envelope footprint and uses deterministic patch
 noise. Floating-category assets normally keep their authored island and skip a
@@ -106,6 +111,10 @@ OPEN PRODUCT WORK
 - Archive-scale import/inspection is intentionally deferred until the complete
   house -> route -> village path is verified.
 - Native viewer and richer palette/loot authoring remain future work.
+- Envelope's structural mask is still "every non-air block" -- an isolated
+  decoration (stray torch, chain, sign) can pull the shrink-wrap envelope
+  outward. A filtered structural_mask (drop decor before computing envelope)
+  was flagged early on and never built.
 
 
 WORKING RULES
