@@ -1,6 +1,6 @@
-[submodule "libs/structura-structures"]
+[submodule "libs/structura-core"]
 	path = libs/structura-core
-	url = https://github.com/kirimba1024/structura-structures.git
-[submodule "libs/structura-rendering"]
+	url = https://github.com/kirimba1024/structura-core.git
+[submodule "libs/structura-render"]
 	path = libs/structura-render
-	url = https://github.com/kirimba1024/structura-rendering.git
+	url = https://github.com/kirimba1024/structura-render.git
