@@ -116,6 +116,27 @@ visually, not the starting design. jigsaw size<=20 (hard cap, Java
 Edition) and max_distance_from_center<=128 both bound how large a single
 linked village structure could ever be if that's attempted later.
 
+Sky is the one exception where a real jigsaw-linked chain (not a cluster)
+is the right call, not just a viable future option. Sky structures use
+start_height: absolute with no project_start_to_heightmap at all, so
+every piece sits at the exact same fixed world Y regardless of position --
+the "only the first piece is anchored" problem above doesn't apply because
+there's no terrain anchor anywhere in the chain to begin with. So a sky
+village is literally same-height islands linked directly, pod platform to
+pod platform, at one shared absolute Y -- a real "village in the sky" via
+direct connection, not a scattered cluster.
+
+The sky connector profile in connectors.py currently builds its own
+railed-wood-bridge look (stripped_spruce_log/spruce_planks/spruce_fence),
+separate from terrain_pod's own grass/dirt/stone material. Decided:
+replace that with a plain continuation of the pod's own ground material --
+one look, one generator, not two parallel aesthetics to maintain.
+
+Underwater connector is already correct as built: sealed glass tube,
+copper frame, sea_lantern trim (connectors.py MATERIALS["underwater"],
+round_tube shape shared with cave) -- matches the planned "glass tube at
+the dome base" design already, nothing more to decide there.
+
 
 CURATION
 
