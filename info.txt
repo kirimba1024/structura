@@ -97,15 +97,28 @@ structura_core.village_set builds one weighted structure_set from several
 already-built structures (name:weight pairs) sharing one random_spread
 placement. pipelines/village_sets.sh runs it for all three environments
 (village_ground, village_underwater, village_sky), each listing both house
-types; wired into build_all.sh. Underwater houses also now get a real
+types; wired into build_all.sh. Underwater houses also get a real
 route_port cut through the glass dome via structura_core.house_port,
 targeting structura:connectors/underwater -- door position is each
 building's real front door, translated by that build's actual
 envelope+pad shift (read from the .npz masks). 0 leaks
-(structura_core.check_leaks) verified on both houses. Underwater
-connectors.py now emits 3 glass variants for the "straight" route piece
-(glass, light_blue_stained_glass, tinted_glass), weighted evenly, so a
-route through water isn't one repeated look.
+(structura_core.check_leaks) verified on both houses.
+
+The port hole is NOT in the plain deployed *_underwater.nbt -- that stays
+fully sealed, since house_port unconditionally carves the hole into
+whatever file it's given, and a jigsaw port with nothing attached does not
+reseal a whole carved corridor (only the single jigsaw block itself
+reverts via final_state, not the opening around it). The hole only exists
+in a second, separate *_underwater_village.nbt / *_village_structure,
+whose auto-generated solo structure_set is deleted right after building
+so it's reachable only through village_underwater's structure_set, never
+as an independent spawn. Caught live: the first version cut the hole into
+the same file the solo structure_set also used, so every standalone
+underwater spawn leaked, always -- not a hypothetical, it shipped once.
+
+Underwater connectors.py now emits 3 glass variants for the "straight"
+route piece (glass, light_blue_stained_glass, tinted_glass), weighted
+evenly, so a route through water isn't one repeated look.
 
 Not yet done: sky's own direct-link chain (still just a cluster like
 ground/underwater for now, see below for why sky could be better) and the
