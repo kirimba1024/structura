@@ -74,6 +74,14 @@ Commands:
 Asset-specific pipelines are preview/build recipes and do not deploy directly.
 
 
+FOUR VARIANTS ALWAYS, DEPLOYMENT IS SEPARATE
+
+Every house pipeline always builds all 4 variants (terrain/sky/underwater/
+cave) + 1 collage + 4 USDZ. Cave's script skips house_pool/worldgen, so its
+NBT exists for comparison but nothing reaches build/data to deploy -- per-
+asset shipping is still a human call recorded in notes/.
+
+
 GEOMETRY
 
 Envelope uses SciPy morphology over all solid blocks: closing/dilation/erosion
@@ -117,6 +125,12 @@ a village leftover. Ground/sky/cave get no door treatment at all: the
 source building's own door already opens onto solid pod material with
 nothing extra required.
 
+dome_doors.py needs no manual --center-x/y/z (pass --pod-masks instead) --
+auto-anchors from terrain_pod's own base_y/footprint. It also searches a
+small window around the ray hit for a spot that's solid 2-tall and sided-
+in, not just whatever the first ray touches -- the dome curves, so a bare
+ray can land somewhere with no glass above or beside it.
+
 
 CURATION
 
@@ -124,6 +138,12 @@ Component analysis uses 26-connectivity so diagonal architectural joints are
 not classified as debris. Never automatically keep only the largest component
 for the whole archive: detached decoration can be intentional. Material and
 terrain heuristics are prefilters, not artistic decisions.
+
+largest_component.py --report-only prints candidates without touching the
+file; batch_stone_survey.sh runs it per-asset as a triage aid, never
+auto-applied. Whole-structure connectivity still misses a part that's
+26-connected in by one diagonal touch to unrelated material (a stray leaf
+cluster touching a roof corner, not any log) -- not a real fix for that.
 
 
 DEPENDENCIES
@@ -142,7 +162,7 @@ ground, like earth shaped in a palm" look the user wanted -- one is too
 binary, the other too geometric. Fix: geoid_amount/geoid_cell/geoid_salt
 perturb each layer's distance field with low-frequency noise (domain
 warping -- confirmed via web research as the standard technique for this
-exact look) before thresholding. geoid_amount=10, geoid_cell=6 is the chosen
+exact look) before thresholding. geoid_amount=10, geoid_cell=10 is the chosen
 value for all four house pipelines except underwater (which stays flush,
 top-radius=0 bulge=0, by earlier design -- the dome boundary is already
 round). carve_pits scatters small erosion craters, kept off the building's
@@ -151,11 +171,10 @@ Noise/pit carving can pinch off and fully disconnect small chunks of the pod
 (seen live as floating debris in a hero render) -- terrain_pod.py now always
 keeps only the largest connected component as a safety net.
 
-tools/pod_variant_collage.py runs terrain_pod N times over one enveloped.nbt
-with different --geoid-amount/--geoid-cell and tiles the TOP projections
-into one labeled PNG -- wired into every house pipeline (6-variant grid) so
-re-tuning always has a standing comparison, per the user's explicit request
-that this run every time, not as a one-off scratch script.
+terrain_pod's ground_palette/--auto-ground is off by default: scattering the
+source footprint's stray dirt/gravel across the whole pod via patch noise
+reads as random blotches, not terrain. Plain --grass unless a pipeline opts
+in.
 
 
 OPEN PRODUCT WORK

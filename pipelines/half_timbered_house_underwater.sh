@@ -14,7 +14,7 @@ $PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/deb
   --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pad.npz \
   --top-radius 0 --bulge 0 --max-depth 10 --rounding 1.5 --roundness 0.1 --no-hidden-top
 $PY -m structura_core.dome_doors build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
-  --center-x 32 --center-y 10 --center-z 32
+  --pod-masks build/debug/${VARIANT}_pad.npz
 cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
 
 $PY -m structura_core.biome_tags

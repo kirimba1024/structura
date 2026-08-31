@@ -31,14 +31,3 @@ $PY -m structura_render.projections build/debug/${NAME}_final.nbt \
   --envelope-masks build/debug/${NAME}_envelope.npz --pod-masks build/debug/${NAME}_pod.npz
 $PY tools/hero_multi.py build/data/structura/structure/${NAME}.nbt \
   "build/renders/[Otium]HalfTimberedHouse_hero.png" --allow-skip
-
-$PY tools/pod_variant_collage.py build/debug/${NAME}_enveloped.nbt build/debug/${NAME}_envelope.npz \
-  "build/renders/[Otium]HalfTimberedHouse_geoid_collage.png" \
-  --variant "" \
-  --variant "--geoid-amount 6 --geoid-cell 14" \
-  --variant "--geoid-amount 14 --geoid-cell 6" \
-  --variant "--max-depth 20" \
-  --variant "--bulge 7 --top-radius 4" \
-  --variant "--bulge 1.5 --top-radius 1 --max-depth 12" \
-  --base-args "--top-radius 2 --bulge 4 --max-depth 40 --curve-amount 11 --curve-angle 25 --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2 --geoid-amount 10 --geoid-cell 10" \
-  --work-dir build/debug/${NAME}_pod_variants

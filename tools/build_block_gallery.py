@@ -6,12 +6,13 @@ CURATED below pins specific property combinations worth testing on purpose
 (a facing, a stair corner shape...); every other block is auto-appended
 plain, just to confirm it resolves to something at all."""
 import argparse
-from pathlib import Path
+import json
 
 from structura_core import save_structure
 from structura_core.version import DATA_VERSION
+from structura_render.assets import ASSETS
 
-BLOCKSTATES = Path(__file__).resolve().parent.parent / "assets/minecraft/blockstates"
+BLOCKSTATES = ASSETS / "blockstates"
 EXCLUDED = {"air", "cave_air", "void_air"}
 
 CURATED = [
@@ -50,13 +51,41 @@ CURATED = [
     "minecraft:wall_torch[facing=north]", "minecraft:wall_torch[facing=south]",
     "minecraft:oak_fence", "minecraft:glass_pane", "minecraft:iron_bars",
     "minecraft:cobblestone_wall", "minecraft:mossy_cobblestone_wall",
+    "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]",
+    "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]",
 ]
+
+
+def condition_props(condition):
+    if "OR" in condition:
+        return condition_props(condition["OR"][0])
+    if "AND" in condition:
+        return {
+            key: value
+            for part in condition["AND"]
+            for key, value in condition_props(part).items()
+        }
+    return {key: str(value).split("|")[0] for key, value in condition.items()}
+
+
+def representative(path):
+    state = json.loads(path.read_text())
+    if "variants" in state:
+        key = next(iter(state["variants"]))
+        props = dict(pair.split("=", 1) for pair in key.split(",")) if key else {}
+    else:
+        props = {}
+        for part in state.get("multipart", ()):
+            for key, value in condition_props(part.get("when", {})).items():
+                props.setdefault(key, value)
+    suffix = ",".join(f"{key}={value}" for key, value in props.items())
+    return f"minecraft:{path.stem}" + (f"[{suffix}]" if suffix else "")
 
 
 def all_blocks():
     curated_names = {entry.split("[")[0] for entry in CURATED}
     remaining = sorted(
-        f"minecraft:{path.stem}"
+        representative(path)
         for path in BLOCKSTATES.glob("*.json")
         if path.stem not in EXCLUDED and f"minecraft:{path.stem}" not in curated_names
     )
