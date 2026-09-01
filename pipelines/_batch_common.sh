@@ -37,16 +37,21 @@ batch_convert_and_check() {
   if [[ "$tiny_out" != "mode=tiny removed=0"* ]]; then
     local notes_md="${canon/canonical\//notes/}"
     notes_md="${notes_md%.nbt}.md"
-    mkdir -p "$(dirname "$notes_md")"
-    {
-      echo ""
-      echo "## Auto-cleanup ($(date +%Y-%m-%d), batch, not human-reviewed)"
-      echo "${tiny_out#mode=tiny }"
-      echo "Each fragment was <=6 blocks and disconnected from the main structure"
-      echo "(largest_component.py --mode tiny). Confidently noise by size, but"
-      echo "nobody has looked -- flag here if this turns out to have removed"
-      echo "something intentional."
-    } >> "$notes_md"
+    if ! grep -qF -- "${tiny_out#mode=tiny }" "$notes_md" 2>/dev/null; then
+      mkdir -p "$(dirname "$notes_md")"
+      if [ ! -f "$notes_md" ]; then
+        echo "Source: $schem" >> "$notes_md"
+      fi
+      {
+        echo ""
+        echo "## Auto-cleanup ($(date +%Y-%m-%d), batch, not human-reviewed)"
+        echo "${tiny_out#mode=tiny }"
+        echo "Each fragment was <=6 blocks and disconnected from the main structure"
+        echo "(largest_component.py --mode tiny). Confidently noise by size, but"
+        echo "nobody has looked -- flag here if this turns out to have removed"
+        echo "something intentional."
+      } >> "$notes_md"
+    fi
   fi
 
   $PY -m structura_core.largest_component "$canon" --report-only | sed "s/^/debris-check ${base}: /" | tee -a "$DEBRIS_LOG"
