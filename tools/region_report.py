@@ -56,7 +56,8 @@ def main():
     print(f"box: x[{x0},{x1}) y[{y0},{y1}) z[{z0},{z1}) cells={cell_count}")
     print("block frequency:")
     for name, count in tally.most_common(args.top):
-        print(f"  {count:6d}  {name}")
+        percent = 100 * count / cell_count if cell_count else 0.0
+        print(f"  {count:6d}  {percent:5.1f}%  {name}")
 
     if entities:
         print("block entities:")
