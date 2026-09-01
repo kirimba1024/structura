@@ -83,15 +83,28 @@ asset shipping is still a human call recorded in notes/.
 
 pipelines/_house_recipe.sh holds this in exactly one place: two variant
 families (buried: terrain/sky/underwater/cave, envelope+terrain_pod; flush:
-water/seabed/underground, envelope only, no pod -- the piece already has
-its own island/hull/dome/cave-appropriate shape). Every per-house script and
-every batch_*.sh sources it rather than re-implementing any of it.
-pipelines/batch_house_folder.sh (buried family) and
-pipelines/batch_single_variant_folder.sh (flush family) are the generic
-per-source-folder runners; batch_stone_survey.sh, batch_castle_normal_
-survey.sh, batch_water_survey.sh, batch_underground_survey.sh and
-batch_underwater_source_survey.sh are thin wrappers pointing them at one
-sources/ subfolder each.
+water/seabed/ground/underground, envelope only, no pod -- the piece already
+has its own island/hull/dome/cave-appropriate shape, or in ground's case
+just doesn't need burial -- a farm sits flush on the surface it was built
+on). Every per-house script and every batch_*.sh sources it rather than
+re-implementing any of it. pipelines/batch_house_folder.sh (buried family)
+and pipelines/batch_single_variant_folder.sh (flush family) are the
+generic per-source-folder runners; batch_stone_survey.sh,
+batch_castle_normal_survey.sh, batch_water_survey.sh,
+batch_underground_survey.sh, batch_underwater_source_survey.sh and
+batch_generator_survey.sh are thin wrappers pointing them at one sources/
+subfolder each.
+
+Category-level curation calls made 2026-09-01, not per-asset: Common/
+Generator (farms/mob-traps/redstone machines) gets house_variant_ground,
+not skipped -- not houses, but a buried pod skin makes no sense for a
+farm either. Common/Nether (statues/nether-fortress, wrong dimension) is
+deliberately untouched -- no clear call yet. Arena/PvP-map source files
+scattered across many folders (not one dedicated folder, so no filter
+possible by directory) get no special handling: batch them like anything
+else, triage by eye later via collage, same as the milestone plan's
+original "avoid arenas" caution just deferred to human review instead of
+an automated filter.
 
 
 GEOMETRY
@@ -174,11 +187,34 @@ log) -- not a real fix for that.
 structura_core.analyze (StructureAnalyzer) is the numeric/textual
 alternative to eyeballing a render: density, debris/floating fractions,
 palette entropy, compression ratio, mirror symmetry, natural-terrain
-fraction, room segmentation, footprint PCA elongation, floor count, a
-vertical-mass sparkline, and material-palette environment_fit
-(water/nether/cave-friendly guesses). Every batch_*.sh logs its warnings to
-build/batch_<source-folder>_quality.txt. Pre-filter only, same as the rest
-of this section -- not a verdict.
+fraction + its Y-span/density profile, room segmentation, footprint PCA
+elongation, floor count, a vertical-mass sparkline, material-palette
+environment_fit (water/nether/cave-friendly guesses), a 6-bucket material-
+family breakdown, door position/facing, and interior light-source coverage
+(scipy.spatial.cKDTree nearest-neighbor, not a real light-propagation sim).
+report()'s "summary" field folds the above into one line. --histogram
+prints the raw block name/count/percent table. Every batch_*.sh logs
+warnings to build/batch_<source-folder>_quality.txt AND appends the full
+report to build/structures_index.ndjson (tagged with the asset's base
+name) -- a growing fleet-wide ledger, not just a per-run log.
+tools/structure_search.py queries that ledger: --similar-to (nearest
+neighbors by z-score-standardized L2 distance over the numeric fields),
+--outliers (distance from the fleet centroid), --stats (min/mean/max per
+field). tools/region_report.py inspects one 3D box by coordinate range on
+a canonical NBT directly (block frequency+percent, block entities, a
+literal per-cell block+Properties listing for boxes <=150 cells, ASCII
+per-Y slices up to 4000 cells) -- checking one finding without opening a
+render. Pre-filter only, same as the rest of this section -- not a
+verdict.
+
+connected_components/floating_fraction/mirror_symmetry are vectorized
+(scipy.ndimage.label + np.flip, the same primitives largest_component.py
+and envelope.py already use) -- the original pure-Python BFS/dict versions
+didn't scale to the largest pieces in the archive (60+s each). Verified
+byte-identical output before/after; a real remaining bottleneck on
+outlier-huge structures (millions of blocks) is compression_ratio's
+zlib.compress(level=9) and NBT loading itself, neither touched since
+changing compression level would shift that metric's actual value.
 
 
 DEPENDENCIES
@@ -214,7 +250,18 @@ in.
 
 OPEN PRODUCT WORK
 
-- Archive-scale import/inspection is intentionally deferred.
+- Archive-scale batch processing has started (2026-09-01): Water,
+  Underground, Underwater-source and Common/Generator, Castle/Normal all
+  have batch_*.sh coverage now, partial/in-progress, resume-safe. None of
+  it is live-verified in an actual world yet -- the recipe parameters
+  (water's start-height=0, underground's default -20, ...) are first-pass
+  guesses pending an in-game look. Do not treat batch output as approved
+  just because it built and rendered; nothing here reaches build/data to
+  deploy until a human decides that per notes/, same as every other asset.
+- Still not started: Floating (existing recipe, but its one real sample
+  was rejected live -- see notes/.../peakfortress.md -- needs an aesthetic
+  rethink before the remaining 88 get the same treatment), Common/Nether
+  (no clear call yet), most other Village/* and Common/* subfolders.
 - Native viewer and richer palette/loot authoring remain future work.
 - Planned: publish structura-core and structura-render to PyPI (names free,
   checked). structura-core must go first -- PyPI rejects uploaded packages
