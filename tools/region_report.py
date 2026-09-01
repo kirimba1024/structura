@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inspect one 3D box of a canonical Structure NBT: block frequency, block
-entities, and (if the box is small enough) an ASCII per-Y slice -- so a
+entities, a literal per-cell block+state listing for genuinely small boxes,
+and an ASCII per-Y slice for boxes small enough to stay legible -- so a
 specific finding from analyze.py or largest_component.py can be checked by
 coordinate range without opening a render. Same AI-inspection philosophy as
 slice_view.py (cheap, compact, no voxel dump), bounded to a region instead
@@ -12,6 +13,7 @@ from collections import Counter
 from structura_core.nbt import AIR_NAMES, Structure
 
 ASCII_VOLUME_LIMIT = 4000  # total box volume (x*y*z) where ascii stays readable
+BLOCK_LIST_LIMIT = 150  # total box volume where a literal per-cell block+state listing stays readable
 
 
 def parse_range(spec, size):
@@ -41,6 +43,7 @@ def main():
 
     tally = Counter()
     entities = []
+    occupied = []
     cell_count = 0
     for pos, index in src.present.items():
         x, y, z = pos
@@ -49,6 +52,7 @@ def main():
         cell_count += 1
         name = src.palette[index]
         tally[name] += 1
+        occupied.append((pos, index))
         nbt = src.block_nbt.get(pos)
         if nbt is not None:
             entities.append((pos, name, nbt))
@@ -66,6 +70,17 @@ def main():
 
     span_x, span_y, span_z = x1 - x0, y1 - y0, z1 - z0
     volume = span_x * span_y * span_z
+
+    if volume <= BLOCK_LIST_LIMIT:
+        print(f"\nliteral blocks (cells={cell_count}):")
+        for pos, index in sorted(occupied):
+            name = src.palette[index]
+            if name in AIR_NAMES:
+                continue
+            props = src.palette_raw[index].get("Properties")
+            suffix = f"  {dict(props)}" if props else ""
+            print(f"  {pos}  {name}{suffix}")
+
     if volume > ASCII_VOLUME_LIMIT:
         print(f"\nbox too large for ascii ({span_x}x{span_y}x{span_z}={volume} cells) -- summary only")
         return

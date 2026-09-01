@@ -55,12 +55,21 @@ batch_convert_and_check() {
   fi
 
   $PY -m structura_core.largest_component "$canon" --report-only | sed "s/^/debris-check ${base}: /" | tee -a "$DEBRIS_LOG"
-  $PY -m structura_core.analyze "$canon" --json | $PY -c "
+
+  local report_json
+  report_json=$($PY -m structura_core.analyze "$canon" --json)
+  echo "$report_json" | $PY -c "
 import json, sys
 d = json.load(sys.stdin)
 for w in d['warnings']:
     print(f'{sys.argv[1]}: {w}')
 " "$base" | tee -a "$QUALITY_LOG"
+  echo "$report_json" | $PY -c "
+import json, sys
+d = json.load(sys.stdin)
+d['base'] = sys.argv[1]
+print(json.dumps(d))
+" "$base" >> build/structures_index.ndjson
 }
 
 # args: src_dir canon_dir out_dir skip_csv done_marker_suffix process_fn
