@@ -153,6 +153,27 @@ envelope footprint and uses deterministic patch noise.
 Floating-category assets normally keep their authored island and skip a
 generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
+plinth_wrap's per-layer shell also leans by the same curve_offsets() as
+build_pod's own layers (indexed by depth-below-base_y, matching build_pod's
+depth-from-house layer index) -- without it, any recipe with a nonzero
+--curve-amount (all four house variants that use --wrap-radius) could grow
+the collar and the profile pod off-axis from each other at the Y band
+where both apply.
+
+
+RENDERING
+
+entity_shapes.box() draws one texture crop on all six faces of a box by
+default -- correct for chest/sign/bell/decorated_pot/banner/shulker/bed,
+where a single component's faces really do share one texture region.
+Mob heads/skulls don't: the entity skin's head cube is six distinct 8x8
+regions (front/back/top/bottom/right/left), so a single shared crop showed
+the front's eye-socket graphic wrapped around the whole head. box() also
+takes an optional faces={} dict (crop by local CUBE_FACES direction,
+south=front by the same yaw-0-faces-south convention the player model
+uses) for the rare shape that needs one; head() is the only caller so far.
+build_textured_meshes atlases one image per direction when a part carries
+faces, and picks the matching rect_index per face at render time.
 
 
 VILLAGES, CONNECTORS AND PATH NETWORKS -- BUILT, THEN REMOVED (2026-08-31)
@@ -275,8 +296,12 @@ in.
 OPEN PRODUCT WORK
 
 - Plinth-wrapping (base_y past a raised platform, see GEOMETRY) is fixed
-  and code-verified on one asset (2026-09-01) but not yet re-verified
-  through a full batch regeneration.
+  and re-verified against current HEAD on NiceVillageTrain (2026-09-01,
+  fresh terrain_pod run + projections render, not just a code read): pod
+  and plinth_wrap both only ever write into base_y's own solid & ~air,
+  never above it, save_structure's addition-conflict check being the
+  backstop -- but still not re-verified through a full batch regeneration
+  across the archive.
 - Archive-scale batch processing has started (2026-09-01): Water,
   Underground, Underwater-source and Common/Generator, Castle/Normal all
   have batch_*.sh coverage now, partial/in-progress, resume-safe. None of
