@@ -21,10 +21,16 @@ slugify() {
 
 # Salt derived from the slug itself, not loop position, so it survives
 # adding/removing/reordering files in SRC_DIR without reshuffling every
-# already-processed asset's worldgen salt.
+# already-processed asset's worldgen salt. 900,000,000-wide bucket space
+# (not the original 90,000 -- found via architecture review to be a real
+# collision risk at archive scale: same salt+spacing+separation means two
+# structure_sets pick the exact same candidate chunk, spawning stacked at
+# the same location every time. Base offset keeps this range clear of the
+# small hand-picked salts (~918274-918290) the two original per-house
+# scripts still use.
 salt_for() {
   local name="$1"
-  echo $(( 900000 + $(printf '%s' "$name" | cksum | awk '{print $1}') % 90000 ))
+  echo $(( 10000000 + $(printf '%s' "$name" | cksum | awk '{print $1}') % 900000000 ))
 }
 
 batch_convert_and_check() {
