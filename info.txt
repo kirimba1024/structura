@@ -12,7 +12,6 @@ canonical/ cleaned vanilla Structure NBT, without generated environment layers
 build/     disposable datapack/debug output; always reproducible and gitignored
 renders/   approved visual QA output
 notes/     durable decisions about one asset, mirroring its source path
-archive/   exceptional non-reproducible historical outputs
 
 Never write envelope, terrain pod or dome geometry back into sources/ or
 canonical/. Per-asset status belongs in git history and notes, not this file.
