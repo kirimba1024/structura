@@ -123,8 +123,28 @@ burying the porch or leaving a gap underneath it. Found per (x, z) column
 (topmost GROUND_MARKERS block -- grass/path/farmland/sand/snow/..., or the
 lowest solid block where the piece has none of those), then the median
 across columns, not a single global min or a grass-only block-count mode --
-a lone low decoration or a small dense patch can't skew it. Terrain pod
-follows the envelope footprint and uses deterministic patch noise.
+a lone low decoration or a small dense patch can't skew it. Then, if a
+full-footprint plinth (a raised stone platform, steps) sits above that
+median with a narrower band in between, extended up through the dip to
+the plinth's own top -- a house built on its own raised platform gets
+base_y where it visibly starts, not the platform's bottom edge (see
+notes/[AManofKent]NiceVillageTrain). terrain_pod's base_footprint()
+looks back lookback=6 blocks below base_y (not just a tolerance=2
+sliver at it) so its starting width is never sensitive to landing in
+a locally-narrow band right at base_y -- this is what makes the pod's
+existing bulge/rounding organically swallow a tall plinth on its own,
+no special-cased shape needed. terrain_pod also has an off-by-default
+--wrap-radius (plinth_wrap): grows a thin organic dirt/stone collar at
+the base_y layer only, additive-only, for closing a leftover seam gap
+on a case that needs it -- not wired into _house_recipe.sh by default,
+since on a already-correctly-sized pod it reads as a detached ring
+rather than blending in. Never above base_y either way, on a hard
+rule: terrain never sits higher than ground level, so a plinth's own
+masonry above base_y always stays exactly as authored, all the way
+down to whatever might be hidden inside it (a cellar, say) --
+terrain_pod only ever adds into air, never overwrites retained solid.
+Terrain pod follows the envelope footprint and uses deterministic
+patch noise.
 Floating-category assets normally keep their authored island and skip a
 generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
@@ -249,27 +269,9 @@ in.
 
 OPEN PRODUCT WORK
 
-- terrain_pod --wrap-radius (2026-09-01): some source buildings sit on
-  their own near-full-footprint solid base (a raised stone/brick platform
-  several Y layers thick, e.g. [AManofKent]NiceVillageTrain) at
-  detect_base_y, and the pod's rounded organic blob didn't always reach
-  its footprint exactly -- a gap or overhang at the seam where terrain
-  meets the plinth. Two wrong turns before landing here, both reverted:
-  moving base_y above the plinth so terrain_pod would discard/regenerate
-  it (a cellar could be hiding in there, must stay exactly as authored no
-  matter what), and growing the wrap shell up through the plinth's full
-  height to bury it entirely (violates a hard rule -- terrain never sits
-  above ground level; a tall plinth above base_y is the building's own
-  masonry, not terrain, and stays fully visible). Landed on
-  terrain_core.terrain_pod.plinth_wrap: grows an organic dirt/stone collar
-  at the base_y layer ONLY (Euclidean radius + geoid noise + 2D gaussian
-  smoothing, same primitives build_pod already uses), additive-only via
-  save_structure's existing "retained solid always wins" rule. Wired into
-  _house_recipe.sh's terrain/sky/cave variants at --wrap-radius 5.0
-  --wrap-smoothing 2.0 (not underwater, different pod shape already).
-  Verified on NiceVillageTrain and confirmed no regression on a
-  plinth-free asset. Not yet re-verified through a full
-  batch regeneration.
+- Plinth-wrapping (base_y past a raised platform, see GEOMETRY) is fixed
+  and code-verified on one asset (2026-09-01) but not yet re-verified
+  through a full batch regeneration.
 - Archive-scale batch processing has started (2026-09-01): Water,
   Underground, Underwater-source and Common/Generator, Castle/Normal all
   have batch_*.sh coverage now, partial/in-progress, resume-safe. None of

@@ -71,8 +71,7 @@ house_variant_terrain() {
     --envelope-masks "build/debug/${variant}_envelope.npz" --masks "build/debug/${variant}_pod.npz" \
     --top-radius 2 --bulge 4 --max-depth "$max_depth" --curve-amount 11 --curve-angle 25 \
     --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2 \
-    --geoid-amount 10 --geoid-cell 10 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4 \
-    --wrap-radius 5.0 --wrap-smoothing 2.0)
+    --geoid-amount 10 --geoid-cell 10 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4)
   echo "$pod_out"
   pod_depth=$(echo "$pod_out" | grep -oE 'depth=[0-9]+' | grep -oE '[0-9]+')
   start_height=$(( -(pod_depth - 1) ))
@@ -92,8 +91,7 @@ house_variant_sky() {
     --envelope-masks "build/debug/${variant}_envelope.npz" --masks "build/debug/${variant}_pod.npz" \
     --top-radius 2 --bulge 4 --max-depth "$max_depth" --curve-amount 11 --curve-angle 25 \
     --curve-twist 65 --rounding 4.0 --roundness 0.2 --vine-density 0.12 --vine-length 4 \
-    --smoothing 2.2 --geoid-amount 10 --geoid-cell 10 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4 \
-    --wrap-radius 5.0 --wrap-smoothing 2.0
+    --smoothing 2.2 --geoid-amount 10 --geoid-cell 10 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
   house_deploy "$variant" "$salt" 170 none "#structura:sky_anywhere"
   house_render "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt" \
@@ -126,7 +124,6 @@ house_variant_cave() {
     --top-radius 2 --bulge 4 --max-depth "$max_depth" --soil-depth 0 --curve-amount 11 --curve-angle 25 \
     --curve-twist 65 --rounding 4.0 --roundness 0.2 --smoothing 2.2 \
     --geoid-amount 10 --geoid-cell 10 --pit-count 5 --pit-min-radius 2 --pit-max-radius 4 \
-    --wrap-radius 5.0 --wrap-smoothing 2.0 \
     --grass minecraft:mossy_cobblestone
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
   house_render "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt" \
