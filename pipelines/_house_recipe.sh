@@ -116,17 +116,30 @@ house_variant_underground() {
     "build/renders/${display}_hero.png" --allow-skip
 }
 
-house_variant_water() {
-  local name="$1" display="$2" salt="$3"
+# Self-contained structure (own island/hull/dome already authored, no
+# synthetic pod needed): envelope only, deployed flush against whatever's
+# already there at the given heightmap. Shared by every "just anchor it,
+# don't bury it" variant -- Water, Underwater-source, and Floating all fit
+# this shape, differing only in heightmap/biome/start-height.
+house_variant_flush() {
+  local name="$1" display="$2" salt="$3" start_height="$4" heightmap="$5" biomes="$6"
   local variant="$name"
   $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
     --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
-  house_deploy "$variant" "$salt" 0 WORLD_SURFACE_WG "#structura:ocean"
+  house_deploy "$variant" "$salt" "$start_height" "$heightmap" "$biomes"
   $PY -m structura_render.projections "build/debug/${variant}_final.nbt" \
     "build/renders/${display}_projections.png" --envelope-masks "build/debug/${variant}_envelope.npz"
   $PY tools/hero_multi.py "build/data/structura/structure/${variant}.nbt" \
     "build/renders/${display}_hero.png" --allow-skip
+}
+
+house_variant_water() {
+  house_variant_flush "$1" "$2" "$3" 0 WORLD_SURFACE_WG "#structura:ocean"
+}
+
+house_variant_seabed() {
+  house_variant_flush "$1" "$2" "$3" 0 OCEAN_FLOOR_WG "#structura:ocean"
 }
 
 house_collage_and_usdz_single() {
