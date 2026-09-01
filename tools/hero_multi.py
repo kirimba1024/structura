@@ -32,10 +32,11 @@ def label_font(size=20):
 
 
 def render_shot(py, src, out_png, shot_args, window, allow_skip):
-    cmd = f"{py} -m structura_render.hero {src} {out_png} --window {window} {shot_args}"
+    cmd = [py, "-m", "structura_render.hero", str(src), str(out_png),
+           "--window", str(window), *shot_args.split()]
     if allow_skip:
-        cmd += " --allow-skip"
-    subprocess.run(cmd, shell=True, check=True, stdout=subprocess.DEVNULL)
+        cmd.append("--allow-skip")
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
     return Image.open(out_png).convert("RGB") if out_png.exists() else None
 
 
