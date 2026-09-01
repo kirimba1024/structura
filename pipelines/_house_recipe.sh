@@ -182,21 +182,24 @@ house_variant_nether() {
 
 house_collage_and_usdz_single() {
   local name="$1" display="$2" dir="$3" label="${4:-TERRAIN}"
-  mkdir -p "$dir"
-  $PY tools/build_variant_collage.py "build/renders/${display}" "$dir/${display}_collage.png" \
-    --single-label "$label"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$dir/${display}.usdz"
+  local png="${dir/renders\//renders/pngs/}.png"
+  local usdz="${dir/renders\//renders/usdz/}.usdz"
+  mkdir -p "$(dirname "$png")" "$(dirname "$usdz")"
+  $PY tools/build_variant_collage.py "build/renders/${display}" "$png" --single-label "$label"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$usdz"
 }
 
 house_collage_and_usdz() {
   local name="$1" display="$2" dir="$3"
-  mkdir -p "$dir"
-  $PY tools/build_variant_collage.py "build/renders/${display}" "$dir/${display}_collage.png"
+  local png="${dir/renders\//renders/pngs/}.png"
+  local usdz="${dir/renders\//renders/usdz/}.usdz"
+  mkdir -p "$(dirname "$png")" "$(dirname "$usdz")"
+  $PY tools/build_variant_collage.py "build/renders/${display}" "$png"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/renders/${display}.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "build/renders/${display}_sky.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_underwater.nbt" "build/renders/${display}_underwater.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_cave.nbt" "build/renders/${display}_cave.usdz"
-  $PY -m structura_render.usdz_variants "$dir/${display}.usdz" \
+  $PY -m structura_render.usdz_variants "$usdz" \
     Surface="build/renders/${display}.usdz" Sky="build/renders/${display}_sky.usdz" \
     Underwater="build/renders/${display}_underwater.usdz" Cave="build/renders/${display}_cave.usdz"
 }
