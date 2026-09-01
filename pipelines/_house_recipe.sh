@@ -1,15 +1,26 @@
 #!/bin/bash
-# One shared recipe for turning a canonical house NBT into all 4 environment
-# variants (terrain/sky/underwater/cave): loot, envelope, terrain pod,
-# worldgen deploy, projections + hero render, collage + USDZ. Sourced by
-# per-house pipeline scripts and by batch_stone_survey.sh so this logic
-# exists in exactly one place instead of one hand-copied version per house.
+# One shared recipe for turning a canonical house NBT into every environment
+# variant: loot, envelope, (pod, for the buried family), worldgen deploy,
+# projections + hero render, collage + USDZ. Sourced by per-house pipeline
+# scripts and by every batch_*.sh so this logic exists in exactly one place
+# instead of one hand-copied version per house or per source folder.
+#
+# Two variant families:
+#   - Buried (terrain/sky/underwater/cave): envelope + terrain_pod grows a
+#     synthetic ground/dome skin around a piece that started with no
+#     footing of its own.
+#   - Flush (water/seabed/underground): envelope only, no pod -- the piece
+#     already has its own island/hull/dome/cave-appropriate shape, it just
+#     gets anchored at the right heightmap.
 #
 # Every variant function takes name (structure id, e.g. half_timbered_house)
-# and display (bracketed render label, e.g. "[Otium]HalfTimberedHouse") plus
-# whatever salt/max-depth that variant needs -- the only knobs that differ
-# per house today. Cave never calls house_deploy: it's built and rendered
-# for comparison but not deployed to house_pool/worldgen (see info.txt).
+# and display (bracketed render label, e.g. "[Otium]HalfTimberedHouse")
+# plus whatever salt/max-depth/start-height that variant needs -- the only
+# knobs that differ per house or per asset today. Cave never calls
+# house_deploy: it's built and rendered for comparison but not deployed to
+# house_pool/worldgen (see info.txt).
+
+# ---- shared primitives ----------------------------------------------
 
 house_loot() {
   local src="$1" name="$2"
@@ -33,6 +44,22 @@ house_render() {
     --envelope-masks "$envelope_masks" --pod-masks "$pod_masks"
   $PY tools/hero_multi.py "$deployed_nbt" "build/renders/${label}_hero.png" --allow-skip
 }
+
+# cp + deploy + projections/hero for a variant with no pod -- the envelope
+# step's own output is already the final NBT. Shared tail of every "flush"
+# variant below; only the envelope call and heightmap/biomes differ between
+# them.
+house_deploy_and_render_flush() {
+  local variant="$1" display="$2" salt="$3" start_height="$4" heightmap="$5" biomes="$6"
+  cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
+  house_deploy "$variant" "$salt" "$start_height" "$heightmap" "$biomes"
+  $PY -m structura_render.projections "build/debug/${variant}_final.nbt" \
+    "build/renders/${display}_projections.png" --envelope-masks "build/debug/${variant}_envelope.npz"
+  $PY tools/hero_multi.py "build/data/structura/structure/${variant}.nbt" \
+    "build/renders/${display}_hero.png" --allow-skip
+}
+
+# ---- buried family: envelope + terrain_pod --------------------------
 
 house_variant_terrain() {
   local name="$1" display="$2" salt="$3" max_depth="$4"
@@ -103,44 +130,33 @@ house_variant_cave() {
     "${display}_cave" "build/debug/${variant}_envelope.npz" "build/debug/${variant}_pod.npz"
 }
 
+# ---- flush family: envelope only, no pod -----------------------------
+
+house_variant_water() {
+  local name="$1" display="$2" salt="$3"
+  local variant="$name"
+  $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
+    --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
+  house_deploy_and_render_flush "$variant" "$display" "$salt" 0 WORLD_SURFACE_WG "#structura:ocean"
+}
+
+house_variant_seabed() {
+  local name="$1" display="$2" salt="$3"
+  local variant="$name"
+  $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
+    --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
+  house_deploy_and_render_flush "$variant" "$display" "$salt" 0 OCEAN_FLOOR_WG "#structura:ocean"
+}
+
 house_variant_underground() {
   local name="$1" display="$2" salt="$3" start_height="${4:--20}"
   local variant="$name"
   $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
     --aura-radius 1.0 --masks "build/debug/${variant}_envelope.npz"
-  cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
-  house_deploy "$variant" "$salt" "$start_height" none "#structura:surface_land"
-  $PY -m structura_render.projections "build/debug/${variant}_final.nbt" \
-    "build/renders/${display}_projections.png" --envelope-masks "build/debug/${variant}_envelope.npz"
-  $PY tools/hero_multi.py "build/data/structura/structure/${variant}.nbt" \
-    "build/renders/${display}_hero.png" --allow-skip
+  house_deploy_and_render_flush "$variant" "$display" "$salt" "$start_height" none "#structura:surface_land"
 }
 
-# Self-contained structure (own island/hull/dome already authored, no
-# synthetic pod needed): envelope only, deployed flush against whatever's
-# already there at the given heightmap. Shared by every "just anchor it,
-# don't bury it" variant -- Water, Underwater-source, and Floating all fit
-# this shape, differing only in heightmap/biome/start-height.
-house_variant_flush() {
-  local name="$1" display="$2" salt="$3" start_height="$4" heightmap="$5" biomes="$6"
-  local variant="$name"
-  $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
-    --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
-  cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
-  house_deploy "$variant" "$salt" "$start_height" "$heightmap" "$biomes"
-  $PY -m structura_render.projections "build/debug/${variant}_final.nbt" \
-    "build/renders/${display}_projections.png" --envelope-masks "build/debug/${variant}_envelope.npz"
-  $PY tools/hero_multi.py "build/data/structura/structure/${variant}.nbt" \
-    "build/renders/${display}_hero.png" --allow-skip
-}
-
-house_variant_water() {
-  house_variant_flush "$1" "$2" "$3" 0 WORLD_SURFACE_WG "#structura:ocean"
-}
-
-house_variant_seabed() {
-  house_variant_flush "$1" "$2" "$3" 0 OCEAN_FLOOR_WG "#structura:ocean"
-}
+# ---- collage + usdz ---------------------------------------------------
 
 house_collage_and_usdz_single() {
   local name="$1" display="$2" dir="$3"
@@ -161,6 +177,8 @@ house_collage_and_usdz() {
     Surface="$dir/${display}.usdz" Sky="$dir/${display}_sky.usdz" \
     Underwater="$dir/${display}_underwater.usdz" Cave="$dir/${display}_cave.usdz"
 }
+
+# ---- top-level orchestrator --------------------------------------------
 
 house_build_all() {
   local name="$1" src="$2" display="$3" dir="$4"
