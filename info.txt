@@ -81,6 +81,18 @@ cave) + 1 collage + 4 USDZ. Cave's script skips house_pool/worldgen, so its
 NBT exists for comparison but nothing reaches build/data to deploy -- per-
 asset shipping is still a human call recorded in notes/.
 
+pipelines/_house_recipe.sh holds this in exactly one place: two variant
+families (buried: terrain/sky/underwater/cave, envelope+terrain_pod; flush:
+water/seabed/underground, envelope only, no pod -- the piece already has
+its own island/hull/dome/cave-appropriate shape). Every per-house script and
+every batch_*.sh sources it rather than re-implementing any of it.
+pipelines/batch_house_folder.sh (buried family) and
+pipelines/batch_single_variant_folder.sh (flush family) are the generic
+per-source-folder runners; batch_stone_survey.sh, batch_castle_normal_
+survey.sh, batch_water_survey.sh, batch_underground_survey.sh and
+batch_underwater_source_survey.sh are thin wrappers pointing them at one
+sources/ subfolder each.
+
 
 GEOMETRY
 
@@ -93,8 +105,15 @@ debris culling happens earlier, in reviewed cleanup, not in envelope.py; a
 decoration that survives cleanup is meant to pull the envelope outward.
 Protected air comprises
 interior air plus selected aura volumes. Aura never extends below the building
-base. Terrain pod follows the envelope footprint and uses deterministic patch
-noise. Floating-category assets normally keep their authored island and skip a
+base, and terrain_pod's own top layer starts exactly there -- so that one Y
+(detect_base_y in envelope.py) is what makes the pod blend instead of either
+burying the porch or leaving a gap underneath it. Found per (x, z) column
+(topmost GROUND_MARKERS block -- grass/path/farmland/sand/snow/..., or the
+lowest solid block where the piece has none of those), then the median
+across columns, not a single global min or a grass-only block-count mode --
+a lone low decoration or a small dense patch can't skew it. Terrain pod
+follows the envelope footprint and uses deterministic patch noise.
+Floating-category assets normally keep their authored island and skip a
 generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
 
@@ -135,15 +154,31 @@ ray can land somewhere with no glass above or beside it.
 CURATION
 
 Component analysis uses 26-connectivity so diagonal architectural joints are
-not classified as debris. Never automatically keep only the largest component
-for the whole archive: detached decoration can be intentional. Material and
-terrain heuristics are prefilters, not artistic decisions.
+not classified as debris. Never automatically keep only the single largest
+component for the whole archive: detached decoration can be intentional.
+Material and terrain heuristics are prefilters, not artistic decisions.
 
-largest_component.py --report-only prints candidates without touching the
-file; batch_stone_survey.sh runs it per-asset as a triage aid, never
-auto-applied. Whole-structure connectivity still misses a part that's
-26-connected in by one diagonal touch to unrelated material (a stray leaf
-cluster touching a roof corner, not any log) -- not a real fix for that.
+largest_component.py has two modes. --mode largest (default) keeps only the
+single biggest component, blunt enough that it stays report-only, human
+triage aid, never auto-applied. --mode tiny --max-size N drops only
+components at or below N blocks (default 6) and leaves every larger piece
+untouched -- narrow enough that every batch_*.sh auto-applies it to
+canonical/ during conversion, since a stray leaf/cobweb/lily-pad-sized
+fragment is confidently noise, not an artistic choice. Every auto-drop gets
+logged to that asset's notes/<mirrored path>.md, dated and marked
+"not human-reviewed" -- automatic, never silent. Whole-structure connectivity
+still misses a part that's 26-connected in by one diagonal touch to
+unrelated material (a stray leaf cluster touching a roof corner, not any
+log) -- not a real fix for that.
+
+structura_core.analyze (StructureAnalyzer) is the numeric/textual
+alternative to eyeballing a render: density, debris/floating fractions,
+palette entropy, compression ratio, mirror symmetry, natural-terrain
+fraction, room segmentation, footprint PCA elongation, floor count, a
+vertical-mass sparkline, and material-palette environment_fit
+(water/nether/cave-friendly guesses). Every batch_*.sh logs its warnings to
+build/batch_<source-folder>_quality.txt. Pre-filter only, same as the rest
+of this section -- not a verdict.
 
 
 DEPENDENCIES
