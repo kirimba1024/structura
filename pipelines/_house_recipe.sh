@@ -132,6 +132,14 @@ house_variant_cave() {
 
 # ---- flush family: envelope only, no pod -----------------------------
 
+house_variant_ground() {
+  local name="$1" display="$2" salt="$3"
+  local variant="$name"
+  $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
+    --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
+  house_deploy_and_render_flush "$variant" "$display" "$salt" 0 WORLD_SURFACE_WG "#structura:surface_land"
+}
+
 house_variant_water() {
   local name="$1" display="$2" salt="$3"
   local variant="$name"

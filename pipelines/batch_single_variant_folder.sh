@@ -25,7 +25,7 @@ process_single() {
   local dir="$out_dir/${base}"
   batch_convert_and_check "$schem" "$base" "$canon"
   house_loot "$canon" "$name"
-  "$VARIANT_FN" "$name" "$base" "$salt" "${EXTRA_ARGS[@]}"
+  "$VARIANT_FN" "$name" "$base" "$salt" "${EXTRA_ARGS[@]:+"${EXTRA_ARGS[@]}"}"
   house_collage_and_usdz_single "$name" "$base" "$dir"
 }
 
