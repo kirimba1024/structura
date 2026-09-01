@@ -103,6 +103,26 @@ house_variant_cave() {
     "${display}_cave" "build/debug/${variant}_envelope.npz" "build/debug/${variant}_pod.npz"
 }
 
+house_variant_water() {
+  local name="$1" display="$2" salt="$3"
+  local variant="$name"
+  $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
+    --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
+  cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
+  house_deploy "$variant" "$salt" 0 WORLD_SURFACE_WG "#structura:ocean"
+  $PY -m structura_render.projections "build/debug/${variant}_final.nbt" \
+    "build/renders/${display}_projections.png" --envelope-masks "build/debug/${variant}_envelope.npz"
+  $PY tools/hero_multi.py "build/data/structura/structure/${variant}.nbt" \
+    "build/renders/${display}_hero.png" --allow-skip
+}
+
+house_collage_and_usdz_single() {
+  local name="$1" display="$2" dir="$3"
+  mkdir -p "$dir"
+  $PY tools/build_variant_collage.py "build/renders/${display}" "$dir/${display}_collage.png"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$dir/${display}.usdz"
+}
+
 house_collage_and_usdz() {
   local name="$1" display="$2" dir="$3"
   mkdir -p "$dir"
