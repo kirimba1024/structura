@@ -8,6 +8,7 @@
 
 should_skip() {
   local base="$1"
+  [ "${#SKIP[@]}" -eq 0 ] && return 1
   for skip in "${SKIP[@]}"; do
     [ "$base" = "$skip" ] && return 0
   done
