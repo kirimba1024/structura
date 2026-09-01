@@ -16,11 +16,13 @@ MAX_DEPTH="${4:-20}"
 IFS=',' read -ra SKIP <<< "${5:-}"
 FAIL_LOG="build/batch_failures.txt"
 DEBRIS_LOG="build/batch_debris.txt"
+QUALITY_LOG="build/batch_quality.txt"
 
 $PY tools/prepare_build.py
 mkdir -p "$CANON_DIR" "$OUT_DIR"
 : > "$FAIL_LOG"
 : > "$DEBRIS_LOG"
+: > "$QUALITY_LOG"
 
 should_skip() {
   local base="$1"
@@ -49,6 +51,12 @@ process_one() {
 
   $PY -m structura_core.convert_legacy "$schem" "$canon"
   $PY -m structura_core.largest_component "$canon" --report-only | sed "s/^/debris-check ${base}: /" | tee -a "$DEBRIS_LOG"
+  $PY -m structura_core.analyze "$canon" --json | $PY -c "
+import json, sys
+d = json.load(sys.stdin)
+for w in d['warnings']:
+    print(f'{sys.argv[1]}: {w}')
+" "$base" | tee -a "$QUALITY_LOG"
 
   house_loot "$canon" "$name"
   house_variant_terrain "$name" "$base" "$((salt + 1))" "$MAX_DEPTH"
@@ -89,3 +97,5 @@ echo "done. failures:"
 cat "$FAIL_LOG"
 echo "possible debris (human review, not auto-removed):"
 grep -v "removed=0 " "$DEBRIS_LOG"
+echo "quality warnings (human review, nothing auto-cleaned):"
+cat "$QUALITY_LOG"
