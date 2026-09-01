@@ -192,13 +192,13 @@ house_collage_and_usdz() {
   local name="$1" display="$2" dir="$3"
   mkdir -p "$dir"
   $PY tools/build_variant_collage.py "build/renders/${display}" "$dir/${display}_collage.png"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$dir/${display}.usdz"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "$dir/${display}_sky.usdz"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}_underwater.nbt" "$dir/${display}_underwater.usdz"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}_cave.nbt" "$dir/${display}_cave.usdz"
-  $PY -m structura_render.usdz_variants "$dir/${display}_4in1.usdz" \
-    Surface="$dir/${display}.usdz" Sky="$dir/${display}_sky.usdz" \
-    Underwater="$dir/${display}_underwater.usdz" Cave="$dir/${display}_cave.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/renders/${display}.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "build/renders/${display}_sky.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}_underwater.nbt" "build/renders/${display}_underwater.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}_cave.nbt" "build/renders/${display}_cave.usdz"
+  $PY -m structura_render.usdz_variants "$dir/${display}.usdz" \
+    Surface="build/renders/${display}.usdz" Sky="build/renders/${display}_sky.usdz" \
+    Underwater="build/renders/${display}_underwater.usdz" Cave="build/renders/${display}_cave.usdz"
 }
 
 # ---- top-level orchestrator --------------------------------------------
