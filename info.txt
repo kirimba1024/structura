@@ -251,23 +251,24 @@ OPEN PRODUCT WORK
 
 - terrain_pod --wrap-radius (2026-09-01): some source buildings sit on
   their own near-full-footprint solid base (a raised stone/brick platform
-  several Y layers thick, e.g. [AManofKent]NiceVillageTrain) above
-  detect_base_y, and the pod's rounded organic blob shape doesn't reach
-  that high -- flat plinth corners poked out past the dome, worse the
-  taller the plinth. base_y can't just move above the plinth to let
-  terrain_pod discard/regenerate it (a cellar could be hiding in there;
-  tried this, reverted, it made the asset worse -- see git history on
-  this date). Fixed instead with terrain_core.terrain_pod.plinth_wrap:
-  grows an organic dirt/stone shell keyed to the plinth's own real per-Y
-  solid silhouette (not the pod's single 2D footprint), gaussian-smoothed,
-  additive-only via save_structure's existing "never overwrite retained
-  solid" rule -- so a hidden room stays exactly as authored no matter how
-  big --wrap-radius is. Wired into _house_recipe.sh's terrain/sky/cave
-  variants at --wrap-radius 5.0 --wrap-smoothing 2.0 (not underwater,
-  whose flush/no-hidden-top pod shape is a different fit already).
-  Verified on NiceVillageTrain (plinth nearly fully swallowed, one thin
-  sliver left -- diminishing returns past radius 8) and confirmed no
-  regression on a plinth-free asset. Not yet re-verified through a full
+  several Y layers thick, e.g. [AManofKent]NiceVillageTrain) at
+  detect_base_y, and the pod's rounded organic blob didn't always reach
+  its footprint exactly -- a gap or overhang at the seam where terrain
+  meets the plinth. Two wrong turns before landing here, both reverted:
+  moving base_y above the plinth so terrain_pod would discard/regenerate
+  it (a cellar could be hiding in there, must stay exactly as authored no
+  matter what), and growing the wrap shell up through the plinth's full
+  height to bury it entirely (violates a hard rule -- terrain never sits
+  above ground level; a tall plinth above base_y is the building's own
+  masonry, not terrain, and stays fully visible). Landed on
+  terrain_core.terrain_pod.plinth_wrap: grows an organic dirt/stone collar
+  at the base_y layer ONLY (Euclidean radius + geoid noise + 2D gaussian
+  smoothing, same primitives build_pod already uses), additive-only via
+  save_structure's existing "retained solid always wins" rule. Wired into
+  _house_recipe.sh's terrain/sky/cave variants at --wrap-radius 5.0
+  --wrap-smoothing 2.0 (not underwater, different pod shape already).
+  Verified on NiceVillageTrain and confirmed no regression on a
+  plinth-free asset. Not yet re-verified through a full
   batch regeneration.
 - Archive-scale batch processing has started (2026-09-01): Water,
   Underground, Underwater-source and Common/Generator, Castle/Normal all
