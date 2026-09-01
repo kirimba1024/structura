@@ -1,31 +1,9 @@
 #!/bin/bash
 source "$(dirname "$0")/_env.sh"
+source "$(dirname "$0")/_house_recipe.sh"
 SRC="canonical/schematics-structpro/Village/MedivalTown/Stone/[DaveGR]FantasyMedieval.nbt"
 NAME=davegr_house
-VARIANT=${NAME}_underwater
 
 $PY tools/prepare_build.py
-
-$PY -m structura_core.chest_loot "$SRC" build/debug/${NAME}_chests.nbt
-$PY -m structura_core.default_loot build/debug/${NAME}_chests.nbt build/debug/${NAME}_loot.nbt
-$PY -m structura_core.envelope build/debug/${NAME}_loot.nbt build/debug/${VARIANT}_enveloped.nbt \
-  --aura-radius 0 --cavern-aura-radius 0 --glass-dome --glass-layers 1 --masks build/debug/${VARIANT}_envelope.npz
-$PY -m structura_core.terrain_pod build/debug/${VARIANT}_enveloped.nbt build/debug/${VARIANT}_pre_port.nbt \
-  --envelope-masks build/debug/${VARIANT}_envelope.npz --masks build/debug/${VARIANT}_pad.npz \
-  --top-radius 0 --bulge 0 --max-depth 10 --rounding 1.5 --roundness 0.1 --no-hidden-top
-$PY -m structura_core.dome_doors build/debug/${VARIANT}_pre_port.nbt build/debug/${VARIANT}_final.nbt \
-  --pod-masks build/debug/${VARIANT}_pad.npz
-cp build/debug/${VARIANT}_final.nbt build/data/structura/structure/${VARIANT}.nbt
-
-$PY -m structura_core.biome_tags
-$PY -m structura_core.processor_list structura:aged_stone
-$PY -m structura_core.house_pool structura:${VARIANT} structura:${VARIANT}_pool --processors structura:aged_stone
-$PY -m structura_core.worldgen structura:${VARIANT}_structure structura:${VARIANT}_pool \
-  --spacing 34 --separation 8 --salt 918286 --start-height -3 --heightmap OCEAN_FLOOR_WG \
-  --biomes "#structura:ocean"
-
-$PY -m structura_render.projections build/debug/${VARIANT}_final.nbt \
-  "build/renders/[DaveGR]FantasyMedieval_underwater_projections.png" \
-  --envelope-masks build/debug/${VARIANT}_envelope.npz --pod-masks build/debug/${VARIANT}_pad.npz
-$PY tools/hero_multi.py build/data/structura/structure/${VARIANT}.nbt \
-  "build/renders/[DaveGR]FantasyMedieval_underwater_hero.png" --allow-skip
+house_loot "$SRC" "$NAME"
+house_variant_underwater "$NAME" "[DaveGR]FantasyMedieval" 918286
