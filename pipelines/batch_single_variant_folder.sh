@@ -7,16 +7,17 @@
 # name/display/salt) differs.
 #
 # Usage: batch_single_variant_folder.sh <src_dir> <canon_dir> <out_dir> \
-#          <variant_fn> [extra args appended after name/display/salt]
+#          <variant_fn> <skip_csv> [extra args appended after name/display/salt]
 source "$(dirname "$0")/_env.sh"
 source "$(dirname "$0")/_house_recipe.sh"
 source "$(dirname "$0")/_batch_common.sh"
 
-SRC_DIR="${1:?usage: batch_single_variant_folder.sh <src_dir> <canon_dir> <out_dir> <variant_fn> [extra args...]}"
+SRC_DIR="${1:?usage: batch_single_variant_folder.sh <src_dir> <canon_dir> <out_dir> <variant_fn> <skip_csv> [extra args...]}"
 CANON_DIR="${2:?}"
 OUT_DIR="${3:?}"
 VARIANT_FN="${4:?}"
-shift 4
+SKIP_CSV="${5:-}"
+shift 5
 EXTRA_ARGS=("$@")
 COLLAGE_LABEL=$(echo "${VARIANT_FN#house_variant_}" | tr 'a-z' 'A-Z')
 
@@ -30,4 +31,4 @@ process_single() {
   house_collage_and_usdz_single "$name" "$base" "$dir" "$COLLAGE_LABEL"
 }
 
-batch_run "$SRC_DIR" "$CANON_DIR" "$OUT_DIR" "" ".usdz" process_single
+batch_run "$SRC_DIR" "$CANON_DIR" "$OUT_DIR" "$SKIP_CSV" ".usdz" process_single

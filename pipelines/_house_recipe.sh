@@ -164,6 +164,20 @@ house_variant_underground() {
   house_deploy_and_render_flush "$variant" "$display" "$salt" "$start_height" none "#structura:surface_land"
 }
 
+# WORLD_SURFACE_WG is known to behave badly in the Nether (no reliable
+# "ground" under an open cave/lava column, can resolve to the underside
+# of the bedrock ceiling) -- fixed absolute height instead, same
+# heightmap=none approach as sky/underground. start_height=64 is a first
+# guess at typical open-air Nether elevation, unverified live, same as
+# underground's -20.
+house_variant_nether() {
+  local name="$1" display="$2" salt="$3" start_height="${4:-64}"
+  local variant="$name"
+  $PY -m structura_core.envelope "build/debug/${name}_loot.nbt" "build/debug/${variant}_final.nbt" \
+    --aura-radius 0 --cavern-aura-radius 0 --masks "build/debug/${variant}_envelope.npz"
+  house_deploy_and_render_flush "$variant" "$display" "$salt" "$start_height" none "#structura:nether"
+}
+
 # ---- collage + usdz ---------------------------------------------------
 
 house_collage_and_usdz_single() {
