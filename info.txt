@@ -133,18 +133,23 @@ looks back lookback=6 blocks below base_y (not just a tolerance=2
 sliver at it) so its starting width is never sensitive to landing in
 a locally-narrow band right at base_y -- this is what makes the pod's
 existing bulge/rounding organically swallow a tall plinth on its own,
-no special-cased shape needed. terrain_pod also has an off-by-default
---wrap-radius (plinth_wrap): grows a thin organic dirt/stone collar at
-the base_y layer only, additive-only, for closing a leftover seam gap
-on a case that needs it -- not wired into _house_recipe.sh by default,
-since on a already-correctly-sized pod it reads as a detached ring
-rather than blending in. Never above base_y either way, on a hard
-rule: terrain never sits higher than ground level, so a plinth's own
-masonry above base_y always stays exactly as authored, all the way
-down to whatever might be hidden inside it (a cellar, say) --
-terrain_pod only ever adds into air, never overwrites retained solid.
-Terrain pod follows the envelope footprint and uses deterministic
-patch noise.
+no special-cased shape needed. Even so the radial profile's own ramp-up
+(top-radius/bulge) is gradual, so right below a WIDE flat-bottomed
+plinth (like NiceVillageTrain's embedded hill) the pod can still be
+much narrower than the retained mass for several layers, leaving its
+flat underside exposed. terrain_pod --wrap-radius (plinth_wrap) covers
+this: for every Y from 0 up to base_y (never above -- a plinth's own
+masonry above base_y is the building's own architecture and always
+stays exactly as authored, all the way down to whatever might be
+hidden inside it, a cellar say; terrain_pod only ever adds into air,
+never overwrites retained solid), grow that layer's actual retained
+footprint outward by --wrap-radius (Euclidean + geoid noise + 2D
+gaussian smoothing, same primitives build_pod uses), skipping any cell
+already claimed by the profile-based pod to avoid the two additions
+disagreeing on a material. Wired into _house_recipe.sh's terrain/sky/
+cave variants at --wrap-radius 5.0 --wrap-smoothing 2.0 (not
+underwater, different pod shape already). Terrain pod follows the
+envelope footprint and uses deterministic patch noise.
 Floating-category assets normally keep their authored island and skip a
 generated pod. Underwater variants use a fitted glass dome and a full dome
 foundation; source water must be cleaned before envelope calculation.
