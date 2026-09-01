@@ -18,6 +18,7 @@ OUT_DIR="${3:?}"
 VARIANT_FN="${4:?}"
 shift 4
 EXTRA_ARGS=("$@")
+COLLAGE_LABEL=$(echo "${VARIANT_FN#house_variant_}" | tr 'a-z' 'A-Z')
 
 process_single() {
   local schem="$1" base="$2" name="$3" salt="$4" canon_dir="$5" out_dir="$6"
@@ -26,7 +27,7 @@ process_single() {
   batch_convert_and_check "$schem" "$base" "$canon"
   house_loot "$canon" "$name"
   "$VARIANT_FN" "$name" "$base" "$salt" "${EXTRA_ARGS[@]:+"${EXTRA_ARGS[@]}"}"
-  house_collage_and_usdz_single "$name" "$base" "$dir"
+  house_collage_and_usdz_single "$name" "$base" "$dir" "$COLLAGE_LABEL"
 }
 
 batch_run "$SRC_DIR" "$CANON_DIR" "$OUT_DIR" "" ".usdz" process_single

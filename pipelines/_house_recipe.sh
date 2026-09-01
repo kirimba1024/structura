@@ -167,9 +167,10 @@ house_variant_underground() {
 # ---- collage + usdz ---------------------------------------------------
 
 house_collage_and_usdz_single() {
-  local name="$1" display="$2" dir="$3"
+  local name="$1" display="$2" dir="$3" label="${4:-TERRAIN}"
   mkdir -p "$dir"
-  $PY tools/build_variant_collage.py "build/renders/${display}" "$dir/${display}_collage.png"
+  $PY tools/build_variant_collage.py "build/renders/${display}" "$dir/${display}_collage.png" \
+    --single-label "$label"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$dir/${display}.usdz"
 }
 

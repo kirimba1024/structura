@@ -8,12 +8,13 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-VARIANTS = [
-    ("TERRAIN", ""),
-    ("FLOATING", "_sky"),
-    ("UNDERWATER", "_underwater"),
-    ("UNDERGROUND", "_cave"),
-]
+def variants_for(single_label):
+    return [
+        (single_label, ""),
+        ("FLOATING", "_sky"),
+        ("UNDERWATER", "_underwater"),
+        ("UNDERGROUND", "_cave"),
+    ]
 
 GAP = 24
 BG = (245, 245, 245)
@@ -47,11 +48,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("base", help="e.g. renders/.../[Otium]HalfTimberedHouse")
     parser.add_argument("output")
+    parser.add_argument(
+        "--single-label", default="TERRAIN",
+        help="label for the suffix-less variant (e.g. WATER/GROUND/UNDERGROUND "
+             "for a flush-family asset that only ever has this one variant)",
+    )
     args = parser.parse_args()
 
     base = Path(args.base)
     rows = []
-    for label, suffix in VARIANTS:
+    for label, suffix in variants_for(args.single_label):
         proj = base.parent / f"{base.name}{suffix}_projections.png"
         hero = base.parent / f"{base.name}{suffix}_hero.png"
         if proj.exists():
