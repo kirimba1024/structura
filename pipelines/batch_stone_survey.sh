@@ -44,17 +44,23 @@ process_one() {
 }
 
 index=0
+processed=0
 for schem in "$SRC_DIR"/*.schematic; do
   base=$(basename "$schem" .schematic)
   if should_skip "$base"; then
     continue
   fi
   index=$((index + 1))
-  if [ -n "${BATCH_LIMIT:-}" ] && [ "$index" -gt "$BATCH_LIMIT" ]; then
-    break
-  fi
   name=$(slugify "$base")
   salt=$((920000 + index * 10))
+  if [ -f "$OUT_DIR/${base}/${base}_4in1.usdz" ] && [ -z "${BATCH_FORCE:-}" ]; then
+    echo "=== [$index] $base -> already built, skip (BATCH_FORCE=1 to redo) ==="
+    continue
+  fi
+  processed=$((processed + 1))
+  if [ -n "${BATCH_LIMIT:-}" ] && [ "$processed" -gt "$BATCH_LIMIT" ]; then
+    break
+  fi
   echo "=== [$index] $base -> $name (salt=$salt) ==="
   if ( process_one "$schem" "$base" "$name" "$salt" ); then
     echo "OK: $base"
