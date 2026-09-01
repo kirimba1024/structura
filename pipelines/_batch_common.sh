@@ -30,6 +30,25 @@ salt_for() {
 batch_convert_and_check() {
   local schem="$1" base="$2" canon="$3"
   $PY -m structura_core.convert_legacy "$schem" "$canon"
+
+  local tiny_out
+  tiny_out=$($PY -m structura_core.largest_component "$canon" "$canon" --mode tiny --max-size 6)
+  echo "tiny-cleanup ${base}: ${tiny_out}" | tee -a "$DEBRIS_LOG"
+  if [[ "$tiny_out" != "mode=tiny removed=0"* ]]; then
+    local notes_md="${canon/canonical\//notes/}"
+    notes_md="${notes_md%.nbt}.md"
+    mkdir -p "$(dirname "$notes_md")"
+    {
+      echo ""
+      echo "## Auto-cleanup ($(date +%Y-%m-%d), batch, not human-reviewed)"
+      echo "${tiny_out#mode=tiny }"
+      echo "Each fragment was <=6 blocks and disconnected from the main structure"
+      echo "(largest_component.py --mode tiny). Confidently noise by size, but"
+      echo "nobody has looked -- flag here if this turns out to have removed"
+      echo "something intentional."
+    } >> "$notes_md"
+  fi
+
   $PY -m structura_core.largest_component "$canon" --report-only | sed "s/^/debris-check ${base}: /" | tee -a "$DEBRIS_LOG"
   $PY -m structura_core.analyze "$canon" --json | $PY -c "
 import json, sys
