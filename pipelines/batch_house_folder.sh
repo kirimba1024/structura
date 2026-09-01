@@ -28,4 +28,4 @@ process_house() {
   house_collage_and_usdz "$name" "$base" "$dir"
 }
 
-batch_run "$SRC_DIR" "$CANON_DIR" "$OUT_DIR" "${5:-}" "_4in1.usdz" process_house
+batch_run "$SRC_DIR" "$CANON_DIR" "$OUT_DIR" "${5:-}" ".usdz" process_house
