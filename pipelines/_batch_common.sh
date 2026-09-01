@@ -62,9 +62,11 @@ for w in d['warnings']:
 batch_run() {
   local SRC_DIR="$1" CANON_DIR="$2" OUT_DIR="$3" skip_csv="$4" done_suffix="$5" process_fn="$6"
   IFS=',' read -ra SKIP <<< "$skip_csv"
-  FAIL_LOG="build/batch_failures.txt"
-  DEBRIS_LOG="build/batch_debris.txt"
-  QUALITY_LOG="build/batch_quality.txt"
+  local tag
+  tag=$(echo "$SRC_DIR" | tr -c 'A-Za-z0-9' '_' | tr 'A-Z' 'a-z' | sed 's/_\+/_/g; s/^_//; s/_$//')
+  FAIL_LOG="build/batch_${tag}_failures.txt"
+  DEBRIS_LOG="build/batch_${tag}_debris.txt"
+  QUALITY_LOG="build/batch_${tag}_quality.txt"
   $PY tools/prepare_build.py
   mkdir -p "$CANON_DIR" "$OUT_DIR"
   : > "$FAIL_LOG"
