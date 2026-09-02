@@ -108,7 +108,8 @@ TERRAIN_POD_COMMON = (
     "--top-radius", 2, "--bulge", 4, "--curve-amount", 11, "--curve-angle", 25,
     "--curve-twist", 65, "--rounding", 4.0, "--roundness", 0.2, "--smoothing", 2.2,
     "--geoid-amount", 10, "--geoid-cell", 10, "--pit-count", 5,
-    "--pit-min-radius", 2, "--pit-max-radius", 4, "--wrap-radius", 5.0, "--wrap-smoothing", 2.0,
+    "--pit-min-radius", 2, "--pit-max-radius", 4, "--wrap-radius", 3.0, "--wrap-smoothing", 2.0,
+    "--wrap-taper", 0.15,
 )
 
 
@@ -298,24 +299,8 @@ def _ground_y(masks_path: Path):
     return float(masks["base_y"]) if "base_y" in masks else None
 
 
-def _original_mask_shift(masks_path: Path):
-    if not masks_path.exists():
-        return None
-    masks = np.load(masks_path)
-    if "shift" not in masks:
-        return None
-    shift = masks["shift"]
-    return (-float(shift[0]), 0.0, -float(shift[2]))
-
-
-def _run_usdz(src_nbt: Path, out_usdz: Path, ground_y, envelope_masks: Path = None) -> None:
-    extra = []
-    if ground_y is not None:
-        extra += ["--ground-y", ground_y]
-    if envelope_masks is not None:
-        mask_shift = _original_mask_shift(envelope_masks)
-        if mask_shift is not None:
-            extra += ["--envelope-masks", envelope_masks, "--mask-shift", *mask_shift]
+def _run_usdz(src_nbt: Path, out_usdz: Path, ground_y) -> None:
+    extra = ["--ground-y", ground_y] if ground_y is not None else []
     run("structura_render.usdz", src_nbt, out_usdz, *extra)
 
 
@@ -340,11 +325,10 @@ def house_finish_single(name: str, display: str, dir_: Path, label: str = "Varia
     (dir_ / f"{slug}_projections.png").write_bytes(
         (BUILD_RENDERS / f"{display}_projections.png").read_bytes()
     )
-    envelope_masks = DEBUG / f"{name}_envelope.npz"
-    ground_y = _ground_y(envelope_masks)
+    ground_y = _ground_y(DEBUG / f"{name}_envelope.npz")
     original_usdz = DEBUG / f"{display}_original.usdz"
     variant_usdz = DEBUG / f"{display}_variant.usdz"
-    _run_usdz(DEBUG / f"{name}_loot.nbt", original_usdz, ground_y, envelope_masks)
+    _run_usdz(DEBUG / f"{name}_loot.nbt", original_usdz, ground_y)
     _run_usdz(STRUCTURE_OUT / f"{name}.nbt", variant_usdz, None)
     run(
         "structura_render.usdz_variants", dir_ / f"{display}.usdz",
@@ -363,12 +347,9 @@ def house_finish(name: str, display: str, dir_: Path) -> None:
         (dir_ / f"{label}_projections.png").write_bytes(
             (BUILD_RENDERS / f"{display}{suffix}_projections.png").read_bytes()
         )
-    envelope_masks = DEBUG / f"{name}_envelope.npz"
-    original_ground_y = _ground_y(envelope_masks)
+    original_ground_y = _ground_y(DEBUG / f"{name}_envelope.npz")
     usdz_by_label = {"Original": DEBUG / f"{display}_original.usdz"}
-    _run_usdz(
-        DEBUG / f"{name}_loot.nbt", usdz_by_label["Original"], original_ground_y, envelope_masks,
-    )
+    _run_usdz(DEBUG / f"{name}_loot.nbt", usdz_by_label["Original"], original_ground_y)
     for suffix, label in (("", "Surface"), ("_sky", "Sky"), ("_underwater", "Underwater"), ("_cave", "Cave")):
         usdz_path = DEBUG / f"{display}{suffix}.usdz"
         _run_usdz(STRUCTURE_OUT / f"{name}{suffix}.nbt", usdz_path, None)
