@@ -36,6 +36,12 @@ def run(module: str, *args) -> None:
     subprocess.run([PY, "-m", module, *[str(a) for a in args]], check=True, cwd=ROOT)
 
 
+def run_script(relative_path: str, *args) -> None:
+    subprocess.run(
+        [PY, str(ROOT / relative_path), *[str(a) for a in args]], check=True, cwd=ROOT,
+    )
+
+
 def run_capture(module: str, *args) -> str:
     result = subprocess.run(
         [PY, "-m", module, *[str(a) for a in args]],
@@ -524,6 +530,34 @@ class NamedHouse:
         house_finish(self.key, self.display, self.dir)
 
 
+@dataclass
+class NamedShowcase:
+    key: str
+    build: callable
+    src: Path
+    display: str
+    dir: Path
+
+    def run(self) -> None:
+        prepare_build(BUILD)
+        self.build()
+        house_loot(self.src, self.key)
+        house_finish_showcase(self.key, self.display, self.dir)
+
+
+NAMED_SHOWCASES = {
+    "block_gallery": NamedShowcase(
+        key="block_gallery",
+        build=lambda: run_script(
+            "tools/build_block_gallery.py", ROOT / "sources/block_gallery/block_gallery.nbt",
+        ),
+        src=ROOT / "sources/block_gallery/block_gallery.nbt",
+        display="block_gallery",
+        dir=ROOT / "renders/block_gallery/block_gallery",
+    ),
+}
+
+
 NAMED_HOUSES = {
     "davegr_house": NamedHouse(
         key="davegr_house",
@@ -542,7 +576,7 @@ NAMED_HOUSES = {
 }
 
 REGENERATE_ALL_ORDER = (
-    list(NAMED_HOUSES) +
+    list(NAMED_HOUSES) + list(NAMED_SHOWCASES) +
     ["stone", "underground", "nether", "water", "underwater_source", "generator", "castle_normal"]
 )
 
@@ -567,7 +601,7 @@ def build_all(world: Optional[str]) -> None:
 
 def regenerate_all() -> None:
     for key in REGENERATE_ALL_ORDER:
-        (NAMED_HOUSES.get(key) or BATCH_JOBS[key]).run()
+        (NAMED_HOUSES.get(key) or NAMED_SHOWCASES.get(key) or BATCH_JOBS[key]).run()
 
 
 def main() -> None:
@@ -585,6 +619,9 @@ def main() -> None:
     batch_parser = sub.add_parser("batch")
     batch_parser.add_argument("job", choices=sorted(BATCH_JOBS))
 
+    showcase_parser = sub.add_parser("showcase")
+    showcase_parser.add_argument("name", choices=sorted(NAMED_SHOWCASES))
+
     args = parser.parse_args()
     if args.command == "build-all":
         build_all(args.world)
@@ -594,6 +631,8 @@ def main() -> None:
         NAMED_HOUSES[args.name].run()
     elif args.command == "batch":
         BATCH_JOBS[args.job].run()
+    elif args.command == "showcase":
+        NAMED_SHOWCASES[args.name].run()
 
 
 if __name__ == "__main__":
