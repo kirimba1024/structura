@@ -31,12 +31,9 @@ libs/structura-render
 
 tools/
   Project-only utilities. Reusable commands run directly from library modules;
-  do not add compatibility wrappers for old tool paths.
-
-pipelines/
-  Asset recipes. _env.sh owns environment setup. build_all.sh is the only
-  deployment entrypoint: it cleans build/, creates shared pack inputs, builds
-  approved assets and rsyncs with --delete so rejected output cannot survive.
+  do not add compatibility wrappers for old tool paths. tools/pipeline.py is
+  the whole asset pipeline -- recipe, batch runner, and the registry of every
+  source folder and named house (see PIPELINE below).
 
 Do not split the libraries again until a stable public API requires it.
 
@@ -67,10 +64,10 @@ approval -> clean build/deploy
 Commands:
 
   .venv/bin/pip install -r requirements-dev.txt
-  bash pipelines/build_all.sh
-  bash pipelines/build_all.sh <MinecraftWorldName>
+  .venv/bin/python tools/pipeline.py build-all
+  .venv/bin/python tools/pipeline.py build-all <MinecraftWorldName>
 
-Asset-specific pipelines are preview/build recipes and do not deploy directly.
+BATCH_JOBS entries are preview/build recipes and do not deploy directly.
 
 
 FOUR VARIANTS ALWAYS, PLUS ORIGINAL, DEPLOYMENT IS SEPARATE
@@ -102,31 +99,27 @@ marker checks for, which the old split silently defeated (the marker
 never matched anything, so every batch rerun reprocessed everything
 regardless of BATCH_FORCE).
 
-pipelines/_house_recipe.sh holds this in exactly one place: two variant
-families (buried: terrain/sky/underwater/cave, envelope+terrain_pod; flush:
-water/seabed/ground/underground, envelope only, no pod -- the piece already
-has its own island/hull/dome/cave-appropriate shape, or in ground's case
-just doesn't need burial -- a farm sits flush on the surface it was built
-on) plus showcase (house_finish_showcase: Original only, no environment
-variant, never deployed -- for a display piece that happens to sit in an
-otherwise house-like source folder: statue, monument, art install, nothing
-with ground/dome/cave context to fit). Default parameters (max_depth,
-start_height, salt via salt_for()) already live as bash defaults on the
-batch scripts and variant functions themselves -- an asset that needs a
-different value gets it as a one-line edit to that call, in the pipeline
-script, committed to git same as any other code change; no separate
-override config. batch_house_folder.sh's showcase_csv (6th positional
-arg, comma-separated base names, same shape as skip_csv) is this same
-"edit the pipeline script directly" model applied to picking a showcase
-piece out of a mixed folder, rather than a per-asset flag file. Every
-per-house script and every batch_*.sh sources it rather than
-re-implementing any of it. pipelines/batch_house_folder.sh (buried family)
-and pipelines/batch_single_variant_folder.sh (flush family) are the
-generic per-source-folder runners; batch_stone_survey.sh,
-batch_castle_normal_survey.sh, batch_water_survey.sh,
-batch_underground_survey.sh, batch_underwater_source_survey.sh and
-batch_generator_survey.sh are thin wrappers pointing them at one sources/
-subfolder each.
+tools/pipeline.py holds this in exactly one place (see PIPELINE below for
+its own history): two variant families (buried: terrain/sky/underwater/
+cave, envelope+terrain_pod; flush: water/seabed/ground/underground,
+envelope only, no pod -- the piece already has its own
+island/hull/dome/cave-appropriate shape, or in ground's case just doesn't
+need burial -- a farm sits flush on the surface it was built on) plus
+showcase (house_finish_showcase: Original only, no environment variant,
+never deployed -- for a display piece that happens to sit in an otherwise
+house-like source folder: statue, monument, art install, nothing with
+ground/dome/cave context to fit). Default parameters (max_depth,
+start_height, salt via salt_for()) live as real Python defaults on
+HouseFolderJob/SingleVariantJob/the variant functions themselves -- an
+asset that needs a different value gets it as a one-line edit to that
+job's entry in BATCH_JOBS, committed to git same as any other code change;
+no separate override config. HouseFolderJob.showcase (a frozenset of base
+names, same shape as .skip) is this same "edit the registry directly"
+model applied to picking a showcase piece out of a mixed folder, rather
+than a per-asset flag file. BATCH_JOBS holds every source-folder job
+(stone, castle_normal, generator, nether, underground, water,
+underwater_source); NAMED_HOUSES holds the two deployed/approved houses
+(davegr_house, half_timbered_house).
 
 Category-level curation calls made 2026-09-01, not per-asset: Common/
 Generator (farms/mob-traps/redstone machines) gets house_variant_ground,
@@ -219,6 +212,41 @@ the distance means the same thing for a perspective camera as it does for
 PyVista's. usdz_variants.py composes each variant's own camera in under
 it (e.g. /Model/Building/Camera) unchanged -- every variant gets its own
 correctly-fitted camera since pod depth/size differs per variant.
+
+
+PIPELINE (2026-09-02: ported pipelines/*.sh, ~20 files, -> tools/pipeline.py)
+
+Two concrete bugs motivated the port, not just taste. pod_depth (needed
+for worldgen start_height) came from grepping terrain_pod's print line --
+fixed with a --summary-json sidecar (same convention --masks already
+used) rather than by porting alone. Path construction was bash string
+substitution (${dir/renders\//renders/pngs/}), the same class of bug that
+silently broke batch_run's resume-skip marker before the renders/ folder-
+per-structure change earlier the same day; Python builds every path
+through pathlib from one ROOT. Per-asset skip/showcase lists went from
+comma-separated strings threaded through positional args to real Python
+sets on dataclasses in one registry (BATCH_JOBS, NAMED_HOUSES).
+
+Deliberately kept: every structura_core/structura_render step is still its
+own `sys.executable -m module` subprocess writing a checkpoint file into
+build/debug/, same as the old `$PY -m module` calls -- not collapsed into
+in-process library calls, since that per-step file is what makes
+debugging one geometry stage possible without rebuilding the whole
+structure (rerun terrain_pod alone against an existing envelope .npz).
+
+Both libraries are now `pip install -e`'d for real (requirements-dev.txt
+already declared this; the venv just never had it applied), so tools/*.py
+import them directly, no PYTHONPATH exported by a sourced shell script.
+slugify()/salt_for() were verified byte-identical to the bash versions
+across all 187 real asset names in Village/MedivalTown/Stone + Common/
+Generator before the cutover; salt_for shells out to the real `cksum`
+binary rather than reimplementing its CRC, since a wrong salt would
+silently move an already-deployed structure to a different worldgen
+chunk.
+
+pipelines/ is gone entirely, including block_gallery.sh (moved to
+tools/block_gallery.sh with its tiny env setup inlined -- it never needed
+porting to Python, just a home).
 
 
 VILLAGES, CONNECTORS AND PATH NETWORKS -- BUILT, THEN REMOVED (2026-08-31)

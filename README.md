@@ -28,17 +28,34 @@ extracted `assets/minecraft` directory.
 
 ## Build
 
+`tools/pipeline.py` is the whole asset pipeline: recipe, batch runner, and
+the registry of every source folder and named house it applies to.
+
 Build the complete datapack from a clean stage:
 
 ```bash
-bash pipelines/build_all.sh
+.venv/bin/python tools/pipeline.py build-all
 ```
 
 Pass a Minecraft world name to deploy the clean result:
 
 ```bash
-bash pipelines/build_all.sh MyWorld
+.venv/bin/python tools/pipeline.py build-all MyWorld
 ```
 
-Asset-specific scripts remain useful for previews, but deployment is centralized
-in `build_all.sh` so removed structures cannot survive as stale generated files.
+Regenerate every asset across the whole archive (review only, no deploy):
+
+```bash
+.venv/bin/python tools/pipeline.py regenerate-all
+```
+
+Or run one source folder / one named house on its own:
+
+```bash
+.venv/bin/python tools/pipeline.py batch stone
+.venv/bin/python tools/pipeline.py house half_timbered_house
+```
+
+`build-all` deploys only the two named houses in `NAMED_HOUSES`; `batch`
+jobs are reproducible previews under `renders/`, not deployed until a human
+decision moves that call into `NAMED_HOUSES` (see notes/ per asset).

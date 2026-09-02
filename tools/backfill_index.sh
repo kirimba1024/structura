@@ -1,5 +1,7 @@
 #!/bin/bash
-source "$(dirname "$0")/../pipelines/_env.sh"
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+PY=.venv/bin/python
 INDEX="build/structures_index.ndjson"
 touch "$INDEX"
 for f in $(find canonical -iname '*.nbt'); do
