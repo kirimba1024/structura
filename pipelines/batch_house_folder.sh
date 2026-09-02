@@ -25,7 +25,7 @@ process_house() {
   house_variant_sky "$name" "$base" "$((salt + 2))" "$MAX_DEPTH"
   house_variant_underwater "$name" "$base" "$((salt + 3))"
   house_variant_cave "$name" "$base" "$MAX_DEPTH"
-  house_collage_and_usdz "$name" "$base" "$dir"
+  house_finish "$name" "$base" "$dir"
 }
 
 batch_run "$SRC_DIR" "$CANON_DIR" "$OUT_DIR" "${5:-}" ".usdz" process_house

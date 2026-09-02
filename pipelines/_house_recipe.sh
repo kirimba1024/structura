@@ -1,9 +1,9 @@
 #!/bin/bash
 # One shared recipe for turning a canonical house NBT into every environment
 # variant: loot, envelope, (pod, for the buried family), worldgen deploy,
-# projections + hero render, collage + USDZ. Sourced by per-house pipeline
-# scripts and by every batch_*.sh so this logic exists in exactly one place
-# instead of one hand-copied version per house or per source folder.
+# 2D projections + USDZ. Sourced by per-house pipeline scripts and by every
+# batch_*.sh so this logic exists in exactly one place instead of one
+# hand-copied version per house or per source folder.
 #
 # Two variant families:
 #   - Buried (terrain/sky/underwater/cave): envelope + terrain_pod grows a
@@ -38,14 +38,18 @@ house_deploy() {
     --heightmap "$heightmap" --biomes "$biomes"
 }
 
+# 2D projections only -- deliberate. tools/hero_multi.py (PyVista 3D
+# screenshot) still exists and works standalone, but the pipeline stopped
+# calling it: USDZ already covers 3D, and a hero PNG per variant plus the
+# collage recombining them was most of build/'s and renders/'s bulk for a
+# view USDZ makes redundant.
 house_render() {
-  local final_nbt="$1" deployed_nbt="$2" label="$3" envelope_masks="$4" pod_masks="$5"
+  local final_nbt="$1" label="$2" envelope_masks="$3" pod_masks="$4"
   $PY -m structura_render.projections "$final_nbt" "build/renders/${label}_projections.png" \
     --envelope-masks "$envelope_masks" --pod-masks "$pod_masks"
-  $PY tools/hero_multi.py "$deployed_nbt" "build/renders/${label}_hero.png" --allow-skip
 }
 
-# cp + deploy + projections/hero for a variant with no pod -- the envelope
+# cp + deploy + projections for a variant with no pod -- the envelope
 # step's own output is already the final NBT. Shared tail of every "flush"
 # variant below; only the envelope call and heightmap/biomes differ between
 # them.
@@ -55,8 +59,6 @@ house_deploy_and_render_flush() {
   house_deploy "$variant" "$salt" "$start_height" "$heightmap" "$biomes"
   $PY -m structura_render.projections "build/debug/${variant}_final.nbt" \
     "build/renders/${display}_projections.png" --envelope-masks "build/debug/${variant}_envelope.npz"
-  $PY tools/hero_multi.py "build/data/structura/structure/${variant}.nbt" \
-    "build/renders/${display}_hero.png" --allow-skip
 }
 
 # ---- buried family: envelope + terrain_pod --------------------------
@@ -79,7 +81,7 @@ house_variant_terrain() {
   echo "pod depth=${pod_depth} -> start-height=${start_height} (pod's own top layer = ground level)"
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
   house_deploy "$variant" "$salt" "$start_height" WORLD_SURFACE_WG "#structura:surface_land"
-  house_render "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt" \
+  house_render "build/debug/${variant}_final.nbt" \
     "$display" "build/debug/${variant}_envelope.npz" "build/debug/${variant}_pod.npz"
 }
 
@@ -96,7 +98,7 @@ house_variant_sky() {
     --wrap-radius 5.0 --wrap-smoothing 2.0
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
   house_deploy "$variant" "$salt" 170 none "#structura:sky_anywhere"
-  house_render "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt" \
+  house_render "build/debug/${variant}_final.nbt" \
     "${display}_sky" "build/debug/${variant}_envelope.npz" "build/debug/${variant}_pod.npz"
 }
 
@@ -112,7 +114,7 @@ house_variant_underwater() {
     --pod-masks "build/debug/${variant}_pad.npz"
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
   house_deploy "$variant" "$salt" -3 OCEAN_FLOOR_WG "#structura:ocean"
-  house_render "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt" \
+  house_render "build/debug/${variant}_final.nbt" \
     "${display}_underwater" "build/debug/${variant}_envelope.npz" "build/debug/${variant}_pad.npz"
 }
 
@@ -129,7 +131,7 @@ house_variant_cave() {
     --wrap-radius 5.0 --wrap-smoothing 2.0 \
     --grass minecraft:mossy_cobblestone
   cp "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt"
-  house_render "build/debug/${variant}_final.nbt" "build/data/structura/structure/${variant}.nbt" \
+  house_render "build/debug/${variant}_final.nbt" \
     "${display}_cave" "build/debug/${variant}_envelope.npz" "build/debug/${variant}_pod.npz"
 }
 
@@ -181,30 +183,36 @@ house_variant_nether() {
   house_deploy_and_render_flush "$variant" "$display" "$salt" "$start_height" none "#structura:nether"
 }
 
-# ---- collage + usdz ---------------------------------------------------
+# ---- finish: land everything for this structure in one renders/ dir --
+#
+# dir is the structure's own finished folder (renders/<source path>/<base>,
+# no extension -- also the resume marker batch_run checks for) -- no more
+# pngs/ vs usdz/ split. Holds the 2D projections (one per variant, already
+# built by house_render/house_deploy_and_render_flush into build/renders/)
+# and the one final USDZ; every raw per-variant USDZ that goes into the
+# combined one is scratch, stays in build/debug/.
 
-house_collage_and_usdz_single() {
-  local name="$1" display="$2" dir="$3" label="${4:-TERRAIN}"
-  local png="${dir/renders\//renders/pngs/}.png"
-  local usdz="${dir/renders\//renders/usdz/}.usdz"
-  mkdir -p "$(dirname "$png")" "$(dirname "$usdz")"
-  $PY tools/build_variant_collage.py "build/renders/${display}" "$png" --single-label "$label"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$usdz"
+house_finish_single() {
+  local name="$1" display="$2" dir="$3"
+  mkdir -p "$dir"
+  cp "build/renders/${display}_projections.png" "$dir/${display}_projections.png"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$dir/${display}.usdz"
 }
 
-house_collage_and_usdz() {
+house_finish() {
   local name="$1" display="$2" dir="$3"
-  local png="${dir/renders\//renders/pngs/}.png"
-  local usdz="${dir/renders\//renders/usdz/}.usdz"
-  mkdir -p "$(dirname "$png")" "$(dirname "$usdz")"
-  $PY tools/build_variant_collage.py "build/renders/${display}" "$png"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/renders/${display}.usdz"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "build/renders/${display}_sky.usdz"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}_underwater.nbt" "build/renders/${display}_underwater.usdz"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}_cave.nbt" "build/renders/${display}_cave.usdz"
-  $PY -m structura_render.usdz_variants "$usdz" \
-    Surface="build/renders/${display}.usdz" Sky="build/renders/${display}_sky.usdz" \
-    Underwater="build/renders/${display}_underwater.usdz" Cave="build/renders/${display}_cave.usdz"
+  mkdir -p "$dir"
+  cp "build/renders/${display}_projections.png" "$dir/${display}_projections.png"
+  cp "build/renders/${display}_sky_projections.png" "$dir/${display}_sky_projections.png"
+  cp "build/renders/${display}_underwater_projections.png" "$dir/${display}_underwater_projections.png"
+  cp "build/renders/${display}_cave_projections.png" "$dir/${display}_cave_projections.png"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/debug/${display}.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "build/debug/${display}_sky.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}_underwater.nbt" "build/debug/${display}_underwater.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}_cave.nbt" "build/debug/${display}_cave.usdz"
+  $PY -m structura_render.usdz_variants "$dir/${display}.usdz" \
+    Surface="build/debug/${display}.usdz" Sky="build/debug/${display}_sky.usdz" \
+    Underwater="build/debug/${display}_underwater.usdz" Cave="build/debug/${display}_cave.usdz"
 }
 
 # ---- top-level orchestrator --------------------------------------------
@@ -218,5 +226,5 @@ house_build_all() {
   house_variant_sky "$name" "$display" "$salt_sky" "$max_depth"
   house_variant_underwater "$name" "$display" "$salt_underwater"
   house_variant_cave "$name" "$display" "$max_depth"
-  house_collage_and_usdz "$name" "$display" "$dir"
+  house_finish "$name" "$display" "$dir"
 }

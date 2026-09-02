@@ -8,4 +8,4 @@ bash pipelines/half_timbered_house_sky.sh
 bash pipelines/half_timbered_house_underwater.sh
 bash pipelines/half_timbered_house_cave.sh
 
-house_collage_and_usdz half_timbered_house "[Otium]HalfTimberedHouse" "$DIR"
+house_finish half_timbered_house "[Otium]HalfTimberedHouse" "$DIR"

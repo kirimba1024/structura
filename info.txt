@@ -61,8 +61,8 @@ CORE INVARIANTS
 DEFAULT PIPELINE
 
 import -> analyze -> reviewed cleanup -> loot -> envelope/aura -> terrain pod
-or dome pad -> NBT/worldgen validation -> projections/hero -> human approval
--> clean build/deploy
+or dome pad -> NBT/worldgen validation -> projections + USDZ -> human
+approval -> clean build/deploy
 
 Commands:
 
@@ -76,9 +76,23 @@ Asset-specific pipelines are preview/build recipes and do not deploy directly.
 FOUR VARIANTS ALWAYS, DEPLOYMENT IS SEPARATE
 
 Every house pipeline always builds all 4 variants (terrain/sky/underwater/
-cave) + 1 collage + 4 USDZ. Cave's script skips house_pool/worldgen, so its
-NBT exists for comparison but nothing reaches build/data to deploy -- per-
-asset shipping is still a human call recorded in notes/.
+cave), each with its own 2D projections PNG, + 1 combined multi-variant
+USDZ. Cave's script skips house_pool/worldgen, so its NBT exists for
+comparison but nothing reaches build/data to deploy -- per-asset shipping
+is still a human call recorded in notes/.
+
+No hero (PyVista 3D screenshot) or collage step in the default pipeline
+any more (2026-09-02) -- USDZ already covers 3D, and a hero PNG per
+variant plus a collage recombining them was most of build/'s and
+renders/'s disk bulk for a view USDZ makes redundant. tools/hero_multi.py
+and tools/build_variant_collage.py still exist and work standalone for a
+manual one-off look. renders/ also dropped its pngs/ vs usdz/ split:
+each structure gets one finished folder (mirroring its source path, named
+like the source minus .schematic) holding its own projections PNGs and
+USDZ together -- this is also the exact path batch_run's resume-skip
+marker checks for, which the old split silently defeated (the marker
+never matched anything, so every batch rerun reprocessed everything
+regardless of BATCH_FORCE).
 
 pipelines/_house_recipe.sh holds this in exactly one place: two variant
 families (buried: terrain/sky/underwater/cave, envelope+terrain_pod; flush:
@@ -174,6 +188,17 @@ south=front by the same yaw-0-faces-south convention the player model
 uses) for the rare shape that needs one; head() is the only caller so far.
 build_textured_meshes atlases one image per direction when a part carries
 faces, and picks the matching rect_index per face at render time.
+
+usdz.py now authors an explicit UsdGeomCamera (add_framing_camera) instead
+of leaving the stage with none -- an unauthored stage left the viewer's
+own default camera sitting at the origin with no back-off distance. Same
+35 deg azimuth / 35 deg elevation three-quarter angle and radius=
+norm(size)*1.1 fit as hero.py's own proven PyVista camera, just re-derived
+against a 30 deg-ish vertical FOV (focalLength 45mm, aperture 36x24) so
+the distance means the same thing for a perspective camera as it does for
+PyVista's. usdz_variants.py composes each variant's own camera in under
+it (e.g. /Model/Building/Camera) unchanged -- every variant gets its own
+correctly-fitted camera since pod depth/size differs per variant.
 
 
 VILLAGES, CONNECTORS AND PATH NETWORKS -- BUILT, THEN REMOVED (2026-08-31)

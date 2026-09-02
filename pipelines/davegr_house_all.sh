@@ -8,4 +8,4 @@ bash pipelines/davegr_house_sky.sh
 bash pipelines/davegr_house_underwater.sh
 bash pipelines/davegr_house_cave.sh
 
-house_collage_and_usdz davegr_house "[DaveGR]FantasyMedieval" "$DIR"
+house_finish davegr_house "[DaveGR]FantasyMedieval" "$DIR"
