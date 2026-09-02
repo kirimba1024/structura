@@ -107,7 +107,19 @@ families (buried: terrain/sky/underwater/cave, envelope+terrain_pod; flush:
 water/seabed/ground/underground, envelope only, no pod -- the piece already
 has its own island/hull/dome/cave-appropriate shape, or in ground's case
 just doesn't need burial -- a farm sits flush on the surface it was built
-on). Every per-house script and every batch_*.sh sources it rather than
+on) plus showcase (house_finish_showcase: Original only, no environment
+variant, never deployed -- for a display piece that happens to sit in an
+otherwise house-like source folder: statue, monument, art install, nothing
+with ground/dome/cave context to fit). Default parameters (max_depth,
+start_height, salt via salt_for()) already live as bash defaults on the
+batch scripts and variant functions themselves -- an asset that needs a
+different value gets it as a one-line edit to that call, in the pipeline
+script, committed to git same as any other code change; no separate
+override config. batch_house_folder.sh's showcase_csv (6th positional
+arg, comma-separated base names, same shape as skip_csv) is this same
+"edit the pipeline script directly" model applied to picking a showcase
+piece out of a mixed folder, rather than a per-asset flag file. Every
+per-house script and every batch_*.sh sources it rather than
 re-implementing any of it. pipelines/batch_house_folder.sh (buried family)
 and pipelines/batch_single_variant_folder.sh (flush family) are the
 generic per-source-folder runners; batch_stone_survey.sh,

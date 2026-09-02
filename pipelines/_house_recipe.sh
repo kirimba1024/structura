@@ -201,6 +201,19 @@ house_variant_nether() {
 # any generated ground/dome. It never goes through house_deploy, so it
 # never reaches worldgen/house_pool -- viewing only.
 
+# A showcase piece (see is_showcase in batch_house_folder.sh): no
+# environment variant makes sense for it, Original is the only thing to
+# show. No usdz_variants wrapper needed -- there's nothing to switch
+# between -- and no house_deploy, so it's viewing-only same as every
+# Original.
+house_finish_showcase() {
+  local name="$1" display="$2" dir="$3"
+  mkdir -p "$dir"
+  $PY -m structura_render.projections "build/debug/${name}_loot.nbt" \
+    "$dir/${display}_original_projections.png"
+  $PY -m structura_render.usdz "build/debug/${name}_loot.nbt" "$dir/${display}.usdz"
+}
+
 house_finish_single() {
   local name="$1" display="$2" dir="$3" label="${4:-Variant}"
   mkdir -p "$dir"
