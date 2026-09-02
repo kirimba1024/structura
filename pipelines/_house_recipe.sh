@@ -192,6 +192,13 @@ house_variant_nether() {
 # plus Original here) and the one final USDZ; every raw per-variant USDZ
 # that goes into the combined one is scratch, stays in build/debug/.
 #
+# Projections inside dir drop the ${display} prefix (a bracketed-author
+# name repeated on every one of 5 files was most of the annoyance -- the
+# folder already says which structure this is) and are just
+# <variant>_projections.png. The one final USDZ keeps ${display}.usdz --
+# it's a single file, no repetition to cut, and its name is also the
+# literal path batch_run's resume marker checks for.
+#
 # Original is the loot-filled canonical structure with no envelope/pod
 # treatment at all -- not an environment variant, just the cleaned building
 # as authored. house_loot already built it (build/debug/${name}_loot.nbt);
@@ -210,16 +217,18 @@ house_finish_showcase() {
   local name="$1" display="$2" dir="$3"
   mkdir -p "$dir"
   $PY -m structura_render.projections "build/debug/${name}_loot.nbt" \
-    "$dir/${display}_original_projections.png"
+    "$dir/original_projections.png"
   $PY -m structura_render.usdz "build/debug/${name}_loot.nbt" "$dir/${display}.usdz"
 }
 
 house_finish_single() {
   local name="$1" display="$2" dir="$3" label="${4:-Variant}"
+  local slug
+  slug=$(echo "$label" | tr 'A-Z' 'a-z')
   mkdir -p "$dir"
   $PY -m structura_render.projections "build/debug/${name}_loot.nbt" \
-    "$dir/${display}_original_projections.png"
-  cp "build/renders/${display}_projections.png" "$dir/${display}_projections.png"
+    "$dir/original_projections.png"
+  cp "build/renders/${display}_projections.png" "$dir/${slug}_projections.png"
   $PY -m structura_render.usdz "build/debug/${name}_loot.nbt" "build/debug/${display}_original.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/debug/${display}_variant.usdz"
   $PY -m structura_render.usdz_variants "$dir/${display}.usdz" \
@@ -231,11 +240,11 @@ house_finish() {
   local name="$1" display="$2" dir="$3"
   mkdir -p "$dir"
   $PY -m structura_render.projections "build/debug/${name}_loot.nbt" \
-    "$dir/${display}_original_projections.png"
-  cp "build/renders/${display}_projections.png" "$dir/${display}_projections.png"
-  cp "build/renders/${display}_sky_projections.png" "$dir/${display}_sky_projections.png"
-  cp "build/renders/${display}_underwater_projections.png" "$dir/${display}_underwater_projections.png"
-  cp "build/renders/${display}_cave_projections.png" "$dir/${display}_cave_projections.png"
+    "$dir/original_projections.png"
+  cp "build/renders/${display}_projections.png" "$dir/terrain_projections.png"
+  cp "build/renders/${display}_sky_projections.png" "$dir/sky_projections.png"
+  cp "build/renders/${display}_underwater_projections.png" "$dir/underwater_projections.png"
+  cp "build/renders/${display}_cave_projections.png" "$dir/cave_projections.png"
   $PY -m structura_render.usdz "build/debug/${name}_loot.nbt" "build/debug/${display}_original.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/debug/${display}.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "build/debug/${display}_sky.usdz"
