@@ -73,13 +73,21 @@ Commands:
 Asset-specific pipelines are preview/build recipes and do not deploy directly.
 
 
-FOUR VARIANTS ALWAYS, DEPLOYMENT IS SEPARATE
+FOUR VARIANTS ALWAYS, PLUS ORIGINAL, DEPLOYMENT IS SEPARATE
 
-Every house pipeline always builds all 4 variants (terrain/sky/underwater/
-cave), each with its own 2D projections PNG, + 1 combined multi-variant
-USDZ. Cave's script skips house_pool/worldgen, so its NBT exists for
-comparison but nothing reaches build/data to deploy -- per-asset shipping
-is still a human call recorded in notes/.
+Every house pipeline always builds all 4 environment variants (terrain/
+sky/underwater/cave), each with its own 2D projections PNG, + 1 combined
+multi-variant USDZ. Cave's script skips house_pool/worldgen, so its NBT
+exists for comparison but nothing reaches build/data to deploy -- per-
+asset shipping is still a human call recorded in notes/.
+
+Every recipe (house's 4 variants and every single-variant flush recipe
+alike) also gets an Original entry in that same USDZ: the loot-filled
+canonical structure with no envelope/pod treatment at all, listed first
+in usdz_variants.package() so it's the default selection on open --
+opening the USDZ shows the real building before any generated ground/
+dome. It never goes through house_deploy, so it never reaches worldgen/
+house_pool -- viewing only, added 2026-09-02.
 
 No hero (PyVista 3D screenshot) or collage step in the default pipeline
 any more (2026-09-02) -- USDZ already covers 3D, and a hero PNG per

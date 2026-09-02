@@ -188,29 +188,48 @@ house_variant_nether() {
 # dir is the structure's own finished folder (renders/<source path>/<base>,
 # no extension -- also the resume marker batch_run checks for) -- no more
 # pngs/ vs usdz/ split. Holds the 2D projections (one per variant, already
-# built by house_render/house_deploy_and_render_flush into build/renders/)
-# and the one final USDZ; every raw per-variant USDZ that goes into the
-# combined one is scratch, stays in build/debug/.
+# built by house_render/house_deploy_and_render_flush into build/renders/,
+# plus Original here) and the one final USDZ; every raw per-variant USDZ
+# that goes into the combined one is scratch, stays in build/debug/.
+#
+# Original is the loot-filled canonical structure with no envelope/pod
+# treatment at all -- not an environment variant, just the cleaned building
+# as authored. house_loot already built it (build/debug/${name}_loot.nbt);
+# every recipe gets it added as a USDZ variant, listed first so
+# usdz_variants.package() picks it as the default (variants[0] wins unless
+# --default overrides) -- opening the USDZ shows the real building before
+# any generated ground/dome. It never goes through house_deploy, so it
+# never reaches worldgen/house_pool -- viewing only.
 
 house_finish_single() {
-  local name="$1" display="$2" dir="$3"
+  local name="$1" display="$2" dir="$3" label="${4:-Variant}"
   mkdir -p "$dir"
+  $PY -m structura_render.projections "build/debug/${name}_loot.nbt" \
+    "$dir/${display}_original_projections.png"
   cp "build/renders/${display}_projections.png" "$dir/${display}_projections.png"
-  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "$dir/${display}.usdz"
+  $PY -m structura_render.usdz "build/debug/${name}_loot.nbt" "build/debug/${display}_original.usdz"
+  $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/debug/${display}_variant.usdz"
+  $PY -m structura_render.usdz_variants "$dir/${display}.usdz" \
+    Original="build/debug/${display}_original.usdz" \
+    "${label}=build/debug/${display}_variant.usdz"
 }
 
 house_finish() {
   local name="$1" display="$2" dir="$3"
   mkdir -p "$dir"
+  $PY -m structura_render.projections "build/debug/${name}_loot.nbt" \
+    "$dir/${display}_original_projections.png"
   cp "build/renders/${display}_projections.png" "$dir/${display}_projections.png"
   cp "build/renders/${display}_sky_projections.png" "$dir/${display}_sky_projections.png"
   cp "build/renders/${display}_underwater_projections.png" "$dir/${display}_underwater_projections.png"
   cp "build/renders/${display}_cave_projections.png" "$dir/${display}_cave_projections.png"
+  $PY -m structura_render.usdz "build/debug/${name}_loot.nbt" "build/debug/${display}_original.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}.nbt" "build/debug/${display}.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_sky.nbt" "build/debug/${display}_sky.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_underwater.nbt" "build/debug/${display}_underwater.usdz"
   $PY -m structura_render.usdz "build/data/structura/structure/${name}_cave.nbt" "build/debug/${display}_cave.usdz"
   $PY -m structura_render.usdz_variants "$dir/${display}.usdz" \
+    Original="build/debug/${display}_original.usdz" \
     Surface="build/debug/${display}.usdz" Sky="build/debug/${display}_sky.usdz" \
     Underwater="build/debug/${display}_underwater.usdz" Cave="build/debug/${display}_cave.usdz"
 }
