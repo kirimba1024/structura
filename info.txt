@@ -155,7 +155,34 @@ full-footprint plinth (a raised stone platform, steps) sits above that
 median with a narrower band in between, extended up through the dip to
 the plinth's own top -- a house built on its own raised platform gets
 base_y where it visibly starts, not the platform's bottom edge (see
-notes/[AManofKent]NiceVillageTrain). terrain_pod's base_footprint()
+notes/[AManofKent]NiceVillageTrain). envelope.py --base-y overrides
+detect_base_y outright with an exact Y in the source's own coordinates,
+for the rare piece the heuristic gets wrong (no reliable GROUND_MARKERS,
+an ambiguous plinth) -- read the Y off a render or region_report.py and
+pass it directly rather than fight GROUND_MARKERS/_extend_through_plinth;
+wired per-schematic through tools/pipeline.py's base_y/base_y_overrides.
+detect_base_y's own median (GROUND_MARKERS/bottommost-solid branches) is
+computed in the structure's raw coordinates but _extend_through_plinth
+scans the margin-padded solid array -- margin varies with
+--aura-radius/--cavern-aura-radius, so the same house used to detect a
+different base_y per variant (a bigger margin dragged base_y up,
+burying more of the building the wider that variant's aura was). Fixed
+by converting to the padded frame before the plinth-extend scan instead
+of after; base_y is now identical across variants of the same house
+regardless of aura radius, as it should be -- it describes the building,
+not the envelope pass generating it. _extend_through_plinth itself had a
+second bug once that frame was fixed: on a genuine dip-then-recover
+(coverage < low then back >= high), it reset its dip flag on the very
+first recovered row and stopped there -- the bottom edge of the
+recovered plateau, not its top, off by however many consecutive rows
+the plateau was tall (verified on [AManofKent]NiceVillageTrain: coverage
+recovers at both y=14 and y=15, old code stopped at 14, but the actual
+door sits at y=16 with its floor at y=15 -- confirmed independently via
+the door blocks and the natural-stone step right outside them). Fixed by
+tracking the dip with a flag that only ever gets set, not cleared, so
+every row of the same recovered plateau keeps advancing extended to its
+last (topmost) row.
+terrain_pod's base_footprint()
 looks back lookback=6 blocks below base_y (not just a tolerance=2
 sliver at it) so its starting width is never sensitive to landing in
 a locally-narrow band right at base_y -- this is what makes the pod's
@@ -173,9 +200,20 @@ never overwrites retained solid), grow that layer's actual retained
 footprint outward by --wrap-radius (Euclidean + geoid noise + 2D
 gaussian smoothing, same primitives build_pod uses), skipping any cell
 already claimed by the profile-based pod to avoid the two additions
-disagreeing on a material. Wired into _house_recipe.sh's terrain/sky/
-cave variants at --wrap-radius 5.0 --wrap-smoothing 2.0 (not
-underwater, different pod shape already). Terrain pod follows the
+disagreeing on a material. --wrap-radius alone is a flat offset -- fine
+as a thin skin around a small step or porch footing, invisible against
+a tall embedded basement/hill that fills most of the footprint for many
+layers (see notes/[AManofKent]NiceVillageTrain). --wrap-taper (default
+0.35, angle-of-repose talus slope, not a flat offset) widens the collar
+by that many extra blocks of radius per layer of depth below base_y, so
+the collar naturally reads at any plinth height without retuning
+--wrap-radius per-structure -- 0 restores the old flat behavior. The
+final crop bbox unions plinth_shell's own footprint with the pod's, not
+just the pod's, so a wide tapered collar isn't silently clipped back
+down to whatever the profile-based pod's own bulge happens to reach.
+Wired into pipeline.py's TERRAIN_POD_COMMON (terrain/sky/cave variants)
+at --wrap-radius 5.0 --wrap-smoothing 2.0 (not underwater, different pod
+shape already). Terrain pod follows the
 envelope footprint and uses deterministic patch noise.
 Floating-category assets normally keep their authored island and skip a
 generated pod. Underwater variants use a fitted glass dome and a full dome
@@ -293,8 +331,8 @@ largest_component.py has two modes. --mode largest (default) keeps only the
 single biggest component, blunt enough that it stays report-only, human
 triage aid, never auto-applied. --mode tiny --max-size N drops only
 components at or below N blocks (default 6) and leaves every larger piece
-untouched -- narrow enough that every batch_*.sh auto-applies it to
-canonical/ during conversion, since a stray leaf/cobweb/lily-pad-sized
+untouched -- narrow enough that every BATCH_JOBS run (tools/pipeline.py)
+auto-applies it to canonical/ during conversion, since a stray leaf/cobweb/lily-pad-sized
 fragment is confidently noise, not an artistic choice. Every auto-drop gets
 logged to that asset's notes/<mirrored path>.md, dated and marked
 "not human-reviewed" -- automatic, never silent. Whole-structure connectivity
@@ -311,10 +349,15 @@ environment_fit (water/nether/cave-friendly guesses), a 6-bucket material-
 family breakdown, door position/facing, and interior light-source coverage
 (scipy.spatial.cKDTree nearest-neighbor, not a real light-propagation sim).
 report()'s "summary" field folds the above into one line. --histogram
-prints the raw block name/count/percent table. Every batch_*.sh logs
-warnings to build/batch_<source-folder>_quality.txt AND appends the full
-report to build/structures_index.ndjson (tagged with the asset's base
-name) -- a growing fleet-wide ledger, not just a per-run log.
+prints the raw block name/count/percent table. Every run_batch job
+(tools/pipeline.py) logs warnings to build/batch_<source-folder>_quality.txt
+AND appends the full report to build/structures_index.ndjson (tagged with
+the asset's base name) -- a growing fleet-wide ledger, not just a per-run
+log. house_finish/house_finish_single/house_finish_showcase also write
+the plain-text report (same content, human-formatted, not the ndjson row)
+as metrics.txt next to that structure's own projections/usdz in renders/
+-- the per-asset copy, so opening one structure's folder doesn't mean
+grepping the fleet-wide ledger for its base name.
 tools/structure_search.py queries that ledger: --similar-to (nearest
 neighbors by z-score-standardized L2 distance over the numeric fields),
 --outliers (distance from the fleet centroid), --stats (min/mean/max per
@@ -377,7 +420,8 @@ OPEN PRODUCT WORK
   across the archive.
 - Archive-scale batch processing has started (2026-09-01): Water,
   Underground, Underwater-source and Common/Generator, Castle/Normal all
-  have batch_*.sh coverage now, partial/in-progress, resume-safe. None of
+  have BATCH_JOBS coverage now (tools/pipeline.py), partial/in-progress,
+  resume-safe. None of
   it is live-verified in an actual world yet -- the recipe parameters
   (water's start-height=0, underground's default -20, ...) are first-pass
   guesses pending an in-game look. Do not treat batch output as approved

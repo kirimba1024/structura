@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+.pytest_cache/
 
 # One-shot deploy build: reproducible from sources/+canonical/+tools/, not hand-maintained.
 build/

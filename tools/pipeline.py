@@ -12,6 +12,8 @@ from datetime import date
 from pathlib import Path
 from typing import Optional
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prepare_build import prepare as prepare_build  # noqa: E402
@@ -110,16 +112,20 @@ TERRAIN_POD_COMMON = (
 )
 
 
-def house_variant_terrain(name: str, display: str, salt: int, max_depth: int) -> None:
+def house_variant_terrain(
+    name: str, display: str, salt: int, max_depth: int, base_y: Optional[int] = None,
+) -> None:
     variant = name
     enveloped = DEBUG / f"{variant}_enveloped.nbt"
     envelope_masks = DEBUG / f"{variant}_envelope.npz"
     final_nbt = DEBUG / f"{variant}_final.nbt"
     pod_masks = DEBUG / f"{variant}_pod.npz"
     summary_json = DEBUG / f"{variant}_pod_summary.json"
+    base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
         "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 0, "--cavern-aura-radius", 0, "--masks", envelope_masks,
+        *base_y_args,
     )
     run(
         "structura_core.terrain_pod", enveloped, final_nbt,
@@ -139,15 +145,19 @@ def house_variant_terrain(name: str, display: str, salt: int, max_depth: int) ->
     house_render(final_nbt, display, envelope_masks, pod_masks)
 
 
-def house_variant_sky(name: str, display: str, salt: int, max_depth: int) -> None:
+def house_variant_sky(
+    name: str, display: str, salt: int, max_depth: int, base_y: Optional[int] = None,
+) -> None:
     variant = f"{name}_sky"
     enveloped = DEBUG / f"{variant}_enveloped.nbt"
     envelope_masks = DEBUG / f"{variant}_envelope.npz"
     final_nbt = DEBUG / f"{variant}_final.nbt"
     pod_masks = DEBUG / f"{variant}_pod.npz"
+    base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
         "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 0, "--cavern-aura-radius", 0, "--masks", envelope_masks,
+        *base_y_args,
     )
     run(
         "structura_core.terrain_pod", enveloped, final_nbt,
@@ -162,17 +172,21 @@ def house_variant_sky(name: str, display: str, salt: int, max_depth: int) -> Non
     house_render(final_nbt, f"{display}_sky", envelope_masks, pod_masks)
 
 
-def house_variant_underwater(name: str, display: str, salt: int) -> None:
+def house_variant_underwater(
+    name: str, display: str, salt: int, base_y: Optional[int] = None,
+) -> None:
     variant = f"{name}_underwater"
     enveloped = DEBUG / f"{variant}_enveloped.nbt"
     envelope_masks = DEBUG / f"{variant}_envelope.npz"
     pre_port = DEBUG / f"{variant}_pre_port.nbt"
     pad_masks = DEBUG / f"{variant}_pad.npz"
     final_nbt = DEBUG / f"{variant}_final.nbt"
+    base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
         "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 0, "--cavern-aura-radius", 0,
         "--glass-dome", "--glass-layers", 1, "--masks", envelope_masks,
+        *base_y_args,
     )
     run(
         "structura_core.terrain_pod", enveloped, pre_port,
@@ -188,21 +202,25 @@ def house_variant_underwater(name: str, display: str, salt: int) -> None:
     house_render(final_nbt, f"{display}_underwater", envelope_masks, pad_masks)
 
 
-def house_variant_cave(name: str, display: str, max_depth: int) -> None:
+def house_variant_cave(
+    name: str, display: str, max_depth: int, base_y: Optional[int] = None,
+) -> None:
     variant = f"{name}_cave"
     enveloped = DEBUG / f"{variant}_enveloped.nbt"
     envelope_masks = DEBUG / f"{variant}_envelope.npz"
     final_nbt = DEBUG / f"{variant}_final.nbt"
     pod_masks = DEBUG / f"{variant}_pod.npz"
+    base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
         "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 1.0, "--masks", envelope_masks,
+        *base_y_args,
     )
     run(
         "structura_core.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
         "--max-depth", max_depth, "--soil-depth", 0, *TERRAIN_POD_COMMON,
-        "--grass", "minecraft:mossy_cobblestone",
+        "--grass", "minecraft:stone",
     )
     deployed = STRUCTURE_OUT / f"{variant}.nbt"
     deployed.parent.mkdir(parents=True, exist_ok=True)
@@ -212,7 +230,7 @@ def house_variant_cave(name: str, display: str, max_depth: int) -> None:
 
 def _flush_variant(
     name: str, display: str, salt: int, start_height, heightmap: str, biomes: str,
-    aura_radius: float = 0,
+    aura_radius: float = 0, base_y: Optional[int] = None,
 ) -> None:
     variant = name
     final_nbt = DEBUG / f"{variant}_final.nbt"
@@ -221,44 +239,100 @@ def _flush_variant(
         args = ["--aura-radius", 0, "--cavern-aura-radius", 0, *args]
     else:
         args = ["--aura-radius", aura_radius, *args]
+    if base_y is not None:
+        args = ["--base-y", base_y, *args]
     run("structura_core.envelope", DEBUG / f"{name}_loot.nbt", final_nbt, *args)
     house_deploy_and_render_flush(variant, display, salt, start_height, heightmap, biomes)
 
 
-def house_variant_ground(name: str, display: str, salt: int) -> None:
-    _flush_variant(name, display, salt, 0, "WORLD_SURFACE_WG", "#structura:surface_land")
-
-
-def house_variant_water(name: str, display: str, salt: int) -> None:
-    _flush_variant(name, display, salt, 0, "WORLD_SURFACE_WG", "#structura:ocean")
-
-
-def house_variant_seabed(name: str, display: str, salt: int) -> None:
-    _flush_variant(name, display, salt, 0, "OCEAN_FLOOR_WG", "#structura:ocean")
-
-
-def house_variant_underground(name: str, display: str, salt: int, start_height=-20) -> None:
+def house_variant_ground(
+    name: str, display: str, salt: int, base_y: Optional[int] = None,
+) -> None:
     _flush_variant(
-        name, display, salt, start_height, "none", "#structura:surface_land", aura_radius=1.0,
+        name, display, salt, 0, "WORLD_SURFACE_WG", "#structura:surface_land", base_y=base_y,
     )
 
 
-def house_variant_nether(name: str, display: str, salt: int, start_height=64) -> None:
-    _flush_variant(name, display, salt, start_height, "none", "#structura:nether")
+def house_variant_water(
+    name: str, display: str, salt: int, base_y: Optional[int] = None,
+) -> None:
+    _flush_variant(
+        name, display, salt, 0, "WORLD_SURFACE_WG", "#structura:ocean", base_y=base_y,
+    )
+
+
+def house_variant_seabed(
+    name: str, display: str, salt: int, base_y: Optional[int] = None,
+) -> None:
+    _flush_variant(
+        name, display, salt, 0, "OCEAN_FLOOR_WG", "#structura:ocean", base_y=base_y,
+    )
+
+
+def house_variant_underground(
+    name: str, display: str, salt: int, start_height=-20, base_y: Optional[int] = None,
+) -> None:
+    _flush_variant(
+        name, display, salt, start_height, "none", "#structura:surface_land",
+        aura_radius=1.0, base_y=base_y,
+    )
+
+
+def house_variant_nether(
+    name: str, display: str, salt: int, start_height=64, base_y: Optional[int] = None,
+) -> None:
+    _flush_variant(
+        name, display, salt, start_height, "none", "#structura:nether", base_y=base_y,
+    )
+
+
+def house_metrics(name: str, dir_: Path) -> None:
+    text = run_capture("structura_core.analyze", DEBUG / f"{name}_loot.nbt")
+    (dir_ / "metrics.txt").write_text(text)
+
+
+def _ground_y(masks_path: Path):
+    if not masks_path.exists():
+        return None
+    masks = np.load(masks_path)
+    return float(masks["base_y"]) if "base_y" in masks else None
+
+
+def _original_mask_shift(masks_path: Path):
+    if not masks_path.exists():
+        return None
+    masks = np.load(masks_path)
+    if "shift" not in masks:
+        return None
+    shift = masks["shift"]
+    return (-float(shift[0]), 0.0, -float(shift[2]))
+
+
+def _run_usdz(src_nbt: Path, out_usdz: Path, ground_y, envelope_masks: Path = None) -> None:
+    extra = []
+    if ground_y is not None:
+        extra += ["--ground-y", ground_y]
+    if envelope_masks is not None:
+        mask_shift = _original_mask_shift(envelope_masks)
+        if mask_shift is not None:
+            extra += ["--envelope-masks", envelope_masks, "--mask-shift", *mask_shift]
+    run("structura_render.usdz", src_nbt, out_usdz, *extra)
 
 
 def house_finish_showcase(name: str, display: str, dir_: Path) -> None:
     dir_.mkdir(parents=True, exist_ok=True)
+    house_metrics(name, dir_)
     run(
         "structura_render.projections", DEBUG / f"{name}_loot.nbt",
         dir_ / "original_projections.png",
     )
-    run("structura_render.usdz", DEBUG / f"{name}_loot.nbt", dir_ / f"{display}.usdz")
+    _run_usdz(DEBUG / f"{name}_loot.nbt", dir_ / f"{display}.usdz", None)
 
 
 def house_finish_single(name: str, display: str, dir_: Path, label: str = "Variant") -> None:
     slug = label.lower()
     dir_.mkdir(parents=True, exist_ok=True)
+    house_metrics(name, dir_)
     run(
         "structura_render.projections", DEBUG / f"{name}_loot.nbt",
         dir_ / "original_projections.png",
@@ -266,10 +340,12 @@ def house_finish_single(name: str, display: str, dir_: Path, label: str = "Varia
     (dir_ / f"{slug}_projections.png").write_bytes(
         (BUILD_RENDERS / f"{display}_projections.png").read_bytes()
     )
+    envelope_masks = DEBUG / f"{name}_envelope.npz"
+    ground_y = _ground_y(envelope_masks)
     original_usdz = DEBUG / f"{display}_original.usdz"
     variant_usdz = DEBUG / f"{display}_variant.usdz"
-    run("structura_render.usdz", DEBUG / f"{name}_loot.nbt", original_usdz)
-    run("structura_render.usdz", STRUCTURE_OUT / f"{name}.nbt", variant_usdz)
+    _run_usdz(DEBUG / f"{name}_loot.nbt", original_usdz, ground_y, envelope_masks)
+    _run_usdz(STRUCTURE_OUT / f"{name}.nbt", variant_usdz, None)
     run(
         "structura_render.usdz_variants", dir_ / f"{display}.usdz",
         f"Original={original_usdz}", f"{label}={variant_usdz}",
@@ -278,6 +354,7 @@ def house_finish_single(name: str, display: str, dir_: Path, label: str = "Varia
 
 def house_finish(name: str, display: str, dir_: Path) -> None:
     dir_.mkdir(parents=True, exist_ok=True)
+    house_metrics(name, dir_)
     run(
         "structura_render.projections", DEBUG / f"{name}_loot.nbt",
         dir_ / "original_projections.png",
@@ -286,11 +363,15 @@ def house_finish(name: str, display: str, dir_: Path) -> None:
         (dir_ / f"{label}_projections.png").write_bytes(
             (BUILD_RENDERS / f"{display}{suffix}_projections.png").read_bytes()
         )
+    envelope_masks = DEBUG / f"{name}_envelope.npz"
+    original_ground_y = _ground_y(envelope_masks)
     usdz_by_label = {"Original": DEBUG / f"{display}_original.usdz"}
-    run("structura_render.usdz", DEBUG / f"{name}_loot.nbt", usdz_by_label["Original"])
+    _run_usdz(
+        DEBUG / f"{name}_loot.nbt", usdz_by_label["Original"], original_ground_y, envelope_masks,
+    )
     for suffix, label in (("", "Surface"), ("_sky", "Sky"), ("_underwater", "Underwater"), ("_cave", "Cave")):
         usdz_path = DEBUG / f"{display}{suffix}.usdz"
-        run("structura_render.usdz", STRUCTURE_OUT / f"{name}{suffix}.nbt", usdz_path)
+        _run_usdz(STRUCTURE_OUT / f"{name}{suffix}.nbt", usdz_path, None)
         usdz_by_label[label] = usdz_path
     run(
         "structura_render.usdz_variants", dir_ / f"{display}.usdz",
@@ -404,30 +485,35 @@ def run_batch(src_dir: Path, canon_dir: Path, out_dir: Path, process_fn, skip=()
 def process_house(
     schem: Path, base: str, name: str, salt: int, canon_dir: Path, out_dir: Path,
     debris_log, quality_log, max_depth: int, showcase: set,
+    base_y_overrides: dict, max_depth_overrides: dict,
 ) -> None:
     canon = canon_dir / f"{base}.nbt"
     dir_ = out_dir / base
+    base_y = base_y_overrides.get(base)
+    max_depth = max_depth_overrides.get(base, max_depth)
     batch_convert_and_check(schem, base, canon, debris_log, quality_log)
     house_loot(canon, name)
     if base in showcase:
         house_finish_showcase(name, base, dir_)
         return
-    house_variant_terrain(name, base, salt + 1, max_depth)
-    house_variant_sky(name, base, salt + 2, max_depth)
-    house_variant_underwater(name, base, salt + 3)
-    house_variant_cave(name, base, max_depth)
+    house_variant_terrain(name, base, salt + 1, max_depth, base_y)
+    house_variant_sky(name, base, salt + 2, max_depth, base_y)
+    house_variant_underwater(name, base, salt + 3, base_y)
+    house_variant_cave(name, base, max_depth, base_y)
     house_finish(name, base, dir_)
 
 
 def process_single(
     schem: Path, base: str, name: str, salt: int, canon_dir: Path, out_dir: Path,
     debris_log, quality_log, variant_fn_name: str, extra_args: tuple,
+    base_y_overrides: dict,
 ) -> None:
     canon = canon_dir / f"{base}.nbt"
     dir_ = out_dir / base
+    base_y = base_y_overrides.get(base)
     batch_convert_and_check(schem, base, canon, debris_log, quality_log)
     house_loot(canon, name)
-    VARIANT_FNS[variant_fn_name](name, base, salt, *extra_args)
+    VARIANT_FNS[variant_fn_name](name, base, salt, *extra_args, base_y=base_y)
     label = variant_fn_name.upper()
     house_finish_single(name, base, dir_, label)
 
@@ -440,11 +526,17 @@ class HouseFolderJob:
     max_depth: int = 20
     skip: frozenset = field(default_factory=frozenset)
     showcase: frozenset = field(default_factory=frozenset)
+    base_y_overrides: dict = field(default_factory=dict)
+    max_depth_overrides: dict = field(default_factory=dict)
 
     def run(self) -> None:
         run_batch(
             self.src_dir, self.canon_dir, self.out_dir,
-            lambda *a: process_house(*a, max_depth=self.max_depth, showcase=self.showcase),
+            lambda *a: process_house(
+                *a, max_depth=self.max_depth, showcase=self.showcase,
+                base_y_overrides=self.base_y_overrides,
+                max_depth_overrides=self.max_depth_overrides,
+            ),
             skip=self.skip,
         )
 
@@ -457,12 +549,14 @@ class SingleVariantJob:
     variant_fn: str
     skip: frozenset = field(default_factory=frozenset)
     extra_args: tuple = ()
+    base_y_overrides: dict = field(default_factory=dict)
 
     def run(self) -> None:
         run_batch(
             self.src_dir, self.canon_dir, self.out_dir,
             lambda *a: process_single(
                 *a, variant_fn_name=self.variant_fn, extra_args=self.extra_args,
+                base_y_overrides=self.base_y_overrides,
             ),
             skip=self.skip,
         )
@@ -477,6 +571,7 @@ BATCH_JOBS = {
         SCHEMATICS / "Village/MedivalTown/Stone", CANONICAL / "Village/MedivalTown/Stone",
         RENDERS / "Village/MedivalTown/Stone", max_depth=20,
         skip=frozenset({"[Otium]HalfTimberedHouse", "[DaveGR]FantasyMedieval"}),
+        max_depth_overrides={"[AManofKent]NiceVillageTrain": 40},
     ),
     "castle_normal": HouseFolderJob(
         SCHEMATICS / "Common/Castle/Normal", CANONICAL / "Common/Castle/Normal",
@@ -519,14 +614,21 @@ class NamedHouse:
     salt_sky: int
     salt_underwater: int
     max_depth: int
+    base_y: Optional[int] = None
 
     def run(self) -> None:
         prepare_build(BUILD)
         house_loot(self.src, self.key)
-        house_variant_terrain(self.key, self.display, self.salt_terrain, self.max_depth)
-        house_variant_sky(self.key, self.display, self.salt_sky, self.max_depth)
-        house_variant_underwater(self.key, self.display, self.salt_underwater)
-        house_variant_cave(self.key, self.display, self.max_depth)
+        house_variant_terrain(
+            self.key, self.display, self.salt_terrain, self.max_depth, self.base_y,
+        )
+        house_variant_sky(
+            self.key, self.display, self.salt_sky, self.max_depth, self.base_y,
+        )
+        house_variant_underwater(
+            self.key, self.display, self.salt_underwater, self.base_y,
+        )
+        house_variant_cave(self.key, self.display, self.max_depth, self.base_y)
         house_finish(self.key, self.display, self.dir)
 
 
