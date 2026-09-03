@@ -423,6 +423,66 @@ reads as random blotches, not terrain. Plain --grass unless a pipeline opts
 in.
 
 
+EMBEDDED-TERRAIN ASSETS -- CUT-EDGE SMOOTHING (open design, 2026-09-03)
+
+A structure with a high natural_terrain_fraction (analyze.py) isn't a
+compact building on a lawn -- it's an authored hill/mountain with a
+building on or in it (see [Arolas]MountianCastle, Common/Castle/Normal:
+89.5% natural terrain, a grass/tree/waterfall hillside with a castle on
+top, first build ever attempted for this category). Its own solid rock
+is slammed against the schematic's WorldEdit capture box: measured
+67-96% solid on all four XZ boundary faces below base_y, 98% solid at
+Y=0 -- the capture didn't taper to nothing inside the box, it cut
+straight through solid material. That cut reads in-world as a flat,
+vertical, obviously artificial cliff at the structure's edge -- sharp
+cuboid faces where nature has none.
+
+The existing terrain_pod (radial signed-distance profile from a single
+footprint centroid) is the wrong tool here: it's built for "compact
+building, mostly-empty footprint, needs a mound to sit on," not "this
+IS already the mound, asymmetric (one side has a cliff+waterfall), just
+cut off flat." Gluing a smooth radial pod under an already-organic,
+already-irregular authored hill produces exactly the seam a human
+notices immediately: jagged authored rock against a smooth synthetic
+blob (confirmed live on this asset: pod_sanity_warnings correctly did
+NOT flag a phantom plinth here -- plinth_reach_profile found a real
+wide layer -- but the render still looks wrong, because "real but
+overly generic" is a different failure than "phantom-plinth bug").
+
+Requirement, in the user's own terms: never remove or alter an authored
+block; add the *minimum* number of new blocks needed to kill the sharp
+cut; the result should read as natural, not full terrain-generation
+volume. The floating-island pod is the aspirational bar (info.txt
+GEOMETRY: "Floating-category assets normally keep their authored island
+and skip a generated pod") -- self-sufficient in literally any context,
+ground or open air, with no bespoke per-site tuning.
+
+Web research (2026-09-03) confirms the applicable literature is thermal
+erosion / angle-of-repose cellular automata: heightmap terrain smoothing
+moves material from a cell to a lower neighbor whenever the local slope
+exceeds the material's talus angle, repeated until every slope is at or
+under that angle. Standard implementations are destructive (material is
+removed from the high cell) -- not usable as-is under the additive-only
+constraint. What we need is the deposition half only: build a talus/
+scree apron in the air *beyond* a cut edge, from the cut's own height
+down to real ground, at the talus angle, touching zero authored blocks.
+
+That's precisely plinth_wrap()'s existing primitive (see GEOMETRY above:
+signed_distance + threshold growing with depth = wrap_taper, additive-
+only, already named "angle-of-repose talus slope" in its own --wrap-
+taper help text) -- just anchored differently. plinth_wrap grows
+outward below one global base_y, on the assumption that "below base_y"
+is the only place a hidden authored plinth could be. The generalization
+this case needs: per-column, not one global Y -- detect where a
+column's own topmost solid touches/approaches the schematic's XZ
+boundary (the cut, not an interior valley or the mountain's own natural
+irregular edge, which must stay untouched), and grow the talus apron
+outward from *that* column's own height, tapering down to the
+surrounding real terrain height instead of to a fixed base_y. Not
+designed or implemented yet -- this section is the research/framing
+only; see OPEN PRODUCT WORK below.
+
+
 OPEN PRODUCT WORK
 
 - Plinth-wrapping (base_y past a raised platform, see GEOMETRY) is fixed
@@ -445,6 +505,11 @@ OPEN PRODUCT WORK
   was rejected live -- see notes/.../peakfortress.md -- needs an aesthetic
   rethink before the remaining 88 get the same treatment), Common/Nether
   (no clear call yet), most other Village/* and Common/* subfolders.
+- Not designed yet: additive-only cut-edge smoothing for high-natural-
+  terrain-fraction assets (see EMBEDDED-TERRAIN ASSETS above) --
+  [Arolas]MountianCastle's pod render exposed it; existing terrain_pod
+  is the wrong shape for a structure that's already its own asymmetric
+  hill, cut flat by the capture box.
 - Native viewer and richer palette/loot authoring remain future work.
 - Done (2026-09-03): structura-core 0.1.0 and structura-render 0.2.0 are on
   PyPI, published via GitHub Actions Trusted Publishing (OIDC, no stored
