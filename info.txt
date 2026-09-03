@@ -71,8 +71,9 @@ CORE INVARIANTS
 
 DEFAULT PIPELINE
 
-import -> analyze -> reviewed cleanup -> loot -> envelope/aura -> terrain pod
-or dome pad -> NBT/worldgen validation -> projections + USDZ -> human
+import -> analyze -> reviewed cleanup -> snow-layer strip -> loot ->
+envelope/aura -> terrain pod or dome pad -> NBT/worldgen validation ->
+projections + USDZ -> human
 approval -> clean build/deploy
 
 Commands:
@@ -82,6 +83,21 @@ Commands:
   .venv/bin/python tools/pipeline.py build-all <MinecraftWorldName>
 
 BATCH_JOBS entries are preview/build recipes and do not deploy directly.
+
+Snow-layer strip (tools/datapack/strip_snow_layer.py, added 2026-09-04,
+wired into house_loot before chest_loot) removes every minecraft:snow --
+the thin, weather-driven layer block, not minecraft:snow_block -- from
+every structure automatically, unlike the reviewed cleanup step above
+which is a one-time human pass over canonical/ itself. The distinction
+is deliberate and load-bearing: snow is what happened to be falling
+when a builder captured their structure, not an authored choice, and
+leaving it in place needlessly pins a structure to snowy biomes only.
+minecraft:snow_block/ice/packed_ice/blue_ice are never touched -- those
+are real, deliberate construction (a snow wall, a frozen pond), and
+structures built from them stay snow/cold-biome-restricted by their own
+palette, same as before this existed. Verified on [Arolas]MountianCastle
+(516 minecraft:snow removed, its 4 minecraft:snow_block and 1
+minecraft:ice untouched) and covered by tests/test_strip_snow_layer.py.
 
 
 FOUR VARIANTS ALWAYS, PLUS ORIGINAL, DEPLOYMENT IS SEPARATE

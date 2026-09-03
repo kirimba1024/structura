@@ -64,8 +64,10 @@ def salt_for(name: str) -> int:
 
 
 def house_loot(src: Path, name: str) -> None:
+    snow_stripped = DEBUG / f"{name}_snow_stripped.nbt"
+    run("tools.datapack.strip_snow_layer", src, snow_stripped)
     chests = DEBUG / f"{name}_chests.nbt"
-    run("tools.datapack.chest_loot", src, chests)
+    run("tools.datapack.chest_loot", snow_stripped, chests)
     run("tools.datapack.default_loot", chests, DEBUG / f"{name}_loot.nbt")
 
 
