@@ -90,13 +90,17 @@ def house_render(final_nbt: Path, label: str, envelope_masks: Path, pod_masks: P
     )
 
 
+def publish_structure(variant: str, final_nbt: Path) -> None:
+    deployed = STRUCTURE_OUT / f"{variant}.nbt"
+    deployed.parent.mkdir(parents=True, exist_ok=True)
+    deployed.write_bytes(final_nbt.read_bytes())
+
+
 def house_deploy_and_render_flush(
     variant: str, display: str, salt: int, start_height, heightmap: str, biomes: str,
 ) -> None:
     final_nbt = DEBUG / f"{variant}_final.nbt"
-    deployed = STRUCTURE_OUT / f"{variant}.nbt"
-    deployed.parent.mkdir(parents=True, exist_ok=True)
-    deployed.write_bytes(final_nbt.read_bytes())
+    publish_structure(variant, final_nbt)
     house_deploy(variant, salt, start_height, heightmap, biomes)
     run(
         "structura_render.projections", final_nbt, BUILD_RENDERS / f"{display}_projections.png",
@@ -139,9 +143,7 @@ def house_variant_terrain(
         f"pod depth={summary['depth']} -> start-height={start_height} "
         "(pod's own top layer = ground level)"
     )
-    deployed = STRUCTURE_OUT / f"{variant}.nbt"
-    deployed.parent.mkdir(parents=True, exist_ok=True)
-    deployed.write_bytes(final_nbt.read_bytes())
+    publish_structure(variant, final_nbt)
     house_deploy(variant, salt, start_height, "WORLD_SURFACE_WG", "#structura:surface_land")
     house_render(final_nbt, display, envelope_masks, pod_masks)
 
@@ -166,9 +168,7 @@ def house_variant_sky(
         "--max-depth", max_depth, *TERRAIN_POD_COMMON,
         "--vine-density", 0.12, "--vine-length", 4,
     )
-    deployed = STRUCTURE_OUT / f"{variant}.nbt"
-    deployed.parent.mkdir(parents=True, exist_ok=True)
-    deployed.write_bytes(final_nbt.read_bytes())
+    publish_structure(variant, final_nbt)
     house_deploy(variant, salt, 170, "none", "#structura:sky_anywhere")
     house_render(final_nbt, f"{display}_sky", envelope_masks, pod_masks)
 
@@ -200,9 +200,7 @@ def house_variant_underwater(
         "--outer-dirt", "minecraft:sandstone",
     )
     run("tools.datapack.dome_doors", pre_port, final_nbt, "--pod-masks", pad_masks)
-    deployed = STRUCTURE_OUT / f"{variant}.nbt"
-    deployed.parent.mkdir(parents=True, exist_ok=True)
-    deployed.write_bytes(final_nbt.read_bytes())
+    publish_structure(variant, final_nbt)
     house_deploy(variant, salt, -3, "OCEAN_FLOOR_WG", "#structura:ocean")
     house_render(final_nbt, f"{display}_underwater", envelope_masks, pad_masks)
 
@@ -227,9 +225,7 @@ def house_variant_cave(
         "--max-depth", max_depth, "--soil-depth", 0, *TERRAIN_POD_COMMON,
         "--grass", "minecraft:stone",
     )
-    deployed = STRUCTURE_OUT / f"{variant}.nbt"
-    deployed.parent.mkdir(parents=True, exist_ok=True)
-    deployed.write_bytes(final_nbt.read_bytes())
+    publish_structure(variant, final_nbt)
     house_render(final_nbt, f"{display}_cave", envelope_masks, pod_masks)
 
 
@@ -452,7 +448,7 @@ def run_batch(src_dir: Path, canon_dir: Path, out_dir: Path, process_fn, skip=()
             try:
                 process_fn(schem, base, name, salt, canon_dir, out_dir, debris_log, quality_log)
                 print(f"OK: {base}")
-            except subprocess.CalledProcessError as error:
+            except Exception as error:
                 print(f"FAILED: {base} ({error})")
                 failures.append(base)
                 fail_log.write(f"FAILED: {base}\n")

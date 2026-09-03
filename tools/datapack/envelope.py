@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build a tight envelope and write its protected air to Structure NBT."""
 import argparse
-from itertools import chain
 import math
+import sys
+from itertools import chain
 
 import numpy as np
 from scipy import ndimage
@@ -46,26 +47,23 @@ GROUND_MARKERS = frozenset({
 })
 
 
-def _topmost_per_column(src, keep):
+def _extreme_per_column(src, keep, better):
     by_column = {}
     for (x, y, z), index in src.present.items():
         if not keep(src.palette[index]):
             continue
         col = (x, z)
-        if col not in by_column or y > by_column[col]:
+        if col not in by_column or better(y, by_column[col]):
             by_column[col] = y
     return by_column
+
+
+def _topmost_per_column(src, keep):
+    return _extreme_per_column(src, keep, lambda y, best: y > best)
 
 
 def _bottommost_per_column(src, keep):
-    by_column = {}
-    for (x, y, z), index in src.present.items():
-        if not keep(src.palette[index]):
-            continue
-        col = (x, z)
-        if col not in by_column or y < by_column[col]:
-            by_column[col] = y
-    return by_column
+    return _extreme_per_column(src, keep, lambda y, best: y < best)
 
 
 def _extend_through_plinth(solid, base_y, high=0.85, low=0.5, window=15):
@@ -82,6 +80,19 @@ def _extend_through_plinth(solid, base_y, high=0.85, low=0.5, window=15):
         elif coverage[y] >= high and saw_dip:
             extended = y
     return extended
+
+
+def _warn_if_scattered(by_column, source, threshold=3):
+    values = list(by_column.values())
+    spread = max(values) - min(values)
+    if spread > threshold:
+        print(
+            f"warning: base_y auto-detect ({source}) spans {spread} blocks "
+            f"across columns ({min(values)}..{max(values)}) -- the median may "
+            "not represent a single ground level; check with region_report.py "
+            "and consider --base-y",
+            file=sys.stderr,
+        )
 
 
 def detect_base_y(src, solid, margin):
@@ -116,10 +127,12 @@ def detect_base_y(src, solid, margin):
     """
     by_column = _topmost_per_column(src, lambda name: name in GROUND_MARKERS)
     if by_column:
+        _warn_if_scattered(by_column, "ground markers")
         base_y = int(round(float(np.median(list(by_column.values()))))) + margin
     else:
         by_column = _bottommost_per_column(src, lambda name: name not in AIR_NAMES)
         if by_column:
+            _warn_if_scattered(by_column, "bottommost-solid fallback")
             base_y = int(round(float(np.median(list(by_column.values()))))) - 1 + margin
         else:
             base_y = int(np.flatnonzero(solid.any(axis=(0, 2)))[0])

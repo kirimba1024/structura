@@ -14,7 +14,7 @@ from structura_core.voxel import closing, dilation, signed_distance
 
 def base_footprint(envelope, base_y, tolerance=2, lookback=6):
     bottom = max(0, base_y - lookback)
-    top = min(envelope.shape[1], base_y + tolerance + 1)
+    top = max(bottom, min(envelope.shape[1], base_y + tolerance + 1))
     footprint = envelope[:, bottom:top, :].any(axis=1)
     return ndimage.binary_fill_holes(closing(footprint, 2.0))
 
@@ -260,7 +260,7 @@ NATURAL_GROUND_BLOCKS = {
 
 
 def ground_palette(src, footprint, base_y):
-    counts = {}
+    names = []
     for x, z in np.argwhere(footprint):
         index = src.present.get((int(x), base_y, int(z)))
         if index is None:
@@ -268,12 +268,8 @@ def ground_palette(src, footprint, base_y):
         name = src.palette[index]
         if name not in NATURAL_GROUND_BLOCKS:
             continue
-        counts[name] = counts.get(name, 0) + 1
-    if not counts:
-        return None
-    names = list(counts)
-    weights = np.array([counts[n] for n in names], dtype=float)
-    return names, np.cumsum(weights / weights.sum())
+        names.append(name)
+    return weighted_palette(names)
 
 
 def pick_palette(names, cumulative, hash_value):

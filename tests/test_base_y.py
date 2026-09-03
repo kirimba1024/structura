@@ -115,6 +115,27 @@ def test_davegr_fantasymedieval_explicit_base_y_negative_one(tmp_path):
     )
 
 
+def test_scattered_by_column_warns_on_stderr(capsys):
+    from tools.datapack.envelope import _warn_if_scattered
+
+    _warn_if_scattered({(0, 0): 0, (1, 0): 6}, "bottommost-solid fallback")
+
+    err = capsys.readouterr().err
+    assert "base_y auto-detect" in err and "bottommost-solid fallback" in err, (
+        "a 6-block spread between columns is exactly the kind of multimodal "
+        "distribution that broke davegr_house's auto-detect -- detect_base_y "
+        "should surface this instead of silently trusting the median"
+    )
+
+
+def test_tight_by_column_does_not_warn(capsys):
+    from tools.datapack.envelope import _warn_if_scattered
+
+    _warn_if_scattered({(0, 0): 4, (1, 0): 5, (2, 0): 4}, "ground markers")
+
+    assert capsys.readouterr().err == ""
+
+
 def test_davegr_house_pipeline_entry_pins_base_y_negative_one():
     from tools.pipeline import NAMED_HOUSES
 
