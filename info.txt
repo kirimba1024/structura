@@ -26,8 +26,9 @@ libs/structura-core
 
 libs/structura-render
   Blockstate/model resolution, texture lookup, diagnostic projections, PyVista
-  hero rendering and USDZ. It does not redistribute client assets; external
-  users set STRUCTURA_MINECRAFT_ASSETS.
+  hero rendering and USDZ/glTF/OBJ/STL export (usdz.py/gltf.py/obj.py/stl.py,
+  all built on the same build_textured_meshes mesh). It does not redistribute
+  client assets; external users set STRUCTURA_MINECRAFT_ASSETS.
 
 tools/
   Project-only utilities. Reusable commands run directly from library modules;
@@ -35,7 +36,16 @@ tools/
   the whole asset pipeline -- recipe, batch runner, and the registry of every
   source folder and named house (see PIPELINE below).
 
-Do not split the libraries again until a stable public API requires it.
+Do not split the libraries again until a stable public API requires it. Under
+consideration (not decided, not started, 2026-09-03): structura-core is
+roughly half generic NBT/geometry (nbt, convert_legacy, export_schematic,
+voxel, largest_component, analyze, check_leaks/check_doors/debug_interior_air)
+and half this project's own datapack pipeline (terrain_pod, envelope,
+dome_doors, chest_loot/default_loot/loot_tables, biome_tags/processor_list/
+worldgen/house_pool) -- a PyPI user who just wants to read/convert/analyze
+NBT structures doesn't need the pod/worldgen half. If split, the datapack
+half likely moves back into tools/ (project-only) rather than a second
+published package, unless someone else's use case shows up first.
 
 
 CORE INVARIANTS
@@ -432,11 +442,11 @@ OPEN PRODUCT WORK
   rethink before the remaining 88 get the same treatment), Common/Nether
   (no clear call yet), most other Village/* and Common/* subfolders.
 - Native viewer and richer palette/loot authoring remain future work.
-- Planned: publish structura-core and structura-render to PyPI (names free,
-  checked). structura-core must go first -- PyPI rejects uploaded packages
-  with a git-URL runtime dependency, so structura-render can't publish
-  until structura-core is already on the index. Needs the user's own PyPI
-  account; not done yet, still git-install only.
+- Done (2026-09-03): structura-core 0.1.0 and structura-render 0.2.0 are on
+  PyPI, published via GitHub Actions Trusted Publishing (OIDC, no stored
+  token) on GitHub Release -- workflow lives in each package's own repo at
+  .github/workflows/publish.yml, environment name "pypi". structura-render
+  0.2.0 added glTF/OBJ/STL export (gltf.py/obj.py/stl.py) alongside USDZ.
 
 
 WORKING RULES
