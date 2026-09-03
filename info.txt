@@ -589,6 +589,37 @@ OPEN PRODUCT WORK
   the base shape (only banners still route through it) -- left as-is
   rather than switched, folded into the render completeness pass below
   instead of fixed blind in the same change.
+- Done (2026-09-03): render completeness audit, data-driven against the
+  whole canonical/schematics-structpro archive rather than eyeballing
+  renders. Every distinct block name x whether block_elements/
+  entity_shape/resolve() finds it anything to draw -- 6 render as
+  nothing. 5 are pre-1.13 names (grass, portal, wooden_door,
+  double_stone_slab2, stone_slab2) some capture-source never translated
+  to their current-version equivalent; fixed once, centrally, in
+  voxel_state() (normalize_legacy()) rather than patched per-consumer --
+  hits 19 real structures in the archive (wooden_door alone in 10). The
+  6th, minecraft:numerical (properties block_id/block_data with values
+  like 2430, 2012 -- past vanilla's old 0-255 ID range), is a stray
+  modded block from whatever world these 3 captures came from
+  ([CamNFG]DragontoothPier, [Gayman]minecraftvanillaChurchplus,
+  [Gayman]Windmill) -- 1-2 blocks out of hundreds/thousands each, no
+  vanilla equivalent exists to map it to, left alone.
+  full_cube_blocks.json was also stale against the target jar (MC
+  1.21+): regenerated, 137 pure additions (newer blocks) plus the
+  minecraft:chain -> iron_chain rename, zero value changes for anything
+  that survived -- diffed before committing, not assumed safe.
+  opaque_blocks.json's own generator (build_opaque_blocks.py) has a
+  real bug -- it probes block_elements(name, {}) with empty properties
+  to get one canonical opacity reading per block, which silently
+  mis-resolves property-gated blockstates (barrel, dispenser, dropper,
+  all 16 glazed_terracotta colors came back 1-faced instead of 6, so
+  falsely "not opaque"). Confirmed the actual render path is unaffected
+  (real captures carry real properties, and block_elements resolves all
+  6 faces correctly given them) -- regenerating opaque_blocks.json would
+  have been a pure regression, so it wasn't; the empty-props gap in
+  build_opaque_blocks.py itself is unfixed (block_model.py has no
+  per-blockstate "default properties" table to fall back to -- needs
+  one, not a quick patch).
 
 
 WORKING RULES
