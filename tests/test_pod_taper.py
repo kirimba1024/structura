@@ -12,6 +12,10 @@ NICEVILLAGETRAIN = (
     ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
     "/[AManofKent]NiceVillageTrain.nbt"
 )
+DAVEGR_FANTASYMEDIEVAL = (
+    ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
+    "/[DaveGR]FantasyMedieval.nbt"
+)
 MAX_ADJACENT_WIDTH_JUMP = 10
 
 
@@ -98,4 +102,66 @@ def test_pod_never_rises_above_base_y(tmp_path):
         f"base_y={base_y} (both in the pod.npz's own frame) -- the pod must "
         f"never rise higher than the structure's own ground level, or it "
         f"buries/overlaps the building instead of sitting cleanly below it"
+    )
+
+
+def test_dome_ring_footprint_uses_row_zero_for_negative_base_y():
+    from tools.datapack.terrain_pod import dome_ring_footprint
+
+    glass_dome = np.zeros((5, 6, 5), dtype=bool)
+    glass_dome[2, 0, 2] = True
+    glass_dome[2, 5, 2] = True
+
+    ring = dome_ring_footprint(glass_dome, base_y=-1)
+
+    assert ring[2, 2], (
+        "row 0 (the only real row available for a structure with no floor "
+        "of its own, base_y=-1) must count towards the dome's ground-level "
+        "footprint"
+    )
+    assert ring.sum() == 1, (
+        f"got {ring.sum()} footprint cells, expected exactly 1 -- "
+        f"glass_dome[:, base_y, :] with base_y=-1 used to be a bare numpy "
+        f"index, which silently wraps to the LAST row (here picking up the "
+        f"apex at row 5 instead of the ground-level row 0), giving the "
+        f"pod's footprint the dome's narrow apex width instead of its wide "
+        f"base -- exactly why the pod ended up smaller than the dome"
+    )
+
+
+@pytest.mark.skipif(not DAVEGR_FANTASYMEDIEVAL.exists(), reason="canonical asset not checked out")
+def test_davegr_underwater_dome_ring_is_the_wide_base_not_the_narrow_apex(tmp_path):
+    from tools.datapack.terrain_pod import dome_ring_footprint
+
+    enveloped = tmp_path / "enveloped.nbt"
+    envelope_masks = tmp_path / "envelope.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.envelope", str(DAVEGR_FANTASYMEDIEVAL),
+            str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
+            "--glass-dome", "--glass-layers", "1", "--base-y", "-1",
+            "--masks", str(envelope_masks),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+
+    masks = np.load(envelope_masks)
+    base_y = int(masks["base_y"])
+    glass_dome = masks["glass_dome"]
+    assert glass_dome.any(), "expected a glass dome in this fixture"
+
+    ring = dome_ring_footprint(glass_dome, base_y)
+    old_buggy_ring = glass_dome[:, base_y, :]
+
+    assert old_buggy_ring.sum() == 0, (
+        f"got {int(old_buggy_ring.sum())} cells from the old "
+        f"glass_dome[:, base_y, :] indexing -- if this fixture no longer "
+        f"reproduces base_y wrapping to an empty/near-empty row, this "
+        f"test's whole premise (and the bug it guards) needs revisiting"
+    )
+    assert ring.sum() > 0, (
+        "dome_ring_footprint(glass_dome, base_y=-1) found nothing at all -- "
+        "row 0 should hold the dome's real ground-level ring for this "
+        "fixture (see test_dome_ring_footprint_uses_row_zero_for_negative_"
+        "base_y for the isolated, synthetic version of this check)"
     )

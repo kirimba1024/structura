@@ -19,6 +19,10 @@ def base_footprint(envelope, base_y, tolerance=2, lookback=6):
     return ndimage.binary_fill_holes(closing(footprint, 2.0))
 
 
+def dome_ring_footprint(glass_dome, base_y):
+    return glass_dome[:, :max(1, base_y + 1), :].any(axis=1)
+
+
 def rounded_footprint(footprint, sigma, threshold):
     if sigma <= 0:
         return footprint
@@ -486,7 +490,7 @@ def main():
 
     raw_footprint = base_footprint(envelope, base_y)
     if "glass_dome" in masks and masks["glass_dome"].any():
-        glass_ring = masks["glass_dome"][:, base_y, :]
+        glass_ring = dome_ring_footprint(masks["glass_dome"], base_y)
         raw_footprint = ndimage.binary_fill_holes(
             closing(raw_footprint | glass_ring, 2.0),
         )
