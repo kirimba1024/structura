@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from conftest import warn_if_not_one_connected_piece
 from structura_core.nbt import Structure
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -165,3 +166,32 @@ def test_davegr_underwater_dome_ring_is_the_wide_base_not_the_narrow_apex(tmp_pa
         "fixture (see test_dome_ring_footprint_uses_row_zero_for_negative_"
         "base_y for the isolated, synthetic version of this check)"
     )
+
+
+@pytest.mark.skipif(not NICEVILLAGETRAIN.exists(), reason="canonical asset not checked out")
+def test_cave_pod_connectivity(tmp_path):
+    enveloped = tmp_path / "enveloped.nbt"
+    envelope_masks = tmp_path / "envelope.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            str(enveloped), "--aura-radius", "1.0", "--masks", str(envelope_masks),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    final = tmp_path / "final.nbt"
+    pod_masks = tmp_path / "pod.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
+            "--max-depth", "40", "--soil-depth", "0", "--grass", "minecraft:stone",
+            "--top-radius", "2", "--bulge", "4", "--curve-amount", "11", "--curve-angle", "25",
+            "--curve-twist", "65", "--rounding", "4.0", "--roundness", "0.2",
+            "--smoothing", "2.2", "--geoid-amount", "10", "--geoid-cell", "10",
+            "--pit-count", "5", "--pit-min-radius", "2", "--pit-max-radius", "4",
+            "--wrap-radius", "5.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.35",
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    warn_if_not_one_connected_piece(np.load(pod_masks)["pod"], "cave pod")
