@@ -199,7 +199,10 @@ def house_variant_underwater(
         "--outer-grass", "minecraft:clay",
         "--outer-dirt", "minecraft:sandstone",
     )
-    run("tools.datapack.dome_doors", pre_port, final_nbt, "--pod-masks", pad_masks)
+    run(
+        "tools.datapack.dome_doors", pre_port, final_nbt,
+        "--pod-masks", pad_masks, "--envelope-masks", envelope_masks,
+    )
     publish_structure(variant, final_nbt)
     house_deploy(variant, salt, -3, "OCEAN_FLOOR_WG", "#structura:ocean")
     house_render(final_nbt, f"{display}_underwater", envelope_masks, pad_masks)

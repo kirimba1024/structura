@@ -333,6 +333,51 @@ small window around the ray hit for a spot that's solid 2-tall and sided-
 in, not just whatever the first ray touches -- the dome curves, so a bare
 ray can land somewhere with no glass above or beside it.
 
+Two real bugs here, found live on MountianCastle's underwater variant
+(2026-09-04), not by inspection -- traced an actual block-by-block
+horizontal slice through a door before believing anything:
+
+1. The underwater pod (seabed sand/gravel skirt) routinely bulges far
+   past the dome's own glass shell -- TERRAIN_POD_COMMON's radius/bulge/
+   wrap parameters are tuned for an above-ground hill wrapping a
+   building footprint, applied unchanged to a compact sphere. Measured:
+   pod bbox 160x120 against a 112x63 glass shell on this asset, nearly
+   2x oversized on both axes. dome_doors' own ray (find_wall, "walk
+   outward until the first non-present cell") doesn't stop at the glass
+   -- it keeps going straight through all that extra pod material, so
+   the door lands wherever the *pod* happens to end, many blocks past
+   the actual dome, with solid sand in between and no passage cut
+   through it: a door "torn off" from the structure it's meant to seal.
+   Fixed both ends: terrain_pod.py now clips the pod (when
+   --envelope-masks carries glass_dome data) to
+   dilation(bubble_mask(...), glass_thickness) -- the exact same
+   superellipsoid envelope.py itself used to place the glass, so pod
+   material can reach right up to the shell and no further, provably
+   (a pure intersection, never adds). dome_doors.py separately gained
+   find_dome_exit(), which walks the same ray but stops where it leaves
+   the glass_dome mask specifically (via --envelope-masks, newly
+   accepted, threaded through pipeline.py's house_variant_underwater)
+   -- then carves *from* there *to* wherever the pod now legitimately
+   ends as a proper glass tube (clear the 1x2 passage, glass the sides
+   the whole way), instead of a bare door dropped at a random far point.
+   Without --envelope-masks, behaves exactly as before (verified
+   byte-for-byte, not assumed) -- this only activates for the one
+   caller that has dome data to give it.
+2. tunnel_levels() (new, for the above) stepped from the dome exit
+   toward the door by a fixed sign, stopping on an exact index match --
+   hangs forever the moment the door lands *behind* the dome exit in
+   that direction (no pod material past the glass there at all, which
+   the fix for bug 1 makes routine), since the walk only ever moves
+   forward and the target is behind it. Caught by the pod actually
+   shrinking close to the dome and the whole pipeline hanging past its
+   timeout, not by reasoning about it -- fixed with range(*sorted(...))
+   instead of a directional walk, which can't fail to terminate.
+Tests: tests/test_dome_doors.py (tunnel_levels termination both
+orderings, a full envelope->terrain_pod->dome_doors run producing all 4
+doors each sitting flush against solid, pod-never-exceeds-the-dilated-
+dome-volume) -- 34/34 total passing (25 original + 9 from this session's
+two new files).
+
 
 CURATION
 

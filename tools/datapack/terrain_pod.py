@@ -212,6 +212,16 @@ def build_pod(
     return pod
 
 
+def bubble_mask(shape, center, radii, power):
+    x, y, z = np.ogrid[:shape[0], :shape[1], :shape[2]]
+    return (
+        (np.abs(x - center[0]) / radii[0]) ** power
+        + (np.abs(y - center[1]) / radii[1]) ** power
+        + (np.abs(z - center[2]) / radii[2]) ** power
+        <= 1.0 + 1e-9
+    )
+
+
 def drape_to_height(pod, reference_y, height_field):
     delta = np.round(height_field - reference_y).astype(np.int32)
     y = np.arange(pod.shape[1])
@@ -602,11 +612,16 @@ def main():
         parser.error("envelope masks do not match the source NBT")
 
     raw_footprint = base_footprint(envelope, base_y)
-    if "glass_dome" in masks and masks["glass_dome"].any():
+    has_dome = "glass_dome" in masks and masks["glass_dome"].any()
+    if has_dome:
         glass_ring = dome_ring_footprint(masks["glass_dome"], base_y)
         raw_footprint = ndimage.binary_fill_holes(
             closing(raw_footprint | glass_ring, 2.0),
         )
+        bubble_center_raw = masks["bubble_center"]
+        bubble_radii = masks["bubble_radii"]
+        bubble_power = float(masks["bubble_power"])
+        glass_thickness = float(masks["glass_thickness"])
     if min(args.top_radius, args.bulge, args.rounding) < 0:
         parser.error("radii must be non-negative")
     if args.smoothing < 0 or args.side_bulge < 0 or args.curve_amount < 0:
@@ -747,6 +762,14 @@ def main():
                 ~plinth_solid[:, :pod_y1 - pod_y0, :]
                 & ~plinth_interior_air[:, :pod_y1 - pod_y0, :]
             )
+    if has_dome:
+        dome_center = (
+            bubble_center_raw[0] + margin,
+            bubble_center_raw[1] + shift_y,
+            bubble_center_raw[2] + margin,
+        )
+        interior = bubble_mask(pod.shape, dome_center, bubble_radii, bubble_power)
+        pod &= dilation(interior, glass_thickness)
     if args.pit_count > 0:
         protect = ndimage.binary_dilation(raw_footprint, iterations=args.pit_protect_margin)
         pod = carve_pits(
