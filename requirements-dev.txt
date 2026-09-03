@@ -1,3 +1,3 @@
 -e ./libs/structura-core[legacy]
--e ./libs/structura-render[usdz]
+-e ./libs/structura-render[usdz,gltf,obj,stl]
 pytest>=8,<9

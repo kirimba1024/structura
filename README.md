@@ -2,14 +2,19 @@
 
 Curated Minecraft Java 1.21.1 structures and reproducible datapack recipes.
 
-The reusable implementation is split into two libraries:
+The reusable implementation is split into two published libraries:
 
-- `libs/structura-core` — NBT, validation, conversion, geometry and worldgen;
-- `libs/structura-render` — block models, textures, PNG and USDZ rendering.
+- `libs/structura-core` — NBT I/O, validation, legacy conversion and voxel
+  geometry ([PyPI](https://pypi.org/project/structura-core/));
+- `libs/structura-render` — block models, textures, PNG and 3D export
+  (USDZ/glTF/OBJ/STL) ([PyPI](https://pypi.org/project/structura-render/)).
 
-The scripts under `tools/` are project-only utilities. Reusable commands run
-directly from one of the two library modules, so there is no compatibility
-wrapper layer to navigate or maintain.
+`tools/` holds this project's own utilities, including `tools/datapack/` —
+the envelope/terrain-pod/loot/worldgen pipeline that turns a structure into
+a spawnable datapack feature, which is project-specific rather than generic
+NBT tooling and so isn't part of either published library. Reusable commands
+run directly from the library modules, so there is no compatibility wrapper
+layer to navigate or maintain.
 
 ## Setup
 
