@@ -67,12 +67,19 @@ def plinth_wrap(
     shell = np.zeros_like(solid)
     if radius <= 0:
         return shell
-    for y in range(0, base_y):
+    per_column = isinstance(base_y, np.ndarray)
+    y_max = int(base_y.max()) if per_column else base_y
+    for y in range(0, y_max):
         layer = solid[:, y, :]
         if not layer.any():
             continue
         field = signed_distance(layer)
-        threshold = radius + taper * (base_y - 1 - y)
+        if per_column:
+            threshold = np.where(
+                y <= base_y, radius + taper * (base_y - 1 - y), -np.inf,
+            )
+        else:
+            threshold = radius + taper * (base_y - 1 - y)
         if geoid_field is not None:
             threshold = threshold + geoid_amount * geoid_field[:, y, :]
         if offsets is not None:
@@ -100,6 +107,31 @@ def plinth_wrap_blocks(shell, solid, grass, dirt, stone, soil_depth, y_offset=0)
         else:
             material = dirt if surface_dist[x, y, z] <= soil_depth else stone
         yield (int(x), int(y) + y_offset, int(z)), material
+
+
+def cut_talus_reference(solid, base_y, margin, radius, taper):
+    x, _, z = solid.shape
+    top = np.full((x, z), -1, dtype=np.int32)
+    for y in range(0, base_y):
+        layer = solid[:, y, :]
+        if layer.any():
+            top[layer] = y
+    cut = np.zeros((x, z), dtype=bool)
+    cut[0, :] = cut[-1, :] = cut[:, 0] = cut[:, -1] = True
+    cut &= top >= 0
+    padded_shape = (x + 2 * margin, z + 2 * margin)
+    if not cut.any():
+        return np.full(padded_shape, -1, dtype=np.int32)
+    cut_padded = np.zeros(padded_shape, dtype=bool)
+    cut_padded[margin:margin + x, margin:margin + z] = cut
+    top_padded = np.full(padded_shape, -1, dtype=np.int32)
+    top_padded[margin:margin + x, margin:margin + z] = top
+    distance, indices = ndimage.distance_transform_edt(~cut_padded, return_indices=True)
+    reference = top_padded[tuple(indices)] + 1
+    reach = radius + taper * np.maximum(reference - 1, 0)
+    reference[distance > reach] = -1
+    reference[margin:margin + x, margin:margin + z] = -1
+    return reference
 
 
 def smootherstep(edge0, edge1, x):
@@ -497,6 +529,34 @@ def main():
              "reads at any plinth height without retuning --wrap-radius "
              "per-structure. 0 restores the old flat behavior",
     )
+    parser.add_argument(
+        "--cut-talus-radius", type=float, default=0.0,
+        help="grow an angle-of-repose talus apron beyond any column where "
+             "the source's own solid terrain touches the schematic's XZ "
+             "boundary below base_y -- i.e. where the WorldEdit capture box "
+             "sliced through solid rock, leaving a flat vertical cliff at "
+             "the edge. 0 disables it (default -- most assets don't reach "
+             "the box edge and this is a no-op either way). Detection is "
+             "parameter-free (touches the boundary = cut; a natural "
+             "silhouette essentially never lands flush with an arbitrary "
+             "selection wall) and additive-only, same guarantee as "
+             "--wrap-radius: only ever adds into air beyond the source's "
+             "own bounds, never touches an authored block. This is the "
+             "base thickness right at the rim; see --cut-talus-taper for "
+             "the slope that carries it down to real ground",
+    )
+    parser.add_argument(
+        "--cut-talus-taper", type=float, default=1.19,
+        help="extra blocks of radius per layer of depth below each cut "
+             "column's own height (cot of the talus angle) -- the apron "
+             "self-terminates the moment it redescends onto the source's "
+             "own real slope lower down, so this needs no separate target "
+             "height to blend into. Default ~40 degrees, the steep end of "
+             "rock scree's well-established 30-40 degree angle of repose: "
+             "shallower reads slightly more natural but costs more blocks "
+             "for the same cliff height (run = drop / tan(angle))",
+    )
+    parser.add_argument("--cut-talus-smoothing", type=float, default=1.5)
     parser.add_argument("--masks", help="optional compressed NumPy debug file")
     parser.add_argument(
         "--summary-json",
@@ -547,6 +607,11 @@ def main():
         parser.error("--geoid-cell must be at least 1")
     if args.wrap_radius < 0 or args.wrap_taper < 0:
         parser.error("--wrap-radius and --wrap-taper must be non-negative")
+    if args.cut_talus_radius < 0 or args.cut_talus_taper < 0 or args.cut_talus_smoothing < 0:
+        parser.error(
+            "--cut-talus-radius, --cut-talus-taper and --cut-talus-smoothing "
+            "must be non-negative",
+        )
 
     ground = ground_palette(src, raw_footprint, base_y) if args.auto_ground else None
     outer_grass = weighted_palette(args.outer_grass)
@@ -555,9 +620,14 @@ def main():
         args.wrap_radius + args.wrap_taper * max(0, base_y - 1)
         if args.wrap_radius > 0 else 0.0
     )
+    max_cut_talus_radius = (
+        args.cut_talus_radius + args.cut_talus_taper * max(0, base_y - 1)
+        if args.cut_talus_radius > 0 else 0.0
+    )
     margin = math.ceil(
         args.top_radius + args.bulge + 2 * args.rounding + 2 * args.smoothing
-        + args.curve_amount + args.side_bulge + args.geoid_amount + max_wrap_radius
+        + args.curve_amount + args.side_bulge + args.geoid_amount
+        + max_wrap_radius + max_cut_talus_radius
     ) + 2
     raw_footprint = np.pad(raw_footprint, margin)
     footprint = rounded_footprint(
@@ -611,6 +681,17 @@ def main():
         args.geoid_amount, plinth_geoid_field, args.wrap_smoothing, offsets,
         args.wrap_taper,
     )
+    cut_reference = (
+        cut_talus_reference(
+            masks["solid"], base_y, margin, args.cut_talus_radius, args.cut_talus_taper,
+        )
+        if args.cut_talus_radius > 0 else None
+    )
+    cut_talus_shell = plinth_wrap(
+        plinth_solid, plinth_interior_air, cut_reference, args.cut_talus_radius,
+        args.geoid_amount, plinth_geoid_field, args.cut_talus_smoothing,
+        taper=args.cut_talus_taper,
+    )
     pod = build_pod(
         footprint, plinth_rows, depth, profile, args.smoothing, offsets, args.roundness,
         args.side_bulge, args.geoid_amount, geoid_field,
@@ -627,7 +708,9 @@ def main():
         depth, plinth_peak_radius,
     )
 
-    extent_xz = np.argwhere(pod.any(axis=1) | plinth_shell.any(axis=1))
+    extent_xz = np.argwhere(
+        pod.any(axis=1) | plinth_shell.any(axis=1) | cut_talus_shell.any(axis=1),
+    )
     x0 = min(margin, int(extent_xz[:, 0].min()))
     z0 = min(margin, int(extent_xz[:, 1].min()))
     x1 = max(margin + src.size[0] - 1, int(extent_xz[:, 0].max()))
@@ -637,12 +720,16 @@ def main():
     raw_footprint = raw_footprint[x0:x1 + 1, z0:z1 + 1]
     dome_zone = dome_zone[x0:x1 + 1, z0:z1 + 1]
     plinth_shell = plinth_shell[x0:x1 + 1, :, z0:z1 + 1]
+    cut_talus_shell = cut_talus_shell[x0:x1 + 1, :, z0:z1 + 1] & ~plinth_shell
     plinth_solid = plinth_solid[x0:x1 + 1, :, z0:z1 + 1]
     plinth_in_pod_frame = np.zeros_like(pod)
     pod_y0, pod_y1 = shift_y, min(pod.shape[1], shift_y + plinth_shell.shape[1])
     if pod_y1 > pod_y0:
         plinth_shell[:, :pod_y1 - pod_y0, :] &= ~pod[:, pod_y0:pod_y1, :]
-        plinth_in_pod_frame[:, pod_y0:pod_y1, :] = plinth_shell[:, :pod_y1 - pod_y0, :]
+        cut_talus_shell[:, :pod_y1 - pod_y0, :] &= ~pod[:, pod_y0:pod_y1, :]
+        plinth_in_pod_frame[:, pod_y0:pod_y1, :] = (
+            plinth_shell[:, :pod_y1 - pod_y0, :] | cut_talus_shell[:, :pod_y1 - pod_y0, :]
+        )
 
     shift = (margin - x0, shift_y, margin - z0)
     size = (pod.shape[0], src.size[1] + shift_y, pod.shape[2])
@@ -666,6 +753,10 @@ def main():
             plinth_wrap_blocks(
                 plinth_shell, plinth_solid, args.grass, args.dirt, args.stone,
                 args.soil_depth, shift_y,
+            ),
+            plinth_wrap_blocks(
+                cut_talus_shell, plinth_solid | plinth_shell, args.grass, args.dirt,
+                args.stone, args.soil_depth, shift_y,
             ),
         ),
     )

@@ -478,9 +478,74 @@ column's own topmost solid touches/approaches the schematic's XZ
 boundary (the cut, not an interior valley or the mountain's own natural
 irregular edge, which must stay untouched), and grow the talus apron
 outward from *that* column's own height, tapering down to the
-surrounding real terrain height instead of to a fixed base_y. Not
-designed or implemented yet -- this section is the research/framing
-only; see OPEN PRODUCT WORK below.
+surrounding real terrain height instead of to a fixed base_y.
+
+Designed and implemented (2026-09-03), as a strict generalization of
+plinth_wrap rather than a parallel system -- same signed-distance growth
+loop, same grass/dirt/stone-by-depth palette, same precedence rules.
+base_y goes from int to int | np.ndarray: when it's an array, the y-loop
+runs to its max and each column's own threshold is masked off past its
+own y <= base_y(x,z) (np.where(.... -np.inf) -- everything else in the
+function, including geoid noise and gaussian smoothing, already
+broadcasts over a 2D field for free). Building that per-column field
+(cut_talus_reference) is the one new step:
+1. Detection is parameter-free: H(x,z) = topmost solid Y (Y<base_y only
+   -- the terrain, never the building's own architecture above it) for
+   every column literally ON the schematic's outer XZ perimeter (x in
+   {0,X-1} or z in {0,Z-1}). A natural silhouette essentially never lands
+   flush with an arbitrary WorldEdit selection wall, so "solid touches
+   the perimeter" already *is* "this is a cut" -- no separate interior-
+   valley/natural-edge classifier needed, and it costs nothing on the
+   ~compact-footprint majority of the archive that never reaches the box
+   edge (H undefined everywhere on the perimeter -> the whole mechanism
+   is a no-op, --cut-talus-radius defaults to 0 regardless).
+2. H is extruded across the padding margin with a nearest-seed transform
+   (ndimage.distance_transform_edt(~seed_mask, return_indices=True),
+   seeded only at cut columns, run on the padded canvas so padding cells
+   actually reach a seed) -- each padding column inherits the height of
+   whichever cut column is geometrically closest, i.e. the rim is
+   extruded straight outward before the talus carries it down.
+3. A raw nearest-neighbor gather has unbounded reach, which breaks the
+   "additive, minimal" premise on a structure cut on two sides: a tall
+   rim on one face can donate a large-enough threshold (radius +
+   taper*depth) that it bridges all the way to the *other* face's own
+   padding, coating a wall that was never actually cut. Fixed by
+   discarding the borrowed reference wherever the padding cell's own
+   distance to its source seed exceeds that seed's own max possible
+   reach (radius + taper*(H-1), i.e. the threshold it could ever produce
+   at the deepest row) -- reuses radius/taper themselves as the cap, no
+   new free parameter. Verified on a synthetic one-sided cut (see the
+   2026-09-03 session transcript): apron hugs the rim's own width exactly
+   at the rim, flares laterally with depth like a real scree cone, never
+   touches the solid it grows from, and stays off a face that was never
+   cut.
+4. Restricting growth to the padding ring (cut_talus_reference blanks
+   every column inside the schematic's own true bounds back to "no
+   growth") makes "never touch an authored block" structural, not a
+   masking promise -- the shell cannot geometrically overlap the original
+   array. shell = grown & ~layer (unchanged from plinth_wrap) still makes
+   it self-terminate the moment it redescends onto the structure's own
+   real, already-solid slope lower down -- that IS "taper down to
+   surrounding real terrain", for free, no separate heightmap-matching
+   step, and it's the same property that makes the floating-island pod
+   read as self-sufficient in any context: nothing here depends on what
+   the destination world actually looks like.
+5. Angle: --wrap-taper's own default (0.35, a ~71 degree batter) is fine
+   for a shallow plinth collar but too steep to read as natural once it's
+   the *entire* face. Angle of repose for rock scree is a well-established
+   30-40 degrees (talus literature); taper = cot(angle) -> ~1.19-1.73 over
+   that range. --cut-talus-taper defaults to 1.19 (40 degrees, the steep
+   end) since a shallower angle reads only marginally more natural but
+   costs more blocks for the same cliff height (run = drop/tan(angle)),
+   and the minimal-block-count requirement was explicit.
+Exposed as --cut-talus-radius (default 0, so every existing pipeline
+recipe is unaffected until it opts in) / --cut-talus-taper /
+--cut-talus-smoothing in terrain_pod.py. plinth_shell still takes
+precedence over cut_talus_shell wherever both would claim the same cell
+(same reasoning as pod-over-plinth_shell). Not yet wired into any
+pipeline.py recipe or run against [Arolas]MountianCastle itself -- that
+needs an in-game look before it's the default for high-natural-terrain-
+fraction assets, same review gate as everything else under notes/.
 
 
 OPEN PRODUCT WORK
@@ -505,11 +570,10 @@ OPEN PRODUCT WORK
   was rejected live -- see notes/.../peakfortress.md -- needs an aesthetic
   rethink before the remaining 88 get the same treatment), Common/Nether
   (no clear call yet), most other Village/* and Common/* subfolders.
-- Not designed yet: additive-only cut-edge smoothing for high-natural-
-  terrain-fraction assets (see EMBEDDED-TERRAIN ASSETS above) --
-  [Arolas]MountianCastle's pod render exposed it; existing terrain_pod
-  is the wrong shape for a structure that's already its own asymmetric
-  hill, cut flat by the capture box.
+- Cut-edge talus (see EMBEDDED-TERRAIN ASSETS above) is designed and
+  implemented (2026-09-03, --cut-talus-radius/-taper/-smoothing in
+  terrain_pod.py) but not yet run against [Arolas]MountianCastle itself
+  or wired into any pipeline.py recipe -- needs an in-game look first.
 - Native viewer and richer palette/loot authoring remain future work.
 - Done (2026-09-03): structura-core 0.1.0 and structura-render 0.2.0 are on
   PyPI, published via GitHub Actions Trusted Publishing (OIDC, no stored
