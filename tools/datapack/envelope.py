@@ -102,7 +102,11 @@ def detect_base_y(src, solid, margin):
        on (grass/path/farmland/sand/snow/...), not walls. Topmost marker
        per (x, z) column, median Y across every column that has one.
     2. Fallback, only when the build has none of those (all-stone, or an
-       interior-only cutaway): lowest solid block per column, same median.
+       interior-only cutaway): lowest solid block per column, minus one --
+       that block is the building's own wall/floor, not ground, so ground
+       is one below it (matching case 1, where base_y lands ON the ground
+       marker and the building starts one above it -- see
+       davegr_house_underwater, which has zero ground blocks of its own).
     3. A full-footprint plinth (a raised stone platform, steps) can sit
        above that median, with a narrower band in between -- extend
        upward through any such dip-then-recover run, so a house that
@@ -111,12 +115,14 @@ def detect_base_y(src, solid, margin):
        bottom edge.
     """
     by_column = _topmost_per_column(src, lambda name: name in GROUND_MARKERS)
-    if not by_column:
-        by_column = _bottommost_per_column(src, lambda name: name not in AIR_NAMES)
     if by_column:
         base_y = int(round(float(np.median(list(by_column.values()))))) + margin
     else:
-        base_y = int(np.flatnonzero(solid.any(axis=(0, 2)))[0])
+        by_column = _bottommost_per_column(src, lambda name: name not in AIR_NAMES)
+        if by_column:
+            base_y = int(round(float(np.median(list(by_column.values()))))) - 1 + margin
+        else:
+            base_y = int(np.flatnonzero(solid.any(axis=(0, 2)))[0])
     return _extend_through_plinth(solid, base_y)
 
 

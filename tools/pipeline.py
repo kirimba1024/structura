@@ -193,6 +193,11 @@ def house_variant_underwater(
         "tools.datapack.terrain_pod", enveloped, pre_port,
         "--envelope-masks", envelope_masks, "--masks", pad_masks,
         "--max-depth", max_depth, *TERRAIN_POD_COMMON,
+        "--outer-grass", "minecraft:sand", "--outer-grass", "minecraft:sand",
+        "--outer-grass", "minecraft:sand", "--outer-grass", "minecraft:sand",
+        "--outer-grass", "minecraft:sand", "--outer-grass", "minecraft:gravel",
+        "--outer-grass", "minecraft:clay",
+        "--outer-dirt", "minecraft:sandstone",
     )
     run("tools.datapack.dome_doors", pre_port, final_nbt, "--pod-masks", pad_masks)
     deployed = STRUCTURE_OUT / f"{variant}.nbt"

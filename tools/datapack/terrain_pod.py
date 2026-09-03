@@ -9,7 +9,7 @@ import numpy as np
 from scipy import ndimage
 
 from structura_core import Structure, save_structure
-from structura_core.voxel import closing, signed_distance
+from structura_core.voxel import closing, dilation, signed_distance
 
 
 def base_footprint(envelope, base_y, tolerance=2, lookback=6):
@@ -301,7 +301,21 @@ def patch_noise_3d(shape, cell, salt):
     return smooth[:shape[0], :shape[1], :shape[2]]
 
 
-def pod_blocks(pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None):
+def weighted_palette(names):
+    if not names:
+        return None
+    counts = {}
+    for name in names:
+        counts[name] = counts.get(name, 0) + 1
+    unique = list(counts)
+    weights = np.array([counts[n] for n in unique], dtype=float)
+    return unique, np.cumsum(weights / weights.sum())
+
+
+def pod_blocks(
+    pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None,
+    footprint=None, outer_grass=None, outer_dirt=None,
+):
     surface_dist = ndimage.distance_transform_edt(pod)
     grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
     if hidden_top is not None:
@@ -311,12 +325,19 @@ def pod_blocks(pod, soil_depth, grass, dirt, stone, hidden_top=None, ground=None
     surface_noise = patch_noise((pod.shape[0], pod.shape[2]), PATCH_CELL, 6)
     stone_noise = patch_noise_3d(pod.shape, STONE_PATCH, 2)
     for x, y, z in np.argwhere(pod):
+        inside = footprint is None or footprint[x, z]
         if grass_mask[x, y, z]:
-            material = (
-                pick_palette(*ground, int(surface_noise[x, z] * 255)) if ground else grass
-            )
+            if ground:
+                material = pick_palette(*ground, int(surface_noise[x, z] * 255))
+            elif not inside and outer_grass:
+                material = pick_palette(*outer_grass, int(surface_noise[x, z] * 255))
+            else:
+                material = grass
         elif surface_dist[x, y, z] <= soil_depth:
-            material = "minecraft:coarse_dirt" if hash3(x, y, z, 1) < 60 else dirt
+            if not inside and outer_dirt:
+                material = outer_dirt
+            else:
+                material = "minecraft:coarse_dirt" if hash3(x, y, z, 1) < 60 else dirt
         else:
             index = int(stone_noise[x, y, z] * len(stone_variants))
             material = stone_variants[min(index, len(stone_variants) - 1)]
@@ -393,6 +414,21 @@ def main():
     parser.add_argument("--grass", default="minecraft:grass_block")
     parser.add_argument("--dirt", default="minecraft:dirt")
     parser.add_argument("--stone", default="minecraft:stone")
+    parser.add_argument(
+        "--outer-grass", action="append",
+        help="repeat to weight a surface palette (by occurrence count) used "
+             "instead of --grass for pod surface OUTSIDE the dome/plinth "
+             "zone (--top-radius + --bulge beyond the building's own "
+             "footprint) -- e.g. an underwater pod's surrounding seabed, "
+             "sand-and-gravel instead of the grass lawn right at the dome. "
+             "Off by default (plain --grass everywhere)",
+    )
+    parser.add_argument(
+        "--outer-dirt",
+        help="replaces --dirt's coarse_dirt/dirt mix with one fixed "
+             "material for the soil-depth band OUTSIDE the footprint (e.g. "
+             "sandstone under an underwater pod's seabed). Off by default",
+    )
     parser.add_argument(
         "--auto-ground", action="store_true",
         help="scatter the pod's surface material with a weighted sample of "
@@ -484,6 +520,7 @@ def main():
         parser.error("--wrap-radius and --wrap-taper must be non-negative")
 
     ground = ground_palette(src, raw_footprint, base_y) if args.auto_ground else None
+    outer_grass = weighted_palette(args.outer_grass)
 
     max_wrap_radius = (
         args.wrap_radius + args.wrap_taper * max(0, base_y - 1)
@@ -497,6 +534,7 @@ def main():
     footprint = rounded_footprint(
         raw_footprint, args.rounding, args.rounding_threshold,
     )
+    dome_zone = dilation(raw_footprint, args.top_radius + args.bulge)
 
     xz_padding = ((margin, margin), (0, 0), (margin, margin))
     plinth_solid = np.pad(masks["solid"], xz_padding)
@@ -564,6 +602,7 @@ def main():
     pod = pod[x0:x1 + 1, :, z0:z1 + 1]
     footprint = footprint[x0:x1 + 1, z0:z1 + 1]
     raw_footprint = raw_footprint[x0:x1 + 1, z0:z1 + 1]
+    dome_zone = dome_zone[x0:x1 + 1, z0:z1 + 1]
     plinth_shell = plinth_shell[x0:x1 + 1, :, z0:z1 + 1]
     plinth_solid = plinth_solid[x0:x1 + 1, :, z0:z1 + 1]
     plinth_in_pod_frame = np.zeros_like(pod)
@@ -581,6 +620,7 @@ def main():
             pod_blocks(
                 pod, args.soil_depth, args.grass, args.dirt, args.stone,
                 None if args.no_hidden_top else raw_footprint, ground,
+                footprint=dome_zone, outer_grass=outer_grass, outer_dirt=args.outer_dirt,
             ),
             vine_blocks(
                 pod, args.vine_density, args.vine_length,

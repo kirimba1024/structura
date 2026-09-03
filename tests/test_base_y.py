@@ -10,6 +10,10 @@ NICEVILLAGETRAIN = (
     ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
     "/[AManofKent]NiceVillageTrain.nbt"
 )
+DAVEGR_FANTASYMEDIEVAL = (
+    ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
+    "/[DaveGR]FantasyMedieval.nbt"
+)
 
 
 def _base_y(tmp_path, src, *envelope_args):
@@ -47,4 +51,20 @@ def test_nicevillagetrain_base_y_matches_entrance_floor(tmp_path):
         f"and the natural-stone step just outside them), got {base_y} -- "
         f"regression in detect_base_y/_extend_through_plinth's "
         f"dip-then-recover plateau walk"
+    )
+
+
+@pytest.mark.skipif(not DAVEGR_FANTASYMEDIEVAL.exists(), reason="canonical asset not checked out")
+def test_davegr_fantasymedieval_base_y_one_below_the_walls(tmp_path):
+    base_y = _base_y(tmp_path, DAVEGR_FANTASYMEDIEVAL, "--aura-radius", "0", "--cavern-aura-radius", "0")
+    assert base_y == 5, (
+        f"davegr_house has zero ground blocks of its own (no grass/path/"
+        f"sand/... anywhere) -- its walls start directly at Y=6 with "
+        f"nothing below them. detect_base_y's GROUND_MARKERS branch lands "
+        f"base_y ON the ground block, with the building starting one above "
+        f"it; the no-markers fallback used to land base_y ON the building's "
+        f"own lowest block instead (Y=6), leaving no room for a floor -- "
+        f"the pod's own ground surface butted straight up against the "
+        f"walls with nothing to stand on. Expected base_y=5 (one below the "
+        f"walls, matching the GROUND_MARKERS case), got {base_y}"
     )
