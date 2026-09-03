@@ -139,23 +139,40 @@ def detect_base_y(src, solid, margin):
     return _extend_through_plinth(solid, base_y)
 
 
-def terrain_height_field(src, xz_shape, margin, sigma=12.0):
+def terrain_height_field(src, xz_shape, margin, sigma=5.0, confidence=0.1):
     """Per-(x, z) estimate of natural grade, not one Y for the whole
     structure. Same first-choice signal as detect_base_y (GROUND_MARKERS
     are outdoor surface materials -- a cellar or interior room floored in
     stone/wood never contributes a reading, so an excavated basement can't
     drag its column down; it's simply unknown there, like any column with
     no marker) -- topmost marker per column, but kept as a field instead
-    of collapsed to one median. Columns without a marker (indoors, an
-    excavation, anywhere outside the source footprint) are filled by
-    normalized convolution: a Gaussian-weighted average of nearby known
-    columns, weight included, so the result is the known heights
-    themselves right at a known column and a smooth blend everywhere
-    else -- no ragged nearest-neighbor seams, no iteration/convergence to
-    tune. Returns None if the structure has no GROUND_MARKERS at all
-    (same case detect_base_y falls back on) -- callers should fall back
-    to the single base_y in that case, there's no per-column signal to
-    build from.
+    of collapsed to one median.
+
+    Columns without a marker (indoors, an excavation, anywhere outside the
+    source footprint) are filled by normalized convolution: a
+    Gaussian-weighted average of nearby known columns, weight included so
+    thinly-known regions don't silently count as confident ones -- no
+    iteration/convergence to tune. sigma is deliberately modest (in the
+    same 1-6 range every other smoothing knob in this file uses, not the
+    building's own footprint size): two close-but-genuinely-different
+    readings (real garden terracing, a step) should stay distinct, not
+    blend into their average -- verified this isn't just theoretical:
+    sigma=12 blended two markers 2 columns apart and 10 blocks different
+    to within 0.2 of each other; sigma=5 keeps them apart. A smaller
+    sigma means low-coverage regions (deep under a large building, far
+    from any wall) fall to weight than needed for confidence -- rather
+    than a single global mean there (misleading on a structure whose own
+    ground spans a wide range, exactly the case that motivated this),
+    they blend from convolution towards the nearest known column
+    (distance_transform_edt with return_indices, the same nearest-seed
+    primitive cut_talus_reference already relies on) as weight drops
+    below `confidence`, linearly -- so there's no hard seam where the
+    method switches over.
+
+    Returns None if the structure has no GROUND_MARKERS at all (same
+    case detect_base_y falls back on) -- callers should fall back to the
+    single base_y in that case, there's no per-column signal to build
+    from.
     """
     by_column = _topmost_per_column(src, lambda name: name in GROUND_MARKERS)
     if not by_column:
@@ -167,8 +184,11 @@ def terrain_height_field(src, xz_shape, margin, sigma=12.0):
         height[x + margin, z + margin] = y
     weight = ndimage.gaussian_filter(known.astype(np.float32), sigma=sigma)
     weighted = ndimage.gaussian_filter(height * known, sigma=sigma)
-    fallback = float(np.mean(list(by_column.values())))
-    return np.where(weight > 1e-6, weighted / np.maximum(weight, 1e-6), fallback)
+    smoothed = weighted / np.maximum(weight, 1e-6)
+    _, indices = ndimage.distance_transform_edt(~known, return_indices=True)
+    nearest = height[tuple(indices)]
+    blend = np.clip(weight / confidence, 0.0, 1.0)
+    return blend * smoothed + (1.0 - blend) * nearest
 
 
 def adaptive_cavern_radius(solid, minimum=3.0, maximum=6.5):

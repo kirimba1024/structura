@@ -580,15 +580,39 @@ block per (x, z)), just kept as a field instead of collapsed to one
 median. The gaps (no marker: indoors, excavated, outside the footprint)
 are filled by normalized convolution (Knutsson & Westin 1993 --
 Gaussian-weighted average of nearby known columns, weight included so
-it's the known value itself right at a known column and a smooth blend
-elsewhere) rather than nearest-neighbor -- one convolution pass, no
-iteration/convergence to tune, and no ragged Voronoi-cell seams. Saved
-into --masks as height_field (NaN-filled sentinel, matching the
+thinly-known regions don't silently count as confident) -- one
+convolution pass, no iteration/convergence to tune.
+
+sigma revised down from an initial 12 to 5 (2026-09-04, before this ever
+ran against anything but MountianCastle): every other smoothing knob in
+this codebase sits in the 1-4 range, and 12 turned out not to be
+harmless just because it's "more smoothing" -- checked numerically, not
+assumed: two synthetic markers 2 columns apart with real values 20 and
+30 came back as 24.8/24.9 at sigma=12 (their real 10-block difference
+erased), 20.6/29.4 at sigma=5 (kept distinct). That distinction matters
+here specifically -- real garden terracing/steps are close, different
+readings, and sigma is the one knob deciding whether they survive
+reconstruction as themselves or get blurred into their average. A
+smaller sigma does mean more of a large, sparsely-marked structure's
+interior sits below confident weight, so the low-confidence fallback
+was also upgraded: not a single global mean (misleading on a structure
+whose ground spans a wide range, exactly MountianCastle's own case --
+9..38), but a smooth linear blend from the convolution toward the
+*nearest* known column (distance_transform_edt with return_indices,
+the same nearest-seed primitive cut_talus_reference already relies on)
+as weight falls under a `confidence` threshold (default 0.1) -- checked
+against a synthetic 200-cell gap between two markers 10 blocks apart:
+the far side of the gap reads as the far marker's own value, not a
+50/50 blend of two readings that were never actually adjacent.
+
+Saved into --masks as height_field (NaN-filled sentinel, matching the
 existing base_y=None convention, when the structure has no
 GROUND_MARKERS anywhere -- same case detect_base_y itself falls back
-on). Verified on MountianCastle: smooth (mean |dH| between adjacent
-columns ~0.17 blocks, max ~0.6), no NaN, median close to the old
-base_y=17 despite raw per-column readings spanning 2..38.
+on). Re-verified on MountianCastle with the revised defaults: no NaN,
+mean |dH| between adjacent columns ~0.3 (max ~1.6, still well under a
+1:1 slope -- rougher than sigma=12's ~0.17/0.6 by design, since real
+local relief is no longer being smoothed away), range widened to
+6..32 (closer to the raw 2..38 spread than the over-smoothed 9..29 was).
 
 Phase 2 -- terrain_pod.py: drape_to_height(), behind --terrain-drape
 (off by default). Deliberately does NOT rewrite build_pod's own
@@ -615,31 +639,50 @@ content into space the authored structure already occupies, which the
 undraped pod never had to guard against because its geometry stayed
 clear of that space by construction.
 
-Run on MountianCastle: pod cell count 186450 -> 110009 (~41% fewer).
-Traced stage by stage (not assumed): draping itself only costs ~8%
-(edge clipping, expected); the ~solid intersection removes the other
-~33%. That's the mountain's own authored rock -- wherever draping
-raises the pod to the real peak height, real rock already fills that
-space, so there's nothing left to add there; the pod's remaining
-blocks concentrate on the actual gaps (the cut face, the far side)
-instead of wastefully re-covering ground the mountain already has.
-keep_largest_component count is unchanged before/after (110009 ->
-110009) -- no disconnection from per-column integer rounding, at least
-on this asset; adjacent-column delta is bounded by the height field's
-own measured smoothness above, not proven as a general guarantee.
-USDZ pack built (Original / FlatBaseY / TerrainDraped) for the user's
-own look -- a stepped-pyramid silhouette is exactly what this session
-can't reliably judge from a render, per the user's own standing
-instruction to lean on numbers over image-reading.
+Run on MountianCastle (sigma=12/mean-fallback build): pod cell count
+186450 -> 110009 (~41% fewer). Traced stage by stage (not assumed):
+draping itself only costs ~8% (edge clipping, expected); the ~solid
+intersection removes the other ~33%. That's the mountain's own
+authored rock -- wherever draping raises the pod to the real peak
+height, real rock already fills that space, so there's nothing left to
+add there; the pod's remaining blocks concentrate on the actual gaps
+(the cut face, the far side) instead of wastefully re-covering ground
+the mountain already has. keep_largest_component count is unchanged
+before/after (110009 -> 110009) -- no disconnection from per-column
+integer rounding, at least on this asset; adjacent-column delta is
+bounded by the height field's own measured smoothness, not proven as a
+general guarantee. Re-run with the revised sigma=5/nearest-fallback
+field: pod cell count 96897 -- lower still, consistent with a less
+over-smoothed surface tracking the real mountain even more closely (so
+draping needs to duplicate even less of it). USDZ pack built (Original
+/ FlatBaseY / TerrainDraped) for the user's own look -- a
+stepped-pyramid silhouette is exactly what this session can't reliably
+judge from a render, per the user's own standing instruction to lean
+on numbers over image-reading.
+
+Tests (tests/test_terrain_height_field.py, 4, all passing alongside the
+existing 25): drape_to_height is a byte-identical no-op at zero delta
+and shifts independent columns correctly including bottom-edge
+clipping (both unit-level, no fixture needed); terrain_height_field
+produces no NaN anywhere on a real asset (NiceVillageTrain); running
+the full envelope -> terrain_pod --terrain-drape pipeline on a real
+asset and diffing every position the source structure originally
+occupied against the final output finds zero changed or vanished
+blocks -- the additive-only guarantee, checked directly against real
+output, not inferred from reading the safety-net code.
 
 Not done: cut_talus_reference still sources its own reference height
-by nearest-neighbor from boundary columns only, not from
-terrain_height_field -- a strict upgrade (richer signal, same
-plumbing) once draping itself is confirmed to be the right direction.
-plinth_wrap's collar may turn out partially redundant with a draped
-pod (both taper a skirt down to surrounding grade) -- observe on real
-assets before touching a working, tested mechanism. Not wired into
-pipeline.py.
+by nearest-neighbor from boundary columns only, not from the richer
+terrain_height_field -- a strict upgrade (same plumbing) once draping
+itself is confirmed to be the right direction. plinth_wrap's collar
+may turn out partially redundant with a draped pod (both taper a skirt
+down to surrounding grade) -- observe on real assets before touching a
+working, tested mechanism. No symmetric downward headroom (only the
+upward case -- rise_rows -- got one, since that was the direction the
+observed bug needed; a column draped far enough down can still lose
+its own deepest, already-near-empty taper to the array's bottom edge,
+considered and left alone rather than risking a shift_y bug for a
+low-visual-impact loss). Not wired into pipeline.py.
 
 
 OPEN PRODUCT WORK

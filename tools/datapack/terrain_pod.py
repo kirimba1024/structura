@@ -669,6 +669,13 @@ def main():
 
     height_field = None
     rise_rows = 0
+    if args.terrain_drape and height_field_raw is None:
+        print(
+            "warning: --terrain-drape requested but --envelope-masks has no usable "
+            "height_field (either an older envelope.py, or this structure has no "
+            "GROUND_MARKERS at all) -- falling back to flat base_y",
+            file=sys.stderr,
+        )
     if args.terrain_drape and height_field_raw is not None:
         height_field = np.pad(height_field_raw, margin, mode="edge")
         rise_rows = max(0, int(math.ceil(float(height_field.max()) - base_y)))
