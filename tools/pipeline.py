@@ -174,7 +174,7 @@ def house_variant_sky(
 
 
 def house_variant_underwater(
-    name: str, display: str, salt: int, base_y: Optional[int] = None,
+    name: str, display: str, salt: int, max_depth: int, base_y: Optional[int] = None,
 ) -> None:
     variant = f"{name}_underwater"
     enveloped = DEBUG / f"{variant}_enveloped.nbt"
@@ -192,8 +192,7 @@ def house_variant_underwater(
     run(
         "tools.datapack.terrain_pod", enveloped, pre_port,
         "--envelope-masks", envelope_masks, "--masks", pad_masks,
-        "--top-radius", 0, "--bulge", 0, "--max-depth", 10,
-        "--rounding", 1.5, "--roundness", 0.1, "--no-hidden-top",
+        "--max-depth", max_depth, *TERRAIN_POD_COMMON,
     )
     run("tools.datapack.dome_doors", pre_port, final_nbt, "--pod-masks", pad_masks)
     deployed = STRUCTURE_OUT / f"{variant}.nbt"
@@ -479,7 +478,7 @@ def process_house(
         return
     house_variant_terrain(name, base, salt + 1, max_depth, base_y)
     house_variant_sky(name, base, salt + 2, max_depth, base_y)
-    house_variant_underwater(name, base, salt + 3, base_y)
+    house_variant_underwater(name, base, salt + 3, max_depth, base_y)
     house_variant_cave(name, base, max_depth, base_y)
     house_finish(name, base, dir_)
 
@@ -607,7 +606,7 @@ class NamedHouse:
             self.key, self.display, self.salt_sky, self.max_depth, self.base_y,
         )
         house_variant_underwater(
-            self.key, self.display, self.salt_underwater, self.base_y,
+            self.key, self.display, self.salt_underwater, self.max_depth, self.base_y,
         )
         house_variant_cave(self.key, self.display, self.max_depth, self.base_y)
         house_finish(self.key, self.display, self.dir)
