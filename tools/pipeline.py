@@ -655,7 +655,7 @@ NAMED_HOUSES = {
         src=CANONICAL / "Village/MedivalTown/Stone/[Otium]HalfTimberedHouse.nbt",
         display="[Otium]HalfTimberedHouse",
         dir=RENDERS / "Village/MedivalTown/Stone/[Otium]HalfTimberedHouse",
-        salt_terrain=918278, salt_sky=918282, salt_underwater=918280, max_depth=40,
+        salt_terrain=918278, salt_sky=918282, salt_underwater=918280, max_depth=13,
     ),
 }
 

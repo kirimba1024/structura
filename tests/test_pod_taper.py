@@ -17,6 +17,10 @@ DAVEGR_FANTASYMEDIEVAL = (
     ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
     "/[DaveGR]FantasyMedieval.nbt"
 )
+HALF_TIMBERED_HOUSE = (
+    ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
+    "/[Otium]HalfTimberedHouse.nbt"
+)
 MAX_ADJACENT_WIDTH_JUMP = 10
 
 
@@ -165,6 +169,67 @@ def test_davegr_underwater_dome_ring_is_the_wide_base_not_the_narrow_apex(tmp_pa
         "row 0 should hold the dome's real ground-level ring for this "
         "fixture (see test_dome_ring_footprint_uses_row_zero_for_negative_"
         "base_y for the isolated, synthetic version of this check)"
+    )
+
+
+@pytest.mark.skipif(not HALF_TIMBERED_HOUSE.exists(), reason="canonical asset not checked out")
+def test_half_timbered_house_pod_does_not_balloon(tmp_path):
+    from tools.pipeline import NAMED_HOUSES, TERRAIN_POD_COMMON
+
+    house = NAMED_HOUSES["half_timbered_house"]
+    common = dict(zip(TERRAIN_POD_COMMON[::2], TERRAIN_POD_COMMON[1::2]))
+    top_radius, bulge = float(common["--top-radius"]), float(common["--bulge"])
+
+    enveloped = tmp_path / "enveloped.nbt"
+    envelope_masks = tmp_path / "envelope.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.envelope", str(HALF_TIMBERED_HOUSE),
+            str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
+            "--masks", str(envelope_masks),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    final = tmp_path / "final.nbt"
+    pod_masks = tmp_path / "pod.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
+            "--max-depth", str(house.max_depth),
+            *(str(a) for a in TERRAIN_POD_COMMON),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+
+    envelope_shape = np.load(envelope_masks)["envelope"].shape
+    masks = np.load(pod_masks)
+    pod, profile = masks["pod"], masks["profile"]
+
+    assert profile.max() <= top_radius + bulge + 2.0, (
+        f"pod radius peaks at {profile.max():.1f}, expected close to "
+        f"top_radius+bulge={top_radius + bulge:.1f} -- this house is square "
+        f"and has no authored plinth of its own (base_y sits right at its "
+        f"ground floor, base_y=0), so a wrap/reach scan that includes the "
+        f"floor row itself mistakes the whole building footprint for a wide "
+        f"plinth needing an extra-wide organic collar. This exact house has "
+        f"ballooned this way repeatedly (regression: deepest_plinth_inradius/"
+        f"plinth_reach_profile/plinth_wrap must scan strictly below base_y, "
+        f"not through base_y+1) -- its pod should round this square footprint "
+        f"off gently, not inflate around it"
+    )
+    assert pod.shape[0] <= envelope_shape[0] + 25 and pod.shape[2] <= envelope_shape[2] + 25, (
+        f"pod footprint is {pod.shape[0]}x{pod.shape[2]}, envelope is "
+        f"{envelope_shape[0]}x{envelope_shape[2]} -- the pod has bloated far "
+        f"wider/longer than this square house's own footprint (see this "
+        f"test's other assertion for why this house specifically is prone "
+        f"to it)"
+    )
+    assert pod.shape[1] <= house.max_depth + 5, (
+        f"pod is {pod.shape[1]} layers deep, expected close to "
+        f"max_depth={house.max_depth} -- depth scales with the same "
+        f"(possibly phantom-plinth-inflated) inradius as the width/length "
+        f"checks above"
     )
 
 

@@ -541,11 +541,11 @@ def main():
     plinth_interior_air = np.pad(masks["interior_air"], xz_padding)
 
     plinth_rows = base_y + 1
-    inradius = max(inradius_of(footprint), deepest_plinth_inradius(plinth_solid, plinth_rows))
+    inradius = max(inradius_of(footprint), deepest_plinth_inradius(plinth_solid, base_y))
 
     if args.wrap_radius > 0:
         plinth_peak_radius, plinth_peak_row = plinth_reach_profile(
-            plinth_solid, plinth_rows, args.wrap_radius, args.wrap_taper,
+            plinth_solid, base_y, args.wrap_radius, args.wrap_taper,
         )
         plinth_peak_radius = plinth_peak_radius or None
         effective_bulge = max(args.bulge, (plinth_peak_radius or 0.0) - args.top_radius)
@@ -578,7 +578,7 @@ def main():
         geoid_field[:, shift_y:shift_y + plinth_rows, :] if geoid_field is not None else None
     )
     plinth_shell = plinth_wrap(
-        plinth_solid, plinth_interior_air, plinth_rows, args.wrap_radius,
+        plinth_solid, plinth_interior_air, base_y, args.wrap_radius,
         args.geoid_amount, plinth_geoid_field, args.wrap_smoothing, offsets,
         args.wrap_taper,
     )
