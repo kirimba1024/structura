@@ -4,6 +4,7 @@ import argparse
 import itertools
 import json
 import math
+import sys
 
 import numpy as np
 from scipy import ndimage
@@ -177,6 +178,34 @@ def build_pod(
         field3d = ndimage.gaussian_filter(pod.astype(np.float32), sigma=smoothing)
         pod = field3d >= 0.5
     return pod
+
+
+def pod_sanity_warnings(pod, profile, envelope_shape, top_radius, bulge, max_depth, depth, plinth_peak_radius):
+    expected_peak = top_radius + bulge
+    if plinth_peak_radius is None and profile.max() > expected_peak + 2.0:
+        print(
+            f"warning: pod radius peaks at {profile.max():.1f} with no plinth found "
+            f"below base_y to justify it (expected close to top_radius+bulge="
+            f"{expected_peak:.1f}) -- likely a phantom-plinth inflation, not a real "
+            f"wide foundation; try --wrap-radius 0 to isolate",
+            file=sys.stderr,
+        )
+    area_ratio = (pod.shape[0] * pod.shape[2]) / (envelope_shape[0] * envelope_shape[2])
+    if area_ratio > 2.5:
+        print(
+            f"warning: pod footprint area is {area_ratio:.1f}x the envelope's own "
+            f"footprint area ({pod.shape[0]}x{pod.shape[2]} vs "
+            f"{envelope_shape[0]}x{envelope_shape[2]}) -- unusually wide relative to "
+            f"the building, worth a look even if a real plinth explains some of it",
+            file=sys.stderr,
+        )
+    if depth >= max_depth:
+        print(
+            f"warning: pod depth hit --max-depth={max_depth} -- the profile's own "
+            f"natural depth was clipped; if the tail looks cut off rather than "
+            f"tapered, raise --max-depth",
+            file=sys.stderr,
+        )
 
 
 def keep_largest_component(pod):
@@ -593,6 +622,10 @@ def main():
             args.pit_salt,
         )
     pod = keep_largest_component(pod)
+    pod_sanity_warnings(
+        pod, profile, envelope.shape, args.top_radius, args.bulge, args.max_depth,
+        depth, plinth_peak_radius,
+    )
 
     extent_xz = np.argwhere(pod.any(axis=1) | plinth_shell.any(axis=1))
     x0 = min(margin, int(extent_xz[:, 0].min()))
