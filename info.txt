@@ -580,6 +580,15 @@ OPEN PRODUCT WORK
   token) on GitHub Release -- workflow lives in each package's own repo at
   .github/workflows/publish.yml, environment name "pypi". structura-render
   0.2.0 added glTF/OBJ/STL export (gltf.py/obj.py/stl.py) alongside USDZ.
+- Done (2026-09-03): structura-render renders sign text and banner
+  patterns from block-entity NBT (structura_core's Structure already
+  parsed it, just wasn't reaching the renderer) -- entity_shapes.py/
+  mesh.py, see that repo's own commit for the design. Found in passing:
+  block_elements() already gives all four sign variants real block-model
+  geometry, so entity_shape()'s hand-built sign() board is dead code for
+  the base shape (only banners still route through it) -- left as-is
+  rather than switched, folded into the render completeness pass below
+  instead of fixed blind in the same change.
 
 
 WORKING RULES
