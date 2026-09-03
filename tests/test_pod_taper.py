@@ -63,3 +63,39 @@ def test_cave_pod_tapers_without_a_cliff(tmp_path):
         f"radius_profile's peak_radius/belly_t must track the plinth's own "
         f"widest reach -- see terrain_pod.py main(), plinth_peak_radius)"
     )
+
+
+@pytest.mark.skipif(not NICEVILLAGETRAIN.exists(), reason="canonical asset not checked out")
+def test_pod_never_rises_above_base_y(tmp_path):
+    enveloped = tmp_path / "enveloped.nbt"
+    envelope_masks = tmp_path / "envelope.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
+            "--masks", str(envelope_masks),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    final = tmp_path / "final.nbt"
+    pod_masks = tmp_path / "pod.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
+            "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+
+    masks = np.load(pod_masks)
+    pod = masks["pod"]
+    base_y = int(masks["base_y"])
+    solid_ys = np.flatnonzero(pod.any(axis=(0, 2)))
+    topmost = int(solid_ys.max()) if len(solid_ys) else -1
+    assert topmost <= base_y, (
+        f"terrain_pod generated solid pod material up to Y={topmost}, above "
+        f"base_y={base_y} (both in the pod.npz's own frame) -- the pod must "
+        f"never rise higher than the structure's own ground level, or it "
+        f"buries/overlaps the building instead of sitting cleanly below it"
+    )

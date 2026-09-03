@@ -189,11 +189,13 @@ def main():
     parser.add_argument(
         "--base-y", type=int, default=None,
         help="override detect_base_y with an exact ground-level Y, in the "
-             "source structure's own coordinates (0 = its bottom layer) -- "
-             "for the rare structure autodetection guesses wrong on (no "
-             "reliable GROUND_MARKERS, an ambiguous plinth): read the Y off "
-             "a render or region_report.py and pass it directly instead of "
-             "fighting the heuristic",
+             "source structure's own coordinates (0 = its bottom layer, "
+             "negative = below it, for a structure with no floor of its own "
+             "at all) -- for the rare structure autodetection guesses wrong "
+             "on (no reliable GROUND_MARKERS, an ambiguous or multi-tier "
+             "plinth the median can't summarize as one level): read the Y "
+             "off region_report.py and pass it directly instead of fighting "
+             "the heuristic",
     )
     parser.add_argument("--masks", help="optional compressed NumPy debug file")
     args = parser.parse_args()
@@ -211,8 +213,6 @@ def main():
         parser.error("cavern aura must be disabled or at least as wide as aura")
 
     src = Structure(args.src)
-    if args.base_y is not None and not 0 <= args.base_y < src.size[1]:
-        parser.error("--base-y must be within the structure's own Y range")
     solid = np.zeros(src.size, dtype=bool)
     explicit_air = np.zeros(src.size, dtype=bool)
     for pos, idx in src.present.items():
@@ -231,6 +231,12 @@ def main():
         cavern_radius = max(args.aura_radius, adaptive_cavern_radius(solid))
     outer_radius = max(args.aura_radius, cavern_radius)
     margin = math.ceil(args.envelope_radius + outer_radius) + 1
+    if args.base_y is not None and not -margin <= args.base_y < src.size[1]:
+        parser.error(
+            "--base-y must be within the structure's own Y range, or up to "
+            f"-{margin} (this run's margin) below it for a structure with no "
+            "floor of its own"
+        )
     padding = ((margin, margin), (margin, margin), (margin, margin))
     solid = np.pad(solid, padding)
     explicit_air = np.pad(explicit_air, padding)

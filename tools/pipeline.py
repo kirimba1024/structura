@@ -652,6 +652,7 @@ NAMED_HOUSES = {
         display="[DaveGR]FantasyMedieval",
         dir=RENDERS / "Village/MedivalTown/Stone/[DaveGR]FantasyMedieval",
         salt_terrain=918274, salt_sky=918284, salt_underwater=918286, max_depth=20,
+        base_y=-1,
     ),
     "half_timbered_house": NamedHouse(
         key="half_timbered_house",
