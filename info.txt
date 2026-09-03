@@ -443,6 +443,18 @@ per-Y slices up to 4000 cells) -- checking one finding without opening a
 render. Pre-filter only, same as the rest of this section -- not a
 verdict.
 
+tools/terrain_morphology.py (added 2026-09-04, alongside PER-COLUMN
+TERRAIN HEIGHT above): base_y, GROUND_MARKERS coverage %, and
+terrain_height_field's own min/p5/p25/median/p75/p95/max plus a
+roughness figure (mean/max |dH| between adjacent columns) -- the
+numbers this session kept computing by hand in scratch scripts to
+sanity-check --terrain-drape, now a real tool. Also a coarse ASCII
+heightmap (a 9-character ramp, blank where there's no nearby
+GROUND_MARKERS signal at all) so a structure's own terrain shape --
+flat lawn, a gentle slope, an asymmetric mountain -- reads at a glance
+in text, the same "numbers and characters over pixels" standard as
+region_report.py/slice_view.py, not a render.
+
 connected_components/floating_fraction/mirror_symmetry are vectorized
 (scipy.ndimage.label + np.flip, the same primitives largest_component.py
 and envelope.py already use) -- the original pure-Python BFS/dict versions
