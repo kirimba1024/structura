@@ -4,12 +4,13 @@
 import argparse
 import json
 import shutil
+import sys
 from pathlib import Path
 
-from structura_core.loot_tables import build as build_loot_table
-from structura_core.version import PACK_FORMAT
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tools.datapack.loot_tables import build as build_loot_table  # noqa: E402
+from structura_core.version import PACK_FORMAT  # noqa: E402
 
 
 def prepare(build_root: Path, clean=False):

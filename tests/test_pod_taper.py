@@ -21,7 +21,7 @@ def test_cave_pod_tapers_without_a_cliff(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "structura_core.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "1.0", "--masks", str(envelope_masks),
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
@@ -30,7 +30,7 @@ def test_cave_pod_tapers_without_a_cliff(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "structura_core.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "40", "--soil-depth", "0", "--grass", "minecraft:stone",
             "--top-radius", "2", "--bulge", "4", "--curve-amount", "11", "--curve-angle", "25",

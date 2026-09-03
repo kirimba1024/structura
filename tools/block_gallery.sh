@@ -20,7 +20,7 @@ $PY tools/build_block_gallery.py "$SRC"
 mkdir -p build/data/structura/structure
 cp "$SRC" build/data/structura/structure/${NAME}.nbt
 
-$PY -m structura_core.house_pool structura:${NAME} structura:${NAME}_pool
+$PY -m tools.datapack.house_pool structura:${NAME} structura:${NAME}_pool
 
 mkdir -p renders/block_gallery
 $PY -m structura_render.projections "$SRC" "renders/block_gallery/${NAME}_projections.png"

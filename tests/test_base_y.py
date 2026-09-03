@@ -17,7 +17,7 @@ def _base_y(tmp_path, src, *envelope_args):
     masks = tmp_path / "masks.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "structura_core.envelope", str(src), str(dst),
+            sys.executable, "-m", "tools.datapack.envelope", str(src), str(dst),
             "--masks", str(masks), *envelope_args,
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,

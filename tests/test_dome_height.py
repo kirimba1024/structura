@@ -18,7 +18,7 @@ def test_glass_dome_height_not_inflated_by_buried_basement(tmp_path):
     masks = tmp_path / "masks.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "structura_core.envelope", str(NICEVILLAGETRAIN), str(dst),
+            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN), str(dst),
             "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--masks", str(masks),
         ],

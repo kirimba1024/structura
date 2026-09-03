@@ -15,8 +15,8 @@ from typing import Optional
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from prepare_build import prepare as prepare_build  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from tools.prepare_build import prepare as prepare_build  # noqa: E402
 
 PY = sys.executable
 BUILD = ROOT / "build"
@@ -65,19 +65,19 @@ def salt_for(name: str) -> int:
 
 def house_loot(src: Path, name: str) -> None:
     chests = DEBUG / f"{name}_chests.nbt"
-    run("structura_core.chest_loot", src, chests)
-    run("structura_core.default_loot", chests, DEBUG / f"{name}_loot.nbt")
+    run("tools.datapack.chest_loot", src, chests)
+    run("tools.datapack.default_loot", chests, DEBUG / f"{name}_loot.nbt")
 
 
 def house_deploy(variant: str, salt: int, start_height, heightmap: str, biomes: str) -> None:
-    run("structura_core.biome_tags")
-    run("structura_core.processor_list", "structura:aged_stone")
+    run("tools.datapack.biome_tags")
+    run("tools.datapack.processor_list", "structura:aged_stone")
     run(
-        "structura_core.house_pool", f"structura:{variant}", f"structura:{variant}_pool",
+        "tools.datapack.house_pool", f"structura:{variant}", f"structura:{variant}_pool",
         "--processors", "structura:aged_stone",
     )
     run(
-        "structura_core.worldgen", f"structura:{variant}_structure", f"structura:{variant}_pool",
+        "tools.datapack.worldgen", f"structura:{variant}_structure", f"structura:{variant}_pool",
         "--spacing", 34, "--separation", 8, "--salt", salt, "--start-height", start_height,
         "--heightmap", heightmap, "--biomes", biomes,
     )
@@ -124,12 +124,12 @@ def house_variant_terrain(
     summary_json = DEBUG / f"{variant}_pod_summary.json"
     base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
-        "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
+        "tools.datapack.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 0, "--cavern-aura-radius", 0, "--masks", envelope_masks,
         *base_y_args,
     )
     run(
-        "structura_core.terrain_pod", enveloped, final_nbt,
+        "tools.datapack.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
         "--max-depth", max_depth, *TERRAIN_POD_COMMON, "--summary-json", summary_json,
     )
@@ -156,12 +156,12 @@ def house_variant_sky(
     pod_masks = DEBUG / f"{variant}_pod.npz"
     base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
-        "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
+        "tools.datapack.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 0, "--cavern-aura-radius", 0, "--masks", envelope_masks,
         *base_y_args,
     )
     run(
-        "structura_core.terrain_pod", enveloped, final_nbt,
+        "tools.datapack.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
         "--max-depth", max_depth, *TERRAIN_POD_COMMON,
         "--vine-density", 0.12, "--vine-length", 4,
@@ -184,18 +184,18 @@ def house_variant_underwater(
     final_nbt = DEBUG / f"{variant}_final.nbt"
     base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
-        "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
+        "tools.datapack.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 0, "--cavern-aura-radius", 0,
         "--glass-dome", "--glass-layers", 1, "--masks", envelope_masks,
         *base_y_args,
     )
     run(
-        "structura_core.terrain_pod", enveloped, pre_port,
+        "tools.datapack.terrain_pod", enveloped, pre_port,
         "--envelope-masks", envelope_masks, "--masks", pad_masks,
         "--top-radius", 0, "--bulge", 0, "--max-depth", 10,
         "--rounding", 1.5, "--roundness", 0.1, "--no-hidden-top",
     )
-    run("structura_core.dome_doors", pre_port, final_nbt, "--pod-masks", pad_masks)
+    run("tools.datapack.dome_doors", pre_port, final_nbt, "--pod-masks", pad_masks)
     deployed = STRUCTURE_OUT / f"{variant}.nbt"
     deployed.parent.mkdir(parents=True, exist_ok=True)
     deployed.write_bytes(final_nbt.read_bytes())
@@ -213,12 +213,12 @@ def house_variant_cave(
     pod_masks = DEBUG / f"{variant}_pod.npz"
     base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
-        "structura_core.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
+        "tools.datapack.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
         "--aura-radius", 1.0, "--masks", envelope_masks,
         *base_y_args,
     )
     run(
-        "structura_core.terrain_pod", enveloped, final_nbt,
+        "tools.datapack.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
         "--max-depth", max_depth, "--soil-depth", 0, *TERRAIN_POD_COMMON,
         "--grass", "minecraft:stone",
@@ -242,7 +242,7 @@ def _flush_variant(
         args = ["--aura-radius", aura_radius, *args]
     if base_y is not None:
         args = ["--base-y", base_y, *args]
-    run("structura_core.envelope", DEBUG / f"{name}_loot.nbt", final_nbt, *args)
+    run("tools.datapack.envelope", DEBUG / f"{name}_loot.nbt", final_nbt, *args)
     house_deploy_and_render_flush(variant, display, salt, start_height, heightmap, biomes)
 
 

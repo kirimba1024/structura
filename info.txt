@@ -20,9 +20,11 @@ canonical/. Per-asset status belongs in git history and notes, not this file.
 CODE OWNERSHIP
 
 libs/structura-core
-  Validated Structure NBT, legacy conversion, analysis, SciPy voxel geometry,
-  envelope/pod/pad, loot and worldgen JSON. Minecraft target constants live
-  in structura_core.version.
+  Validated Structure NBT I/O, legacy conversion, numeric analysis, SciPy
+  voxel geometry (connected components, closing/dilation/erosion). Minecraft
+  target constants live in structura_core.version. Generic on purpose: a PyPI
+  user who just wants to read/convert/analyze NBT structures gets nothing
+  datapack-specific.
 
 libs/structura-render
   Blockstate/model resolution, texture lookup, diagnostic projections, PyVista
@@ -34,18 +36,20 @@ tools/
   Project-only utilities. Reusable commands run directly from library modules;
   do not add compatibility wrappers for old tool paths. tools/pipeline.py is
   the whole asset pipeline -- recipe, batch runner, and the registry of every
-  source folder and named house (see PIPELINE below).
+  source folder and named house (see PIPELINE below). tools/datapack/ is this
+  project's own datapack-pipeline package (terrain_pod, envelope, dome_doors,
+  chest_loot/default_loot/loot_tables, biome_tags/processor_list/worldgen/
+  house_pool, debug_interior_air) -- moved out of structura-core 2026-09-03
+  (structura-core 0.1.0 -> 0.2.0, breaking: those console-scripts are gone).
+  Invoke as `python -m tools.datapack.<name>` (cwd=repo root) or import
+  `from tools.datapack.<name> import ...`; cross-references between them stay
+  relative imports (e.g. chest_loot.py's `from .envelope import compute_masks`)
+  since they're now co-located. structura-render never imported any of these
+  (it only ever consumed their --masks .npz output as data), so it needed no
+  code change, just structura-render's own structura-core pin bumped to
+  >=0.2.0 (0.2.0 -> 0.2.1).
 
-Do not split the libraries again until a stable public API requires it. Under
-consideration (not decided, not started, 2026-09-03): structura-core is
-roughly half generic NBT/geometry (nbt, convert_legacy, export_schematic,
-voxel, largest_component, analyze, check_leaks/check_doors/debug_interior_air)
-and half this project's own datapack pipeline (terrain_pod, envelope,
-dome_doors, chest_loot/default_loot/loot_tables, biome_tags/processor_list/
-worldgen/house_pool) -- a PyPI user who just wants to read/convert/analyze
-NBT structures doesn't need the pod/worldgen half. If split, the datapack
-half likely moves back into tools/ (project-only) rather than a second
-published package, unless someone else's use case shows up first.
+Do not split the libraries again until a stable public API requires it.
 
 
 CORE INVARIANTS
