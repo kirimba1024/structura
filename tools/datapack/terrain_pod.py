@@ -212,6 +212,15 @@ def build_pod(
     return pod
 
 
+def drape_to_height(pod, reference_y, height_field):
+    delta = np.round(height_field - reference_y).astype(np.int32)
+    y = np.arange(pod.shape[1])
+    src_y = y[None, :, None] - delta[:, None, :]
+    valid = (src_y >= 0) & (src_y < pod.shape[1])
+    draped = np.take_along_axis(pod, np.clip(src_y, 0, pod.shape[1] - 1), axis=1)
+    return draped & valid
+
+
 def pod_sanity_warnings(pod, profile, envelope_shape, top_radius, bulge, max_depth, depth, plinth_peak_radius):
     expected_peak = top_radius + bulge
     if plinth_peak_radius is None and profile.max() > expected_peak + 2.0:
@@ -557,6 +566,22 @@ def main():
              "for the same cliff height (run = drop / tan(angle))",
     )
     parser.add_argument("--cut-talus-smoothing", type=float, default=1.5)
+    parser.add_argument(
+        "--terrain-drape", action="store_true",
+        help="shape the pod against envelope.py's own per-column terrain_height_field "
+             "(GROUND_MARKERS reconstructed into a full surface by normalized "
+             "convolution -- ground filtering + interpolation, the standard "
+             "two-step bare-earth DTM extraction) instead of one flat base_y for "
+             "the whole footprint -- the existing profile/bulge/taper shape is "
+             "built exactly as before, then draped: each XZ column's own pod "
+             "content is shifted by height_field(x,z) - base_y, so it reads "
+             "correctly against an asymmetric authored hill instead of forming a "
+             "cone/pyramid capped at one flat height. No-op (identical output) "
+             "wherever height_field == base_y; off by default until validated "
+             "against more of the archive. Requires an --envelope-masks file "
+             "built by an envelope.py new enough to have written height_field; "
+             "silently falls back to the flat behavior otherwise",
+    )
     parser.add_argument("--masks", help="optional compressed NumPy debug file")
     parser.add_argument(
         "--summary-json",
@@ -570,6 +595,9 @@ def main():
     masks = np.load(args.envelope_masks)
     envelope = masks["envelope"]
     base_y = int(masks["base_y"])
+    height_field_raw = None
+    if "height_field" in masks and not np.all(np.isnan(masks["height_field"])):
+        height_field_raw = masks["height_field"]
     if envelope.shape != src.size:
         parser.error("envelope masks do not match the source NBT")
 
@@ -639,6 +667,12 @@ def main():
     plinth_solid = np.pad(masks["solid"], xz_padding)
     plinth_interior_air = np.pad(masks["interior_air"], xz_padding)
 
+    height_field = None
+    rise_rows = 0
+    if args.terrain_drape and height_field_raw is not None:
+        height_field = np.pad(height_field_raw, margin, mode="edge")
+        rise_rows = max(0, int(math.ceil(float(height_field.max()) - base_y)))
+
     plinth_rows = base_y + 1
     inradius = max(inradius_of(footprint), deepest_plinth_inradius(plinth_solid, base_y))
 
@@ -696,6 +730,16 @@ def main():
         footprint, plinth_rows, depth, profile, args.smoothing, offsets, args.roundness,
         args.side_bulge, args.geoid_amount, geoid_field,
     )
+    if height_field is not None:
+        if rise_rows > 0:
+            pod = np.pad(pod, ((0, 0), (0, rise_rows), (0, 0)))
+        pod = drape_to_height(pod, base_y, height_field)
+        pod_y0, pod_y1 = shift_y, min(pod.shape[1], shift_y + plinth_solid.shape[1])
+        if pod_y1 > pod_y0:
+            pod[:, pod_y0:pod_y1, :] &= (
+                ~plinth_solid[:, :pod_y1 - pod_y0, :]
+                & ~plinth_interior_air[:, :pod_y1 - pod_y0, :]
+            )
     if args.pit_count > 0:
         protect = ndimage.binary_dilation(raw_footprint, iterations=args.pit_protect_margin)
         pod = carve_pits(

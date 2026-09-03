@@ -139,6 +139,38 @@ def detect_base_y(src, solid, margin):
     return _extend_through_plinth(solid, base_y)
 
 
+def terrain_height_field(src, xz_shape, margin, sigma=12.0):
+    """Per-(x, z) estimate of natural grade, not one Y for the whole
+    structure. Same first-choice signal as detect_base_y (GROUND_MARKERS
+    are outdoor surface materials -- a cellar or interior room floored in
+    stone/wood never contributes a reading, so an excavated basement can't
+    drag its column down; it's simply unknown there, like any column with
+    no marker) -- topmost marker per column, but kept as a field instead
+    of collapsed to one median. Columns without a marker (indoors, an
+    excavation, anywhere outside the source footprint) are filled by
+    normalized convolution: a Gaussian-weighted average of nearby known
+    columns, weight included, so the result is the known heights
+    themselves right at a known column and a smooth blend everywhere
+    else -- no ragged nearest-neighbor seams, no iteration/convergence to
+    tune. Returns None if the structure has no GROUND_MARKERS at all
+    (same case detect_base_y falls back on) -- callers should fall back
+    to the single base_y in that case, there's no per-column signal to
+    build from.
+    """
+    by_column = _topmost_per_column(src, lambda name: name in GROUND_MARKERS)
+    if not by_column:
+        return None
+    known = np.zeros(xz_shape, dtype=bool)
+    height = np.zeros(xz_shape, dtype=np.float32)
+    for (x, z), y in by_column.items():
+        known[x + margin, z + margin] = True
+        height[x + margin, z + margin] = y
+    weight = ndimage.gaussian_filter(known.astype(np.float32), sigma=sigma)
+    weighted = ndimage.gaussian_filter(height * known, sigma=sigma)
+    fallback = float(np.mean(list(by_column.values())))
+    return np.where(weight > 1e-6, weighted / np.maximum(weight, 1e-6), fallback)
+
+
 def adaptive_cavern_radius(solid, minimum=3.0, maximum=6.5):
     y = np.argwhere(solid)[:, 1]
     low, high = np.quantile(y, (0.05, 0.95))
@@ -257,6 +289,7 @@ def main():
         base_y = args.base_y + margin
     else:
         base_y = detect_base_y(src, solid, margin)
+    height_field = terrain_height_field(src, (solid.shape[0], solid.shape[2]), margin)
 
     envelope, surface, interior_air, aura, cavern_aura = compute_masks(
         solid, args.envelope_radius, args.aura_radius,
@@ -286,6 +319,10 @@ def main():
                 cavern_aura,
             )
         )
+        if height_field is not None:
+            height_field = np.pad(
+                height_field, (bubble_padding[0], bubble_padding[2]), mode="edge",
+            )
         bubble_target = np.pad(bubble_target, bubble_padding)
         x, y, z = np.ogrid[
             :bubble_target.shape[0],
@@ -365,6 +402,10 @@ def main():
                 dome_fit=args.dome_fit,
                 glass_thickness=args.glass_thickness,
                 glass_layers=args.glass_layers, glass_gap=args.glass_gap,
+                height_field=(
+                    height_field if height_field is not None
+                    else np.full(solid.shape[::2], np.nan, dtype=np.float32)
+                ),
             )
 
     base_y_mode = "manual" if args.base_y is not None else "auto"

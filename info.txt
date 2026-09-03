@@ -548,6 +548,100 @@ needs an in-game look before it's the default for high-natural-terrain-
 fraction assets, same review gate as everything else under notes/.
 
 
+PER-COLUMN TERRAIN HEIGHT -- base_y generalized (open design, 2026-09-04)
+
+Live in-Xcode look at MountianCastle's cut-talus pod (see EMBEDDED-TERRAIN
+ASSETS above) showed the real problem isn't just the sharp cut edge --
+the whole pod reads as a geometric stepped cone/pyramid grafted onto one
+side of the authored hill, because build_pod's radial profile references
+one flat base_y for the entire footprint. The ask, in the user's own
+framing (2026-09-04): this is a two-phase problem. (1) Separate "geo"
+(natural terrain) from "authored" (the building) and reconstruct, per
+(x, z) column, the Y the natural ground would be at -- including under
+the building itself: a cellar dug below the original grade is still
+"authored", the terrain under it should read as if the cellar weren't
+there, not as a hole in the model. (2) Once that surface exists, shape
+the pod to conform to it instead of to one flat Y. Web research
+(2026-09-04) confirms this is exactly bare-earth DTM extraction from
+LiDAR, a real, well-established GIS pipeline in two of the same steps:
+ground filtering (classify ground vs. non-ground points) then surface
+interpolation over the gaps -- see
+tandfonline.com/doi/full/10.1080/15481603.2017.1295514 and the
+bare-earth/DTM literature generally.
+
+Phase 1 -- envelope.py: terrain_height_field(). GROUND_MARKERS
+(grass/path/farmland/sand/snow/...) are the "ground filter" for free --
+they're outdoor surface materials by definition, so an interior floor
+(cellar, ground-floor room on a stone/wood floor) never contributes a
+reading and can't drag the reconstruction down; it's simply unknown
+there, exactly like any column outside the source footprint. This is
+detect_base_y's own existing per-column pass (topmost GROUND_MARKERS
+block per (x, z)), just kept as a field instead of collapsed to one
+median. The gaps (no marker: indoors, excavated, outside the footprint)
+are filled by normalized convolution (Knutsson & Westin 1993 --
+Gaussian-weighted average of nearby known columns, weight included so
+it's the known value itself right at a known column and a smooth blend
+elsewhere) rather than nearest-neighbor -- one convolution pass, no
+iteration/convergence to tune, and no ragged Voronoi-cell seams. Saved
+into --masks as height_field (NaN-filled sentinel, matching the
+existing base_y=None convention, when the structure has no
+GROUND_MARKERS anywhere -- same case detect_base_y itself falls back
+on). Verified on MountianCastle: smooth (mean |dH| between adjacent
+columns ~0.17 blocks, max ~0.6), no NaN, median close to the old
+base_y=17 despite raw per-column readings spanning 2..38.
+
+Phase 2 -- terrain_pod.py: drape_to_height(), behind --terrain-drape
+(off by default). Deliberately does NOT rewrite build_pod's own
+radius/bulge/taper math -- that's the already-tested core shape, and
+rewriting its per-layer profile to key off a per-column reference
+directly would touch the one piece every existing pod depends on.
+Instead: build the pod exactly as today (flat, referenced to base_y),
+then drape it -- per (x, z) column, shift that column's whole Y-stack by
+round(height_field(x, z) - base_y) via np.take_along_axis (out-of-range
+source rows just go empty, no wraparound). Identical output to today
+wherever height_field == base_y, verified by unit test (zero-delta
+case) before running it on anything real. Columns that need to rise
+require headroom the plain profile doesn't have -- build_pod's own
+top_y is always its last row, inflating base_y to fake headroom just
+moves the whole profile up within a taller array rather than leaving
+empty space above it (caught by tracing pod.sum() through each stage,
+not by inspection); fixed by padding the finished pod with
+ceil(height_field.max() - base_y) empty rows on top before draping,
+computed from the source structure's own recorded height so it's
+always enough (a GROUND_MARKERS reading can't exceed the structure's
+own captured bounds). Post-drape, intersected with ~plinth_solid &
+~plinth_interior_air as a safety net -- draping can push a column's
+content into space the authored structure already occupies, which the
+undraped pod never had to guard against because its geometry stayed
+clear of that space by construction.
+
+Run on MountianCastle: pod cell count 186450 -> 110009 (~41% fewer).
+Traced stage by stage (not assumed): draping itself only costs ~8%
+(edge clipping, expected); the ~solid intersection removes the other
+~33%. That's the mountain's own authored rock -- wherever draping
+raises the pod to the real peak height, real rock already fills that
+space, so there's nothing left to add there; the pod's remaining
+blocks concentrate on the actual gaps (the cut face, the far side)
+instead of wastefully re-covering ground the mountain already has.
+keep_largest_component count is unchanged before/after (110009 ->
+110009) -- no disconnection from per-column integer rounding, at least
+on this asset; adjacent-column delta is bounded by the height field's
+own measured smoothness above, not proven as a general guarantee.
+USDZ pack built (Original / FlatBaseY / TerrainDraped) for the user's
+own look -- a stepped-pyramid silhouette is exactly what this session
+can't reliably judge from a render, per the user's own standing
+instruction to lean on numbers over image-reading.
+
+Not done: cut_talus_reference still sources its own reference height
+by nearest-neighbor from boundary columns only, not from
+terrain_height_field -- a strict upgrade (richer signal, same
+plumbing) once draping itself is confirmed to be the right direction.
+plinth_wrap's collar may turn out partially redundant with a draped
+pod (both taper a skirt down to surrounding grade) -- observe on real
+assets before touching a working, tested mechanism. Not wired into
+pipeline.py.
+
+
 OPEN PRODUCT WORK
 
 - Plinth-wrapping (base_y past a raised platform, see GEOMETRY) is fixed
@@ -572,8 +666,11 @@ OPEN PRODUCT WORK
   (no clear call yet), most other Village/* and Common/* subfolders.
 - Cut-edge talus (see EMBEDDED-TERRAIN ASSETS above) is designed and
   implemented (2026-09-03, --cut-talus-radius/-taper/-smoothing in
-  terrain_pod.py) but not yet run against [Arolas]MountianCastle itself
-  or wired into any pipeline.py recipe -- needs an in-game look first.
+  terrain_pod.py); a live look at it on [Arolas]MountianCastle showed
+  the deeper issue is the whole pod being flat-base_y-referenced -- see
+  PER-COLUMN TERRAIN HEIGHT below, --terrain-drape, awaiting the user's
+  own look at the generated USDZ pack before either goes into a
+  pipeline.py recipe.
 - Native viewer and richer palette/loot authoring remain future work.
 - Done (2026-09-03): structura-core 0.1.0 and structura-render 0.2.0 are on
   PyPI, published via GitHub Actions Trusted Publishing (OIDC, no stored
