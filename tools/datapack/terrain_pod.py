@@ -737,7 +737,7 @@ def main():
         footprint, plinth_rows, depth, profile, args.smoothing, offsets, args.roundness,
         args.side_bulge, args.geoid_amount, geoid_field,
     )
-    if height_field is not None:
+    if height_field is not None and np.any(np.round(height_field - base_y) != 0):
         if rise_rows > 0:
             pod = np.pad(pod, ((0, 0), (0, rise_rows), (0, 0)))
         pod = drape_to_height(pod, base_y, height_field)

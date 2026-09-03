@@ -13,6 +13,10 @@ NICEVILLAGETRAIN = (
     ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
     "/[AManofKent]NiceVillageTrain.nbt"
 )
+HALF_TIMBERED_HOUSE = (
+    ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
+    "/[Otium]HalfTimberedHouse.nbt"
+)
 
 
 def test_drape_to_height_is_a_noop_at_zero_delta():
@@ -123,4 +127,82 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
         f"source structure already occupied comes through completely "
         f"unchanged, exactly like every other additive mechanism in "
         f"terrain_pod.py"
+    )
+
+
+@pytest.mark.skipif(not HALF_TIMBERED_HOUSE.exists(), reason="canonical asset not checked out")
+def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
+    enveloped = tmp_path / "enveloped.nbt"
+    envelope_masks = tmp_path / "envelope.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.envelope", str(HALF_TIMBERED_HOUSE),
+            str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
+            "--masks", str(envelope_masks),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    base_y = int(np.load(envelope_masks)["base_y"])
+    height_field = np.load(envelope_masks)["height_field"]
+    assert not np.all(np.isnan(height_field)), "expected a real height_field for this fixture"
+    assert np.all(np.round(height_field - base_y) == 0), (
+        "expected this fixture's own ground to read as exactly flat (delta=0 "
+        "everywhere) -- if it no longer does, this test's premise needs a "
+        "different fixture; it exists to catch --terrain-drape doing anything "
+        "at all, including cosmetically (different stone/andesite/mossy_"
+        "cobblestone variant picks from a shifted crop origin), when there's "
+        "truly nothing to drape"
+    )
+
+    common_args = [
+        "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
+        "--curve-amount", "11", "--curve-angle", "25", "--curve-twist", "65",
+        "--rounding", "4.0", "--roundness", "0.2", "--smoothing", "2.2",
+        "--geoid-amount", "10", "--geoid-cell", "10", "--pit-count", "5",
+        "--pit-min-radius", "2", "--pit-max-radius", "4", "--wrap-radius", "3.0",
+        "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
+        "--cut-talus-radius", "1.5", "--cut-talus-taper", "1.19",
+    ]
+    flat_final = tmp_path / "flat_final.nbt"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(flat_final),
+            "--envelope-masks", str(envelope_masks), *common_args,
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    draped_final = tmp_path / "draped_final.nbt"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(draped_final),
+            "--envelope-masks", str(envelope_masks), *common_args, "--terrain-drape",
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+
+    flat = Structure(str(flat_final))
+    draped = Structure(str(draped_final))
+    flat_blocks = {pos: flat.palette[i] for pos, i in flat.present.items()}
+    draped_blocks = {pos: draped.palette[i] for pos, i in draped.present.items()}
+
+    assert flat.size == draped.size, (
+        f"--terrain-drape changed the output structure's size ({draped.size}) "
+        f"relative to the flat baseline ({flat.size}) on ground this flat -- "
+        f"it should be indistinguishable from --terrain-drape never having "
+        f"been passed"
+    )
+    diff = {
+        pos for pos in set(flat_blocks) | set(draped_blocks)
+        if flat_blocks.get(pos) != draped_blocks.get(pos)
+    }
+    assert not diff, (
+        f"{len(diff)} position(s) differ between --terrain-drape and the flat "
+        f"baseline on ground that reads as perfectly flat (delta=0 "
+        f"everywhere) -- draping itself is a proven no-op at zero delta, so "
+        f"any full-pipeline difference here means something downstream (the "
+        f"~solid/~interior_air safety net, most likely) is running -- and "
+        f"perturbing the pod's crop origin, cascading into different "
+        f"deterministic stone-variant picks -- even when there was nothing "
+        f"to drape; regression of the 2026-09-04 fix gating that block on "
+        f"an actual nonzero delta"
     )
