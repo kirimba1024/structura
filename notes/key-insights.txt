@@ -1,0 +1,111 @@
+KEY INSIGHTS -- read this one first
+A short digest of the load-bearing findings. The long-form versions live in
+notes/schematic-properties.txt (the archive, beauty, types) and
+notes/droplet-how-we-got-here.txt (the path, with the dead ends kept).
+Nothing here is new; everything here is the part that would hurt to forget.
+
+
+THE REQUIREMENT, IN ONE PARAGRAPH
+A schematic is a cuboid cut out of a live world, so it arrives with the
+author's build plus some terrain sliced flat on up to six faces. The author's
+material is untouchable: never overwritten, never buried, nothing added above
+their own ground. What may be added is an envelope around that lump, and the
+envelope must make the piece placeable anywhere -- surface, slope, cliff,
+cave, hovering, tip-touching, underwater -- without knowing where it is.
+
+
+THE ALGORITHM, IN ONE PARAGRAPH
+Blur an occupancy field and threshold it: a convolution surface, the metaball
+construction, which rounds corners, fills notches and dissolves spikes in one
+operation and is isotropic, so it cannot make the axis-aligned artefacts a
+box-shaped selection and a per-column rule both make by construction. Three
+terms feed it, each added because a measurement demanded it: gravity (smear
+the occupancy downward first, or the result is a shrink-wrap), depth (a
+distance transform of the footprint, because blur is local and cannot supply
+global depth), and lateral spread (because blur cannot thin what the author
+cut thick). All three are folded into ONE target blurred ONCE, so there is no
+seam because there is nothing to seam.
+
+
+THE INVARIANTS -- never violated, checked on real assets
+Authored blocks are never overwritten.
+Authored blocks with open sky are never buried.
+Nothing is placed above a column's own authored ground.
+Nothing is placed where the file marks protected air.
+No air pocket is sealed that was open before (underwater it would be a bubble).
+Nothing floats: added material rests on material that exists in the file.
+An empty column is never read as "there is ground here".
+
+
+THE NUMBERS WORTH REMEMBERING
+The bottom face is cut flat in 85% of pieces. It is the most common
+  artificial surface in the archive and the hardest to fix.
+233 of 235 pieces have vertically discontinuous columns, so the interior is
+  3D and only the outer envelope is safely 2.5D.
+52 pieces (22%) have no ground marker anywhere: any rule keyed on block
+  names fails silently on a fifth of everything.
+61.7% contain liquid. 51.5% are solid through. 19.6% exceed 100k blocks.
+Two questions classify everything with no leftovers: was it CUT (9.4% were
+  not), and did it bring GROUND. Three treatments follow: nothing, a small
+  base, the droplet.
+Budget 0.4 of authored mass is the knee: plate fraction falls 0.205 to 0.163
+  between 0.2 and 0.4 and then stops improving.
+The droplet halves the sticker lip (20.7 to 9.2) and cuts hanging authored
+  material by 44-64% in every world at every height.
+61% of the archive raises no aesthetic hint at all.
+
+
+THE TRAPS -- each of these cost real time
+A metric that improves is not a result. Check the thickness, profile and rim
+  of what was actually added.
+Smoothness is the wrong objective: a flat capture cut scores perfectly on it
+  and is the ugliest surface in the archive. Score cliffs AND flat plates.
+Counting all unsupported material makes a floating island look like a
+  failure; count only the AUTHOR'S material.
+Windows matter: 6663 added blocks move a 2.9M-cell world by 0.002.
+A threshold must come from the distribution it will be applied to. One set
+  before the scan flagged nothing at all.
+A boundary must be found, not invented. Face solidity is bimodal and safe to
+  threshold; natural fraction is a smooth decay where 25% of the archive
+  would flip class on a nudge, so that axis ramps instead.
+Two passes deriving "the same" mask independently will disagree silently.
+  Derive once, pass it down.
+Normalise a field against a fixed reference, never against its own peak, or
+  a threshold means something different for every piece.
+Chamfer distances are not Euclidean: a 3x3 relaxation's cone is an octagon
+  10.6% steeper than asked for.
+Padding hides the capture: is_cut on a padded array reports no cut for
+  anything, which silently classified the whole archive as COMPLETE.
+A mechanism that looks correct precisely where it does nothing is untested.
+`pytest | tail` returns tail's exit code, and a `&&` chain will happily
+  continue past a failing suite.
+
+
+THE JUDGEMENTS THAT SHAPED EVERYTHING
+Geometry decides SHAPE and must never depend on what a block is called: the
+  block list is open-ended and a castle of plain stone defeats any version
+  of it. Deciding WHICH piece gets which treatment is curation, and curation
+  is allowed to look at materials.
+A cliff whose foot is the author's own ground is not additively removable by
+  any method. Softening it means covering their ground, which is forbidden.
+The floating case is the strictest, so design for it; a house on flat ground
+  flatters a bad method because nearly all the work is buried.
+Sinking is forgiving and rising is not: spend any slack downward.
+Beauty has no gold standard and probably cannot have one, so the heuristics
+  are used softly -- to order what a person looks at first and hint at what
+  to look for, never to reject. Hints are weighted by CONFIDENCE, which is
+  measurable, not by severity, which is taste.
+Adding volume is always available and rarely the answer. Every defect fixed
+  here was fixed by changing WHAT was added, not by adding more.
+
+
+WHAT IS NOT DONE
+The droplet is not wired into pipeline.py; five older passes still ship.
+There is no ground truth for beauty, so every hint is a hypothesis.
+The envelope sags but does not FLOW: a sag is symmetric and passive, and the
+  brief asked for a drop that ran. That is also the answer to "our variation
+  is noise, not narrative", reached from the language and from the
+  measurements independently.
+Compact footprints are assumed everywhere; linear pieces now warn rather
+  than silently becoming sausages.
+Underwater is never simulated, though 61.7% of pieces contain liquid.

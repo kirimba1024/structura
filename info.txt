@@ -1805,6 +1805,12 @@ per type. Web research encouraged. Think critically and doubt things.
 
 THE DROPLET -- one field instead of five passes (2026-09-04)
 
+Start at notes/key-insights.txt: a 111-line digest of the load-bearing
+findings, the invariants, the traps that cost real time, and what is still
+undone. The long forms are notes/schematic-properties.txt (the archive,
+beauty and ugliness, types, techniques) and notes/droplet-how-we-got-here.txt
+(the path, with the dead ends kept on purpose).
+
 Status: implemented and measured in libs/structura-geo/src/structura_geo/
 droplet.py, NOT yet wired into pipeline.py. The five existing passes still
 ship. The path that led here, including the dead ends, is in
