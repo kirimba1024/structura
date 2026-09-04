@@ -1,0 +1,213 @@
+HOW THE DROPLET HAPPENED
+A record of the path, kept because the destination is worth less without it.
+Dead ends included on purpose: several of them are the reason the final
+shape is what it is, and a future reader who does not know why will try
+them again.
+
+Written 2026-09-04, in one session, after a long run of failures.
+
+
+THE STARTING STATE
+
+Five independent mechanisms had grown up around the same problem: the pod's
+radial profile, plinth_wrap's collar, cut_talus's apron, the repose apron,
+and the repose keel. Each was individually defensible. Each carried its own
+idea of where "the surface" was.
+
+Every render the user looked at showed the same class of defect, and it was
+always at a boundary between two of the five. The user's own words: "как
+будто разные алгоритмы столкнулись друг с другом а не единой формулой".
+That was the correct diagnosis and it took far too long to accept it.
+
+
+THE FAILURES, IN ORDER, AND WHAT EACH ONE TAUGHT
+
+The repose apron read the raw authored solid as its source surface, so a
+roof was simply the tallest face in the scene and it banked a cone against
+it. A synthetic tower with no ground markers in reach: 19892 blocks piled
+to within one block of the roof. The same scene WITH a lawn added exactly
+zero, which is why nobody noticed -- the guard was doing all the work and
+hiding the bug.
+  Lesson: a mechanism that looks correct precisely where it does nothing is
+  not yet tested.
+
+The de-cliffing operator's cone was an octagon. Measured 10.6% anisotropy:
+in the 22.5-degree directions the finished apron was steeper than the angle
+it had been asked for. The tool against cubism was generating its own.
+  Lesson: chamfer distances are not Euclidean, and on a big face the
+  difference is visible.
+
+The apron built on ground the file does not contain. Its floor was
+max(pod top, terrain top, interpolated grade), reasoning that past the
+pod's rim the destination world's ground continues. True in the world,
+false in a Structure NBT, where an empty column promises to leave the
+destination alone rather than asserting ground. 14999 cells with air
+underneath, 2490 columns split into stacked slabs.
+  Lesson: the piece may not borrow the destination's ground, ever. That is
+  the same rule that makes a floating island possible.
+
+height_field was padded by edge replication, which extruded the capture
+box's own boundary height sideways for the whole margin: a stepped shelf 27
+columns wide running 46 blocks out with an identical cross-section for 18
+consecutive rows. Replacing it with a constant removed the shelf and put a
+15-block vertical wall on the box outline instead.
+  Lesson: both obvious answers to "what is outside the data" were wrong. The
+  right one relaxes toward grade at the talus slope.
+
+38 authored blocks with open sky over them came out buried -- 14 stone, 10
+water, 9 grass, 4 cobblestone, a wall torch -- while every one of them was
+still intact, which is exactly why a "nothing changed or lost" check kept
+passing.
+  Lesson: covering is a different failure from destroying, and needs its own
+  check.
+
+An interim per-column cap copied from the pod switched the whole apron off
+on any piece whose captured ground reaches the array floor -- which is what
+"embedded terrain" means. A 31-block vertical face survived untouched.
+  Lesson: a rule that is right for one pass is not automatically right for
+  another. That is the same disease as having five passes.
+
+
+THE PIVOT
+
+The user stopped the patching: "Кароче я не знаю что и как ты реализовал...
+результат очень плох... должен быть какой то единый алгоритм который разом
+все это за пробег делает без дотюнинга или пост костылей."
+
+And gave the target as a metaphor rather than a specification: landscape is
+a very viscous fluid, a landform is that fluid having flowed and set, and
+the job is to coat the whole thing and freeze the drop -- "как каплю которая
+будто бы жидкая и стекла", with random deformations "как если бы каплю
+тряхнуло".
+
+They also asked for the analysis that should have come first: what are
+schematics actually like, hundreds of properties, one line one idea,
+regularities and exceptions, possibly types with a method per type.
+
+
+THE ANALYSIS THAT SHOULD HAVE COME FIRST
+
+All 235 canonical NBTs scanned twice, shallow then deep. The findings that
+changed the design:
+
+The bottom face is cut flat in 85% of pieces, median solidity 0.997. It is
+the most common artificial surface in the archive and the five passes
+handled it worst.
+
+233 of 235 pieces have vertically discontinuous columns; a column crosses
+material a median 5 times, max 59. The interior is emphatically 3D, and
+every one of the five passes was a heightfield method.
+
+52 pieces have no ground marker anywhere. Any rule keyed on block names
+fails silently on 22% of the archive.
+
+Rule-based archetypes, no leftover bucket: terrain block 43%, build on a
+captured lawn 24%, build on a bare base 7%, interior piece 2%,
+free-floating 5%, other 19%. The first three are 74% and share one shape
+problem, so one method covers three quarters of everything.
+
+
+THE METAPHOR HAS A NAME
+
+Blur an occupancy field and threshold it: a convolution surface, the
+metaball construction. Separate lumps merge where their blurred fields
+overlap, which is literally the behaviour of meeting drops of water.
+
+It answers every complaint in one operation instead of one pass each --
+blurring rounds convex corners, fills concave notches and dissolves thin
+spikes simultaneously. It is not a heightfield method, so overhangs, caves
+and disconnected bodies need no special case. And it is isotropic, so it
+cannot produce the axis-aligned artefacts that a box-shaped selection and a
+per-column rule both produce by construction.
+
+Independent support: vanilla Minecraft solves the same problem with
+terrain_adaptation (beard_thin, beard_box, bury), which is also a smooth
+density field rather than a per-column rule. The difference is that a beard
+needs the destination's terrain to blend with and therefore cannot make a
+floating island. A baked droplet can.
+
+
+THREE CORRECTIONS THAT MADE IT ACTUALLY WORK
+
+1. Gravity. Plain isotropic blur is a shrink-wrap, and measured it left the
+   underside lumpier than the flat cut it started from. Smearing the
+   occupancy downwards before the blur is what makes the field hang. That
+   one term is the whole difference between a coat of paint and a drop.
+
+2. Normalisation. Dividing the field by its own peak makes the threshold
+   mean something different for every piece: on a massive hill it hugged the
+   mass and produced a 3-block skin ending in a 36-block vertical rim, with
+   exactly ONE column added outside the footprint. Normalising against a
+   fully solid neighbourhood instead: 391 columns, rim 8, and the
+   added/authored ratio across an 18x mass difference went from 137% vs 9%
+   to 40% vs 35%.
+
+3. Lateral spread. Measuring how the envelope ends at its own edge explained
+   everything the renders had been showing. A house feathers to 1-2 blocks
+   on its own; a captured mountain is 9 blocks thick at the rim and 25 six
+   columns in, because the capture sliced it thick, and blur cannot thin
+   what the author cut thick. Only running out sideways can. A drop spreads
+   as well as sags.
+
+All three are folded into ONE target that is blurred ONCE. The sag cone and
+the lateral apron are coarse shapes unioned with the authored solid before
+the single threshold, so neither the cone's straightness nor the apron's
+edge ever reaches the surface. There is no seam because there is nothing to
+seam.
+
+
+THE MEASUREMENT MISTAKES, WHICH WERE THE EXPENSIVE PART
+
+Smoothness is the wrong objective. A flat capture cut scores perfectly on
+neighbour-step size and is the ugliest surface in the archive. Score cliffs
+AND large flat plates together, or a method will be tuned toward flatness.
+
+A metric that improves is not a result. The first droplet took the plate
+fraction from 0.976 to 0.317, which was true, and it was a 3-block bumpy
+skin with a 36-block wall. Check the thickness, the profile and the rim of
+what was actually added.
+
+Side-face fraction is useless for anything: every added volume has sides.
+
+The window matters. Over a whole 2.9M-cell world, 6663 added blocks move
+the numbers by 0.002 and read as nothing.
+
+And the one that inverted a conclusion: counting all unsupported material
+makes a floating island look like a failure, because its underside is
+unsupported by definition. On a hovering castle it read +2569 while the
+actual defect was being fixed. Count only the AUTHOR'S material.
+
+
+WHERE IT LANDED
+
+placement_report.py drops a finished body into five synthetic worlds --
+plain, slope, cliff, gorge, cave -- at three heights each, with real
+Structure NBT semantics. With the corrected metric the droplet helps in
+every world at every height, no exceptions:
+
+  house    authored material left hanging  2264 -> 1261   (-44%)
+  castle                                   6220 -> 2233   (-64%)
+  castle   flat-plate fraction             0.454 -> 0.220
+  castle   rim thickness at the edge       9 -> 4 blocks
+
+The house's plate fraction does not move, and that is the archetype
+difference showing up independently: a small build on a lawn never had a
+plate to begin with.
+
+Cost, stated rather than hidden: 83% of authored mass on the castle, 153%
+on the small house. A droplet is a lot of soil.
+
+
+WHAT IS STILL OPEN
+
+The cave rows of the placement report say nothing: the cave's own rock
+ceiling fills the measurement window. Underground scoring needs a window
+that excludes the surrounding stone.
+
+Underground, the player is inside the pocket looking outward, so the shape
+of the PROTECTED AIR is what they see -- and it is still a dilated shell of
+the building, which reads as a room-shaped cave. It deserves the same
+treatment as the soil and has not had it.
+
+The droplet is not yet wired into the production pipeline; the five passes
+are still what ships.
