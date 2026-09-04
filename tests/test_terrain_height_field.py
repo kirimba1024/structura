@@ -601,7 +601,9 @@ def test_talus_profile_is_concave_and_degenerates_to_a_straight_cone():
 
 
 def test_repose_apron_never_buries_the_architecture_it_stands_beside():
-    from structura_geo.terrain_pod import NO_GROUND, cut_rim, repose_apron
+    from structura_geo.terrain_pod import (
+        NO_GROUND, cut_rim, ground_surface, repose_apron,
+    )
 
     size, span, tower_top = 41, 20, 26
     solid = np.zeros((size, 32, size), dtype=bool)
@@ -609,20 +611,27 @@ def test_repose_apron_never_buries_the_architecture_it_stands_beside():
     solid[span - 2:span + 3, 3:tower_top, span - 2:span + 3] = True
     interior = np.zeros_like(solid)
 
-    rim = cut_rim(solid, interior)
+    ground = ground_surface(solid, interior)
+    assert ground[span, span] == tower_top - 1, (
+        "a tower with no rooms in it reads as ground, and that is the honest "
+        "answer from geometry alone -- which is safe here precisely because "
+        "being ground is not what makes something a source"
+    )
+    rim = cut_rim(ground)
     assert (rim[0, :] > NO_GROUND).all(), (
-        "the ground slab runs to its own bounding box, so its outline is a "
-        "capture cut and must be found without asking what it is made of"
+        "the slab runs to its own bounding box, so its outline is a capture "
+        "cut and must be found without asking what it is made of"
     )
     assert rim[span, span] == NO_GROUND, "an interior column is not a cut"
 
-    apron = repose_apron(np.zeros_like(solid), rim, solid, interior, 0, 0.839)
+    apron = repose_apron(np.zeros_like(solid), ground, solid, interior, 0, 0.839)
 
     assert apron.sum() == 0, (
         "a flat slab cut at its own edge has no face to fill: the cut height "
         "and the surface beside it are the same, so the minimal fill is "
-        "nothing. Sourcing from the raw solid instead would make the tower "
-        "roof the tallest face around and bank a cone against it"
+        "nothing. The tower is ground by the geometric test and stands 23 "
+        "blocks over everything, yet it is not on the cut and therefore never "
+        "radiates -- sourcing from all ground instead banks a cone against it"
     )
 
 

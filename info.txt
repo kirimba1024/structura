@@ -1668,6 +1668,39 @@ the operator is not a special case for mountains -- but it does mean the
 archive's shape changes everywhere, which is a look-at-it gate, not a
 number.
 
+Two more from the underside render, and the second one moved the boundary
+of what this pass is for.
+
+A 31-block vertical face survived the apron entirely. Cause: an interim
+per-column cap at the lowest authored block, copied from clamp_pod_ceiling
+on the reasoning that what is right for the pod is right here. On a
+structure whose captured ground reaches the array floor -- which is what
+"embedded terrain" means -- structure_ceiling is 0 in every such column,
+so the cap read y <= 12 across the entire piece and switched the pass off.
+It was redundant anyway: authored_sky already forbids burying, and
+subtract_reserved already forbids overwriting. Gone.
+
+What radiates is now stated once and it is not "the ground". Sourcing from
+every unroofed authored column turns the mountain itself into a 37-degree
+dome: 116202 blocks of fill against 13578 for the cut alone, and the
+author's cliffs flattened along with the defect. Sourcing only from the cut
+leaves the pod's own flank at whatever --bulge implies, about 55 degrees,
+which is a wall and is exactly what the render showed. The line is
+ownership, not material: the pod obeys the angle because we built it and a
+wall of our own soil is our defect; the capture cut obeys it because a face
+the selection sliced is not a face the author drew; authored ground away
+from the cut is the author's landscape and keeps its cliffs. Existing
+ground is still the floor for placement everywhere, source or not, so
+nothing is ever dug. Apron 29728 blocks; pod-only flank steps max 3 -> 1,
+p99 2 -> 1.
+
+ground_surface() decides what ground is with no block list at all:
+material with no enclosed air anywhere beneath it. A hillside qualifies, a
+roof or a floor over a cellar does not, however they are built. A solid
+tower does qualify -- honestly so, since geometry cannot see intent there
+-- and it is harmless, because being ground is not what makes something a
+source; being on the cut is.
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.
