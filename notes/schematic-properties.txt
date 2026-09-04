@@ -784,6 +784,115 @@ Beauty in a voxel world is partly about honesty to the medium -- a build that
   uses the grid rather than fighting it. That cannot be measured and is worth
   admitting rather than approximating.
 
+== STYLES, AND WHY THEY MATTER MORE THAN BIOMES
+Minecraft has styles the way a city has architecture, and they cut across
+biomes rather than following them. A pack that mixes them at random reads as
+a costume box even when every piece is individually good.
+Medieval / rustic: the default of the building world. Cobble and oak, steep
+  roofs, timber framing, small windows, irregular massing.
+Nordic: darker woods, long low halls, heavy roofs, carved gables, stone
+  footings.
+Japanese: shallow wide roofs with upturned eaves, dark timber, paper-white
+  panels, deliberate asymmetry, gardens as part of the build.
+Desert / adobe: flat roofs, thick walls, sandstone, terraces, almost no
+  pitched geometry at all.
+Gothic / cathedral: verticality, buttresses, tall narrow openings, spires.
+Fantasy / elven: curves, organic outlines, growth-like forms, glass and
+  leaves used structurally.
+Dwarven / underground: massive stone, carved rather than assembled, arches,
+  scale exaggerated inward.
+Modern: glass, concrete, flat planes, right angles used on purpose, minimal
+  palette.
+Industrial / redstone: exposed mechanism, iron and stone, function-first
+  shapes.
+Ruins: any of the above with mass removed, vegetation added, and outlines
+  broken. Ruins forgive nearly every defect, which makes them the most
+  useful style for imperfect captures.
+Vanilla-adjacent: styles that echo village, temple, stronghold and mansion.
+  These blend into a generated world better than anything else, because the
+  player already believes in them.
+A style is mostly a palette, a roof pitch and a rhythm of openings, and all
+  three are cheap to read. Style consistency is therefore a filterable
+  property even though style quality is not.
+Terrain has styles too, and ours must not contradict the build's: a
+  hand-shaped organic mound under a sharp modern box is a style clash, not a
+  smoothing failure.
+
+== UGLINESS: THE LIST TO SCORE AGAINST LATER
+Written as a list of concrete defects so anti-tests can be built from it.
+Marked (m) where a cheap measurement already exists or is obvious.
+
+Massing and silhouette
+  A single cuboid with no secondary masses. (m: bounding-box fill near 1,
+    distinct top levels near 1)
+  Everything at one height, no roofline. (m: top-level count)
+  A footprint that is a perfect rectangle. (m: footprint vs its own hull)
+  Proportions that read as a shoebox: very wide and very short, or a tower
+    with no base. (m: aspect and tallness)
+  Bilateral symmetry on both axes at once, on a build meant to look lived
+    in. (m: mirror symmetry, already in analyze.py)
+
+Surfaces
+  Flat single-block walls wider than about five blocks. (m: largest coplanar
+    patch on a vertical slice)
+  A roof that is one flat plane. (m: same, horizontal)
+  No recesses anywhere: every wall on the same plane as the box. (m: fraction
+    of solid lying exactly on the bbox planes)
+  Windows in a uniform grid with no rhythm or grouping.
+  Every corner a hard 90 degrees, no chamfer, no stair, no slab.
+
+Palette
+  One block type for everything. (m: palette entropy very low)
+  Twenty unrelated block types sprinkled at random -- the confetti wall.
+    (m: palette entropy very high with no spatial clustering)
+  Warm and cool families mixed with no transition.
+  Plain cobblestone as a primary material, the classic beginner tell.
+  Dirt left exposed on a finished surface.
+  Modern blocks in a medieval build and vice versa: style contamination.
+
+Construction tells
+  Floating blocks with nothing beneath them. (m: unsupported cell count)
+  One-block-wide spurs and whiskers. (m: neighbour support in plan)
+  Fences used as walls; ladders used as decoration; torch spam.
+  Doors with no frame, openings with no lintel.
+  A build with no entrance, or an entrance that leads nowhere.
+  Interior volume far smaller than the exterior promises. (m: cavity
+    fraction against bbox)
+  Exposed redstone or technical guts on an otherwise decorative build.
+
+Capture artefacts, which are ours to detect and not the author's fault
+  Trees cut in half: leaves with no log, or a canopy sliced by the box.
+    (m: leaf cells with no log within reach)
+  A build sliced by the selection wall. (m: face solidity on a face that
+    also carries architecture)
+  Isolated debris far from the body. (m: components under a few cells,
+    already in analyze.py)
+  Selection so tight the walls are flush with the box; selection so loose
+    the piece rattles in mostly air. (m: footprint fill)
+  A flat cut floor with nothing under it. (m: plate fraction on the
+    underside)
+  Water or lava cut open at the box wall, which will pour or leak.
+
+Composition
+  No focal point: every part equally busy.
+  Repetition with no variation -- five identical windows, four identical
+    towers.
+  Detail everywhere and rest nowhere; a build needs quiet surfaces to make
+    the busy ones read.
+  Scale confusion: a door too small for the wall, stairs too steep to walk.
+
+Rare exceptions worth protecting from the filters
+  Deliberate brutalism: a modern build SHOULD be flat planes and right
+    angles, and every surface rule above will condemn it.
+  Deliberate monochrome: a snow or obsidian build has low palette entropy on
+    purpose.
+  Pixel art and statues are near-2D by design and fail every massing rule.
+  Ruins are supposed to have floating fragments and broken outlines.
+  A captured block of ground is supposed to be a nearly solid box.
+  Therefore no ugliness score is valid without the archetype beside it, and
+  a filter that ignores archetype will reject the most interesting pieces
+  first.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
