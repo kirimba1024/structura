@@ -1489,6 +1489,25 @@ end-to-end check and MountianCastle's interior-air check both parametrized
 over drape / drape+cone / drape+talus, so "never touches an authored block"
 is verified against real output on the new paths and not just argued.
 
+Whiskers, found by eye in the first render and then measured: the fill is
+exact but the block lattice is not, so where the deposit thins through one
+block along a ragged surface it left single-column spurs -- a 1x6 line of
+grass one block thick standing off the slope at x=49, plus lone cells.
+107 of 4609 apron columns, and loud out of all proportion: a one-block-wide
+spur reads as a glitch from any angle. prune_unsupported drops any apron
+column with under three occupied neighbours in the added material's own
+plan footprint. Support is read from the apron alone, not the pod beneath
+it (measured: counting the pod as support keeps all but 16 of them -- a
+whisker lying along the pod's flank is still a whisker), in plan rather
+than per Y layer (a sloped deposit's contour bands are barely a column
+wide by definition, so a per-layer test would gouge the apron everywhere it
+works), and removal-only, so the fill stays minimal. Threshold 3 separates
+the two shapes exactly: an interior cell of a one-wide line has 2
+neighbours, every cell of a two-wide band has at least 3, so the toe's own
+feathering cannot be eaten. Cost on MountianCastle: 108 blocks, 0.55% of
+the apron, and the footprint goes from 4 components (one of them a single
+cell) to 3, none under 1000.
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.

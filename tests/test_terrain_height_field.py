@@ -616,3 +616,29 @@ def test_repose_apron_never_buries_the_architecture_it_stands_beside():
         "banks a cone up against it -- the failure this split exists to stop"
     )
     assert NO_GROUND < 0
+
+
+def test_prune_unsupported_removes_whiskers_and_nothing_two_columns_wide():
+    from structura_geo.terrain_pod import prune_unsupported
+
+    apron = np.zeros((20, 4, 20), dtype=bool)
+    apron[2:9, 0:3, 2:9] = True
+    apron[12, 0, 2:9] = True
+    apron[12:14, 0, 12:18] = True
+    apron[17, 0, 17] = True
+
+    pruned = prune_unsupported(apron)
+
+    assert (pruned[2:9, 0:3, 2:9]).all(), "a solid block of deposit is untouched"
+    assert not pruned[12, 0, 2:9].any(), (
+        "a one-column-wide line is a whisker: its interior cells have two "
+        "neighbours, and one block of scree with one block either side of it "
+        "does not stand on a slope"
+    )
+    assert (pruned[12:14, 0, 12:18]).all(), (
+        "a two-column-wide band must survive intact -- every cell of one has "
+        "at least three neighbours, which is exactly why the threshold is 3 "
+        "and why the toe's own feathering is never eaten"
+    )
+    assert not pruned[17, 0, 17], "a lone cell has no support at all"
+    assert (apron | pruned == apron).all(), "removal-only: never adds a block"
