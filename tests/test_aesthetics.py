@@ -100,3 +100,47 @@ def test_flags_are_calibrated_against_the_archive_not_guessed():
         "61% of the real archive raises nothing, and a filter that flags the "
         "majority is measuring itself"
     )
+
+
+def test_value_spread_separates_a_flat_smear_from_a_contrasting_palette():
+    from collections import Counter
+
+    from structura_core.aesthetics import flags, palette_colour
+
+    counts = Counter({"a": 60, "b": 30, "c": 10})
+    smear = palette_colour(counts, {"a": (120, 120, 120), "b": (125, 125, 125),
+                                    "c": (118, 118, 118)})
+    contrast = palette_colour(counts, {"a": (40, 35, 30), "b": (150, 140, 120),
+                                       "c": (230, 225, 215)})
+
+    assert smear["value_range"] < 15 and contrast["value_range"] > 100, (
+        "value contrast is what makes a build read at distance; hue barely "
+        "survives the trip. A palette with no light-to-dark range is a flat "
+        "smear however varied it looks up close"
+    )
+    assert contrast["warm_share"] > 0.9, "warm when red exceeds blue"
+
+    base = dict(
+        silhouette=dict(bbox_fill=0.3, top_levels=18, aspect=1.2),
+        flat_wall=0.05, palette=dict(dominance=0.4, distinct=25),
+        construction=dict(debris_components=0, largest_share=1.0),
+        capture=dict(orphan_canopy=False),
+    )
+    assert any("value spread" in flag for flag in flags({**base, "colour": smear}))
+    assert flags({**base, "colour": contrast}) == []
+
+
+def test_colour_is_optional_so_analysis_never_depends_on_a_renderer():
+    from structura_core.aesthetics import flags, palette_colour
+
+    assert palette_colour({"minecraft:stone": 10}, {}) is None, (
+        "the real block colours live in the render library, which reads them "
+        "from the client jar. Analysis takes the table as an argument and "
+        "works without it, so core never grows a dependency on a renderer"
+    )
+    assert flags(dict(
+        silhouette=dict(bbox_fill=0.3, top_levels=18, aspect=1.2),
+        flat_wall=0.05, palette=dict(dominance=0.4, distinct=25),
+        construction=dict(debris_components=0, largest_share=1.0),
+        capture=dict(orphan_canopy=False),
+    )) == [], "no colour table means no colour flag, not a crash"

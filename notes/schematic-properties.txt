@@ -1225,10 +1225,15 @@ Beauty. There is no ground truth anywhere. Every metric is a proxy validated
   against reasoning and against builders' written advice, never against a
   human saying "this one is good". Until some pieces are labelled, the
   flags are hypotheses.
-Beauty, second gap. Colour and value are the largest untouched axis: the
-  render library already extracts real block textures from the client jar,
-  so light-to-dark contrast and warm-cool clash are computable today and
-  nothing computes them.
+Beauty, second gap -- now closed. Colour and value are computed from the
+  real client textures, with the table passed IN so analysis never depends
+  on a renderer. Across a sample the texture lookup covers 95% of mass and
+  value range runs p10 16 / median 71 / p90 126, flagging 22% at a threshold
+  of 30. It judges correctly on inspection: a sandstone sea temple scores
+  2.7 and a black-and-white Tudor house 126.7.
+  The obvious worry -- that it would just be detecting terrain, which is
+  naturally low-contrast -- was checked and is wrong: correlation with
+  natural-material fraction is -0.12.
 Types. The 2x2 is validated only on this archive. Bridges, nether pieces and
   jigsaw modules are exactly the cases most likely to break it.
 Curation. 39% of the archive raises a flag and nobody has looked at whether
