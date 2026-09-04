@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from scipy import ndimage
 
-from structura_geo.droplet import (NO_LID, droplet, ground_lid, sag_kernel,
-                                   vertical_reach)
+from structura_geo.droplet import (NO_LID, droplet, droplet_for_budget,
+                                   ground_lid, sag_kernel, vertical_reach)
 
 
 def test_ground_lid_is_geometry_not_block_names():
@@ -319,4 +319,26 @@ def test_vertical_reach_is_enough_headroom_for_the_sag():
         "the drop must hang free inside its working volume; touching the "
         "bottom row means it was cut flat there, which is the one defect "
         "this whole envelope exists to remove"
+    )
+
+
+def test_budget_is_a_ceiling_when_no_isolevel_can_meet_it():
+    shell = np.zeros((60, 34, 60), dtype=bool)
+    shell[10:50, 4, 10:50] = True
+    shell[10:50, 26, 10:50] = True
+    shell[10:50, 4:27, 10] = True
+    shell[10:50, 4:27, 49] = True
+    shell[10, 4:27, 10:50] = True
+    shell[49, 4:27, 10:50] = True
+    inside = ndimage.binary_fill_holes(shell) & ~shell
+
+    added = droplet_for_budget(shell, inside, inside, budget=0.12, hang=0.0,
+                               spread=0.0)
+
+    assert added.sum() <= 0.12 * shell.sum(), (
+        "a thin-walled hollow build gives the field nothing to hang from, so "
+        "its mass-against-isolevel curve is a step: one side buries the piece "
+        "and the other adds nothing. The bisection must take the side under "
+        "the budget -- taking the last isolevel it happened to try put 4.59x "
+        "the piece's own mass of soil around a cathedral"
     )
