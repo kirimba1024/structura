@@ -58,7 +58,8 @@ def test_the_ground_axis_ramps_because_its_distribution_has_no_gap():
     ramp = [budget_for(value) for value in (0.0, 0.05, 0.15, 0.30, 0.9)]
     assert ramp == sorted(ramp), "more ground earns more envelope, monotonically"
     assert ramp[0] < ramp[-1]
-    assert abs(budget_for(0.09) - budget_for(0.11)) < 0.03, (
+    span = budget_for(1.0) - budget_for(0.0)
+    assert abs(budget_for(0.09) - budget_for(0.11)) < 0.1 * span, (
         "nothing may jump at 0.10. Max face solidity IS bimodal across the "
         "archive -- 17 pieces near zero, 59 above 0.9, only 7% near the line "
         "-- so 'was it cut' is a boundary the data has. Natural fraction is a "
