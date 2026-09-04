@@ -1,7 +1,9 @@
 import numpy as np
 import pytest
+from scipy import ndimage
 
-from structura_geo.droplet import NO_LID, droplet, ground_lid, sag_kernel
+from structura_geo.droplet import (NO_LID, droplet, ground_lid, sag_kernel,
+                                   vertical_reach)
 
 
 def test_ground_lid_is_geometry_not_block_names():
@@ -295,4 +297,26 @@ def test_droplet_depends_on_the_piece_not_on_the_padding():
     assert np.array_equal(core, tight), (
         "scratch space is an implementation detail: giving the same piece a "
         "wider working volume must not move a single block of its envelope"
+    )
+
+
+def test_vertical_reach_is_enough_headroom_for_the_sag():
+    body = np.zeros((72, 20, 72), dtype=bool)
+    body[6:66, 10:18, 6:66] = True
+    reserved = np.zeros_like(body)
+    inradius = ndimage.distance_transform_edt(body.any(axis=1)).max()
+
+    def hits_the_floor(room):
+        solid = np.pad(body, ((0, 0), (room, 0), (0, 0)))
+        air = np.pad(reserved, ((0, 0), (room, 0), (0, 0)))
+        return droplet(solid, air, air, threshold=0.30)[:, 0, :].any()
+
+    assert hits_the_floor(4), (
+        "this fixture must be one that CAN be cut off, or the check below "
+        "passes for a body that never sags far enough to touch anything"
+    )
+    assert not hits_the_floor(vertical_reach(inradius)), (
+        "the drop must hang free inside its working volume; touching the "
+        "bottom row means it was cut flat there, which is the one defect "
+        "this whole envelope exists to remove"
     )
