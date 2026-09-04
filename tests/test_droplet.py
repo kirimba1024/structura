@@ -254,3 +254,24 @@ def test_lean_does_not_cost_the_isotropy_that_makes_rotation_free():
         "piece look like one thing turned, which is worse variety than not "
         "rotating at all"
     )
+
+
+def test_the_lid_outranks_the_no_bubbles_rule_where_they_conflict():
+    solid = np.zeros((41, 41, 41), dtype=bool)
+    solid[14:27, 8:21, 14:27] = True
+    solid[18:23, 21:26, 18:23] = True
+    empty = np.zeros_like(solid)
+
+    from structura_geo.droplet import ground_lid
+    added = droplet(solid, empty, empty, wobble=0.0)
+    rows = np.arange(41)[None, :, None]
+    lid = ground_lid(solid, empty)[:, None, :]
+
+    assert not (added & (rows > lid)).any(), (
+        "the two invariants -- nothing above the author's ground, and no "
+        "sealed air pockets -- genuinely conflict on a handful of cells, "
+        "because filling an enclosed void can only be done by placing "
+        "material where the lid forbids it. The lid wins: it protects the "
+        "author's work, while a sealed pocket is cosmetic and only visible "
+        "underwater"
+    )
