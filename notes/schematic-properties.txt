@@ -377,6 +377,71 @@ The cost of doing this properly is high and should be stated rather than
   hidden: a feathered, hanging droplet on a terrain block is 83-112% of the
   authored mass. A droplet is a lot of soil.
 
+== HOW A PIECE MEETS THE WORLD: SCENARIOS AND THE LOGIC OF THEM ==
+Sinking is forgiving, rising is not. A piece set a little too deep just
+  loses a block of its lawn to the grass around it; a piece set a little too
+  high stands on a visible pedestal. Every choice with slack in it should
+  spend that slack downward.
+What is hidden is free to the eye and not free to the file. Material below
+  the destination's surface costs nothing visually and costs real bytes, so
+  volume should be spent where the ground might fall away, not everywhere.
+The top of a piece is sacred and everything else is negotiable. The author
+  built upward; nothing above their own surface is ours to touch, and
+  everything below it is.
+The line where our ground meets theirs is what a player actually looks at.
+  It sits at eye level, it is long, and the eye follows it. If that line is
+  straight it reads as machine-made however good the rest is, so the
+  perimeter wants irregularity more than the interior does.
+The floating case is the strictest and therefore the one to design for. In
+  the air a piece is seen from every angle including underneath; on the
+  ground most of that is buried. Get the floating silhouette right and every
+  other placement is a subset of it.
+A house on flat ground is the easy case and the one that flatters a bad
+  method: almost all of the work is buried, so nothing shows. Never judge a
+  method by it.
+The same house on a slope is where the truth comes out. One side sinks, the
+  other hangs, and both failures are visible at once -- a hole under the
+  downhill corner and a step where the uphill lawn is cut off.
+A piece on a cliff edge has half its body over the void, so the envelope has
+  to be a body and not a skin. A skin shows its own inside, which reads as a
+  cross-section of a model rather than as ground.
+Underground, the player is inside the hole looking outward, so the shape of
+  the PROTECTED AIR is the shape they see. A pocket dilated off a building's
+  walls looks like a room-shaped cave, which is worse than no cave.
+Fully buried underground, none of the envelope shows at all and only the
+  interior matters. That case is cheap and should be allowed to be cheap.
+Hovering with the tip just touching the ground is the prettiest placement and
+  the most demanding: the contact point is the focus of the whole
+  composition, so the underside must come to a narrow organic point rather
+  than a plate that lands like a table.
+Grazing a slope sideways, the piece and the hill cross in a curve. A rounded
+  body crosses in ONE curve; a lumpy one crosses in several disconnected
+  ones, and several curves read as damage even when each is smooth.
+Underwater, everything not solid becomes water. A closed void inside the
+  envelope turns into a trapped bubble, which looks like a bug, so the
+  envelope must have no sealed pockets of its own.
+Two pieces landing near each other should merge rather than intersect. A
+  field-based envelope does this for free, which matters because the point
+  of a pack is that pieces will eventually meet.
+Scale changes what has to be right. A big piece is seen from far away, so
+  its silhouette carries it and small detail is wasted. A small piece is
+  seen from arm's length, so its detail carries it and silhouette hardly
+  registers.
+A terrain block is a piece of somebody's world, so it should look like it was
+  always there: its edges must run out into the ground rather than stop.
+A building with a lawn is an object placed ON the world, so it may sit a
+  little proud -- but its lawn still has to end somewhere, and that ending
+  is the thing to get right.
+A building with no ground at all is the honest hard case: there is nothing to
+  grow terrain from except the walls, and terrain grown off walls looks like
+  a mound with a house buried in it. Better a small tidy base than a
+  convincing hill.
+An interior piece wants the opposite of everything above: it should be
+  surrounded, not supported, and its envelope is the rock it displaces.
+Whatever the type, the piece should never need to know where it is. The
+  moment a shape depends on the destination, the same piece stops working in
+  the air, and the air is the case the whole exercise exists for.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
