@@ -1,3 +1,4 @@
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -600,77 +601,53 @@ def test_talus_profile_is_concave_and_degenerates_to_a_straight_cone():
 
 
 def test_repose_apron_never_buries_the_architecture_it_stands_beside():
-    from structura_geo.terrain_pod import NO_CEILING, NO_GROUND, repose_apron
+    from structura_geo.terrain_pod import NO_GROUND, cut_rim, repose_apron
 
     size, span, tower_top = 41, 20, 26
     solid = np.zeros((size, 32, size), dtype=bool)
     solid[:, 0:3, :] = True
     solid[span - 2:span + 3, 3:tower_top, span - 2:span + 3] = True
-    terrain_top = np.full((size, size), 2.0)
-    architecture_floor = np.full((size, size), float(NO_CEILING))
-    architecture_floor[span - 2:span + 3, span - 2:span + 3] = 3.0
+    interior = np.zeros_like(solid)
 
-    apron = repose_apron(
-        np.zeros_like(solid), terrain_top, solid,
-        np.zeros_like(solid), np.full((size, size), float(NO_CEILING)), 0, 0.839,
+    rim = cut_rim(solid, interior)
+    assert (rim[0, :] > NO_GROUND).all(), (
+        "the ground slab runs to its own bounding box, so its outline is a "
+        "capture cut and must be found without asking what it is made of"
     )
+    assert rim[span, span] == NO_GROUND, "an interior column is not a cut"
+
+    apron = repose_apron(np.zeros_like(solid), rim, solid, interior, 0, 0.839)
 
     assert apron.sum() == 0, (
-        "flat ground beside a tower has no cliff in it. Reading the raw solid "
-        "instead of the geology makes the roof the tallest face around and "
-        "banks a cone up against it -- the failure this split exists to stop"
-    )
-    assert NO_GROUND < 0
-
-
-def test_prune_unsupported_removes_whiskers_and_nothing_two_columns_wide():
-    from structura_geo.terrain_pod import prune_unsupported
-
-    apron = np.zeros((20, 4, 20), dtype=bool)
-    apron[2:9, 0:3, 2:9] = True
-    apron[12, 0, 2:9] = True
-    apron[12:14, 0, 12:18] = True
-    apron[17, 0, 17] = True
-
-    pruned = prune_unsupported(apron)
-
-    assert (pruned[2:9, 0:3, 2:9]).all(), "a solid block of deposit is untouched"
-    assert not pruned[12, 0, 2:9].any(), (
-        "a one-column-wide line is a whisker: its interior cells have two "
-        "neighbours, and one block of scree with one block either side of it "
-        "does not stand on a slope"
-    )
-    assert (pruned[12:14, 0, 12:18]).all(), (
-        "a two-column-wide band must survive intact -- every cell of one has "
-        "at least three neighbours, which is exactly why the threshold is 3 "
-        "and why the toe's own feathering is never eaten"
-    )
-    assert not pruned[17, 0, 17], "a lone cell has no support at all"
-    assert (apron | pruned == apron).all(), "removal-only: never adds a block"
-
-
-def test_drape_keeps_the_pod_tail_on_a_column_it_lowers():
-    from structura_geo.terrain_pod import drape_to_height
-
-    pod = np.zeros((3, 6, 1), dtype=bool)
-    pod[:, 0:6, 0] = True
-    height_field = np.array([[10.0], [6.0], [10.0]])
-
-    without_headroom = drape_to_height(pod, 10, height_field)
-    assert without_headroom[1, :, 0].sum() == 2, (
-        "the fixture must actually clip: dropping a 6-deep column by 4 rows "
-        "against the array floor is what eats the pod's deepest taper and "
-        "leaves a flat cut where the tail should be"
+        "a flat slab cut at its own edge has no face to fill: the cut height "
+        "and the surface beside it are the same, so the minimal fill is "
+        "nothing. Sourcing from the raw solid instead would make the tower "
+        "roof the tallest face around and bank a cone against it"
     )
 
-    padded = np.pad(pod, ((0, 0), (4, 0), (0, 0)))
-    with_headroom = drape_to_height(padded, 10, height_field)
-    assert with_headroom[1, :, 0].sum() == 6, (
-        "with symmetric downward headroom every lowered column keeps its "
-        "whole profile, so the pod still closes to a point underneath -- the "
-        "floating-island silhouette, not a flat-bottomed disc"
+
+def test_conic_erode_removes_a_lone_bump_and_leaves_a_real_slope():
+    from structura_geo.terrain_pod import conic_erode
+
+    slope = 0.75
+    drop = lambda run: slope * run
+
+    bumped = np.zeros((9, 9))
+    bumped[4, 4] = 1.0
+    settled = conic_erode(bumped, drop)
+    assert settled[4, 4] == pytest.approx(slope), (
+        "a column standing a whole block over every neighbour has four "
+        "vertical sides, so it breaks the very angle the fill enforces. "
+        "Erosion pulls it down to what its neighbours actually support -- "
+        "under one block, so it is not placed at all"
     )
-    assert with_headroom[0, :, 0].sum() == 6, "an unmoved column is untouched"
+
+    ramp = np.arange(9)[:, None] * slope * np.ones((1, 9))
+    assert conic_erode(ramp, drop) == pytest.approx(ramp), (
+        "a slope already at the angle is its own erosion: nothing legitimate "
+        "is touched, which is what makes this the constraint rather than a "
+        "filter with a threshold in it"
+    )
 
 
 def test_authored_sky_reserves_everything_that_would_bury_the_build():
@@ -726,3 +703,54 @@ def test_grade_falloff_is_continuous_signed_and_reaches_plain_grade():
         "run the offset itself pays for"
     )
     assert padded.min() >= min(base_y, field.min()) - 1e-9
+
+
+def test_repose_keel_closes_the_underside_with_the_same_proof():
+    from structura_geo.terrain_pod import repose_keel
+
+    slope = 0.75
+    pod = np.zeros((15, 20, 1), dtype=bool)
+    pod[:, 10:14, 0] = True
+    pod[7, 2:14, 0] = True
+
+    keel = repose_keel(pod, np.zeros((15, 0, 1), dtype=bool),
+                       np.zeros((15, 0, 1), dtype=bool), 0, slope)
+
+    assert not (keel & pod).any(), "additive only: never re-places existing material"
+    filled = pod | keel
+    underside = np.argmax(filled, axis=1)[:, 0]
+    step = np.abs(np.diff(underside.astype(float)))
+    assert step.max() <= math.ceil(slope), (
+        "the underside is a capture cut like any other face, and closing it "
+        "is the same operator mirrored -- the deep column must be joined to "
+        "its neighbours at the angle of repose, not left as a spike. The "
+        "bound is a whole block rather than the angle itself because block "
+        "rows are integers and 0.75 of one is not expressible; the continuous "
+        "surface is checked exactly in the minimality test"
+    )
+    assert step.max() < 11, "without the keel this column drops 11 blocks at once"
+    assert underside[7] == 2, "the deepest column is never raised"
+
+
+def test_repose_keel_is_pointwise_minimal():
+    from structura_geo.terrain_pod import conic_erode
+
+    slope = 0.75
+    drop = lambda run: slope * run
+    rng = np.random.default_rng(3)
+    underside = rng.integers(0, 6, size=(7, 7)).astype(float)
+
+    settled = conic_erode(underside, drop)
+
+    assert (settled <= underside + 1e-9).all(), "only ever digs downward"
+    sources = np.argwhere(np.ones_like(underside, dtype=bool))
+    for cell in np.argwhere(settled < underside - 1e-9):
+        witness = min(
+            underside[tuple(q)] + slope * float(np.hypot(*(cell - q))) for q in sources
+        )
+        assert abs(settled[tuple(cell)] - witness) < 1e-9, (
+            "every deepened column is pinned by a real neighbour at exactly "
+            "the repose profile, so this is the LARGEST admissible surface "
+            "under the body and therefore the fewest possible added blocks -- "
+            "the same one-line proof as the upward fill, mirrored"
+        )

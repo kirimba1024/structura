@@ -1611,6 +1611,63 @@ neighbour pairs steeper than 3 blocks: 152 -> 48 (max still 13 in those
 is a heightfield operator on tops only. The mirror, minimal additive fill
 under a surface, is the same operator on -U and is the obvious next step).
 
+NO CRUTCHES PASS (2026-09-04). Asked whether this was a universal
+algorithm or a pile of patches, the honest answer named three heuristics
+and one structural gap. All four are now gone.
+
+The block list is out of the geometry path. The apron used to source its
+fill from "the authored geology", decided by a list of names -- unbounded
+(every release adds blocks) and defeated outright by a castle built of
+plain stone. cut_rim() replaces it with the thing the pass actually exists
+for: the capture cut. Take the ground's own XZ bounding box -- material
+that ran out before the wall never reaches it, so the box IS the wall --
+and every column on that outline still holding ground is where the slice
+went through. Measured on the solid, not the array bounds, because
+envelope.py pads the piece first (MountianCastle's enveloped array has a
+three-block air skirt, so reading the array perimeter finds no cut at
+all). How high the cut reads is capped geometrically too: ground has no
+rooms under it, so a rim column's cut ends below its lowest enclosed air,
+which is what stops a sliced roof radiating a scree cone at roof height.
+An interim version capped at base_y instead, which is exactly wrong for
+these assets -- a captured mountain's ground runs far above the building's
+grade, and cutting there threw away the tall part of the slice and left
+145 blocks of apron against a 20-block face.
+
+The whisker pruner is out. It removed apron columns with under three
+occupied neighbours -- defensible, since three is the exact separation
+between one-wide and two-wide, but still a filter bolted on after the
+fact. The real statement is that a column raised a whole block over every
+neighbour has four vertical sides and therefore breaks the very angle the
+pass enforces, so the fix is the constraint itself, applied to the lattice
+result: conic_erode(), the dual of conic_dilate, is the largest surface no
+steeper than the profile that stays under a given one. A genuine slope is
+its own erosion and is untouched. Strictly better than the pruner on every
+count -- same finished angles (39.3% vs 39.4% of neighbour pairs over
+crest), 9364 FEWER blocks, apron components 11 -> 5.
+
+The underside gap is closed, and with it --max-depth's grip on the
+silhouette. repose_keel() is the same operator mirrored: upward the answer
+is the smallest admissible surface above the material and the cost is
+sum(H - h); downward it is the largest admissible surface below it and the
+cost is sum(U - U'), so the same one-line proof gives the same minimality.
+Whether the body ends in a keel or a slab is now decided by the repose
+angle, not by whether --max-depth happened to be set deep enough for the
+piece. MountianCastle underside: worst neighbour step 13 -> 7, pairs over
+3 blocks 48 -> 25, for 5822 blocks.
+
+What is left, stated plainly: GROUND_MARKERS and NATURAL_GROUND_BLOCKS
+still exist, but only where the question really is about materials --
+which blocks a builder walks on (detect_base_y, terrain_height_field) and
+what the pod's own soil should look like (--auto-ground). No geometry
+decision consults a block name any more. The passes are 2.5D, so overhangs
+and caves are still outside what they can express.
+
+half_timbered_house is no longer byte-identical: it now takes 152 apron
+blocks for its lawn's own cut edge and 1460 of keel. That is the point --
+the operator is not a special case for mountains -- but it does mean the
+archive's shape changes everywhere, which is a look-at-it gate, not a
+number.
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.
