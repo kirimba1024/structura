@@ -1,0 +1,153 @@
+SCHEMATIC PROPERTIES -- what player-made structures actually look like
+One line, one idea. Numbers are from a scan of all 235 canonical NBTs
+(tools: the scan script is reproducible from this repo's own primitives).
+Exceptions are listed as deliberately as the rules: the algorithm has to
+survive them, and the odd ones are where a shape method breaks.
+
+== THE CAPTURE BOX ==
+A schematic is a cuboid selection cut out of a live world; the box is the only
+  thing guaranteed to be a plane.
+The bottom face is cut flat in 85% of pieces (median solidity 0.997) -- the
+  single most common artificial surface in the whole archive.
+The top face is solid in only 19% -- authors leave headroom above the build.
+Each of the four side walls is >15% solid in ~51% of pieces (median 0.155).
+Number of box faces the material touches: 0 faces 22 pieces, 1 face 71, 2-4
+  faces 50, 5 faces 61, all 6 faces 31.
+"1 cut face" (71 pieces, the mode) is almost always just the flat bottom.
+So the typical piece is a slab of ground sliced flat underneath, sometimes
+  sliced on the sides too, and open to the sky.
+The XZ footprint fills the whole box in the median piece (fp_fill median 1.00,
+  p25 0.97) -- terrain runs wall to wall.
+Material reaches y=0 in every column in 177 of 235 pieces (grounded_frac
+  median 1.00).
+Exception: 22 pieces touch no face at all -- free-floating objects with air all
+  around, where there is no cut to repair.
+Exception: fp_fill as low as 0.28 -- a compact object rattling around in an
+  oversized selection.
+The selection is axis-aligned, so every capture artefact is axis-aligned;
+  anything axis-aligned in the output reads as machine-made instantly.
+
+== MASS AND TOPOLOGY ==
+Density (solid / bbox volume) median 0.27, p25 0.16, p75 0.43 -- most of the
+  box is air.
+One dominant body is the norm: the largest connected component is >=90% of the
+  mass in 94% of pieces.
+Exception: 14 pieces where the largest component is under 90%, worst 0.13 --
+  a shape method must not assume a single blob.
+Component counts are noisy (median 2, p75 29.5, max 5946): most extra
+  components are single decorative blocks, leaves, torches, snow.
+Therefore component COUNT is a bad signal and component MASS FRACTION is a
+  good one.
+Overhangs are the rule, not the exception: 233 of 235 pieces have columns whose
+  material is vertically discontinuous (median 60% of columns).
+So the interior is genuinely 3D; only the OUTER envelope is safely 2.5D.
+Height span of the top surface: median 21 blocks, p75 33, max 249.
+Top-surface roughness (mean |dH| between neighbouring columns) median 0.80,
+  p95 median 3, max 49 -- most surfaces are gentle, a few are sheer.
+
+== GROUND VS BUILD ==
+Ground markers (grass/path/sand/...) cover a median 32% of the footprint.
+52 pieces have no ground marker anywhere -- any rule keyed on them fails
+  silently on 22% of the archive.
+Block names cannot separate geology from masonry: cobblestone, sandstone,
+  terracotta, obsidian and the ices all occur in both roles.
+Geometry can, partly: material with enclosed air beneath it is a building; a
+  hillside has no rooms under it.
+The geometric test also fails, honestly: a solid tower has no rooms either.
+Practical consequence: never let "is this ground" gate anything destructive;
+  only let it gate where new material may GROW FROM.
+The author's own cliffs are landscape, not defects -- a piece cut from a
+  mountainside is supposed to have them.
+Grass sits on the outermost skin only; one block of soil placed over it is
+  visible and unrecoverable.
+A cellar, a well or a mineshaft means authored material exists far below the
+  visible grade in a few columns only.
+
+== WHAT THE AUTHOR MEANT ==
+The author selected a box around something they built; everything inside is
+  intentional, including the terrain they chose to include.
+They did not intend the cut faces -- those are an artefact of the tool, not a
+  design decision.
+Nothing above the visible ground surface may ever be added: that is where all
+  the author's work lives.
+Below the ground surface is unseen, and is where a shape method has room to
+  work.
+Outside the footprint is empty and is where the envelope can be built freely.
+The piece must read correctly at any altitude and in any biome, so it can rely
+  on nothing about the destination.
+
+== SHAPE TARGET (the droplet) ==
+Geology reads as an extremely viscous fluid that flowed and set; that is the
+  look, and it is also literally how real landforms are made.
+The right formal object is a convolution surface / metaball field: blur the
+  occupancy and threshold it, and separate lumps meld like drops of water.
+One pass, two parameters (blur radius, threshold), no per-structure tuning.
+Blur-and-threshold rounds convex corners, fills concave notches and dissolves
+  thin spikes in the same operation -- all four complaints at once.
+It is not a heightfield method, so it handles overhangs, multiple bodies and
+  arbitrary topology without a special case.
+Isotropic by construction, so nothing it produces is axis-aligned.
+Domain-warped low-frequency noise on the field before thresholding is the
+  standard way to get "a droplet that was shaken", and the codebase already
+  uses exactly this trick for the pod's geoid.
+Angle-of-repose fill and blur-and-threshold are different tools: repose
+  removes over-steep faces, blur removes small features and sharp edges. The
+  archive needs the second more than the first.
+A blob wrapping the WHOLE piece would bury the build, so the field must be
+  clipped to the authored ground surface from above -- the droplet hangs
+  below and beside, never over.
+Because the clip is a hard surface, the blur must be applied to the field and
+  the clip applied after, never the reverse; clipping first re-creates edges.
+
+== FAILURE MODES SEEN IN THIS PROJECT ==
+Stacking independent passes (pod profile, plinth collar, cut talus, apron,
+  keel) produces seams where two of them meet with different ideas of the
+  surface; a single field has no seams.
+Any per-column rule produces axis-aligned artefacts on an axis-aligned box.
+Thresholding a continuous surface on the block lattice produces one-block
+  whiskers wherever the surface crosses through a block.
+Truncating an already-smooth field against a mask manufactures new edges at
+  the mask boundary.
+Nearest-neighbour extrapolation across the padding ring produces flat shelves
+  that extend as far as the padding does.
+Clamping a shape against the array floor relocates a flat cut rather than
+  removing it; the array has to grow instead.
+A parameter that decides the silhouette (--max-depth) will be wrong for most
+  of an archive this varied.
+
+== DROPLET PROTOTYPE, MEASURED (MountianCastle) ==
+Plain isotropic blur+threshold is a shrink-wrap, not a droplet: it adds 8-19%
+  of the authored mass but leaves the underside LUMPIER than the flat cut it
+  started from (mean step 0.01 -> 0.22).
+The missing term is gravity. Smearing the occupancy downwards with an
+  exponential of length L before the blur is what makes it hang: viscous, it
+  sags, it sets.
+field = gaussian(sag(solid, L), sigma) >= t, clipped to y <= the authored
+  ground surface. Three numbers, no per-structure tuning.
+L=4 sigma=3 t=0.45: +10069 blocks (12% of authored), underside mean step 0.10,
+  max 2, 8 distinct underside levels, one component holding 100% of the mass.
+Against the current five-pass pipeline on the same asset: 57763 blocks,
+  underside max step 7, 32 levels. The field is 5.7x cheaper and 3.5x smoother.
+L and sigma trade volume for roundness monotonically (L4->L14 at sigma 3-5:
+  10k -> 50k blocks, underside levels 8 -> 22), so one knob can be exposed as
+  "how heavy is the droplet" and nothing else needs tuning.
+Top-surface steps are unchanged by every variant (max 35) and that is correct:
+  those are authored cliffs and the castle itself, which the clip protects.
+The field handles multiple bodies with no special case -- separate lumps merge
+  when their blurred fields overlap, which is the metaball property and
+  exactly the "drops of water" behaviour.
+
+== OPEN QUESTIONS ==
+Should sigma and L scale with the piece's own size (median piece is 39x28x39,
+  largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
+  proportionally thinner skin, which may be right.
+Is the threshold better expressed directly, or solved for a target volume
+  ratio (e.g. "the droplet adds 12% of the authored mass") so the knob is in
+  units a person can judge?
+Does the clip want to be the ground surface exactly, or the ground surface
+  plus a one-block feather, so the droplet meets the lawn tangentially rather
+  than at an edge?
+Do the 22 pieces that touch no box face want a droplet at all, or are they
+  already finished objects?
+What replaces the current five passes: the field alone, or the field plus the
+  repose fill kept only for the cut faces the clip forbids the field to reach?
