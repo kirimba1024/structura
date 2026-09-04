@@ -116,6 +116,7 @@ TERRAIN_POD_COMMON = (
     "--geoid-amount", 10, "--geoid-cell", 10, "--pit-count", 5,
     "--pit-min-radius", 2, "--pit-max-radius", 4, "--wrap-radius", 3.0, "--wrap-smoothing", 2.0,
     "--wrap-taper", 0.15,
+    "--repose-angle", 37, "--repose-toe-angle", 27, "--repose-concavity", 12,
 )
 
 

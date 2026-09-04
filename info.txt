@@ -806,10 +806,10 @@ mask, and the two terrain-height PNGs in pipeline.py's finish steps.
 
 What is OFF by default, and why: --talus-taper (repose-angle flank; a
 byte-identical no-op at 0, verified on the three flat fixtures -- the
-archive is already built against the old shape); --repose-angle (the
-minimal de-cliffing operator; implemented and unit-tested, but measured
-as not yet worth turning on, see its own section); terrain_adaptation
+archive is already built against the old shape); terrain_adaptation
 (researched and rejected for this project's shape of asset).
+--repose-angle was in this list; it is now ON in TERRAIN_POD_COMMON,
+see DE-CLIFFING, SHIPPED below for what changed and what it measured.
 
 What this session did NOT do: re-render the archive. Nothing here has
 been validated beyond three regression fixtures plus MountianCastle, and
@@ -1399,6 +1399,104 @@ OPEN PRODUCT WORK
   build_opaque_blocks.py itself is unfixed (block_model.py has no
   per-blockstate "default properties" table to fall back to -- needs
   one, not a quick patch).
+
+
+DE-CLIFFING, SHIPPED -- geology/architecture split + exact talus (2026-09-04)
+
+--repose-angle shipped off because the smoothing "barely moved" (over-steep
+pairs 944 -> 909). That reading was wrong about its own cause. repose_apron
+took its source surface from column_top of the raw authored solid, so a roof
+is simply the tallest face in the scene and the operator dutifully banks a
+cone against it. Reproduced on a synthetic tower with no GROUND_MARKERS in
+reach: 19892 blocks piled to within one block of the roof. The same scene
+WITH a lawn added exactly 0 -- the authored-surface lid was doing all the
+work and hiding the bug, so the mechanism looked correct precisely where it
+did nothing. The residual over-steep pairs were never the apron failing to
+smooth; they were architecture the apron should never have been reading.
+
+The fix is the geology/architecture split the whole subsystem was missing,
+now in one place (structura_core/materials.py) instead of three private sets
+in three files (envelope's GROUND_MARKERS, terrain_pod's
+NATURAL_GROUND_BLOCKS, analyze's _NATURAL_BLOCKS -- all three now live
+there, analyze's kept member-for-member so its published metric does not
+shift). Two independent tests, because neither is sufficient alone:
+
+- Names (is_terrain). Unknown blocks are NOT terrain: the block list grows
+  every release, and the asymmetry is total -- an unrecognised block read as
+  architecture means the apron declines to grow (looks like nothing
+  happened), read as geology it means soil over something the author built.
+  Cobblestone, sandstone, terracotta, obsidian and the ices are excluded as
+  masonry lookalikes despite all occurring in worldgen. Measured on
+  MountianCastle, whose castle is cobblestone: counting it as terrain put
+  the "ground surface" 41 blocks up on the battlements, one column from
+  grass at 11.
+- Geometry (terrain_and_architecture, interior_air). Names cannot finish
+  the job -- a castle of plain stone reads as a hill however carefully the
+  list is drawn -- so nothing at or above the lowest enclosed air in a
+  column counts as geology. Geology does not have rooms under it. A natural
+  cavern trips it too and costs the hill above it its terrain reading, which
+  is the harmless direction.
+
+Second bound added alongside the existing lawn lid: the apron may not reach
+the lowest architectural block in its own column, the same rule
+clamp_pod_ceiling already applies to the pod. Outside a building's footprint
+that column has no architecture and the ramp is unrestricted, so it costs
+the plinth/porch ramp nothing.
+
+repose_fill is now exact rather than a chamfer approximation. The 3x3
+sandpile relaxation's cone is an octagon: measured 10.6% anisotropy, i.e.
+in the 22.5-degree directions the finished apron was 10.6% STEEPER than the
+angle it was asked for, and visibly faceted -- the operator against cubist
+edges was generating its own. Replaced by an exact max-plus convolution via
+level sets (conic_dilate): for each integer level t, the columns at or above
+t are a seed set, distance_transform_edt gives the exact Euclidean D_t, and
+H = max over t of [t - drop(D_t)]. That is an equality, not a bound (every q
+is covered by t = height(q); no level promises more than a real source
+does), it costs one exact EDT per occupied level, and it reproduces the
+analytic profile to machine precision -- max|err| 0.0 over a 161^2 field, in
+every direction.
+
+Levels are floored, never rounded to nearest: under the obstacle loop a
+source is re-radiated each pass, so a cone value landing on x.5 re-enters
+half a block higher and climbs again. Measured on a 20-block cut cliff, that
+drift inflated the apron by 2 blocks of height 20 columns out. Every source
+that is not itself a cone value is an integer block height already, so
+flooring costs nothing.
+
+The exact form also buys the shape the straight cone could not express.
+Talus is not a cone: measured profiles are a long rectilinear upper segment
+at 33-40 degrees plus a pronounced concave basal zone that pulls the overall
+gradient to 25-30 (Statham/Church-Kirkbride talus literature, web 2026-09-04).
+talus_drop is f(d) = toe*d + (crest - toe)*L*(1 - exp(-d/L)): f(0)=0,
+f'(0)=crest, f'(inf)=toe, concave and C1 throughout. This is expressible
+ONLY in the global operator -- a fixed local step integrates to a straight
+cone and nothing else -- and iterating it is safe because a concave f with
+f(0)=0 is subadditive, hence idempotent under min-convolution, so the
+obstacle loop cannot drift into a softer cone. toe == crest or L == 0 gives
+back the straight cone exactly, so every existing recipe keeps its shape.
+
+Measured, MountianCastle (pod 124667): apron 34939 blocks before the
+classification fix, 8760 after -- a 4x cut in added blocks, all of it
+material that had been buttressing masonry. Concave talus at 37/27/L=12:
+19634, ~16% over the pod. half_timbered_house: byte-identical output, no
+apron at all -- the operator is a strict no-op where there are no cliffs,
+which is what makes it safe to switch on for every recipe.
+
+Now ON by default in pipeline.py TERRAIN_POD_COMMON at --repose-angle 37
+--repose-toe-angle 27 --repose-concavity 12 (terrain/sky/cave; underwater
+still has its own dome shape). Tests are 60, with the additive-only
+end-to-end check and MountianCastle's interior-air check both parametrized
+over drape / drape+cone / drape+talus, so "never touches an authored block"
+is verified against real output on the new paths and not just argued.
+
+What did NOT change, deliberately: a cliff whose base is the author's own
+lawn stays. The lid still forbids burying declared ground, so an authored
+26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.
+That is the correct answer under the additive-only rule -- softening it
+means covering someone's lawn -- and it is the reason the old over-steep-
+pair metric looked flat: it was counting faces the operator is forbidden to
+touch. If that ever needs to change it is a new opt-in knob with a block
+budget, not a default.
 
 
 WORKING RULES

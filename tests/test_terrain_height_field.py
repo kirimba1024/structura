@@ -201,7 +201,15 @@ def test_terrain_height_field_has_no_gaps_or_nan(tmp_path):
 
 
 @pytest.mark.skipif(not NICEVILLAGETRAIN.exists(), reason="canonical asset not checked out")
-def test_terrain_drape_never_touches_an_authored_block(tmp_path):
+@pytest.mark.parametrize("extra", [
+    pytest.param([], id="drape"),
+    pytest.param(["--repose-angle", "37"], id="drape+cone"),
+    pytest.param(
+        ["--repose-angle", "37", "--repose-toe-angle", "27", "--repose-concavity", "12"],
+        id="drape+talus",
+    ),
+])
+def test_terrain_drape_never_touches_an_authored_block(tmp_path, extra):
     enveloped = tmp_path / "enveloped.nbt"
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
@@ -227,7 +235,7 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
             "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
-            "--terrain-drape",
+            "--terrain-drape", *extra,
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
@@ -246,7 +254,7 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
 
     assert not mismatches, (
         f"{len(mismatches)} authored block(s) changed or vanished after "
-        f"--terrain-drape, e.g. {mismatches[:5]} (pos, was, now) -- "
+        f"--terrain-drape {' '.join(extra)}, e.g. {mismatches[:5]} (pos, was, now) -- "
         f"terrain_drape's safety net (pod intersected with ~solid & "
         f"~interior_air after draping) must guarantee every position the "
         f"source structure already occupied comes through completely "
@@ -256,7 +264,14 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
 
 
 @pytest.mark.skipif(not MOUNTIANCASTLE.exists(), reason="canonical asset not checked out")
-def test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle(tmp_path):
+@pytest.mark.parametrize("extra", [
+    pytest.param([], id="drape"),
+    pytest.param(
+        ["--repose-angle", "37", "--repose-toe-angle", "27", "--repose-concavity", "12"],
+        id="drape+talus",
+    ),
+])
+def test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle(tmp_path, extra):
     enveloped = tmp_path / "enveloped.nbt"
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
@@ -288,7 +303,7 @@ def test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle(tmp_path)
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
             "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
-            "--terrain-drape",
+            "--terrain-drape", *extra,
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
@@ -497,18 +512,22 @@ def test_repose_fill_is_additive_and_leaves_no_face_steeper_than_the_angle():
     filled = repose_fill(height, slope)
 
     assert (filled >= height - 1e-9).all(), "never removes -- additive by construction"
-    for axis in (0, 1):
-        assert np.abs(np.diff(filled, axis=axis)).max() <= slope + 1e-9, (
-            "no orthogonal step may exceed tan(angle of repose) -- that step "
-            "IS the cliff this operator exists to remove"
-        )
+    columns = np.argwhere(np.ones_like(filled, dtype=bool))
+    for a in columns:
+        for b in columns:
+            span = float(np.hypot(*(a - b)))
+            assert filled[tuple(a)] - filled[tuple(b)] <= slope * span + 1e-9, (
+                "no face in ANY direction may exceed tan(angle of repose). "
+                "Checking only the four orthogonal steps is what let the old "
+                "chamfer relaxation pass while its cone was a visible octagon, "
+                "10.6% steeper than the requested angle at 22.5 degrees"
+            )
 
 
 def test_repose_fill_is_pointwise_minimal():
     from structura_geo.terrain_pod import repose_fill
 
     slope = 0.839
-    diagonal = slope * np.sqrt(2.0)
     rng = np.random.default_rng(7)
     height = rng.integers(0, 6, size=(7, 7)).astype(float)
 
@@ -516,22 +535,84 @@ def test_repose_fill_is_pointwise_minimal():
 
     raised = np.argwhere(filled > height + 1e-9)
     assert len(raised) > 0, "the fixture must actually exercise a raise"
-    for x, z in raised:
-        supported = False
-        for dx in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                if dx == dz == 0:
-                    continue
-                nx, nz = x + dx, z + dz
-                if not (0 <= nx < 7 and 0 <= nz < 7):
-                    continue
-                cost = diagonal if dx and dz else slope
-                if filled[x, z] <= filled[nx, nz] - cost + 1e-9:
-                    supported = True
-        assert supported, (
-            f"cell ({x}, {z}) was raised to {filled[x, z]:.3f} without any "
-            f"neighbour forcing it that high -- lowering it would still "
-            f"satisfy the slope constraint, so the fill is not minimal. This "
-            f"is the certificate that H really is the smallest admissible "
-            f"surface, i.e. the fewest possible added blocks"
+    sources = np.argwhere(np.ones_like(height, dtype=bool))
+    for cell in raised:
+        witness = max(
+            height[tuple(q)] - slope * float(np.hypot(*(cell - q))) for q in sources
         )
+        assert abs(filled[tuple(cell)] - witness) < 1e-9, (
+            f"cell {tuple(cell)} was raised to {filled[tuple(cell)]:.3f} but the "
+            f"highest any real source can force it to is {witness:.3f}. Every "
+            "raised column must be pinned by an actual source at exactly the "
+            "repose profile -- that equality IS the certificate that H is the "
+            "smallest admissible surface, i.e. the fewest possible added blocks"
+        )
+
+
+def test_repose_fill_matches_the_analytic_cone_in_every_direction():
+    from structura_geo.terrain_pod import repose_fill, talus_drop
+
+    slope, toe, concavity = 0.75, 0.47, 9.0
+    size, centre = 61, 30
+    height = np.zeros((size, size))
+    height[centre, centre] = 24.0
+
+    filled = repose_fill(height, slope, toe_slope=toe, concavity=concavity)
+
+    grid = np.arange(size) - centre
+    distance = np.hypot(grid[:, None], grid[None, :])
+    analytic = 24.0 - talus_drop(distance, slope, toe, concavity)
+    reached = analytic > 0
+    assert np.abs(filled[reached] - analytic[reached]).max() < 1e-9, (
+        "the level-set construction is exact, not an approximation: it must "
+        "reproduce the analytic talus profile to machine precision in every "
+        "direction, which is what makes the apron round instead of faceted"
+    )
+
+
+def test_talus_profile_is_concave_and_degenerates_to_a_straight_cone():
+    from structura_geo.terrain_pod import talus_drop
+
+    distance = np.linspace(0.0, 60.0, 601)
+    straight = talus_drop(distance, 0.75, 0.75, 12.0)
+    assert np.allclose(straight, 0.75 * distance), (
+        "toe == crest must give back the plain cone exactly, so every existing "
+        "recipe keeps its measured shape"
+    )
+    assert np.allclose(talus_drop(distance, 0.75, 0.47, 0.0), 0.75 * distance), (
+        "zero concavity disables the profile whatever the toe angle says"
+    )
+
+    concave = talus_drop(distance, 0.75, 0.47, 12.0)
+    gradient = np.diff(concave) / np.diff(distance)
+    assert gradient[0] == pytest.approx(0.75, abs=2e-3), "starts at the crest angle"
+    assert gradient[-1] == pytest.approx(0.47, abs=2e-3), "relaxes to the toe angle"
+    assert (np.diff(gradient) <= 1e-12).all(), (
+        "monotonically shallowing -- a talus profile has a concave basal zone "
+        "and no angle anywhere along it"
+    )
+
+
+def test_repose_apron_never_buries_the_architecture_it_stands_beside():
+    from structura_geo.terrain_pod import NO_CEILING, NO_GROUND, repose_apron
+
+    size, span, tower_top = 41, 20, 26
+    solid = np.zeros((size, 32, size), dtype=bool)
+    solid[:, 0:3, :] = True
+    solid[span - 2:span + 3, 3:tower_top, span - 2:span + 3] = True
+    terrain_top = np.full((size, size), 2.0)
+    architecture_floor = np.full((size, size), float(NO_CEILING))
+    architecture_floor[span - 2:span + 3, span - 2:span + 3] = 3.0
+
+    apron = repose_apron(
+        np.zeros_like(solid), terrain_top, architecture_floor, solid,
+        np.zeros_like(solid), np.full((size, size), float(NO_CEILING)),
+        np.full((size, size), 2.0), 0, 0.839,
+    )
+
+    assert apron.sum() == 0, (
+        "flat ground beside a tower has no cliff in it. Reading the raw solid "
+        "instead of the geology makes the roof the tallest face around and "
+        "banks a cone up against it -- the failure this split exists to stop"
+    )
+    assert NO_GROUND < 0
