@@ -326,6 +326,57 @@ General form of the mistake: two passes deriving "the same" mask
   independently will disagree, and the disagreement is invisible until
   something renders wrong. Derive once, pass it down.
 
+== WHAT CORRECT INTEGRATION MEANS, PER ARCHETYPE ==
+A terrain block (43%). It IS landscape, so its top is the author's own
+  surface and may never be covered; the only work is on its sides and
+  underside. Its sides are the worst case in the archive: measured on
+  MountianCastle the body is 9 blocks thick one column in from its own rim
+  and 25 blocks in six columns, because the capture sliced it thick. This
+  type needs the largest lateral skirt of any, and it is the type where a
+  hugging envelope fails most visibly.
+B build on a captured lawn (24%). Its lawn already thins to 1-2 blocks at
+  the perimeter (measured on HalfTimberedHouse: 2, 1, 2, 5, 7), so it
+  feathers for free. What it actually needs is a base: on a slope it is
+  left hanging over nothing, and the droplet cuts those cells by 16%.
+C build on a bare base (7%). Geometrically the same as B, but with zero
+  ground markers, so the geometric lid is the ONLY thing that knows where
+  its ground is. Highest risk of being buried by any marker-keyed rule.
+D interior / shaft piece (2%). Solid at the floor AND the ceiling: it is
+  meant to sit inside rock. Correct integration is the inverse of every
+  other case -- the surroundings should be solid and the piece's protected
+  air IS the feature. A droplet round the outside is meaningless here.
+F free-floating object (5%). Touches no face; a statue, a machine, a ship.
+  It wants nothing added, and zero face contact detects it in one line.
+G other (19%). Material that does not rest on the box floor. Too mixed to
+  treat as a class; treat by measured thickness instead.
+
+== INTEGRATION PROPERTIES THAT CUT ACROSS ALL TYPES ==
+The rim must thin to 1-2 blocks. The destination's ground can meet a piece
+  at any height only if the piece's edge is thin there; a 9-block rim is a
+  wall wherever the world's surface happens to cross it.
+Thinning is not something blur can do. Blur cannot remove material the
+  author cut thick -- only running out sideways can, and the run needed is
+  thickness divided by the tangent of the edge angle (25 blocks deep wants
+  about 33 columns of skirt).
+The envelope should be convex-ish, because a convex body meets arbitrary
+  terrain along ONE intersection curve. A lumpy one produces several
+  disconnected curves, which reads as noise however smooth each is.
+No thin protrusions: anything narrow pokes through the surface when the
+  piece is partly buried, and looks like an error rather than a feature.
+Underground, the PROTECTED AIR is what the player sees, not the soil. Its
+  shape deserves the same treatment as the solid; a dilated shell of the
+  building reads as an angular pocket in the rock.
+The vertical budget is a real tension: a deep keel is right for a high
+  floating island and wrong for a shallow cave, where it pokes through the
+  floor. Depth should scale with the piece, and "tip touching the ground"
+  has to remain a legal placement.
+Nothing may depend on the destination. That is what separates this from
+  vanilla's beardifier, which is excellent at surface blending and cannot
+  make a floating island at all.
+The cost of doing this properly is high and should be stated rather than
+  hidden: a feathered, hanging droplet on a terrain block is 83-112% of the
+  authored mass. A droplet is a lot of soil.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
