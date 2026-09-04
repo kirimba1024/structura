@@ -275,3 +275,24 @@ def test_the_lid_outranks_the_no_bubbles_rule_where_they_conflict():
         "author's work, while a sealed pocket is cosmetic and only visible "
         "underwater"
     )
+
+
+def test_droplet_depends_on_the_piece_not_on_the_padding():
+    body = np.zeros((24, 18, 20), dtype=bool)
+    body[6:18, 2:12, 5:15] = True
+    body[9:15, 12:16, 8:12] = True
+    reserved = np.zeros_like(body)
+
+    def envelope_at(pad):
+        solid = np.pad(body, pad)
+        air = np.pad(reserved, pad)
+        return droplet(solid, air, air, threshold=0.30)
+
+    tight, roomy = envelope_at(14), envelope_at(24)
+    core = roomy[10:10 + tight.shape[0], 10:10 + tight.shape[1],
+                 10:10 + tight.shape[2]]
+
+    assert np.array_equal(core, tight), (
+        "scratch space is an implementation detail: giving the same piece a "
+        "wider working volume must not move a single block of its envelope"
+    )

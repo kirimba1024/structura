@@ -126,7 +126,6 @@ USE_DROPLET = True
 
 DROPLET_COMMON = (
     "--droplet", "--droplet-spread", 0.8,
-    "--geoid-amount", 10, "--geoid-cell", 10,
 )
 
 TERRAIN_POD_COMMON = (
@@ -164,8 +163,8 @@ def house_variant_terrain(
     summary = json.loads(summary_json.read_text())
     start_height = summary["start_height"]
     print(
-        f"pod depth={summary['depth']} -> start-height={start_height} "
-        "(pod's own top layer = ground level)"
+        f"body {summary['body_rows']} rows, {summary['pod']} blocks "
+        f"-> start-height={start_height} (ground level = y 0)"
     )
     publish_structure(variant, final_nbt)
     house_deploy(variant, salt, start_height, "WORLD_SURFACE_WG", "#structura:surface_land")
