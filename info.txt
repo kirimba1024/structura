@@ -1508,6 +1508,40 @@ feathering cannot be eaten. Cost on MountianCastle: 108 blocks, 0.55% of
 the apron, and the footprint goes from 4 components (one of them a single
 cell) to 3, none under 1000.
 
+Two more found by eye in the renders, both real, both measured before
+touching anything.
+
+A stepped shelf shooting straight sideways, 27 columns wide, 5 blocks
+thick, running 46 blocks past the source box with an IDENTICAL cross
+section for 18 consecutive rows. That constancy was the tell:
+--terrain-drape padded height_field with mode="edge", which extrudes the
+capture box's own edge grade straight outward across the whole margin
+(that edge row reaches 32 against base_y 17). repose_apron then took
+ground_floor from it and built a deposit on top of a grade that exists
+nowhere. ground_floor's job is to say "past the pod's rim the world's own
+ground continues, so there is no cliff here" -- a cliff-suppression
+device, not a place to stand blocks on. Padding with base_y instead says
+the same thing without inventing a ridge, and it is what every undraped
+pod has always assumed. Output went 159x60x130 -> 144x60x108, exactly the
+undraped footprint; apron 19526 -> 17074; zero trailing identical rows,
+down from 18. half_timbered_house stays byte-identical, since a flat
+lawn's height_field is base_y anyway.
+
+A flat-bottomed pod instead of a tail. Known and deferred (see the
+--terrain-drape notes above: no symmetric downward headroom, "considered
+and left alone rather than risking a shift_y bug"). It is not a
+low-visual-impact loss: on MountianCastle the pod's deepest layer was
+1874 columns of flat disc where the profile itself ends at radius -23,
+i.e. closes to nothing. The profile was fine; draping pushed lowered
+columns through the array floor. Fixed the same way rise_rows already
+handles the upward case -- pad drop_rows = ceil(base_y - height_field.min())
+at the bottom and carry shift_y with it, then trim whatever stays empty
+(bounded by shift_y so the pad can never eat into plinth rows). Bottom
+layer areas go 1874, 2320, 3118, ... -> 1, 81, 323, 616, ...: the pod
+closes to a point again, which is the floating-island silhouette the
+whole shape is meant to hold in any context. Costs 7 rows of Y and 4495
+pod blocks on this asset.
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.

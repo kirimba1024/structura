@@ -642,3 +642,27 @@ def test_prune_unsupported_removes_whiskers_and_nothing_two_columns_wide():
     )
     assert not pruned[17, 0, 17], "a lone cell has no support at all"
     assert (apron | pruned == apron).all(), "removal-only: never adds a block"
+
+
+def test_drape_keeps_the_pod_tail_on_a_column_it_lowers():
+    from structura_geo.terrain_pod import drape_to_height
+
+    pod = np.zeros((3, 6, 1), dtype=bool)
+    pod[:, 0:6, 0] = True
+    height_field = np.array([[10.0], [6.0], [10.0]])
+
+    without_headroom = drape_to_height(pod, 10, height_field)
+    assert without_headroom[1, :, 0].sum() == 2, (
+        "the fixture must actually clip: dropping a 6-deep column by 4 rows "
+        "against the array floor is what eats the pod's deepest taper and "
+        "leaves a flat cut where the tail should be"
+    )
+
+    padded = np.pad(pod, ((0, 0), (4, 0), (0, 0)))
+    with_headroom = drape_to_height(padded, 10, height_field)
+    assert with_headroom[1, :, 0].sum() == 6, (
+        "with symmetric downward headroom every lowered column keeps its "
+        "whole profile, so the pod still closes to a point underneath -- the "
+        "floating-island silhouette, not a flat-bottomed disc"
+    )
+    assert with_headroom[0, :, 0].sum() == 6, "an unmoved column is untouched"
