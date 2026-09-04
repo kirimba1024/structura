@@ -1240,6 +1240,56 @@ Curation. 39% of the archive raises a flag and nobody has looked at whether
   those flags agree with a human. A prefilter nobody has audited is a
   prefilter nobody should trust.
 
+== TECHNIQUES WORTH TAKING, AND ONES THAT ONLY LOOK WORTH TAKING
+Assessed against our actual gaps rather than collected for their own sake.
+
+WORTH TAKING -- smooth minimum (smin) on distance fields. The standard
+  SDF blend: h = clamp(0.5 + 0.5*(a-b)/k); mix(a, b, h) - k*h*(1-h), with k
+  a real blend RADIUS. Our Gaussian blur is a fixed-scale smoother applied
+  to everything; smin blends only where two surfaces are within k of each
+  other and leaves the rest untouched. That is exactly the difference
+  between "smooth the join" and "smooth the world", and the join is what we
+  care about. Caveat from the literature: smooth union is not associative
+  and does not generalise cleanly past two shapes, so it suits the
+  droplet-meets-authored join and not an arbitrary pile.
+
+WORTH TAKING -- hydraulic erosion, but only for the narrative gap. Droplet
+  simulation with sediment capacity, deposition and evaporation is what
+  produces gullies, alluvial fans and the asymmetry that reads as history.
+  It is the only candidate that answers "our variation is noise, not
+  narrative". It is also genuinely heavier than anything here: several
+  coupled parameters and an iteration count. Worth it only if variation
+  between placements becomes the priority.
+
+LOOKS WORTH TAKING, ISN'T -- thermal erosion. Measured on our own surface:
+  it takes the heavy-tail slope ratio from 11.18 to 3.05, i.e. it REMOVES
+  steep outliers rather than adding structure. That is because thermal
+  erosion is exactly "move material downhill wherever the slope exceeds the
+  talus angle", which is repose_fill under another name. Adopting it would
+  be re-implementing our own operator and calling it new. A pleasant
+  confirmation that the operator we derived is the standard one.
+
+LOOKS WORTH TAKING, ISN'T -- value noise for interest. Measured: adding it
+  moved the slope heavy-tail from 11.18 to 10.26, which is nothing. Noise
+  changes the numbers and not the impression, which is the definition of
+  procedural oatmeal.
+
+WORTH KNOWING -- Poisson seamless cloning. The classical answer to
+  "paste one image into another without a seam": solve for the gradient
+  field of the patch subject to the destination's boundary values. The
+  structural idea transfers even though the algebra does not -- match the
+  DERIVATIVE at the boundary, not the value. Our grade_falloff already does
+  a crude version of this, and stating it that way suggests the sharper
+  version: match the surrounding slope, not just the surrounding height.
+
+WORTH KNOWING -- Wave Function Collapse and jigsaw tiling. Not for shape,
+  but it is what modular pieces expect, and it explains why an envelope must
+  never seal a connector: the piece is not a whole, it is a tile.
+
+NOT FOR US -- anything that needs the destination. Beardifier, terrain
+  blending at generation time, context-aware placement. All are good and all
+  assume the world is there to blend with, which forfeits the floating case.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
