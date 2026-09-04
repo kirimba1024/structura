@@ -1221,10 +1221,22 @@ Variation. Our noise is procedural oatmeal -- statistically varied,
 Placement. The cave measurement window was fixed but underwater is not
   simulated at all, and liquid is in 61.7% of pieces. Rotation is claimed to
   be free variety and is only proven for the envelope, not for placement.
-Beauty. There is no ground truth anywhere. Every metric is a proxy validated
-  against reasoning and against builders' written advice, never against a
-  human saying "this one is good". Until some pieces are labelled, the
-  flags are hypotheses.
+Beauty. There is no ground truth anywhere and there probably cannot be one.
+  But beauty has heuristic regularities and so does ugliness, and the honest
+  use of those is SOFT: decide what a person looks at first, hint at what to
+  look for when they get there, save them opening the obvious cases. Never
+  reject on a number alone.
+  So the hints are weighted by CONFIDENCE rather than severity, because
+  confidence is measurable and severity is a taste judgement. Debris and an
+  orphan canopy are capture litter nobody built on purpose, so those hints
+  are nearly always right (0.9). A monotone palette or box-like massing may
+  be the author's entire intention -- a snow build, an underground room -- so
+  they are worth raising and not worth trusting (0.3).
+  Across the archive that gives 61% of pieces a score of zero, a median of
+  0.00 and a maximum of 2.10, with the head of the queue dominated by
+  capture litter rather than by contested taste. The score is bounded and
+  small on purpose: it orders attention, it does not accumulate into a
+  verdict.
 Beauty, second gap -- now closed. Colour and value are computed from the
   real client textures, with the table passed IN so analysis never depends
   on a renderer. Across a sample the texture lookup covers 95% of mass and

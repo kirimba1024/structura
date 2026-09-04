@@ -144,3 +144,44 @@ def test_colour_is_optional_so_analysis_never_depends_on_a_renderer():
         construction=dict(debris_components=0, largest_share=1.0),
         capture=dict(orphan_canopy=False),
     )) == [], "no colour table means no colour flag, not a crash"
+
+
+def test_hints_are_weighted_by_confidence_not_by_taste():
+    from structura_core.aesthetics import HINT_CONFIDENCE, review_score
+
+    base = dict(
+        silhouette=dict(bbox_fill=0.3, top_levels=18, aspect=1.2),
+        flat_wall=0.05, palette=dict(dominance=0.4, distinct=25),
+        construction=dict(debris_components=0, largest_share=1.0),
+        capture=dict(orphan_canopy=False),
+    )
+    littered = {**base, "construction": dict(debris_components=99, largest_share=1.0)}
+    monotone = {**base, "palette": dict(dominance=0.95, distinct=3)}
+
+    assert review_score(littered) > review_score(monotone), (
+        "debris is capture litter that nobody built on purpose, so the hint "
+        "is nearly always right. A monotone palette may be the author's whole "
+        "intention -- a snow build, an obsidian tower -- so it is worth "
+        "raising and not worth trusting. Confidence is measurable; severity "
+        "is a taste judgement"
+    )
+    assert review_score(base) == 0.0, "a clean piece never enters the queue"
+    assert HINT_CONFIDENCE["monotone palette"] < HINT_CONFIDENCE["debris"]
+
+
+def test_the_score_is_a_queue_order_and_never_a_rejection():
+    from structura_core.aesthetics import review_score
+
+    worst = dict(
+        silhouette=dict(bbox_fill=0.95, top_levels=1, aspect=1.0),
+        flat_wall=0.9, palette=dict(dominance=0.99, distinct=1),
+        construction=dict(debris_components=500, largest_share=0.2),
+        capture=dict(orphan_canopy=True),
+        colour=dict(covered=1.0, value_range=1.0),
+    )
+    assert review_score(worst) < 10, (
+        "the score is bounded and small on purpose. It orders what a person "
+        "looks at first; it does not accumulate into a verdict, because "
+        "passing something mediocre costs one bad structure in a world while "
+        "rejecting something excellent loses it permanently"
+    )
