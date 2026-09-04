@@ -76,6 +76,52 @@ Outside the footprint is empty and is where the envelope can be built freely.
 The piece must read correctly at any altitude and in any biome, so it can rely
   on nothing about the destination.
 
+== ARCHETYPES (rule-based, all 235 classified, no leftovers) ==
+A "terrain block", cut on 3+ side walls with a solid floor and a full
+  footprint: 100 pieces, 43%. Median 20718 blocks, marker coverage 0.30.
+B "build on a captured lawn", solid floor, <=1 side wall touched, ground
+  markers present: 56 pieces, 24%. Median 3729 blocks, marker coverage 0.54.
+C "build on a bare base", same shape as B but no ground markers at all:
+  17 pieces, 7%. Marker coverage 0.01 -- these are the ones that silently
+  defeat every marker-keyed heuristic.
+D "interior / shaft piece", solid at BOTH the floor and the ceiling: 4
+  pieces, 2%.
+E "scattered multi-body", largest component under 70% of mass: 1 piece.
+F "free-floating object", touches no box face at all: 12 pieces, 5%. Median
+  32158 blocks, overhang fraction 0.90 -- already finished shapes.
+G "other", mostly pieces whose material does not rest on the box floor:
+  45 pieces, 19%.
+A+B+C is 74% of the archive and all three share one shape problem: a flat
+  sliced floor with a full footprint. One method covers three quarters of
+  everything.
+F wants nothing done to it, and is cheap to detect (no face contact).
+
+== SURFACE AND MATERIAL FACTS (deep scan, 235 pieces) ==
+48% of all exposed block faces point sideways (median f_side 0.478) -- that
+  is the cubism baseline before anything is added.
+Up-facing and down-facing faces are exactly equal (0.261 each), as they must
+  be for a closed body; only the side fraction carries information.
+The XZ footprint is its own filled hull in the median piece (hull_fill 1.00):
+  plan-view holes are rare, so a 2D fill is not the missing tool.
+Interior cavity fraction median 0.018 but p75 0.146 and max 1.00 -- interiors
+  range from solid rock to pure shell.
+Median 3 distinct cavities per piece, max 473.
+A column crosses material a median 5 times (max 59) -- the interior is
+  emphatically 3D.
+Material stays >50% solid three or more rows inward from a wall in only 18%
+  of pieces: the cut is usually a thin skin, not a deep slab.
+Natural-material fraction median 0.182 -- most pieces are mostly built stuff
+  with terrain around or under it.
+Wood fraction median 0.125, p75 0.456; glass median 0.015; leaves present in
+  46 pieces.
+145 of 235 pieces contain water or lava -- a shape method that floods or
+  displaces liquid will be wrong on 62% of the archive.
+181 pieces carry block entities (chests, signs, spawners): the piece is
+  furnished, not just geometry.
+Aspect ratio median 1.18 -- footprints are near-square, so nothing can be
+  inferred from elongation.
+Tallness (Y over mean XZ) median 0.70: pieces are wider than they are tall.
+
 == SHAPE TARGET (the droplet) ==
 Geology reads as an extremely viscous fluid that flowed and set; that is the
   look, and it is also literally how real landforms are made.
@@ -136,6 +182,26 @@ Top-surface steps are unchanged by every variant (max 35) and that is correct:
 The field handles multiple bodies with no special case -- separate lumps merge
   when their blurred fields overlap, which is the metaball property and
   exactly the "drops of water" behaviour.
+
+== WHAT THE EXPERIMENTS ALREADY SETTLED ==
+Measuring "smoothness" as neighbour-step size is the wrong objective: a flat
+  capture cut scores perfectly on it and is the ugliest surface in the
+  archive. Score cliffs AND large flat plates together.
+Objective used from here: fraction of neighbour column pairs stepping more
+  than 3 blocks (cliffs), plus the largest connected same-height patch as a
+  fraction of the footprint (plates). A natural silhouette is low on both.
+On a random sample of 8 wildly different pieces (underwater city, Atlantis,
+  nether farm, house, biosphere, medieval, sky arena, automatic farm), one
+  droplet pass takes the bottom plate fraction from 0.976 to 0.317 median
+  and introduces no bottom cliffs at all (0.000 -> 0.000).
+The top surface is untouched in every case, which is the clip doing its job.
+Scaling sigma and sag with the piece's own footprint radius is WORSE than
+  fixed values: at k=0.10 the plate fraction ends at 0.344 instead of 0.316
+  and bottom cliffs appear (0.003). Fixed sigma=3, sag=4 wins, so that knob
+  does not need to exist.
+Cost is 5.7% to 137% of authored mass (median 25%), and the spread is
+  size-driven: a small house gets a proportionally larger droplet, which is
+  what makes a small piece read as an island rather than a brick.
 
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
