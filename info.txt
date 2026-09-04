@@ -1887,11 +1887,16 @@ island look like a failure, because its own underside is unsupported by
 definition.
 
 Still open: the cave rows of the placement report say nothing, because the
-cave's own rock ceiling fills the measurement window. And underground the
-player is inside the pocket looking outward, so the shape of the PROTECTED
-AIR is what they see -- it is still a dilated shell of the building, which
-reads as a room-shaped cave, and it deserves the same treatment as the
-soil.
+cave's own rock ceiling fills the measurement window.
+
+Checked and closed: the protected air underground was suspected of reading
+as a room-shaped print of the architecture, since that is what the player
+actually looks at down there. It does not. envelope.py builds the aura with
+distance_transform_edt, an exact Euclidean rolling-ball dilation, so the
+pocket is already rounded; a field isolevel at matched volume measured
+0.358 surface-per-volume against the dilation's 0.367, which is the same
+shape. A cavern() built on the droplet field was written, measured, found
+to buy nothing, and deleted rather than shipped.
 
 
 WORKING RULES

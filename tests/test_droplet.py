@@ -88,3 +88,70 @@ def test_sag_kernel_is_one_sided_and_normalised():
         "from below, which is what makes the field sag instead of inflate"
     )
     assert (np.diff(kernel[:middle + 1]) >= 0).all(), "monotone with distance"
+
+
+def _cube(size, span):
+    solid = np.zeros((size, size, size), dtype=bool)
+    lo = (size - span) // 2
+    solid[lo:lo + span, lo:lo + span, lo:lo + span] = True
+    return solid
+
+
+def test_threshold_means_the_same_thing_at_every_scale():
+    small, big = _cube(61, 13), _cube(101, 33)
+    ratios = []
+    for solid in (small, big):
+        empty = np.zeros_like(solid)
+        added = droplet(solid, empty, empty, hang=0.0, spread=0.0, wobble=0.0)
+        ratios.append(added.sum() / solid.sum())
+
+    assert max(ratios) / min(ratios) < 2.5, (
+        f"added/authored came out {ratios[0]:.2f} and {ratios[1]:.2f} across a "
+        "16x mass difference. The field must be normalised against a fully "
+        "solid neighbourhood, never against its own peak: peak-normalisation "
+        "makes the threshold hug a massive body and reach far out around a "
+        "small one, which measured as 137% versus 9% on real assets"
+    )
+
+
+def test_hang_makes_the_underside_a_teardrop_not_a_plate():
+    solid = _cube(121, 41)
+    empty = np.zeros_like(solid)
+
+    def drop_across(hang):
+        added = droplet(solid, empty, empty, hang=hang, spread=0.0, wobble=0.0)
+        body = solid | added
+        footprint = body.any(axis=1)
+        under = np.where(footprint, np.argmax(body, axis=1), 0)
+        from scipy import ndimage
+        inward = ndimage.distance_transform_edt(footprint)
+        deep = under[footprint & (inward > inward.max() * 0.6)]
+        edge = under[footprint & (inward < 2)]
+        return float(edge.mean() - deep.mean())
+
+    assert drop_across(0.5) > drop_across(0.0) + 3, (
+        "blur is a local operator and cannot produce global depth: however "
+        "hard a wide piece is smoothed its underside stays flat. The distance "
+        "transform of the footprint is what knows the radius the depth has to "
+        "scale with"
+    )
+
+
+def test_spread_thins_the_rim_that_blur_cannot():
+    solid = _cube(141, 41)
+    empty = np.zeros_like(solid)
+
+    def rim_thickness(spread):
+        added = droplet(solid, empty, empty, hang=0.0, spread=spread, wobble=0.0)
+        body = solid | added
+        footprint = body.any(axis=1)
+        from scipy import ndimage
+        inward = ndimage.distance_transform_edt(footprint)
+        return float(np.median(body.sum(axis=1)[footprint & (inward < 2)]))
+
+    assert rim_thickness(1.0) < rim_thickness(0.0), (
+        "a body the capture sliced thick keeps a thick rim however much it is "
+        "blurred -- measured 9 blocks one column in on a real mountain. Blur "
+        "cannot thin what the author cut thick; only running out sideways can, "
+        "which is the other half of what a viscous drop does"
+    )

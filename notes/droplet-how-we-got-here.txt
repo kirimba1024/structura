@@ -204,10 +204,13 @@ The cave rows of the placement report say nothing: the cave's own rock
 ceiling fills the measurement window. Underground scoring needs a window
 that excludes the surrounding stone.
 
-Underground, the player is inside the pocket looking outward, so the shape
-of the PROTECTED AIR is what they see -- and it is still a dilated shell of
-the building, which reads as a room-shaped cave. It deserves the same
-treatment as the soil and has not had it.
+The protected air underground was on this list and has come off it. The
+reasoning was right -- down there the player looks at the pocket, not the
+soil -- but the premise was wrong: envelope.py already dilates with an exact
+Euclidean distance transform, which is a rolling ball, so the pocket is
+already rounded. A cavern() on the droplet field measured 0.358
+surface-per-volume against the existing 0.367 at matched volume: the same
+shape. It was deleted rather than shipped.
 
 The droplet is not yet wired into the production pipeline; the five passes
 are still what ships.

@@ -1,0 +1,87 @@
+import numpy as np
+
+from structura_geo.placement_report import WORLDS, make_world, place, report, score
+
+
+def test_placement_follows_structure_nbt_semantics():
+    world = np.zeros((9, 9, 9), dtype=bool)
+    world[:, 0:4, :] = True
+    piece = np.zeros((3, 3, 3), dtype=bool)
+    piece[0, 0, 0] = True
+    protected = np.zeros_like(piece)
+    protected[2, 0, 2] = True
+
+    placed = place(world, piece, protected, (3, 3, 3))
+
+    assert placed[3, 3, 3], "a piece block overwrites the destination"
+    assert not placed[5, 3, 5], "protected air carves the destination"
+    assert placed[4, 3, 4], (
+        "a MISSING block leaves the destination terrain alone -- the rule that "
+        "forbids reading an empty column as 'there is ground here'"
+    )
+
+
+def test_every_world_builds_and_scores():
+    piece = np.zeros((12, 12, 12), dtype=bool)
+    piece[3:9, 3:9, 3:9] = True
+    rows = report(piece, np.zeros_like(piece))
+
+    assert {row["world"] for row in rows} == set(WORLDS)
+    assert len(rows) == len(WORLDS) * 3, "five worlds at three heights each"
+    assert all(0.0 <= row["plate"] <= 1.0 for row in rows)
+
+
+def test_support_is_counted_on_the_authors_material_only():
+    world = np.zeros((41, 41, 41), dtype=bool)
+    piece = np.zeros((11, 11, 11), dtype=bool)
+    piece[3:8, 5, 3:8] = True
+    authored = np.zeros_like(piece)
+    authored[3:8, 5, 3:8] = True
+    envelope_only = np.zeros_like(piece)
+
+    at = (15, 15, 15)
+    placed = place(world, piece, np.zeros_like(piece), at)
+    all_material, _ = score(placed, at, piece.shape)
+    authors_only, _ = score(placed, at, piece.shape, authored)
+    none_of_it, _ = score(placed, at, piece.shape, envelope_only)
+
+    assert all_material == authors_only, "here every block IS the author's"
+    assert none_of_it == 0, (
+        "an envelope's own underside is unsupported by definition, so counting "
+        "it makes a floating island read as a failure -- measured +2569 on a "
+        "hovering castle at the moment the real defect was being fixed"
+    )
+
+
+def test_a_flat_cut_scores_badly_on_plate_and_perfectly_on_smoothness():
+    world = np.zeros((30, 20, 30), dtype=bool)
+    world[5:25, 0:8, 5:25] = True
+
+    _, plate = score(world, (5, 0, 5), (20, 8, 20), skirt=0)
+
+    assert plate > 0.9, (
+        "a flat capture cut is the ugliest surface in the archive and is "
+        "perfectly smooth. That is why the objective is the largest connected "
+        "same-height patch and not neighbour-step size: tuning against "
+        "smoothness tunes toward flatness"
+    )
+    assert make_world("cave", (20, 40, 20), 20).any()
+
+
+def test_cave_scoring_looks_below_the_ceiling():
+    world = np.zeros((40, 60, 40), dtype=bool)
+    world[:] = True
+    world[:, 20:40, :] = False
+    piece = np.zeros((10, 10, 10), dtype=bool)
+    piece[2:8, 0:6, 2:8] = True
+    at = (15, 21, 15)
+    placed = place(world, piece, np.zeros_like(piece), at)
+
+    _, blind = score(placed, at, piece.shape, skirt=4)
+    _, seeing = score(placed, at, piece.shape, skirt=4, roof=40)
+
+    assert blind > 0.99, (
+        "without a ceiling the cave's own rock roof fills the window and every "
+        "piece scores a perfect plate, which says nothing about the piece"
+    )
+    assert seeing < blind, "looking below the roof measures the piece instead"

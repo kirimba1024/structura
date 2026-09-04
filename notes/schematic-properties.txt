@@ -363,9 +363,13 @@ The envelope should be convex-ish, because a convex body meets arbitrary
   disconnected curves, which reads as noise however smooth each is.
 No thin protrusions: anything narrow pokes through the surface when the
   piece is partly buried, and looks like an error rather than a feature.
-Underground, the PROTECTED AIR is what the player sees, not the soil. Its
-  shape deserves the same treatment as the solid; a dilated shell of the
-  building reads as an angular pocket in the rock.
+Underground, the PROTECTED AIR is what the player sees, not the soil -- but
+  checked, and it is already fine. envelope.py builds the aura with an exact
+  Euclidean distance dilation, which is a rolling-ball operator and already
+  rounded. A field isolevel at matched volume measured 0.358 surface-per-
+  volume against the dilation's 0.367: the same shape. The suspicion that it
+  reads as a "room-shaped cave" was wrong and is recorded here so nobody
+  spends a second afternoon on it.
 The vertical budget is a real tension: a deep keel is right for a high
   floating island and wrong for a shallow cave, where it pokes through the
   floor. Depth should scale with the piece, and "tip touching the ground"
@@ -406,8 +410,10 @@ A piece on a cliff edge has half its body over the void, so the envelope has
   to be a body and not a skin. A skin shows its own inside, which reads as a
   cross-section of a model rather than as ground.
 Underground, the player is inside the hole looking outward, so the shape of
-  the PROTECTED AIR is the shape they see. A pocket dilated off a building's
-  walls looks like a room-shaped cave, which is worse than no cave.
+  the PROTECTED AIR is the shape they see. The reasoning is sound and the
+  worry turned out to be unfounded: the existing aura is already an exact
+  Euclidean dilation of the envelope, so the pocket is already a rounded
+  cavern rather than a print of the architecture.
 Fully buried underground, none of the envelope shows at all and only the
   interior matters. That case is cheap and should be allowed to be cheap.
 Hovering with the tip just touching the ground is the prettiest placement and
