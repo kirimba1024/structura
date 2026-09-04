@@ -1542,6 +1542,46 @@ closes to a point again, which is the floating-island silhouette the
 whole shape is meant to hold in any context. Costs 7 rows of Y and 4495
 pod blocks on this asset.
 
+Three more from the next round of renders, all real, all measured.
+
+Authored air was never reserved. The enveloped NBT carries 9248 explicit
+minecraft:air cells; interior_air covers 8765 of them, and the other 483
+are the source structure's own authored air (the raw piece has 6295
+before envelope ever runs) in no mask at all. The pod overwrote 28 of
+them, and the reservation it did have only ran inside the --terrain-drape
+branch, so the plain path had no guard whatever. Now every additive pass
+subtracts interior_air | authored air, unconditionally: leaks 28 -> 0 on
+the plain path, 4 -> 0 draped. Pre-existing, not introduced by the
+de-cliffing work -- worth saying because the drape actually reduced it
+(28 -> 4) and so looked innocent.
+
+The apron built on ground the file does not contain. Its surface floor was
+max(pod top, terrain top, interpolated grade), on the reading that past
+the pod's rim the destination world's own ground continues. In the world
+that is true; in a Structure NBT it is not -- an empty column promises to
+leave the destination alone, it does not assert ground. So wherever the
+grade sat above the real material, the deposit was banked on nothing:
+14999 pod cells with air underneath and 2490 columns split into stacked
+slabs with a gap between them, up to 22 blocks of it. That is the "two
+mounds one above the other with air between" a render shows and an
+in-world screenshot never would, because the destination terrain quietly
+fills it in -- exactly the dependency the floating-island bar forbids.
+The surface is now the real one and placement is masked to columns that
+hold material; stacked-slab columns 2490 -> 0. Dropping the grade seed
+does not bring back the cone-to-the-array-edge it was added to stop,
+because the mask, not the seed, is what bounds the fill.
+
+Only authored geology radiates now. The pod is support and target, never a
+source: its outer flank is the designed drop silhouette, and letting it
+radiate is --talus-taper reshaping the pod uninvited, which is that flag's
+call to make and it is off by default.
+
+Cost of resting the apron on real material instead of on the world's
+goodwill: 17074 -> 44127 blocks on MountianCastle, pod 152412 ->
+179465. That is the honest price of self-sufficiency and it buys a body
+with no floating parts. half_timbered_house is unchanged in size and
+loses exactly 3 blocks -- the ones that had been overwriting authored air.
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.

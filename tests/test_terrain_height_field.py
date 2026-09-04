@@ -606,8 +606,7 @@ def test_repose_apron_never_buries_the_architecture_it_stands_beside():
 
     apron = repose_apron(
         np.zeros_like(solid), terrain_top, architecture_floor, solid,
-        np.zeros_like(solid), np.full((size, size), float(NO_CEILING)),
-        np.full((size, size), 2.0), 0, 0.839,
+        np.zeros_like(solid), np.full((size, size), float(NO_CEILING)), 0, 0.839,
     )
 
     assert apron.sum() == 0, (
