@@ -313,9 +313,28 @@ def house_variant_nether(
     )
 
 
+def review_hints(nbt: Path) -> str:
+    from structura_core.aesthetics import flags, report, review_score
+    try:
+        from structura_render.block_colours import colour_table
+        from structura_core import Structure
+        colors = colour_table(Structure(nbt).palette) or None
+    except Exception:
+        colors = None
+    data = report(nbt, colors)
+    raised = flags(data)
+    if not raised:
+        return "review hints        : none"
+    lines = [f"review hints        : {len(raised)}, weight {review_score(data)} "
+             "(what to look at first, never a rejection)"]
+    lines += [f"  - {hint}" for hint in raised]
+    return "\n".join(lines)
+
+
 def house_metrics(name: str, dir_: Path) -> None:
-    text = run_capture("structura_core.analyze", DEBUG / f"{name}_loot.nbt")
-    (dir_ / "metrics.txt").write_text(text)
+    nbt = DEBUG / f"{name}_loot.nbt"
+    text = run_capture("structura_core.analyze", nbt)
+    (dir_ / "metrics.txt").write_text(f"{text.rstrip()}\n{review_hints(nbt)}\n")
 
 
 def _ground_y(masks_path: Path):
