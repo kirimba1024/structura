@@ -1009,6 +1009,25 @@ Spatial clustering separates a designed palette from a sprinkled one: the
 Style consistency is roof pitch plus palette plus opening rhythm, and all
   three are cheap.
 
+== HOW MUCH SOIL IS WORTH BUYING
+The quality curve has a knee and it is early. On a captured mountain the
+  flat-plate fraction falls 0.205 to 0.163 between budgets 0.2 and 0.4, then
+  stops: 0.179 at 0.6 and 0.185 at 0.9. The rim thins from 7 blocks to 4
+  over the same step and stays there.
+So 0.4 of the authored mass is the right default. Everything past the knee
+  is soil nobody can see, and the file pays for all of it.
+A small build with no ground of its own never reaches a knee. Its plate is
+  its own floor slab, so the curve keeps improving slowly and never gets
+  good -- 0.848 down to 0.537 across the whole range -- while the rim was
+  already thin at every budget. More budget there grows a bigger mound, not
+  a better piece.
+That is the same archetype boundary this file keeps arriving at from
+  different directions, which is some evidence it is the real one: pieces
+  that brought ground want a droplet, pieces that did not want a base.
+The practical rule that falls out: budget by archetype, not by size. A
+  terrain-ish piece gets 0.4 and stops improving after; a bare build gets
+  something small and should not be pushed.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
