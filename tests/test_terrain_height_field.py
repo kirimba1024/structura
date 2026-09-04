@@ -122,7 +122,9 @@ def test_clamp_pod_to_ground_keeps_the_predicted_ground_row_itself():
     pod = np.ones((1, 10, 1), dtype=bool)
     height_field = np.array([[6.0]], dtype=np.float32)
 
-    clamped = clamp_pod_to_ground(pod, height_field, shift_y=0)
+    clamped = clamp_pod_to_ground(
+        pod, height_field, np.full_like(height_field, float(NO_CEILING)), shift_y=0,
+    )
 
     assert clamped[0, 6, 0], (
         "the boundary must be inclusive -- height_field's own row is where "
@@ -141,7 +143,9 @@ def test_clamp_pod_to_ground_is_a_true_noop_on_flat_ground():
     pod[0, 3:8, 0] = True
     height_field = np.array([[7.0]], dtype=np.float32)
 
-    clamped = clamp_pod_to_ground(pod, height_field, shift_y=0)
+    clamped = clamp_pod_to_ground(
+        pod, height_field, np.full_like(height_field, float(NO_CEILING)), shift_y=0,
+    )
 
     assert np.array_equal(clamped, pod), (
         "a column whose own template never reaches above its own "
@@ -155,7 +159,9 @@ def test_clamp_pod_to_ground_honors_shift_y():
     pod = np.ones((1, 10, 1), dtype=bool)
     height_field = np.array([[2.0]], dtype=np.float32)
 
-    clamped = clamp_pod_to_ground(pod, height_field, shift_y=4)
+    clamped = clamp_pod_to_ground(
+        pod, height_field, np.full_like(height_field, float(NO_CEILING)), shift_y=4,
+    )
 
     assert clamped[0, :7, 0].all() and not clamped[0, 7:, 0].any()
 
@@ -605,7 +611,7 @@ def test_repose_apron_never_buries_the_architecture_it_stands_beside():
     architecture_floor[span - 2:span + 3, span - 2:span + 3] = 3.0
 
     apron = repose_apron(
-        np.zeros_like(solid), terrain_top, architecture_floor, solid,
+        np.zeros_like(solid), terrain_top, solid,
         np.zeros_like(solid), np.full((size, size), float(NO_CEILING)), 0, 0.839,
     )
 
@@ -665,3 +671,29 @@ def test_drape_keeps_the_pod_tail_on_a_column_it_lowers():
         "floating-island silhouette, not a flat-bottomed disc"
     )
     assert with_headroom[0, :, 0].sum() == 6, "an unmoved column is untouched"
+
+
+def test_authored_sky_reserves_everything_that_would_bury_the_build():
+    from structura_geo.terrain_pod import authored_sky
+
+    solid = np.zeros((3, 8, 1), dtype=bool)
+    solid[0, 2, 0] = True
+    solid[1, 1, 0] = True
+    solid[1, 2, 0] = True
+    solid[2, 0, 0] = True
+    solid[2, 4, 0] = True
+
+    reserved = authored_sky(solid)
+
+    assert not (reserved & solid).any(), "never reserves the author's own blocks"
+    assert reserved[0, 3:, 0].all(), "nothing may sit above a column's topmost block"
+    assert not reserved[0, :3, 0].any(), "below it stays free -- that is where a pod goes"
+    assert reserved[2, 1, 0], (
+        "a block the source left exposed is protected even with more of the "
+        "author's work higher up the same column -- the terraced case, where "
+        "a topmost-marker lid looks at the wrong row entirely"
+    )
+    assert reserved[2, 5:, 0].all() and not reserved[2, 2:4, 0].any(), (
+        "the gap between two authored blocks is fillable; the sky above the "
+        "upper one is not"
+    )
