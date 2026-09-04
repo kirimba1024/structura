@@ -893,6 +893,122 @@ Rare exceptions worth protecting from the filters
   a filter that ignores archetype will reject the most interesting pieces
   first.
 
+== WHAT IS BEAUTIFUL -- one line, one idea
+A build that reads as a black shape against a sunset and is still
+  recognisable.
+Three or four masses at different heights rather than one, with the second
+  roughly a third to a half of the first.
+An outline that changes as you walk around it.
+Walls that are not all on one plane: at least one layer of relief on
+  anything wider than five blocks.
+Recesses: doors set inside, windows sunk, roofs overhanging their walls.
+A roof with a pitch, and a pitch that stays consistent across the build.
+Corners that are softened by stairs or slabs rather than left at a hard 90.
+Openings with a rhythm -- grouped, paired, spaced unevenly -- rather than a
+  uniform grid.
+A palette of one temperature and several textures.
+The 60-30-10 split: about 60% primary material, 30% secondary, 10% accent.
+A value spread from light to dark, so the build reads at distance and not
+  only up close.
+Every block in the palette earning its place; distillation is what separates
+  amateur from professional.
+Quiet surfaces next to busy ones, so the detail has somewhere to rest
+  against.
+A clear focal point -- one thing the eye goes to first.
+Scale that makes sense: a door a person fits through, stairs a person can
+  walk.
+Wear and irregularity: a build that looks used rather than delivered.
+Vegetation that belongs to the climate it claims.
+Lighting placed as part of the design rather than sprinkled to stop mobs.
+An interior that matches the volume the exterior promised.
+A silhouette that is asymmetric even when the plan is symmetric.
+Terrain around the build that continues past it rather than stopping at it.
+
+== WHAT IS BEAUTIFUL IN TERRAIN SPECIFICALLY
+No more than about seven blocks in a straight line on anything meant to look
+  natural -- the single most quoted rule in terraforming guides, and cheap to
+  measure. Our droplet's own surface holds it: 95th percentile run of 8, only
+  6.4% of runs over seven.
+Hard corners essentially never occur in nature; a corner in terrain reads as
+  a tool mark.
+Hills of different heights. Uniform hills look like a pattern even when each
+  one is fine.
+Slopes of different angles on the same landform: steep at the shoulder,
+  shallow at the toe.
+Long sweeping lines rather than short jagged ones; smooth each layer as a
+  curve, not as a set of steps.
+Asymmetry everywhere, because nature is rarely symmetrical.
+Gradient noise rather than random noise: neighbouring cells should be
+  related, which is what makes Perlin-family noise look like landscape and
+  white noise look like static.
+Material blended by depth: grass over dirt over stone, with the transition
+  irregular rather than a clean line.
+Outcrops and boulders that break the surface, so the ground is not one
+  material.
+A landform that gets thinner toward its edges rather than stopping at a rim.
+
+== WHAT IS UGLY -- the anti-test list, one line each
+A single cuboid.
+A perfectly rectangular footprint.
+Everything at one height.
+A flat single-block wall wider than five blocks.
+A roof that is one flat plane.
+No recess anywhere: every surface flush with the bounding box.
+Windows in a uniform grid.
+Hard 90-degree corners with no chamfer anywhere on the build.
+Mirror symmetry on both horizontal axes at once.
+Proportions like a shoebox, or a tower with no base.
+One block type for the entire build.
+Twenty block types scattered with no clustering -- the confetti wall.
+Plain cobblestone as the primary material.
+Warm and cool families mixed with no transition between them.
+Exposed dirt on a finished surface.
+Modern blocks in a medieval build, or the reverse.
+A palette with no value spread, so the build is a flat smear at distance.
+Floating blocks with nothing under them.
+One-block-wide spurs and whiskers.
+Fences standing in for walls.
+Doors without frames, openings without lintels.
+Torch spam as the only lighting.
+Exposed redstone on a decorative build.
+No entrance, or an entrance that leads nowhere.
+An interior much smaller than the exterior promised.
+Repetition with no variation: five identical windows, four identical towers.
+Detail everywhere and rest nowhere.
+No focal point.
+A door too small for its wall; stairs too steep to walk.
+Straight terrain edges longer than about seven blocks.
+Terrain that stops at a rim instead of thinning out.
+A flat cut floor with nothing under it.
+Concentric contour terraces on a hillside -- the tell of a machine-made
+  slope.
+A landform with a preferred axis, which is the tell of a per-column rule.
+Trees cut in half by the selection: leaves with no log.
+Isolated debris far from the body.
+A build sliced by the selection wall.
+Liquid opened at the box edge, which will pour or leak on placement.
+A selection so tight the build is flush with the box.
+A selection so loose the piece rattles in mostly air.
+Air pockets sealed inside an envelope, which become bubbles underwater.
+Soil piled against the outside of walls until the build sits in a mound.
+A silhouette that is the same from all four sides.
+
+== PALETTE RULES THAT CAN BE CHECKED WITHOUT A HUMAN
+The 60-30-10 split is a histogram check: sort block counts, look at the top
+  three shares. Roughly 60/30/10 passes; 100/0/0 and 20 blocks at 5% each
+  both fail.
+Palette entropy is already computed in analyze.py and catches both ends --
+  monotone and confetti -- with one number.
+Value spread needs the block colours the render library already extracts
+  from the client jar, so light-to-dark contrast is measurable today.
+Temperature clash is the same data: mean hue of the top materials, and
+  whether the palette straddles warm and cool with nothing between.
+Spatial clustering separates a designed palette from a sprinkled one: the
+  same entropy is fine if the blocks come in patches and bad if they come in
+  static.
+Style consistency is roof pitch plus palette plus opening rhythm, and all
+  three are cheap.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
