@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Structura's asset pipeline: recipe, batch runner, and the registry of
-every source folder / named house it applies to. Replaces pipelines/*.sh."""
 import argparse
 import json
 import os
@@ -110,18 +108,6 @@ def house_deploy_and_render_flush(
     )
 
 
-# The envelope built by structura_geo.droplet: one blurred field instead of
-# the radius profile, the plinth collar, the cut talus, the repose apron and
-# the repose keel. Those five each carried their own idea of where the
-# surface was, and every defect the renders kept showing sat on a seam
-# between two of them; a single target blurred once has no seams to have.
-#
-# Used by the terrain, sky and cave variants. Underwater keeps the five
-# passes: its shape is fitted to a glass dome rather than free, so a droplet
-# is not the question there.
-#
-# Flip this to False to go back to the five passes everywhere -- they are
-# still there and still tested, and TERRAIN_POD_COMMON is what they use.
 USE_DROPLET = True
 
 DROPLET_COMMON = (
@@ -350,10 +336,6 @@ def _run_usdz(src_nbt: Path, out_usdz: Path, ground_y) -> None:
 
 
 def house_terrain_height_render(name: str, dir_: Path) -> None:
-    """The guessed per-column ground the pod is shaped against, as a
-    hillshaded map plus the same contours over a top-down render of the
-    build itself -- a property of the source structure, so it goes next to
-    original_projections.png, once per structure rather than per variant."""
     run(
         "structura_geo.terrain_height_render", DEBUG / f"{name}_loot.nbt",
         "--out-dir", dir_, "--name", "original", "--allow-skip",
