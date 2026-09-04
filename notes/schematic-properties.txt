@@ -1158,6 +1158,83 @@ We treat every piece as equally deserving of the same envelope, when the
   archive says 23% wants nothing done and 28% wants something small. The
   budget knob exists; nothing is choosing its value per piece yet.
 
+== THE EQUIVALENCE CLASSES -- two questions, four cells, three treatments
+The right way to define a class is by the treatment it needs, not by what it
+  looks like. Two pieces are equivalent if the same thing should be done to
+  them; anything else is description, and description proliferates.
+Two binary questions decide everything: was the piece CUT (does its material
+  reach any face of the box), and did the author bring GROUND (is there
+  natural material in it).
+Measured on all 235, the four cells cover the archive with no leftovers:
+  not cut, no ground -- 5.1%. A finished object: a statue, a machine, a ship.
+  not cut, with ground -- 4.3%. A self-contained island; already an island.
+  cut, no ground -- 29.4%. A bare build the selection sliced.
+  cut, with ground -- 61.3%. Captured terrain. The main case.
+Three treatments, because the two uncut cells want the same thing:
+  NOTHING for anything uncut (9.4%). It was never sliced, so there is no
+    defect to repair, and any envelope is an intrusion.
+  A SMALL BASE for cut-without-ground (29.4%). Growing terrain off walls
+    makes a mound with a house buried in it; a tidy foundation does not.
+  THE DROPLET for cut-with-ground (61.3%). The piece brought landscape and
+    the box cut it; give the landscape back.
+Both questions are cheap and neither needs a judgement call: face contact is
+  geometry, natural material fraction is a histogram.
+Why this is the right size of taxonomy: every finer distinction we tried --
+  lid height, fill under the lid, floor fill -- either failed to predict the
+  treatment or had no threshold in its distribution. Every coarser one merges
+  cases that genuinely want different things.
+The variant dials (sink depth, keel depth, skirt, pocket) sit on top of the
+  class rather than inside it, so variants multiply placements without
+  multiplying classes.
+
+== WHAT IS OUTSIDE OUR ARCHIVE, AND WHERE THAT BREAKS THINGS
+Our 235 pieces are a sample, not the world, and some absent shapes break
+  assumptions the classes do not.
+Linear structures -- bridges, roads, walls, canals, aqueducts. Long and thin,
+  so a blob envelope becomes a sausage. Everything here assumes a compact
+  footprint, and that assumption is nowhere stated.
+Modular and jigsaw pieces designed to connect. An envelope would seal the
+  connectors, which is the one thing they must not do. These need detecting
+  and exempting, and nothing detects them.
+Nether builds: netherrack, lava instead of water, no sky, and terrain that is
+  natively full of floating islands and overhangs.
+End builds: end stone, the void beneath, and pieces that are already islands
+  because there is nothing else to stand on.
+Ships and airships: free-floating by design, often with a hull that would
+  read as ground to any geometric test.
+Mega-builds: whole cities and landscapes, an order of magnitude past our
+  largest at 352 blocks, where the envelope's absolute sigma stops making
+  sense.
+Organic sculptures -- dragons, trees, creatures. Not architecture, and every
+  massing rule reads them as broken.
+Interiors meant to be embedded, where the outside is not a surface at all.
+Facades and one-sided builds designed to be seen from a single angle.
+Farms and redstone machines: function-shaped, and any envelope will bury the
+  mechanism they exist for.
+
+== GAPS, BY TOPIC, STATED PLAINLY
+Shape. The droplet is not wired into the pipeline; five passes still ship.
+  Nothing chooses a budget per piece, though the class that should choose it
+  now exists. Compact footprints are assumed and never checked.
+Variation. Our noise is procedural oatmeal -- statistically varied,
+  emotionally flat. Nothing produces variation that reads as history.
+Placement. The cave measurement window was fixed but underwater is not
+  simulated at all, and liquid is in 61.7% of pieces. Rotation is claimed to
+  be free variety and is only proven for the envelope, not for placement.
+Beauty. There is no ground truth anywhere. Every metric is a proxy validated
+  against reasoning and against builders' written advice, never against a
+  human saying "this one is good". Until some pieces are labelled, the
+  flags are hypotheses.
+Beauty, second gap. Colour and value are the largest untouched axis: the
+  render library already extracts real block textures from the client jar,
+  so light-to-dark contrast and warm-cool clash are computable today and
+  nothing computes them.
+Types. The 2x2 is validated only on this archive. Bridges, nether pieces and
+  jigsaw modules are exactly the cases most likely to break it.
+Curation. 39% of the archive raises a flag and nobody has looked at whether
+  those flags agree with a human. A prefilter nobody has audited is a
+  prefilter nobody should trust.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
