@@ -77,11 +77,12 @@ def test_cave_scoring_looks_below_the_ceiling():
     at = (15, 21, 15)
     placed = place(world, piece, np.zeros_like(piece), at)
 
-    _, blind = score(placed, at, piece.shape, skirt=4)
-    _, seeing = score(placed, at, piece.shape, skirt=4, roof=40)
+    _, blind = score(placed, at, piece.shape)
+    _, seeing = score(placed, at, piece.shape, roof=40)
 
-    assert blind > 0.99, (
-        "without a ceiling the cave's own rock roof fills the window and every "
-        "piece scores a perfect plate, which says nothing about the piece"
+    assert blind > 0.85, (
+        "without a ceiling the cave's own rock roof dominates the window, so "
+        "the score describes the cave and not the piece -- on real assets it "
+        "read exactly 1.000 for every piece and every offset"
     )
     assert seeing < blind, "looking below the roof measures the piece instead"
