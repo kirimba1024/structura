@@ -758,6 +758,43 @@ considered and left alone rather than risking a shift_y bug for a
 low-visual-impact loss). Not wired into pipeline.py.
 
 
+THIRD LIBRARY: structura-geo (2026-09-04)
+
+The terrain half of tools/ is now libs/structura-geo, a submodule beside
+structura-core and structura-render, so the repo is what it always meant
+to be: one mod assembly plus three libraries.
+
+The boundary was not a judgement call in the end -- the code already knew
+where it was. Whether a file hardcodes the `structura:` namespace splits
+it perfectly: everything that emits this mod's own datapack (pipeline,
+worldgen, house_pool, processor_list, biome_tags, chest_loot,
+default_loot, loot_tables, make_jigsaw_test_pieces, prepare_build) is
+bound to one specific mod and stayed; nothing that moved mentions it at
+all. Moved: envelope, terrain_pod, dome_doors, strip_snow_layer,
+debug_interior_air, terrain_morphology, terrain_height_render,
+region_report, slice_view, structure_search (~2300 lines).
+
+structura-render was deliberately NOT used as the destination for the
+render-shaped leftovers, on the user's call and for a good reason: it is
+a clean generic renderer of Minecraft structures and must not learn about
+envelopes, pods or this mod's variants. Measured against that rule,
+build_variant_collage (13 mod-specific references), audit_block_render (5)
+and build_block_gallery (3) stay in tools/ where they belong. hero_multi
+has zero and is genuinely universal, but it is render-shaped rather than
+terrain-shaped, so putting it in geo would blur the package name for one
+110-line convenience -- flagged for its own small move into
+structura-render rather than smuggled in here.
+
+geo takes structura-render as a hard dependency (the height-field overlay
+reuses its block_color/frontmost rather than re-deriving block colours).
+Not yet on PyPI -- the other two publish via GitHub Actions Trusted
+Publishing on Release, and this one needs the same workflow added.
+
+Found by doing the move rather than by reading: chest_loot imported
+`.envelope` relatively, so the mod-side loot step broke the moment
+envelope left the package. Caught by running the full pipeline, not by
+the test suite.
+
 POD WORK, 2026-09-04 -- STATE OF PLAY
 
 What is ON by default after this session (no flag, applies to every

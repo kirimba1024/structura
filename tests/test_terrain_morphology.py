@@ -14,7 +14,7 @@ HALF_TIMBERED_HOUSE = (
 @pytest.mark.skipif(not HALF_TIMBERED_HOUSE.exists(), reason="canonical asset not checked out")
 def test_terrain_morphology_reports_flat_ground_as_flat():
     result = subprocess.run(
-        [sys.executable, "tools/terrain_morphology.py", str(HALF_TIMBERED_HOUSE)],
+        [sys.executable, "-m", "structura_geo.terrain_morphology", str(HALF_TIMBERED_HOUSE)],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
 

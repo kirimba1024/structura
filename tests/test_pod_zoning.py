@@ -1,6 +1,6 @@
 import numpy as np
 
-from tools.datapack.terrain_pod import pod_blocks, weighted_palette
+from structura_geo.terrain_pod import pod_blocks, weighted_palette
 
 
 def test_pod_blocks_switches_material_exactly_at_the_footprint_boundary():

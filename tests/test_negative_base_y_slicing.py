@@ -1,7 +1,7 @@
 import numpy as np
 
 from structura_render.projections import zero_below_ground
-from tools.datapack.terrain_pod import base_footprint
+from structura_geo.terrain_pod import base_footprint
 
 
 def test_base_footprint_with_deeply_negative_base_y_stays_empty():

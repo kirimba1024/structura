@@ -30,7 +30,7 @@ def test_cave_pod_tapers_without_a_cliff(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "1.0", "--masks", str(envelope_masks),
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
@@ -39,7 +39,7 @@ def test_cave_pod_tapers_without_a_cliff(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "40", "--soil-depth", "0", "--grass", "minecraft:stone",
             "--top-radius", "2", "--bulge", "4", "--curve-amount", "11", "--curve-angle", "25",
@@ -80,7 +80,7 @@ def test_pod_never_rises_above_base_y(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--masks", str(envelope_masks),
         ],
@@ -90,7 +90,7 @@ def test_pod_never_rises_above_base_y(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
         ],
@@ -111,7 +111,7 @@ def test_pod_never_rises_above_base_y(tmp_path):
 
 
 def test_dome_ring_footprint_uses_row_zero_for_negative_base_y():
-    from tools.datapack.terrain_pod import dome_ring_footprint
+    from structura_geo.terrain_pod import dome_ring_footprint
 
     glass_dome = np.zeros((5, 6, 5), dtype=bool)
     glass_dome[2, 0, 2] = True
@@ -136,13 +136,13 @@ def test_dome_ring_footprint_uses_row_zero_for_negative_base_y():
 
 @pytest.mark.skipif(not DAVEGR_FANTASYMEDIEVAL.exists(), reason="canonical asset not checked out")
 def test_davegr_underwater_dome_ring_is_the_wide_base_not_the_narrow_apex(tmp_path):
-    from tools.datapack.terrain_pod import dome_ring_footprint
+    from structura_geo.terrain_pod import dome_ring_footprint
 
     enveloped = tmp_path / "enveloped.nbt"
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(DAVEGR_FANTASYMEDIEVAL),
+            sys.executable, "-m", "structura_geo.envelope", str(DAVEGR_FANTASYMEDIEVAL),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--base-y", "-1",
             "--masks", str(envelope_masks),
@@ -184,7 +184,7 @@ def test_half_timbered_house_pod_does_not_balloon(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(HALF_TIMBERED_HOUSE),
+            sys.executable, "-m", "structura_geo.envelope", str(HALF_TIMBERED_HOUSE),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--masks", str(envelope_masks),
         ],
@@ -194,7 +194,7 @@ def test_half_timbered_house_pod_does_not_balloon(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", str(house.max_depth),
             *(str(a) for a in TERRAIN_POD_COMMON),
@@ -239,7 +239,7 @@ def test_cave_pod_connectivity(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "1.0", "--masks", str(envelope_masks),
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
@@ -248,7 +248,7 @@ def test_cave_pod_connectivity(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "40", "--soil-depth", "0", "--grass", "minecraft:stone",
             "--top-radius", "2", "--bulge", "4", "--curve-amount", "11", "--curve-angle", "25",

@@ -21,7 +21,7 @@ def _base_y(tmp_path, src, *envelope_args):
     masks = tmp_path / "masks.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(src), str(dst),
+            sys.executable, "-m", "structura_geo.envelope", str(src), str(dst),
             "--masks", str(masks), *envelope_args,
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
@@ -57,7 +57,7 @@ def test_nicevillagetrain_base_y_matches_entrance_floor(tmp_path):
 @pytest.mark.skipif(not DAVEGR_FANTASYMEDIEVAL.exists(), reason="canonical asset not checked out")
 def test_davegr_fantasymedieval_has_no_ground_markers(tmp_path):
     from structura_core import Structure
-    from tools.datapack.envelope import GROUND_MARKERS, _topmost_per_column
+    from structura_geo.envelope import GROUND_MARKERS, _topmost_per_column
 
     src = Structure(str(DAVEGR_FANTASYMEDIEVAL))
     by_column = _topmost_per_column(src, lambda name: name in GROUND_MARKERS)
@@ -74,7 +74,7 @@ def test_davegr_fantasymedieval_bottommost_column_is_multimodal(tmp_path):
     from collections import Counter
 
     from structura_core import AIR_NAMES, Structure
-    from tools.datapack.envelope import _bottommost_per_column
+    from structura_geo.envelope import _bottommost_per_column
 
     src = Structure(str(DAVEGR_FANTASYMEDIEVAL))
     by_column = _bottommost_per_column(src, lambda name: name not in AIR_NAMES)
@@ -116,7 +116,7 @@ def test_davegr_fantasymedieval_explicit_base_y_negative_one(tmp_path):
 
 
 def test_scattered_by_column_warns_on_stderr(capsys):
-    from tools.datapack.envelope import _warn_if_scattered
+    from structura_geo.envelope import _warn_if_scattered
 
     _warn_if_scattered({(0, 0): 0, (1, 0): 6}, "bottommost-solid fallback")
 
@@ -129,7 +129,7 @@ def test_scattered_by_column_warns_on_stderr(capsys):
 
 
 def test_tight_by_column_does_not_warn(capsys):
-    from tools.datapack.envelope import _warn_if_scattered
+    from structura_geo.envelope import _warn_if_scattered
 
     _warn_if_scattered({(0, 0): 4, (1, 0): 5, (2, 0): 4}, "ground markers")
 

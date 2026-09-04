@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from structura_core.nbt import Structure
-from tools.datapack.dome_doors import tunnel_levels
+from structura_geo.dome_doors import tunnel_levels
 
 ROOT = Path(__file__).resolve().parent.parent
 NICEVILLAGETRAIN = (
@@ -39,7 +39,7 @@ def test_underwater_dome_pipeline_completes_with_connected_doors(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--masks", str(envelope_masks),
         ],
@@ -49,7 +49,7 @@ def test_underwater_dome_pipeline_completes_with_connected_doors(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(pre_port),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(pre_port),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
             "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
@@ -60,7 +60,7 @@ def test_underwater_dome_pipeline_completes_with_connected_doors(tmp_path):
     final = tmp_path / "final.nbt"
     result = subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.dome_doors", str(pre_port), str(final),
+            sys.executable, "-m", "structura_geo.dome_doors", str(pre_port), str(final),
             "--pod-masks", str(pod_masks), "--envelope-masks", str(envelope_masks),
         ],
         check=True, cwd=ROOT, capture_output=True, text=True, timeout=60,
@@ -89,14 +89,14 @@ def test_underwater_dome_pipeline_completes_with_connected_doors(tmp_path):
 
 @pytest.mark.skipif(not NICEVILLAGETRAIN.exists(), reason="canonical asset not checked out")
 def test_underwater_pod_never_bulges_past_the_glass_dome(tmp_path):
-    from tools.datapack.terrain_pod import bubble_mask
+    from structura_geo.terrain_pod import bubble_mask
     from structura_core.voxel import dilation
 
     enveloped = tmp_path / "enveloped.nbt"
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--masks", str(envelope_masks),
         ],
@@ -106,7 +106,7 @@ def test_underwater_pod_never_bulges_past_the_glass_dome(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(pre_port),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(pre_port),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
             "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",

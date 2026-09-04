@@ -7,7 +7,10 @@ The reusable implementation is split into two published libraries:
 - `libs/structura-core` — NBT I/O, validation, legacy conversion and voxel
   geometry ([PyPI](https://pypi.org/project/structura-core/));
 - `libs/structura-render` — block models, textures, PNG and 3D export
-  (USDZ/glTF/OBJ/STL) ([PyPI](https://pypi.org/project/structura-render/)).
+  (USDZ/glTF/OBJ/STL) ([PyPI](https://pypi.org/project/structura-render/));
+- `libs/structura-geo` — terrain reconstruction around a captured structure:
+  envelope, per-column ground height, and the additive pod that completes a
+  cut-out landscape.
 
 `tools/` holds this project's own utilities, including `tools/datapack/` —
 the envelope/terrain-pod/loot/worldgen pipeline that turns a structure into

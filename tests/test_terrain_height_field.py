@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 from structura_core.nbt import AIR_NAMES, Structure
-from tools.datapack.envelope import GROUND_MARKERS
-from tools.datapack.terrain_pod import (
+from structura_geo.envelope import GROUND_MARKERS
+from structura_geo.terrain_pod import (
     NO_CEILING, clamp_pod_ceiling, clamp_pod_to_ground, drape_to_height, structure_ceiling,
     subtract_reserved,
 )
@@ -182,7 +182,7 @@ def test_drape_to_height_shifts_each_column_independently():
 
 @pytest.mark.skipif(not NICEVILLAGETRAIN.exists(), reason="canonical asset not checked out")
 def test_terrain_height_field_has_no_gaps_or_nan(tmp_path):
-    from tools.datapack.envelope import terrain_height_field
+    from structura_geo.envelope import terrain_height_field
 
     src = Structure(str(NICEVILLAGETRAIN))
     solid = np.zeros(src.size, dtype=bool)
@@ -206,7 +206,7 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--masks", str(envelope_masks),
         ],
@@ -223,7 +223,7 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
             "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
@@ -261,7 +261,7 @@ def test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle(tmp_path)
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(MOUNTIANCASTLE),
+            sys.executable, "-m", "structura_geo.envelope", str(MOUNTIANCASTLE),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--masks", str(envelope_masks),
         ],
@@ -284,7 +284,7 @@ def test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle(tmp_path)
     pod_masks = tmp_path / "pod.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(final),
             "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
             "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
             "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
@@ -353,7 +353,7 @@ def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
     envelope_masks = tmp_path / "envelope.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(HALF_TIMBERED_HOUSE),
+            sys.executable, "-m", "structura_geo.envelope", str(HALF_TIMBERED_HOUSE),
             str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--masks", str(envelope_masks),
         ],
@@ -383,7 +383,7 @@ def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
     flat_final = tmp_path / "flat_final.nbt"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(flat_final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(flat_final),
             "--envelope-masks", str(envelope_masks), *common_args,
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
@@ -391,7 +391,7 @@ def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
     draped_final = tmp_path / "draped_final.nbt"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(draped_final),
+            sys.executable, "-m", "structura_geo.terrain_pod", str(enveloped), str(draped_final),
             "--envelope-masks", str(envelope_masks), *common_args, "--terrain-drape",
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
@@ -426,7 +426,7 @@ def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
 
 
 def test_radius_profile_without_talus_is_unchanged():
-    from tools.datapack.terrain_pod import radius_profile
+    from structura_geo.terrain_pod import radius_profile
 
     plain = radius_profile(26.0, 2.0, 4.0, 20)
     explicit_off = radius_profile(26.0, 2.0, 4.0, 20, talus=0.0)
@@ -438,7 +438,7 @@ def test_radius_profile_without_talus_is_unchanged():
 
 
 def test_radius_profile_flank_never_falls_inside_the_repose_cone():
-    from tools.datapack.terrain_pod import radius_profile
+    from structura_geo.terrain_pod import radius_profile
 
     talus, top_radius = 1.19, 2.0
     profile = radius_profile(26.0, top_radius, 4.0, 20, talus=talus)
@@ -471,7 +471,7 @@ def test_radius_profile_flank_never_falls_inside_the_repose_cone():
 
 
 def test_column_top_is_per_column_not_a_global_row():
-    from tools.datapack.terrain_pod import column_top
+    from structura_geo.terrain_pod import column_top
 
     mask = np.zeros((3, 8, 1), dtype=bool)
     mask[0, 2, 0] = True
@@ -488,7 +488,7 @@ def test_column_top_is_per_column_not_a_global_row():
 
 
 def test_repose_fill_is_additive_and_leaves_no_face_steeper_than_the_angle():
-    from tools.datapack.terrain_pod import repose_fill
+    from structura_geo.terrain_pod import repose_fill
 
     slope = 0.839
     height = np.zeros((9, 9))
@@ -505,7 +505,7 @@ def test_repose_fill_is_additive_and_leaves_no_face_steeper_than_the_angle():
 
 
 def test_repose_fill_is_pointwise_minimal():
-    from tools.datapack.terrain_pod import repose_fill
+    from structura_geo.terrain_pod import repose_fill
 
     slope = 0.839
     diagonal = slope * np.sqrt(2.0)

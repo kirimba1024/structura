@@ -11,7 +11,7 @@ import numpy as np
 from amulet_nbt import CompoundTag, StringTag
 from scipy import ndimage
 
-from .envelope import compute_masks
+from structura_geo.envelope import compute_masks
 from structura_core import AIR_NAMES, Structure, save_structure
 
 FACING_DELTA = {

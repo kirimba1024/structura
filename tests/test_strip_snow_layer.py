@@ -28,7 +28,7 @@ def test_strip_snow_layer_removes_only_the_thin_layer_block(tmp_path):
 
     dst = tmp_path / "stripped.nbt"
     subprocess.run(
-        [sys.executable, "-m", "tools.datapack.strip_snow_layer", str(MOUNTIANCASTLE), str(dst)],
+        [sys.executable, "-m", "structura_geo.strip_snow_layer", str(MOUNTIANCASTLE), str(dst)],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
     after = Structure(str(dst))

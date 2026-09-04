@@ -24,7 +24,7 @@ def test_glass_dome_height_not_inflated_by_buried_basement(tmp_path):
     masks = tmp_path / "masks.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN), str(dst),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN), str(dst),
             "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--masks", str(masks),
         ],
@@ -49,7 +49,7 @@ def test_glass_dome_shell_is_one_connected_piece(tmp_path):
     masks = tmp_path / "masks.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(NICEVILLAGETRAIN), str(dst),
+            sys.executable, "-m", "structura_geo.envelope", str(NICEVILLAGETRAIN), str(dst),
             "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--masks", str(masks),
         ],
@@ -64,7 +64,7 @@ def test_davegr_glass_dome_shell_is_one_connected_piece(tmp_path):
     masks = tmp_path / "masks.npz"
     subprocess.run(
         [
-            sys.executable, "-m", "tools.datapack.envelope", str(DAVEGR_FANTASYMEDIEVAL), str(dst),
+            sys.executable, "-m", "structura_geo.envelope", str(DAVEGR_FANTASYMEDIEVAL), str(dst),
             "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--base-y", "-1", "--masks", str(masks),
         ],

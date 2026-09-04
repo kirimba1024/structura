@@ -1,6 +1,6 @@
 import numpy as np
 
-from tools.datapack.envelope import compute_masks, ground_cutoff
+from structura_geo.envelope import compute_masks, ground_cutoff
 
 
 def test_ground_cutoff_falls_back_to_flat_base_y_without_a_height_field():
