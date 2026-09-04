@@ -656,6 +656,76 @@ So the balanced typing is two decisions, not many: a material prefilter
   picks the treatment, and one geometric method executes it. No branching
   inside the shape code, so no seams inside the shape.
 
+== THE FULL SPREAD OF CASES, AS SEEN IN PRACTICE (and counted)
+Enumerated from the user's own experience of the archive, then measured
+across all 235 canonical pieces. Every case they named is real; the
+percentages are what makes them worth designing for or not.
+
+A block cut from underground, ground on all six faces: 13.2%. No sky, no
+  outside; the envelope has nothing to do because there is no silhouette.
+Cut at the surface: four sides and a floor, open sky above: 23.0%. The
+  classic. Four cut walls and a sliced floor, with the author's real subject
+  standing somewhere in it.
+An object sitting on its own lawn, floor touched but no side reached: 30.2%.
+  The most common single case, and the friendliest: the author left a margin
+  all round, so the piece already tapers and needs only a base.
+Touching nothing at all, free-floating: 9.4%. Statues, machines, ships.
+  Nothing to add.
+No floor at all -- walls starting immediately at the bottom face: 4.7%. Rare
+  but real, and the hardest: there is no ground even to hang from.
+Mostly natural material, essentially pure ground: 14.5%.
+Almost no natural material, a bare build: 27.7%. More than a quarter of the
+  archive, and the case where growing terrain produces a mound with a house
+  in it.
+Hollow, more than a quarter of the box interior enclosed: 18.3%.
+Solid through, under 2% enclosed: 51.5%. Half the archive has no meaningful
+  interior at all.
+Huge, over 100k blocks: 19.6%. One piece in five is a scene, not a building.
+Scattered, over half the mass off the main body: 0.4%. One piece. Worth
+  handling gracefully, not worth designing for.
+No ground markers anywhere: 22.1%.
+Liquid present: 61.7%.
+
+== CASES THE COUNTS DO NOT CAPTURE, BUT THAT EXIST ==
+Ground high in the box, or ground low in the box. Same piece, different
+  headroom, and it changes what "the ground level" means before anything
+  else can be decided.
+A build partly buried in its own terrain, fully buried, barely buried, or
+  standing neatly on the surface. All four occur, and the author's intent is
+  usually only readable from how deliberate the burial looks.
+A build partly on the surface and partly underground -- a house with a
+  cellar reaching below, a tower whose base is cut into rock. The piece is
+  two placements at once and no single ground level describes it.
+A floating island alone, or a floating island with a house on it. The second
+  is the first plus a build, and treating them the same is usually right.
+Pieces where it is genuinely unclear what the author intended, and pieces
+  where there is effectively nothing there. Both exist, both should fail
+  gracefully rather than be forced into a treatment.
+Shapes ranging from blunt and obvious to unreadable. Readability is not
+  correlated with quality, and a piece being hard to classify is not a piece
+  being bad.
+
+== WHAT THE SPREAD IMPLIES ==
+No single case is a majority. The largest is 30% and the top three are 66%,
+  so a method that handles only the common case leaves a third of the archive
+  wrong.
+Two cases want nothing done: cut from underground (13.2%) has no silhouette,
+  free-floating (9.4%) is already finished. Together 23% of the archive is
+  best served by doing nothing, and detecting them is one line of face
+  contact each.
+The friendly majority is the surface cut plus the object on its lawn: 53%.
+  Both have a floor and open sky, both want a base and a thinned rim, and
+  both are what the droplet was tuned on.
+The genuinely hard minority is the bare build with no ground of its own,
+  27.7% by material and 4.7% by having no floor at all. This is where the
+  method should decline rather than improvise.
+Liquid at 61.7% means the envelope must never assume it can fill freely
+  below the surface: a pond, a moat or a waterfall is authored content, and
+  it is the majority case rather than an exception.
+Half the archive is solid through, so interior-aware reasoning is a minority
+  concern -- but the hollow fifth is exactly where the aura earns its
+  existence.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
