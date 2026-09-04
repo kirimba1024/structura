@@ -1050,6 +1050,105 @@ A threshold has to come from the distribution it will be applied to. The
   metric never exceeds 0.20 anywhere in the archive; 0.15 selects roughly the
   worst twentieth, which is what a prefilter is for.
 
+== THE SAME PROBLEM SEEN FROM DIFFERENT ANGLES
+Each framing suggests different tools, and two of them already paid off.
+
+As a fluid problem: geology is a very viscous liquid that flowed and set.
+  Gives sag, spread and the droplet. This is the framing that worked.
+As a signal problem: a capture is a truncation, and truncation causes edge
+  artefacts. The classical fix is a window function, and a Gaussian blur is
+  exactly that. The droplet is a windowed truncation, which is why it
+  removes edges rather than moving them.
+As an inpainting problem: everything outside the box is missing data and we
+  are reconstructing it. That is the image-inpainting literature, and its
+  central rule -- propagate structure from the boundary inward, not values
+  from the average -- is the same rule that made grade_falloff work.
+As a physical problem: angle of repose, erosion, deposition. Gives the
+  repose fill and the talus profile, and its proofs are real proofs.
+As a perception problem: what the eye notices, in order -- silhouette,
+  then the line where two things meet, then texture. Tells us where to spend.
+As an economics problem: every block costs file size and every piece is one
+  of hundreds. Gives the budget, and the knee of the quality curve.
+As a storytelling problem: why is this thing here, and what happened to it?
+  Ruins forgive defects because damage is expected; a pristine build has to
+  be perfect.
+As a topology problem: holes, components, enclosed voids. Catches sealed
+  bubbles and floating debris, which no aesthetic rule would have found.
+As a compression problem, and this one is underused: a natural form is
+  describable by a short rule, an artificial one needs a list of exceptions.
+  A talus slope is one angle; a capture cut is a plane at an arbitrary place
+  that nothing else explains. Naturalness is roughly "low description
+  length given the surroundings", and that is measurable in principle.
+
+== MORE KINDS OF BEAUTY -- one line each
+The beauty of inevitability: the form looks like the only one it could have
+  taken.
+The beauty of history: wear, repair, additions made at different times.
+The beauty of purpose: every part looks like it does something.
+The beauty of restraint: one good idea, not five competing.
+The beauty of surprise: one element the rest did not predict.
+The beauty of framing: an arch or a window that makes a view out of what is
+  behind it.
+The beauty of rhythm, and of the one interruption that proves it was a
+  rhythm.
+The beauty of material honesty: a block used for what it looks like.
+The beauty of scale contrast: something small beside something large so both
+  are legible.
+The beauty of a good transition: two materials or two forms meeting in a way
+  that neither hides.
+The beauty of weight: a building that looks like it is standing rather than
+  floating.
+The beauty of the profile line: the outline against the sky doing something
+  interesting at least three times.
+The beauty of settled-ness: a thing that looks like it belongs where it is,
+  which for us is entirely the envelope's job.
+
+== MORE KINDS OF UGLINESS -- one line each
+Procedural oatmeal: statistically varied, emotionally flat, nothing to
+  remember. The classic failure of pure noise, and the reason wobble adds
+  variety but not interest.
+Uncanny regularity: almost natural but too even -- hills all the same
+  height, trees all the same spacing.
+Unearned complexity: detail with no logic behind it, busy without being
+  interesting.
+Orphaned features: a chimney with no fireplace, a door to nowhere, stairs
+  that end in a wall.
+Context violation: the right build in the wrong world -- palm trees in snow,
+  a desert house in a swamp.
+Scale violation: a door too small, a step too tall, a room a person could
+  not stand in.
+Physics violation: floating mass, impossible overhangs, a tower on a
+  toothpick.
+History violation: a ruin with no damage, a battlefield with no marks, a
+  thousand-year temple with sharp corners.
+Transition failure: a hard line where two materials meet, with nothing
+  between them.
+The sticker look: a build sitting ON the world instead of IN it. This is the
+  defect the whole envelope exists to remove, and it is the one a player
+  notices from furthest away.
+Repeating noise: variation that turns out to be a pattern once you see it
+  twice.
+Tiling seams: the join between two generated things that did not know about
+  each other.
+Symmetry where nature would not have it, and asymmetry where the builder
+  clearly meant symmetry.
+The museum piece: technically flawless and completely lifeless.
+Over-lighting: every corner lit, no shadow, no depth.
+The unfinished shell: outside detailed, inside empty.
+Dead space: large volumes that serve nothing and are not read as deliberate.
+
+== THREE THINGS THIS SUGGESTS WE ARE STILL MISSING
+Our variation is noise, not narrative. Wobble makes two placements
+  statistically different and equally forgettable -- textbook procedural
+  oatmeal. Variation that reads as history (a slump on one side, a scar, an
+  outcrop) would be worth more than more noise.
+We have no measure of the sticker look, which is the defect a player sees
+  first and from furthest away. The placement report measures support and
+  plates; neither catches "this is sitting on top of the world".
+We treat every piece as equally deserving of the same envelope, when the
+  archive says 23% wants nothing done and 28% wants something small. The
+  budget knob exists; nothing is choosing its value per piece yet.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
