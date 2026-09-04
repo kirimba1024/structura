@@ -1582,6 +1582,35 @@ goodwill: 17074 -> 44127 blocks on MountianCastle, pod 152412 ->
 with no floating parts. half_timbered_house is unchanged in size and
 loses exactly 3 blocks -- the ones that had been overwriting authored air.
 
+Nothing is piled on the author's blocks any more, which was a real
+failure and not the one the existing checks were looking for: 38 authored
+blocks with open sky over them came out buried (14 stone, 10 water, 9
+grass, 4 cobblestone, a wall torch) while every one of them was still
+intact, so "0 changed or lost" kept passing. Isolated to plinth_wrap's
+collar by running with and without --wrap-radius (38 vs 0). The pod had
+the right rule all along -- clamp_pod_ceiling holds it under the LOWEST
+authored block in its column -- but the collar's only lid was the declared
+surface, which is NO_CEILING for a column of rock or liquid and only ever
+knows the topmost ground marker, so a terraced column's lower lawn was
+fair game. authored_sky() now states it once for every additive pass:
+everything above a column's topmost authored block, plus the cell directly
+over any authored block the source left exposed. 38 -> 0.
+
+grade_falloff() replaces both wrong answers for the padding ring. Edge
+replication was the stepped shelf above. Filling with base_y removed the
+shelf and put a discontinuity in its place: the drape shifts a boundary
+column by the whole grade difference and its neighbour by nothing, so the
+box outline appeared as a vertical wall in the underside -- 15 blocks on
+one face, 9 the other way where the boundary grade runs below base_y and
+the ring jumped UP to meet it. Each padding column now takes its nearest
+real reading and decays that reading's offset from base_y at the talus
+slope: continuous at the boundary by construction, signed so it works
+above and below grade, self-limiting so no plateau can form. Underside
+neighbour pairs steeper than 3 blocks: 152 -> 48 (max still 13 in those
+48; the underside has no de-cliffing pass of its own yet -- repose_apron
+is a heightfield operator on tops only. The mirror, minimal additive fill
+under a surface, is the same operator on -U and is the obvious next step).
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.

@@ -697,3 +697,32 @@ def test_authored_sky_reserves_everything_that_would_bury_the_build():
         "the gap between two authored blocks is fillable; the sky above the "
         "upper one is not"
     )
+
+
+def test_grade_falloff_is_continuous_signed_and_reaches_plain_grade():
+    from structura_geo.terrain_pod import grade_falloff
+
+    base_y, margin, slope = 20.0, 12, 0.75
+    field = np.full((4, 4), 32.0)
+    field[:, 0] = 8.0
+
+    padded = grade_falloff(field, base_y, margin, slope)
+
+    assert padded[margin:-margin, margin:-margin] == pytest.approx(field), (
+        "the real readings are never touched -- only the ring is invented"
+    )
+    edge_high = padded[margin, margin + 2]
+    assert padded[margin - 1, margin + 2] == pytest.approx(edge_high - slope), (
+        "continuous across the boundary: the first ring column is one talus "
+        "step below its own neighbour, not a plateau at the boundary height "
+        "and not a jump down to grade"
+    )
+    assert padded[margin - 1, margin] == pytest.approx(8.0 + slope), (
+        "signed: where the captured ground runs BELOW base_y the ring rises "
+        "toward grade at the same angle instead of snapping up to it"
+    )
+    assert padded[0, 0] == pytest.approx(base_y), (
+        "far enough out it is plain grade, so no shelf can extend past the "
+        "run the offset itself pays for"
+    )
+    assert padded.min() >= min(base_y, field.min()) - 1e-9
