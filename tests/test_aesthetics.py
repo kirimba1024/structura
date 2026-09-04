@@ -1,0 +1,71 @@
+import numpy as np
+
+from structura_core.aesthetics import (
+    NATURAL_RUN_LIMIT, construction_tells, flat_wall, longest_straight_run,
+    silhouette,
+)
+
+
+def test_a_single_cuboid_fails_the_silhouette_test():
+    box = np.ones((12, 12, 12), dtype=bool)
+    massed = np.zeros((24, 16, 24), dtype=bool)
+    massed[2:14, 0:8, 2:14] = True
+    massed[10:20, 0:13, 8:18] = True
+    massed[15:19, 0:16, 12:16] = True
+
+    plain, varied = silhouette(box), silhouette(massed)
+
+    assert plain["bbox_fill"] == 1.0 and plain["top_levels"] == 1, (
+        "a single box is the first thing building guides tell people to stop "
+        "doing: it has one height and fills its own bounding box exactly"
+    )
+    assert varied["top_levels"] > 2 and varied["bbox_fill"] < 0.6, (
+        "three masses at different heights is what passes the silhouette "
+        "test -- recognisable as a black shape against a sunset"
+    )
+
+
+def test_the_seven_block_rule_is_measured_not_asserted():
+    flat = np.zeros((20, 4, 20), dtype=bool)
+    flat[:, 0:3, :] = True
+    rugged = flat.copy()
+    rng = np.random.default_rng(1)
+    for x in range(20):
+        for z in range(20):
+            rugged[x, 3, z] = bool(rng.integers(0, 2))
+
+    assert longest_straight_run(flat)["over_limit"] > 0.9, (
+        f"a flat top is one long straight run, and terraforming guides put the "
+        f"limit at about {NATURAL_RUN_LIMIT} blocks on anything meant to look "
+        "natural"
+    )
+    assert longest_straight_run(rugged)["over_limit"] < 0.3, "broken up passes"
+
+
+def test_flat_wall_and_floating_blocks_are_counted():
+    slab = np.zeros((30, 30, 3), dtype=bool)
+    slab[:, :, 1] = True
+    assert flat_wall(slab) > 0.9, (
+        "one flat single-block wall is the most-cited beginner mistake, and it "
+        "shows up as nearly all the mass sitting on one vertical slice"
+    )
+
+    hovering = np.zeros((9, 9, 9), dtype=bool)
+    hovering[4, 5, 4] = True
+    tells = construction_tells(hovering)
+    assert tells["floating"] == 1, "a block with nothing beneath it is counted"
+    assert tells["largest_share"] == 1.0
+
+
+def test_the_metrics_measure_type_when_read_across_types():
+    ground = np.ones((20, 20, 20), dtype=bool)
+    house = np.zeros((20, 20, 20), dtype=bool)
+    house[4:16, 0:10, 4:16] = True
+    house[4:16, 0:10, 4:16][1:-1, 1:-1, 1:-1] = False
+
+    assert silhouette(ground)["bbox_fill"] > silhouette(house)["bbox_fill"], (
+        "a captured block of ground is SUPPOSED to fill its box, so the same "
+        "number that damns a house is correct here. Every figure in this "
+        "module has to be read beside the archetype, or it measures the "
+        "archetype instead of the piece"
+    )
