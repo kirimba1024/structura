@@ -200,3 +200,57 @@ def test_the_envelope_has_no_preferred_axis():
         "not rotating at all. Isotropy is why a blur was chosen over any "
         "per-column rule, and it has to actually hold"
     )
+
+
+def test_lean_makes_the_body_hang_deeper_downhill():
+    from structura_geo.droplet import downhill
+
+    solid = np.zeros((81, 61, 81), dtype=bool)
+    ramp = np.linspace(6, 26, 81).astype(int)
+    for x in range(81):
+        solid[x, 20:20 + ramp[x], 20:61] = True
+    empty = np.zeros_like(solid)
+
+    direction = downhill(solid)
+    assert direction is not None and direction[0] < -0.8, (
+        "the surface rises with x, so it drains toward -x"
+    )
+
+    def asymmetry(lean):
+        added = droplet(solid, empty, empty, lean=lean, wobble=0.0)
+        body = solid | added
+        footprint = body.any(axis=1)
+        under = np.where(footprint, np.argmax(body, axis=1), np.nan).astype(float)
+        rows = np.indices(footprint.shape)[0].astype(float)
+        rows -= rows[footprint].mean()
+        low = under[footprint & (rows < -12)]
+        high = under[footprint & (rows > 12)]
+        return float(np.nanmean(high) - np.nanmean(low))
+
+    assert asymmetry(1.0) > asymmetry(0.0) + 0.5, (
+        "a drop that FLOWED is not a drop that sagged: a sag is symmetric and "
+        "passive, a flow runs off the high ground and hangs deeper where it "
+        "ended up. Two placements differing by flow direction read as "
+        "different histories; two differing by a noise seed read as the same "
+        "thing twice"
+    )
+
+
+def test_lean_does_not_cost_the_isotropy_that_makes_rotation_free():
+    solid = np.zeros((61, 41, 61), dtype=bool)
+    solid[18:34, 8:26, 20:44] = True
+    solid[26:31, 26:32, 28:36] = True
+    empty = np.zeros_like(solid)
+
+    straight = np.rot90(droplet(solid, empty, empty, lean=0.8, wobble=0.0), 1, axes=(0, 2))
+    turned = droplet(
+        np.rot90(solid, 1, axes=(0, 2)), np.rot90(empty, 1, axes=(0, 2)),
+        np.rot90(empty, 1, axes=(0, 2)), lean=0.8, wobble=0.0,
+    )
+    overlap = int((straight & turned).sum()) / max(int((straight | turned).sum()), 1)
+    assert overlap > 0.999, (
+        "the drainage direction is taken from the PIECE, never from the world. "
+        "A lean fixed in world coordinates would make the four rotations of a "
+        "piece look like one thing turned, which is worse variety than not "
+        "rotating at all"
+    )

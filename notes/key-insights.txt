@@ -102,10 +102,12 @@ Adding volume is always available and rarely the answer. Every defect fixed
 WHAT IS NOT DONE
 The droplet is not wired into pipeline.py; five older passes still ship.
 There is no ground truth for beauty, so every hint is a hypothesis.
-The envelope sags but does not FLOW: a sag is symmetric and passive, and the
-  brief asked for a drop that ran. That is also the answer to "our variation
-  is noise, not narrative", reached from the language and from the
-  measurements independently.
+The envelope now leans downhill as well as sagging: asymmetry rises 0.25 to
+  2.06 monotonically with the lean and costs nothing (84% to 85% of authored
+  mass). The drainage direction is taken from the piece, never the world, so
+  rotation equivariance survives exactly (IoU 1.0000 with the lean on).
+  Still modest, still unlooked-at, and it is only the first half of "flowed":
+  a real flow also thins where it ran and pools where it stopped.
 Compact footprints are assumed everywhere; linear pieces now warn rather
   than silently becoming sausages.
 Underwater is never simulated, though 61.7% of pieces contain liquid.
