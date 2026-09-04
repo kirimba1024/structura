@@ -606,6 +606,25 @@ Rotation is free variation and we get it for nothing, but only if the
 The cheapest honest variety is depth plus rotation plus palette. Everything
   else is new authoring.
 
+== TWO CLAIMS CHECKED RATHER THAN ASSERTED ==
+Isotropy holds exactly. Rotating a piece and rotating its envelope agree
+  with an intersection-over-union of 1.0000 (noise off). So "rotation is
+  free variety" is a fact about this envelope, not a hope: the four
+  rotations of a piece are four genuinely different placements rather than
+  one thing turned.
+Sinking is safe, and the numbers say why. Placed 7 or 14 blocks below grade,
+  the authored material left hanging is identical with and without an
+  envelope (739 either way) -- the world holds the piece and the droplet
+  earns nothing. Placed at grade or above it earns a great deal (2264 ->
+  1268).
+Which gives the cleanest statement of what the envelope is for: it is
+  insurance against the ground not being there. Worth nothing when the
+  destination supports the piece, worth half the defect when it does not,
+  and never harmful either way.
+That also makes sink depth the safest variant dial of the four. It cannot
+  break a placement, it hides whichever face is worst, and its cost is
+  already paid for by the envelope the piece carries anyway.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a

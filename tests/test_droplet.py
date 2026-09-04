@@ -173,3 +173,26 @@ def test_budget_turns_cost_from_an_outcome_into_a_promise():
         "sample, and no cheap property predicted which -- rim, mass, "
         "footprint fill and thickness all correlate at |r| <= 0.21"
     )
+
+
+def test_the_envelope_has_no_preferred_axis():
+    solid = np.zeros((61, 41, 61), dtype=bool)
+    solid[18:34, 14:27, 20:44] = True
+    solid[26:31, 27:33, 28:36] = True
+    empty = np.zeros_like(solid)
+
+    straight = np.rot90(droplet(solid, empty, empty, wobble=0.0), 1, axes=(0, 2))
+    turned = droplet(
+        np.rot90(solid, 1, axes=(0, 2)), np.rot90(empty, 1, axes=(0, 2)),
+        np.rot90(empty, 1, axes=(0, 2)), wobble=0.0,
+    )
+
+    overlap = int((straight & turned).sum()) / max(int((straight | turned).sum()), 1)
+    assert overlap > 0.999, (
+        f"rotating the piece and rotating its envelope agreed only {overlap:.3f} "
+        "of the time. A capture box is axis-aligned and so is every artefact it "
+        "leaves, so an envelope with a preferred axis makes the four rotations "
+        "of a piece look like one thing turned -- which is worse variety than "
+        "not rotating at all. Isotropy is why a blur was chosen over any "
+        "per-column rule, and it has to actually hold"
+    )
