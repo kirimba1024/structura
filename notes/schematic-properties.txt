@@ -249,6 +249,31 @@ A build "without a base" is common: the author copied only the building and
   no ground at all, so there is nothing to grow a droplet from except the
   building itself.
 
+== WHAT CRITICAL RE-TESTING OVERTURNED ==
+The first droplet result was measured, true, and misleading. Plate fraction
+  really did fall 0.976 -> 0.317, but the droplet under the old footprint was
+  3 blocks thick, the underside varied 2 blocks from centre to rim, and
+  exactly ONE column was added outside the original footprint. It was a bumpy
+  skin ending in a vertical wall up to 36 blocks tall.
+Cause: normalising the field by its own peak. On a massive hill the peak is
+  huge so the isosurface hugs the mass; on a cottage the same threshold
+  reaches far out. Normalising against a fully solid neighbourhood instead
+  makes the threshold mean one thing everywhere.
+After the fix: 391 new columns instead of 1, rim thickness median 8 instead
+  of 13 (max 27 instead of 36), and the added/authored ratio across an 18x
+  mass difference is 40% vs 35% where it used to be 137% vs 9%.
+Still true and not fixed by any local operator: the underside of a wide
+  piece stays nearly flat (depth 22.0 -> 24.6 from centre to rim). A teardrop
+  under a plate 100 blocks across needs depth of the order of its radius.
+  That is a global shape decision, not a smoothing, and it has to be asked
+  for explicitly.
+The droplet has a natural minimum size: at sigma 3 a 5-cube of solid reaches
+  a field maximum of 0.147, a 9-cube 0.498, a 13-cube 0.768. Below roughly a
+  9-cube of mass nothing is added at any sane threshold -- which is the right
+  behaviour, since a statue should not sprout an island.
+Lesson worth keeping: a metric that improves is not a result. Check the
+  thickness, the profile and the rim of what was actually added.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a

@@ -24,16 +24,16 @@ def test_ground_lid_is_geometry_not_block_names():
 
 
 def test_droplet_never_touches_or_buries_anything():
-    solid = np.zeros((25, 25, 25), dtype=bool)
-    solid[10:15, 5:9, 10:15] = True
+    solid = np.zeros((41, 41, 41), dtype=bool)
+    solid[14:27, 8:21, 14:27] = True
     reserved = np.zeros_like(solid)
-    reserved[10:15, 9:12, 10:15] = True
+    reserved[16:25, 21:24, 16:25] = True
 
-    added = droplet(solid, reserved, reserved)
+    added = droplet(solid, reserved, reserved, threshold=0.30)
 
     assert not (added & solid).any(), "never overwrites the author's blocks"
     assert not (added & reserved).any(), "never fills reserved air"
-    rows = np.arange(25)[None, :, None]
+    rows = np.arange(41)[None, :, None]
     lid = ground_lid(solid, reserved)[:, None, :]
     assert not (added & (rows > lid)).any(), (
         "nothing may sit above the authored ground -- that is where every "
@@ -42,18 +42,19 @@ def test_droplet_never_touches_or_buries_anything():
 
 
 def test_droplet_hangs_rather_than_coats():
-    solid = np.zeros((31, 31, 31), dtype=bool)
-    solid[13:18, 14:17, 13:18] = True
+    solid = np.zeros((41, 41, 41), dtype=bool)
+    solid[14:27, 14:27, 14:27] = True
     empty = np.zeros_like(solid)
 
-    hanging = droplet(solid, empty, empty, sag=5.0)
-    coating = droplet(solid, empty, empty, sag=1e-6)
+    hanging = droplet(solid, empty, empty, sag=5.0, threshold=0.30)
+    coating = droplet(solid, empty, empty, sag=1e-6, threshold=0.30)
 
     def split(mask):
-        return int(mask[:, :14, :].sum()), int(mask[:, 17:, :].sum())
+        return int(mask[:, :14, :].sum()), int(mask[:, 27:, :].sum())
 
     below_h, above_h = split(hanging)
     below_c, above_c = split(coating)
+    assert below_h > 0, "the fixture must actually produce a droplet"
     assert below_h / max(above_h, 1) > below_c / max(above_c, 1), (
         "gravity is the whole difference between a droplet and a shrink-wrap: "
         "with sag the field accumulates under mass, without it the blur is "
@@ -62,12 +63,12 @@ def test_droplet_hangs_rather_than_coats():
 
 
 def test_droplet_merges_separate_bodies():
-    solid = np.zeros((41, 21, 21), dtype=bool)
-    solid[12:16, 8:12, 8:12] = True
-    solid[25:29, 8:12, 8:12] = True
+    solid = np.zeros((61, 31, 31), dtype=bool)
+    solid[14:27, 9:22, 9:22] = True
+    solid[34:47, 9:22, 9:22] = True
     empty = np.zeros_like(solid)
 
-    added = droplet(solid, empty, empty, sigma=5.0, threshold=0.25)
+    added = droplet(solid, empty, empty, sigma=4.0, threshold=0.20, wobble=0.0)
 
     from scipy import ndimage
     _, count = ndimage.label(solid | added)
