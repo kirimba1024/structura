@@ -1142,9 +1142,18 @@ Our variation is noise, not narrative. Wobble makes two placements
   statistically different and equally forgettable -- textbook procedural
   oatmeal. Variation that reads as history (a slump on one side, a scar, an
   outcrop) would be worth more than more noise.
-We have no measure of the sticker look, which is the defect a player sees
-  first and from furthest away. The placement report measures support and
-  plates; neither catches "this is sitting on top of the world".
+The sticker look now has a measure: the lip, mean surface height just
+  inside the piece's footprint minus just outside it. On a captured mountain
+  resting on flat ground the droplet halves it, 20.7 to 9.2, and on a slope
+  21.3 to 14.6. On a small house it does not move (6.6 either way), because
+  there the lip is the house's own walls standing over its lawn -- legitimate
+  architecture, not a capture artefact. Measure the join, not the piece.
+  A first version took the median step ALONG the outline and read 0.00
+  everywhere, because most of that ring sits over flat terrain and the
+  median drowned the one crossing that mattered. Compare across the
+  boundary, never along it.
+  The lip is only meaningful for a piece meant to rest: a floating island
+  stands proud by definition and scores worse the higher it hovers.
 We treat every piece as equally deserving of the same envelope, when the
   archive says 23% wants nothing done and 28% wants something small. The
   budget knob exists; nothing is choosing its value per piece yet.

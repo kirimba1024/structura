@@ -86,3 +86,32 @@ def test_cave_scoring_looks_below_the_ceiling():
         "read exactly 1.000 for every piece and every offset"
     )
     assert seeing < blind, "looking below the roof measures the piece instead"
+
+
+def test_the_sticker_lip_is_measured_across_the_boundary_not_along_it():
+    from structura_geo.placement_report import sticker_step
+
+    world = np.zeros((60, 40, 60), dtype=bool)
+    world[:, 0:20, :] = True
+    piece = np.zeros((16, 8, 16), dtype=bool)
+    piece[:, 0:8, :] = True
+
+    proud = place(world, piece, np.zeros_like(piece), (22, 20, 22))
+    sunk = place(world, piece, np.zeros_like(piece), (22, 13, 22))
+
+    lip_proud = sticker_step(proud, (22, 20, 22), piece.shape, piece.any(axis=1))
+    lip_sunk = sticker_step(sunk, (22, 13, 22), piece.shape, piece.any(axis=1))
+
+    assert lip_proud > 6, (
+        "a slab set on top of flat ground stands proud by its own height, and "
+        "that lip all the way round is exactly what the eye reads as an "
+        "object placed on a surface rather than part of it"
+    )
+    assert lip_sunk < lip_proud - 3, "sinking the same piece reduces the lip"
+
+    from structura_geo.placement_report import score
+    assert score(proud, (22, 20, 22), piece.shape)[1] > 0, (
+        "the lip is a different defect from the plate and from support: a "
+        "piece can be perfectly supported, perfectly smooth, and still read "
+        "as a sticker"
+    )
