@@ -1028,6 +1028,28 @@ The practical rule that falls out: budget by archetype, not by size. A
   terrain-ish piece gets 0.4 and stops improving after; a bare build gets
   something small and should not be pushed.
 
+== WHAT THE ARCHIVE ACTUALLY SCORES
+Run across all 235 pieces, the computable part of the ugliness list raises
+  at least one flag on 39% and nothing at all on 61%. A filter that flagged
+  the majority would be measuring itself rather than the archive.
+Debris, over 40 tiny disconnected components: 18.7%. The single most common
+  defect, and the most obviously fixable -- it is capture litter, not design.
+Monotone palette, one block over 80% of the build: 8.9%.
+Box-like, filling its bounding box with almost no roofline: 7.7%. The
+  single-cuboid mistake, present in about one piece in thirteen.
+Orphan canopy, leaves the selection cut away from their logs: 5.1%. Ours to
+  detect and ours to fix; the author never made that mistake.
+Flat wall, too much mass on one vertical slice: 3.8%.
+Confetti palette, many blocks with none dominant: 3.0%.
+Scattered, most of the mass off the main body: 0.4%. One piece.
+Distributions worth keeping: bounding-box fill p10 0.10 / median 0.28 / p90
+  0.68; top levels 2.4 / 14 / 42; palette dominance 0.20 / 0.40 / 0.79;
+  distinct blocks 12 / 29 / 75; floating share 0.02 / 0.16 / 0.36.
+A threshold has to come from the distribution it will be applied to. The
+  flat-wall limit was first guessed at 0.25 and flagged NOTHING, because the
+  metric never exceeds 0.20 anywhere in the archive; 0.15 selects roughly the
+  worst twentieth, which is what a prefilter is for.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a

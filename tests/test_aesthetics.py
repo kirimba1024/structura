@@ -69,3 +69,34 @@ def test_the_metrics_measure_type_when_read_across_types():
         "module has to be read beside the archetype, or it measures the "
         "archetype instead of the piece"
     )
+
+
+def test_flags_are_calibrated_against_the_archive_not_guessed():
+    from structura_core.aesthetics import FLAT_WALL_LIMIT, flags
+
+    assert FLAT_WALL_LIMIT < 0.20, (
+        "the largest coplanar vertical patch never exceeds 0.20 across the "
+        "235-piece archive, so a threshold above that flags nothing. The "
+        "first guess was 0.25 and raised zero pieces; a threshold has to be "
+        "set from the distribution it will be applied to"
+    )
+
+    box = dict(
+        silhouette=dict(bbox_fill=0.9, top_levels=2, aspect=1.0),
+        flat_wall=0.02, palette=dict(dominance=0.4, distinct=20),
+        construction=dict(debris_components=0, largest_share=1.0),
+        capture=dict(orphan_canopy=False),
+    )
+    assert any("box-like" in flag for flag in flags(box))
+
+    good = dict(
+        silhouette=dict(bbox_fill=0.3, top_levels=18, aspect=1.2),
+        flat_wall=0.05, palette=dict(dominance=0.4, distinct=25),
+        construction=dict(debris_components=0, largest_share=1.0),
+        capture=dict(orphan_canopy=False),
+    )
+    assert flags(good) == [], (
+        "a well-massed piece with a balanced palette must raise nothing -- "
+        "61% of the real archive raises nothing, and a filter that flags the "
+        "majority is measuring itself"
+    )
