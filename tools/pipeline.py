@@ -110,6 +110,25 @@ def house_deploy_and_render_flush(
     )
 
 
+# The envelope built by structura_geo.droplet: one blurred field instead of
+# the radius profile, the plinth collar, the cut talus, the repose apron and
+# the repose keel. Those five each carried their own idea of where the
+# surface was, and every defect the renders kept showing sat on a seam
+# between two of them; a single target blurred once has no seams to have.
+#
+# Used by the terrain, sky and cave variants. Underwater keeps the five
+# passes: its shape is fitted to a glass dome rather than free, so a droplet
+# is not the question there.
+#
+# Flip this to False to go back to the five passes everywhere -- they are
+# still there and still tested, and TERRAIN_POD_COMMON is what they use.
+USE_DROPLET = True
+
+DROPLET_COMMON = (
+    "--droplet", "--droplet-spread", 0.8,
+    "--geoid-amount", 10, "--geoid-cell", 10,
+)
+
 TERRAIN_POD_COMMON = (
     "--top-radius", 2, "--bulge", 4, "--curve-amount", 11, "--curve-angle", 25,
     "--curve-twist", 65, "--rounding", 4.0, "--roundness", 0.2, "--smoothing", 2.2,
@@ -138,7 +157,9 @@ def house_variant_terrain(
     run(
         "structura_geo.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
-        "--max-depth", max_depth, *TERRAIN_POD_COMMON, "--summary-json", summary_json,
+        "--max-depth", max_depth,
+        *(DROPLET_COMMON if USE_DROPLET else TERRAIN_POD_COMMON),
+        "--summary-json", summary_json,
     )
     summary = json.loads(summary_json.read_text())
     start_height = summary["start_height"]
@@ -168,7 +189,7 @@ def house_variant_sky(
     run(
         "structura_geo.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
-        "--max-depth", max_depth, *TERRAIN_POD_COMMON,
+        "--max-depth", max_depth, *(DROPLET_COMMON if USE_DROPLET else TERRAIN_POD_COMMON),
         "--vine-density", 0.12, "--vine-length", 4,
     )
     publish_structure(variant, final_nbt)
@@ -228,7 +249,7 @@ def house_variant_cave(
     run(
         "structura_geo.terrain_pod", enveloped, final_nbt,
         "--envelope-masks", envelope_masks, "--masks", pod_masks,
-        "--max-depth", max_depth, "--soil-depth", 0, *TERRAIN_POD_COMMON,
+        "--max-depth", max_depth, "--soil-depth", 0, *(DROPLET_COMMON if USE_DROPLET else TERRAIN_POD_COMMON),
         "--grass", "minecraft:stone",
     )
     publish_structure(variant, final_nbt)
