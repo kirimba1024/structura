@@ -65,3 +65,22 @@ def test_the_ground_axis_ramps_because_its_distribution_has_no_gap():
         "smooth decay with 25% of the archive within 0.05 of any line drawn "
         "there, so a threshold would flip a quarter of everything on a nudge"
     )
+
+
+def test_a_linear_piece_is_flagged_as_outside_validated_territory():
+    from structura_geo.treatment import footprint_elongation, outside_validated_shape
+
+    bridge = np.zeros((80, 10, 8), dtype=bool)
+    bridge[:, 0:4, 2:6] = True
+    cottage = np.zeros((24, 10, 24), dtype=bool)
+    cottage[4:20, 0:8, 4:20] = True
+
+    assert footprint_elongation(bridge) > 2.5 > footprint_elongation(cottage)
+    assert outside_validated_shape(bridge), (
+        "the envelope has only ever been validated on compact footprints -- "
+        "PCA elongation runs a median of 1.09 and a maximum of 2.13 across "
+        "this archive, and nothing linear exists in it. A blob around a "
+        "bridge is a sausage, and the honest response to an unmeasurable "
+        "case is to say so rather than to guess or to refuse"
+    )
+    assert not outside_validated_shape(cottage)
