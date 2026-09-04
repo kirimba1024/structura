@@ -466,6 +466,23 @@ The cave rows report a plate of 1.000 throughout for both pieces. That is
   of the piece: underground the metric needs a window that excludes the
   surrounding stone, and until it has one the cave rows say nothing.
 
+== AURA AND DROPLET: TWO RULES, ONE PLANE ==
+The aura exists so a buried piece can be looked at: underground it carves a
+  pocket around the build instead of leaving it entombed in rock. Below the
+  ground line only the envelope protects.
+Measured on a real cave variant: aura and cavern_aura occupy y 15..30 with
+  base_y 15, the droplet is 100% below base_y, and the overlap between them
+  is exactly zero.
+The two rules were written for different reasons -- "aura only above the
+  presumed ground" and "the droplet never rises above the authored ground
+  surface" -- and they partition space along the same plane. When two
+  independently derived rules agree that exactly, the plane is probably real.
+The droplet also retires the reason to doubt the decision. Protection below
+  the ground line guarded against the destination's terrain pressing into
+  the build; a piece that carries its own soil leaves nothing to press.
+Underground with both, the intended picture falls out: the build standing on
+  its own mound inside a cavern, which is what the aura was for.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a

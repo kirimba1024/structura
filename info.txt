@@ -1886,6 +1886,24 @@ the plate fraction 0.976 -> 0.317 and was a 3-block bumpy skin with a
 island look like a failure, because its own underside is unsupported by
 definition.
 
+The aura and the droplet partition space exactly, and neither knows about
+the other. The aura exists so a buried piece is contemplated rather than
+entombed: underground it carves a viewing pocket around the build. It was
+deliberately kept above the presumed ground line, with only the envelope
+protecting below, and the author of that decision was unsure it was right.
+Measured on NiceVillageTrain's cave variant: aura and cavern_aura occupy
+y 15..30 with base_y 15; the droplet is 100% below base_y (12419 of 12419
+cells); the overlap is exactly ZERO.
+
+That is not luck. The aura's rule is "above the presumed ground" and the
+droplet's lid is "never above the authored ground surface" -- two rules
+derived independently, on different grounds, that meet at the same plane.
+And the droplet makes the original decision more right than it was:
+protection below the ground line was there in case the destination's
+terrain pressed into the build, and a piece that brings its own soil has
+nothing left to press against it. Underground the result is the intended
+one -- the build standing on its own mound inside a cavern.
+
 Still open: the cave rows of the placement report say nothing, because the
 cave's own rock ceiling fills the measurement window.
 
