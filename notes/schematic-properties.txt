@@ -483,6 +483,64 @@ The droplet also retires the reason to doubt the decision. Protection below
 Underground with both, the intended picture falls out: the build standing on
   its own mound inside a cavern, which is what the aura was for.
 
+== HIGH-LEVEL PATTERNS, THE ONES WORTH ARGUING FROM ==
+Vanilla generates structures AFTER the terrain and then makes the terrain
+  give way. We do the opposite: the piece carries its own ground. That is
+  the whole reason a piece of ours can hang in the air, and the whole reason
+  it costs more.
+Vanilla's own catalogue is a spectrum, not a category: village and mansion
+  sit on the surface, desert temple and igloo are half sunk with a room
+  below, shipwreck and ruined portal are partly buried at odd angles, ocean
+  monument sits on the seabed, stronghold is entirely underground.
+The best-looking ones in that list are the partly buried ones. A shipwreck
+  reads as real precisely because the sand has taken half of it. Perfect
+  seating reads as placed; imperfect seating reads as history.
+So partial burial is a free source of realism, and the droplet is what makes
+  it available: a piece that carries its own ground can be sunk to any depth
+  without leaving a hole, so depth becomes a dial we can randomise instead
+  of a constraint we must satisfy.
+The buried part also costs nothing to look at and hides the worst faces. If
+  a piece has one bad side, sinking it is cheaper than fixing it.
+The eye reads in a fixed order: silhouette against the sky first, the line
+  where our ground meets theirs second, surface texture last. Effort should
+  be spent in that order, and most of this project has historically been
+  spent in the reverse one.
+Nature is not free of flat and straight -- strata, cliffs and crystals are
+  full of them. What nature has none of is LONG straight edges aligned to
+  the compass. That is the real signature of a capture box, and it is why
+  isotropy matters more than smoothness.
+Repetition is what betrays a generated world, not any single piece. A pack
+  is seen dozens of times, so variation between placements of the same piece
+  is worth more than perfection of one placement.
+Player builds are often symmetric; terrain never is. Any ground we add must
+  not inherit the build's symmetry, or the result reads as architecture
+  wearing a wig.
+A structure is a promise about its surroundings. A castle implies a road, a
+  farm implies flat land, a harbour implies water. We cannot deliver the
+  surroundings, so pieces whose promise is local are the ones that will look
+  right; pieces that imply a landscape will always look stranded.
+Cost scales with how generously the author selected. A tightly trimmed build
+  needs almost nothing; a generous selection full of captured hillside needs
+  a skirt proportional to how thick that hillside was cut. Selection
+  generosity is therefore a good predictor of a piece's difficulty, and it
+  is measurable before any work is done.
+The hardest cases are not the biggest. A huge captured mountain is easy to
+  make plausible because it is already landscape; a small build with no
+  ground at all is hard, because there is nothing to grow from and anything
+  grown looks like a mound with a house buried in it.
+Anything that must be true in every placement has to be a property of the
+  piece, not of the algorithm that placed it. That is the difference between
+  a rule and a hope.
+Two independently derived rules that agree on a boundary are evidence the
+  boundary is real. The aura's "above the presumed ground" and the droplet's
+  "never above the authored surface" met on the same plane with zero
+  overlap, and that agreement is worth more than either argument alone.
+When a metric and a render disagree, the render is right and the metric is
+  incomplete. Every wrong turn this session was a metric improving while the
+  thing got worse.
+Adding volume is always available and rarely the answer. Every defect fixed
+  this session was fixed by changing WHAT was added, not by adding more.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
