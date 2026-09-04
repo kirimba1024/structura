@@ -1749,6 +1749,60 @@ touch. If that ever needs to change it is a new opt-in knob with a block
 budget, not a default.
 
 
+WHAT THE USER ASKED FOR, IN THEIR OWN TERMS (2026-09-04)
+
+Recorded because every algorithm decision below has to answer to this, and
+because paraphrasing it into engineering language has already lost it once.
+
+The goal shape is a droplet. "Лучший летающий остров - как капля которая
+будто бы жидкая и стекла и обрела такую форму." Landscape is to be thought
+of as a fluid: "ландшафт это некая жижа которая течет в реальном мире как
+геология, это просто тугие очень прочные жидкости". The job is to coat the
+whole thing as if the ground were liquid and then freeze the drop that
+flowed and hung a little. Random deformations on it are wanted, "напоминающими
+колебания поверхности как если бы каплю тряхнуло".
+
+Nothing sharp survives anywhere: "все углы отвесы обрывки куски грубые
+отрывы обрывы откосы острие лезвия шероховатости обволакивать". Explicitly:
+"никаких резких обрывов не должно быть нигде". Named failure modes from the
+renders, in the user's words: a pyramid of one-block steps in long lines
+("совершенно не выглядит как ландшафт"); areas shot through with holes
+"как будто лазером через дуршлак прострелили", trypophobic, "угловато не
+сглажено шероховато испещрено и зубчато"; and places that do not join up,
+"как будто разные алгоритмы столкнулись друг с другом а не единой формулой".
+
+One algorithm, one pass. "Должен быть какой то единый алгоритм который
+разом все это за пробег делает без дотюнинга или пост костылей." No
+crutches: "Никаких костылей нельзя!" Not per-structure tuning, not a
+bicycle, but not an elephant either: "я мастерю что то универсальное не
+велосипедное ну или хотя бы теоретически подкованное... важно чтобы оно не
+стало слоново громоздким."
+
+The author's work is untouchable. The typical piece is a build made in a
+live world and then cut out with some ground around it, so the box holds
+terrain sliced on four sides plus bottom, with a height map per column and
+whatever the author wanted sticking out of it. "Все это нужно и должно
+остаться нетронутым, да и сам ландшафт не должен никак измениться, и сверху
+над ним ничего сыпать нельзя." What may be added is the envelope around
+that lump.
+
+Placement has to work everywhere, and this is the actual requirement the
+shape exists for. Underground, inside a cave or cavity: if there is no base
+under the house there will be either a hole or an angular pocket, and the
+droplet is what makes it read as smooth instead. A floating island high up.
+A floating island hovering low, or just touching the ground with the tip of
+its underside. A piece grazing a slope, a gorge, a mountain, or another
+structure. Under water -- the dome handles the water, "но с куполом все
+просто, а вот геология этого дела самое тяжелое". The user picks materials
+per biome themselves; the shape is the hard part and the part being asked
+for.
+
+Also asked for, and why notes/schematic-properties.txt exists: work out
+what schematics are actually like, hundreds of properties, one line one
+idea, regularities AND exceptions, possibly split into types with a method
+per type. Web research encouraged. Think critically and doubt things.
+
+
 WORKING RULES
 
 Prefer mature libraries over custom geometry. Keep reusable logic in one of the
