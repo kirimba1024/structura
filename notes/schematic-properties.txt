@@ -274,6 +274,25 @@ The droplet has a natural minimum size: at sigma 3 a 5-cube of solid reaches
 Lesson worth keeping: a metric that improves is not a result. Check the
   thickness, the profile and the rim of what was actually added.
 
+== GLOBAL DEPTH: THE CONE INSIDE THE FIELD ==
+Blur cannot supply depth, but a distance transform of the footprint knows
+  exactly the radius that depth has to scale with -- one EDT gives what no
+  amount of smoothing can.
+The cone is a TARGET, not output: union it with the authored solid and blur
+  the union once. Its straightness never reaches the surface, and there is no
+  seam between "shape" and "smoothing" because there is only one threshold.
+Measured centre-to-rim drop on MountianCastle: hang 0.0 gives 2.4 blocks
+  (flat), 0.4 gives 8.3, 0.8 gives 14.2, and the rim stays 9-10 thick
+  throughout.
+Tuned against the objective rather than by eye: hang 0.35 / sigma 3 /
+  threshold 0.25 gives plate fraction 0.140 and 0.6% cliff pairs for 51%
+  added mass, on a 6-piece random sample.
+More blur is not a substitute for depth: at sigma 5 the plate fraction
+  returns to 0.340, because blurring pulls the isosurface toward the mass and
+  erases the cone that supplies the depth.
+Cost is the honest downside: median 51% of authored mass, spread 32-174%.
+  A droplet is a lot of soil.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
