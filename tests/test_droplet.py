@@ -155,3 +155,21 @@ def test_spread_thins_the_rim_that_blur_cannot():
         "cannot thin what the author cut thick; only running out sideways can, "
         "which is the other half of what a viscous drop does"
     )
+
+
+def test_budget_turns_cost_from_an_outcome_into_a_promise():
+    from structura_geo.droplet import droplet_for_budget
+
+    solid = _cube(101, 31)
+    empty = np.zeros_like(solid)
+
+    lean = droplet_for_budget(solid, empty, empty, budget=0.3, wobble=0.0)
+    rich = droplet_for_budget(solid, empty, empty, budget=1.0, wobble=0.0)
+
+    assert lean.sum() < rich.sum(), "a bigger budget buys a bigger droplet"
+    assert 0.15 < lean.sum() / solid.sum() < 0.55, (
+        "asking for 0.3 must land near 0.3. A fixed isolevel cannot: the same "
+        "settings measured 71% to 286% of authored mass across a random "
+        "sample, and no cheap property predicted which -- rim, mass, "
+        "footprint fill and thickness all correlate at |r| <= 0.21"
+    )

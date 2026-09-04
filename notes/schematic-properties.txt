@@ -541,6 +541,71 @@ When a metric and a render disagree, the render is right and the metric is
 Adding volume is always available and rarely the answer. Every defect fixed
   this session was fixed by changing WHAT was added, not by adding more.
 
+== VARIANTS: WHAT ONE ORIGINAL CAN HONESTLY BECOME ==
+A variant is a claim about where the piece is, and the shape has to make
+  that claim credible. Materials are the easy half; the geometry is what
+  gives a variant away.
+Surface. The default. Needs a thin rim so the world's ground can meet it at
+  any height, and needs nothing below.
+Half sunk. Free realism and the most under-used option: sink the piece a
+  random depth and the destination swallows its worst face. This is what
+  makes vanilla shipwrecks and ruined portals read as history rather than as
+  placement. Only possible because the piece carries its own ground -- a
+  bare build sunk halfway just loses its lower floor.
+Floating high. The strictest case, seen from every angle including beneath,
+  so a keel is mandatory and the underside is the silhouette.
+Floating low / tip touching. The prettiest, and it demands the underside
+  come to a narrow organic point: a plate lands like a table.
+Cave. The build must be contemplable, so the pocket around it matters more
+  than the soil. Works for pieces whose interest is on the outside; a piece
+  whose interest is its interior gains nothing from being in a cave.
+Underwater. Everything not solid becomes water, so the envelope must have no
+  sealed pockets or they read as trapped bubbles. Roofs and overhangs are
+  where those pockets appear.
+Buried entirely. Only the interior shows, which makes it the cheapest
+  variant of all and the right home for pieces with a strong inside and a
+  weak outside.
+Cliff-embedded. The piece is cut into a vertical face and only one side is
+  seen. A one-good-side piece belongs here, and this is the variant that
+  makes an otherwise unusable capture usable.
+
+== WHICH ORIGINALS SUPPORT WHICH VARIANTS ==
+A piece with a strong roof and a weak underside wants burial or a cliff, not
+  floating.
+A piece with a strong underside -- an island, a rock -- wants floating, and
+  is wasted on flat ground where the underside never shows.
+A piece with a large flat footprint resists floating: a wide plate needs
+  depth of the order of its radius before it stops looking like a raft.
+A piece with interior air and a roof is a candidate for a cave, because its
+  outside is what the pocket will frame.
+A piece that is mostly interior wants full burial; a pocket around it just
+  advertises that the outside was never designed.
+A tall narrow piece is the easiest to place anywhere, because its footprint
+  is small and any terrain accepts a small footprint.
+A piece with liquid in it constrains its own variants: a pond cannot go
+  underwater without becoming invisible, and cannot float without draining
+  in the reader's imagination.
+A piece with trees constrains the biome more than the architecture does --
+  the canopy is the first thing that looks wrong in the wrong climate, and it
+  is also the easiest thing to swap.
+Symmetry is a variant hint: a strongly symmetric piece reads as built and
+  wants a built context, while an asymmetric one passes as landscape.
+
+== VARIANTS THAT ARE SHAPE WORK, NOT MATERIAL WORK ==
+Adding a snow layer or swapping wood species is a palette pass and can be
+  done to almost anything. It changes nothing about whether the piece sits
+  correctly.
+Sinking depth, keel depth, skirt width and pocket size are the real variant
+  dials, and all four are properties of the envelope rather than of the
+  build.
+The same original with three different sink depths is three genuinely
+  different placements to a player, and costs one authored piece.
+Rotation is free variation and we get it for nothing, but only if the
+  envelope is isotropic -- an envelope with a preferred axis makes the four
+  rotations look like the same thing turned, which is worse than one.
+The cheapest honest variety is depth plus rotation plus palette. Everything
+  else is new authoring.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
