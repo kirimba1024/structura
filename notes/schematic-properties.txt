@@ -1302,6 +1302,52 @@ NOT FOR US -- anything that needs the destination. Beardifier, terrain
   blending at generation time, context-aware placement. All are good and all
   assume the world is there to blend with, which forfeits the floating case.
 
+== RE-READING THE BRIEF: WHERE THE WORDS AND I MAY HAVE DIVERGED
+The brief arrived in fast, typo-tolerant Russian, and one shade of meaning
+was taken too narrowly. Worth re-reading rather than assuming.
+
+"Kaplya" -- drop. Taken as a hanging pendant drop, which gave sag, and that
+  part is right: the phrase was "flowed and hung a little". But the fuller
+  phrase was "freeze the drop that HAS FLOWED", and flowing is not sagging.
+  A sag is symmetric and passive; a flow has a direction, leaves runnels
+  behind it, and pools where it stops. Our envelope sags evenly in every
+  direction, which is a drop at rest rather than a drop that ran. That is
+  probably the same gap as "our variation is noise, not narrative", arrived
+  at from the language instead of from the measurements.
+"Otkos" -- read as a cut slope, an embankment face, which is what it means
+  in construction and is exactly what the capture leaves. Correct.
+"Zhizha" -- slurry, goo. Used for geology as a fluid, and the phrase "very
+  stiff, very strong liquids" is a better description of the material model
+  than anything I wrote: strong enough to hold a cliff, weak enough to have
+  flowed into place.
+"Durshlag", "trypophobic holes" -- the laser-through-a-colander look. Read as
+  scattered holes and whiskers, which is what it was.
+"Pod" is genuinely ambiguous in Russian, being both the project's noun for
+  the terrain mound and the preposition "under". Context resolved it every
+  time here, but it is a real trap in a shared vocabulary.
+"Grunt" was used for two different things: the terrain the AUTHOR captured
+  and the material WE add. Keeping those apart matters, because every rule
+  in this project depends on which one is meant.
+Lesson worth keeping: when a brief is a metaphor, the verb carries as much
+  as the noun. "A drop" gave the shape; "that flowed" gave a property we
+  have not implemented.
+
+== WHAT "FLOWED" WOULD ACTUALLY MEAN
+The envelope currently sags isotropically: every column hangs by the same
+  rule and the result is symmetric about the mass.
+A flow is directional. It comes off high ground, runs, thins where it ran
+  fast, and pools where it stopped -- so the same piece should be thicker on
+  one side than the other, with the thick side related to the shape above.
+That is one operator away: bias the sag kernel along a per-piece direction,
+  or let the hanging cone's depth follow a downhill field instead of pure
+  distance-to-rim.
+It also answers the oatmeal problem for free. Two placements differing by
+  flow DIRECTION read as different histories; two placements differing by
+  noise seed read as the same thing twice.
+And it is cheap to test against the objective we already have: a flow should
+  raise the spread of thickness across the piece without raising the cliff
+  count.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
