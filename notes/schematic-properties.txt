@@ -1,1364 +1,614 @@
-SCHEMATIC PROPERTIES -- what player-made structures actually look like
-One line, one idea. Numbers are from a scan of all 235 canonical NBTs
-(tools: the scan script is reproducible from this repo's own primitives).
-Exceptions are listed as deliberately as the rules: the algorithm has to
-survive them, and the odd ones are where a shape method breaks.
-
-== THE CAPTURE BOX ==
-A schematic is a cuboid selection cut out of a live world; the box is the only
-  thing guaranteed to be a plane.
-The bottom face is cut flat in 85% of pieces (median solidity 0.997) -- the
-  single most common artificial surface in the whole archive.
-The top face is solid in only 19% -- authors leave headroom above the build.
-Each of the four side walls is >15% solid in ~51% of pieces (median 0.155).
-Number of box faces the material touches: 0 faces 22 pieces, 1 face 71, 2-4
-  faces 50, 5 faces 61, all 6 faces 31.
-"1 cut face" (71 pieces, the mode) is almost always just the flat bottom.
-So the typical piece is a slab of ground sliced flat underneath, sometimes
-  sliced on the sides too, and open to the sky.
-The XZ footprint fills the whole box in the median piece (fp_fill median 1.00,
-  p25 0.97) -- terrain runs wall to wall.
-Material reaches y=0 in every column in 177 of 235 pieces (grounded_frac
-  median 1.00).
-Exception: 22 pieces touch no face at all -- free-floating objects with air all
-  around, where there is no cut to repair.
-Exception: fp_fill as low as 0.28 -- a compact object rattling around in an
-  oversized selection.
-The selection is axis-aligned, so every capture artefact is axis-aligned;
-  anything axis-aligned in the output reads as machine-made instantly.
-
-== MASS AND TOPOLOGY ==
-Density (solid / bbox volume) median 0.27, p25 0.16, p75 0.43 -- most of the
-  box is air.
-One dominant body is the norm: the largest connected component is >=90% of the
-  mass in 94% of pieces.
-Exception: 14 pieces where the largest component is under 90%, worst 0.13 --
-  a shape method must not assume a single blob.
-Component counts are noisy (median 2, p75 29.5, max 5946): most extra
-  components are single decorative blocks, leaves, torches, snow.
-Therefore component COUNT is a bad signal and component MASS FRACTION is a
-  good one.
-Overhangs are the rule, not the exception: 233 of 235 pieces have columns whose
-  material is vertically discontinuous (median 60% of columns).
-So the interior is genuinely 3D; only the OUTER envelope is safely 2.5D.
-Height span of the top surface: median 21 blocks, p75 33, max 249.
-Top-surface roughness (mean |dH| between neighbouring columns) median 0.80,
-  p95 median 3, max 49 -- most surfaces are gentle, a few are sheer.
-
-== GROUND VS BUILD ==
-Ground markers (grass/path/sand/...) cover a median 32% of the footprint.
-52 pieces have no ground marker anywhere -- any rule keyed on them fails
-  silently on 22% of the archive.
-Block names cannot separate geology from masonry: cobblestone, sandstone,
-  terracotta, obsidian and the ices all occur in both roles.
-Geometry can, partly: material with enclosed air beneath it is a building; a
-  hillside has no rooms under it.
-The geometric test also fails, honestly: a solid tower has no rooms either.
-Practical consequence: never let "is this ground" gate anything destructive;
-  only let it gate where new material may GROW FROM.
-The author's own cliffs are landscape, not defects -- a piece cut from a
-  mountainside is supposed to have them.
-Grass sits on the outermost skin only; one block of soil placed over it is
-  visible and unrecoverable.
-A cellar, a well or a mineshaft means authored material exists far below the
-  visible grade in a few columns only.
-
-== WHAT THE AUTHOR MEANT ==
-The author selected a box around something they built; everything inside is
-  intentional, including the terrain they chose to include.
-They did not intend the cut faces -- those are an artefact of the tool, not a
-  design decision.
-Nothing above the visible ground surface may ever be added: that is where all
-  the author's work lives.
-Below the ground surface is unseen, and is where a shape method has room to
-  work.
-Outside the footprint is empty and is where the envelope can be built freely.
-The piece must read correctly at any altitude and in any biome, so it can rely
-  on nothing about the destination.
-
-== ARCHETYPES (rule-based, all 235 classified, no leftovers) ==
-A "terrain block", cut on 3+ side walls with a solid floor and a full
-  footprint: 100 pieces, 43%. Median 20718 blocks, marker coverage 0.30.
-B "build on a captured lawn", solid floor, <=1 side wall touched, ground
-  markers present: 56 pieces, 24%. Median 3729 blocks, marker coverage 0.54.
-C "build on a bare base", same shape as B but no ground markers at all:
-  17 pieces, 7%. Marker coverage 0.01 -- these are the ones that silently
-  defeat every marker-keyed heuristic.
-D "interior / shaft piece", solid at BOTH the floor and the ceiling: 4
-  pieces, 2%.
-E "scattered multi-body", largest component under 70% of mass: 1 piece.
-F "free-floating object", touches no box face at all: 12 pieces, 5%. Median
-  32158 blocks, overhang fraction 0.90 -- already finished shapes.
-G "other", mostly pieces whose material does not rest on the box floor:
-  45 pieces, 19%.
-A+B+C is 74% of the archive and all three share one shape problem: a flat
-  sliced floor with a full footprint. One method covers three quarters of
-  everything.
-F wants nothing done to it, and is cheap to detect (no face contact).
-
-== SURFACE AND MATERIAL FACTS (deep scan, 235 pieces) ==
-48% of all exposed block faces point sideways (median f_side 0.478) -- that
-  is the cubism baseline before anything is added.
-Up-facing and down-facing faces are exactly equal (0.261 each), as they must
-  be for a closed body; only the side fraction carries information.
-The XZ footprint is its own filled hull in the median piece (hull_fill 1.00):
-  plan-view holes are rare, so a 2D fill is not the missing tool.
-Interior cavity fraction median 0.018 but p75 0.146 and max 1.00 -- interiors
-  range from solid rock to pure shell.
-Median 3 distinct cavities per piece, max 473.
-A column crosses material a median 5 times (max 59) -- the interior is
-  emphatically 3D.
-Material stays >50% solid three or more rows inward from a wall in only 18%
-  of pieces: the cut is usually a thin skin, not a deep slab.
-Natural-material fraction median 0.182 -- most pieces are mostly built stuff
-  with terrain around or under it.
-Wood fraction median 0.125, p75 0.456; glass median 0.015; leaves present in
-  46 pieces.
-145 of 235 pieces contain water or lava -- a shape method that floods or
-  displaces liquid will be wrong on 62% of the archive.
-181 pieces carry block entities (chests, signs, spawners): the piece is
-  furnished, not just geometry.
-Aspect ratio median 1.18 -- footprints are near-square, so nothing can be
-  inferred from elongation.
-Tallness (Y over mean XZ) median 0.70: pieces are wider than they are tall.
-
-== SHAPE TARGET (the droplet) ==
-Geology reads as an extremely viscous fluid that flowed and set; that is the
-  look, and it is also literally how real landforms are made.
-The right formal object is a convolution surface / metaball field: blur the
-  occupancy and threshold it, and separate lumps meld like drops of water.
-One pass, two parameters (blur radius, threshold), no per-structure tuning.
-Blur-and-threshold rounds convex corners, fills concave notches and dissolves
-  thin spikes in the same operation -- all four complaints at once.
-It is not a heightfield method, so it handles overhangs, multiple bodies and
-  arbitrary topology without a special case.
-Isotropic by construction, so nothing it produces is axis-aligned.
-Domain-warped low-frequency noise on the field before thresholding is the
-  standard way to get "a droplet that was shaken", and the codebase already
-  uses exactly this trick for the pod's geoid.
-Angle-of-repose fill and blur-and-threshold are different tools: repose
-  removes over-steep faces, blur removes small features and sharp edges. The
-  archive needs the second more than the first.
-A blob wrapping the WHOLE piece would bury the build, so the field must be
-  clipped to the authored ground surface from above -- the droplet hangs
-  below and beside, never over.
-Because the clip is a hard surface, the blur must be applied to the field and
-  the clip applied after, never the reverse; clipping first re-creates edges.
-
-== FAILURE MODES SEEN IN THIS PROJECT ==
-Stacking independent passes (pod profile, plinth collar, cut talus, apron,
-  keel) produces seams where two of them meet with different ideas of the
-  surface; a single field has no seams.
-Any per-column rule produces axis-aligned artefacts on an axis-aligned box.
-Thresholding a continuous surface on the block lattice produces one-block
-  whiskers wherever the surface crosses through a block.
-Truncating an already-smooth field against a mask manufactures new edges at
-  the mask boundary.
-Nearest-neighbour extrapolation across the padding ring produces flat shelves
-  that extend as far as the padding does.
-Clamping a shape against the array floor relocates a flat cut rather than
-  removing it; the array has to grow instead.
-A parameter that decides the silhouette (--max-depth) will be wrong for most
-  of an archive this varied.
-
-== DROPLET PROTOTYPE, MEASURED (MountianCastle) ==
-Plain isotropic blur+threshold is a shrink-wrap, not a droplet: it adds 8-19%
-  of the authored mass but leaves the underside LUMPIER than the flat cut it
-  started from (mean step 0.01 -> 0.22).
-The missing term is gravity. Smearing the occupancy downwards with an
-  exponential of length L before the blur is what makes it hang: viscous, it
-  sags, it sets.
-field = gaussian(sag(solid, L), sigma) >= t, clipped to y <= the authored
-  ground surface. Three numbers, no per-structure tuning.
-L=4 sigma=3 t=0.45: +10069 blocks (12% of authored), underside mean step 0.10,
-  max 2, 8 distinct underside levels, one component holding 100% of the mass.
-Against the current five-pass pipeline on the same asset: 57763 blocks,
-  underside max step 7, 32 levels. The field is 5.7x cheaper and 3.5x smoother.
-L and sigma trade volume for roundness monotonically (L4->L14 at sigma 3-5:
-  10k -> 50k blocks, underside levels 8 -> 22), so one knob can be exposed as
-  "how heavy is the droplet" and nothing else needs tuning.
-Top-surface steps are unchanged by every variant (max 35) and that is correct:
-  those are authored cliffs and the castle itself, which the clip protects.
-The field handles multiple bodies with no special case -- separate lumps merge
-  when their blurred fields overlap, which is the metaball property and
-  exactly the "drops of water" behaviour.
-
-== WHAT THE EXPERIMENTS ALREADY SETTLED ==
-Measuring "smoothness" as neighbour-step size is the wrong objective: a flat
-  capture cut scores perfectly on it and is the ugliest surface in the
-  archive. Score cliffs AND large flat plates together.
-Objective used from here: fraction of neighbour column pairs stepping more
-  than 3 blocks (cliffs), plus the largest connected same-height patch as a
-  fraction of the footprint (plates). A natural silhouette is low on both.
-On a random sample of 8 wildly different pieces (underwater city, Atlantis,
-  nether farm, house, biosphere, medieval, sky arena, automatic farm), one
-  droplet pass takes the bottom plate fraction from 0.976 to 0.317 median
-  and introduces no bottom cliffs at all (0.000 -> 0.000).
-The top surface is untouched in every case, which is the clip doing its job.
-Scaling sigma and sag with the piece's own footprint radius is WORSE than
-  fixed values: at k=0.10 the plate fraction ends at 0.344 instead of 0.316
-  and bottom cliffs appear (0.003). Fixed sigma=3, sag=4 wins, so that knob
-  does not need to exist.
-Cost is 5.7% to 137% of authored mass (median 25%), and the spread is
-  size-driven: a small house gets a proportionally larger droplet, which is
-  what makes a small piece read as an island rather than a brick.
-
-== WHAT VANILLA ITSELF DOES (worldgen reference) ==
-Minecraft has this exact problem and solves it with terrain_adaptation on
-  the structure: none, beard_thin, beard_box, bury.
-The "beardifier" adds a smooth density falloff under a structure so the
-  world's terrain rises to meet it -- the same idea as a droplet, but done
-  by the destination rather than baked into the piece.
-beard_thin is what villages and pillager outposts use; beard_box what
-  ancient cities use; bury what strongholds use.
-That the vanilla answer is a smooth density field, not a per-column rule, is
-  independent evidence for the field approach.
-The difference for us: a beard needs the destination's terrain to blend
-  with, so it cannot make a floating island. A baked droplet can, which is
-  why the piece has to carry its own shape.
-Structure Voids are vanilla's way of saying "leave the destination alone
-  here" -- the same semantics as a missing block in a Structure NBT, and the
-  reason an empty column must never be read as "there is ground here".
-Structures generate at a worldgen step, so trees and features may be placed
-  before or after; a piece cannot assume what is around it.
-
-== WHAT AUTHORS ACTUALLY PUT IN A SCHEMATIC ==
-Catalogue categories in the wild: houses and shops, castles and forts,
-  towers, towns and villages, temples, dungeons, arenas, gardens, islands
-  and floating islands, statues, redstone contraptions, farms, ships and
-  vehicles, pixel art.
-Only some of those are terrain-adjacent; statues, redstone and vehicles have
-  no ground relationship at all and want no droplet.
-Authors select generously: they include a margin of the world around the
-  build far more often than they trim to the walls.
-They include the tree that happened to be in shot: 46 of 235 pieces carry
-  leaves, and a tree is a body with air under its canopy that must not be
-  read as a building.
-They include water features on purpose -- 62% of pieces contain liquid, and
-  a pond, moat or waterfall is part of the design.
-They furnish: 181 of 235 carry block entities, so a piece is a finished
-  interior and not a shell.
-They build on a plinth or terrace far more often than flush on flat ground,
-  which is why "the ground level" is genuinely ambiguous.
-Underground and interior pieces exist (dungeon rooms, mineshafts, cellars)
-  and for these the OUTSIDE is what should be solid, the inverse of a
-  surface build.
-Pixel art and statues are near-2D or hollow and would be destroyed by any
-  envelope; low density plus high side-face fraction detects them.
-A build "without a base" is common: the author copied only the building and
-  no ground at all, so there is nothing to grow a droplet from except the
-  building itself.
-
-== WHAT CRITICAL RE-TESTING OVERTURNED ==
-The first droplet result was measured, true, and misleading. Plate fraction
-  really did fall 0.976 -> 0.317, but the droplet under the old footprint was
-  3 blocks thick, the underside varied 2 blocks from centre to rim, and
-  exactly ONE column was added outside the original footprint. It was a bumpy
-  skin ending in a vertical wall up to 36 blocks tall.
-Cause: normalising the field by its own peak. On a massive hill the peak is
-  huge so the isosurface hugs the mass; on a cottage the same threshold
-  reaches far out. Normalising against a fully solid neighbourhood instead
-  makes the threshold mean one thing everywhere.
-After the fix: 391 new columns instead of 1, rim thickness median 8 instead
-  of 13 (max 27 instead of 36), and the added/authored ratio across an 18x
-  mass difference is 40% vs 35% where it used to be 137% vs 9%.
-Still true and not fixed by any local operator: the underside of a wide
-  piece stays nearly flat (depth 22.0 -> 24.6 from centre to rim). A teardrop
-  under a plate 100 blocks across needs depth of the order of its radius.
-  That is a global shape decision, not a smoothing, and it has to be asked
-  for explicitly.
-The droplet has a natural minimum size: at sigma 3 a 5-cube of solid reaches
-  a field maximum of 0.147, a 9-cube 0.498, a 13-cube 0.768. Below roughly a
-  9-cube of mass nothing is added at any sane threshold -- which is the right
-  behaviour, since a statue should not sprout an island.
-Lesson worth keeping: a metric that improves is not a result. Check the
-  thickness, the profile and the rim of what was actually added.
-
-== GLOBAL DEPTH: THE CONE INSIDE THE FIELD ==
-Blur cannot supply depth, but a distance transform of the footprint knows
-  exactly the radius that depth has to scale with -- one EDT gives what no
-  amount of smoothing can.
-The cone is a TARGET, not output: union it with the authored solid and blur
-  the union once. Its straightness never reaches the surface, and there is no
-  seam between "shape" and "smoothing" because there is only one threshold.
-Measured centre-to-rim drop on MountianCastle: hang 0.0 gives 2.4 blocks
-  (flat), 0.4 gives 8.3, 0.8 gives 14.2, and the rim stays 9-10 thick
-  throughout.
-Tuned against the objective rather than by eye: hang 0.35 / sigma 3 /
-  threshold 0.25 gives plate fraction 0.140 and 0.6% cliff pairs for 51%
-  added mass, on a 6-piece random sample.
-More blur is not a substitute for depth: at sigma 5 the plate fraction
-  returns to 0.340, because blurring pulls the isosurface toward the mass and
-  erases the cone that supplies the depth.
-Cost is the honest downside: median 51% of authored mass, spread 32-174%.
-  A droplet is a lot of soil.
-
-== PLACEMENT IS THE REAL TEST (and nothing measured it before) ==
-The shape exists so the piece can be dropped anywhere: into a cave, high in
-  the air, hovering low, tip-touching the ground, grazing a slope or a
-  gorge, or under water. None of that was ever measured; every judgement so
-  far was made on the piece in isolation.
-Structure NBT placement semantics for the simulator: a piece block
-  overwrites the destination, protected air carves it, and a MISSING block
-  leaves the destination terrain alone.
-Measured with a synthetic-world harness (plain, slope, cliff, gorge, cave;
-  on ground, hovering low, high): on a slope the droplet cuts cells left
-  hanging over nothing by 16% (1404 -> 1181). That is exactly the "hole
-  under the house" case.
-On flat ground the droplet changes the placed world by 26 cells out of 6663
-  -- it is entirely buried, and that is correct: it costs nothing where it
-  is not needed and appears only where the ground falls away.
-Side-face fraction is a bad objective for placement too: any added volume
-  has sides, so it rises whenever the droplet does anything. Judge placement
-  by unsupported cells and by plate/cliff fractions, never by face
-  orientation.
-The metric must be windowed to the piece's neighbourhood. Measured over a
-  whole 2.9M-cell world the droplet's 6663 blocks move the numbers by 0.002
-  and look like nothing.
-
-== A BUG WORTH REMEMBERING ==
-The droplet must be handed the ENVELOPE's own reserved masks, not a cavity
-  set recomputed from the solid. Recomputing found a different, smaller set
-  and the droplet filled 1025 cells the envelope had marked protected --
-  silently, because nothing downstream re-checks. With the real mask the
-  overlap is 0.
-General form of the mistake: two passes deriving "the same" mask
-  independently will disagree, and the disagreement is invisible until
-  something renders wrong. Derive once, pass it down.
-
-== WHAT CORRECT INTEGRATION MEANS, PER ARCHETYPE ==
-A terrain block (43%). It IS landscape, so its top is the author's own
-  surface and may never be covered; the only work is on its sides and
-  underside. Its sides are the worst case in the archive: measured on
-  MountianCastle the body is 9 blocks thick one column in from its own rim
-  and 25 blocks in six columns, because the capture sliced it thick. This
-  type needs the largest lateral skirt of any, and it is the type where a
-  hugging envelope fails most visibly.
-B build on a captured lawn (24%). Its lawn already thins to 1-2 blocks at
-  the perimeter (measured on HalfTimberedHouse: 2, 1, 2, 5, 7), so it
-  feathers for free. What it actually needs is a base: on a slope it is
-  left hanging over nothing, and the droplet cuts those cells by 16%.
-C build on a bare base (7%). Geometrically the same as B, but with zero
-  ground markers, so the geometric lid is the ONLY thing that knows where
-  its ground is. Highest risk of being buried by any marker-keyed rule.
-D interior / shaft piece (2%). Solid at the floor AND the ceiling: it is
-  meant to sit inside rock. Correct integration is the inverse of every
-  other case -- the surroundings should be solid and the piece's protected
-  air IS the feature. A droplet round the outside is meaningless here.
-F free-floating object (5%). Touches no face; a statue, a machine, a ship.
-  It wants nothing added, and zero face contact detects it in one line.
-G other (19%). Material that does not rest on the box floor. Too mixed to
-  treat as a class; treat by measured thickness instead.
-
-== INTEGRATION PROPERTIES THAT CUT ACROSS ALL TYPES ==
-The rim must thin to 1-2 blocks. The destination's ground can meet a piece
-  at any height only if the piece's edge is thin there; a 9-block rim is a
-  wall wherever the world's surface happens to cross it.
-Thinning is not something blur can do. Blur cannot remove material the
-  author cut thick -- only running out sideways can, and the run needed is
-  thickness divided by the tangent of the edge angle (25 blocks deep wants
-  about 33 columns of skirt).
-The envelope should be convex-ish, because a convex body meets arbitrary
-  terrain along ONE intersection curve. A lumpy one produces several
-  disconnected curves, which reads as noise however smooth each is.
-No thin protrusions: anything narrow pokes through the surface when the
-  piece is partly buried, and looks like an error rather than a feature.
-Underground, the PROTECTED AIR is what the player sees, not the soil -- but
-  checked, and it is already fine. envelope.py builds the aura with an exact
-  Euclidean distance dilation, which is a rolling-ball operator and already
-  rounded. A field isolevel at matched volume measured 0.358 surface-per-
-  volume against the dilation's 0.367: the same shape. The suspicion that it
-  reads as a "room-shaped cave" was wrong and is recorded here so nobody
-  spends a second afternoon on it.
-The vertical budget is a real tension: a deep keel is right for a high
-  floating island and wrong for a shallow cave, where it pokes through the
-  floor. Depth should scale with the piece, and "tip touching the ground"
-  has to remain a legal placement.
-Nothing may depend on the destination. That is what separates this from
-  vanilla's beardifier, which is excellent at surface blending and cannot
-  make a floating island at all.
-The cost of doing this properly is high and should be stated rather than
-  hidden: a feathered, hanging droplet on a terrain block is 83-112% of the
-  authored mass. A droplet is a lot of soil.
-
-== HOW A PIECE MEETS THE WORLD: SCENARIOS AND THE LOGIC OF THEM ==
-Sinking is forgiving, rising is not. A piece set a little too deep just
-  loses a block of its lawn to the grass around it; a piece set a little too
-  high stands on a visible pedestal. Every choice with slack in it should
-  spend that slack downward.
-What is hidden is free to the eye and not free to the file. Material below
-  the destination's surface costs nothing visually and costs real bytes, so
-  volume should be spent where the ground might fall away, not everywhere.
-The top of a piece is sacred and everything else is negotiable. The author
-  built upward; nothing above their own surface is ours to touch, and
-  everything below it is.
-The line where our ground meets theirs is what a player actually looks at.
-  It sits at eye level, it is long, and the eye follows it. If that line is
-  straight it reads as machine-made however good the rest is, so the
-  perimeter wants irregularity more than the interior does.
-The floating case is the strictest and therefore the one to design for. In
-  the air a piece is seen from every angle including underneath; on the
-  ground most of that is buried. Get the floating silhouette right and every
-  other placement is a subset of it.
-A house on flat ground is the easy case and the one that flatters a bad
-  method: almost all of the work is buried, so nothing shows. Never judge a
-  method by it.
-The same house on a slope is where the truth comes out. One side sinks, the
-  other hangs, and both failures are visible at once -- a hole under the
-  downhill corner and a step where the uphill lawn is cut off.
-A piece on a cliff edge has half its body over the void, so the envelope has
-  to be a body and not a skin. A skin shows its own inside, which reads as a
-  cross-section of a model rather than as ground.
-Underground, the player is inside the hole looking outward, so the shape of
-  the PROTECTED AIR is the shape they see. The reasoning is sound and the
-  worry turned out to be unfounded: the existing aura is already an exact
-  Euclidean dilation of the envelope, so the pocket is already a rounded
-  cavern rather than a print of the architecture.
-Fully buried underground, none of the envelope shows at all and only the
-  interior matters. That case is cheap and should be allowed to be cheap.
-Hovering with the tip just touching the ground is the prettiest placement and
-  the most demanding: the contact point is the focus of the whole
-  composition, so the underside must come to a narrow organic point rather
-  than a plate that lands like a table.
-Grazing a slope sideways, the piece and the hill cross in a curve. A rounded
-  body crosses in ONE curve; a lumpy one crosses in several disconnected
-  ones, and several curves read as damage even when each is smooth.
-Underwater, everything not solid becomes water. A closed void inside the
-  envelope turns into a trapped bubble, which looks like a bug, so the
-  envelope must have no sealed pockets of its own.
-Two pieces landing near each other should merge rather than intersect. A
-  field-based envelope does this for free, which matters because the point
-  of a pack is that pieces will eventually meet.
-Scale changes what has to be right. A big piece is seen from far away, so
-  its silhouette carries it and small detail is wasted. A small piece is
-  seen from arm's length, so its detail carries it and silhouette hardly
-  registers.
-A terrain block is a piece of somebody's world, so it should look like it was
-  always there: its edges must run out into the ground rather than stop.
-A building with a lawn is an object placed ON the world, so it may sit a
-  little proud -- but its lawn still has to end somewhere, and that ending
-  is the thing to get right.
-A building with no ground at all is the honest hard case: there is nothing to
-  grow terrain from except the walls, and terrain grown off walls looks like
-  a mound with a house buried in it. Better a small tidy base than a
-  convincing hill.
-An interior piece wants the opposite of everything above: it should be
-  surrounded, not supported, and its envelope is the rock it displaces.
-Whatever the type, the piece should never need to know where it is. The
-  moment a shape depends on the destination, the same piece stops working in
-  the air, and the air is the case the whole exercise exists for.
-
-== PLACEMENT SCORES, ALL FIVE WORLDS (placement_report.py) ==
-Count only the AUTHOR'S material when asking what is left hanging. A
-  floating island's own underside is unsupported by definition, so counting
-  the envelope makes every good result look like a regression -- on a
-  hovering castle it read +2569 while the thing it was asked to fix, the
-  build over a hole, was being fixed.
-With that correction the droplet helps in every world and at every height,
-  with no exceptions: the house goes 2264 -> 1261 hanging cells (-44%) and
-  the castle 6220 -> 2233 (-64%), across plain, slope, cliff, gorge and cave
-  at three offsets each.
-Flat-plate fraction on the castle: 0.454 -> 0.220. On the house it does not
-  move, because a small build on a lawn never had a plate to begin with --
-  which is the archetype difference showing up in the numbers.
-The cave rows report a plate of 1.000 throughout for both pieces. That is
-  the cave's own rock ceiling filling the measurement window, not a property
-  of the piece: underground the metric needs a window that excludes the
-  surrounding stone, and until it has one the cave rows say nothing.
-
-== AURA AND DROPLET: TWO RULES, ONE PLANE ==
-The aura exists so a buried piece can be looked at: underground it carves a
-  pocket around the build instead of leaving it entombed in rock. Below the
-  ground line only the envelope protects.
-Measured on a real cave variant: aura and cavern_aura occupy y 15..30 with
-  base_y 15, the droplet is 100% below base_y, and the overlap between them
-  is exactly zero.
-The two rules were written for different reasons -- "aura only above the
-  presumed ground" and "the droplet never rises above the authored ground
-  surface" -- and they partition space along the same plane. When two
-  independently derived rules agree that exactly, the plane is probably real.
-The droplet also retires the reason to doubt the decision. Protection below
-  the ground line guarded against the destination's terrain pressing into
-  the build; a piece that carries its own soil leaves nothing to press.
-Underground with both, the intended picture falls out: the build standing on
-  its own mound inside a cavern, which is what the aura was for.
-
-== HIGH-LEVEL PATTERNS, THE ONES WORTH ARGUING FROM ==
-Vanilla generates structures AFTER the terrain and then makes the terrain
-  give way. We do the opposite: the piece carries its own ground. That is
-  the whole reason a piece of ours can hang in the air, and the whole reason
-  it costs more.
-Vanilla's own catalogue is a spectrum, not a category: village and mansion
-  sit on the surface, desert temple and igloo are half sunk with a room
-  below, shipwreck and ruined portal are partly buried at odd angles, ocean
-  monument sits on the seabed, stronghold is entirely underground.
-The best-looking ones in that list are the partly buried ones. A shipwreck
-  reads as real precisely because the sand has taken half of it. Perfect
-  seating reads as placed; imperfect seating reads as history.
-So partial burial is a free source of realism, and the droplet is what makes
-  it available: a piece that carries its own ground can be sunk to any depth
-  without leaving a hole, so depth becomes a dial we can randomise instead
-  of a constraint we must satisfy.
-The buried part also costs nothing to look at and hides the worst faces. If
-  a piece has one bad side, sinking it is cheaper than fixing it.
-The eye reads in a fixed order: silhouette against the sky first, the line
-  where our ground meets theirs second, surface texture last. Effort should
-  be spent in that order, and most of this project has historically been
-  spent in the reverse one.
-Nature is not free of flat and straight -- strata, cliffs and crystals are
-  full of them. What nature has none of is LONG straight edges aligned to
-  the compass. That is the real signature of a capture box, and it is why
-  isotropy matters more than smoothness.
-Repetition is what betrays a generated world, not any single piece. A pack
-  is seen dozens of times, so variation between placements of the same piece
-  is worth more than perfection of one placement.
-Player builds are often symmetric; terrain never is. Any ground we add must
-  not inherit the build's symmetry, or the result reads as architecture
-  wearing a wig.
-A structure is a promise about its surroundings. A castle implies a road, a
-  farm implies flat land, a harbour implies water. We cannot deliver the
-  surroundings, so pieces whose promise is local are the ones that will look
-  right; pieces that imply a landscape will always look stranded.
-Cost scales with how generously the author selected. A tightly trimmed build
-  needs almost nothing; a generous selection full of captured hillside needs
-  a skirt proportional to how thick that hillside was cut. Selection
-  generosity is therefore a good predictor of a piece's difficulty, and it
-  is measurable before any work is done.
-The hardest cases are not the biggest. A huge captured mountain is easy to
-  make plausible because it is already landscape; a small build with no
-  ground at all is hard, because there is nothing to grow from and anything
-  grown looks like a mound with a house buried in it.
-Anything that must be true in every placement has to be a property of the
-  piece, not of the algorithm that placed it. That is the difference between
-  a rule and a hope.
-Two independently derived rules that agree on a boundary are evidence the
-  boundary is real. The aura's "above the presumed ground" and the droplet's
-  "never above the authored surface" met on the same plane with zero
-  overlap, and that agreement is worth more than either argument alone.
-When a metric and a render disagree, the render is right and the metric is
-  incomplete. Every wrong turn this session was a metric improving while the
-  thing got worse.
-Adding volume is always available and rarely the answer. Every defect fixed
-  this session was fixed by changing WHAT was added, not by adding more.
-
-== VARIANTS: WHAT ONE ORIGINAL CAN HONESTLY BECOME ==
-A variant is a claim about where the piece is, and the shape has to make
-  that claim credible. Materials are the easy half; the geometry is what
-  gives a variant away.
-Surface. The default. Needs a thin rim so the world's ground can meet it at
-  any height, and needs nothing below.
-Half sunk. Free realism and the most under-used option: sink the piece a
-  random depth and the destination swallows its worst face. This is what
-  makes vanilla shipwrecks and ruined portals read as history rather than as
-  placement. Only possible because the piece carries its own ground -- a
-  bare build sunk halfway just loses its lower floor.
-Floating high. The strictest case, seen from every angle including beneath,
-  so a keel is mandatory and the underside is the silhouette.
-Floating low / tip touching. The prettiest, and it demands the underside
-  come to a narrow organic point: a plate lands like a table.
-Cave. The build must be contemplable, so the pocket around it matters more
-  than the soil. Works for pieces whose interest is on the outside; a piece
-  whose interest is its interior gains nothing from being in a cave.
-Underwater. Everything not solid becomes water, so the envelope must have no
-  sealed pockets or they read as trapped bubbles. Roofs and overhangs are
-  where those pockets appear.
-Buried entirely. Only the interior shows, which makes it the cheapest
-  variant of all and the right home for pieces with a strong inside and a
-  weak outside.
-Cliff-embedded. The piece is cut into a vertical face and only one side is
-  seen. A one-good-side piece belongs here, and this is the variant that
-  makes an otherwise unusable capture usable.
-
-== WHICH ORIGINALS SUPPORT WHICH VARIANTS ==
-A piece with a strong roof and a weak underside wants burial or a cliff, not
-  floating.
-A piece with a strong underside -- an island, a rock -- wants floating, and
-  is wasted on flat ground where the underside never shows.
-A piece with a large flat footprint resists floating: a wide plate needs
-  depth of the order of its radius before it stops looking like a raft.
-A piece with interior air and a roof is a candidate for a cave, because its
-  outside is what the pocket will frame.
-A piece that is mostly interior wants full burial; a pocket around it just
-  advertises that the outside was never designed.
-A tall narrow piece is the easiest to place anywhere, because its footprint
-  is small and any terrain accepts a small footprint.
-A piece with liquid in it constrains its own variants: a pond cannot go
-  underwater without becoming invisible, and cannot float without draining
-  in the reader's imagination.
-A piece with trees constrains the biome more than the architecture does --
-  the canopy is the first thing that looks wrong in the wrong climate, and it
-  is also the easiest thing to swap.
-Symmetry is a variant hint: a strongly symmetric piece reads as built and
-  wants a built context, while an asymmetric one passes as landscape.
-
-== VARIANTS THAT ARE SHAPE WORK, NOT MATERIAL WORK ==
-Adding a snow layer or swapping wood species is a palette pass and can be
-  done to almost anything. It changes nothing about whether the piece sits
-  correctly.
-Sinking depth, keel depth, skirt width and pocket size are the real variant
-  dials, and all four are properties of the envelope rather than of the
-  build.
-The same original with three different sink depths is three genuinely
-  different placements to a player, and costs one authored piece.
-Rotation is free variation and we get it for nothing, but only if the
-  envelope is isotropic -- an envelope with a preferred axis makes the four
-  rotations look like the same thing turned, which is worse than one.
-The cheapest honest variety is depth plus rotation plus palette. Everything
-  else is new authoring.
-
-== TWO CLAIMS CHECKED RATHER THAN ASSERTED ==
-Isotropy holds exactly. Rotating a piece and rotating its envelope agree
-  with an intersection-over-union of 1.0000 (noise off). So "rotation is
-  free variety" is a fact about this envelope, not a hope: the four
-  rotations of a piece are four genuinely different placements rather than
-  one thing turned.
-Sinking is safe, and the numbers say why. Placed 7 or 14 blocks below grade,
-  the authored material left hanging is identical with and without an
-  envelope (739 either way) -- the world holds the piece and the droplet
-  earns nothing. Placed at grade or above it earns a great deal (2264 ->
-  1268).
-Which gives the cleanest statement of what the envelope is for: it is
-  insurance against the ground not being there. Worth nothing when the
-  destination supports the piece, worth half the defect when it does not,
-  and never harmful either way.
-That also makes sink depth the safest variant dial of the four. It cannot
-  break a placement, it hides whichever face is worst, and its cost is
-  already paid for by the envelope the piece carries anyway.
-
-== TYPES: WHERE THE SPLIT ACTUALLY BELONGS ==
-Splitting the archive into types with a method each is allowed and sensible,
-  but only if the split is discovered rather than invented. Three attempts to
-  discover one from geometry all failed, and the failures say something
-  useful.
-Lid-above-floor measures RELIEF, not walls. A tall hill scores like a tall
-  tower: it rated MountianCastle at 0.24 groundedness when that piece is the
-  most ground-like thing in the archive, and scaling the droplet by it cut
-  the flagship case in half.
-Fill-under-the-lid measures the lid's own thinness. A fortress scored 1.000
-  and a mob trap 0.972 against the mountain's 0.964, because a lid resting on
-  wall tops leaves a thin band that is mostly wall.
-The distribution has no natural threshold anyway: lid-above-floor runs 0 to
-  20 continuously across a random sample with one outlier at 110, and 11 of
-  29 pieces sit under 3. Picking a cut there would be inventing a boundary,
-  not finding one.
-The conclusion is a division of labour, not a missing feature. GEOMETRY
-  decides the shape and cannot decide which pieces deserve one. WHICH PIECES
-  is curation, and a material prefilter is the right tool for curation --
-  natural-material fraction separates these cases cleanly (0.89 on the
-  captured mountain, 0.58 on a medieval castle, 0.00 on a fortress and a mob
-  trap) exactly because it asks about intent rather than form.
-That also resolves an apparent contradiction with the no-block-names rule.
-  The rule was always about geometry: a shape decision must not depend on
-  what a block is called, because the list is open-ended and a castle of
-  plain stone defeats it. Choosing which asset gets which treatment is a
-  prefilter, and this repo has always allowed prefilters to use materials.
-So the balanced typing is two decisions, not many: a material prefilter
-  picks the treatment, and one geometric method executes it. No branching
-  inside the shape code, so no seams inside the shape.
-
-== THE FULL SPREAD OF CASES, AS SEEN IN PRACTICE (and counted)
-Enumerated from the user's own experience of the archive, then measured
-across all 235 canonical pieces. Every case they named is real; the
-percentages are what makes them worth designing for or not.
-
-A block cut from underground, ground on all six faces: 13.2%. No sky, no
-  outside; the envelope has nothing to do because there is no silhouette.
-Cut at the surface: four sides and a floor, open sky above: 23.0%. The
-  classic. Four cut walls and a sliced floor, with the author's real subject
-  standing somewhere in it.
-An object sitting on its own lawn, floor touched but no side reached: 30.2%.
-  The most common single case, and the friendliest: the author left a margin
-  all round, so the piece already tapers and needs only a base.
-Touching nothing at all, free-floating: 9.4%. Statues, machines, ships.
-  Nothing to add.
-No floor at all -- walls starting immediately at the bottom face: 4.7%. Rare
-  but real, and the hardest: there is no ground even to hang from.
-Mostly natural material, essentially pure ground: 14.5%.
-Almost no natural material, a bare build: 27.7%. More than a quarter of the
-  archive, and the case where growing terrain produces a mound with a house
-  in it.
-Hollow, more than a quarter of the box interior enclosed: 18.3%.
-Solid through, under 2% enclosed: 51.5%. Half the archive has no meaningful
-  interior at all.
-Huge, over 100k blocks: 19.6%. One piece in five is a scene, not a building.
-Scattered, over half the mass off the main body: 0.4%. One piece. Worth
-  handling gracefully, not worth designing for.
-No ground markers anywhere: 22.1%.
-Liquid present: 61.7%.
-
-== CASES THE COUNTS DO NOT CAPTURE, BUT THAT EXIST ==
-Ground high in the box, or ground low in the box. Same piece, different
-  headroom, and it changes what "the ground level" means before anything
-  else can be decided.
-A build partly buried in its own terrain, fully buried, barely buried, or
-  standing neatly on the surface. All four occur, and the author's intent is
-  usually only readable from how deliberate the burial looks.
-A build partly on the surface and partly underground -- a house with a
-  cellar reaching below, a tower whose base is cut into rock. The piece is
-  two placements at once and no single ground level describes it.
-A floating island alone, or a floating island with a house on it. The second
-  is the first plus a build, and treating them the same is usually right.
-Pieces where it is genuinely unclear what the author intended, and pieces
-  where there is effectively nothing there. Both exist, both should fail
-  gracefully rather than be forced into a treatment.
-Shapes ranging from blunt and obvious to unreadable. Readability is not
-  correlated with quality, and a piece being hard to classify is not a piece
-  being bad.
-
-== WHAT THE SPREAD IMPLIES ==
-No single case is a majority. The largest is 30% and the top three are 66%,
-  so a method that handles only the common case leaves a third of the archive
-  wrong.
-Two cases want nothing done: cut from underground (13.2%) has no silhouette,
-  free-floating (9.4%) is already finished. Together 23% of the archive is
-  best served by doing nothing, and detecting them is one line of face
-  contact each.
-The friendly majority is the surface cut plus the object on its lawn: 53%.
-  Both have a floor and open sky, both want a base and a thinned rim, and
-  both are what the droplet was tuned on.
-The genuinely hard minority is the bare build with no ground of its own,
-  27.7% by material and 4.7% by having no floor at all. This is where the
-  method should decline rather than improvise.
-Liquid at 61.7% means the envelope must never assume it can fill freely
-  below the surface: a pond, a moat or a waterfall is authored content, and
-  it is the majority case rather than an exception.
-Half the archive is solid through, so interior-aware reasoning is a minority
-  concern -- but the hollow fifth is exactly where the aura earns its
-  existence.
-
-== WHAT "BEAUTIFUL ENOUGH FOR THE PACK" MEANS
-Only builds worth meeting in a generated world belong in a pack, so the
-selection question is as real as the shape question. Builders have written
-down what they mean by a good build, and most of it turns out to be
-measurable.
-
-The silhouette test, quoted almost verbatim from building guides: a build
-  should be recognisable as a black shape against a sunset. A single box
-  fails it; three or four masses at different heights and widths pass. The
-  recommended proportion is a secondary mass roughly a third to a half of
-  the primary.
-Depth is the second principle and the first thing beginners miss. A wall
-  more than five blocks wide with no layer of relief reads as flat from any
-  distance. Recessed doors, pillars, panes instead of blocks, an overhanging
-  roof -- all of it exists to break the plane.
-Texture variation is the third: a palette should hold one temperature but
-  several textures, so plain stone becomes stone plus cracked brick plus
-  andesite plus stairs.
-The most-cited beginner mistake is the flat single-block wall, and the
-  second is the single-cuboid build. Both are exactly what a capture of a
-  bad build looks like.
-
-== BEAUTY PROXIES THAT CAN ACTUALLY BE COMPUTED ==
-Bounding-box fill. A single cuboid approaches 1.0; a build with real massing
-  sits far below it. Measured across a sample: median 0.28, best 0.156 (a
-  sea temple), worst 0.759 -- an underground room that is, geometrically, a
-  filled box.
-Distinct top levels across the footprint. This is the silhouette test made
-  arithmetic: how many different heights the outline actually has. Sample
-  median 14; the filled box scored 2, the richest pieces 19 to 23.
-Largest coplanar patch on a vertical slice, as a fraction of mass. This is
-  the flat-wall mistake made measurable, and it is the same operator as the
-  flat-plate metric used on terrain. Sample range 0.032 to 0.141.
-Palette entropy and block-count histograms already exist in analyze.py and
-  are the texture-variation principle in numbers.
-None of these is beauty. All of them catch the two mistakes builders name
-  most often, which is what a prefilter is for.
-
-== AND THE CAVEATS, WHICH MATTER MORE THAN THE PROXIES ==
-Every proxy has to be read per archetype. A bounding-box fill of 0.76 damns
-  a house and is simply correct for a block of captured ground -- the terrain
-  is SUPPOSED to be solid. A metric applied across types measures type.
-The silhouette test assumes the piece is seen against the sky. A cave piece,
-  an underground room and a seabed ruin are never seen that way, and judging
-  them on silhouette rejects the wrong things.
-Symmetry cuts both ways. A symmetric build reads as deliberate and
-  well-made; symmetric terrain reads as fake. The same number is a
-  recommendation in one archetype and a warning in another.
-Interest is not detail. A plain but well-proportioned mass beats a fussy one
-  with a bad outline, and no cheap metric expresses proportion.
-The most dangerous failure of an automated filter is confident rejection:
-  passing something mediocre costs one bad structure in a world, rejecting
-  something excellent loses it permanently. Filters should be tuned to be
-  generous.
-Beauty in a voxel world is partly about honesty to the medium -- a build that
-  uses the grid rather than fighting it. That cannot be measured and is worth
-  admitting rather than approximating.
-
-== STYLES, AND WHY THEY MATTER MORE THAN BIOMES
-Minecraft has styles the way a city has architecture, and they cut across
-biomes rather than following them. A pack that mixes them at random reads as
-a costume box even when every piece is individually good.
-Medieval / rustic: the default of the building world. Cobble and oak, steep
-  roofs, timber framing, small windows, irregular massing.
-Nordic: darker woods, long low halls, heavy roofs, carved gables, stone
-  footings.
-Japanese: shallow wide roofs with upturned eaves, dark timber, paper-white
-  panels, deliberate asymmetry, gardens as part of the build.
-Desert / adobe: flat roofs, thick walls, sandstone, terraces, almost no
-  pitched geometry at all.
-Gothic / cathedral: verticality, buttresses, tall narrow openings, spires.
-Fantasy / elven: curves, organic outlines, growth-like forms, glass and
-  leaves used structurally.
-Dwarven / underground: massive stone, carved rather than assembled, arches,
-  scale exaggerated inward.
-Modern: glass, concrete, flat planes, right angles used on purpose, minimal
-  palette.
-Industrial / redstone: exposed mechanism, iron and stone, function-first
-  shapes.
-Ruins: any of the above with mass removed, vegetation added, and outlines
-  broken. Ruins forgive nearly every defect, which makes them the most
-  useful style for imperfect captures.
-Vanilla-adjacent: styles that echo village, temple, stronghold and mansion.
-  These blend into a generated world better than anything else, because the
-  player already believes in them.
-A style is mostly a palette, a roof pitch and a rhythm of openings, and all
-  three are cheap to read. Style consistency is therefore a filterable
-  property even though style quality is not.
-Terrain has styles too, and ours must not contradict the build's: a
-  hand-shaped organic mound under a sharp modern box is a style clash, not a
-  smoothing failure.
-
-== UGLINESS: THE LIST TO SCORE AGAINST LATER
-Written as a list of concrete defects so anti-tests can be built from it.
-Marked (m) where a cheap measurement already exists or is obvious.
-
-Massing and silhouette
-  A single cuboid with no secondary masses. (m: bounding-box fill near 1,
-    distinct top levels near 1)
-  Everything at one height, no roofline. (m: top-level count)
-  A footprint that is a perfect rectangle. (m: footprint vs its own hull)
-  Proportions that read as a shoebox: very wide and very short, or a tower
-    with no base. (m: aspect and tallness)
-  Bilateral symmetry on both axes at once, on a build meant to look lived
-    in. (m: mirror symmetry, already in analyze.py)
-
-Surfaces
-  Flat single-block walls wider than about five blocks. (m: largest coplanar
-    patch on a vertical slice)
-  A roof that is one flat plane. (m: same, horizontal)
-  No recesses anywhere: every wall on the same plane as the box. (m: fraction
-    of solid lying exactly on the bbox planes)
-  Windows in a uniform grid with no rhythm or grouping.
-  Every corner a hard 90 degrees, no chamfer, no stair, no slab.
-
-Palette
-  One block type for everything. (m: palette entropy very low)
-  Twenty unrelated block types sprinkled at random -- the confetti wall.
-    (m: palette entropy very high with no spatial clustering)
-  Warm and cool families mixed with no transition.
-  Plain cobblestone as a primary material, the classic beginner tell.
-  Dirt left exposed on a finished surface.
-  Modern blocks in a medieval build and vice versa: style contamination.
-
-Construction tells
-  Floating blocks with nothing beneath them. (m: unsupported cell count)
-  One-block-wide spurs and whiskers. (m: neighbour support in plan)
-  Fences used as walls; ladders used as decoration; torch spam.
-  Doors with no frame, openings with no lintel.
-  A build with no entrance, or an entrance that leads nowhere.
-  Interior volume far smaller than the exterior promises. (m: cavity
-    fraction against bbox)
-  Exposed redstone or technical guts on an otherwise decorative build.
-
-Capture artefacts, which are ours to detect and not the author's fault
-  Trees cut in half: leaves with no log, or a canopy sliced by the box.
-    (m: leaf cells with no log within reach)
-  A build sliced by the selection wall. (m: face solidity on a face that
-    also carries architecture)
-  Isolated debris far from the body. (m: components under a few cells,
-    already in analyze.py)
-  Selection so tight the walls are flush with the box; selection so loose
-    the piece rattles in mostly air. (m: footprint fill)
-  A flat cut floor with nothing under it. (m: plate fraction on the
-    underside)
-  Water or lava cut open at the box wall, which will pour or leak.
-
-Composition
-  No focal point: every part equally busy.
-  Repetition with no variation -- five identical windows, four identical
-    towers.
-  Detail everywhere and rest nowhere; a build needs quiet surfaces to make
-    the busy ones read.
-  Scale confusion: a door too small for the wall, stairs too steep to walk.
-
-Rare exceptions worth protecting from the filters
-  Deliberate brutalism: a modern build SHOULD be flat planes and right
-    angles, and every surface rule above will condemn it.
-  Deliberate monochrome: a snow or obsidian build has low palette entropy on
-    purpose.
-  Pixel art and statues are near-2D by design and fail every massing rule.
-  Ruins are supposed to have floating fragments and broken outlines.
-  A captured block of ground is supposed to be a nearly solid box.
-  Therefore no ugliness score is valid without the archetype beside it, and
-  a filter that ignores archetype will reject the most interesting pieces
-  first.
-
-== WHAT IS BEAUTIFUL -- one line, one idea
-A build that reads as a black shape against a sunset and is still
-  recognisable.
-Three or four masses at different heights rather than one, with the second
-  roughly a third to a half of the first.
-An outline that changes as you walk around it.
-Walls that are not all on one plane: at least one layer of relief on
-  anything wider than five blocks.
-Recesses: doors set inside, windows sunk, roofs overhanging their walls.
-A roof with a pitch, and a pitch that stays consistent across the build.
-Corners that are softened by stairs or slabs rather than left at a hard 90.
-Openings with a rhythm -- grouped, paired, spaced unevenly -- rather than a
-  uniform grid.
-A palette of one temperature and several textures.
-The 60-30-10 split: about 60% primary material, 30% secondary, 10% accent.
-A value spread from light to dark, so the build reads at distance and not
-  only up close.
-Every block in the palette earning its place; distillation is what separates
-  amateur from professional.
-Quiet surfaces next to busy ones, so the detail has somewhere to rest
-  against.
-A clear focal point -- one thing the eye goes to first.
-Scale that makes sense: a door a person fits through, stairs a person can
-  walk.
-Wear and irregularity: a build that looks used rather than delivered.
-Vegetation that belongs to the climate it claims.
-Lighting placed as part of the design rather than sprinkled to stop mobs.
-An interior that matches the volume the exterior promised.
-A silhouette that is asymmetric even when the plan is symmetric.
-Terrain around the build that continues past it rather than stopping at it.
-
-== WHAT IS BEAUTIFUL IN TERRAIN SPECIFICALLY
-No more than about seven blocks in a straight line on anything meant to look
-  natural -- the single most quoted rule in terraforming guides, and cheap to
-  measure. Our droplet's own surface holds it: 95th percentile run of 8, only
-  6.4% of runs over seven.
-Hard corners essentially never occur in nature; a corner in terrain reads as
-  a tool mark.
-Hills of different heights. Uniform hills look like a pattern even when each
-  one is fine.
-Slopes of different angles on the same landform: steep at the shoulder,
-  shallow at the toe.
-Long sweeping lines rather than short jagged ones; smooth each layer as a
-  curve, not as a set of steps.
-Asymmetry everywhere, because nature is rarely symmetrical.
-Gradient noise rather than random noise: neighbouring cells should be
-  related, which is what makes Perlin-family noise look like landscape and
-  white noise look like static.
-Material blended by depth: grass over dirt over stone, with the transition
-  irregular rather than a clean line.
-Outcrops and boulders that break the surface, so the ground is not one
-  material.
-A landform that gets thinner toward its edges rather than stopping at a rim.
-
-== WHAT IS UGLY -- the anti-test list, one line each
-A single cuboid.
-A perfectly rectangular footprint.
-Everything at one height.
-A flat single-block wall wider than five blocks.
-A roof that is one flat plane.
-No recess anywhere: every surface flush with the bounding box.
-Windows in a uniform grid.
-Hard 90-degree corners with no chamfer anywhere on the build.
-Mirror symmetry on both horizontal axes at once.
-Proportions like a shoebox, or a tower with no base.
-One block type for the entire build.
-Twenty block types scattered with no clustering -- the confetti wall.
-Plain cobblestone as the primary material.
-Warm and cool families mixed with no transition between them.
-Exposed dirt on a finished surface.
-Modern blocks in a medieval build, or the reverse.
-A palette with no value spread, so the build is a flat smear at distance.
-Floating blocks with nothing under them.
-One-block-wide spurs and whiskers.
-Fences standing in for walls.
-Doors without frames, openings without lintels.
-Torch spam as the only lighting.
-Exposed redstone on a decorative build.
-No entrance, or an entrance that leads nowhere.
-An interior much smaller than the exterior promised.
-Repetition with no variation: five identical windows, four identical towers.
-Detail everywhere and rest nowhere.
-No focal point.
-A door too small for its wall; stairs too steep to walk.
-Straight terrain edges longer than about seven blocks.
-Terrain that stops at a rim instead of thinning out.
-A flat cut floor with nothing under it.
-Concentric contour terraces on a hillside -- the tell of a machine-made
-  slope.
-A landform with a preferred axis, which is the tell of a per-column rule.
-Trees cut in half by the selection: leaves with no log.
-Isolated debris far from the body.
-A build sliced by the selection wall.
-Liquid opened at the box edge, which will pour or leak on placement.
-A selection so tight the build is flush with the box.
-A selection so loose the piece rattles in mostly air.
-Air pockets sealed inside an envelope, which become bubbles underwater.
-Soil piled against the outside of walls until the build sits in a mound.
-A silhouette that is the same from all four sides.
-
-== PALETTE RULES THAT CAN BE CHECKED WITHOUT A HUMAN
-The 60-30-10 split is a histogram check: sort block counts, look at the top
-  three shares. Roughly 60/30/10 passes; 100/0/0 and 20 blocks at 5% each
-  both fail.
-Palette entropy is already computed in analyze.py and catches both ends --
-  monotone and confetti -- with one number.
-Value spread needs the block colours the render library already extracts
-  from the client jar, so light-to-dark contrast is measurable today.
-Temperature clash is the same data: mean hue of the top materials, and
-  whether the palette straddles warm and cool with nothing between.
-Spatial clustering separates a designed palette from a sprinkled one: the
-  same entropy is fine if the blocks come in patches and bad if they come in
-  static.
-Style consistency is roof pitch plus palette plus opening rhythm, and all
-  three are cheap.
-
-== HOW MUCH SOIL IS WORTH BUYING
-The quality curve has a knee and it is early. On a captured mountain the
-  flat-plate fraction falls 0.205 to 0.163 between budgets 0.2 and 0.4, then
-  stops: 0.179 at 0.6 and 0.185 at 0.9. The rim thins from 7 blocks to 4
-  over the same step and stays there.
-So 0.4 of the authored mass is the right default. Everything past the knee
-  is soil nobody can see, and the file pays for all of it.
-A small build with no ground of its own never reaches a knee. Its plate is
-  its own floor slab, so the curve keeps improving slowly and never gets
-  good -- 0.848 down to 0.537 across the whole range -- while the rim was
-  already thin at every budget. More budget there grows a bigger mound, not
-  a better piece.
-That is the same archetype boundary this file keeps arriving at from
-  different directions, which is some evidence it is the real one: pieces
-  that brought ground want a droplet, pieces that did not want a base.
-The practical rule that falls out: budget by archetype, not by size. A
-  terrain-ish piece gets 0.4 and stops improving after; a bare build gets
-  something small and should not be pushed.
-
-== WHAT THE ARCHIVE ACTUALLY SCORES
-Run across all 235 pieces, the computable part of the ugliness list raises
-  at least one flag on 39% and nothing at all on 61%. A filter that flagged
-  the majority would be measuring itself rather than the archive.
-Debris, over 40 tiny disconnected components: 18.7%. The single most common
-  defect, and the most obviously fixable -- it is capture litter, not design.
-Monotone palette, one block over 80% of the build: 8.9%.
-Box-like, filling its bounding box with almost no roofline: 7.7%. The
-  single-cuboid mistake, present in about one piece in thirteen.
-Orphan canopy, leaves the selection cut away from their logs: 5.1%. Ours to
-  detect and ours to fix; the author never made that mistake.
-Flat wall, too much mass on one vertical slice: 3.8%.
-Confetti palette, many blocks with none dominant: 3.0%.
-Scattered, most of the mass off the main body: 0.4%. One piece.
-Distributions worth keeping: bounding-box fill p10 0.10 / median 0.28 / p90
-  0.68; top levels 2.4 / 14 / 42; palette dominance 0.20 / 0.40 / 0.79;
-  distinct blocks 12 / 29 / 75; floating share 0.02 / 0.16 / 0.36.
-A threshold has to come from the distribution it will be applied to. The
-  flat-wall limit was first guessed at 0.25 and flagged NOTHING, because the
-  metric never exceeds 0.20 anywhere in the archive; 0.15 selects roughly the
-  worst twentieth, which is what a prefilter is for.
-
-== THE SAME PROBLEM SEEN FROM DIFFERENT ANGLES
-Each framing suggests different tools, and two of them already paid off.
-
-As a fluid problem: geology is a very viscous liquid that flowed and set.
-  Gives sag, spread and the droplet. This is the framing that worked.
-As a signal problem: a capture is a truncation, and truncation causes edge
-  artefacts. The classical fix is a window function, and a Gaussian blur is
-  exactly that. The droplet is a windowed truncation, which is why it
-  removes edges rather than moving them.
-As an inpainting problem: everything outside the box is missing data and we
-  are reconstructing it. That is the image-inpainting literature, and its
-  central rule -- propagate structure from the boundary inward, not values
-  from the average -- is the same rule that made grade_falloff work.
-As a physical problem: angle of repose, erosion, deposition. Gives the
-  repose fill and the talus profile, and its proofs are real proofs.
-As a perception problem: what the eye notices, in order -- silhouette,
-  then the line where two things meet, then texture. Tells us where to spend.
-As an economics problem: every block costs file size and every piece is one
-  of hundreds. Gives the budget, and the knee of the quality curve.
-As a storytelling problem: why is this thing here, and what happened to it?
-  Ruins forgive defects because damage is expected; a pristine build has to
-  be perfect.
-As a topology problem: holes, components, enclosed voids. Catches sealed
-  bubbles and floating debris, which no aesthetic rule would have found.
-As a compression problem, and this one is underused: a natural form is
-  describable by a short rule, an artificial one needs a list of exceptions.
-  A talus slope is one angle; a capture cut is a plane at an arbitrary place
-  that nothing else explains. Naturalness is roughly "low description
-  length given the surroundings", and that is measurable in principle.
-
-== MORE KINDS OF BEAUTY -- one line each
-The beauty of inevitability: the form looks like the only one it could have
-  taken.
-The beauty of history: wear, repair, additions made at different times.
-The beauty of purpose: every part looks like it does something.
-The beauty of restraint: one good idea, not five competing.
-The beauty of surprise: one element the rest did not predict.
-The beauty of framing: an arch or a window that makes a view out of what is
-  behind it.
-The beauty of rhythm, and of the one interruption that proves it was a
-  rhythm.
-The beauty of material honesty: a block used for what it looks like.
-The beauty of scale contrast: something small beside something large so both
-  are legible.
-The beauty of a good transition: two materials or two forms meeting in a way
-  that neither hides.
-The beauty of weight: a building that looks like it is standing rather than
-  floating.
-The beauty of the profile line: the outline against the sky doing something
-  interesting at least three times.
-The beauty of settled-ness: a thing that looks like it belongs where it is,
-  which for us is entirely the envelope's job.
-
-== MORE KINDS OF UGLINESS -- one line each
-Procedural oatmeal: statistically varied, emotionally flat, nothing to
-  remember. The classic failure of pure noise, and the reason wobble adds
-  variety but not interest.
-Uncanny regularity: almost natural but too even -- hills all the same
-  height, trees all the same spacing.
-Unearned complexity: detail with no logic behind it, busy without being
-  interesting.
-Orphaned features: a chimney with no fireplace, a door to nowhere, stairs
-  that end in a wall.
-Context violation: the right build in the wrong world -- palm trees in snow,
-  a desert house in a swamp.
-Scale violation: a door too small, a step too tall, a room a person could
-  not stand in.
-Physics violation: floating mass, impossible overhangs, a tower on a
-  toothpick.
-History violation: a ruin with no damage, a battlefield with no marks, a
-  thousand-year temple with sharp corners.
-Transition failure: a hard line where two materials meet, with nothing
-  between them.
-The sticker look: a build sitting ON the world instead of IN it. This is the
-  defect the whole envelope exists to remove, and it is the one a player
-  notices from furthest away.
-Repeating noise: variation that turns out to be a pattern once you see it
-  twice.
-Tiling seams: the join between two generated things that did not know about
-  each other.
-Symmetry where nature would not have it, and asymmetry where the builder
-  clearly meant symmetry.
-The museum piece: technically flawless and completely lifeless.
-Over-lighting: every corner lit, no shadow, no depth.
-The unfinished shell: outside detailed, inside empty.
-Dead space: large volumes that serve nothing and are not read as deliberate.
-
-== THREE THINGS THIS SUGGESTS WE ARE STILL MISSING
-Our variation is noise, not narrative. Wobble makes two placements
-  statistically different and equally forgettable -- textbook procedural
-  oatmeal. Variation that reads as history (a slump on one side, a scar, an
-  outcrop) would be worth more than more noise.
-The sticker look now has a measure: the lip, mean surface height just
-  inside the piece's footprint minus just outside it. On a captured mountain
-  resting on flat ground the droplet halves it, 20.7 to 9.2, and on a slope
-  21.3 to 14.6. On a small house it does not move (6.6 either way), because
-  there the lip is the house's own walls standing over its lawn -- legitimate
-  architecture, not a capture artefact. Measure the join, not the piece.
-  A first version took the median step ALONG the outline and read 0.00
-  everywhere, because most of that ring sits over flat terrain and the
-  median drowned the one crossing that mattered. Compare across the
-  boundary, never along it.
-  The lip is only meaningful for a piece meant to rest: a floating island
-  stands proud by definition and scores worse the higher it hovers.
-We treat every piece as equally deserving of the same envelope, when the
-  archive says 23% wants nothing done and 28% wants something small. The
-  budget knob exists; nothing is choosing its value per piece yet.
-
-== THE EQUIVALENCE CLASSES -- two questions, four cells, three treatments
-The right way to define a class is by the treatment it needs, not by what it
-  looks like. Two pieces are equivalent if the same thing should be done to
-  them; anything else is description, and description proliferates.
-Two binary questions decide everything: was the piece CUT (does its material
-  reach any face of the box), and did the author bring GROUND (is there
-  natural material in it).
-Measured on all 235, the four cells cover the archive with no leftovers:
-  not cut, no ground -- 5.1%. A finished object: a statue, a machine, a ship.
-  not cut, with ground -- 4.3%. A self-contained island; already an island.
-  cut, no ground -- 29.4%. A bare build the selection sliced.
-  cut, with ground -- 61.3%. Captured terrain. The main case.
-Three treatments, because the two uncut cells want the same thing:
-  NOTHING for anything uncut (9.4%). It was never sliced, so there is no
-    defect to repair, and any envelope is an intrusion.
-  A SMALL BASE for cut-without-ground (29.4%). Growing terrain off walls
-    makes a mound with a house buried in it; a tidy foundation does not.
-  THE DROPLET for cut-with-ground (61.3%). The piece brought landscape and
-    the box cut it; give the landscape back.
-Both questions are cheap and neither needs a judgement call: face contact is
-  geometry, natural material fraction is a histogram.
-Why this is the right size of taxonomy: every finer distinction we tried --
-  lid height, fill under the lid, floor fill -- either failed to predict the
-  treatment or had no threshold in its distribution. Every coarser one merges
-  cases that genuinely want different things.
-The variant dials (sink depth, keel depth, skirt, pocket) sit on top of the
-  class rather than inside it, so variants multiply placements without
-  multiplying classes.
-
-== WHAT IS OUTSIDE OUR ARCHIVE, AND WHERE THAT BREAKS THINGS
-Our 235 pieces are a sample, not the world, and some absent shapes break
-  assumptions the classes do not.
-Linear structures -- bridges, roads, walls, canals, aqueducts. Long and thin,
-  so a blob envelope becomes a sausage. Everything here assumes a compact
-  footprint, and that assumption is nowhere stated.
-Modular and jigsaw pieces designed to connect. An envelope would seal the
-  connectors, which is the one thing they must not do. These need detecting
-  and exempting, and nothing detects them.
-Nether builds: netherrack, lava instead of water, no sky, and terrain that is
-  natively full of floating islands and overhangs.
-End builds: end stone, the void beneath, and pieces that are already islands
-  because there is nothing else to stand on.
-Ships and airships: free-floating by design, often with a hull that would
-  read as ground to any geometric test.
-Mega-builds: whole cities and landscapes, an order of magnitude past our
-  largest at 352 blocks, where the envelope's absolute sigma stops making
-  sense.
-Organic sculptures -- dragons, trees, creatures. Not architecture, and every
-  massing rule reads them as broken.
-Interiors meant to be embedded, where the outside is not a surface at all.
-Facades and one-sided builds designed to be seen from a single angle.
-Farms and redstone machines: function-shaped, and any envelope will bury the
-  mechanism they exist for.
-
-== GAPS, BY TOPIC, STATED PLAINLY
-Shape. The droplet is not wired into the pipeline; five passes still ship.
-  Nothing chooses a budget per piece, though the class that should choose it
-  now exists. Compact footprints are assumed and never checked.
-Variation. Our noise is procedural oatmeal -- statistically varied,
-  emotionally flat. Nothing produces variation that reads as history.
-Placement. The cave measurement window was fixed but underwater is not
-  simulated at all, and liquid is in 61.7% of pieces. Rotation is claimed to
-  be free variety and is only proven for the envelope, not for placement.
-Beauty. There is no ground truth anywhere and there probably cannot be one.
-  But beauty has heuristic regularities and so does ugliness, and the honest
-  use of those is SOFT: decide what a person looks at first, hint at what to
-  look for when they get there, save them opening the obvious cases. Never
-  reject on a number alone.
-  So the hints are weighted by CONFIDENCE rather than severity, because
-  confidence is measurable and severity is a taste judgement. Debris and an
-  orphan canopy are capture litter nobody built on purpose, so those hints
-  are nearly always right (0.9). A monotone palette or box-like massing may
-  be the author's entire intention -- a snow build, an underground room -- so
-  they are worth raising and not worth trusting (0.3).
-  Across the archive that gives 61% of pieces a score of zero, a median of
-  0.00 and a maximum of 2.10, with the head of the queue dominated by
-  capture litter rather than by contested taste. The score is bounded and
-  small on purpose: it orders attention, it does not accumulate into a
-  verdict.
-Beauty, second gap -- now closed. Colour and value are computed from the
-  real client textures, with the table passed IN so analysis never depends
-  on a renderer. Across a sample the texture lookup covers 95% of mass and
-  value range runs p10 16 / median 71 / p90 126, flagging 22% at a threshold
-  of 30. It judges correctly on inspection: a sandstone sea temple scores
-  2.7 and a black-and-white Tudor house 126.7.
-  The obvious worry -- that it would just be detecting terrain, which is
-  naturally low-contrast -- was checked and is wrong: correlation with
-  natural-material fraction is -0.12.
-Types. The 2x2 is validated only on this archive. Bridges, nether pieces and
-  jigsaw modules are exactly the cases most likely to break it.
-Curation. 39% of the archive raises a flag and nobody has looked at whether
-  those flags agree with a human. A prefilter nobody has audited is a
-  prefilter nobody should trust.
-
-== TECHNIQUES WORTH TAKING, AND ONES THAT ONLY LOOK WORTH TAKING
-Assessed against our actual gaps rather than collected for their own sake.
-
-WORTH TAKING -- smooth minimum (smin) on distance fields. The standard
-  SDF blend: h = clamp(0.5 + 0.5*(a-b)/k); mix(a, b, h) - k*h*(1-h), with k
-  a real blend RADIUS. Our Gaussian blur is a fixed-scale smoother applied
-  to everything; smin blends only where two surfaces are within k of each
-  other and leaves the rest untouched. That is exactly the difference
-  between "smooth the join" and "smooth the world", and the join is what we
-  care about. Caveat from the literature: smooth union is not associative
-  and does not generalise cleanly past two shapes, so it suits the
-  droplet-meets-authored join and not an arbitrary pile.
-
-WORTH TAKING -- hydraulic erosion, but only for the narrative gap. Droplet
-  simulation with sediment capacity, deposition and evaporation is what
-  produces gullies, alluvial fans and the asymmetry that reads as history.
-  It is the only candidate that answers "our variation is noise, not
-  narrative". It is also genuinely heavier than anything here: several
-  coupled parameters and an iteration count. Worth it only if variation
-  between placements becomes the priority.
-
-LOOKS WORTH TAKING, ISN'T -- thermal erosion. Measured on our own surface:
-  it takes the heavy-tail slope ratio from 11.18 to 3.05, i.e. it REMOVES
-  steep outliers rather than adding structure. That is because thermal
-  erosion is exactly "move material downhill wherever the slope exceeds the
-  talus angle", which is repose_fill under another name. Adopting it would
-  be re-implementing our own operator and calling it new. A pleasant
-  confirmation that the operator we derived is the standard one.
-
-LOOKS WORTH TAKING, ISN'T -- value noise for interest. Measured: adding it
-  moved the slope heavy-tail from 11.18 to 10.26, which is nothing. Noise
-  changes the numbers and not the impression, which is the definition of
-  procedural oatmeal.
-
-WORTH KNOWING -- Poisson seamless cloning. The classical answer to
-  "paste one image into another without a seam": solve for the gradient
-  field of the patch subject to the destination's boundary values. The
-  structural idea transfers even though the algebra does not -- match the
-  DERIVATIVE at the boundary, not the value. Our grade_falloff already does
-  a crude version of this, and stating it that way suggests the sharper
-  version: match the surrounding slope, not just the surrounding height.
-
-WORTH KNOWING -- Wave Function Collapse and jigsaw tiling. Not for shape,
-  but it is what modular pieces expect, and it explains why an envelope must
-  never seal a connector: the piece is not a whole, it is a tile.
-
-NOT FOR US -- anything that needs the destination. Beardifier, terrain
-  blending at generation time, context-aware placement. All are good and all
-  assume the world is there to blend with, which forfeits the floating case.
-
-== RE-READING THE BRIEF: WHERE THE WORDS AND I MAY HAVE DIVERGED
-The brief arrived in fast, typo-tolerant Russian, and one shade of meaning
-was taken too narrowly. Worth re-reading rather than assuming.
-
-"Kaplya" -- drop. Taken as a hanging pendant drop, which gave sag, and that
-  part is right: the phrase was "flowed and hung a little". But the fuller
-  phrase was "freeze the drop that HAS FLOWED", and flowing is not sagging.
-  A sag is symmetric and passive; a flow has a direction, leaves runnels
-  behind it, and pools where it stops. Our envelope sags evenly in every
-  direction, which is a drop at rest rather than a drop that ran. That is
-  probably the same gap as "our variation is noise, not narrative", arrived
-  at from the language instead of from the measurements.
-"Otkos" -- read as a cut slope, an embankment face, which is what it means
-  in construction and is exactly what the capture leaves. Correct.
-"Zhizha" -- slurry, goo. Used for geology as a fluid, and the phrase "very
-  stiff, very strong liquids" is a better description of the material model
-  than anything I wrote: strong enough to hold a cliff, weak enough to have
-  flowed into place.
-"Durshlag", "trypophobic holes" -- the laser-through-a-colander look. Read as
-  scattered holes and whiskers, which is what it was.
-"Pod" is genuinely ambiguous in Russian, being both the project's noun for
-  the terrain mound and the preposition "under". Context resolved it every
-  time here, but it is a real trap in a shared vocabulary.
-"Grunt" was used for two different things: the terrain the AUTHOR captured
-  and the material WE add. Keeping those apart matters, because every rule
-  in this project depends on which one is meant.
-Lesson worth keeping: when a brief is a metaphor, the verb carries as much
-  as the noun. "A drop" gave the shape; "that flowed" gave a property we
-  have not implemented.
-
-== WHAT "FLOWED" WOULD ACTUALLY MEAN
-The envelope currently sags isotropically: every column hangs by the same
-  rule and the result is symmetric about the mass.
-A flow is directional. It comes off high ground, runs, thins where it ran
-  fast, and pools where it stopped -- so the same piece should be thicker on
-  one side than the other, with the thick side related to the shape above.
-That is one operator away: bias the sag kernel along a per-piece direction,
-  or let the hanging cone's depth follow a downhill field instead of pure
-  distance-to-rim.
-It also answers the oatmeal problem for free. Two placements differing by
-  flow DIRECTION read as different histories; two placements differing by
-  noise seed read as the same thing twice.
-And it is cheap to test against the objective we already have: a flow should
-  raise the spread of thickness across the piece without raising the cliff
-  count.
-
-== OPEN QUESTIONS ==
-Should sigma and L scale with the piece's own size (median piece is 39x28x39,
-  largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
-  proportionally thinner skin, which may be right.
-Is the threshold better expressed directly, or solved for a target volume
-  ratio (e.g. "the droplet adds 12% of the authored mass") so the knob is in
-  units a person can judge?
-Does the clip want to be the ground surface exactly, or the ground surface
-  plus a one-block feather, so the droplet meets the lawn tangentially rather
-  than at an edge?
-Do the 22 pieces that touch no box face want a droplet at all, or are they
-  already finished objects?
-What replaces the current five passes: the field alone, or the field plus the
-  repose fill kept only for the cut faces the clip forbids the field to reach?
+СХЕМАТИКИ И ИХ ОБОЛОЧКА
+Связный разбор: что такое схематик, что в нём есть на самом деле, какая форма ему
+нужна и почему, что уже проверено и чем это измеряется. Числа — из скана всех 235
+канонических NBT. Каждая мысль сказана один раз.
+
+
+1. ЧТО ТАКОЕ СХЕМАТИК И ЧТО В НЁМ ГАРАНТИРОВАНО
+
+Схематик — параллелепипед, вырезанный из живого мира. Автор выделил коробку вокруг
+того, что построил, и всё внутри намеренно, включая рельеф, который он решил
+захватить. Не намеренны только грани среза: это артефакт инструмента.
+
+Шесть граней селекции — единственные идеально плоские, строго осевые поверхности,
+которые гарантированно есть; ни рельеф, ни постройка такой гарантии не дают. Отсюда
+рабочий признак: найденная в данных идеально плоская осевая плоскость почти
+наверняка след захвата, а не замысел. И обратное следствие: любой наш артефакт,
+выровненный по осям, читается как машинный мгновенно, потому что глаз уже
+натренирован на этой же коробке.
+
+Нижняя грань срезана плоско у 85% кусков (медианная сплошность 0.997) — самая
+частая искусственная поверхность архива. Верхняя сплошная лишь у 19%: над
+постройкой оставляют воздух. Каждая боковая стена задета более чем на 15% примерно
+у половины. По числу задетых граней: 22 куска не касаются ни одной, 71 касается
+ровно одной (и это почти всегда просто дно), 61 касается пяти, 31 — всех шести.
+
+Типичный кусок, таким образом, — пласт земли, срезанный плоско снизу, иногда и с
+боков, открытый небу. След в плане у медианного куска заполняет всю коробку, и у
+177 из 235 материал достигает нижней грани в каждой колонке.
+
+
+2. ЧТО НАХОДИТСЯ ВНУТРИ
+
+Плотность (сплошное к объёму коробки) медианно 0.27 — большая часть коробки воздух.
+Одно доминирующее тело — норма: крупнейшая связная компонента составляет 90% массы
+и больше у 94% кусков. Но у 14 она падает до 0.13, поэтому предполагать единый
+сгусток нельзя. Само число компонент при этом бесполезно как сигнал (медиана 2,
+p75 29.5, максимум 5946) — почти все лишние компоненты это одиночные декорации,
+листва и факелы. Полезна доля массы крупнейшей.
+
+Навесы — правило: у 233 из 235 кусков есть колонки с разрывом материала по
+вертикали, и колонка пересекает материал в среднем 5 раз, максимум 59. Значит нутро
+настоящее трёхмерное, и безопасно рассматривать как поле высот можно только внешнюю
+оболочку. Это важно, потому что все пять прежних проходов проекта были методами по
+полю высот и потому решали трёхмерную задачу двухмерным способом.
+
+Внутренние полости: медиана 0.018 объёма, но p75 0.146 и максимум 1.00 — от
+сплошной породы до чистой скорлупы. Половина архива (51.5%) сплошная насквозь,
+пятая часть (18.3%) по-настоящему полая.
+
+48% всех открытых граней блоков смотрят вбок. Это базовый уровень кубизма до любого
+вмешательства, и по нему видно, что «убрать боковые грани» — не та цель: у любого
+тела они есть. Граней вверх и вниз ровно поровну, как и должно быть у замкнутого
+тела, поэтому информацию несёт только боковая доля.
+
+Жидкость есть у 61.7% кусков, блок-сущности у 181 из 235, листва у 46. То есть
+кусок — обставленный интерьер с прудом и деревом, а не голая геометрия, и метод,
+который затапливает жидкость или режет крону, будет неверен на большинстве архива.
+
+
+3. ГРУНТ ПРОТИВ ПОСТРОЙКИ, И ПОЧЕМУ ИМЕНА БЛОКОВ НЕ РАБОТАЮТ
+
+Ground-маркеры (трава, тропа, песок) покрывают медианно 32% следа, но у 52 кусков
+их нет вовсе — значит любое правило, завязанное на них, молча ломается на 22%
+архива.
+
+Имена блоков в принципе не отделяют геологию от кладки: булыжник, песчаник,
+терракота, обсидиан и льды встречаются в обеих ролях. Геометрия отделяет частично —
+материал с замкнутым воздухом под собой это постройка, у склона комнат под ним нет —
+но и она честно проваливается на сплошной башне.
+
+Отсюда разделение, на котором держится всё остальное: геометрия решает ФОРМУ и не
+должна зависеть от названия блока; выбор, КАКОМУ куску какая обработка, — это
+курация, и курации смотреть на материалы разрешено. Первое обязано работать на
+блоках, которых ещё не придумали; второе — предфильтр, и ошибка в нём стоит одного
+неправильно обработанного куска, а не сломанного алгоритма.
+
+Практическое следствие: вопрос «это грунт?» никогда не должен управлять
+разрушительным действием — только тем, откуда новый материал может расти.
+
+Собственные обрывы автора — это ландшафт, а не дефект. Кусок, вырезанный из склона
+горы, обязан их иметь. И более сильное: обрыв, подножие которого — авторская земля,
+аддитивно неустраним никаким методом, потому что смягчить его значит накрыть эту
+землю. Единственная альтернатива вычитание, а оно запрещено.
+
+
+4. КЛАССЫ: ДВА ВОПРОСА, ЧЕТЫРЕ КЛЕТКИ, ТРИ ОБРАБОТКИ
+
+Класс правильно определять по нужной обработке, а не по внешнему виду: два куска
+эквивалентны, если с ними надо сделать одно и то же. Всё прочее — описание, а
+описание плодится бесконечно.
+
+Решают два вопроса. СРЕЗАН ли кусок — достаёт ли материал до любой грани коробки.
+Принёс ли автор ГРУНТ — есть ли природный материал. Оба дёшевы и не требуют
+суждения.
+
+  не срезан, без грунта — 5.1%.  Законченный объект: статуя, механизм, корабль.
+  не срезан, с грунтом  — 4.3%.  Самодостаточный остров, он уже остров.
+  срезан, без грунта    — 29.4%. Голая постройка, разрезанная селекцией.
+  срезан, с грунтом     — 61.3%. Захваченный рельеф. Главный случай.
+
+Обработок три, потому что обе несрезанные клетки хотят одного и того же:
+
+  НИЧЕГО для всего несрезанного (9.4%). Его не резали, дефекта нет, любая оболочка
+    здесь вторжение.
+  МАЛОЕ ОСНОВАНИЕ для срезанного без грунта (29.4%). Рельеф, выращенный от стен,
+    даёт курган с закопанным домом — это измерено: земля лезет по наружным стенам
+    на 5–12 блоков. Опрятный фундамент такого не делает.
+  КАПЛЯ для срезанного с грунтом (61.3%). Кусок принёс ландшафт, коробка его
+    разрезала — вернуть ландшафт.
+
+Скептическая проверка показала, что две оси ведут себя по-разному, и это важно.
+Сплошность граней бимодальна: 17 кусков у нуля, 59 выше 0.9, у порога 0.15 лежит
+лишь 7% — граница настоящая, найденная в данных. Доля природного материала — гладкий
+спад без провала, и 25% архива лежит в пределах 0.05 от любой проведённой там линии.
+Поэтому по первой оси стоит порог, а по второй бюджет плавно растёт: иначе четверть
+архива меняла бы класс от малого сдвига.
+
+Три более тонких признака были опробованы и опровергнуты. «Крышка над полом» меряет
+рельеф, а не стены, и объявила самый грунтовый кусок архива негрунтовым.
+«Плотность под крышкой» меряет тонкость самой крышки: крепость дала 1.000 против
+0.964 у горы. Доля природного материала как непрерывный сигнал не коррелирует с
+ценой обработки. Вывод из трёх провалов один: геометрия не может решить, каким
+кускам форма положена.
+
+
+5. ЦЕЛЕВАЯ ФОРМА И ПОЧЕМУ ИМЕННО ОНА
+
+Геология читается как крайне вязкая жидкость, которая стекла и застыла. Это и
+внешность, и буквально механизм образования настоящего рельефа.
+
+Формально это convolution surface, она же конструкция метаболов: размыть поле
+занятости и взять порог. Отдельные сгустки сливаются там, где перекрываются их
+размытые поля, — поведение встречающихся капель воды. Одна операция отвечает сразу
+на все претензии: размытие скругляет выпуклые углы, заполняет вогнутые выемки и
+растворяет тонкие шипы одновременно, вместо одного прохода на каждый дефект. Это не
+метод по полю высот, поэтому навесы, пещеры и несвязные тела не требуют
+спецслучаев. И она изотропна, поэтому не может породить осевые артефакты — а именно
+они и есть подпись коробки.
+
+Ванилла решает ту же задачу тем же способом: terrain_adaptation с режимами
+beard_thin, beard_box и bury добавляет гладкое поле плотности, чтобы рельеф мира
+поднялся к структуре. Это независимое свидетельство в пользу полевого подхода.
+Разница в том, что бороде нужен рельеф назначения, поэтому летающий остров ею не
+сделать, — и поэтому наш кусок обязан нести форму в себе.
+
+В поле входят три члена, каждый добавлен по требованию замера.
+
+Гравитация. Чистое изотропное размытие — термоусадочная плёнка: измерено, оно
+оставляло низ бугристее плоского среза, с которого начинало. Снос занятости вниз до
+размытия — вот что заставляет поле висеть. Один этот член и есть вся разница между
+слоем краски и каплей.
+
+Глубина. Размытие локально и глобальной глубины дать не может: как ни сглаживай
+плиту шириной сто блоков, её низ остаётся плоским с точностью до двух. Капле нужна
+глубина порядка радиуса, а радиус в точности знает преобразование расстояния по
+следу. Один EDT даёт то, чего не даст никакое сглаживание: перепад от центра к краю
+идёт 2.4 → 8.3 → 14.2 блока при значениях hang 0.0 → 0.4 → 0.8.
+
+Боковое растекание. Дом сходит на нет сам (толщина от кромки внутрь: 2, 1, 2, 5, 7),
+а у захваченной горы 9 блоков у кромки и 25 через шесть колонок, потому что захват
+отрезал её толстой. Размытие не может истончить то, что отрезали толстым; может
+только выбег вбок, и нужный выбег равен толщине, делённой на тангенс угла кромки.
+Кромка идёт 9 → 4 → 3 при spread 0 → 0.8 → 1.3.
+
+Все три сворачиваются в ОДНУ цель, размываемую ОДИН раз: конус глубины и боковой
+апрон — грубые формы, объединяемые с авторским телом до единственного порога.
+Поэтому ни прямизна конуса, ни кромка апрона до поверхности не доходят, и шва нет —
+сшивать нечего. Это прямой ответ на то, из-за чего разбирали прежнюю схему: пять
+независимых проходов давали дефект на каждом стыке, потому что у каждого было своё
+представление о поверхности.
+
+Поле нормируется на отклик полностью плотной окрестности, а не на собственный пик.
+При нормировке на пик порог значит разное для каждого куска: у массивной горы
+изоповерхность жалась к массе и давала плёнку в 3 блока с вертикальной кромкой в 36,
+добавляя наружу ровно одну колонку. После исправления: 391 колонка, кромка 8, и при
+разнице масс в 18 раз доля добавленного стала 40% против 35% там, где было 137%
+против 9%.
+
+Крышка, ограничивающая поле сверху, задана геометрически: ничего выше самого
+верхнего авторского материала, под которым нигде нет замкнутого воздуха. У геологии
+не бывает комнат под ней. Это решаемо для блоков, о которых файл никогда не слышал,
+и именно поэтому не нужны имена. Сплошная башня тоже засчитывается грунтом — честно,
+поскольку геометрия не видит намерения, — и это безвредно, потому что крышка только
+запрещает.
+
+Отдельно: колонка без собственного материала всё равно имеет уровень земли — тот,
+что у соседей. Оставить её без ограничения означало позволить земле наваливаться
+снаружи стен, пока постройка не сядет в курган.
+
+
+6. ЧТО ИЗМЕРЯТЬ, И ГДЕ ИЗМЕРЕНИЯ ОБМАНЫВАЛИ
+
+Гладкость — неверная цель. Плоский срез захвата набирает по размеру шага между
+соседями идеал и при этом является худшей поверхностью архива. Поэтому оценивать
+надо две вещи вместе: долю пар соседних колонок со ступенью больше трёх блоков
+(обрывы) и наибольшее связное пятно одной высоты как долю следа (плиты).
+
+Улучшившаяся метрика — не результат. Первая версия капли увела долю плиты с 0.976
+до 0.317, и это была правда, и это была бугристая плёнка в три блока, обрывающаяся
+стеной в тридцать шесть. Проверять надо толщину, профиль и кромку того, что реально
+добавлено.
+
+Цель, в которую не входит волнующий тебя дефект, уведёт от него. Бюджет оболочки
+был выбран по «колену» кривой нижней плиты, а бока в эту кривую не входили вообще:
+результат покрыл низ и оставил срезанные боковые стены голыми. Это увидел человек, а
+не метрика. При пересчёте по покрытию боков колена нет — покрытие растёт 11.5 →
+20.0 → 32.5 → 40.8% при бюджете 0.3 → 0.9, — а нижняя метрика с ростом бюджета даже
+слегка ухудшается, потому что у большего тела больше плоского низа. Она смещена по
+размеру и для выбора глобального бюджета не годится.
+
+Считать «сколько висит над пустотой» надо только для авторского материала. У
+летающего острова собственный низ висит по определению, и учёт оболочки превращал
+хороший результат в мнимый регресс: на парящем замке читалось +2569 ровно тогда,
+когда настоящий дефект чинился.
+
+Окно измерения важно. На весь мир в 2.9 миллиона ячеек 6663 добавленных блока
+двигают числа на 0.002 и читаются как ноль.
+
+Порог берётся из распределения, к которому будет применён. Предел плоской стены
+сначала поставили 0.25, и он не сработал ни разу, потому что метрика нигде в архиве
+не превышает 0.20.
+
+Доля боковых граней бесполезна как критерий: у любого добавленного объёма есть
+бока, поэтому она растёт всякий раз, когда оболочка вообще что-то делает.
+
+
+7. РАЗМЕЩЕНИЕ — НАСТОЯЩИЙ ЭКЗАМЕН
+
+Форма существует ради того, чтобы кусок можно было поставить куда угодно, а до
+недавнего все суждения выносились о куске в изоляции — в единственном контексте, в
+котором он никогда не окажется.
+
+Симулятор роняет готовое тело в пять синтетических миров (равнина, склон, обрыв,
+ущелье, пещера) на трёх высотах, с настоящей семантикой Structure NBT: блок куска
+перезаписывает назначение, защищённый воздух вырезает, а отсутствующий блок
+оставляет рельеф мира нетронутым. Последнее правило и есть причина, по которой
+пустую колонку нельзя читать как «здесь есть земля».
+
+С корректной метрикой оболочка помогает во всех мирах на всех высотах:
+висящего авторского материала у дома 2264 → 1261 (−44%), у замка 6220 → 2233 (−64%).
+Доля плоской плиты у замка 0.454 → 0.220; у дома не двигается, потому что у малой
+постройки на газоне плиты не было изначально — разница архетипов проявилась в числах
+сама, без подсказки.
+
+Отдельная мера — «губа наклейки»: высота поверхности сразу внутри следа минус сразу
+снаружи. Это дефект, который видно дальше всего: постройка, сидящая НА мире, а не В
+нём. У замка на равнине 20.7 → 9.2, на склоне 21.3 → 14.6. У дома 6.6 без изменений,
+и это правильно: там губа — собственные стены дома над собственным газоном, то есть
+законная архитектура. Сравнивать надо поперёк границы: первая версия мерила медиану
+шага вдоль контура и выдавала ноль везде, потому что кольцо в основном лежит над
+ровной землёй.
+
+Из этих же замеров выходит самая чистая формулировка того, зачем оболочка нужна.
+Утопленный на 7 и 14 блоков кусок имеет одинаковое количество висящего материала с
+оболочкой и без — мир держит его сам. На отметке и выше оболочка убирает половину.
+Значит оболочка — это страховка на случай, что земли не окажется: ноль пользы там,
+где назначение держит, половина дефекта там, где не держит, вреда нет никогда.
+
+Аура и капля при этом делят пространство точно. Измерено на реальном cave-варианте:
+aura и cavern_aura занимают y 15..30 при base_y 15, капля на 100% ниже base_y,
+пересечение ровно ноль. Два правила писались по разным поводам — «аура только выше
+предполагаемой земли» и «капля никогда не выше авторской поверхности» — и сошлись на
+одной плоскости. Когда независимо выведенные правила совпадают настолько точно,
+плоскость, вероятно, настоящая. Капля к тому же снимает повод сомневаться в исходном
+решении: защита ниже линии земли оберегала от того, что рельеф назначения упрётся в
+постройку, а куску с собственной землёй упираться нечему.
+
+
+8. КАК КУСОК ВСТРЕЧАЕТ МИР: ЛОГИКА СЦЕНАРИЕВ
+
+Глаз читает в фиксированном порядке: сначала силуэт на фоне неба, потом линия, где
+наша земля встречает их землю, и только потом фактура. Тратить усилия надо в этом
+порядке; этот проект исторически тратил их в обратном.
+
+Утопить простительно, приподнять — нет. Кусок, посаженный чуть глубже, теряет блок
+газона в окружающей траве; посаженный чуть выше — стоит на видимом постаменте.
+Поэтому любой запас точности тратится вниз. Спрятанное при этом бесплатно для глаза
+и не бесплатно для файла, значит объём надо тратить там, где земля может уйти.
+
+Парящий случай самый строгий и потому проектировать надо под него: в воздухе кусок
+видно со всех сторон, включая низ, а на земле большая часть этого закопана. Сделай
+правильным парящий силуэт, и остальные размещения окажутся его подмножеством.
+Обратная сторона: дом на ровной земле льстит плохому методу, потому что почти вся
+работа закопана и ничего не видно. Судить метод по нему нельзя.
+
+Тот же дом на склоне показывает правду: одна сторона тонет, другая висит, и оба
+провала видны разом — дыра под нижним углом и обрезанный газон наверху.
+
+У куска на краю обрыва половина тела над пустотой, поэтому оболочка обязана быть
+телом, а не шкурой: шкура показывает собственное нутро, и это читается как разрез
+модели. При касании склона вбок кусок и холм пересекаются по кривой, и округлое тело
+даёт одну кривую, а бугристое — несколько несвязных; несколько кривых читаются как
+повреждение, даже если каждая гладкая. Отсюда требование к оболочке быть скорее
+выпуклой.
+
+Под землёй игрок находится внутри полости и смотрит наружу, поэтому видимая форма —
+это форма защищённого воздуха, а не грунта. Проверено: существующая аура строится
+точным евклидовым расширением, то есть катящимся шаром, и уже округла; подозрение,
+что она читается как «комната-пещера», оказалось неверным, и написанная под это
+замена была удалена, а не оставлена.
+
+Под водой всё, что не сплошное, становится водой, поэтому замкнутая полость внутри
+оболочки превращается в запертый пузырь. Оболочка не должна иметь собственных
+запечатанных карманов; появляются они на крышах и под навесами.
+
+Кромка должна истончаться до 1–2 блоков: земля назначения может встретить кусок на
+любой высоте только если край там тонкий, а кромка в девять блоков — стена везде,
+где поверхность мира её пересечёт. По той же причине недопустимы тонкие выступы: они
+торчат сквозь поверхность у частично закопанного куска и выглядят ошибкой.
+
+Линия, где наша земля встречает их, длинная и на уровне глаз, и взгляд идёт по ней.
+Прямая линия читается как машинная, каким бы хорошим ни было остальное, поэтому
+периметру неровность нужна больше, чем нутру.
+
+И общее правило: кусок не должен знать, где находится. Как только форма зависит от
+назначения, тот же кусок перестаёт работать в воздухе, а воздух и есть тот случай,
+ради которого всё затевалось.
+
+
+9. ВАРИАНТЫ: ЧЕМ ОДИН ОРИГИНАЛ МОЖЕТ СТАТЬ
+
+Вариант — это утверждение о том, где кусок находится, и форма обязана сделать его
+правдоподобным. Материалы — лёгкая половина, выдаёт геометрия. Насыпать снега или
+сменить породу дерева можно почти чему угодно, и на то, правильно ли сидит кусок,
+это не влияет.
+
+Настоящих ручек четыре, и все они свойства оболочки, а не постройки: глубина
+утопления, глубина киля, ширина юбки, размер полости.
+
+Наземный вариант — умолчание: нужна тонкая кромка, снизу ничего.
+
+Наполовину утопленный — бесплатная достоверность и самый недоиспользованный
+вариант. Ванильные кораблекрушения и разрушенные порталы читаются как история именно
+потому, что песок забрал половину: идеальная посадка читается как «поставили»,
+неидеальная — как прошлое. Доступно это только куску, несущему собственную землю:
+голая постройка, утопленная наполовину, просто теряет нижний этаж. Закопанная часть
+к тому же ничего не стоит для глаза и прячет худшую грань, поэтому у куска с одной
+плохой стороной утопить дешевле, чем чинить. Глубина утопления — самая безопасная из
+четырёх ручек: испортить размещение она не может, а её цена уже оплачена оболочкой.
+
+Высоко парящий — строжайший; киль обязателен, потому что низ и есть силуэт.
+Низко парящий с касанием кончиком — самый красивый и самый требовательный: точка
+касания становится фокусом композиции, поэтому низ должен сходиться в узкое остриё,
+а не в плиту, которая приземляется как стол.
+
+Пещерный годится кускам, чей интерес снаружи: полость обрамляет именно внешность.
+Куску, чей интерес внутри, пещера не даёт ничего, и ему лучше полное закапывание —
+самый дешёвый вариант, потому что видно только нутро.
+
+Врезанный в обрыв показывает одну сторону, и это тот вариант, который делает
+пригодным кусок с единственной хорошей стороной.
+
+Какие оригиналы что выдерживают, следует из их же формы. Сильная крыша и слабый низ
+хотят закапывания или обрыва, но не парения. Сильный низ — остров, скала — хочет
+парения и пропадает зря на ровной земле. Большой плоский след сопротивляется парению,
+пока не получит глубину порядка своего радиуса, иначе читается плотом. Высокий узкий
+кусок ставится куда угодно легче всех, потому что маленький след принимает любой
+рельеф. Кусок с прудом сам ограничивает варианты: под водой пруд станет невидим, в
+парении «вытечет» в воображении. Деревья ограничивают биом сильнее архитектуры и
+заменяются легче всего.
+
+Вращение даёт разнообразие бесплатно, но только при изотропной оболочке: оболочка с
+выделенной осью превращает четыре поворота в одну вещь, которую повернули. Проверено:
+поворот куска и поворот его оболочки совпадают с точностью 1.0000. Самое дешёвое
+честное разнообразие — глубина плюс вращение плюс палитра; всё остальное уже новое
+авторство.
+
+
+10. КРАСОТА: ЧТО ЭТО ЗНАЧИТ И ЧТО ИЗ ЭТОГО СЧИТАЕТСЯ
+
+В пак должны попадать постройки, которые не стыдно встретить в мире, поэтому отбор —
+такая же задача, как форма. Эталона у красоты нет и, вероятно, быть не может, но
+закономерности есть, и большая часть того, что строители записали сами, измерима.
+
+Три их принципа. Тест силуэта: постройка должна узнаваться чёрным пятном на закате,
+одна коробка его проваливает, три-четыре массы разной высоты проходят, и вторая
+масса должна быть примерно от трети до половины первой. Глубина: стена шире пяти
+блоков без рельефа читается плоской с любого расстояния. Вариация фактуры: палитра
+одной температуры и нескольких фактур, с делением примерно 60% основного материала,
+30% второго, 10% акцента, и с разбросом светлоты от тёмного к светлому, иначе
+издалека постройка сливается в ровное пятно.
+
+Два самых называемых промаха новичка — плоская стена в один блок и однокубоидная
+постройка. Это ровно то, как выглядит захват плохой постройки, и оба считаются.
+Заполнение габаритной коробки ловит кубоид: медиана по архиву 0.28, лучший результат
+0.156 у морского храма, худший 0.759 у подземной комнаты, которая геометрически и
+есть заполненная коробка. Число различных уровней верха — это тест силуэта в
+арифметике: медиана 14, у той же коробки 2, у самых богатых кусков 19–23. Наибольшее
+компланарное пятно на вертикальном срезе — это плоская стена в числах, тот же
+оператор, что и плоская плита на грунте.
+
+Помимо этого красиво выглядит следующее, и почти всё из этого пока не считается.
+Контур, который меняется, пока обходишь постройку. Утопленные двери, заглублённые
+окна, крыша со свесом. Один и тот же уклон крыши по всей постройке. Углы, смягчённые
+ступенями и плитами. Ритм проёмов — сгруппированных, парных, неравномерных — вместо
+ровной сетки. Тихие поверхности рядом с насыщенными, чтобы детали было обо что
+опереться. Явный фокус, куда взгляд идёт первым. Осмысленный масштаб: дверь, в
+которую проходит человек. Износ и неровность, из-за которых постройка выглядит
+обжитой, а не сданной. Растительность, соответствующая заявленному климату. Свет как
+часть замысла, а не рассыпанный против мобов. Нутро, соответствующее обещанному
+внешностью объёму. Асимметричный силуэт даже при симметричном плане. И рельеф вокруг,
+который продолжается за постройку, а не обрывается у неё.
+
+В рельефе отдельно ценится своё. Главное правило руководств по терраформингу: не
+более примерно семи блоков по прямой на том, что должно выглядеть природным — и его
+дёшево проверять, поверхность нашей капли его держит (95-й перцентиль прогона 8,
+длиннее семи только 6.4%). Резких углов в природе практически не бывает, и угол в
+рельефе читается как след инструмента. Холмы должны быть разной высоты, а уклоны —
+разными на одной форме, круче у плеча и положе у подошвы. Линии длинные и плавные, а
+не короткие рваные. Шум градиентный, а не белый: соседние ячейки должны быть связаны,
+иначе получаются помехи, а не ландшафт. Материал разложен по глубине с неровным
+переходом, а форма рельефа истончается к краям, а не обрывается кромкой.
+
+
+11. УРОДСТВО: СПИСОК, ПО КОТОРОМУ МОЖНО СТРОИТЬ АНТИ-ТЕСТЫ
+
+По массировке: одна коробка без второстепенных масс; всё на одной высоте; след —
+идеальный прямоугольник; пропорции коробки из-под обуви или башня без основания;
+зеркальная симметрия сразу по двум горизонтальным осям у постройки, которая должна
+выглядеть обжитой.
+
+По поверхностям: плоская стена в один блок шире пяти блоков; крыша одной плоскостью;
+нигде нет ниш, каждая стена в плоскости габарита; окна ровной сеткой; все углы строго
+прямые, нигде ни фаски, ни ступени.
+
+По палитре: один тип блока на всё; двадцать несвязанных блоков вразброс, стена-конфетти;
+тёплое и холодное семейство без перехода; простой булыжник как основной материал;
+открытая земля на законченной поверхности; модерновые блоки в средневековой постройке;
+палитра без разброса светлоты.
+
+По следам стройки: блоки, висящие без опоры; отростки шириной в один блок; заборы
+вместо стен; двери без наличников; постройка без входа или вход в никуда; внутренний
+объём заметно меньше обещанного; открытый редстоун на декоративной постройке.
+
+По композиции: нет фокуса, все части одинаково нагружены; повтор без вариации;
+детали везде и нигде покоя; путаница масштаба.
+
+Отдельно — артефакты захвата, и это наша ответственность, а не вина автора: деревья,
+разрезанные пополам (листва без стволов рядом); постройка, разрезанная стеной
+селекции; изолированный мусор далеко от тела; селекция настолько плотная, что стены
+прижаты к коробке, или настолько свободная, что кусок болтается в воздухе; плоский
+срезанный пол, под которым ничего нет; вода или лава, вскрытые у стенки и готовые
+потечь при установке.
+
+И отдельно — дефекты, произведённые этим проектом, которые стоит помнить именно как
+свои: концентрические террасы на склоне (метка машинного склона); форма с выделенной
+осью (метка поколоночного правила); прямые кромки рельефа длиннее семи блоков; рельеф,
+обрывающийся кромкой вместо истончения; запертые полости, которые под водой станут
+пузырями; земля, наваленная снаружи стен до состояния кургана; силуэт, одинаковый со
+всех четырёх сторон.
+
+Исключения важнее самого списка. Модерновая постройка ОБЯЗАНА быть плоскими
+плоскостями и прямыми углами, и все правила про поверхности её осудят. Снежная или
+обсидиановая обязана быть монохромной. Пиксель-арт и статуи почти двумерны по
+замыслу. Руины обязаны иметь оторванные фрагменты и сломанный контур. Захваченный
+кусок земли обязан быть почти сплошной коробкой. Поэтому оценка уродства
+недействительна без архетипа рядом, а фильтр, игнорирующий архетип, отбракует самое
+интересное первым.
+
+Из этого следует и способ применения. Прогон по всем 235 поднимает хотя бы одну
+подсказку у 39% и ни одной у 61% — фильтр, помечающий большинство, мерил бы сам
+себя. Чаще всего срабатывает мусор (18.7%), затем монотонная палитра (8.9%), коробка
+(7.7%), обрезанная крона (5.1%), плоская стена (3.8%), конфетти (3.0%), разбросанность
+(0.4%). Подсказки взвешены по УВЕРЕННОСТИ, а не по тяжести, потому что уверенность
+измерима, а тяжесть — вкус: мусору и обрезанной кроне вес 0.9, потому что никто не
+строит это нарочно; монотонной палитре и коробке 0.3, потому что это может быть
+целиком замыслом. Итог — порядок очереди, а не вердикт: медиана 0.00, максимум 2.10,
+во главе сор захвата, а не спорный вкус. Пропустить посредственное стоит одной плохой
+структуры в мире; отбраковать отличное — потерять его навсегда.
+
+
+12. ЗАКОНОМЕРНОСТИ, ОТ КОТОРЫХ СТОИТ РАССУЖДАТЬ ДАЛЬШЕ
+
+Ванилла генерирует структуры после рельефа и заставляет рельеф расступиться; мы
+наоборот — кусок несёт собственную землю. Поэтому наш кусок может висеть в воздухе и
+поэтому он дороже. Собственный каталог ваниллы — это спектр от полностью наземного до
+полностью погребённого, и лучше всего в нём выглядят частично закопанные.
+
+Природа не свободна от плоского и прямого: пласты, обрывы и кристаллы полны им. Чего
+у природы нет — так это длинных прямых рёбер, выровненных по сторонам света. Поэтому
+изотропность важнее гладкости.
+
+Сгенерированный мир выдаёт повторяемость, а не отдельный кусок: пак увидят десятки
+раз, поэтому разнообразие между размещениями одного куска стоит больше, чем
+совершенство одного размещения. Постройки игроков часто симметричны, рельеф никогда,
+поэтому добавляемая нами земля не должна наследовать симметрию постройки.
+
+Структура — это обещание об окружении: замок подразумевает дорогу, ферма ровную
+землю, гавань воду. Окружение мы дать не можем, поэтому правильно будут выглядеть
+куски, чьё обещание локально.
+
+Труднее всего не самые большие. Огромную захваченную гору легко сделать
+правдоподобной, потому что она уже ландшафт; малую постройку без грунта трудно,
+потому что расти не из чего.
+
+То, что должно быть верно при любом размещении, обязано быть свойством куска, а не
+алгоритма, который его ставит. В этом разница между правилом и надеждой.
+
+Когда метрика и рендер расходятся, прав рендер, а метрика неполна: каждый неверный
+поворот в этой работе был улучшением метрики при ухудшении вещи. И добавить объём
+можно всегда, но это почти никогда не ответ — каждый устранённый дефект был устранён
+изменением того, ЧТО добавляется, а не количества.
+
+
+13. ТЕХНИКИ: ЧТО СТОИТ ВЗЯТЬ И ЧТО ТОЛЬКО КАЖЕТСЯ
+
+Стоит взять smooth minimum на полях расстояний. Наше размытие — сглаживание
+фиксированного масштаба, применяемое ко всему; smin смешивает только там, где две
+поверхности ближе радиуса k, и остальное не трогает. Это разница между «сгладить шов»
+и «сгладить мир», а нас интересует шов. Оговорка из литературы: гладкое объединение
+неассоциативно и не обобщается дальше двух форм, поэтому годится для стыка капли с
+авторским телом, а не для произвольной кучи.
+
+Стоит взять гидравлическую эрозию, но только под пробел с историей: симуляция капель
+с переносом наносов — единственный кандидат, дающий промоины и асимметрию, которые
+читаются как прошлое. Она же честно тяжелее всего здешнего.
+
+Кажется стоящей, но нет — термическая эрозия. Измерено на нашей же поверхности: она
+уводит тяжесть хвоста уклонов с 11.18 до 3.05, то есть срезает выбросы, а не
+добавляет структуру. Потому что «двигай материал вниз, где уклон больше угла откоса»
+— это наш repose_fill под другим именем. Взять её значило бы переписать свой оператор
+и назвать новым. Приятное подтверждение, что выведенный нами оператор стандартный.
+
+Кажется стоящим, но нет — ещё шума. Добавление сдвинуло ту же величину с 11.18 до
+10.26, то есть ни на что. Шум меняет числа, но не впечатление; это и есть
+«процедурная овсянка» — статистически разнообразно, эмоционально плоско, нечего
+запомнить.
+
+Стоит знать бесшовное клонирование Пуассона. Алгебра не переносится, а структурная
+идея да: согласовывать ПРОИЗВОДНУЮ на границе, а не значение. Наше затухание отметки
+делает грубую версию этого, и такая формулировка подсказывает более острую —
+согласовывать окружающий уклон, а не только высоту.
+
+Стоит знать про jigsaw-тайлинг — не ради формы, а потому что он объясняет, почему
+оболочка не имеет права запечатывать коннектор: модульный кусок не целое, он плитка.
+
+Не для нас всё, чему нужен рельеф назначения: бородач, смешивание при генерации,
+контекстное размещение. Всё это хорошо и всё предполагает, что мир уже есть, а это
+жертвует летающим случаем.
+
+
+14. ПЕРЕЧИТЫВАЯ БРИФ: ГДЕ Я ВЗЯЛ УЖЕ, ЧЕМ СКАЗАНО
+
+Бриф пришёл метафорой, и один её оттенок был взят слишком узко. «Капля» была
+прочитана как висящая капля, что дало провисание, и это верно — было сказано «стекла
+и чуть-чуть повисла». Но полнее было сказано «застудить каплю, которая СТЕКЛА», а
+стекание — не провисание. Провисание симметрично и пассивно; течение направленно,
+оставляет промоины и копится там, где встало. Наша оболочка провисает ровно во все
+стороны, то есть это капля в покое, а не капля, которая бежала.
+
+Это тот же пробел, что «разнообразие — шум, а не история», и к нему пришли дважды
+независимо: из языка и из замеров. Первый шаг сделан — оболочка наклоняется по
+собственному стоку куска, асимметрия растёт 0.25 → 2.06 и стоит почти ничего, причём
+направление берётся из куска, а не из мира, поэтому изотропность цела (проверено,
+1.0000). Но это только половина: настоящее течение ещё утончается там, где бежало.
+
+Общий урок: когда бриф — метафора, глагол несёт не меньше существительного. «Капля»
+дала форму; «которая стекла» дала свойство, которого пока нет.
+
+Два слова в общем словаре двусмысленны и это стоит помнить. «Под» — это и наше
+существительное для насыпи, и предлог. «Грунт» использовался и для рельефа, который
+захватил автор, и для материала, который добавляем мы, а каждое правило здесь
+зависит от того, какой имеется в виду.
+
+
+15. ЧТО ЛЕЖИТ ЗА ПРЕДЕЛАМИ АРХИВА, И ГДЕ ЭТО ЛОМАЕТ ДОПУЩЕНИЯ
+
+Наши 235 — выборка, а не мир, и некоторые отсутствующие формы ломают допущения,
+которых классы не покрывают.
+
+Линейные структуры — мосты, дороги, стены, каналы. Длинные и тонкие, поэтому
+оболочка-сгусток станет колбасой. Допущение о компактном следе присутствует во всём
+и нигде не сформулировано; в архиве максимум вытянутости 2.13 при медиане 1.09, то
+есть проверять его было не на чем. Теперь оно хотя бы предупреждает.
+
+Модульные jigsaw-куски, спроектированные для соединения: оболочка запечатает
+коннекторы, а это единственное, чего делать нельзя. Обнаружения нет.
+
+Незер — незерак, лава вместо воды, нет неба, и рельеф там сам по себе полон
+парящих островов и навесов. Энд — эндстоун и пустота внизу, куски там уже острова,
+потому что стоять больше не на чем. Корабли и дирижабли свободны по замыслу, а их
+корпус любой геометрический тест прочтёт как грунт. Мегапостройки на порядок больше
+нашего максимума в 352 блока, и абсолютный радиус размытия там перестаёт быть
+соразмерным. Органические скульптуры — драконы, деревья, существа — не архитектура, и
+любое правило массировки объявит их сломанными. Интерьеры для встраивания, у которых
+внешность вообще не поверхность. Фасады, рассчитанные на один ракурс. Фермы и
+редстоун-механизмы, у которых форма от функции, и любая оболочка похоронит механизм,
+ради которого они существуют.
+
+
+16. ПРОБЕЛЫ
+
+Капля не подключена к pipeline.py: в проде до сих пор пять старых проходов, и пока
+это так, вся работа остаётся лабораторной.
+
+У красоты нет эталона. Каждая метрика — прокси, выверенный против рассуждений и
+советов строителей, но ни разу против человека, сказавшего «вот эта хорошая». 39%
+архива поднимают подсказку, и никто не проверял согласие с человеком. Пока куски не
+размечены, подсказки — гипотезы, а не фильтр. Самый дешёвый способ это закрыть:
+собрать контактный лист из головы очереди и случайной контрольной группы вперемешку,
+без подписей, и разметить штук тридцать за один заход.
+
+Оболочка провисает и слегка наклоняется, но не течёт по-настоящему.
+
+Подводный случай не симулируется вовсе, хотя жидкость есть у 61.7% кусков.
+
+Компактность следа предполагается везде и проверена только предупреждением.
+
+Открытые вопросы. Должна ли обрезка идти ровно по авторской поверхности или по ней
+плюс один блок пера, чтобы капля встречала газон по касательной, а не ребром. Нужна
+ли вообще оболочка тем 22 кускам, которые не касаются ни одной грани, — сейчас им
+даётся ноль, и это выглядит правильно, но не проверено. Что заменит пять старых
+проходов: только поле или поле плюс заполнение под угол откоса для тех срезов,
+куда обрезка полю дотянуться не даёт.

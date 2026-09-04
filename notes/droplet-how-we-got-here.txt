@@ -1,216 +1,210 @@
-HOW THE DROPLET HAPPENED
-A record of the path, kept because the destination is worth less without it.
-Dead ends included on purpose: several of them are the reason the final
-shape is what it is, and a future reader who does not know why will try
-them again.
+КАК ПОЯВИЛАСЬ КАПЛЯ
+Запись пути. Тупики включены намеренно: несколько из них — причина, по которой
+итоговая форма именно такая, и читатель, не знающий почему, попробует их снова.
 
-Written 2026-09-04, in one session, after a long run of failures.
+Записано 2026-09-04, за одну сессию, после длинной череды провалов.
 
 
-THE STARTING STATE
+ИСХОДНОЕ СОСТОЯНИЕ
 
-Five independent mechanisms had grown up around the same problem: the pod's
-radial profile, plinth_wrap's collar, cut_talus's apron, the repose apron,
-and the repose keel. Each was individually defensible. Each carried its own
-idea of where "the surface" was.
+Вокруг одной задачи выросло пять независимых механизмов: радиальный профиль
+пода, воротник plinth_wrap, апрон cut_talus, откос repose_apron и киль
+repose_keel. Каждый по отдельности защитим. У каждого своё представление о том,
+где находится «поверхность».
 
-Every render the user looked at showed the same class of defect, and it was
-always at a boundary between two of the five. The user's own words: "как
-будто разные алгоритмы столкнулись друг с другом а не единой формулой".
-That was the correct diagnosis and it took far too long to accept it.
-
-
-THE FAILURES, IN ORDER, AND WHAT EACH ONE TAUGHT
-
-The repose apron read the raw authored solid as its source surface, so a
-roof was simply the tallest face in the scene and it banked a cone against
-it. A synthetic tower with no ground markers in reach: 19892 blocks piled
-to within one block of the roof. The same scene WITH a lawn added exactly
-zero, which is why nobody noticed -- the guard was doing all the work and
-hiding the bug.
-  Lesson: a mechanism that looks correct precisely where it does nothing is
-  not yet tested.
-
-The de-cliffing operator's cone was an octagon. Measured 10.6% anisotropy:
-in the 22.5-degree directions the finished apron was steeper than the angle
-it had been asked for. The tool against cubism was generating its own.
-  Lesson: chamfer distances are not Euclidean, and on a big face the
-  difference is visible.
-
-The apron built on ground the file does not contain. Its floor was
-max(pod top, terrain top, interpolated grade), reasoning that past the
-pod's rim the destination world's ground continues. True in the world,
-false in a Structure NBT, where an empty column promises to leave the
-destination alone rather than asserting ground. 14999 cells with air
-underneath, 2490 columns split into stacked slabs.
-  Lesson: the piece may not borrow the destination's ground, ever. That is
-  the same rule that makes a floating island possible.
-
-height_field was padded by edge replication, which extruded the capture
-box's own boundary height sideways for the whole margin: a stepped shelf 27
-columns wide running 46 blocks out with an identical cross-section for 18
-consecutive rows. Replacing it with a constant removed the shelf and put a
-15-block vertical wall on the box outline instead.
-  Lesson: both obvious answers to "what is outside the data" were wrong. The
-  right one relaxes toward grade at the talus slope.
-
-38 authored blocks with open sky over them came out buried -- 14 stone, 10
-water, 9 grass, 4 cobblestone, a wall torch -- while every one of them was
-still intact, which is exactly why a "nothing changed or lost" check kept
-passing.
-  Lesson: covering is a different failure from destroying, and needs its own
-  check.
-
-An interim per-column cap copied from the pod switched the whole apron off
-on any piece whose captured ground reaches the array floor -- which is what
-"embedded terrain" means. A 31-block vertical face survived untouched.
-  Lesson: a rule that is right for one pass is not automatically right for
-  another. That is the same disease as having five passes.
+Каждый рендер показывал один и тот же класс дефекта, и всегда на стыке двух из
+пяти. Словами пользователя: «как будто разные алгоритмы столкнулись друг с
+другом а не единой формулой». Диагноз был верным, и на его принятие ушло
+слишком много времени.
 
 
-THE PIVOT
+ПРОВАЛЫ ПО ПОРЯДКУ И ЧЕМУ КАЖДЫЙ НАУЧИЛ
 
-The user stopped the patching: "Кароче я не знаю что и как ты реализовал...
-результат очень плох... должен быть какой то единый алгоритм который разом
-все это за пробег делает без дотюнинга или пост костылей."
+repose_apron брал поверхность-источник из column_top сырого авторского массива,
+поэтому крыша — просто самая высокая грань в сцене, и он честно подпирал её
+конусом. Воспроизведено на синтетической башне без ground-маркеров в радиусе:
+19892 блока насыпано до одного блока от крыши. Та же сцена С газоном добавляла
+ровно ноль, поэтому никто и не замечал — страж делал всю работу и прятал баг.
+  Урок: механизм, выглядящий правильным именно там, где он ничего не делает,
+  ещё не проверен.
 
-And gave the target as a metaphor rather than a specification: landscape is
-a very viscous fluid, a landform is that fluid having flowed and set, and
-the job is to coat the whole thing and freeze the drop -- "как каплю которая
-будто бы жидкая и стекла", with random deformations "как если бы каплю
-тряхнуло".
+Конус оператора расчистки был восьмиугольником. Измерено 10.6% анизотропии: в
+направлениях 22.5° готовый откос был круче угла, который у него просили.
+Инструмент против кубизма порождал собственный.
+  Урок: chamfer-расстояния не евклидовы, и на большой грани разница видна.
 
-They also asked for the analysis that should have come first: what are
-schematics actually like, hundreds of properties, one line one idea,
-regularities and exceptions, possibly types with a method per type.
+Откос строил на земле, которой в файле нет. Его полом был max(верх пода, верх
+грунта, интерполированная отметка) — рассуждение: за кромкой пода земля мира
+продолжается. В мире верно, в Structure NBT нет: пустая колонка обещает не
+трогать назначение, а не утверждает грунт. 14999 ячеек с воздухом под ними и
+2490 колонок, разорванных на слои.
+  Урок: кусок не имеет права занимать землю назначения, никогда. Это то же
+  правило, которое делает возможным летающий остров.
 
+height_field дополнялся повторением края, что вытягивало высоту границы коробки
+вбок на весь отступ: ступенчатая полка 27 колонок шириной, уходящая на 46
+блоков, с одинаковым сечением 18 строк подряд. Замена на константу убрала полку
+и поставила вместо неё вертикальную стену 15 блоков по контуру коробки.
+  Урок: оба очевидных ответа на вопрос «что за пределами данных» были неверны.
+  Правильный — затухание к отметке под углом откоса.
 
-THE ANALYSIS THAT SHOULD HAVE COME FIRST
+38 авторских блоков с открытым небом оказались засыпаны — 14 камня, 10 воды,
+9 травы, 4 булыжника, факел — притом все целы, поэтому проверка «ничего не
+изменилось и не потеряно» продолжала проходить.
+  Урок: накрыть — это другой провал, чем уничтожить, и ему нужна своя проверка.
 
-All 235 canonical NBTs scanned twice, shallow then deep. The findings that
-changed the design:
-
-The bottom face is cut flat in 85% of pieces, median solidity 0.997. It is
-the most common artificial surface in the archive and the five passes
-handled it worst.
-
-233 of 235 pieces have vertically discontinuous columns; a column crosses
-material a median 5 times, max 59. The interior is emphatically 3D, and
-every one of the five passes was a heightfield method.
-
-52 pieces have no ground marker anywhere. Any rule keyed on block names
-fails silently on 22% of the archive.
-
-Rule-based archetypes, no leftover bucket: terrain block 43%, build on a
-captured lawn 24%, build on a bare base 7%, interior piece 2%,
-free-floating 5%, other 19%. The first three are 74% and share one shape
-problem, so one method covers three quarters of everything.
-
-
-THE METAPHOR HAS A NAME
-
-Blur an occupancy field and threshold it: a convolution surface, the
-metaball construction. Separate lumps merge where their blurred fields
-overlap, which is literally the behaviour of meeting drops of water.
-
-It answers every complaint in one operation instead of one pass each --
-blurring rounds convex corners, fills concave notches and dissolves thin
-spikes simultaneously. It is not a heightfield method, so overhangs, caves
-and disconnected bodies need no special case. And it is isotropic, so it
-cannot produce the axis-aligned artefacts that a box-shaped selection and a
-per-column rule both produce by construction.
-
-Independent support: vanilla Minecraft solves the same problem with
-terrain_adaptation (beard_thin, beard_box, bury), which is also a smooth
-density field rather than a per-column rule. The difference is that a beard
-needs the destination's terrain to blend with and therefore cannot make a
-floating island. A baked droplet can.
+Промежуточный поколоночный потолок, скопированный от пода, вырубал весь откос
+на любом куске, чей захваченный грунт достаёт до пола массива — а это и значит
+«встроенный рельеф». Вертикальная грань 31 блок уцелела нетронутой.
+  Урок: правило, верное для одного прохода, не становится автоматически верным
+  для другого. Это та же болезнь, что и пять проходов.
 
 
-THREE CORRECTIONS THAT MADE IT ACTUALLY WORK
+РАЗВОРОТ
 
-1. Gravity. Plain isotropic blur is a shrink-wrap, and measured it left the
-   underside lumpier than the flat cut it started from. Smearing the
-   occupancy downwards before the blur is what makes the field hang. That
-   one term is the whole difference between a coat of paint and a drop.
+Пользователь остановил латание: «Кароче я не знаю что и как ты реализовал…
+результат очень плох… должен быть какой то единый алгоритм который разом все
+это за пробег делает без дотюнинга или пост костылей».
 
-2. Normalisation. Dividing the field by its own peak makes the threshold
-   mean something different for every piece: on a massive hill it hugged the
-   mass and produced a 3-block skin ending in a 36-block vertical rim, with
-   exactly ONE column added outside the footprint. Normalising against a
-   fully solid neighbourhood instead: 391 columns, rim 8, and the
-   added/authored ratio across an 18x mass difference went from 137% vs 9%
-   to 40% vs 35%.
+И дал цель метафорой, а не спецификацией: ландшафт — очень вязкая жидкость,
+форма рельефа — эта жидкость, которая стекла и застыла, а задача — обволочь всё
+и заморозить каплю, «как каплю которая будто бы жидкая и стекла», со случайными
+деформациями «как если бы каплю тряхнуло».
 
-3. Lateral spread. Measuring how the envelope ends at its own edge explained
-   everything the renders had been showing. A house feathers to 1-2 blocks
-   on its own; a captured mountain is 9 blocks thick at the rim and 25 six
-   columns in, because the capture sliced it thick, and blur cannot thin
-   what the author cut thick. Only running out sideways can. A drop spreads
-   as well as sags.
-
-All three are folded into ONE target that is blurred ONCE. The sag cone and
-the lateral apron are coarse shapes unioned with the authored solid before
-the single threshold, so neither the cone's straightness nor the apron's
-edge ever reaches the surface. There is no seam because there is nothing to
-seam.
+Он же попросил анализ, который должен был идти первым: какие бывают схематики,
+сотни свойств, одна строка — одна мысль, закономерности и исключения, возможно
+типы со своим методом на каждый.
 
 
-THE MEASUREMENT MISTAKES, WHICH WERE THE EXPENSIVE PART
+АНАЛИЗ, КОТОРЫЙ ДОЛЖЕН БЫЛ ИДТИ ПЕРВЫМ
 
-Smoothness is the wrong objective. A flat capture cut scores perfectly on
-neighbour-step size and is the ugliest surface in the archive. Score cliffs
-AND large flat plates together, or a method will be tuned toward flatness.
+Все 235 канонических NBT просканированы дважды, поверхностно и глубоко.
+Находки, изменившие проект:
 
-A metric that improves is not a result. The first droplet took the plate
-fraction from 0.976 to 0.317, which was true, and it was a 3-block bumpy
-skin with a 36-block wall. Check the thickness, the profile and the rim of
-what was actually added.
+Нижняя грань срезана плоско у 85% кусков, медианная сплошность 0.997. Самая
+частая искусственная поверхность архива, и пять проходов справлялись с ней
+хуже всего.
 
-Side-face fraction is useless for anything: every added volume has sides.
+233 из 235 кусков имеют колонки с разрывом по вертикали; колонка пересекает
+материал в среднем 5 раз, максимум 59. Нутро настоящее 3D, а все пять проходов
+были методами по полю высот.
 
-The window matters. Over a whole 2.9M-cell world, 6663 added blocks move
-the numbers by 0.002 and read as nothing.
+52 куска не имеют ground-маркеров нигде. Любое правило на именах блоков молча
+ломается на 22% архива.
 
-And the one that inverted a conclusion: counting all unsupported material
-makes a floating island look like a failure, because its underside is
-unsupported by definition. On a hovering castle it read +2569 while the
-actual defect was being fixed. Count only the AUTHOR'S material.
-
-
-WHERE IT LANDED
-
-placement_report.py drops a finished body into five synthetic worlds --
-plain, slope, cliff, gorge, cave -- at three heights each, with real
-Structure NBT semantics. With the corrected metric the droplet helps in
-every world at every height, no exceptions:
-
-  house    authored material left hanging  2264 -> 1261   (-44%)
-  castle                                   6220 -> 2233   (-64%)
-  castle   flat-plate fraction             0.454 -> 0.220
-  castle   rim thickness at the edge       9 -> 4 blocks
-
-The house's plate fraction does not move, and that is the archetype
-difference showing up independently: a small build on a lawn never had a
-plate to begin with.
-
-Cost, stated rather than hidden: 83% of authored mass on the castle, 153%
-on the small house. A droplet is a lot of soil.
+Архетипы по явным правилам, без корзины «прочее»: террейн-блок 43%, постройка
+на захваченном газоне 24%, постройка на голом основании 7%, интерьерный кусок
+2%, свободно летящий 5%, прочее 19%. Первые три — 74%, и у них одна проблема
+формы, значит один метод закрывает три четверти всего.
 
 
-WHAT IS STILL OPEN
+У МЕТАФОРЫ ЕСТЬ ИМЯ
 
-The cave rows of the placement report say nothing: the cave's own rock
-ceiling fills the measurement window. Underground scoring needs a window
-that excludes the surrounding stone.
+Размыть поле занятости и взять порог: convolution surface, конструкция
+метаболов. Отдельные сгустки сливаются там, где перекрываются их размытые поля,
+что буквально и есть поведение встречающихся капель воды.
 
-The protected air underground was on this list and has come off it. The
-reasoning was right -- down there the player looks at the pocket, not the
-soil -- but the premise was wrong: envelope.py already dilates with an exact
-Euclidean distance transform, which is a rolling ball, so the pocket is
-already rounded. A cavern() on the droplet field measured 0.358
-surface-per-volume against the existing 0.367 at matched volume: the same
-shape. It was deleted rather than shipped.
+Она отвечает на все претензии одной операцией вместо одного прохода на каждую:
+размытие скругляет выпуклые углы, заполняет вогнутые выемки и растворяет тонкие
+шипы одновременно. Это не метод по полю высот, поэтому навесы, пещеры и
+несвязные тела не требуют спецслучаев. И она изотропна, поэтому не может
+породить осевые артефакты, которые коробчатая селекция и попроходное правило
+порождают по построению.
 
-The droplet is not yet wired into the production pipeline; the five passes
-are still what ships.
+Независимое подтверждение: ванильный Minecraft решает ту же задачу через
+terrain_adaptation (beard_thin, beard_box, bury), и это тоже гладкое поле
+плотности, а не попроходное правило. Разница в том, что бородачу нужен рельеф
+назначения, поэтому летающий остров им не сделать. Запечённой каплей — можно.
+
+
+ТРИ ПОПРАВКИ, СДЕЛАВШИЕ ЭТО РАБОЧИМ
+
+1. Гравитация. Чистое изотропное размытие — термоусадочная плёнка, и по замеру
+   оно оставляло низ бугристее плоского среза, с которого начинало. Снос
+   занятости вниз до размытия — вот что заставляет поле висеть. Один этот член
+   и есть вся разница между слоем краски и каплей.
+
+2. Нормировка. Деление поля на собственный пик делает порог разным для каждого
+   куска: у массивной горы он прижимался к массе и давал плёнку в 3 блока с
+   вертикальной кромкой в 36, добавляя ровно ОДНУ колонку за пределы следа.
+   Нормировка на отклик полностью плотной окрестности: 391 колонка, кромка 8, и
+   отношение добавленного к авторскому при разнице масс в 18 раз стало 40%
+   против 35% там, где было 137% против 9%.
+
+3. Боковое растекание. Замер того, как оболочка кончается у собственного края,
+   объяснил всё, что показывали рендеры. Дом сходит на 1–2 блока сам; у
+   захваченной горы 9 блоков толщины у кромки и 25 через шесть колонок, потому
+   что захват отрезал её толстой, а размытие не может истончить то, что автор
+   отрезал толстым. Может только выбег вбок. Капля растекается так же, как
+   провисает.
+
+Все три сворачиваются в ОДНУ цель, размываемую ОДИН раз. Конус провисания и
+боковой апрон — грубые формы, объединяемые с авторским телом до единственного
+порога, поэтому ни прямизна конуса, ни кромка апрона до поверхности не доходят.
+Шва нет, потому что сшивать нечего.
+
+
+ОШИБКИ ИЗМЕРЕНИЯ — САМАЯ ДОРОГАЯ ЧАСТЬ
+
+Гладкость — неверная цель. Плоский срез захвата набирает идеал по размеру шага
+между соседями и является худшей поверхностью архива. Оценивать обрывы И
+плоские плиты вместе, иначе метод будет настроен в сторону плоскости.
+
+Улучшившаяся метрика — не результат. Первая капля увела долю плиты с 0.976 до
+0.317, и это было правдой, и это была бугристая плёнка в 3 блока со стеной в 36.
+Проверяй толщину, профиль и кромку того, что реально добавлено.
+
+Доля боковых граней бесполезна для чего угодно: у любого добавленного объёма
+есть бока.
+
+Окно важно. На весь мир в 2.9 млн ячеек 6663 добавленных блока двигают числа на
+0.002 и читаются как ничто.
+
+И та, что перевернула вывод: счёт всего висящего материала объявляет провалом
+летающий остров, потому что его низ висит по определению. На парящем замке это
+читалось как +2569 ровно тогда, когда настоящий дефект чинился. Считать надо
+только АВТОРСКИЙ материал.
+
+И самая дорогая по последствиям: цель, в которую не входит дефект, который тебя
+волнует, уведёт тебя от него. Бюджет оболочки был выбран по «колену» кривой
+нижней плиты, а бока в эту кривую не входили вообще — и результат покрыл низ,
+оставив срезанные боковые стены голыми. Это увидел человек, а не метрика.
+Перепроверено по покрытию боков: колена там нет, покрытие растёт всю дорогу, а
+нижняя метрика с ростом бюджета даже слегка ухудшается, потому что у большего
+тела больше плоского низа — она смещена по размеру.
+
+
+ГДЕ ЭТО ОКАЗАЛОСЬ
+
+placement_report.py роняет готовое тело в пять синтетических миров — равнина,
+склон, обрыв, ущелье, пещера — на трёх высотах каждый, с настоящей семантикой
+Structure NBT. С исправленной метрикой капля помогает во всех мирах на всех
+высотах без исключений:
+
+  дом    висящего авторского материала  2264 → 1261   (−44%)
+  замок                                 6220 → 2233   (−64%)
+  замок  доля плоской плиты             0.454 → 0.220
+  замок  толщина кромки                 9 → 4 блока
+  замок  губа наклейки                  20.7 → 9.2
+
+У дома доля плиты не двигается, и это независимо проявившаяся разница
+архетипов: у малой постройки на газоне плиты не было изначально.
+
+Цена, названная, а не спрятанная: 85% авторской массы на замке. Капля — это
+много земли.
+
+
+ЧТО ОСТАЁТСЯ ОТКРЫТЫМ
+
+Строки про пещеру в отчёте о размещении ничего не значили, пока окно измерения
+забивал собственный каменный потолок пещеры; окно исправлено, но подводный
+случай не симулируется вовсе, а жидкость есть у 61.7% кусков.
+
+Защищённый воздух под землёй был в этом списке и вышел из него. Рассуждение
+было верным — там игрок смотрит на полость, а не на грунт, — но посылка
+неверна: envelope.py уже расширяет точным евклидовым преобразованием
+расстояния, то есть катящимся шаром, поэтому полость уже округлая. cavern() на
+поле капли дал 0.358 площади на объём против имеющихся 0.367 при равном объёме:
+та же форма. Удалён, а не оставлен.
+
+Капля до сих пор не подключена к конвейеру; в проде остаются пять проходов.
