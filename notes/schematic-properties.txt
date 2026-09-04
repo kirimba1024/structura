@@ -625,6 +625,37 @@ That also makes sink depth the safest variant dial of the four. It cannot
   break a placement, it hides whichever face is worst, and its cost is
   already paid for by the envelope the piece carries anyway.
 
+== TYPES: WHERE THE SPLIT ACTUALLY BELONGS ==
+Splitting the archive into types with a method each is allowed and sensible,
+  but only if the split is discovered rather than invented. Three attempts to
+  discover one from geometry all failed, and the failures say something
+  useful.
+Lid-above-floor measures RELIEF, not walls. A tall hill scores like a tall
+  tower: it rated MountianCastle at 0.24 groundedness when that piece is the
+  most ground-like thing in the archive, and scaling the droplet by it cut
+  the flagship case in half.
+Fill-under-the-lid measures the lid's own thinness. A fortress scored 1.000
+  and a mob trap 0.972 against the mountain's 0.964, because a lid resting on
+  wall tops leaves a thin band that is mostly wall.
+The distribution has no natural threshold anyway: lid-above-floor runs 0 to
+  20 continuously across a random sample with one outlier at 110, and 11 of
+  29 pieces sit under 3. Picking a cut there would be inventing a boundary,
+  not finding one.
+The conclusion is a division of labour, not a missing feature. GEOMETRY
+  decides the shape and cannot decide which pieces deserve one. WHICH PIECES
+  is curation, and a material prefilter is the right tool for curation --
+  natural-material fraction separates these cases cleanly (0.89 on the
+  captured mountain, 0.58 on a medieval castle, 0.00 on a fortress and a mob
+  trap) exactly because it asks about intent rather than form.
+That also resolves an apparent contradiction with the no-block-names rule.
+  The rule was always about geometry: a shape decision must not depend on
+  what a block is called, because the list is open-ended and a castle of
+  plain stone defeats it. Choosing which asset gets which treatment is a
+  prefilter, and this repo has always allowed prefilters to use materials.
+So the balanced typing is two decisions, not many: a material prefilter
+  picks the treatment, and one geometric method executes it. No branching
+  inside the shape code, so no seams inside the shape.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a

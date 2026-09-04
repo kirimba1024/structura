@@ -20,7 +20,11 @@ def test_ground_lid_is_geometry_not_block_names():
         "below the room. Geology has no rooms under it, and this is decidable "
         "for blocks this file has never heard of"
     )
-    assert lid[2, 0] == NO_LID, "an empty column constrains nothing"
+    assert lid[2, 0] == lid[1, 0], (
+        "a column with no material of its own still has a ground level: the "
+        "one its neighbours have. Leaving it unconstrained is what let soil "
+        "pile against the OUTSIDE of walls until the build sat in a mound"
+    )
 
 
 def test_droplet_never_touches_or_buries_anything():
