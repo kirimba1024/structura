@@ -726,6 +726,64 @@ Half the archive is solid through, so interior-aware reasoning is a minority
   concern -- but the hollow fifth is exactly where the aura earns its
   existence.
 
+== WHAT "BEAUTIFUL ENOUGH FOR THE PACK" MEANS
+Only builds worth meeting in a generated world belong in a pack, so the
+selection question is as real as the shape question. Builders have written
+down what they mean by a good build, and most of it turns out to be
+measurable.
+
+The silhouette test, quoted almost verbatim from building guides: a build
+  should be recognisable as a black shape against a sunset. A single box
+  fails it; three or four masses at different heights and widths pass. The
+  recommended proportion is a secondary mass roughly a third to a half of
+  the primary.
+Depth is the second principle and the first thing beginners miss. A wall
+  more than five blocks wide with no layer of relief reads as flat from any
+  distance. Recessed doors, pillars, panes instead of blocks, an overhanging
+  roof -- all of it exists to break the plane.
+Texture variation is the third: a palette should hold one temperature but
+  several textures, so plain stone becomes stone plus cracked brick plus
+  andesite plus stairs.
+The most-cited beginner mistake is the flat single-block wall, and the
+  second is the single-cuboid build. Both are exactly what a capture of a
+  bad build looks like.
+
+== BEAUTY PROXIES THAT CAN ACTUALLY BE COMPUTED ==
+Bounding-box fill. A single cuboid approaches 1.0; a build with real massing
+  sits far below it. Measured across a sample: median 0.28, best 0.156 (a
+  sea temple), worst 0.759 -- an underground room that is, geometrically, a
+  filled box.
+Distinct top levels across the footprint. This is the silhouette test made
+  arithmetic: how many different heights the outline actually has. Sample
+  median 14; the filled box scored 2, the richest pieces 19 to 23.
+Largest coplanar patch on a vertical slice, as a fraction of mass. This is
+  the flat-wall mistake made measurable, and it is the same operator as the
+  flat-plate metric used on terrain. Sample range 0.032 to 0.141.
+Palette entropy and block-count histograms already exist in analyze.py and
+  are the texture-variation principle in numbers.
+None of these is beauty. All of them catch the two mistakes builders name
+  most often, which is what a prefilter is for.
+
+== AND THE CAVEATS, WHICH MATTER MORE THAN THE PROXIES ==
+Every proxy has to be read per archetype. A bounding-box fill of 0.76 damns
+  a house and is simply correct for a block of captured ground -- the terrain
+  is SUPPOSED to be solid. A metric applied across types measures type.
+The silhouette test assumes the piece is seen against the sky. A cave piece,
+  an underground room and a seabed ruin are never seen that way, and judging
+  them on silhouette rejects the wrong things.
+Symmetry cuts both ways. A symmetric build reads as deliberate and
+  well-made; symmetric terrain reads as fake. The same number is a
+  recommendation in one archetype and a warning in another.
+Interest is not detail. A plain but well-proportioned mass beats a fussy one
+  with a bad outline, and no cheap metric expresses proportion.
+The most dangerous failure of an automated filter is confident rejection:
+  passing something mediocre costs one bad structure in a world, rejecting
+  something excellent loses it permanently. Filters should be tuned to be
+  generous.
+Beauty in a voxel world is partly about honesty to the medium -- a build that
+  uses the grid rather than fighting it. That cannot be measured and is worth
+  admitting rather than approximating.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
