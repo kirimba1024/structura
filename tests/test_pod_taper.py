@@ -225,11 +225,15 @@ def test_half_timbered_house_pod_does_not_balloon(tmp_path):
         f"test's other assertion for why this house specifically is prone "
         f"to it)"
     )
-    assert pod.shape[1] <= house.max_depth + 5, (
-        f"pod is {pod.shape[1]} layers deep, expected close to "
+    assert len(profile) <= house.max_depth + 5, (
+        f"the radius profile is {len(profile)} layers deep, expected close to "
         f"max_depth={house.max_depth} -- depth scales with the same "
         f"(possibly phantom-plinth-inflated) inradius as the width/length "
-        f"checks above"
+        f"checks above. Measured on the profile rather than pod.shape[1] "
+        f"because the array legitimately grows below it now: repose_keel "
+        f"closes the underside at the angle of repose and asks for whatever "
+        f"headroom that needs, which is the whole point of the silhouette no "
+        f"longer being --max-depth's decision"
     )
 
 

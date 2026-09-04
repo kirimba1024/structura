@@ -722,11 +722,13 @@ def test_repose_keel_closes_the_underside_with_the_same_proof():
     pod[:, 10:14, 0] = True
     pod[7, 2:14, 0] = True
 
-    keel = repose_keel(pod, np.zeros((15, 0, 1), dtype=bool),
-                       np.zeros((15, 0, 1), dtype=bool), 0, slope)
-
-    assert not (keel & pod).any(), "additive only: never re-places existing material"
-    filled = pod | keel
+    filled, shift = repose_keel(pod, np.zeros((15, 0, 1), dtype=bool),
+                                np.zeros((15, 0, 1), dtype=bool), 0, slope)
+    grown = filled.shape[1] - pod.shape[1]
+    assert (filled[:, grown:, :] | pod == filled[:, grown:, :]).all(), (
+        "additive only: every block the pod had is still there"
+    )
+    assert shift == grown, "the caller is told how far the array grew downwards"
     underside = np.argmax(filled, axis=1)[:, 0]
     step = np.abs(np.diff(underside.astype(float)))
     assert step.max() <= math.ceil(slope), (
@@ -738,7 +740,7 @@ def test_repose_keel_closes_the_underside_with_the_same_proof():
         "surface is checked exactly in the minimality test"
     )
     assert step.max() < 11, "without the keel this column drops 11 blocks at once"
-    assert underside[7] == 2, "the deepest column is never raised"
+    assert underside[7] == 2 + grown, "the deepest column is never raised"
 
 
 def test_repose_keel_is_pointwise_minimal():

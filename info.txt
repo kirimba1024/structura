@@ -1701,6 +1701,44 @@ tower does qualify -- honestly so, since geometry cannot see intent there
 -- and it is harmless, because being ground is not what makes something a
 source; being on the cut is.
 
+The capture cuts six faces, and its floor is one of them. bottom_cut()
+mirrors cut_rim exactly -- cut_rim reads the ground's XZ bounding box, this
+reads the solid's own Y minimum -- and repose_keel replaces that flat slice
+with a cone descending from the cut's own rim at the angle. Three details,
+each measured rather than reasoned:
+
+- the cone hangs from each column's OWN underside, so it is continuous at
+  the cut's edge by construction (distance zero leaves the column where it
+  was). Seeding from the nearest intact column's depth instead bulges
+  beside the pod's taper and pushed the worst underside step 7 -> 14.
+- the array grows downwards to fit the cone and main() takes the new
+  shift_y back. Clamping against the array floor instead just relocates the
+  flat cut to row 0: 1517 columns of it where the free cone closes to a
+  point.
+- only where the slice IS the body's underside. A house's lawn is sliced
+  along its bottom too, but its pod already hangs below, so closing it
+  again only digs. Measured: house 0 such columns, MountianCastle 52.
+
+MountianCastle: stone left bare on the underside 714 -> 128, bottom layer
+areas 1874, 2320, 3118 -> 10, 29, 58, 81, 137, worst underside step
+unchanged at 7. Cost 28035 keel blocks and 11 rows of Y.
+
+Also settled by measurement, against expectation: making EVERY ground face
+obey the angle -- no exception for authored ground away from the cut -- is
+worse, not better. Ground column pairs dropping over 3 blocks went 192 ->
+302 and p99 3 -> 7 for 86000 extra blocks. Smoothing an authored cliff
+means filling the column at its foot, above that column's own authored
+surface, which authored_sky forbids outright; the fill is then truncated
+by the reserve mask and truncation manufactures exactly the steps it was
+removing. A cliff whose foot is the author's own ground is not additively
+removable, by this or any method.
+
+test_half_timbered_house_pod_does_not_balloon now measures the radius
+profile's own depth rather than pod.shape[1]. The guard is unchanged in
+intent -- phantom-plinth inflation shows up in the profile -- but the array
+legitimately extends below it now, which is what "the silhouette is no
+longer --max-depth's decision" means in practice.
+
 What did NOT change, deliberately: a cliff whose base is the author's own
 lawn stays. The lid still forbids burying declared ground, so an authored
 26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.
