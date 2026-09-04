@@ -5,8 +5,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from structura_core.nbt import Structure
-from tools.datapack.terrain_pod import drape_to_height
+from structura_core.nbt import AIR_NAMES, Structure
+from tools.datapack.envelope import GROUND_MARKERS
+from tools.datapack.terrain_pod import (
+    NO_CEILING, clamp_pod_ceiling, clamp_pod_to_ground, drape_to_height, structure_ceiling,
+    subtract_reserved,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 NICEVILLAGETRAIN = (
@@ -16,6 +20,10 @@ NICEVILLAGETRAIN = (
 HALF_TIMBERED_HOUSE = (
     ROOT / "canonical/schematics-structpro/Village/MedivalTown/Stone"
     "/[Otium]HalfTimberedHouse.nbt"
+)
+MOUNTIANCASTLE = (
+    ROOT / "canonical/schematics-structpro/Common/Castle/Normal"
+    "/[Arolas]MountianCastle.nbt"
 )
 
 
@@ -33,6 +41,123 @@ def test_drape_to_height_is_a_noop_at_zero_delta():
         "terrain reads as flat renders exactly as it did before this flag "
         "existed"
     )
+
+
+def test_structure_ceiling_is_the_lowest_solid_block_per_column_not_the_topmost():
+    solid = np.zeros((2, 12, 1), dtype=bool)
+    solid[0, 3, 0] = True
+    solid[0, 8, 0] = True
+
+    ceiling = structure_ceiling(solid)
+
+    assert ceiling[0, 0] == 3, (
+        "a column's ceiling must be its lowest authored block (the one "
+        "resting on/embedded in the ground) -- a higher, disconnected block "
+        "in the same column (a wall-mounted decoration, an upper floor) "
+        "must not raise the ceiling and let pod material climb underneath it"
+    )
+    assert ceiling[1, 0] == NO_CEILING, (
+        "a column with no authored block at all is unconstrained"
+    )
+
+
+def test_clamp_pod_ceiling_never_lets_pod_reach_or_pass_the_lowest_authored_block():
+    pod = np.ones((1, 20, 1), dtype=bool)
+    solid = np.zeros((1, 20, 1), dtype=bool)
+    solid[0, 12, 0] = True
+    shift_y = 0
+
+    clamped = clamp_pod_ceiling(pod, solid, shift_y)
+
+    assert clamped[0, :12, 0].all(), "below the authored block, pod is untouched"
+    assert not clamped[0, 12:, 0].any(), (
+        "at or above the authored structure's own lowest block in this XZ "
+        "column, every pod voxel must be cleared -- pod only ever sits "
+        "beside or below the authored build, never above it"
+    )
+
+
+def test_clamp_pod_ceiling_is_a_noop_with_no_solid_in_the_column():
+    pod = np.ones((1, 20, 1), dtype=bool)
+    solid = np.zeros((1, 20, 1), dtype=bool)
+
+    clamped = clamp_pod_ceiling(pod, solid, shift_y=5)
+
+    assert np.array_equal(clamped, pod)
+
+
+def test_clamp_pod_ceiling_honors_shift_y_between_solid_and_pod_frames():
+    pod = np.ones((1, 20, 1), dtype=bool)
+    solid = np.zeros((1, 20, 1), dtype=bool)
+    solid[0, 4, 0] = True
+    shift_y = 3
+
+    clamped = clamp_pod_ceiling(pod, solid, shift_y)
+
+    assert clamped[0, :7, 0].all()
+    assert not clamped[0, 7:, 0].any()
+
+
+def test_subtract_reserved_clears_pod_only_inside_the_reserved_volume():
+    pod = np.ones((1, 10, 1), dtype=bool)
+    reserved = np.zeros((1, 10, 1), dtype=bool)
+    reserved[0, 4:7, 0] = True
+
+    kept = subtract_reserved(pod, reserved, shift_y=0)
+
+    assert kept[0, :4, 0].all() and kept[0, 7:, 0].all()
+    assert not kept[0, 4:7, 0].any()
+
+
+def test_subtract_reserved_is_a_noop_past_the_reserved_arrays_own_height():
+    pod = np.ones((1, 10, 1), dtype=bool)
+    reserved = np.zeros((1, 3, 1), dtype=bool)
+
+    kept = subtract_reserved(pod, reserved, shift_y=0)
+
+    assert np.array_equal(kept, pod)
+
+
+def test_clamp_pod_to_ground_keeps_the_predicted_ground_row_itself():
+    pod = np.ones((1, 10, 1), dtype=bool)
+    height_field = np.array([[6.0]], dtype=np.float32)
+
+    clamped = clamp_pod_to_ground(pod, height_field, shift_y=0)
+
+    assert clamped[0, 6, 0], (
+        "the boundary must be inclusive -- height_field's own row is where "
+        "the pod's surface is SUPPOSED to land, not reserved space; an "
+        "earlier version of this fix borrowed aura/cavern_aura's own "
+        "'>= cutoff is reserved' convention here and it stripped the pod's "
+        "legitimate top row on every column, reading as holes in the "
+        "ground instead of a fix"
+    )
+    assert clamped[0, :6, 0].all(), "at and below the predicted ground is untouched"
+    assert not clamped[0, 7:, 0].any(), "strictly above the predicted ground is cleared"
+
+
+def test_clamp_pod_to_ground_is_a_true_noop_on_flat_ground():
+    pod = np.zeros((1, 10, 1), dtype=bool)
+    pod[0, 3:8, 0] = True
+    height_field = np.array([[7.0]], dtype=np.float32)
+
+    clamped = clamp_pod_to_ground(pod, height_field, shift_y=0)
+
+    assert np.array_equal(clamped, pod), (
+        "a column whose own template never reaches above its own "
+        "height_field row (the normal case -- build_pod's top row is "
+        "drape_to_height's own target by construction) must be completely "
+        "untouched, byte-identical"
+    )
+
+
+def test_clamp_pod_to_ground_honors_shift_y():
+    pod = np.ones((1, 10, 1), dtype=bool)
+    height_field = np.array([[2.0]], dtype=np.float32)
+
+    clamped = clamp_pod_to_ground(pod, height_field, shift_y=4)
+
+    assert clamped[0, :7, 0].all() and not clamped[0, 7:, 0].any()
 
 
 def test_drape_to_height_shifts_each_column_independently():
@@ -130,6 +255,98 @@ def test_terrain_drape_never_touches_an_authored_block(tmp_path):
     )
 
 
+@pytest.mark.skipif(not MOUNTIANCASTLE.exists(), reason="canonical asset not checked out")
+def test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle(tmp_path):
+    enveloped = tmp_path / "enveloped.nbt"
+    envelope_masks = tmp_path / "envelope.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.envelope", str(MOUNTIANCASTLE),
+            str(enveloped), "--aura-radius", "0", "--cavern-aura-radius", "0",
+            "--masks", str(envelope_masks),
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    masks = np.load(envelope_masks)
+    height_field = masks["height_field"]
+    assert not np.all(np.isnan(height_field)), "MountianCastle should have GROUND_MARKERS"
+    interior_air = masks["interior_air"]
+    assert interior_air.any(), (
+        "expected MountianCastle to have real interior_air (an enclosed "
+        "room/courtyard) -- if this fixture no longer does, swap in one "
+        "that does; NiceVillageTrain's own copy of this test (above) "
+        "passed even while this exact regression was live in terrain_pod.py, "
+        "because its interior_air didn't happen to sit under this session's "
+        "particular drape delta -- this asset is the one that caught it"
+    )
+
+    final = tmp_path / "final.nbt"
+    pod_masks = tmp_path / "pod.npz"
+    subprocess.run(
+        [
+            sys.executable, "-m", "tools.datapack.terrain_pod", str(enveloped), str(final),
+            "--envelope-masks", str(envelope_masks), "--masks", str(pod_masks),
+            "--max-depth", "20", "--top-radius", "2", "--bulge", "4",
+            "--wrap-radius", "3.0", "--wrap-smoothing", "2.0", "--wrap-taper", "0.15",
+            "--terrain-drape",
+        ],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+
+    pod = np.load(pod_masks)["pod"]
+    dx, dy, dz = (int(v) for v in np.load(pod_masks)["shift"])
+    placed_interior_air = np.zeros(
+        (
+            max(pod.shape[0], dx + interior_air.shape[0]),
+            max(pod.shape[1], dy + interior_air.shape[1]),
+            max(pod.shape[2], dz + interior_air.shape[2]),
+        ),
+        dtype=bool,
+    )
+    placed_interior_air[
+        dx:dx + interior_air.shape[0], dy:dy + interior_air.shape[1], dz:dz + interior_air.shape[2],
+    ] = interior_air
+    placed_pod = np.zeros_like(placed_interior_air)
+    placed_pod[:pod.shape[0], :pod.shape[1], :pod.shape[2]] = pod
+
+    before = Structure(str(enveloped))
+    after = Structure(str(final))
+    solid = masks["solid"]
+    has_solid = solid.any(axis=1)
+    topmost = np.where(
+        has_solid, solid.shape[1] - 1 - np.argmax(solid[:, ::-1, :], axis=1), -1,
+    )
+    top_name = {
+        (x, z): before.palette[i]
+        for (x, y, z), i in before.present.items()
+        if before.palette[i] not in AIR_NAMES and y == topmost[x, z]
+    }
+    buried = [
+        (x, y, z) for (x, y, z), i in before.present.items()
+        if before.palette[i] in AIR_NAMES
+        and has_solid[x, z] and y > topmost[x, z]
+        and top_name.get((x, z)) in GROUND_MARKERS
+        and after.name_at((x + dx, y + dy, z + dz)) != before.palette[i]
+    ]
+    assert not buried, (
+        f"{len(buried)} block(s) of pod/collar/talus material were piled on "
+        f"top of an authored GROUND_MARKER (grass, path, sand -- the surface "
+        f"the builder themselves declared), e.g. {buried[:5]} -- that is the "
+        f"one outcome this system must never produce, whatever the "
+        f"interpolated height field thinks the grade should be there"
+    )
+
+    overlap = int((placed_pod & placed_interior_air).sum())
+    assert overlap == 0, (
+        f"{overlap} pod block(s) sit inside the structure's own enclosed "
+        f"interior_air (a courtyard, a room behind an opening) -- pod must "
+        f"never bury any part of the authored build, only sit beside or "
+        f"below it; regression of the 2026-09-04 fix that dropped "
+        f"~plinth_interior_air from the drape safety net while reworking "
+        f"it to also (wrongly) subtract aura/cavern_aura"
+    )
+
+
 @pytest.mark.skipif(not HALF_TIMBERED_HOUSE.exists(), reason="canonical asset not checked out")
 def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
     enveloped = tmp_path / "enveloped.nbt"
@@ -206,3 +423,115 @@ def test_terrain_drape_is_a_full_pipeline_noop_on_flat_ground(tmp_path):
         f"to drape; regression of the 2026-09-04 fix gating that block on "
         f"an actual nonzero delta"
     )
+
+
+def test_radius_profile_without_talus_is_unchanged():
+    from tools.datapack.terrain_pod import radius_profile
+
+    plain = radius_profile(26.0, 2.0, 4.0, 20)
+    explicit_off = radius_profile(26.0, 2.0, 4.0, 20, talus=0.0)
+
+    assert np.array_equal(plain, explicit_off), (
+        "--talus-taper 0 must reproduce the pre-existing bulge-only profile "
+        "byte for byte -- every pod already built in the archive depends on it"
+    )
+
+
+def test_radius_profile_flank_never_falls_inside_the_repose_cone():
+    from tools.datapack.terrain_pod import radius_profile
+
+    talus, top_radius = 1.19, 2.0
+    profile = radius_profile(26.0, top_radius, 4.0, 20, talus=talus)
+    shoulder = int(np.argmax(profile)) + 1
+    cone = np.minimum(top_radius + talus * np.arange(shoulder), profile.max())
+
+    assert profile[-1] < profile.max(), (
+        "the teardrop must still close under itself below the belly -- the "
+        "repose cone applies to the widening flank only; letting it hold the "
+        "whole profile at peak width turns the pod into a cylinder that never "
+        "closes (measured as radius 2.0->15.0->15.0 when this was wrong)"
+    )
+    assert (profile[:shoulder] >= cone - 1e-9).all(), (
+        "at every depth the pod must be at least as wide as a straight "
+        "repose-angle cone dropped from its own rim -- anywhere it is "
+        "narrower, the flank is locally steeper than loose rock stands and "
+        "reads as a wall wherever the world's ground sits lower than the "
+        "pod's top. (Flattening AT the peak is fine and expected: a hill "
+        "rounds off at the shoulder, it just must not undercut on the way "
+        "there.)"
+    )
+
+    plain = radius_profile(26.0, top_radius, 4.0, 20)
+    plain_shoulder = int(np.argmax(plain)) + 1
+    plain_cone = np.minimum(top_radius + talus * np.arange(plain_shoulder), plain.max())
+    assert not (plain[:plain_shoulder] >= plain_cone - 1e-9).all(), (
+        "sanity check on the baseline this fixes: the bulge-only profile "
+        "really does sit inside the repose cone somewhere"
+    )
+
+
+def test_column_top_is_per_column_not_a_global_row():
+    from tools.datapack.terrain_pod import column_top
+
+    mask = np.zeros((3, 8, 1), dtype=bool)
+    mask[0, 2, 0] = True
+    mask[1, 5, 0] = True
+
+    top = column_top(mask)
+
+    assert top[0, 0] == 2 and top[1, 0] == 5, (
+        "each column reports its own surface -- pod.shape[1]-1 stopped being "
+        "the surface for every column --terrain-drape lowered, which silently "
+        "broke torch placement and the hidden-top grass mask"
+    )
+    assert top[2, 0] == -1, "an empty column has no top"
+
+
+def test_repose_fill_is_additive_and_leaves_no_face_steeper_than_the_angle():
+    from tools.datapack.terrain_pod import repose_fill
+
+    slope = 0.839
+    height = np.zeros((9, 9))
+    height[4, 4] = 10.0
+
+    filled = repose_fill(height, slope)
+
+    assert (filled >= height - 1e-9).all(), "never removes -- additive by construction"
+    for axis in (0, 1):
+        assert np.abs(np.diff(filled, axis=axis)).max() <= slope + 1e-9, (
+            "no orthogonal step may exceed tan(angle of repose) -- that step "
+            "IS the cliff this operator exists to remove"
+        )
+
+
+def test_repose_fill_is_pointwise_minimal():
+    from tools.datapack.terrain_pod import repose_fill
+
+    slope = 0.839
+    diagonal = slope * np.sqrt(2.0)
+    rng = np.random.default_rng(7)
+    height = rng.integers(0, 6, size=(7, 7)).astype(float)
+
+    filled = repose_fill(height, slope)
+
+    raised = np.argwhere(filled > height + 1e-9)
+    assert len(raised) > 0, "the fixture must actually exercise a raise"
+    for x, z in raised:
+        supported = False
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if dx == dz == 0:
+                    continue
+                nx, nz = x + dx, z + dz
+                if not (0 <= nx < 7 and 0 <= nz < 7):
+                    continue
+                cost = diagonal if dx and dz else slope
+                if filled[x, z] <= filled[nx, nz] - cost + 1e-9:
+                    supported = True
+        assert supported, (
+            f"cell ({x}, {z}) was raised to {filled[x, z]:.3f} without any "
+            f"neighbour forcing it that high -- lowering it would still "
+            f"satisfy the slope constraint, so the fill is not minimal. This "
+            f"is the certificate that H really is the smallest admissible "
+            f"surface, i.e. the fewest possible added blocks"
+        )

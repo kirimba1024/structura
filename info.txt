@@ -758,6 +758,535 @@ considered and left alone rather than risking a shift_y bug for a
 low-visual-impact loss). Not wired into pipeline.py.
 
 
+POD WORK, 2026-09-04 -- STATE OF PLAY
+
+What is ON by default after this session (no flag, applies to every
+structure): the pod-ceiling invariant (never above the authored build,
+per column), the restored ~interior_air safety net, the shells' authored-
+surface ceiling, aura/cavern_aura's per-column ground cutoff, both
+--terrain-drape regressions in torch placement and the hidden-top grass
+mask, and the two terrain-height PNGs in pipeline.py's finish steps.
+
+What is OFF by default, and why: --talus-taper (repose-angle flank; a
+byte-identical no-op at 0, verified on the three flat fixtures -- the
+archive is already built against the old shape); --repose-angle (the
+minimal de-cliffing operator; implemented and unit-tested, but measured
+as not yet worth turning on, see its own section); terrain_adaptation
+(researched and rejected for this project's shape of asset).
+
+What this session did NOT do: re-render the archive. Nothing here has
+been validated beyond three regression fixtures plus MountianCastle, and
+nothing reaches build/data to deploy until a human decides that, same as
+every other asset.
+
+Three of this session's own mistakes are written up in place rather than
+tidied away, because each one is a trap worth not re-entering: reusing
+aura/cavern_aura to clip the pod (wrong boundary convention -> tears in
+the ground), dropping ~interior_air while reverting that (pod inside the
+courtyard), and clamping a Lipschitz solution after the fact (manufactures
+the cliffs it removes). All three were caught by measurement, two of them
+after the user spotted them on a render first.
+
+POD INVARIANT: NEVER ABOVE THE AUTHORED BUILD (2026-09-04)
+
+Hard rule, independent of any specific pod-shaping mode: for every (x, z)
+column, pod material may sit beside or below the authored structure's own
+blocks, never above them. Pod additions already can't overwrite an
+authored block (save_structure's addition-conflict backstop -- src always
+wins a same-voxel collision), but that only guards the exact voxel; it
+does nothing about pod material occupying air a few blocks above real
+ground in the same column (a misread height_field column, a stray
+decoration pulling structure_ceiling up, --terrain-drape's per-column
+rise_rows overshooting). Live look at MountianCastle's --terrain-drape
+pod (front hero angle) showed exactly this: an exposed dirt cliff where
+draped pod climbed up beside the building without actually reading as
+"the mountain", because nothing capped it against the structure's own
+lowest block in that column.
+
+Fix, terrain_pod.py: structure_ceiling(solid) takes the FIRST (lowest,
+not topmost -- a wall-mounted decoration higher up in the same column
+must not raise the ceiling and let pod climb underneath it) solid row
+per column, NO_CEILING sentinel where a column has no authored block at
+all. clamp_pod_ceiling(pod, solid, shift_y) clears every pod voxel at or
+above that row, in the pod's own shifted frame. Runs unconditionally
+(both flat and --terrain-drape pods) -- the constraint is not
+drape-specific, a flat pod can equally have a column whose structure sits
+above base_y (stilts) or below it (a basement wall) and either way pod
+must respect that column's own ceiling, not the global flat one.
+
+Regression risk considered, not just assumed away: an earlier fix
+(2026-09-04, "gate the drape safety net on an actual nonzero delta")
+found that even a pure boolean AND on `pod` can perturb output on
+completely flat ground, because shrinking pod's own footprint can shrink
+extent_xz's bounding box, shifting the crop origin (x0, z0) and
+cascading into different deterministic stone-variant noise picks at
+totally unrelated positions -- a real bug once, not a hypothetical.
+Checked directly rather than re-trusting that lesson secondhand: ran
+envelope+terrain_pod (flat, no --terrain-drape) on the three named
+regression fixtures (half_timbered_house, davegr_fantasymedieval,
+nicevillagetrain) before and after this change. Output size (crop
+extent) identical on all three. Block count: half_timbered_house
+unchanged (38304); davegr -40 (pod material that was reaching past the
+structure's own captured bounds, trimmed); nicevillagetrain +925 (pod
+had been filling air gaps *inside* the building's own captured footprint
+-- exactly nicevillagetrain's own known plinth complexity, see PER-COLUMN
+TERRAIN HEIGHT above -- those positions now correctly read back as the
+structure's own explicit air instead of pod dirt). Rendered
+nicevillagetrain's top/north/south projections before and after: pixel-
+identical except one intentional 1-block shift in the aura overlay (see
+next section) -- no new gaps, no floating debris. Tests:
+tests/test_terrain_height_field.py (structure_ceiling picks lowest not
+topmost; clamp_pod_ceiling clears at/above the ceiling and is a no-op
+with no solid in the column; shift_y frame conversion).
+
+DIRECT POD/GROUND CLAMP, AND A REJECTED DETOUR THROUGH CAVERN_AURA
+(2026-09-04)
+
+clamp_pod_to_ground(pod, height_field, shift_y), terrain_pod.py: a
+second, direct backstop alongside clamp_pod_ceiling above, specifically
+for --terrain-drape. drape_to_height already places each column's own
+pod content exactly at round(height_field) by construction (verified,
+see below) -- this exists as a parameter-free safety net for the couple
+of blocks smoothing/geoid/roundness could in principle still push a hair
+above that per-column target, since those run on the flat, undraped,
+horizontally-symmetric template with no notion of height_field's actual
+per-column shape. Boundary is INCLUSIVE (pod <= height_field, only
+pod > height_field is cleared) -- the predicted ground row itself is
+where the pod's surface is SUPPOSED to land, not reserved space.
+
+That inclusive boundary is the whole lesson of this section's first,
+WRONG attempt, worth keeping on record rather than quietly rewritten
+away. First pass reused envelope.py's aura/cavern_aura instead of a
+direct clamp (the user's own suggestion: cavern_aura is already "volume
+that must stay natural/untouched" near the structure, computed from real
+geometry rather than pod's own independent profile math, so reusing it
+looked more principled than a second parallel mechanism). Implemented,
+and it measured well at first glance -- "pod excluded 12129 block(s)
+reserved as aura/cavern-aura clearance" on MountianCastle, cavern_aura's
+wider dilated reach catching far more than clamp_pod_ceiling's own 7.
+Sent for a look; the user caught it from the render alone (gaps/tears in
+the ground, worse than the cliff this was meant to fix) before this
+session's own re-derivation caught it in the math. Root cause: aura/
+cavern_aura's own cutoff (`aura[y < cutoff] = False`, see next section)
+means the buffer EXISTS at y == cutoff, i.e. its "at or above is
+reserved" convention includes the predicted-ground row itself -- correct
+for aura's actual job (mobs/worldgen must not treat the ground row as
+walkable-clear), wrong for the pod, whose own legitimate surface is
+supposed to BE that row. Subtracting it stripped real, correctly-placed
+surface material on top of whatever genuine overshoot it also caught,
+and being a wide dilated 3D shape, it did so unevenly across the pod
+rather than uniformly, reading as tears rather than a clean trim; it
+also fed a differently-shaped pod into the downstream pit-carving step
+(carve_pits' random point choice depends on the current surface's own
+np.nonzero ordering), compounding the visible damage in a way that
+wasn't part of the original diagnosis. Reverted outright -- terrain_pod.py
+no longer reads masks["aura"]/["cavern_aura"] at all. The user's own
+follow-up correction: cavern_aura, once per-column, IS conceptually nothing
+but "above height_field near the structure" -- so lean on height_field
+directly (clamp_pod_to_ground above) rather than a differently-purposed,
+differently-bounded proxy for it. Re-verified on the same asset after the
+revert: clamp_pod_to_ground removes exactly 0 (confirms drape's own
+per-column placement was already exact -- the detour was never fixing a
+real overshoot in the first place); clamp_pod_ceiling removes 4091 (not
+7 -- the true count once nothing upstream had already, wrongly, ripped
+out the surrounding material); pod cell count lands at 91842, between
+the original unfixed 96633 (has the cliff) and the buggy detour's 83797
+(has the tears), as it should. Hero render re-checked (front angle, the
+one that showed both the original cliff and, in the buggy version, the
+tears): continuous slope, neither artifact. Tests:
+test_clamp_pod_to_ground_keeps_the_predicted_ground_row_itself names the
+inclusive-boundary requirement directly so this exact mistake can't
+silently come back; _is_a_true_noop_on_flat_ground and _honors_shift_y
+round it out.
+
+Nothing from this detour was ever committed -- caught and fixed within
+the same working-tree session, not a revert of shipped history.
+
+Two further holes in the same invariant, found by chasing the user's own
+question "can the building end up buried in soil?" through the code
+rather than by looking at a render:
+
+(a) ~plinth_interior_air was silently dropped from the drape safety net
+    while the (reverted) aura/cavern_aura rework merged it into one
+    plinth_reserved_air variable -- deleting that line took interior_air
+    with it. Measured: 24 pod voxels sitting inside MountianCastle's own
+    enclosed interior_air (a courtyard/room filled with dirt). Restored as
+    its own subtract_reserved call; re-measured 0. The existing
+    NiceVillageTrain integration test did NOT catch this (its interior_air
+    doesn't fall under that fixture's drape delta), so the regression test
+    for it uses MountianCastle instead -- see
+    test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle.
+
+(b-note) The shell ceiling went through two wrong forms before the right
+    one, both caught by measurement rather than review. "Topmost authored
+    block" blocked legitimate backfill over a buried foundation stone.
+    "min(height_field, authored surface)" was worse in the other direction:
+    it forbade the collar from rising above the interpolated grade, which
+    is the collar's entire purpose (it ramps the ground UP to something the
+    builder deliberately raised above grade) -- measured as 2887 collar
+    blocks cut and 1092 columns' finished surface dropping a mean 2.5 (max
+    9) blocks. Final rule: the shells take ONLY authored_surface as their
+    ceiling; rising above the interpolated grade is allowed and intended,
+    covering someone's own declared lawn never is. `pod` keeps both of its
+    own (stricter) clamps, because pod IS the natural-grade body while the
+    shells are the reconciliation between that grade and what was built on
+    top of it -- different jobs, deliberately different ceilings.
+
+    The remaining 880 columns whose surface still sits lower than the
+    pre-fix render are not a defect, and this was checked rather than
+    argued: in all 880 the new topmost block is an AUTHORED one (818 of
+    them an authored GROUND_MARKER), and in zero of them is the new top
+    pod material. The surface is lower precisely because the pod stopped
+    piling soil onto the mountain's own grass -- uncovering the author's
+    terrain, not digging a hole.
+
+(b) clamp_pod_ceiling only ever clamped `pod`. plinth_wrap's collar and
+    the cut-talus apron are separate additive masks that never went
+    through any ceiling check at all -- and cut_talus_reference is a
+    per-column array, so unlike the collar (whose loop stops below a
+    scalar base_y) the apron can climb above ground. Measured on
+    MountianCastle: 2204 blocks added above their column's own topmost
+    authored block, 2029 of them directly on top of an authored
+    GROUND_MARKER -- i.e. dirt dumped over someone's own lawn, the exact
+    thing the user named a hard prohibition. First attempt clamped the
+    shells at "topmost authored block", which is wrong in the other
+    direction (a buried foundation stone is SUPPOSED to get soil over it,
+    and that rule blocked legitimate backfill). Correct rule, and the one
+    now implemented: nothing this file adds may sit above its column's own
+    predicted ground -- clamp_shell_to_ground(), the shell counterpart of
+    clamp_pod_to_ground. Where the interpolated height_field disagrees
+    with a GROUND_MARKER the builder placed themselves, the builder wins:
+    authored_surface() takes the topmost authored GROUND_MARKER per column
+    and the ceiling is min(height_field, that) -- height_field is only ever
+    a guess about columns nobody declared. Re-measured after: 0 blocks
+    above predicted ground, 0 on an authored GROUND_MARKER, 0 authored
+    blocks altered, water 419/419 preserved. On the three flat regression
+    fixtures the authored-surface rule is a byte-identical no-op (the flat
+    collar can't exceed base_y by construction) -- checked, not assumed.
+
+AURA/CAVERN_AURA: PER-COLUMN GROUND CUTOFF (2026-09-04, kept)
+
+One fix from the detour above survives on its own merit, unrelated to
+whatever terrain_pod.py does with the pod -- it's a correctness fix for
+aura/cavern_aura's own shape as envelope.py's worldgen clearance buffer,
+never depended on the (reverted) pod-clipping use:
+
+1. envelope.py's aura/cavern_aura (the worldgen clearance buffer around
+   the structure -- see DEPENDENCIES/compute_masks) used to stop dead at
+   one flat `base_y` (`aura[:, :base_y, :] = False`). Once
+   terrain_height_field exists (PER-COLUMN TERRAIN HEIGHT above), that
+   flat cutoff is stale by the same logic that motivated draping the pod
+   in the first place: a hillside column's real ground can sit well
+   above (or below) the flat median, so the buffer either wastefully
+   extends into what's actually still below-ground rock, or -- the
+   direction that matters here -- stops short of the real per-column
+   ground and leaves a gap of "clearance" air sitting inside what should
+   read as solid hillside. Fixed: ground_cutoff(xz_shape, base_y,
+   height_field) returns round(height_field) per column when a field
+   exists, else the old flat base_y broadcast (byte-identical fallback
+   for any structure with no GROUND_MARKERS at all). compute_masks
+   takes an optional height_field and clips aura/cavern_aura against
+   this per-column cutoff instead of the scalar. Applies to every
+   structure with GROUND_MARKERS, not just --terrain-drape callers,
+   since it's envelope.py's own mask, not terrain_pod's -- same
+   "default, not flag-gated" call as detect_base_y's own heuristics,
+   and near-a-no-op on the common flat-ground case by construction
+   (height_field ~= base_y everywhere there). NOT yet re-verified
+   render-wide across the archive beyond the 3 fixtures above -- same
+   caveat as every other change in this file that touches envelope.py's
+   defaults.
+
+(point 2 in the original version of this section proposed reusing
+cavern_aura to clip the pod too -- that's the detour above, reverted;
+this fix survived it unchanged and is unrelated to it)
+
+Separate, NOT implemented -- the user also raised whether smoothing
+itself (build_pod's per-layer gaussian_filter, plinth_wrap's per-y-layer
+one) can misrepresent real authored terrain it has no business touching,
+as opposed to cleaning up genuine artifacts (a disconnected floating
+blob, a sharp pod-boundary discontinuity). It structurally cannot
+overwrite authored solid (same backstop as above), and build_pod's own
+smoothing runs on the flat, undraped template before drape_to_height's
+per-column shift (verified by reading the call order, not assumed) --
+so it can't blur across a real per-column terrain feature the way a
+post-drape smoothing pass would. What it CAN still do: lay its own
+generic rounded/smoothed apron immediately beside real authored terrain
+without regard for that terrain's actual silhouette, reading as
+incongruous rather than "invaded" in the destructive sense. Web research
+(2026-09-04) confirms the applicable literature is edge-preserving /
+bilateral filtering (Tomasi & Manduchi 1998,
+cs.jhu.edu/~misha/ReadingSeminar/Papers/Tomasi98.pdf; DTM-specific
+anisotropic variants exist too, e.g. TERRA) -- smooth where values agree,
+preserve where they genuinely differ, rather than one uniform-radius
+gaussian everywhere. Not implemented: a real bilateral pass over
+build_pod's profile would be a materially bigger change than this
+session's other fixes, unproven need beyond one user hypothesis on one
+asset, and clamp_pod_to_ground/clamp_pod_ceiling above already answer
+the specific symptom that prompted the question. Left as a documented
+direction, not built blind.
+
+PIPELINE NOTE: house_variant_terrain's TERRAIN_POD_COMMON recipe (and
+the castle_normal batch job that uses it) currently sets --aura-radius 0
+--cavern-aura-radius 0 for the ground/terrain variant -- irrelevant to
+the pod fixes above now that terrain_pod.py doesn't touch aura/
+cavern_aura at all, but still means the AURA/CAVERN_AURA per-column
+ground-cutoff fix (its own section above) is invisible in the shipped
+pipeline's own renders (nothing to cut off when both radii are 0) even
+though it's live in the code for any caller that does pass real radii.
+
+POD FLANK AT THE ANGLE OF REPOSE -- --talus-taper (2026-09-04)
+
+Why the pod reads as a wall rather than a hillside wherever the world's
+ground sits lower than its top, traced through the geometry rather than
+guessed at: the flank's steepness is entirely implied by `bulge`. Radius
+gained per layer of depth is the run per unit drop, so the angle is
+atan(1/dr). top_radius=2 with bulge=4 over a 20-deep pod widens ~0.71 per
+layer = 55 degrees -- steeper than loose rock stands anywhere in nature.
+
+This also explains, after the fact, why MountianCastle looked BETTER with
+--wrap-radius 3.0 than without it, which had been the confusing result all
+session: wrap-radius made plinth_reach_profile mistake the captured
+mountain (inradius ~26) for a raised plinth and inflate the peak radius to
+29.4 -- which over that pod's depth happens to be ~1.47 per layer, i.e. 34
+degrees, a real scree slope. The good look was an accident of a
+misdiagnosis; remove the misdiagnosis and the wall reappears. Verified
+both ways (wrap 3.0: peak 29.4, footprint 192x155; wrap 0: peak 6.0 =
+top_radius+bulge exactly as designed, footprint collapses to the
+structure's own 98x61, and the render shows flat vertical sides).
+
+So the skirt's width should be a consequence of the angle and the depth,
+not a magic radius. --talus-taper takes cot(angle of repose) in exactly
+the units --cut-talus-taper already uses (1.19 = 40 degrees), and does two
+things in radius_profile: raises peak_radius to top_radius + talus *
+belly_t * (depth-1), and floors the widening band against a straight
+repose cone from the rim. Measured effect at depth 20: mean flank angle
+51 -> 43 degrees; at depth 40 the skirt sizes itself accordingly.
+
+Shape of the widening band, corrected after the user spotted a leftover
+"hole in the slope, the old slope showing through in places" on the
+render. Raising the peak alone was not enough: the rise curve was still
+the original concave `1 - (1-u)^2`, which front-loads the widening, so
+measured per layer the flank went 24 degrees at the rim and steepened to
+73 degrees just under the shoulder -- a near-vertical band low on the
+side, which is exactly what was visible. A scree slope at the angle of
+repose is by definition STRAIGHT, so with talus > 0 the rise is simply
+linear (`rise = u`). Measured after: constant 40 degrees across the whole
+flank at depth 20. This also removed the np.maximum-against-a-cone step
+entirely -- one shape instead of the max of two curves, which would have
+left a crease where they crossed. Less code, and the docstring's claim
+("a straight repose-angle cone from the rim") became literally true
+rather than approximately so.
+
+Two mistakes made and caught while building it, both by measurement:
+applying the cone over the whole profile (not just the widening band)
+held the lower half at peak width -- radius 2.0->15.0->15.0, a cylinder
+that never closes under itself instead of a teardrop; and
+pod_sanity_warnings still compared the peak against top_radius+bulge, so
+it cried phantom-plinth on every talus run -- a warning that always fires
+is worse than none, so it now takes talus into account too.
+
+Default 0, i.e. off and byte-identical to the previous shape, matching
+--cut-talus-radius's own convention -- confirmed as a zero-diff no-op on
+all three flat regression fixtures. Requires --max-depth when enabled,
+because margin has to cover the wider skirt and is fixed before depth is
+known; without that the flank gets silently clipped flat at the array
+edge, which is the exact wall the flag exists to remove.
+
+Still open on this asset: --max-depth 40 is still hit (the tail is cut
+rather than tapered), and the "footprint 5.5x the envelope" warning still
+fires -- for a repose-angle skirt a wide footprint is now the correct
+outcome (a 40-degree slope over 40 blocks of depth simply IS wide), so
+that heuristic's threshold probably needs to learn about talus too;
+flagged rather than quietly retuned. cut_talus is a red herring for
+MountianCastle specifically: measured 0 solid voxels touching the
+schematic boundary, so its detector can never fire here -- the flat faces
+were the pod's own rim, not an authored cut.
+
+MINIMAL ADDITIVE DE-CLIFFING -- the one operator behind all three of our
+current talus mechanisms (theory, 2026-09-04, not yet implemented)
+
+The problem in its own terms: given the authored solid S (immutable), add
+the smallest possible P, disjoint from S, so that the finished surface has
+no slope steeper than the angle of repose -- no cut faces, no cubist
+edges, whatever terrain the piece lands in.
+
+As a height field h(x, z) = topmost solid y per column, "no slope steeper
+than theta" is exactly k-Lipschitz continuity with k = tan(theta):
+|H(p) - H(q)| <= k * d(p, q). So the question is the smallest k-Lipschitz
+majorant of h, and that has a closed form -- the inf-convolution, i.e.
+grayscale dilation by a CONIC structuring element:
+
+    H(p) = max over q of [ h(q) - k * d(p, q) ]
+
+Minimality is a one-line proof, not a hope: any k-Lipschitz G >= h obeys
+G(p) >= G(q) - k*d(p,q) >= h(q) - k*d(p,q) for every q, hence G >= H;
+and H is itself k-Lipschitz. So H is THE pointwise-smallest admissible
+surface, and since added volume is sum(H - h), it is also the minimum
+possible number of added blocks. Nothing to tune, nothing to taste.
+
+Implementation is deliberately not custom geometry. Cones are additive
+under Minkowski sum (cone_r + cone_s = cone_{r+s}), so the big cone never
+has to be built: relax with a 3x3 step to a fixpoint,
+H <- max(H, shift(H) - k * step), which is the standard sandpile/grassfire
+relaxation, ~20 lines, O(N * range). scipy's grey_dilation with a conic
+`structure` computes the same thing in one call where the SE is small
+enough. Same family as the ball-closing (rolling ball / alpha shape) this
+codebase already uses in closing(): closing removes concave notches
+smaller than r, the conic dilation removes over-steep faces. Two classic
+tools, two different defects.
+
+Why this matters architecturally: terrain_pod currently approximates this
+same principle three separate times -- radius_profile's --talus-taper
+(the pod's own flank), plinth_wrap's collar, and cut_talus_reference's
+apron -- each with its own parameters, its own frame, and its own bugs
+(this session found real ones in all three). They are all special cases of
+"make the surface k-Lipschitz, additively, minimally". Replacing them with
+the single operator is the non-hack version: one parameter (the angle),
+one proof, one code path, and it generalizes to any asset without
+per-structure tuning, which is exactly the property the archive needs.
+
+IMPLEMENTED 2026-09-04 as repose_fill() + repose_apron(), behind
+--repose-angle (degrees, default 0 = off). Unit tests cover the three
+properties that matter: additive, no orthogonal step above tan(angle),
+and pointwise minimality -- the last one as a real certificate rather
+than a smoke test (every raised cell must be forced that high by some
+neighbour, else it could be lowered and the fill would not be minimal).
+
+Measured on MountianCastle, and the measurement is why the flag ships
+off. First cut treated empty columns as NO_GROUND, so the operator
+correctly built a cone all the way to the array edge: 363347 blocks.
+Seeding the surface floor with the predicted grade instead (past the
+pod's rim there is no cliff -- the world's own ground continues) brought
+that to 38728. Then the ceiling: clamping the finished H against the
+authored surface destroys the Lipschitz property, since min(H, C) is
+generally not slope-limited -- post-hoc truncation manufactures the very
+cliffs the operator removes (over-steep neighbour pairs 944 -> 746, but
+the WORST step 11 -> 28 blocks). Reformulated properly as the obstacle
+problem (ceiling enforced inside the relaxation, h <= H <= C): fill drops
+to 12795, genuinely more minimal.
+
+But the smoothing itself barely moved: over-steep pairs 944 -> 909, worst
+terrain step 11 -> 23. The reason is a real result about the problem, not
+a bug: the ceiling C is the authored surface, C ITSELF has cliffs, and
+between h and such a C no k-Lipschitz function exists -- the obstacle
+problem is locally INFEASIBLE. Where it is, the iteration follows the
+ceiling and the neighbour is left above it, which is a new step.
+
+The conclusion worth keeping: a cliff formed by the author's own surface
+is not additively removable, at all, by any method. Removing it means
+covering authored ground, which is the one prohibition here; the only
+other route is subtractive, which is forbidden outright. So the operator's
+honest scope is our own material plus uncapped terrain, and it still needs
+a do-no-harm guard (never raise a column if that creates a new over-steep
+pair) before the flag is worth turning on. That guard, not more geometry,
+is the next step.
+
+Also fixed while getting here, both real regressions --terrain-drape had
+introduced silently and neither of which anything would have caught:
+pod_torch_blocks filtered its rim against the flat pod.shape[1]-1, and
+pod_blocks' hidden_top masked array row -1. Drape makes the surface
+per-column, so on any lowered column torches stopped being placed and the
+grass mask under the building stopped applying. Both now go through one
+column_top() primitive instead of three different ideas of "the top".
+
+Honest limits, stated up front: it is 2.5D, so it cannot express
+overhangs or caves -- fine for cut faces and cliffs, which are the actual
+defect, but it must be restricted to columns outside the build's own
+protected volume (interior_air, and never above authored_surface) or it
+would fill courtyards. Those guards already exist in terrain_pod and would
+be reused rather than rewritten.
+
+terrain_adaptation: CONSIDERED AND REJECTED FOR THIS PROJECT
+(researched 2026-09-04, deliberately left at "none")
+
+Jigsaw structures carry a `terrain_adaptation` field: none / beard_thin /
+beard_box / bury / encapsulate (minecraft.wiki "Structure definition").
+beard_thin lays a platform around the base the way villages do, beard_box
+hollows a cavern the way ancient cities do, bury sinks the start piece into
+the ground, encapsulate encases the whole thing. worldgen.py has accepted
+--terrain-adaptation all along but defaults to "none", and pipeline.py has
+never passed it -- so every structure this project has ever shipped tells
+the engine to do nothing, and the static pod carries 100% of the blend.
+
+That framing matters more than any further pod tuning, because it splits
+the problem along the line of what each side can actually know:
+
+  - Only the pod can complete the authored terrain that was cut out of
+    the capture: the engine has no idea what the builder's hill looked
+    like. Styling (grass/geoid/talus/pits) is ours for the same reason.
+  - Only the engine can seam the result into the terrain it actually
+    landed on, because it knows the real height at placement time. A
+    baked NBT provably cannot: the same bytes have to work on a plain and
+    on a cliffside.
+
+First read of that was too enthusiastic, and the user's own instinct
+("isn't the engine crude at this?") was the correct one -- corrected here
+rather than left standing. Follow-up research turns up three things that
+specifically disqualify it for THIS project's shape of asset:
+
+  - beard is a density-field operation ("block density added below the
+    structure, reduced just above the ground"), so it is coarse by
+    construction and fills with whatever the biome's surface rules
+    produce, not with a styled palette;
+  - it offers no fine control over where ground vs. air lands, and no way
+    to deliberately expose a structure;
+  - decisively: on large structures spanning any distance it produces
+    "abnormal terrain distortion... because the adaptation will stick to
+    the level of the starting structure".
+
+That last point is fatal for us specifically. The pod makes our NBT large
+(144x60x110 for MountianCastle), and beard keys to the bounding box at
+ONE level -- which is precisely the flat-base_y assumption this whole
+line of work exists to escape. Turning it on would re-import the disease
+from outside, with less control than we have inside.
+
+So the split is real but the conclusion inverts: the engine cannot be
+handed the seam, because the only tool it offers for it re-flattens what
+we just made per-column. The architecture stays big styled pod +
+terrain_adaptation "none", which makes the repose-angle flank not a
+polish item but the primary lever -- it governs the one thing a static
+shape genuinely controls, namely how the side reads when the world turns
+out lower than the pod's top. (`bury` may still deserve a look for
+terrain-embedded assets specifically, with the same in-game-only caveat:
+none of this can be judged by any offline render or number this project
+has.)
+
+NEW OBSERVABILITY: tools/terrain_height_render.py (2026-09-04). PNG
+counterpart to terrain_morphology.py's ASCII report -- same
+detect_base_y/terrain_height_field signal, rendered instead of printed,
+for judging the ground-height guess itself rather than reading it off a
+built structure. Two files per run, written under build/renders/ (or
+--out-dir) like every other render in this project, never outside it:
+<name>_terrain_height_map.png (hillshaded elevation + contour lines +
+the structure's own footprint outline + diagonal hatching over any
+column with no GROUND_MARKERS nearby, i.e. interpolated not measured)
+and <name>_terrain_height_overlay.png (the same contours laid over a
+top-down family-colored render of the structure's own blocks, reusing
+structura_render.projections' block_color/frontmost directly rather
+than re-deriving block colors -- built specifically to answer "does the
+guessed terrain actually track the real building's footprint" by eye).
+
+Wired into pipeline.py (2026-09-04) as house_terrain_height_render(),
+called from all three finish steps so both PNGs land next to
+original_projections.png as original_terrain_height_*.png -- once per
+structure, not per variant, since the height field is a property of the
+source build. Two bugs surfaced by doing that rather than by trusting the
+tool's own one-asset run, both of which would have broken a batch over
+the archive: a structure with no GROUND_MARKERS raised SystemExit (now
+--allow-skip, borrowing hero.py's existing convention rather than
+inventing one), and a structure with perfectly LEVEL ground -- the common
+case for most houses -- crashed matplotlib outright with "Contour levels
+must be increasing", since linspace(min, max, 12) over a constant field
+is 12 identical levels; is_flat() now leaves the isolines off and still
+draws the hillshade, hatching and footprint. Verified end to end with
+`pipeline.py house half_timbered_house`.
+matplotlib added as a project dependency for this (requirements-dev.txt)
+-- already present transitively via pyvista, but not previously an
+explicit/direct dependency of anything in tools/; justified here over
+hand-rolling contours/hillshading in PIL, which every other renderer in
+this codebase uses instead.
+
+
 OPEN PRODUCT WORK
 
 - Plinth-wrapping (base_y past a raised platform, see GEOMETRY) is fixed

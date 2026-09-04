@@ -23,7 +23,19 @@ def layered_hull(solid, envelope_radius):
     return result
 
 
-def compute_masks(solid, envelope_radius, aura_radius, cavern_radius, base_y):
+def ground_cutoff(xz_shape, base_y, height_field=None):
+    """The per-(x, z) Y below which aura/cavern_aura must not exist -- they're
+    an above-ground clearance buffer, not a below-ground one, and "ground"
+    is height_field's own per-column reading where one exists (the same
+    signal terrain_pod's --terrain-drape shapes the pod against), falling
+    back to the single flat base_y only where the structure has no
+    GROUND_MARKERS anywhere to build a field from."""
+    if height_field is None:
+        return np.full(xz_shape, base_y, dtype=np.int64)
+    return np.round(height_field).astype(np.int64)
+
+
+def compute_masks(solid, envelope_radius, aura_radius, cavern_radius, base_y, height_field=None):
     closed = closing(solid, envelope_radius) | solid
     envelope = ndimage.binary_fill_holes(closed) | layered_hull(solid, envelope_radius)
     surface = envelope & ~erosion(envelope, 1.0)
@@ -34,8 +46,10 @@ def compute_masks(solid, envelope_radius, aura_radius, cavern_radius, base_y):
         dilation(envelope, cavern_radius) & ~aura_volume
         if cavern_radius > 0 else np.zeros_like(envelope)
     )
-    aura[:, :base_y, :] = False
-    cavern_aura[:, :base_y, :] = False
+    cutoff = ground_cutoff((solid.shape[0], solid.shape[2]), base_y, height_field)
+    below_ground = np.arange(envelope.shape[1])[None, :, None] < cutoff[:, None, :]
+    aura[below_ground] = False
+    cavern_aura[below_ground] = False
     return envelope, surface, interior_air, aura, cavern_aura
 
 
@@ -313,7 +327,7 @@ def main():
 
     envelope, surface, interior_air, aura, cavern_aura = compute_masks(
         solid, args.envelope_radius, args.aura_radius,
-        cavern_radius, base_y,
+        cavern_radius, base_y, height_field,
     )
     bubble_aura = np.zeros_like(envelope)
     glass_gap_air = np.zeros_like(envelope)

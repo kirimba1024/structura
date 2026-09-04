@@ -309,6 +309,17 @@ def _run_usdz(src_nbt: Path, out_usdz: Path, ground_y) -> None:
     run("structura_render.usdz", src_nbt, out_usdz, *extra)
 
 
+def house_terrain_height_render(name: str, dir_: Path) -> None:
+    """The guessed per-column ground the pod is shaped against, as a
+    hillshaded map plus the same contours over a top-down render of the
+    build itself -- a property of the source structure, so it goes next to
+    original_projections.png, once per structure rather than per variant."""
+    run_script(
+        "tools/terrain_height_render.py", DEBUG / f"{name}_loot.nbt",
+        "--out-dir", dir_, "--name", "original", "--allow-skip",
+    )
+
+
 def house_finish_showcase(name: str, display: str, dir_: Path) -> None:
     dir_.mkdir(parents=True, exist_ok=True)
     house_metrics(name, dir_)
@@ -316,6 +327,7 @@ def house_finish_showcase(name: str, display: str, dir_: Path) -> None:
         "structura_render.projections", DEBUG / f"{name}_loot.nbt",
         dir_ / "original_projections.png",
     )
+    house_terrain_height_render(name, dir_)
     _run_usdz(DEBUG / f"{name}_loot.nbt", dir_ / f"{display}.usdz", None)
 
 
@@ -327,6 +339,7 @@ def house_finish_single(name: str, display: str, dir_: Path, label: str = "Varia
         "structura_render.projections", DEBUG / f"{name}_loot.nbt",
         dir_ / "original_projections.png",
     )
+    house_terrain_height_render(name, dir_)
     (dir_ / f"{slug}_projections.png").write_bytes(
         (BUILD_RENDERS / f"{display}_projections.png").read_bytes()
     )
@@ -348,6 +361,7 @@ def house_finish(name: str, display: str, dir_: Path) -> None:
         "structura_render.projections", DEBUG / f"{name}_loot.nbt",
         dir_ / "original_projections.png",
     )
+    house_terrain_height_render(name, dir_)
     for suffix, label in (("", "terrain"), ("_sky", "sky"), ("_underwater", "underwater"), ("_cave", "cave")):
         (dir_ / f"{label}_projections.png").write_bytes(
             (BUILD_RENDERS / f"{display}{suffix}_projections.png").read_bytes()

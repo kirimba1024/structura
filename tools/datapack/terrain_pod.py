@@ -12,6 +12,8 @@ from scipy import ndimage
 from structura_core import Structure, save_structure
 from structura_core.voxel import closing, dilation, signed_distance
 
+from .envelope import GROUND_MARKERS
+
 
 def base_footprint(envelope, base_y, tolerance=2, lookback=6):
     bottom = max(0, base_y - lookback)
@@ -142,13 +144,31 @@ def smootherstep(edge0, edge1, x):
 BELLY_T = 0.28
 
 
-def radius_profile(inradius, top_radius, bulge, depth, peak_radius=None, belly_t=BELLY_T):
+def radius_profile(
+    inradius, top_radius, bulge, depth, peak_radius=None, belly_t=BELLY_T, talus=0.0,
+):
+    """talus is cot(angle of repose) -- blocks of extra radius the pod must
+    gain per layer of depth, the same quantity --cut-talus-taper already
+    uses for scree aprons (1.19 = 40 degrees, the steep end of the
+    well-established 30-40 degree range for loose rock).
+
+    Without it the flank's steepness is whatever `bulge` happens to imply:
+    top_radius=2/bulge=4 over a 20-deep pod widens ~0.71 per layer, which
+    is atan(1/0.71) = 55 degrees -- steeper than loose material stands, so
+    wherever the surrounding world sits lower than the pod's top, the
+    exposed side reads as a wall rather than a hillside. With it, the
+    widening band is a straight repose-angle cone from the rim and the
+    belly lands wherever that cone reaches, so the skirt is sized by
+    geometry (angle and depth) instead of by a magic radius. 0 keeps the
+    old bulge-only shape exactly."""
     end_radius = min(-2.0, top_radius - inradius - 1)
     peak_radius = max(top_radius + bulge, peak_radius or 0.0)
     belly_t = min(max(belly_t, 1e-6), 1.0 - 1e-6)
+    if talus > 0:
+        peak_radius = max(peak_radius, top_radius + talus * belly_t * (depth - 1))
     t = np.linspace(0.0, 1.0, depth)
     u = np.clip(t / belly_t, 0.0, 1.0)
-    rise = 1 - (1 - u) ** 2
+    rise = u if talus > 0 else 1 - (1 - u) ** 2
     fall = np.clip((t - belly_t) / (1.0 - belly_t), 0.0, 1.0)
     return np.where(
         t <= belly_t,
@@ -231,12 +251,209 @@ def drape_to_height(pod, reference_y, height_field):
     return draped & valid
 
 
-def pod_sanity_warnings(pod, profile, envelope_shape, top_radius, bulge, max_depth, depth, plinth_peak_radius):
-    expected_peak = top_radius + bulge
+def clamp_pod_to_ground(pod, height_field, shift_y):
+    """After drape_to_height, each column's own pod content already lands
+    exactly at round(height_field) -- this is a direct, parameter-free
+    backstop for the couple of blocks smoothing/geoid/roundness can still
+    push a hair above that per-(x, z) target (they're computed on the flat,
+    undraped template, symmetric around the footprint's own center, with
+    no notion of height_field's per-column shape). Boundary is inclusive
+    (<=): the predicted ground row itself is exactly where the pod's own
+    surface is SUPPOSED to be, not reserved/forbidden space -- excluding
+    it here (as an earlier version of this fix did by reusing aura/
+    cavern_aura's own, differently-purposed "at or above is reserved"
+    convention) strips the pod's legitimate top row on every column,
+    reading as holes/gaps in the ground rather than a fix."""
+    ceiling = np.round(height_field).astype(np.int64) + shift_y
+    y = np.arange(pod.shape[1])[None, :, None]
+    return pod & (y <= ceiling[:, None, :])
+
+
+NO_CEILING = 1 << 30
+NO_GROUND = -1e9
+
+
+def column_top(mask):
+    """Topmost True row per (x, z), -1 for an empty column. Drape made the
+    pod's surface per-column, so anything reasoning about "the top" has to
+    ask each column -- the flat pod.shape[1]-1 that predates it silently
+    stops being the surface for every column the drape lowered."""
+    top = mask.shape[1] - 1 - np.argmax(mask[:, ::-1, :], axis=1)
+    return np.where(mask.any(axis=1), top, -1)
+
+
+def repose_fill(height, slope, ceiling=None, max_passes=256):
+    """The smallest k-Lipschitz majorant of `height`, k = slope = tan(angle
+    of repose) -- i.e. the minimal additive surface with no face steeper
+    than that angle:
+
+        H(p) = max over q of [ height(q) - slope * d(p, q) ]
+
+    which is grayscale dilation by a conic structuring element. Minimality
+    is a proof, not a preference: any k-Lipschitz G >= height satisfies
+    G(p) >= G(q) - slope*d(p,q) >= height(q) - slope*d(p,q) for every q, so
+    G >= H pointwise. Added volume is sum(H - height), so the pointwise
+    minimum is also the fewest possible added blocks.
+
+    The wide cone is never materialised. Cones are additive under Minkowski
+    sum (cone_r + cone_s = cone_{r+s}), so iterating a 3x3 conic step to a
+    fixpoint gives exactly the same H -- the standard sandpile relaxation --
+    at O(N * range) with a tiny kernel instead of O(N * radius^2).
+
+    `ceiling` makes it the obstacle problem: the smallest slope-limited
+    surface with height <= H <= ceiling. It has to be enforced INSIDE the
+    relaxation, not by clamping the answer afterwards -- min(H, ceiling) is
+    generally no longer slope-limited, so post-hoc truncation manufactures
+    exactly the cliffs this is meant to remove (measured: clamping after
+    the fact cut the count of over-steep neighbour pairs from 944 to 746
+    but pushed the WORST step from 11 to 28 blocks). Where the ceiling
+    binds, the result simply follows it -- that is the author's own
+    surface, which is the correct answer there.
+
+    Empty columns carry NO_GROUND rather than -inf so the arithmetic stays
+    finite; they are raised by their neighbours like any other column."""
+    diagonal = slope * math.sqrt(2.0)
+    step = np.array([
+        [-diagonal, -slope, -diagonal],
+        [-slope, 0.0, -slope],
+        [-diagonal, -slope, -diagonal],
+    ])
+    filled = np.asarray(height, dtype=np.float64)
+    for _ in range(max_passes):
+        grown = ndimage.grey_dilation(filled, footprint=np.ones((3, 3), bool), structure=step)
+        grown = np.maximum(filled, grown)
+        if ceiling is not None:
+            grown = np.minimum(grown, ceiling)
+        if np.array_equal(grown, filled):
+            return filled
+        filled = grown
+    return filled
+
+
+def structure_ceiling(solid):
+    has_solid = solid.any(axis=1)
+    lowest_solid_y = np.argmax(solid, axis=1)
+    return np.where(has_solid, lowest_solid_y, NO_CEILING)
+
+
+def authored_surface(src, xz_shape, margin):
+    """Topmost authored GROUND_MARKER per column, in the padded frame -- the
+    surface the builder themselves declared (grass, path, sand), as opposed
+    to height_field's interpolated guess about it. Where the two disagree
+    the author wins: burying someone's own lawn under interpolated soil is
+    the one outcome this file must never produce."""
+    surface = np.full(xz_shape, float(NO_CEILING))
+    for (x, y, z), index in src.present.items():
+        if src.palette[index] not in GROUND_MARKERS:
+            continue
+        column = (x + margin, z + margin)
+        if surface[column] == NO_CEILING or y > surface[column]:
+            surface[column] = y
+    return surface
+
+
+def clamp_shell_to_ground(shell, ground, label):
+    """Ceiling for plinth_wrap's collar and the cut-talus apron, and
+    deliberately NOT the same rule as clamp_pod_to_ground's.
+
+    `pod` is the natural ground body, so it follows the predicted grade.
+    These two are the opposite job: they ramp the ground UP to meet
+    something the builder deliberately raised above grade (a plinth, a
+    porch footing, a sliced cliff face). Clamping them at height_field
+    forbids exactly what they exist to do -- measured, not reasoned about:
+    doing so cut 2887 collar blocks on MountianCastle and dropped the
+    finished surface in 1092 columns by a mean 2.5 (max 9) blocks, leaving
+    a notch between the natural grade and the wall base.
+
+    So the only ceiling they take is the surface the builder themselves
+    declared -- authored_surface()'s topmost GROUND_MARKER per column.
+    Above the interpolated grade: allowed, that's the ramp. Above someone's
+    own lawn: never, whatever the interpolation thinks."""
+    ceiling = np.round(ground).astype(np.int64)
+    y = np.arange(shell.shape[1])[None, :, None]
+    clamped = shell & (y <= ceiling[:, None, :])
+    removed = int(shell.sum() - clamped.sum())
+    if removed:
+        print(
+            f"note: {label} clamp removed {removed} block(s) that would have "
+            "been piled above their column's own predicted ground",
+            file=sys.stderr,
+        )
+    return clamped
+
+
+def repose_apron(pod, solid, interior_air, authored_ceiling, ground_floor, shift_y, slope):
+    """De-cliffing pass: whatever the pod and the authored solid together
+    leave as a face steeper than the angle of repose, fill it -- additively,
+    and with the provably fewest blocks (see repose_fill).
+
+    This is the general form of what --cut-talus-* and --talus-taper each
+    approximate for one special case. It reads the combined surface rather
+    than any one mechanism's own idea of it, so a cut capture edge, the
+    pod's own rim and an authored cliff are all simply faces, handled by
+    the same rule.
+
+    Bounded exactly like plinth_wrap's collar, and for the same reason:
+    ramping up against something raised above grade is the job, so rising
+    above the interpolated grade is allowed, while burying the builder's
+    own declared surface never is."""
+    pod_top = column_top(pod)
+    solid_top = column_top(solid)
+    surface = np.maximum(
+        np.where(pod_top >= 0, pod_top, NO_GROUND),
+        np.where(solid_top >= 0, solid_top + shift_y, NO_GROUND),
+    )
+    surface = np.maximum(surface, ground_floor)
+    ceiling = np.round(authored_ceiling).astype(np.float64) + shift_y
+    filled = repose_fill(surface, slope, ceiling=np.maximum(ceiling, surface))
+    y = np.arange(pod.shape[1])[None, :, None]
+    apron = (y > surface[:, None, :]) & (y <= np.floor(filled)[:, None, :])
+    apron = subtract_reserved(apron, solid, shift_y)
+    apron = subtract_reserved(apron, interior_air, shift_y)
+    added = int(apron.sum())
+    if added:
+        print(
+            f"note: repose apron added {added} block(s) to bring every face "
+            "down to the angle of repose (minimal additive fill)",
+            file=sys.stderr,
+        )
+    return apron
+
+
+def clamp_pod_ceiling(pod, solid, shift_y):
+    ceiling = structure_ceiling(solid).astype(np.int64) + shift_y
+    y = np.arange(pod.shape[1])[None, :, None]
+    clamped = pod & (y < ceiling[:, None, :])
+    removed = int(pod.sum() - clamped.sum())
+    if removed:
+        print(
+            f"note: pod ceiling clamp removed {removed} block(s) that would have "
+            "sat at or above the authored structure's own lowest block in their "
+            "XZ column (misread terrain height, a stray decoration, ...) -- pod "
+            "only ever goes beside or below the authored build, never above it",
+            file=sys.stderr,
+        )
+    return clamped
+
+
+def subtract_reserved(pod, reserved, shift_y):
+    y0, y1 = shift_y, min(pod.shape[1], shift_y + reserved.shape[1])
+    if y1 <= y0:
+        return pod
+    kept = pod.copy()
+    kept[:, y0:y1, :] &= ~reserved[:, :y1 - y0, :]
+    return kept
+
+
+def pod_sanity_warnings(
+    pod, profile, envelope_shape, top_radius, bulge, max_depth, depth,
+    plinth_peak_radius, talus=0.0,
+):
+    expected_peak = max(top_radius + bulge, top_radius + talus * BELLY_T * (depth - 1))
     if plinth_peak_radius is None and profile.max() > expected_peak + 2.0:
         print(
             f"warning: pod radius peaks at {profile.max():.1f} with no plinth found "
-            f"below base_y to justify it (expected close to top_radius+bulge="
+            f"below base_y to justify it (expected close to "
             f"{expected_peak:.1f}) -- likely a phantom-plinth inflation, not a real "
             f"wide foundation; try --wrap-radius 0 to isolate",
             file=sys.stderr,
@@ -300,9 +517,9 @@ def carve_pits(pod, protect_footprint, count, min_radius, max_radius, salt=11):
 def pod_torch_blocks(pod, house_footprint, density, max_distance=6, rim_depth=1, bucket=3):
     if density <= 0:
         return
-    top_y = pod.shape[1] - 1
     grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
-    grass_mask[:, :top_y - rim_depth, :] = False
+    y = np.arange(pod.shape[1])[None, :, None]
+    grass_mask &= y >= (column_top(pod) - rim_depth)[:, None, :]
     free = grass_mask.any(axis=1) & ~house_footprint
     distance = ndimage.distance_transform_edt(~house_footprint)
     for bx in range(0, free.shape[0], bucket):
@@ -399,7 +616,8 @@ def pod_blocks(
     surface_dist = ndimage.distance_transform_edt(pod)
     grass_mask = pod & ~np.pad(pod, ((0, 0), (0, 1), (0, 0)))[:, 1:, :]
     if hidden_top is not None:
-        grass_mask[:, -1, :] &= ~hidden_top
+        y = np.arange(pod.shape[1])[None, :, None]
+        grass_mask &= ~(hidden_top[:, None, :] & (y == column_top(pod)[:, None, :]))
 
     stone_variants = (stone, "minecraft:andesite", "minecraft:mossy_cobblestone")
     surface_noise = patch_noise((pod.shape[0], pod.shape[2]), PATCH_CELL, 6)
@@ -577,6 +795,32 @@ def main():
     )
     parser.add_argument("--cut-talus-smoothing", type=float, default=1.5)
     parser.add_argument(
+        "--repose-angle", type=float, default=0.0,
+        help="degrees; fill every face steeper than this, additively and "
+             "with the provably fewest blocks (smallest slope-limited "
+             "majorant of the combined pod+authored surface). 30-40 is the "
+             "measured range for loose rock; 0 disables. This is the general "
+             "form of --cut-talus-* and --talus-taper, which each approximate "
+             "it for one special case, and unlike them it needs no reference "
+             "height or per-structure tuning -- it reads the surface that is "
+             "actually there",
+    )
+    parser.add_argument(
+        "--talus-taper", type=float, default=0.0,
+        help="cot of the angle of repose the pod's own flank must not "
+             "exceed -- same units and same physics as --cut-talus-taper "
+             "(1.19 = 40 degrees), but applied to the pod's radius profile "
+             "instead of to a cut edge. Off by default (0), which keeps the "
+             "flank's steepness at whatever --bulge implies: with the usual "
+             "top-radius 2 / bulge 4 over a 20-deep pod that is ~55 degrees, "
+             "steeper than loose rock stands, so a pod placed where the "
+             "world's ground sits lower than its top shows a wall rather "
+             "than a hillside. Setting it sizes the skirt from the angle and "
+             "the depth instead, which is also what --wrap-radius was "
+             "accidentally doing on terrain-embedded assets by mistaking the "
+             "captured hill for a plinth",
+    )
+    parser.add_argument(
         "--terrain-drape", action="store_true",
         help="shape the pod against envelope.py's own per-column terrain_height_field "
              "(GROUND_MARKERS reconstructed into a full surface by normalized "
@@ -655,6 +899,16 @@ def main():
             "--cut-talus-radius, --cut-talus-taper and --cut-talus-smoothing "
             "must be non-negative",
         )
+    if args.talus_taper < 0:
+        parser.error("--talus-taper must be non-negative")
+    if args.talus_taper > 0 and args.max_depth is None:
+        parser.error(
+            "--talus-taper needs --max-depth: the repose-angle skirt's width "
+            "grows with the pod's depth, and margin (which has to cover it, "
+            "or the flank gets silently clipped flat at the array edge -- the "
+            "very wall this flag exists to remove) is fixed before depth is "
+            "known",
+        )
 
     ground = ground_palette(src, raw_footprint, base_y) if args.auto_ground else None
     outer_grass = weighted_palette(args.outer_grass)
@@ -667,8 +921,13 @@ def main():
         args.cut_talus_radius + args.cut_talus_taper * max(0, base_y - 1)
         if args.cut_talus_radius > 0 else 0.0
     )
+    max_talus_radius = (
+        args.talus_taper * BELLY_T * max(0, args.max_depth - 1)
+        if args.talus_taper > 0 else 0.0
+    )
     margin = math.ceil(
-        args.top_radius + args.bulge + 2 * args.rounding + 2 * args.smoothing
+        args.top_radius + max(args.bulge, max_talus_radius)
+        + 2 * args.rounding + 2 * args.smoothing
         + args.curve_amount + args.side_bulge + args.geoid_amount
         + max_wrap_radius + max_cut_talus_radius
     ) + 2
@@ -720,6 +979,7 @@ def main():
         belly_t = BELLY_T
     profile = radius_profile(
         inradius, args.top_radius, args.bulge, depth, plinth_peak_radius, belly_t,
+        args.talus_taper,
     )
 
     geoid_field = None
@@ -748,6 +1008,11 @@ def main():
         args.geoid_amount, plinth_geoid_field, args.cut_talus_smoothing,
         taper=args.cut_talus_taper,
     )
+    shell_ground = authored_surface(
+        src, (plinth_solid.shape[0], plinth_solid.shape[2]), margin,
+    )
+    plinth_shell = clamp_shell_to_ground(plinth_shell, shell_ground, "plinth wrap")
+    cut_talus_shell = clamp_shell_to_ground(cut_talus_shell, shell_ground, "cut talus")
     pod = build_pod(
         footprint, plinth_rows, depth, profile, args.smoothing, offsets, args.roundness,
         args.side_bulge, args.geoid_amount, geoid_field,
@@ -756,12 +1021,19 @@ def main():
         if rise_rows > 0:
             pod = np.pad(pod, ((0, 0), (0, rise_rows), (0, 0)))
         pod = drape_to_height(pod, base_y, height_field)
-        pod_y0, pod_y1 = shift_y, min(pod.shape[1], shift_y + plinth_solid.shape[1])
-        if pod_y1 > pod_y0:
-            pod[:, pod_y0:pod_y1, :] &= (
-                ~plinth_solid[:, :pod_y1 - pod_y0, :]
-                & ~plinth_interior_air[:, :pod_y1 - pod_y0, :]
-            )
+        pod = subtract_reserved(pod, plinth_solid, shift_y)
+        pod = subtract_reserved(pod, plinth_interior_air, shift_y)
+        pod = clamp_pod_to_ground(pod, height_field, shift_y)
+    pod = clamp_pod_ceiling(pod, plinth_solid, shift_y)
+    if args.repose_angle > 0:
+        ground_floor = (
+            height_field if height_field is not None
+            else np.full((plinth_solid.shape[0], plinth_solid.shape[2]), float(base_y))
+        ) + shift_y
+        pod = pod | repose_apron(
+            pod, plinth_solid, plinth_interior_air, shell_ground, ground_floor,
+            shift_y, math.tan(math.radians(args.repose_angle)),
+        )
     if has_dome:
         dome_center = (
             bubble_center_raw[0] + margin,
@@ -779,7 +1051,7 @@ def main():
     pod = keep_largest_component(pod)
     pod_sanity_warnings(
         pod, profile, envelope.shape, args.top_radius, args.bulge, args.max_depth,
-        depth, plinth_peak_radius,
+        depth, plinth_peak_radius, args.talus_taper,
     )
 
     extent_xz = np.argwhere(
