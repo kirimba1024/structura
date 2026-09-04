@@ -442,6 +442,24 @@ Whatever the type, the piece should never need to know where it is. The
   moment a shape depends on the destination, the same piece stops working in
   the air, and the air is the case the whole exercise exists for.
 
+== PLACEMENT SCORES, ALL FIVE WORLDS (placement_report.py) ==
+Count only the AUTHOR'S material when asking what is left hanging. A
+  floating island's own underside is unsupported by definition, so counting
+  the envelope makes every good result look like a regression -- on a
+  hovering castle it read +2569 while the thing it was asked to fix, the
+  build over a hole, was being fixed.
+With that correction the droplet helps in every world and at every height,
+  with no exceptions: the house goes 2264 -> 1261 hanging cells (-44%) and
+  the castle 6220 -> 2233 (-64%), across plain, slope, cliff, gorge and cave
+  at three offsets each.
+Flat-plate fraction on the castle: 0.454 -> 0.220. On the house it does not
+  move, because a small build on a lawn never had a plate to begin with --
+  which is the archetype difference showing up in the numbers.
+The cave rows report a plate of 1.000 throughout for both pieces. That is
+  the cave's own rock ceiling filling the measurement window, not a property
+  of the piece: underground the metric needs a window that excludes the
+  surrounding stone, and until it has one the cave rows say nothing.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
