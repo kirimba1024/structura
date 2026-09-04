@@ -1,0 +1,89 @@
+import numpy as np
+import pytest
+
+from structura_geo.droplet import NO_LID, droplet, ground_lid, sag_kernel
+
+
+def test_ground_lid_is_geometry_not_block_names():
+    solid = np.zeros((3, 10, 1), dtype=bool)
+    air = np.zeros_like(solid)
+    solid[0, 0:4, 0] = True
+    solid[1, 0:2, 0] = True
+    solid[1, 5:8, 0] = True
+    air[1, 3, 0] = True
+
+    lid = ground_lid(solid, air)
+
+    assert lid[0, 0] == 3, "an unroofed column's lid is its own topmost block"
+    assert lid[1, 0] == 1, (
+        "material above enclosed air is a building, not ground: the lid stops "
+        "below the room. Geology has no rooms under it, and this is decidable "
+        "for blocks this file has never heard of"
+    )
+    assert lid[2, 0] == NO_LID, "an empty column constrains nothing"
+
+
+def test_droplet_never_touches_or_buries_anything():
+    solid = np.zeros((25, 25, 25), dtype=bool)
+    solid[10:15, 5:9, 10:15] = True
+    reserved = np.zeros_like(solid)
+    reserved[10:15, 9:12, 10:15] = True
+
+    added = droplet(solid, reserved, reserved)
+
+    assert not (added & solid).any(), "never overwrites the author's blocks"
+    assert not (added & reserved).any(), "never fills reserved air"
+    rows = np.arange(25)[None, :, None]
+    lid = ground_lid(solid, reserved)[:, None, :]
+    assert not (added & (rows > lid)).any(), (
+        "nothing may sit above the authored ground -- that is where every "
+        "block the builder placed lives"
+    )
+
+
+def test_droplet_hangs_rather_than_coats():
+    solid = np.zeros((31, 31, 31), dtype=bool)
+    solid[13:18, 14:17, 13:18] = True
+    empty = np.zeros_like(solid)
+
+    hanging = droplet(solid, empty, empty, sag=5.0)
+    coating = droplet(solid, empty, empty, sag=1e-6)
+
+    def split(mask):
+        return int(mask[:, :14, :].sum()), int(mask[:, 17:, :].sum())
+
+    below_h, above_h = split(hanging)
+    below_c, above_c = split(coating)
+    assert below_h / max(above_h, 1) > below_c / max(above_c, 1), (
+        "gravity is the whole difference between a droplet and a shrink-wrap: "
+        "with sag the field accumulates under mass, without it the blur is "
+        "symmetric and leaves the underside as flat as it found it"
+    )
+
+
+def test_droplet_merges_separate_bodies():
+    solid = np.zeros((41, 21, 21), dtype=bool)
+    solid[12:16, 8:12, 8:12] = True
+    solid[25:29, 8:12, 8:12] = True
+    empty = np.zeros_like(solid)
+
+    added = droplet(solid, empty, empty, sigma=5.0, threshold=0.25)
+
+    from scipy import ndimage
+    _, count = ndimage.label(solid | added)
+    assert count == 1, (
+        "two lumps within each other's blur radius must meld into one body -- "
+        "the metaball property, and the reason this needs no special case for "
+        "the 6% of archive pieces that are not a single blob"
+    )
+
+
+def test_sag_kernel_is_one_sided_and_normalised():
+    kernel = sag_kernel(4.0)
+    middle = len(kernel) // 2
+    assert kernel[middle] == pytest.approx(1.0), "a cell fully supports itself"
+    assert (kernel[middle + 1:] == 0).all(), (
+        "support comes from mass ABOVE only -- material does not hold itself up "
+        "from below, which is what makes the field sag instead of inflate"
+    )
+    assert (np.diff(kernel[:middle + 1]) >= 0).all(), "monotone with distance"

@@ -203,6 +203,52 @@ Cost is 5.7% to 137% of authored mass (median 25%), and the spread is
   size-driven: a small house gets a proportionally larger droplet, which is
   what makes a small piece read as an island rather than a brick.
 
+== WHAT VANILLA ITSELF DOES (worldgen reference) ==
+Minecraft has this exact problem and solves it with terrain_adaptation on
+  the structure: none, beard_thin, beard_box, bury.
+The "beardifier" adds a smooth density falloff under a structure so the
+  world's terrain rises to meet it -- the same idea as a droplet, but done
+  by the destination rather than baked into the piece.
+beard_thin is what villages and pillager outposts use; beard_box what
+  ancient cities use; bury what strongholds use.
+That the vanilla answer is a smooth density field, not a per-column rule, is
+  independent evidence for the field approach.
+The difference for us: a beard needs the destination's terrain to blend
+  with, so it cannot make a floating island. A baked droplet can, which is
+  why the piece has to carry its own shape.
+Structure Voids are vanilla's way of saying "leave the destination alone
+  here" -- the same semantics as a missing block in a Structure NBT, and the
+  reason an empty column must never be read as "there is ground here".
+Structures generate at a worldgen step, so trees and features may be placed
+  before or after; a piece cannot assume what is around it.
+
+== WHAT AUTHORS ACTUALLY PUT IN A SCHEMATIC ==
+Catalogue categories in the wild: houses and shops, castles and forts,
+  towers, towns and villages, temples, dungeons, arenas, gardens, islands
+  and floating islands, statues, redstone contraptions, farms, ships and
+  vehicles, pixel art.
+Only some of those are terrain-adjacent; statues, redstone and vehicles have
+  no ground relationship at all and want no droplet.
+Authors select generously: they include a margin of the world around the
+  build far more often than they trim to the walls.
+They include the tree that happened to be in shot: 46 of 235 pieces carry
+  leaves, and a tree is a body with air under its canopy that must not be
+  read as a building.
+They include water features on purpose -- 62% of pieces contain liquid, and
+  a pond, moat or waterfall is part of the design.
+They furnish: 181 of 235 carry block entities, so a piece is a finished
+  interior and not a shell.
+They build on a plinth or terrace far more often than flush on flat ground,
+  which is why "the ground level" is genuinely ambiguous.
+Underground and interior pieces exist (dungeon rooms, mineshafts, cellars)
+  and for these the OUTSIDE is what should be solid, the inverse of a
+  surface build.
+Pixel art and statues are near-2D or hollow and would be destroyed by any
+  envelope; low density plus high side-face fraction detects them.
+A build "without a base" is common: the author copied only the building and
+  no ground at all, so there is nothing to grow a droplet from except the
+  building itself.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
