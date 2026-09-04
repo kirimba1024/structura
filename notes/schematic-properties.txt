@@ -293,6 +293,39 @@ More blur is not a substitute for depth: at sigma 5 the plate fraction
 Cost is the honest downside: median 51% of authored mass, spread 32-174%.
   A droplet is a lot of soil.
 
+== PLACEMENT IS THE REAL TEST (and nothing measured it before) ==
+The shape exists so the piece can be dropped anywhere: into a cave, high in
+  the air, hovering low, tip-touching the ground, grazing a slope or a
+  gorge, or under water. None of that was ever measured; every judgement so
+  far was made on the piece in isolation.
+Structure NBT placement semantics for the simulator: a piece block
+  overwrites the destination, protected air carves it, and a MISSING block
+  leaves the destination terrain alone.
+Measured with a synthetic-world harness (plain, slope, cliff, gorge, cave;
+  on ground, hovering low, high): on a slope the droplet cuts cells left
+  hanging over nothing by 16% (1404 -> 1181). That is exactly the "hole
+  under the house" case.
+On flat ground the droplet changes the placed world by 26 cells out of 6663
+  -- it is entirely buried, and that is correct: it costs nothing where it
+  is not needed and appears only where the ground falls away.
+Side-face fraction is a bad objective for placement too: any added volume
+  has sides, so it rises whenever the droplet does anything. Judge placement
+  by unsupported cells and by plate/cliff fractions, never by face
+  orientation.
+The metric must be windowed to the piece's neighbourhood. Measured over a
+  whole 2.9M-cell world the droplet's 6663 blocks move the numbers by 0.002
+  and look like nothing.
+
+== A BUG WORTH REMEMBERING ==
+The droplet must be handed the ENVELOPE's own reserved masks, not a cavity
+  set recomputed from the solid. Recomputing found a different, smaller set
+  and the droplet filled 1025 cells the envelope had marked protected --
+  silently, because nothing downstream re-checks. With the real mask the
+  overlap is 0.
+General form of the mistake: two passes deriving "the same" mask
+  independently will disagree, and the disagreement is invisible until
+  something renders wrong. Derive once, pass it down.
+
 == OPEN QUESTIONS ==
 Should sigma and L scale with the piece's own size (median piece is 39x28x39,
   largest 352x254x365) or stay absolute? Absolute means a big mountain gets a
