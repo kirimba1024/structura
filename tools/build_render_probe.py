@@ -175,14 +175,20 @@ def build(builder):
                 sign_nbt(message(("wall", "hanging"), "cyan")))
 
     stacks = [
-        [("stripe_bottom", "red"), ("cross", "blue")],
-        [("border", "yellow")],
-        [],
-        [("gradient", "white"), ("skull", "black")],
+        ("white", [("stripe_bottom", "red"), ("cross", "blue")]),
+        ("white", [("border", "yellow")]),
+        ("blue", []),
+        ("black", [("gradient", "white"), ("skull", "white")]),
+        # A Claude banner: warm base, pale field, dark mark.
+        ("orange", [("stripe_center", "white"), ("triangles_top", "white"),
+                    ("circle", "black")]),
+        ("lime", [("stripe_downright", "green"), ("stripe_downleft", "green")]),
+        ("magenta", [("half_horizontal", "pink"), ("rhombus", "white")]),
+        ("cyan", [("bricks", "light_blue"), ("border", "blue")]),
     ]
-    for column, layers in enumerate(stacks):
+    for column, (base_colour, layers) in enumerate(stacks):
         x = 14 + column * 2
-        builder.put((x, 1, 4), "minecraft:white_banner", {"rotation": column * 4},
+        builder.put((x, 1, 4), f"minecraft:{base_colour}_banner", {"rotation": column * 2},
                     banner_nbt(layers) if layers else None)
     builder.put((14, 2, wall_z + 1), "minecraft:lime_wall_banner", {"facing": "south"},
                 banner_nbt([("stripe_top", "black")]))
