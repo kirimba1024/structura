@@ -1,1938 +1,500 @@
-STRUCTURA — DURABLE PROJECT CONTEXT
+STRUCTURA — ПОСТОЯННЫЙ КОНТЕКСТ ПРОЕКТА
 
-Purpose: curate legacy Minecraft builds into a vanilla Java 1.21.1 worldgen
-datapack. Quality beats volume; generated geometry is precomputed, never done
-at world-generation runtime.
-
-
-SOURCE OF TRUTH
-
-sources/   immutable raw inputs
-canonical/ cleaned vanilla Structure NBT, without generated environment layers
-build/     disposable datapack/debug output; always reproducible and gitignored
-renders/   approved visual QA output
-notes/     durable decisions about one asset, mirroring its source path
-
-Never write envelope, terrain pod or dome geometry back into sources/ or
-canonical/. Per-asset status belongs in git history and notes, not this file.
+Читается сверху вниз: каждый раздел опирается на предыдущие и ничего не
+повторяет. История решений — в git и в notes/, здесь только то, что нужно
+знать, чтобы работать сегодня.
 
 
-CODE OWNERSHIP
+ЗАЧЕМ ЭТО
 
-libs/structura-core
-  Validated Structure NBT I/O, legacy conversion, numeric analysis, SciPy
-  voxel geometry (connected components, closing/dilation/erosion). Minecraft
-  target constants live in structura_core.version. Generic on purpose: a PyPI
-  user who just wants to read/convert/analyze NBT structures gets nothing
-  datapack-specific.
-
-libs/structura-render
-  Blockstate/model resolution, texture lookup, diagnostic projections, PyVista
-  hero rendering and USDZ/glTF/OBJ/STL export (usdz.py/gltf.py/obj.py/stl.py,
-  all built on the same build_textured_meshes mesh). It does not redistribute
-  client assets; external users set STRUCTURA_MINECRAFT_ASSETS.
-
-tools/
-  Project-only utilities. Reusable commands run directly from library modules;
-  do not add compatibility wrappers for old tool paths. tools/pipeline.py is
-  the whole asset pipeline -- recipe, batch runner, and the registry of every
-  source folder and named house (see PIPELINE below). tools/datapack/ is this
-  project's own datapack-pipeline package (terrain_pod, envelope, dome_doors,
-  chest_loot/default_loot/loot_tables, biome_tags/processor_list/worldgen/
-  house_pool, debug_interior_air) -- moved out of structura-core 2026-09-03
-  (structura-core 0.1.0 -> 0.2.0, breaking: those console-scripts are gone).
-  Invoke as `python -m tools.datapack.<name>` (cwd=repo root) or import
-  `from tools.datapack.<name> import ...`; cross-references between them stay
-  relative imports (e.g. chest_loot.py's `from .envelope import compute_masks`)
-  since they're now co-located. structura-render never imported any of these
-  (it only ever consumed their --masks .npz output as data), so it needed no
-  code change, just structura-render's own structura-core pin bumped to
-  >=0.2.0 (0.2.0 -> 0.2.1).
-
-Do not split the libraries again until a stable public API requires it.
+Взять архив чужих майнкрафтовских построек и превратить его в датапак
+ванильной генерации мира для Java 1.21.1. Качество важнее количества.
+Вся геометрия считается заранее, во время генерации мира не считается
+ничего.
 
 
-CORE INVARIANTS
+ГДЕ ЧТО ЛЕЖИТ
 
-- Missing Structure-NBT block means untouched destination terrain.
-- Explicit air carves rooms, clearances and underwater air gaps.
-- Generated additions may replace explicit source air, never source solids.
-- Every emitted block must be within size and reference a valid palette entry.
-- Interior air, envelope, aura and terrain masks are geometric truth; renders
-  are visual QA only.
-- Underwater glass domes default to a single glass layer; --glass-layers 2
-  requires explicit-air interlayer space and a foundation supporting the
-  outer shell.
-- worldgen jigsaw size must be >=1; size=0 hangs Minecraft 1.21.1 generation
-  (still relevant even though every structure is now a single, unconnected
-  jigsaw piece -- size just no longer matters beyond that minimum).
-- Rotation and mirror validation are mandatory before approving an asset.
+sources/    неприкосновенные исходники (.schematic), как получены
+canonical/  очищенный ванильный Structure NBT, без сгенерированных слоёв
+build/      одноразовый вывод: датапак, отладка, промежуточные NBT. Всегда
+            воспроизводим из sources+canonical+tools, в git не хранится,
+            удалять безопасно
+renders/    визуальный контроль: на структуру одна папка с проекциями,
+            USDZ и metrics.txt
+notes/      долговечные решения. Общие — в корне, по ассету — зеркалом его
+            пути в sources
+tests/      pytest мода (116 тестов); у библиотек свои
+
+В sources/ и canonical/ никогда не пишется сгенерированная геометрия.
+Статус конкретного ассета живёт в git и notes/, не здесь.
 
 
-DEFAULT PIPELINE
+ЧТО ТАКОЕ СХЕМАТИК И ЧТО ЗНАЧАТ ЕГО ЯЧЕЙКИ
 
-import -> analyze -> reviewed cleanup -> snow-layer strip -> loot ->
-envelope/aura -> terrain pod or dome pad -> NBT/worldgen validation ->
-projections + USDZ -> human
-approval -> clean build/deploy
+Схематик — это параллелепипед, вырезанный из живого мира. Внутри
+постройка автора плюс рельеф, срезанный плоско по шести граням. Отсюда
+всё остальное.
 
-Commands:
+В Structure NBT у ячейки три состояния, и они не равнозначны:
+  блока НЕТ        — назначение не трогать, там останется мир
+  явный воздух     — вырезать: комната, зазор, воздушный пузырь
+  блок             — поставить
+
+Отсутствующая ячейка НЕ утверждает, что там земля. Это самая дорогая
+ошибка в проекте: на ней построили откос, который стоял на обещании
+назначения, и в рендере он висел в воздухе.
+
+
+НЕРУШИМЫЕ ПРАВИЛА
+
+Авторский блок не перезаписывается никогда.
+Авторский блок с открытым небом не засыпается никогда.
+Ничего не кладётся выше собственной авторской земли колонки.
+Ничего не кладётся туда, где файл пометил защищённый воздух.
+Ранее открытая полость не запирается (под водой стала бы пузырём).
+Добавленное опирается на материал, существующий в файле, и ни на что
+  другое: кусок должен одинаково лечь на равнину, на склон, в обрыв, в
+  пещеру, на дно и в пустой воздух.
+Каждый блок в пределах size и с валидной записью палитры.
+Поворот и отражение проверяются до приёмки ассета.
+
+Первые четыре — про автора, остальные — про самодостаточность. Проверка
+на самодостаточность одна: если кусок хорошо выглядит оторванным в
+воздухе, он ляжет и в землю.
+
+
+ЧЕТЫРЕ РЕПОЗИТОРИЯ
+
+structura (этот)   мод: датапак, конвейер, курация, ассеты
+structura-core     Structure NBT: чтение, запись, конверсия легаси,
+                   числовой анализ, евклидова морфология по маскам
+structura-render   блокстейты, модели, текстуры, проекции, PyVista-герой,
+                   экспорт USDZ/glTF/OBJ/STL
+structura-geo      всё про землю: envelope, terrain_pod, droplet, купол,
+                   двери, диагностика рельефа
+
+Границу определил не вкус, а код: файл, который хардкодит неймспейс
+`structura:`, принадлежит моду. Ничто из переехавшего его не упоминает.
+core ← render ← geo; обратных рёбер нет и быть не должно.
+
+structura-render намеренно не знает про оболочки, поды и варианты — это
+универсальный рендерер чужих структур. Всё, что про них знает
+(build_variant_collage, audit_block_render, build_block_gallery), живёт
+в tools/.
+
+Все три библиотеки на PyPI, публикуются GitHub Actions по Release через
+Trusted Publishing (OIDC, токенов не хранится): .github/workflows/
+publish.yml, окружение "pypi". В моде они подключены сабмодулями и
+установлены `pip install -e`, поэтому правка библиотеки видна сразу.
+
+
+КОНВЕЙЕР
+
+tools/pipeline.py — это весь конвейер: рецепт, батч-раннер и реестр всех
+исходных папок и именованных домов. Запуск:
 
   .venv/bin/pip install -r requirements-dev.txt
-  .venv/bin/python tools/pipeline.py build-all
-  .venv/bin/python tools/pipeline.py build-all <MinecraftWorldName>
+  .venv/bin/python tools/pipeline.py build-all [ИмяМира]
 
-BATCH_JOBS entries are preview/build recipes and do not deploy directly.
+Порядок для одного ассета:
 
-Snow-layer strip (tools/datapack/strip_snow_layer.py, added 2026-09-04,
-wired into house_loot before chest_loot) removes every minecraft:snow --
-the thin, weather-driven layer block, not minecraft:snow_block -- from
-every structure automatically, unlike the reviewed cleanup step above
-which is a one-time human pass over canonical/ itself. The distinction
-is deliberate and load-bearing: snow is what happened to be falling
-when a builder captured their structure, not an authored choice, and
-leaving it in place needlessly pins a structure to snowy biomes only.
-minecraft:snow_block/ice/packed_ice/blue_ice are never touched -- those
-are real, deliberate construction (a snow wall, a frozen pond), and
-structures built from them stay snow/cold-biome-restricted by their own
-palette, same as before this existed. Verified on [Arolas]MountianCastle
-(516 minecraft:snow removed, its 4 minecraft:snow_block and 1
-minecraft:ice untouched) and covered by tests/test_strip_snow_layer.py.
+  конверсия из .schematic → canonical/
+  автоочистка мусора (компоненты ≤6 блоков, с записью в notes/)
+  снятие снежного слоя
+  лут
+  envelope (оболочка, защищённый воздух, поле высот, маски)
+  terrain_pod (земля вокруг куска; под водой ещё и стекло купола)
+  dome_doors (только под водой)
+  валидация NBT и worldgen
+  проекции + USDZ
+  человек смотрит
+  деплой в build/data — отдельное решение человека
 
+Каждый шаг — отдельный процесс `python -m module`, пишущий свой файл в
+build/debug/. Это сделано нарочно: любую стадию можно перезапустить одну,
+не пересобирая всё.
 
-FOUR VARIANTS ALWAYS, PLUS ORIGINAL, DEPLOYMENT IS SEPARATE
+Вариантов у дома четыре: terrain, sky, underwater, cave. Плюс Original —
+залутанная каноническая структура без всякой генерации, идёт первой в
+USDZ и открывается по умолчанию, чтобы сразу видеть настоящую постройку.
+Cave не доходит до house_pool/worldgen: его NBT существует для сравнения,
+но в датапак не попадает. Есть и одновариантные рецепты (water, seabed,
+ground, underground) для кусков, у которых своя форма уже есть, и
+showcase — только Original, для памятника или инсталляции.
 
-Every house pipeline always builds all 4 environment variants (terrain/
-sky/underwater/cave), each with its own 2D projections PNG, + 1 combined
-multi-variant USDZ. Cave's script skips house_pool/worldgen, so its NBT
-exists for comparison but nothing reaches build/data to deploy -- per-
-asset shipping is still a human call recorded in notes/.
+Параметры живут как обычные питоновские значения по умолчанию на
+HouseFolderJob/SingleVariantJob и на самих функциях вариантов. Ассету,
+которому нужно другое, правится одна строка в BATCH_JOBS и коммитится
+как код. Отдельного конфига нет и не надо.
 
-Every recipe (house's 4 variants and every single-variant flush recipe
-alike) also gets an Original entry in that same USDZ: the loot-filled
-canonical structure with no envelope/pod treatment at all, listed first
-in usdz_variants.package() so it's the default selection on open --
-opening the USDZ shows the real building before any generated ground/
-dome. It never goes through house_deploy, so it never reaches worldgen/
-house_pool -- viewing only, added 2026-09-02.
+Осторожно с двумя вещами. slugify/salt_for проверялись побайтово против
+старых bash-версий на 187 реальных именах: неверная соль молча
+переселила бы уже задеплоенную структуру в другой чанк, поэтому salt_for
+зовёт настоящий `cksum`, а не переписывает его CRC. И jigsaw size должен
+быть ≥1: при 0 генерация 1.21.1 виснет, хотя все структуры давно
+одиночные и size больше ни на что не влияет.
 
-No hero (PyVista 3D screenshot) or collage step in the default pipeline
-any more (2026-09-02) -- USDZ already covers 3D, and a hero PNG per
-variant plus a collage recombining them was most of build/'s and
-renders/'s disk bulk for a view USDZ makes redundant. tools/hero_multi.py
-and tools/build_variant_collage.py still exist and work standalone for a
-manual one-off look. renders/ also dropped its pngs/ vs usdz/ split:
-each structure gets one finished folder (mirroring its source path, named
-like the source minus .schematic) holding its own projections PNGs and
-USDZ together -- this is also the exact path batch_run's resume-skip
-marker checks for, which the old split silently defeated (the marker
-never matched anything, so every batch rerun reprocessed everything
-regardless of BATCH_FORCE).
-
-tools/pipeline.py holds this in exactly one place (see PIPELINE below for
-its own history): two variant families (buried: terrain/sky/underwater/
-cave, envelope+terrain_pod; flush: water/seabed/ground/underground,
-envelope only, no pod -- the piece already has its own
-island/hull/dome/cave-appropriate shape, or in ground's case just doesn't
-need burial -- a farm sits flush on the surface it was built on) plus
-showcase (house_finish_showcase: Original only, no environment variant,
-never deployed -- for a display piece that happens to sit in an otherwise
-house-like source folder: statue, monument, art install, nothing with
-ground/dome/cave context to fit). Default parameters (max_depth,
-start_height, salt via salt_for()) live as real Python defaults on
-HouseFolderJob/SingleVariantJob/the variant functions themselves -- an
-asset that needs a different value gets it as a one-line edit to that
-job's entry in BATCH_JOBS, committed to git same as any other code change;
-no separate override config. HouseFolderJob.showcase (a frozenset of base
-names, same shape as .skip) is this same "edit the registry directly"
-model applied to picking a showcase piece out of a mixed folder, rather
-than a per-asset flag file. BATCH_JOBS holds every source-folder job
-(stone, castle_normal, generator, nether, underground, water,
-underwater_source); NAMED_HOUSES holds the two deployed/approved houses
-(davegr_house, half_timbered_house).
-
-Category-level curation calls made 2026-09-01, not per-asset: Common/
-Generator (farms/mob-traps/redstone machines) gets house_variant_ground,
-not skipped -- not houses, but a buried pod skin makes no sense for a
-farm either. Common/Nether (statues/nether-fortress, wrong dimension) is
-deliberately untouched -- no clear call yet. Arena/PvP-map source files
-scattered across many folders (not one dedicated folder, so no filter
-possible by directory) get no special handling: batch them like anything
-else, triage by eye later via collage, same as the milestone plan's
-original "avoid arenas" caution just deferred to human review instead of
-an automated filter.
+Снежный слой (`minecraft:snow` — погодный, не `snow_block`) снимается у
+всех автоматически. Это не то же самое, что ручная очистка canonical/:
+снег — это то, что шло в момент захвата, а не авторский выбор, и он зря
+привязывал бы кусок к снежным биомам. `snow_block`, лёд и его варианты
+не трогаются никогда — это настоящая постройка, и такие куски честно
+остаются холодными.
 
 
-GEOMETRY
+ГЕОМЕТРИЯ: ОБОЛОЧКА
 
-Envelope uses SciPy morphology over all solid blocks: closing/dilation/erosion
-are Euclidean (distance_transform_edt in structura_core.voxel), not a cubic
-structuring element. A cubic kernel balloons along diagonals into a blocky,
-inaccurate hull; distance-transform gives an actual shrink-wrap shape.
-Envelope treats every remaining non-air block as structural by design --
-debris culling happens earlier, in reviewed cleanup, not in envelope.py; a
-decoration that survives cleanup is meant to pull the envelope outward.
-Protected air comprises
-interior air plus selected aura volumes. Aura never extends below the building
-base, and terrain_pod's own top layer starts exactly there -- so that one Y
-(detect_base_y in envelope.py) is what makes the pod blend instead of either
-burying the porch or leaving a gap underneath it. Found per (x, z) column
-(topmost GROUND_MARKERS block -- grass/path/farmland/sand/snow/..., or the
-lowest solid block where the piece has none of those), then the median
-across columns, not a single global min or a grass-only block-count mode --
-a lone low decoration or a small dense patch can't skew it. Then, if a
-full-footprint plinth (a raised stone platform, steps) sits above that
-median with a narrower band in between, extended up through the dip to
-the plinth's own top -- a house built on its own raised platform gets
-base_y where it visibly starts, not the platform's bottom edge (see
-notes/[AManofKent]NiceVillageTrain). envelope.py --base-y overrides
-detect_base_y outright with an exact Y in the source's own coordinates,
-for the rare piece the heuristic gets wrong (no reliable GROUND_MARKERS,
-an ambiguous plinth) -- read the Y off a render or region_report.py and
-pass it directly rather than fight GROUND_MARKERS/_extend_through_plinth;
-wired per-schematic through tools/pipeline.py's base_y/base_y_overrides.
-detect_base_y's own median (GROUND_MARKERS/bottommost-solid branches) is
-computed in the structure's raw coordinates but _extend_through_plinth
-scans the margin-padded solid array -- margin varies with
---aura-radius/--cavern-aura-radius, so the same house used to detect a
-different base_y per variant (a bigger margin dragged base_y up,
-burying more of the building the wider that variant's aura was). Fixed
-by converting to the padded frame before the plinth-extend scan instead
-of after; base_y is now identical across variants of the same house
-regardless of aura radius, as it should be -- it describes the building,
-not the envelope pass generating it. _extend_through_plinth itself had a
-second bug once that frame was fixed: on a genuine dip-then-recover
-(coverage < low then back >= high), it reset its dip flag on the very
-first recovered row and stopped there -- the bottom edge of the
-recovered plateau, not its top, off by however many consecutive rows
-the plateau was tall (verified on [AManofKent]NiceVillageTrain: coverage
-recovers at both y=14 and y=15, old code stopped at 14, but the actual
-door sits at y=16 with its floor at y=15 -- confirmed independently via
-the door blocks and the natural-stone step right outside them). Fixed by
-tracking the dip with a flag that only ever gets set, not cleared, so
-every row of the same recovered plateau keeps advancing extended to its
-last (topmost) row.
-terrain_pod's base_footprint()
-looks back lookback=6 blocks below base_y (not just a tolerance=2
-sliver at it) so its starting width is never sensitive to landing in
-a locally-narrow band right at base_y -- this is what makes the pod's
-existing bulge/rounding organically swallow a tall plinth on its own,
-no special-cased shape needed. Even so the radial profile's own ramp-up
-(top-radius/bulge) is gradual, so right below a WIDE flat-bottomed
-plinth (like NiceVillageTrain's embedded hill) the pod can still be
-much narrower than the retained mass for several layers, leaving its
-flat underside exposed. terrain_pod --wrap-radius (plinth_wrap) covers
-this: for every Y from 0 up to base_y (never above -- a plinth's own
-masonry above base_y is the building's own architecture and always
-stays exactly as authored, all the way down to whatever might be
-hidden inside it, a cellar say; terrain_pod only ever adds into air,
-never overwrites retained solid), grow that layer's actual retained
-footprint outward by --wrap-radius (Euclidean + geoid noise + 2D
-gaussian smoothing, same primitives build_pod uses), skipping any cell
-already claimed by the profile-based pod to avoid the two additions
-disagreeing on a material. --wrap-radius alone is a flat offset -- fine
-as a thin skin around a small step or porch footing, invisible against
-a tall embedded basement/hill that fills most of the footprint for many
-layers (see notes/[AManofKent]NiceVillageTrain). --wrap-taper (default
-0.35, angle-of-repose talus slope, not a flat offset) widens the collar
-by that many extra blocks of radius per layer of depth below base_y, so
-the collar naturally reads at any plinth height without retuning
---wrap-radius per-structure -- 0 restores the old flat behavior. The
-final crop bbox unions plinth_shell's own footprint with the pod's, not
-just the pod's, so a wide tapered collar isn't silently clipped back
-down to whatever the profile-based pod's own bulge happens to reach.
-Wired into pipeline.py's TERRAIN_POD_COMMON (terrain/sky/cave variants)
-at --wrap-radius 5.0 --wrap-smoothing 2.0 (not underwater, different pod
-shape already). Terrain pod follows the
-envelope footprint and uses deterministic patch noise.
-Floating-category assets normally keep their authored island and skip a
-generated pod. Underwater variants use a fitted glass dome and a full dome
-foundation; source water must be cleaned before envelope calculation.
-plinth_wrap's per-layer shell also leans by the same curve_offsets() as
-build_pod's own layers (indexed by depth-below-base_y, matching build_pod's
-depth-from-house layer index) -- without it, any recipe with a nonzero
---curve-amount (all four house variants that use --wrap-radius) could grow
-the collar and the profile pod off-axis from each other at the Y band
-where both apply.
+envelope.py строит вокруг всех твёрдых блоков плотную оболочку евклидовой
+морфологией (замыкание/расширение/эрозия через distance_transform_edt, не
+кубическим ядром — кубическое раздувает по диагоналям и даёт блочную
+неправду вместо термоусадки). Всё, что не воздух, считается конструкцией:
+отбраковка мусора происходит раньше, при очистке, и уцелевшая декорация
+обязана тянуть оболочку наружу.
+
+Оболочка даёт: interior_air (внутренности), surface, ауру (о ней ниже),
+поле высот и base_y.
+
+base_y — «своя земля куска», одна отметка. Находится по колонкам:
+верхний GROUND_MARKER (трава, тропа, грядка, песок, снег…), а если
+маркеров нет вовсе — нижний твёрдый блок минус один; затем медиана по
+колонкам, не глобальный минимум и не мода по числу блоков: одинокая
+низкая декорация или плотное пятно иначе перекашивают результат. Если
+над медианой стоит полноразмерный постамент с более узкой полосой под
+ним, base_y продлевается вверх до его верха — дом на собственной
+платформе должен начинаться там, где он видимо начинается.
+
+Две ошибки в этом месте стоили времени и обе записаны, чтобы не
+повторить. Медиана считалась в сырых координатах, а продление постамента
+— в дополненном массиве, поэтому один и тот же дом получал разный base_y
+в разных вариантах: чем шире аура, тем больше отступ, тем выше уезжала
+отметка и тем сильнее закапывалась постройка. И само продление сбрасывало
+флаг провала на первой же восстановившейся строке, то есть на нижней
+кромке плато, а не на верхней. Обе починены; base_y описывает постройку,
+а не проход, который его считает.
+
+`--base-y` перебивает эвристику точным числом в координатах исходника —
+для редкого куска без надёжных маркеров или с неоднозначным постаментом.
+Значение снимается с рендера или region_report.py и прописывается в
+pipeline.py, а не подгоняется параметрами.
+
+Поле высот (terrain_height_field) — это тот же сигнал, но не свёрнутый в
+одно число: верхний GROUND_MARKER на колонку, а дыры (внутри дома, в
+подвале, вне следа) заполняются нормализованной свёрткой — гауссовым
+взвешенным средним известных колонок с весом, чтобы редко известные
+области не выдавали себя за уверенные. sigma = 5, а не 12: проверено
+численно, при 12 два маркера в двух колонках друг от друга со значениями
+20 и 30 возвращались как 24.8/24.9, то есть реальная терраса стиралась в
+своё среднее. Где уверенность падает ниже порога, значение плавно
+переходит к ближайшей известной колонке, а не к глобальному среднему.
 
 
-RENDERING
+ГЕОМЕТРИЯ: ЗЕМЛЯ ВОКРУГ КУСКА
 
-entity_shapes.box() draws one texture crop on all six faces of a box by
-default -- correct for chest/sign/bell/decorated_pot/banner/shulker/bed,
-where a single component's faces really do share one texture region.
-Mob heads/skulls don't: the entity skin's head cube is six distinct 8x8
-regions (front/back/top/bottom/right/left), so a single shared crop showed
-the front's eye-socket graphic wrapped around the whole head. box() also
-takes an optional faces={} dict (crop by local CUBE_FACES direction,
-south=front by the same yaw-0-faces-south convention the player model
-uses) for the rare shape that needs one; head() is the only caller so far.
-build_textured_meshes atlases one image per direction when a part carries
-faces, and picks the matching rect_index per face at render time.
+Задача: добавить оболочку земли, которая сделает кусок пригодным к
+установке где угодно, ничего авторского не тронув.
 
-usdz.py now authors an explicit UsdGeomCamera (add_framing_camera) instead
-of leaving the stage with none -- an unauthored stage left the viewer's
-own default camera sitting at the origin with no back-off distance. Same
-35 deg azimuth / 35 deg elevation three-quarter angle and radius=
-norm(size)*1.1 fit as hero.py's own proven PyVista camera, just re-derived
-against a 30 deg-ish vertical FOV (focalLength 45mm, aperture 36x24) so
-the distance means the same thing for a perspective camera as it does for
-PyVista's. usdz_variants.py composes each variant's own camera in under
-it (e.g. /Model/Building/Camera) unchanged -- every variant gets its own
-correctly-fitted camera since pod depth/size differs per variant.
+Сейчас это делает КАПЛЯ (droplet.py + treatment.py), включённая для всех
+четырёх вариантов флагом USE_DROPLET в pipeline.py. Размыть поле
+занятости и взять порог — convolution surface, конструкция метаболов.
+Одна операция скругляет углы, заполняет выемки и растворяет шипы, и она
+изотропна, поэтому не может породить осевые артефакты, которые коробчатая
+селекция и любое попроходное правило порождают по построению. И это не
+метод по полю высот, что важно: у 233 из 235 кусков архива колонки
+разорваны по вертикали и пересекают материал в среднем 5 раз.
 
+В цель входят три члена, каждый добавлен по требованию замера:
+гравитация (снести занятость вниз до размытия, иначе выйдет
+термоусадочная плёнка, а не капля), глубина (преобразование расстояния по
+следу, потому что размытие локально и глобальной глубины дать не может) и
+боковое растекание (размытие не может истончить то, что автор отрезал
+толстым). Все три сворачиваются в ОДНУ цель, размываемую ОДИН раз,
+поэтому шва нет — сшивать нечего.
 
-PIPELINE (2026-09-02: ported pipelines/*.sh, ~20 files, -> tools/pipeline.py)
+Поле нормируется на отклик полностью плотной окрестности, а не на
+собственный пик: иначе порог значит разное для каждого куска.
+Бюджет массы задаётся долей природного материала и является потолком.
+Крышка чисто геометрическая и заменяет любые проверки по именам блоков:
+ничего не кладётся выше верхнего авторского материала, под которым нет
+замкнутого воздуха. У геологии нет комнат под ней. Это решается и для
+блоков, о которых код никогда не слышал, а 52 куска из 235 не имеют
+ground-маркеров вовсе.
 
-Two concrete bugs motivated the port, not just taste. pod_depth (needed
-for worldgen start_height) came from grepping terrain_pod's print line --
-fixed with a --summary-json sidecar (same convention --masks already
-used) rather than by porting alone. Path construction was bash string
-substitution (${dir/renders\//renders/pngs/}), the same class of bug that
-silently broke batch_run's resume-skip marker before the renders/ folder-
-per-structure change earlier the same day; Python builds every path
-through pathlib from one ROOT. Per-asset skip/showcase lists went from
-comma-separated strings threaded through positional args to real Python
-sets on dataclasses in one registry (BATCH_JOBS, NAMED_HOUSES).
+Подробный разбор — в notes/. Это первичная запись, не пересказывать её
+здесь: key-insights.txt (главное и ловушки), schematic-properties.txt
+(каким на самом деле бывает архив), droplet-how-we-got-here.txt (путь, с
+тупиками намеренно).
 
-Deliberately kept: every structura_core/structura_render step is still its
-own `sys.executable -m module` subprocess writing a checkpoint file into
-build/debug/, same as the old `$PY -m module` calls -- not collapsed into
-in-process library calls, since that per-step file is what makes
-debugging one geometry stage possible without rebuilding the whole
-structure (rerun terrain_pod alone against an existing envelope .npz).
+Под USE_DROPLET=False остаются пять старых проходов: радиальный профиль
+пода, воротник plinth_wrap, апрон cut_talus, откос repose_apron и киль
+repose_keel, со своими параметрами в TERRAIN_POD_COMMON. Они работают, но
+каждый дефект в рендерах возникал на стыке двух из пяти — «как будто
+разные алгоритмы столкнулись, а не единая формула». Капля их заменяет
+целиком.
 
-Both libraries are now `pip install -e`'d for real (requirements-dev.txt
-already declared this; the venv just never had it applied), so tools/*.py
-import them directly, no PYTHONPATH exported by a sourced shell script.
-slugify()/salt_for() were verified byte-identical to the bash versions
-across all 187 real asset names in Village/MedivalTown/Stone + Common/
-Generator before the cutover; salt_for shells out to the real `cksum`
-binary rather than reimplementing its CRC, since a wrong salt would
-silently move an already-deployed structure to a different worldgen
-chunk.
-
-pipelines/ is gone entirely, including block_gallery.sh (moved to
-tools/block_gallery.sh with its tiny env setup inlined -- it never needed
-porting to Python, just a home).
+Общее для обоих режимов: под следует за оболочкой, шум детерминирован,
+летающим кускам генерируемый под обычно не нужен (у них есть авторский
+остров), и terrain_pod всегда оставляет только наибольшую связную
+компоненту — шум и выемки умеют отщипывать мелкие куски.
 
 
-VILLAGES, CONNECTORS AND PATH NETWORKS -- BUILT, THEN REMOVED (2026-08-31)
+ПОДВОДНЫЙ ВАРИАНТ: КУПОЛ
 
-A full village system was built and shipped: village_set.py (independent
-clustered structure_sets), route_house_link.py + connectors.py (real
-jigsaw-linked graphs for sky/underwater/cave, with straight/cap/adapter
-pieces per environment), dome_port.py/house_port.py route ports, and later
-a yard/room path-network layer with auto-discovered doors, torches/lanterns
-and pod-surface-following corridors. All of it worked in the sense that it
-built and rendered -- but every layer kept surfacing new real bugs only
-visible after a live in-game pass (leaking corridors, floating connectors,
-paths blocked by a building's own authored yard, wrong torch height, wall
-detection false positives), each fix adding more surface area for the next
-bug. Judged not worth the maintenance cost: removed entirely, deliberately,
-not lost by accident. See git history around this date (structura and
-structura-core) for the removed code if any of it is ever worth revisiting.
+Купол — суперэллипсоид, натянутый на надземную часть куска, а не
+полусфера. Про его форму действуют три правила, каждое куплено дорого.
 
-Current model: every structure is fully self-sufficient and standalone.
-No jigsaw route ports, no connector structures, no template-pool routes,
-no structure_set villages, no path networks, no auto torch/lantern
-placement. Underwater still gets sealed doors (dome_doors.py) purely for
-water-tightness -- a bubble needs a way out that doesn't leak -- with no
-jigsaw or pool attached to them; that part is a self-sufficiency need, not
-a village leftover. Ground/sky/cave get no door treatment at all: the
-source building's own door already opens onto solid pod material with
-nothing extra required.
+Купол НИКОГДА не заворачивается внутрь. Эллипсоид ниже своего экватора
+сужается, его нижняя оболочка идёт почти по касательной к грунту, и
+полоса стекла размазывается по авторским террасам на пол-куска.
+Выражается одной строкой: сечение сверху вниз не должно убывать
+(накопительное ИЛИ по Y сверху вниз). Выше экватора это ничего не меняет,
+ниже превращает купол в колокол с вертикальными стенками. Стенки идут до
+авторского y=0 и там кончаются: ниже уже капля, и купол должен во что-то
+упираться. Пола нет и не надо — в Minecraft вода снизу не давит.
 
-dome_doors.py needs no manual --center-x/y/z (pass --pod-masks instead) --
-auto-anchors from terrain_pod's own base_y/footprint. It also searches a
-small window around the ray hit for a spot that's solid 2-tall and sided-
-in, not just whatever the first ray touches -- the dome curves, so a bare
-ray can land somewhere with no glass above or beside it.
+Купол НИКОГДА не режется. Пересечь оболочку со следом острова кажется
+разумным и рвёт крышу: «содержит постройку» и «остаётся замкнутой
+поверхностью» — разные свойства. Резать можно объём, который оболочка
+обтягивает, но не саму оболочку.
 
-Two real bugs here, found live on MountianCastle's underwater variant
-(2026-09-04), not by inspection -- traced an actual block-by-block
-horizontal slice through a door before believing anything:
+Купол НЕ ШИРЕ грунта, который кусок принёс с собой. Суперэллипсоид
+раздувает радиусы в 2^(1/4), чтобы проглотить углы коробчатого следа, и у
+середины стороны выходит за кусок на 8 блоков, тогда как капля на уровне
+земли даёт 2-3 — отсюда стекло, висящее в открытой воде. Схематик вырезан
+из живого мира, значит грунт гарантированно есть внутри следа и нигде
+снаружи. Два клампа: радиусы ограничиваются расстоянием от центра до
+ближней грани занятой коробки куска, затем весь эллипсоид масштабируется
+вниз, пока экватор не ляжет внутрь колонок, где грунт реально есть.
+Масштабируется объём — купол остаётся замкнутым. Второй кламп и делает
+правило верным для мелкого дома: гора заполняет свой кубоид и получает
+масштаб 1.00, а дом заполняет след на 49% и честно ужимается.
+`--dome-margin` разрешает выйти за этот предел, если постройка заполняет
+кубоид до углов, и по умолчанию выключен, потому что платится висящим
+стеклом.
 
-1. The underwater pod (seabed sand/gravel skirt) routinely bulges far
-   past the dome's own glass shell -- TERRAIN_POD_COMMON's radius/bulge/
-   wrap parameters are tuned for an above-ground hill wrapping a
-   building footprint, applied unchanged to a compact sphere. Measured:
-   pod bbox 160x120 against a 112x63 glass shell on this asset, nearly
-   2x oversized on both axes. dome_doors' own ray (find_wall, "walk
-   outward until the first non-present cell") doesn't stop at the glass
-   -- it keeps going straight through all that extra pod material, so
-   the door lands wherever the *pod* happens to end, many blocks past
-   the actual dome, with solid sand in between and no passage cut
-   through it: a door "torn off" from the structure it's meant to seal.
-   Fixed both ends: terrain_pod.py now clips the pod (when
-   --envelope-masks carries glass_dome data) to
-   dilation(bubble_mask(...), glass_thickness) -- the exact same
-   superellipsoid envelope.py itself used to place the glass, so pod
-   material can reach right up to the shell and no further, provably
-   (a pure intersection, never adds). dome_doors.py separately gained
-   find_dome_exit(), which walks the same ray but stops where it leaves
-   the glass_dome mask specifically (via --envelope-masks, newly
-   accepted, threaded through pipeline.py's house_variant_underwater)
-   -- then carves *from* there *to* wherever the pod now legitimately
-   ends as a proper glass tube (clear the 1x2 passage, glass the sides
-   the whole way), instead of a bare door dropped at a random far point.
-   Without --envelope-masks, behaves exactly as before (verified
-   byte-for-byte, not assumed) -- this only activates for the one
-   caller that has dome data to give it.
-2. tunnel_levels() (new, for the above) stepped from the dome exit
-   toward the door by a fixed sign, stopping on an exact index match --
-   hangs forever the moment the door lands *behind* the dome exit in
-   that direction (no pod material past the glass there at all, which
-   the fix for bug 1 makes routine), since the walk only ever moves
-   forward and the target is behind it. Caught by the pod actually
-   shrinking close to the dome and the whole pipeline hanging past its
-   timeout, not by reasoning about it -- fixed with range(*sorted(...))
-   instead of a directional walk, which can't fail to terminate.
-Tests: tests/test_dome_doors.py (tunnel_levels termination both
-orderings, a full envelope->terrain_pod->dome_doors run producing all 4
-doors each sitting flush against solid, pod-never-exceeds-the-dilated-
-dome-volume) -- 34/34 total passing (25 original + 9 from this session's
-two new files).
+Стекло эмитируется в terrain_pod, а не в envelope: стене нужен готовый
+след капли как вход. Сухой воздух при этом по-прежнему останавливается на
+земле — воздух ниже выел бы подошву и запретил капле её заполнить.
+Режется воздух, не стекло. Оболочка не перезаписывает ни авторский блок,
+ни защищённый воздух.
+
+Чего делать НЕ надо, проверено: выводить барьер из физики воды. Правило
+«растить сухую область, пока её граница не станет водонепроницаемой»
+логически безупречно и даёт стекло, рассыпанное по авторским террасам —
+у захваченного холма полно пор, выходящих на поверхность. Переписывание
+на заливку снаружи исправило рассуждение и не изменило картинку ни на
+блок. Человек просит не барьер, а купол.
 
 
-CURATION
+ПОДВОДНЫЙ ВАРИАНТ: ДВЕРИ И ПОРТЫ
 
-Component analysis uses 26-connectivity so diagonal architectural joints are
-not classified as debris. Never automatically keep only the single largest
-component for the whole archive: detached decoration can be intentional.
-Material and terrain heuristics are prefilters, not artistic decisions.
+dome_doors ставит по одной двери на сторону, стреляя лучом наружу от
+центра, который берётся из масок пода (base_y и след), а не задаётся
+руками. Три бага этого поиска стоили отдельного разбора и записаны, чтобы
+не вернулись:
 
-largest_component.py has two modes. --mode largest (default) keeps only the
-single biggest component, blunt enough that it stays report-only, human
-triage aid, never auto-applied. --mode tiny --max-size N drops only
-components at or below N blocks (default 6) and leaves every larger piece
-untouched -- narrow enough that every BATCH_JOBS run (tools/pipeline.py)
-auto-applies it to canonical/ during conversion, since a stray leaf/cobweb/lily-pad-sized
-fragment is confidently noise, not an artistic choice. Every auto-drop gets
-logged to that asset's notes/<mirrored path>.md, dated and marked
-"not human-reviewed" -- automatic, never silent. Whole-structure connectivity
-still misses a part that's 26-connected in by one diagonal touch to
-unrelated material (a stray leaf cluster touching a roof corner, not any
-log) -- not a real fix for that.
+Явный воздух ЕСТЬ в present, поэтому проверка «ячейки нет в файле» вела
+луч сквозь весь пузырь и ставила дверь на границу куска. Проверять надо
+твёрдость, а не наличие.
 
-structura_core.analyze (StructureAnalyzer) is the numeric/textual
-alternative to eyeballing a render: density, debris/floating fractions,
-palette entropy, compression ratio, mirror symmetry, natural-terrain
-fraction + its Y-span/density profile, room segmentation, footprint PCA
-elongation, floor count, a vertical-mass sparkline, material-palette
-environment_fit (water/nether/cave-friendly guesses), a 6-bucket material-
-family breakdown, door position/facing, and interior light-source coverage
-(scipy.spatial.cKDTree nearest-neighbor, not a real light-propagation sim).
-report()'s "summary" field folds the above into one line. --histogram
-prints the raw block name/count/percent table. Every run_batch job
-(tools/pipeline.py) logs warnings to build/batch_<source-folder>_quality.txt
-AND appends the full report to build/structures_index.ndjson (tagged with
-the asset's base name) -- a growing fleet-wide ledger, not just a per-run
-log. house_finish/house_finish_single/house_finish_showcase also write
-the plain-text report (same content, human-formatted, not the ndjson row)
-as metrics.txt next to that structure's own projections/usdz in renders/
--- the per-asset copy, so opening one structure's folder doesn't mean
-grepping the fleet-wide ledger for its base name.
-tools/structure_search.py queries that ledger: --similar-to (nearest
-neighbors by z-score-standardized L2 distance over the numeric fields),
---outliers (distance from the fleet centroid), --stats (min/mean/max per
-field). tools/region_report.py inspects one 3D box by coordinate range on
-a canonical NBT directly (block frequency+percent, block entities, a
-literal per-cell block+Properties listing for boxes <=150 cells, ASCII
-per-Y slices up to 4000 cells) -- checking one finding without opening a
-render. Pre-filter only, same as the rest of this section -- not a
-verdict.
+Стекло стены ниже поверхности удаляется как погребённое, поэтому на
+уровне base_y оболочки может не быть вовсе — дверь ищется вверх по
+высоте, а не на одной отметке.
 
-tools/terrain_morphology.py (added 2026-09-04, alongside PER-COLUMN
-TERRAIN HEIGHT above): base_y, GROUND_MARKERS coverage %, and
-terrain_height_field's own min/p5/p25/median/p75/p95/max plus a
-roughness figure (mean/max |dH| between adjacent columns) -- the
-numbers this session kept computing by hand in scratch scripts to
-sanity-check --terrain-drape, now a real tool. Also a coarse ASCII
-heightmap (a 9-character ramp, blank where there's no nearby
-GROUND_MARKERS signal at all) so a structure's own terrain shape --
-flat lawn, a gentle slope, an asymmetric mountain -- reads at a glance
-in text, the same "numbers and characters over pixels" standard as
-region_report.py/slice_view.py, not a render.
+Луч, дошедший до края и не встретивший стены, раньше давал дверь на
+границе с обкладкой из стекла — стеклянную клетку в открытой воде. Такая
+грань пропускается. Блок за спиной двери при этом не требуется: дверь не
+падает и не она держит пузырь.
 
-connected_components/floating_fraction/mirror_symmetry are vectorized
-(scipy.ndimage.label + np.flip, the same primitives largest_component.py
-and envelope.py already use) -- the original pure-Python BFS/dict versions
-didn't scale to the largest pieces in the archive (60+s each). Verified
-byte-identical output before/after; a real remaining bottleneck on
-outlier-huge structures (millions of blocks) is compression_ratio's
-zlib.compress(level=9) and NBT loading itself, neither touched since
-changing compression level would shift that metric's actual value.
+Порт — короткая стеклянная труба 1×2 в свету, минимум, в который проходит
+игрок. Круглой на таком размере она быть не может: круг читается как круг
+блоков радиуса от пяти, а это уже канал, а не примыкание. На торце дверь,
+и это стыковочная грань, к которой позже сможет прийти коннектор деревни,
+причём ничему здесь не нужно знать, что коннекторы существуют. Место под
+трубу резервирует terrain_pod и записывает одним числом в маски, откуда
+dome_doors его и берёт: резерв и длина порта — одна величина, в двух
+местах она разъедется. Когда две трубы встречаются, просвет побеждает
+стену.
 
 
-DEPENDENCIES
+ПЕЩЕРНЫЙ ВАРИАНТ И АУРА
 
-Python, NumPy, SciPy, amulet-nbt and amulet-core form the structure stack.
-Pillow and PyVista form the PNG stack; usd-core is optional for USDZ. Work via
-.venv/bin/python. Amulet sandbox runs use
+Аура — защищённый воздух вокруг куска, чтобы закопанный кусок можно было
+рассматривать, а не хоронить. Под землёй она вырезает полость вокруг
+постройки. Она материализуется в NBT явным воздухом, поэтому капля не
+имеет права её занять.
+
+Однослойный зазор `--aura-radius` по всей внешней коже стоит дорого там,
+где кожа крутая: на почти вертикальном срезе захваченной горы сдвиг на
+один блок вбок — это несколько блоков вниз, и откос цепляется заметно
+ниже, чем надо. Замерено разборкой одного готового envelope: ступень на
+первом кольце 2 без зазора, 7 с зазором, 2 с одной только каверн-полостью
+4.5, 7 с обоими. Весь дефект принадлежит зазору, полость не стоит ничего
+— ровно наоборот тому, что подсказывал свип по параметру полости.
+
+Починка — правило, а не число: `--aura-interior-reach` держит зазор
+только там, где за поверхностью действительно есть нутро,
+aura & dilation(interior_air, r). При r=2 ступень возвращается к уровню
+наземного варианта, а зазора остаётся 48% — и это правильные 48%: боковые
+входы-пещеры находятся ровно там, где за поверхностью есть нутро.
+
+Аура и капля делят пространство без пересечения, и ни одна не знает о
+другой: правило ауры — «выше предполагаемой земли», крышка капли —
+«никогда выше авторской земли». Проверено на пещерном варианте
+NiceVillageTrain: пересечение ровно ноль.
+
+
+РЕНДЕР
+
+Проекции (шесть видов + оверлеи масок) — основной инструмент контроля,
+USDZ — для настоящего осмотра в 3D. Герой-рендер и коллаж из конвейера
+убраны: USDZ покрывает 3D, а PNG на вариант плюс коллаж съедали
+большую часть диска. tools/hero_multi.py и tools/build_variant_collage.py
+живы для разового ручного взгляда.
+
+structura-render не распространяет ассеты клиента: внешний пользователь
+задаёт STRUCTURA_MINECRAFT_ASSETS, у нас это jar 1.21.1 самого
+пользователя.
+
+entity_shapes.box() по умолчанию кладёт один кроп текстуры на все шесть
+граней — верно для сундука, таблички, колокола, горшка, знамени,
+шалкера и кровати. Головы и черепа не такие: у скина головы шесть разных
+областей 8×8, и общий кроп заворачивал глазницу вокруг всей головы,
+поэтому box() принимает словарь граней (south = перёд, как у модели
+игрока), и head() — единственный его пользователь.
+
+Текст табличек и узоры знамён рендерятся из NBT блок-сущностей —
+structura-core их и так разбирал, просто они не доходили до рендерера.
+Авторинг нового текста при генерации по-прежнему не сделан.
+
+usdz.py авторит камеру явно (35°/35°, radius = norm(size)*1.1, пересчёт
+под вертикальный FOV ~30°): без неё вьюер ставил свою в начало координат
+без отхода. usdz_variants компонует камеру каждого варианта отдельно —
+глубина и размер пода у них разные.
+
+Данные о форме блоков (full_cube_blocks.json) выводятся из моделей
+клиента, а не пишутся руками. Пять до-1.13 имён (grass, portal,
+wooden_door, double_stone_slab2, stone_slab2) нормализуются централизованно
+в voxel_state(); это 19 реальных структур архива. У генератора
+opaque_blocks.json известный баг: он опрашивает block_elements с пустыми
+свойствами и потому неверно читает блоки, у которых модель зависит от
+блокстейта. На рендер это не влияет (в реальных захватах свойства есть),
+поэтому файл не перегенерировался — это была бы чистая регрессия.
+
+
+АНАЛИЗ И КУРАЦИЯ
+
+Всё в этом разделе — предфильтр и подсказка человеку, не приговор.
+
+analyze.py считает плотность, доли мусора и висящего, энтропию палитры,
+степень сжатия, зеркальную симметрию, долю природного материала с её
+профилем по Y, сегментацию комнат, вытянутость следа, число этажей,
+вертикальную гистограмму, пригодность к среде, разбивку по семействам
+материалов, двери и покрытие светом. Отчёт кладётся в metrics.txt рядом с
+проекциями и строкой в build/structures_index.ndjson — растущий журнал по
+всему флоту. structure_search.py по нему ищет похожие, выбросы и
+статистику. region_report.py смотрит один трёхмерный ящик по координатам,
+terrain_morphology.py и terrain_height_render.py — форму реконструированной
+земли числами и картинкой.
+
+Связность считается по 26 соседям, чтобы диагональный стык архитектуры не
+попал в мусор. Автоматически оставлять одну наибольшую компоненту на весь
+архив нельзя: отдельная декорация бывает намеренной. Поэтому у
+largest_component.py два режима: `--mode largest` только отчёт, для
+человека; `--mode tiny --max-size N` (по умолчанию 6) сносит только
+крошки и применяется автоматически при конверсии, а каждое такое удаление
+дописывается в notes/ этого ассета с датой и пометкой «человек не
+смотрел».
+
+Эстетические подсказки взвешены по уверенности, которая измерима, а не по
+тяжести, которая вкус. Они упорядочивают, на что человек посмотрит
+первым, и никогда ничего не отбраковывают. 61% архива не поднимает ни
+одной.
+
+
+ЧТО ПОСТРОИЛИ И УБРАЛИ
+
+Система деревень и коннекторов (независимые кластеры, jigsaw-графы,
+порты, сети дорожек с автодверями и факелами) была построена целиком и
+намеренно удалена 2026-08-31. Она собиралась и рендерилась, но каждый
+слой вскрывал баги, видимые только живым проходом в игре: протекающие
+коридоры, висящие коннекторы, дорожки поперёк авторского двора, факелы не
+на той высоте. Каждая починка увеличивала площадь для следующего бага.
+Код есть в истории, если что-то из него понадобится.
+
+Сейчас каждая структура самодостаточна и одиночна: ни портов маршрутов,
+ни коннекторов, ни пулов, ни structure_set-деревень, ни сетей дорожек, ни
+автоматической расстановки света. Подводные двери остаются, но это
+потребность самодостаточности, а не остаток деревни.
+
+terrain_adaptation движка (beard_thin/beard_box/bury/encapsulate)
+рассмотрен и отвергнут, стоит "none". Разделение выглядит правильным —
+только под может достроить авторский рельеф, вырезанный при захвате, и
+только движок знает реальную высоту в момент установки, — но
+единственный инструмент, который движок предлагает, это плотностное поле,
+привязанное к одному уровню стартовой части. На большой структуре оно
+даёт «аномальные искажения рельефа», то есть заново вносит ровно то
+плоское допущение, от которого весь этот код уходит, и с меньшим
+контролем.
+
+
+ЗАВИСИМОСТИ
+
+Python, NumPy, SciPy, amulet-nbt (+ amulet-core для легаси) — стек
+структур. Pillow, matplotlib, PyVista — стек картинок; usd-core нужен
+только для USDZ. Работать через .venv/bin/python. Кэш песочницы amulet:
 AMULET_LEVEL_CACHE_DIR=/private/tmp/structura-amulet-cache.
 
 
-TERRAIN POD SHAPE (geoid)
-
-The pod's roundness/side_bulge params (true-circle blend below 28% depth;
-rigid cos(4theta) 4-lobe bulge) could never give the "amorphous, hand-molded
-ground, like earth shaped in a palm" look the user wanted -- one is too
-binary, the other too geometric. Fix: geoid_amount/geoid_cell/geoid_salt
-perturb each layer's distance field with low-frequency noise (domain
-warping -- confirmed via web research as the standard technique for this
-exact look) before thresholding. geoid_amount=10, geoid_cell=10 is the chosen
-value for all four house pipelines except underwater (which stays flush,
-top-radius=0 bulge=0, by earlier design -- the dome boundary is already
-round). carve_pits scatters small erosion craters, kept off the building's
-own footprint by a protect margin (--pit-count 5, off by default elsewhere).
-Noise/pit carving can pinch off and fully disconnect small chunks of the pod
-(seen live as floating debris in a hero render) -- terrain_pod.py now always
-keeps only the largest connected component as a safety net.
-
-terrain_pod's ground_palette/--auto-ground is off by default: scattering the
-source footprint's stray dirt/gravel across the whole pod via patch noise
-reads as random blotches, not terrain. Plain --grass unless a pipeline opts
-in.
-
-
-EMBEDDED-TERRAIN ASSETS -- CUT-EDGE SMOOTHING (open design, 2026-09-03)
-
-A structure with a high natural_terrain_fraction (analyze.py) isn't a
-compact building on a lawn -- it's an authored hill/mountain with a
-building on or in it (see [Arolas]MountianCastle, Common/Castle/Normal:
-89.5% natural terrain, a grass/tree/waterfall hillside with a castle on
-top, first build ever attempted for this category). Its own solid rock
-is slammed against the schematic's WorldEdit capture box: measured
-67-96% solid on all four XZ boundary faces below base_y, 98% solid at
-Y=0 -- the capture didn't taper to nothing inside the box, it cut
-straight through solid material. That cut reads in-world as a flat,
-vertical, obviously artificial cliff at the structure's edge -- sharp
-cuboid faces where nature has none.
-
-The existing terrain_pod (radial signed-distance profile from a single
-footprint centroid) is the wrong tool here: it's built for "compact
-building, mostly-empty footprint, needs a mound to sit on," not "this
-IS already the mound, asymmetric (one side has a cliff+waterfall), just
-cut off flat." Gluing a smooth radial pod under an already-organic,
-already-irregular authored hill produces exactly the seam a human
-notices immediately: jagged authored rock against a smooth synthetic
-blob (confirmed live on this asset: pod_sanity_warnings correctly did
-NOT flag a phantom plinth here -- plinth_reach_profile found a real
-wide layer -- but the render still looks wrong, because "real but
-overly generic" is a different failure than "phantom-plinth bug").
-
-Requirement, in the user's own terms: never remove or alter an authored
-block; add the *minimum* number of new blocks needed to kill the sharp
-cut; the result should read as natural, not full terrain-generation
-volume. The floating-island pod is the aspirational bar (info.txt
-GEOMETRY: "Floating-category assets normally keep their authored island
-and skip a generated pod") -- self-sufficient in literally any context,
-ground or open air, with no bespoke per-site tuning.
-
-Web research (2026-09-03) confirms the applicable literature is thermal
-erosion / angle-of-repose cellular automata: heightmap terrain smoothing
-moves material from a cell to a lower neighbor whenever the local slope
-exceeds the material's talus angle, repeated until every slope is at or
-under that angle. Standard implementations are destructive (material is
-removed from the high cell) -- not usable as-is under the additive-only
-constraint. What we need is the deposition half only: build a talus/
-scree apron in the air *beyond* a cut edge, from the cut's own height
-down to real ground, at the talus angle, touching zero authored blocks.
-
-That's precisely plinth_wrap()'s existing primitive (see GEOMETRY above:
-signed_distance + threshold growing with depth = wrap_taper, additive-
-only, already named "angle-of-repose talus slope" in its own --wrap-
-taper help text) -- just anchored differently. plinth_wrap grows
-outward below one global base_y, on the assumption that "below base_y"
-is the only place a hidden authored plinth could be. The generalization
-this case needs: per-column, not one global Y -- detect where a
-column's own topmost solid touches/approaches the schematic's XZ
-boundary (the cut, not an interior valley or the mountain's own natural
-irregular edge, which must stay untouched), and grow the talus apron
-outward from *that* column's own height, tapering down to the
-surrounding real terrain height instead of to a fixed base_y.
-
-Designed and implemented (2026-09-03), as a strict generalization of
-plinth_wrap rather than a parallel system -- same signed-distance growth
-loop, same grass/dirt/stone-by-depth palette, same precedence rules.
-base_y goes from int to int | np.ndarray: when it's an array, the y-loop
-runs to its max and each column's own threshold is masked off past its
-own y <= base_y(x,z) (np.where(.... -np.inf) -- everything else in the
-function, including geoid noise and gaussian smoothing, already
-broadcasts over a 2D field for free). Building that per-column field
-(cut_talus_reference) is the one new step:
-1. Detection is parameter-free: H(x,z) = topmost solid Y (Y<base_y only
-   -- the terrain, never the building's own architecture above it) for
-   every column literally ON the schematic's outer XZ perimeter (x in
-   {0,X-1} or z in {0,Z-1}). A natural silhouette essentially never lands
-   flush with an arbitrary WorldEdit selection wall, so "solid touches
-   the perimeter" already *is* "this is a cut" -- no separate interior-
-   valley/natural-edge classifier needed, and it costs nothing on the
-   ~compact-footprint majority of the archive that never reaches the box
-   edge (H undefined everywhere on the perimeter -> the whole mechanism
-   is a no-op, --cut-talus-radius defaults to 0 regardless).
-2. H is extruded across the padding margin with a nearest-seed transform
-   (ndimage.distance_transform_edt(~seed_mask, return_indices=True),
-   seeded only at cut columns, run on the padded canvas so padding cells
-   actually reach a seed) -- each padding column inherits the height of
-   whichever cut column is geometrically closest, i.e. the rim is
-   extruded straight outward before the talus carries it down.
-3. A raw nearest-neighbor gather has unbounded reach, which breaks the
-   "additive, minimal" premise on a structure cut on two sides: a tall
-   rim on one face can donate a large-enough threshold (radius +
-   taper*depth) that it bridges all the way to the *other* face's own
-   padding, coating a wall that was never actually cut. Fixed by
-   discarding the borrowed reference wherever the padding cell's own
-   distance to its source seed exceeds that seed's own max possible
-   reach (radius + taper*(H-1), i.e. the threshold it could ever produce
-   at the deepest row) -- reuses radius/taper themselves as the cap, no
-   new free parameter. Verified on a synthetic one-sided cut (see the
-   2026-09-03 session transcript): apron hugs the rim's own width exactly
-   at the rim, flares laterally with depth like a real scree cone, never
-   touches the solid it grows from, and stays off a face that was never
-   cut.
-4. Restricting growth to the padding ring (cut_talus_reference blanks
-   every column inside the schematic's own true bounds back to "no
-   growth") makes "never touch an authored block" structural, not a
-   masking promise -- the shell cannot geometrically overlap the original
-   array. shell = grown & ~layer (unchanged from plinth_wrap) still makes
-   it self-terminate the moment it redescends onto the structure's own
-   real, already-solid slope lower down -- that IS "taper down to
-   surrounding real terrain", for free, no separate heightmap-matching
-   step, and it's the same property that makes the floating-island pod
-   read as self-sufficient in any context: nothing here depends on what
-   the destination world actually looks like.
-5. Angle: --wrap-taper's own default (0.35, a ~71 degree batter) is fine
-   for a shallow plinth collar but too steep to read as natural once it's
-   the *entire* face. Angle of repose for rock scree is a well-established
-   30-40 degrees (talus literature); taper = cot(angle) -> ~1.19-1.73 over
-   that range. --cut-talus-taper defaults to 1.19 (40 degrees, the steep
-   end) since a shallower angle reads only marginally more natural but
-   costs more blocks for the same cliff height (run = drop/tan(angle)),
-   and the minimal-block-count requirement was explicit.
-Exposed as --cut-talus-radius (default 0, so every existing pipeline
-recipe is unaffected until it opts in) / --cut-talus-taper /
---cut-talus-smoothing in terrain_pod.py. plinth_shell still takes
-precedence over cut_talus_shell wherever both would claim the same cell
-(same reasoning as pod-over-plinth_shell). Not yet wired into any
-pipeline.py recipe or run against [Arolas]MountianCastle itself -- that
-needs an in-game look before it's the default for high-natural-terrain-
-fraction assets, same review gate as everything else under notes/.
-
-
-PER-COLUMN TERRAIN HEIGHT -- base_y generalized (open design, 2026-09-04)
-
-Live in-Xcode look at MountianCastle's cut-talus pod (see EMBEDDED-TERRAIN
-ASSETS above) showed the real problem isn't just the sharp cut edge --
-the whole pod reads as a geometric stepped cone/pyramid grafted onto one
-side of the authored hill, because build_pod's radial profile references
-one flat base_y for the entire footprint. The ask, in the user's own
-framing (2026-09-04): this is a two-phase problem. (1) Separate "geo"
-(natural terrain) from "authored" (the building) and reconstruct, per
-(x, z) column, the Y the natural ground would be at -- including under
-the building itself: a cellar dug below the original grade is still
-"authored", the terrain under it should read as if the cellar weren't
-there, not as a hole in the model. (2) Once that surface exists, shape
-the pod to conform to it instead of to one flat Y. Web research
-(2026-09-04) confirms this is exactly bare-earth DTM extraction from
-LiDAR, a real, well-established GIS pipeline in two of the same steps:
-ground filtering (classify ground vs. non-ground points) then surface
-interpolation over the gaps -- see
-tandfonline.com/doi/full/10.1080/15481603.2017.1295514 and the
-bare-earth/DTM literature generally.
-
-Phase 1 -- envelope.py: terrain_height_field(). GROUND_MARKERS
-(grass/path/farmland/sand/snow/...) are the "ground filter" for free --
-they're outdoor surface materials by definition, so an interior floor
-(cellar, ground-floor room on a stone/wood floor) never contributes a
-reading and can't drag the reconstruction down; it's simply unknown
-there, exactly like any column outside the source footprint. This is
-detect_base_y's own existing per-column pass (topmost GROUND_MARKERS
-block per (x, z)), just kept as a field instead of collapsed to one
-median. The gaps (no marker: indoors, excavated, outside the footprint)
-are filled by normalized convolution (Knutsson & Westin 1993 --
-Gaussian-weighted average of nearby known columns, weight included so
-thinly-known regions don't silently count as confident) -- one
-convolution pass, no iteration/convergence to tune.
-
-sigma revised down from an initial 12 to 5 (2026-09-04, before this ever
-ran against anything but MountianCastle): every other smoothing knob in
-this codebase sits in the 1-4 range, and 12 turned out not to be
-harmless just because it's "more smoothing" -- checked numerically, not
-assumed: two synthetic markers 2 columns apart with real values 20 and
-30 came back as 24.8/24.9 at sigma=12 (their real 10-block difference
-erased), 20.6/29.4 at sigma=5 (kept distinct). That distinction matters
-here specifically -- real garden terracing/steps are close, different
-readings, and sigma is the one knob deciding whether they survive
-reconstruction as themselves or get blurred into their average. A
-smaller sigma does mean more of a large, sparsely-marked structure's
-interior sits below confident weight, so the low-confidence fallback
-was also upgraded: not a single global mean (misleading on a structure
-whose ground spans a wide range, exactly MountianCastle's own case --
-9..38), but a smooth linear blend from the convolution toward the
-*nearest* known column (distance_transform_edt with return_indices,
-the same nearest-seed primitive cut_talus_reference already relies on)
-as weight falls under a `confidence` threshold (default 0.1) -- checked
-against a synthetic 200-cell gap between two markers 10 blocks apart:
-the far side of the gap reads as the far marker's own value, not a
-50/50 blend of two readings that were never actually adjacent.
-
-Saved into --masks as height_field (NaN-filled sentinel, matching the
-existing base_y=None convention, when the structure has no
-GROUND_MARKERS anywhere -- same case detect_base_y itself falls back
-on). Re-verified on MountianCastle with the revised defaults: no NaN,
-mean |dH| between adjacent columns ~0.3 (max ~1.6, still well under a
-1:1 slope -- rougher than sigma=12's ~0.17/0.6 by design, since real
-local relief is no longer being smoothed away), range widened to
-6..32 (closer to the raw 2..38 spread than the over-smoothed 9..29 was).
-
-Phase 2 -- terrain_pod.py: drape_to_height(), behind --terrain-drape
-(off by default). Deliberately does NOT rewrite build_pod's own
-radius/bulge/taper math -- that's the already-tested core shape, and
-rewriting its per-layer profile to key off a per-column reference
-directly would touch the one piece every existing pod depends on.
-Instead: build the pod exactly as today (flat, referenced to base_y),
-then drape it -- per (x, z) column, shift that column's whole Y-stack by
-round(height_field(x, z) - base_y) via np.take_along_axis (out-of-range
-source rows just go empty, no wraparound). Identical output to today
-wherever height_field == base_y, verified by unit test (zero-delta
-case) before running it on anything real. Columns that need to rise
-require headroom the plain profile doesn't have -- build_pod's own
-top_y is always its last row, inflating base_y to fake headroom just
-moves the whole profile up within a taller array rather than leaving
-empty space above it (caught by tracing pod.sum() through each stage,
-not by inspection); fixed by padding the finished pod with
-ceil(height_field.max() - base_y) empty rows on top before draping,
-computed from the source structure's own recorded height so it's
-always enough (a GROUND_MARKERS reading can't exceed the structure's
-own captured bounds). Post-drape, intersected with ~plinth_solid &
-~plinth_interior_air as a safety net -- draping can push a column's
-content into space the authored structure already occupies, which the
-undraped pod never had to guard against because its geometry stayed
-clear of that space by construction.
-
-Run on MountianCastle (sigma=12/mean-fallback build): pod cell count
-186450 -> 110009 (~41% fewer). Traced stage by stage (not assumed):
-draping itself only costs ~8% (edge clipping, expected); the ~solid
-intersection removes the other ~33%. That's the mountain's own
-authored rock -- wherever draping raises the pod to the real peak
-height, real rock already fills that space, so there's nothing left to
-add there; the pod's remaining blocks concentrate on the actual gaps
-(the cut face, the far side) instead of wastefully re-covering ground
-the mountain already has. keep_largest_component count is unchanged
-before/after (110009 -> 110009) -- no disconnection from per-column
-integer rounding, at least on this asset; adjacent-column delta is
-bounded by the height field's own measured smoothness, not proven as a
-general guarantee. Re-run with the revised sigma=5/nearest-fallback
-field: pod cell count 96897 -- lower still, consistent with a less
-over-smoothed surface tracking the real mountain even more closely (so
-draping needs to duplicate even less of it). USDZ pack built (Original
-/ FlatBaseY / TerrainDraped) for the user's own look -- a
-stepped-pyramid silhouette is exactly what this session can't reliably
-judge from a render, per the user's own standing instruction to lean
-on numbers over image-reading.
-
-Tests (tests/test_terrain_height_field.py, 4, all passing alongside the
-existing 25): drape_to_height is a byte-identical no-op at zero delta
-and shifts independent columns correctly including bottom-edge
-clipping (both unit-level, no fixture needed); terrain_height_field
-produces no NaN anywhere on a real asset (NiceVillageTrain); running
-the full envelope -> terrain_pod --terrain-drape pipeline on a real
-asset and diffing every position the source structure originally
-occupied against the final output finds zero changed or vanished
-blocks -- the additive-only guarantee, checked directly against real
-output, not inferred from reading the safety-net code.
-
-Not done: cut_talus_reference still sources its own reference height
-by nearest-neighbor from boundary columns only, not from the richer
-terrain_height_field -- a strict upgrade (same plumbing) once draping
-itself is confirmed to be the right direction. plinth_wrap's collar
-may turn out partially redundant with a draped pod (both taper a skirt
-down to surrounding grade) -- observe on real assets before touching a
-working, tested mechanism. No symmetric downward headroom (only the
-upward case -- rise_rows -- got one, since that was the direction the
-observed bug needed; a column draped far enough down can still lose
-its own deepest, already-near-empty taper to the array's bottom edge,
-considered and left alone rather than risking a shift_y bug for a
-low-visual-impact loss). Not wired into pipeline.py.
-
-
-THIRD LIBRARY: structura-geo (2026-09-04)
-
-The terrain half of tools/ is now libs/structura-geo, a submodule beside
-structura-core and structura-render, so the repo is what it always meant
-to be: one mod assembly plus three libraries.
-
-The boundary was not a judgement call in the end -- the code already knew
-where it was. Whether a file hardcodes the `structura:` namespace splits
-it perfectly: everything that emits this mod's own datapack (pipeline,
-worldgen, house_pool, processor_list, biome_tags, chest_loot,
-default_loot, loot_tables, make_jigsaw_test_pieces, prepare_build) is
-bound to one specific mod and stayed; nothing that moved mentions it at
-all. Moved: envelope, terrain_pod, dome_doors, strip_snow_layer,
-debug_interior_air, terrain_morphology, terrain_height_render,
-region_report, slice_view, structure_search (~2300 lines).
-
-structura-render was deliberately NOT used as the destination for the
-render-shaped leftovers, on the user's call and for a good reason: it is
-a clean generic renderer of Minecraft structures and must not learn about
-envelopes, pods or this mod's variants. Measured against that rule,
-build_variant_collage (13 mod-specific references), audit_block_render (5)
-and build_block_gallery (3) stay in tools/ where they belong. hero_multi
-has zero and is genuinely universal, but it is render-shaped rather than
-terrain-shaped, so putting it in geo would blur the package name for one
-110-line convenience -- flagged for its own small move into
-structura-render rather than smuggled in here.
-
-geo takes structura-render as a hard dependency (the height-field overlay
-reuses its block_color/frontmost rather than re-deriving block colours).
-Not yet on PyPI -- the other two publish via GitHub Actions Trusted
-Publishing on Release, and this one needs the same workflow added.
-
-Found by doing the move rather than by reading: chest_loot imported
-`.envelope` relatively, so the mod-side loot step broke the moment
-envelope left the package. Caught by running the full pipeline, not by
-the test suite.
-
-POD WORK, 2026-09-04 -- STATE OF PLAY
-
-What is ON by default after this session (no flag, applies to every
-structure): the pod-ceiling invariant (never above the authored build,
-per column), the restored ~interior_air safety net, the shells' authored-
-surface ceiling, aura/cavern_aura's per-column ground cutoff, both
---terrain-drape regressions in torch placement and the hidden-top grass
-mask, and the two terrain-height PNGs in pipeline.py's finish steps.
-
-What is OFF by default, and why: --talus-taper (repose-angle flank; a
-byte-identical no-op at 0, verified on the three flat fixtures -- the
-archive is already built against the old shape); terrain_adaptation
-(researched and rejected for this project's shape of asset).
---repose-angle was in this list; it is now ON in TERRAIN_POD_COMMON,
-see DE-CLIFFING, SHIPPED below for what changed and what it measured.
-
-What this session did NOT do: re-render the archive. Nothing here has
-been validated beyond three regression fixtures plus MountianCastle, and
-nothing reaches build/data to deploy until a human decides that, same as
-every other asset.
-
-Three of this session's own mistakes are written up in place rather than
-tidied away, because each one is a trap worth not re-entering: reusing
-aura/cavern_aura to clip the pod (wrong boundary convention -> tears in
-the ground), dropping ~interior_air while reverting that (pod inside the
-courtyard), and clamping a Lipschitz solution after the fact (manufactures
-the cliffs it removes). All three were caught by measurement, two of them
-after the user spotted them on a render first.
-
-POD INVARIANT: NEVER ABOVE THE AUTHORED BUILD (2026-09-04)
-
-Hard rule, independent of any specific pod-shaping mode: for every (x, z)
-column, pod material may sit beside or below the authored structure's own
-blocks, never above them. Pod additions already can't overwrite an
-authored block (save_structure's addition-conflict backstop -- src always
-wins a same-voxel collision), but that only guards the exact voxel; it
-does nothing about pod material occupying air a few blocks above real
-ground in the same column (a misread height_field column, a stray
-decoration pulling structure_ceiling up, --terrain-drape's per-column
-rise_rows overshooting). Live look at MountianCastle's --terrain-drape
-pod (front hero angle) showed exactly this: an exposed dirt cliff where
-draped pod climbed up beside the building without actually reading as
-"the mountain", because nothing capped it against the structure's own
-lowest block in that column.
-
-Fix, terrain_pod.py: structure_ceiling(solid) takes the FIRST (lowest,
-not topmost -- a wall-mounted decoration higher up in the same column
-must not raise the ceiling and let pod climb underneath it) solid row
-per column, NO_CEILING sentinel where a column has no authored block at
-all. clamp_pod_ceiling(pod, solid, shift_y) clears every pod voxel at or
-above that row, in the pod's own shifted frame. Runs unconditionally
-(both flat and --terrain-drape pods) -- the constraint is not
-drape-specific, a flat pod can equally have a column whose structure sits
-above base_y (stilts) or below it (a basement wall) and either way pod
-must respect that column's own ceiling, not the global flat one.
-
-Regression risk considered, not just assumed away: an earlier fix
-(2026-09-04, "gate the drape safety net on an actual nonzero delta")
-found that even a pure boolean AND on `pod` can perturb output on
-completely flat ground, because shrinking pod's own footprint can shrink
-extent_xz's bounding box, shifting the crop origin (x0, z0) and
-cascading into different deterministic stone-variant noise picks at
-totally unrelated positions -- a real bug once, not a hypothetical.
-Checked directly rather than re-trusting that lesson secondhand: ran
-envelope+terrain_pod (flat, no --terrain-drape) on the three named
-regression fixtures (half_timbered_house, davegr_fantasymedieval,
-nicevillagetrain) before and after this change. Output size (crop
-extent) identical on all three. Block count: half_timbered_house
-unchanged (38304); davegr -40 (pod material that was reaching past the
-structure's own captured bounds, trimmed); nicevillagetrain +925 (pod
-had been filling air gaps *inside* the building's own captured footprint
--- exactly nicevillagetrain's own known plinth complexity, see PER-COLUMN
-TERRAIN HEIGHT above -- those positions now correctly read back as the
-structure's own explicit air instead of pod dirt). Rendered
-nicevillagetrain's top/north/south projections before and after: pixel-
-identical except one intentional 1-block shift in the aura overlay (see
-next section) -- no new gaps, no floating debris. Tests:
-tests/test_terrain_height_field.py (structure_ceiling picks lowest not
-topmost; clamp_pod_ceiling clears at/above the ceiling and is a no-op
-with no solid in the column; shift_y frame conversion).
-
-DIRECT POD/GROUND CLAMP, AND A REJECTED DETOUR THROUGH CAVERN_AURA
-(2026-09-04)
-
-clamp_pod_to_ground(pod, height_field, shift_y), terrain_pod.py: a
-second, direct backstop alongside clamp_pod_ceiling above, specifically
-for --terrain-drape. drape_to_height already places each column's own
-pod content exactly at round(height_field) by construction (verified,
-see below) -- this exists as a parameter-free safety net for the couple
-of blocks smoothing/geoid/roundness could in principle still push a hair
-above that per-column target, since those run on the flat, undraped,
-horizontally-symmetric template with no notion of height_field's actual
-per-column shape. Boundary is INCLUSIVE (pod <= height_field, only
-pod > height_field is cleared) -- the predicted ground row itself is
-where the pod's surface is SUPPOSED to land, not reserved space.
-
-That inclusive boundary is the whole lesson of this section's first,
-WRONG attempt, worth keeping on record rather than quietly rewritten
-away. First pass reused envelope.py's aura/cavern_aura instead of a
-direct clamp (the user's own suggestion: cavern_aura is already "volume
-that must stay natural/untouched" near the structure, computed from real
-geometry rather than pod's own independent profile math, so reusing it
-looked more principled than a second parallel mechanism). Implemented,
-and it measured well at first glance -- "pod excluded 12129 block(s)
-reserved as aura/cavern-aura clearance" on MountianCastle, cavern_aura's
-wider dilated reach catching far more than clamp_pod_ceiling's own 7.
-Sent for a look; the user caught it from the render alone (gaps/tears in
-the ground, worse than the cliff this was meant to fix) before this
-session's own re-derivation caught it in the math. Root cause: aura/
-cavern_aura's own cutoff (`aura[y < cutoff] = False`, see next section)
-means the buffer EXISTS at y == cutoff, i.e. its "at or above is
-reserved" convention includes the predicted-ground row itself -- correct
-for aura's actual job (mobs/worldgen must not treat the ground row as
-walkable-clear), wrong for the pod, whose own legitimate surface is
-supposed to BE that row. Subtracting it stripped real, correctly-placed
-surface material on top of whatever genuine overshoot it also caught,
-and being a wide dilated 3D shape, it did so unevenly across the pod
-rather than uniformly, reading as tears rather than a clean trim; it
-also fed a differently-shaped pod into the downstream pit-carving step
-(carve_pits' random point choice depends on the current surface's own
-np.nonzero ordering), compounding the visible damage in a way that
-wasn't part of the original diagnosis. Reverted outright -- terrain_pod.py
-no longer reads masks["aura"]/["cavern_aura"] at all. The user's own
-follow-up correction: cavern_aura, once per-column, IS conceptually nothing
-but "above height_field near the structure" -- so lean on height_field
-directly (clamp_pod_to_ground above) rather than a differently-purposed,
-differently-bounded proxy for it. Re-verified on the same asset after the
-revert: clamp_pod_to_ground removes exactly 0 (confirms drape's own
-per-column placement was already exact -- the detour was never fixing a
-real overshoot in the first place); clamp_pod_ceiling removes 4091 (not
-7 -- the true count once nothing upstream had already, wrongly, ripped
-out the surrounding material); pod cell count lands at 91842, between
-the original unfixed 96633 (has the cliff) and the buggy detour's 83797
-(has the tears), as it should. Hero render re-checked (front angle, the
-one that showed both the original cliff and, in the buggy version, the
-tears): continuous slope, neither artifact. Tests:
-test_clamp_pod_to_ground_keeps_the_predicted_ground_row_itself names the
-inclusive-boundary requirement directly so this exact mistake can't
-silently come back; _is_a_true_noop_on_flat_ground and _honors_shift_y
-round it out.
-
-Nothing from this detour was ever committed -- caught and fixed within
-the same working-tree session, not a revert of shipped history.
-
-Two further holes in the same invariant, found by chasing the user's own
-question "can the building end up buried in soil?" through the code
-rather than by looking at a render:
-
-(a) ~plinth_interior_air was silently dropped from the drape safety net
-    while the (reverted) aura/cavern_aura rework merged it into one
-    plinth_reserved_air variable -- deleting that line took interior_air
-    with it. Measured: 24 pod voxels sitting inside MountianCastle's own
-    enclosed interior_air (a courtyard/room filled with dirt). Restored as
-    its own subtract_reserved call; re-measured 0. The existing
-    NiceVillageTrain integration test did NOT catch this (its interior_air
-    doesn't fall under that fixture's drape delta), so the regression test
-    for it uses MountianCastle instead -- see
-    test_terrain_drape_never_fills_interior_air_on_a_real_hilly_castle.
-
-(b-note) The shell ceiling went through two wrong forms before the right
-    one, both caught by measurement rather than review. "Topmost authored
-    block" blocked legitimate backfill over a buried foundation stone.
-    "min(height_field, authored surface)" was worse in the other direction:
-    it forbade the collar from rising above the interpolated grade, which
-    is the collar's entire purpose (it ramps the ground UP to something the
-    builder deliberately raised above grade) -- measured as 2887 collar
-    blocks cut and 1092 columns' finished surface dropping a mean 2.5 (max
-    9) blocks. Final rule: the shells take ONLY authored_surface as their
-    ceiling; rising above the interpolated grade is allowed and intended,
-    covering someone's own declared lawn never is. `pod` keeps both of its
-    own (stricter) clamps, because pod IS the natural-grade body while the
-    shells are the reconciliation between that grade and what was built on
-    top of it -- different jobs, deliberately different ceilings.
-
-    The remaining 880 columns whose surface still sits lower than the
-    pre-fix render are not a defect, and this was checked rather than
-    argued: in all 880 the new topmost block is an AUTHORED one (818 of
-    them an authored GROUND_MARKER), and in zero of them is the new top
-    pod material. The surface is lower precisely because the pod stopped
-    piling soil onto the mountain's own grass -- uncovering the author's
-    terrain, not digging a hole.
-
-(b) clamp_pod_ceiling only ever clamped `pod`. plinth_wrap's collar and
-    the cut-talus apron are separate additive masks that never went
-    through any ceiling check at all -- and cut_talus_reference is a
-    per-column array, so unlike the collar (whose loop stops below a
-    scalar base_y) the apron can climb above ground. Measured on
-    MountianCastle: 2204 blocks added above their column's own topmost
-    authored block, 2029 of them directly on top of an authored
-    GROUND_MARKER -- i.e. dirt dumped over someone's own lawn, the exact
-    thing the user named a hard prohibition. First attempt clamped the
-    shells at "topmost authored block", which is wrong in the other
-    direction (a buried foundation stone is SUPPOSED to get soil over it,
-    and that rule blocked legitimate backfill). Correct rule, and the one
-    now implemented: nothing this file adds may sit above its column's own
-    predicted ground -- clamp_shell_to_ground(), the shell counterpart of
-    clamp_pod_to_ground. Where the interpolated height_field disagrees
-    with a GROUND_MARKER the builder placed themselves, the builder wins:
-    authored_surface() takes the topmost authored GROUND_MARKER per column
-    and the ceiling is min(height_field, that) -- height_field is only ever
-    a guess about columns nobody declared. Re-measured after: 0 blocks
-    above predicted ground, 0 on an authored GROUND_MARKER, 0 authored
-    blocks altered, water 419/419 preserved. On the three flat regression
-    fixtures the authored-surface rule is a byte-identical no-op (the flat
-    collar can't exceed base_y by construction) -- checked, not assumed.
-
-AURA/CAVERN_AURA: PER-COLUMN GROUND CUTOFF (2026-09-04, kept)
-
-One fix from the detour above survives on its own merit, unrelated to
-whatever terrain_pod.py does with the pod -- it's a correctness fix for
-aura/cavern_aura's own shape as envelope.py's worldgen clearance buffer,
-never depended on the (reverted) pod-clipping use:
-
-1. envelope.py's aura/cavern_aura (the worldgen clearance buffer around
-   the structure -- see DEPENDENCIES/compute_masks) used to stop dead at
-   one flat `base_y` (`aura[:, :base_y, :] = False`). Once
-   terrain_height_field exists (PER-COLUMN TERRAIN HEIGHT above), that
-   flat cutoff is stale by the same logic that motivated draping the pod
-   in the first place: a hillside column's real ground can sit well
-   above (or below) the flat median, so the buffer either wastefully
-   extends into what's actually still below-ground rock, or -- the
-   direction that matters here -- stops short of the real per-column
-   ground and leaves a gap of "clearance" air sitting inside what should
-   read as solid hillside. Fixed: ground_cutoff(xz_shape, base_y,
-   height_field) returns round(height_field) per column when a field
-   exists, else the old flat base_y broadcast (byte-identical fallback
-   for any structure with no GROUND_MARKERS at all). compute_masks
-   takes an optional height_field and clips aura/cavern_aura against
-   this per-column cutoff instead of the scalar. Applies to every
-   structure with GROUND_MARKERS, not just --terrain-drape callers,
-   since it's envelope.py's own mask, not terrain_pod's -- same
-   "default, not flag-gated" call as detect_base_y's own heuristics,
-   and near-a-no-op on the common flat-ground case by construction
-   (height_field ~= base_y everywhere there). NOT yet re-verified
-   render-wide across the archive beyond the 3 fixtures above -- same
-   caveat as every other change in this file that touches envelope.py's
-   defaults.
-
-(point 2 in the original version of this section proposed reusing
-cavern_aura to clip the pod too -- that's the detour above, reverted;
-this fix survived it unchanged and is unrelated to it)
-
-Separate, NOT implemented -- the user also raised whether smoothing
-itself (build_pod's per-layer gaussian_filter, plinth_wrap's per-y-layer
-one) can misrepresent real authored terrain it has no business touching,
-as opposed to cleaning up genuine artifacts (a disconnected floating
-blob, a sharp pod-boundary discontinuity). It structurally cannot
-overwrite authored solid (same backstop as above), and build_pod's own
-smoothing runs on the flat, undraped template before drape_to_height's
-per-column shift (verified by reading the call order, not assumed) --
-so it can't blur across a real per-column terrain feature the way a
-post-drape smoothing pass would. What it CAN still do: lay its own
-generic rounded/smoothed apron immediately beside real authored terrain
-without regard for that terrain's actual silhouette, reading as
-incongruous rather than "invaded" in the destructive sense. Web research
-(2026-09-04) confirms the applicable literature is edge-preserving /
-bilateral filtering (Tomasi & Manduchi 1998,
-cs.jhu.edu/~misha/ReadingSeminar/Papers/Tomasi98.pdf; DTM-specific
-anisotropic variants exist too, e.g. TERRA) -- smooth where values agree,
-preserve where they genuinely differ, rather than one uniform-radius
-gaussian everywhere. Not implemented: a real bilateral pass over
-build_pod's profile would be a materially bigger change than this
-session's other fixes, unproven need beyond one user hypothesis on one
-asset, and clamp_pod_to_ground/clamp_pod_ceiling above already answer
-the specific symptom that prompted the question. Left as a documented
-direction, not built blind.
-
-PIPELINE NOTE: house_variant_terrain's TERRAIN_POD_COMMON recipe (and
-the castle_normal batch job that uses it) currently sets --aura-radius 0
---cavern-aura-radius 0 for the ground/terrain variant -- irrelevant to
-the pod fixes above now that terrain_pod.py doesn't touch aura/
-cavern_aura at all, but still means the AURA/CAVERN_AURA per-column
-ground-cutoff fix (its own section above) is invisible in the shipped
-pipeline's own renders (nothing to cut off when both radii are 0) even
-though it's live in the code for any caller that does pass real radii.
-
-POD FLANK AT THE ANGLE OF REPOSE -- --talus-taper (2026-09-04)
-
-Why the pod reads as a wall rather than a hillside wherever the world's
-ground sits lower than its top, traced through the geometry rather than
-guessed at: the flank's steepness is entirely implied by `bulge`. Radius
-gained per layer of depth is the run per unit drop, so the angle is
-atan(1/dr). top_radius=2 with bulge=4 over a 20-deep pod widens ~0.71 per
-layer = 55 degrees -- steeper than loose rock stands anywhere in nature.
-
-This also explains, after the fact, why MountianCastle looked BETTER with
---wrap-radius 3.0 than without it, which had been the confusing result all
-session: wrap-radius made plinth_reach_profile mistake the captured
-mountain (inradius ~26) for a raised plinth and inflate the peak radius to
-29.4 -- which over that pod's depth happens to be ~1.47 per layer, i.e. 34
-degrees, a real scree slope. The good look was an accident of a
-misdiagnosis; remove the misdiagnosis and the wall reappears. Verified
-both ways (wrap 3.0: peak 29.4, footprint 192x155; wrap 0: peak 6.0 =
-top_radius+bulge exactly as designed, footprint collapses to the
-structure's own 98x61, and the render shows flat vertical sides).
-
-So the skirt's width should be a consequence of the angle and the depth,
-not a magic radius. --talus-taper takes cot(angle of repose) in exactly
-the units --cut-talus-taper already uses (1.19 = 40 degrees), and does two
-things in radius_profile: raises peak_radius to top_radius + talus *
-belly_t * (depth-1), and floors the widening band against a straight
-repose cone from the rim. Measured effect at depth 20: mean flank angle
-51 -> 43 degrees; at depth 40 the skirt sizes itself accordingly.
-
-Shape of the widening band, corrected after the user spotted a leftover
-"hole in the slope, the old slope showing through in places" on the
-render. Raising the peak alone was not enough: the rise curve was still
-the original concave `1 - (1-u)^2`, which front-loads the widening, so
-measured per layer the flank went 24 degrees at the rim and steepened to
-73 degrees just under the shoulder -- a near-vertical band low on the
-side, which is exactly what was visible. A scree slope at the angle of
-repose is by definition STRAIGHT, so with talus > 0 the rise is simply
-linear (`rise = u`). Measured after: constant 40 degrees across the whole
-flank at depth 20. This also removed the np.maximum-against-a-cone step
-entirely -- one shape instead of the max of two curves, which would have
-left a crease where they crossed. Less code, and the docstring's claim
-("a straight repose-angle cone from the rim") became literally true
-rather than approximately so.
-
-Two mistakes made and caught while building it, both by measurement:
-applying the cone over the whole profile (not just the widening band)
-held the lower half at peak width -- radius 2.0->15.0->15.0, a cylinder
-that never closes under itself instead of a teardrop; and
-pod_sanity_warnings still compared the peak against top_radius+bulge, so
-it cried phantom-plinth on every talus run -- a warning that always fires
-is worse than none, so it now takes talus into account too.
-
-Default 0, i.e. off and byte-identical to the previous shape, matching
---cut-talus-radius's own convention -- confirmed as a zero-diff no-op on
-all three flat regression fixtures. Requires --max-depth when enabled,
-because margin has to cover the wider skirt and is fixed before depth is
-known; without that the flank gets silently clipped flat at the array
-edge, which is the exact wall the flag exists to remove.
-
-Still open on this asset: --max-depth 40 is still hit (the tail is cut
-rather than tapered), and the "footprint 5.5x the envelope" warning still
-fires -- for a repose-angle skirt a wide footprint is now the correct
-outcome (a 40-degree slope over 40 blocks of depth simply IS wide), so
-that heuristic's threshold probably needs to learn about talus too;
-flagged rather than quietly retuned. cut_talus is a red herring for
-MountianCastle specifically: measured 0 solid voxels touching the
-schematic boundary, so its detector can never fire here -- the flat faces
-were the pod's own rim, not an authored cut.
-
-MINIMAL ADDITIVE DE-CLIFFING -- the one operator behind all three of our
-current talus mechanisms (theory, 2026-09-04, not yet implemented)
-
-The problem in its own terms: given the authored solid S (immutable), add
-the smallest possible P, disjoint from S, so that the finished surface has
-no slope steeper than the angle of repose -- no cut faces, no cubist
-edges, whatever terrain the piece lands in.
-
-As a height field h(x, z) = topmost solid y per column, "no slope steeper
-than theta" is exactly k-Lipschitz continuity with k = tan(theta):
-|H(p) - H(q)| <= k * d(p, q). So the question is the smallest k-Lipschitz
-majorant of h, and that has a closed form -- the inf-convolution, i.e.
-grayscale dilation by a CONIC structuring element:
-
-    H(p) = max over q of [ h(q) - k * d(p, q) ]
-
-Minimality is a one-line proof, not a hope: any k-Lipschitz G >= h obeys
-G(p) >= G(q) - k*d(p,q) >= h(q) - k*d(p,q) for every q, hence G >= H;
-and H is itself k-Lipschitz. So H is THE pointwise-smallest admissible
-surface, and since added volume is sum(H - h), it is also the minimum
-possible number of added blocks. Nothing to tune, nothing to taste.
-
-Implementation is deliberately not custom geometry. Cones are additive
-under Minkowski sum (cone_r + cone_s = cone_{r+s}), so the big cone never
-has to be built: relax with a 3x3 step to a fixpoint,
-H <- max(H, shift(H) - k * step), which is the standard sandpile/grassfire
-relaxation, ~20 lines, O(N * range). scipy's grey_dilation with a conic
-`structure` computes the same thing in one call where the SE is small
-enough. Same family as the ball-closing (rolling ball / alpha shape) this
-codebase already uses in closing(): closing removes concave notches
-smaller than r, the conic dilation removes over-steep faces. Two classic
-tools, two different defects.
-
-Why this matters architecturally: terrain_pod currently approximates this
-same principle three separate times -- radius_profile's --talus-taper
-(the pod's own flank), plinth_wrap's collar, and cut_talus_reference's
-apron -- each with its own parameters, its own frame, and its own bugs
-(this session found real ones in all three). They are all special cases of
-"make the surface k-Lipschitz, additively, minimally". Replacing them with
-the single operator is the non-hack version: one parameter (the angle),
-one proof, one code path, and it generalizes to any asset without
-per-structure tuning, which is exactly the property the archive needs.
-
-IMPLEMENTED 2026-09-04 as repose_fill() + repose_apron(), behind
---repose-angle (degrees, default 0 = off). Unit tests cover the three
-properties that matter: additive, no orthogonal step above tan(angle),
-and pointwise minimality -- the last one as a real certificate rather
-than a smoke test (every raised cell must be forced that high by some
-neighbour, else it could be lowered and the fill would not be minimal).
-
-Measured on MountianCastle, and the measurement is why the flag ships
-off. First cut treated empty columns as NO_GROUND, so the operator
-correctly built a cone all the way to the array edge: 363347 blocks.
-Seeding the surface floor with the predicted grade instead (past the
-pod's rim there is no cliff -- the world's own ground continues) brought
-that to 38728. Then the ceiling: clamping the finished H against the
-authored surface destroys the Lipschitz property, since min(H, C) is
-generally not slope-limited -- post-hoc truncation manufactures the very
-cliffs the operator removes (over-steep neighbour pairs 944 -> 746, but
-the WORST step 11 -> 28 blocks). Reformulated properly as the obstacle
-problem (ceiling enforced inside the relaxation, h <= H <= C): fill drops
-to 12795, genuinely more minimal.
-
-But the smoothing itself barely moved: over-steep pairs 944 -> 909, worst
-terrain step 11 -> 23. The reason is a real result about the problem, not
-a bug: the ceiling C is the authored surface, C ITSELF has cliffs, and
-between h and such a C no k-Lipschitz function exists -- the obstacle
-problem is locally INFEASIBLE. Where it is, the iteration follows the
-ceiling and the neighbour is left above it, which is a new step.
-
-The conclusion worth keeping: a cliff formed by the author's own surface
-is not additively removable, at all, by any method. Removing it means
-covering authored ground, which is the one prohibition here; the only
-other route is subtractive, which is forbidden outright. So the operator's
-honest scope is our own material plus uncapped terrain, and it still needs
-a do-no-harm guard (never raise a column if that creates a new over-steep
-pair) before the flag is worth turning on. That guard, not more geometry,
-is the next step.
-
-Also fixed while getting here, both real regressions --terrain-drape had
-introduced silently and neither of which anything would have caught:
-pod_torch_blocks filtered its rim against the flat pod.shape[1]-1, and
-pod_blocks' hidden_top masked array row -1. Drape makes the surface
-per-column, so on any lowered column torches stopped being placed and the
-grass mask under the building stopped applying. Both now go through one
-column_top() primitive instead of three different ideas of "the top".
-
-Honest limits, stated up front: it is 2.5D, so it cannot express
-overhangs or caves -- fine for cut faces and cliffs, which are the actual
-defect, but it must be restricted to columns outside the build's own
-protected volume (interior_air, and never above authored_surface) or it
-would fill courtyards. Those guards already exist in terrain_pod and would
-be reused rather than rewritten.
-
-terrain_adaptation: CONSIDERED AND REJECTED FOR THIS PROJECT
-(researched 2026-09-04, deliberately left at "none")
-
-Jigsaw structures carry a `terrain_adaptation` field: none / beard_thin /
-beard_box / bury / encapsulate (minecraft.wiki "Structure definition").
-beard_thin lays a platform around the base the way villages do, beard_box
-hollows a cavern the way ancient cities do, bury sinks the start piece into
-the ground, encapsulate encases the whole thing. worldgen.py has accepted
---terrain-adaptation all along but defaults to "none", and pipeline.py has
-never passed it -- so every structure this project has ever shipped tells
-the engine to do nothing, and the static pod carries 100% of the blend.
-
-That framing matters more than any further pod tuning, because it splits
-the problem along the line of what each side can actually know:
-
-  - Only the pod can complete the authored terrain that was cut out of
-    the capture: the engine has no idea what the builder's hill looked
-    like. Styling (grass/geoid/talus/pits) is ours for the same reason.
-  - Only the engine can seam the result into the terrain it actually
-    landed on, because it knows the real height at placement time. A
-    baked NBT provably cannot: the same bytes have to work on a plain and
-    on a cliffside.
-
-First read of that was too enthusiastic, and the user's own instinct
-("isn't the engine crude at this?") was the correct one -- corrected here
-rather than left standing. Follow-up research turns up three things that
-specifically disqualify it for THIS project's shape of asset:
-
-  - beard is a density-field operation ("block density added below the
-    structure, reduced just above the ground"), so it is coarse by
-    construction and fills with whatever the biome's surface rules
-    produce, not with a styled palette;
-  - it offers no fine control over where ground vs. air lands, and no way
-    to deliberately expose a structure;
-  - decisively: on large structures spanning any distance it produces
-    "abnormal terrain distortion... because the adaptation will stick to
-    the level of the starting structure".
-
-That last point is fatal for us specifically. The pod makes our NBT large
-(144x60x110 for MountianCastle), and beard keys to the bounding box at
-ONE level -- which is precisely the flat-base_y assumption this whole
-line of work exists to escape. Turning it on would re-import the disease
-from outside, with less control than we have inside.
-
-So the split is real but the conclusion inverts: the engine cannot be
-handed the seam, because the only tool it offers for it re-flattens what
-we just made per-column. The architecture stays big styled pod +
-terrain_adaptation "none", which makes the repose-angle flank not a
-polish item but the primary lever -- it governs the one thing a static
-shape genuinely controls, namely how the side reads when the world turns
-out lower than the pod's top. (`bury` may still deserve a look for
-terrain-embedded assets specifically, with the same in-game-only caveat:
-none of this can be judged by any offline render or number this project
-has.)
-
-NEW OBSERVABILITY: tools/terrain_height_render.py (2026-09-04). PNG
-counterpart to terrain_morphology.py's ASCII report -- same
-detect_base_y/terrain_height_field signal, rendered instead of printed,
-for judging the ground-height guess itself rather than reading it off a
-built structure. Two files per run, written under build/renders/ (or
---out-dir) like every other render in this project, never outside it:
-<name>_terrain_height_map.png (hillshaded elevation + contour lines +
-the structure's own footprint outline + diagonal hatching over any
-column with no GROUND_MARKERS nearby, i.e. interpolated not measured)
-and <name>_terrain_height_overlay.png (the same contours laid over a
-top-down family-colored render of the structure's own blocks, reusing
-structura_render.projections' block_color/frontmost directly rather
-than re-deriving block colors -- built specifically to answer "does the
-guessed terrain actually track the real building's footprint" by eye).
-
-Wired into pipeline.py (2026-09-04) as house_terrain_height_render(),
-called from all three finish steps so both PNGs land next to
-original_projections.png as original_terrain_height_*.png -- once per
-structure, not per variant, since the height field is a property of the
-source build. Two bugs surfaced by doing that rather than by trusting the
-tool's own one-asset run, both of which would have broken a batch over
-the archive: a structure with no GROUND_MARKERS raised SystemExit (now
---allow-skip, borrowing hero.py's existing convention rather than
-inventing one), and a structure with perfectly LEVEL ground -- the common
-case for most houses -- crashed matplotlib outright with "Contour levels
-must be increasing", since linspace(min, max, 12) over a constant field
-is 12 identical levels; is_flat() now leaves the isolines off and still
-draws the hillshade, hatching and footprint. Verified end to end with
-`pipeline.py house half_timbered_house`.
-matplotlib added as a project dependency for this (requirements-dev.txt)
--- already present transitively via pyvista, but not previously an
-explicit/direct dependency of anything in tools/; justified here over
-hand-rolling contours/hillshading in PIL, which every other renderer in
-this codebase uses instead.
-
-
-OPEN PRODUCT WORK
-
-- Plinth-wrapping (base_y past a raised platform, see GEOMETRY) is fixed
-  and re-verified against current HEAD on NiceVillageTrain (2026-09-01,
-  fresh terrain_pod run + projections render, not just a code read): pod
-  and plinth_wrap both only ever write into base_y's own solid & ~air,
-  never above it, save_structure's addition-conflict check being the
-  backstop -- but still not re-verified through a full batch regeneration
-  across the archive.
-- Archive-scale batch processing has started (2026-09-01): Water,
-  Underground, Underwater-source and Common/Generator, Castle/Normal all
-  have BATCH_JOBS coverage now (tools/pipeline.py), partial/in-progress,
-  resume-safe. None of
-  it is live-verified in an actual world yet -- the recipe parameters
-  (water's start-height=0, underground's default -20, ...) are first-pass
-  guesses pending an in-game look. Do not treat batch output as approved
-  just because it built and rendered; nothing here reaches build/data to
-  deploy until a human decides that per notes/, same as every other asset.
-- Still not started: Floating (existing recipe, but its one real sample
-  was rejected live -- see notes/.../peakfortress.md -- needs an aesthetic
-  rethink before the remaining 88 get the same treatment), Common/Nether
-  (no clear call yet), most other Village/* and Common/* subfolders.
-- Cut-edge talus (see EMBEDDED-TERRAIN ASSETS above) is designed and
-  implemented (2026-09-03, --cut-talus-radius/-taper/-smoothing in
-  terrain_pod.py); a live look at it on [Arolas]MountianCastle showed
-  the deeper issue is the whole pod being flat-base_y-referenced -- see
-  PER-COLUMN TERRAIN HEIGHT below, --terrain-drape, awaiting the user's
-  own look at the generated USDZ pack before either goes into a
-  pipeline.py recipe.
-- Native viewer and richer palette/loot authoring remain future work.
-- Done (2026-09-03): structura-core 0.1.0 and structura-render 0.2.0 are on
-  PyPI, published via GitHub Actions Trusted Publishing (OIDC, no stored
-  token) on GitHub Release -- workflow lives in each package's own repo at
-  .github/workflows/publish.yml, environment name "pypi". structura-render
-  0.2.0 added glTF/OBJ/STL export (gltf.py/obj.py/stl.py) alongside USDZ.
-- Done (2026-09-03): structura-render renders sign text and banner
-  patterns from block-entity NBT (structura_core's Structure already
-  parsed it, just wasn't reaching the renderer) -- entity_shapes.py/
-  mesh.py, see that repo's own commit for the design. Found in passing:
-  block_elements() already gives all four sign variants real block-model
-  geometry, so entity_shape()'s hand-built sign() board is dead code for
-  the base shape (only banners still route through it) -- left as-is
-  rather than switched, folded into the render completeness pass below
-  instead of fixed blind in the same change.
-- Done (2026-09-03): render completeness audit, data-driven against the
-  whole canonical/schematics-structpro archive rather than eyeballing
-  renders. Every distinct block name x whether block_elements/
-  entity_shape/resolve() finds it anything to draw -- 6 render as
-  nothing. 5 are pre-1.13 names (grass, portal, wooden_door,
-  double_stone_slab2, stone_slab2) some capture-source never translated
-  to their current-version equivalent; fixed once, centrally, in
-  voxel_state() (normalize_legacy()) rather than patched per-consumer --
-  hits 19 real structures in the archive (wooden_door alone in 10). The
-  6th, minecraft:numerical (properties block_id/block_data with values
-  like 2430, 2012 -- past vanilla's old 0-255 ID range), is a stray
-  modded block from whatever world these 3 captures came from
-  ([CamNFG]DragontoothPier, [Gayman]minecraftvanillaChurchplus,
-  [Gayman]Windmill) -- 1-2 blocks out of hundreds/thousands each, no
-  vanilla equivalent exists to map it to, left alone.
-  full_cube_blocks.json was also stale against the target jar (MC
-  1.21+): regenerated, 137 pure additions (newer blocks) plus the
-  minecraft:chain -> iron_chain rename, zero value changes for anything
-  that survived -- diffed before committing, not assumed safe.
-  opaque_blocks.json's own generator (build_opaque_blocks.py) has a
-  real bug -- it probes block_elements(name, {}) with empty properties
-  to get one canonical opacity reading per block, which silently
-  mis-resolves property-gated blockstates (barrel, dispenser, dropper,
-  all 16 glazed_terracotta colors came back 1-faced instead of 6, so
-  falsely "not opaque"). Confirmed the actual render path is unaffected
-  (real captures carry real properties, and block_elements resolves all
-  6 faces correctly given them) -- regenerating opaque_blocks.json would
-  have been a pure regression, so it wasn't; the empty-props gap in
-  build_opaque_blocks.py itself is unfixed (block_model.py has no
-  per-blockstate "default properties" table to fall back to -- needs
-  one, not a quick patch).
-
-
-DE-CLIFFING, SHIPPED -- geology/architecture split + exact talus (2026-09-04)
-
---repose-angle shipped off because the smoothing "barely moved" (over-steep
-pairs 944 -> 909). That reading was wrong about its own cause. repose_apron
-took its source surface from column_top of the raw authored solid, so a roof
-is simply the tallest face in the scene and the operator dutifully banks a
-cone against it. Reproduced on a synthetic tower with no GROUND_MARKERS in
-reach: 19892 blocks piled to within one block of the roof. The same scene
-WITH a lawn added exactly 0 -- the authored-surface lid was doing all the
-work and hiding the bug, so the mechanism looked correct precisely where it
-did nothing. The residual over-steep pairs were never the apron failing to
-smooth; they were architecture the apron should never have been reading.
-
-The fix is the geology/architecture split the whole subsystem was missing,
-now in one place (structura_core/materials.py) instead of three private sets
-in three files (envelope's GROUND_MARKERS, terrain_pod's
-NATURAL_GROUND_BLOCKS, analyze's _NATURAL_BLOCKS -- all three now live
-there, analyze's kept member-for-member so its published metric does not
-shift). Two independent tests, because neither is sufficient alone:
-
-- Names (is_terrain). Unknown blocks are NOT terrain: the block list grows
-  every release, and the asymmetry is total -- an unrecognised block read as
-  architecture means the apron declines to grow (looks like nothing
-  happened), read as geology it means soil over something the author built.
-  Cobblestone, sandstone, terracotta, obsidian and the ices are excluded as
-  masonry lookalikes despite all occurring in worldgen. Measured on
-  MountianCastle, whose castle is cobblestone: counting it as terrain put
-  the "ground surface" 41 blocks up on the battlements, one column from
-  grass at 11.
-- Geometry (terrain_and_architecture, interior_air). Names cannot finish
-  the job -- a castle of plain stone reads as a hill however carefully the
-  list is drawn -- so nothing at or above the lowest enclosed air in a
-  column counts as geology. Geology does not have rooms under it. A natural
-  cavern trips it too and costs the hill above it its terrain reading, which
-  is the harmless direction.
-
-Second bound added alongside the existing lawn lid: the apron may not reach
-the lowest architectural block in its own column, the same rule
-clamp_pod_ceiling already applies to the pod. Outside a building's footprint
-that column has no architecture and the ramp is unrestricted, so it costs
-the plinth/porch ramp nothing.
-
-repose_fill is now exact rather than a chamfer approximation. The 3x3
-sandpile relaxation's cone is an octagon: measured 10.6% anisotropy, i.e.
-in the 22.5-degree directions the finished apron was 10.6% STEEPER than the
-angle it was asked for, and visibly faceted -- the operator against cubist
-edges was generating its own. Replaced by an exact max-plus convolution via
-level sets (conic_dilate): for each integer level t, the columns at or above
-t are a seed set, distance_transform_edt gives the exact Euclidean D_t, and
-H = max over t of [t - drop(D_t)]. That is an equality, not a bound (every q
-is covered by t = height(q); no level promises more than a real source
-does), it costs one exact EDT per occupied level, and it reproduces the
-analytic profile to machine precision -- max|err| 0.0 over a 161^2 field, in
-every direction.
-
-Levels are floored, never rounded to nearest: under the obstacle loop a
-source is re-radiated each pass, so a cone value landing on x.5 re-enters
-half a block higher and climbs again. Measured on a 20-block cut cliff, that
-drift inflated the apron by 2 blocks of height 20 columns out. Every source
-that is not itself a cone value is an integer block height already, so
-flooring costs nothing.
-
-The exact form also buys the shape the straight cone could not express.
-Talus is not a cone: measured profiles are a long rectilinear upper segment
-at 33-40 degrees plus a pronounced concave basal zone that pulls the overall
-gradient to 25-30 (Statham/Church-Kirkbride talus literature, web 2026-09-04).
-talus_drop is f(d) = toe*d + (crest - toe)*L*(1 - exp(-d/L)): f(0)=0,
-f'(0)=crest, f'(inf)=toe, concave and C1 throughout. This is expressible
-ONLY in the global operator -- a fixed local step integrates to a straight
-cone and nothing else -- and iterating it is safe because a concave f with
-f(0)=0 is subadditive, hence idempotent under min-convolution, so the
-obstacle loop cannot drift into a softer cone. toe == crest or L == 0 gives
-back the straight cone exactly, so every existing recipe keeps its shape.
-
-Measured, MountianCastle (pod 124667): apron 34939 blocks before the
-classification fix, 8760 after -- a 4x cut in added blocks, all of it
-material that had been buttressing masonry. Concave talus at 37/27/L=12:
-19634, ~16% over the pod. half_timbered_house: byte-identical output, no
-apron at all -- the operator is a strict no-op where there are no cliffs,
-which is what makes it safe to switch on for every recipe.
-
-Now ON by default in pipeline.py TERRAIN_POD_COMMON at --repose-angle 37
---repose-toe-angle 27 --repose-concavity 12 (terrain/sky/cave; underwater
-still has its own dome shape). Tests are 60, with the additive-only
-end-to-end check and MountianCastle's interior-air check both parametrized
-over drape / drape+cone / drape+talus, so "never touches an authored block"
-is verified against real output on the new paths and not just argued.
-
-Whiskers, found by eye in the first render and then measured: the fill is
-exact but the block lattice is not, so where the deposit thins through one
-block along a ragged surface it left single-column spurs -- a 1x6 line of
-grass one block thick standing off the slope at x=49, plus lone cells.
-107 of 4609 apron columns, and loud out of all proportion: a one-block-wide
-spur reads as a glitch from any angle. prune_unsupported drops any apron
-column with under three occupied neighbours in the added material's own
-plan footprint. Support is read from the apron alone, not the pod beneath
-it (measured: counting the pod as support keeps all but 16 of them -- a
-whisker lying along the pod's flank is still a whisker), in plan rather
-than per Y layer (a sloped deposit's contour bands are barely a column
-wide by definition, so a per-layer test would gouge the apron everywhere it
-works), and removal-only, so the fill stays minimal. Threshold 3 separates
-the two shapes exactly: an interior cell of a one-wide line has 2
-neighbours, every cell of a two-wide band has at least 3, so the toe's own
-feathering cannot be eaten. Cost on MountianCastle: 108 blocks, 0.55% of
-the apron, and the footprint goes from 4 components (one of them a single
-cell) to 3, none under 1000.
-
-Two more found by eye in the renders, both real, both measured before
-touching anything.
-
-A stepped shelf shooting straight sideways, 27 columns wide, 5 blocks
-thick, running 46 blocks past the source box with an IDENTICAL cross
-section for 18 consecutive rows. That constancy was the tell:
---terrain-drape padded height_field with mode="edge", which extrudes the
-capture box's own edge grade straight outward across the whole margin
-(that edge row reaches 32 against base_y 17). repose_apron then took
-ground_floor from it and built a deposit on top of a grade that exists
-nowhere. ground_floor's job is to say "past the pod's rim the world's own
-ground continues, so there is no cliff here" -- a cliff-suppression
-device, not a place to stand blocks on. Padding with base_y instead says
-the same thing without inventing a ridge, and it is what every undraped
-pod has always assumed. Output went 159x60x130 -> 144x60x108, exactly the
-undraped footprint; apron 19526 -> 17074; zero trailing identical rows,
-down from 18. half_timbered_house stays byte-identical, since a flat
-lawn's height_field is base_y anyway.
-
-A flat-bottomed pod instead of a tail. Known and deferred (see the
---terrain-drape notes above: no symmetric downward headroom, "considered
-and left alone rather than risking a shift_y bug"). It is not a
-low-visual-impact loss: on MountianCastle the pod's deepest layer was
-1874 columns of flat disc where the profile itself ends at radius -23,
-i.e. closes to nothing. The profile was fine; draping pushed lowered
-columns through the array floor. Fixed the same way rise_rows already
-handles the upward case -- pad drop_rows = ceil(base_y - height_field.min())
-at the bottom and carry shift_y with it, then trim whatever stays empty
-(bounded by shift_y so the pad can never eat into plinth rows). Bottom
-layer areas go 1874, 2320, 3118, ... -> 1, 81, 323, 616, ...: the pod
-closes to a point again, which is the floating-island silhouette the
-whole shape is meant to hold in any context. Costs 7 rows of Y and 4495
-pod blocks on this asset.
-
-Three more from the next round of renders, all real, all measured.
-
-Authored air was never reserved. The enveloped NBT carries 9248 explicit
-minecraft:air cells; interior_air covers 8765 of them, and the other 483
-are the source structure's own authored air (the raw piece has 6295
-before envelope ever runs) in no mask at all. The pod overwrote 28 of
-them, and the reservation it did have only ran inside the --terrain-drape
-branch, so the plain path had no guard whatever. Now every additive pass
-subtracts interior_air | authored air, unconditionally: leaks 28 -> 0 on
-the plain path, 4 -> 0 draped. Pre-existing, not introduced by the
-de-cliffing work -- worth saying because the drape actually reduced it
-(28 -> 4) and so looked innocent.
-
-The apron built on ground the file does not contain. Its surface floor was
-max(pod top, terrain top, interpolated grade), on the reading that past
-the pod's rim the destination world's own ground continues. In the world
-that is true; in a Structure NBT it is not -- an empty column promises to
-leave the destination alone, it does not assert ground. So wherever the
-grade sat above the real material, the deposit was banked on nothing:
-14999 pod cells with air underneath and 2490 columns split into stacked
-slabs with a gap between them, up to 22 blocks of it. That is the "two
-mounds one above the other with air between" a render shows and an
-in-world screenshot never would, because the destination terrain quietly
-fills it in -- exactly the dependency the floating-island bar forbids.
-The surface is now the real one and placement is masked to columns that
-hold material; stacked-slab columns 2490 -> 0. Dropping the grade seed
-does not bring back the cone-to-the-array-edge it was added to stop,
-because the mask, not the seed, is what bounds the fill.
-
-Only authored geology radiates now. The pod is support and target, never a
-source: its outer flank is the designed drop silhouette, and letting it
-radiate is --talus-taper reshaping the pod uninvited, which is that flag's
-call to make and it is off by default.
-
-Cost of resting the apron on real material instead of on the world's
-goodwill: 17074 -> 44127 blocks on MountianCastle, pod 152412 ->
-179465. That is the honest price of self-sufficiency and it buys a body
-with no floating parts. half_timbered_house is unchanged in size and
-loses exactly 3 blocks -- the ones that had been overwriting authored air.
-
-Nothing is piled on the author's blocks any more, which was a real
-failure and not the one the existing checks were looking for: 38 authored
-blocks with open sky over them came out buried (14 stone, 10 water, 9
-grass, 4 cobblestone, a wall torch) while every one of them was still
-intact, so "0 changed or lost" kept passing. Isolated to plinth_wrap's
-collar by running with and without --wrap-radius (38 vs 0). The pod had
-the right rule all along -- clamp_pod_ceiling holds it under the LOWEST
-authored block in its column -- but the collar's only lid was the declared
-surface, which is NO_CEILING for a column of rock or liquid and only ever
-knows the topmost ground marker, so a terraced column's lower lawn was
-fair game. authored_sky() now states it once for every additive pass:
-everything above a column's topmost authored block, plus the cell directly
-over any authored block the source left exposed. 38 -> 0.
-
-grade_falloff() replaces both wrong answers for the padding ring. Edge
-replication was the stepped shelf above. Filling with base_y removed the
-shelf and put a discontinuity in its place: the drape shifts a boundary
-column by the whole grade difference and its neighbour by nothing, so the
-box outline appeared as a vertical wall in the underside -- 15 blocks on
-one face, 9 the other way where the boundary grade runs below base_y and
-the ring jumped UP to meet it. Each padding column now takes its nearest
-real reading and decays that reading's offset from base_y at the talus
-slope: continuous at the boundary by construction, signed so it works
-above and below grade, self-limiting so no plateau can form. Underside
-neighbour pairs steeper than 3 blocks: 152 -> 48 (max still 13 in those
-48; the underside has no de-cliffing pass of its own yet -- repose_apron
-is a heightfield operator on tops only. The mirror, minimal additive fill
-under a surface, is the same operator on -U and is the obvious next step).
-
-NO CRUTCHES PASS (2026-09-04). Asked whether this was a universal
-algorithm or a pile of patches, the honest answer named three heuristics
-and one structural gap. All four are now gone.
-
-The block list is out of the geometry path. The apron used to source its
-fill from "the authored geology", decided by a list of names -- unbounded
-(every release adds blocks) and defeated outright by a castle built of
-plain stone. cut_rim() replaces it with the thing the pass actually exists
-for: the capture cut. Take the ground's own XZ bounding box -- material
-that ran out before the wall never reaches it, so the box IS the wall --
-and every column on that outline still holding ground is where the slice
-went through. Measured on the solid, not the array bounds, because
-envelope.py pads the piece first (MountianCastle's enveloped array has a
-three-block air skirt, so reading the array perimeter finds no cut at
-all). How high the cut reads is capped geometrically too: ground has no
-rooms under it, so a rim column's cut ends below its lowest enclosed air,
-which is what stops a sliced roof radiating a scree cone at roof height.
-An interim version capped at base_y instead, which is exactly wrong for
-these assets -- a captured mountain's ground runs far above the building's
-grade, and cutting there threw away the tall part of the slice and left
-145 blocks of apron against a 20-block face.
-
-The whisker pruner is out. It removed apron columns with under three
-occupied neighbours -- defensible, since three is the exact separation
-between one-wide and two-wide, but still a filter bolted on after the
-fact. The real statement is that a column raised a whole block over every
-neighbour has four vertical sides and therefore breaks the very angle the
-pass enforces, so the fix is the constraint itself, applied to the lattice
-result: conic_erode(), the dual of conic_dilate, is the largest surface no
-steeper than the profile that stays under a given one. A genuine slope is
-its own erosion and is untouched. Strictly better than the pruner on every
-count -- same finished angles (39.3% vs 39.4% of neighbour pairs over
-crest), 9364 FEWER blocks, apron components 11 -> 5.
-
-The underside gap is closed, and with it --max-depth's grip on the
-silhouette. repose_keel() is the same operator mirrored: upward the answer
-is the smallest admissible surface above the material and the cost is
-sum(H - h); downward it is the largest admissible surface below it and the
-cost is sum(U - U'), so the same one-line proof gives the same minimality.
-Whether the body ends in a keel or a slab is now decided by the repose
-angle, not by whether --max-depth happened to be set deep enough for the
-piece. MountianCastle underside: worst neighbour step 13 -> 7, pairs over
-3 blocks 48 -> 25, for 5822 blocks.
-
-What is left, stated plainly: GROUND_MARKERS and NATURAL_GROUND_BLOCKS
-still exist, but only where the question really is about materials --
-which blocks a builder walks on (detect_base_y, terrain_height_field) and
-what the pod's own soil should look like (--auto-ground). No geometry
-decision consults a block name any more. The passes are 2.5D, so overhangs
-and caves are still outside what they can express.
-
-half_timbered_house is no longer byte-identical: it now takes 152 apron
-blocks for its lawn's own cut edge and 1460 of keel. That is the point --
-the operator is not a special case for mountains -- but it does mean the
-archive's shape changes everywhere, which is a look-at-it gate, not a
-number.
-
-Two more from the underside render, and the second one moved the boundary
-of what this pass is for.
-
-A 31-block vertical face survived the apron entirely. Cause: an interim
-per-column cap at the lowest authored block, copied from clamp_pod_ceiling
-on the reasoning that what is right for the pod is right here. On a
-structure whose captured ground reaches the array floor -- which is what
-"embedded terrain" means -- structure_ceiling is 0 in every such column,
-so the cap read y <= 12 across the entire piece and switched the pass off.
-It was redundant anyway: authored_sky already forbids burying, and
-subtract_reserved already forbids overwriting. Gone.
-
-What radiates is now stated once and it is not "the ground". Sourcing from
-every unroofed authored column turns the mountain itself into a 37-degree
-dome: 116202 blocks of fill against 13578 for the cut alone, and the
-author's cliffs flattened along with the defect. Sourcing only from the cut
-leaves the pod's own flank at whatever --bulge implies, about 55 degrees,
-which is a wall and is exactly what the render showed. The line is
-ownership, not material: the pod obeys the angle because we built it and a
-wall of our own soil is our defect; the capture cut obeys it because a face
-the selection sliced is not a face the author drew; authored ground away
-from the cut is the author's landscape and keeps its cliffs. Existing
-ground is still the floor for placement everywhere, source or not, so
-nothing is ever dug. Apron 29728 blocks; pod-only flank steps max 3 -> 1,
-p99 2 -> 1.
-
-ground_surface() decides what ground is with no block list at all:
-material with no enclosed air anywhere beneath it. A hillside qualifies, a
-roof or a floor over a cellar does not, however they are built. A solid
-tower does qualify -- honestly so, since geometry cannot see intent there
--- and it is harmless, because being ground is not what makes something a
-source; being on the cut is.
-
-The capture cuts six faces, and its floor is one of them. bottom_cut()
-mirrors cut_rim exactly -- cut_rim reads the ground's XZ bounding box, this
-reads the solid's own Y minimum -- and repose_keel replaces that flat slice
-with a cone descending from the cut's own rim at the angle. Three details,
-each measured rather than reasoned:
-
-- the cone hangs from each column's OWN underside, so it is continuous at
-  the cut's edge by construction (distance zero leaves the column where it
-  was). Seeding from the nearest intact column's depth instead bulges
-  beside the pod's taper and pushed the worst underside step 7 -> 14.
-- the array grows downwards to fit the cone and main() takes the new
-  shift_y back. Clamping against the array floor instead just relocates the
-  flat cut to row 0: 1517 columns of it where the free cone closes to a
-  point.
-- only where the slice IS the body's underside. A house's lawn is sliced
-  along its bottom too, but its pod already hangs below, so closing it
-  again only digs. Measured: house 0 such columns, MountianCastle 52.
-
-MountianCastle: stone left bare on the underside 714 -> 128, bottom layer
-areas 1874, 2320, 3118 -> 10, 29, 58, 81, 137, worst underside step
-unchanged at 7. Cost 28035 keel blocks and 11 rows of Y.
-
-Also settled by measurement, against expectation: making EVERY ground face
-obey the angle -- no exception for authored ground away from the cut -- is
-worse, not better. Ground column pairs dropping over 3 blocks went 192 ->
-302 and p99 3 -> 7 for 86000 extra blocks. Smoothing an authored cliff
-means filling the column at its foot, above that column's own authored
-surface, which authored_sky forbids outright; the fill is then truncated
-by the reserve mask and truncation manufactures exactly the steps it was
-removing. A cliff whose foot is the author's own ground is not additively
-removable, by this or any method.
-
-test_half_timbered_house_pod_does_not_balloon now measures the radius
-profile's own depth rather than pod.shape[1]. The guard is unchanged in
-intent -- phantom-plinth inflation shows up in the profile -- but the array
-legitimately extends below it now, which is what "the silhouette is no
-longer --max-depth's decision" means in practice.
-
-What did NOT change, deliberately: a cliff whose base is the author's own
-lawn stays. The lid still forbids burying declared ground, so an authored
-26-block grass cliff (real, at x=89..90 in MountianCastle) survives intact.
-That is the correct answer under the additive-only rule -- softening it
-means covering someone's lawn -- and it is the reason the old over-steep-
-pair metric looked flat: it was counting faces the operator is forbidden to
-touch. If that ever needs to change it is a new opt-in knob with a block
-budget, not a default.
-
-
-WHAT THE USER ASKED FOR, IN THEIR OWN TERMS (2026-09-04)
-
-Recorded because every algorithm decision below has to answer to this, and
-because paraphrasing it into engineering language has already lost it once.
-
-The goal shape is a droplet. "Лучший летающий остров - как капля которая
-будто бы жидкая и стекла и обрела такую форму." Landscape is to be thought
-of as a fluid: "ландшафт это некая жижа которая течет в реальном мире как
-геология, это просто тугие очень прочные жидкости". The job is to coat the
-whole thing as if the ground were liquid and then freeze the drop that
-flowed and hung a little. Random deformations on it are wanted, "напоминающими
-колебания поверхности как если бы каплю тряхнуло".
-
-Nothing sharp survives anywhere: "все углы отвесы обрывки куски грубые
-отрывы обрывы откосы острие лезвия шероховатости обволакивать". Explicitly:
-"никаких резких обрывов не должно быть нигде". Named failure modes from the
-renders, in the user's words: a pyramid of one-block steps in long lines
-("совершенно не выглядит как ландшафт"); areas shot through with holes
-"как будто лазером через дуршлак прострелили", trypophobic, "угловато не
-сглажено шероховато испещрено и зубчато"; and places that do not join up,
-"как будто разные алгоритмы столкнулись друг с другом а не единой формулой".
-
-One algorithm, one pass. "Должен быть какой то единый алгоритм который
-разом все это за пробег делает без дотюнинга или пост костылей." No
-crutches: "Никаких костылей нельзя!" Not per-structure tuning, not a
-bicycle, but not an elephant either: "я мастерю что то универсальное не
-велосипедное ну или хотя бы теоретически подкованное... важно чтобы оно не
-стало слоново громоздким."
-
-The author's work is untouchable. The typical piece is a build made in a
-live world and then cut out with some ground around it, so the box holds
-terrain sliced on four sides plus bottom, with a height map per column and
-whatever the author wanted sticking out of it. "Все это нужно и должно
-остаться нетронутым, да и сам ландшафт не должен никак измениться, и сверху
-над ним ничего сыпать нельзя." What may be added is the envelope around
-that lump.
-
-Placement has to work everywhere, and this is the actual requirement the
-shape exists for. Underground, inside a cave or cavity: if there is no base
-under the house there will be either a hole or an angular pocket, and the
-droplet is what makes it read as smooth instead. A floating island high up.
-A floating island hovering low, or just touching the ground with the tip of
-its underside. A piece grazing a slope, a gorge, a mountain, or another
-structure. Under water -- the dome handles the water, "но с куполом все
-просто, а вот геология этого дела самое тяжелое". The user picks materials
-per biome themselves; the shape is the hard part and the part being asked
-for.
-
-Also asked for, and why notes/schematic-properties.txt exists: work out
-what schematics are actually like, hundreds of properties, one line one
-idea, regularities AND exceptions, possibly split into types with a method
-per type. Web research encouraged. Think critically and doubt things.
-
-
-THE DROPLET -- one field instead of five passes (2026-09-04)
-
-The notes are in Russian, at the user's request, and are the primary record.
-Start at notes/key-insights.txt (115 lines): the requirement and the
-algorithm in a paragraph each, the seven invariants, the numbers, the traps
-that each cost real time, and what is undone. Then
-notes/schematic-properties.txt (614 lines): one continuous text in sixteen
-parts covering what a schematic is, what the archive contains, the
-equivalence classes, the shape and why, what to measure and where
-measurement lied, placement, scenarios, variants, beauty, ugliness,
-techniques worth taking, and the gaps. And
-notes/droplet-how-we-got-here.txt (210 lines): the path, with the dead ends
-kept on purpose.
-
-Status: implemented and measured in libs/structura-geo/src/structura_geo/
-droplet.py, NOT yet wired into pipeline.py. The five existing passes still
-ship. The path that led here, including the dead ends, is in
-notes/droplet-how-we-got-here.txt; what the archive is actually like is in
-notes/schematic-properties.txt.
-
-The shape is a convolution surface: blur an occupancy field, threshold it.
-Separate lumps merge where their blurred fields overlap, which is the
-metaball construction and literally the behaviour of meeting drops of
-water. One operation answers every complaint the renders kept producing --
-blurring rounds convex corners, fills concave notches and dissolves thin
-spikes at once, instead of one pass per defect. It is not a heightfield
-method, which matters: 233 of 235 archive pieces have vertically
-discontinuous columns and a column crosses material a median 5 times, so
-every one of the five passes was solving a 3D problem in 2.5D. And it is
-isotropic, so it cannot produce the axis-aligned artefacts that a
-box-shaped selection and a per-column rule both produce by construction.
-
-Three terms, each added because a measurement demanded it.
-
-Gravity: the occupancy is smeared downwards before the blur. Plain
-isotropic blur is a shrink-wrap and measured LEFT THE UNDERSIDE LUMPIER
-than the flat cut it started from. That one term is the difference between
-a coat of paint and a drop.
-
-Depth: blur is local and cannot supply it. However hard a 100-wide piece is
-smoothed its underside stays flat to within 2 blocks, because a teardrop
-under a plate that wide needs depth of the order of its radius -- which a
-distance transform of the footprint knows exactly. hang 0.0/0.4/0.8 gives a
-centre-to-rim drop of 2.4/8.3/14.2 blocks.
-
-Lateral spread: a house feathers to 1-2 blocks at its own edge, but a
-captured mountain is 9 thick at the rim and 25 six columns in, because the
-capture sliced it thick, and blur cannot thin what the author cut thick.
-Only running out sideways can. spread 0/0.8/1.3 gives a rim of 9/4/3 blocks
-for 50%/83%/112% of authored mass.
-
-All three are folded into ONE target that is blurred ONCE: the sag cone and
-the lateral apron are coarse shapes unioned with the authored solid before
-the single threshold, so neither the cone's straightness nor the apron's
-edge ever reaches the surface. There is no seam because there is nothing to
-seam -- which was the entire complaint about the five passes.
-
-The field is normalised against a fully solid neighbourhood, not against
-its own peak. Peak-normalisation makes the threshold mean something
-different for every piece: on a massive hill it hugged the mass and gave a
-3-block skin ending in a 36-block vertical rim with ONE column added
-outside the footprint. Against a fixed reference the added/authored ratio
-across an 18x mass difference is 40% vs 35%, where it used to be 137% vs
-9%.
-
-The lid is geometric and replaces every block-name test: nothing may sit
-above the topmost authored material that has no enclosed air beneath it.
-Geology has no rooms under it. That is decidable for blocks this file has
-never heard of, which matters because 52 of 235 pieces have no ground
-marker at all. A solid tower reads as ground too -- honestly, since
-geometry cannot see intent -- and it costs nothing, because the lid only
-ever forbids.
-
-Measured by placement, not in isolation. placement_report.py drops a
-finished body into plain, slope, cliff, gorge and cave at three heights
-with real Structure NBT semantics (a piece block overwrites, protected air
-carves, a MISSING block leaves the destination alone). Counting only the
-AUTHOR'S material left hanging over nothing, the droplet helps in every
-world at every height with no exceptions: house 2264 -> 1261 (-44%),
-castle 6220 -> 2233 (-64%), castle flat-plate fraction 0.454 -> 0.220. The
-house's plate does not move, which is the archetype difference appearing
-independently: a small build on a lawn never had a plate.
-
-Cost, stated rather than hidden: 83% of authored mass on the castle, 153%
-on a small house. A droplet is a lot of soil.
-
-Three measurement rules learned the hard way and worth keeping. Smoothness
-is the wrong objective, because a flat capture cut scores perfectly on it
-and is the ugliest surface in the archive; score cliffs and flat plates
-together. A metric that improves is not a result -- the first droplet took
-the plate fraction 0.976 -> 0.317 and was a 3-block bumpy skin with a
-36-block wall. And counting all unsupported material makes a floating
-island look like a failure, because its own underside is unsupported by
-definition.
-
-The aura and the droplet partition space exactly, and neither knows about
-the other. The aura exists so a buried piece is contemplated rather than
-entombed: underground it carves a viewing pocket around the build. It was
-deliberately kept above the presumed ground line, with only the envelope
-protecting below, and the author of that decision was unsure it was right.
-Measured on NiceVillageTrain's cave variant: aura and cavern_aura occupy
-y 15..30 with base_y 15; the droplet is 100% below base_y (12419 of 12419
-cells); the overlap is exactly ZERO.
-
-That is not luck. The aura's rule is "above the presumed ground" and the
-droplet's lid is "never above the authored ground surface" -- two rules
-derived independently, on different grounds, that meet at the same plane.
-And the droplet makes the original decision more right than it was:
-protection below the ground line was there in case the destination's
-terrain pressed into the build, and a piece that brings its own soil has
-nothing left to press against it. Underground the result is the intended
-one -- the build standing on its own mound inside a cavern.
-
-Still open: the cave rows of the placement report say nothing, because the
-cave's own rock ceiling fills the measurement window.
-
-Checked and closed: the protected air underground was suspected of reading
-as a room-shaped print of the architecture, since that is what the player
-actually looks at down there. It does not. envelope.py builds the aura with
-distance_transform_edt, an exact Euclidean rolling-ball dilation, so the
-pocket is already rounded; a field isolevel at matched volume measured
-0.358 surface-per-volume against the dilation's 0.367, which is the same
-shape. A cavern() built on the droplet field was written, measured, found
-to buy nothing, and deleted rather than shipped.
-
-
-WORKING RULES
-
-Prefer mature libraries over custom geometry. Keep reusable logic in one of the
-two packages, not tools/. Give AI compact semantic reports, not voxel dumps.
-Do not delete questionable architecture automatically. Minimize Minecraft GUI
-work through deterministic validators and renders. When code, notes and this
-file disagree, fix the stale text in the same change.
+РАБОЧИЕ ПРАВИЛА
+
+Зрелая библиотека лучше своей геометрии.
+Переиспользуемое — в библиотеки, не в tools/.
+Никаких обходных костылей: у дефекта чинится причина, а не симптом.
+Один вывод — один раз, и передавать вниз. Два прохода, независимо
+  выводящие «одну и ту же» маску, разойдутся молча.
+Улучшившаяся метрика — не результат: смотреть на толщину, профиль и
+  кромку того, что реально добавлено. И на рендер: правильное правило
+  вполне может давать уродливую картинку.
+Свип по параметру показывает, с чем он связан, а не что виновато.
+  Разделять влияния на одном входе.
+Механизм, который выглядит правильным именно там, где ничего не делает,
+  не проверен.
+Сомнительную архитектуру не удалять автоматически.
+Работу в GUI Minecraft сводить к минимуму детерминированными
+  валидаторами и рендерами.
+Когда код, notes и этот файл расходятся — чинить устаревший текст тем же
+  изменением.
+
+
+ЧТО НЕ СДЕЛАНО
+
+Архив не пересобран целиком под текущую геометрию: проверено на
+MountianCastle, FantasyMedieval, NiceVillageTrain и half_timbered_house.
+Ничего не попадает в build/data без решения человека.
+
+Не начаты: Floating (рецепт есть, но единственный живой образец
+отклонён — нужна эстетическая пересборка перед остальными 88), Common/
+Nether (нет решения), большая часть Village/* и Common/*.
+
+Оболочка провисает и слегка наклоняется по стоку, но не течёт
+по-настоящему: настоящее течение утончается там, где бежало, и копится
+там, где встало.
+
+Компактность следа предполагается везде; линейные куски (мосты, дороги,
+стены) предупреждают, а не превращаются молча в колбасу.
+
+Подводный случай не симулируется в placement_report, хотя жидкость есть у
+61.7% кусков.
+
+Авторинг текста табличек при генерации.
+
+Верхняя половина срезанных боков сглаживается плохо: внизу откос 15-23
+блока, выше середины 1-3. Причина известна — апрон капли начинается на
+половине высоты колонки, а разбег считается от толщины колонки, а не от
+перепада, который надо спустить. Ни бюджет, ни доля этого не чинят;
+править надо то, чем апрон является.
+
+Обрыв, подножие которого — собственная земля автора, аддитивно неустраним
+никаким методом: смягчить его значит накрыть его землю, что запрещено.
+Это не задача, а граница.
