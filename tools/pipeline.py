@@ -201,15 +201,18 @@ def house_variant_underwater(
     run(
         "structura_geo.terrain_pod", enveloped, pre_port,
         "--envelope-masks", envelope_masks, "--masks", pad_masks,
-        "--max-depth", max_depth, *TERRAIN_POD_COMMON,
+        "--max-depth", max_depth,
+        *(DROPLET_COMMON if USE_DROPLET else TERRAIN_POD_COMMON),
         "--outer-grass", "minecraft:sand", "--outer-grass", "minecraft:sand",
         "--outer-grass", "minecraft:sand", "--outer-grass", "minecraft:sand",
         "--outer-grass", "minecraft:sand", "--outer-grass", "minecraft:gravel",
         "--outer-grass", "minecraft:clay",
         "--outer-dirt", "minecraft:sandstone",
     )
+    sealed = DEBUG / f"{variant}_sealed.nbt"
+    run("structura_geo.seal", pre_port, sealed)
     run(
-        "structura_geo.dome_doors", pre_port, final_nbt,
+        "structura_geo.dome_doors", sealed, final_nbt,
         "--pod-masks", pad_masks, "--envelope-masks", envelope_masks,
     )
     publish_structure(variant, final_nbt)
@@ -228,7 +231,7 @@ def house_variant_cave(
     base_y_args = ("--base-y", base_y) if base_y is not None else ()
     run(
         "structura_geo.envelope", DEBUG / f"{name}_loot.nbt", enveloped,
-        "--aura-radius", 1.0, "--masks", envelope_masks,
+        "--aura-radius", 1.0, "--aura-interior-reach", 2.0, "--masks", envelope_masks,
         *base_y_args,
     )
     run(
