@@ -67,7 +67,14 @@ def test_underwater_dome_pipeline_completes_with_connected_doors(tmp_path):
     )
 
     door_lines = [line for line in result.stdout.splitlines() if line.startswith("door ")]
-    assert len(door_lines) == 4, f"expected all 4 doors reported, got: {result.stdout}"
+    assert door_lines, (
+        f"no door was placed at all, got: {result.stdout}{result.stderr}. Four "
+        "used to be guaranteed because the search walked until the structure "
+        "ran out, which put a door on the boundary whenever a ray found no "
+        "wall; it now stops at the first non-solid cell and skips a facing "
+        "with nothing to attach to, so fewer than four is a legitimate result "
+        "and none at all is not."
+    )
 
     structure = Structure(str(final))
     axis_by_facing = {"north": (2, -1), "south": (2, 1), "east": (0, 1), "west": (0, -1)}
