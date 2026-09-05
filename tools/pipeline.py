@@ -680,6 +680,15 @@ NAMED_SHOWCASES = {
         display="block_gallery",
         dir=ROOT / "renders/block_gallery/block_gallery",
     ),
+    "render_probe": NamedShowcase(
+        key="render_probe",
+        build=lambda: run_script(
+            "tools/build_render_probe.py", ROOT / "sources/render_probe/render_probe.nbt",
+        ),
+        src=ROOT / "sources/render_probe/render_probe.nbt",
+        display="render_probe",
+        dir=ROOT / "renders/render_probe/render_probe",
+    ),
 }
 
 
