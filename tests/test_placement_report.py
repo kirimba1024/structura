@@ -1,6 +1,8 @@
 import numpy as np
 
-from structura_geo.placement_report import WORLDS, make_world, place, report, score
+from structura_geo.placement_report import (
+    WORLDS, make_world, mask_metrics, place, report, score, side_cover,
+)
 
 
 def test_placement_follows_structure_nbt_semantics():
@@ -115,3 +117,65 @@ def test_the_sticker_lip_is_measured_across_the_boundary_not_along_it():
         "piece can be perfectly supported, perfectly smooth, and still read "
         "as a sticker"
     )
+
+
+def test_shape_metrics_keep_flatness_and_roughness_separate():
+    plate = np.ones((20, 6, 20), dtype=bool)
+    varied = plate.copy()
+    varied[:, 0, :] = np.indices((20, 20)).sum(axis=0) % 3 == 0
+
+    flat = mask_metrics(plate)
+    shaped = mask_metrics(varied)
+
+    assert flat["bottom_plate"] == 1.0
+    assert shaped["bottom_plate"] < flat["bottom_plate"]
+    assert set(flat) == {
+        "bottom_plate", "rim_thickness", "step_p95", "cliffs",
+        "wall_patch", "wall_height",
+    }
+
+
+def test_wall_metrics_expose_the_planes_hidden_by_height_projections():
+    wall = np.zeros((31, 31, 31), dtype=bool)
+    wall[5:26, 4:27, 15:18] = True
+    rounded = np.zeros_like(wall)
+    points = np.indices(wall.shape)
+    rounded[((points - 15) ** 2).sum(axis=0) <= 10 ** 2] = True
+
+    flat = mask_metrics(wall)
+    curved = mask_metrics(rounded)
+
+    assert flat["wall_patch"] > curved["wall_patch"]
+    assert flat["wall_height"] > curved["wall_height"]
+
+
+def test_side_cover_measures_the_upper_half_of_the_capture_cut():
+    class Source:
+        size = (4, 6, 4)
+        palette = ["minecraft:stone"]
+        present = {
+            (x, y, z): 0
+            for x in range(4) for y in range(4) for z in range(4)
+        }
+
+    solid = np.pad(np.ones((4, 4, 4), dtype=bool), ((1, 1), (0, 2), (1, 1)))
+    envelope = dict(
+        shift=np.array((1, 0, 1)), solid=solid,
+        interior_air=np.zeros_like(solid),
+    )
+    lower = np.zeros((8, 6, 8), dtype=bool)
+    for y in range(2):
+        lower[1, y, 2:6] = lower[6, y, 2:6] = True
+        lower[2:6, y, 1] = lower[2:6, y, 6] = True
+    full = lower.copy()
+    for y in range(2, 4):
+        full[1, y, 2:6] = full[6, y, 2:6] = True
+        full[2:6, y, 1] = full[2:6, y, 6] = True
+
+    low_score = side_cover(Source(), envelope, dict(shift=np.array((1, 0, 1)), pod=lower))
+    full_score = side_cover(Source(), envelope, dict(shift=np.array((1, 0, 1)), pod=full))
+
+    assert low_score["upper_side_cover"] == 0.0
+    assert full_score["upper_side_cover"] == 1.0
+    assert low_score["upper_side_reach"] == 0.0
+    assert full_score["upper_side_reach"] == 1.0

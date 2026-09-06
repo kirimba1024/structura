@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import ndimage
 
-from structura_geo.droplet import (NO_LID, droplet, droplet_for_budget,
+from structura_geo.droplet import (droplet, droplet_for_budget, flow_target,
                                    ground_lid, sag_kernel, vertical_reach)
 
 
@@ -163,6 +163,67 @@ def test_spread_thins_the_rim_that_blur_cannot():
     )
 
 
+def test_generated_clearance_cannot_cut_the_terrain_envelope():
+    from types import SimpleNamespace
+
+    from structura_geo.terrain_pod import terrain_reserved_air
+
+    shape = (5, 5, 5)
+    masks = {
+        "solid": np.zeros(shape, dtype=bool),
+        "interior_air": np.zeros(shape, dtype=bool),
+        "aura": np.zeros(shape, dtype=bool),
+        "cavern_aura": np.zeros(shape, dtype=bool),
+    }
+    masks["interior_air"][1, 1, 1] = True
+    masks["aura"][2, 2, 2] = True
+    masks["cavern_aura"][3, 3, 3] = True
+    src = SimpleNamespace(
+        present={(0, 0, 0): 0, (2, 2, 2): 0, (3, 3, 3): 0},
+        palette=["minecraft:air"],
+    )
+
+    reserved = terrain_reserved_air(src, masks)
+
+    assert reserved[0, 0, 0], "authored explicit air remains protected"
+    assert reserved[1, 1, 1], "enclosed author space remains protected"
+    assert not reserved[2, 2, 2] and not reserved[3, 3, 3], (
+        "placement clearance is generated after the author and must yield to "
+        "the generated terrain instead of carving its silhouette"
+    )
+
+
+def test_side_slope_starts_at_the_local_ground_crest():
+    solid = np.zeros((16, 18, 12), dtype=bool)
+    solid[5:11, 2:14, 3:9] = True
+    interior = np.zeros_like(solid)
+    lid = ground_lid(solid, interior)
+
+    target = flow_target(solid, hang=0.35, spread=0.8, lid=lid)
+    outside = np.flatnonzero(target[4, :, 6])
+
+    assert outside.max() >= lid[5, 6] - 2, (
+        "the apron must descend from the local ground crest immediately; "
+        "starting halfway down leaves the captured terrain as a tall cliff"
+    )
+
+
+def test_side_slope_uses_ground_lid_instead_of_a_building_roof():
+    solid = np.zeros((16, 20, 12), dtype=bool)
+    solid[5:11, 2:6, 3:9] = True
+    solid[5:11, 16, 3:9] = True
+    interior = np.zeros_like(solid)
+    interior[5:11, 6:16, 3:9] = True
+    lid = ground_lid(solid, interior)
+
+    target = flow_target(solid, hang=0.35, spread=0.8, lid=lid)
+    outside = np.flatnonzero(target[4, :, 6])
+
+    assert outside.max() <= lid[5, 6], (
+        "a roof above enclosed author space is not a terrain crest and must "
+        "not grow a soil ramp"
+    )
+
 def test_budget_turns_cost_from_an_outcome_into_a_promise():
     from structura_geo.droplet import droplet_for_budget
 
@@ -290,7 +351,10 @@ def test_droplet_depends_on_the_piece_not_on_the_padding():
         air = np.pad(reserved, pad)
         return droplet(solid, air, air, threshold=0.30)
 
-    tight, roomy = envelope_at(14), envelope_at(24)
+    room = vertical_reach(
+        ndimage.distance_transform_edt(body.any(axis=1)).max(),
+    )
+    tight, roomy = envelope_at(room), envelope_at(room + 10)
     core = roomy[10:10 + tight.shape[0], 10:10 + tight.shape[1],
                  10:10 + tight.shape[2]]
 

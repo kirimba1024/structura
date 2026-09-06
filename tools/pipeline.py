@@ -213,6 +213,7 @@ def house_variant_underwater(
     run(
         "structura_geo.dome_doors", pre_port, final_nbt,
         "--pod-masks", pad_masks, "--envelope-masks", envelope_masks,
+        "--top-hatch",
     )
     publish_structure(variant, final_nbt)
     house_deploy(variant, salt, -3, "OCEAN_FLOOR_WG", "#structura:ocean")
@@ -322,7 +323,30 @@ def review_hints(nbt: Path) -> str:
 def house_metrics(name: str, dir_: Path) -> None:
     nbt = DEBUG / f"{name}_loot.nbt"
     text = run_capture("structura_core.analyze", nbt)
-    (dir_ / "metrics.txt").write_text(f"{text.rstrip()}\n{review_hints(nbt)}\n")
+    geometry = []
+    for suffix, label, pod_suffix in (
+        ("", "terrain", "pod"), ("_sky", "sky", "pod"),
+        ("_underwater", "underwater", "pad"), ("_cave", "cave", "pod"),
+    ):
+        variant = f"{name}{suffix}"
+        masks = DEBUG / f"{variant}_{pod_suffix}.npz"
+        envelope = DEBUG / f"{variant}_envelope.npz"
+        if not masks.exists() or not envelope.exists():
+            continue
+        args = [
+            masks, "--source", nbt, "--envelope-masks", envelope, "--geometry-only",
+        ]
+        if label == "underwater":
+            args += [
+                "--before", DEBUG / f"{variant}_pre_port.nbt",
+                "--final", DEBUG / f"{variant}_final.nbt",
+            ]
+        line = run_capture("structura_geo.placement_report", *args).strip()
+        geometry.append(f"geo {label:10s}: {line.removeprefix('geometry ')}")
+    report = f"{text.rstrip()}\n{review_hints(nbt)}"
+    if geometry:
+        report += "\n" + "\n".join(geometry)
+    (dir_ / "metrics.txt").write_text(report + "\n")
 
 
 def _ground_y(masks_path: Path):

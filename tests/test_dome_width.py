@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from structura_core import AIR_NAMES, Structure
+from structura_core import Structure
+from structura_geo.terrain_pod import dome_footing, unsupported_dome_columns
 
 ROOT = Path(__file__).resolve().parent.parent
 MARGIN = 0.0
@@ -19,6 +20,33 @@ ASSETS = (
 )
 
 
+def test_dome_footing_closes_a_vertical_gap_to_real_ground():
+    glass = np.zeros((7, 8, 7), dtype=bool)
+    body = np.zeros_like(glass)
+    glass[5, 4:7, 3] = True
+    body[5, 1, 3] = True
+
+    assert unsupported_dome_columns(glass, body, 4) == [(5, 3, 4)]
+    footing = dome_footing(glass, body, np.zeros_like(body), 4)
+    assert not unsupported_dome_columns(glass, body | footing, 4)
+
+
+def test_dome_footing_is_measured_after_overlapping_glass_is_removed():
+    glass = np.zeros((9, 8, 7), dtype=bool)
+    glass[5, 2, 3] = True
+    glass[5, 4, 3] = True
+    body = np.zeros_like(glass)
+    body[5, 1:3, 3] = True
+
+    assert not unsupported_dome_columns(glass, body, 5)
+    final_glass = glass & ~body
+    assert unsupported_dome_columns(final_glass, body, 5) == [(5, 3, 4)]
+
+    footing = dome_footing(final_glass, body, np.zeros_like(body), 5)
+
+    assert not unsupported_dome_columns(final_glass, body | footing, 5)
+
+
 def _dome(tmp_path, src):
     dst = tmp_path / "out.nbt"
     masks = tmp_path / "masks.npz"
@@ -26,7 +54,8 @@ def _dome(tmp_path, src):
         [
             sys.executable, "-m", "structura_geo.envelope", str(src), str(dst),
             "--aura-radius", "0", "--cavern-aura-radius", "0",
-            "--glass-dome", "--glass-layers", "1", "--masks", str(masks),
+            "--glass-dome", "--glass-layers", "1", "--dome-margin", "0",
+            "--masks", str(masks),
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
@@ -86,11 +115,13 @@ def test_dome_never_hangs_in_the_water(tmp_path, asset):
         pytest.skip("canonical asset not checked out")
     enveloped = tmp_path / "enveloped.nbt"
     envelope_masks = tmp_path / "envelope.npz"
+    base_y = ["--base-y", "-1"] if asset == ASSETS[2] else []
     subprocess.run(
         [
             sys.executable, "-m", "structura_geo.envelope", str(asset), str(enveloped),
             "--aura-radius", "0", "--cavern-aura-radius", "0",
             "--glass-dome", "--glass-layers", "1", "--masks", str(envelope_masks),
+            *base_y,
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
@@ -106,21 +137,16 @@ def test_dome_never_hangs_in_the_water(tmp_path, asset):
         ],
         check=True, cwd=ROOT, capture_output=True, text=True,
     )
-    structure = Structure(str(final))
-    glass = np.zeros(structure.size, dtype=bool)
-    solid = np.zeros(structure.size, dtype=bool)
-    for pos, index in structure.present.items():
-        name = structure.palette[index]
-        if name in AIR_NAMES:
-            continue
-        solid[pos] = True
-        if "glass" in name:
-            glass[pos] = True
-    hanging = []
-    for x, z in np.argwhere(glass.any(axis=1)):
-        lowest = np.nonzero(glass[x, :, z])[0].min()
-        if lowest > 0 and not solid[x, :lowest, z].any():
-            hanging.append((int(x), int(z), int(lowest)))
+    pod = np.load(tmp_path / "pod.npz")
+    envelope = np.load(envelope_masks)
+    body = pod["pod"].copy()
+    shift = tuple(int(v) for v in pod["shift"])
+    source = envelope["solid"]
+    slices = tuple(slice(delta, delta + length) for delta, length in zip(shift, source.shape))
+    body[slices] |= source
+    hanging = unsupported_dome_columns(
+        pod["glass_dome"], body, int(pod["base_y"]),
+    )
     assert not hanging, (
         f"{len(hanging)} column(s) of dome glass have nothing under them, e.g. "
         f"{hanging[:5]}. A dome standing in open water reads as a lid propped "
