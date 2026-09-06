@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -656,38 +657,43 @@ class NamedHouse:
 
 
 @dataclass
-class NamedShowcase:
-    key: str
-    build: callable
-    src: Path
+class CombinedRenderShowcase:
     display: str
     dir: Path
 
     def run(self) -> None:
         prepare_build(BUILD)
-        self.build()
-        house_loot(self.src, self.key)
-        house_finish_showcase(self.key, self.display, self.dir)
+        block_source = ROOT / "sources/block_gallery/block_gallery.nbt"
+        probe_source = ROOT / "sources/render_probe/render_probe.nbt"
+        run_script("tools/build_block_gallery.py", block_source)
+        self.dir.mkdir(parents=True, exist_ok=True)
+        run("structura_render.projections", block_source, self.dir / "original_projections.png")
+
+        with tempfile.TemporaryDirectory(prefix="showcase-pages-", dir=DEBUG) as raw:
+            page_dir = Path(raw)
+            run_script("tools/build_render_probe.py", probe_source, "--pages", page_dir)
+            variants = []
+            blocks_usdz = page_dir / "00_blocks.usdz"
+            _run_usdz(block_source, blocks_usdz, None)
+            variants.append(("Blocks", blocks_usdz))
+            for page in sorted(page_dir.glob("*.nbt")):
+                output = page.with_suffix(".usdz")
+                _run_usdz(page, output, None)
+                label = "".join(
+                    part.title() for part in page.stem.split("_", 1)[-1].split("_")
+                )
+                variants.append((label, output))
+            run(
+                "structura_render.usdz_variants", self.dir / f"{self.display}.usdz",
+                *(f"{label}={path}" for label, path in variants),
+                "--set-name", "Page", "--default", "Blocks",
+            )
 
 
 NAMED_SHOWCASES = {
-    "block_gallery": NamedShowcase(
-        key="block_gallery",
-        build=lambda: run_script(
-            "tools/build_block_gallery.py", ROOT / "sources/block_gallery/block_gallery.nbt",
-        ),
-        src=ROOT / "sources/block_gallery/block_gallery.nbt",
+    "block_gallery": CombinedRenderShowcase(
         display="block_gallery",
         dir=ROOT / "renders/block_gallery/block_gallery",
-    ),
-    "render_probe": NamedShowcase(
-        key="render_probe",
-        build=lambda: run_script(
-            "tools/build_render_probe.py", ROOT / "sources/render_probe/render_probe.nbt",
-        ),
-        src=ROOT / "sources/render_probe/render_probe.nbt",
-        display="render_probe",
-        dir=ROOT / "renders/render_probe/render_probe",
     ),
 }
 

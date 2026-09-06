@@ -50,7 +50,7 @@ def classify(name, state, model_entries):
         if name == "minecraft:bell":
             return "JSON + составная", texture, "JSON-крепление и entity-текстура колокола"
         if name == "minecraft:decorated_pot":
-            return shape, texture, "корпус/горло; без NBT-рисунков черепков"
+            return shape, texture, "корпус/горло и четыре NBT-рисунка черепков"
         if name == "minecraft:conduit":
             return shape, texture, "ядро; без активной анимации клетки/ветра"
         if "copper_golem_statue" in base:
