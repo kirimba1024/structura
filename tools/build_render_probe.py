@@ -199,8 +199,8 @@ def build_features(builder):
     heads = ("skeleton", "wither_skeleton", "zombie", "creeper", "piglin", "player")
     for column, head in enumerate(heads):
         x = 2 + column * 2
-        builder.put((x, 1, 16), f"minecraft:{head}_head" if head != "skeleton"
-                    else "minecraft:skeleton_skull", {"rotation": 0})
+        suffix = 'skull' if head in {'skeleton', 'wither_skeleton'} else 'head'
+        builder.put((x, 1, 16), f"minecraft:{head}_{suffix}", {"rotation": 0})
 
     furniture = [
         ("minecraft:chest", {"facing": "south"}),

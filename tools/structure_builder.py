@@ -8,9 +8,9 @@ from amulet_nbt import (
     DoubleTag,
     IntTag,
     ListTag,
-    NamedTag,
     StringTag,
 )
+from structura_core.nbt import write_root
 
 
 class StructureBuilder:
@@ -72,8 +72,7 @@ class StructureBuilder:
             "blocks": blocks,
             "entities": ListTag(self.entities),
         })
-        path.parent.mkdir(parents=True, exist_ok=True)
-        NamedTag(root, "").save_to(str(path), compressed=True)
+        write_root(root, path)
 
 
 def message(lines, colour="black", glowing=False):
