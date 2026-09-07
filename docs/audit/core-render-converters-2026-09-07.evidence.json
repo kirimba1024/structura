@@ -1,0 +1,193 @@
+{
+  "versions": {
+    "core": "0.3.0",
+    "render": "0.4.0"
+  },
+  "commits": {
+    "core": "dfd85b70e2bdb618c72a6d32e8fdf05299f55e68",
+    "render": "8be7859ddf260e7de5ea276667b1a1dd89e0d08c"
+  },
+  "tests": {
+    "source_suite_passed": 266,
+    "source_third_party_warnings": 14,
+    "base_wheel_passed": 118,
+    "headless_wheel_passed": 132,
+    "headless_pyvista_tests_excluded": 2,
+    "ruff": "passed",
+    "twine": "passed",
+    "pip_check": "passed",
+    "published_core_smoke": "passed",
+    "published_render_smoke": "passed",
+    "published_console_scripts": "passed",
+    "published_pip_check": "passed"
+  },
+  "litematic_interoperability": {
+    "reference": "litemapy 0.11.0b0",
+    "reference_fixture": "tests/fixtures/signed-regions.litematic",
+    "decoded_cells": 107,
+    "independently_read_exported_cells": 105,
+    "entity_position": [
+      2.5,
+      1.75,
+      3.5
+    ],
+    "tile_entity_position": [
+      1,
+      1,
+      1
+    ]
+  },
+  "headless_exports_verified": [
+    "glb",
+    "gltf",
+    "obj",
+    "stl",
+    "usdz"
+  ],
+  "image_files": [
+    "/tmp/structura-formats-20260907/perspective.png",
+    "/tmp/structura-formats-20260907/orthographic.png",
+    "/tmp/structura-formats-20260907/above.png",
+    "/tmp/structura-formats-20260907/projections.png"
+  ],
+  "headless_packages_absent": [
+    "pyvista",
+    "vtkmodules",
+    "amulet",
+    "litemapy"
+  ],
+  "recovery": {
+    "commit": "b956117",
+    "directory": "docs/recovered-geo",
+    "bytes": 39012
+  },
+  "artifacts": {
+    "/tmp/structura-formats-20260907/dist-core/structura_core-0.3.0.tar.gz": {
+      "bytes": 51220,
+      "sha256": "4935aa8e98e753f764189c515b76460b6dbc703e258b234a6259ee1d89208e89"
+    },
+    "/tmp/structura-formats-20260907/dist-core/structura_core-0.3.0-py3-none-any.whl": {
+      "bytes": 44973,
+      "sha256": "d20244b515f9be9d03fafc65edc689df750bedf9eba4d080ad834174d6ebffd5"
+    },
+    "/tmp/structura-formats-20260907/dist-render/structura_render-0.4.0-py3-none-any.whl": {
+      "bytes": 211605,
+      "sha256": "8be9366dc27433d0011516a671b7ce4346b6968a95e04402bd0c96a9fb282aab"
+    },
+    "/tmp/structura-formats-20260907/dist-render/structura_render-0.4.0.tar.gz": {
+      "bytes": 221067,
+      "sha256": "5667d46d91acbf07df8ae9c04f340b1b38dec01a42ffce662c3a6f6c6ad8ea09"
+    }
+  },
+  "publication": {
+    "core_verify_run": 34107852859,
+    "status": "published",
+    "core_publish_run": 34108100063,
+    "core_status": "published",
+    "core_pypi": "https://pypi.org/project/structura-core/0.3.0/",
+    "render_verify_run": 34108409163,
+    "render_initial_failure": "Four dependency installation jobs ran before PyPI simple index included core 0.3.0; failed jobs rerun after index propagation.",
+    "render_verify_status": "success",
+    "render_verify_attempt": 2,
+    "render_publish_run": 34109189053,
+    "render_status": "published",
+    "render_pypi": "https://pypi.org/project/structura-render/0.4.0/",
+    "pypi": {
+      "structura-core": {
+        "version": "0.3.0",
+        "files": [
+          {
+            "filename": "structura_core-0.3.0-py3-none-any.whl",
+            "size": 44973,
+            "digests": {
+              "blake2b_256": "741b3c22d04c2ead9c629e57a4269eb6a197fe1ac5056c48b29ea0fe893b2f9a",
+              "md5": "d3f1a8df4d81bdf4e88ab98487e7c6e3",
+              "sha256": "ff23798774b7c1b6d24453018fbb8ddb5ca3ab02bcfaae4810af596bf883f8f2"
+            },
+            "upload_time_iso_8601": "2026-09-07T09:51:11.820887Z"
+          },
+          {
+            "filename": "structura_core-0.3.0.tar.gz",
+            "size": 51170,
+            "digests": {
+              "blake2b_256": "939de2ee17529f1e37f3a1efa5743b867aaeb056a84109e08bd713851fbab144",
+              "md5": "668dc0da3475fce1ebc38a81abc5639c",
+              "sha256": "847a11d8496ba914c48937775292b7b5fd9ee1a1c57649d24a1ff181b8ec0e65"
+            },
+            "upload_time_iso_8601": "2026-09-07T09:51:13.004466Z"
+          }
+        ]
+      },
+      "structura-render": {
+        "version": "0.4.0",
+        "files": [
+          {
+            "filename": "structura_render-0.4.0-py3-none-any.whl",
+            "size": 211606,
+            "digests": {
+              "blake2b_256": "2b58acb0c4a3411fa3ca698a055e77cc21cb8a83dceaa86d35b0e52593cfd5f3",
+              "md5": "5c256cb62f2dec819f0c95a4469cb41d",
+              "sha256": "c8c6dcb9bec333568aed430d3608ee5d2b4237fffb8a4135e0780f596df540e3"
+            },
+            "upload_time_iso_8601": "2026-09-07T10:04:11.142310Z"
+          },
+          {
+            "filename": "structura_render-0.4.0.tar.gz",
+            "size": 221028,
+            "digests": {
+              "blake2b_256": "4de662773673221c0e4fb86f78146a51829c58597f702752d0f5eacb8412003c",
+              "md5": "0ad0cdde198f4dd9df470d0da27237fe",
+              "sha256": "b223c3174a7f36df93d8f2052e68cf863c77a2e1dbf3d100b23504177fa75979"
+            },
+            "upload_time_iso_8601": "2026-09-07T10:04:12.667747Z"
+          }
+        ]
+      }
+    },
+    "core_verify_status": "success",
+    "core_publish_status": "success",
+    "render_publish_status": "success",
+    "core_release": "https://github.com/kirimba1024/structura-core/releases/tag/v0.3.0",
+    "render_release": "https://github.com/kirimba1024/structura-render/releases/tag/v0.4.0"
+  },
+  "published_consumer": {
+    "versions": {
+      "core": "0.3.0",
+      "render": "0.4.0"
+    },
+    "imports": [
+      "/private/tmp/structura-formats-20260907/pypi-consumer/lib/python3.9/site-packages/structura_core/__init__.py",
+      "/private/tmp/structura-formats-20260907/pypi-consumer/lib/python3.9/site-packages/structura_render/__init__.py"
+    ],
+    "exports": {
+      "glb": {
+        "bytes": 7100,
+        "faces": 34
+      },
+      "gltf": {
+        "bytes": 4272,
+        "faces": 34
+      },
+      "obj": {
+        "bytes": 5030,
+        "faces": 34
+      },
+      "stl": {
+        "bytes": 1784,
+        "faces": 34
+      },
+      "usdz": {
+        "bytes": 11316,
+        "faces": 17
+      }
+    },
+    "absent_packages": [
+      "pyvista",
+      "vtkmodules",
+      "amulet",
+      "litemapy"
+    ],
+    "projection": "passed",
+    "convert": "passed"
+  }
+}
