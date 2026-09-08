@@ -1,0 +1,387 @@
+{
+  "date": "2026-09-07",
+  "scope": "stage 1 of core/render audit",
+  "fixed_findings": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B06",
+    "B07",
+    "B08",
+    "B10"
+  ],
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS"
+  },
+  "pytest": {
+    "passed": 163,
+    "warnings": 14,
+    "seconds": 10.48,
+    "command": ".venv/bin/python -m pytest -q -p no:cacheprovider libs/structura-core/tests libs/structura-render/tests"
+  },
+  "ruff": {
+    "exit": 0,
+    "output": "All checks passed!"
+  },
+  "diff_check": {
+    "core_exit": 0,
+    "render_exit": 0
+  },
+  "build": {
+    "structura-core": {
+      "build_exit": 0,
+      "tail": [
+        "* Building sdist...",
+        "* Building wheel from sdist",
+        "* Getting build dependencies for wheel...",
+        "* Building wheel..."
+      ]
+    },
+    "structura-render": {
+      "build_exit": 0,
+      "tail": [
+        "* Building sdist...",
+        "* Building wheel from sdist",
+        "* Getting build dependencies for wheel...",
+        "* Building wheel..."
+      ]
+    },
+    "structura_core-0.2.2-py3-none-any.whl": {
+      "version": "0.2.2",
+      "license": null,
+      "typed": false,
+      "data_files": [],
+      "requires": [
+        "amulet-nbt<3,>=2.1",
+        "numpy<3,>=1.26",
+        "scipy<2,>=1.13",
+        "amulet-core<2,>=1.9; extra == \"legacy\""
+      ]
+    },
+    "structura_render-0.3.2-py3-none-any.whl": {
+      "version": "0.3.2",
+      "license": null,
+      "typed": false,
+      "data_files": [
+        "structura_render/data/entity_models_26_2.json",
+        "structura_render/data/full_cube_blocks.json",
+        "structura_render/data/opaque_blocks.json"
+      ],
+      "requires": [
+        "structura-core<0.3,>=0.2.2",
+        "numpy<3,>=1.26",
+        "Pillow<12,>=11",
+        "pyvista<0.47,>=0.46; extra == \"hero\"",
+        "pyvista<0.47,>=0.46; extra == \"usdz\"",
+        "usd-core<27,>=26; extra == \"usdz\"",
+        "pyvista<0.47,>=0.46; extra == \"gltf\"",
+        "trimesh<5,>=4.5; extra == \"gltf\"",
+        "networkx<4,>=3.2; extra == \"gltf\"",
+        "pyvista<0.47,>=0.46; extra == \"obj\"",
+        "trimesh<5,>=4.5; extra == \"obj\"",
+        "networkx<4,>=3.2; extra == \"obj\"",
+        "pyvista<0.47,>=0.46; extra == \"stl\"",
+        "trimesh<5,>=4.5; extra == \"stl\"",
+        "networkx<4,>=3.2; extra == \"stl\"",
+        "structura-core[legacy]<0.3,>=0.2.2; extra == \"legacy\""
+      ]
+    },
+    "twine": {
+      "exit": 0,
+      "output": "Checking \n/tmp/structura-stage1-20260907/dist/structura_render-0.3.2-py3-none-any.whl: PASSED\nChecking \n/tmp/structura-stage1-20260907/dist/structura_core-0.2.2-py3-none-any.whl: PASSED\nChecking /tmp/structura-stage1-20260907/dist/structura_core-0.2.2.tar.gz: PASSED\nChecking /tmp/structura-stage1-20260907/dist/structura_render-0.3.2.tar.gz: PASSED\n<LOCAL>/Projects/dev/mc/structura/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\n"
+    }
+  },
+  "wheel_smoke": {
+    "method": "pip --no-deps --no-index --target; outside repository; blocked optional imports; existing environment dependencies",
+    "cases": [
+      {
+        "module": "structura_render.hero",
+        "args": [
+          "--help"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "usage: structura_render.hero [-h] [--color-mode {family,block}]\n                             [--window WINDOW] [--azimuth AZIMUTH]\n                             [--elevation ELEVATION] [--zoom ZOOM]\n                             [--no-textures] [--allow-skip]\n                             src output\n\npositional arguments:\n  src\n  output\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --color-mode {family,block}\n  --window WINDOW\n  --azimuth AZIMUTH\n  --elevation ELEVATION\n  --zoom ZOOM\n  --no-textures\n  --allow-skip          return successfully without a PNG when no plotting\n                        backend is available",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.usdz",
+        "args": [
+          "--help"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "usage: structura_render.usdz [-h] [--allow-flat-fallback] src output\n\npositional arguments:\n  src\n  output\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --allow-flat-fallback\n                        use coloured cubes when Minecraft assets are\n                        unavailable",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.gltf",
+        "args": [
+          "--help"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "usage: structura_render.gltf [-h] [--allow-flat-fallback] src output\n\npositional arguments:\n  src\n  output\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --allow-flat-fallback\n                        use coloured cubes when Minecraft assets are\n                        unavailable",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.obj",
+        "args": [
+          "--help"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "usage: structura_render.obj [-h] [--allow-flat-fallback] src output\n\npositional arguments:\n  src\n  output\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --allow-flat-fallback\n                        use coloured cubes when Minecraft assets are\n                        unavailable",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.stl",
+        "args": [
+          "--help"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "usage: structura_render.stl [-h] [--allow-flat-fallback] src output\n\npositional arguments:\n  src\n  output\n\noptional arguments:\n  -h, --help            show this help message and exit\n  --allow-flat-fallback\n                        use coloured cubes when Minecraft assets are\n                        unavailable",
+        "stderr": ""
+      },
+      {
+        "module": "structura_core.export_schematic",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/scene.schem"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "/tmp/structura-stage1-20260907/outside-repository/scene.schem size=(2, 2, 2) blocks=3 entities=0",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.projections",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/projections.png"
+        ],
+        "blocked": [
+          "pyvista",
+          "vtk",
+          "vtkmodules",
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "/tmp/structura-stage1-20260907/outside-repository/projections.png",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.hero",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/hero.png",
+          "--window",
+          "64",
+          "--allow-skip"
+        ],
+        "blocked": [
+          "trimesh",
+          "pxr",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "hero render skipped: no supported plotting backend",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.usdz",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/scene.usdz"
+        ],
+        "blocked": [
+          "trimesh",
+          "amulet",
+          "networkx"
+        ],
+        "exit": 0,
+        "stdout": "/tmp/structura-stage1-20260907/outside-repository/scene.usdz points=68 source_entities=0",
+        "stderr": "ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()\n Function: Arch_ValidateAssumptions\n     File: <LOCAL>/work/OpenUSD/OpenUSD/pxr/base/arch/assumptions.cpp\n     Line: 140"
+      },
+      {
+        "module": "structura_render.gltf",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/scene.glb"
+        ],
+        "blocked": [
+          "pxr",
+          "amulet"
+        ],
+        "exit": 0,
+        "stdout": "/private/tmp/structura-stage1-20260907/outside-repository/scene.glb parts=3",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.obj",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/scene.obj"
+        ],
+        "blocked": [
+          "pxr",
+          "amulet"
+        ],
+        "exit": 0,
+        "stdout": "/private/tmp/structura-stage1-20260907/outside-repository/scene.obj parts=3",
+        "stderr": ""
+      },
+      {
+        "module": "structura_render.stl",
+        "args": [
+          "/tmp/structura-stage1-20260907/scene.nbt",
+          "/tmp/structura-stage1-20260907/outside-repository/scene.stl"
+        ],
+        "blocked": [
+          "pxr",
+          "amulet"
+        ],
+        "exit": 0,
+        "stdout": "/private/tmp/structura-stage1-20260907/outside-repository/scene.stl triangles=34",
+        "stderr": ""
+      }
+    ]
+  },
+  "cli": {
+    "projections.png": {
+      "exit": 0,
+      "exists": true,
+      "bytes": 2648,
+      "stdout": "/tmp/structura-stage1-20260907/exports/projections.png",
+      "stderr_tail": []
+    },
+    "hero.png": {
+      "exit": 1,
+      "exists": false,
+      "bytes": 0,
+      "stdout": "",
+      "stderr_tail": [
+        "Matplotlib is building the font cache; this may take a moment.",
+        "hero render skipped: no supported plotting backend"
+      ]
+    },
+    "scene.gltf": {
+      "exit": 0,
+      "exists": true,
+      "bytes": 4119,
+      "stdout": "/private/tmp/structura-stage1-20260907/exports/scene.gltf parts=3",
+      "stderr_tail": []
+    },
+    "scene.glb": {
+      "exit": 0,
+      "exists": true,
+      "bytes": 6992,
+      "stdout": "/private/tmp/structura-stage1-20260907/exports/scene.glb parts=3",
+      "stderr_tail": []
+    },
+    "scene.obj": {
+      "exit": 0,
+      "exists": true,
+      "bytes": 5030,
+      "stdout": "/private/tmp/structura-stage1-20260907/exports/scene.obj parts=3",
+      "stderr_tail": []
+    },
+    "scene.stl": {
+      "exit": 0,
+      "exists": true,
+      "bytes": 1784,
+      "stdout": "/private/tmp/structura-stage1-20260907/exports/scene.stl triangles=34",
+      "stderr_tail": []
+    },
+    "scene.usdz": {
+      "exit": 0,
+      "exists": true,
+      "bytes": 11202,
+      "stdout": "/tmp/structura-stage1-20260907/exports/scene.usdz points=68 source_entities=0",
+      "stderr_tail": [
+        "     File: <LOCAL>/work/OpenUSD/OpenUSD/pxr/base/arch/assumptions.cpp",
+        "     Line: 140"
+      ]
+    }
+  },
+  "independent_reader": {
+    "reader": "amulet-core",
+    "block": "minecraft:chest",
+    "block_entity": "{'Items': ListTag([CompoundTag({'Slot': ByteTag(0), 'id': StringTag(\"minecraft:apple\"), 'count': IntTag(2)})], 10), 'Lock': StringTag(\"\"), 'CustomName': StringTag(\"{\\\"text\\\":\\\"Chest\\\"}\")}"
+  },
+  "stl_cube_roundtrip": {
+    "textured_and_flat": true,
+    "triangles": 12,
+    "watertight": true,
+    "winding_consistent": true,
+    "volume": 1.0
+  },
+  "artifacts": {
+    "structura_core-0.2.2-py3-none-any.whl": "6d5002b4363e264f569ad48955935573507efbf06ca9b5c5a12495d754275d5f",
+    "structura_core-0.2.2.tar.gz": "b1ad413d492b86ab638aef402c3cc53bb6a488f88ce329e5d65e9167922ab868",
+    "structura_render-0.3.2-py3-none-any.whl": "c44b8fb3c91779f848aac752607f07b5b6f418b20c0c02559090f17256e441ee",
+    "structura_render-0.3.2.tar.gz": "3ba3cf6cfb72179b18d8fcbbde94d64c8d10540f590184859486677ecb16c8fa"
+  },
+  "limits": [
+    "Hero PNG not visually tested: no supported plotting backend; allow-skip branch checked.",
+    "Wheel checks reuse installed dependencies and block unnecessary imports; not a clean dependency installation matrix.",
+    "No WorldEdit or Minecraft runtime validation; entities checked in serialized Sponge v2 payload.",
+    "No Quick Look or other external-viewer visual comparison.",
+    "Remaining roadmap: B05/B11/B12, AssetContext, independent scene API, HD atlases, bounded memory, release matrix."
+  ]
+}

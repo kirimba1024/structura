@@ -7,3 +7,6 @@
 [submodule "libs/structura-geo"]
 	path = libs/structura-geo
 	url = https://github.com/kirimba1024/structura-geo.git
+[submodule "libs/structura-edit"]
+	path = libs/structura-edit
+	url = https://github.com/kirimba1024/structura-edit.git

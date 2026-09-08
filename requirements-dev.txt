@@ -1,5 +1,5 @@
 -e ./libs/structura-core[legacy]
+-e ./libs/structura-geo[legacy]
 -e ./libs/structura-render[hero,usdz,gltf,obj,stl]
--e ./libs/structura-geo
 pytest>=8,<9
 matplotlib>=3.9,<4

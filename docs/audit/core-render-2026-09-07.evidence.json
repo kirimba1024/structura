@@ -1,0 +1,370 @@
+{
+  "date": "2026-09-07",
+  "scope": "Current local working trees including pre-existing modifications; no implementation edits",
+  "baseline": {
+    "python": "3.9.6",
+    "pytest": "109 passed in 2.72s",
+    "ruff": "All checks passed"
+  },
+  "limitations": [
+    "Builds used existing installed build dependencies with --no-isolation",
+    "No clean-install operating-system/Python matrix was executed",
+    "Hero PNG unavailable: no supported plotting backend",
+    "No visual game-parity or WorldEdit runtime verification",
+    "Conversion trim reproduction used a controlled Amulet adapter"
+  ],
+  "results": {
+    "results.json": {
+      "roundtrip": {
+        "source_keys": [
+          "DataVersion",
+          "author",
+          "blocks",
+          "entities",
+          "palettes",
+          "size"
+        ],
+        "output_keys": [
+          "DataVersion",
+          "blocks",
+          "entities",
+          "palette",
+          "size"
+        ],
+        "palettes_preserved": false,
+        "author_preserved": false
+      },
+      "fractional_position": {
+        "requested": [
+          0.9,
+          0,
+          0
+        ],
+        "actual_blocks": "{(0, 0, 0): 1}"
+      },
+      "malformed_nbt_accepted": "{(0, 0, 0): 0}",
+      "entity_shift": {
+        "outer": [
+          1.5,
+          0.0,
+          0.5
+        ],
+        "inner": [
+          0.5,
+          0.0,
+          0.5
+        ]
+      },
+      "schematic_entities": {
+        "input": 1,
+        "output": 0,
+        "keys": [
+          "BlockData",
+          "BlockEntities",
+          "DataVersion",
+          "Height",
+          "Length",
+          "Offset",
+          "Palette",
+          "PaletteMax",
+          "Version",
+          "Width"
+        ]
+      },
+      "minecraft:stone": {
+        "triangles": 24,
+        "volume": 0.0,
+        "materials": [
+          {
+            "alphaMode": "MASK",
+            "alphaCutoff": 0.5,
+            "doubleSided": false
+          }
+        ],
+        "samplers": null
+      },
+      "stl_cube": {
+        "triangles": 24,
+        "watertight": false,
+        "winding_consistent": true,
+        "volume": 0.0
+      },
+      "minecraft:water": {
+        "triangles": 24,
+        "volume": 0.0,
+        "materials": [
+          {
+            "alphaMode": "MASK",
+            "alphaCutoff": 0.5,
+            "doubleSided": false
+          }
+        ],
+        "samplers": null
+      },
+      "minecraft:glass": {
+        "triangles": 24,
+        "volume": 0.0,
+        "materials": [
+          {
+            "alphaMode": "MASK",
+            "alphaCutoff": 0.5,
+            "doubleSided": false
+          }
+        ],
+        "samplers": null
+      },
+      "minecraft:barrier": {
+        "parts": 0
+      },
+      "empty_model": {
+        "error": "KeyError(0)"
+      },
+      "missing_texture_fallback": {
+        "parts": 1,
+        "names": [
+          "Flat0"
+        ]
+      },
+      "open_air_rooms": [
+        1
+      ],
+      "structura_render.hero_without_trimesh": {
+        "exit": 1,
+        "error": "ModuleNotFoundError: No module named 'trimesh'"
+      },
+      "structura_render.usdz_without_trimesh": {
+        "exit": 1,
+        "error": "ModuleNotFoundError: No module named 'trimesh'"
+      },
+      "normals": {
+        "up": -1.0,
+        "down": 1.0,
+        "north": 1.0,
+        "south": 1.0,
+        "east": 1.0,
+        "west": 1.0
+      },
+      "64px_atlas_shape": [
+        20,
+        20,
+        4
+      ],
+      "oversized_atlas": [
+        2100,
+        10
+      ]
+    },
+    "convert-results.json": {
+      "conversion_changes": {
+        "before_size": [
+          3,
+          3,
+          3
+        ],
+        "before_explicit_air": 26,
+        "after_size": [
+          1,
+          1,
+          1
+        ],
+        "after_blocks": "{(0, 0, 0): 0}",
+        "log": [
+          "    trimmed bounding box: 3x3x3 -> 1x1x1 (offset 1,1,1)",
+          "    air: 0 exterior (omitted), 0 interior, 0 door-clearance (placed explicitly)"
+        ]
+      },
+      "entity_namespace": {
+        "input": "example:custom_entity",
+        "output": "minecraft:custom_entity"
+      },
+      "duplicate_palette_symmetry": 0.0,
+      "schematic_block_entity": {
+        "keys": [
+          "Extra",
+          "Id",
+          "Pos"
+        ],
+        "custom_name_top_level": false,
+        "custom_name_nested": true
+      },
+      "amulet_schematic_chest": {
+        "name": "minecraft:chest[facing=\"north\",type=\"single\"]",
+        "nbt": "NamedTag(CompoundTag({'Items': ListTag([], 1), 'Lock': StringTag(\"\"), 'CustomName': StringTag(\"{\\\"text\\\":\\\"AuditChest\\\"}\")}), \"\")"
+      }
+    },
+    "build-results.json": {
+      "structura-core": {
+        "build_exit": 0,
+        "tail": [
+          "* Building sdist...",
+          "* Building wheel from sdist",
+          "* Getting build dependencies for wheel...",
+          "* Building wheel..."
+        ]
+      },
+      "structura-render": {
+        "build_exit": 0,
+        "tail": [
+          "* Building sdist...",
+          "* Building wheel from sdist",
+          "* Getting build dependencies for wheel...",
+          "* Building wheel..."
+        ]
+      },
+      "structura_core-0.2.2-py3-none-any.whl": {
+        "version": "0.2.2",
+        "license": null,
+        "typed": false,
+        "data_files": [],
+        "requires": [
+          "amulet-nbt<3,>=2.1",
+          "numpy<3,>=1.26",
+          "scipy<2,>=1.13",
+          "amulet-core<2,>=1.9; extra == \"legacy\""
+        ]
+      },
+      "structura_render-0.3.2-py3-none-any.whl": {
+        "version": "0.3.2",
+        "license": null,
+        "typed": false,
+        "data_files": [
+          "structura_render/data/entity_models_26_2.json",
+          "structura_render/data/full_cube_blocks.json",
+          "structura_render/data/opaque_blocks.json"
+        ],
+        "requires": [
+          "structura-core<0.3,>=0.2.2",
+          "numpy<3,>=1.26",
+          "Pillow<12,>=11",
+          "pyvista<0.47,>=0.46; extra == \"hero\"",
+          "pyvista<0.47,>=0.46; extra == \"usdz\"",
+          "usd-core<27,>=26; extra == \"usdz\"",
+          "pyvista<0.47,>=0.46; extra == \"gltf\"",
+          "trimesh<5,>=4.5; extra == \"gltf\"",
+          "networkx<4,>=3.2; extra == \"gltf\"",
+          "pyvista<0.47,>=0.46; extra == \"obj\"",
+          "trimesh<5,>=4.5; extra == \"obj\"",
+          "networkx<4,>=3.2; extra == \"obj\"",
+          "pyvista<0.47,>=0.46; extra == \"stl\"",
+          "trimesh<5,>=4.5; extra == \"stl\"",
+          "networkx<4,>=3.2; extra == \"stl\"",
+          "structura-core[legacy]<0.3,>=0.2.2; extra == \"legacy\""
+        ]
+      },
+      "twine": {
+        "exit": 0,
+        "output": "Checking \n/tmp/structura-audit-20260907/dist/structura_render-0.3.2-py3-none-any.whl: PASSED\nChecking \n/tmp/structura-audit-20260907/dist/structura_core-0.2.2-py3-none-any.whl: PASSED\nChecking /tmp/structura-audit-20260907/dist/structura_core-0.2.2.tar.gz: PASSED\nChecking /tmp/structura-audit-20260907/dist/structura_render-0.3.2.tar.gz: PASSED\n<LOCAL>/Projects/dev/mc/structura/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\n"
+      }
+    },
+    "cli-results.json": {
+      "projections.png": {
+        "exit": 0,
+        "exists": true,
+        "bytes": 2648,
+        "stdout": "/tmp/structura-audit-20260907/exports/projections.png",
+        "stderr_tail": []
+      },
+      "hero.png": {
+        "exit": 1,
+        "exists": false,
+        "bytes": 0,
+        "stdout": "",
+        "stderr_tail": [
+          "Matplotlib is building the font cache; this may take a moment.",
+          "hero render skipped: no supported plotting backend"
+        ]
+      },
+      "scene.gltf": {
+        "exit": 0,
+        "exists": true,
+        "bytes": 1350,
+        "stdout": "/private/tmp/structura-audit-20260907/exports/scene.gltf parts=1",
+        "stderr_tail": []
+      },
+      "scene.glb": {
+        "exit": 0,
+        "exists": true,
+        "bytes": 5608,
+        "stdout": "/private/tmp/structura-audit-20260907/exports/scene.glb parts=1",
+        "stderr_tail": []
+      },
+      "scene.obj": {
+        "exit": 0,
+        "exists": true,
+        "bytes": 5553,
+        "stdout": "/private/tmp/structura-audit-20260907/exports/scene.obj parts=1",
+        "stderr_tail": []
+      },
+      "scene.stl": {
+        "exit": 0,
+        "exists": true,
+        "bytes": 3484,
+        "stdout": "/private/tmp/structura-audit-20260907/exports/scene.stl triangles=68",
+        "stderr_tail": []
+      },
+      "scene.usdz": {
+        "exit": 0,
+        "exists": true,
+        "bytes": 7850,
+        "stdout": "/tmp/structura-audit-20260907/exports/scene.usdz points=68 source_entities=0",
+        "stderr_tail": [
+          "     File: <LOCAL>/work/OpenUSD/OpenUSD/pxr/base/arch/assumptions.cpp",
+          "     Line: 140"
+        ]
+      }
+    },
+    "export-collision-results.json": {
+      "gltf": {
+        "exit": 0,
+        "overwritten_existing_files": [
+          "gltf_buffer_2.bin"
+        ]
+      },
+      "obj": {
+        "exit": 0,
+        "overwritten_existing_files": [
+          "material_0.png"
+        ]
+      }
+    }
+  },
+  "source_revisions": {
+    "structura-core": "d143f76dd23a64a450124bfa176f0a4bb77adcae",
+    "structura-render": "71ce51e7ef0cdb556bb946c659cd5bfbd39f4229"
+  },
+  "source_sha256": {
+    "libs/structura-core/src/structura_core/__init__.py": "56aa912bf0e14cc88ad63033212646ab486ce1147a631637f7e57f7e58f64f6d",
+    "libs/structura-core/src/structura_core/aesthetics.py": "a6e8b6b54e096f39b63a37f1ee9797102e14762c98bf98e1c9db286560c292e8",
+    "libs/structura-core/src/structura_core/analyze.py": "6899432f54e2524a6d415df75596e40342f01d5b081782cce8b82f90d9142d43",
+    "libs/structura-core/src/structura_core/check_doors.py": "0a2d9328db2e746a4d3c8a8ff15d543a52dca1a78feb3d77ace5c14f275f0843",
+    "libs/structura-core/src/structura_core/check_leaks.py": "2d2aaa4347cf6ad8b8d144a7308efa725cc5cd87971fa505a3a6d756e3c994c3",
+    "libs/structura-core/src/structura_core/convert_legacy.py": "51eaa06bda39c195dac8e853800d4fefa8674a80f6e084743e2eb44c0ee467ca",
+    "libs/structura-core/src/structura_core/export_schematic.py": "c112f5107e17b2d4488ce1c0d301c2cf2063318f9f17865c2a637b3c8167dd9d",
+    "libs/structura-core/src/structura_core/largest_component.py": "7fa6986c77cb2c49dda338692cb26fd540a6321b7c4895731c2bfd5f85e08a9b",
+    "libs/structura-core/src/structura_core/materials.py": "417de6fdcac7e07ec0301000aafc2814bd73aa9b306f9ec24e2b6a6864275b79",
+    "libs/structura-core/src/structura_core/nbt.py": "dfeaca455fe5c17ecb8f733eca783dbc61ec99d984dd272269ec4ecc6d4a2324",
+    "libs/structura-core/src/structura_core/version.py": "edb292314be6bed51e668850050b960bf9bd4c54a85438261d079220971a41c8",
+    "libs/structura-core/src/structura_core/voxel.py": "a8bd68e20b0360497c76e24919a313d80fa60cb5155746c0156686ccd71fa03d",
+    "libs/structura-render/src/structura_render/__init__.py": "4711ed94f7ca0e769f0e2ec5cd842d20828bc978d6162e608e1619584bc7269c",
+    "libs/structura-render/src/structura_render/assets.py": "b984d0fec97005b47a68201724e34b5d0577eb18446be52145905d63ca9fa310",
+    "libs/structura-render/src/structura_render/block_colours.py": "7b20ade9f62ce195b4c1931ffc1ebc81e3502b913e99ddff54eb236323811bfc",
+    "libs/structura-render/src/structura_render/block_model.py": "987ecab53ba9af3e2fc33160f39b5c9c356ae2a552980c0c2c2443c0034d8f20",
+    "libs/structura-render/src/structura_render/build_full_cube_list.py": "6c7fb3629108e7fdb64aa6655ca774bb2cf5b45ee3b4cb9705e1fd20d83e26fe",
+    "libs/structura-render/src/structura_render/build_opaque_blocks.py": "e3f1a6ba882503dd04258a37b6b68579e35410465fdc50569577913d7814975f",
+    "libs/structura-render/src/structura_render/entities.py": "d7dd225afc5d7c1531e4c190ba8d08f4cb4cf917f0d2fea5f9356f80f1e8d383",
+    "libs/structura-render/src/structura_render/entity_models.py": "4a649d5f4e9a3b2e282dd834a1bc268e33ce5ac2ba42c750241a573c6398ca6c",
+    "libs/structura-render/src/structura_render/entity_shapes.py": "02d23e8754de5c5997177be45978205d79ae61500a8b8eff448d89fa34c45514",
+    "libs/structura-render/src/structura_render/font.py": "69d2116e52a7c241cabf74a28ab5e1ac8eca47fc38311fe812a62fd5c6658548",
+    "libs/structura-render/src/structura_render/full_cube.py": "31a43b74a7473cdcef173c6efb4c8bfab3ae92ae010b42a0f0ba3b5bf16f124b",
+    "libs/structura-render/src/structura_render/gltf.py": "4e364d5ee8b75cc6906c8fabe61e56d09130e34b0a49bb47175164cf6db92cca",
+    "libs/structura-render/src/structura_render/hero.py": "a50f8d7964c6c2d6fc17ae535c2e0de6a94211ef59dc2aec579c628e85efa8cc",
+    "libs/structura-render/src/structura_render/item_models.py": "ba458b9f85c20e3b53e82b7841e581e3b6f6f8841114e2507e0c7ef6f767773a",
+    "libs/structura-render/src/structura_render/legacy_input.py": "b9b46e889a2b0bb1fcdcf7141e6be8338865168d398f24937029d1cde34345af",
+    "libs/structura-render/src/structura_render/mesh.py": "82120e79a9098d390fe83ea2e50dd001d9b64b3b964c135c12ed352c4b602c14",
+    "libs/structura-render/src/structura_render/obj.py": "ab514bfe5b9bcf0556b11a2682eb96621dc9d75e6609c474a13bd61ca66fca46",
+    "libs/structura-render/src/structura_render/projections.py": "a71ef5bbdf0a51d1067eb03485e545aedb4f90198d63db881bf4670a7e04eb5c",
+    "libs/structura-render/src/structura_render/stl.py": "083b176599d79fb4d2d7daf6312b9c3c7712d9c1593e1b398ecd0dcee678c065",
+    "libs/structura-render/src/structura_render/textures.py": "cf7b579d7f1d75a1dcb0bd65205ee89c0546f7d33f340eec128f765da54b7a92",
+    "libs/structura-render/src/structura_render/usdz.py": "802312be4bc3ea67eb466713012e6d315c2deb3ef5f952cb92c81be264ae28d9"
+  }
+}
