@@ -1,0 +1,107 @@
+{
+  "date": "2026-09-08",
+  "packages": {
+    "structura-core": {
+      "version": "0.6.1",
+      "url": "https://pypi.org/project/structura-core/",
+      "requires_dist": [
+        "amulet-nbt<3,>=2.1",
+        "numpy<3,>=1.26",
+        "amulet-core<2,>=1.9.35; extra == \"world\"",
+        "amulet-core<2,>=1.9; extra == \"legacy\"",
+        "amulet-core<2,>=1.9.35; extra == \"bedrock\""
+      ],
+      "artifacts": [
+        {
+          "filename": "structura_core-0.6.1-py3-none-any.whl",
+          "sha256": "32770341f3141f5fe587523491104ae3e41a209d9fdf025a9b212b2a0fb821a8",
+          "url": "https://files.pythonhosted.org/packages/c6/cc/f991ccf2f46f95bf2956eccc7c0c2f3d4a0cc00b2b2b931387001381abab/structura_core-0.6.1-py3-none-any.whl",
+          "size": 44809
+        },
+        {
+          "filename": "structura_core-0.6.1.tar.gz",
+          "sha256": "c54d46523528cc34ee9d8c60d29a54e21676a43180c436d3d2ae6fcff17aa311",
+          "url": "https://files.pythonhosted.org/packages/22/88/d4c8cd59552f1fb1104e363e73a02d2768b95bab05c85ef1384921a28fc2/structura_core-0.6.1.tar.gz",
+          "size": 72091
+        }
+      ]
+    },
+    "structura-render": {
+      "version": "0.8.1",
+      "url": "https://pypi.org/project/structura-render/",
+      "requires_dist": [
+        "structura-core<0.7,>=0.6.1",
+        "numpy<3,>=1.26",
+        "Pillow<12,>=11",
+        "pyvista<0.47,>=0.46; extra == \"hero\"",
+        "usd-core<27,>=26; extra == \"usdz\"",
+        "trimesh<5,>=4.5; extra == \"gltf\"",
+        "networkx<4,>=3.2; extra == \"gltf\"",
+        "trimesh<5,>=4.5; extra == \"obj\"",
+        "networkx<4,>=3.2; extra == \"obj\"",
+        "trimesh<5,>=4.5; extra == \"stl\"",
+        "networkx<4,>=3.2; extra == \"stl\"",
+        "structura-core[legacy]<0.7,>=0.6.1; extra == \"legacy\"",
+        "structura-core[bedrock]<0.7,>=0.6.1; extra == \"bedrock\""
+      ],
+      "artifacts": [
+        {
+          "filename": "structura_render-0.8.1-py3-none-any.whl",
+          "sha256": "c5df458b8186f2232f0513b23ac74b20267fa5536fb0db179c87d98dfc83cefb",
+          "url": "https://files.pythonhosted.org/packages/a3/4b/076668bc53113c5e542cc4a742fe5c7b1b7d5cc3f5a7cfa05d14c60b9d5e/structura_render-0.8.1-py3-none-any.whl",
+          "size": 260157
+        },
+        {
+          "filename": "structura_render-0.8.1.tar.gz",
+          "sha256": "35d131951517866d7a636eb30c44e54e2e96a7654360ae7d9a71c0a4880ac862",
+          "url": "https://files.pythonhosted.org/packages/b4/a3/1fd5d13968adf63544aa2a5d12c9b5a79c3375de813e7c26e89302d322ae/structura_render-0.8.1.tar.gz",
+          "size": 302833
+        }
+      ]
+    }
+  },
+  "absent_optional_dependencies": [
+    "scipy",
+    "structura_geo",
+    "amulet",
+    "pyvista",
+    "vtkmodules",
+    "trimesh",
+    "pxr"
+  ],
+  "pypi_install_smoke": "passed",
+  "identical_projection_formats": [
+    "nbt",
+    "snbt",
+    "litematic",
+    "schem"
+  ],
+  "source_tests": {
+    "passed": 598,
+    "external_validator_tests_run_separately": 2
+  },
+  "installed_wheel_tests": {
+    "passed": 598,
+    "external_validator_tests_run_separately": 2
+  },
+  "khronos_validator_tests": {
+    "passed": 2
+  },
+  "base_integration_tests": {
+    "passed": 290,
+    "skipped_optional_translation": 51
+  },
+  "edit_integration_tests": {
+    "passed": 52
+  },
+  "public_api_pyright": "passed for both packages",
+  "hero_png_visual_review": "passed",
+  "commits": {
+    "core": "ee8b726d8dcabd2ef392d3f10837d7a37be12473",
+    "render": "983503265d2d06f9d4af77ee2c49417842df829d"
+  },
+  "publication_workflows": {
+    "core": "https://github.com/kirimba1024/structura-core/actions/runs/34204466185",
+    "render": "https://github.com/kirimba1024/structura-render/actions/runs/34204817199"
+  }
+}
