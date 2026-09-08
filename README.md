@@ -1,69 +1,75 @@
 # Structura
 
-Curated Minecraft Java 1.21.1 structures and reproducible datapack recipes.
+Structura provides Minecraft structure I/O, geometric analysis, rendering and optional editing.
+Its publishing pipeline keeps each author's original structure unchanged.
 
-The reusable implementation is split into two published libraries:
+## Publishing pipeline contract
 
-- `libs/structura-core` — NBT I/O, validation, legacy conversion and voxel
-  geometry ([PyPI](https://pypi.org/project/structura-core/));
-- `libs/structura-render` — block models, textures, PNG and 3D export
-  (USDZ/glTF/OBJ/STL) ([PyPI](https://pypi.org/project/structura-render/));
-- `libs/structura-geo` — terrain reconstruction around a captured structure:
-  envelope, per-column ground height, and the additive pod that completes a
-  cut-out landscape.
+- One input structure produces one output structure.
+- Authored blocks, block states, entities, air, dimensions, and materials are
+  not edited.
+- No terrain, foundation, envelope, surface, sky, cave, or underwater variants
+  are generated.
 
-`tools/` holds this project's own utilities, including `tools/datapack/` —
-the envelope/terrain-pod/loot/worldgen pipeline that turns a structure into
-a spawnable datapack feature, which is project-specific rather than generic
-NBT tooling and so isn't part of either published library. Reusable commands
-run directly from the library modules, so there is no compatibility wrapper
-layer to navigate or maintain.
+## Components
 
-## Setup
+- [`structura-core`](https://github.com/kirimba1024/structura-core) — validated Structure NBT I/O and legacy conversion.
+- [`structura-geo`](https://github.com/kirimba1024/structura-geo) — geometry, room/material metrics and placement preparation.
+- [`structura-render`](https://github.com/kirimba1024/structura-render) — textured previews and 3D export.
+- [`structura-edit`](https://github.com/kirimba1024/structura-edit) — Python editing API and
+  optional desktop workbench with preview, undo/redo and native saves.
+- `tools/pipeline.py` — byte-for-byte publishing and original-only rendering.
 
-```bash
-git submodule update --init --recursive
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-```
+## Commands
 
-The two library submodules are private and require GitHub access granted to
-the same account as this repository.
-
-Minecraft models and textures remain project data, not package data. External
-consumers of the rendering library set `STRUCTURA_MINECRAFT_ASSETS` to an
-extracted `assets/minecraft` directory.
-
-## Build
-
-`tools/pipeline.py` is the whole asset pipeline: recipe, batch runner, and
-the registry of every source folder and named house it applies to.
-
-Build the complete datapack from a clean stage:
+Launch the editor after installing its GUI extra:
 
 ```bash
-.venv/bin/python tools/pipeline.py build-all
+.venv-edit/bin/structura-edit
 ```
 
-Pass a Minecraft world name to deploy the clean result:
+Editing is explicit and separate from the original-only publishing commands below.
+
+Publish the original NBT:
 
 ```bash
-.venv/bin/python tools/pipeline.py build-all MyWorld
+.venv/bin/python tools/pipeline.py publish input.nbt --name example
 ```
 
-Regenerate every asset across the whole archive (review only, no deploy):
+Render the original NBT to USDZ:
 
 ```bash
-.venv/bin/python tools/pipeline.py regenerate-all
+.venv/bin/python tools/pipeline.py render input.nbt output.usdz
 ```
 
-Or run one source folder / one named house on its own:
+Generate one structure's review folder. When no output directory is supplied,
+the canonical path is mirrored automatically under `renders/`. The folder
+contains `structure.usdz`, `projections.png`, `renders.png` (four textured 3D
+views including the underside), and reproducible `metrics.txt`:
 
 ```bash
-.venv/bin/python tools/pipeline.py batch stone
-.venv/bin/python tools/pipeline.py house half_timbered_house
+.venv/bin/python tools/pipeline.py generate canonical/path/to/input.nbt
 ```
 
-`build-all` deploys only the two named houses in `NAMED_HOUSES`; `batch`
-jobs are reproducible previews under `renders/`, not deployed until a human
-decision moves that call into `NAMED_HOUSES` (see notes/ per asset).
+Generate the same review folder for every NBT under a directory:
+
+```bash
+.venv/bin/python tools/pipeline.py generate-tree canonical/schematics-structpro
+```
+
+Publishing verifies that the output bytes exactly match the input.
+
+## Development
+
+Each library is a separate Git repository connected under `libs/` as a submodule.
+Clone with `git clone --recurse-submodules https://github.com/kirimba1024/structura.git`.
+For an existing checkout, run `git submodule update --init --recursive` after pulling
+the workspace to select its pinned library commits.
+
+Commit and push a changed library first, then commit its new submodule revision
+in this workspace. Editor setup and its current roadmap live in the editor repository.
+
+Project-wide coding rules are defined in [AGENTS.md](AGENTS.md).
+
+Install the local packages together with `pip install -r requirements-dev.txt`.
+The review pipeline obtains metrics from structura-geo.
