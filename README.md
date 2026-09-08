@@ -70,6 +70,7 @@ Commit and push a changed library first, then commit its new submodule revision
 in this workspace. Editor setup and its current roadmap live in the editor repository.
 
 Project-wide coding rules are defined in [AGENTS.md](AGENTS.md).
+Quick launch, debugging and verification commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 Install the local packages together with `pip install -r requirements-dev.txt`.
 The review pipeline obtains metrics from structura-geo.
