@@ -41,7 +41,9 @@ python3 -m venv .venv-edit
 - Общий буфер блоков/сущностей: `clipboard.py` / `clipboard_entities.py`; состав Paste/Repeat — `clipboard_content_ui.py`.
 - Поиск объектов: `object_search.py` — индекс и API; `object_search_ui.py` / `object_search_panel.py` — запросы и компактная панель.
 - Инспектор: `nbt_values.py` — типы и независимые правки; `nbt_search.py` / `nbt_search_ui.py` — фоновый поиск; [устройство и проверки](libs/structura-edit/docs/object-inspector.md).
-- Открытие: `source_loading.py`, `document.py`; фоновые операции: `jobs.py`; применение/Undo: `session.py`.
+- Файловые действия GUI: `source_ui.py`, `window.sources.open_path` / `save_path`; диалоги находятся там же.
+- Открытие и снимки: `source_loading.py`, `document.py`; обработчики фоновых операций: `tasks.py`, их жизненный цикл: `task_runner.py`, процесс и обмен: `jobs.py`; применение/Undo: `session.py`.
+- Состояние редактора и актуальность preview: `editor_document.py`; общий путь preview, Apply, истории и Save: `edit_workflow.py`. GUI читает `window.document`, сессии заменяются через модель.
 - Срезы миникарты от камеры: `camera_maps.py`; изображения и их повторное использование: `map_images.py`; атлас: `map_cache.py`.
 - Ошибки работника выводятся в статус и в вывод Python recipe; **Error… → Copy error** копирует полный текст. Для падений Python запускать с `-X faulthandler`, сохранять stderr в файл.
 
