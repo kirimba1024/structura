@@ -16,9 +16,9 @@ spec.loader.exec_module(checks)
 
 def test_links_skip_code_and_verify_moved_files_and_duplicate_anchors(tmp_path):
     target = tmp_path / "guide.md"
-    target.write_text("# Актуальное\n## State\n## State\n")
+    target.write_text("# Актуальное\n## State\n## State\n", encoding="utf-8")
     source = tmp_path / "README.md"
-    source.write_text('[one](guide.md#актуальное)\n[two](guide.md#state-1)\n```md\n[example](missing.md)\n```\n')
+    source.write_text('[one](guide.md#актуальное)\n[two](guide.md#state-1)\n```md\n[example](missing.md)\n```\n', encoding="utf-8")
     assert checks.check_links([source, target]) == 2
     target.rename(tmp_path / "moved.md")
     with pytest.raises(ValueError, match="missing guide.md"):

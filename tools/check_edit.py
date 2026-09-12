@@ -91,10 +91,11 @@ def stop_process(process):
 def run_step(name, command, cwd, output, timeout):
     log = output / f"{name}.log"
     env = dict(os.environ, STRUCTURA_EDIT_DATA=str(output / name / "data"),
-               AMULET_LEVEL_CACHE_DIR=str(output / name / "amulet-cache"), PYTHONUNBUFFERED="1")
+               AMULET_LEVEL_CACHE_DIR=str(output / name / "amulet-cache"), PYTHONUNBUFFERED="1",
+               PYTHONIOENCODING="utf-8")
     record = dict(name=name, command=command, cwd=str(cwd), log=str(log), status="failed")
     started = monotonic()
-    print(f"Running {name} → {log}", flush=True)
+    print(f"Running {name}: {log}", flush=True)
     with log.open("w", encoding="utf-8") as stream:
         try:
             process = subprocess.Popen(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
