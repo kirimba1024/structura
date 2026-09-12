@@ -22,6 +22,7 @@ SMOKES = (
     ("nbt_batch",),
     ("world_edit",),
     ("camera_maps",),
+    ("visual_details",),
     ("height_slice",),
     ("overview", "--visible", "--output", "{output}/overview.json"),
     ("navigation",),
