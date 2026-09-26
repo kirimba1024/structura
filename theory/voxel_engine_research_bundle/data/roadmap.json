@@ -1,0 +1,82 @@
+[
+  [
+    0,
+    "Измерение и correctness baseline",
+    "Рабочий renderer; одинаковые seed/camera/quality.",
+    "A01 A02 A06 J06",
+    "Разделить CPU critical path, GPU passes, memory, throughput и edit p99.",
+    "Profiler/debug build/vsync и холодные caches искажают вывод.",
+    "Есть воспроизводимые p50/p95/p99, GPU timestamps без wait и counters всех стадий.",
+    "Не переходить к сложным оптимизациям без repeatable bottleneck."
+  ],
+  [
+    1,
+    "Дешёвые крупные выигрыши",
+    "Phase0; понятна ownership world/render data.",
+    "A03 A04 B02 B08 C01 D01 D03 D04 D05 D06 D08 D10 D17 D18 F01 F03 F05 H03 H05 H09 H13 I01",
+    "Убрать лишние грани/работу/копии; сгладить publish/free spikes; ограничить очередь.",
+    "Неверные dependency bounds, слишком жёсткий budget повышает latency.",
+    "Нет бесконечного backlog; CPU/GPU не ждут global idle; p99 укладывается в принятый budget.",
+    "Если целевые FPS/latency/view distance уже достигнуты, на этом можно остановиться."
+  ],
+  [
+    2,
+    "Data layout и sizing",
+    "Phase1; замеры cache/allocator/memory доступны.",
+    "A05 B01 B03 B04 B05 B06 B09 B12 B15 C11 D07 D15 E15 I02 I03 I06",
+    "Сократить bytes/voxel, allocations, random reads; подобрать granularity отдельно.",
+    "Palette repack, false sharing, halo/scratch memory peaks.",
+    "Проверены16³/32³/64³ или выбранный диапазон; измерен end-to-end update, не только mesh count.",
+    "Не внедрять Morton/SVO только ради теоретической локальности."
+  ],
+  [
+    3,
+    "Mesher по сроку жизни геометрии",
+    "Phase2; scalar reference и merge contract.",
+    "B07 C02 C03 C04 C05 C07 C08 C10 C12 C15 H04 H06 H07 I04 I05",
+    "Стабильное: compact greedy; разрушения: быстрые runs/tiles; затем binary при CPU bottleneck.",
+    "AO/material interpolation, worst-case checkerboard, edits на границе.",
+    "A/B полный pipeline на разных геометриях; нет false faces/holes; хороший mesh p99, bounded output.",
+    "Если уже GPU fragment-bound, следующий шаг — shading/visibility/LOD, не ещё один mesher."
+  ],
+  [
+    4,
+    "GPU memory, upload и submission",
+    "Phase1 correctness; Phase2/3 stable output format; API-level profiling.",
+    "E01 E02 E03 E04 E05 E06 E08 E10 E14 E16 C09 C16 D12",
+    "Меньше resource churn/API calls, компактный transfer, безопасные partial swaps.",
+    "Use-after-free in-flight buffers, noncoherent flush, defrag offset bugs.",
+    "Submission/upload overhead явно ниже budget, allocator stable under fly-through; GPU no starvation.",
+    "Если MDI уже снял CPU overhead, не добавлять parallel command recording/GPU-driven автоматически."
+  ],
+  [
+    5,
+    "Visibility по типу мира",
+    "Phase4, conservative bounds F13; базовый frustum обязателен ещё в Phase1.",
+    "F02 F04 F06 F08 F09 F14 E07 E18 J09",
+    "Пещеры: connectivity. Много candidates: hierarchy. Hi-Z/GPU compaction только когда отсекается дорогая работа.",
+    "False hidden при old depth/edits; extra prepass/compute может замедлить GPU.",
+    "Net GPU+CPU critical-path win > измерительный шум на целевом camera path; no missing geometry.",
+    "Open terrain может не окупать Hi-Z; это допустимый итог."
+  ],
+  [
+    6,
+    "LOD architecture и residency",
+    "Стабильные data/versions/budgets; выбрана blocky или smooth ветка.",
+    "G01 G02 G03 G04 G05 G06 G07 G08 G11 G13 G20 G21 G22 G26 G30 G32; smooth: G12 G31",
+    "Сократить не только triangles, но число секций, генерацию и resident fine data.",
+    "Seams, temporal readiness, потеря тонких объектов, recursive invalidation.",
+    "Fly/teleport/edit/seam tests; controlled coverage; latency/memory остаются bounded при росте radius.",
+    "Начать distance bands; SSE после корректного error contract. Не требовать всех промежуточных payloads."
+  ],
+  [
+    7,
+    "Extreme только по конкретному пределу",
+    "Phase6 уже достигла измеренного архитектурного лимита; отдельный prototype/fallback.",
+    "G29 E12 E13 E17 J01 J02 J07 J08",
+    "Virtual geometry, GPU decoding, специализированный ray/DAG backend как целевой качественный скачок.",
+    "Много кода, hardware limits, новый debug burden и новые узкие места.",
+    "Prototype выигрывает full frame/latency/memory при том же качестве на нескольких target GPUs.",
+    "Отклонить красивую технологию, если простой packed-quad baseline не побеждён."
+  ]
+]

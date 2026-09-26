@@ -1,0 +1,14 @@
+{
+  "techniques": 150,
+  "matrix_columns": 44,
+  "workbook_sheets": 14,
+  "sources": 68,
+  "rankings": 10,
+  "lod_architectures": 11,
+  "pipelines": 3,
+  "broken_html_anchors": 0,
+  "xlsx_cached_errors": 0,
+  "local_validation_cases": 247,
+  "gpu_benchmarks_executed": false,
+  "report_words_approx": 76113
+}

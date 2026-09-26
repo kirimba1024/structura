@@ -1,0 +1,97 @@
+{
+  "B37": {
+    "value": 32768,
+    "independent_expected": 32768,
+    "status": "PASS"
+  },
+  "B38": {
+    "value": 65536,
+    "independent_expected": 65536,
+    "status": "PASS"
+  },
+  "B39": {
+    "value": 6536,
+    "independent_expected": 6536,
+    "status": "PASS"
+  },
+  "B40": {
+    "value": 0.199462890625,
+    "independent_expected": 0.199462890625,
+    "status": "PASS"
+  },
+  "B41": {
+    "value": 4096,
+    "independent_expected": 4096,
+    "status": "PASS"
+  },
+  "B42": {
+    "value": 196608,
+    "independent_expected": 196608,
+    "status": "PASS"
+  },
+  "B43": {
+    "value": 6144,
+    "independent_expected": 6144,
+    "status": "PASS"
+  },
+  "B44": {
+    "value": 6,
+    "independent_expected": 6,
+    "status": "PASS"
+  },
+  "B45": {
+    "value": 98304,
+    "independent_expected": 98304,
+    "status": "PASS"
+  },
+  "B46": {
+    "value": 393216,
+    "independent_expected": 393216,
+    "status": "PASS"
+  },
+  "B48": {
+    "value": 552000,
+    "independent_expected": 552000,
+    "status": "PASS"
+  },
+  "B49": {
+    "value": 48000,
+    "independent_expected": 48000,
+    "status": "PASS"
+  },
+  "B50": {
+    "value": 11.5,
+    "independent_expected": 11.5,
+    "status": "PASS"
+  },
+  "B53": {
+    "value": 1.142852783203125,
+    "independent_expected": 1.142852783203125,
+    "status": "PASS"
+  },
+  "B55": {
+    "value": 7.7119992364074195,
+    "independent_expected": 7.7119992364074195,
+    "status": "PASS"
+  },
+  "B57": {
+    "value": 1.5384615384615383,
+    "independent_expected": 1.5384615384615388,
+    "status": "PASS"
+  },
+  "B59": {
+    "value": 25,
+    "independent_expected": 25.0,
+    "status": "PASS"
+  },
+  "B60": {
+    "value": 2000,
+    "independent_expected": 2000.0,
+    "status": "PASS"
+  },
+  "B61": {
+    "value": 0.9,
+    "independent_expected": 0.9,
+    "status": "PASS"
+  }
+}

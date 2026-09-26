@@ -1,0 +1,102 @@
+[
+  [
+    "C01",
+    "Sparse outer index + dense hot bricks как default",
+    "Voxy WorldSection; Voxel Tools flat buffers",
+    "No controlled universal comparison; cost model/hash vs sequential access",
+    "OpenVDB/NanoVDB explain sparse alternatives",
+    "Крайне sparse immutable ray-volume может лучше служить tree",
+    "HIGH mechanism; recommendation conditional",
+    "S10 S06 S19 S48"
+  ],
+  [
+    "C02",
+    "Greedy vs runs — разные оптимальные цели",
+    "Sector’s Edge; Binary Greedy",
+    "S04/S05/S03 benchmarks differ in scope, cannot directly compare",
+    "0fps formulation and worst cases",
+    "Dynamic edits/AO/random materials weaken greedy benefit",
+    "HIGH",
+    "S01 S02 S03 S04 S05"
+  ],
+  [
+    "C03",
+    "Bounded staged jobs решают stutter, не бесконечный demand",
+    "Voxel Tools; Cesium queues",
+    "Observed profiler cases in S06, no universal speedup",
+    "Queue stability λ<μ derived model",
+    "Soft per-frame budget не дробит indivisible long task",
+    "HIGH",
+    "S06 S53"
+  ],
+  [
+    "C04",
+    "Compact format и pulling могут окупиться",
+    "Sector’s Edge/Binary Greedy",
+    "Kitware indexed-pulling single-GPU prototype",
+    "Index/vertex byte count derived separately",
+    "Pulling not always faster; private index overhead can exceed4-byte vertex duplication",
+    "MEDIUM transfer",
+    "S03 S04 S47"
+  ],
+  [
+    "C05",
+    "Arenas/MDI уменьшают resource/API overhead",
+    "VMA; Vulkan MDI sample",
+    "Vendor samples are workload-specific",
+    "Khronos exact lifetime/barrier contracts",
+    "Уже дешёвый submit: compute-driven/parallelrecord may lose",
+    "HIGH mechanism",
+    "S21 S23 S24 S31 S50"
+  ],
+  [
+    "C06",
+    "LOD должен сокращать данные и count объектов",
+    "Voxy hierarchy; Voxel Tools",
+    "No universal voxel viewdistance benchmark used",
+    "Clipmaps; Cesium screen-error selection",
+    "Fixed-footprint chunk LOD only reduces local mesh size",
+    "HIGH architecture",
+    "S10 S11 S13 S17 S53"
+  ],
+  [
+    "C07",
+    "Сохранять resident coverage, не all-descendants payloads",
+    "Cesium Native ancestorMeetsSse/kicking",
+    "Документированный4tiles vs≈60 worst-case loading example; не hardware benchmark",
+    "State machine/selection documentation",
+    "Новая область при teleport нуждается в root/fallback residency",
+    "HIGH",
+    "S53"
+  ],
+  [
+    "C08",
+    "Transvoxel не universal blocky seam fix",
+    "Voxel Tools smooth integration",
+    "No imported performance claims",
+    "Original author algorithm/tables2:1",
+    "Несогласованное field filtering/topology не решается одними transition tables",
+    "HIGH scope",
+    "S12 S15 S17 S67"
+  ],
+  [
+    "C09",
+    "Hi-Z требует conservative current visibility proof",
+    "Sodium bounds bugs; vkguide; Intel MOC",
+    "No user workload GPU benchmark",
+    "GPU Gems occlusion pipeline; bounds algebra",
+    "Old depth after camera cut/edit cannot prove hidden; open scene may not pay",
+    "HIGH correctness / MEDIUM payoff",
+    "S09 S35 S36 S37 S44"
+  ],
+  [
+    "C10",
+    "Extreme geometry не default для blocky world",
+    "Nanite production hierarchy (pinned docs5.4)",
+    "No reproduced custom voxel comparison",
+    "SVO,editable DAG,meshlet research",
+    "Large packed greedy quads remove microtriangle bottleneck; dynamic updates expensive",
+    "MEDIUM",
+    "S20 S46 S62 S63 S65"
+  ]
+]

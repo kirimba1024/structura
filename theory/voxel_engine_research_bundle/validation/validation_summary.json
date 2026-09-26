@@ -1,0 +1,80 @@
+{
+  "seed": 20260915,
+  "cases": 247,
+  "face_mask_agreement": 247,
+  "greedy_exact_coverage": 247,
+  "failures": 0,
+  "structured_results": [
+    {
+      "scene": "empty32",
+      "N": 32,
+      "opaque_voxels": 0,
+      "naive_cube_faces": 0,
+      "visible_unit_faces": 0,
+      "greedy_quads": 0,
+      "greedy_triangles": 0,
+      "passed": true
+    },
+    {
+      "scene": "solid32_air_halo",
+      "N": 32,
+      "opaque_voxels": 32768,
+      "naive_cube_faces": 196608,
+      "visible_unit_faces": 6144,
+      "greedy_quads": 6,
+      "greedy_triangles": 12,
+      "passed": true
+    },
+    {
+      "scene": "solid32_solid_halo",
+      "N": 32,
+      "opaque_voxels": 32768,
+      "naive_cube_faces": 196608,
+      "visible_unit_faces": 0,
+      "greedy_quads": 0,
+      "greedy_triangles": 0,
+      "passed": true
+    },
+    {
+      "scene": "occupancy_checker32",
+      "N": 32,
+      "opaque_voxels": 16384,
+      "naive_cube_faces": 98304,
+      "visible_unit_faces": 98304,
+      "greedy_quads": 98304,
+      "greedy_triangles": 196608,
+      "passed": true
+    },
+    {
+      "scene": "material_checker32",
+      "N": 32,
+      "opaque_voxels": 32768,
+      "naive_cube_faces": 196608,
+      "visible_unit_faces": 6144,
+      "greedy_quads": 6144,
+      "greedy_triangles": 12288,
+      "passed": true
+    },
+    {
+      "scene": "one_voxel_thick_plane32",
+      "N": 32,
+      "opaque_voxels": 1024,
+      "naive_cube_faces": 6144,
+      "visible_unit_faces": 2176,
+      "greedy_quads": 6,
+      "greedy_triangles": 12,
+      "passed": true
+    },
+    {
+      "scene": "hollow_shell16",
+      "N": 16,
+      "opaque_voxels": 1352,
+      "naive_cube_faces": 8112,
+      "visible_unit_faces": 2712,
+      "greedy_quads": 12,
+      "greedy_triangles": 24,
+      "passed": true
+    }
+  ],
+  "scope": "Structural unit-cube correctness only; NOT performance measurements and NOT LOD/lighting/transparency validation."
+}

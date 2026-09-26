@@ -1,0 +1,132 @@
+[
+  {
+    "id": "N01",
+    "claim": "Binary Greedy: per-chunk pool overhead",
+    "observation": "Автор README: 74 µs single-thread / 108 µs pool, Ryzen 3800X, набор из иллюстрации.",
+    "evidence": "MEDIUM",
+    "confidence_engine": "LOW",
+    "limits": "Не независимая репликация; occupancy отдельно; total throughput не следует из этих чисел.",
+    "sources": "S03",
+    "conclusion": "Локально быстрый mesher может быть слишком мелким для полезного scheduling."
+  },
+  {
+    "id": "N02",
+    "claim": "Sector’s Edge: local changes, not new scheduler",
+    "observation": "Статья сообщает 0.89→0.48 ms/chunk для пакета изменений.",
+    "evidence": "MEDIUM",
+    "confidence_engine": "LOW",
+    "limits": "Пакет layout/scan/emitter изменений, не вклад одного трюка; не измерение данного движка.",
+    "sources": "S04 S05",
+    "conclusion": "Сначала уменьшать scan, arithmetic и allocations; runs сравнивать с greedy под edit-heavy нагрузкой."
+  },
+  {
+    "id": "N03",
+    "claim": "Occlusion versus an improved simple baseline",
+    "observation": "Giesen 2013: 26.617/13.056 ms без/с occlusion; cherry-picked simple fixes: 11.243/9.071; final: 7.004/4.309.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Исторический sample, не современный voxel benchmark. Occlusion оставался выигрышным; утверждение «не нужен» было бы неверно.",
+    "sources": "S71",
+    "conclusion": "Сложный алгоритм обязан победить улучшенную простую базу, а не заведомо плохой renderer."
+  },
+  {
+    "id": "N04",
+    "claim": "Command recording parallelism has a scale",
+    "observation": "Khronos sample: примерно 1800 draws, 8 buffers/threads, около 15% improvement.",
+    "evidence": "MEDIUM",
+    "confidence_engine": "LOW",
+    "limits": "Не обещание для малого draw count или после MDI; много мелких secondary buffers может ухудшать CPU/GPU.",
+    "sources": "S30",
+    "conclusion": "Проверять после пакетирования; не внедрять потому, что много ядер."
+  },
+  {
+    "id": "N05",
+    "claim": "oneTBB: task size and queues",
+    "observation": "Официальные руководства описывают мелкую гранулярность, FIFO и cache/worker overhead.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Это методология и механизм, не переносимый порог cycles или независимый voxel benchmark.",
+    "sources": "S73 S75 S76",
+    "conclusion": "Grain sweep, ownership и независимость необходимы; blocked tasks и мелкая работа плохие кандидаты."
+  },
+  {
+    "id": "N06",
+    "claim": "Voxel Tools: accumulation and timing pitfalls",
+    "observation": "Документация описывает накопление предварительных copies и историческое взаимодействие main-thread time budget с Godot 3 OpenGL.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Контекст движка/драйвера; сам модуль многопоточный. Не выдавать за универсальный недостаток Vulkan/OpenGL/threads.",
+    "sources": "S06",
+    "conclusion": "Считать snapshots, возраст работы и granularity; timer не гарантирует useful progress."
+  },
+  {
+    "id": "N07",
+    "claim": "meshoptimizer: overdraw pass can be unnecessary",
+    "observation": "Документация предупреждает об отсутствии выгоды overdraw optimization на tiled deferred PowerVR/Apple.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Hardware-dependent; meshoptimizer не запрещает другие reorder/quantization passes.",
+    "sources": "S38",
+    "conclusion": "GPU vendor/workload и remaining bottleneck важнее абстрактного меньшего overdraw."
+  },
+  {
+    "id": "N08",
+    "claim": "Kitware: remove an incorrect complexity assumption",
+    "observation": "RTX A5000, GL 4.6/Linux, 2M triangles: non-indexed pulling 0.31 ms; indexed 0.18; VBO/IBO 0.19.",
+    "evidence": "MEDIUM",
+    "confidence_engine": "LOW",
+    "limits": "Одна машина, prototype, vertex-bound scene; не benchmark voxel quads.",
+    "sources": "S47",
+    "conclusion": "Не смешивать representation с indexing; один более простой backend может заменить два только после проверки feature parity."
+  },
+  {
+    "id": "N09",
+    "claim": "Voxy coarse aggregation is an explicit policy",
+    "observation": "Mipper.java выбирает representative voxel с собственным правилом opacity/tie break.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Production code подтверждает наличие политики, не сохранение topology/тонких стен и не оптимальность для другого engine.",
+    "sources": "S11",
+    "conclusion": "Material ID нельзя арифметически усреднять; exact descriptor contract важнее названия LOD."
+  },
+  {
+    "id": "N10",
+    "claim": "Cesium: do not require irrelevant payloads",
+    "observation": "Документ разбирает slowdown от загрузки всех детей/промежуточных данных при refinement.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Streaming tile architecture, не direct voxel implementation; наш synchronous cut — собственный синтез.",
+    "sources": "S53",
+    "conclusion": "Готовое покрытие обязательно, загрузка всего дерева для него — нет."
+  },
+  {
+    "id": "N11",
+    "claim": "Deterministic output is possible with parallel execution",
+    "observation": "oneTBB предоставляет deterministic reduction tree; Unity документирует явные job dependencies/Complete.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Same result при выполнении предпосылок; float reduction может отличаться от последовательной; timing не становится deterministic.",
+    "sources": "S74 S77",
+    "conclusion": "Read-only inputs + disjoint outputs + one join проще stale/cancel protocol, но допуск по A–H всё равно нужен."
+  },
+  {
+    "id": "N12",
+    "claim": "Allocator compaction is not free correctness",
+    "observation": "VMA defragmentation требует корректного перемещения/обновления ресурсов; GPU use lifetime остаётся.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Не benchmark fixed slots vs VMA; локальная safety model требует проверки на API.",
+    "sources": "S51 S79 S23",
+    "conclusion": "Mandatory retirement отделить от optional defrag; сначала простые size classes."
+  },
+  {
+    "id": "N13",
+    "claim": "Shadow caching has invalidation/pressure costs",
+    "observation": "Unreal VSM docs описывают cache invalidation и ограниченный page pool.",
+    "evidence": "HIGH",
+    "confidence_engine": "LOW",
+    "limits": "Сложная production система с собственными целями; не рекомендует переносить архитектуру целиком.",
+    "sources": "S57",
+    "conclusion": "Dynamic edits/camera motion могут обесценить reuse; измерять false/invalid hits, cold frames и memory peaks."
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "seed": 20260915,
+  "checks_by_family": {
+    "incremental_surface_vs_full": 180,
+    "dirty_list_dedup": 100,
+    "dirty_phase_finished": 100,
+    "word_mask_vs_scalar": 360,
+    "summary_early_stop_vs_full": 250,
+    "clipmap_refill_volume": 792,
+    "negative_coordinate_divmod": 8004,
+    "diagonal_halo_dependency": 1,
+    "stencil_contains_owner": 4,
+    "hysteresis_band_no_chatter": 1,
+    "solid_cube_surface_count": 4
+  },
+  "total_checks": 9796,
+  "checksum": "ffb249b7c04ea5ea0ef80e9e50520c56329b6794775c6c130d159b199b089e6c",
+  "observations_not_benchmarks": {
+    "summary_parent_visits": 1275,
+    "loose_leaf_count_times_depth_bound": 3942
+  },
+  "scope": "Finite opaque categorical voxels; exact local faces; two-bit summaries; addressing and worklist logic.",
+  "not_tested": [
+    "C++/Rust implementation performance",
+    "GPU timing or synchronization",
+    "greedy partial-remesh equivalence",
+    "LOD material/light/error descriptors",
+    "LOD transition meshes",
+    "real engine memory pressure or streaming races"
+  ],
+  "same_seed_replay_identical": true
+}

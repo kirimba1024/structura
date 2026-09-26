@@ -1,0 +1,52 @@
+[
+  {
+    "id": "P-A",
+    "name": "Самая простая",
+    "target": "Воспроизводимость и минимум подсистем",
+    "pipeline": "dense sections in sparse map → synchronous dirty phase → face/run mesher → no persistent CPU mesh cache → ordinary upload → per-section GPU mesh → frustum → fixed radius → indexed draws",
+    "plus": "Один CPU owner; нет readiness/cancellation между кадрами; простой oracle.",
+    "cost": "Пауза при большой правке/телепорте; умеренная дальность; не максимальная компактность.",
+    "reject": "Ничего сложнее, пока цель frame/edit/memory выполняется.",
+    "concurrency": "Только необходимая CPU↔GPU модель API, без фоновых CPU jobs."
+  },
+  {
+    "id": "P-B",
+    "name": "Лучший performance/complexity — рекомендуемый кандидат",
+    "target": "Редактируемый blocky world с разумным render distance",
+    "pipeline": "sparse dense hot sections → no-op+dirty list+boundary contracts → scratch masks + один run/greedy mesher → только нужные resident meshes → phased upload → fixed size classes / compact indexed or quad format → hierarchical frustum → few distance bands if needed → CPU-built MDI",
+    "plus": "Каждый компонент сокращает работу/ресурсы, не создаёт worker protocol. LOD не требуется до scale gate.",
+    "cost": "Dirty/occupancy/arena — всё же состояния; нужны локальные инварианты, caps и output overflow policy.",
+    "reject": "Отключить MDI/packing/hierarchy/LOD по одному; сохранить только подтверждённый остаточный эффект.",
+    "concurrency": "Один CPU owner; одна graphics queue как простой целевой вариант."
+  },
+  {
+    "id": "P-C",
+    "name": "Максимум без CPU concurrency — рекомендуемая дальняя цель",
+    "target": "Большая дальность при принятой цене синхронных переходов",
+    "pipeline": "authoritative sparse world + deterministic coarse descriptors → bottom-up dirty/equality stop → bounded-granularity meshing → fixed resident hierarchy/window → synchronous admitted refill → compact GPU arenas → hierarchy frustum + optional current-frame occlusion → deterministic bands/SSE + valid cut → MDI",
+    "plus": "LOD сокращает meshing/data/visibility/upload одновременно. Один алгоритм фаз и явная память.",
+    "cost": "Сложность пространственных зависимостей/стыков велика даже без threads. Teleport: явный loading/refill или coarse fallback, не обещание мгновенности.",
+    "reject": "Для far exterior heightfield проще full 3D; fixed bands проще SSE; skirts допустимы только с quality contract.",
+    "concurrency": "Нет фоновых CPU jobs; optional main-thread deferred quanta — отдельный допуск, не часть базового pipeline."
+  },
+  {
+    "id": "P-D",
+    "name": "Минимальная CPU concurrency",
+    "target": "Крупная независимо вычисляемая фаза после A–H",
+    "pipeline": "P-B/P-C → freeze inputs → static partition independent meshing → per-worker scratch/output → one join → deterministic publication → same renderer",
+    "plus": "Нет cancel/stale version protocol через кадры; результат может быть детерминированным.",
+    "cost": "Dispatch/join, tail worker, bandwidth contention, запрет edits/unload до join. Статические ranges иногда несбалансированы.",
+    "reject": "Сравнить с single-thread optimized; число workers и grain не выводить из core count автоматически.",
+    "concurrency": "Только закрытая compute-фаза, без speculative streaming."
+  },
+  {
+    "id": "P-E",
+    "name": "Extreme, без ограничения сложности",
+    "target": "Большая виртуализированная сцена и доказанные отдельные CPU/GPU bottlenecks",
+    "pipeline": "paged world/LOD cache → explicit dependency graph → async generation/meshing → resident page management → GPU upload/decode → GPU visibility + indirect compaction → hardware-specific LOD/raster backend",
+    "plus": "Может обрабатывать нагрузки за пределами синхронного бюджета.",
+    "cost": "Полный failure surface: lifetime, feedback, stale pages, overflow, device behavior, latency tails; содержание команды разработчиков.",
+    "reject": "По умолчанию D. Архитектура не выигрывает право на жизнь словом scalable.",
+    "concurrency": "Много перекрывающихся CPU/GPU/IO стадий; A–H отдельно для каждой."
+  }
+]

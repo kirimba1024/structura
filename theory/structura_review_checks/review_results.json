@@ -1,0 +1,174 @@
+{
+  "status": "PASS_COUNTEREXAMPLES_REPRODUCED",
+  "source_commit": "a302ff6000f1513da89bb8c41d79f4616a9aaa67",
+  "verified_git_blobs": {
+    "overview_model.py": "10277fea91ebc4bc1c91ce46b58cf2321e6980b7",
+    "overview_batches.py": "cd0d2754cc84e16624938d3d6fd2431db8243dd1"
+  },
+  "source_function_checks": {
+    "singleton_batch_over_limit": {
+      "limit_bytes": 8388608,
+      "produced_bytes": 12582912,
+      "scope": "real unchanged detail_batches; synthetic node cost"
+    },
+    "local_size_change_repartitions_unchanged_selection": {
+      "old_membership": [
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0
+          ]
+        ]
+      ],
+      "new_membership": [
+        [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            3,
+            0,
+            0
+          ]
+        ]
+      ],
+      "reused_batch_ids": 0,
+      "changed_tiles": 1,
+      "scope": "real unchanged detail_batches, fixed selection, one changed size"
+    },
+    "cost_barrier_hides_cheaper_deep_cut": {
+      "selection_budget": 10,
+      "root_bytes": 6,
+      "direct_children_bytes": 12,
+      "fine_cut_bytes": 8,
+      "actual_cut": [
+        [
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      "scope": "real selector, synthetic non-monotone costs; not a transition-memory test"
+    },
+    "skipped_refinement_not_revisited": {
+      "initial_cost": 10,
+      "actual_final_cost": 8,
+      "available_all_fine_cost": 10,
+      "actual_cut": [
+        [
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "scope": "real selector, synthetic non-monotone costs"
+    }
+  },
+  "architecture_models": {
+    "local_fit_is_not_global_fit": {
+      "budget": 10,
+      "baseline": 2,
+      "each_group_fits": true,
+      "complete_target_cost": 14
+    },
+    "latest_only_publication_starvation": {
+      "ticks": 30,
+      "build_duration_ticks": 3,
+      "accepted_latest_only": 0,
+      "accepted_frozen_targets": 9,
+      "scope": "toy policy comparison, no latency/performance claims"
+    },
+    "prepared_edit_read_set": {
+      "write_set_only_accepts_stale": true,
+      "read_set_rejects_stale": true,
+      "unrelated_change_is_accepted": true
+    },
+    "range_predicate_phantom": {
+      "old_entity_ids_unchanged": true,
+      "range_version_detects_new_entity": true,
+      "scope": "against-current semantics only; frozen-snapshot operation may intentionally omit it"
+    },
+    "exact_picking_can_retarget": {
+      "displayed_hit": 1,
+      "current_exact_hit": 2,
+      "silently_retargeting_changes_user_intent": true
+    },
+    "save_receipt_revision": {
+      "exported_revision": 10,
+      "current_revision": 11,
+      "correct_dirty": true,
+      "bad_completion_dirty": false
+    },
+    "revision_binding_vs_artifact_identity": {
+      "different_bindings": true,
+      "same_derivation_key": true
+    },
+    "camera_relative_precision": {
+      "origin": 16777216,
+      "wrong_delta_after_conversion": 0.0,
+      "correct_delta_before_conversion": 1.0
+    },
+    "revision_index_requires_linear_undo": {
+      "head_rewind_then_new_edit_leaks": "gold",
+      "inverse_commit_preserves": "stone",
+      "scope": "conditional on choosing a numeric revision index without branch ancestry"
+    }
+  },
+  "not_tested": [
+    "real world inputs",
+    "GPU/VTK",
+    "Minecraft writer",
+    "mixed-LOD seams",
+    "frame time"
+  ]
+}

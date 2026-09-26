@@ -126,9 +126,10 @@ def steps(mode, output):
         yield "ruff", [*lint, "check", "libs/structura-core/src", "libs/structura-render/src",
                        "libs/structura-edit/src", "libs/structura-edit/tests", "tools/check_edit.py", "tools/test_check_edit.py"], ROOT
         yield "mypy", [python, "-m", "mypy"], EDIT
-        yield "lod_runtime", [python, "-c", "import structura_render.lod_rectangles"], ROOT
+        yield "lod_runtime", [python, "-c", "import structura_render.lod_rectangles; import structura_render.voxel_lod"], ROOT
         yield "pytest", [python, "-m", "pytest", "-q", "libs/structura-core/tests", "libs/structura-edit/tests",
-                         "libs/structura-render/tests/test_lod_geometry.py", "tools/test_check_edit.py"], ROOT
+                         "libs/structura-render/tests/test_lod_geometry.py", "libs/structura-render/tests/test_voxel_lod.py",
+                         "libs/structura-render/tests/test_packets.py", "libs/structura-render/tests/test_shading.py", "tools/test_check_edit.py"], ROOT
     if mode in ("native", "full"):
         for name, *args in SMOKES:
             command = [python, str(EDIT / "tests" / f"smoke_{name}.py")]

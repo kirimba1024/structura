@@ -1,0 +1,713 @@
+{
+  "S01": {
+    "id": "S01",
+    "title": "0 FPS — Meshing in a Minecraft Game",
+    "url": "https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/",
+    "notes": "Автор алгоритма / анализ. **Область подтверждения:** Culled и greedy meshing; размер меша и задержка его построения — разные цели.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S02": {
+    "id": "S02",
+    "title": "0 FPS — Meshing in a Minecraft Game, Part 2",
+    "url": "https://0fps.net/2012/07/07/meshing-minecraft-part-2/",
+    "notes": "Автор алгоритма / сравнение. **Область подтверждения:** Материалы, направления граней, T-junctions и monotone meshing; результаты на тестах автора.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S03": {
+    "id": "S03",
+    "title": "Binary Greedy Meshing v2",
+    "url": "https://github.com/cgerikj/binary-greedy-meshing",
+    "notes": "Открытая реализация / микробенчмарк. **Область подтверждения:** Битовые маски, greedy, упакованные quads и vertex pulling. Скорости автора не переносить на полный игровой пайплайн.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S04": {
+    "id": "S04",
+    "title": "Vercidium — Voxel World Optimisations",
+    "url": "https://vercidium.com/blog/voxel-world-optimisations/",
+    "notes": "Разработчик игры Sector's Edge. **Область подтверждения:** Run-based meshing для разрушаемого мира; компромисс времени сборки и размера меша.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S05": {
+    "id": "S05",
+    "title": "Vercidium — Further Voxel World Optimisations",
+    "url": "https://vercidium.com/blog/further-voxel-world-optimisations/",
+    "notes": "Разработчик игры / измерения. **Область подтверждения:** Порядок обхода, предвычисление смещений, высотные границы и упаковка. Числа специфичны для движка автора.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S06": {
+    "id": "S06",
+    "title": "Voxel Tools — Performance",
+    "url": "https://voxel-tools.readthedocs.io/en/latest/performance/",
+    "notes": "Документация действующего движка. **Область подтверждения:** Потоки, бюджеты, буферы, пространственные блокировки, пакетные изменения и генератор; часть замечаний привязана к версиям Godot.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S07": {
+    "id": "S07",
+    "title": "Voxel Tools — Blocky terrains",
+    "url": "https://voxel-tools.readthedocs.io/en/latest/blocky_terrain/",
+    "notes": "Документация действующего движка. **Область подтверждения:** Кубические и неквадратные модели, материалы, culling и ограничения blocky terrain.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S08": {
+    "id": "S08",
+    "title": "Sodium — официальный репозиторий",
+    "url": "https://github.com/CaffeineMC/sodium",
+    "notes": "Действующий Minecraft-рендерер. **Область подтверждения:** Практический ориентир для Minecraft; README сам по себе не доказывает детали реализации.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S09": {
+    "id": "S09",
+    "title": "Sodium: OcclusionCuller.java",
+    "url": "https://raw.githubusercontent.com/CaffeineMC/sodium/dev/common/src/main/java/net/caffeinemc/mods/sodium/client/render/chunk/occlusion/OcclusionCuller.java",
+    "notes": "Код Minecraft-рендерера. **Область подтверждения:** Обход секций, связность, frustum, относительные координаты; ветка dev изменяема.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S10": {
+    "id": "S10",
+    "title": "Voxy: WorldSection.java",
+    "url": "https://raw.githubusercontent.com/MCRcortex/voxy/dev/src/main/java/me/cortex/voxy/common/world/WorldSection.java",
+    "notes": "Код Minecraft LOD-рендерера. **Область подтверждения:** Плотный массив 32³ внутри секции уровня; сведения о непустых детях и жизненный цикл данных. Не доказательство оптимальности размера.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S11": {
+    "id": "S11",
+    "title": "Voxy: Mipper.java",
+    "url": "https://raw.githubusercontent.com/MCRcortex/voxy/dev/src/main/java/me/cortex/voxy/common/world/other/Mipper.java",
+    "notes": "Код LOD-фильтра. **Область подтверждения:** Выбор представителя из восьми ячеек по непрозрачности и порядку; это эвристика, не универсально корректный фильтр.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S12": {
+    "id": "S12",
+    "title": "Transvoxel — официальный алгоритм",
+    "url": "https://transvoxel.org/",
+    "notes": "Автор алгоритма. **Область подтверждения:** Переходные ячейки между изоповерхностями разрешений 2:1; не готовая сшивка кубических greedy-мешей.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S13": {
+    "id": "S13",
+    "title": "GPU Gems 2: Geometry Clipmaps",
+    "url": "https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-2-terrain-rendering-using-gpu-based-geometry",
+    "notes": "Авторы метода / реализация. **Область подтверждения:** Вложенные регулярные сетки и инкрементальное обновление heightfield. Ограничение 2.5D.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S14": {
+    "id": "S14",
+    "title": "Geometry clipmaps: страница Hugues Hoppe",
+    "url": "https://hhoppe.com/proj/geomclipmap/",
+    "notes": "Автор исследования. **Область подтверждения:** Исходная работа и её область применения — большие heightfield-ландшафты.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S15": {
+    "id": "S15",
+    "title": "0 FPS: Simplifying Isosurfaces, Part 2",
+    "url": "https://0fps.net/2012/08/20/simplifying-isosurfaces-part-2/",
+    "notes": "Автор анализа / эксперименты. **Область подтверждения:** Тонкие объекты, фильтрация объёма, морфология. Морфологический подход у автора не завершён в универсальный экстрактор.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S16": {
+    "id": "S16",
+    "title": "0 FPS: An Analysis of Minecraft-like Engines",
+    "url": "https://0fps.net/2012/01/14/an-analysis-of-minecraft-like-engines/",
+    "notes": "Автор алгоритмического анализа. **Область подтверждения:** Стоимость итерации, интервальные структуры и массивы; историческая модель, не современный универсальный бенчмарк.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S17": {
+    "id": "S17",
+    "title": "Voxel Tools: Smooth Terrains",
+    "url": "https://voxel-tools.readthedocs.io/en/latest/smooth_terrain/",
+    "notes": "Документация движка. **Область подтверждения:** Гладкий voxel terrain, LOD и переходы; не переносить автоматически на blocky.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S18": {
+    "id": "S18",
+    "title": "Cesium3DTileset API",
+    "url": "https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html",
+    "notes": "Документация потокового LOD-движка. **Область подтверждения:** Screen-space error, загрузка и бюджеты кэша. Перенос принципов на вокселы — инженерный вывод.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S19": {
+    "id": "S19",
+    "title": "OpenVDB: Overview",
+    "url": "https://www.openvdb.org/documentation/doxygen/overview.html",
+    "notes": "Документация библиотеки. **Область подтверждения:** Разреженная иерархия с плотными листьями и однородными tiles; не рецепт Minecraft-рендеринга целиком.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S20": {
+    "id": "S20",
+    "title": "Efficient Sparse Voxel Octrees",
+    "url": "https://research.nvidia.com/publication/2010-02_efficient-sparse-voxel-octrees",
+    "notes": "Авторы исследования. **Область подтверждения:** SVO для ray casting детальной геометрии; другой набор компромиссов, чем редактируемый raster terrain.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S21": {
+    "id": "S21",
+    "title": "Vulkan Samples: Multi Draw Indirect",
+    "url": "https://docs.vulkan.org/samples/latest/samples/performance/multi_draw_indirect/README.html",
+    "notes": "Официальный пример API. **Область подтверждения:** GPU-формирование indirect-команд и снижение CPU submission. Проверять доступные features.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S22": {
+    "id": "S22",
+    "title": "Writing an Efficient Vulkan Renderer",
+    "url": "https://zeux.io/2020/02/27/writing-an-efficient-vulkan-renderer/",
+    "notes": "Разработчик рендерера / meshoptimizer. **Область подтверждения:** Управление ресурсами и состояниями, минимизация накладных расходов; архитектурные рекомендации.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S23": {
+    "id": "S23",
+    "title": "ARB_buffer_storage Specification",
+    "url": "https://registry.khronos.org/OpenGL/extensions/ARB/ARB_buffer_storage.txt",
+    "notes": "Спецификация API. **Область подтверждения:** Persistent/coherent mapping и обязанности по синхронизации; coherent не разрешает перезапись занятого GPU диапазона.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S24": {
+    "id": "S24",
+    "title": "NVIDIA: Vulkan Dos and Don'ts",
+    "url": "https://developer.nvidia.com/blog/vulkan-dos-donts/",
+    "notes": "Производитель GPU. **Область подтверждения:** Suballocation, пакетирование и синхронизация. Конкретные предпочтения проверять на целевых GPU.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S25": {
+    "id": "S25",
+    "title": "AMD: Mesh Shader Optimization and Best Practices",
+    "url": "https://gpuopen.com/learn/mesh_shaders/mesh_shaders-optimization_and_best_practices/",
+    "notes": "Производитель GPU / пример. **Область подтверждения:** Meshlets, output sizes и occupancy; выигрыши зависят от архитектуры и нагрузки.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S26": {
+    "id": "S26",
+    "title": "Vulkan Samples: Pipeline Barriers",
+    "url": "https://docs.vulkan.org/samples/latest/samples/performance/pipeline_barriers/README.html",
+    "notes": "Официальный пример API. **Область подтверждения:** Точная синхронизация вместо глобальных барьеров; нельзя убирать необходимые зависимости.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S27": {
+    "id": "S27",
+    "title": "Vulkan Samples: Constant Data",
+    "url": "https://docs.vulkan.org/samples/latest/samples/performance/constant_data/README.html",
+    "notes": "Официальный пример API. **Область подтверждения:** Push constants, dynamic UBO, SSBO: нет единственного быстрого варианта для всех платформ.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S28": {
+    "id": "S28",
+    "title": "Vulkan Samples: Descriptor Management",
+    "url": "https://docs.vulkan.org/samples/latest/samples/performance/descriptor_management/README.html",
+    "notes": "Официальный пример API. **Область подтверждения:** Кэширование descriptor sets и общие буферы с offsets вместо множества аллокаций.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S29": {
+    "id": "S29",
+    "title": "Vulkan Samples: Wait Idle",
+    "url": "https://docs.vulkan.org/samples/latest/samples/performance/wait_idle/README.html",
+    "notes": "Официальный пример API. **Область подтверждения:** Fence вместо грубого ожидания idle; безопасность повторного использования ресурсов обязательна.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S30": {
+    "id": "S30",
+    "title": "Vulkan Samples: Command Buffer Usage",
+    "url": "https://docs.vulkan.org/samples/latest/samples/performance/command_buffer_usage/README.html",
+    "notes": "Официальный пример API. **Область подтверждения:** Многопоточная запись достаточно крупных порций; слишком мелкие secondary buffers дают overhead.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S31": {
+    "id": "S31",
+    "title": "Vulkan Memory Allocator",
+    "url": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator",
+    "notes": "Промышленная открытая библиотека. **Область подтверждения:** Suballocation, pools, budget и defragmentation; применение библиотеки не отменяет управление временем жизни.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S32": {
+    "id": "S32",
+    "title": "NVIDIA: Advanced API Performance — Descriptors",
+    "url": "https://developer.nvidia.com/blog/advanced-api-performance-descriptors/",
+    "notes": "Производитель GPU. **Область подтверждения:** Descriptor tables, bindless и push constants; учитывать limits и поддержку платформ.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S33": {
+    "id": "S33",
+    "title": "EXT_texture_array Specification",
+    "url": "https://registry.khronos.org/OpenGL/extensions/EXT/EXT_texture_array.txt",
+    "notes": "Спецификация API. **Область подтверждения:** Массивы текстур, отдельные слои и ограничения общего формата/размеров.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S34": {
+    "id": "S34",
+    "title": "NVIDIA: Depth Precision Visualized",
+    "url": "https://developer.nvidia.com/content/depth-precision-visualized",
+    "notes": "Производитель GPU / математический разбор. **Область подтверждения:** Reversed-Z и точность depth; это не замена camera-relative координатам мира.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S35": {
+    "id": "S35",
+    "title": "GPU Gems 2: Hardware Occlusion Queries Made Useful",
+    "url": "https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-6-hardware-occlusion-queries-made-useful",
+    "notes": "Авторы алгоритма. **Область подтверждения:** Иерархическая когерентность, полезная работа вместо ожидания, цена запросов в открытых сценах.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S36": {
+    "id": "S36",
+    "title": "Intel Masked Software Occlusion Culling",
+    "url": "https://github.com/GameTechDev/MaskedOcclusionCulling",
+    "notes": "Реализация разработчиков Intel. **Область подтверждения:** SIMD software occlusion; перенос нагрузки на CPU может мешать meshing.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S37": {
+    "id": "S37",
+    "title": "VkGuide: GPU Driven Compute Culling",
+    "url": "https://vkguide.dev/docs/gpudriven/compute_culling/",
+    "notes": "Автор реализации. **Область подтверждения:** Frustum, compaction и Hi-Z. Для min/max отдельно вывести соглашение depth; прошлый кадр не универсально безопасен.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S38": {
+    "id": "S38",
+    "title": "meshoptimizer",
+    "url": "https://github.com/zeux/meshoptimizer",
+    "notes": "Разработчик открытой библиотеки. **Область подтверждения:** Index/vertex locality, quantization, simplification, meshlets и codecs; не все шаги окупаются на voxel-quads.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S39": {
+    "id": "S39",
+    "title": "Tracy Profiler",
+    "url": "https://github.com/wolfpld/tracy",
+    "notes": "Открытый инструмент профилирования. **Область подтверждения:** CPU/GPU zones, allocations и locks. Рекомендованные тесты в книге — собственный протокол.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S40": {
+    "id": "S40",
+    "title": "0 FPS: Ambient Occlusion for Minecraft-like Worlds",
+    "url": "https://0fps.net/2013/07/03/ambient-occlusion-for-minecraft-like-worlds/",
+    "notes": "Автор метода / реализация. **Область подтверждения:** Локальный AO по трём соседям и выбор диагонали; совместимость с greedy требует проверки атрибутов.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S41": {
+    "id": "S41",
+    "title": "0 FPS: Texture Atlases, Wrapping and Mip Mapping",
+    "url": "https://0fps.net/2013/07/09/texture-atlases-wrapping-and-mip-mapping/",
+    "notes": "Автор анализа / реализация. **Область подтверждения:** Per-tile mipmaps, atlas bleeding и производные UV; arrays — более простой вариант при поддержке.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S42": {
+    "id": "S42",
+    "title": "0 FPS: Voxel Lighting",
+    "url": "https://0fps.net/2018/02/21/voxel-lighting/",
+    "notes": "Автор алгоритма / реализация. **Область подтверждения:** Flood fill, отдельные sky/block каналы, packed word-level операции. Новые световые зависимости всё равно надо обновлять.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S43": {
+    "id": "S43",
+    "title": "GPU Gems 3: Generating Complex Procedural Terrains Using the GPU",
+    "url": "https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu",
+    "notes": "Авторы GPU terrain-реализации. **Область подтверждения:** Density-field generation и extraction на GPU; исторический geometry-shader pipeline не современная рекомендация по умолчанию.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S44": {
+    "id": "S44",
+    "title": "Sodium issue: culling vs shader vertex displacement",
+    "url": "https://github.com/CaffeineMC/sodium/issues/2349",
+    "notes": "Первичный отчёт о дефекте. **Область подтверждения:** Наглядный контрпример: undeformed bounds нельзя безусловно применять к деформируемой геометрии.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S45": {
+    "id": "S45",
+    "title": "McGuire: Implementing Weighted Blended OIT",
+    "url": "https://casual-effects.blogspot.com/2015/03/implemented-weighted-blended-order.html",
+    "notes": "Автор метода / реализация. **Область подтверждения:** Устраняет сортировку прозрачности ценой приближённого смешивания; не физически точная замена стеклу и преломлению.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S46": {
+    "id": "S46",
+    "title": "Interactively Modifying Compressed Sparse Voxel Representations",
+    "url": "https://research.tudelft.nl/en/publications/interactively-modifying-compressed-sparse-voxel-representations/",
+    "notes": "Авторы исследования, 2020. **Область подтверждения:** Интерактивное редактирование сжатых DAG возможно специальными методами. Работа не делает DAG простым выбором по умолчанию.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S47": {
+    "id": "S47",
+    "title": "Kitware: indexed vertex pulling, desktop benchmark, 11 June 2026",
+    "url": "https://www.kitware.com/one-polydata-mapper-instead-of-two-measuring-vertex-pulling-on-the-desktop/",
+    "notes": "Опубликованный prototype benchmark; одна RTX A5000, OpenGL. Indexed pulling сравнивается с non-indexed и VBO/IBO; не voxel benchmark.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S48": {
+    "id": "S48",
+    "title": "NVIDIA: NanoVDB, linearized sparse volume",
+    "url": "https://developer.nvidia.com/blog/accelerating-openvdb-on-gpus-with-nanovdb/",
+    "notes": "Архитектура компактного pointerless volume для GPU; ограничения описанной версии, не универсальное обещание дешёвых topology edits.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S49": {
+    "id": "S49",
+    "title": "Voxel Tools: generators, range analysis, graph optimization",
+    "url": "https://voxel-tools.readthedocs.io/en/latest/generators/",
+    "notes": "Реальные генераторы: переиспользование 2D-результатов, SIMD/графы, диапазоны и исключение ненужных ветвей.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S50": {
+    "id": "S50",
+    "title": "Vulkan Memory Allocator: usage patterns",
+    "url": "https://gpuopen-librariesandsdks.github.io/VulkanMemoryAllocator/html/usage_patterns.html",
+    "notes": "Upload/readback, device-local vs host-visible и UMA; решение зависит от memory types.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S51": {
+    "id": "S51",
+    "title": "Vulkan Memory Allocator: defragmentation",
+    "url": "https://gpuopen-librariesandsdks.github.io/VulkanMemoryAllocator/html/defragmentation.html",
+    "notes": "Перемещение allocations требует участия приложения; дефрагментация не бесплатна и не исправляет ссылки сама.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S52": {
+    "id": "S52",
+    "title": "Khronos Vulkan Guide: subgroups",
+    "url": "https://docs.vulkan.org/guide/latest/subgroups.html",
+    "notes": "Subgroup операции, feature checks; размер subgroup нельзя безусловно принять равным 32.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S53": {
+    "id": "S53",
+    "title": "Cesium Native: 3D Tiles Selection Algorithm",
+    "url": "https://cesium.com/learn/cesium-native/ref-doc/selection-algorithm-details.html",
+    "notes": "SSE, multi-view, resident selection, kicking, bypass промежуточных payloads, отдельные очереди. Прямой контрпример требованию загрузить всех детей.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S54": {
+    "id": "S54",
+    "title": "Garland and Heckbert: Quadric Error Metrics",
+    "url": "https://www.cs.cmu.edu/~garland/quadrics/",
+    "notes": "Авторская страница QEM и исходные работы; квадрика — суррогат ошибки, не автоматически Hausdorff bound.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S55": {
+    "id": "S55",
+    "title": "Fabian Giesen: Texture tiling and swizzling",
+    "url": "https://fgiesen.wordpress.com/2011/01/17/texture-tiling-and-swizzling/",
+    "notes": "Инженерный разбор локальности и tiled layout; не доказательство преимущества Morton для любого mesher.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S56": {
+    "id": "S56",
+    "title": "GPU Gems 3: Parallel Prefix Sum (Scan)",
+    "url": "https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda",
+    "notes": "Work-efficient scan и stream compaction; старый CUDA-код не переносить как современный оптимум.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S57": {
+    "id": "S57",
+    "title": "Epic: Virtual Shadow Maps",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/virtual-shadow-maps-in-unreal-engine",
+    "notes": "Страничные shadow caches, invalidation от движущегося света, bounds и deformation; переносимы принципы, не готовая voxel архитектура.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S58": {
+    "id": "S58",
+    "title": "Microsoft: Texture Block Compression in Direct3D 11",
+    "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d11/texture-block-compression-in-direct3d-11",
+    "notes": "Фиксированные блоки BC; GPU texture bandwidth/VRAM, артефакты и поддержка форматов.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S59": {
+    "id": "S59",
+    "title": "LZ4: official project",
+    "url": "https://lz4.org/",
+    "notes": "Lossless byte codec; конкретный voxel ratio зависит от входных данных.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S60": {
+    "id": "S60",
+    "title": "Zstandard: official project",
+    "url": "https://facebook.github.io/zstd/",
+    "notes": "Lossless codec со сменой speed/ratio; не GPU-native формат.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S61": {
+    "id": "S61",
+    "title": "FastNoise2: SIMD noise graph implementation",
+    "url": "https://github.com/Auburn/FastNoise2",
+    "notes": "SIMD graph-based noise generation, feature/architecture variants; производительность полного generator pipeline измерять отдельно.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S62": {
+    "id": "S62",
+    "title": "Towards Practical Meshlet Compression, 2024",
+    "url": "https://arxiv.org/abs/2404.06359",
+    "notes": "Первичный research abstract: GPU-friendly meshlet compression. Числа из abstract не используются как прогноз для вокселей; полный PDF не разбирался.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S63": {
+    "id": "S63",
+    "title": "SIGGRAPH 2021: A Deep Dive into Nanite — author/course page",
+    "url": "https://www.wihlidal.com/projects/nanite-deepdive/",
+    "notes": "Подтверждает целостный production pipeline streaming/decompression/culling/raster/shading. PDF не был доступен для полного анализа; детальные оценки extreme-переноса — синтез, не benchmark.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S64": {
+    "id": "S64",
+    "title": "Amanatides–Woo DDA: author implementation and derivation",
+    "url": "https://m4xc.dev/articles/amanatides-and-woo/",
+    "notes": "Инженерная реализация grid traversal, 2024. Оригинальный PDF был недоступен; затраты macrocell extension в отчёте выведены аналитически.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S65": {
+    "id": "S65",
+    "title": "Epic Nanite documentation, pinned to UE5.4",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine?application_version=5.4",
+    "notes": "Зафиксированная историческая версия документации, не описание current support. Hierarchical clusters, on-demand residency, resource overflow, bounds и practical limits; не voxel benchmark.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S66": {
+    "id": "S66",
+    "title": "id Software Quake III Arena: tr_world.c / R_ClusterPVS",
+    "url": "https://raw.githubusercontent.com/id-Software/Quake-III-Arena/master/code/renderer/tr_world.c",
+    "notes": "Реальная PVS/cluster visibility реализация для статичного BSP. Историческое подтверждение применимости; не доказательство для редактируемых вокселей.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S67": {
+    "id": "S67",
+    "title": "Voxel Tools VoxelBlockyModel: LOD skirts",
+    "url": "https://voxel-tools.readthedocs.io/en/latest/api/VoxelBlockyModel/",
+    "notes": "Реальный блоковый механизм skirts для маскирования cracks. Не утверждается, что это exact topology-preserving transition.",
+    "accessed": "2026-09-15",
+    "audit_status": "Унаследован из предыдущего исследования; заново не перепроверен",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S68": {
+    "id": "S68",
+    "title": "Prismarine Chunk PaletteContainer implementation",
+    "url": "https://raw.githubusercontent.com/PrismarineJS/prismarine-chunk/master/src/pc/common/PaletteContainer.js",
+    "notes": "Реальные single/indirect/direct palette representations; resize и conversion. Palette search в этой реализации линейный, не универсальный O(1) edit.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S69": {
+    "id": "S69",
+    "title": "Fabian Giesen: Care and feeding of worker threads, part 1",
+    "url": "https://fgiesen.wordpress.com/2013/02/17/care-and-feeding-of-worker-threads-part-1/",
+    "notes": "Первичный разбор scheduling; исторический CPU/sample, не замер данного движка.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S70": {
+    "id": "S70",
+    "title": "Fabian Giesen: Care and feeding of worker threads, part 2",
+    "url": "https://fgiesen.wordpress.com/2013/02/25/the-care-and-feeding-of-worker-threads-part-2/",
+    "notes": "Балансировка после early-out; связность стоимости по пространству. Не доказательство необходимости work stealing.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S71": {
+    "id": "S71",
+    "title": "Fabian Giesen: Software occlusion culling — The Reckoning",
+    "url": "https://fgiesen.wordpress.com/2013/03/10/optimizing-software-occlusion-culling-the-reckoning/",
+    "notes": "Контрфактический benchmark с улучшенной простой базой; часть сложных изменений отвергнута из-за малого выигрыша.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S72": {
+    "id": "S72",
+    "title": "Fabian Giesen: Reshaping dataflows",
+    "url": "https://fgiesen.wordpress.com/2013/02/28/reshaping-dataflows/",
+    "notes": "Первичный материал о стоимости организации потока данных; дополнительное чтение, без переноса чисел.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S73": {
+    "id": "S73",
+    "title": "oneTBB: Controlling chunking",
+    "url": "https://uxlfoundation.github.io/oneTBB/main/tbb_userguide/Controlling_Chunking_os.html",
+    "notes": "Слишком мелкие задачи проигрывают overhead. Приведённые cycles — эвристика, не аппаратно-независимая граница.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S74": {
+    "id": "S74",
+    "title": "Unity: Job dependencies",
+    "url": "https://docs.unity3d.com/6000.0/Documentation/Manual/job-system-job-dependencies.html",
+    "notes": "Явные зависимости и Complete. Используется только для модели ownership/dependency, не рекомендации Unity.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S75": {
+    "id": "S75",
+    "title": "oneTBB: When not to use queues",
+    "url": "https://uxlfoundation.github.io/oneTBB/main/tbb_userguide/When_Not_to_Use_Queues.html",
+    "notes": "FIFO может стать bottleneck; данные теряют cache locality. Документ предлагает другие task patterns, не запрещает все очереди.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S76": {
+    "id": "S76",
+    "title": "oneTBB: When task-based programming is inappropriate",
+    "url": "https://uxlfoundation.github.io/oneTBB/main/tbb_userguide/When_Task-Based_Programming_Is_Inappropriate.html",
+    "notes": "Часто блокирующиеся задачи занимают workers. Выделенный I/O-поток — отдельное решение с отдельным обоснованием.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S77": {
+    "id": "S77",
+    "title": "oneTBB: parallel_deterministic_reduce",
+    "url": "https://uxlfoundation.github.io/oneTBB/main/specification/source/algorithms/functions/parallel_deterministic_reduce_func.html",
+    "notes": "Детерминированное дерево редукции возможно; не тождественно последовательному порядку float-сложения.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S78": {
+    "id": "S78",
+    "title": "Fabian Giesen: Frustum culling — turning the crank",
+    "url": "https://fgiesen.wordpress.com/2013/02/02/frustum-culling-turning-the-crank/",
+    "notes": "Локальные data/layout/SIMD улучшения; не универсальный FPS benchmark.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  },
+  "S79": {
+    "id": "S79",
+    "title": "Vulkan Memory Allocator: custom memory pools",
+    "url": "https://gpuopen-librariesandsdks.github.io/VulkanMemoryAllocator/html/custom_memory_pools.html",
+    "notes": "Линейные и специализированные pools; требования GPU lifetime остаются.",
+    "accessed": "2026-09-15",
+    "audit_status": "Открыт в текущем аудите",
+    "scope_warning": "Источник подтверждает указанный механизм/контекст, а не ускорение неизвестного движка."
+  }
+}

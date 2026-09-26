@@ -1,0 +1,242 @@
+[
+  [
+    "V01",
+    "Scalar vs binary faces + halo",
+    "247 seeded/structured unit-cube volumes",
+    "Exact oriented face+material equality;0 mismatches",
+    "ВЫПОЛНЕНО:247/247",
+    "C01 C04 B09"
+  ],
+  [
+    "V02",
+    "Greedy coverage equality",
+    "Развернуть quads в unit faces",
+    "Нет дубликатов/потерь/смены материала",
+    "ВЫПОЛНЕНО:247/247",
+    "C02 C05"
+  ],
+  [
+    "V03",
+    "Solid/checkerboard counts",
+    "32³ и hollow16³",
+    "Сверить analytical expected counts",
+    "ВЫПОЛНЕНО:7 сцен",
+    "C01 C02"
+  ],
+  [
+    "V04",
+    "Face coverage для partial blocks",
+    "Ступени/заборы/двери/листва/water interfaces",
+    "Conservative correct occlusion, reference image",
+    "ТРЕБУЕТ ENGINE",
+    "C12 H03"
+  ],
+  [
+    "V05",
+    "AO/light merge interpolation",
+    "Все локальные corner patterns и длинные quads",
+    "Image/reference field agreement, not only material equality",
+    "ТРЕБУЕТ ENGINE",
+    "C05 H04 H08"
+  ],
+  [
+    "V06",
+    "Border edit invalidation",
+    "Interior/face/edge/corner edit + unloaded neighbor",
+    "Достаточный stencil, нет тотального remesh без причины",
+    "ТРЕБУЕТ ENGINE",
+    "D02 B09"
+  ],
+  [
+    "V07",
+    "Stale jobs / ABA",
+    "Искусственно задержать старый job и повторно использовать section slot",
+    "Старый результат никогда не publish",
+    "ТРЕБУЕТ ENGINE",
+    "D03 D17"
+  ],
+  [
+    "V08",
+    "Queue overload",
+    "Demand вдвое выше service в ограниченном интервале",
+    "Bounded bytes, latency metrics, graceful lower quality",
+    "ТРЕБУЕТ ENGINE",
+    "D04 D05 G22"
+  ],
+  [
+    "V09",
+    "GPU allocator stress",
+    "Flythrough allocate/free/relocate while3 frames in-flight",
+    "No use-after-free; correct offsets; bytes accounting exact",
+    "ТРЕБУЕТ GPU",
+    "E01 E02 E03"
+  ],
+  [
+    "V10",
+    "Noncoherent map / fences",
+    "Flush alignment, partial range overwrite, delayed completion",
+    "Validation clean + image stable; no global idle",
+    "ТРЕБУЕТ GPU",
+    "E02 E08 E16"
+  ],
+  [
+    "V11",
+    "Greedy worst case capacity",
+    "Checker occupancy/material/noisy AO at max N",
+    "Allocation/command overflow fallback deterministic",
+    "ТРЕБУЕТ ENGINE",
+    "C04 C05 E13"
+  ],
+  [
+    "V12",
+    "Frustum near-plane / displacement",
+    "Camera inside AABB; extreme FOV; WPO outside original bound",
+    "Ни одного false hidden",
+    "ТРЕБУЕТ GPU",
+    "F01 F13"
+  ],
+  [
+    "V13",
+    "Hi-Z normal/reversed Z",
+    "Near crossing/background holes/thin wall",
+    "Correct mip reducer and full rectangle coverage",
+    "ТРЕБУЕТ GPU",
+    "F08 F12"
+  ],
+  [
+    "V14",
+    "Temporal occlusion camera cut",
+    "Teleport,180°turn, remove wall, moving occluder",
+    "No visible holes vs no-occlusion reference",
+    "ТРЕБУЕТ GPU",
+    "F09 F14"
+  ],
+  [
+    "V15",
+    "Portal connectivity",
+    "Open/close tunnel across section boundary; camera in solid",
+    "No false unreachable visible section; safe fallback",
+    "ТРЕБУЕТ ENGINE",
+    "F06"
+  ],
+  [
+    "V16",
+    "LOD stationary threshold",
+    "Camera oscillates around refine boundary",
+    "Bounded switching count and stable error",
+    "ТРЕБУЕТ ENGINE",
+    "G04"
+  ],
+  [
+    "V17",
+    "LOD transition permutations",
+    "Each face/edge/corner neighbor LOD orientation2:1",
+    "No cracks, double faces, incorrect corner coverage",
+    "ТРЕБУЕТ ENGINE",
+    "G11 G12 G13"
+  ],
+  [
+    "V18",
+    "LOD publication race",
+    "Parent/child/seam jobs complete out of order after edit",
+    "Valid resident cut every frame",
+    "ТРЕБУЕТ ENGINE",
+    "G05 G06 G30"
+  ],
+  [
+    "V19",
+    "Thin features",
+    "One-voxel bridge/fence/tunnel/diagonal/waterfall",
+    "Documented retention/loss, not accidental disappearance",
+    "ТРЕБУЕТ ENGINE",
+    "G08 G09 G31"
+  ],
+  [
+    "V20",
+    "Screen error",
+    "Resolution/FOV scale and camera within bounds",
+    "SSE consistent; bound vs heuristic explicitly labeled",
+    "ТРЕБУЕТ ENGINE",
+    "G02 G32"
+  ],
+  [
+    "V21",
+    "Clipmap toroidal wrap",
+    "±axis and diagonal moves, level stride, teleport",
+    "Enter slabs exact; stale cells never mapped to new coords",
+    "ТРЕБУЕТ ENGINE",
+    "G16 G17"
+  ],
+  [
+    "V22",
+    "Procedural far/fine agreement",
+    "Same seed+generator versions across all levels with edits",
+    "Quantified geometric/material error; edits persistent",
+    "ТРЕБУЕТ ENGINE",
+    "G20 G27"
+  ],
+  [
+    "V23",
+    "Cache version corruption",
+    "Change format/mesher/material/lighting rule",
+    "Old cache rejected or migrated; deterministic fallback",
+    "ТРЕБУЕТ ENGINE",
+    "D09 D12 G23"
+  ],
+  [
+    "V24",
+    "Long flythrough memory",
+    "Camera never stops; return to old area; mixed active views",
+    "No monotonic leak; bounded live+retired+scratch+resident",
+    "ТРЕБУЕТ ENGINE",
+    "D10 E03 J09"
+  ],
+  [
+    "V25",
+    "Warm/cold A/B",
+    "Disable vsync for timing; release build; fixed quality",
+    "GPU timestamps + CPU scopes; repeated confidence intervals",
+    "ТРЕБУЕТ GPU",
+    "A01 A02"
+  ],
+  [
+    "V26",
+    "Hardware matrix",
+    "At least target dGPU vendors + intended UMA device",
+    "No performance/precision regression beyond budget",
+    "ТРЕБУЕТ HARDWARE",
+    "E12 E16 H13"
+  ],
+  [
+    "V27",
+    "Shadows/transparency",
+    "Moving sun/observer; caster outside view; cyclic overlaps",
+    "Shadow cache correctness; documented alpha approximation",
+    "ТРЕБУЕТ GPU",
+    "H09 H10 H11 H12"
+  ],
+  [
+    "V28",
+    "Generation bounds",
+    "Fine-sample blocks rejected by range/Lipschitz logic",
+    "False empty/full rejection exactly0 on test corpus",
+    "ТРЕБУЕТ ENGINE",
+    "I03 I08"
+  ],
+  [
+    "V29",
+    "Packed arithmetic",
+    "All legal coordinate/light bit patterns; max indices",
+    "No overflow/carry between lanes; decode equality",
+    "ТРЕБУЕТ ENGINE",
+    "C08 C09 H07"
+  ],
+  [
+    "V30",
+    "Multi-view quality and fairness",
+    "Disjoint cameras + shadow views + fast dominant player",
+    "No starvation; per-view SSE and independent shadow budget",
+    "ТРЕБУЕТ ENGINE",
+    "J09 G02 D18"
+  ]
+]

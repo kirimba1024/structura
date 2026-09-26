@@ -1,0 +1,9 @@
+{
+  "xlsx_bytes": 298379,
+  "sheet_count": 16,
+  "formula_cells": 343,
+  "cached_formula_cells": 343,
+  "formula_errors": [],
+  "model_spotchecks": "PASS",
+  "note": "Native artifact_tool previews inspected; XML inspection only, no alternate workbook authoring."
+}

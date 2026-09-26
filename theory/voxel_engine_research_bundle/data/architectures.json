@@ -1,0 +1,272 @@
+[
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    1,
+    "World data",
+    "Integer world coords; sparse region map; dense sections с EMPTY/UNIFORM;16³/32³ — кандидаты для измерения.",
+    "Пустой мир бесплатнее, hot scan последователен.",
+    "B01 B02 B05"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    2,
+    "Representation",
+    "Хранить block IDs/light отдельно; compressed cold только при нужде; meshing size не привязан к GPU allocation region.",
+    "Можно менять granularity и backend без переписывания world state.",
+    "A03 A05 B06"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    3,
+    "Dirty tracking",
+    "Dirty set, neighbour stencil, monotonic versions; bounded priority queue; snapshot at execution.",
+    "Одна правка/взрыв не создаёт неограниченные redundant tasks и копии.",
+    "D01 D02 D03 D04 D06"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    4,
+    "Meshing",
+    "Culled faces + greedy для стабильного или runs для edit-heavy; packed integer vertices; scratch pool.",
+    "Обычный CPU код, понятный correctness reference; binary необязателен.",
+    "C01 C02 C03 C05 C08 C11"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    5,
+    "Cache",
+    "Live GPU mesh + временный old mesh; byte LRU для данных; disk derived cache только после IO profile.",
+    "Не платить за всё одновременно; invariant ready data отдельно от world truth.",
+    "D08 D09 D10"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    6,
+    "Upload",
+    "Shared GPU arenas; staging batches/ring с fences; bounded publish/free.",
+    "Мало GPU resources и нет unbounded main-thread burst.",
+    "E01 E02 E03 D05"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    7,
+    "GPU representation",
+    "Обычный indexed compact vertex layout + shared material texture arrays; optional packed quads later.",
+    "Широкий hardware target и простой debugger.",
+    "C10 H01 H03"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    8,
+    "Visibility",
+    "CPU AABB frustum, backface, opaque front-to-back; conservative per-pass bounds.",
+    "Самые дешёвые rejects до сложной occlusion.",
+    "F01 F03 F05 F13"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    9,
+    "LOD selection",
+    "Сначала no-LOD budget; при нужде2–3 distance variants как prototype с hysteresis и safe fallback.",
+    "Не тащить hierarchy complexity до настоящего radius bottleneck.",
+    "G03 G04 G05 G25"
+  ],
+  [
+    "A · Simple",
+    "Минимальная сложность при хорошей скорости; не обещает огромную дальность без LOD.",
+    10,
+    "Rendering",
+    "Батчи по pass/material; MDI только при submission bottleneck; shadows отдельно ограничены.",
+    "Не включать весь far terrain во все дополнительные passes.",
+    "E04 E05 H09"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    1,
+    "World data",
+    "Sparse fine sections + persistent edits; cold compressed storage; coarse levels могут быть resident без fine.",
+    "LOD удешевляет весь data pipeline.",
+    "B01 B03 B04 G01 G20"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    2,
+    "Representation",
+    "Hierarchy of fixed-resolution dense bricks с растущим world footprint; summaries occupancy/error/material.",
+    "Снижает count far chunks, сохраняя быстрые local arrays.",
+    "G26 G07 B08 F12"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    3,
+    "Dirty tracking",
+    "DAG world/neighbor/light/reducer versions; coalesce jobs; priority screen error+distance+age; cooperative cancel.",
+    "No stale publish; near edits не блокируются far work.",
+    "D02 D03 D04 D17 D18"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    4,
+    "Meshing",
+    "Maintained occupancy + binary greedy для стабильных opaque blocks; runs/tiles near hot edits; seam jobs отдельные.",
+    "Выбор по geometry lifetime; не превращать весь мир в one-size mesher.",
+    "C04 C03 C07 G13 G30"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    5,
+    "Cache",
+    "Раздельные byte budgets data/CPUmesh/GPUmesh/LOD; fallback pinning; optional disk coarse cache.",
+    "Residency соответствует видимой error и цене восстановления.",
+    "D09 D10 D11 D12 G05"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    6,
+    "Upload",
+    "Suballocated arenas, staging ring, fence-based retirement; accurate barriers; memory path for target hardware.",
+    "CPU/GPU stages перекрываются без global idle.",
+    "E01 E02 E03 E08 E16"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    7,
+    "GPU representation",
+    "Packed quad records+indexed pulling or compact vertices; section metadata tables; MDI commands.",
+    "Мало geometry bytes/API calls; index reuse не потерян.",
+    "C09 C10 E04 E06"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    8,
+    "Visibility",
+    "CPU hierarchy/frustum и cave connectivity; compute/Hi-Z включать, только когда общий эффект положителен.",
+    "Не платить за occlusion в открытом мире без пользы.",
+    "F02 F06 E07 F08 F14"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    9,
+    "LOD selection",
+    "Desired cut по SSE/error+bands;2:1 balance; resident cut+seams готовятся транзакционно; quality feedback.",
+    "Стабильная картинка при streaming, no blanket all-child loading.",
+    "G02 G04 G05 G06 G11 G22 G30 G32"
+  ],
+  [
+    "B · Advanced",
+    "Рекомендуемая цель для большого редактируемого3D мира и большой дальности.",
+    10,
+    "Rendering",
+    "MDI по opaque/cutout/blend; near/mid/far material и shadow policies; blocky transition или отдельная smooth branch.",
+    "Все стадии уменьшают дальнюю работу согласованно.",
+    "E04 H03 G21 H09 G13"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    1,
+    "World data",
+    "Fine authoritative hot region + persistent sparse edits; direct coarse procedural generation или offline hierarchy.",
+    "Не создавать/держать full fine world.",
+    "G20 G27 B12 D12"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    2,
+    "Representation",
+    "Dense near bricks + paged compressed far cluster hierarchy; resident roots и error metadata.",
+    "Полный world payload не обязан помещаться в VRAM.",
+    "G26 G29 G32"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    3,
+    "Dirty tracking",
+    "Versioned dependency graph; near updates priority; distant cluster rebuild lazy/batched; immutable published generations.",
+    "Локальные gameplay edits не заставляют перестраивать весь cluster tree немедленно.",
+    "D03 D14 D17 G30"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    4,
+    "Meshing",
+    "Near CPU binary/run mesher; far simplification/cluster build async; GPU meshing лишь для доказанно GPU-resident fields.",
+    "Не смешивать renderer throughput и latency authoritative gameplay.",
+    "C04 C03 G19 E13"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    5,
+    "Cache",
+    "Root pinned, bounded page cache+requests; cost-aware eviction; compressed disk/network; dual-resident refinement budget.",
+    "Faults не превращаются в missing geometry при существующем fallback.",
+    "G05 G29 D10 D11 C16"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    6,
+    "Upload",
+    "Page transfers/transcode pipeline; async copies; per-page fences/IDs; safe relocation and overflow fallback.",
+    "Работа ограничена нужными страницами и budget.",
+    "E02 E03 E08 E17"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    7,
+    "GPU representation",
+    "Compressed clusters or packed quads depending on content; mesh/task shaders optional with conventional path.",
+    "Не использовать дорогой codec/meshlet там, где8B quad уже дешевле.",
+    "E12 E17 C09"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    8,
+    "Visibility",
+    "GPU hierarchy walk / compaction; safe current-depth two-pass occlusion; feedback без CPU same-frame wait.",
+    "CPU не формирует тысячи individual visible draws.",
+    "E07 E18 F14"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    9,
+    "LOD selection",
+    "GPU desired selection bounded by error/residency; CPU handles requests; valid resident cut/transition generations.",
+    "LOD решает quality+availability вместе; root fallback не пропадает.",
+    "G02 G29 G30 G32"
+  ],
+  [
+    "C · Extreme",
+    "Очень большие расстояния/наборы данных при высоком бюджете backend разработки.",
+    10,
+    "Rendering",
+    "Virtual geometry raster backend; far appearance simplification; optional microtriangle SW/HW branch только при соответствующем content.",
+    "SVO/DAG/ray-renderer — альтернативы, а не обязательная надстройка на этот pipeline.",
+    "J07 G21 G28"
+  ]
+]

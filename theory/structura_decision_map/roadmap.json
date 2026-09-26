@@ -1,0 +1,74 @@
+[
+  {
+    "Phase": 0,
+    "Name": "Наблюдаемость и контракты",
+    "Prerequisite": "Никаких новых GPU техник",
+    "Techniques": "T137 T138 T139 T140 T142",
+    "Expected_benefit": "CPU/GPU/queue/quality baseline; reproducible traces",
+    "Risk": "Не потерять влияние instrumentation",
+    "Exit_or_next_gate": "Есть cold/warm сценарии; frame submit отличается от GPU time; model tests без sleep"
+  },
+  {
+    "Phase": 1,
+    "Name": "Убрать архитектурную повторную работу",
+    "Prerequisite": "Phase0 + существующий renderer",
+    "Techniques": "T001 T007 T025 T034 T049 T059 T064 T065 T072 T109",
+    "Expected_benefit": "Доставка разницы и корректный fallback вместо window rebuild",
+    "Risk": "Неверный resource identity или scene ownership",
+    "Exit_or_next_gate": "Камера не запускает mesh generation/cache-valid rebuild; late results безопасны; continuous install"
+  },
+  {
+    "Phase": 2,
+    "Name": "Данные и I/O layout",
+    "Prerequisite": "Phase1 measurements и exact-data API",
+    "Techniques": "T002 T003 T004 T005 T015 T019 T022 T024 T067",
+    "Expected_benefit": "Меньше bytes, копий и read amplification",
+    "Risk": "Palette/halo семантика; state preservation",
+    "Exit_or_next_gate": "CPU/RSS/read amplification ниже на одном dataset; verified cache invalidation; ничего не теряется при disk-full"
+  },
+  {
+    "Phase": 3,
+    "Name": "Native meshing и mesh encoding",
+    "Prerequisite": "Phase2; реальный CPU или geometry bottleneck",
+    "Techniques": "T026 T027 T028 T031 T033 T035 T036 T040 T041 T042 T043 T046 T062",
+    "Expected_benefit": "Меньше CPU build и переносимой геометрии",
+    "Risk": "AO/material seam errors; generic models fallback",
+    "Exit_or_next_gate": "Reference mesher parity на corpus; p95 edit-feedback укладывается в продуктовый профиль без деградации visuals"
+  },
+  {
+    "Phase": 4,
+    "Name": "GPU submission/lifetime",
+    "Prerequisite": "Stable packets + bounds + renderer adapter",
+    "Techniques": "T045 T048 T050 T051 T052 T055 T060 T075 T084",
+    "Expected_benefit": "Меньше create/delete/submission stalls",
+    "Risk": "Driver support, allocator use-after-free",
+    "Exit_or_next_gate": "Если CPU submit уже малая доля — остановиться; MDI только при подтверждённом bottleneck/feature support"
+  },
+  {
+    "Phase": 5,
+    "Name": "Visibility",
+    "Prerequisite": "Готовые bounds и GPU/CPU timers",
+    "Techniques": "T073 T074 T076 T077 T079",
+    "Expected_benefit": "Отказ от невидимой работы",
+    "Risk": "False occlusion особенно после edits/cut/teleport",
+    "Exit_or_next_gate": "Culling never hides visible reference geometry; passes дают net выигрыш на целевых scenes; openfield тоже не регрессирует"
+  },
+  {
+    "Phase": 6,
+    "Name": "Качество/distance HLOD и представления",
+    "Prerequisite": "Phase1 frontier; Phase3 boundary contract",
+    "Techniques": "T087 T089 T100 T101 T102 T110 T117 T118 T119 T129 T130 T131 T132 T143",
+    "Expected_benefit": "Дальняя детальность, карты/срезы и быстрые updates",
+    "Risk": "Thin geometry/materials, cap/LOD seams",
+    "Exit_or_next_gate": "Утверждённые scenes+material limits; root cost в бюджете; bounded refinement latency измерена; нет неправильных слоёв"
+  },
+  {
+    "Phase": 7,
+    "Name": "Только оправданный extreme",
+    "Prerequisite": "Чётко подтверждён потолок phase4/5/6",
+    "Techniques": "T023 T080 T083 T085 T093 T107 T111 T112 T113 T114 T115",
+    "Expected_benefit": "Следующий scalability уровень",
+    "Risk": "Самая дорогая поддержка/portability",
+    "Exit_or_next_gate": "Есть отдельный benchmark доказывающий bottleneck, hardware support и regression budget; иначе не внедрять"
+  }
+]

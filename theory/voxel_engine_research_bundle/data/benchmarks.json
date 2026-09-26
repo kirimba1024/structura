@@ -1,0 +1,72 @@
+[
+  [
+    "B01",
+    "Sector’s Edge initial optimization",
+    "32³ chunks,807 chunks, single thread, map repeated3 times",
+    "Total4158→722ms; mean5.15→0.89ms",
+    "Смешанные улучшения алгоритма/layout; исторический hardware/software context",
+    "НЕ воспроизведён здесь; не сравнивать с62³ binary microbench",
+    "S04",
+    "HIGH published / MEDIUM transfer"
+  ],
+  [
+    "B02",
+    "Sector’s Edge further optimization",
+    "Same family of workload; combined changes",
+    "Mean0.89→0.48ms",
+    "46.1% reduction in time;1.85× throughput, not54% reduction",
+    "НЕ воспроизведён; нельзя приписать всё одной микрооптимизации",
+    "S05",
+    "HIGH published / MEDIUM transfer"
+  ],
+  [
+    "B03",
+    "Binary Greedy v2 README",
+    "Ryzen3800X; max64³ incl neighbors, main function after occupancy preparation",
+    "Typical50–200μs; screenshot avg74μs single /108μs pool",
+    "Не включает подготовку occupancy внутри main function; AO/partial models coverage differs",
+    "НЕ воспроизведён; microbenchmark not full edit→visible pipeline",
+    "S03",
+    "HIGH report / MEDIUM transfer"
+  ],
+  [
+    "B04",
+    "Kitware VTK pulling prototype",
+    "11Jun2026; RTX A5000; driver580.159.04; nativeGL4.6 Linux;2M triangles/~1M shared vertices",
+    "GPU: nonindexed pulling0.31ms; indexed0.18ms; VBO/IBO0.19ms",
+    "ОднаGPU; shared indexed topology; voxel hard normals/AO have different reuse",
+    "НЕ воспроизведён; published test code available; no broad hardware claim",
+    "S47",
+    "HIGH report / MEDIUM transfer"
+  ],
+  [
+    "B05",
+    "Local structural correctness",
+    "Python standard lib; seed20260915;240random+7structured volumes",
+    "247/247 scalar-bitset equality;247/247 exact greedy coverage",
+    "Только opaque unit cubes; нет GPU, lighting, partial blocks, LOD seams",
+    "ВЫПОЛНЕНО; script and CSV included; это НЕ benchmark времени",
+    "LOCAL",
+    "HIGH within test scope"
+  ],
+  [
+    "B06",
+    "Solid32³ analytical count",
+    "All cubes same material, air outside, merge-compatible attrs",
+    "196608 naive faces →6144 exposed unit faces →6quads",
+    "Output-size identity, NOT FPS ratio; fragment area similar",
+    "Аналитически выведено и подтверждено local structural test",
+    "LOCAL S01",
+    "HIGH"
+  ],
+  [
+    "B07",
+    "Checker32³ analytical worst case",
+    "Alternating occupied/empty cells; all exposed opaque",
+    "98304 faces →98304 greedy quads",
+    "No face merging possible; output allocator and GPU budget bound remain",
+    "Аналитически выведено и подтверждено local test",
+    "LOCAL S01",
+    "HIGH"
+  ]
+]

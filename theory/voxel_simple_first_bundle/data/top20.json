@@ -1,0 +1,360 @@
+[
+  {
+    "rank": 1,
+    "id": "K07",
+    "title": "No-op до dirty",
+    "idea": "Сравнить старое/новое значение или полный render descriptor до пометки геометрии. Авторитетное состояние и другие потребители обновить отдельно.",
+    "why": "Не создавать работу, если полный потребляемый descriptor не изменился.",
+    "code": "XS: guard + consumer contract",
+    "bottleneck": "Ненужный remesh/upload",
+    "limit": "При сложной семантике events/light нельзя удалять реальные изменения.",
+    "lod": "Проверять coarse/error descriptors отдельно.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S01"
+    ]
+  },
+  {
+    "rank": 2,
+    "id": "K02",
+    "title": "Dirty set вместо scan всех chunks",
+    "idea": "При первом dirty добавить ID в список; повторная отметка ничего не добавляет. Обработать и очистить в закрытой фазе.",
+    "why": "O(C) опрос заменить O(k) списком уникальных dirty; mark через bitset.",
+    "code": "XS/S: flags+vector",
+    "bottleneck": "CPU повторного обхода всех секций",
+    "limit": "Если почти всё dirty, последовательный полный проход может быть проще/быстрее.",
+    "lod": "Отдельные списки уровней, предки dedup.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S71"
+    ]
+  },
+  {
+    "rank": 3,
+    "id": "D01",
+    "title": "Слить правки текущего tick",
+    "idea": "Собрать правки за транзакцию/кадр; каждой зависимости поставить dirty один раз.",
+    "why": "Одна перестройка на секцию после пакета; не async очередь.",
+    "code": "XS: граница фазы",
+    "bottleneck": "Повторный remesh и locks.",
+    "limit": "Нельзя терять промежуточные состояния симуляции.",
+    "lod": "Общие предки пересчитываются один раз.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S06",
+      "S10"
+    ]
+  },
+  {
+    "rank": 4,
+    "id": "B02",
+    "title": "EMPTY и простые uniform состояния",
+    "idea": "Хранить sentinel и один material ID; разворачивать массив при первой неоднородной правке.",
+    "why": "Пропустить пустой объём; хранить одинаковое компактно.",
+    "code": "S: 2–3 modes",
+    "bottleneck": "RAM, обход пустоты.",
+    "limit": "Нужен корректный счётчик/переход; full не значит invisible.",
+    "lod": "Сводка быстро отвергает пустые узлы.",
+    "new_states": "Несколько форм хранения + переходы; миграция только в выделенной фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S10",
+      "S19",
+      "S68"
+    ]
+  },
+  {
+    "rank": 5,
+    "id": "C01",
+    "title": "Не выпускать внутренние faces",
+    "idea": "Выдавать грань только при незакрытом соседнем покрытии; разделять opaque и специальные модели.",
+    "why": "Вместо 6N³ кубических граней оставить границу.",
+    "code": "S: face coverage rules",
+    "bottleneck": "Геометрия, meshing, VRAM.",
+    "limit": "Частичные/прозрачные модели требуют других правил.",
+    "lod": "Правила coarse coverage не тождественны finest.",
+    "new_states": "Нет нового межкадрового протокола; использует уже существующие входы/иерархию. Стоимость prerequisite отдельно.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S01",
+      "S07"
+    ]
+  },
+  {
+    "rank": 6,
+    "id": "B05",
+    "title": "Линейный hot проход",
+    "idea": "Выбрать ось contiguous; внутренний цикл вести по ней; смещения вынести из внутренних циклов.",
+    "why": "Выбрать contiguous inner axis; один lookup секции, затем прямой массив.",
+    "code": "XS/S: индексирование",
+    "bottleneck": "Cache misses и арифметика.",
+    "limit": "Универсальный Morton может хуже линейного.",
+    "lod": "Одинаковый локальный layout уровней упрощает код.",
+    "new_states": "Нет нового долгоживущего протокола; локальные входы/выходы.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S05",
+      "S06"
+    ]
+  },
+  {
+    "rank": 7,
+    "id": "I01",
+    "title": "Вынести XZ-зависимость",
+    "idea": "Значения, зависящие только от x,z, считать один раз на колонку и использовать по y.",
+    "why": "Дорогую 2D-компоненту вычислять N², не N³ раз.",
+    "code": "XS: scratch column/grid",
+    "bottleneck": "Повторная процедурная арифметика.",
+    "limit": "Не применять к действительно 3D-noise.",
+    "lod": "Генерировать coarse непосредственно при согласованном sampling.",
+    "new_states": "Нет нового межкадрового протокола; использует уже существующие входы/иерархию. Стоимость prerequisite отдельно.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S06",
+      "S49"
+    ]
+  },
+  {
+    "rank": 8,
+    "id": "I02",
+    "title": "Готовые strides и специализированный emitter",
+    "idea": "Вынести invariant math; инкременты вместо повторных умножений; small lookup вместо branching.",
+    "why": "Вынести неизменные смещения/шаги из внутреннего цикла.",
+    "code": "XS: локальный hot path",
+    "bottleneck": "Inner-loop arithmetic.",
+    "limit": "Компилятор мог уже сделать это; не плодить код без профиля.",
+    "lod": "Таблицы для конечного набора levels/ориентаций.",
+    "new_states": "Нет нового долгоживущего протокола; локальные входы/выходы.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S05",
+      "S43"
+    ]
+  },
+  {
+    "rank": 9,
+    "id": "C11",
+    "title": "Переиспользовать scratch и reserve output",
+    "idea": "Per-worker scratch; capacity по прошлому размеру или безопасной оценке; ограничить oversized pools.",
+    "why": "Убрать per-face/per-section malloc и расширения vector.",
+    "code": "XS/S: один scratch owner",
+    "bottleneck": "Аллокации и GC в meshing.",
+    "limit": "Чрезмерный reserve увеличивает рабочий набор; нужен cap.",
+    "lod": "Один проход уровней использует общий scratch.",
+    "new_states": "Нет нового долгоживущего протокола; локальные входы/выходы.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S04",
+      "S06"
+    ]
+  },
+  {
+    "rank": 10,
+    "id": "B08",
+    "title": "Min/max занятой высоты",
+    "idea": "Считать nonempty count и границы полос/секций; начинать сканирование с занятых диапазонов.",
+    "why": "Не сканировать воздух выше/ниже занятого диапазона.",
+    "code": "S: summary per column",
+    "bottleneck": "Обход заведомой пустоты.",
+    "limit": "Удаление крайнего voxel требует поиска; при шахматном объёме экономии нет.",
+    "lod": "Может ускорить terrain-подобный coarse update.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S04",
+      "S05",
+      "S10"
+    ]
+  },
+  {
+    "rank": 11,
+    "id": "B07",
+    "title": "Per-word occupancy",
+    "idea": "Одна маска на полосу; побитовые операции находят кандидатов граней и непустые участки.",
+    "why": "Маски и bit ops отвечают на много локальных вопросов сразу.",
+    "code": "S: bitset/update + oracle",
+    "bottleneck": "Проверки воздуха и соседей.",
+    "limit": "Построение маски и material checks учитывать; second source of truth.",
+    "lod": "any/full summaries, не усреднение material ID.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S03"
+    ]
+  },
+  {
+    "rank": 12,
+    "id": "K06",
+    "title": "Точная boundary-инвалидация",
+    "idea": "Внутренняя правка не пачкает соседей, если их реально читаемый face/edge/corner stencil неизменен.",
+    "why": "Внутренняя правка не портит вход соседа, который её не читает.",
+    "code": "S: read stencil",
+    "bottleneck": "Лишние remesh соседей",
+    "limit": "AO/light расширяют зависимости; hash без exact compare не доказательство.",
+    "lod": "Стыки и parent descriptors входят в контракт.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S40",
+      "S07"
+    ]
+  },
+  {
+    "rank": 13,
+    "id": "F01",
+    "title": "AABB frustum до тяжёлой работы",
+    "idea": "6 plane–AABB тестов; cull regions сначала, children потом; bounds включают выступы.",
+    "why": "Шесть дешёвых плоскостей раньше meshing/submission, где deferred допустим.",
+    "code": "S: bounds + tests",
+    "bottleneck": "Заведомо невидимые draws.",
+    "limit": "Существуют другие views/passes; нельзя обрезать simulation.",
+    "lod": "Крупные bounds позволяют отсекать уровни целиком.",
+    "new_states": "Нет нового долгоживущего протокола; локальные входы/выходы.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S09",
+      "S44"
+    ]
+  },
+  {
+    "rank": 14,
+    "id": "F02",
+    "title": "Plane masks в текущем дереве",
+    "idea": "Полностью принятые planes у parent не проверять у вложенных children; rejected subtree пропускать.",
+    "why": "Fully-inside plane не проверять у детей.",
+    "code": "XS поверх иерархии",
+    "bottleneck": "CPU тесты большого числа секций.",
+    "limit": "Дерево ради нескольких объектов не нужно; маска не вечная.",
+    "lod": "Использует ту же hierarchy, не второе дерево.",
+    "new_states": "Нет нового межкадрового протокола; использует уже существующие входы/иерархию. Стоимость prerequisite отдельно.",
+    "evidence": "HIGH",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S18",
+      "S35"
+    ]
+  },
+  {
+    "rank": 15,
+    "id": "C12",
+    "title": "LUT покрытия block models",
+    "idea": "Подготовить шаблоны моделей, rotated faces, opaque coverage и small-state LUT при загрузке ресурсов.",
+    "why": "Статический shape×orientation table вместо универсальной геометрии на voxel.",
+    "code": "S: table builder+tests",
+    "bottleneck": "Повторная геометрическая логика.",
+    "limit": "Динамически изменяемая форма нарушает immutable contract.",
+    "lod": "Можно иметь конечный набор coarse моделей.",
+    "new_states": "Одна immutable lookup table; нет mutable cache протокола.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S07",
+      "S40",
+      "S43"
+    ]
+  },
+  {
+    "rank": 16,
+    "id": "H05",
+    "title": "День/ночь как shader coefficient",
+    "idea": "Сохранять компоненты освещения отдельно, коэффициенты неба/солнца менять при shading.",
+    "why": "Не запекать глобальную интенсивность неба в новый mesh каждый tick.",
+    "code": "S: разделение компонент",
+    "bottleneck": "Глобальные remesh при day/night.",
+    "limit": "Изменение light propagation всё ещё требует пересчёта.",
+    "lod": "Дальний light representation может быть проще.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S42"
+    ]
+  },
+  {
+    "rank": 17,
+    "id": "G03",
+    "title": "Несколько фиксированных LOD bands",
+    "idea": "Несколько вложенных зон с удвоением voxel size; далее перейти к SSE.",
+    "why": "Уменьшать geometry/data без сложного adaptive controller.",
+    "code": "S поверх готового LOD",
+    "bottleneck": "Сложность первого внедрения.",
+    "limit": "Не решает сами швы, FOV-устойчивое качество и topology.",
+    "lod": "Первый конкурент SSE; простота именно выбора, не всей LOD feature.",
+    "new_states": "Нет нового межкадрового протокола; использует уже существующие входы/иерархию. Стоимость prerequisite отдельно.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S13",
+      "S17"
+    ]
+  },
+  {
+    "rank": 18,
+    "id": "K05",
+    "title": "Exact parent descriptor early-out",
+    "idea": "Пересчитать родителя; если весь используемый выше descriptor точно тот же, не помечать его предков.",
+    "why": "Не распространять изменение, которое предок не способен наблюдать.",
+    "code": "S поверх готовой hierarchy",
+    "bottleneck": "LOD dirty propagation / повторный meshing",
+    "limit": "Любое неучтённое light/material/error поле делает early-out неверным.",
+    "lod": "Один из лучших собственных кандидатов для частых правок.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S11"
+    ]
+  },
+  {
+    "rank": 19,
+    "id": "I03",
+    "title": "Доказать отсутствие поверхности bound-тестом",
+    "idea": "Вывести гарантированные min/max поля на AABB; не считать детали без пересечения iso-level.",
+    "why": "Если интервал поля не содержит 0, volume extraction не требуется.",
+    "code": "XS при известном bound; M/L для общего graph",
+    "bottleneck": "Генерация бесполезных density samples.",
+    "limit": "Неверный bound создаёт пропущенную геометрию; не тест только углов.",
+    "lod": "Пропуск целых coarse узлов; bound должен соответствовать level.",
+    "new_states": "Исходные данные + производные сводки; clean/dirty в замкнутой фазе.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S06",
+      "S49"
+    ]
+  },
+  {
+    "rank": 20,
+    "id": "C03",
+    "title": "Run mesher вместо максимального greedy",
+    "idea": "Сливать вдоль одной оси/полосы, избегая дорогого поиска крупных прямоугольников.",
+    "why": "Уменьшить ветвления/сравнения при частых rebuild, приняв больше quads.",
+    "code": "S/M: простой один mesher",
+    "bottleneck": "Задержка перестройки.",
+    "limit": "Для долгоживущих мешей дополнительные GPU bytes могут быть дороже.",
+    "lod": "Fine dynamic runs, coarse static greedy — только если политика не плодит состояния.",
+    "new_states": "Нет нового долгоживущего протокола; локальные входы/выходы.",
+    "evidence": "MEDIUM",
+    "engine_confidence": "LOW",
+    "sources": [
+      "S04",
+      "S05"
+    ]
+  }
+]

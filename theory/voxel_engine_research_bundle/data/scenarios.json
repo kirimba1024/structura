@@ -1,0 +1,146 @@
+[
+  [
+    "S01",
+    "Частые локальные разрушения",
+    "CPU meshing + edit p99",
+    "D01 D02 D17 C03 C07",
+    "C02 quality stage только после покоя",
+    "Mesh bytes/frame, obsolete CPU-ms, collider p99"
+  ],
+  [
+    "S02",
+    "Стабильные стены/строения",
+    "Geometry bytes + triangle/VS",
+    "C02 C05 C08 C09",
+    "C13/C14 только A/B",
+    "Quads и GPU vertex time; fillrate может не измениться"
+  ],
+  [
+    "S03",
+    "Шахматная occupancy",
+    "Worst-case output",
+    "B07 C04 D04 D10",
+    "Greedy не обязан что-либо сократить",
+    "Max output capacity, allocator overflow fallback"
+  ],
+  [
+    "S04",
+    "Разноцветные/AO-сложные поверхности",
+    "Merge restrictions",
+    "C05 H08 G08",
+    "Не объединять по material ID alone",
+    "Image correctness, merge ratio by reason"
+  ],
+  [
+    "S05",
+    "Длинные пещеры",
+    "Hidden chunks",
+    "F06 F02 B07",
+    "Hi-Z после portal culling может мало добавить",
+    "Visited graph ratio, net CPU+GPU"
+  ],
+  [
+    "S06",
+    "Открытый плоский мир",
+    "Distance/shadows/metadata",
+    "G26 G16 G21 H09",
+    "F08 может замедлить",
+    "Radius scaling, shadow GPU time"
+  ],
+  [
+    "S07",
+    "Тысячи мелких visible draws",
+    "CPU submission",
+    "E01 E04 E05 E06",
+    "E09 после MDI часто лишний",
+    "CPU submit time, draw command count отдельно от API calls"
+  ],
+  [
+    "S08",
+    "Нормальный средний FPS, spikes при полёте",
+    "Resource churn/main thread",
+    "D05 D06 E03 E01 D17",
+    "Ещё threads не лечат освобождение GPU buffers",
+    "p99 retire/free, queued snapshots"
+  ],
+  [
+    "S09",
+    "VRAM мало, мир в основном статичен",
+    "Residency",
+    "C08 C09 H13 G20 D10",
+    "J02/G29 только после simple budgets",
+    "Resident+retired+staging peaks, cache miss rate"
+  ],
+  [
+    "S10",
+    "Мощная GPU, слабый CPU",
+    "Generation/submission",
+    "D01 I03 I04 E04",
+    "GPU meshing только без readback roundtrip",
+    "CPU critical path vs GPU slack"
+  ],
+  [
+    "S11",
+    "UMA/handheld/mobile target",
+    "Shared bandwidth",
+    "B05 C08 E16 H13",
+    "Desktop assumptions о prepass/bindless не переносить",
+    "Total memory bandwidth, power/frame, frame p99"
+  ],
+  [
+    "S12",
+    "Большой render distance и полный3D freefly",
+    "Object count+streaming",
+    "G26 G20 G27 G30 G22",
+    "Heightfield far может нарушить gameplay expectations",
+    "Coverage quality в caves/underhang и teleport"
+  ],
+  [
+    "S13",
+    "Дальний горизонт только с поверхности",
+    "Far topology несущественна",
+    "G18 G16 G21",
+    "Не нужна voxel octree на каждый far sample",
+    "Image error at allowed camera poses"
+  ],
+  [
+    "S14",
+    "Smooth caves и2:1 LOD",
+    "Seams/topology",
+    "G12 G31 G11 G30",
+    "Blocky greedy не заменяет iso extraction",
+    "Boundary sign/morph/ambiguous case tests"
+  ],
+  [
+    "S15",
+    "Смена времени суток",
+    "Global remesh/cached shadows",
+    "H05 H06 H10",
+    "Движущийся sun может инвалидировать shadow cache",
+    "Mesh rebuild count должен0 при одном коэффициенте"
+  ],
+  [
+    "S16",
+    "Прозрачная вода/стекло",
+    "Overdraw/order",
+    "H03 H11 H12",
+    "OIT approximate; chunk order not exact",
+    "Order image tests, blend GPU bandwidth"
+  ],
+  [
+    "S17",
+    "Очень повторяющийся static voxel dataset",
+    "Memory structure",
+    "J02 B13 D16",
+    "Random materials/light могут уничтожить dedup",
+    "Unique subtree ratio, edit cost, rays GPU"
+  ],
+  [
+    "S18",
+    "Много камер/тени/VR",
+    "Residency fairness/culling correctness",
+    "J09 G02 H09 D10",
+    "Main-view visibility не может скрывать shadow caster",
+    "Per-view missing geometry, budget fairness"
+  ]
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "L01",
+    "architecture": "Independent chunk LOD, fixed footprint",
+    "idea": "Mesh внутри каждого исходного чанка упрощается",
+    "resource_model": "O(C) объектов остаётся; geometry меньше",
+    "complexity": "S/M выбор; M/L переходы",
+    "failure": "Материал/свет/топология; не решает число requests",
+    "recommendation": "Сравнить с уменьшением view distance; для огромного radius — expanding chunks",
+    "technique_ids": "G25",
+    "sources": "S01 S15"
+  },
+  {
+    "id": "L02",
+    "architecture": "Hierarchical expanding chunks",
+    "idea": "Каждый coarse элемент покрывает больше мира",
+    "resource_model": "Меньше meshes/requests/visibility; pyramid требует памяти",
+    "complexity": "M/L descriptors и cut, даже без threads",
+    "failure": "Dirty ancestors, neighbor seams, тонкие стены",
+    "recommendation": "Основной full-3D кандидат после scale gate; fixed bands до SSE",
+    "technique_ids": "G01 G26 G07",
+    "sources": "S10 S11"
+  },
+  {
+    "id": "L03",
+    "architecture": "Distance bands + hierarchy",
+    "idea": "Фиксированные уровни по расстоянию",
+    "resource_model": "Дешёвый selection; не автоматически стабильная pixel error",
+    "complexity": "S поверх готовой geometry hierarchy",
+    "failure": "FOV/resolution/near boundary chatter",
+    "recommendation": "Простой конкурент SSE, добавить один hysteresis state если нужно",
+    "technique_ids": "G03 G04",
+    "sources": "S13"
+  },
+  {
+    "id": "L04",
+    "architecture": "SSE-driven hierarchy",
+    "idea": "Выбирать по проектируемой ошибке",
+    "resource_model": "Ресурс соответствует экранному качеству, если error valid",
+    "complexity": "M: bounds/error metadata и projection",
+    "failure": "Неправильный error bound, near plane, разная material/light error",
+    "recommendation": "После fixed bands, когда нужны разные FOV/resolution/quality targets",
+    "technique_ids": "G02 G32",
+    "sources": "S53"
+  },
+  {
+    "id": "L05",
+    "architecture": "Geometry clipmaps",
+    "idea": "Вложенные регулярные heightfield grids и entering strips",
+    "resource_model": "O(L n²) samples/grids для heightfield",
+    "complexity": "M: toroidal updates и stitching",
+    "failure": "Не представляет caves/overhangs; teleport refill",
+    "recommendation": "Сильный far-exterior вариант; near full 3D + explicit transition",
+    "technique_ids": "G16 G18",
+    "sources": "S13 S14"
+  },
+  {
+    "id": "L06",
+    "architecture": "Voxel clipmaps",
+    "idea": "Одинаковый grid resolution в нескольких масштабах",
+    "resource_model": "O(L n³) cells; entering slabs экономят плавные updates",
+    "complexity": "L: addressing, materials, extraction и seams",
+    "failure": "Не путать с <8/7 mip storage; alias старого world coordinate",
+    "recommendation": "Только если fixed-capacity и coherent motion важнее простоты chunks",
+    "technique_ids": "G17",
+    "sources": "S17"
+  },
+  {
+    "id": "L07",
+    "architecture": "Octree/SVO-based LOD",
+    "idea": "Adaptive nodes и brick/leaf representations",
+    "resource_model": "Пропуск пустоты и дальнее coarse coverage",
+    "complexity": "L: topology/pointers/page lifecycle",
+    "failure": "Sparse advantage пропадает на плотных динамических данных",
+    "recommendation": "Сначала sparse-map+dense bricks; tree над sections, не обязательно над voxels",
+    "technique_ids": "J01 B13",
+    "sources": "S19 S20"
+  },
+  {
+    "id": "L08",
+    "architecture": "Mesh simplification / QEM",
+    "idea": "Упрощать исходный mesh с error/constraints",
+    "resource_model": "Geometry меньше, но исходные данные и preprocessing могут остаться",
+    "complexity": "M/L: attribute/topology constraints",
+    "failure": "UV/material boundaries, thin walls, T-junctions",
+    "recommendation": "Для static arbitrary meshes, не default categorical blocks",
+    "technique_ids": "G19",
+    "sources": "S38 S54"
+  },
+  {
+    "id": "L09",
+    "architecture": "Procedural coarse regeneration",
+    "idea": "Сразу вычислять нужный масштаб поля/модели",
+    "resource_model": "Меньше finest generation/хранения до meshing",
+    "complexity": "S для простого terrain, L при edits/filter consistency",
+    "failure": "Разные levels не согласованы; sparse edits теряются",
+    "recommendation": "Кандидат для mostly procedural мира; отдельный authoritative edit contract",
+    "technique_ids": "G20 G27",
+    "sources": "S06 S15"
+  },
+  {
+    "id": "L10",
+    "architecture": "Transvoxel smooth terrain",
+    "idea": "Совместимые transition cells 2:1 scalar isosurfaces",
+    "resource_model": "Сшивка resolution без полного refinement",
+    "complexity": "M/L: tables+correct density sampling",
+    "failure": "Не categorical blocky LOD; topology от фильтра отдельно",
+    "recommendation": "Когда уже выбран scalar-field pipeline; не для обычных кубов автоматически",
+    "technique_ids": "G12 G31",
+    "sources": "S12"
+  },
+  {
+    "id": "L11",
+    "architecture": "Impostor / far shell / hybrid",
+    "idea": "Дальнее содержание заменяется менее полной моделью",
+    "resource_model": "Сильное сокращение geometry/shading/data при допустимой потере",
+    "complexity": "M; сложнее multi-view/parallax",
+    "failure": "Ошибки силуэта, parallax, shadows, взаимодействия",
+    "recommendation": "Самый простой качественный скачок, если far field не обязан быть полным 3D",
+    "technique_ids": "G18 G28",
+    "sources": "S13 S43"
+  },
+  {
+    "id": "L12",
+    "architecture": "Virtualized geometry / HLOD pages",
+    "idea": "Потоковое resident subset cluster geometry",
+    "resource_model": "Экстремальный масштаб при соответствующем контенте",
+    "complexity": "XL: cache/pages/feedback/decode",
+    "failure": "Dynamic edits, feedback lag, pressure, backend dependence",
+    "recommendation": "Не базовая цель; требует отдельного доказанного scale bottleneck",
+    "technique_ids": "G29 J07",
+    "sources": "S63 S65"
+  }
+]

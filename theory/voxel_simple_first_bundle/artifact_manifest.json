@@ -1,0 +1,26 @@
+{
+  "techniques": 158,
+  "matrix_columns": 74,
+  "source_count": 79,
+  "sources_opened_current_audit": 43,
+  "legacy_sources": 36,
+  "top20": 20,
+  "red_team_reviews": 18,
+  "questions_per_review": 15,
+  "lod_architectures": 12,
+  "pareto_candidates": 5,
+  "evidence_capsules": 13,
+  "structural_assertions": 9796,
+  "structural_families": 11,
+  "decision_counts": {
+    "A": 25,
+    "B": 76,
+    "C": 39,
+    "D": 18
+  },
+  "html_bytes": 1108543,
+  "markdown_bytes": 866230,
+  "sheet_count": 16,
+  "model_count": 22,
+  "ranking_count": 10
+}

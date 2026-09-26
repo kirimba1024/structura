@@ -1,0 +1,83 @@
+[
+  {
+    "phase": "0",
+    "ids": "A01 A02 A06",
+    "name": "Фиксировать target и baseline",
+    "prerequisite": "Ничего",
+    "benefit": "Frame CPU/GPU, edit→visible, upload bytes, peak RAM/VRAM, deterministic replay.",
+    "risk": "Инструменты тоже имеют overhead; сравнивать release и измерительный режим.",
+    "exit_gate": "Есть воспроизводимый trace, одинаковое качество и полный baseline."
+  },
+  {
+    "phase": "1",
+    "ids": "K01 K07 D01 K02 D02",
+    "name": "Убрать повторные действия и конкурирующие состояния",
+    "prerequisite": "0",
+    "benefit": "Один owner; no-op; dirty list; законченная публикация.",
+    "risk": "Забытые consumers и semantic coalescing.",
+    "exit_gate": "Полный oracle совпадает; нет лишних rebuild на no-op и повторные правки."
+  },
+  {
+    "phase": "2",
+    "ids": "B01 B02 B05 I01 I02 C11 I06",
+    "name": "Сократить scan/allocations/working set",
+    "prerequisite": "1",
+    "benefit": "Линейные данные, пустые объёмы, XZ precompute, scratch.",
+    "risk": "Counters/representation переходы, память scratch.",
+    "exit_gate": "Оставшееся CPU время приходится на необходимые элементы; peaks ограничены."
+  },
+  {
+    "phase": "3",
+    "ids": "C01 C03 C02 B07 C04 C07 K06",
+    "name": "Выбрать mesher и гранулярность",
+    "prerequisite": "2; корректные face/material rules",
+    "benefit": "A/B одного mesher; masks только с полной стоимостью; microtiles если edits доминируют.",
+    "risk": "Greedy output не локален; AO borders; чрезмерное дробление.",
+    "exit_gate": "Лучший net edit→visible и GPU byte/work результат на static+edit сценах."
+  },
+  {
+    "phase": "4",
+    "ids": "E05 C10 C09 E01 K08 E04 E08",
+    "name": "Удешевить GPU representation/submission",
+    "prerequisite": "3 + resource lifetime model",
+    "benefit": "Компактные данные; простые pools; MDI без compute при CPU draw bottleneck.",
+    "risk": "GPU overwrite/use-after-free; offset overflow; hardware differences.",
+    "exit_gate": "Submission/upload не ограничивают target; memory stress проходит."
+  },
+  {
+    "phase": "5",
+    "ids": "F01 F02 F03 F05 F06 F08",
+    "name": "Добавлять visibility только при net benefit",
+    "prerequisite": "4 и improved no-occlusion baseline",
+    "benefit": "Hierarchy reuse; portal/Hi-Z лишь в подходящих сценах.",
+    "risk": "False occlusion, stale depth, цена prepass.",
+    "exit_gate": "Visibility test cost меньше устранённого work; open-sky и teleport не ломаются."
+  },
+  {
+    "phase": "6",
+    "ids": "G01 G26 G03 G07 K05 G06 G30 G11",
+    "name": "LOD как сокращение всей дальней работы",
+    "prerequisite": "3–5 + определённый coverage/material/error contract",
+    "benefit": "Укрупнение world-space секций; fixed bands; deterministic dirty ancestors; швы.",
+    "risk": "Thin geometry, cracks, mass edits, memory/refill spikes.",
+    "exit_gate": "Quality/cut tests и ресурсный бюджет проходят на максимальной заявленной дальности."
+  },
+  {
+    "phase": "7a",
+    "ids": "K04",
+    "name": "Барьерный parallelism — необязательная ветка",
+    "prerequisite": "A–H полностью PASS; 0–6 альтернативы проверены",
+    "benefit": "Ускорение большой независимой CPU-фазы.",
+    "risk": "Tail worker, scheduling, memory bandwidth; не constant frame guarantee.",
+    "exit_gate": "End-to-end gain оправдывает states и поддержку; 1/P equivalence и stress tests."
+  },
+  {
+    "phase": "7b",
+    "ids": "D07 D03 D13 E07 E12 E13",
+    "name": "Фоновый/GPU-driven extreme — отклонённая ветка по умолчанию",
+    "prerequisite": "Отдельный A–H и design review для каждой подсистемы",
+    "benefit": "Только доказанный residual bottleneck.",
+    "risk": "Максимальные timing-dependent lifetime/queue risks.",
+    "exit_gate": "Не переходить, пока не доказана необходимость; отсутствие данных = запрет, не разрешение."
+  }
+]
