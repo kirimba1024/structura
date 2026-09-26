@@ -25,6 +25,7 @@
 
 | Задача | Источник |
 |---|---|
+| Что должен получить человек, верхний уровень | [опыт](EXPERIENCE.md) |
 | Данные, форматы, запись | [core](libs/structura-core/docs/architecture.md) |
 | Геометрия, модели, ресурсы | [render](libs/structura-render/docs/architecture.md) |
 | Редактор: владельцы и инварианты | [edit](libs/structura-edit/docs/structura-edit-architecture.md) |
