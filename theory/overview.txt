@@ -14,7 +14,8 @@ STRUCTURA: АРХИТЕКТУРА, АЛГОРИТМЫ И УСЛОВИЯ ВЫБО
 
 Навигация: [DECISION] выбор; [CONTRACT] обязательное; [AUDIT] слабости реализации;
   [COST] математика; [DATA] точные данные; [BUILD] подготовка; [MESH] геометрия;
-  [LOD] кубическая даль и стыки; [MATERIAL] текстуры; [FRAME] кадр и GPU;
+  [LOD] кубическая даль, столбики и clipmap; [MATERIAL] текстуры; [FRAME] кадр и GPU;
+  [PLATFORM] VTK/QRhi/wgpu и нативное ядро;
   [DELIVERY] выполнение; [EDIT] правки/история/Save; [VIEWS] карты/срезы/picking;
   [UX] инструменты; [MATRIX] семейства альтернатив; [PROOFS] контрпримеры;
   [VERIFY] приёмка; [OBSERVE] диагностика; [SOURCES] первоисточники;
@@ -170,6 +171,10 @@ COW и неизменные версии дают дешёвые снимки, �
 Persistent key включает schema/algorithm/resources и все реально потреблённые входы.
 Hash — индекс/фильтр; при требуемой строгой идентичности подтверждать канонические байты.
 Generation запроса лишь отсеивает устаревший ответ и не годится как disk-cache key.
+Изменяемые файлы Minecraft не заменяют точный принятый снимок проекта. Chunk timestamps
+с точностью секунды — hint: повторная запись в ту же секунду/сторонний writer могут
+не изменить его. Хеширование только отмеченных timestamp чанков тоже пропустит такую
+правку; Import нуждается в определённой стратегии проверки, а не обещании точного diff.
 
 SQLite остаётся подходящей базой транзакций и индексированных страниц. B-tree с
 (x,y,z) не делает произвольный 3D box дешёвым: проверить query plan и число посещённых
@@ -185,6 +190,10 @@ indirection, index, refs, migration и GC. Не создавать свою СУ
 Компрессия независимыми ограниченными блоками сохраняет random access и recovery.
 LZ4 — кандидат для decode latency, Zstd — для плотности, zlib — текущая совместимость;
 сравнивать на наших packet/block payloads, включая копии, размер и corruption handling.
+Порог SQLite «100 KB, page 8–16 KB» получен на Ubuntu/Ext4/SATA около 2011 года, не на
+нашем SSD. Числа 390/1550/3850 MB/s для zlib/zstd/lz4 — Silesia, i7-9700K, не наш
+codec pipeline. Не менять page size, WAL или fsync по этим числам. У sealed read-only
+shard нет конкурентного writer; точные данные и производный кэш требуют разных гарантий. [S33,S34]
 
 [BUILD] Подготовка большого мира без глобальной резидентности
 Нужны независимые стадии: инвентаризация/coverage → точные страницы → occupancy и
@@ -217,6 +226,11 @@ Resume сохраняет только полные подтверждённые
 Очистка поколений проверяет leases; active reader/build/history не теряет данные.
 Одна каноническая геометрия и лёгкие material bindings — кандидат против meshes+draws;
 измерить дополнительную работу runtime, особенно после исключения рабочего окна.
+Компактные готовые quad/run records могут заменить развёрнутые vertex arrays при
+сохранении готовой поверхности. Это отдельный выбор от meshing по движению камеры:
+«ближний mesher по запросу + LRU» нарушает текущий контракт при холодном cache miss.
+Быстрый mesher не доказывает отсутствие задержки. Такой пересмотр требует явного
+изменения требования; пока сравниваем размеры готовых пакетов и lossless GPU expansion.
 
 [MESH] Точная геометрия и локальная перестройка
 База: удаление скрытых граней, объединение совместимых прямоугольников, подготовленные
@@ -286,8 +300,40 @@ POP для blocky voxels остаётся сравнительным канди�
 тонких объектов. Применять лишь при доказанной кубичности всех отображаемых состояний.
 QEM mesh-HLOD, smooth scalar fields и Transvoxel исключены как замена кубическому
 builder; они сохранены в матрице для объяснения границы, не как скрытый план миграции.
-Heightfield/clipmap не представляет произвольные пещеры и навесы; допустим только
-как отдельный оговорённый proxy и без нарушения обязательной кубической эстетики.
+Однослойный heightfield не представляет пещеры и навесы. Сам clipmap — способ
+размещения/обновления уровней, не ограничение формы данных: в нём могут лежать
+heightfields, 3D bricks или многослойные столбики. Исходная работа — heightfield. [S12]
+
+КАНДИДАТ: вертикальные отрезки на ячейку XZ вместо 3D aggregate. В DH FullDataPoint
+упаковывает ID, minY, height и два вида света в 64 бита; RenderDataPoint — другой
+64-битный формат с цветом и грубым material ID. Нельзя приравнивать второй к точным
+block states/текстурам. Нам игровые световые поля не нужны. Отрезки могут сохранить
+несколько пещер/навесов, но только в пределах разрешения XZ и числа сохранённых runs;
+горизонтальное укрупнение и урезание runs теряют детали. NBT/entities/unknown остаются
+в точном документе. Измерить r_mean/p95/max, материалы, биты/колонку, compressed bytes,
+стоимость dirty/стыков и показать тонкие объекты перед выбором. «1 GB вместо 40 GB»
+не подтверждено: не учтены все точные данные, палитры, версии и сложные колонки. [S25,S26]
+
+КАНДИДАТ: фиксированные кольца clipmap по XZ. При W×W слотах каждого уровня и L
+coarse-уровнях сверх level 0 резерв колонок = (L+1)*W². Геометрия центрального окна
+и неперекрывающихся колец покрывает примерно (1+3L/4)*W² ячеек без halo; это не тот же
+объём, что полный toroidal cache. Байты зависят ещё от числа runs, faces и материалов.
+Пик включает old+new, upload и retirement. Один сдвиг на ячейку обновляет O(W) колонок
+затронутого уровня; телепорт — O(W²), обработка колонки может быть дорогой. Конечное
+число слотов не доказывает заявленный бюджет bytes/latency и не убирает старые задачи.
+Жёсткий r_max позволяет резервировать верхнюю границу, но может быть дорог или терять детали.
+Кольца совместимы с пространственным деревом хранения и screen-space критерием
+качества; SSE и clipmap не взаимоисключающие идеи. Сравнить селекторы на одинаковых
+готовых пакетах, сохраняя fallback, hysteresis и правило полной замены покрытия.
+
+Для оценки горизонтального размера клетки в центре перспективного кадра:
+f=H/(2*tan(theta/2)), p≈f*s/d. При d≈W*s/4 получаем W≈2H/(p*tan(theta/2)).
+Формула 4H/(p*theta) использует малый угол; при H=1600, theta=60°, p=8 получается
+W≈693, а по приближению ≈764. Это footprint, не верхняя граница геометрической ошибки,
+вертикального силуэта и исчезновения дыр. При фиксированных L и runs уменьшение p
+вдвое даёт около 4× колонок; L, нагрузка и ошибка остальных каналов могут измениться.
+H и p должны быть в одних пикселях: при одинаковом логическом качестве смена Retina
+scale меняет оба, поэтому сама по себе не уменьшает требуемую сетку вчетверо.
 
 [MATERIAL] Текстуры, атласы и пиксельность
 Стабильный общий atlas или texture array на ресурсы — сильный КАНДИДАТ: меньше
@@ -337,6 +383,13 @@ Near plane выбирать осознанно; две depth-range сцены м
 прозрачности/пересечений. Reversed-Z особенно полезен с float depth и подходящим
 clip convention, но отсутствие glClipControl не является общей теоремой «никакой
 reversed-Z невозможен»; проверять API, projection и реальную точность. [S11]
+DH/Iris действительно используют отдельную проекцию и depth textures. Но clear-depth
+и последующий near-pass правильны лишь при доказанном порядке/маске покрытия. Near
+fragment на глубине 10 не должен заслонять far fragment на глубине 5 только из-за
+порядка проходов. Перекрытие приближённой геометрии может закрыть настоящие просветы;
+стекло/вода требуют композиции. Это кандидат стыка, не гарантия «нет дыр/z-fighting». [S35]
+В текущем viewport.py OIT явно включён, depth peeling выключен; инспектор отдельно
+включает peeling. Стоимость/качество надо мерить на каждом пути с тем же изображением.
 
 Persistent buffers/arenas/size classes уменьшают churn; staging/ring с fences
 определяет момент повторного использования. Time budget не освобождает GPU lifetime.
@@ -351,12 +404,48 @@ trace. Freeze не убирает новые временные объекты �
 Бесконечный перенос полной сборки на «потом» создаёт другой хвост. Первое средство —
 меньше больших Python object graphs, копий и глобальных коллекций на hot path.
 
+[PLATFORM] Платформа редактора, GPU и CPU — независимые решения
+Python/Qt можно оставить при любом следующем GPU-адаптере. Формат LOD, выбор колец
+или дерева и API рисования сравниваются отдельно; пакет «новый формат + selector +
+renderer + язык» не позволяет понять источник выигрыша и резко усложняет миграцию.
+
+Путь | Польза | Что проверить перед выбором
+VTK | Существующая интеграция и готовые пакеты | Composite batching, atlas, OIT и pacing; считать реальную цену установки/кадра.
+QRhi/QRhiWidget | Qt-композиция, Metal на Mac, другие backend на Windows/Linux | Закрепить Qt: QRhi без межверсионной source/ABI гарантии; qsb, lifetime и actual features.
+wgpu-py | WebGPU, compute, render bundles, возможное native ядро | Дополнительная зависимость; Qt bitmap/screen present, docking/overlays, readback, color management.
+Rust/C++ kernel | Ускорение конкретного CPU/FFI участка | Измеренная горячая функция, release-GIL/IPC, сборка wheels и поддержка трёх платформ.
+Swift/Metal | Нативная интеграция Apple | Mac-specific код — отдельная цена; Metal не требует Swift, Swift не требует переписать весь документ/UI.
+
+ФАКТ локально: PySide6 6.10.2 предоставляет QRhiWidget, QRhi, QShader; QRhiCommandBuffer
+имеет draw/drawIndexed, публичного indirect draw в проверенной обёртке нет. wgpu не
+установлен. Окна/устройства не создавались: это проверка API, не GPU-прототип. QRhiWidget
+поддерживает update из render с ограничением vsync; QWindow.requestUpdate не является
+готовой заменой таймера VTK. Для одного Qt widget window QRhi backend общий; правило
+не запрещает вообще все формы внешнего interop, но его цена требует прототипа. [S27–S30]
+
+В GL 4.0 уже есть DrawArraysIndirect/DrawElementsIndirect. Не путать одиночный indirect
+с multi-draw indirect и compute/SSBO: последний набор отсутствует в нашем GL 4.1-пути.
+Наличие функции в API не означает готовую поддержку текущим mapper. [S31]
+Частное «Render time / actor count ≈10 us» не изолирует actor overhead. Сравнение с
+848 us/32768 draws из wgpu PR тоже не честное A/B: там native CPU encoding на M4 Max,
+иной workload, validation и GPU costs. PR 9640 при проверке открыт; не считать его
+оптимизацию функцией установленного wgpu-py. [S32]
+
+Прототипы получают одинаковые подготовленные пакеты, текстуры и маршрут: cold upload,
+steady frame, retire, прозрачность, смена окна, resize/docking, два вида и device loss.
+Считать Python dispatch, CPU/GPU/presentation и память раздельно. CPU ≤2 ms и 120 Hz —
+кандидаты целей на конкретном устройстве, не доказанный результат смены библиотеки.
+
 [DELIVERY] Минимальная достаточная асинхронность
 Один владелец мира/публикации; workers выполняют ограниченную функцию на неизменных
 входах. GUI не ждёт холодный диск/долгий meshing. Для чистого CPU Python учитывать GIL;
 native NumPy/ядро с release-GIL или процессы могут выиграть, но IPC/copy учитываются.
 Shared memory/out-of-band pickle — только после измерения передачи и с lifetime
 протоколом; отдельная версия мира на каждого worker не должна становиться копией мира.
+Numba/Cython/PyO3/nanobind — варианты узкого ядра после стабильного формата входов,
+не обещание ускорения 10–100×. Учитывать JIT warmup, ABI и сборку зависимостей.
+Обновление Python — отдельная проверка совместимости. Free-threaded сборка не убирает
+ограничения сторонних модулей; incremental GC в 3.14.5 действительно отменён. [S37]
 
 Лестница усложнения: удалить работу → правильная гранулярность/layout → native kernel
 → перекрыть независимые чтение и установку → bounded parallel compute. Синхронная
@@ -422,11 +511,20 @@ Top-map — самостоятельная 2D tiled pyramid с parent fallback, 
 3D-окна. Heightmaps могут дать дешёвое первое приближение, но не доказывают точную
 видимость текстур, жидкости, навесы или Cave. Очень высокие zoom levels можно строить
 по запросу из surfaces/materials вместо хранения всех texels; проверить latency/cache.
+КАНДИДАТ: numeric tiles «material/state ID + height» и shader sampling общего атласа,
+для дальнего zoom — пирамида цвета. При radius 3000 основная сетка по кругу стоит
+примерно 113/226 MB для 4/8 bytes на клетку до палитр, coverage, mip и GPU-копий.
+Это не обещание памяти точной карты: биомы, вода/alpha layers, snow, неполные модели
+и resource-pack states требуют достаточных данных/подготовленных surface patches.
+ID с nearest не смешивается как цвет; один top ID не описывает все видимые поверхности.
+Такой tilemap shader проверен автором в другой задаче, Minecraft-приёмка остаётся. [S36]
 
 Layer толщиной один блок сохраняет координату нормали. Coarse делается в плоскости;
 обычный 3D mip смешивает разные слои. Не создавать заранее три полные цветные базы
-всех X/Y/Z-срезов. Below/cutaway открывает внутренние поверхности и требует локальных
-точных данных/meshing, а не только clipping внешнего HLOD. Для полных opaque кубов
+всех X/Y/Z-срезов. Below/cutaway требует новых внутренних поверхностей и локальных
+точных данных. Shader cap может заменить remesh для осевого среза полных кубов, если
+нужные поверхности сохранены и occupancy/материалы доступны; clipping внешнего HLOD
+сам по себе не восстанавливает потерянные пещеры. Для полных opaque кубов
 на срезе x=k вновь открытые +X грани — A AND B: A на x=k−1, B на удаляемом x=k;
 A AND NOT B уже были наружными. Неполные модели/жидкости этим не покрываются.
 
@@ -470,7 +568,7 @@ UI на английском, пиксельный компактный стил
 
 Семейство / варианты | Когда полезно | Ограничение и выбор для Structura
 Sparse dense bricks; empty/uniform/palette | Локальная точная работа | База; explicit unknown, NBT и coverage обязательны.
-RLE/interval columns; sparse lists; dense SoA | Слоистость или специализированные проходы | Профиль данных; checkerboard/смена режимов могут проиграть.
+RLE/interval columns; DH multi-run columns; dense SoA | Слоистость или специализированные проходы | Кандидат LOD; r_mean/p95/max и материалы, не только число колонок.
 Morton/microtiles; pointerless directories; R-tree | Локальность/пространственный индекс | Не замена замеру SQL и линейного baseline.
 COW pages; persistent maps; immutable snapshots | Fork/preview/history | База; контроль удержанных корней и amplification.
 CAS/content dedup; incremental dependency graph | Повтор неизменного содержимого | После подсчёта повторов, hash/index/GC цены.
@@ -508,7 +606,7 @@ POP/precision-ordered primitives | Представление нескольки
 QEM/attribute simplification; clustered mesh HLOD | Произвольные статичные meshes | Наклонный coarse terrain не проходит обязательную кубичность.
 Marching Cubes; Dual Contouring; Surface Nets; Transvoxel | Smooth scalar/SDF terrain | Другая модель поверхности; не замена нашего cubic LOD.
 Heightfield/CDLOD/geometry clipmaps | Наружная 2.5D поверхность | Caves/overhangs отсутствуют; только оговорённая смежная задача.
-Voxel clipmaps/toroidal grids | Предсказуемая resident capacity | L*n³, refill/seams/aliasing; сложнее sparse bricks.
+XZ column clipmaps; 3D toroidal grids | Предсказуемое число слотов | Runs/bytes и переход ограничивать отдельно; совместимы с деревом и screen-space quality.
 SVO; VDB/NanoVDB | Sparse volumes/traversal | Структура данных не диктует поверхность; NanoVDB topology статична.
 SVDAG/HashDAG/symmetry sharing | Очень повторяемая sparse геометрия | Редактирование возможно, но metadata/attributes/updates имеют цену.
 DDA/macrocell ray casting; ray-guided streaming | Альтернатива polygon pipeline | Per-pixel cost, материалы/модели, LOD и bandwidth; отдельный прототип.
@@ -524,8 +622,9 @@ Local AO; face shading | Читаемость fullbright | База; корре�
 Voxel light worklist/SWAR; shadows/GI/ReSTIR | Световая симуляция | Вне текущего fullbright-контракта; не добавлять по наличию статьи.
 Camera-relative; adaptive near; reversed-Z | Большие координаты/depth | Разные причины ошибки; проверить clip convention/backend.
 MSAA/TAA; dynamic resolution/upscaling | Aliasing или pixel-bound | Цена, ghosting и пиксельная эстетика; не лечат CPU pauses.
-Map pyramid; in-plane slice mip; shader slice | Независимые виды | Сохранить нормаль точного слоя; bounded demand, общий cache.
+Map pyramid; ID+height tiles; shader slice/cap | Независимые виды | Surface/model/alpha semantics, точная нормаль слоя; bounded demand, общий cache.
 Region masks; page deltas; snapshot clipboard | Большие операции/Undo | Read-set, boundary pages, durable commit, previews.
+VTK; QRhi; wgpu; native kernels | Измеренное ограничение исполнения | Сравнивать одинаковый путь; API/platform choice не навязывает структуру мира.
 Tracing; reference/property/state tests | Корректность и выбор | Отдельно CPU, GPU, presentation, edit→visible и freshness.
 Radiance fields/NeRF/Gaussian splats | Novel-view synthesis сканов | Нет точной block-edit семантики; не кандидат вместо документа/LOD.
 
@@ -563,6 +662,11 @@ sliced proxies, bars, compute scattering и mesh на multilayer heightfield. Е
 11. Float32(2^24+1)-Float32(2^24)=0, хотя исходная разность 1. Сначала rebasing.
 12. No-op mesh не означает no-op map/slice/NBT. А cache hit не равен валидному полному
     артефакту: проверить schema, размеры, trailing/truncated stream и зависимости.
+13. CPU-контрпример 26.09: checkerboard 16×384×16 содержит 49152 одиночных occupied
+    runs и 294912 открытых quads, то есть 1152 на колонку. «2–4 грани/колонку» не
+    верхняя граница. 8-byte occupied runs занимают 393216 bytes без индекса против
+    196608 bytes dense uint16. У сплошной колонки 384 блоков число material runs
+    меняется от 1 до 384 при той же форме. Число колонок не определяет ни bytes, ни faces.
 
 Числа моделей SQL (~19007 против 160 VM-инструкций для восьми результатов), metadata
 (~44.7 MiB на 100000 synthetic nodes) и amplification 16³/64³ показывают механизм,
@@ -669,11 +773,28 @@ S21 Perfetto Python/SQL: https://perfetto.dev/docs/analysis/trace-processor-pyth
 S22 VizTracer sparse: https://viztracer.readthedocs.io/en/latest/filter.html
 S23 VTK GPU timer: https://vtk.org/doc/nightly/html/classvtkOpenGLRenderTimer.html
 S24 Logging QueueHandler: https://docs.python.org/3/library/logging.handlers.html
+S25 DH full run format: https://gitlab.com/distant-horizons-team/distant-horizons-core/-/raw/main/core/src/main/java/com/seibel/distanthorizons/core/util/FullDataPointUtil.java
+S26 DH render run format: https://gitlab.com/distant-horizons-team/distant-horizons-core/-/raw/main/core/src/main/java/com/seibel/distanthorizons/core/util/RenderDataPointUtil.java
+S27 QRhiWidget/PySide: https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QRhiWidget.html
+S28 QRhi compatibility: https://doc.qt.io/qt-6/qrhi.html
+S29 wgpu-py: https://wgpu-py.readthedocs.io/en/stable/
+S30 rendercanvas Qt present: https://rendercanvas.readthedocs.io/latest/backends.html
+S31 OpenGL 4.0, section 2.8.3: https://registry.khronos.org/OpenGL/specs/gl/glspec40.core.pdf
+S32 wgpu Metal ICB, открытый PR/частные замеры: https://github.com/gfx-rs/wgpu/pull/9640
+S33 SQLite BLOB I/O, условия эксперимента: https://www.sqlite.org/intern-v-extern-blob.html
+S34 Compression benchmark, версии/устройство/corpus: https://github.com/facebook/zstd
+S35 DH projection/depth, Iris: https://shaders.properties/current/reference/mod-support/distant_horizons/
+S36 GPU tilemap, авторская реализация: https://blog.paavo.me/gpu-tilemap-rendering/
+S37 Python 3.14 GC: https://docs.python.org/3.14/whatsnew/3.14.html
 
 S15–S17 и S20–S24 сохранены из первичной библиографии корпуса как адреса для реализации;
 их runtime/API/скорости в этой задаче не проверялись. S03 фиксирует версию 1.0
 как источник принципов HLOD, а не утверждает, что это последняя версия стандарта.
 S18/S19 рассмотрены по авторским описаниям; port, benchmark и воспроизведение не выполнены.
+S25–S37 сверены при разборе нового исследования Claude. Обёртки PySide/VTK проверены
+локально, математика и checkerboard — CPU-скриптом; renderer и плотность runs мира A
+не измерялись. Приведённая Claude страница Xaero не подтвердила устройство 512×512
+shards/хеш-инвалидации; не использовать этот пример как доказательство архитектуры.
 
 [CORPUS] Что свернули и как восстановить детали
 До уборки: 152 файла, 21723743 байта; два .DS_Store не содержат исследования.
@@ -703,6 +824,12 @@ S18/S19 рассмотрены по авторским описаниям; port,
   git show 40284b9:theory/structura_review_checks/review_results.json
 Полный архив при исторической задаче:
   git archive 40284b9 theory > /private/tmp/structura-theory-original.tar
+
+Исследование Claude от 26.09 прочитано полностью (631 строка), исходник сохранён:
+  git show 06ba938:theory/structura_techniques_research_2026-09-26.md
+SHA-256 исходника: 404a02a48e7376c7da7ca5f927d820e6cb28f7918fe82cf419b78a9aec2b8cec.
+Добавлены проверенные механизмы и условия выбора; ярлык «брать», сроки «недели»,
+оценки 1 GB/120 Hz и обязательная смена renderer не перенесены как принятые решения.
 
 При обновлении этого файла: изменять существующий раздел, сохранять обязательную
 кубичность и границу fact/hypothesis, добавлять только новую полезную информацию.
