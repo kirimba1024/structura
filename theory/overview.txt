@@ -197,6 +197,15 @@ LZ4 — кандидат для decode latency, Zstd — для плотност
 codec pipeline. Не менять page size, WAL или fsync по этим числам. У sealed read-only
 shard нет конкурентного writer; точные данные и производный кэш требуют разных гарантий. [S33,S34]
 
+SectorFile иллюстрирует типизированные записи, checksums и более мелкие секторы;
+Linear — цену компрессии всего региона для random access. Их коэффициенты не переносим
+на наши данные и не меняем формат исходного Minecraft. SQLite immutable=1 допустим
+лишь для действительно неизменяемого файла на весь lifetime reader, не pending/WAL
+или пути, который writer обновляет на месте; иначе возможен неверный результат. [S45,S46]
+Перечитывание заголовка read_chunk обнаруживает его смену, но одинаковая запись
+заголовка не доказывает неизменность payload при записи в те же секторы. Для честного
+baseline нужна замороженная копия; повтор чтения не создаёт snapshot isolation.
+
 [BUILD] Подготовка большого мира без глобальной резидентности
 Нужны независимые стадии: инвентаризация/coverage → точные страницы → occupancy и
 сводки → листья → coarse → материалы/карта → manifest validation → publication.
@@ -248,6 +257,15 @@ column-представлений и не замер готовой геомет
 Быстрый mesher не доказывает отсутствие задержки. Такой пересмотр требует явного
 изменения требования; пока сравниваем размеры готовых пакетов и lossless GPU expansion.
 
+КАНДИДАТ импорта: частичный NBT → палитры/числовые массивы без промежуточных объектов.
+Claude сообщил zlib/NBT/palette = 0,053/0,528/0,413 мс на чанк; скрипта и хешей выборки
+в исходнике нет, замер не воспроизведён. Доля 3% получена делением на другой сквозной
+замер 1,8 мс; даже при ней бесконечное ускорение распаковки даёт лишь 1/0,97 ≈ 1,031×.
+Нужен один instrumented проход одинаковых чанков, включая валидацию и материализацию.
+simdnbt borrow сохраняет исходный buffer и откладывает декодирование/проверку строк
+и integer arrays; авторские 4,3 GiB/s не A/B с нашим полным NBT. Нативный extractor
+сравнивать по всему контракту: MUTF-8, endian, malformed input, limits, NBT и NumPy. [S44]
+
 [MESH] Точная геометрия и локальная перестройка
 База: удаление скрытых граней, объединение совместимых прямоугольников, подготовленные
 модели неполных блоков. При равном surface contract сравнить greedy, runs и binary
@@ -276,6 +294,21 @@ codecs независимы от выбора coarse-builder. Quad descriptors/v
 Двухступенчатый fast/quality mesher — только если второй результат окупает двойные
 build/upload/retire и визуальное переключение. По умолчанию один понятный путь.
 
+ФАКТ Voxy: готовый quad занимает 8 bytes; local XYZ по 5 bits, размеры по 4 bits
+(1…16), направление, model/biome/light IDs; origin секции отдельно. Это подготовленная
+поверхность, совместимая с требованием «без meshing по камере». Цена также включает
+модели/материалы, draw metadata и decode. Ширина state ID в двух ветках quad_format
+различается (16/20); переносить идею, не слепо layout. Наши повёрнутые модели, UV,
+AO/alpha и дробные координаты требуют отдельного lossless формата или fallback. [S38]
+КАНДИДАТ MoreCulling: локальные DEPTH/CHECK сокращают внутренние грани листвы ценой
+изменения вида сквозь alpha. Это не доказанное удаление невидимого. DEPTH читает ещё
+amount клеток за соседним блоком: halo до amount+1 от исходного, а не amount.
+Описание GAP в phase2 перевёрнуто: код возвращает false при встрече неподходящего
+блока дальше по оси. Сначала доля граней по классам на A, затем проверка кроны/просветов.
+Texture alpha без совпадения формы и покрытия общей границы не доказывает occlusion. [S39]
+Запекание block entities уже есть в prepare_models/_special_shapes с NBT signatures;
+EBE подтверждает подход, но его +155% на 1700 сундуках не наш ожидаемый прирост. [S51]
+
 [LOD] Кубический дальний мир и условия красивого результата
 Текущий выбор: точные листья, lossless coplanar уровни рядом и bounded cubic aggregates
 вдали. Иерархия укрупняет физический охват узла; уменьшение меша каждого fixed-size
@@ -289,6 +322,11 @@ build/upload/retire и визуальное переключение. По ум�
 Узел ограничен внутренней сложностью. В текущем builder это агрегат 32³ с шагом
 16*2^level/32 для уровней 3+. Разделены known-air/unknown и opaque/blend статистики.
 Выбор представителя категории/цвета — явное правило; не интерполировать block ID.
+ФАКТ Voxy (32³, уровни 0…4): среди non-air выбирается max((opacity<<4)|cornerIndex).
+Opacity здесь light dampening, для листвы принудительно 15, а не alpha texture;
+равенство разрешается индексом XYZ, не строгим приоритетом высоты (I100 > I010).
+КАНДИДАТ сохраняет реальный material ID вместо среднего цвета, но зависит от осей,
+теряет состав смеси и не гарантирует лучшего силуэта; сравнить с нашим агрегатом. [S38]
 AnyOccupied сохраняет наличие, но может утолщать стены и закрывать просветы. Варианты
 улучшения: directional occupancy/surface summaries, сохранение важных features,
 адаптивное подразделение, консервативная оценка ошибки. Каждый увеличивает данные
@@ -323,12 +361,22 @@ heightfields, 3D bricks или многослойные столбики. Исх
 КАНДИДАТ: вертикальные отрезки на ячейку XZ вместо 3D aggregate. В DH FullDataPoint
 упаковывает ID, minY, height и два вида света в 64 бита; RenderDataPoint — другой
 64-битный формат с цветом и грубым material ID. Нельзя приравнивать второй к точным
-block states/текстурам. Нам игровые световые поля не нужны. Отрезки могут сохранить
+block states/текстурам. Для fullbright игровые световые поля не нужны. Отрезки сохраняют
 несколько пещер/навесов, но только в пределах разрешения XZ и числа сохранённых runs;
 горизонтальное укрупнение и урезание runs теряют детали. NBT/entities/unknown остаются
 в точном документе. Измерить r_mean/p95/max, материалы, биты/колонку, compressed bytes,
 стоимость dirty/стыков и показать тонкие объекты перед выбором. «1 GB вместо 40 GB»
 не подтверждено: не учтены все точные данные, палитры, версии и сложные колонки. [S25,S26]
+DH делит боковые грани по диапазонам соседнего столбика; cave culling использует
+настраиваемую высоту и свет/покрытие соседей. «Всё ниже Y=60 без света удалить» не
+полный алгоритм. Отсутствие SkyLight не равно нулю; fullbright не исключает сигнал
+света для аппроксимации, но после наших правок он устаревает. [S40]
+КАНДИДАТ sky connectivity не доказывает невидимость: стекло не воздух, камера/срез
+могут быть внутри закрытой пещеры. Открытие одной перемычки меняет связь целой пещеры,
+поэтому fixed halo и dirty только затронутых колонок недостаточны. Нужны граф связей
+страниц и зависимости либо оговорённая аппроксимация только дальнего вида. Точные
+страницы/срезы сохраняются; неизвестная граница не считается закрытой. Отдельно мерить
+потерянные входы/навесы и p95/max runs, не принимать culling по средней экономии.
 
 КАНДИДАТ: фиксированные кольца clipmap по XZ. При W×W слотах каждого уровня и L
 coarse-уровнях сверх level 0 резерв колонок = (L+1)*W². Геометрия центрального окна
@@ -367,8 +415,10 @@ alignment. Обычный mip всего atlas смешивает соседни
 Magnification nearest сохраняет пиксельность; minification mip/anisotropy может
 снять мерцание вдали. Проверить фактические sampler states установленного backend,
 а не только существование SetMipmap. У VTK 9.5.2 эти API есть; в нашем пути mipmaps
-явно выключены. Linear-light filtering и alpha-coverage-preserving cutout mips
-нуждаются в правильном цветовом/alpha контракте и проверке тонкой листвы. [S05]
+явно выключены. Cutout mips должны сохранять долю texels, проходящих именно наш alpha
+threshold; такой rescale нельзя автоматически применять к blend воде/стеклу. Проверить
+linear-light, atlas isolation и тонкую листву. Sharp/bandlimited pixel filtering —
+отдельный shader-кандидат из исходного исследования, здесь не воспроизведён. [S05,S42]
 
 Opaque, cutout и blend разделены. Blend требует определённого порядка или OIT.
 Weighted blended OIT — приближение, особенно для почти непрозрачных слоёв; depth
@@ -377,6 +427,16 @@ peeling дороже и тоже ограничивается устройств
 GPU BC/ASTC/ETC compression уменьшает upload/VRAM лишь при поддержке фактического
 backend; это иной слой, чем lossless packet codec. Virtual texturing оправдано,
 когда именно текстуры не помещаются, а не потому что мир пространственно велик.
+
+Voxy запекает шесть color/depth views 16×16, дедуплицирует модели и вычисляет offsets
+граней. Это приближение неполной модели, не её точная 3D-геометрия; произвольный pack
+не обязан быть 16×16. Общий банк готовых граней — кандидат для кубической дали,
+с отдельной проверкой решётки, alpha, воды и диагональных ракурсов. [S38]
+Biome tint требует масштаба/координаты выборки и halo смешивания: один ID на XZ
+не представляет произвольные высотные биомы. Идентичность ресурса включает этот выбор.
+Гипотеза phase2 о двух спорящих grass overlays не подтверждена: ModelTextures.faces
+уже композитит совпадающие vertices/UV/cullface в одну текстуру/грань; 5 тестов
+model_layers прошли. Это не исключает иных причин мерцания или отличающихся UV.
 
 [FRAME] Кадр, точность и пределы графического адаптера
 Сначала разложить CPU dispatch/VTK actor cost, геометрию, texture bandwidth, fill,
@@ -393,6 +453,11 @@ portal/connectivity, CPU masked occlusion, Hi-Z и GPU culling добавляю�
 Текущий depth/prepass и occlusion сами стоят времени; на открытом горизонте могут
 проиграть. Для temporal Hi-Z нужна conservative политика и recovery, иначе пропадают
 области. Occluder не должен закрывать воздух, cutout или ошибочно заполненный coarse.
+Horizon culling использует внутренние гарантированно непрозрачные объёмы для заслона,
+внешние bounds — для проверяемого объекта. Max height тайла нельзя считать сплошным
+заслоном: арка закроет вид через реальный просвет. Исходный метод ограничен близкими
+к горизонтальным видами; полёт/вертикальный вид требуют fallback. Это CPU-кандидат,
+как и occupancy hierarchy; Hi-Z/compute не ограничены Metal, нужен доступный backend. [S41]
 
 Относительные координаты решают precision геометрии, не depth precision.
 Near plane выбирать осознанно; две depth-range сцены могут нарушить композицию
@@ -404,6 +469,16 @@ DH/Iris действительно используют отдельную пр�
 fragment на глубине 10 не должен заслонять far fragment на глубине 5 только из-за
 порядка проходов. Перекрытие приближённой геометрии может закрыть настоящие просветы;
 стекло/вода требуют композиции. Это кандидат стыка, не гарантия «нет дыр/z-fighting». [S35]
+Для выпуклого B с камерой строго внутри, near fragments внутри B и far fragments
+строго снаружи пересечение луча с B — [0,t_B]: near предшествует far. Это доказательство
+порядка групп, не отсутствия дыр/потерь coarse. Нужны fragment clipping, ownership
+границы и готовое покрытие B. С общей глубиной opaque не зависит от порядка; при
+clear-depth допустим far→near, обратный порядок неверен даже при этих условиях.
+Вложенные выпуклые кольца дают тот же порядок только при общей камере внутри них.
+Неперемежающиеся transparent группы можно композитить far→near при корректном внутреннем
+resolve. Если слои групп чередуются, один RGBA+depth на группу недостаточен: слои
+A@1, B@2, A@3 нельзя точно восстановить после свёртки A. Fabulous-подобные targets
+сами по себе это не решают; нужны общий порядок/достаточные слои или явная ошибка OIT.
 В текущем viewport.py OIT явно включён, depth peeling выключен; инспектор отдельно
 включает peeling. Стоимость/качество надо мерить на каждом пути с тем же изображением.
 
@@ -415,10 +490,26 @@ capability и приносят отдельные failure modes. Поддерж�
 копий или конкуренции за bandwidth. Dynamic resolution сравнивать по качеству
 пиксельного изображения; не скрывать ей архитектурные паузы.
 
-gc.freeze(), настройка сборок и новая версия Python — эксперименты после allocation
-trace. Freeze не убирает новые временные объекты и не доказывает bounded memory.
+gc.freeze() — кандидат после allocation/lifetime trace. Повторено в 3 свежих Python
+3.9.6 процессах без окон: после импорта ui ~245 тыс. tracked objects, медианы 7 полных
+сборок 13,32…13,53 мс; после freeze ≈0,00017 мс. Вычитать это из прежних 35…38 мс полёта
+нельзя: графы/нагрузка различны. Freeze охватывает все tracked, включая mutable, а не
+только неизменные импорты. Контрпример подтвердил удержание модельного документа циклом
+через frozen owner до unfreeze. Приёмка: frame tails и освобождение scene/document
+после повторных open/close/reload; новые временные объекты остаются. [S43]
 Бесконечный перенос полной сборки на «потом» создаёт другой хвост. Первое средство —
 меньше больших Python object graphs, копий и глобальных коллекций на hot path.
+
+Рекомендация Metal working set — не свободная выделенная VRAM. В нашем коде 192 MiB
+ограничивают payload/кэши, 1536 MiB — SceneMemory с CPU arrays и оценкой actor/texture
+копий. Подменять их одним значением MTLDevice неправильно. Claude сообщил 17,76 GiB
+recommended и 13,32 GiB maxBuffer; числа не воспроизведены, смысл API проверен по SDK.
+Адаптивные бюджеты возможны после учёта process/UMA pressure, backend и old+new. [S49]
+ФАКТ Mojang: 26.2 snapshot 1 добавил экспериментальный Vulkan, MoltenVK на Mac и
+reversed depth. Это подтверждает доступность направления, не выбор backend за нас.
+DataVersion сам по себе не доказывает несовместимость: reader уже ветвится по формату,
+есть entity catalog 26.2, auto-assets ищет 1.21.1. Нужна явно проверенная матрица
+чтения/записи/ресурсов 1.21.1 и 26.x на временных fixtures; не менять живой A. [S48]
 
 [PLATFORM] Платформа редактора, GPU и CPU — независимые решения
 Python/Qt можно оставить при любом следующем GPU-адаптере. Формат LOD, выбор колец
@@ -521,6 +612,16 @@ backup/recovery writer и возвращает экспортированные 
 Save появились новые edits, они остаются dirty. После неизвестного результата
 записи сначала reconciliation, а не слепой повтор. Запись в одновременно изменяемый
 Minecraft требует координации; read-only доступ к миру не разрешает менять его тестом.
+
+КАНДИДАТ connected select: ndimage.label(grid==seed) с 6-связностью против Python
+flood. Label обходит всю маску и создаёт int labels даже для крошечного компонента;
+нужны замеры sparse/dense, память, limits и Cancel, не только большое сплошное тело.
+SciPy используется geo, но станет прямой зависимостью edit. Для масштаба — локальные
+компоненты страниц + union-find по граням; удаления связей требуют переразметки. [S47]
+Occupancy bit/OR hierarchy помогает пропускать пустые страницы, но не заменяет picking
+и known/unknown. Top-K частоты не дают точное число произвольного Replace: нужна полная
+histogram либо дочитывание; для connected дополнительно нужны пространственные связи. Общие immutable state/model
+таблицы сокращают object graph (FerriteCore), его мегабайты Java к нам не переносим. [S50]
 
 [VIEWS] Карта, срезы, preview и выбор
 Top-map — самостоятельная 2D tiled pyramid с parent fallback, не функция текущего
@@ -641,6 +742,10 @@ MSAA/TAA; dynamic resolution/upscaling | Aliasing или pixel-bound | Цена,
 Map pyramid; ID+height tiles; shader slice/cap | Независимые виды | Surface/model/alpha semantics, точная нормаль слоя; bounded demand, общий cache.
 Region masks; page deltas; snapshot clipboard | Большие операции/Undo | Read-set, boundary pages, durable commit, previews.
 VTK; QRhi; wgpu; native kernels | Измеренное ограничение исполнения | Сравнивать одинаковый путь; API/platform choice не навязывает структуру мира.
+Representative block ID; baked six-face proxies | Текстурированная кубическая даль | Axis bias, неполные модели и реальные границы битовых полей [MESH,LOD,MATERIAL].
+Leaf depth/coverage; sky connectivity | Сокращение дальней геометрии | Приближение видимости; halo и глобальные связи, точные данные сохраняются.
+Conservative horizons; occupancy OR hierarchy | Дешёвый CPU visibility/skip | Inner occluders отдельно от outer bounds, unknown не воздух.
+Component labelling; page union-find | Масштаб connected select | Dense scratch, seed/limits/Cancel и переразметка разрывов [EDIT].
 Tracing; reference/property/state tests | Корректность и выбор | Отдельно CPU, GPU, presentation, edit→visible и freshness.
 Radiance fields/NeRF/Gaussian splats | Novel-view synthesis сканов | Нет точной block-edit семантики; не кандидат вместо документа/LOD.
 
@@ -744,6 +849,10 @@ span [s,e): max(0,min(e,b)-max(s,a)); занятость track — объеди�
 параллельная работа — worker-ms, не user wall-ms. Не усреднять p99 разных окон;
 cohort, неполные запросы и пропуски сообщаются явно. Idle не считать navigation freeze.
 FrameSwapped/submit не доказывают scanout; logical bytes read не равны SSD I/O.
+В Metal presentedTime/addPresentedHandler дают timestamp презентации drawable;
+0 означает непоказанный/пропущенный кадр. Это не замер прохождения развёртки каждого
+пикселя. Плановые задержки учитывать отдельно от GPU time; подключать лишь в backend,
+который владеет drawable. Запрос MTLDevice не добавит эти метки текущему VTK/OpenGL. [S49]
 
 GPU queries читать позже из ограниченного пула без glFinish/wait. Старый результат
 не выдавать за время нового кадра. Unsupported — null с причиной, не нулевое время.
@@ -803,6 +912,21 @@ S35 DH projection/depth, Iris: https://shaders.properties/current/reference/mod-
 S36 GPU tilemap, авторская реализация: https://blog.paavo.me/gpu-tilemap-rendering/
 S37 Python 3.14 GC: https://docs.python.org/3.14/whatsnew/3.14.html
 
+S38 Voxy, проверенная ревизия 534d58ec8b4aa412ef314b884295552c69d480a6: https://github.com/MCRcortex/voxy/tree/534d58ec8b4aa412ef314b884295552c69d480a6
+S39 MoreCulling, проверенная ревизия 8076b225d290a7da8139e2ef212748870c8dcb64: https://github.com/FxMorin/MoreCulling/tree/8076b225d290a7da8139e2ef212748870c8dcb64
+S40 DH ColumnBox: https://gitlab.com/distant-horizons-team/distant-horizons-core/-/raw/main/core/src/main/java/com/seibel/distanthorizons/core/dataObjects/render/bufferBuilding/ColumnBox.java
+S41 Occlusion Horizons, inner/outer bounds и ограничения: https://people.eecs.berkeley.edu/~sequin/PAPERS/I3D01_HorizonCull.pdf
+S42 Alpha coverage: https://github.com/microsoft/DirectXTex/wiki/ScaleMipMapsAlphaForCoverage
+S43 CPython freeze/unfreeze: https://docs.python.org/3.9/library/gc.html#gc.freeze
+S44 simdnbt, borrow contract и ограничения сравнения: https://github.com/azalea-rs/simdnbt
+S45 SectorFile: https://github.com/PaperMC/SectorTool/blob/master/SPECIFICATION.MD
+S46 SQLite immutable URI: https://www.sqlite.org/uri.html
+S47 Label, connectivity/output: https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.label.html
+S48 Mojang 26.2 snapshot 1, Vulkan/depth: https://www.minecraft.net/en-us/article/minecraft-26-2-snapshot-1
+S49 Metal memory/presentation: https://developer.apple.com/documentation/metal/mtldevice/recommendedmaxworkingsetsize ; https://developer.apple.com/documentation/metal/mtldrawable/presentedtime
+S50 FerriteCore, область авторских замеров: https://github.com/malte0811/FerriteCore/blob/1.21.0/summary.md
+S51 EBE, авторский benchmark: https://modrinth.com/mod/ebe
+
 S15–S17 и S20–S24 сохранены из первичной библиографии корпуса как адреса для реализации;
 их runtime/API/скорости в этой задаче не проверялись. S03 фиксирует версию 1.0
 как источник принципов HLOD, а не утверждает, что это последняя версия стандарта.
@@ -811,6 +935,12 @@ S25–S37 сверены при разборе нового исследован
 локально, математика и checkerboard — CPU-скриптом; renderer и плотность runs мира A
 не измерялись. Приведённая Claude страница Xaero не подтвердила устройство 512×512
 shards/хеш-инвалидации; не использовать этот пример как доказательство архитектуры.
+
+S38–S51: фаза 2 проверена по коду, первоисточникам и Metal SDK; Voxy/MoreCulling
+закреплены по commit, пути и SHA-256 файлов — в evidence. Повторены только GC, модельные
+контрпримеры и существующие grass layer tests. Чтение A, Metal capacities, leaf share,
+кадр и графическое качество не измерены заново. Доказательства/скрипты без окон:
+libs/structura-edit/docs/archive/2026-09/research-phase2-2026-09-26.json.
 
 [CORPUS] Что свернули и как восстановить детали
 До уборки: 152 файла, 21723743 байта; два .DS_Store не содержат исследования.
@@ -846,6 +976,14 @@ shards/хеш-инвалидации; не использовать этот п�
 SHA-256 исходника: 404a02a48e7376c7da7ca5f927d820e6cb28f7918fe82cf419b78a9aec2b8cec.
 Добавлены проверенные механизмы и условия выбора; ярлык «брать», сроки «недели»,
 оценки 1 GB/120 Hz и обязательная смена renderer не перенесены как принятые решения.
+
+Вторая фаза Claude прочитана полностью (604 строки), оригинал сохранён без правок:
+  git show 77ead8c:theory/structura_research_phase2_2026-09-26.md
+SHA-256: e4ee23658baa89f6edc89b83c06909e2268c4cd291d058a1e5c95dca45f91f27.
+Полезное разнесено по существующим тегам; ошибки opaque clear-depth, layered blending,
+GAP, halo/sky connectivity, grass, GPU budget и сравнения parser исправлены выше.
+Linear, EntityCulling, pixel filters, light details и полная библиография доступны
+в оригинале; неподтверждённые цифры не стали обязательствами или новой очередью.
 
 При обновлении этого файла: изменять существующий раздел, сохранять обязательную
 кубичность и границу fact/hypothesis, добавлять только новую полезную информацию.
