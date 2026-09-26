@@ -224,7 +224,7 @@ baseline нужна замороженная копия; повтор чтени
 содержит nodes. Это ограничение индекса, не универсальная граница RSS/VRAM.
 10 payload-таблиц обновлённого снимка A совпали побайтно по упорядоченным строкам.
 Доказательства: libs/structura-edit/docs/archive/2026-09/overview-catalog-2026-09-26.json.
-РЕАЛИЗОВАНО 26.09: overview_columns принимает поток чанков во временную SQLite,
+РЕАЛИЗОВАНО 26.09: overview_inputs принимает поток чанков во временную SQLite,
 сортирует/дедуплицирует и кодирует прежний build identity порциями по 1024 записи.
 overview_changes хранит только изменённые секции/колонки. Для узла (L,x,y,z),
 w=2^L, исходная изменённая секция влияет по каждой оси в [xw−1,(x+1)w]: это
@@ -264,6 +264,23 @@ refresh 0,880 → 0,596 с, локальная правка 1,282 → 1,052 с. 
 Чтение CPU-маршрута 1,492 → 1,528 с (+2,4%); выбор, покрытие и 11 таблиц совпали.
 Это не FPS/полный R3000. Evidence: libs/structura-edit/docs/archive/2026-09/shared-overview-payloads-2026-09-26.json.
 SQLite: https://sqlite.org/wal.html ; https://sqlite.org/pragma.html#pragma_synchronous .
+
+РЕАЛИЗОВАНО 26.09: column_inputs хранит хеши выбранных импортированных чанков и
+подписи edits; полных source_columns/column_edits JSON в metadata/IPC больше нет.
+WorldSource отдаёт версии потоком. Временные правки — SQL state/NBT, чтение по секции
+≤4096 клеток; исходные history/patch не меняются. Identity учитывает только итоговое
+содержимое выбранной dimension, без before/variant/origin/record. Resume удаляет
+из очереди только edits записанных секций; отсутствие секции не считается воздухом.
+input_version=1/BUILD_VERSION=8: принятые старые снимки совместимы, их edited columns
+перечитываются один раз, геометрия переиспользуется; pending v7 начинается заново.
+ЗАМЕР: 110k source metadata 8,65 MB → 645 B, чтение 16,2 → 0,020 мс; индекс
+0,235 → 0,361 с. 500k edits: дополнительный Python peak 210 → 0,44 MB, подготовка
+0,851 → 0,741 с. Scratch соответственно 10,53/20,48 MB — не полный disk peak.
+Прежний A: 11 таблиц совпали, локальная правка ~1,04 с; R3000/GPU не проверены.
+Остались исходные WorldSource.info.columns/updates, patch/history и ресурсы;
+инкрементальная сборка пока наследует неиспользуемые textures. Общий WAL/TEMP admission
+обязателен: экономия RAM сама по себе не ограничивает диск.
+Evidence: libs/structura-edit/docs/archive/2026-09/bounded-overview-inputs-2026-09-26.json.
 
 Region 32×32 чанка — естественный КАНДИДАТ shard, а не универсально лучший размер:
 он совпадает с единицей файловых stamps. Manifest ссылается на неизменные shards;
