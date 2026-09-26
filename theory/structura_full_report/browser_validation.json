@@ -1,9 +1,0 @@
-{
-  "page_errors": [],
-  "desktop_overflow": false,
-  "mobile_overflow": false,
-  "cards": 144,
-  "sources": 95,
-  "filter": "T059 => one visible card",
-  "browser": "headless Chromium"
-}

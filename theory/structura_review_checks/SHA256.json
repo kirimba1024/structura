@@ -1,9 +1,0 @@
-{
-  "README_RU.md": "e02cb1dbb464fbf9384f17af8623b14e8f98e7de1b764007f344dba5ae0ce831",
-  "original_model_checks.py": "30c16eea6b0ccb21623a7d15e8a08d2042713745b7490eed1f5d3e27da4c0de5",
-  "original_results.json": "41ea3b1854f449ccabaff4c5226b00c104d166b83de57b5e3a51bfec2af4318c",
-  "overview_batches.py": "ffce037c7d06f3caf068913c2975746ec428418389748373b9ed700f5564dc56",
-  "overview_model.py": "810e2192b880666b012166d8e9f187c426a2aebc658a0d60ea7a940c58a30100",
-  "review_results.json": "77e8ab188c1dc9b3080075f4342edb720c773771437b2ea3f73ac902e0888ef9",
-  "verify_review.py": "ed37bccdf4f1ab786c01abdaeaaa8e24c6d6b1b445099eb9a7c8e89790395401"
-}
