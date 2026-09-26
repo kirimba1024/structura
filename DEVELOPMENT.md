@@ -13,7 +13,7 @@
 ```bash
 .venv-edit/bin/python -m structura_edit
 .venv-edit/bin/python -m structura_edit libs/structura-render/src/structura_render/data/examples/demo.nbt
-.venv-edit/bin/python tools/check_edit.py fast
+.venv-edit/bin/python tools/check_edit.py cpu
 ```
 
 После изменения Python-кода перезапускать GUI и worker целиком. Не править исходники,
@@ -37,7 +37,8 @@
 
 ## Минимальная проверка
 
-`check_edit.py fast` выполняет ссылки документации, Ruff, mypy и pytest;
+`check_edit.py cpu` выполняет ссылки документации, Ruff, mypy и CPU/QWidget pytest
+без графических окон. `fast` добавляет тесты VTK/OpenGL;
 `native` — обязательные Qt smoke; `full` — оба профиля. Состав и команды по
 подсистемам — в verification. Отсутствующий инструмент или ошибка дают ненулевой
 код; итог и логи сохраняются во временном каталоге. Сборка приложения проверяется

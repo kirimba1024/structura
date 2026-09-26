@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "libs/structura-edit"
+GRAPHICS_TESTS = ('action_state', 'overview_layout', 'world_ui', 'scene_geometry', 'scene_overlay', 'scene_resources')
 SMOKES = (
     ("building_workflow", "--visible", "--output", "{output}/building"),
     ("placement_tools", "--output", "{output}/placement"),
@@ -88,11 +89,13 @@ def stop_process(process):
     process.wait()
 
 
-def run_step(name, command, cwd, output, timeout):
+def run_step(name, command, cwd, output, timeout, *, offscreen=False):
     log = output / f"{name}.log"
     env = dict(os.environ, STRUCTURA_EDIT_DATA=str(output / name / "data"),
                AMULET_LEVEL_CACHE_DIR=str(output / name / "amulet-cache"), PYTHONUNBUFFERED="1",
                PYTHONIOENCODING="utf-8")
+    if offscreen:
+        env['QT_QPA_PLATFORM'] = 'offscreen'
     record = dict(name=name, command=command, cwd=str(cwd), log=str(log), status="failed")
     started = monotonic()
     print(f"Running {name}: {log}", flush=True)
@@ -118,18 +121,20 @@ def run_step(name, command, cwd, output, timeout):
 def steps(mode, output):
     runtime = ROOT / (".venv-edit/Scripts/python.exe" if os.name == "nt" else ".venv-edit/bin/python")
     python = str(runtime) if runtime.exists() else sys.executable
-    if mode in ("docs", "fast", "full"):
+    if mode in ("docs", "cpu", "fast", "full"):
         yield "docs", [python, str(__file__), "_links"], ROOT
-    if mode in ("fast", "full"):
+    if mode in ("cpu", "fast", "full"):
         ruff = ROOT / (".venv/Scripts/ruff.exe" if os.name == "nt" else ".venv/bin/ruff")
         lint = [str(ruff)] if ruff.exists() else [shutil.which("ruff")] if shutil.which("ruff") else [python, "-m", "ruff"]
         yield "ruff", [*lint, "check", "libs/structura-core/src", "libs/structura-render/src",
                        "libs/structura-edit/src", "libs/structura-edit/tests", "tools/check_edit.py", "tools/test_check_edit.py"], ROOT
         yield "mypy", [python, "-m", "mypy"], EDIT
         yield "lod_runtime", [python, "-c", "import structura_render.lod_rectangles; import structura_render.voxel_lod"], ROOT
-        yield "pytest", [python, "-m", "pytest", "-q", "libs/structura-core/tests", "libs/structura-edit/tests",
+        excluded = [f'--ignore={EDIT / "tests" / ("test_" + name + ".py")}' for name in GRAPHICS_TESTS] if mode == 'cpu' else []
+        yield "pytest", [python, "-m", "pytest", "-q", *excluded, "libs/structura-core/tests", "libs/structura-edit/tests",
                          "libs/structura-render/tests/test_lod_geometry.py", "libs/structura-render/tests/test_voxel_lod.py",
-                         "libs/structura-render/tests/test_packets.py", "libs/structura-render/tests/test_shading.py", "tools/test_check_edit.py"], ROOT
+                         "libs/structura-render/tests/test_packets.py", "libs/structura-render/tests/test_packet_atlas.py",
+                         "libs/structura-render/tests/test_shading.py", "tools/test_check_edit.py"], ROOT
     if mode in ("native", "full"):
         for name, *args in SMOKES:
             command = [python, str(EDIT / "tests" / f"smoke_{name}.py")]
@@ -141,7 +146,7 @@ def main():
         check_docs()
         return 0
     parser = argparse.ArgumentParser(description="Run the editor's mandatory workspace checks sequentially.")
-    parser.add_argument("mode", choices=("docs", "fast", "native", "full"))
+    parser.add_argument("mode", choices=("docs", "cpu", "fast", "native", "full"))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--timeout", type=float, default=300)
     args = parser.parse_args()
@@ -157,7 +162,7 @@ def main():
     result.write_text(json.dumps(report, indent=2) + "\n")
     try:
         for name, command, cwd in steps(args.mode, output):
-            step = run_step(name, command, cwd, output, args.timeout)
+            step = run_step(name, command, cwd, output, args.timeout, offscreen=args.mode == 'cpu')
             report["steps"].append(step)
             result.write_text(json.dumps(report, indent=2) + "\n")
             if step["status"] != "passed":

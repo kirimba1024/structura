@@ -78,3 +78,16 @@ def test_timeout_terminates_descendants_even_when_parent_exits_first(tmp_path):
     else:
         os.kill(int(pid), 9)
         pytest.fail("A child survived the timeout")
+
+
+def test_cpu_profile_excludes_graphics_and_runs_widgets_without_a_display(tmp_path):
+    steps = list(checks.steps('cpu', tmp_path))
+    assert [name for name, _, _ in steps] == ['docs', 'ruff', 'mypy', 'lod_runtime', 'pytest']
+    command = steps[-1][1]
+    for name in checks.GRAPHICS_TESTS:
+        path = checks.EDIT / 'tests' / f'test_{name}.py'
+        assert path.is_file() and f'--ignore={path}' in command
+    result = checks.run_step('environment', [sys.executable, '-c',
+                             'import os; assert os.environ["QT_QPA_PLATFORM"] == "offscreen"'],
+                             tmp_path, tmp_path, 5, offscreen=True)
+    assert result['status'] == 'passed'
