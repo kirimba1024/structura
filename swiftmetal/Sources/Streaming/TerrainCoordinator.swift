@@ -24,6 +24,9 @@ actor TerrainCoordinator {
     private var center: ColumnAddress?
     private var revision: UInt64 = 0
     private var desired = Set<ColumnAddress>()
+    private var retained = Set<ColumnAddress>()
+    private var documentView: DocumentView
+    private var editRevision: UInt64
     private var requested: [ColumnAddress] = []
     private var active: [ColumnAddress: Task<Void,Never>] = [:]
     private var settledRevision: UInt64 = 0
@@ -32,13 +35,18 @@ actor TerrainCoordinator {
     private var failures: [ColumnAddress: String] = [:]
     private var approximations = Set<String>()
     private var stopped = false
+    private var dirty: [ColumnAddress: UInt64] = [:]
+    private var required: [ColumnAddress: UInt64] = [:]
+    private var rebuilding: Task<Void,Never>?
+    private var rebuildFailed = false
     private var meshMilliseconds = 0.0
     private var lastStatus = 0.0
 
-    init(world: URL, materials: MaterialLibrary, renderer: any TerrainDestination, radius: Int,cache: TerrainCache? = nil,
+    init(world: URL, materials: MaterialLibrary, renderer: any TerrainDestination, radius: Int,cache: TerrainCache? = nil,store: WorldStore? = nil,documentView: DocumentView = DocumentView(),
          publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void) {
-        products = TerrainProducts(world: world,materials: materials,cache: cache); self.renderer = renderer
+        products = TerrainProducts(world: world,materials: materials,cache: cache,store: store); self.renderer = renderer
         self.radius = radius; self.publish = publish
+        self.documentView = documentView; editRevision = documentView.revision
     }
 
     static func addresses(around position: SIMD3<Double>, radius: Int) -> [ColumnAddress] {
@@ -63,13 +71,13 @@ actor TerrainCoordinator {
         let request = revision
         requested = Self.addresses(around: SIMD3(Double(newCenter.x*16+8),position.y,Double(newCenter.z*16+8)),radius: radius)
         desired = Set(requested)
-        let retained = Set(Self.addresses(around: position,radius: radius+32)).union(desired)
+        retained = Set(Self.addresses(around: position,radius: radius+32)).union(desired)
         complete.formIntersection(retained); missing.formIntersection(retained)
         failures = failures.filter { retained.contains($0.key) }
         for (address,task) in active where !desired.contains(address) { task.cancel() }
         let resident = await renderer.retain(retained,revision: request)
         guard request == revision, !stopped else { return }
-        complete.formUnion(resident)
+        complete.formUnion(resident.subtracting(dirty.keys))
         settledRevision = request
         pump()
         await report(force: true)
@@ -78,12 +86,77 @@ actor TerrainCoordinator {
     func stop() {
         stopped = true
         for task in active.values { task.cancel() }
+        rebuilding?.cancel()
     }
 
     func finish() async {
         stop()
         for task in Array(active.values) { await task.value }
+        await rebuilding?.value
         await products.finish()
+    }
+
+    func invalidate(_ change: DocumentChange) async {
+        guard !stopped, !change.affected.isEmpty else { return }
+        editRevision = max(editRevision,change.revision)
+        for address in change.affected {
+            required[address] = max(required[address,default: 0],change.revision)
+            dirty[address] = required[address]
+            active[address]?.cancel()
+            failures[address] = nil
+        }
+        complete.subtract(change.affected); missing.subtract(change.affected)
+        rebuildFailed = false
+        await renderer.invalidate(change.affected,documentRevision: change.revision)
+        if change.revision > documentView.revision { documentView = change.view }
+        pump()
+        await report(force: true)
+    }
+
+    func retry() async {
+        failures.removeAll(); rebuildFailed = false
+        pump(); await report(force: true)
+    }
+
+    private func rebuild(_ addresses: Set<ColumnAddress>) async {
+        defer { rebuilding = nil; pump() }
+        do {
+            let view = documentView, products = products
+            let ordered = addresses.sorted()
+            let packets = try await withThrowingTaskGroup(of: PreparedTerrain?.self) { group in
+                var next = 0, result: [PreparedTerrain] = []
+                func enqueue() {
+                    guard next < ordered.count else { return }
+                    let address = ordered[next]; next += 1
+                    group.addTask { try await products.prepare(address,using: view) }
+                }
+                for _ in 0..<min(4,ordered.count) { enqueue() }
+                while let packet = try await group.next() {
+                    if let packet { result.append(packet) }
+                    enqueue()
+                }
+                return result
+            }
+            try Task.checkCancellation()
+            guard !stopped else { return }
+            let accepted = try await renderer.install(packets.map(\.packet),documentRevision: view.revision)
+            guard !stopped, accepted != nil else { return }
+            let present = Set(packets.map(\.packet.address))
+            for address in addresses where required[address,default: 0] <= view.revision {
+                dirty[address] = nil
+                if desired.contains(address) {
+                    if present.contains(address) { complete.insert(address) } else { missing.insert(address) }
+                }
+            }
+            meshMilliseconds += packets.reduce(0) { $0+$1.meshMilliseconds }
+            await report(force: true)
+        } catch is CancellationError {
+        } catch {
+            guard !stopped else { return }
+            rebuildFailed = true
+            if let address = addresses.sorted().first { failures[address] = error.localizedDescription }
+            await report(force: true)
+        }
     }
 
     private func wants(_ address: ColumnAddress) -> Bool {
@@ -91,10 +164,15 @@ actor TerrainCoordinator {
     }
 
     private func pump() {
-        guard !stopped, settledRevision == revision else { return }
+        guard !stopped, settledRevision == revision, documentView.revision == editRevision else { return }
+        if rebuilding == nil, !rebuildFailed {
+            let group = Set(dirty.keys).intersection(retained)
+            if !group.isEmpty { rebuilding = Task { await rebuild(group) } }
+        }
+        guard rebuilding == nil else { return }
         for address in requested {
             guard active.count < 4 else { break }
-            if active[address] == nil && !complete.contains(address) && !missing.contains(address) && failures[address] == nil {
+            if active[address] == nil && dirty[address] == nil && !complete.contains(address) && !missing.contains(address) && failures[address] == nil {
                 active[address] = Task { await prepare(address) }
             }
         }
@@ -104,12 +182,12 @@ actor TerrainCoordinator {
         defer { active[address] = nil; pump() }
         do {
             guard wants(address) else { return }
-            let prepared = try await products.prepare(address)
+            let prepared = try await products.prepare(address,using: documentView)
             guard wants(address) else { return }
             if let prepared {
                 let packet = prepared.packet
-                let accepted = try await renderer.install(packet)
-                guard wants(address), accepted == revision else { return }
+                let accepted = try await renderer.install([packet],documentRevision: prepared.documentRevision)
+                guard wants(address), accepted == revision, prepared.documentRevision >= required[address,default: 0], dirty[address] == nil else { return }
                 complete.insert(address)
                 approximations.formUnion(packet.approximateStates)
                 meshMilliseconds += prepared.meshMilliseconds
@@ -117,7 +195,7 @@ actor TerrainCoordinator {
             await report(force: active.count == 1)
         } catch is CancellationError {
         } catch {
-            guard wants(address) else { return }
+            guard wants(address), dirty[address] == nil else { return }
             failures[address] = error.localizedDescription
             await report(force: true)
         }
@@ -135,7 +213,7 @@ actor TerrainCoordinator {
     func statistics() async -> StreamingStatus {
         let source = await products.statistics()
         return StreamingStatus(loaded: complete.intersection(desired).count,requested: desired.count,
-                               missing: missing.intersection(desired).count,active: active.count,readCount: source.sourceReads,reuseCount: source.sourceReuse,
+                               missing: missing.intersection(desired).count,active: active.count+(rebuilding == nil ? 0 : 1),readCount: source.sourceReads,reuseCount: source.sourceReuse,
                                meshMilliseconds: meshMilliseconds,cpuBytes: source.sourceBytes,approximateStates: approximations.sorted(),products: source,
                                errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 })
     }

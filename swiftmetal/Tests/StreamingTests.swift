@@ -189,7 +189,9 @@ private actor DelayedTerrainDestination: TerrainDestination {
     init(installed: XCTestExpectation,retaining: XCTestExpectation,fails: Bool = false) {
         self.installed = installed; self.retaining = retaining; self.fails = fails
     }
-    func install(_ packet: TerrainPacket) async throws -> UInt64? {
+    func invalidate(_ addresses: Set<ColumnAddress>,documentRevision: UInt64) {}
+    func install(_ packets: [TerrainPacket],documentRevision: UInt64) async throws -> UInt64? {
+        guard let packet = packets.first else { return revision }
         installations += 1
         if installations == 1 { installed.fulfill(); await firstInstall.wait() }
         else { await retryInstall.wait() }
@@ -207,5 +209,66 @@ private actor DelayedTerrainDestination: TerrainDestination {
     }
     func releaseAll() async {
         await firstInstall.open(); await retainReply.open(); await retryInstall.open()
+    }
+}
+
+extension StreamingTests {
+    func testDocumentPublicationAndReorderedEditEvents() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+            try await store.documentSource($0)
+        }
+        try await document.restore()
+        let scene = RecordingTerrainDestination()
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1,"glass":2]),
+            renderer: scene,radius: 16,store: store) { _ in }
+        await coordinator.update(position: SIMD3(8,30,8))
+        _ = try await settled(coordinator)
+        let selection = BlockSelection(BlockPosition(x: 0,y: 15,z: 0),BlockPosition(x: 3,y: 17,z: 3))
+        let changed = try await document.fill(selection,with: BlockState(name: "minecraft:glass",properties: [:]),id: UUID())
+        await coordinator.update(position: SIMD3(1024,30,8))
+        _ = try await settled(coordinator)
+        await coordinator.update(position: SIMD3(8,30,8))
+        _ = try await settled(coordinator)
+        let unpublished = await scene.packet(address)
+        XCTAssertEqual(unpublished?.revision,0)
+        XCTAssertEqual(unpublished?.translucent,0)
+        await coordinator.invalidate(changed)
+        _ = try await settled(coordinator)
+        let visible = await scene.packet(address)
+        XCTAssertEqual(visible?.revision,1)
+        XCTAssertGreaterThan(visible?.translucent ?? 0,0)
+        let undone = try await document.undo(id: UUID())
+        await coordinator.invalidate(undone)
+        await coordinator.invalidate(changed)
+        _ = try await settled(coordinator)
+        let final = await scene.packet(address), status = await coordinator.statistics()
+        XCTAssertEqual(final?.revision,2)
+        XCTAssertEqual(final?.translucent,0)
+        XCTAssertTrue(status.errors.isEmpty)
+        await coordinator.finish()
+    }
+}
+
+private actor RecordingTerrainDestination: TerrainDestination {
+    private var retained = Set<ColumnAddress>(), demand: UInt64 = 0
+    private var required: [ColumnAddress: UInt64] = [:]
+    private var installed: [ColumnAddress: (revision: UInt64,translucent: Int)] = [:]
+    func packet(_ address: ColumnAddress) -> (revision: UInt64,translucent: Int)? { installed[address] }
+    func invalidate(_ addresses: Set<ColumnAddress>,documentRevision: UInt64) {
+        for address in addresses { required[address] = max(required[address,default: 0],documentRevision) }
+    }
+    func install(_ packets: [TerrainPacket],documentRevision: UInt64) -> UInt64? {
+        let packets = packets.filter { retained.contains($0.address) }
+        guard packets.allSatisfy({ documentRevision >= required[$0.address,default: 0] }) else { return nil }
+        for packet in packets { installed[packet.address] = (documentRevision,packet.translucent.count) }
+        return demand
+    }
+    func retain(_ addresses: Set<ColumnAddress>,revision: UInt64) -> Set<ColumnAddress> {
+        retained = addresses; demand = revision
+        installed = installed.filter { addresses.contains($0.key) }
+        return Set(installed.keys)
     }
 }

@@ -13,12 +13,16 @@ struct WorkspaceView: View {
             ZStack(alignment: .topLeading) {
                 ViewportHost(session: session)
                 VStack(alignment: .leading,spacing: 4) {
-                    Text("WASD · E/Q up/down · Shift faster · +/− speed")
-                    Text(session.coordinates)
-                }.font(.custom("Monocraft",size: 12)).padding(8).background(Color(red: 0.94,green: 0.93,blue: 0.84).opacity(0.9)).padding(8)
-                    .allowsHitTesting(false)
+                    VStack(alignment: .leading,spacing: 4) {
+                        Text("WASD · E/Q up/down · +/− speed")
+                        Text(session.coordinates)
+                    }.font(.custom("Monocraft",size: 12)).padding(8)
+                        .background(Color(red: 0.94,green: 0.93,blue: 0.84).opacity(0.9)).allowsHitTesting(false)
+                    if let editing = session.editing { EditingPanel(editing: editing) }
+                }.padding(8)
             }
             VStack(alignment: .leading,spacing: 4) {
+                Button("Retry terrain") { Task { await session.coordinator?.retry() } }
                 ProgressView(value: session.progress).tint(Color(red: 0.26,green: 0.44,blue: 0.32))
                 Text(session.status)
                 if !session.details.isEmpty { Text(session.details).font(.system(size: 11)).textSelection(.enabled) }

@@ -1,0 +1,36 @@
+import Foundation
+
+@MainActor enum EditingSmoke {
+    static func run(_ editing: EditingSession,address: ColumnAddress) async throws -> [String: Bool] {
+        let document = editing.document
+        guard let original = try await document.column(address) else { throw WorldError.invalid("Editing check needs an existing starting column") }
+        let x = 8,z = 8
+        let top = original.sections.values.flatMap { page in
+            (0..<16).filter { !page.state(x,$0,z).isAir }.map { page.y*16+$0 }
+        }.max() ?? 0
+        let a = BlockPosition(x: address.x*16+4,y: min(316,top+1),z: address.z*16+4)
+        let b = BlockPosition(x: a.x+7,y: a.y+2,z: a.z+7)
+        editing.setCorner(a,second: false); editing.setCorner(b,second: true)
+        let selection = editing.selection
+        editing.propose(erase: false); editing.cancel()
+        guard await document.status().revision == 0 else { throw WorldError.invalid("Use a fresh draft directory for the editing check") }
+        editing.propose(erase: false)
+        try await Task.sleep(for: .seconds(1))
+        try Task.checkCancellation()
+        editing.apply(); await editing.waitForAction()
+        guard await document.status().canUndo else { throw WorldError.invalid("Fill was not accepted: \(editing.message)") }
+        let after = try await document.column(address)
+        guard after?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == EditingSession.materials[0].1 else {
+            throw WorldError.invalid("Fill did not change the exact document")
+        }
+        try await Task.sleep(for: .seconds(1))
+        editing.undo(); await editing.waitForAction()
+        let undone = try await document.column(address)
+        guard undone?.sections == original.sections else { throw WorldError.invalid("Undo did not restore the exact pages") }
+        try await Task.sleep(for: .seconds(1))
+        editing.redo(); await editing.waitForAction()
+        let redone = try await document.column(address)
+        guard redone?.sections == after?.sections,selection == editing.selection else { throw WorldError.invalid("Redo or selection persistence failed") }
+        return ["cancel_keeps_document":true,"fill_changes_exact_pages":true,"undo_restores_pages":true,"redo_restores_fill":true,"selection_preserved":true]
+    }
+}

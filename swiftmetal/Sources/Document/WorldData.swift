@@ -17,13 +17,13 @@ func floorDiv(_ value: Int, _ divisor: Int) -> Int {
     return value % divisor < 0 ? quotient - 1 : quotient
 }
 
-struct BlockState: Hashable, Sendable {
+struct BlockState: Hashable, Codable, Sendable {
     let name: String
     let properties: [String: String]
     var isAir: Bool { ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"].contains(name) }
 }
 
-struct SectionPage: Sendable {
+struct SectionPage: Equatable, Codable, Sendable {
     let y: Int
     let palette: [BlockState]
     let indices: [UInt16]

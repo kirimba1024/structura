@@ -4,6 +4,7 @@ import Metal
 import QuartzCore
 
 @MainActor final class EditorSession: ObservableObject {
+    @Published private(set) var editing: EditingSession?
     @Published var title = "Structura"
     @Published var status = "Open a Java world to begin"
     @Published var details = ""
@@ -24,6 +25,7 @@ import QuartzCore
     private var captured = false
     private var finishing = false
     private var lastHUD = 0.0
+    private var editingCheck: Task<[String: Bool],Error>?
 
     init(options: LaunchOptions) {
         self.options = options
@@ -33,9 +35,10 @@ import QuartzCore
     func open(_ world: URL) {
         opening?.cancel()
         generation += 1
-        let ticket = generation, previous = coordinator
-        renderer = nil; coordinator = nil
+        let ticket = generation, previous = coordinator, previousEditing = editing
+        renderer = nil; coordinator = nil; editing = nil
         status = "Reading world and textures…"; details = ""; progress = 0
+        editingCheck?.cancel(); editingCheck = nil
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
         releaseInput()
         let assets = options.assetURL(), device = device, radius = options.radius, timestamp = openedAt
@@ -47,7 +50,8 @@ import QuartzCore
             }
         }
         opening = Task { [self] in
-            await previous?.stop()
+            await previousEditing?.finish()
+            await previous?.finish()
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 let (location,materials) = try await setup.run {
@@ -57,17 +61,29 @@ import QuartzCore
                 let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: timestamp) }
                 guard ticket == generation else { return }
                 camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
-                if options.smoke { camera.position.y += 48; camera.pitch = 40 }
+                if options.smoke && !options.editSmoke { camera.position.y += 48; camera.pitch = 40 }
                 startCamera = camera
                 title = location.name + " — Structura"
                 self.renderer = renderer
-                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,cache: cache) { [weak self] update in
+                let store = WorldStore(world: world)
+                let draft = DocumentDraft(world: world,directory: options.draftDirectory)
+                let document = WorldDocument(world: world,draft: draft) { try await store.documentSource($0) }
+                try await document.restore()
+                guard ticket == generation else { return }
+                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
                     guard let self, self.generation == ticket else { return }
                     self.show(update)
                 }
                 self.coordinator = coordinator
+                let editing = EditingSession(document: document) { await coordinator.invalidate($0) }
+                self.editing = editing
+                await editing.refreshStatus()
                 status = "Loading nearby terrain…"
                 await coordinator.update(position: camera.position)
+                if options.editSmoke {
+                    let address = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
+                    editingCheck = Task { try await EditingSmoke.run(editing,address: address) }
+                }
             } catch {
                 guard ticket == generation else { return }
                 status = "Unable to open world"; details = error.localizedDescription
@@ -89,14 +105,14 @@ import QuartzCore
     func show(_ update: StreamingStatus) {
         progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))
         status = "\(update.loaded) / \(update.requested) columns · \(update.readCount) reads · \(update.reuseCount) reused"
-        details = update.errors.isEmpty ? "Read-only · Detailed radius \(options.radius) blocks · \(update.approximateTypes) model limitations" : update.errors.joined(separator: "\n")
+        details = update.errors.isEmpty ? "Detailed radius \(options.radius) blocks · \(update.approximateTypes) model limitations" : update.errors.joined(separator: "\n")
     }
 
     func tick(at time: Double, delta: Double, fast: Bool) {
         if options.smoke && renderer != nil {
             let elapsed = time-openedAt
-            camera.keys = elapsed > 4 && elapsed < 7 ? [2] : []
-            if elapsed > 8 && elapsed < 9 { camera.turn(dx: delta*160,dy: 0,time: time) }
+            camera.keys = !options.editSmoke && elapsed > 4 && elapsed < 7 ? [2] : []
+            if !options.editSmoke && elapsed > 8 && elapsed < 9 { camera.turn(dx: delta*160,dy: 0,time: time) }
             if elapsed > options.duration*0.65 && !captured, let path = options.screenshot {
                 captured = true; Task { await renderer?.capture(to: path) }
             }
@@ -111,6 +127,9 @@ import QuartzCore
     func shutdown() async {
         opening?.cancel()
         await opening?.value
+        editingCheck?.cancel()
+        await editing?.finish()
+        _ = try? await editingCheck?.value
         await coordinator?.finish()
         await renderer?.finish()
         await cache?.flush()
@@ -122,9 +141,13 @@ import QuartzCore
         await shutdown()
         var report: [String: Any] = [:], failures: [String] = []
         if let error { failures.append(error) }
+        if let editingCheck {
+            do { report["editing_checks"] = try await editingCheck.value }
+            catch { failures.append(error.localizedDescription) }
+        }
         if let renderer {
             let data = await renderer.report()
-            report = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+            report.merge((try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]) { _,value in value }
         }
         if let coordinator {
             let s = await coordinator.statistics()
@@ -132,9 +155,15 @@ import QuartzCore
             report["products"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(s.products))
             report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"active":s.active,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes,"simplified_block_states":s.approximateStates]
         }
+        if options.editSmoke, let editing {
+            let state = await editing.document.status()
+            if (report["document_revision"] as? UInt64 ?? 0) < state.revision || (report["pending_replacements"] as? Int ?? 0) != 0 {
+                failures.append("The accepted edit has not reached the rendered scene")
+            }
+        }
         if let cache { report["terrain_cache"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(await cache.statistics())) }
-        report["scope"] = "Native read-only viewer; JSON blocks and static object models; no LOD or editing tools"
-        report["route"] = "spawn +48Y; strafe 64 blocks/s at 4–7s; turn at 8–9s"
+        report["scope"] = "Native editor with draft Fill/Erase/Undo; JSON blocks and static objects; no LOD or world Save"
+        report["route"] = options.editSmoke ? "selection → preview/cancel → Fill → Undo → Redo; durable draft only" : "spawn +48Y; strafe 64 blocks/s at 4–7s; turn at 8–9s"
         report["radius"] = options.radius; report["duration_seconds"] = options.duration
         report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]
         report["final_camera"] = [camera.position.x,camera.position.y,camera.position.z]

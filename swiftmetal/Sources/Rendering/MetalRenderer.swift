@@ -6,6 +6,7 @@ import simd
 struct DrawableFrame: @unchecked Sendable {
     let drawable: any CAMetalDrawable
     let camera: CameraSnapshot
+    var selection: SelectionOverlay? = nil
 }
 
 private struct CameraFrame {
@@ -29,6 +30,8 @@ actor MetalRenderer: TerrainDestination {
     private let queue: any MTLCommandQueue
     private let opaquePipeline: any MTLRenderPipelineState
     private let waterPipeline: any MTLRenderPipelineState
+    private let selectionPipeline: any MTLRenderPipelineState
+    private let selectionDepth: any MTLDepthStencilState
     private let objectPipeline: any MTLRenderPipelineState
     private let objectTexture: any MTLTexture
     private let depthWrite: any MTLDepthStencilState
@@ -40,6 +43,8 @@ actor MetalRenderer: TerrainDestination {
     private var depth: (any MTLTexture)?
     private var geometry: [ColumnAddress: Geometry] = [:]
     private var demandRevision: UInt64 = 0
+    private var requiredRevision: [ColumnAddress: UInt64] = [:]
+    private var installedRevision: [ColumnAddress: UInt64] = [:]
     private var retained = Set<ColumnAddress>()
     private var freeSlots = [0,1,2]
     private var stopped = false
@@ -74,6 +79,18 @@ actor MetalRenderer: TerrainDestination {
         }
         opaquePipeline = try pipeline(blend: false); waterPipeline = try pipeline(blend: true)
         objectPipeline = try pipeline(blend: false,objects: true)
+        let selectionDescriptor = MTLRenderPipelineDescriptor()
+        selectionDescriptor.vertexFunction = library.makeFunction(name: "selectionVertex")
+        selectionDescriptor.fragmentFunction = library.makeFunction(name: "selectionFragment")
+        selectionDescriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
+        selectionDescriptor.depthAttachmentPixelFormat = .depth32Float
+        selectionDescriptor.colorAttachments[0].isBlendingEnabled = true
+        selectionDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+        selectionDescriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+        selectionPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        let overlayDepth = MTLDepthStencilDescriptor()
+        overlayDepth.depthCompareFunction = .always; overlayDepth.isDepthWriteEnabled = false
+        selectionDepth = device.makeDepthStencilState(descriptor: overlayDepth)!
         let descriptor = MTLDepthStencilDescriptor(); descriptor.depthCompareFunction = .greaterEqual
         descriptor.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: descriptor)!
         descriptor.isDepthWriteEnabled = false; depthRead = device.makeDepthStencilState(descriptor: descriptor)!
@@ -110,21 +127,33 @@ actor MetalRenderer: TerrainDestination {
         self.texture = texture; metrics = FrameMetrics(openedAt: openedAt)
     }
 
-    func install(_ packet: TerrainPacket) throws -> UInt64? {
-        guard !stopped, retained.contains(packet.address) else { return nil }
-        let old = geometry[packet.address]?.bytes ?? 0
-        guard bytes-old+packet.byteCount <= byteLimit else { throw WorldError.invalid("Terrain GPU budget reached; reduce the detailed radius") }
+    func invalidate(_ addresses: Set<ColumnAddress>,documentRevision: UInt64) {
+        for address in addresses { requiredRevision[address] = max(requiredRevision[address,default: 0],documentRevision) }
+    }
+
+    func install(_ packets: [TerrainPacket],documentRevision: UInt64) throws -> UInt64? {
+        guard !stopped else { return nil }
+        let visible = packets.filter { retained.contains($0.address) }
+        guard visible.allSatisfy({ documentRevision >= requiredRevision[$0.address,default: 0] && documentRevision >= installedRevision[$0.address,default: 0] }) else { return nil }
+        let added = visible.reduce(0) { $0+$1.byteCount }
+        guard bytes+added <= byteLimit else { throw WorldError.invalid("Terrain replacement exceeds the GPU budget; reduce the detailed radius") }
         func buffer<T>(_ quads: [T]) throws -> (any MTLBuffer,Int)? {
             if quads.isEmpty { return nil }
             guard let buffer = quads.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
             return (buffer,quads.count)
         }
-        let margin = packet.objects.reduce(modelMargin) { margin,quad in
-            quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
+        var replacements: [ColumnAddress: Geometry] = [:]
+        for packet in visible {
+            let margin = packet.objects.reduce(modelMargin) { margin,quad in
+                quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
+            }
+            replacements[packet.address] = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),
+                objects: buffer(packet.objects),margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
         }
-        let replacement = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),
-            objects: buffer(packet.objects),margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
-        geometry[packet.address] = replacement; bytes += packet.byteCount-old
+        for (address,replacement) in replacements {
+            bytes += replacement.bytes-(geometry[address]?.bytes ?? 0)
+            geometry[address] = replacement; installedRevision[address] = documentRevision
+        }
         return demandRevision
     }
 
@@ -133,8 +162,9 @@ actor MetalRenderer: TerrainDestination {
         demandRevision = revision; retained = addresses
         for address in Array(geometry.keys) where !addresses.contains(address) {
             bytes -= geometry.removeValue(forKey: address)!.bytes
+            installedRevision[address] = nil
         }
-        return Set(geometry.keys)
+        return Set(geometry.keys.filter { installedRevision[$0,default: 0] >= requiredRevision[$0,default: 0] })
     }
 
     func capture(to path: URL) {
@@ -200,6 +230,20 @@ actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: part.count)
             }
         }
+        if let overlay = submission.selection {
+            var box = SelectionUniforms(overlay,camera: camera.position)
+            encoder.setRenderPipelineState(selectionPipeline)
+            encoder.setDepthStencilState(depthRead)
+            if overlay.preview {
+                box.lower.w = 1
+                encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 36)
+            }
+            box.lower.w = 0; box.color.w = 1
+            encoder.setDepthStencilState(selectionDepth)
+            encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
+            encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
+        }
         encoder.endEncoding()
         var capture: FrameCapture?
         if let path = captureURL, !captureInFlight, !ordered.isEmpty {
@@ -247,6 +291,8 @@ actor MetalRenderer: TerrainDestination {
 
     func report() -> Data {
         var report = metrics.report()
+        report["document_revision"] = installedRevision.values.max() ?? 0
+        report["pending_replacements"] = geometry.keys.filter { installedRevision[$0,default: 0] < requiredRevision[$0,default: 0] }.count
         report["gpu_object_atlas_bytes"] = objectTexture.allocatedSize
         report["object_quads"] = geometry.values.reduce(0) { $0+($1.objects?.count ?? 0) }
         report["gpu_model_bytes"] = models.length

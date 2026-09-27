@@ -52,7 +52,7 @@ import SwiftUI
         submitting = true
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
-        let submission = DrawableFrame(drawable: update.drawable,camera: camera)
+        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay)
         Task { await renderer.draw(submission); submitting = false }
     }
 
@@ -61,7 +61,14 @@ import SwiftUI
         let tracking = NSTrackingArea(rect: .zero,options: [.activeInKeyWindow,.mouseMoved,.inVisibleRect],owner: self)
         addTrackingArea(tracking); self.tracking = tracking; super.updateTrackingAreas()
     }
-    override func mouseDown(with event: NSEvent) { window?.makeFirstResponder(self) }
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        guard bounds.width > 0,bounds.height > 0 else { return }
+        let point = session.camera.looking ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(event.locationInWindow,from: nil)
+        let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
+                                    aspect: Float(bounds.width/bounds.height),inputAt: nil)
+        session.editing?.pick(camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1),restart: event.modifierFlags.contains(.shift))
+    }
     override func rightMouseDown(with event: NSEvent) { window?.makeFirstResponder(self); session.camera.looking = true; session.lookMode = true }
     override func rightMouseUp(with event: NSEvent) { session.camera.looking = false; session.lookMode = false }
     override func mouseMoved(with event: NSEvent) {
@@ -72,7 +79,7 @@ import SwiftUI
         if event.modifierFlags.contains(.command) { super.keyDown(with: event); return }
         switch event.keyCode {
         case 48: if !event.isARepeat { session.camera.looking.toggle(); session.lookMode = session.camera.looking }
-        case 53: session.releaseInput()
+        case 53: session.releaseInput(); session.editing?.cancel()
         case 24: session.camera.speed = min(1024,session.camera.speed*2)
         case 27: session.camera.speed = max(4,session.camera.speed/2)
         default: session.camera.keys.insert(event.keyCode)

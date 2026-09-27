@@ -91,3 +91,21 @@ fragment float4 objectFragment(RasterVertex in [[stage_in]], texture2d<float> at
     if (color.a < 0.5) { discard_fragment(); }
     return float4(color.rgb*in.tint.rgb,1);
 }
+
+struct SelectionUniforms { float4 lower; float4 upper; float4 color; };
+struct SelectionVertex { float4 position [[position]]; float4 color; };
+
+vertex SelectionVertex selectionVertex(uint id [[vertex_id]],constant SelectionUniforms &box [[buffer(0)]],
+    constant CameraFrame &camera [[buffer(1)]]) {
+    constexpr uint edges[24] = {0,1,0,2,0,4,1,3,1,5,2,3,2,6,3,7,4,5,4,6,5,7,6,7};
+    constexpr uint faces[36] = {0,2,3,0,3,1,4,5,7,4,7,6,0,4,6,0,6,2,1,3,7,1,7,5,0,1,5,0,5,4,2,6,7,2,7,3};
+    uint corner = box.lower.w > 0 ? faces[id] : edges[id];
+    float3 point = mix(box.lower.xyz,box.upper.xyz,float3(corner & 1,(corner >> 1) & 1,(corner >> 2) & 1));
+    SelectionVertex out;
+    out.position = float4(dot(point,camera.right.xyz)*camera.projection.x,dot(point,camera.up.xyz)*camera.projection.y,
+        camera.projection.z,dot(point,camera.forward.xyz));
+    out.color = box.color;
+    return out;
+}
+
+fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) { return in.color; }

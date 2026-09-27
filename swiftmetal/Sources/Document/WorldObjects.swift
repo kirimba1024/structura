@@ -29,7 +29,7 @@ struct WorldEntity: Sendable {
     }
 }
 
-struct BlockPosition: Hashable, Sendable {
+struct BlockPosition: Hashable, Codable, Sendable {
     let x: Int
     let y: Int
     let z: Int

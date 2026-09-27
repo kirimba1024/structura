@@ -1,0 +1,39 @@
+import Foundation
+
+extension BlockPosition {
+    var column: ColumnAddress { ColumnAddress(x: floorDiv(x,16),z: floorDiv(z,16)) }
+    var section: Int { floorDiv(y,16) }
+    var vector: SIMD3<Double> { SIMD3(Double(x),Double(y),Double(z)) }
+    var index: Int { (x & 15)+(z & 15)*16+(y & 15)*256 }
+}
+
+struct BlockSelection: Equatable, Codable, Sendable {
+    let lower: BlockPosition
+    let upper: BlockPosition
+
+    init(_ a: BlockPosition,_ b: BlockPosition) {
+        lower = BlockPosition(x: min(a.x,b.x),y: min(a.y,b.y),z: min(a.z,b.z))
+        upper = BlockPosition(x: max(a.x,b.x),y: max(a.y,b.y),z: max(a.z,b.z))
+    }
+
+    var dimensions: SIMD3<Int> { SIMD3(upper.x-lower.x+1,upper.y-lower.y+1,upper.z-lower.z+1) }
+    var volume: Int { let d = dimensions; return d.x*d.y*d.z }
+    var description: String { let d = dimensions; return "\(d.x) × \(d.y) × \(d.z) · \(volume.formatted()) blocks" }
+    var columns: [ColumnAddress] {
+        (lower.column.z...upper.column.z).flatMap { z in (lower.column.x...upper.column.x).map { ColumnAddress(x: $0,z: z) } }
+    }
+    func contains(_ p: BlockPosition) -> Bool {
+        p.x >= lower.x && p.x <= upper.x && p.y >= lower.y && p.y <= upper.y && p.z >= lower.z && p.z <= upper.z
+    }
+    func validateEdit() throws {
+        guard lower.x >= -30_000_000,upper.x <= 30_000_000,lower.z >= -30_000_000,upper.z <= 30_000_000,
+              lower.y >= -64,upper.y < 320,lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else {
+            throw WorldError.invalid("Select blocks inside the Overworld height range (−64…319)")
+        }
+        let d = dimensions
+        guard d.x <= 4_194_304,d.z <= 4_194_304,volume <= 4_194_304,
+              (upper.column.x-lower.column.x+1)*(upper.column.z-lower.column.z+1) <= 64 else {
+            throw WorldError.invalid("This editing preview supports up to 4,194,304 blocks across 64 columns per action")
+        }
+    }
+}

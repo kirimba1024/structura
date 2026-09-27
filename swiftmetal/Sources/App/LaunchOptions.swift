@@ -6,16 +6,19 @@ struct LaunchOptions: Sendable {
     var output: URL?
     var screenshot: URL?
     var cacheDirectory: URL? = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/Structura/NativeTerrain")
+    var draftDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Drafts")
     var radius = 256
     var columns = 32
     var duration = 20.0
     var benchmark = false
     var smoke = false
+    var editSmoke = false
 
     init(_ args: [String] = Array(CommandLine.arguments.dropFirst())) throws {
         var index = 0
         while index < args.count {
             let arg = args[index]; index += 1
+            if arg == "--edit-smoke" { smoke = true; editSmoke = true; continue }
             if arg == "--benchmark" { benchmark = true; continue }
             if arg == "--no-cache" { cacheDirectory = nil; continue }
             if arg == "--smoke" { smoke = true; continue }
@@ -23,6 +26,7 @@ struct LaunchOptions: Sendable {
             guard index < args.count else { throw WorldError.invalid("Missing value for \(arg)") }
             let value = args[index]; index += 1
             switch arg {
+            case "--drafts": draftDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--cache": cacheDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--world": world = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--assets": assets = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)

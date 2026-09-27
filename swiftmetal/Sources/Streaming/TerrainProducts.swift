@@ -6,6 +6,7 @@ struct PreparedTerrain: Sendable {
     let readMilliseconds: Double
     let meshMilliseconds: Double
     let reused: Bool
+    var documentRevision: UInt64 = 0
 }
 
 struct TerrainProductStatistics: Codable, Sendable {
@@ -25,20 +26,21 @@ actor TerrainProducts {
     private let worldIdentity: Data
     private var meshBuilds = 0
 
-    init(world: URL,materials: MaterialLibrary,cache: TerrainCache? = nil) {
-        store = WorldStore(world: world); self.materials = materials; self.cache = cache
+    init(world: URL,materials: MaterialLibrary,cache: TerrainCache? = nil,store: WorldStore? = nil) {
+        self.store = store ?? WorldStore(world: world); self.materials = materials; self.cache = cache
         worldIdentity = Data((world.standardizedFileURL.path+"\0").utf8)
     }
 
-    func prepare(_ address: ColumnAddress) async throws -> PreparedTerrain? {
+    func prepare(_ address: ColumnAddress,using view: DocumentView = DocumentView()) async throws -> PreparedTerrain? {
         let started = CACurrentMediaTime()
         guard let inputs = try await store.inputs(address) else { return nil }
-        let key = inputs.key(world: worldIdentity,materials: materials.fingerprint)
+        let key = view.key(inputs.key(world: worldIdentity,materials: materials.fingerprint),at: address)
         if let packet = try await cache?.read(key,address: address,layerCount: materials.textures.count,modelCount: materials.models?.quads.count ?? 0) {
             return PreparedTerrain(packet: packet,readMilliseconds: (CACurrentMediaTime()-started)*1000,
-                                   meshMilliseconds: 0,reused: true)
+                                   meshMilliseconds: 0,reused: true,documentRevision: view.revision)
         }
-        let (column,neighbors) = try await store.neighborhood(inputs)
+        let (base,halo) = try await store.neighborhood(inputs)
+        let column = view.column(base), neighbors = halo.mapValues { view.column($0) }
         try Task.checkCancellation()
         let meshStart = CACurrentMediaTime(), materials = materials
         let packet = try await cpu.run {
@@ -51,7 +53,7 @@ actor TerrainProducts {
         meshBuilds += 1
         await cache?.offer(packet,key: key)
         return PreparedTerrain(packet: packet,readMilliseconds: (meshStart-started)*1000,
-                               meshMilliseconds: meshTime,reused: false)
+                               meshMilliseconds: meshTime,reused: false,documentRevision: view.revision)
     }
 
     func finish() async { await cache?.flush() }

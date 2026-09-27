@@ -18,6 +18,11 @@ struct CameraSnapshot: Sendable {
         planes = [forward*tangent*aspect+right, forward*tangent*aspect-right, forward*tangent+up, forward*tangent-up]
     }
 
+    func ray(x: Double,y: Double) -> BlockRay {
+        let direction = forward+right*Float(x)*Self.tangent*aspect+up*Float(y)*Self.tangent
+        return BlockRay(origin: position,direction: SIMD3<Double>(simd_normalize(direction)))
+    }
+
     func intersects(_ address: ColumnAddress, minimumY: Int, maximumY: Int,margin: Float = 0) -> Bool {
         let center = SIMD3<Float>(Float(Double(address.x*16+8)-position.x),
                                  Float(Double(minimumY+maximumY)/2-position.y),

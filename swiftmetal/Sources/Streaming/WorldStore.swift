@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 actor WorldStore {
     private struct Entry {
@@ -47,6 +48,13 @@ actor WorldStore {
         let (value,entities) = try await receipt(address)
         guard let value else { return nil }
         return try await decode(value,at: address,entities: entities)
+    }
+
+    func documentSource(_ address: ColumnAddress) async throws -> DocumentSource? {
+        let (terrain,entities) = try await receipt(address)
+        guard let terrain else { return nil }
+        let column = try await decode(terrain,at: address,entities: entities)
+        return DocumentSource(column: column,digest: Data(SHA256.hash(data: terrain.digest+(entities?.digest ?? Data()))))
     }
 
     private func decode(_ source: ChunkSource,at address: ColumnAddress,entities explicitEntities: ChunkSource? = nil) async throws -> ChunkColumn {
