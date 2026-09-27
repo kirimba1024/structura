@@ -2,6 +2,7 @@
 using namespace metal;
 
 struct Quad { uint position; uint surface; uint tint; uint shape; };
+struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
 struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; };
 struct RasterVertex {
     float4 position [[position]];
@@ -13,7 +14,7 @@ struct RasterVertex {
 
 vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
     const device Quad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]]) {
+    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]]) {
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
     Quad quad = quads[instance];
@@ -30,6 +31,15 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[i
         case 6: point = float3(uv.x,uv.y,uv.x); break;
         default: point = float3(1-uv.x,uv.y,uv.x); break;
     }
+    float shade = face == 3 ? 1.0 : face == 2 ? 0.55 : face < 2 ? 0.75 : face < 6 ? 0.86 : 1.0;
+    uv.y = 1-uv.y;
+    if (quad.shape >= 2) {
+        uint corner = triangle[vertexID];
+        float4 modelPoint = models[quad.shape-2].positions[corner];
+        point = modelPoint.xyz;
+        shade = modelPoint.w;
+        uv = models[quad.shape-2].uvs[corner];
+    }
     if (quad.shape == 1) { point.y *= 0.875; }
     float3 block = float3(quad.position & 255, int((quad.position >> 8) & 65535)-2048, quad.position >> 24);
     float3 relative = block + point + origin.xyz;
@@ -37,10 +47,9 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[i
     out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
                           dot(relative,camera.up.xyz)*camera.projection.y,
                           camera.projection.z, dot(relative,camera.forward.xyz));
-    out.uv = float2(uv.x,1-uv.y);
+    out.uv = uv;
     out.layer = quad.surface & 65535;
     out.kind = (quad.surface >> 19) & 3;
-    float shade = face == 3 ? 1.0 : face == 2 ? 0.55 : face < 2 ? 0.75 : face < 6 ? 0.86 : 1.0;
     out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
     out.tint.rgb *= shade;
     return out;

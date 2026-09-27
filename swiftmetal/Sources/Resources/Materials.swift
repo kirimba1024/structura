@@ -23,14 +23,16 @@ struct MaterialLibrary: Sendable {
     let textures: [TexturePixels]
     let layers: [String: UInt16]
     let fingerprint: Data
+    let models: BlockModels?
 
-    init(textures: [TexturePixels],layers: [String:UInt16]) {
-        self.textures = textures; self.layers = layers
+    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil) {
+        self.textures = textures; self.layers = layers; self.models = models
         var hash = SHA256()
         for tile in textures {
             hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
         }
         for name in layers.keys.sorted() { hash.update(data: Data("\(name):\(layers[name]!)\0".utf8)) }
+        if let models { hash.update(data: models.fingerprint) }
         fingerprint = Data(hash.finalize())
     }
 
@@ -67,7 +69,10 @@ struct MaterialLibrary: Sendable {
             layers[key] = UInt16(textures.count)
             textures.append(TexturePixels(name: key, rgba: rgba))
         }
-        return Self(textures: textures, layers: layers)
+        let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
+        let loader = BlockModelLoader(layers: layers,opaque: opaque) { try archive.read($0) }
+        let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") })
+        return Self(textures: textures,layers: layers,models: models)
     }
 
     func material(_ state: BlockState) -> BlockMaterial {
@@ -83,9 +88,22 @@ struct MaterialLibrary: Sendable {
             tint = name == "birch_leaves" ? 0xff5fa780 : name == "spruce_leaves" ? 0xff619980 : 0xff3b923e
             if name == "cherry_leaves" || name == "azalea_leaves" || name == "flowering_azalea_leaves" { tint = 0xffffffff }
         }
-        if name == "water" { side = "water_still"; top = side; bottom = side; tint = 0xffe46e3f; kind = 2 }
+        if name == "water" || name == "bubble_column" { side = "water_still"; top = side; bottom = side; tint = 0xffe46e3f; kind = 2 }
         if name == "lava" { side = "lava_still"; top = side; bottom = side }
         if name.contains("glass") || name == "ice" { kind = 2 }
+
+        if name == "redstone_wire" {
+            let power = Float(min(15,max(0,Int(state.properties["power"] ?? "0") ?? 0)))/15
+            let red = power*0.6+(power > 0 ? 0.4 : 0.3), green = max(0,power*power*0.7-0.5)
+            tint = 0xff000000 | UInt32((red*255).rounded()) | UInt32((green*255).rounded())<<8
+        }
+        if name == "melon_stem" || name == "pumpkin_stem" {
+            let age = UInt32(min(7,max(0,Int(state.properties["age"] ?? "0") ?? 0)))
+            tint = 0xff000000 | age*32 | (255-age*8)<<8 | age*4<<16
+        }
+        if name == "attached_melon_stem" || name == "attached_pumpkin_stem" { tint = 0xff00c7e0 }
+        if name == "lily_pad" { tint = 0xff308020 }
+        if name == "water_cauldron" { tint = 0xffe46e3f }
 
         if Self.plants.contains(name) {
             kind = 3

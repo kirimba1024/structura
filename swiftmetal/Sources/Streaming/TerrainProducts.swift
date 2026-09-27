@@ -34,7 +34,7 @@ actor TerrainProducts {
         let started = CACurrentMediaTime()
         guard let inputs = try await store.inputs(address) else { return nil }
         let key = inputs.key(world: worldIdentity,materials: materials.fingerprint)
-        if let packet = try await cache?.read(key,address: address,layerCount: materials.textures.count) {
+        if let packet = try await cache?.read(key,address: address,layerCount: materials.textures.count,modelCount: materials.models?.quads.count ?? 0) {
             return PreparedTerrain(packet: packet,readMilliseconds: (CACurrentMediaTime()-started)*1000,
                                    meshMilliseconds: 0,reused: true)
         }

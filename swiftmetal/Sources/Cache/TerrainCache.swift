@@ -30,7 +30,7 @@ actor TerrainCache {
         self.memoryLimit = max(0,memoryLimit)
     }
 
-    func read(_ key: Data,address: ColumnAddress,layerCount: Int) async throws -> TerrainPacket? {
+    func read(_ key: Data,address: ColumnAddress,layerCount: Int,modelCount: Int = 0) async throws -> TerrainPacket? {
         try Task.checkCancellation()
         clock &+= 1
         if var entry = residents[key] {
@@ -43,7 +43,7 @@ actor TerrainCache {
         do {
             let (packet,corrupt) = try await io.run { () -> (TerrainPacket?,Bool) in
                 guard let record = try disk.read(key) else { return (nil,false) }
-                do { return (try TerrainPacketCodec.decode(record,address: address,layerCount: layerCount),false) }
+                do { return (try TerrainPacketCodec.decode(record,address: address,layerCount: layerCount,modelCount: modelCount),false) }
                 catch { try disk.remove(key); return (nil,true) }
             }
             try Task.checkCancellation()

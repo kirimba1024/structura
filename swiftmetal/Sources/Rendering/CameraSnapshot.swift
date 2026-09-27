@@ -18,11 +18,11 @@ struct CameraSnapshot: Sendable {
         planes = [forward*tangent*aspect+right, forward*tangent*aspect-right, forward*tangent+up, forward*tangent-up]
     }
 
-    func intersects(_ address: ColumnAddress, minimumY: Int, maximumY: Int) -> Bool {
+    func intersects(_ address: ColumnAddress, minimumY: Int, maximumY: Int,margin: Float = 0) -> Bool {
         let center = SIMD3<Float>(Float(Double(address.x*16+8)-position.x),
                                  Float(Double(minimumY+maximumY)/2-position.y),
                                  Float(Double(address.z*16+8)-position.z))
-        let extent = SIMD3<Float>(8,Float(maximumY-minimumY)/2,8)
+        let extent = SIMD3<Float>(8+margin,Float(maximumY-minimumY)/2+margin,8+margin)
         if simd_dot(center,forward)+simd_dot(extent,abs(forward)) < 0.1 { return false }
         for plane in planes {
             if simd_dot(center,plane)+simd_dot(extent,abs(plane)) < 0 { return false }

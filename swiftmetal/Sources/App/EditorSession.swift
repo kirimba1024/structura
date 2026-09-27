@@ -133,7 +133,7 @@ import QuartzCore
             report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"active":s.active,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes,"simplified_block_states":s.approximateStates]
         }
         if let cache { report["terrain_cache"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(await cache.statistics())) }
-        report["scope"] = "M0 native read-only viewer; no LOD or full block-model parity"
+        report["scope"] = "Native read-only viewer; JSON block models; no LOD or entity models"
         report["route"] = "spawn +48Y; strafe 64 blocks/s at 4–7s; turn at 8–9s"
         report["radius"] = options.radius; report["duration_seconds"] = options.duration
         report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]

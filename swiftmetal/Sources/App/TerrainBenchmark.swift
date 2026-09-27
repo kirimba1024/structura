@@ -22,7 +22,7 @@ struct TerrainBenchmark {
         let statistics = try JSONSerialization.jsonObject(with: JSONEncoder().encode(counts))
         let result: [String: Any] = ["scope":"CPU only; no GPU/presentation; native Swift", "world":world.path,"columns":rows,
                                    "setup_ms":setup*1000,"elapsed_ms":(CACurrentMediaTime()-start)*1000,"packet_bytes":totalBytes,
-                                   "source_reads":counts.sourceReads,"cache_hits":counts.sourceReuse,"store_bytes":counts.sourceBytes,"products":statistics]
+                                   "model_templates":materials.models?.quads.count ?? 0,"block_definitions":materials.models?.rules.count ?? 0,"source_reads":counts.sourceReads,"cache_hits":counts.sourceReuse,"store_bytes":counts.sourceBytes,"products":statistics]
         let data = try JSONSerialization.data(withJSONObject: result,options: [.prettyPrinted,.sortedKeys])
         if let output = options.output { try data.write(to: output,options: .atomic) }
         else { FileHandle.standardOutput.write(data) }

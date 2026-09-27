@@ -40,7 +40,7 @@ enum TerrainPacketCodec {
         return record
     }
 
-    static func decode(_ record: Data,address: ColumnAddress,layerCount: Int) throws -> TerrainPacket {
+    static func decode(_ record: Data,address: ColumnAddress,layerCount: Int,modelCount: Int = 0) throws -> TerrainPacket {
         func invalid() -> WorldError { .invalid("Invalid terrain cache record") }
         guard record.count >= 41, record.count <= maximumBytes+41,
               record.prefix(4) == Data("STQ1".utf8),
@@ -81,7 +81,7 @@ enum TerrainPacketCodec {
                 initialized = count
             }
             guard result.allSatisfy({ q in
-                Int(q.surface & 65535) < layerCount && q.surface >> 21 == 0 && q.shape <= 1 &&
+                Int(q.surface & 65535) < layerCount && q.surface >> 21 == 0 && q.shape < UInt32(modelCount)+2 &&
                 q.position & 255 < 16 && q.position >> 24 < 16 &&
                 Int((q.position >> 8) & 65535)-2048 >= h.minimumY &&
                 Int((q.position >> 8) & 65535)-2048 < h.maximumY

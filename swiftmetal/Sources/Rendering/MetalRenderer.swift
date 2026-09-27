@@ -30,6 +30,8 @@ actor MetalRenderer: TerrainDestination {
     private let depthWrite: any MTLDepthStencilState
     private let depthRead: any MTLDepthStencilState
     private let uniforms: [any MTLBuffer]
+    private let modelMargin: Float
+    private let models: any MTLBuffer
     private let texture: any MTLTexture
     private var depth: (any MTLTexture)?
     private var geometry: [ColumnAddress: Geometry] = [:]
@@ -81,6 +83,15 @@ actor MetalRenderer: TerrainDestination {
         for (layer,tile) in materials.textures.enumerated() {
             tile.rgba.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,16,16),mipmapLevel: 0,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: 64,bytesPerImage: 1024) }
         }
+        let shapes = materials.models?.quads ?? []
+        guard let models = device.makeBuffer(length: max(1,shapes.count)*MemoryLayout<ModelQuad>.stride,options: .storageModeShared) else {
+            throw WorldError.invalid("Metal model allocation failed")
+        }
+        if !shapes.isEmpty { shapes.withUnsafeBytes { models.contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) } }
+        modelMargin = shapes.reduce(Float(0)) { margin,quad in
+            [quad.p0,quad.p1,quad.p2,quad.p3].reduce(margin) { value,p in max(value,-p.x,-p.y,-p.z,p.x-1,p.y-1,p.z-1) }
+        }
+        self.models = models
         self.texture = texture; metrics = FrameMetrics(openedAt: openedAt)
     }
 
@@ -148,13 +159,14 @@ actor MetalRenderer: TerrainDestination {
         encoder.setCullMode(.none)
         encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         encoder.setFragmentTexture(texture,index: 0)
+        encoder.setVertexBuffer(models,offset: 0,index: 3)
         func distance(_ address: ColumnAddress) -> Double {
             let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
             return dx*dx+dz*dz
         }
         let ordered = geometry.keys.filter { address in
             let part = geometry[address]!
-            return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY)
+            return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: modelMargin)
         }.sorted { distance($0) < distance($1) }
         for transparent in [false,true] {
             encoder.setRenderPipelineState(transparent ? waterPipeline : opaquePipeline)
@@ -214,6 +226,7 @@ actor MetalRenderer: TerrainDestination {
 
     func report() -> Data {
         var report = metrics.report()
+        report["gpu_model_bytes"] = models.length
         report["gpu_geometry_bytes"] = bytes; report["resident_columns"] = geometry.count
         report["physical_memory_bytes"] = ProcessInfo.processInfo.physicalMemory
         report["recommended_gpu_working_set_bytes"] = device.recommendedMaxWorkingSetSize
