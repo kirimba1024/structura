@@ -41,7 +41,11 @@ actor TerrainProducts {
         let (column,neighbors) = try await store.neighborhood(inputs)
         try Task.checkCancellation()
         let meshStart = CACurrentMediaTime(), materials = materials
-        let packet = try await cpu.run { TerrainMesher.build(column,neighbors: neighbors,materials: materials) }
+        let packet = try await cpu.run {
+            let terrain = TerrainMesher.build(column,neighbors: neighbors,materials: materials)
+            guard let objects = materials.objects else { return terrain }
+            return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column)
+        }
         try Task.checkCancellation()
         let meshTime = (CACurrentMediaTime()-meshStart)*1000
         meshBuilds += 1

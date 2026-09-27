@@ -19,6 +19,8 @@ actor MetalRenderer: TerrainDestination {
     private struct Geometry {
         let opaque: (buffer: any MTLBuffer, count: Int)?
         let translucent: (buffer: any MTLBuffer, count: Int)?
+        let objects: (buffer: any MTLBuffer, count: Int)?
+        let margin: Float
         let bytes: Int
         let minimumY: Int
         let maximumY: Int
@@ -27,6 +29,8 @@ actor MetalRenderer: TerrainDestination {
     private let queue: any MTLCommandQueue
     private let opaquePipeline: any MTLRenderPipelineState
     private let waterPipeline: any MTLRenderPipelineState
+    private let objectPipeline: any MTLRenderPipelineState
+    private let objectTexture: any MTLTexture
     private let depthWrite: any MTLDepthStencilState
     private let depthRead: any MTLDepthStencilState
     private let uniforms: [any MTLBuffer]
@@ -53,10 +57,10 @@ actor MetalRenderer: TerrainDestination {
         self.device = device
         guard let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else { throw WorldError.invalid("Metal library is unavailable") }
         self.queue = queue
-        func pipeline(blend: Bool) throws -> any MTLRenderPipelineState {
+        func pipeline(blend: Bool,objects: Bool = false) throws -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
-            descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
-            descriptor.fragmentFunction = library.makeFunction(name: "terrainFragment")
+            descriptor.vertexFunction = library.makeFunction(name: objects ? "objectVertex" : "terrainVertex")
+            descriptor.fragmentFunction = library.makeFunction(name: objects ? "objectFragment" : "terrainFragment")
             descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
             descriptor.depthAttachmentPixelFormat = .depth32Float
             if blend {
@@ -69,6 +73,7 @@ actor MetalRenderer: TerrainDestination {
             return try device.makeRenderPipelineState(descriptor: descriptor)
         }
         opaquePipeline = try pipeline(blend: false); waterPipeline = try pipeline(blend: true)
+        objectPipeline = try pipeline(blend: false,objects: true)
         let descriptor = MTLDepthStencilDescriptor(); descriptor.depthCompareFunction = .greaterEqual
         descriptor.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: descriptor)!
         descriptor.isDepthWriteEnabled = false; depthRead = device.makeDepthStencilState(descriptor: descriptor)!
@@ -83,6 +88,16 @@ actor MetalRenderer: TerrainDestination {
         for (layer,tile) in materials.textures.enumerated() {
             tile.rgba.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,16,16),mipmapLevel: 0,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: 64,bytesPerImage: 1024) }
         }
+        let atlas = materials.objects?.atlas
+        let objectDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,
+            width: atlas?.width ?? 1,height: atlas?.height ?? 1,mipmapped: false)
+        objectDescriptor.storageMode = .shared; objectDescriptor.usage = .shaderRead
+        guard let objectTexture = device.makeTexture(descriptor: objectDescriptor) else { throw WorldError.invalid("Metal object atlas allocation failed") }
+        if let atlas {
+            atlas.pixels.withUnsafeBytes { objectTexture.replace(region: MTLRegionMake2D(0,0,atlas.width,atlas.height),mipmapLevel: 0,
+                withBytes: $0.baseAddress!,bytesPerRow: atlas.width*4) }
+        }
+        self.objectTexture = objectTexture
         let shapes = materials.models?.quads ?? []
         guard let models = device.makeBuffer(length: max(1,shapes.count)*MemoryLayout<ModelQuad>.stride,options: .storageModeShared) else {
             throw WorldError.invalid("Metal model allocation failed")
@@ -99,12 +114,16 @@ actor MetalRenderer: TerrainDestination {
         guard !stopped, retained.contains(packet.address) else { return nil }
         let old = geometry[packet.address]?.bytes ?? 0
         guard bytes-old+packet.byteCount <= byteLimit else { throw WorldError.invalid("Terrain GPU budget reached; reduce the detailed radius") }
-        func buffer(_ quads: [TerrainQuad]) throws -> (any MTLBuffer,Int)? {
+        func buffer<T>(_ quads: [T]) throws -> (any MTLBuffer,Int)? {
             if quads.isEmpty { return nil }
             guard let buffer = quads.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
             return (buffer,quads.count)
         }
-        let replacement = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
+        let margin = packet.objects.reduce(modelMargin) { margin,quad in
+            quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
+        }
+        let replacement = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),
+            objects: buffer(packet.objects),margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
         geometry[packet.address] = replacement; bytes += packet.byteCount-old
         return demandRevision
     }
@@ -166,13 +185,15 @@ actor MetalRenderer: TerrainDestination {
         }
         let ordered = geometry.keys.filter { address in
             let part = geometry[address]!
-            return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: modelMargin)
+            return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: part.margin)
         }.sorted { distance($0) < distance($1) }
-        for transparent in [false,true] {
-            encoder.setRenderPipelineState(transparent ? waterPipeline : opaquePipeline)
+        for stage in 0..<3 {
+            let transparent = stage == 2
+            encoder.setFragmentTexture(stage == 1 ? objectTexture : texture,index: 0)
+            encoder.setRenderPipelineState(stage == 1 ? objectPipeline : transparent ? waterPipeline : opaquePipeline)
             encoder.setDepthStencilState(transparent ? depthRead : depthWrite)
             for address in transparent ? Array(ordered.reversed()) : ordered {
-                guard let part = transparent ? geometry[address]?.translucent : geometry[address]?.opaque else { continue }
+                guard let part = stage == 1 ? geometry[address]?.objects : transparent ? geometry[address]?.translucent : geometry[address]?.opaque else { continue }
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
                 encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
@@ -226,6 +247,8 @@ actor MetalRenderer: TerrainDestination {
 
     func report() -> Data {
         var report = metrics.report()
+        report["gpu_object_atlas_bytes"] = objectTexture.allocatedSize
+        report["object_quads"] = geometry.values.reduce(0) { $0+($1.objects?.count ?? 0) }
         report["gpu_model_bytes"] = models.length
         report["gpu_geometry_bytes"] = bytes; report["resident_columns"] = geometry.count
         report["physical_memory_bytes"] = ProcessInfo.processInfo.physicalMemory

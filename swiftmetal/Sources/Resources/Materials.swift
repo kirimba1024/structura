@@ -24,15 +24,17 @@ struct MaterialLibrary: Sendable {
     let layers: [String: UInt16]
     let fingerprint: Data
     let models: BlockModels?
+    let objects: ObjectModels?
 
-    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil) {
-        self.textures = textures; self.layers = layers; self.models = models
+    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil) {
+        self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
         var hash = SHA256()
         for tile in textures {
             hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
         }
         for name in layers.keys.sorted() { hash.update(data: Data("\(name):\(layers[name]!)\0".utf8)) }
         if let models { hash.update(data: models.fingerprint) }
+        if let objects { hash.update(data: objects.fingerprint) }
         fingerprint = Data(hash.finalize())
     }
 
@@ -72,7 +74,7 @@ struct MaterialLibrary: Sendable {
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
         let loader = BlockModelLoader(layers: layers,opaque: opaque) { try archive.read($0) }
         let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") })
-        return Self(textures: textures,layers: layers,models: models)
+        return try Self(textures: textures,layers: layers,models: models,objects: ObjectModels.load(archive))
     }
 
     func material(_ state: BlockState) -> BlockMaterial {
@@ -121,7 +123,7 @@ struct MaterialLibrary: Sendable {
         return BlockMaterial(faces: [layer(side),layer(side),layer(bottom),layer(top),layer(side),layer(side)], tint: Self.linearTint(tint), kind: kind)
     }
 
-    private static func linearTint(_ color: UInt32) -> UInt32 {
+    static func linearTint(_ color: UInt32) -> UInt32 {
         var result: UInt32 = 0xff000000
         for shift in [0,8,16] {
             let channel = Double((color >> shift) & 255)/255

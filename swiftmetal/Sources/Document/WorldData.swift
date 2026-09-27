@@ -39,7 +39,12 @@ struct ChunkColumn: Sendable {
     let sections: [Int: SectionPage]
     let sourceBytes: Int
     let fingerprint: UInt32
-    var byteCount: Int { sections.values.reduce(sourceBytes) { $0 + $1.indices.count * 2 + $1.palette.count * 128 } }
+    var entities: [WorldEntity] = []
+    var blockEntities: [BlockEntity] = []
+    var byteCount: Int {
+        sections.values.reduce(sourceBytes) { $0 + $1.indices.count * 2 + $1.palette.count * 128 } +
+        entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount }
+    }
 }
 
 struct WorldLocation: Sendable {

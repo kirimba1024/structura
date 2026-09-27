@@ -29,7 +29,8 @@ struct AnvilReader: Sendable {
         try source(address).map { try Self.decode($0,address: address) }
     }
 
-    func source(_ address: ColumnAddress) throws -> ChunkSource? {
+    func source(_ address: ColumnAddress, folder: String = "region") throws -> ChunkSource? {
+        let regions = world.appendingPathComponent(folder)
         let rx = floorDiv(address.x, 32), rz = floorDiv(address.z, 32)
         let path = regions.appendingPathComponent("r.\(rx).\(rz).mca")
         guard FileManager.default.fileExists(atPath: path.path) else { return nil }
@@ -64,7 +65,7 @@ struct AnvilReader: Sendable {
         return ChunkSource(compression: compression,payload: compressed)
     }
 
-    static func decode(_ source: ChunkSource,address: ColumnAddress) throws -> ChunkColumn {
+    static func payload(_ source: ChunkSource) throws -> Data {
         let data: Data
         switch source.compression {
         case 1: data = try Inflater.decode(source.payload,windowBits: 31)
@@ -72,6 +73,21 @@ struct AnvilReader: Sendable {
         case 3: data = source.payload
         default: throw WorldError.invalid("Unsupported chunk compression")
         }
+        return data
+    }
+
+    static func entities(_ source: ChunkSource,address: ColumnAddress) throws -> [WorldEntity] {
+        var reader = NBTReader(try payload(source))
+        let root = try reader.read()
+        guard case .ints(let position)? = root["Position"], position.count == 2,
+              Int(position[0]) == address.x, Int(position[1]) == address.z else {
+            throw WorldError.invalid("Entity chunk address does not match its region entry")
+        }
+        return try WorldEntity.read(root["Entities"])
+    }
+
+    static func decode(_ source: ChunkSource,address: ColumnAddress) throws -> ChunkColumn {
+        let data = try payload(source)
         var nbt = NBTReader(data)
         return try column(nbt.read(),address: address,sourceBytes: source.payload.count,fingerprint: Inflater.checksum(data))
     }
@@ -121,7 +137,8 @@ struct AnvilReader: Sendable {
             let indices = try unpack(words,bits: bits,paletteCount: palette.count,dense: version < 2529)
             pages[y] = SectionPage(y: y,palette: palette,indices: indices)
         }
-        return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint)
+        return try ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
+            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address))
     }
 
     static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {

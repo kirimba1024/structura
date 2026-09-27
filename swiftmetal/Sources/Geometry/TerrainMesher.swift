@@ -11,11 +11,12 @@ struct TerrainPacket: Sendable {
     let address: ColumnAddress
     let opaque: [TerrainQuad]
     let translucent: [TerrainQuad]
-    let minimumY: Int
-    let maximumY: Int
+    var minimumY: Int
+    var maximumY: Int
     let sourceFingerprint: UInt32
-    let approximateStates: Set<String>
-    var byteCount: Int { (opaque.count + translucent.count) * MemoryLayout<TerrainQuad>.stride }
+    var approximateStates: Set<String>
+    var objects: [ObjectQuad] = []
+    var byteCount: Int { (opaque.count + translucent.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride }
 }
 
 enum TerrainMesher {

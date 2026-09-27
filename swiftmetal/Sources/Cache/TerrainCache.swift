@@ -89,7 +89,7 @@ actor TerrainCache {
     }
 
     private func cost(_ packet: TerrainPacket) -> Int {
-        (packet.opaque.capacity+packet.translucent.capacity)*MemoryLayout<TerrainQuad>.stride+256+packet.approximateStates.reduce(0) { $0+$1.utf8.count+32 }
+        (packet.opaque.capacity+packet.translucent.capacity)*MemoryLayout<TerrainQuad>.stride+packet.objects.capacity*MemoryLayout<ObjectQuad>.stride+256+packet.approximateStates.reduce(0) { $0+$1.utf8.count+32 }
     }
 
     private func remember(_ packet: TerrainPacket,key: Data) {

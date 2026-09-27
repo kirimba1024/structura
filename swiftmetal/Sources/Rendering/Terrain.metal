@@ -63,3 +63,31 @@ fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<fl
     color.a = in.kind == 2 ? min(color.a,0.62) : 1.0;
     return color;
 }
+
+struct ObjectQuad { ModelQuad geometry; uint4 material; };
+
+vertex RasterVertex objectVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
+    const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
+    constant float4 &origin [[buffer(2)]]) {
+    constexpr uint triangle[6] = {0,1,2,0,2,3};
+    ObjectQuad quad = quads[instance];
+    uint index = triangle[vertexID], tint = quad.material.x;
+    float4 point = quad.geometry.positions[index];
+    float3 relative = point.xyz + origin.xyz;
+    RasterVertex out;
+    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
+                          dot(relative,camera.up.xyz)*camera.projection.y,
+                          camera.projection.z,dot(relative,camera.forward.xyz));
+    out.uv = quad.geometry.uvs[index];
+    out.layer = 0; out.kind = 1;
+    out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
+    out.tint.rgb *= point.w;
+    return out;
+}
+
+fragment float4 objectFragment(RasterVertex in [[stage_in]], texture2d<float> atlas [[texture(0)]]) {
+    constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
+    float4 color = atlas.sample(pixelSampler,in.uv);
+    if (color.a < 0.5) { discard_fragment(); }
+    return float4(color.rgb*in.tint.rgb,1);
+}

@@ -1,0 +1,76 @@
+import Foundation
+import CryptoKit
+import simd
+
+struct ObjectFace: Decodable, Sendable {
+    let texture: String
+    let direction: String
+    let vertices: [[Float]]
+    let tint: [UInt8]?
+}
+
+struct CreatureModel: Decodable, Sendable {
+    let layer: String
+    let texture: String
+}
+
+struct ObjectModels: Sendable {
+    private struct Catalog: Decodable {
+        let version: String
+        let models: [String:[[[Float]]]]
+        let creatures: [String:CreatureModel]
+        let blocks: [String:[String:[ObjectFace]]]
+    }
+    let atlas: ObjectAtlas
+    let fingerprint: Data
+    let version: String
+    let creatures: [String:CreatureModel]
+    let models: [String:[[[Float]]]]
+    let blocks: [String:[String:[ObjectFace]]]
+    let bakedBlocks: [String:[String:[ObjectQuad]]]
+    let properties: [String:Set<String>]
+
+    static func load(_ archive: ZipArchive) throws -> Self {
+        guard let path = Bundle.main.url(forResource: "ObjectModels",withExtension: "json") else {
+            throw WorldError.invalid("Object model catalog is missing")
+        }
+        let data = try Data(contentsOf: path), catalog = try JSONDecoder().decode(Catalog.self,from: data)
+        if let metadata = try archive.read("version.json"),
+           let fields = try JSONSerialization.jsonObject(with: metadata) as? [String:Any],
+           let version = fields["id"] as? String, version != catalog.version {
+            throw WorldError.invalid("Object models require Minecraft \(catalog.version) resources; selected \(version)")
+        }
+        let atlas = try ObjectAtlas.load(archive)
+        var hash = SHA256(); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        for key in atlas.tiles.keys.sorted() {
+            let tile = atlas.tiles[key]!
+            hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
+        }
+        var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
+        for (name,variants) in catalog.blocks {
+            properties[name] = Set(variants.keys.flatMap { $0.split(separator: ",").map { String($0.split(separator: "=")[0]) } })
+            baked[name] = try variants.mapValues { faces in try faces.map { face in
+                guard atlas.tiles[face.texture] != nil else { throw WorldError.invalid("Object texture is missing: \(face.texture)") }
+                return bake(face,atlas: atlas)
+            } }
+        }
+        return Self(atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
+                    models: catalog.models,blocks: catalog.blocks,bakedBlocks: baked,properties: properties)
+    }
+
+    static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {
+        let vertices = face.vertices
+        let color = face.tint.map { value in UInt32(value[0]) | UInt32(value[1])<<8 | UInt32(value[2])<<16 | 0xff000000 } ?? 0xffffffff
+        return ObjectQuad(points: vertices.map { SIMD3($0[0],$0[1],$0[2]) },
+            uv: vertices.map { atlas.uv(SIMD2($0[3],$0[4]),texture: texture ?? face.texture) },tint: tint ?? MaterialLibrary.linearTint(color))
+    }
+
+    func key(_ state: BlockState) -> String {
+        let name = state.name.replacingOccurrences(of: "minecraft:",with: "")
+        return (properties[name] ?? []).sorted().compactMap { key in state.properties[key].map { key+"="+$0 } }.joined(separator: ",")
+    }
+    func block(_ state: BlockState) -> [ObjectQuad]? {
+        let name = state.name.replacingOccurrences(of: "minecraft:",with: "")
+        return bakedBlocks[name]?[key(state)]
+    }
+}

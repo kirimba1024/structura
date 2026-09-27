@@ -105,7 +105,9 @@ struct RenderBlock: Sendable {
         boundary: Array(repeating: FaceMask(),count: 6),kind: 0,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
 
     init(state: BlockState,materials: MaterialLibrary) {
-        if state.isAir { self = .air; return }
+        if state.isAir || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
+            self = .air; return
+        }
         let material = materials.material(state)
         kind = material.kind; tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint; water = ["minecraft:water","minecraft:bubble_column"].contains(state.name)
         if !water, state.name != "minecraft:lava",

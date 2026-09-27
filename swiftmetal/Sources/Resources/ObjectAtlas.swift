@@ -1,0 +1,74 @@
+import Foundation
+import CoreGraphics
+import ImageIO
+
+struct AtlasTile: Sendable {
+    let origin: SIMD2<Float>
+    let size: SIMD2<Float>
+}
+
+struct ObjectAtlas: Sendable {
+    let width: Int
+    let height: Int
+    let pixels: [UInt8]
+    let tiles: [String:AtlasTile]
+
+    func uv(_ point: SIMD2<Float>, texture: String, normalized: Bool = false) -> SIMD2<Float> {
+        guard let tile = tiles[texture] else { return .zero }
+        return (tile.origin + (normalized ? point*tile.size : point)) / SIMD2(Float(width),Float(height))
+    }
+
+    static func load(_ archive: ZipArchive) throws -> Self {
+        struct Image { let name: String; let image: CGImage }
+        let prefix = "assets/minecraft/textures/"
+        let names = archive.entries.keys.filter { name in
+            guard name.hasPrefix(prefix), name.hasSuffix(".png") else { return false }
+            let key = name.dropFirst(prefix.count)
+            return ["entity/","painting/","item/","block/","font/ascii"].contains { key.hasPrefix($0) }
+        }
+        var images: [Image] = []
+        for name in names {
+            guard let data = try archive.read(name), let source = CGImageSourceCreateWithData(data as CFData,nil),
+                  let image = CGImageSourceCreateImageAtIndex(source,0,nil), image.width <= 4096, image.height <= 4096 else {
+                throw WorldError.invalid("Invalid object texture: \(name)")
+            }
+            let key = String(name.dropFirst(prefix.count).dropLast(4))
+            let animated = try archive.read(name+".mcmeta") != nil
+            let frame = animated && image.height > image.width ? image.cropping(to: CGRect(x: 0,y: 0,width: image.width,height: image.width))! : image
+            images.append(Image(name: key,image: frame))
+        }
+        images.sort { $0.image.height == $1.image.height ? $0.name < $1.name : $0.image.height > $1.image.height }
+        let width = 2048
+        var x = 1, y = 1, row = 0, tiles: [String:AtlasTile] = [:]
+        for item in images {
+            guard item.image.width+2 <= width else { throw WorldError.invalid("Object texture exceeds atlas width") }
+            if x+item.image.width+1 > width { x = 1; y += row+2; row = 0 }
+            tiles[item.name] = AtlasTile(origin: SIMD2(Float(x),Float(y)),size: SIMD2(Float(item.image.width),Float(item.image.height)))
+            x += item.image.width+2; row = max(row,item.image.height)
+        }
+        var height = 1
+        while height < y+row+1 { height *= 2 }
+        guard height <= 8192 else { throw WorldError.invalid("Object atlas exceeds its memory budget") }
+        var pixels = [UInt8](repeating: 0,count: width*height*4)
+        for item in images {
+            let w = item.image.width, h = item.image.height, tile = tiles[item.name]!
+            var rgba = [UInt8](repeating: 0,count: w*h*4)
+            let ok = rgba.withUnsafeMutableBytes { bytes -> Bool in
+                guard let context = CGContext(data: bytes.baseAddress,width: w,height: h,bitsPerComponent: 8,bytesPerRow: w*4,
+                    space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+                context.draw(item.image,in: CGRect(x: 0,y: 0,width: w,height: h))
+                return true
+            }
+            guard ok else { throw WorldError.invalid("Unable to decode object texture") }
+            for i in stride(from: 0,to: rgba.count,by: 4) where rgba[i+3] > 0 && rgba[i+3] < 255 {
+                for c in 0..<3 { rgba[i+c] = UInt8(min(255,Int(rgba[i+c])*255/Int(rgba[i+3]))) }
+            }
+            for dy in -1...h { for dx in -1...w {
+                let source = (min(h-1,max(0,dy))*w+min(w-1,max(0,dx)))*4
+                let target = ((Int(tile.origin.y)+dy)*width+Int(tile.origin.x)+dx)*4
+                for c in 0..<4 { pixels[target+c] = rgba[source+c] }
+            } }
+        }
+        return Self(width: width,height: height,pixels: pixels,tiles: tiles)
+    }
+}

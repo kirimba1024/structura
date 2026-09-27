@@ -3,15 +3,16 @@ import Foundation
 actor WorldStore {
     private struct Entry {
         let source: ChunkSource?
+        let entities: ChunkSource?
         var column: ChunkColumn?
         var touched: UInt64
-        var bytes: Int { 128 + (source?.payload.count ?? 0) + (column.map { $0.byteCount-$0.sourceBytes } ?? 0) }
+        var bytes: Int { 128 + (source?.payload.count ?? 0) + (entities?.payload.count ?? 0) + (column.map { $0.byteCount-$0.sourceBytes } ?? 0) }
     }
-    private struct Version: Hashable { let address: ColumnAddress; let digest: Data }
+    private struct Version: Hashable { let address: ColumnAddress; let digest: Data; let entities: Data? }
     private let reader: AnvilReader
     private let io = WorkPool(name: "World reading",count: 2)
     private var entries: [ColumnAddress: Entry] = [:]
-    private var sources: [ColumnAddress: Task<ChunkSource?,Error>] = [:]
+    private var sources: [ColumnAddress: Task<(ChunkSource?,ChunkSource?),Error>] = [:]
     private var decoded: [Version: Task<ChunkColumn,Error>] = [:]
     private var clock: UInt64 = 0
     private var bytes = 0
@@ -22,39 +23,48 @@ actor WorldStore {
         reader = AnvilReader(world: world); self.byteLimit = max(0,byteLimit)
     }
 
-    func source(_ address: ColumnAddress) async throws -> ChunkSource? {
+    func source(_ address: ColumnAddress) async throws -> ChunkSource? { try await receipt(address).0 }
+
+    private func receipt(_ address: ColumnAddress) async throws -> (ChunkSource?,ChunkSource?) {
         clock &+= 1
         if var entry = entries[address] {
             entry.touched = clock; entries[address] = entry; hits += 1
-            return entry.source
+            return (entry.source,entry.entities)
         }
         if let task = sources[address] { hits += 1; return try await task.value }
         let reader = reader, io = io
-        let task = Task { try await io.run { try reader.source(address) } }
+        let task = Task { try await io.run { (try reader.source(address),try reader.source(address,folder: "entities")) } }
         sources[address] = task; reads += 1
         defer { sources[address] = nil }
-        let source = try await task.value
-        let entry = Entry(source: source,column: nil,touched: clock)
+        let (source,entities) = try await task.value
+        let entry = Entry(source: source,entities: entities,column: nil,touched: clock)
         entries[address] = entry; bytes += entry.bytes
         trim()
-        return source
+        return (source,entities)
     }
 
     func read(_ address: ColumnAddress) async throws -> ChunkColumn? {
-        guard let source = try await source(address) else { return nil }
-        return try await decode(source,at: address)
+        let (value,entities) = try await receipt(address)
+        guard let value else { return nil }
+        return try await decode(value,at: address,entities: entities)
     }
 
-    private func decode(_ source: ChunkSource,at address: ColumnAddress) async throws -> ChunkColumn {
-        if let entry = entries[address], entry.source?.digest == source.digest, let column = entry.column { return column }
-        let version = Version(address: address,digest: source.digest)
+    private func decode(_ source: ChunkSource,at address: ColumnAddress,entities explicitEntities: ChunkSource? = nil) async throws -> ChunkColumn {
+        let entities = explicitEntities ?? entries[address]?.entities
+        if let entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == entities?.digest,
+           let column = entry.column { return column }
+        let version = Version(address: address,digest: source.digest,entities: entities?.digest)
         if let task = decoded[version] { return try await task.value }
         let io = io
-        let task = Task { try await io.run { try AnvilReader.decode(source,address: address) } }
+        let task = Task { try await io.run {
+            var column = try AnvilReader.decode(source,address: address)
+            if let entities { column.entities = try AnvilReader.entities(entities,address: address) }
+            return column
+        } }
         decoded[version] = task; decodes += 1
         defer { decoded[version] = nil }
         let column = try await task.value
-        if var entry = entries[address], entry.source?.digest == source.digest {
+        if var entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == version.entities {
             bytes -= entry.bytes; entry.column = column; bytes += entry.bytes
             entries[address] = entry; trim()
         }
@@ -63,18 +73,19 @@ actor WorldStore {
 
     func inputs(_ address: ColumnAddress) async throws -> TerrainInputs? {
         try Task.checkCancellation()
-        guard let center = try await source(address) else { return nil }
+        let (value,entities) = try await receipt(address)
+        guard let center = value else { return nil }
         var neighbors: [ColumnAddress: ChunkSource] = [:]
         for neighbor in address.neighbors {
             try Task.checkCancellation()
             neighbors[neighbor] = try await source(neighbor)
         }
-        return TerrainInputs(address: address,source: center,neighbors: neighbors)
+        return TerrainInputs(address: address,source: center,neighbors: neighbors,entities: entities)
     }
 
     func neighborhood(_ inputs: TerrainInputs) async throws -> (ChunkColumn,[ColumnAddress: ChunkColumn]) {
         try Task.checkCancellation()
-        let column = try await decode(inputs.source,at: inputs.address)
+        let column = try await decode(inputs.source,at: inputs.address,entities: inputs.entities)
         var neighbors: [ColumnAddress: ChunkColumn] = [:]
         for address in inputs.address.neighbors {
             try Task.checkCancellation()
