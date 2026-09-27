@@ -4,8 +4,7 @@ Structura provides Minecraft structure I/O, geometric analysis, rendering and op
 Its publishing pipeline keeps each author's original structure unchanged.
 
 The editor is moving entirely to one Apple-native Swift + Metal application in
-[`swiftmetal/`](swiftmetal/README.md). M0 opens real Java worlds in a native Metal
-viewport with JSON block models and persistent terrain reuse; M1 is in progress in the [migration plan](swiftmetal/PLAN.md). The Python components below remain as compatibility references until the
+[`swiftmetal/`](swiftmetal/README.md). The native app includes cubic LOD, maps, draft editing, clipboard tools, structure import/export and world-copy saving. Full migration remains in progress in the [migration plan](swiftmetal/PLAN.md). The Python components below remain as compatibility references until the
 native application passes acceptance, then leave the active workspace.
 
 ## Publishing pipeline contract

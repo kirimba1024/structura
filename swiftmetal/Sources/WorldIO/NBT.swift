@@ -1,6 +1,6 @@
 import Foundation
 
-indirect enum NBT: Sendable {
+indirect enum NBT: Codable, Equatable, Sendable {
     case byte(Int8), short(Int16), int(Int32), long(Int64), float(Float), double(Double)
     case bytes(Data), string(String), list(type: UInt8, [NBT]), compound([String: NBT]), ints([Int32]), longs([UInt64])
 

@@ -8,6 +8,9 @@ struct LaunchOptions: Sendable {
     var cacheDirectory: URL? = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/Structura/NativeTerrain")
     var draftDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Drafts")
     var radius = 256
+    var farRadius = 1024
+    var cameraPitch: Double?
+    var heightOffset: Double?
     var columns = 32
     var duration = 20.0
     var benchmark = false
@@ -32,6 +35,9 @@ struct LaunchOptions: Sendable {
             case "--assets": assets = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--output": output = URL(fileURLWithPath: value)
             case "--screenshot": screenshot = URL(fileURLWithPath: value)
+            case "--pitch": guard let n = Double(value),n.isFinite,(-89...89).contains(n) else { throw WorldError.invalid("Pitch must be −89…89") }; cameraPitch = n
+            case "--height-offset": guard let n = Double(value),n.isFinite,(-2048...2048).contains(n) else { throw WorldError.invalid("Height offset must be −2048…2048") }; heightOffset = n
+            case "--far-radius": guard let n = Int(value), (16...2048).contains(n) else { throw WorldError.invalid("Far radius must be 16…2048") }; farRadius = n
             case "--radius": guard let n = Int(value), (16...512).contains(n) else { throw WorldError.invalid("Radius must be 16…512") }; radius = n
             case "--columns": guard let n = Int(value), (1...4096).contains(n) else { throw WorldError.invalid("Columns must be 1…4096") }; columns = n
             case "--duration": guard let n = Double(value), n.isFinite, (3...300).contains(n) else { throw WorldError.invalid("Duration must be 3…300 seconds") }; duration = n

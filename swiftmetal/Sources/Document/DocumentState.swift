@@ -14,6 +14,7 @@ struct PageAddress: Hashable, Codable, Sendable {
 struct PagePatch: Codable, Equatable, Sendable {
     let page: SectionPage
     let removedObjects: [BlockPosition]
+    var addedObjects: [BlockEntity]? = nil
 }
 
 struct PageChange: Codable, Sendable {
@@ -45,14 +46,15 @@ struct DocumentView: Sendable {
 
     func column(_ base: ChunkColumn) -> ChunkColumn {
         guard let patches = pages[base.address] else { return base }
-        var sections = base.sections, removed = Set<BlockPosition>()
+        var sections = base.sections, removed = Set<BlockPosition>(), added: [BlockEntity] = []
         for (y,patch) in patches {
             sections[y] = patch.page
             removed.formUnion(patch.removedObjects)
+            added += patch.addedObjects ?? []
         }
         return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
             sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: base.entities,
-            blockEntities: base.blockEntities.filter { !removed.contains($0.position) })
+            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added)
     }
 
     func key(_ original: Data,at address: ColumnAddress) -> Data {

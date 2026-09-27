@@ -16,11 +16,12 @@ struct TerrainPacket: Sendable {
     let sourceFingerprint: UInt32
     var approximateStates: Set<String>
     var objects: [ObjectQuad] = []
+    var level: Int = 0
     var byteCount: Int { (opaque.count + translucent.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride }
 }
 
 enum TerrainMesher {
-    static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary) -> TerrainPacket {
+    static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,level: Int = 0) -> TerrainPacket {
         var opaque: [TerrainQuad] = [], translucent: [TerrainQuad] = [], approximations = Set<String>()
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0], fluids: [String:UInt32] = [:]
@@ -30,7 +31,7 @@ enum TerrainMesher {
         let columns = [column]+neighbors.keys.sorted().compactMap { neighbors[$0] }
         for input in columns {
             var pages: [Int:[UInt32]] = [:]
-            for (y,page) in input.sections {
+            for (y,page) in input.sections.sorted(by: { $0.key < $1.key }) {
                 pages[y] = page.palette.map { state in
                     let id: UInt32
                     if let ready = states[state] { id = ready }
@@ -50,9 +51,20 @@ enum TerrainMesher {
             }
             prepared[input.address] = pages
         }
+        var coarse: [UInt32: UInt32] = [:]
+        if level > 0 {
+            for (state,id) in states.sorted(by: { $0.value < $1.value }) where !blocks[Int(id)].isAir && blocks[Int(id)].kind != 2 {
+                coarse[id] = UInt32(blocks.count)
+                blocks.append(RenderBlock(state: state,materials: materials,cubic: true)); joins.append(0)
+            }
+        }
+        let coarseIDs = Set(coarse.values)
+        let occludes = blocks.map { $0.occlusion.allSatisfy { $0 == .full } }
+        let exact = column.sections.mapValues { page in page.indices.map { prepared[column.address]![page.y]![Int($0)] } }
+        let cells = CubicLOD.reduce(exact,step: 1 << min(3,max(0,level)),blocks: blocks,coarse: coarse)
         let offsets = [-1,1,-324,324,-18,18]
         for sy in column.sections.keys.sorted() {
-            let page = column.sections[sy]!, palette = prepared[column.address]![sy]!
+            let palette = prepared[column.address]![sy]!
             if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
             var halo = [UInt32](repeating: 0,count: 18*18*18)
             for input in columns {
@@ -62,12 +74,22 @@ enum TerrainMesher {
                     guard let source = input.sections[sourceY] else { continue }
                     let dy = (sourceY-sy)*16, lookup = prepared[input.address]![sourceY]!
                     for y in max(0,-1-dy)..<min(16,17-dy) { for z in zRange { for x in xRange {
-                        halo[(x+dx+1)+(z+dz+1)*18+(y+dy+1)*324] = lookup[Int(source.indices[x+z*16+y*256])]
+                        halo[(x+dx+1)+(z+dz+1)*18+(y+dy+1)*324] = input.address == column.address ? cells[sourceY]![x+z*16+y*256] : lookup[Int(source.indices[x+z*16+y*256])]
                     } } }
                 }
             }
+            if palette.allSatisfy({ blocks[Int($0)].contained && occludes[Int($0)] }) {
+                var covered = true
+                for a in 1...16 { for b in 1...16 {
+                    for index in [a+b*18,a+b*18+17*324,a+b*324,a+17*18+b*324,a*18+b*324,17+a*18+b*324] {
+                        if !occludes[Int(halo[index])] { covered = false; break }
+                    }
+                    if !covered { break }
+                }; if !covered { break } }
+                if covered { continue }
+            }
             for index in 0..<4096 {
-                let id = palette[Int(page.indices[index])], block = blocks[Int(id)]
+                let id = cells[sy]![index], block = blocks[Int(id)]
                 if block.isAir { continue }
                 let x = index & 15, z = (index>>4)&15, y = sy*16+(index>>8)
                 let center = x+1+(z+1)*18+((index>>8)+1)*324
@@ -80,13 +102,15 @@ enum TerrainMesher {
                 }
                 if let material = block.fallback {
                     if material.isCross {
-                        for face in 6...7 { opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<16 | 3<<19,tint: material.tint,shape: 0)) }
+                        for face in 6...7 { for reverse in [UInt32(0),1<<22] {
+                            opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<16 | 3<<19 | reverse,tint: material.tint,shape: 0))
+                        } }
                         continue
                     }
                     let shape: UInt32 = block.water && !blocks[Int(halo[center+324])].water ? 1 : 0
                     for face in 0..<6 where !hidden(face,.full) {
                         let tint = material.faces[face] == grassLayer ? MaterialLibrary.grassTint : material.tint
-                        let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | block.kind<<19,tint: tint,shape: shape)
+                        let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | block.kind<<19 | (coarseIDs.contains(id) ? 1<<21 : 0),tint: tint,shape: shape)
                         if block.kind == 2 { translucent.append(quad) } else { opaque.append(quad) }
                     }
                 } else {
@@ -103,9 +127,16 @@ enum TerrainMesher {
                 }
             }
         }
-        return TerrainPacket(address: column.address,opaque: opaque,translucent: translucent,
-            minimumY: (column.sections.keys.min() ?? 0)*16,maximumY: ((column.sections.keys.max() ?? 0)+1)*16,
-            sourceFingerprint: column.fingerprint,approximateStates: approximations)
+        let mergedOpaque = QuadMerge.merge(opaque),mergedTranslucent = QuadMerge.merge(translucent)
+        var minimumY = Int.max, maximumY = Int.min
+        for quads in [mergedOpaque,mergedTranslucent] { for quad in quads {
+            let y = Int(quad.position >> 8 & 65535)-2048,face = quad.surface >> 16 & 7
+            let height = quad.shape & 0x80000000 != 0 && (face < 2 || face > 3) ? Int(quad.shape >> 4 & 15)+1 : 1
+            minimumY = min(minimumY,y); maximumY = max(maximumY,y+height)
+        } }
+        if minimumY == Int.max { minimumY = 0; maximumY = 1 }
+        return TerrainPacket(address: column.address,opaque: mergedOpaque,translucent: mergedTranslucent,
+            minimumY: minimumY,maximumY: maximumY,sourceFingerprint: column.fingerprint,approximateStates: approximations,level: level)
     }
 
     static func seed(x: Int,y: Int,z: Int) -> UInt64 {

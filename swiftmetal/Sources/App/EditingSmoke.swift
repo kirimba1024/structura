@@ -31,6 +31,22 @@ import Foundation
         editing.redo(); await editing.waitForAction()
         let redone = try await document.column(address)
         guard redone?.sections == after?.sections,selection == editing.selection else { throw WorldError.invalid("Redo or selection persistence failed") }
-        return ["cancel_keeps_document":true,"fill_changes_exact_pages":true,"undo_restores_pages":true,"redo_restores_fill":true,"selection_preserved":true]
+        editing.copy(move: true); await editing.waitForAction()
+        guard editing.clipboard != nil else { throw WorldError.invalid("Copy failed: \(editing.message)") }
+        let destination = BlockPosition(x: a.x+1,y: a.y,z: a.z)
+        editing.movePreview(to: destination); editing.apply(); await editing.waitForAction()
+        let moved = try await document.column(address)
+        guard moved?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == BlockFill.air,
+              moved?.sections[a.section]?.state(destination.x & 15,a.y & 15,a.z & 15) == EditingSession.materials[0].1 else {
+            throw WorldError.invalid("Move did not preserve the overlapping destination")
+        }
+        editing.undo(); await editing.waitForAction()
+        let moveUndone = try await document.column(address)
+        guard moveUndone?.sections == redone?.sections else { throw WorldError.invalid("Undo did not reverse the whole Move") }
+        editing.redo(); await editing.waitForAction()
+        let moveRedone = try await document.column(address)
+        guard moveRedone?.sections == moved?.sections,selection == editing.selection else { throw WorldError.invalid("Redo Move or selection persistence failed") }
+        return ["cancel_keeps_document":true,"fill_changes_exact_pages":true,"undo_restores_pages":true,"redo_restores_fill":true,
+                "selection_preserved":true,"copy_exact_blocks":true,"move_overlap":true,"undo_redo_move":true]
     }
 }

@@ -104,13 +104,20 @@ struct RenderBlock: Sendable {
     static let air = RenderBlock(groups: [],occlusion: Array(repeating: FaceMask(),count: 6),
         boundary: Array(repeating: FaceMask(),count: 6),kind: 0,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
 
-    init(state: BlockState,materials: MaterialLibrary) {
+    init(state: BlockState,materials: MaterialLibrary,cubic: Bool = false) {
         if state.isAir || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air; return
         }
-        let material = materials.material(state)
+        var material = materials.material(state)
+        if cubic {
+            if let group = materials.models?.groups(for: state)?.first, let model = group.choices.first?.model {
+                var faces = material.faces
+                for face in model.faces where face.direction < 6 { faces[face.direction] = face.texture }
+                material = BlockMaterial(faces: faces,tint: material.tint,kind: 0)
+            } else { material = BlockMaterial(faces: material.faces,tint: material.tint,kind: 0) }
+        }
         kind = material.kind; tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint; water = ["minecraft:water","minecraft:bubble_column"].contains(state.name)
-        if !water, state.name != "minecraft:lava",
+        if !cubic, !water, state.name != "minecraft:lava",
            let groups = materials.models?.groups(for: state), groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) }) {
             self.groups = groups; fallback = nil
             contained = groups.allSatisfy { $0.choices.allSatisfy { $0.model.contained } }
@@ -130,7 +137,7 @@ struct RenderBlock: Sendable {
             groups = []; fallback = material; contained = true
             occlusion = Array(repeating: material.isOpaque ? .full : FaceMask(),count: 6)
             boundary = Array(repeating: material.isCross ? FaceMask() : .full,count: 6)
-            approximate = !water && state.name != "minecraft:lava"
+            approximate = !cubic && !water && state.name != "minecraft:lava"
         }
     }
 

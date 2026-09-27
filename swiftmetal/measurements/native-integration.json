@@ -1,0 +1,339 @@
+{
+  "date": "2026-09-28",
+  "scope": "Integrated native cubic LOD, map/slices, draft clipboard/Move/Replace, Structure/Sponge clipboard formats and world-copy export. Full migration M1–M5 still open.",
+  "conditions": {
+    "machine": "<DEVICE>",
+    "world": "Read-only APFS copy of A, Java 1.21.1; original source not written",
+    "cold": "New derived cache recipe 8; Release R256/F1024; 40s; +48Y pitch40; strafe at4–7s, turn8–9s; OS page cache not cleared",
+    "warm": "Reuse the preceding disk cache; Release R256/F1024; 20s; +100Y pitch12, same horizontal route; different pose, not a controlled frame A/B",
+    "timing_origins": "first_terrain_presented_ms from Open; detailed/complete_radius_ms from Coordinator initialization after resources/draft preparation, and measure accepted geometry/known empty, not per-column presented timestamps",
+    "validation": "Separate real Metal API Validation on synthetic world, fresh draft, Copy/Move/Undo/Redo; frame and AppKit overlays visually inspected",
+    "package": "Ad-hoc signed app copied to a new /private/tmp folder and run with /private/tmp as cwd; only system runtime dependencies; no Developer ID/notarization test",
+    "limitations": "75 correctness tests do not establish visual parity for every block/transparent overlap/LOD topology. Cold run has many unpresented callbacks; reported interval quantiles alone do not establish sustained FPS. Cold full radius and GPU time still miss targets."
+  },
+  "tests": {
+    "result": "Passed",
+    "totalTestCount": 75,
+    "passedTests": 75,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "source_integrity": {
+    "files": 683,
+    "changed_files": [],
+    "unchanged": true
+  },
+  "cold_A": {
+    "first_terrain_presented_ms": 633.849541656673,
+    "detailed_radius_ready_ms": 1488.0938333226368,
+    "complete_radius_ms": 25866.01562501164,
+    "frame_interval_p95_ms": 8.333375037182122,
+    "frame_interval_p99_ms": 24.99995834659785,
+    "input_to_present_p95_ms": 45.759125030599535,
+    "gpu_p95_ms": 20.931375038344413,
+    "encode_p95_ms": 3.7619583308696747,
+    "max_rss_bytes": 1256718336,
+    "gpu_geometry_bytes": 300847584,
+    "resident_lod_columns": {
+      "0": 933,
+      "1": 2540,
+      "2": 9676
+    },
+    "pending_replacements": 0,
+    "presented_frames": 975,
+    "unpresented_callbacks": 2125,
+    "viewport_pixels": [
+      2400,
+      1314
+    ],
+    "initial_camera": {
+      "pitch": 40,
+      "position": [
+        -188.74618431892478,
+        150.60167390221991,
+        190.69962716905536
+      ],
+      "yaw": 139.44766235351562
+    },
+    "final_camera": [
+      -42.86254667716623,
+      150.60167390221991,
+      65.87258607522134
+    ],
+    "products": {
+      "cache": {
+        "corruptRecords": 0,
+        "diskHits": 0,
+        "memoryBytes": 134186768,
+        "memoryHits": 225,
+        "misses": 14121,
+        "pendingBytes": 0,
+        "pendingWrites": 0,
+        "skippedWrites": 0,
+        "writes": 14121
+      },
+      "decodes": 15053,
+      "meshBuilds": 14121,
+      "sourceBytes": 268375777,
+      "sourceReads": 15054,
+      "sourceReuse": 57053
+    },
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 13149,
+      "mesh_task_wall_ms_sum": 65967.80537854647,
+      "missing": 0,
+      "reads": 15054,
+      "requested": 13149,
+      "reuse": 57053,
+      "simplified_block_states": [
+        "Baby proportions: minecraft:axolotl",
+        "Baby proportions: minecraft:cow",
+        "Baby proportions: minecraft:pig",
+        "Baby proportions: minecraft:rabbit",
+        "Baby proportions: minecraft:sheep",
+        "Baby proportions: minecraft:zombie",
+        "Equipment: minecraft:skeleton",
+        "Equipment: minecraft:zombie"
+      ],
+      "simplified_block_types": 8,
+      "store_bytes": 268375777
+    },
+    "document_revision": 0,
+    "capture_or_gpu_error": null,
+    "fatal_error": null
+  },
+  "warm_A_horizon": {
+    "first_terrain_presented_ms": 633.3979166811332,
+    "detailed_radius_ready_ms": 472.4251249572262,
+    "complete_radius_ms": 8735.181541647762,
+    "frame_interval_p95_ms": 16.666666662786156,
+    "frame_interval_p99_ms": 16.670000040903687,
+    "input_to_present_p95_ms": 58.26112499926239,
+    "gpu_p95_ms": 17.773374973330647,
+    "encode_p95_ms": 3.867208317387849,
+    "max_rss_bytes": 1302757376,
+    "gpu_geometry_bytes": 300847584,
+    "resident_lod_columns": {
+      "0": 933,
+      "1": 2540,
+      "2": 9676
+    },
+    "pending_replacements": 0,
+    "presented_frames": 1647,
+    "unpresented_callbacks": 4,
+    "viewport_pixels": [
+      2400,
+      1314
+    ],
+    "initial_camera": {
+      "pitch": 12,
+      "position": [
+        -188.74618431892478,
+        202.60167390221991,
+        190.69962716905536
+      ],
+      "yaw": 139.44766235351562
+    },
+    "final_camera": [
+      -42.86303753974574,
+      202.60167390221991,
+      65.87301321731725
+    ],
+    "products": {
+      "cache": {
+        "corruptRecords": 0,
+        "diskHits": 14232,
+        "memoryBytes": 134178335,
+        "memoryHits": 555,
+        "misses": 1387,
+        "pendingBytes": 0,
+        "pendingWrites": 0,
+        "skippedWrites": 0,
+        "writes": 1387
+      },
+      "decodes": 2192,
+      "meshBuilds": 1387,
+      "sourceBytes": 268379064,
+      "sourceReads": 15793,
+      "sourceReuse": 65454
+    },
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 13149,
+      "mesh_task_wall_ms_sum": 6485.846251016483,
+      "missing": 0,
+      "reads": 15793,
+      "requested": 13149,
+      "reuse": 65454,
+      "simplified_block_states": [
+        "Baby proportions: minecraft:axolotl",
+        "Baby proportions: minecraft:cow",
+        "Baby proportions: minecraft:pig",
+        "Baby proportions: minecraft:rabbit",
+        "Baby proportions: minecraft:sheep",
+        "Baby proportions: minecraft:zombie",
+        "Equipment: minecraft:skeleton",
+        "Equipment: minecraft:zombie"
+      ],
+      "simplified_block_types": 8,
+      "store_bytes": 268379064
+    },
+    "document_revision": 0,
+    "capture_or_gpu_error": null,
+    "fatal_error": null
+  },
+  "edit_validation": {
+    "first_terrain_presented_ms": 690.6322499853559,
+    "detailed_radius_ready_ms": 12.244583340361714,
+    "complete_radius_ms": 12.244583340361714,
+    "frame_interval_p95_ms": 8.333375037182122,
+    "frame_interval_p99_ms": 16.666624986100942,
+    "input_to_present_p95_ms": null,
+    "gpu_p95_ms": 0.7102916133590043,
+    "encode_p95_ms": 1.030833343975246,
+    "max_rss_bytes": 285851648,
+    "gpu_geometry_bytes": 152608,
+    "resident_lod_columns": {
+      "0": 4
+    },
+    "pending_replacements": 0,
+    "presented_frames": 1730,
+    "unpresented_callbacks": 8,
+    "viewport_pixels": [
+      2400,
+      1314
+    ],
+    "initial_camera": {
+      "pitch": 36,
+      "position": [
+        15,
+        18.62,
+        30
+      ],
+      "yaw": 160
+    },
+    "final_camera": [
+      15,
+      18.62,
+      30
+    ],
+    "products": {
+      "decodes": 4,
+      "meshBuilds": 22,
+      "sourceBytes": 73392,
+      "sourceReads": 169,
+      "sourceReuse": 1141
+    },
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 4,
+      "mesh_task_wall_ms_sum": 12.11049995617941,
+      "missing": 17,
+      "reads": 169,
+      "requested": 21,
+      "reuse": 1141,
+      "simplified_block_states": [],
+      "simplified_block_types": 0,
+      "store_bytes": 73392
+    },
+    "document_revision": 6,
+    "editing_checks": {
+      "cancel_keeps_document": true,
+      "copy_exact_blocks": true,
+      "fill_changes_exact_pages": true,
+      "move_overlap": true,
+      "redo_restores_fill": true,
+      "selection_preserved": true,
+      "undo_redo_move": true,
+      "undo_restores_pages": true
+    },
+    "capture_or_gpu_error": null,
+    "fatal_error": null
+  },
+  "packaged_app": {
+    "first_terrain_presented_ms": 581.9280833820812,
+    "detailed_radius_ready_ms": 8.66545835742727,
+    "complete_radius_ms": 8.66545835742727,
+    "frame_interval_p95_ms": 8.333375037182122,
+    "frame_interval_p99_ms": 16.666583309415728,
+    "input_to_present_p95_ms": null,
+    "gpu_p95_ms": 0.2959999837912619,
+    "encode_p95_ms": 0.33866666490212083,
+    "max_rss_bytes": 245366784,
+    "gpu_geometry_bytes": 152608,
+    "resident_lod_columns": {
+      "0": 4
+    },
+    "pending_replacements": 0,
+    "presented_frames": 1358,
+    "unpresented_callbacks": 10,
+    "viewport_pixels": [
+      2400,
+      1314
+    ],
+    "initial_camera": {
+      "pitch": 36,
+      "position": [
+        15,
+        18.62,
+        30
+      ],
+      "yaw": 160
+    },
+    "final_camera": [
+      15,
+      18.62,
+      30
+    ],
+    "products": {
+      "decodes": 4,
+      "meshBuilds": 22,
+      "sourceBytes": 73392,
+      "sourceReads": 169,
+      "sourceReuse": 1141
+    },
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 4,
+      "mesh_task_wall_ms_sum": 12.3180000227876,
+      "missing": 17,
+      "reads": 169,
+      "requested": 21,
+      "reuse": 1141,
+      "simplified_block_states": [],
+      "simplified_block_types": 0,
+      "store_bytes": 73392
+    },
+    "document_revision": 6,
+    "editing_checks": {
+      "cancel_keeps_document": true,
+      "copy_exact_blocks": true,
+      "fill_changes_exact_pages": true,
+      "move_overlap": true,
+      "redo_restores_fill": true,
+      "selection_preserved": true,
+      "undo_redo_move": true,
+      "undo_restores_pages": true
+    },
+    "capture_or_gpu_error": null,
+    "fatal_error": null
+  },
+  "verified_contracts": [
+    "LOD exact outer column face sets at all levels including negative coordinates and water",
+    "Greedy rectangles expand to identical unit faces",
+    "Cutout mip coverage and transparent RGB weighting",
+    "Typed NBT round-trip including modified UTF-8",
+    "Sparse omitted != authored air; strict rejection of unsupported sparse Sponge export",
+    "Structure/Sponge block states and block-entity NBT round-trip",
+    "Overlapping Move and metadata-preserving Undo/Redo",
+    "Save-copy snapshot excludes later edits; source SHA mismatch rejects export",
+    "Unknown tags and unchanged scheduled ticks preserved",
+    "Valid unpadded Anvil tails accepted; truncated payload rejected",
+    "Packaged app edit revision6 reaches scene without pending replacements"
+  ]
+}

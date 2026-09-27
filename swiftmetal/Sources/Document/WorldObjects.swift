@@ -35,18 +35,21 @@ struct BlockPosition: Hashable, Codable, Sendable {
     let z: Int
 }
 
-struct BlockEntity: Sendable {
+struct BlockEntity: Codable, Equatable, Sendable {
     let position: BlockPosition
     let data: NBT
 
     static func read(_ list: NBT?, address: ColumnAddress) throws -> [Self] {
         guard let list else { return [] }
+        var positions = Set<BlockPosition>()
         return try list.compounds("block entities").map { node in
             guard let x = node["x"]?.number, let y = node["y"]?.number, let z = node["z"]?.number,
                   [x,y,z].allSatisfy({ $0.isFinite && $0.rounded() == $0 && abs($0) < 30_000_001 }),
                   floorDiv(Int(x),16) == address.x, floorDiv(Int(z),16) == address.z,
                   y >= -2048, y < 2048 else { throw WorldError.invalid("Invalid block entity position") }
-            return Self(position: BlockPosition(x: Int(x),y: Int(y),z: Int(z)),data: node)
+            let position = BlockPosition(x: Int(x),y: Int(y),z: Int(z))
+            guard positions.insert(position).inserted else { throw WorldError.invalid("Duplicate block entity position") }
+            return Self(position: position,data: node)
         }
     }
 }

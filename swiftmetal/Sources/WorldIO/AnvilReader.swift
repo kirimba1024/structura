@@ -45,11 +45,11 @@ struct AnvilReader: Sendable {
         let location = try header.u32()
         if location == 0 { return nil }
         let sector = Int(location >> 8), count = Int(location & 255)
-        guard sector >= 2, count > 0, UInt64((sector + count) * 4096) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
+        guard sector >= 2, count > 0, UInt64(sector * 4096 + 5) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
         try file.seek(toOffset: UInt64(sector * 4096))
         var length = BinaryInput(try exact(file, 5))
         let size = Int(try length.u32()), encoding = try length.u8()
-        guard size >= 1, size <= count * 4096 - 4 else { throw WorldError.invalid("Invalid chunk length") }
+        guard size >= 1, size <= count * 4096 - 4, UInt64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
         let compressed: Data
         if encoding & 128 != 0 {
             guard size == 1 else { throw WorldError.invalid("Invalid external chunk reference") }

@@ -18,7 +18,8 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[i
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
     Quad quad = quads[instance];
-    float2 uv = corners[triangle[vertexID]];
+    uint vertexIndex = (quad.surface & (1 << 22)) != 0 ? 5-vertexID : vertexID;
+    float2 uv = corners[triangle[vertexIndex]];
     uint face = (quad.surface >> 16) & 7;
     float3 point;
     switch (face) {
@@ -33,8 +34,13 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[i
     }
     float shade = face == 3 ? 1.0 : face == 2 ? 0.55 : face < 2 ? 0.75 : face < 6 ? 0.86 : 1.0;
     uv.y = 1-uv.y;
-    if (quad.shape >= 2) {
-        uint corner = triangle[vertexID];
+    if ((quad.shape & 0x80000000) != 0) {
+        float u = float((quad.shape & 15)+1), v = float(((quad.shape >> 4) & 15)+1);
+        point *= face < 2 ? float3(1,v,u) : face < 4 ? float3(u,1,v) : float3(u,v,1);
+        uv *= float2(u,v);
+        if ((quad.shape & 256) != 0) { point.y *= 0.875; }
+    } else if (quad.shape >= 2) {
+        uint corner = triangle[vertexIndex];
         float4 modelPoint = models[quad.shape-2].positions[corner];
         point = modelPoint.xyz;
         shade = modelPoint.w;
@@ -49,16 +55,16 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[i
                           camera.projection.z, dot(relative,camera.forward.xyz));
     out.uv = uv;
     out.layer = quad.surface & 65535;
-    out.kind = (quad.surface >> 19) & 3;
+    out.kind = ((quad.surface >> 19) & 3) | ((quad.surface >> 19) & 4);
     out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
     out.tint.rgb *= shade;
     return out;
 }
 
 fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<float> tiles [[texture(0)]]) {
-    constexpr sampler pixelSampler(coord::normalized, address::clamp_to_edge, filter::nearest);
-    float4 color = tiles.sample(pixelSampler,in.uv,in.layer);
-    if (color.a < 0.5 && in.kind != 2) { discard_fragment(); }
+    constexpr sampler pixelSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
+    float4 color = in.kind >= 4 ? tiles.sample(pixelSampler,in.uv,in.layer,level(4.0)) : tiles.sample(pixelSampler,in.uv,in.layer);
+    if (color.a < 0.5 && in.kind != 2 && in.kind < 4) { discard_fragment(); }
     color.rgb *= in.tint.rgb;
     color.a = in.kind == 2 ? min(color.a,0.62) : 1.0;
     return color;

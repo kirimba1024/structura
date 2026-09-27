@@ -14,6 +14,13 @@ import CoreText
         window.title = "Structura · Swift + Metal"; window.minSize = NSSize(width: 680,height: 480)
         window.contentView = NSHostingView(rootView: WorkspaceView(session: session)); window.delegate = self
         window.center(); window.makeKeyAndOrderFront(nil); self.window = window
+        if let screenshot = session.options.screenshot {
+            session.captureInterface = { [weak window] in
+                guard let view = window?.contentView,let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+                view.cacheDisplay(in: view.bounds,to: bitmap)
+                try? bitmap.representation(using: .png,properties: [:])?.write(to: screenshot.deletingPathExtension().appendingPathExtension("ui.png"))
+            }
+        }
         makeMenu(); NSApplication.shared.activate(ignoringOtherApps: true)
         if let world = session.options.world { session.open(world) }
     }

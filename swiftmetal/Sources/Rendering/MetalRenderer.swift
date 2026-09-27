@@ -25,6 +25,7 @@ actor MetalRenderer: TerrainDestination {
         let bytes: Int
         let minimumY: Int
         let maximumY: Int
+        let level: Int
     }
     nonisolated let device: any MTLDevice
     private let queue: any MTLCommandQueue
@@ -99,11 +100,14 @@ actor MetalRenderer: TerrainDestination {
         }
         let td = MTLTextureDescriptor()
         td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm_srgb
-        td.width = 16; td.height = 16; td.arrayLength = materials.textures.count
+        td.width = 16; td.height = 16; td.mipmapLevelCount = 5; td.arrayLength = materials.textures.count
         td.storageMode = .shared; td.usage = .shaderRead
         guard let texture = device.makeTexture(descriptor: td) else { throw WorldError.invalid("Metal texture allocation failed") }
         for (layer,tile) in materials.textures.enumerated() {
-            tile.rgba.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,16,16),mipmapLevel: 0,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: 64,bytesPerImage: 1024) }
+            for (level,pixels) in TextureMipmaps.build(tile.rgba).enumerated() {
+                let width = 16 >> level
+                pixels.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,width,width),mipmapLevel: level,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: width*4,bytesPerImage: width*width*4) }
+            }
         }
         let atlas = materials.objects?.atlas
         let objectDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,
@@ -148,7 +152,7 @@ actor MetalRenderer: TerrainDestination {
                 quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
             }
             replacements[packet.address] = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),
-                objects: buffer(packet.objects),margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
+                objects: buffer(packet.objects),margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,level: packet.level)
         }
         for (address,replacement) in replacements {
             bytes += replacement.bytes-(geometry[address]?.bytes ?? 0)
@@ -206,6 +210,7 @@ actor MetalRenderer: TerrainDestination {
         pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { freeSlots.append(slot); return }
         encoder.setCullMode(.none)
+        encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         encoder.setFragmentTexture(texture,index: 0)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
@@ -219,6 +224,7 @@ actor MetalRenderer: TerrainDestination {
         }.sorted { distance($0) < distance($1) }
         for stage in 0..<3 {
             let transparent = stage == 2
+            encoder.setCullMode(stage == 0 ? .back : .none)
             encoder.setFragmentTexture(stage == 1 ? objectTexture : texture,index: 0)
             encoder.setRenderPipelineState(stage == 1 ? objectPipeline : transparent ? waterPipeline : opaquePipeline)
             encoder.setDepthStencilState(transparent ? depthRead : depthWrite)
@@ -231,6 +237,7 @@ actor MetalRenderer: TerrainDestination {
             }
         }
         if let overlay = submission.selection {
+            encoder.setCullMode(.none)
             var box = SelectionUniforms(overlay,camera: camera.position)
             encoder.setRenderPipelineState(selectionPipeline)
             encoder.setDepthStencilState(depthRead)
@@ -296,6 +303,7 @@ actor MetalRenderer: TerrainDestination {
         report["gpu_object_atlas_bytes"] = objectTexture.allocatedSize
         report["object_quads"] = geometry.values.reduce(0) { $0+($1.objects?.count ?? 0) }
         report["gpu_model_bytes"] = models.length
+        report["resident_lod_columns"] = Dictionary(grouping: geometry.values,by: { String($0.level) }).mapValues(\.count)
         report["gpu_geometry_bytes"] = bytes; report["resident_columns"] = geometry.count
         report["physical_memory_bytes"] = ProcessInfo.processInfo.physicalMemory
         report["recommended_gpu_working_set_bytes"] = device.recommendedMaxWorkingSetSize

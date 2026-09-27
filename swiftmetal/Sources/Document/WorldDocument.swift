@@ -36,12 +36,14 @@ actor WorldDocument {
         var restoredView = DocumentView()
         for (index,command) in saved.commands.enumerated() {
             try command.selection.validateEdit()
-            guard command.pages.count <= 1536,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
+            guard command.pages.count <= 3072,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
             for change in command.pages {
                 guard saved.sources[change.address.column] != nil,(-4..<20).contains(change.address.y) else { throw WorldError.invalid("Invalid draft page address") }
                 for patch in [change.before,change.after].compactMap({ $0 }) {
                     guard patch.page.y == change.address.y,patch.page.indices.count == 4096,!patch.page.palette.isEmpty,
-                          patch.page.palette.count <= 4097,patch.page.indices.allSatisfy({ Int($0) < patch.page.palette.count }),
+                          patch.page.palette.count <= 4096,patch.page.indices.allSatisfy({ Int($0) < patch.page.palette.count }),
+                          Set((patch.addedObjects ?? []).map(\.position)).count == (patch.addedObjects ?? []).count,
+                          (patch.addedObjects ?? []).allSatisfy({ $0.position.column == change.address.column && $0.position.section == change.address.y }),
                           patch.removedObjects.allSatisfy({ $0.column == change.address.column && $0.section == change.address.y }) else {
                         throw WorldError.invalid("Invalid editing draft page")
                     }
@@ -70,28 +72,82 @@ actor WorldDocument {
         return true
     }
 
-    func fill(_ selection: BlockSelection,with state: BlockState,id: UUID) async throws -> DocumentChange {
+    func copy(_ selection: BlockSelection,id: UUID) async throws -> BlockClipboard {
         try begin(id)
-        defer { if operation == id { operation = nil }; committing = false }
+        defer { if operation == id { operation = nil } }
         try selection.validateEdit()
         let snapshot = view
-        var pages: [PageChange] = [], count = 0, sources = archive.sources
+        var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in selection.columns {
+            try check(id)
+            guard let source = try await read(address) else { throw WorldError.invalid("The copied region is not fully available") }
+            columns[address] = snapshot.column(source.column)
+        }
+        let captured = columns
+        let result = try await compute.run { try BlockClipboard.capture(selection,columns: captured) }
+        try check(id)
+        return result
+    }
+
+    func fill(_ selection: BlockSelection,with state: BlockState,id: UUID) async throws -> DocumentChange {
+        try await edit([RegionEdit(selection: selection,state: state)],label: state.isAir ? "Erase" : "Fill",id: id)
+    }
+
+    func edit(_ edits: [RegionEdit],label: String,id: UUID) async throws -> DocumentChange {
+        try begin(id)
+        defer { if operation == id { operation = nil }; committing = false }
+        guard let selection = edits.last?.selection, (1...2).contains(edits.count) else { throw WorldError.invalid("Invalid edit request") }
+        for edit in edits {
+            try edit.selection.validateEdit()
+            if let clipboard = edit.clipboard {
+                try clipboard.validate()
+                guard edit.selection.dimensions == clipboard.size else { throw WorldError.invalid("Clipboard dimensions do not match the destination") }
+            }
+        }
+        let snapshot = view, columns = Set(edits.flatMap { $0.selection.columns }).sorted()
+        var pages: [PageChange] = [], count = 0, sources = archive.sources
+        for address in columns {
             try check(id)
             guard let source = try await read(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
             if let expected = sources[address], expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
             sources[address] = source.digest
-            let changed = try await compute.run { try BlockFill.changes(in: source.column,view: snapshot,selection: selection,state: state) }
+            let changed = try await compute.run {
+                var local = snapshot, touched = Set<PageAddress>()
+                for edit in edits where edit.selection.columns.contains(address) {
+                    let result = try BlockFill.changes(in: source.column,view: local,edit: edit)
+                    try local.apply(result.pages,forward: true); touched.formUnion(result.pages.map(\.address))
+                }
+                var changes: [PageChange] = [], count = 0
+                for key in touched.sorted(by: { $0.y < $1.y }) {
+                    let before = snapshot.pages[address]?[key.y], after = local.pages[address]![key.y]!
+                    guard before != after else { continue }
+                    let original = snapshot.column(source.column).sections[key.y]
+                    let changed = (0..<4096).filter { index in
+                        let old = original.map { $0.palette[Int($0.indices[index])] } ?? BlockFill.air
+                        return old != after.page.palette[Int(after.page.indices[index])]
+                    }.count
+                    let metadataChanged = (before?.addedObjects ?? []) != (after.addedObjects ?? []) || (before?.removedObjects ?? []) != after.removedObjects
+                    guard changed > 0 || metadataChanged else { continue }
+                    count += max(changed,metadataChanged ? 1 : 0)
+                    changes.append(PageChange(address: key,before: before,after: after))
+                }
+                return (pages: changes,count: count)
+            }
             pages += changed.pages; count += changed.count
         }
         try check(id)
         guard count > 0 else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
-        let command = DocumentCommand(label: state.isAir ? "Erase" : "Fill",selection: selection,changedBlocks: count,pages: pages)
+        let command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages)
         var next = archive
         next.commands = Array(next.commands.prefix(next.cursor))+[command]; next.cursor = next.commands.count
         let used = Set(next.commands.flatMap { $0.pages.map(\.address.column) })
         next.sources = sources.filter { used.contains($0.key) }
         return try await commit(next,command: command,forward: true,id: id)
+    }
+
+    func exportState() throws -> (world: URL,view: DocumentView,sources: [ColumnAddress: Data]) {
+        guard operation == nil else { throw WorldError.invalid("Wait for the current edit before saving") }
+        return (URL(fileURLWithPath: archive.world),view,archive.sources)
     }
 
     func undo(id: UUID) async throws -> DocumentChange { try await travel(forward: false,id: id) }
