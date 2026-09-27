@@ -31,6 +31,7 @@
 | Геометрия, модели, ресурсы | [render](libs/structura-render/docs/architecture.md) |
 | Редактор: владельцы и инварианты | [edit](libs/structura-edit/docs/structura-edit-architecture.md) |
 | Следующая работа | [один актуальный план](libs/structura-edit/docs/structura-edit-roadmap.md) |
+| Поток работы и короткие контракты реализации | [F0–F7](theory/flow-contract.txt) |
 | Причины решений и альтернативы | [основание движка](theory/voxel-engine-design.md), [аудит гарантий](theory/algorithmic-audit-2026-09-27.txt), [справочник по тегам](theory/overview.txt) |
 | Проверки, профили и диагностика | [verification](libs/structura-edit/docs/verification.md) |
 
