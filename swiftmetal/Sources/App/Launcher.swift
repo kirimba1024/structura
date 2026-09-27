@@ -18,6 +18,10 @@ import CoreText
         if let world = session.options.world { session.open(world) }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        Task { await session.shutdown(); sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
+    }
     func windowDidResignKey(_ notification: Notification) { session.releaseInput() }
     func windowWillClose(_ notification: Notification) { Task { await session.coordinator?.stop() } }
     @objc private func openWorld() { session.chooseWorld() }

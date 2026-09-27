@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import CoreGraphics
 import ImageIO
 
@@ -21,6 +22,17 @@ struct MaterialLibrary: Sendable {
     static let grassTint = linearTint(0xff43956a)
     let textures: [TexturePixels]
     let layers: [String: UInt16]
+    let fingerprint: Data
+
+    init(textures: [TexturePixels],layers: [String:UInt16]) {
+        self.textures = textures; self.layers = layers
+        var hash = SHA256()
+        for tile in textures {
+            hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
+        }
+        for name in layers.keys.sorted() { hash.update(data: Data("\(name):\(layers[name]!)\0".utf8)) }
+        fingerprint = Data(hash.finalize())
+    }
 
     static func load(from jar: URL) throws -> Self {
         let archive = try ZipArchive(url: jar)
@@ -62,6 +74,7 @@ struct MaterialLibrary: Sendable {
         let name = String(state.name.split(separator: ":").last ?? "")
         func layer(_ key: String) -> UInt16 { layers[key] ?? 0 }
         var side = name, top = name, bottom = name, tint: UInt32 = 0xffffffff, kind: UInt32 = 0
+        if name == "snow_block" { side = "snow"; top = side; bottom = side }
         if name == "grass_block" { side = "grass_block_side"; top = "grass_block_top"; bottom = "dirt" }
         if name == "mycelium" || name == "podzol" { side = name+"_side"; top = name+"_top"; bottom = "dirt" }
         if name.hasSuffix("_log") || name.hasSuffix("_stem") { top = name+"_top"; bottom = top }

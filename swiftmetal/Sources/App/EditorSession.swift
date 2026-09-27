@@ -15,6 +15,7 @@ import QuartzCore
     private(set) var coordinator: TerrainCoordinator?
     let device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()
     let options: LaunchOptions
+    private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
     private var generation = 0
     private var opening: Task<Void,Never>?
@@ -24,7 +25,10 @@ import QuartzCore
     private var finishing = false
     private var lastHUD = 0.0
 
-    init(options: LaunchOptions) { self.options = options }
+    init(options: LaunchOptions) {
+        self.options = options
+        cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
+    }
 
     func open(_ world: URL) {
         opening?.cancel()
@@ -57,7 +61,7 @@ import QuartzCore
                 startCamera = camera
                 title = location.name + " — Structura"
                 self.renderer = renderer
-                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius) { [weak self] update in
+                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,cache: cache) { [weak self] update in
                     guard let self, self.generation == ticket else { return }
                     self.show(update)
                 }
@@ -67,7 +71,7 @@ import QuartzCore
             } catch {
                 guard ticket == generation else { return }
                 status = "Unable to open world"; details = error.localizedDescription
-                if options.smoke { await finishSmoke(error: error.localizedDescription) }
+                if options.smoke { Task { await finishSmoke(error: error.localizedDescription) } }
             }
         }
     }
@@ -104,11 +108,18 @@ import QuartzCore
         }
     }
 
+    func shutdown() async {
+        opening?.cancel()
+        await opening?.value
+        await coordinator?.finish()
+        await renderer?.finish()
+        await cache?.flush()
+    }
+
     private func finishSmoke(error: String?) async {
         guard !finishing else { return }
         finishing = true
-        await coordinator?.stop()
-        await renderer?.finish()
+        await shutdown()
         var report: [String: Any] = [:], failures: [String] = []
         if let error { failures.append(error) }
         if let renderer {
@@ -118,8 +129,10 @@ import QuartzCore
         if let coordinator {
             let s = await coordinator.statistics()
             failures.append(contentsOf: s.errors)
-            report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"active":s.active,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes]
+            report["products"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(s.products))
+            report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"active":s.active,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes,"simplified_block_states":s.approximateStates]
         }
+        if let cache { report["terrain_cache"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(await cache.statistics())) }
         report["scope"] = "M0 native read-only viewer; no LOD or full block-model parity"
         report["route"] = "spawn +48Y; strafe 64 blocks/s at 4–7s; turn at 8–9s"
         report["radius"] = options.radius; report["duration_seconds"] = options.duration

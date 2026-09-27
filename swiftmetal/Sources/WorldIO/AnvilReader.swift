@@ -26,6 +26,10 @@ struct AnvilReader: Sendable {
     }
 
     func read(_ address: ColumnAddress) throws -> ChunkColumn? {
+        try source(address).map { try Self.decode($0,address: address) }
+    }
+
+    func source(_ address: ColumnAddress) throws -> ChunkSource? {
         let rx = floorDiv(address.x, 32), rz = floorDiv(address.z, 32)
         let path = regions.appendingPathComponent("r.\(rx).\(rz).mca")
         guard FileManager.default.fileExists(atPath: path.path) else { return nil }
@@ -55,15 +59,21 @@ struct AnvilReader: Sendable {
         } else { compressed = try exact(file, size - 1) }
         try file.seek(toOffset: UInt64(index * 4))
         guard try exact(file, 4) == stamp else { throw WorldError.invalid("World changed while reading; reopen this world") }
+        let compression = encoding & 127
+        guard (1...3).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
+        return ChunkSource(compression: compression,payload: compressed)
+    }
+
+    static func decode(_ source: ChunkSource,address: ColumnAddress) throws -> ChunkColumn {
         let data: Data
-        switch encoding & 127 {
-        case 1: data = try Inflater.decode(compressed, windowBits: 31)
-        case 2: data = try Inflater.decode(compressed, windowBits: 15)
-        case 3: data = compressed
-        default: throw WorldError.invalid("Chunk compression \(encoding & 127) is not supported yet")
+        switch source.compression {
+        case 1: data = try Inflater.decode(source.payload,windowBits: 31)
+        case 2: data = try Inflater.decode(source.payload,windowBits: 15)
+        case 3: data = source.payload
+        default: throw WorldError.invalid("Unsupported chunk compression")
         }
         var nbt = NBTReader(data)
-        return try Self.column(nbt.read(), address: address, sourceBytes: compressed.count, fingerprint: Inflater.checksum(data))
+        return try column(nbt.read(),address: address,sourceBytes: source.payload.count,fingerprint: Inflater.checksum(data))
     }
 
     static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32) throws -> ChunkColumn {

@@ -5,6 +5,7 @@ struct LaunchOptions: Sendable {
     var assets: URL?
     var output: URL?
     var screenshot: URL?
+    var cacheDirectory: URL? = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/Structura/NativeTerrain")
     var radius = 256
     var columns = 32
     var duration = 20.0
@@ -16,11 +17,13 @@ struct LaunchOptions: Sendable {
         while index < args.count {
             let arg = args[index]; index += 1
             if arg == "--benchmark" { benchmark = true; continue }
+            if arg == "--no-cache" { cacheDirectory = nil; continue }
             if arg == "--smoke" { smoke = true; continue }
             if arg.hasPrefix("-NS") || arg == "-ApplePersistenceIgnoreState" { index += 1; continue }
             guard index < args.count else { throw WorldError.invalid("Missing value for \(arg)") }
             let value = args[index]; index += 1
             switch arg {
+            case "--cache": cacheDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--world": world = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--assets": assets = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--output": output = URL(fileURLWithPath: value)

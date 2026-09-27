@@ -5,7 +5,7 @@ Its publishing pipeline keeps each author's original structure unchanged.
 
 The editor is moving entirely to one Apple-native Swift + Metal application in
 [`swiftmetal/`](swiftmetal/README.md). M0 opens real Java worlds in a native Metal
-viewport; M1 is next in the [migration plan](swiftmetal/PLAN.md). The Python components below remain as compatibility references until the
+viewport and persistent terrain reuse; M1 is in progress in the [migration plan](swiftmetal/PLAN.md). The Python components below remain as compatibility references until the
 native application passes acceptance, then leave the active workspace.
 
 ## Publishing pipeline contract

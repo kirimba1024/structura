@@ -10,14 +10,14 @@ struct StreamingStatus: Sendable {
     let reuseCount: Int
     let meshMilliseconds: Double
     let cpuBytes: Int
-    let approximateTypes: Int
+    let approximateStates: [String]
+    var approximateTypes: Int { approximateStates.count }
+    let products: TerrainProductStatistics
     let errors: [String]
 }
 
 actor TerrainCoordinator {
-    private let store: WorldStore
-    private let cpu = WorkPool(name: "Terrain computation", count: 2)
-    private let materials: MaterialLibrary
+    private let products: TerrainProducts
     private let renderer: any TerrainDestination
     private let radius: Int
     private let publish: @MainActor @Sendable (StreamingStatus) -> Void
@@ -35,9 +35,9 @@ actor TerrainCoordinator {
     private var meshMilliseconds = 0.0
     private var lastStatus = 0.0
 
-    init(world: URL, materials: MaterialLibrary, renderer: any TerrainDestination, radius: Int,
+    init(world: URL, materials: MaterialLibrary, renderer: any TerrainDestination, radius: Int,cache: TerrainCache? = nil,
          publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void) {
-        store = WorldStore(world: world); self.materials = materials; self.renderer = renderer
+        products = TerrainProducts(world: world,materials: materials,cache: cache); self.renderer = renderer
         self.radius = radius; self.publish = publish
     }
 
@@ -80,6 +80,12 @@ actor TerrainCoordinator {
         for task in active.values { task.cancel() }
     }
 
+    func finish() async {
+        stop()
+        for task in Array(active.values) { await task.value }
+        await products.finish()
+    }
+
     private func wants(_ address: ColumnAddress) -> Bool {
         !stopped && !Task.isCancelled && desired.contains(address)
     }
@@ -98,18 +104,15 @@ actor TerrainCoordinator {
         defer { active[address] = nil; pump() }
         do {
             guard wants(address) else { return }
-            let (column,neighbors) = try await store.neighborhood(address)
+            let prepared = try await products.prepare(address)
             guard wants(address) else { return }
-            if let column {
-                let material = materials, start = CACurrentMediaTime()
-                let packet = try await cpu.run { TerrainMesher.build(column,neighbors: neighbors,materials: material) }
-                let milliseconds = (CACurrentMediaTime()-start)*1000
-                guard wants(address) else { return }
+            if let prepared {
+                let packet = prepared.packet
                 let accepted = try await renderer.install(packet)
                 guard wants(address), accepted == revision else { return }
                 complete.insert(address)
                 approximations.formUnion(packet.approximateStates)
-                meshMilliseconds += milliseconds
+                meshMilliseconds += prepared.meshMilliseconds
             } else { missing.insert(address) }
             await report(force: active.count == 1)
         } catch is CancellationError {
@@ -130,10 +133,10 @@ actor TerrainCoordinator {
     }
 
     func statistics() async -> StreamingStatus {
-        let source = await store.statistics()
+        let source = await products.statistics()
         return StreamingStatus(loaded: complete.intersection(desired).count,requested: desired.count,
-                               missing: missing.intersection(desired).count,active: active.count,readCount: source.reads,reuseCount: source.hits,
-                               meshMilliseconds: meshMilliseconds,cpuBytes: source.bytes,approximateTypes: approximations.count,
+                               missing: missing.intersection(desired).count,active: active.count,readCount: source.sourceReads,reuseCount: source.sourceReuse,
+                               meshMilliseconds: meshMilliseconds,cpuBytes: source.sourceBytes,approximateStates: approximations.sorted(),products: source,
                                errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 })
     }
 }

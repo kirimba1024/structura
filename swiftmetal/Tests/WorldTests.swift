@@ -104,6 +104,14 @@ final class WorldTests: XCTestCase {
         XCTAssertEqual(TerrainMesher.build(left,neighbors: [:],materials: materials).opaque.count,6)
     }
 
+    func testSnowBlockUsesSnowTextureOnEveryFace() {
+        let materials = MaterialLibrary(textures: [],layers: ["snow":7])
+        let material = materials.material(BlockState(name: "minecraft:snow_block",properties: [:]))
+        XCTAssertEqual(material.faces,[7,7,7,7,7,7])
+        XCTAssertTrue(material.isOpaque)
+        XCTAssertEqual(material.tint,0xffffffff)
+    }
+
     func testWaterHasNoInternalChunkWall() {
         let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
         let left = column(at: ColumnAddress(x: 0,z: 0),blocks: [(15,5,4)],state: water)
