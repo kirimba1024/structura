@@ -17,6 +17,7 @@ import QuartzCore
     let options: LaunchOptions
     private let setup = WorkPool(name: "World setup",count: 1)
     private var generation = 0
+    private var opening: Task<Void,Never>?
     private var startCamera = FlightCamera()
     private var openedAt = 0.0
     private var captured = false
@@ -26,6 +27,7 @@ import QuartzCore
     init(options: LaunchOptions) { self.options = options }
 
     func open(_ world: URL) {
+        opening?.cancel()
         generation += 1
         let ticket = generation, previous = coordinator
         renderer = nil; coordinator = nil
@@ -40,7 +42,7 @@ import QuartzCore
                 await finishSmoke(error: nil)
             }
         }
-        Task { [self] in
+        opening = Task { [self] in
             await previous?.stop()
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
@@ -106,7 +108,7 @@ import QuartzCore
         guard !finishing else { return }
         finishing = true
         await coordinator?.stop()
-        try? await Task.sleep(for: .milliseconds(250))
+        await renderer?.finish()
         var report: [String: Any] = [:], failures: [String] = []
         if let error { failures.append(error) }
         if let renderer {
@@ -116,7 +118,7 @@ import QuartzCore
         if let coordinator {
             let s = await coordinator.statistics()
             failures.append(contentsOf: s.errors)
-            report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes]
+            report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"active":s.active,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes]
         }
         report["scope"] = "M0 native read-only viewer; no LOD or full block-model parity"
         report["route"] = "spawn +48Y; strafe 64 blocks/s at 4–7s; turn at 8–9s"

@@ -6,16 +6,25 @@ struct CameraSnapshot: Sendable {
     let forward: SIMD3<Float>
     let aspect: Float
     let inputAt: Double?
+    let right: SIMD3<Float>
+    let up: SIMD3<Float>
+    private let planes: [SIMD3<Float>]
+
+    init(position: SIMD3<Double>,forward: SIMD3<Float>,aspect: Float,inputAt: Double?) {
+        self.position = position; self.forward = forward; self.aspect = aspect; self.inputAt = inputAt
+        right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0)))
+        up = simd_cross(right,forward)
+        let tangent = Self.tangent
+        planes = [forward*tangent*aspect+right, forward*tangent*aspect-right, forward*tangent+up, forward*tangent-up]
+    }
 
     func intersects(_ address: ColumnAddress, minimumY: Int, maximumY: Int) -> Bool {
         let center = SIMD3<Float>(Float(Double(address.x*16+8)-position.x),
                                  Float(Double(minimumY+maximumY)/2-position.y),
                                  Float(Double(address.z*16+8)-position.z))
         let extent = SIMD3<Float>(8,Float(maximumY-minimumY)/2,8)
-        let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0)))
-        let up = simd_cross(right,forward), tangent = Self.tangent
         if simd_dot(center,forward)+simd_dot(extent,abs(forward)) < 0.1 { return false }
-        for plane in [forward*tangent*aspect+right, forward*tangent*aspect-right, forward*tangent+up, forward*tangent-up] {
+        for plane in planes {
             if simd_dot(center,plane)+simd_dot(extent,abs(plane)) < 0 { return false }
         }
         return true

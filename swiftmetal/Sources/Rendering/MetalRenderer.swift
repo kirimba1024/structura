@@ -36,6 +36,8 @@ actor MetalRenderer: TerrainDestination {
     private var demandRevision: UInt64 = 0
     private var retained = Set<ColumnAddress>()
     private var freeSlots = [0,1,2]
+    private var stopped = false
+    private var finishWaiters: [CheckedContinuation<Void,Never>] = []
     private var metrics: FrameMetrics
     private var viewportPixels = [Int]()
     private var captureURL: URL?
@@ -83,7 +85,7 @@ actor MetalRenderer: TerrainDestination {
     }
 
     func install(_ packet: TerrainPacket) throws -> UInt64? {
-        guard retained.contains(packet.address) else { return nil }
+        guard !stopped, retained.contains(packet.address) else { return nil }
         let old = geometry[packet.address]?.bytes ?? 0
         guard bytes-old+packet.byteCount <= byteLimit else { throw WorldError.invalid("Terrain GPU budget reached; reduce the detailed radius") }
         func buffer(_ quads: [TerrainQuad]) throws -> (any MTLBuffer,Int)? {
@@ -105,11 +107,25 @@ actor MetalRenderer: TerrainDestination {
         return Set(geometry.keys)
     }
 
-    func capture(to path: URL) { captureURL = path }
+    func capture(to path: URL) {
+        guard !stopped else { return }
+        captureURL = path
+    }
+
+    func finish() async {
+        stopped = true
+        if captureURL != nil {
+            captureError = "Requested frame capture was not submitted"
+            captureURL = nil
+        }
+        if freeSlots.count < uniforms.count || captureInFlight {
+            await withCheckedContinuation { finishWaiters.append($0) }
+        }
+    }
 
     func draw(_ submission: DrawableFrame) {
         let drawable = submission.drawable, camera = submission.camera
-        guard let slot = freeSlots.popLast() else { return }
+        guard !stopped, let slot = freeSlots.popLast() else { return }
         let start = CACurrentMediaTime()
         let width = drawable.texture.width, height = drawable.texture.height
         viewportPixels = [width,height]
@@ -119,9 +135,8 @@ actor MetalRenderer: TerrainDestination {
             depth = device.makeTexture(descriptor: descriptor)
         }
         guard let depth, let command = queue.makeCommandBuffer() else { freeSlots.append(slot); return }
-        let right = simd_normalize(simd_cross(camera.forward,SIMD3<Float>(0,1,0))), up = simd_cross(right,camera.forward)
         let sy = 1/CameraSnapshot.tangent
-        var frame = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,0))
+        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,0))
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = drawable.texture
@@ -161,6 +176,9 @@ actor MetalRenderer: TerrainDestination {
                 blit.endEncoding()
                 capture = FrameCapture(buffer: buffer,width: width,height: height,stride: stride,path: path)
                 captureInFlight = true; captureURL = nil
+            } else {
+                captureError = "Unable to allocate frame capture"
+                captureURL = nil
             }
         }
         let terrain = !ordered.isEmpty, inputAt = camera.inputAt, captured = capture
@@ -187,6 +205,11 @@ actor MetalRenderer: TerrainDestination {
             catch { captureError = error.localizedDescription }
             captureInFlight = false
         }
+        if stopped && freeSlots.count == uniforms.count && !captureInFlight {
+            let waiters = finishWaiters
+            finishWaiters.removeAll()
+            for waiter in waiters { waiter.resume() }
+        }
     }
 
     func report() -> Data {
@@ -195,6 +218,8 @@ actor MetalRenderer: TerrainDestination {
         report["physical_memory_bytes"] = ProcessInfo.processInfo.physicalMemory
         report["recommended_gpu_working_set_bytes"] = device.recommendedMaxWorkingSetSize
         report["viewport_pixels"] = viewportPixels
+        report["gpu_in_flight"] = uniforms.count-freeSlots.count
+        report["capture_pending"] = captureInFlight || captureURL != nil
         report["gpu_device"] = device.name; report["capture_or_gpu_error"] = captureError as Any? ?? NSNull()
         return (try? JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])) ?? Data()
     }

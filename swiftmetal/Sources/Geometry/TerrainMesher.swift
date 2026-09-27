@@ -37,6 +37,10 @@ enum TerrainMesher {
             prepared[input.address] = input.sections.mapValues { page in
                 page.palette.map { state in
                     let material = materials.material(state)
+                    if input.address == column.address, !state.isAir,
+                       material.faces.contains(0) || ["stairs","slab","fence","pane","door","rail","snow","wall"].contains(where: state.name.contains) {
+                        approximations.insert(state.name)
+                    }
                     var occlusion: UInt16 = state.isAir ? 0 : material.isOpaque ? 1 : 2
                     if material.isFluid {
                         if fluids[state.name] == nil { fluids[state.name] = UInt16(fluids.count + 3) }
@@ -44,13 +48,6 @@ enum TerrainMesher {
                     }
                     return PaletteItem(material: material, occlusion: occlusion, air: state.isAir,
                                        water: state.name == "minecraft:water", grass: state.name == "minecraft:grass_block")
-                }
-            }
-        }
-        for page in column.sections.values {
-            for state in page.palette where !state.isAir {
-                if materials.material(state).faces.contains(0) || ["stairs","slab","fence","pane","door","rail","snow","wall"].contains(where: state.name.contains) {
-                    approximations.insert(state.name)
                 }
             }
         }

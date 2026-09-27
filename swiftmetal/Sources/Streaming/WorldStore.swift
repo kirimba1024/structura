@@ -35,13 +35,17 @@ actor WorldStore {
             } else { missing.insert(address) }
             trim()
             return column
-        } catch { pending[address] = nil; throw error }
+        } catch { pending[address] = nil; touched[address] = nil; throw error }
     }
 
     func neighborhood(_ address: ColumnAddress) async throws -> (ChunkColumn?, [ColumnAddress: ChunkColumn]) {
+        try Task.checkCancellation()
         guard let center = try await read(address) else { return (nil, [:]) }
         var neighbors: [ColumnAddress: ChunkColumn] = [:]
-        for neighbor in address.neighbors { if let column = try await read(neighbor) { neighbors[neighbor] = column } }
+        for neighbor in address.neighbors {
+            try Task.checkCancellation()
+            if let column = try await read(neighbor) { neighbors[neighbor] = column }
+        }
         return (center, neighbors)
     }
 

@@ -15,8 +15,6 @@ indirect enum NBT: Sendable {
     }
     var text: String? { if case .string(let value) = self { return value }; return nil }
     var items: [NBT] { if case .list(_, let value) = self { return value }; return [] }
-    var fields: [String: NBT] { if case .compound(let value) = self { return value }; return [:] }
-    var words: [UInt64]? { if case .longs(let value) = self { return value }; return nil }
     var number: Double? {
         switch self {
         case .byte(let value): Double(value)

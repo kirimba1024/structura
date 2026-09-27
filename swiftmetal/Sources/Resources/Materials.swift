@@ -17,6 +17,7 @@ struct BlockMaterial: Sendable {
 }
 
 struct MaterialLibrary: Sendable {
+    private static let plants: Set<String> = ["short_grass","tall_grass","fern","large_fern","seagrass","tall_seagrass","dead_bush","dandelion","poppy","blue_orchid","allium","azure_bluet","red_tulip","orange_tulip","white_tulip","pink_tulip","oxeye_daisy","cornflower","lily_of_the_valley","brown_mushroom","red_mushroom","sugar_cane","vine"]
     static let grassTint = linearTint(0xff43956a)
     let textures: [TexturePixels]
     let layers: [String: UInt16]
@@ -72,8 +73,8 @@ struct MaterialLibrary: Sendable {
         if name == "water" { side = "water_still"; top = side; bottom = side; tint = 0xffe46e3f; kind = 2 }
         if name == "lava" { side = "lava_still"; top = side; bottom = side }
         if name.contains("glass") || name == "ice" { kind = 2 }
-        let plants: Set<String> = ["short_grass","tall_grass","fern","large_fern","seagrass","tall_seagrass","dead_bush","dandelion","poppy","blue_orchid","allium","azure_bluet","red_tulip","orange_tulip","white_tulip","pink_tulip","oxeye_daisy","cornflower","lily_of_the_valley","brown_mushroom","red_mushroom","sugar_cane","vine"]
-        if plants.contains(name) {
+
+        if Self.plants.contains(name) {
             kind = 3
             if name.contains("grass") || name.contains("fern") || name == "vine" { tint = 0xff429c61 }
             if state.properties["half"] == "upper", layers[name+"_top"] != nil { side = name+"_top" }

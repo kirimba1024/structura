@@ -5,7 +5,7 @@ struct StreamingStatus: Sendable {
     let loaded: Int
     let requested: Int
     let missing: Int
-    let faces: Int
+    let active: Int
     let readCount: Int
     let reuseCount: Int
     let meshMilliseconds: Double
@@ -25,14 +25,13 @@ actor TerrainCoordinator {
     private var revision: UInt64 = 0
     private var desired = Set<ColumnAddress>()
     private var requested: [ColumnAddress] = []
-    private var active = Set<ColumnAddress>()
+    private var active: [ColumnAddress: Task<Void,Never>] = [:]
+    private var settledRevision: UInt64 = 0
     private var complete = Set<ColumnAddress>()
     private var missing = Set<ColumnAddress>()
-    private var failed = Set<ColumnAddress>()
-    private var errors: [String] = []
+    private var failures: [ColumnAddress: String] = [:]
     private var approximations = Set<String>()
     private var stopped = false
-    private var faces = 0
     private var meshMilliseconds = 0.0
     private var lastStatus = 0.0
 
@@ -65,61 +64,76 @@ actor TerrainCoordinator {
         requested = Self.addresses(around: SIMD3(Double(newCenter.x*16+8),position.y,Double(newCenter.z*16+8)),radius: radius)
         desired = Set(requested)
         let retained = Set(Self.addresses(around: position,radius: radius+32)).union(desired)
-        complete.formIntersection(retained); missing.formIntersection(retained); failed.formIntersection(retained)
+        complete.formIntersection(retained); missing.formIntersection(retained)
+        failures = failures.filter { retained.contains($0.key) }
+        for (address,task) in active where !desired.contains(address) { task.cancel() }
         let resident = await renderer.retain(retained,revision: request)
         guard request == revision, !stopped else { return }
         complete.formUnion(resident)
+        settledRevision = request
         pump()
         await report(force: true)
     }
 
-    func stop() { stopped = true }
+    func stop() {
+        stopped = true
+        for task in active.values { task.cancel() }
+    }
+
+    private func wants(_ address: ColumnAddress) -> Bool {
+        !stopped && !Task.isCancelled && desired.contains(address)
+    }
 
     private func pump() {
-        guard !stopped else { return }
-        for address in requested where active.count < 4 && !active.contains(address) && !complete.contains(address) && !missing.contains(address) && !failed.contains(address) {
-            active.insert(address)
-            Task {
-                do {
-                    let (column,neighbors) = try await store.neighborhood(address)
-                    guard let column else { await finished(address,packet: nil,milliseconds: 0); return }
-                    if stopped || !desired.contains(address) { active.remove(address); pump(); return }
-                    let material = materials, start = CACurrentMediaTime()
-                    let packet = try await cpu.run { TerrainMesher.build(column,neighbors: neighbors,materials: material) }
-                    let milliseconds = (CACurrentMediaTime()-start)*1000
-                    if stopped || !desired.contains(address) { active.remove(address); pump(); return }
-                    let accepted = try await renderer.install(packet)
-                    if accepted == revision { await finished(address,packet: packet,milliseconds: milliseconds) }
-                    else { active.remove(address); pump() }
-                } catch {
-                    failed.insert(address); active.remove(address)
-                    if errors.count < 12 { errors.append("\(address.x), \(address.z): \(error.localizedDescription)") }
-                    await report(force: true); pump()
-                }
+        guard !stopped, settledRevision == revision else { return }
+        for address in requested {
+            guard active.count < 4 else { break }
+            if active[address] == nil && !complete.contains(address) && !missing.contains(address) && failures[address] == nil {
+                active[address] = Task { await prepare(address) }
             }
         }
     }
 
-    private func finished(_ address: ColumnAddress, packet: TerrainPacket?, milliseconds: Double) async {
-        active.remove(address)
-        if let packet {
-            complete.insert(address); faces += packet.opaque.count+packet.translucent.count
-            approximations.formUnion(packet.approximateStates); meshMilliseconds += milliseconds
-        } else { missing.insert(address) }
-        await report(force: active.isEmpty); pump()
+    private func prepare(_ address: ColumnAddress) async {
+        defer { active[address] = nil; pump() }
+        do {
+            guard wants(address) else { return }
+            let (column,neighbors) = try await store.neighborhood(address)
+            guard wants(address) else { return }
+            if let column {
+                let material = materials, start = CACurrentMediaTime()
+                let packet = try await cpu.run { TerrainMesher.build(column,neighbors: neighbors,materials: material) }
+                let milliseconds = (CACurrentMediaTime()-start)*1000
+                guard wants(address) else { return }
+                let accepted = try await renderer.install(packet)
+                guard wants(address), accepted == revision else { return }
+                complete.insert(address)
+                approximations.formUnion(packet.approximateStates)
+                meshMilliseconds += milliseconds
+            } else { missing.insert(address) }
+            await report(force: active.count == 1)
+        } catch is CancellationError {
+        } catch {
+            guard wants(address) else { return }
+            failures[address] = error.localizedDescription
+            await report(force: true)
+        }
     }
 
     private func report(force: Bool = false) async {
         let now = CACurrentMediaTime()
         guard force || now-lastStatus >= 0.2 else { return }
         lastStatus = now
-        await publish(statistics())
+        let request = revision, status = await statistics()
+        guard !stopped, request == revision else { return }
+        await publish(status)
     }
 
     func statistics() async -> StreamingStatus {
         let source = await store.statistics()
         return StreamingStatus(loaded: complete.intersection(desired).count,requested: desired.count,
-                               missing: missing.intersection(desired).count,faces: faces,readCount: source.reads,reuseCount: source.hits,
-                               meshMilliseconds: meshMilliseconds,cpuBytes: source.bytes,approximateTypes: approximations.count,errors: errors)
+                               missing: missing.intersection(desired).count,active: active.count,readCount: source.reads,reuseCount: source.hits,
+                               meshMilliseconds: meshMilliseconds,cpuBytes: source.bytes,approximateTypes: approximations.count,
+                               errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 })
     }
 }
