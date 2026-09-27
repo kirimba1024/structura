@@ -31,7 +31,7 @@
 | Геометрия, модели, ресурсы | [render](libs/structura-render/docs/architecture.md) |
 | Редактор: владельцы и инварианты | [edit](libs/structura-edit/docs/structura-edit-architecture.md) |
 | Следующая работа | [один актуальный план](libs/structura-edit/docs/structura-edit-roadmap.md) |
-| Причины решений и альтернативы | [справочник с поиском по тегам](theory/overview.txt) |
+| Причины решений и альтернативы | [основание движка](theory/voxel-engine-design.md), [справочник по тегам](theory/overview.txt) |
 | Проверки, профили и диагностика | [verification](libs/structura-edit/docs/verification.md) |
 
 Сначала читать выбранный документ и нужные модули. Архивы и evidence не входят
