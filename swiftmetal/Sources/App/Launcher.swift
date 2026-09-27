@@ -18,6 +18,7 @@ import CoreText
         if let world = session.options.world { session.open(world) }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func windowDidResignKey(_ notification: Notification) { session.releaseInput() }
     func windowWillClose(_ notification: Notification) { Task { await session.coordinator?.stop() } }
     @objc private func openWorld() { session.chooseWorld() }
     private func makeMenu() {

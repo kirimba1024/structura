@@ -15,7 +15,7 @@ private struct CameraFrame {
     var projection: SIMD4<Float>
 }
 
-actor MetalRenderer {
+actor MetalRenderer: TerrainDestination {
     private struct Geometry {
         let opaque: (buffer: any MTLBuffer, count: Int)?
         let translucent: (buffer: any MTLBuffer, count: Int)?

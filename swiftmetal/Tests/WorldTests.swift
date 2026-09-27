@@ -1,4 +1,5 @@
 import XCTest
+import AppKit
 @testable import Structura
 
 final class WorldTests: XCTestCase {
@@ -44,6 +45,44 @@ final class WorldTests: XCTestCase {
         XCTAssertTrue(elements.isEmpty)
         let root = NBT.compound(["DataVersion":.double(.infinity)])
         XCTAssertThrowsError(try AnvilReader.column(root,address: ColumnAddress(x: 0,z: 0),sourceBytes: 0,fingerprint: 0))
+    }
+
+    func testMalformedSectionsNeverBecomeEmptyTerrain() throws {
+        let state = NBT.compound(["Name":.string("minecraft:stone")])
+        let palette = NBT.list(type: 10,[state])
+        let valid = NBT.compound(["Y":.byte(0),"block_states":.compound(["palette":palette])])
+        func decode(_ sections: NBT?) throws -> ChunkColumn {
+            var fields: [String:NBT] = ["DataVersion":.int(3955),"xPos":.int(0),"zPos":.int(0)]
+            fields["sections"] = sections
+            return try AnvilReader.column(.compound(fields),address: ColumnAddress(x: 0,z: 0),sourceBytes: 0,fingerprint: 0)
+        }
+        let invalidSections: [NBT] = [
+            .compound(["Y":.byte(0),"block_states":.int(1)]),
+            .compound(["Y":.byte(0),"block_states":.compound([:])]),
+            .compound(["Y":.byte(0),"block_states":.compound(["palette":.int(1)])]),
+            .compound(["Y":.byte(0),"block_states":.compound(["palette":palette,"data":.ints([])])]),
+            .compound(["Y":.byte(0),"block_states":.compound(["palette":.list(type: 10,[
+                .compound(["Name":.string("minecraft:stone"),"Properties":.string("invalid")])
+            ])])])
+        ]
+        XCTAssertThrowsError(try decode(nil))
+        XCTAssertThrowsError(try decode(.int(0)))
+        XCTAssertThrowsError(try decode(.list(type: 1,[])))
+        for section in invalidSections { XCTAssertThrowsError(try decode(.list(type: 10,[section]))) }
+        let lightOnly = NBT.compound(["Y":.byte(0),"SkyLight":.bytes(Data())])
+        XCTAssertThrowsError(try decode(.list(type: 10,[lightOnly,valid])))
+        XCTAssertTrue(try decode(.list(type: 10,[lightOnly])).sections.isEmpty)
+        XCTAssertTrue(try decode(.list(type: 0,[])).sections.isEmpty)
+        XCTAssertEqual(try decode(.list(type: 10,[valid])).sections[0]?.palette.first?.name,"minecraft:stone")
+    }
+
+    func testInvalidPackedLayoutThrowsWithoutArithmeticTrap() {
+        for bits in [0,3,13,64] {
+            XCTAssertThrowsError(try AnvilReader.unpack(nil,bits: bits,paletteCount: 1,dense: false))
+        }
+        for count in [0,17,4097] {
+            XCTAssertThrowsError(try AnvilReader.unpack(nil,bits: 4,paletteCount: count,dense: true))
+        }
     }
 
     func testDecompressionChecksTruncationAndLimit() throws {
@@ -92,6 +131,45 @@ final class WorldTests: XCTestCase {
         XCTAssertEqual(stats.reads,1); XCTAssertEqual(stats.hits,11)
         let absent = try await store.read(ColumnAddress(x: -1,z: 0))
         XCTAssertNil(absent)
+    }
+
+    func testCompletedMeshSurvivesDelayedRetainReply() async throws {
+        let world = try fixture()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let installed = expectation(description: "First installation reached destination")
+        let retaining = expectation(description: "Second retention captured its snapshot")
+        let scene = DelayedTerrainDestination(installed: installed,retaining: retaining)
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene,radius: 16) { _ in }
+        defer { Task { await coordinator.stop(); await scene.releaseAll() } }
+        await coordinator.update(position: SIMD3(8,80,8))
+        await fulfillment(of: [installed],timeout: 5)
+        let moved = Task { await coordinator.update(position: SIMD3(24,80,8)) }
+        await fulfillment(of: [retaining],timeout: 5)
+        await scene.firstInstall.open()
+        for _ in 0..<400 {
+            if await coordinator.statistics().loaded == 1 { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let before = await coordinator.statistics()
+        XCTAssertEqual(before.loaded,1)
+        await scene.retainReply.open()
+        await moved.value
+        let after = await coordinator.statistics()
+        XCTAssertEqual(after.loaded,1)
+        XCTAssertTrue(after.errors.isEmpty)
+    }
+
+    @MainActor func testLosingWindowFocusReleasesFlightInput() throws {
+        let delegate = ApplicationDelegate(options: try LaunchOptions([]))
+        let session = delegate.session, position = session.camera.position
+        session.camera.keys = [13,49]; session.camera.looking = true
+        session.camera.inputAt = 1; session.lookMode = true
+        delegate.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        XCTAssertTrue(session.camera.keys.isEmpty)
+        XCTAssertFalse(session.camera.looking)
+        XCTAssertFalse(session.lookMode)
+        XCTAssertNil(session.camera.inputAt)
+        XCTAssertEqual(session.camera.position,position)
     }
 
     func testCameraRotationDoesNotMovePosition() {
@@ -145,5 +223,50 @@ final class WorldTests: XCTestCase {
         region.replaceSubrange(8192..<(8192+payload.count),with: payload)
         try region.write(to: regions.appendingPathComponent("r.0.0.mca"))
         return world
+    }
+}
+
+private actor TestGate {
+    private var opened = false
+    private var waiters: [CheckedContinuation<Void,Never>] = []
+    func wait() async {
+        guard !opened else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+    func open() {
+        opened = true
+        for waiter in waiters { waiter.resume() }
+        waiters.removeAll()
+    }
+}
+
+private actor DelayedTerrainDestination: TerrainDestination {
+    let firstInstall = TestGate(), retainReply = TestGate()
+    private let retryInstall = TestGate()
+    private let installed: XCTestExpectation, retaining: XCTestExpectation
+    private var revision: UInt64 = 0
+    private var retained = Set<ColumnAddress>(), resident = Set<ColumnAddress>()
+    private var installations = 0
+
+    init(installed: XCTestExpectation,retaining: XCTestExpectation) {
+        self.installed = installed; self.retaining = retaining
+    }
+    func install(_ packet: TerrainPacket) async throws -> UInt64? {
+        installations += 1
+        if installations == 1 { installed.fulfill(); await firstInstall.wait() }
+        else { await retryInstall.wait() }
+        guard retained.contains(packet.address) else { return nil }
+        resident.insert(packet.address)
+        return revision
+    }
+    func retain(_ addresses: Set<ColumnAddress>,revision: UInt64) async -> Set<ColumnAddress> {
+        self.revision = revision; retained = addresses
+        resident.formIntersection(addresses)
+        let snapshot = resident
+        if revision == 2 { retaining.fulfill(); await retainReply.wait() }
+        return snapshot
+    }
+    func releaseAll() async {
+        await firstInstall.open(); await retainReply.open(); await retryInstall.open()
     }
 }

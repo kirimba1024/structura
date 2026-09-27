@@ -17,7 +17,6 @@ import QuartzCore
     let options: LaunchOptions
     private let setup = WorkPool(name: "World setup",count: 1)
     private var generation = 0
-    private var starting = false
     private var startCamera = FlightCamera()
     private var openedAt = 0.0
     private var captured = false
@@ -29,16 +28,15 @@ import QuartzCore
     func open(_ world: URL) {
         generation += 1
         let ticket = generation, previous = coordinator
-        renderer = nil; coordinator = nil; starting = true
+        renderer = nil; coordinator = nil
         status = "Reading world and textures…"; details = ""; progress = 0
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
-        camera.keys.removeAll(); camera.looking = false; lookMode = false
+        releaseInput()
         let assets = options.assetURL(), device = device, radius = options.radius, timestamp = openedAt
         if options.smoke {
             Task {
                 try? await Task.sleep(for: .seconds(options.duration))
                 guard ticket == generation, !finishing else { return }
-                finishing = true
                 await finishSmoke(error: nil)
             }
         }
@@ -56,7 +54,7 @@ import QuartzCore
                 if options.smoke { camera.position.y += 48; camera.pitch = 40 }
                 startCamera = camera
                 title = location.name + " — Structura"
-                self.renderer = renderer; starting = false
+                self.renderer = renderer
                 let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius) { [weak self] update in
                     guard let self, self.generation == ticket else { return }
                     self.show(update)
@@ -66,10 +64,14 @@ import QuartzCore
                 await coordinator.update(position: camera.position)
             } catch {
                 guard ticket == generation else { return }
-                starting = false; status = "Unable to open world"; details = error.localizedDescription
+                status = "Unable to open world"; details = error.localizedDescription
                 if options.smoke { await finishSmoke(error: error.localizedDescription) }
             }
         }
+    }
+
+    func releaseInput() {
+        camera.keys.removeAll(); camera.looking = false; camera.inputAt = nil; lookMode = false
     }
 
     func chooseWorld() {
@@ -101,15 +103,19 @@ import QuartzCore
     }
 
     private func finishSmoke(error: String?) async {
+        guard !finishing else { return }
+        finishing = true
         await coordinator?.stop()
         try? await Task.sleep(for: .milliseconds(250))
-        var report: [String: Any] = [:]
+        var report: [String: Any] = [:], failures: [String] = []
+        if let error { failures.append(error) }
         if let renderer {
             let data = await renderer.report()
             report = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
         }
         if let coordinator {
             let s = await coordinator.statistics()
+            failures.append(contentsOf: s.errors)
             report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes]
         }
         report["scope"] = "M0 native read-only viewer; no LOD or full block-model parity"
@@ -117,13 +123,17 @@ import QuartzCore
         report["radius"] = options.radius; report["duration_seconds"] = options.duration
         report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]
         report["final_camera"] = [camera.position.x,camera.position.y,camera.position.z]
-        let noFrame = (report["terrain_frames"] as? Int ?? 0) == 0
-        report["fatal_error"] = error as Any? ?? (noFrame ? "No terrain frame was presented; keep the window visible and display awake" : nil) as Any? ?? NSNull()
+        if (report["terrain_frames"] as? Int ?? 0) == 0 { failures.append("No terrain frame was presented; keep the window visible and display awake") }
+        if let failure = report["capture_or_gpu_error"] as? String { failures.append(failure) }
+        report["fatal_error"] = failures.isEmpty ? NSNull() : failures.joined(separator: "\n") as Any
         do {
             let data = try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])
             if let path = options.output { try data.write(to: path,options: .atomic) }
             else { FileHandle.standardOutput.write(data) }
-        } catch { FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)) }
-        NSApplication.shared.terminate(nil)
+        } catch {
+            failures.append(error.localizedDescription)
+            FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8))
+        }
+        exit(failures.isEmpty ? 0 : 1)
     }
 }

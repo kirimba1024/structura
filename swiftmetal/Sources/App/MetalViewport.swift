@@ -46,7 +46,7 @@ import SwiftUI
     func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update) {
         let time = CACurrentMediaTime(), delta = lastFrame == 0 ? 0 : time-lastFrame
         lastFrame = time
-        if window?.isKeyWindow != true { session.camera.keys.removeAll(); session.camera.looking = false; session.lookMode = false }
+        if window?.isKeyWindow != true { session.releaseInput() }
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
         guard !submitting, let renderer = session.renderer else { return }
         submitting = true
@@ -72,7 +72,7 @@ import SwiftUI
         if event.modifierFlags.contains(.command) { super.keyDown(with: event); return }
         switch event.keyCode {
         case 48: if !event.isARepeat { session.camera.looking.toggle(); session.lookMode = session.camera.looking }
-        case 53: session.camera.keys.removeAll(); session.camera.looking = false; session.lookMode = false
+        case 53: session.releaseInput()
         case 24: session.camera.speed = min(1024,session.camera.speed*2)
         case 27: session.camera.speed = max(4,session.camera.speed/2)
         default: session.camera.keys.insert(event.keyCode)
@@ -80,7 +80,7 @@ import SwiftUI
         session.camera.inputAt = CACurrentMediaTime()
     }
     override func keyUp(with event: NSEvent) { session.camera.keys.remove(event.keyCode) }
-    override func resignFirstResponder() -> Bool { session.camera.keys.removeAll(); session.camera.looking = false; session.lookMode = false; return super.resignFirstResponder() }
+    override func resignFirstResponder() -> Bool { session.releaseInput(); return super.resignFirstResponder() }
 }
 
 struct ViewportHost: NSViewRepresentable {

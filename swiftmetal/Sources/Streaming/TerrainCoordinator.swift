@@ -18,7 +18,7 @@ actor TerrainCoordinator {
     private let store: WorldStore
     private let cpu = WorkPool(name: "Terrain computation", count: 2)
     private let materials: MaterialLibrary
-    private let renderer: MetalRenderer
+    private let renderer: any TerrainDestination
     private let radius: Int
     private let publish: @MainActor @Sendable (StreamingStatus) -> Void
     private var center: ColumnAddress?
@@ -36,7 +36,7 @@ actor TerrainCoordinator {
     private var meshMilliseconds = 0.0
     private var lastStatus = 0.0
 
-    init(world: URL, materials: MaterialLibrary, renderer: MetalRenderer, radius: Int,
+    init(world: URL, materials: MaterialLibrary, renderer: any TerrainDestination, radius: Int,
          publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void) {
         store = WorldStore(world: world); self.materials = materials; self.renderer = renderer
         self.radius = radius; self.publish = publish
@@ -68,8 +68,9 @@ actor TerrainCoordinator {
         complete.formIntersection(retained); missing.formIntersection(retained); failed.formIntersection(retained)
         let resident = await renderer.retain(retained,revision: request)
         guard request == revision, !stopped else { return }
-        complete = resident
+        complete.formUnion(resident)
         pump()
+        await report(force: true)
     }
 
     func stop() { stopped = true }

@@ -5,10 +5,14 @@ struct AnvilReader: Sendable {
     var regions: URL { world.appendingPathComponent("region") }
 
     func location() throws -> WorldLocation {
+        var directory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: regions.path,isDirectory: &directory), directory.boolValue else {
+            throw WorldError.invalid("Choose a Java world with an overworld region folder")
+        }
         let file = world.appendingPathComponent("level.dat")
         var reader = NBTReader(try Inflater.decode(Data(contentsOf: file)))
         let root = try reader.read()
-        guard let data = root["Data"] else { throw WorldError.invalid("level.dat has no Data compound") }
+        guard let data = root["Data"], case .compound = data else { throw WorldError.invalid("level.dat has no Data compound") }
         let player = data["Player"]
         let position = player?["Pos"]?.items.compactMap(\.number) ?? []
         let rotation = player?["Rotation"]?.items.compactMap(\.number) ?? []
@@ -63,35 +67,55 @@ struct AnvilReader: Sendable {
     }
 
     static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32) throws -> ChunkColumn {
-        guard let version = root["DataVersion"]?.number, version >= 1451, version <= Double(Int32.max), version.rounded() == version else { throw WorldError.invalid("This viewer requires Java 1.13 or later") }
+        guard case .int(let version)? = root["DataVersion"], version >= 1451 else { throw WorldError.invalid("This viewer requires Java 1.13 or later") }
         let body = root["Level"] ?? root
-        if let status = body["Status"]?.text, status != "full", status != "minecraft:full" {
-            throw WorldError.invalid("Chunk is not fully generated: \(status)")
+        guard case .compound = body else { throw WorldError.invalid("Chunk must be a compound") }
+        if let status = body["Status"] {
+            guard let value = status.text, value == "full" || value == "minecraft:full" else { throw WorldError.invalid("Chunk is not fully generated") }
         }
-        guard body["xPos"]?.number == Double(address.x), body["zPos"]?.number == Double(address.z) else { throw WorldError.invalid("Chunk address does not match its region entry") }
-        var pages: [Int: SectionPage] = [:]
-        for section in (body["sections"] ?? body["Sections"])?.items ?? [] {
-            guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Section has no Y coordinate") }
+        guard case .int(let x)? = body["xPos"], case .int(let z)? = body["zPos"],
+              Int(x) == address.x, Int(z) == address.z else { throw WorldError.invalid("Chunk address does not match its region entry") }
+        guard let sections = body["sections"] ?? body["Sections"] else { throw WorldError.invalid("Chunk has no section list") }
+        var pages: [Int: SectionPage] = [:], seen = Set<Int>()
+        for section in try sections.compounds("sections") {
+            guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Invalid section Y coordinate") }
             let y = Int(yValue)
-            guard (-128..<128).contains(y), pages[y] == nil else { throw WorldError.invalid("Invalid or duplicate section Y") }
-            let states = section["block_states"] ?? section
-            guard let entries = states["palette"] ?? states["Palette"] else { continue }
-            let palette = try entries.items.map { entry -> BlockState in
-                guard let name = entry["Name"]?.text else { throw WorldError.invalid("Block state has no name") }
-                let properties = try (entry["Properties"]?.fields ?? [:]).mapValues { field -> String in
-                    guard let text = field.text else { throw WorldError.invalid("Invalid block property") }; return text
+            guard seen.insert(y).inserted else { throw WorldError.invalid("Duplicate section Y") }
+            let modern = section["block_states"]
+            let states = modern ?? section
+            guard case .compound = states else { throw WorldError.invalid("Block states must be a compound") }
+            let payload = states["data"] ?? states["BlockStates"]
+            guard let entries = states["palette"] ?? states["Palette"] else {
+                guard modern == nil, payload == nil else { throw WorldError.invalid("Block states have no palette") }
+                continue
+            }
+            let palette = try entries.compounds("block palette").map { entry -> BlockState in
+                guard let name = entry["Name"]?.text, !name.isEmpty else { throw WorldError.invalid("Block state has no name") }
+                var properties: [String: String] = [:]
+                if let value = entry["Properties"] {
+                    guard case .compound(let fields) = value else { throw WorldError.invalid("Block properties must be a compound") }
+                    properties = try fields.mapValues { field in
+                        guard let text = field.text else { throw WorldError.invalid("Invalid block property") }
+                        return text
+                    }
                 }
                 return BlockState(name: name, properties: properties)
             }
             guard !palette.isEmpty, palette.count <= 4096 else { throw WorldError.invalid("Invalid block palette size") }
+            let words: [UInt64]?
+            if let payload {
+                guard case .longs(let values) = payload else { throw WorldError.invalid("Packed block states must be a long array") }
+                words = values
+            } else { words = nil }
             let bits = max(4, Int.bitWidth - (palette.count - 1).leadingZeroBitCount)
-            let indices = try unpack((states["data"] ?? states["BlockStates"])?.words, bits: bits, paletteCount: palette.count, dense: version < 2529)
-            pages[y] = SectionPage(y: y, palette: palette, indices: indices)
+            let indices = try unpack(words,bits: bits,paletteCount: palette.count,dense: version < 2529)
+            pages[y] = SectionPage(y: y,palette: palette,indices: indices)
         }
-        return ChunkColumn(address: address, dataVersion: Int(version), sections: pages, sourceBytes: sourceBytes, fingerprint: fingerprint)
+        return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint)
     }
 
     static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {
+        guard (4...12).contains(bits), (1...4096).contains(paletteCount), paletteCount <= 1 << bits else { throw WorldError.invalid("Invalid packed block layout") }
         guard let words else {
             guard paletteCount == 1 else { throw WorldError.invalid("Missing packed block states") }
             return [UInt16](repeating: 0, count: 4096)

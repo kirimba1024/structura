@@ -8,6 +8,11 @@ indirect enum NBT: Sendable {
         guard case .compound(let fields) = self else { return nil }
         return fields[name]
     }
+    func compounds(_ name: String) throws -> [NBT] {
+        guard case .list(let type, let values) = self,
+              type == 10 || (type == 0 && values.isEmpty) else { throw WorldError.invalid("Invalid compound list: \(name)") }
+        return values
+    }
     var text: String? { if case .string(let value) = self { return value }; return nil }
     var items: [NBT] { if case .list(_, let value) = self { return value }; return [] }
     var fields: [String: NBT] { if case .compound(let value) = self { return value }; return [:] }
