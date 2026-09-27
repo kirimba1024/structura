@@ -2,8 +2,10 @@
 
 27.09.2026. Короткий вход — [контракт потока](flow-contract.txt); здесь причины выбора
 геометрии и альтернатив. Подробные формулы и прежние сравнения — в [overview.txt](overview.txt).
-Это проектное решение, **не отчёт о внедрении**. Единственная очередь исполнения —
-[roadmap](../libs/structura-edit/docs/structura-edit-roadmap.md).
+Это проектное решение, **не отчёт о внедрении**. Платформа — единое Swift + Metal
+приложение; очередь — [M0–M5](../swiftmetal/PLAN.md), общие цели и прежние результаты —
+[roadmap](../libs/structura-edit/docs/structura-edit-roadmap.md). Старые номера P0–P5
+сопоставлены с M0–M5 в плане переноса; не создают параллельную очередь.
 Метки: **факт** — исходник/публикация; **замер** — наш конкретный опыт;
 **решение** — выбранное направление; **кандидат** — ещё требует проверки.
 Поиск: `rg -n '^## ' theory/voxel-engine-design.md`.
@@ -234,8 +236,8 @@ Workers возвращают данные; единственный владел
 | Raster mesh / ray casting по bricks-SVO / гибрид | Лучи убирают часть mesh/upload, но добавляют обход, фильтрацию, прозрачность и сложные модели. | Raster — текущая основа; ray-путь не обоснован одним медленным Build. [GigaVoxels](https://www.icare3d.org/research-cat/publications/gigavoxels-ray-guided-streaming-for-efficient-and-detailed-voxel-rendering.html) |
 | Общий атлас / texture array / отдельная текстура меша | Общие материалы уменьшают дубли и смены состояния; mip/UV требуют корректной упаковки. | Общие immutable-материалы, раздельные проходы; не атлас заново на каждое сочетание видимых секций. |
 | Quad records / indexed triangles / vertex pulling / meshlets | Компактные quads экономят память/трафик; нужен поддерживаемый shader path. Meshlets не исправляют очередь подготовки. | Формат пакета отделить от GPU; сначала компактные quads сравнить с обычными пакетами. |
-| Python+NumPy / native kernels / process pool / compute meshing | Разная цена dispatch, GIL, копий и распределения памяти. | Выбрано Python/Qt для UI/координации и одно Rust/PyO3-ядро с освобождением GIL и bounded pool для тяжёлых проходов. Граница — buffers/пачки, без per-block Python и второго compiler. Это план, не внедрённая зависимость. |
-| VTK / свой OpenGL / QRhi / wgpu / отдельный игровой движок | Цена интеграции и доступные GPU-приёмы различаются; смена API не ускоряет саму декомпрессию или очередь. | Рано проверить готовые packets через VTK; при провале после одного прохода batching — один wgpu-адаптер, QRhi резерв для Qt-интеграции. Не переписывать UI/документ на Swift. Порядок/критерии — roadmap. [QRhi](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QRhiWidget.html), [wgpu](https://wgpu-py.readthedocs.io/en/stable/backends.html) |
+| Python+NumPy / native kernels / process pool / compute meshing | Разная цена dispatch, GIL, копий и распределения памяти. | Выбран полный Swift: числовые kernels над buffers, один ограниченный CPU-пул, явное владение и изоляция UI/документа. Rust/PyO3 отменён; алгоритмические гарантии сохраняются. Реализация — M0–M2. |
+| VTK / свой OpenGL / QRhi / wgpu / отдельный игровой движок | Цена интеграции и доступные GPU-приёмы различаются; смена API не ускоряет саму декомпрессию или очередь. | Выбран прямой Metal и нативный SwiftUI/AppKit; альтернативы остаются справкой. Перенос UI/документа включён в M0–M5. Метрики готовых packets и полного пути проверяются отдельно. [QRhi](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QRhiWidget.html), [wgpu](https://wgpu-py.readthedocs.io/en/stable/backends.html) |
 
 Эти строки не взаимоисключающие: pages + voxel mips + greedy + raster + distance bands + workers
 образуют одну систему. «Octree против LOD», «clipmap против SSE», «Rust против Metal»
@@ -316,7 +318,8 @@ Workers возвращают данные; единственный владел
 Сначала один компактный путь и его контракты, затем параллелизм; не новый полный движок
 в стороне и не множество взаимоисключающих прототипов в продукте.
 
-Порядок, численные цели и статусы — только в [roadmap](../libs/structura-edit/docs/structura-edit-roadmap.md).
+Порядок/статусы — [M0–M5](../swiftmetal/PLAN.md), численные цели —
+[общий план](../libs/structura-edit/docs/structura-edit-roadmap.md).
 Архитектура пока обоснованное направление, не доказанно быстрое решение.
 До закрепления нового формата — малые проверки стыка и замены при тесной памяти;
 они не ждут окончания переноса всех подсистем. Повторный проход [аудита, REFINEMENTS](algorithmic-audit-2026-09-27.txt)

@@ -3,6 +3,11 @@
 Structura provides Minecraft structure I/O, geometric analysis, rendering and optional editing.
 Its publishing pipeline keeps each author's original structure unchanged.
 
+The editor is moving entirely to one Apple-native Swift + Metal application in
+[`swiftmetal/`](swiftmetal/PLAN.md). The migration plan is ready; implementation starts
+with M0. The Python components below remain as compatibility references until the
+native application passes acceptance, then leave the active workspace.
+
 ## Publishing pipeline contract
 
 - One input structure produces one output structure.
@@ -67,7 +72,8 @@ For an existing checkout, run `git submodule update --init --recursive` after pu
 the workspace to select its pinned library commits.
 
 Commit and push a changed library first, then commit its new submodule revision
-in this workspace. Editor setup and its current roadmap live in the editor repository.
+in this workspace. Legacy editor setup and shared acceptance targets live in the editor repository;
+the active implementation queue is the Swift + Metal migration plan above.
 
 Project-wide coding rules are defined in [AGENTS.md](AGENTS.md).
 Quick launch, debugging and verification commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
