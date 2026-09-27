@@ -1,0 +1,35 @@
+import Foundation
+import simd
+
+struct FlightCamera {
+    var position = SIMD3<Double>(0,100,0)
+    var yaw = 135.0
+    var pitch = 20.0
+    var speed = 64.0
+    var keys = Set<UInt16>()
+    var looking = false
+    var inputAt: Double?
+    var forward: SIMD3<Float> {
+        let y = yaw * .pi/180, p = pitch * .pi/180
+        return SIMD3(Float(-sin(y)*cos(p)),Float(-sin(p)),Float(cos(y)*cos(p)))
+    }
+
+    mutating func turn(dx: Double, dy: Double, time: Double) {
+        yaw += dx*0.16; pitch = min(89,max(-89,pitch+dy*0.16)); inputAt = time
+    }
+
+    mutating func advance(seconds: Double, time: Double, fast: Bool) -> Bool {
+        guard seconds > 0, !keys.isEmpty else { return false }
+        let f = SIMD3<Double>(forward), right = simd_normalize(simd_cross(f,SIMD3(0,1,0)))
+        var movement = SIMD3<Double>.zero
+        if keys.contains(13) || keys.contains(126) { movement += f }
+        if keys.contains(1) || keys.contains(125) { movement -= f }
+        if keys.contains(0) || keys.contains(123) { movement -= right }
+        if keys.contains(2) || keys.contains(124) { movement += right }
+        if keys.contains(14) || keys.contains(49) { movement.y += 1 }
+        if keys.contains(12) { movement.y -= 1 }
+        guard simd_length_squared(movement) > 0 else { return false }
+        position += simd_normalize(movement)*speed*(fast ? 4 : 1)*min(seconds,0.05)
+        inputAt = time; return true
+    }
+}

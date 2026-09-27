@@ -1,0 +1,58 @@
+import Foundation
+
+struct ZipArchive: Sendable {
+    struct Entry: Sendable {
+        let offset: Int
+        let compressed: Int
+        let expanded: Int
+        let method: UInt16
+        let checksum: UInt32
+    }
+    let data: Data
+    let entries: [String: Entry]
+
+    init(url: URL) throws {
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        self.data = data
+        guard data.count >= 22, data.count < 1 << 30 else { throw WorldError.invalid("Invalid resource archive size") }
+        func u16(_ at: Int) -> UInt16 { UInt16(data[at]) | UInt16(data[at+1]) << 8 }
+        func u32(_ at: Int) -> UInt32 { UInt32(u16(at)) | UInt32(u16(at+2)) << 16 }
+        guard let end = stride(from: data.count-22, through: max(0,data.count-65557), by: -1).first(where: {
+            u32($0) == 0x06054b50 && $0 + 22 + Int(u16($0+20)) == data.count
+        }) else { throw WorldError.invalid("Resource ZIP directory is missing") }
+        guard u16(end+4) == 0, u16(end+6) == 0, u16(end+8) == u16(end+10) else { throw WorldError.invalid("Multi-volume ZIP is unsupported") }
+        guard u16(end+10) != 0xffff, u32(end+12) != 0xffffffff, u32(end+16) != 0xffffffff else { throw WorldError.invalid("ZIP64 is unsupported") }
+        let directoryEnd = Int(u32(end+16)) + Int(u32(end+12))
+        var offset = Int(u32(end+16)), result: [String: Entry] = [:]
+        guard directoryEnd <= end else { throw WorldError.invalid("Invalid ZIP directory bounds") }
+        for _ in 0..<Int(u16(end+10)) {
+            guard offset + 46 <= directoryEnd, u32(offset) == 0x02014b50 else { throw WorldError.invalid("Invalid ZIP entry") }
+            guard u32(offset+20) != 0xffffffff, u32(offset+24) != 0xffffffff, u32(offset+42) != 0xffffffff else { throw WorldError.invalid("ZIP64 is unsupported") }
+            let nameCount = Int(u16(offset+28)), extra = Int(u16(offset+30)), comment = Int(u16(offset+32))
+            let next = offset + 46 + nameCount + extra + comment
+            guard next <= directoryEnd, u16(offset+8) & 1 == 0 else { throw WorldError.invalid("Encrypted or truncated ZIP entry") }
+            guard let name = String(data: data[(offset+46)..<(offset+46+nameCount)], encoding: .utf8) else { throw WorldError.invalid("Invalid resource path") }
+            result[name] = Entry(offset: Int(u32(offset+42)), compressed: Int(u32(offset+20)), expanded: Int(u32(offset+24)), method: u16(offset+10), checksum: u32(offset+16))
+            offset = next
+        }
+        entries = result
+    }
+
+    func read(_ name: String) throws -> Data? {
+        guard let entry = entries[name] else { return nil }
+        let o = entry.offset
+        guard o >= 0, o + 30 <= data.count, data[o..<o+4].elementsEqual([0x50,0x4b,3,4]) else { throw WorldError.invalid("Invalid local ZIP header") }
+        func u16(_ at: Int) -> Int { Int(data[at]) | Int(data[at+1]) << 8 }
+        let start = o + 30 + u16(o+26) + u16(o+28)
+        guard entry.expanded <= 64 << 20, entry.compressed <= data.count - start, start <= data.count else { throw WorldError.invalid("Invalid ZIP resource size") }
+        let compressed = Data(data[start..<(start+entry.compressed)])
+        let result: Data
+        switch entry.method {
+        case 0: result = compressed
+        case 8: result = try Inflater.decode(compressed, windowBits: -15)
+        default: throw WorldError.invalid("Unsupported ZIP compression: \(entry.method)")
+        }
+        guard result.count == entry.expanded, Inflater.checksum(result) == entry.checksum else { throw WorldError.invalid("Resource ZIP checksum mismatch") }
+        return result
+    }
+}

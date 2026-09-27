@@ -4,8 +4,8 @@ Structura provides Minecraft structure I/O, geometric analysis, rendering and op
 Its publishing pipeline keeps each author's original structure unchanged.
 
 The editor is moving entirely to one Apple-native Swift + Metal application in
-[`swiftmetal/`](swiftmetal/PLAN.md). The migration plan is ready; implementation starts
-with M0. The Python components below remain as compatibility references until the
+[`swiftmetal/`](swiftmetal/README.md). M0 opens real Java worlds in a native Metal
+viewport; M1 is next in the [migration plan](swiftmetal/PLAN.md). The Python components below remain as compatibility references until the
 native application passes acceptance, then leave the active workspace.
 
 ## Publishing pipeline contract

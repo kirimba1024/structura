@@ -1,0 +1,57 @@
+import Foundation
+
+struct ColumnAddress: Hashable, Codable, Sendable, Comparable {
+    let x: Int
+    let z: Int
+
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        lhs.x == rhs.x ? lhs.z < rhs.z : lhs.x < rhs.x
+    }
+
+    func offset(_ x: Int, _ z: Int) -> Self { Self(x: self.x + x, z: self.z + z) }
+    var neighbors: [Self] { [offset(-1, 0), offset(1, 0), offset(0, -1), offset(0, 1)] }
+}
+
+func floorDiv(_ value: Int, _ divisor: Int) -> Int {
+    let quotient = value / divisor
+    return value % divisor < 0 ? quotient - 1 : quotient
+}
+
+struct BlockState: Hashable, Sendable {
+    let name: String
+    let properties: [String: String]
+    var isAir: Bool { ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"].contains(name) }
+}
+
+struct SectionPage: Sendable {
+    let y: Int
+    let palette: [BlockState]
+    let indices: [UInt16]
+
+    func state(_ x: Int, _ y: Int, _ z: Int) -> BlockState {
+        palette[Int(indices[x + z * 16 + y * 256])]
+    }
+}
+
+struct ChunkColumn: Sendable {
+    let address: ColumnAddress
+    let dataVersion: Int
+    let sections: [Int: SectionPage]
+    let sourceBytes: Int
+    let fingerprint: UInt32
+    var byteCount: Int { sections.values.reduce(sourceBytes) { $0 + $1.indices.count * 2 + $1.palette.count * 128 } }
+}
+
+struct WorldLocation: Sendable {
+    let position: SIMD3<Double>
+    let yaw: Double
+    let pitch: Double
+    let name: String
+}
+
+enum WorldError: Error, LocalizedError, Sendable {
+    case invalid(String)
+    var errorDescription: String? {
+        switch self { case .invalid(let message): message }
+    }
+}

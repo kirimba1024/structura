@@ -1,0 +1,119 @@
+import Foundation
+
+struct AnvilReader: Sendable {
+    let world: URL
+    var regions: URL { world.appendingPathComponent("region") }
+
+    func location() throws -> WorldLocation {
+        let file = world.appendingPathComponent("level.dat")
+        var reader = NBTReader(try Inflater.decode(Data(contentsOf: file)))
+        let root = try reader.read()
+        guard let data = root["Data"] else { throw WorldError.invalid("level.dat has no Data compound") }
+        let player = data["Player"]
+        let position = player?["Pos"]?.items.compactMap(\.number) ?? []
+        let rotation = player?["Rotation"]?.items.compactMap(\.number) ?? []
+        let spawn = SIMD3<Double>(data["SpawnX"]?.number ?? 0, data["SpawnY"]?.number ?? 96, data["SpawnZ"]?.number ?? 0)
+        let overworld = player?["Dimension"]?.text == "minecraft:overworld" || player?["Dimension"]?.number == 0
+        let point = overworld && position.count == 3 ? SIMD3<Double>(position[0], position[1] + 1.62, position[2]) : spawn + SIMD3(0, 8, 0)
+        guard point.x.isFinite, point.y.isFinite, point.z.isFinite, abs(point.x) < 30_000_001, abs(point.z) < 30_000_001, abs(point.y) < 2048, rotation.allSatisfy(\.isFinite) else {
+            throw WorldError.invalid("Invalid player or spawn coordinates")
+        }
+        return WorldLocation(position: point, yaw: rotation.first ?? 135, pitch: rotation.count == 2 ? min(89,max(-89,rotation[1])) : 20, name: data["LevelName"]?.text ?? world.lastPathComponent)
+    }
+
+    func read(_ address: ColumnAddress) throws -> ChunkColumn? {
+        let rx = floorDiv(address.x, 32), rz = floorDiv(address.z, 32)
+        let path = regions.appendingPathComponent("r.\(rx).\(rz).mca")
+        guard FileManager.default.fileExists(atPath: path.path) else { return nil }
+        let file = try FileHandle(forReadingFrom: path)
+        defer { try? file.close() }
+        let fileSize = try file.seekToEnd()
+        guard fileSize >= 8192 else { throw WorldError.invalid("Truncated region: \(path.lastPathComponent)") }
+        let index = (address.x - rx * 32) + 32 * (address.z - rz * 32)
+        try file.seek(toOffset: UInt64(index * 4))
+        let stamp = try exact(file, 4)
+        var header = BinaryInput(stamp)
+        let location = try header.u32()
+        if location == 0 { return nil }
+        let sector = Int(location >> 8), count = Int(location & 255)
+        guard sector >= 2, count > 0, UInt64((sector + count) * 4096) <= fileSize else { throw WorldError.invalid("Invalid region sector") }
+        try file.seek(toOffset: UInt64(sector * 4096))
+        var length = BinaryInput(try exact(file, 5))
+        let size = Int(try length.u32()), encoding = try length.u8()
+        guard size >= 1, size <= count * 4096 - 4 else { throw WorldError.invalid("Invalid chunk length") }
+        let compressed: Data
+        if encoding & 128 != 0 {
+            guard size == 1 else { throw WorldError.invalid("Invalid external chunk reference") }
+            let external = try FileHandle(forReadingFrom: regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"))
+            defer { try? external.close() }
+            compressed = try external.read(upToCount: (64 << 20) + 1) ?? Data()
+            guard compressed.count <= 64 << 20 else { throw WorldError.invalid("External chunk exceeds read limit") }
+        } else { compressed = try exact(file, size - 1) }
+        try file.seek(toOffset: UInt64(index * 4))
+        guard try exact(file, 4) == stamp else { throw WorldError.invalid("World changed while reading; reopen this world") }
+        let data: Data
+        switch encoding & 127 {
+        case 1: data = try Inflater.decode(compressed, windowBits: 31)
+        case 2: data = try Inflater.decode(compressed, windowBits: 15)
+        case 3: data = compressed
+        default: throw WorldError.invalid("Chunk compression \(encoding & 127) is not supported yet")
+        }
+        var nbt = NBTReader(data)
+        return try Self.column(nbt.read(), address: address, sourceBytes: compressed.count, fingerprint: Inflater.checksum(data))
+    }
+
+    static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32) throws -> ChunkColumn {
+        guard let version = root["DataVersion"]?.number, version >= 1451, version <= Double(Int32.max), version.rounded() == version else { throw WorldError.invalid("This viewer requires Java 1.13 or later") }
+        let body = root["Level"] ?? root
+        if let status = body["Status"]?.text, status != "full", status != "minecraft:full" {
+            throw WorldError.invalid("Chunk is not fully generated: \(status)")
+        }
+        guard body["xPos"]?.number == Double(address.x), body["zPos"]?.number == Double(address.z) else { throw WorldError.invalid("Chunk address does not match its region entry") }
+        var pages: [Int: SectionPage] = [:]
+        for section in (body["sections"] ?? body["Sections"])?.items ?? [] {
+            guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Section has no Y coordinate") }
+            let y = Int(yValue)
+            guard (-128..<128).contains(y), pages[y] == nil else { throw WorldError.invalid("Invalid or duplicate section Y") }
+            let states = section["block_states"] ?? section
+            guard let entries = states["palette"] ?? states["Palette"] else { continue }
+            let palette = try entries.items.map { entry -> BlockState in
+                guard let name = entry["Name"]?.text else { throw WorldError.invalid("Block state has no name") }
+                let properties = try (entry["Properties"]?.fields ?? [:]).mapValues { field -> String in
+                    guard let text = field.text else { throw WorldError.invalid("Invalid block property") }; return text
+                }
+                return BlockState(name: name, properties: properties)
+            }
+            guard !palette.isEmpty, palette.count <= 4096 else { throw WorldError.invalid("Invalid block palette size") }
+            let bits = max(4, Int.bitWidth - (palette.count - 1).leadingZeroBitCount)
+            let indices = try unpack((states["data"] ?? states["BlockStates"])?.words, bits: bits, paletteCount: palette.count, dense: version < 2529)
+            pages[y] = SectionPage(y: y, palette: palette, indices: indices)
+        }
+        return ChunkColumn(address: address, dataVersion: Int(version), sections: pages, sourceBytes: sourceBytes, fingerprint: fingerprint)
+    }
+
+    static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {
+        guard let words else {
+            guard paletteCount == 1 else { throw WorldError.invalid("Missing packed block states") }
+            return [UInt16](repeating: 0, count: 4096)
+        }
+        let perWord = 64 / bits, mask = (UInt64(1) << bits) - 1
+        let expected = dense ? (4096 * bits + 63) / 64 : (4096 + perWord - 1) / perWord
+        guard words.count == expected else { throw WorldError.invalid("Incorrect packed block array length") }
+        var result = [UInt16](repeating: 0, count: 4096)
+        for i in result.indices {
+            let word = dense ? i * bits / 64 : i / perWord
+            let shift = dense ? i * bits % 64 : i % perWord * bits
+            var value = words[word] >> shift
+            if dense && shift + bits > 64 { value |= words[word + 1] << (64 - shift) }
+            value &= mask
+            guard value < paletteCount else { throw WorldError.invalid("Block palette index out of range") }
+            result[i] = UInt16(value)
+        }
+        return result
+    }
+
+    private func exact(_ file: FileHandle, _ count: Int) throws -> Data {
+        let data = try file.read(upToCount: count) ?? Data()
+        guard data.count == count else { throw WorldError.invalid("Truncated chunk payload") }; return data
+    }
+}

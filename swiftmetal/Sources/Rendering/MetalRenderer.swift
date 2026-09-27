@@ -1,0 +1,201 @@
+import Foundation
+import Metal
+import QuartzCore
+import simd
+
+struct DrawableFrame: @unchecked Sendable {
+    let drawable: any CAMetalDrawable
+    let camera: CameraSnapshot
+}
+
+private struct CameraFrame {
+    var right: SIMD4<Float>
+    var up: SIMD4<Float>
+    var forward: SIMD4<Float>
+    var projection: SIMD4<Float>
+}
+
+actor MetalRenderer {
+    private struct Geometry {
+        let opaque: (buffer: any MTLBuffer, count: Int)?
+        let translucent: (buffer: any MTLBuffer, count: Int)?
+        let bytes: Int
+        let minimumY: Int
+        let maximumY: Int
+    }
+    nonisolated let device: any MTLDevice
+    private let queue: any MTLCommandQueue
+    private let opaquePipeline: any MTLRenderPipelineState
+    private let waterPipeline: any MTLRenderPipelineState
+    private let depthWrite: any MTLDepthStencilState
+    private let depthRead: any MTLDepthStencilState
+    private let uniforms: [any MTLBuffer]
+    private let texture: any MTLTexture
+    private var depth: (any MTLTexture)?
+    private var geometry: [ColumnAddress: Geometry] = [:]
+    private var demandRevision: UInt64 = 0
+    private var retained = Set<ColumnAddress>()
+    private var freeSlots = [0,1,2]
+    private var metrics: FrameMetrics
+    private var viewportPixels = [Int]()
+    private var captureURL: URL?
+    private var captureInFlight = false
+    private var captureError: String?
+    private let captureWriter = WorkPool(name: "Frame capture",count: 1)
+    private(set) var bytes = 0
+    private let byteLimit = 768 << 20
+
+    init(device: any MTLDevice, materials: MaterialLibrary, openedAt: Double) throws {
+        self.device = device
+        guard let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else { throw WorldError.invalid("Metal library is unavailable") }
+        self.queue = queue
+        func pipeline(blend: Bool) throws -> any MTLRenderPipelineState {
+            let descriptor = MTLRenderPipelineDescriptor()
+            descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
+            descriptor.fragmentFunction = library.makeFunction(name: "terrainFragment")
+            descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
+            descriptor.depthAttachmentPixelFormat = .depth32Float
+            if blend {
+                descriptor.colorAttachments[0].isBlendingEnabled = true
+                descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+                descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+                descriptor.colorAttachments[0].sourceAlphaBlendFactor = .one
+                descriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+            }
+            return try device.makeRenderPipelineState(descriptor: descriptor)
+        }
+        opaquePipeline = try pipeline(blend: false); waterPipeline = try pipeline(blend: true)
+        let descriptor = MTLDepthStencilDescriptor(); descriptor.depthCompareFunction = .greaterEqual
+        descriptor.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: descriptor)!
+        descriptor.isDepthWriteEnabled = false; depthRead = device.makeDepthStencilState(descriptor: descriptor)!
+        uniforms = try (0..<3).map { _ in
+            guard let buffer = device.makeBuffer(length: MemoryLayout<CameraFrame>.stride, options: .storageModeShared) else { throw WorldError.invalid("Metal uniform allocation failed") }; return buffer
+        }
+        let td = MTLTextureDescriptor()
+        td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm_srgb
+        td.width = 16; td.height = 16; td.arrayLength = materials.textures.count
+        td.storageMode = .shared; td.usage = .shaderRead
+        guard let texture = device.makeTexture(descriptor: td) else { throw WorldError.invalid("Metal texture allocation failed") }
+        for (layer,tile) in materials.textures.enumerated() {
+            tile.rgba.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,16,16),mipmapLevel: 0,slice: layer,withBytes: $0.baseAddress!,bytesPerRow: 64,bytesPerImage: 1024) }
+        }
+        self.texture = texture; metrics = FrameMetrics(openedAt: openedAt)
+    }
+
+    func install(_ packet: TerrainPacket) throws -> UInt64? {
+        guard retained.contains(packet.address) else { return nil }
+        let old = geometry[packet.address]?.bytes ?? 0
+        guard bytes-old+packet.byteCount <= byteLimit else { throw WorldError.invalid("Terrain GPU budget reached; reduce the detailed radius") }
+        func buffer(_ quads: [TerrainQuad]) throws -> (any MTLBuffer,Int)? {
+            if quads.isEmpty { return nil }
+            guard let buffer = quads.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
+            return (buffer,quads.count)
+        }
+        let replacement = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
+        geometry[packet.address] = replacement; bytes += packet.byteCount-old
+        return demandRevision
+    }
+
+    func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {
+        guard revision >= demandRevision else { return Set(geometry.keys) }
+        demandRevision = revision; retained = addresses
+        for address in Array(geometry.keys) where !addresses.contains(address) {
+            bytes -= geometry.removeValue(forKey: address)!.bytes
+        }
+        return Set(geometry.keys)
+    }
+
+    func capture(to path: URL) { captureURL = path }
+
+    func draw(_ submission: DrawableFrame) {
+        let drawable = submission.drawable, camera = submission.camera
+        guard let slot = freeSlots.popLast() else { return }
+        let start = CACurrentMediaTime()
+        let width = drawable.texture.width, height = drawable.texture.height
+        viewportPixels = [width,height]
+        if depth?.width != width || depth?.height != height {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,width: width,height: height,mipmapped: false)
+            descriptor.storageMode = .private; descriptor.usage = .renderTarget
+            depth = device.makeTexture(descriptor: descriptor)
+        }
+        guard let depth, let command = queue.makeCommandBuffer() else { freeSlots.append(slot); return }
+        let right = simd_normalize(simd_cross(camera.forward,SIMD3<Float>(0,1,0))), up = simd_cross(right,camera.forward)
+        let sy = 1/CameraSnapshot.tangent
+        var frame = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,0))
+        withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = drawable.texture
+        pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = MTLClearColorMake(0.57,0.77,0.86,1)
+        pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0
+        guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { freeSlots.append(slot); return }
+        encoder.setCullMode(.none)
+        encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
+        encoder.setFragmentTexture(texture,index: 0)
+        func distance(_ address: ColumnAddress) -> Double {
+            let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
+            return dx*dx+dz*dz
+        }
+        let ordered = geometry.keys.filter { address in
+            let part = geometry[address]!
+            return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY)
+        }.sorted { distance($0) < distance($1) }
+        for transparent in [false,true] {
+            encoder.setRenderPipelineState(transparent ? waterPipeline : opaquePipeline)
+            encoder.setDepthStencilState(transparent ? depthRead : depthWrite)
+            for address in transparent ? Array(ordered.reversed()) : ordered {
+                guard let part = transparent ? geometry[address]?.translucent : geometry[address]?.opaque else { continue }
+                var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
+                encoder.setVertexBytes(&origin,length: 16,index: 2)
+                encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: part.count)
+            }
+        }
+        encoder.endEncoding()
+        var capture: FrameCapture?
+        if let path = captureURL, !captureInFlight, !ordered.isEmpty {
+            let stride = ((width*4+255)/256)*256
+            if let buffer = device.makeBuffer(length: stride*height,options: .storageModeShared), let blit = command.makeBlitCommandEncoder() {
+                blit.copy(from: drawable.texture,sourceSlice: 0,sourceLevel: 0,sourceOrigin: MTLOrigin(),sourceSize: MTLSize(width: width,height: height,depth: 1),to: buffer,destinationOffset: 0,destinationBytesPerRow: stride,destinationBytesPerImage: stride*height)
+                blit.endEncoding()
+                capture = FrameCapture(buffer: buffer,width: width,height: height,stride: stride,path: path)
+                captureInFlight = true; captureURL = nil
+            }
+        }
+        let terrain = !ordered.isEmpty, inputAt = camera.inputAt, captured = capture
+        drawable.addPresentedHandler { [weak self] shown in
+            let time = shown.presentedTime
+            Task { await self?.presented(at: time,terrain: terrain,inputAt: inputAt) }
+        }
+        command.addCompletedHandler { [weak self] completed in
+            let gpu = completed.gpuEndTime-completed.gpuStartTime
+            let error = completed.error?.localizedDescription
+            Task { await self?.completed(slot: slot,gpu: gpu,capture: captured,error: error) }
+        }
+        command.present(drawable); command.commit()
+        if metrics.cpu.count < 20000 { metrics.cpu.append((CACurrentMediaTime()-start)*1000) }
+    }
+
+    private func presented(at time: Double, terrain: Bool, inputAt: Double?) { metrics.presented(at: time,terrain: terrain,inputAt: inputAt) }
+    private func completed(slot: Int, gpu: Double, capture: FrameCapture?, error: String?) async {
+        freeSlots.append(slot)
+        if gpu > 0, metrics.gpu.count < 20000 { metrics.gpu.append(gpu*1000) }
+        if let error { captureError = error }
+        if let capture {
+            do { try await captureWriter.run { try capture.save() } }
+            catch { captureError = error.localizedDescription }
+            captureInFlight = false
+        }
+    }
+
+    func report() -> Data {
+        var report = metrics.report()
+        report["gpu_geometry_bytes"] = bytes; report["resident_columns"] = geometry.count
+        report["physical_memory_bytes"] = ProcessInfo.processInfo.physicalMemory
+        report["recommended_gpu_working_set_bytes"] = device.recommendedMaxWorkingSetSize
+        report["viewport_pixels"] = viewportPixels
+        report["gpu_device"] = device.name; report["capture_or_gpu_error"] = captureError as Any? ?? NSNull()
+        return (try? JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])) ?? Data()
+    }
+}

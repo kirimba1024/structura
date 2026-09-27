@@ -1,0 +1,56 @@
+#include <metal_stdlib>
+using namespace metal;
+
+struct Quad { uint position; uint surface; uint tint; uint shape; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; };
+struct RasterVertex {
+    float4 position [[position]];
+    float2 uv;
+    float4 tint;
+    uint layer [[flat]];
+    uint kind [[flat]];
+};
+
+vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
+    const device Quad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
+    constant float4 &origin [[buffer(2)]]) {
+    constexpr uint triangle[6] = {0,1,2,0,2,3};
+    constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
+    Quad quad = quads[instance];
+    float2 uv = corners[triangle[vertexID]];
+    uint face = (quad.surface >> 16) & 7;
+    float3 point;
+    switch (face) {
+        case 0: point = float3(0,uv.y,uv.x); break;
+        case 1: point = float3(1,uv.y,1-uv.x); break;
+        case 2: point = float3(uv.x,0,uv.y); break;
+        case 3: point = float3(uv.x,1,1-uv.y); break;
+        case 4: point = float3(1-uv.x,uv.y,0); break;
+        case 5: point = float3(uv.x,uv.y,1); break;
+        case 6: point = float3(uv.x,uv.y,uv.x); break;
+        default: point = float3(1-uv.x,uv.y,uv.x); break;
+    }
+    if (quad.shape == 1) { point.y *= 0.875; }
+    float3 block = float3(quad.position & 255, int((quad.position >> 8) & 65535)-2048, quad.position >> 24);
+    float3 relative = block + point + origin.xyz;
+    RasterVertex out;
+    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
+                          dot(relative,camera.up.xyz)*camera.projection.y,
+                          camera.projection.z, dot(relative,camera.forward.xyz));
+    out.uv = float2(uv.x,1-uv.y);
+    out.layer = quad.surface & 65535;
+    out.kind = (quad.surface >> 19) & 3;
+    float shade = face == 3 ? 1.0 : face == 2 ? 0.55 : face < 2 ? 0.75 : face < 6 ? 0.86 : 1.0;
+    out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
+    out.tint.rgb *= shade;
+    return out;
+}
+
+fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<float> tiles [[texture(0)]]) {
+    constexpr sampler pixelSampler(coord::normalized, address::clamp_to_edge, filter::nearest);
+    float4 color = tiles.sample(pixelSampler,in.uv,in.layer);
+    if (color.a < 0.5 && in.kind != 2) { discard_fragment(); }
+    color.rgb *= in.tint.rgb;
+    color.a = in.kind == 2 ? min(color.a,0.62) : 1.0;
+    return color;
+}

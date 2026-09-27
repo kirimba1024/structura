@@ -1,0 +1,129 @@
+import AppKit
+import SwiftUI
+import Metal
+import QuartzCore
+
+@MainActor final class EditorSession: ObservableObject {
+    @Published var title = "Structura"
+    @Published var status = "Open a Java world to begin"
+    @Published var details = ""
+    @Published var coordinates = ""
+    @Published var progress = 0.0
+    @Published var lookMode = false
+    var camera = FlightCamera()
+    private(set) var renderer: MetalRenderer?
+    private(set) var coordinator: TerrainCoordinator?
+    let device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()
+    let options: LaunchOptions
+    private let setup = WorkPool(name: "World setup",count: 1)
+    private var generation = 0
+    private var starting = false
+    private var startCamera = FlightCamera()
+    private var openedAt = 0.0
+    private var captured = false
+    private var finishing = false
+    private var lastHUD = 0.0
+
+    init(options: LaunchOptions) { self.options = options }
+
+    func open(_ world: URL) {
+        generation += 1
+        let ticket = generation, previous = coordinator
+        renderer = nil; coordinator = nil; starting = true
+        status = "Reading world and textures…"; details = ""; progress = 0
+        openedAt = CACurrentMediaTime(); captured = false; finishing = false
+        camera.keys.removeAll(); camera.looking = false; lookMode = false
+        let assets = options.assetURL(), device = device, radius = options.radius, timestamp = openedAt
+        if options.smoke {
+            Task {
+                try? await Task.sleep(for: .seconds(options.duration))
+                guard ticket == generation, !finishing else { return }
+                finishing = true
+                await finishSmoke(error: nil)
+            }
+        }
+        Task { [self] in
+            await previous?.stop()
+            do {
+                guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
+                let (location,materials) = try await setup.run {
+                    (try AnvilReader(world: world).location(), try MaterialLibrary.load(from: assets))
+                }
+                guard ticket == generation else { return }
+                let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: timestamp) }
+                guard ticket == generation else { return }
+                camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
+                if options.smoke { camera.position.y += 48; camera.pitch = 40 }
+                startCamera = camera
+                title = location.name + " — Structura"
+                self.renderer = renderer; starting = false
+                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius) { [weak self] update in
+                    guard let self, self.generation == ticket else { return }
+                    self.show(update)
+                }
+                self.coordinator = coordinator
+                status = "Loading nearby terrain…"
+                await coordinator.update(position: camera.position)
+            } catch {
+                guard ticket == generation else { return }
+                starting = false; status = "Unable to open world"; details = error.localizedDescription
+                if options.smoke { await finishSmoke(error: error.localizedDescription) }
+            }
+        }
+    }
+
+    func chooseWorld() {
+        let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false
+        panel.message = "Choose a Java world folder containing level.dat and region."
+        panel.begin { [weak self] response in if response == .OK, let url = panel.url { self?.open(url) } }
+    }
+
+    func show(_ update: StreamingStatus) {
+        progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))
+        status = "\(update.loaded) / \(update.requested) columns · \(update.readCount) reads · \(update.reuseCount) reused"
+        details = update.errors.isEmpty ? "Read-only · Detailed radius \(options.radius) blocks · \(update.approximateTypes) block types use simplified models" : update.errors.joined(separator: "\n")
+    }
+
+    func tick(at time: Double, delta: Double, fast: Bool) {
+        if options.smoke && renderer != nil {
+            let elapsed = time-openedAt
+            camera.keys = elapsed > 4 && elapsed < 7 ? [2] : []
+            if elapsed > 8 && elapsed < 9 { camera.turn(dx: delta*160,dy: 0,time: time) }
+            if elapsed > options.duration*0.65 && !captured, let path = options.screenshot {
+                captured = true; Task { await renderer?.capture(to: path) }
+            }
+        }
+        let moved = camera.advance(seconds: delta,time: time,fast: fast)
+        if moved, let coordinator { let position = camera.position; Task { await coordinator.update(position: position) } }
+        if time-lastHUD > 0.2 {
+            lastHUD = time; coordinates = String(format: "X %.1f   Y %.1f   Z %.1f   ·   %.0f blocks/s",camera.position.x,camera.position.y,camera.position.z,camera.speed)
+        }
+    }
+
+    private func finishSmoke(error: String?) async {
+        await coordinator?.stop()
+        try? await Task.sleep(for: .milliseconds(250))
+        var report: [String: Any] = [:]
+        if let renderer {
+            let data = await renderer.report()
+            report = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+        }
+        if let coordinator {
+            let s = await coordinator.statistics()
+            report["streaming"] = ["loaded":s.loaded,"requested":s.requested,"missing":s.missing,"reads":s.readCount,"reuse":s.reuseCount,"mesh_task_wall_ms_sum":s.meshMilliseconds,"store_bytes":s.cpuBytes,"errors":s.errors,"simplified_block_types":s.approximateTypes]
+        }
+        report["scope"] = "M0 native read-only viewer; no LOD or full block-model parity"
+        report["route"] = "spawn +48Y; strafe 64 blocks/s at 4–7s; turn at 8–9s"
+        report["radius"] = options.radius; report["duration_seconds"] = options.duration
+        report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]
+        report["final_camera"] = [camera.position.x,camera.position.y,camera.position.z]
+        let noFrame = (report["terrain_frames"] as? Int ?? 0) == 0
+        report["fatal_error"] = error as Any? ?? (noFrame ? "No terrain frame was presented; keep the window visible and display awake" : nil) as Any? ?? NSNull()
+        do {
+            let data = try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])
+            if let path = options.output { try data.write(to: path,options: .atomic) }
+            else { FileHandle.standardOutput.write(data) }
+        } catch { FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)) }
+        NSApplication.shared.terminate(nil)
+    }
+}

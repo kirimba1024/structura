@@ -63,6 +63,7 @@ def check_links(paths):
 
 def check_docs():
     paths = [ROOT / name for name in ("README.md", "AGENTS.md", "DEVELOPMENT.md", "UI.md", "EXPERIENCE.md")]
+    paths += sorted((ROOT / "swiftmetal").glob("*.md"))
     paths += [EDIT / "README.md", EDIT / "packaging/README.md", EDIT / "docs/archive/README.md"]
     paths += sorted((EDIT / "docs").glob("*.md"))
     count = check_links(paths)

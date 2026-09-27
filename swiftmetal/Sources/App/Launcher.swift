@@ -1,0 +1,53 @@
+import AppKit
+import SwiftUI
+import CoreText
+
+@MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let session: EditorSession
+    private var window: NSWindow?
+    init(options: LaunchOptions) { session = EditorSession(options: options) }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
+        if let font = Bundle.main.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
+        window.title = "Structura · Swift + Metal"; window.minSize = NSSize(width: 680,height: 480)
+        window.contentView = NSHostingView(rootView: WorkspaceView(session: session)); window.delegate = self
+        window.center(); window.makeKeyAndOrderFront(nil); self.window = window
+        makeMenu(); NSApplication.shared.activate(ignoringOtherApps: true)
+        if let world = session.options.world { session.open(world) }
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func windowWillClose(_ notification: Notification) { Task { await session.coordinator?.stop() } }
+    @objc private func openWorld() { session.chooseWorld() }
+    private func makeMenu() {
+        let menu = NSMenu(), app = NSMenuItem(), file = NSMenuItem()
+        let appMenu = NSMenu(); appMenu.addItem(withTitle: "Quit Structura",action: #selector(NSApplication.terminate(_:)),keyEquivalent: "q")
+        app.submenu = appMenu; menu.addItem(app)
+        let fileMenu = NSMenu(title: "File")
+        let open = NSMenuItem(title: "Open world…",action: #selector(openWorld),keyEquivalent: "o"); open.target = self
+        fileMenu.addItem(open); file.submenu = fileMenu; menu.addItem(file)
+        NSApplication.shared.mainMenu = menu
+    }
+}
+
+@main enum Launcher {
+    @MainActor static func main() {
+        do {
+            let options = try LaunchOptions(ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil ? Array(CommandLine.arguments.dropFirst()) : [])
+            if options.benchmark {
+                Task {
+                    do { try await TerrainBenchmark.run(options); exit(0) }
+                    catch { FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1) }
+                }
+                dispatchMain()
+            }
+            let app = NSApplication.shared
+            app.setActivationPolicy(.regular)
+            let delegate = ApplicationDelegate(options: options); app.delegate = delegate
+            withExtendedLifetime(delegate) { app.run() }
+        } catch {
+            FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1)
+        }
+    }
+}

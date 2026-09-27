@@ -12,3 +12,6 @@ build/
 renders/
 old-chat.txt
 /assets/
+
+xcuserdata/
+*.xcuserstate
