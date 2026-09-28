@@ -48,7 +48,7 @@ enum QuadMerge {
     }
 
     static func merge(_ input: [TerrainQuad]) -> [TerrainQuad] {
-        var groups: [Plane: [Int: TerrainQuad]] = [:], output: [TerrainQuad] = []
+        var groups: [Plane: SIMD16<UInt16>] = [:], output: [TerrainQuad] = []
         for q in input {
             let face = Int((q.surface >> 16) & 7)
             guard face < 6, q.shape == 0 || (q.shape == 1 && (face == 2 || face == 3)) else { output.append(q); continue }
@@ -57,19 +57,26 @@ enum QuadMerge {
             let u = face < 2 ? z : x, v = face < 2 || face > 3 ? ly : z
             let normal = face < 2 ? x : face < 4 ? y : z
             let key = Plane(surface: q.surface,tint: q.tint,shape: q.shape,normal: normal,section: sy)
-            groups[key,default: [:]][u+v*16] = q
+            groups[key,default: .zero][v] |= UInt16(1) << u
         }
-        for (_,plane) in groups {
-            var grid = plane
-            for index in plane.keys.sorted() {
-                let u = index & 15, v = index >> 4
-                guard let q = grid[u+v*16] else { continue }
-                var width = 1, height = 1
-                while u+width < 16 && grid[u+width+v*16] != nil { width += 1 }
-                while v+height < 16 && (0..<width).allSatisfy({ grid[u+$0+(v+height)*16] != nil }) { height += 1 }
-                for dy in 0..<height { for dx in 0..<width { grid[u+dx+(v+dy)*16] = nil } }
-                let shape = width == 1 && height == 1 ? q.shape : 0x80000000 | UInt32(width-1) | UInt32(height-1)<<4 | q.shape<<8
-                output.append(TerrainQuad(position: q.position,surface: q.surface,tint: q.tint,shape: shape))
+        for (plane,occupied) in groups {
+            var rows = occupied
+            let face = Int(plane.surface >> 16 & 7)
+            for v in 0..<16 {
+                while rows[v] != 0 {
+                    let u = rows[v].trailingZeroBitCount
+                    let width = (~(rows[v] >> u)).trailingZeroBitCount
+                    let mask = UInt16((UInt32(1) << width)-1) << u
+                    var height = 1
+                    while v+height < 16 && rows[v+height] & mask == mask { height += 1 }
+                    for row in v..<(v+height) { rows[row] &= ~mask }
+                    let x = face < 2 ? plane.normal : u
+                    let y = face < 2 || face > 3 ? plane.section*16+v : plane.normal
+                    let z = face < 2 ? u : face < 4 ? v : plane.normal
+                    let position = UInt32(x) | UInt32(y+2048)<<8 | UInt32(z)<<24
+                    let shape = width == 1 && height == 1 ? plane.shape : 0x80000000 | UInt32(width-1) | UInt32(height-1)<<4 | plane.shape<<8
+                    output.append(TerrainQuad(position: position,surface: plane.surface,tint: plane.tint,shape: shape))
+                }
             }
         }
         return output.sorted { a,b in

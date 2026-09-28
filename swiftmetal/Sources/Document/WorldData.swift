@@ -20,6 +20,8 @@ func floorDiv(_ value: Int, _ divisor: Int) -> Int {
 struct BlockState: Hashable, Codable, Sendable {
     let name: String
     let properties: [String: String]
+    static let omitted = BlockState(name: "structura:omitted",properties: [:])
+    var isOmitted: Bool { self == Self.omitted }
     var isAir: Bool { ["minecraft:air", "minecraft:cave_air", "minecraft:void_air"].contains(name) }
 }
 

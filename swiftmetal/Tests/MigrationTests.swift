@@ -73,7 +73,7 @@ final class MigrationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         let p = BlockPosition(x: 1,y: 0,z: 0)
         let data = NBT.compound(["id":.string("minecraft:chest"),"x":.int(1),"y":.int(0),"z":.int(0),"Items":.list(type: 10,[]),"CustomName":.string("Keep")])
-        let clip = BlockClipboard(size: SIMD3(2,1,2),palette: [BlockFill.air,BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])],indices: [0,1,0,0],objects: [BlockEntity(position: p,data: data)])
+        let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,2),palette: [BlockFill.air,BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])],indices: [0,1,0,0],objects: [BlockEntity(position: p,data: data)])
         for ext in ["schem","nbt"] {
             let file = folder.appendingPathComponent("copy."+ext)
             try StructureFormat.write(clip,to: file)
@@ -142,7 +142,7 @@ final class MigrationTests: XCTestCase {
         let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
-        let clip = BlockClipboard(size: SIMD3(3,1,1),palette: [BlockFill.air,glass],indices: [0,BlockClipboard.omitted,1],objects: [])
+        let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,1),palette: [BlockFill.air,glass],indices: [0,BlockClipboard.omitted,1],objects: [])
         let file = world.appendingPathComponent("sparse.nbt")
         try StructureFormat.write(clip,to: file)
         let restored = try StructureFormat.read(file)
@@ -163,7 +163,7 @@ final class MigrationTests: XCTestCase {
         try await document.restore()
         let chest = BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])
         let object = BlockEntity(position: BlockPosition(x: 0,y: 0,z: 0),data: .compound(["id":.string("minecraft:chest"),"CustomName":.string("Keep me"),"Items":.list(type: 10,[])]))
-        let clipboard = BlockClipboard(size: SIMD3(1,1,1),palette: [chest],indices: [0],objects: [object])
+        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [chest],indices: [0],objects: [object])
         let point = BlockPosition(x: 3,y: 4,z: 5)
         _ = try await document.edit([RegionEdit(selection: clipboard.selection(at: point),state: BlockFill.air,clipboard: clipboard)],label: "Paste",id: UUID())
         let pasted = try await document.column(address)

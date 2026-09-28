@@ -1,0 +1,550 @@
+{
+  "date": "2026-09-28",
+  "scope": "M2 throughput with unchanged terrain packets; migration contract audit and clipboard DataVersion fix. Full M1–M5 parity remains open.",
+  "baseline_commit": "5f162f1",
+  "changes": [
+    "Hoist palette and section dictionary lookups out of per-voxel loops.",
+    "Greedy merging uses 16 UInt16 row masks per plane instead of per-cell dictionaries; output remains identical.",
+    "Terrain and object quads use one continuous vertex stream per draw instead of six-vertex instances.",
+    "Stationary smoke mode and presented FPS across the full observed presentation span, including long gaps.",
+    "Clipboard retains the source DataVersion; mismatched placement and mixed-version capture fail before committing."
+  ],
+  "conditions": {
+    "machine": "<DEVICE>",
+    "world": "/private/tmp/structura-native-world-A; original Minecraft saves/A unchanged",
+    "render": "Release, R256/F1024, 2400x1314, spawn +48Y, pitch40; display kept awake with caffeinate; no profiler during performance runs",
+    "baseline_stationary": "5f162f1 sources in a temporary directory, with only the same LaunchOptions/EditorSession stationary switch and FrameMetrics instrumentation copied in; original mesher and instanced shaders retained",
+    "cold": "Distinct initially empty derived caches and drafts; 40 seconds. OS page cache was not cleared.",
+    "warm": "20 seconds on each corresponding cold cache, same camera; zero cache misses/mesh builds. First pair before→after, second pair after→before.",
+    "flight": "Original smoke route: strafe at 4–7s, turn at 8–9s. Camera integration depends on display callbacks; terminal poses differ slightly.",
+    "timing_origins": "First terrain from Open; radius readiness from Coordinator initialization after resources/draft setup, accepted geometry/known empty, not per-column presentation.",
+    "performance_code": "Terrain/renderer code is identical to the packaged build; the later DataVersion fix affects clipboard operations, not these view-only measurements."
+  },
+  "static_cold": {
+    "before": {
+      "first_terrain_presented_ms": 632.9982083407231,
+      "detailed_radius_ready_ms": 1545.0275416951627,
+      "complete_radius_ms": 25520.243375038262,
+      "gpu_p50_ms": 13.459125009831041,
+      "gpu_p95_ms": 20.02787502715364,
+      "encode_p50_ms": 1.6887499950826168,
+      "encode_p95_ms": 6.512375024612993,
+      "presented_fps": 78.80474204090156,
+      "presented_frames": 3121,
+      "unpresented_callbacks": 10,
+      "frame_interval_p99_ms": 24.999916669912636,
+      "frame_interval_max_ms": 33.3332916488871,
+      "input_to_present_p95_ms": null,
+      "max_rss_bytes": 1256046592,
+      "gpu_geometry_bytes": 309614464,
+      "resident_columns": 13149,
+      "pending_replacements": 0,
+      "viewport_pixels": [
+        2400,
+        1314
+      ],
+      "initial_camera": {
+        "pitch": 40,
+        "position": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "yaw": 139.44766235351562
+      },
+      "final_camera": [
+        -188.74618431892478,
+        150.60167390221991,
+        190.69962716905536
+      ],
+      "products": {
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134177408,
+          "memoryHits": 0,
+          "misses": 13149,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 13149
+        },
+        "decodes": 13517,
+        "meshBuilds": 13149,
+        "sourceBytes": 268316351,
+        "sourceReads": 13517,
+        "sourceReuse": 52397
+      }
+    },
+    "after": {
+      "first_terrain_presented_ms": 594.8760833707638,
+      "detailed_radius_ready_ms": 1059.801624971442,
+      "complete_radius_ms": 18483.58604166424,
+      "gpu_p50_ms": 9.365666657686234,
+      "gpu_p95_ms": 9.786624985281378,
+      "encode_p50_ms": 2.6070416788570583,
+      "encode_p95_ms": 3.070708306040615,
+      "presented_fps": 119.37462393557747,
+      "presented_frames": 4769,
+      "unpresented_callbacks": 18,
+      "frame_interval_p99_ms": 8.333416655659676,
+      "frame_interval_max_ms": 41.6664166841656,
+      "input_to_present_p95_ms": null,
+      "max_rss_bytes": 1250082816,
+      "gpu_geometry_bytes": 309614464,
+      "resident_columns": 13149,
+      "pending_replacements": 0,
+      "viewport_pixels": [
+        2400,
+        1314
+      ],
+      "initial_camera": {
+        "pitch": 40,
+        "position": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "yaw": 139.44766235351562
+      },
+      "final_camera": [
+        -188.74618431892478,
+        150.60167390221991,
+        190.69962716905536
+      ],
+      "products": {
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134176384,
+          "memoryHits": 0,
+          "misses": 13149,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 13149
+        },
+        "decodes": 13517,
+        "meshBuilds": 13149,
+        "sourceBytes": 268316351,
+        "sourceReads": 13517,
+        "sourceReuse": 52397
+      }
+    }
+  },
+  "static_warm": {
+    "before": [
+      {
+        "first_terrain_presented_ms": 620.6758749904111,
+        "detailed_radius_ready_ms": 595.199708302971,
+        "complete_radius_ms": 5731.128791638184,
+        "gpu_p50_ms": 19.995291659142822,
+        "gpu_p95_ms": 20.058083347976208,
+        "encode_p50_ms": 2.636458317283541,
+        "encode_p95_ms": 7.560458325315267,
+        "presented_fps": 66.13199888688605,
+        "presented_frames": 1306,
+        "unpresented_callbacks": 4,
+        "frame_interval_p99_ms": 24.99995834659785,
+        "frame_interval_max_ms": 33.33320835372433,
+        "input_to_present_p95_ms": null,
+        "max_rss_bytes": 1049526272,
+        "gpu_geometry_bytes": 309614464,
+        "resident_columns": 13149,
+        "pending_replacements": 0,
+        "viewport_pixels": [
+          2400,
+          1314
+        ],
+        "initial_camera": {
+          "pitch": 40,
+          "position": [
+            -188.74618431892478,
+            150.60167390221991,
+            190.69962716905536
+          ],
+          "yaw": 139.44766235351562
+        },
+        "final_camera": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "products": {
+          "cache": {
+            "corruptRecords": 0,
+            "diskHits": 13149,
+            "memoryBytes": 134177408,
+            "memoryHits": 0,
+            "misses": 0,
+            "pendingBytes": 0,
+            "pendingWrites": 0,
+            "skippedWrites": 0,
+            "writes": 0
+          },
+          "decodes": 169,
+          "meshBuilds": 0,
+          "sourceBytes": 153810770,
+          "sourceReads": 13517,
+          "sourceReuse": 52397
+        }
+      },
+      {
+        "first_terrain_presented_ms": 594.4648750009947,
+        "detailed_radius_ready_ms": 789.0989166335203,
+        "complete_radius_ms": 5820.339416677598,
+        "gpu_p50_ms": 20.474750024732202,
+        "gpu_p95_ms": 21.41229168046266,
+        "encode_p50_ms": 4.391791648231447,
+        "encode_p95_ms": 5.117499968037009,
+        "presented_fps": 64.75824786340661,
+        "presented_frames": 1294,
+        "unpresented_callbacks": 3,
+        "frame_interval_p99_ms": 24.99995828839019,
+        "frame_interval_max_ms": 33.33316667703912,
+        "input_to_present_p95_ms": null,
+        "max_rss_bytes": 1051394048,
+        "gpu_geometry_bytes": 309614464,
+        "resident_columns": 13149,
+        "pending_replacements": 0,
+        "viewport_pixels": [
+          2400,
+          1314
+        ],
+        "initial_camera": {
+          "pitch": 40,
+          "position": [
+            -188.74618431892478,
+            150.60167390221991,
+            190.69962716905536
+          ],
+          "yaw": 139.44766235351562
+        },
+        "final_camera": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "products": {
+          "cache": {
+            "corruptRecords": 0,
+            "diskHits": 13149,
+            "memoryBytes": 134176384,
+            "memoryHits": 0,
+            "misses": 0,
+            "pendingBytes": 0,
+            "pendingWrites": 0,
+            "skippedWrites": 0,
+            "writes": 0
+          },
+          "decodes": 169,
+          "meshBuilds": 0,
+          "sourceBytes": 153810770,
+          "sourceReads": 13517,
+          "sourceReuse": 52397
+        }
+      }
+    ],
+    "after": [
+      {
+        "first_terrain_presented_ms": 590.8684583264403,
+        "detailed_radius_ready_ms": 884.9073333549313,
+        "complete_radius_ms": 6795.376583351754,
+        "gpu_p50_ms": 9.432999999262393,
+        "gpu_p95_ms": 9.729000041261315,
+        "encode_p50_ms": 2.6891249581240118,
+        "encode_p95_ms": 3.1594166648574173,
+        "presented_fps": 119.7475489458256,
+        "presented_frames": 2368,
+        "unpresented_callbacks": 4,
+        "frame_interval_p99_ms": 8.333375037182122,
+        "frame_interval_max_ms": 33.33316667703912,
+        "input_to_present_p95_ms": null,
+        "max_rss_bytes": 1071677440,
+        "gpu_geometry_bytes": 309614464,
+        "resident_columns": 13149,
+        "pending_replacements": 0,
+        "viewport_pixels": [
+          2400,
+          1314
+        ],
+        "initial_camera": {
+          "pitch": 40,
+          "position": [
+            -188.74618431892478,
+            150.60167390221991,
+            190.69962716905536
+          ],
+          "yaw": 139.44766235351562
+        },
+        "final_camera": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "products": {
+          "cache": {
+            "corruptRecords": 0,
+            "diskHits": 13149,
+            "memoryBytes": 134177408,
+            "memoryHits": 0,
+            "misses": 0,
+            "pendingBytes": 0,
+            "pendingWrites": 0,
+            "skippedWrites": 0,
+            "writes": 0
+          },
+          "decodes": 169,
+          "meshBuilds": 0,
+          "sourceBytes": 153810770,
+          "sourceReads": 13517,
+          "sourceReuse": 52397
+        }
+      },
+      {
+        "first_terrain_presented_ms": 615.4951250064187,
+        "detailed_radius_ready_ms": 914.6075416938402,
+        "complete_radius_ms": 6559.05316665303,
+        "gpu_p50_ms": 10.368249961175025,
+        "gpu_p95_ms": 11.32529170718044,
+        "encode_p50_ms": 3.0061249854043126,
+        "encode_p95_ms": 3.3297083573415875,
+        "presented_fps": 119.44852173361818,
+        "presented_frames": 2381,
+        "unpresented_callbacks": 11,
+        "frame_interval_p99_ms": 8.333416655659676,
+        "frame_interval_max_ms": 33.3331250003539,
+        "input_to_present_p95_ms": null,
+        "max_rss_bytes": 1072021504,
+        "gpu_geometry_bytes": 309614464,
+        "resident_columns": 13149,
+        "pending_replacements": 0,
+        "viewport_pixels": [
+          2400,
+          1314
+        ],
+        "initial_camera": {
+          "pitch": 40,
+          "position": [
+            -188.74618431892478,
+            150.60167390221991,
+            190.69962716905536
+          ],
+          "yaw": 139.44766235351562
+        },
+        "final_camera": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "products": {
+          "cache": {
+            "corruptRecords": 0,
+            "diskHits": 13149,
+            "memoryBytes": 134173952,
+            "memoryHits": 0,
+            "misses": 0,
+            "pendingBytes": 0,
+            "pendingWrites": 0,
+            "skippedWrites": 0,
+            "writes": 0
+          },
+          "decodes": 169,
+          "meshBuilds": 0,
+          "sourceBytes": 153810770,
+          "sourceReads": 13517,
+          "sourceReuse": 52397
+        }
+      }
+    ]
+  },
+  "flight_cold": {
+    "before": {
+      "first_terrain_presented_ms": 552.8076666523702,
+      "detailed_radius_ready_ms": 1436.0660416423343,
+      "complete_radius_ms": 25294.617208302952,
+      "gpu_p95_ms": 18.995333346538246,
+      "encode_p95_ms": 4.601958324201405,
+      "presented_frames": 3220,
+      "unpresented_callbacks": 7,
+      "frame_interval_p99_ms": 24.999916669912636,
+      "input_to_present_p95_ms": 41.6242916835472,
+      "max_rss_bytes": 1256226816,
+      "gpu_geometry_bytes": 300847584,
+      "resident_columns": 13149,
+      "pending_replacements": 0,
+      "viewport_pixels": [
+        2400,
+        1314
+      ],
+      "initial_camera": {
+        "pitch": 40,
+        "position": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "yaw": 139.44766235351562
+      },
+      "final_camera": [
+        -42.861290454800056,
+        150.60167390221991,
+        65.8715111738585
+      ],
+      "products": {
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134186768,
+          "memoryHits": 220,
+          "misses": 14154,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 14154
+        },
+        "decodes": 15104,
+        "meshBuilds": 14154,
+        "sourceBytes": 268375777,
+        "sourceReads": 15105,
+        "sourceReuse": 57142
+      }
+    },
+    "after": {
+      "first_terrain_presented_ms": 595.1709583168849,
+      "detailed_radius_ready_ms": 1069.7138750110753,
+      "complete_radius_ms": 28973.8075833302,
+      "gpu_p50_ms": 6.561541638802737,
+      "gpu_p95_ms": 9.125583339482546,
+      "encode_p50_ms": 2.8944583027623594,
+      "encode_p95_ms": 5.785291665233672,
+      "presented_fps": 118.5402609089439,
+      "presented_frames": 4709,
+      "unpresented_callbacks": 9,
+      "frame_interval_p99_ms": 16.6664999560453,
+      "frame_interval_max_ms": 49.99979166314006,
+      "input_to_present_p95_ms": 41.625750018283725,
+      "max_rss_bytes": 1241186304,
+      "gpu_geometry_bytes": 300847584,
+      "resident_columns": 13149,
+      "pending_replacements": 0,
+      "viewport_pixels": [
+        2400,
+        1314
+      ],
+      "initial_camera": {
+        "pitch": 40,
+        "position": [
+          -188.74618431892478,
+          150.60167390221991,
+          190.69962716905536
+        ],
+        "yaw": 139.44766235351562
+      },
+      "final_camera": [
+        -42.86259530269987,
+        150.60167390221991,
+        65.87262768222821
+      ],
+      "products": {
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 2,
+          "memoryBytes": 134155216,
+          "memoryHits": 235,
+          "misses": 14508,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 3,
+          "writes": 14505
+        },
+        "decodes": 15483,
+        "meshBuilds": 14508,
+        "sourceBytes": 268375777,
+        "sourceReads": 15488,
+        "sourceReuse": 58614
+      }
+    }
+  },
+  "quality": {
+    "stationary_pixels": {
+      "width": 2400,
+      "height": 1314,
+      "changed_pixels": 0,
+      "maximum_channel_difference": 0,
+      "mean_channel_difference": 0.0
+    },
+    "stationary_packets": {
+      "before_records": 13149,
+      "after_records": 13149,
+      "common_records": 13149,
+      "levels": {
+        "0": 933,
+        "2": 9676,
+        "1": 2540
+      },
+      "changed_records": [],
+      "compared_geometry_bytes": 309614464
+    },
+    "flight_packets": {
+      "before_records": 14154,
+      "after_records": 14505,
+      "common_records": 14151,
+      "levels": {
+        "1": 3134,
+        "2": 9673,
+        "0": 1344
+      },
+      "changed_records": [],
+      "compared_geometry_bytes": 340177392
+    },
+    "packet_comparison": "Match cache keys, verify record SHA-256, decode LZFSE, compare parsed header metadata and SHA-256 of all terrain/object geometry bytes. Ignore JSON field ordering and compressed byte layout.",
+    "cache_recipe": "Unchanged recipe 8; representation/output did not change."
+  },
+  "tests": {
+    "result": "Passed",
+    "totalTestCount": 84,
+    "passedTests": 84,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "packaged_validation": {
+    "conditions": "Ad-hoc package copied to /private/tmp, cwd /private/tmp; synthetic editing gallery; MTL_DEBUG_LAYER=1 and MTL_SHADER_VALIDATION=1 confirmed by log.",
+    "editing_checks": {
+      "cancel_keeps_document": true,
+      "copy_exact_blocks": true,
+      "fill_changes_exact_pages": true,
+      "move_overlap": true,
+      "redo_restores_fill": true,
+      "selection_preserved": true,
+      "undo_redo_move": true,
+      "undo_restores_pages": true
+    },
+    "document_revision": 6,
+    "pending_replacements": 0,
+    "gpu_in_flight": 0,
+    "capture_pending": false,
+    "capture_or_gpu_error": null,
+    "fatal_error": null
+  },
+  "source_integrity": {
+    "files": 683,
+    "method": "relative paths, sizes and nanosecond mtimes before/after; original A was never opened for writing",
+    "changed_files": [],
+    "unchanged": true
+  },
+  "diagnostics": {
+    "baseline": "Separate 15s sample highlighted repeated dictionary lookups during exact palette expansion and halo preparation; QuadMerge dictionaries also consumed CPU.",
+    "after": "Separate 15s sample now highlights NBT string decoding and RenderBlock/palette preparation. Profiled flight complete_radius_ms=21633.55 is diagnostic, excluded from performance comparisons.",
+    "discarded": "First launch had zero presented frames while the display was unavailable; its GPU/first-frame values are not performance evidence.",
+    "temporary_artifacts": "/private/tmp/structura-m2-session"
+  },
+  "limitations": [
+    "Only one controlled cold stationary A/B pair; not a statistical benchmark suite.",
+    "Stationary cold radius improved 25.52→18.48s, but warm radius regressed 5.73/5.82→6.80/6.56s.",
+    "The final cold flight measured 28.97s versus baseline 25.29s; overall loading improvement during motion is not established.",
+    "GPU p95 roughly halved, but 9–11ms still misses the 8.3ms work-time target. Mean presented FPS near120 does not close the full frame/input/flight/teleport gate.",
+    "Exact equality to the previous native image does not prove Minecraft visual parity, correct ordering of every transparent overlap, or all LOD transitions.",
+    "Python/Minecraft performance comparisons, the full format matrix and remaining migration contracts were not completed."
+  ]
+}

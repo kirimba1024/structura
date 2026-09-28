@@ -11,6 +11,7 @@ actor WorldStore {
     }
     private struct Version: Hashable { let address: ColumnAddress; let digest: Data; let entities: Data? }
     private let reader: AnvilReader
+    private let structure: StructureSource?
     private let io = WorkPool(name: "World reading",count: 2)
     private var entries: [ColumnAddress: Entry] = [:]
     private var sources: [ColumnAddress: Task<(ChunkSource?,ChunkSource?),Error>] = [:]
@@ -20,8 +21,8 @@ actor WorldStore {
     private let byteLimit: Int
     private var reads = 0, hits = 0, decodes = 0
 
-    init(world: URL,byteLimit: Int = 256 << 20) {
-        reader = AnvilReader(world: world); self.byteLimit = max(0,byteLimit)
+    init(world: URL,byteLimit: Int = 256 << 20,structure: StructureSource? = nil) {
+        reader = AnvilReader(world: world); self.structure = structure; self.byteLimit = max(0,byteLimit)
     }
 
     func source(_ address: ColumnAddress) async throws -> ChunkSource? { try await receipt(address).0 }
@@ -33,8 +34,11 @@ actor WorldStore {
             return (entry.source,entry.entities)
         }
         if let task = sources[address] { hits += 1; return try await task.value }
-        let reader = reader, io = io
-        let task = Task { try await io.run { (try reader.source(address),try reader.source(address,folder: "entities")) } }
+        let reader = reader, io = io, structure = structure
+        let task = Task<(ChunkSource?,ChunkSource?),Error> { try await io.run {
+            if let structure { return (structure.source(address),nil) }
+            return (try reader.source(address),try reader.source(address,folder: "entities"))
+        } }
         sources[address] = task; reads += 1
         defer { sources[address] = nil }
         let (source,entities) = try await task.value
@@ -63,8 +67,9 @@ actor WorldStore {
            let column = entry.column { return column }
         let version = Version(address: address,digest: source.digest,entities: entities?.digest)
         if let task = decoded[version] { return try await task.value }
-        let io = io
+        let io = io, structure = structure
         let task = Task { try await io.run {
+            if let column = structure?.columns[address] { return column }
             var column = try AnvilReader.decode(source,address: address)
             if let entities { column.entities = try AnvilReader.entities(entities,address: address) }
             return column

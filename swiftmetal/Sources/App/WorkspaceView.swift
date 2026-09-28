@@ -5,7 +5,7 @@ struct WorkspaceView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Open world…") { session.chooseWorld() }
+                Button("Open…") { session.chooseWorld() }
                 Text(session.title).lineLimit(1).truncationMode(.middle)
                 Spacer()
                 Text(session.lookMode ? "Look · Tab for cursor" : "Cursor · Tab to look")

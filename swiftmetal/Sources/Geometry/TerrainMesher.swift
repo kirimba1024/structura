@@ -60,11 +60,14 @@ enum TerrainMesher {
         }
         let coarseIDs = Set(coarse.values)
         let occludes = blocks.map { $0.occlusion.allSatisfy { $0 == .full } }
-        let exact = column.sections.mapValues { page in page.indices.map { prepared[column.address]![page.y]![Int($0)] } }
+        let exact = column.sections.mapValues { page in
+            let palette = prepared[column.address]![page.y]!
+            return page.indices.map { palette[Int($0)] }
+        }
         let cells = CubicLOD.reduce(exact,step: 1 << min(3,max(0,level)),blocks: blocks,coarse: coarse)
         let offsets = [-1,1,-324,324,-18,18]
         for sy in column.sections.keys.sorted() {
-            let palette = prepared[column.address]![sy]!
+            let palette = prepared[column.address]![sy]!, sectionCells = cells[sy]!
             if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
             var halo = [UInt32](repeating: 0,count: 18*18*18)
             for input in columns {
@@ -73,8 +76,10 @@ enum TerrainMesher {
                 for sourceY in (sy-1)...(sy+1) {
                     guard let source = input.sections[sourceY] else { continue }
                     let dy = (sourceY-sy)*16, lookup = prepared[input.address]![sourceY]!
+                    let reduced = input.address == column.address ? cells[sourceY] : nil
                     for y in max(0,-1-dy)..<min(16,17-dy) { for z in zRange { for x in xRange {
-                        halo[(x+dx+1)+(z+dz+1)*18+(y+dy+1)*324] = input.address == column.address ? cells[sourceY]![x+z*16+y*256] : lookup[Int(source.indices[x+z*16+y*256])]
+                        let index = x+z*16+y*256
+                        halo[(x+dx+1)+(z+dz+1)*18+(y+dy+1)*324] = reduced?[index] ?? lookup[Int(source.indices[index])]
                     } } }
                 }
             }
@@ -89,7 +94,7 @@ enum TerrainMesher {
                 if covered { continue }
             }
             for index in 0..<4096 {
-                let id = cells[sy]![index], block = blocks[Int(id)]
+                let id = sectionCells[index], block = blocks[Int(id)]
                 if block.isAir { continue }
                 let x = index & 15, z = (index>>4)&15, y = sy*16+(index>>8)
                 let center = x+1+(z+1)*18+((index>>8)+1)*324

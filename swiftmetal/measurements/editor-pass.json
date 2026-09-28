@@ -1,0 +1,92 @@
+{
+  "date": "2026-09-28",
+  "scope": "First broad M3/M4 functional pass. Main migration remains open; no new performance acceptance or small-area optimization.",
+  "features": [
+    "Standalone Structure NBT, SNBT and Sponge v2/v3 documents through the shared WorldStore/WorldDocument with Save as, source digest checks and draft recovery.",
+    "Hollow/Walls/Frame/Cylinder/Floor/Ceiling, connected/planar cell masks, predicates, seeded weighted mixtures and gradients.",
+    "XYZ rotation/mirror with representability checks, repeat placements as one command, source masks, skip air, destination conditions and keep placing.",
+    "Typed SNBT block-entity inspector, preview/apply/clear/undo, stale-inspection rejection and retained empty-list tag types."
+  ],
+  "full_tests": {
+    "result": "Passed",
+    "totalTestCount": 94,
+    "passedTests": 94,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "final_affected_tests": {
+    "result": "Passed",
+    "totalTestCount": 25,
+    "passedTests": 25,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "package": {
+    "configuration": "Release",
+    "path": "build/package/Structura.app",
+    "signing": "ad-hoc; codesign verification passed",
+    "runtime": "Copied to /private/tmp and launched from /private/tmp without Python"
+  },
+  "native_structure": {
+    "editing_checks": {
+      "connected_selection": true,
+      "hollow": true,
+      "keep_placing": true,
+      "repeat": true,
+      "rotate_mirror": true,
+      "save_reopen": true,
+      "skip_air": true,
+      "structure_open": true,
+      "undo_redo": true
+    },
+    "document_revision": 6,
+    "pending_replacements": 0,
+    "gpu_in_flight": 0,
+    "capture_pending": false,
+    "capture_or_gpu_error": null,
+    "resident_columns": 4,
+    "presented_frames": 0,
+    "fatal_error": "No terrain frame was presented; keep the window visible and display awake"
+  },
+  "native_world": {
+    "editing_checks": {
+      "cancel_keeps_document": true,
+      "copy_exact_blocks": true,
+      "fill_changes_exact_pages": true,
+      "move_overlap": true,
+      "redo_restores_fill": true,
+      "selection_preserved": true,
+      "undo_redo_move": true,
+      "undo_restores_pages": true
+    },
+    "document_revision": 6,
+    "pending_replacements": 0,
+    "gpu_in_flight": 0,
+    "capture_pending": false,
+    "capture_or_gpu_error": null,
+    "resident_columns": 4,
+    "presented_frames": 0,
+    "fatal_error": "No terrain frame was presented; keep the window visible and display awake"
+  },
+  "visual_check": {
+    "render_pngs_inspected": true,
+    "structure_ui_png_inspected": true,
+    "presentation_gate_passed": false,
+    "limitation": "Both launches returned zero presented callbacks, also after one independent display wake attempt. Functional scenarios and offscreen captures completed, with no Metal error. On-display presentation and interactive/expanded-panel acceptance remain unverified. These runs are not performance evidence."
+  },
+  "source_integrity": {
+    "files_before": 683,
+    "files_after": 683,
+    "unchanged": true,
+    "changed_paths": [],
+    "check": "relative path, size and nanosecond mtime; original was never opened for writing"
+  },
+  "limits": [
+    "Fixed structure bounds, up to 64 columns; growth and save in place are not implemented.",
+    "Rotation handles supported state properties; block defaults and all block-entity orientation schemas are not complete. Unsupported transformations are rejected.",
+    "Conditions have ! then & then | precedence, no parentheses or arbitrary NBT paths.",
+    "Frame preview, not textured ghost or exact changed-cell overlay.",
+    "Ordinary entities, in-place Save/journal, remaining format matrix, export/geo/batch, expanded maps and legacy state migration remain in PLAN PARITY."
+  ],
+  "temporary_artifacts": "/private/tmp/structura-editor-pass"
+}

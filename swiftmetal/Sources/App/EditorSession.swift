@@ -44,7 +44,8 @@ import QuartzCore
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
     }
 
-    func open(_ world: URL) {
+    func open(_ input: URL) {
+        let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         opening?.cancel()
         generation += 1
         let ticket = generation, previous = coordinator, previousEditing = editing, previousMap = worldMap
@@ -68,8 +69,9 @@ import QuartzCore
             await previousMap?.finish()
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
-                let (location,materials) = try await setup.run {
-                    (try AnvilReader(world: world).location(), try MaterialLibrary.load(from: assets))
+                let (location,materials,structure) = try await setup.run {
+                    let structure = ["nbt","schem","snbt"].contains(world.pathExtension.lowercased()) ? try StructureSource(file: world) : nil
+                    return (try structure?.location ?? AnvilReader(world: world).location(),try MaterialLibrary.load(from: assets),structure)
                 }
                 guard ticket == generation else { return }
                 let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: timestamp) }
@@ -80,12 +82,12 @@ import QuartzCore
                 startCamera = camera
                 title = location.name + " — Structura"
                 self.renderer = renderer
-                let store = WorldStore(world: world)
+                let store = WorldStore(world: world,structure: structure)
                 let draft = DocumentDraft(world: world,directory: options.draftDirectory)
-                let document = WorldDocument(world: world,draft: draft) { try await store.documentSource($0) }
+                let document = WorldDocument(world: world,draft: draft,bounds: structure?.bounds) { try await store.documentSource($0) }
                 try await document.restore()
                 guard ticket == generation else { return }
-                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: options.farRadius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
+                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: structure == nil ? options.farRadius : radius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
                     guard let self, self.generation == ticket else { return }
                     self.show(update)
                 }
@@ -98,18 +100,22 @@ import QuartzCore
                         space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
                 }
                 self.worldMap = worldMap
-                let editing = EditingSession(document: document) { [weak self] change in
+                let editing = EditingSession(document: document,structure: structure,allowedStates: materials.models?.propertyValues ?? [:]) { [weak self] change in
                     await coordinator.invalidate(change)
                     await MainActor.run { self?.updateMap(force: true) }
                 }
                 self.editing = editing
+                if let bounds = structure?.bounds { editing.setCorner(bounds.lower,second: false); editing.setCorner(bounds.upper,second: true) }
                 await editing.refreshStatus()
                 updateMap(force: true)
                 status = "Loading nearby terrain…"
                 await coordinator.update(position: camera.position)
                 if options.editSmoke {
                     let address = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
-                    editingCheck = Task { try await EditingSmoke.run(editing,address: address) }
+                    editingCheck = Task {
+                        if structure != nil { return try await StructureEditingSmoke.run(editing,output: options.output) }
+                        return try await EditingSmoke.run(editing,address: address)
+                    }
                 }
             } catch {
                 guard ticket == generation else { return }
@@ -124,8 +130,8 @@ import QuartzCore
     }
 
     func chooseWorld() {
-        let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false
-        panel.message = "Choose a Java world folder containing level.dat and region."
+        let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = true
+        panel.message = "Open a Java world folder, level.dat, Structure NBT/SNBT, or Sponge schematic."
         panel.begin { [weak self] response in if response == .OK, let url = panel.url { self?.open(url) } }
     }
 
@@ -138,8 +144,8 @@ import QuartzCore
     func tick(at time: Double, delta: Double, fast: Bool) {
         if options.smoke && renderer != nil {
             let elapsed = time-openedAt
-            camera.keys = !options.editSmoke && elapsed > 4 && elapsed < 7 ? [2] : []
-            if !options.editSmoke && elapsed > 8 && elapsed < 9 { camera.turn(dx: delta*160,dy: 0,time: time) }
+            camera.keys = !options.editSmoke && !options.stationary && elapsed > 4 && elapsed < 7 ? [2] : []
+            if !options.editSmoke && !options.stationary && elapsed > 8 && elapsed < 9 { camera.turn(dx: delta*160,dy: 0,time: time) }
             if elapsed > options.duration*0.65 && !captured, let path = options.screenshot {
                 captured = true; Task { await renderer?.capture(to: path) }; captureInterface?()
             }
@@ -231,6 +237,7 @@ import QuartzCore
         if let cache { report["terrain_cache"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(await cache.statistics())) }
         report["scope"] = "Native editor: cubic LOD, map, draft tools, structures and world-copy export"
         report["route"] = options.editSmoke ? "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; durable draft only" : "spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40); strafe 64 blocks/s at 4–7s; turn at 8–9s"
+        if options.stationary && !options.editSmoke { report["route"] = "stationary; spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40)" }
         report["far_radius"] = max(options.radius,options.farRadius)
         report["radius"] = options.radius; report["duration_seconds"] = options.duration
         report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]

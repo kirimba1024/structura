@@ -24,7 +24,7 @@ struct BlockRay: Sendable {
                 guard let column = try await read(p.column) else { throw WorldError.invalid("The selected ray reaches an unavailable column") }
                 columns[p.column] = column
             }
-            if let page = columns[p.column]?.sections[p.section], !page.palette[Int(page.indices[p.index])].isAir { return p }
+            if let page = columns[p.column]?.sections[p.section], !page.palette[Int(page.indices[p.index])].isAir,!page.palette[Int(page.indices[p.index])].isOmitted { return p }
             let distance = min(next.x,next.y,next.z)
             guard distance <= 512 else { return nil }
             for axis in 0..<3 where next[axis] <= distance+1e-10 { cell[axis] += step[axis]; next[axis] += increment[axis] }

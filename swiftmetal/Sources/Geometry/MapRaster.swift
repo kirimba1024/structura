@@ -32,7 +32,7 @@ enum MapRaster {
                 let page = column.sections[sy]!
                 for y in stride(from: min(15,(slice ?? (sy*16+15))-sy*16),through: 0,by: -1) {
                     let state = page.state(x,y,z)
-                    if state.isAir { continue }
+                    if state.isAir || state.isOmitted { continue }
                     let rgba = color(state)
                     pixels[i*4] = rgba.x; pixels[i*4+1] = rgba.y; pixels[i*4+2] = rgba.z; pixels[i*4+3] = 255
                     heights[i] = Int16(sy*16+y); break outer

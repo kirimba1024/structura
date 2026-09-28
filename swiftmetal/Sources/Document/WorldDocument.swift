@@ -2,6 +2,7 @@ import Foundation
 
 actor WorldDocument {
     typealias Reader = @Sendable (ColumnAddress) async throws -> DocumentSource?
+    let bounds: BlockSelection?
     private let read: Reader
     private let draft: DocumentDraft
     private let compute = WorkPool(name: "Edit preparation",count: 1)
@@ -13,8 +14,8 @@ actor WorldDocument {
     private var cancelled = false
     private var restored = false
 
-    init(world: URL,draft: DocumentDraft,read: @escaping Reader) {
-        self.read = read; self.draft = draft
+    init(world: URL,draft: DocumentDraft,bounds: BlockSelection? = nil,read: @escaping Reader) {
+        self.read = read; self.draft = draft; self.bounds = bounds
         archive = DocumentArchive(world: world.standardizedFileURL.path)
     }
 
@@ -96,15 +97,19 @@ actor WorldDocument {
     func edit(_ edits: [RegionEdit],label: String,id: UUID) async throws -> DocumentChange {
         try begin(id)
         defer { if operation == id { operation = nil }; committing = false }
-        guard let selection = edits.last?.selection, (1...2).contains(edits.count) else { throw WorldError.invalid("Invalid edit request") }
+        guard let selection = edits.last?.selection, (1...65).contains(edits.count) else { throw WorldError.invalid("Invalid edit request") }
         for edit in edits {
             try edit.selection.validateEdit()
+            if let bounds {
+                guard bounds.contains(edit.selection.lower),bounds.contains(edit.selection.upper) else { throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds") }
+            }
             if let clipboard = edit.clipboard {
                 try clipboard.validate()
                 guard edit.selection.dimensions == clipboard.size else { throw WorldError.invalid("Clipboard dimensions do not match the destination") }
             }
         }
         let snapshot = view, columns = Set(edits.flatMap { $0.selection.columns }).sorted()
+        guard columns.count <= 128,edits.reduce(0,{ $0+$1.selection.volume }) <= 4_194_304 else { throw WorldError.invalid("One action supports up to 4,194,304 blocks across 128 columns") }
         var pages: [PageChange] = [], count = 0, sources = archive.sources
         for address in columns {
             try check(id)

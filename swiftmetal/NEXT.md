@@ -1,57 +1,67 @@
 # Следующий сеанс · 28.09.2026
 
-Пользователь попросил корректно закончить и продолжить позже. Работа остановлена
-после проверки общего пакета, без нового незаконченного изменения кода.
-
 ## Где продолжать
 
 Реальный checkout: `<PROJECT>`, ветка `main`.
-Путь `<LOCAL>/Projects/dev/mc/structura`, переданный окружением, отсутствовал.
-Начать с AGENTS.md/EXPERIENCE.md/DEVELOPMENT.md, затем [PLAN, раздел STATE](PLAN.md#state-реализовано-и-оставшиеся-условия).
-Это памятка, не новая очередь: единственный план — M0–M5 в PLAN.md.
+Путь `Projects/dev/mc/structura` из окружения отсутствует. Читать AGENTS.md,
+EXPERIENCE.md, DEVELOPMENT.md, затем [STATE и PARITY](PLAN.md#state-реализовано-и-оставшиеся-условия).
+Единственная очередь — M0–M5 в PLAN.md; весь перенос ещё не завершён.
 
-## Что сохранено
+## Что сделано в продолжении
 
-- Общий Swift/Metal конвейер: LOD 0–3, точные границы колонок, greedy rectangles,
-  mips, сохранение старого меша до установки нового.
-- Общий Store для terrain, карты/срезов и Document. Миникарта сверху, большая
-  карта со срезом, клик-маркер/двойной клик-переход.
-- Формы/Replace/Copy/Move/Paste, пересекающийся Move одним Undo; block-entity NBT.
-  Sparse `.nbt`: пропущенное не воздух; неизвестные области не редактируются как пустые.
-- Structure NBT/Sponge clipboard, Save copy принятой ревизии в новый каталог.
-  Исходный мир не записывается. Save на месте/crash journal ещё НЕ реализованы.
-- Самостоятельная сборка: `build/package/Structura.app`, архив рядом;
-  воспроизведение — `./swiftmetal/package.sh`. Подпись ad-hoc, не notarization.
+- Mesher выбирает палитры/секции до voxel loops; greedy использует битовые строки.
+- Terrain/objects в Metal идут непрерывным vertex draw вместо instance на грань.
+- `--stationary` даёт фиксированную камеру; `presented_fps` учитывает длинные паузы
+  и весь запуск после ограничения массива interval samples.
+- Аудит Python-контрактов выявил жёстко заданный DataVersion=3955 в structure writer.
+  Исправлено: clipboard сохраняет версию, import требует её, смешанный Copy и
+  несовместимый Paste/Move отклоняются без принятия правки.
+- В PARITY явно перечислены ранее слишком общо записанные обязательства: structure
+  documents, Rotate/Mirror/Repeat, conditions/mixes/planar, entities/NBT, карты,
+  форматы/strict-loss, Save/recovery, geo/export/batch/original-only pipeline.
 
-## Проверено и что не обещать
+## Широкий проход после изменения приоритета
 
-75 XCTest, 0 failures/skips; Metal Validation и packaged-app запуск из `/private/tmp`
-прошли Fill → Undo/Redo → Copy/Move → Undo/Redo, сцена ревизии 6, pending=0.
-Документация и diff проверены. У всех 683 файлов исходного A прежние size/mtime.
-[Числа и условия](measurements/native-integration.json), [запуск/границы](README.md).
+- Open/Save as NBT/SNBT/Sponge, общий Store/Document/Undo/draft, metadata/offset.
+- Формы, Connected/Plane, условия, weighted mix/seed/gradient, пипетка/nudges.
+- Rotate/Mirror XYZ (непредставимое отклоняется), Repeat, include air, destination
+  conditions, keep placing; Move и Repeat — одна команда.
+- Inspect/typed block NBT → Preview/Apply/Undo; запрет устаревшего Inspect.
+- Фраза пользователя дословно дописана в конец theory/i_ask.txt.
 
-На M4 Pro: первый кадр ~0,63 с; от готовности ресурсов точный R256 ~1,49 с,
-полный R1024 ~25,87 с с пустым производным кэшем. Повтор ~0,47/8,74 с, но
-камера выше и наклон иной: это не A/B кадра. GPU p95 18–21 мс; 120 FPS и
-«быстрее Minecraft» НЕ доказаны. В холодном прогоне много unpresented callbacks:
-одни квантили показанных интервалов не равны устойчивому FPS.
+## Проверки и ограничения
 
-Не объявлять весь перенос завершённым. Остаток M1–M5 перечислен в STATE:
-скорость/картинка/материалы, недостающие инструменты и форматы, Save/recovery,
-полная приёмка поставки. Старые `libs/` до паритета не удалять.
+94 XCTest, 0 failures/skips; финальные 25 затронутых тестов также прошли.
+Release/ad-hoc пакет: `build/package/Structura.app`, codesign проверен.
+В новой `.app` из `/private/tmp` с Metal API/GPU Validation оба сценария (world и
+structure) дошли до ревизии 6, pending=0; Save as→reopen структуры прошёл.
+Но оба запуска дали 0 presented callbacks и после разового пробуждения дисплея.
+Render PNG и основной UI проверены; показ на дисплее/раскрытые панели остаются
+неподтверждёнными. Не выдавать эти запуски за полный visual gate или performance.
+У 683 файлов исходного A прежние size/mtime. Подробности: [editor pass](measurements/editor-pass.json).
 
-## Практическая точка продолжения
+[A/B и полные условия](measurements/m2-throughput.json): статичный cold R1024
+25,52→18,48 с; точный 1,55→1,06 с; GPU p95 20,03→9,79 мс. Все 13 149 пакетов
+и все пиксели 2400×1314 совпали. Объём геометрии не уменьшен; recipe 8 совместим.
+Но warm 5,73/5,82→6,80/6,56 с и итоговый cold flight 25,29→28,97 с. Не обещать
+ускорение всех маршрутов. Средние ~119 FPS не закрывают GPU ≤8,3 мс/полный gate.
+Сравнения с Python/Minecraft и полного паритета нет. Python-библиотеки не удалять.
 
-Сначала оставшийся gate M1/M2: холодная даль и GPU. Нынешний LOD оставляет точный
-слой по краям каждого чанка и прозрачные ячейки, обрабатывает полную высоту колонок.
-Цена заметная; ускорять без удаления видимого, дыр и двойной воды. Это кандидат
-для следующего профиля/изменения, а не уже доказанная единственная причина тормозов.
-Далее — остаток M3/M4 по плану. Писать связными блоками, затем общий прогон;
-не тестировать после каждого файла и не заводить ветки вместо main.
+## Следующая работа
 
-Тестовый мир: `/private/tmp/structura-native-world-A`; синтетическая галерея:
-`/private/tmp/structura-editing-gallery`. Исходный A — в Minecraft saves, не трогать.
-Тёплый terrain-кэш прогона: `/private/tmp/structura-migration-A-culling-cache`.
-Логи/PNG: `/private/tmp/structura-migration-A-{culling,warm}.*`,
-`/private/tmp/structura-integrated-final-edit.*`, `/private/tmp/structura-packaged-final.*`.
-Временные файлы могут исчезнуть; существенные результаты уже в measurements JSON.
+По последнему указанию пользователя идти крупными проходами: сначала рабочее
+покрытие главных сценариев M3/M4 из PARITY до конца, затем равномерная доводка
+всех слоёв. Не застревать на одном месте, микрозадачах и повторных профилях M1/M2.
+Следующие крупные блоки: Save/journal/recovery и жизненный цикл документа; остальные
+форматы и ordinary entities; общий экспорт/geo/batch и карты. Уже добавленные
+инструменты не полировать перед рабочим покрытием этих основных сценариев.
+Сохранность данных обязательна и на первом проходе; полировка не предшествует
+основным функциям. Производительность/визуальная приёмка остаются конечными gates.
+Требования не считаются выполненными по наличию одноимённой кнопки или 94 тестам.
+
+Тестовые миры: `/private/tmp/structura-native-world-A` и
+`/private/tmp/structura-editing-gallery`. Логи/PNG/кэши/контрольная сборка и sample:
+`/private/tmp/structura-m2-session/`. Они временные; результаты сохранены в JSON.
+Артефакты широкого прохода: /private/tmp/structura-editor-pass/; существенная
+приёмка сохранена в measurements/editor-pass.json.
+Работать связными блоками, затем общий прогон; без веток вместо main.

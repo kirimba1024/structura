@@ -12,9 +12,11 @@ struct RasterVertex {
     uint kind [[flat]];
 };
 
-vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
+vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     const device Quad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
     constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]]) {
+    uint instance = vertexID / 6;
+    vertexID %= 6;
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
     Quad quad = quads[instance];
@@ -72,9 +74,11 @@ fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<fl
 
 struct ObjectQuad { ModelQuad geometry; uint4 material; };
 
-vertex RasterVertex objectVertex(uint vertexID [[vertex_id]], uint instance [[instance_id]],
+vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
     constant float4 &origin [[buffer(2)]]) {
+    uint instance = vertexID / 6;
+    vertexID %= 6;
     constexpr uint triangle[6] = {0,1,2,0,2,3};
     ObjectQuad quad = quads[instance];
     uint index = triangle[vertexID], tint = quad.material.x;

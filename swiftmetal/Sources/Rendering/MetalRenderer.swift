@@ -233,7 +233,7 @@ actor MetalRenderer: TerrainDestination {
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
                 encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
-                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: part.count)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count*6)
             }
         }
         if let overlay = submission.selection {

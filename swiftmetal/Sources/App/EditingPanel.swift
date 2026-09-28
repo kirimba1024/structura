@@ -30,7 +30,10 @@ struct EditingPanel: View {
             }
             if editing.selection != nil {
                 DisclosureGroup("Block state…") {
-                    TextField("minecraft:stone",text: $editing.blockIdentifier).textFieldStyle(.roundedBorder)
+                    HStack {
+                        TextField("minecraft:stone",text: $editing.blockIdentifier).textFieldStyle(.roundedBorder)
+                        Button("Pick") { editing.sampleBlock() }
+                    }
                 }.disabled(editing.busy || editing.preview != nil)
                 HStack {
                     Picker("Replace",selection: $editing.replaceIndex) {
@@ -38,10 +41,73 @@ struct EditingPanel: View {
                     }
                     Button("Replace…") { editing.propose(erase: false,replace: true) }
                 }.disabled(editing.busy || editing.preview != nil)
+                DisclosureGroup("Selection and fill options…") {
+                    HStack {
+                        Button("Connected") { editing.selectConnected(planar: false) }
+                        Button("Plane") { editing.selectConnected(planar: true) }
+                        Picker("Axis",selection: $editing.transformAxis) {
+                            ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                        }.labelsHidden().frame(width: 64)
+                    }
+                    if let count = editing.selectedCells?.count { Text("\(count.formatted()) selected cells") }
+                    TextField("Only: stone | dirt & y=0..64",text: $editing.filterExpression).textFieldStyle(.roundedBorder)
+                    Text("Conditions: air, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
+                        .font(.system(size: 11)).fixedSize(horizontal: false,vertical: true)
+                    TextField("Mix: 3*stone; 1*dirt",text: $editing.mixture).textFieldStyle(.roundedBorder)
+                    HStack {
+                        Picker("Mix",selection: $editing.gradient) {
+                            ForEach(["Random","X","Y","Z"],id: \.self) { Text($0).tag($0) }
+                        }
+                        Text("Seed")
+                        TextField("Seed",value: $editing.mixtureSeed,formatter: Self.integer).textFieldStyle(.roundedBorder).frame(width: 72)
+                    }
+                    HStack {
+                        Text("Nudge")
+                        ForEach(BlockAxis.allCases,id: \.self) { axis in
+                            Button("\(axis.rawValue)−") { editing.nudge(axis,amount: -1) }
+                            Button("+") { editing.nudge(axis,amount: 1) }
+                        }
+                    }
+                }.disabled(editing.busy || editing.preview != nil)
                 HStack {
                     Button("Copy") { editing.copy() }
                     Button("Move…") { editing.copy(move: true) }
                     Button("Paste…") { editing.paste() }.disabled(editing.clipboard == nil)
+                }.disabled(editing.busy)
+            }
+            if editing.selection != nil {
+                DisclosureGroup("Inspect and block NBT…") {
+                    Button("Inspect corner A") { editing.inspectBlock() }
+                    if !editing.inspectedState.isEmpty { Text(editing.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
+                    if editing.inspectedObject {
+                        TextEditor(text: $editing.objectNBT).font(.system(size: 11,design: .monospaced)).frame(height: 180)
+                        HStack {
+                            Button("Preview NBT") { editing.proposeNBT() }
+                            Button("Clear NBT…") { editing.proposeNBT(remove: true) }
+                        }
+                    }
+                }.disabled(editing.busy || editing.preview != nil)
+            }
+            if let clipboard = editing.clipboard {
+                DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
+                    HStack {
+                        Picker("Axis",selection: $editing.transformAxis) {
+                            ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                        }.frame(width: 104)
+                        Button("Rotate 90°") { editing.transform(mirror: false) }
+                        Button("Mirror") { editing.transform(mirror: true) }
+                    }
+                    Toggle("Include air",isOn: $editing.includeAir).disabled(editing.preview != nil)
+                    Toggle("Keep placing after Apply",isOn: $editing.keepPlacing)
+                    Stepper("Copies: \(editing.repeatCount)",value: $editing.repeatCount,in: 1...64).disabled(editing.preview != nil)
+                    HStack {
+                        Text("Step")
+                        TextField("X",value: $editing.stepX,formatter: Self.integer).textFieldStyle(.roundedBorder)
+                        TextField("Y",value: $editing.stepY,formatter: Self.integer).textFieldStyle(.roundedBorder)
+                        TextField("Z",value: $editing.stepZ,formatter: Self.integer).textFieldStyle(.roundedBorder)
+                    }.disabled(editing.preview != nil)
+                    Text("Step X / Y / Z is the offset between copies. Move always transfers every selected block.")
+                        .font(.system(size: 11)).fixedSize(horizontal: false,vertical: true)
                 }.disabled(editing.busy)
             }
             if let preview = editing.preview,preview.clipboard != nil {
@@ -67,7 +133,7 @@ struct EditingPanel: View {
             HStack {
                 Button("Import…") { editing.importStructure() }
                 Button("Export…") { editing.exportStructure() }.disabled(editing.clipboard == nil)
-                Button("Save copy…") { editing.saveCopy() }
+                Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
             }.disabled(editing.busy || editing.fileBusy)
             if !editing.fileMessage.isEmpty { Text(editing.fileMessage).fixedSize(horizontal: false,vertical: true) }
             Text("Edits are kept in a separate draft").font(.system(size: 11))

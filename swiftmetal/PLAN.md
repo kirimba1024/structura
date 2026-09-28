@@ -200,8 +200,16 @@ M0 закрыт в указанном ниже объёме; M1–M5 откры�
 | M5. Поставка и удаление старого | Полный маршрут в установленной `.app`, отдельные диагностика/Release замеры, подпись/упаковка; таблица паритета закрыта. Удалить Python runtime, отдельные core/render/edit/geo и их publishing/build/worker/bridge/VTK-пути из активного workspace. | Приложение работает без Python/Xcode/пакетов; цели подтверждены после полной интеграции. История остаётся в Git. Пользовательские миры/документы/неперенесённые drafts не удалены; старые библиотеки не нужны для запуска и сборки. |
 
 Связь с прежним планом: P0→M0/M2; P1→M0/M1; P2/P3→M1/M2; P4→M0/M2;
-P5→M3–M5. Все незакрытые поведенческие обязательства перенесены, прежние реализации
+P5→M3–M5. Обязательства остаются в очереди; конкретные разрывы сверены в PARITY ниже. Прежние реализации
 не считаются автоматически правильным эталоном изображения.
+
+## Порядок исполнения после указания 28.09.2026
+
+Крупными проходами сначала довести до рабочего покрытия главные сценарии всего
+остатка M3/M4 из PARITY, затем равномерно уточнять реализацию. Не задерживать
+перенос точечной полировкой M1/M2, микрозадачами или повторными замерами одного
+места. Сохранность данных и честный список незакрытого обязательны на каждом
+проходе. Численные и визуальные gates остаются условиями итоговой приёмки.
 
 ## [STATE] Реализовано и оставшиеся условия
 
@@ -211,9 +219,9 @@ P5→M3–M5. Все незакрытые поведенческие обяза�
 |---|---|---|
 | M0 | Самостоятельный Swift/Metal executable, Anvil/NBT, display link, bounded workers; точность 3072 страниц сверена с прежним reader. | Закрыт в исходном объёме; числа M0 не выдаются за скорость нынешних моделей. |
 | M1 | Общий Store/Products/receipt/cache; числовые LOD 0–3 с точным collar, сохранение старого покрытия до GPU; JSON-блоки и статические объекты. | Широкая топологическая/визуальная приёмка переходов, вертикальный H, полный паритет материалов/объектов. |
-| M2 | Greedy rectangles, mips с alpha coverage, пропуск закрытых секций, frustum/backface culling, CPU pool 4. R256/R1024 проверены на A. | Цель кадра и холодной дали: первый полный R1024 около 26 с, GPU p95 18–21 мс. Не закрыт сравнением Minecraft. |
-| M3 | Независимое мировое выделение, формы, Fill/Erase/Replace, clipboard/overlapping Move, Undo/Redo/draft; миникарта/большая карта/срез Y/телепорт. | Текстурный preview, кисть/маски/connected selection, объектные/NBT-инструменты, полный маршрут больших правок, texture zoom/иконки/панорамирование/3D-срез. |
-| M4 | Typed NBT writer, Structure NBT и Sponge v2/v3 clipboard, Save copy Java 1.18–1.21.1: snapshot/conflict checks/staging/reopen; source не изменяется. | Save на месте и crash journal, остальные форматы/версии/кодеки и strict-loss, экспорт/geo/batch, перенос пользовательского legacy-состояния. |
+| M2 | Greedy bit masks, палитры вне voxel loops, непрерывные Metal vertex draws, mips/culling, CPU pool 4. Контрольный A/B сохраняет все пакеты и пиксели. | Статичный cold R1024 18,48 с; GPU p95 9–11 мс. Warm/flight загрузка не улучшена стабильно; численные цели и сравнение с Python/Minecraft открыты. |
+| M3 | Независимое мировое выделение, формы, Fill/Erase/Replace, clipboard/overlapping Move, Undo/Redo/draft; миникарта/большая карта/срез Y/телепорт. | Текстурный preview, Paint/Extrude, полный каталог/transform defaults, ordinary entities, большие команды, подробные карты/срезы; остаток в PARITY. |
+| M4 | Typed NBT writer, Structure NBT и Sponge v2/v3 clipboard, Save copy Java 1.18–1.21.1: snapshot/conflict checks/staging/reopen; source не изменяется. | Save/journal, остальные форматы/версии/strict-loss, dimensions/growth, экспорт/geo/batch/publish, legacy-состояние; остаток в PARITY. |
 | M5 | Release app без Python и сторонних Swift packages; локальная упаковка ad-hoc. | Полная установленная приёмка, Developer ID/notarization и закрытие всей матрицы. До этого legacy не удалять. |
 
 Текущий LOD сохраняет точную границу колонки и прозрачные ячейки, а interior
@@ -222,10 +230,47 @@ LOD, но сохраняет заметную цену границ/воды. У
 же тестами покрытия, без возвращения дыр/двойной воды ради меньшего mesh.
 
 [README](README.md) — текущие команды, архитектура и пределы;
-[единый результат интеграции](measurements/native-integration.json) — условия,
-числа и проверки. Следующее исполнение закрывает оставшиеся условия M1/M2, затем
-недостающий паритет M3/M4 и только после него удаление старого в M5.
-Вторая очередь работ не создаётся.
+[первая интеграция](measurements/native-integration.json) и
+[актуальный профиль M2](measurements/m2-throughput.json) — условия, числа и проверки. Следующее исполнение закрывает широкое рабочее покрытие M3/M4; затем равномерная
+доводка, оставшиеся gates M1/M2 и только после полного паритета удаление старого в M5.
+Вторая очередь работ не создаётся. [Широкий проход M3/M4](measurements/editor-pass.json) фиксирует общий сценарий и границы первого покрытия.
+
+## [PARITY] Сверка с Python-контрактами
+
+Сверено 28.09.2026 по [workbench](../libs/structura-edit/docs/workbench.md),
+[API операций](../libs/structura-edit/docs/api.md),
+[матрице core](../libs/structura-core/docs/formats.md),
+[world writer](../libs/structura-core/docs/world-writing.md),
+[выходам render](../libs/structura-render/README.md#outputs),
+[geo](../libs/structura-geo/README.md) и [workspace pipeline](../README.md#publishing-pipeline-contract).
+Это детализация незакрытых M1–M5, не вторая очередь. Общего доказательства паритета
+ещё нет; один поддержанный маршрут и зелёный native-набор не заменяют матрицу старых
+контрактов. Сравнение быстродействия с Python и Minecraft не выполнено.
+
+| Контракт | Нативный путь и конкретный остаток | Этап |
+|---|---|---|
+| Открытие документов | Overworld Java через каталог или level.dat; самостоятельные NBT/SNBT/Sponge documents через общий Store/Document, Undo/draft и Save as. Фиксированные границы до 64 колонок, creatures отклоняются. Выбор измерения/региона/альтернативной палитры и расширение структуры остаются. | M3/M4 |
+| Форматы | Structure NBT/SNBT и Sponge v2/v3; Save as сохраняет исходную версию Sponge, root metadata и offset. Clipboard Export нормализует блоки. Sponge v1, Litematic, Bedrock и legacy schematic отсутствуют; вся матрица core, метаданные/биомы/альтернативные палитры и strict-loss ещё не приняты. | M4 |
+| Версии clipboard | `BlockClipboard` несёт исходный DataVersion; импорт требует известную версию, Copy отвергает смешанные версии, Paste/Move — несовпадение с назначением. Исправлено принудительное `3955` в writer. Это сохранение версии, не таблицы преобразования Java/Bedrock. | M4 |
+| Anvil и запись | Reader gzip/zlib/raw и external chunks; другие измерения/кодеки, включая LZ4, не приняты. Save copy пишет поддержанные Java-чанки в новый каталог. Save на месте, backups/restore, crash journal, disk-full, in-game reopen, external chunks на запись и явный импорт внешних изменений остаются. | M4 |
+| Выделение и формы | Box/Shell/Hollow/Walls/Frame/Ellipsoid/Cylinder/Floor/Ceiling, Fill/Erase/Replace, Connected/Planar внутри box и точная маска ячеек. Overlay по рельефу, Extrude/Paint stroke, счётчики фактической правки и большие команды вне текущих лимитов остаются. | M3 |
+| Условия и материалы | Условия по имени/состоянию/свойству/высоте/наличию block NBT, AND/OR/NOT; смеси с весами/seed, XYZ-градиент и пипетка. Полный NBT path predicate, каталог/default states, recent materials и полная From/Only приёмка остаются. | M3 |
+| Перенос построек | Copy/Move/Paste с block NBT и масками, overlapping Move одним Undo. Rotate/Mirror XYZ с преобразованием известных свойств (непредставимое отклоняется), Repeat до 64 копий одной командой, include air, destination condition и keep placing. Полные defaults/правила ориентации NBT, anchor/Take, рост schematic и clipboard между документами остаются. | M3/M4 |
+| Preview и Inspect | Рамка показывает охват всех повторов; координаты назначения, nudges и инспектор состояния/block NBT есть. Текстурный ghost, точный показ изменяемых блоков/удалений, handles и bounded textured preview остаются. | M3 |
+| Entities и NBT | Typed SNBT inspector редактирует/очищает NBT существующего блока через Preview/Apply/Undo, запрещает устаревшее редактирование и смену id, сохраняет типы пустых списков исходника. Обычные entities пока только читаются/рисуются. Entity selection/edit/copy, UUID/passengers/player exclusions, Find objects, inventory UI и batch scalar edits остаются. | M3/M4 |
+| Карты и срезы | Миникарта сверху, большая карта с Y-срезом, маркер/телепорт есть. Шесть проекций/Auto/Cave, texture zoom, pan/pinch, entity icons/picking, X/Z/below/3D-срезы, поведение телепорта при ручном движении и сохранение настроек не приняты. | M3 |
+| History и восстановление | Native Apply/Undo/Redo сохраняет draft, проверяет источник; тесты отказов и поздних ответов есть. Не перенесены legacy projects/drafts/fragments/settings, библиотека фрагментов, история страницами, сохранение selection, полная модель Saved/Unsaved/Close и power-loss/recovery. Ограниченный native archive не считается паритетом прежнего долговечного хранилища. | M3/M4 |
+| Материалы и модели | JSON-модели и статические объекты есть. Biome tint, AO/fullbright controls, fluid shapes/waterlogging/animation, resource packs, все object layers/poses/equipment и полный текст табличек не приняты. | M1/M2 |
+| Изображения и 3D | `--screenshot` снимает viewport. Самостоятельные шесть PNG-проекций, orthographic/hero, SVG/WebP, USD/USDA/USDC/USDZ, GLB/glTF, OBJ/STL/VOX и их strict-loss/atomic-output контракты отсутствуют. | M4 |
+| Geo и пакетные операции | Связность, комнаты/материальные метрики, doors/leaks, morphology/signed distance, explicit legacy preparation не перенесены. CLI сейчас содержит benchmark/smoke, а не общий набор команд GUI/batch. | M4 |
+| Original-only pipeline | `publish/render/generate/generate-tree`, идентичность опубликованных bytes, USDZ/проекции/четыре вида/metrics остаются Python-путями; нативного эквивалента нет. Исторические envelope/cavern не были активным geo-runtime и не становятся автоматически обязательными функциями выпуска. | M4/M5 |
+| Приёмка и поставка | Нет полной серии cold/warm/flight/teleport с целевыми числами, всей визуальной матрицы и сравнения с Python/Minecraft. Ad-hoc `.app` работает; macOS 15, Developer ID/notarization и полная установленная приёмка открыты. | M1/M2/M5 |
+
+Осознанно не переносим произвольный Python panel, Qt/VTK, Python runtime и отдельные
+пакеты: согласованная замена — команды одного Swift executable. Переносятся полезные
+сценарии и сохранность данных, а не прежние классы/схемы кэша. Старые библиотеки и
+пользовательское legacy-состояние остаются до закрытия этой сверки и приёмки.
+
 
 ## [DONE] Когда перенос действительно закончен
 

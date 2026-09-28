@@ -15,6 +15,7 @@ struct LaunchOptions: Sendable {
     var duration = 20.0
     var benchmark = false
     var smoke = false
+    var stationary = false
     var editSmoke = false
 
     init(_ args: [String] = Array(CommandLine.arguments.dropFirst())) throws {
@@ -25,6 +26,7 @@ struct LaunchOptions: Sendable {
             if arg == "--benchmark" { benchmark = true; continue }
             if arg == "--no-cache" { cacheDirectory = nil; continue }
             if arg == "--smoke" { smoke = true; continue }
+            if arg == "--stationary" { stationary = true; continue }
             if arg.hasPrefix("-NS") || arg == "-ApplePersistenceIgnoreState" { index += 1; continue }
             guard index < args.count else { throw WorldError.invalid("Missing value for \(arg)") }
             let value = args[index]; index += 1

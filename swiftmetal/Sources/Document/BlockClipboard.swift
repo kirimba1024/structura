@@ -2,6 +2,7 @@ import Foundation
 
 struct BlockClipboard: Codable, Sendable {
     static let omitted = UInt32.max
+    let dataVersion: Int
     let size: SIMD3<Int>
     let palette: [BlockState]
     let indices: [UInt32]
@@ -16,9 +17,9 @@ struct BlockClipboard: Codable, Sendable {
     }
 
     func validate() throws {
-        guard size.x > 0,size.y > 0,size.z > 0,size.x <= 4_194_304,size.y <= 384,size.z <= 4_194_304,
+        guard dataVersion > 0,dataVersion <= Int32.max,size.x > 0,size.y > 0,size.z > 0,size.x <= 4_194_304,size.y <= 384,size.z <= 4_194_304,
               size.x <= 4_194_304/size.z/size.y,indices.count == size.x*size.y*size.z,
-              !palette.isEmpty,palette.count <= 65536,Set(palette).count == palette.count,
+              !palette.isEmpty,!palette.contains(.omitted),palette.count <= 65536,Set(palette).count == palette.count,
               indices.allSatisfy({ $0 == Self.omitted || Int($0) < palette.count }),
               Set(objects.map(\.position)).count == objects.count,objects.count <= 16384,objects.allSatisfy({ o in
                   let p = o.position
@@ -28,6 +29,10 @@ struct BlockClipboard: Codable, Sendable {
     }
 
     static func capture(_ selection: BlockSelection,columns: [ColumnAddress: ChunkColumn]) throws -> Self {
+        let versions = Set(columns.values.map(\.dataVersion))
+        guard versions.count == 1,let version = versions.first,version > 0,version <= Int32.max else {
+            throw WorldError.invalid("Copied columns must have one known DataVersion; version conversion is not supported")
+        }
         let size = selection.dimensions
         var palette: [BlockState] = [], lookup: [BlockState: UInt32] = [:], indices: [UInt32] = [], objects: [BlockEntity] = []
         indices.reserveCapacity(selection.volume)
@@ -35,6 +40,7 @@ struct BlockClipboard: Codable, Sendable {
             let p = BlockPosition(x: x,y: y,z: z)
             guard let column = columns[p.column] else { throw WorldError.invalid("The copied region is not fully available") }
             let state = column.sections[p.section]?.state(x & 15,y & 15,z & 15) ?? BlockFill.air
+            if state.isOmitted { indices.append(Self.omitted); continue }
             if lookup[state] == nil { lookup[state] = UInt32(palette.count); palette.append(state) }
             indices.append(lookup[state]!)
         } } }
@@ -42,7 +48,7 @@ struct BlockClipboard: Codable, Sendable {
             let p = object.position
             objects.append(object.moved(to: BlockPosition(x: p.x-selection.lower.x,y: p.y-selection.lower.y,z: p.z-selection.lower.z)))
         } }
-        return Self(size: size,palette: palette,indices: indices,objects: objects)
+        return Self(dataVersion: version,size: size,palette: palette.isEmpty ? [BlockFill.air] : palette,indices: indices,objects: objects)
     }
 }
 
@@ -55,12 +61,22 @@ extension BlockEntity {
 }
 
 enum SelectionShape: String, CaseIterable, Sendable {
-    case box = "Box", shell = "Shell", ellipsoid = "Ellipsoid"
+    case box = "Box", hollow = "Hollow", shell = "Shell", walls = "Walls", frame = "Frame", ellipsoid = "Ellipsoid", cylinder = "Cylinder", floor = "Floor", ceiling = "Ceiling"
     func contains(_ p: BlockPosition,in selection: BlockSelection) -> Bool {
         guard selection.contains(p) else { return false }
         switch self {
-        case .box: return true
+        case .box,.hollow: return true
         case .shell: return p.x == selection.lower.x || p.x == selection.upper.x || p.y == selection.lower.y || p.y == selection.upper.y || p.z == selection.lower.z || p.z == selection.upper.z
+        case .walls: return p.x == selection.lower.x || p.x == selection.upper.x || p.z == selection.lower.z || p.z == selection.upper.z
+        case .floor: return p.y == selection.lower.y
+        case .ceiling: return p.y == selection.upper.y
+        case .frame:
+            return [p.x == selection.lower.x || p.x == selection.upper.x,p.y == selection.lower.y || p.y == selection.upper.y,p.z == selection.lower.z || p.z == selection.upper.z].filter { $0 }.count >= 2
+        case .cylinder:
+            let size = selection.dimensions
+            let x = Double(2*(p.x-selection.lower.x)+1-size.x)/Double(size.x)
+            let z = Double(2*(p.z-selection.lower.z)+1-size.z)/Double(size.z)
+            return x*x+z*z <= 1
         case .ellipsoid:
             let size = selection.dimensions
             let x = Double(2*(p.x-selection.lower.x)+1-size.x)/Double(size.x)
@@ -77,4 +93,8 @@ struct RegionEdit: Sendable {
     var matching: BlockState? = nil
     var shape: SelectionShape = .box
     var clipboard: BlockClipboard? = nil
+    var predicate: BlockPredicate = .any
+    var pattern: BlockPattern? = nil
+    var includeAir = true
+    var cells: Set<BlockPosition>? = nil
 }

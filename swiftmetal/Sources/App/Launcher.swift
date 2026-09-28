@@ -37,7 +37,7 @@ import CoreText
         let appMenu = NSMenu(); appMenu.addItem(withTitle: "Quit Structura",action: #selector(NSApplication.terminate(_:)),keyEquivalent: "q")
         app.submenu = appMenu; menu.addItem(app)
         let fileMenu = NSMenu(title: "File")
-        let open = NSMenuItem(title: "Open world…",action: #selector(openWorld),keyEquivalent: "o"); open.target = self
+        let open = NSMenuItem(title: "Open…",action: #selector(openWorld),keyEquivalent: "o"); open.target = self
         fileMenu.addItem(open); file.submenu = fileMenu; menu.addItem(file)
         NSApplication.shared.mainMenu = menu
     }

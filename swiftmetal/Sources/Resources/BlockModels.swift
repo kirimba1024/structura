@@ -105,7 +105,7 @@ struct RenderBlock: Sendable {
         boundary: Array(repeating: FaceMask(),count: 6),kind: 0,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
 
     init(state: BlockState,materials: MaterialLibrary,cubic: Bool = false) {
-        if state.isAir || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
+        if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air; return
         }
         var material = materials.material(state)
@@ -145,5 +145,21 @@ struct RenderBlock: Sendable {
                  water: Bool,fallback: BlockMaterial?,approximate: Bool) {
         self.groups = groups; self.occlusion = occlusion; self.boundary = boundary; self.kind = kind
         self.tint = tint; self.water = water; self.fallback = fallback; self.approximate = approximate; self.contained = true
+    }
+}
+
+extension BlockModels {
+    var propertyValues: [String: [String: Set<String>]] {
+        func collect(_ condition: ModelCondition,into values: inout [String: Set<String>]) {
+            switch condition {
+            case .property(let name,let options): values[name,default: []].formUnion(options)
+            case .all(let items),.any(let items): for item in items { collect(item,into: &values) }
+            }
+        }
+        return rules.mapValues { rules in
+            var values: [String: Set<String>] = [:]
+            for rule in rules { collect(rule.condition,into: &values) }
+            return values
+        }
     }
 }

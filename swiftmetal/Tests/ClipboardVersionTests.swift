@@ -1,0 +1,80 @@
+import XCTest
+@testable import Structura
+
+final class ClipboardVersionTests: XCTestCase {
+    private let stone = BlockState(name: "minecraft:stone",properties: [:])
+
+    private func clipboard(version: Int) -> BlockClipboard {
+        BlockClipboard(dataVersion: version,size: SIMD3(1,1,1),palette: [stone],indices: [0],objects: [])
+    }
+
+    func testStructureAndSpongeRetainTheSourceVersionAcrossConversions() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for version in [2844,3105,3955] {
+            var value = clipboard(version: version)
+            for ext in ["nbt","schem","nbt"] {
+                let file = folder.appendingPathComponent("structure.\(ext)")
+                try StructureFormat.write(value,to: file)
+                var reader = NBTReader(try Inflater.decode(Data(contentsOf: file)))
+                let root = try reader.read()
+                XCTAssertEqual((root["Schematic"] ?? root)["DataVersion"],.int(Int32(version)))
+                value = try StructureFormat.read(file)
+                XCTAssertEqual(value.dataVersion,version)
+                XCTAssertEqual(value.palette,[stone]); XCTAssertEqual(value.indices,[0])
+            }
+        }
+    }
+
+    func testUnknownVersionsAreRejectedWithoutReplacingAnExistingFile() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".nbt")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let original = Data([1,2,3]); try original.write(to: file)
+        XCTAssertThrowsError(try StructureFormat.write(clipboard(version: 0),to: file))
+        XCTAssertEqual(try Data(contentsOf: file),original)
+        let versions: [NBT?] = [nil,.int(-1),.string("3955")]
+        for value in versions {
+            var fields: [String: NBT] = ["size":.list(type: 3,[.int(1),.int(1),.int(1)]),"palette":.list(type: 10,[stone.nbt]),"blocks":.list(type: 10,[])]
+            fields["DataVersion"] = value
+            try NBTWriter.encode(.compound(fields)).write(to: file)
+            XCTAssertThrowsError(try StructureFormat.read(file)) { error in
+                XCTAssertTrue(error.localizedDescription.contains("DataVersion"))
+            }
+        }
+    }
+
+    func testCopyCarriesTheChunkVersionAndRejectsMixedVersions() throws {
+        let a = ColumnAddress(x: 0,z: 0),b = a.offset(1,0)
+        let page = SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))
+        let first = ChunkColumn(address: a,dataVersion: 3105,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+        let second = ChunkColumn(address: b,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+        let point = BlockPosition(x: 15,y: 1,z: 1)
+        let copied = try BlockClipboard.capture(BlockSelection(point,point),columns: [a:first])
+        XCTAssertEqual(copied.dataVersion,3105)
+        XCTAssertThrowsError(try BlockClipboard.capture(BlockSelection(point,BlockPosition(x: 16,y: 1,z: 1)),columns: [a:first,b:second]))
+    }
+
+    func testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let a = ColumnAddress(x: 0,z: 0),b = a.offset(1,0)
+        let page = SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))
+        let first = ChunkColumn(address: a,dataVersion: 3105,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+        let second = ChunkColumn(address: b,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { address in
+            address == a ? DocumentSource(column: first,digest: Data([1])) : address == b ? DocumentSource(column: second,digest: Data([2])) : nil
+        }
+        try await document.restore()
+        let source = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 1,y: 1,z: 1))
+        let copied = try await document.copy(source,id: UUID()),destination = BlockPosition(x: 17,y: 1,z: 1)
+        do {
+            _ = try await document.edit([RegionEdit(selection: source,state: BlockFill.air),
+                RegionEdit(selection: copied.selection(at: destination),state: BlockFill.air,clipboard: copied)],label: "Move",id: UUID())
+            XCTFail("Cross-version move accepted")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("DataVersion")) }
+        let state = await document.status(), column = try await document.column(a), view = await document.snapshot()
+        XCTAssertEqual(state.revision,0); XCTAssertFalse(state.canUndo); XCTAssertTrue(view.pages.isEmpty)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
+    }
+}
