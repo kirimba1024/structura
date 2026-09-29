@@ -12,6 +12,8 @@ import SwiftUI
     private var tracking: NSTrackingArea?
     private let gizmo = PlacementGizmo()
     private var hoverKey: [Double] = []
+    private var captured = false
+    private var aiming: Bool { session.camera.looking && !NSEvent.modifierFlags.contains(.option) }
     override var acceptsFirstResponder: Bool { true }
 
     init(session: EditorSession) {
@@ -24,6 +26,9 @@ import SwiftUI
         metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
         gizmo.wantsLayer = true; addSubview(gizmo)
         gizmo.move = { [weak session] point in session?.editing?.freezePlacement(); session?.editing?.movePreview(to: point) }
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,object: nil,queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.capturePointer(false) }
+        }
     }
     required init?(coder: NSCoder) { fatalError("Use init(session:)") }
 
@@ -56,6 +61,7 @@ import SwiftUI
         let time = CACurrentMediaTime(), delta = lastFrame == 0 ? 0 : time-lastFrame
         lastFrame = time
         if window?.isKeyWindow != true { session.releaseInput() }
+        capturePointer(aiming && window?.isKeyWindow == true)
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
         guard !submitting, let renderer = session.renderer else { return }
         submitting = true
@@ -69,7 +75,7 @@ import SwiftUI
     }
 
     private func updateHover() {
-        let looking = session.camera.looking
+        let looking = aiming
         let pointer = looking ? CGPoint(x: bounds.midX,y: bounds.midY) : window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
         let p = session.camera.position
         let key = [p.x,p.y,p.z,session.camera.yaw,session.camera.pitch,pointer.map { Double($0.x) } ?? .nan,pointer.map { Double($0.y) } ?? .nan]
@@ -84,6 +90,23 @@ import SwiftUI
     private func pointsAtScene(_ location: NSPoint) -> Bool {
         guard let root = window?.contentView,let hit = root.hitTest(root.convert(location,from: nil)) else { return false }
         return hit === self || hit.isDescendant(of: self)
+    }
+
+    private func capturePointer(_ wanted: Bool) {
+        guard wanted != captured else { return }
+        captured = wanted
+        if wanted { NSCursor.hide(); CGAssociateMouseAndMouseCursorPosition(0) }
+        else { CGAssociateMouseAndMouseCursorPosition(1); NSCursor.unhide() }
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { capturePointer(false) }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard session.camera.looking,!event.hasPreciseScrollingDeltas,event.scrollingDeltaY != 0 else { super.scrollWheel(with: event); return }
+        session.camera.speed = event.scrollingDeltaY > 0 ? min(1024,session.camera.speed*2) : max(4,session.camera.speed/2)
     }
 
     override func updateTrackingAreas() {
@@ -108,7 +131,7 @@ import SwiftUI
     }
     private func ray(at location: NSPoint?) -> BlockRay? {
         guard bounds.width > 0,bounds.height > 0 else { return nil }
-        let point = session.camera.looking ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(location ?? .zero,from: nil)
+        let point = aiming ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(location ?? .zero,from: nil)
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
                                     aspect: Float(bounds.width/bounds.height),inputAt: nil)
         return camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1)
@@ -116,7 +139,7 @@ import SwiftUI
     override func rightMouseDown(with event: NSEvent) { window?.makeFirstResponder(self); session.camera.looking = true; session.lookMode = true }
     override func rightMouseUp(with event: NSEvent) { session.camera.looking = false; session.lookMode = false }
     override func mouseMoved(with event: NSEvent) {
-        if session.camera.looking { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
+        if aiming { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
         if let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }

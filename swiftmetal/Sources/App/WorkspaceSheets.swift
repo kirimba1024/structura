@@ -60,6 +60,8 @@ struct ControlsSheet: View {
         ("Shift","Fly four times faster"),
         ("+ / −","Double / halve the flight speed"),
         ("Tab or hold the right button","Look around; Tab again returns the pointer"),
+        ("Mouse wheel while looking","Double / halve the flight speed; trackpad scrolling does not"),
+        ("Hold Option while looking","Show the pointer for a moment"),
         ("Click","Pick corner A, then B; Shift-click starts again"),
         ("I or the middle button","Use the block under the pointer as the material"),
         ("Return","Apply the ready preview"),
