@@ -181,6 +181,7 @@ struct FileTransaction: Sendable {
         try DurableFile.write(data,to: journalFile)
         try FileManager.default.removeItem(at: journalFile)
         try DurableFile.synchronize(journalFile.deletingLastPathComponent(),directory: true)
+        try? FileManager.default.removeItem(at: staging)
     }
 
     func rollback() throws {
@@ -202,6 +203,7 @@ struct FileTransaction: Sendable {
             else { try FileManager.default.removeItem(at: destination); try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true) }
         }
         if FileManager.default.fileExists(atPath: journalFile.path) { try FileManager.default.removeItem(at: journalFile) }
+        try? FileManager.default.removeItem(at: staging)
     }
 
     private func persist() throws {

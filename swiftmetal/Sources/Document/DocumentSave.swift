@@ -60,7 +60,9 @@ extension WorldDocument {
             let transaction = installation.transaction
             let finalized = try await Task.detached { try await files.run {
                 var value = transaction
-                do { try value.finish(); return true } catch { return false }
+                do { try value.finish() } catch { return false }
+                _ = WorldBackups.prune(document: URL(fileURLWithPath: value.journal.document),isWorld: value.journal.isWorld,draft: value.draft)
+                return true
             } }.value
             await sourcesChanged(installation.backing)
             let columns = Set(savedSources.keys)

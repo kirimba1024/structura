@@ -37,10 +37,12 @@ review folders, renders/projections/metrics, копии original) и экспо�
 - Six sides: шесть проекций выделения с envelope/aura/cavern/ground, порт
   исторического envelope.py, бит-в-бит на 215 canonical; клик ведёт камеру к блоку.
 - Analyze показывает сводку и предупреждения прежнего analyze.
+- Backups больше не хранят дубликат new/; остаются 10 последних копий и самые ранние
+  версии файлов (правило записано в EXPERIENCE как несогласованное предложение).
 
 ## Проверки
 
-194 XCTest passed без skips (`xcodebuild … test`, ~30 с). Снимки панелей:
+195 XCTest passed без skips (`xcodebuild … test`, ~30 с). Снимки панелей:
 `TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` + `-only-testing:StructuraTests/InterfaceTests`.
 Показанные кадры и интерактивная приёмка по-прежнему не выполнены (Mac заблокирован).
 

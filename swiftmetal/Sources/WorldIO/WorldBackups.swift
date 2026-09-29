@@ -26,6 +26,22 @@ struct BackupReview: Sendable {
 }
 
 enum WorldBackups {
+    static let recentKept = 10
+
+    static func prune(document: URL,isWorld: Bool,draft: DocumentDraft) -> Int {
+        let backups = list(document: document,isWorld: isWorld,draft: draft).filter { !$0.legacy }
+        var kept = Set(backups.prefix(recentKept).map(\.id)),earliest: [String: String] = [:]
+        for backup in backups.reversed() { for file in backup.files where earliest[file.path] == nil { earliest[file.path] = backup.id } }
+        kept.formUnion(earliest.values)
+        var removed = 0
+        for backup in backups {
+            let directory = backup.copies.deletingLastPathComponent()
+            if kept.contains(backup.id) { try? FileManager.default.removeItem(at: directory.appendingPathComponent("new")); continue }
+            if (try? FileManager.default.removeItem(at: directory)) != nil { removed += 1 }
+        }
+        return removed
+    }
+
     static func list(document: URL,isWorld: Bool,draft: DocumentDraft) -> [WorldBackup] {
         let drafts = draft.file.deletingLastPathComponent()
         let native = drafts.appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent)
@@ -68,6 +84,7 @@ enum WorldBackups {
         do { try transaction.install() }
         catch { try transaction.rollback(); throw error }
         try transaction.finish()
+        _ = prune(document: backup.document,isWorld: backup.isWorld,draft: backup.draft)
         return backup.files.count
     }
 

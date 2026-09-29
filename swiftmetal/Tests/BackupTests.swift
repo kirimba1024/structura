@@ -40,6 +40,22 @@ final class BackupTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: draft.file.appendingPathExtension("save.json").path))
     }
 
+    func testSavesKeepRecentBackupsAndEveryOriginalWithoutStagedCopies() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let (document,draft) = try await document(world)
+        let original = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
+        for x in 0..<12 {
+            _ = try await document.fill(BlockSelection(BlockPosition(x: x,y: 1,z: 1),BlockPosition(x: x,y: 1,z: 1)),with: x%2 == 0 ? glass : stone,id: UUID())
+            _ = try await document.save()
+        }
+        let backups = WorldBackups.list(document: world,isWorld: true,draft: draft)
+        XCTAssertEqual(backups.count,WorldBackups.recentKept+1)
+        XCTAssertEqual(try Data(contentsOf: backups.last!.copy(of: "region/r.0.0.mca")),original)
+        for backup in backups { XCTAssertFalse(FileManager.default.fileExists(atPath: backup.copies.deletingLastPathComponent().appendingPathComponent("new").path)) }
+        XCTAssertEqual(try WorldBackups.restore(backups.last!),1)
+        XCTAssertEqual(try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca")),original)
+    }
+
     func testRestoreNamesExternalChangesAndBacksThemUpFirst() async throws {
         let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
         defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
