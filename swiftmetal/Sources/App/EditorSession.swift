@@ -26,6 +26,11 @@ import UniformTypeIdentifiers
     @Published var viewOptions = ViewOptions() { didSet { storeViewOptions() } }
     @Published private(set) var terrainErrors = 0
     @Published var showsBounds = true
+    @Published private(set) var hoverLabel = ""
+    private(set) var hoverBlock: BlockPosition?
+    private var hoverRay: BlockRay?
+    private var hoverTask: Task<Void,Never>?
+    private var hoverTicket = 0
     @Published private(set) var detailRadius: Int
     @Published private(set) var viewRadius: Int
     static let detailChoices = [128,192,256,384,512]
@@ -256,6 +261,7 @@ import UniformTypeIdentifiers
     }
 
     func releaseInput() {
+        clearHover()
         camera.keys.removeAll(); camera.looking = false; camera.inputAt = nil; lookMode = false
         editing?.cancelStroke(); editing?.freezePlacement()
     }
@@ -421,6 +427,37 @@ import UniformTypeIdentifiers
         let coordinator = coordinator,position = camera.position,radius = detailRadius
         let far = editing?.structure == nil ? viewRadius : detailRadius
         Task { await coordinator?.configure(radius: radius,farRadius: far,position: position) }
+    }
+
+    func hover(_ ray: BlockRay?) {
+        guard let ray,editing?.followsCursor == false else { clearHover(); return }
+        hoverRay = ray
+        guard hoverTask == nil else { return }
+        hoverTask = Task {
+            defer { hoverTask = nil }
+            while let ray = hoverRay,let document = self.editing?.document {
+                hoverRay = nil
+                let ticket = hoverTicket
+                let hit = try? await ray.hit { try await document.column($0) }
+                var column: ChunkColumn?
+                if let hit { column = try? await document.column(hit.position.column) }
+                guard ticket == hoverTicket else { continue }
+                if let p = hit?.position,let state = column?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) {
+                    hoverBlock = p
+                    let label = "Pointing at \(ObjectSearch.displayName(state.name)) · \(p.x), \(p.y), \(p.z)"
+                    if hoverLabel != label { hoverLabel = label }
+                } else {
+                    hoverBlock = nil
+                    if !hoverLabel.isEmpty { hoverLabel = "" }
+                }
+                try? await Task.sleep(for: .milliseconds(33))
+            }
+        }
+    }
+
+    func clearHover() {
+        hoverTicket += 1; hoverRay = nil; hoverBlock = nil
+        if !hoverLabel.isEmpty { hoverLabel = "" }
     }
 
     func toggleMap() {

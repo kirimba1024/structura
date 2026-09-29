@@ -14,11 +14,7 @@ struct ObjectMatch: Identifiable, Hashable, Sendable {
     let block: BlockPosition
     let position: SIMD3<Double>
 
-    var name: String {
-        let base = identity.split(separator: "[",maxSplits: 1).first.map(String.init) ?? identity
-        let path = base.split(separator: ":").last.map(String.init) ?? base
-        return path.replacingOccurrences(of: "_",with: " ").capitalized
-    }
+    var name: String { ObjectSearch.displayName(identity) }
 }
 
 struct ObjectSearchResult: Sendable {
@@ -31,6 +27,12 @@ struct ObjectSearchResult: Sendable {
 
 enum ObjectSearch {
     static let limit = 10_000
+
+    static func displayName(_ identity: String) -> String {
+        let base = identity.split(separator: "[",maxSplits: 1).first.map(String.init) ?? identity
+        let path = base.split(separator: ":").last.map(String.init) ?? base
+        return path.replacingOccurrences(of: "_",with: " ").capitalized
+    }
 
     static func words(_ text: String) -> [String] {
         text.lowercased().replacingOccurrences(of: "_",with: " ").split(whereSeparator: \.isWhitespace).map(String.init)

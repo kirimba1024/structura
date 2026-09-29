@@ -11,6 +11,7 @@ import SwiftUI
     private var submitting = false
     private var tracking: NSTrackingArea?
     private let gizmo = PlacementGizmo()
+    private var hoverKey: [Double] = []
     override var acceptsFirstResponder: Bool { true }
 
     init(session: EditorSession) {
@@ -61,8 +62,28 @@ import SwiftUI
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
         gizmo.update(camera: camera,selection: session.editing?.preview?.clipboard == nil ? nil : session.editing?.preview?.selection)
-        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,bounds: session.showsBounds ? session.editing?.documentBounds : nil,view: session.viewOptions,clip: session.clipPlane)
+        updateHover()
+        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
+                                       hover: session.hoverBlock.map { BlockSelection($0,$0) },view: session.viewOptions,clip: session.clipPlane)
         Task { await renderer.draw(submission); submitting = false }
+    }
+
+    private func updateHover() {
+        let looking = session.camera.looking
+        let pointer = looking ? CGPoint(x: bounds.midX,y: bounds.midY) : window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
+        let p = session.camera.position
+        let key = [p.x,p.y,p.z,session.camera.yaw,session.camera.pitch,pointer.map { Double($0.x) } ?? .nan,pointer.map { Double($0.y) } ?? .nan]
+        guard key != hoverKey else { return }
+        hoverKey = key
+        guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),looking || pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
+            session.clearHover(); return
+        }
+        session.hover(ray(at: looking ? nil : window.mouseLocationOutsideOfEventStream))
+    }
+
+    private func pointsAtScene(_ location: NSPoint) -> Bool {
+        guard let root = window?.contentView,let hit = root.hitTest(root.convert(location,from: nil)) else { return false }
+        return hit === self || hit.isDescendant(of: self)
     }
 
     override func updateTrackingAreas() {

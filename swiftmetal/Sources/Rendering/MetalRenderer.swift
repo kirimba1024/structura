@@ -8,6 +8,7 @@ struct DrawableFrame: @unchecked Sendable {
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
     var bounds: BlockSelection? = nil
+    var hover: BlockSelection? = nil
     var view = ViewOptions()
     var clip = SIMD4<Float>.zero
 }
@@ -293,8 +294,9 @@ actor MetalRenderer: TerrainDestination {
             encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
             encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
         }
-        if let bounds = submission.bounds {
-            var outline = SelectionUniforms(box: bounds,camera: camera.position,color: SIMD4(0.3,0.62,0.95,1))
+        let outlines = [(submission.bounds,SIMD4<Float>(0.3,0.62,0.95,1)),(submission.hover,SIMD4<Float>(1,1,1,0.9))]
+        for case let (box?,color) in outlines where box != submission.selection?.selection {
+            var outline = SelectionUniforms(box: box,camera: camera.position,color: color)
             encoder.setCullMode(.none)
             encoder.setRenderPipelineState(selectionPipeline)
             encoder.setDepthStencilState(selectionDepth)

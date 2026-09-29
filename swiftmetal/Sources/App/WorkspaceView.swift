@@ -1,5 +1,16 @@
 import SwiftUI
 
+struct Crosshair: View {
+    var body: some View {
+        ZStack {
+            Rectangle().frame(width: 16,height: 2)
+            Rectangle().frame(width: 2,height: 16)
+        }
+        .foregroundStyle(.white).shadow(color: .black.opacity(0.7),radius: 0,x: 1,y: 1)
+        .frame(maxWidth: .infinity,maxHeight: .infinity)
+    }
+}
+
 struct WorkspaceView: View {
     @ObservedObject var session: EditorSession
 
@@ -9,10 +20,12 @@ struct WorkspaceView: View {
             ZStack(alignment: .topLeading) {
                 ViewportHost(session: session)
                 if session.editing == nil && session.renderer == nil && session.progress == 0 { welcome }
+                if session.lookMode { Crosshair().allowsHitTesting(false) }
                 VStack(alignment: .leading,spacing: 4) {
                     VStack(alignment: .leading,spacing: 4) {
                         Text("WASD · E/Q up/down · +/− speed · M map · F frame")
                         Text(session.coordinates)
+                        if !session.hoverLabel.isEmpty { Text(session.hoverLabel) }
                     }.font(Appearance.body).padding(8)
                         .background(Appearance.paper.opacity(0.9)).allowsHitTesting(false)
                     if let editing = session.editing {
