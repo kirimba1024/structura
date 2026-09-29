@@ -95,8 +95,17 @@ import SwiftUI
     private func capturePointer(_ wanted: Bool) {
         guard wanted != captured else { return }
         captured = wanted
-        if wanted { NSCursor.hide(); CGAssociateMouseAndMouseCursorPosition(0) }
-        else { CGAssociateMouseAndMouseCursorPosition(1); NSCursor.unhide() }
+        if wanted {
+            NSCursor.hide()
+            if let window,let screen = window.screen ?? NSScreen.screens.first {
+                let center = window.convertPoint(toScreen: convert(CGPoint(x: bounds.midX,y: bounds.midY),to: nil))
+                let top = NSScreen.screens.first?.frame.maxY ?? screen.frame.maxY
+                CGWarpMouseCursorPosition(CGPoint(x: center.x,y: top-center.y))
+            }
+            CGAssociateMouseAndMouseCursorPosition(0)
+        } else {
+            CGAssociateMouseAndMouseCursorPosition(1); NSCursor.unhide()
+        }
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
