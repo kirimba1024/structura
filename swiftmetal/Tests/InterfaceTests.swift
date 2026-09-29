@@ -58,6 +58,7 @@ import CoreText
         XCTAssertLessThanOrEqual(tree.width,Appearance.panelWidth)
         let goTo = try layout(GoToSheet(session: session),name: "go-to"),controls = try layout(ControlsSheet(),name: "controls")
         XCTAssertEqual(goTo.width,400); XCTAssertEqual(controls.width,560)
+        XCTAssertEqual(try layout(BackupSheet(session: session),name: "backups").width,520)
         XCTAssertGreaterThan(controls.height,300)
     }
 }

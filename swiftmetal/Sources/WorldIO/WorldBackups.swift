@@ -1,0 +1,112 @@
+import Foundation
+
+struct WorldBackup: Identifiable, Sendable {
+    struct File: Sendable {
+        let path: String
+        let before: Data?
+        let after: Data?
+    }
+    let id: String
+    let date: Date
+    let legacy: Bool
+    let document: URL
+    let isWorld: Bool
+    let draft: DocumentDraft
+    let files: [File]
+    let copies: URL
+
+    var root: URL { isWorld ? document : document.deletingLastPathComponent() }
+    func copy(of path: String) -> URL { copies.appendingPathComponent(path) }
+}
+
+struct BackupReview: Sendable {
+    let damaged: [String]
+    let changed: [String]
+    var restorable: Bool { damaged.isEmpty }
+}
+
+enum WorldBackups {
+    static func list(document: URL,isWorld: Bool,draft: DocumentDraft) -> [WorldBackup] {
+        let drafts = draft.file.deletingLastPathComponent()
+        let native = drafts.appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent)
+        var result = directories(native).compactMap { nativeBackup($0,drafts: drafts) }
+        if isWorld {
+            let root = (try? WorldDirectory(document).root) ?? document.standardizedFileURL
+            result += directories(root.appendingPathComponent(".structura/backups")).compactMap { legacyBackup($0,world: root,drafts: drafts) }
+        }
+        return result.sorted { $0.date > $1.date }
+    }
+
+    static func review(_ backup: WorldBackup) throws -> BackupReview {
+        var damaged: [String] = [],changed: [String] = []
+        for file in backup.files {
+            if let before = file.before,try DurableFile.digest(backup.copy(of: file.path)) != before { damaged.append(file.path) }
+            if try DurableFile.digest(backup.root.appendingPathComponent(file.path)) != file.after { changed.append(file.path) }
+        }
+        return BackupReview(damaged: damaged,changed: changed)
+    }
+
+    static func restore(_ backup: WorldBackup) throws -> Int {
+        try FileTransaction.recover(document: backup.document,isWorld: backup.isWorld,draft: backup.draft)
+        let lease = try SaveLease(document: backup.document,isWorld: backup.isWorld)
+        var transaction = try FileTransaction(document: backup.document,isWorld: backup.isWorld,draft: backup.draft,paths: backup.files.map(\.path),lease: lease)
+        do {
+            for file in backup.files {
+                guard let before = file.before else { try transaction.remove(file.path); continue }
+                let source = backup.copy(of: file.path),staged = transaction.staging.appendingPathComponent(file.path)
+                guard try DurableFile.digest(source) == before else { throw WorldError.invalid("Backup file \(file.path) no longer matches its recorded hash; nothing was restored") }
+                try FileManager.default.createDirectory(at: staged.deletingLastPathComponent(),withIntermediateDirectories: true)
+                if FileManager.default.fileExists(atPath: staged.path) { try FileManager.default.removeItem(at: staged) }
+                try FileManager.default.copyItem(at: source,to: staged)
+            }
+            try transaction.seal()
+        } catch {
+            try? FileManager.default.removeItem(at: transaction.directory)
+            try? FileManager.default.removeItem(at: transaction.journalFile)
+            throw error
+        }
+        do { try transaction.install() }
+        catch { try transaction.rollback(); throw error }
+        try transaction.finish()
+        return backup.files.count
+    }
+
+    private static func directories(_ parent: URL) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: parent,includingPropertiesForKeys: [.isDirectoryKey])) ?? [])
+            .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+    }
+
+    private static func nativeBackup(_ directory: URL,drafts: URL) -> WorldBackup? {
+        let manifest = directory.appendingPathComponent("manifest.json")
+        guard let data = try? Data(contentsOf: manifest),data.count <= 4 << 20,let journal = try? JSONDecoder().decode(SaveJournal.self,from: data),journal.finished,
+              let date = try? manifest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return nil }
+        let draft = DocumentDraft(file: drafts.appendingPathComponent(directory.deletingLastPathComponent().lastPathComponent+".json"))
+        return WorldBackup(id: directory.path,date: date,legacy: false,document: URL(fileURLWithPath: journal.document),isWorld: journal.isWorld,draft: draft,
+                           files: journal.entries.map { WorldBackup.File(path: $0.path,before: $0.before,after: $0.after) },copies: directory.appendingPathComponent("old"))
+    }
+
+    private static func legacyBackup(_ directory: URL,world: URL,drafts: URL) -> WorldBackup? {
+        guard let data = try? Data(contentsOf: directory.appendingPathComponent("manifest.json")),data.count <= 4 << 20,
+              let fields = try? JSONSerialization.jsonObject(with: data) as? [String: Any],fields["schema_version"] as? Int == 2,
+              fields["kind"] as? String == "save",fields["phase"] as? String == "complete",
+              let before = fields["files"] as? [String: String],let after = fields["after"] as? [String: String] else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.timeZone = TimeZone(identifier: "UTC"); formatter.dateFormat = "yyyyMMdd'T'HHmmss"
+        guard let date = formatter.date(from: String(directory.lastPathComponent.prefix(15))) else { return nil }
+        let paths = Set(before.keys).union(after.keys).sorted()
+        guard paths.allSatisfy({ !$0.isEmpty && !$0.hasPrefix("/") && !$0.split(separator: "/").contains("..") }) else { return nil }
+        let files = paths.map { WorldBackup.File(path: $0,before: before[$0].flatMap(hex),after: after[$0].flatMap(hex)) }
+        return WorldBackup(id: directory.path,date: date,legacy: true,document: world,isWorld: true,draft: DocumentDraft(world: world,directory: drafts),files: files,copies: directory)
+    }
+
+    private static func hex(_ text: String) -> Data? {
+        guard text.count == 64 else { return nil }
+        var bytes: [UInt8] = [],index = text.startIndex
+        while index < text.endIndex {
+            let next = text.index(index,offsetBy: 2)
+            guard let byte = UInt8(text[index..<next],radix: 16) else { return nil }
+            bytes.append(byte); index = next
+        }
+        return Data(bytes)
+    }
+}

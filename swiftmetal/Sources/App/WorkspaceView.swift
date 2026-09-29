@@ -46,6 +46,7 @@ struct WorkspaceView: View {
                 switch sheet {
                 case .goTo: GoToSheet(session: session)
                 case .controls: ControlsSheet()
+                case .backups: BackupSheet(session: session)
                 }
             }
     }

@@ -89,6 +89,7 @@ struct FileTransaction: Sendable {
     let draft: DocumentDraft
     let lease: SaveLease
     var journal: SaveJournal
+    private var removals = Set<String>()
     var directory: URL { URL(fileURLWithPath: journal.backup) }
     var staging: URL { directory.appendingPathComponent("new") }
     var old: URL { directory.appendingPathComponent("old") }
@@ -125,6 +126,13 @@ struct FileTransaction: Sendable {
         journal.entries.append(SaveJournal.Entry(path: path,before: hash,after: nil))
     }
 
+    mutating func remove(_ path: String) throws {
+        try add(path)
+        let staged = staging.appendingPathComponent(path)
+        if FileManager.default.fileExists(atPath: staged.path) { try FileManager.default.removeItem(at: staged) }
+        removals.insert(path)
+    }
+
     mutating func seal() throws {
         guard let files = FileManager.default.enumerator(at: staging,includingPropertiesForKeys: [.isRegularFileKey]) else { throw WorldError.invalid("Unable to inspect staged save") }
         let prefix = staging.resolvingSymlinksInPath().standardizedFileURL.path+"/"
@@ -137,6 +145,10 @@ struct FileTransaction: Sendable {
             let entry = journal.entries[i]
             guard try DurableFile.digest(target(entry.path)) == entry.before else { throw WorldError.invalid("The source changed during save preparation") }
             journal.entries[i].after = try DurableFile.digest(staging.appendingPathComponent(entry.path))
+            if removals.contains(entry.path) {
+                guard journal.entries[i].after == nil else { throw WorldError.invalid("A removed file is still staged") }
+                continue
+            }
             guard journal.entries[i].after != nil else { throw WorldError.invalid("A staged file is missing") }
             try DurableFile.synchronize(staging.appendingPathComponent(entry.path))
         }
@@ -150,7 +162,12 @@ struct FileTransaction: Sendable {
         for (i,entry) in journal.entries.enumerated() {
             let destination = try target(entry.path)
             guard try DurableFile.digest(destination) == entry.before else { throw WorldError.invalid("The source changed while installing; backup: \(directory.path)") }
-            try DurableFile.install(staging.appendingPathComponent(entry.path),to: destination)
+            if entry.after == nil {
+                if FileManager.default.fileExists(atPath: destination.path) { try FileManager.default.removeItem(at: destination) }
+                try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true)
+            } else {
+                try DurableFile.install(staging.appendingPathComponent(entry.path),to: destination)
+            }
             try afterEach?(i)
         }
     }

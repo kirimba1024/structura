@@ -160,7 +160,7 @@ import UniformTypeIdentifiers
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
-                let viewKey = region.map { "\nregion:"+$0 } ?? (paletteIndex == 0 ? "" : "\npalette:\(paletteIndex)")
+                let viewKey = DocumentDraft.view(region: region,paletteIndex: paletteIndex)
                 let draft = DocumentDraft(world: world,directory: options.draftDirectory,view: viewKey)
                 let (location,materials,structure,dimensions,dimensionID,recovery) = try await setup.run {
                     let recovery = try FileTransaction.recoverOrSetAside(document: world,isWorld: !StructureFormat.extensions.contains(world.pathExtension.lowercased()),draft: draft)
@@ -458,6 +458,32 @@ import UniformTypeIdentifiers
     func clearHover() {
         hoverTicket += 1; hoverRay = nil; hoverBlock = nil
         if !hoverLabel.isEmpty { hoverLabel = "" }
+    }
+
+    private var backupTarget: (document: URL,isWorld: Bool,draft: DocumentDraft)? {
+        guard let input = currentInput else { return nil }
+        let document = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
+        let structure = editing?.structure
+        let view = DocumentDraft.view(region: structure?.region,paletteIndex: structure?.paletteIndex ?? 0)
+        return (document,structure == nil,DocumentDraft(world: document,directory: options.draftDirectory,view: view))
+    }
+
+    func listBackups() async -> [WorldBackup] {
+        guard let target = backupTarget else { return [] }
+        return (try? await setup.run { WorldBackups.list(document: target.document,isWorld: target.isWorld,draft: target.draft) }) ?? []
+    }
+
+    func reviewBackup(_ backup: WorldBackup) async throws -> BackupReview {
+        try await setup.run { try WorldBackups.review(backup) }
+    }
+
+    func restoreBackup(_ backup: WorldBackup) async -> (done: Bool,text: String) {
+        guard await confirmClose() else { return (false,"Restore cancelled; nothing changed") }
+        do {
+            let count = try await setup.run { try WorldBackups.restore(backup) }
+            reloadInput()
+            return (true,"Restored \(count) files")
+        } catch { return (false,error.localizedDescription) }
     }
 
     func toggleMap() {

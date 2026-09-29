@@ -435,7 +435,7 @@ struct FillPreview: Sendable {
     func exportSelection() {
         guard !busy,let selection else { return }
         let shape = shape,cells = selectedCells
-        chooseStructureFile("Selection.schem") { file in
+        chooseStructureFile(shape == .box && cells == nil ? "Selection.schem" : "Selection.nbt") { file in
             let raw = try await self.document.copy(selection,id: UUID())
             try await self.files.run { try StructureFormat.write(raw.filtered(in: selection,shape: shape,cells: cells),to: file) }
             self.fileMessage = "Selection exported as \(file.lastPathComponent)"

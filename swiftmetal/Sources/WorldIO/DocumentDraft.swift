@@ -16,6 +16,12 @@ struct DocumentDraft: Sendable {
         file = directory.appendingPathComponent(key+".json")
     }
 
+    init(file: URL) { self.file = file }
+
+    static func view(region: String?,paletteIndex: Int) -> String {
+        region.map { "\nregion:"+$0 } ?? (paletteIndex == 0 ? "" : "\npalette:\(paletteIndex)")
+    }
+
     func read() throws -> DraftSnapshot? {
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0

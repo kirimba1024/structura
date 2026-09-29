@@ -25,8 +25,8 @@ extension WorldDocument {
                 try await setAsideDraft { name in
                     let kept = name.map { "Preserved/"+$0 } ?? "the source file"
                     return unsaved
-                        ? "The world changed outside Structura at chunk \(address.x), \(address.z), for example in Minecraft. Your unsaved edits were kept in \(kept); the document opened as it is now."
-                        : "The world changed outside Structura at chunk \(address.x), \(address.z) since the last save. It opened as it is now; the earlier Undo history was kept in \(kept)."
+                        ? "The files changed outside this editing session at chunk \(address.x), \(address.z), for example in Minecraft or by restoring a backup. Your unsaved edits were kept in \(kept); the document opened as it is now."
+                        : "The files changed outside this editing session at chunk \(address.x), \(address.z) since the last save. The document opened as it is now; the earlier Undo history was kept in \(kept)."
                 }
                 return
             }

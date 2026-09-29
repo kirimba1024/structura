@@ -23,6 +23,7 @@ struct EditingPanel: View {
                 Button("Import…") { editing.importStructure() }
                 Button("Export selection…") { editing.exportSelection() }.disabled(editing.selection == nil)
                 Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
+                Button("Backups…") { session.sheet = .backups }
             }.disabled(editing.busy || editing.fileBusy)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,alignment: .leading).padding(8)
             .background(Appearance.paper.opacity(0.95))
