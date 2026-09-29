@@ -104,11 +104,11 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
                           dot(relative,camera.up.xyz)*camera.projection.y,
                           camera.projection.z,dot(relative,camera.forward.xyz));
-    out.clipping = dot(relative,camera.clip.xyz)+camera.clip.w;
+    uint shading = uint(camera.projection.w);
+    out.clipping = (shading & 8) != 0 && quad.material.z == 1 ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
-    uint shading = uint(camera.projection.w);
     uint light = quad.material.y == 0 ? 255 : quad.material.y-1;
     float level = float(max(light & 15,light >> 4))/15.0;
     float brightness = (shading & 1) != 0 ? 1.0 : 0.03+0.97*level/(4.0-3.0*level);

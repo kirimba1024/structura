@@ -19,9 +19,13 @@ import simd
     @Published var progress = 0.0
     @Published var lookMode = false
     @Published var largeMap = false
-    @Published var shading = ShadingOptions() { didSet { storeShading() } }
+    @Published var viewOptions = ViewOptions() { didSet { storeViewOptions() } }
     @Published private(set) var terrainErrors = 0
     @Published var showsBounds = true
+    @Published private(set) var detailRadius: Int
+    @Published private(set) var viewRadius: Int
+    static let detailChoices = [128,192,256,384,512]
+    static let viewChoices = [256,512,1024,1536,2048]
     @Published var sheet: WorkspaceSheet?
     @Published var clipScene = false
     @Published var mapRadius = 8
@@ -58,14 +62,18 @@ import simd
 
     init(options: LaunchOptions) {
         self.options = options
+        let defaults = UserDefaults.standard,remembered = !options.smoke && !options.distanceGiven
+        detailRadius = remembered ? Self.detailChoices.first { $0 == defaults.integer(forKey: "detailRadius") } ?? options.radius : options.radius
+        viewRadius = remembered ? Self.viewChoices.first { $0 == defaults.integer(forKey: "viewRadius") } ?? options.farRadius : options.farRadius
         resourcePacks = options.packs.isEmpty && !options.smoke ? (UserDefaults.standard.stringArray(forKey: "resourcePacks") ?? []).map { URL(fileURLWithPath: $0) } : options.packs
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
         if !options.smoke {
             let defaults = UserDefaults.standard
-            shading = ShadingOptions(fullbright: defaults.bool(forKey: "fullbright"),
-                                     faceShading: defaults.object(forKey: "faceShading") as? Bool ?? true,
-                                     ambientOcclusion: defaults.object(forKey: "ambientOcclusion") as? Bool ?? true,
-                                     animatedTextures: defaults.object(forKey: "animatedTextures") as? Bool ?? true)
+            viewOptions = ViewOptions(fullbright: defaults.bool(forKey: "fullbright"),
+                                      faceShading: defaults.object(forKey: "faceShading") as? Bool ?? true,
+                                      ambientOcclusion: defaults.object(forKey: "ambientOcclusion") as? Bool ?? true,
+                                      animatedTextures: defaults.object(forKey: "animatedTextures") as? Bool ?? true,
+                                      showsCreatures: defaults.object(forKey: "showsCreatures") as? Bool ?? true)
             let radius = UserDefaults.standard.integer(forKey: "mapRadius")
             mapRadius = max(1,min(16,radius == 0 ? 8 : radius))
             mapProjection = MapProjection(rawValue: UserDefaults.standard.string(forKey: "mapProjection") ?? "") ?? .top
@@ -75,13 +83,14 @@ import simd
         Task { legacyDrafts = (try? await setup.run { try LegacyDraftImport.list() }) ?? [] }
     }
 
-    private func storeShading() {
+    private func storeViewOptions() {
         guard !options.smoke else { return }
         let defaults = UserDefaults.standard
-        defaults.set(shading.fullbright,forKey: "fullbright")
-        defaults.set(shading.faceShading,forKey: "faceShading")
-        defaults.set(shading.ambientOcclusion,forKey: "ambientOcclusion")
-        defaults.set(shading.animatedTextures,forKey: "animatedTextures")
+        defaults.set(viewOptions.fullbright,forKey: "fullbright")
+        defaults.set(viewOptions.faceShading,forKey: "faceShading")
+        defaults.set(viewOptions.ambientOcclusion,forKey: "ambientOcclusion")
+        defaults.set(viewOptions.animatedTextures,forKey: "animatedTextures")
+        defaults.set(viewOptions.showsCreatures,forKey: "showsCreatures")
     }
 
     func recoverDraft(_ item: LegacyDraftItem) {
@@ -124,7 +133,7 @@ import simd
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
         releaseInput()
         let packs = resourcePacks
-        let assets = options.assetURL(), device = device, radius = options.radius, timestamp = openedAt
+        let assets = options.assetURL(), device = device, radius = detailRadius, farRadius = viewRadius, timestamp = openedAt
         if options.smoke {
             Task {
                 try? await Task.sleep(for: .seconds(options.duration))
@@ -161,7 +170,7 @@ import simd
                 let document = WorldDocument(world: world,draft: draft,bounds: structure?.bounds,persistence: backing,sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
                 try await document.restore()
                 guard ticket == generation else { return }
-                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: structure == nil ? options.farRadius : radius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
+                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: structure == nil ? farRadius : radius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
                     guard let self, self.generation == ticket else { return }
                     self.show(update)
                 }
@@ -289,7 +298,7 @@ import simd
         terrainErrors = update.errors.count
         progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))
         status = "\(update.loaded) / \(update.requested) columns · \(update.readCount) reads · \(update.reuseCount) reused"
-        details = update.errors.isEmpty ? "Detail \(options.radius) · View \(max(options.radius,options.farRadius)) · \(update.approximateTypes) model limitations" : "\(update.errors.count) load errors · \(update.errors.first ?? "")"
+        details = update.errors.isEmpty ? "Detail \(detailRadius) · View \(max(detailRadius,viewRadius)) · \(update.approximateTypes) model limitations" : "\(update.errors.count) load errors · \(update.errors.first ?? "")"
     }
 
     func tick(at time: Double, delta: Double, fast: Bool) {
@@ -369,6 +378,19 @@ import simd
     }
 
     func centerMap() { mapPinnedCenter = nil; updateMap(force: true) }
+
+    func setDistance(detail: Int? = nil,view: Int? = nil) {
+        detailRadius = detail ?? detailRadius
+        let wanted = view ?? viewRadius
+        viewRadius = wanted >= detailRadius ? wanted : Self.viewChoices.first { $0 >= detailRadius } ?? detailRadius
+        if !options.smoke {
+            UserDefaults.standard.set(detailRadius,forKey: "detailRadius")
+            UserDefaults.standard.set(viewRadius,forKey: "viewRadius")
+        }
+        let coordinator = coordinator,position = camera.position,radius = detailRadius
+        let far = editing?.structure == nil ? viewRadius : detailRadius
+        Task { await coordinator?.configure(radius: radius,farRadius: far,position: position) }
+    }
 
     func toggleMap() {
         largeMap.toggle()
@@ -457,8 +479,8 @@ import simd
         report["scope"] = "Native editor: cubic LOD, map, draft tools, structures and world-copy export"
         report["route"] = options.editSmoke ? "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; durable draft only" : "spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40); strafe 64 blocks/s at 4–7s; turn at 8–9s"
         if options.stationary && !options.editSmoke { report["route"] = "stationary; spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40)" }
-        report["far_radius"] = max(options.radius,options.farRadius)
-        report["radius"] = options.radius; report["duration_seconds"] = options.duration
+        report["far_radius"] = max(detailRadius,viewRadius)
+        report["radius"] = detailRadius; report["duration_seconds"] = options.duration
         report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]
         report["final_camera"] = [camera.position.x,camera.position.y,camera.position.z]
         if (report["terrain_frames"] as? Int ?? 0) == 0 { failures.append("No terrain frame was presented; keep the window visible and display awake") }

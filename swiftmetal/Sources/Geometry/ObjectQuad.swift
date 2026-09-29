@@ -15,6 +15,11 @@ struct ObjectQuad: Sendable {
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
+    var isCreature: Bool { material.z == 1 }
+    func creature() -> Self {
+        var values = material; values.z = 1
+        return Self(geometry: geometry,material: values)
+    }
     func lit(_ packed: UInt8) -> Self {
         var values = material; values.y = UInt32(packed)+1
         return Self(geometry: geometry,material: values)
@@ -31,7 +36,8 @@ struct ObjectQuad: Sendable {
             let x = p.x-0.5, z = p.z-0.5
             return SIMD3(c*x-s*z+0.5,p.y,s*x+c*z+0.5)
         }
-        return Self(points: moved,uv: [geometry.uv0,geometry.uv1,geometry.uv2,geometry.uv3],tint: material.x)
+        let turned = Self(points: moved,uv: [geometry.uv0,geometry.uv1,geometry.uv2,geometry.uv3],tint: material.x)
+        return Self(geometry: turned.geometry,material: material)
     }
     var points: [SIMD4<Float>] { [geometry.p0,geometry.p1,geometry.p2,geometry.p3] }
     var valid: Bool {

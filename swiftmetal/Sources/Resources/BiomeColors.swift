@@ -3,8 +3,18 @@ import CoreGraphics
 import ImageIO
 
 struct BiomeColors: Sendable {
-    struct Colors: Sendable { let grass: UInt32; let foliage: UInt32; let water: UInt32 }
+    struct Colors: Sendable { let grass: UInt32; let foliage: UInt32; let water: UInt32; var swamp = false }
     let entries: [String: Colors]
+    private static let swampLow = packed(0x4c763c),swampHigh = packed(0x6a7039)
+    private static let untintedLeaves: Set<String> = ["minecraft:spruce_leaves","minecraft:birch_leaves","minecraft:cherry_leaves","minecraft:azalea_leaves","minecraft:flowering_azalea_leaves"]
+
+    static func packed(_ value: Int) -> UInt32 {
+        MaterialLibrary.linearTint(0xff000000 | UInt32(value & 255)<<16 | UInt32(value & 0xff00) | UInt32(value >> 16 & 255))
+    }
+
+    static func swampGrass(x: Int,z: Int) -> UInt32 {
+        SimplexNoise.biomeInfo.value(Double(x)*0.0225,Double(z)*0.0225) < -0.1 ? swampLow : swampHigh
+    }
 
     static func load(_ archive: ZipArchive) throws -> Self {
         func colormap(_ name: String) throws -> [UInt8] {
@@ -19,7 +29,6 @@ struct BiomeColors: Sendable {
         let grass = try colormap("grass"),foliage = try colormap("foliage")
         var entries: [String: Colors] = [:]
         let prefix = "data/minecraft/worldgen/biome/"
-        func rgb(_ value: Int) -> UInt32 { MaterialLibrary.linearTint(0xff000000 | UInt32(value & 255)<<16 | UInt32(value & 0xff00) | UInt32(value >> 16 & 255)) }
         for name in archive.entries.keys.sorted() where name.hasPrefix(prefix) && name.hasSuffix(".json") {
             guard let bytes = try archive.read(name),let fields = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
                   let temperature = fields["temperature"] as? Double,let rainfall = fields["downfall"] as? Double,let effects = fields["effects"] as? [String: Any] else { continue }
@@ -27,24 +36,29 @@ struct BiomeColors: Sendable {
             let x = Int((1-temp)*255),y = Int((1-rain)*255),index = (x+y*256)*4
             func color(_ data: [UInt8]) -> Int { Int(data[index]) << 16 | Int(data[index+1]) << 8 | Int(data[index+2]) }
             var g = effects["grass_color"] as? Int ?? color(grass)
-            if effects["grass_color_modifier"] as? String == "dark_forest" { g = ((g & 0xfefefe)+0x28340a) >> 1 }
-            if effects["grass_color_modifier"] as? String == "swamp" { g = 0x6a7039 }
-            entries["minecraft:"+String(name.dropFirst(prefix.count).dropLast(5))] = Colors(grass: rgb(g),foliage: rgb(effects["foliage_color"] as? Int ?? color(foliage)),water: rgb(effects["water_color"] as? Int ?? 0x3f76e4))
+            let modifier = effects["grass_color_modifier"] as? String
+            if modifier == "dark_forest" { g = ((g & 0xfefefe)+0x28340a) >> 1 }
+            if modifier == "swamp" { g = 0x6a7039 }
+            entries["minecraft:"+String(name.dropFirst(prefix.count).dropLast(5))] = Colors(grass: packed(g),foliage: packed(effects["foliage_color"] as? Int ?? color(foliage)),
+                                                                                          water: packed(effects["water_color"] as? Int ?? 0x3f76e4),swamp: modifier == "swamp")
         }
         return Self(entries: entries)
     }
 
     static func kind(_ state: BlockState) -> Int? {
-        if ["minecraft:water","minecraft:bubble_column"].contains(state.name) { return 2 }
-        if ["minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:potted_fern"].contains(state.name) { return 0 }
-        if state.name.hasSuffix("_leaves"),!["minecraft:spruce_leaves","minecraft:birch_leaves","minecraft:cherry_leaves","minecraft:azalea_leaves","minecraft:flowering_azalea_leaves"].contains(state.name) || state.name == "minecraft:vine" { return 1 }
-        return nil
+        switch state.name {
+        case "minecraft:water","minecraft:bubble_column","minecraft:water_cauldron": return 2
+        case "minecraft:grass_block","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
+             "minecraft:potted_fern","minecraft:sugar_cane","minecraft:pink_petals": return 0
+        case "minecraft:vine": return 1
+        default: return state.name.hasSuffix("_leaves") && !untintedLeaves.contains(state.name) ? 1 : nil
+        }
     }
 
-    func tint(_ state: BlockState,biome: String,otherwise: UInt32) -> UInt32 {
+    func tint(_ state: BlockState,biome: String,x: Int,z: Int,otherwise: UInt32) -> UInt32 {
         guard let colors = entries[biome] else { return otherwise }
         switch Self.kind(state) {
-        case 0: return colors.grass
+        case 0: return colors.swamp ? Self.swampGrass(x: x,z: z) : colors.grass
         case 1: return colors.foliage
         case 2: return colors.water
         default: return otherwise

@@ -21,8 +21,8 @@ struct StreamingStatus: Sendable {
 actor TerrainCoordinator {
     private let products: TerrainProducts
     private let renderer: any TerrainDestination
-    private let radius: Int
-    private let farRadius: Int
+    private var radius: Int
+    private var farRadius: Int
     private var levels: [ColumnAddress: Int] = [:]
     private var installedLevels: [ColumnAddress: Int] = [:]
     private let publish: @MainActor @Sendable (StreamingStatus) -> Void
@@ -99,6 +99,13 @@ actor TerrainCoordinator {
         settledRevision = request
         pump()
         await report(force: true)
+    }
+
+    func configure(radius: Int,farRadius: Int,position: SIMD3<Double>) async {
+        guard radius != self.radius || max(radius,farRadius) != self.farRadius else { return }
+        self.radius = radius; self.farRadius = max(radius,farRadius)
+        center = nil
+        await update(position: position)
     }
 
     func stop() {

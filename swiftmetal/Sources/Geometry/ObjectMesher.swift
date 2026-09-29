@@ -7,7 +7,7 @@ struct ObjectMesher {
     private var maximumQuads: Int { (16 << 20)/MemoryLayout<ObjectQuad>.stride }
 
     func attach(to source: TerrainPacket,column: ChunkColumn) throws -> TerrainPacket {
-        var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates
+        var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates, creatures = false
         let data = Dictionary(column.blockEntities.map { ($0.position,$0.data) },uniquingKeysWith: { _,last in last })
         func append(_ part: [ObjectQuad],offset: SIMD3<Float>) throws {
             guard quads.count+part.count <= maximumQuads else {
@@ -15,7 +15,7 @@ struct ObjectMesher {
             }
             let point = BlockPosition(x: column.address.x*16+Int(floor(offset.x)),y: Int(floor(offset.y))+1,z: column.address.z*16+Int(floor(offset.z)))
             let light = VoxelLighting.sample(point,column: column,neighbors: [:])
-            quads.append(contentsOf: part.map { $0.translated(offset).lit(light) })
+            quads.append(contentsOf: part.map { creatures ? $0.translated(offset).lit(light).creature() : $0.translated(offset).lit(light) })
         }
         for sy in column.sections.keys.sorted() {
             let section = column.sections[sy]!
@@ -33,6 +33,7 @@ struct ObjectMesher {
                 try append(parts.map { $0.rotated(degrees: angle) },offset: SIMD3(Float(x),Float(y),Float(z)))
             }
         }
+        creatures = true
         for entity in column.entities {
             let kind = entity.id.replacingOccurrences(of: "minecraft:",with: "")
             let position = SIMD3<Float>(Float(entity.position.x-Double(column.address.x*16)),Float(entity.position.y),Float(entity.position.z-Double(column.address.z*16)))

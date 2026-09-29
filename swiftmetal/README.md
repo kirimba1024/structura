@@ -35,7 +35,12 @@ macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal 
   структуры), Go to coordinates… и Controls and keys…. Resources: до восьми ZIP
   resource packs, последний имеет приоритет.
   `--assets PATH.jar`, повторяемый `--pack PATH.zip`; ресурсы игры не включены.
-- Detail 256/view 1024 по умолчанию; `--radius` и `--far-radius` меняют их.
+- Detail 256/view 1024 по умолчанию. View → Detail distance (128–512) и View
+  distance (256–2048) меняют их без переоткрытия: пересчитываются только колонки
+  другого уровня, готовое остаётся до замены. Выбор запоминается; `--radius` и
+  `--far-radius` задают значения на один запуск.
+- View → Show creatures скрывает существ в сцене без перестройки; блоки с NBT
+  (сундуки, таблички) остаются видимыми.
 
 ## Редактирование
 
@@ -178,21 +183,23 @@ WebP VP8L написан на Swift. VOX — цветные кубы/огран�
 ## Графика и проверка
 
 Store/Products/Document общие для окна и batch; данные не зависят от Metal.
-Recipe11/STQ3, source/8-column halo/assets/edits/LOD receipts; camera не входит в ключ.
+Recipe12/STQ3, source/8-column halo/assets/edits/LOD receipts; camera не входит в ключ.
 Store256MiB, packets128MiB, GPU768MiB, disk2GiB; отдельно материалы/history/preview.
 I/O pool2, terrain4, карты/правки/preview1. Три кадра в полёте, reversed-Z,
 CAMetalDisplayLink, mipmaps/alpha coverage; LOD0–3 сохраняет точный collar.
 
 Модели/статические объекты, .mcmeta animations, biome colormaps/overrides и 5×5
 blending, AO полных кубов, сохранённый SkyLight/BlockLight, fullbright и fluid
-levels/slopes/waterlogging. Font providers: bitmap/reference/space/legacy_unicode,
+levels/slopes/waterlogging. Трава болот берёт один из двух цветов по тому же
+simplex-шуму biome info, что игра (seed 2345, сверено с клиентом 1.21.1 бит-в-бит);
+лоза, сахарный тростник, стебли pink petals и вода в котле окрашиваются биомом. Font providers: bitmap/reference/space/legacy_unicode,
 Unihex ZIP и TTF/CoreText; atlas ограничен 128 MiB. Внешний vanilla asset index
 для Unihex вне client JAR пока не подключается автоматически.
 Articulated armor-stand poses, small/invisible, head pitch, armor/leather dye,
 палитры armor trims, collars/saddles и объёмные предметы в обеих руках.
 48 слоёв детёнышей извлечены из рендера Minecraft1.21.1; 42 имеют hierarchy для
-поз и оборудования. Special poses/item display transforms, swamp noise и
-пересчёт освещения после правки остаются ограничениями; игра не симулируется.
+поз и оборудования. Special poses/item display transforms и пересчёт освещения
+после правки остаются ограничениями; игра не симулируется.
 [Происхождение данных](Tools/README.md).
 
 ```sh

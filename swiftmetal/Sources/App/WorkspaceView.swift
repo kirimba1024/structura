@@ -59,11 +59,19 @@ struct WorkspaceView: View {
             }
             if let source = session.editing?.structure { structureViews(source) }
             Menu("View") {
-                Toggle("Fullbright",isOn: $session.shading.fullbright)
-                Toggle("Face shading",isOn: $session.shading.faceShading)
-                Toggle("Ambient occlusion",isOn: $session.shading.ambientOcclusion)
-                Toggle("Animate textures",isOn: $session.shading.animatedTextures)
+                Toggle("Fullbright",isOn: $session.viewOptions.fullbright)
+                Toggle("Face shading",isOn: $session.viewOptions.faceShading)
+                Toggle("Ambient occlusion",isOn: $session.viewOptions.ambientOcclusion)
+                Toggle("Animate textures",isOn: $session.viewOptions.animatedTextures)
+                Toggle("Show creatures",isOn: $session.viewOptions.showsCreatures)
                 if session.editing?.structure != nil { Toggle("Structure bounds",isOn: $session.showsBounds) }
+                Divider()
+                Picker("Detail distance",selection: Binding(get: { session.detailRadius },set: { session.setDistance(detail: $0) })) {
+                    ForEach(EditorSession.detailChoices,id: \.self) { Text("\($0) blocks").tag($0) }
+                }
+                Picker("View distance",selection: Binding(get: { session.viewRadius },set: { session.setDistance(view: $0) })) {
+                    ForEach(EditorSession.viewChoices.filter { $0 >= session.detailRadius },id: \.self) { Text("\($0) blocks").tag($0) }
+                }
                 Divider()
                 Button(session.largeMap ? "Close map (M)" : "Open map (M)") { session.toggleMap() }.disabled(session.editing == nil)
                 Button("Frame selection (F)") { session.frameSelection() }.disabled(session.editing == nil)

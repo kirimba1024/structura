@@ -8,7 +8,7 @@ struct DrawableFrame: @unchecked Sendable {
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
     var bounds: BlockSelection? = nil
-    var shading = ShadingOptions()
+    var view = ViewOptions()
     var clip = SIMD4<Float>.zero
 }
 
@@ -228,10 +228,10 @@ actor MetalRenderer: TerrainDestination {
         }
         guard let depth, let command = queue.makeCommandBuffer() else { freeSlots.append(slot); return }
         let sy = 1/CameraSnapshot.tangent
-        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.shading.shaderFlags),clip: submission.clip)
+        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.view.shaderFlags),clip: submission.clip)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         var animated = animationBase
-        if submission.shading.animatedTextures {
+        if submission.view.animatedTextures {
             for animation in animations { animated[animation.base] = animation.sample(at: start-animationStart) }
         }
         animated.withUnsafeBytes { animationBuffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }

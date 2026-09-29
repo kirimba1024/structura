@@ -272,3 +272,26 @@ private actor RecordingTerrainDestination: TerrainDestination {
         return Set(installed.keys)
     }
 }
+
+extension StreamingTests {
+    func testChangingDistancesRequestsOnlyTheNewArea() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let scene = RecordingTerrainDestination()
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene,radius: 16) { _ in }
+        let position = SIMD3<Double>(8,80,8)
+        await coordinator.update(position: position)
+        let near = try await settled(coordinator)
+        XCTAssertEqual(near.requested,TerrainCoordinator.addresses(around: position,radius: 16).count)
+        await coordinator.configure(radius: 16,farRadius: 64,position: position)
+        let far = try await settled(coordinator)
+        XCTAssertEqual(far.requested,TerrainCoordinator.addresses(around: position,radius: 64).count)
+        XCTAssertGreaterThan(far.requested,near.requested)
+        XCTAssertEqual(far.loaded,1)
+        await coordinator.configure(radius: 16,farRadius: 16,position: position)
+        let back = try await settled(coordinator)
+        XCTAssertEqual(back.requested,near.requested)
+        XCTAssertEqual(back.loaded,1)
+        await coordinator.finish()
+    }
+}
