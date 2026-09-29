@@ -1,8 +1,10 @@
 import Foundation
 
 struct LaunchOptions: Sendable {
+    var batch: BatchRequest?
     var world: URL?
     var assets: URL?
+    var packs: [URL] = []
     var output: URL?
     var screenshot: URL?
     var cacheDirectory: URL? = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/Structura/NativeTerrain")
@@ -19,6 +21,7 @@ struct LaunchOptions: Sendable {
     var editSmoke = false
 
     init(_ args: [String] = Array(CommandLine.arguments.dropFirst())) throws {
+        if args.first == "--batch" { batch = try BatchRequest(Array(args.dropFirst())); return }
         var index = 0
         while index < args.count {
             let arg = args[index]; index += 1
@@ -34,6 +37,7 @@ struct LaunchOptions: Sendable {
             case "--drafts": draftDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--cache": cacheDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--world": world = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
+            case "--pack": packs.append(URL(fileURLWithPath: NSString(string: value).expandingTildeInPath))
             case "--assets": assets = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--output": output = URL(fileURLWithPath: value)
             case "--screenshot": screenshot = URL(fileURLWithPath: value)

@@ -11,8 +11,8 @@ struct DocumentDraft: Sendable {
     static let byteLimit = 32 << 20
     let file: URL
 
-    init(world: URL,directory: URL) {
-        let key = SHA256.hash(data: Data(world.standardizedFileURL.path.utf8)).map { String(format: "%02x",$0) }.joined()
+    init(world: URL,directory: URL,view: String = "") {
+        let key = SHA256.hash(data: Data((world.standardizedFileURL.path+view).utf8)).map { String(format: "%02x",$0) }.joined()
         file = directory.appendingPathComponent(key+".json")
     }
 
@@ -25,17 +25,22 @@ struct DocumentDraft: Sendable {
         return try DraftSnapshot(archive: JSONDecoder().decode(DocumentArchive.self,from: data),digest: Data(SHA256.hash(data: data)))
     }
 
-    func write(_ archive: DocumentArchive,replacing expected: Data?) throws -> Data {
+    func encode(_ archive: DocumentArchive) throws -> Data {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let data = try encoder.encode(archive)
         guard data.count <= Self.byteLimit else { throw WorldError.invalid("Undo history is full. This action was not applied") }
+        return data
+    }
+
+    func write(_ archive: DocumentArchive,replacing expected: Data?) throws -> Data {
+        let data = try encode(archive)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
         let descriptor = open(file.appendingPathExtension("lock").path,O_CREAT|O_RDWR,0o600)
         guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock the editing draft; no blocks were changed") }
         defer { close(descriptor) }
         guard flock(descriptor,LOCK_EX|LOCK_NB) == 0 else { throw WorldError.invalid("Another window is saving this draft; no blocks were changed") }
         guard try read()?.digest == expected else { throw WorldError.invalid("Another window changed this draft. Reopen the world before editing") }
-        try data.write(to: file,options: .atomic)
+        try DurableFile.write(data,to: file)
         return Data(SHA256.hash(data: data))
     }
 }

@@ -56,9 +56,9 @@ public final class ExtractNativeModels {
     }
 
     @SuppressWarnings("unchecked")
-    private static void part(StringBuilder out, Object part) throws Exception {
+    static void part(StringBuilder out, Object part) throws Exception {
         Class<?> type = part.getClass();
-        out.append('{').append("\"transform\":[")
+        out.append('{').append("\"visible\":").append(field(type,"k").getBoolean(part)).append(",\"transform\":[")
             .append(number(part, "b")).append(',')
             .append(number(part, "c")).append(',')
             .append(number(part, "d")).append(',')

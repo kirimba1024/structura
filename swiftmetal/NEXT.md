@@ -1,67 +1,60 @@
-# Следующий сеанс · 28.09.2026
+# Продолжение · 29.09.2026
 
-## Где продолжать
+Работаем в main; большой незакоммиченный перенос сохранять целиком. Начало —
+EXPERIENCE, DEVELOPMENT, UI; единственная очередь [PLAN M0–M5/PARITY](PLAN.md).
+Пользователь просит завершать широкими блоками и быстро. Mac заблокирован;
+пользователь 29.09 явно попросил продолжать код без разблокировки. Не повторять
+пустые GUI прогоны и не просить unlock снова без нового основания.
 
-Реальный checkout: `<PROJECT>`, ветка `main`.
-Путь `Projects/dev/mc/structura` из окружения отсутствует. Читать AGENTS.md,
-EXPERIENCE.md, DEVELOPMENT.md, затем [STATE и PARITY](PLAN.md#state-реализовано-и-оставшиеся-условия).
-Единственная очередь — M0–M5 в PLAN.md; весь перенос ещё не завершён.
+## Текущее приложение
 
-## Что сделано в продолжении
+Release0.3.0/build3: один Swift/Metal executable, весь обычный native edit→Save→Undo
+путь; Worlds/Open A/saves picker; Take/XYZ handles, формы/brush/Extrude, typed NBT/
+inventory/entities/passengers/UUID, fragments/anchors. Java palette/Litematic region
+chooser и сохранение остальных вариантов. Growth всех native structure formats,
+custom heights, создание/удаление пустых world columns с Save/Undo/Redo/reopen.
 
-- Mesher выбирает палитры/секции до voxel loops; greedy использует битовые строки.
-- Terrain/objects в Metal идут непрерывным vertex draw вместо instance на грань.
-- `--stationary` даёт фиксированную камеру; `presented_fps` учитывает длинные паузы
-  и весь запуск после ограничения массива interval samples.
-- Аудит Python-контрактов выявил жёстко заданный DataVersion=3955 в structure writer.
-  Исправлено: clipboard сохраняет версию, import требует её, смешанный Copy и
-  несовместимый Paste/Move отклоняются без принятия правки.
-- В PARITY явно перечислены ранее слишком общо записанные обязательства: structure
-  documents, Rotate/Mirror/Repeat, conditions/mixes/planar, entities/NBT, карты,
-  форматы/strict-loss, Save/recovery, geo/export/batch/original-only pipeline.
+Последний проход добавил structure SQLite history/cursor/resize/entities с
+Undo/Save/reopen/Redo,18 исторических Bedrock схем,30 Java DataVersions→3955,
+legacy signs/entities и common Bedrock container/sign NBT с явным allow-loss.
+Карты используют полную SurfaceMesh geometry; red entity-deletion ghost; anchors;
+geo components6/26/minimum/maximum и цветовые метрики; biome blend5×5 и сохранённый
+SkyLight/BlockLight; font space/Unihex/TTF/legacy_unicode; held items, armor trim
+palette permutations, small/invisible stands и48 young layers,42 с hierarchy.
 
-## Широкий проход после изменения приоритета
+Original-only generate/publish/tree сохраняет original SHA и canonical review
+outputs; native PNG/WebP/OBJ/STL/GLB/glTF/USDA/USDZ/VOX. USDC — системный usdcat.
+Legacy runtime для приложения не нужен; dev generators ещё используют локальную
+Java и части legacy, до финального M5 их не удалять.
 
-- Open/Save as NBT/SNBT/Sponge, общий Store/Document/Undo/draft, metadata/offset.
-- Формы, Connected/Plane, условия, weighted mix/seed/gradient, пипетка/nudges.
-- Rotate/Mirror XYZ (непредставимое отклоняется), Repeat, include air, destination
-  conditions, keep placing; Move и Repeat — одна команда.
-- Inspect/typed block NBT → Preview/Apply/Undo; запрет устаревшего Inspect.
-- Фраза пользователя дословно дописана в конец theory/i_ask.txt.
+## Проверки
 
-## Проверки и ограничения
+163 XCTest passed без skips, все прежние regression tests сохранены. Детали и
+точный xcresult — [editor-pass.json](measurements/editor-pass.json).
+Проверены16 Java format pairs ×3 cycles,884736 blocks Apply/Undo/Redo,
+cancel при позднем I/O, полная reversible Bedrock1.21 matrix8303states,
+SQLite history после Save/reopen. Независимый Python decoder сверил1620 состояний
+18 исторических Bedrock схем. Young geometry сравнена с реальным Minecraft
+renderToBuffer, включая hierarchy и armor-slot filtering.
 
-94 XCTest, 0 failures/skips; финальные 25 затронутых тестов также прошли.
-Release/ad-hoc пакет: `build/package/Structura.app`, codesign проверен.
-В новой `.app` из `/private/tmp` с Metal API/GPU Validation оба сценария (world и
-structure) дошли до ревизии 6, pending=0; Save as→reopen структуры прошёл.
-Но оба запуска дали 0 presented callbacks и после разового пробуждения дисплея.
-Render PNG и основной UI проверены; показ на дисплее/раскрытые панели остаются
-неподтверждёнными. Не выдавать эти запуски за полный visual gate или performance.
-У 683 файлов исходного A прежние size/mtime. Подробности: [editor pass](measurements/editor-pass.json).
+App/ZIP — build/package, запуск двойным щелчком Structura.command.
+Текущие логи/fixtures — /private/tmp/structura-native-final/.
+GPU validation не сообщила ошибок, world edit smoke revision6/all checks прошёл.
+Показанные кадры0: CUA подтвердил locked Mac. Это не visual/performance acceptance.
+Ранее принятые captures/A benchmark сохранены как исторические, не текущие.
 
-[A/B и полные условия](measurements/m2-throughput.json): статичный cold R1024
-25,52→18,48 с; точный 1,55→1,06 с; GPU p95 20,03→9,79 мс. Все 13 149 пакетов
-и все пиксели 2400×1314 совпали. Объём геометрии не уменьшен; recipe 8 совместим.
-Но warm 5,73/5,82→6,80/6,56 с и итоговый cold flight 25,29→28,97 с. Не обещать
-ускорение всех маршрутов. Средние ~119 FPS не закрывают GPU ≤8,3 мс/полный gate.
-Сравнения с Python/Minecraft и полного паритета нет. Python-библиотеки не удалять.
+Исходный мир A только read-only: в нём есть .structura journal, открытие может
+запустить recovery. Runtime/Save — исключительно на /private/tmp/structura-completion/A
+или синтетических мирах.683 исходных файла проверяются по path/size/mtime.
 
-## Следующая работа
+## Конкретные границы
 
-По последнему указанию пользователя идти крупными проходами: сначала рабочее
-покрытие главных сценариев M3/M4 из PARITY до конца, затем равномерная доводка
-всех слоёв. Не застревать на одном месте, микрозадачах и повторных профилях M1/M2.
-Следующие крупные блоки: Save/journal/recovery и жизненный цикл документа; остальные
-форматы и ordinary entities; общий экспорт/geo/batch и карты. Уже добавленные
-инструменты не полировать перед рабочим покрытием этих основных сценариев.
-Сохранность данных обязательна и на первом проходе; полировка не предшествует
-основным функциям. Производительность/визуальная приёмка остаются конечными gates.
-Требования не считаются выполненными по наличию одноимённой кнопки или 94 тестам.
+Полная очередь и владельцы — PLAN/PARITY. Остались world-project Undo history с
+несколькими измерениями, произвольные entity/object NBT version schemas и часть
+специальных poses/item display transforms. Внешний vanilla font asset index вне
+JAR не подключён, swamp noise и relighting не реализованы. Geo fixtures не
+прошли исчерпывающую oracle-матрицу. Не засчитывать это как полный паритет.
 
-Тестовые миры: `/private/tmp/structura-native-world-A` и
-`/private/tmp/structura-editing-gallery`. Логи/PNG/кэши/контрольная сборка и sample:
-`/private/tmp/structura-m2-session/`. Они временные; результаты сохранены в JSON.
-Артефакты широкого прохода: /private/tmp/structura-editor-pass/; существенная
-приёмка сохранена в measurements/editor-pass.json.
-Работать связными блоками, затем общий прогон; без веток вместо main.
+Приёмка: unlocked interactive/cold-warm-flight-teleport, реальные power-loss/
+disk-full/in-game reopen, macOS15, DeveloperID/notarization. Signing identity на
+этом Mac нет. Старые libs удаляются лишь после M5, не ради формальной галочки.

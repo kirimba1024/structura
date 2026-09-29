@@ -13,7 +13,9 @@ struct ObjectMesher {
             guard quads.count+part.count <= maximumQuads else {
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
-            quads.append(contentsOf: part.map { $0.translated(offset) })
+            let point = BlockPosition(x: column.address.x*16+Int(floor(offset.x)),y: Int(floor(offset.y))+1,z: column.address.z*16+Int(floor(offset.z)))
+            let light = VoxelLighting.sample(point,column: column,neighbors: [:])
+            quads.append(contentsOf: part.map { $0.translated(offset).lit(light) })
         }
         for sy in column.sections.keys.sorted() {
             let section = column.sections[sy]!
@@ -46,14 +48,18 @@ struct ObjectMesher {
                 try append(marker(),offset: position)
                 continue
             }
-            if appearance.baby { approximate.insert("Baby proportions: "+entity.id) }
+            if appearance.baby && !appearance.exactBaby { approximate.insert("Baby proportions: "+entity.id) }
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
             let baseline: Float = boat ? 0 : cart ? 24 : 24.016
             let yaw = (boat || cart ? entity.yaw+90 : entity.yaw)*Float.pi/180
             let c = cos(yaw), s = sin(yaw), scale = appearance.scale
-            func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff) -> [ObjectQuad] {
-                guard let model = library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
-                return model.map { face in
+            func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff,only: Set<String>? = nil) -> [ObjectQuad] {
+                let young = appearance.exactBaby ? library.models[layer+"_BABY"] : nil
+                guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
+                let hierarchy = library.parts[layer+(young == nil ? "" : "_BABY")]
+                let needsPose = only != nil || kind == "armor_stand" || (entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0
+                let posed = needsPose ? hierarchy.map { ArticulatedModel.faces($0,data: entity.data,only: only) } ?? model : model
+                return posed.map { face in
                     let points = face.map { vertex -> SIMD3<Float> in
                         let x = -vertex[0]/16*scale, z = vertex[2]/16*scale
                         return SIMD3(c*x-s*z,(baseline-vertex[1])/16*scale,s*x+c*z)
@@ -61,14 +67,53 @@ struct ObjectMesher {
                     return ObjectQuad(points: points,uv: face.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint)
                 }
             }
-            try append(mesh(appearance.layer,appearance.texture),offset: position)
-            if kind == "sheep", (entity.data["Sheared"]?.number ?? 0) == 0 {
+            let equipment = EntityEquipment(entity.data),visible = (entity.data["Invisible"]?.integer ?? entity.data["invisible"]?.integer ?? 0) == 0
+            if visible { try append(mesh(appearance.layer,appearance.texture),offset: position) }
+            if visible,kind == "sheep", (entity.data["Sheared"]?.number ?? 0) == 0 {
                 let color = max(0,min(15,entity.data["Color"]?.integer ?? 0))
                 try append(mesh("SHEEP_FUR","entity/sheep/sheep_fur",tint: BlockObjectDetails.dyes[color]),offset: position)
             }
-            if entity.data["ArmorItems"]?.items.contains(where: { $0["id"] != nil }) == true ||
-               entity.data["HandItems"]?.items.contains(where: { $0["id"] != nil }) == true {
-                approximate.insert("Equipment: "+entity.id)
+            let armorParts: [Set<String>] = [["left_leg","right_leg"],["body","left_leg","right_leg"],["body","left_arm","right_arm"],["head","hat"]]
+            for (slot,item) in equipment.armor.prefix(4).enumerated() {
+                guard let id = item["id"]?.text,id != "minecraft:air" else { continue }
+                let material = id.replacingOccurrences(of: "minecraft:",with: "").split(separator: "_").first.map(String.init) ?? ""
+                let texture = "models/armor/"+(material == "golden" ? "gold" : material)+"_layer_"+(slot == 1 ? "2" : "1")
+                let layer = appearance.layer+(slot == 1 ? "_INNER_ARMOR" : "_OUTER_ARMOR")
+                guard library.parts[layer] != nil,library.atlas.tiles[texture] != nil else { approximate.insert("Equipment: "+id); continue }
+                let color = item["components"]?["minecraft:dyed_color"]?["rgb"]?.integer ?? item["tag"]?["display"]?["color"]?.integer
+                let tint = material == "leather" ? MaterialLibrary.linearTint(Self.rgb(color ?? 10511680)) : 0xffffffff
+                try append(mesh(layer,texture,tint: tint,only: armorParts[slot]),offset: position)
+                if material == "leather" { try append(mesh(layer,texture+"_overlay",only: armorParts[slot]),offset: position) }
+                if let trim = item["components"]?["minecraft:trim"] ?? item["tag"]?["Trim"] {
+                    let pattern = (trim["pattern"]?.text ?? trim["pattern"]?["asset_id"]?.text ?? "").split(separator: ":").last.map(String.init) ?? ""
+                    let trimMaterial = (trim["material"]?.text ?? trim["material"]?["asset_name"]?.text ?? "").split(separator: ":").last.map(String.init) ?? ""
+                    let base = "trims/models/armor/"+pattern+(slot == 1 ? "_leggings" : "")+"_"+trimMaterial
+                    let darker = trimMaterial == (material == "golden" ? "gold" : material) && library.atlas.tiles[base+"_darker"] != nil
+                    let trimTexture = base+(darker ? "_darker" : "")
+                    if library.atlas.tiles[trimTexture] != nil { try append(mesh(layer,trimTexture,only: armorParts[slot]),offset: position) }
+                    else { approximate.insert("Armor trim: "+id) }
+                }
+            }
+            if (kind == "pig" || kind == "strider"),entity.data["Saddle"]?.integer == 1 {
+                try append(mesh(kind.uppercased()+"_SADDLE","entity/"+kind+"/"+kind+"_saddle"),offset: position)
+            }
+            if (kind == "cat" || kind == "wolf"),entity.data["Owner"] != nil {
+                let color = max(0,min(15,entity.data["CollarColor"]?.integer ?? 14))
+                try append(mesh(kind == "cat" ? "CAT_COLLAR" : appearance.layer,"entity/"+kind+"/"+kind+"_collar",tint: BlockObjectDetails.dyes[color]),offset: position)
+            }
+            if kind != "armor_stand" || entity.data["ShowArms"]?.integer == 1 {
+                for (slot,item) in equipment.hands.prefix(2).enumerated() where item["id"]?.text != nil && item["id"]?.text != "minecraft:air" {
+                    guard let root = library.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],let anchor = ArticulatedModel.anchor(root,name: slot == 0 ? "right_arm" : "left_arm",data: entity.data),
+                          let parts = EntityItems(library: library,materials: materials).stack(item) else { approximate.insert("Held item: "+(item["id"]?.text ?? entity.id)); continue }
+                    let held = parts.map { quad in
+                        ObjectQuad(points: quad.points.map { vertex in
+                            let p = anchor*SIMD4(vertex.x*8,10-vertex.y*8,vertex.z*8,1)
+                            let x = -p.x/16*scale,z = p.z/16*scale
+                            return SIMD3(c*x-s*z,(baseline-p.y)/16*scale,s*x+c*z)
+                        },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x)
+                    }
+                    try append(held,offset: position)
+                }
             }
         }
         packet.objects = quads; packet.approximateStates = approximate
@@ -78,6 +123,11 @@ struct ObjectMesher {
             packet.maximumY = max(packet.maximumY,Int(ceil(ys.max()!))+1)
         }
         return packet
+    }
+
+    private static func rgb(_ value: Int) -> UInt32 {
+        let n = UInt32(truncatingIfNeeded: value)
+        return ((n >> 16) & 255) | (n & 0xff00) | ((n & 255) << 16) | 0xff000000
     }
 
     private func marker() -> [ObjectQuad] {

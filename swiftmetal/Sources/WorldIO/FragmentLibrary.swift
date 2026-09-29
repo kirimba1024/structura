@@ -1,0 +1,100 @@
+import Foundation
+import CryptoKit
+
+struct FragmentRecord: Codable, Sendable {
+    var format = 1
+    let name: String
+    let tags: [String]
+    let anchor: BlockPosition
+    let clipboard: BlockClipboard
+}
+
+struct FragmentItem: Identifiable, Sendable {
+    let file: URL
+    let name: String
+    let legacy: Bool
+    var id: String { file.path }
+}
+
+enum FragmentLibrary {
+    static var directory: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Fragments") }
+    static var legacyDirectory: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/share/structura-edit/fragments") }
+
+    static func list(at directory: URL = directory,legacy: URL = legacyDirectory) throws -> [FragmentItem] {
+        let manager = FileManager.default
+        var result: [FragmentItem] = []
+        for file in (try? manager.contentsOfDirectory(at: directory,includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
+            let record = try load(file)
+            result.append(FragmentItem(file: file,name: record.name,legacy: false))
+        }
+        for folder in (try? manager.contentsOfDirectory(at: legacy,includingPropertiesForKeys: nil)) ?? [] {
+            guard let pointer = try? json(folder.appendingPathComponent("current.json")),let current = pointer["current"] as? String,
+                  current.count == 32,current.allSatisfy({ $0.isHexDigit }) else { continue }
+            let bundle = folder.appendingPathComponent(current)
+            guard let metadata = try? json(bundle.appendingPathComponent("record.json")),let name = metadata["name"] as? String else { continue }
+            result.append(FragmentItem(file: bundle,name: name,legacy: true))
+        }
+        return result.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    static func save(_ record: FragmentRecord,to directory: URL = directory) throws -> URL {
+        try validate(record)
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        let bytes = try encoder.encode(record)
+        guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Fragment exceeds 64 MiB") }
+        let file = directory.appendingPathComponent(UUID().uuidString+".json")
+        try DurableFile.write(bytes,to: file); return file
+    }
+
+    static func load(_ file: URL) throws -> FragmentRecord {
+        let record = try JSONDecoder().decode(FragmentRecord.self,from: bounded(file))
+        try validate(record); return record
+    }
+
+    static func load(_ item: FragmentItem) throws -> FragmentRecord {
+        if !item.legacy { return try load(item.file) }
+        let metadata = try json(item.file.appendingPathComponent("record.json"))
+        guard metadata["schema"] as? Int == 1,let files = metadata["files"] as? [String: String],let anchor = metadata["anchor"] as? [Int],anchor.count == 3 else { throw WorldError.invalid("Invalid legacy fragment record") }
+        for (name,digest) in files {
+            guard !name.contains("/"),name != ".",name != ".." else { throw WorldError.invalid("Invalid legacy fragment path") }
+            let hash = SHA256.hash(data: try bounded(item.file.appendingPathComponent(name))).map { String(format: "%02x",$0) }.joined()
+            guard hash == digest else { throw WorldError.invalid("Legacy fragment checksum mismatch") }
+        }
+        let value = try StructureFormat.read(item.file.appendingPathComponent("fragment.nbt"))
+        let masks = try JSONSerialization.jsonObject(with: bounded(item.file.appendingPathComponent("footprint.json")),options: .fragmentsAllowed)
+        var indices = value.indices
+        if let entries = masks as? [[Any]] {
+            var sections: [SIMD3<Int>: [UInt8]] = [:]
+            for entry in entries {
+                guard entry.count == 2,let key = entry[0] as? [Int],key.count == 3,let hex = entry[1] as? String,hex.count == 1024 else { throw WorldError.invalid("Invalid legacy footprint") }
+                let chars = Array(hex); var bytes: [UInt8] = []
+                for i in stride(from: 0,to: chars.count,by: 2) {
+                    guard let byte = UInt8(String(chars[i...i+1]),radix: 16) else { throw WorldError.invalid("Invalid footprint bits") }; bytes.append(byte)
+                }
+                sections[SIMD3(key[0],key[1],key[2])] = bytes
+            }
+            for i in indices.indices {
+                let x = i%value.size.x,y = i/(value.size.x*value.size.z),z = i/value.size.x%value.size.z
+                let bit = (x & 15)*256+(y & 15)*16+(z & 15)
+                if sections[SIMD3(x/16,y/16,z/16)].map({ $0[bit/8] & (1 << (7-bit%8)) != 0 }) != true { indices[i] = BlockClipboard.omitted }
+            }
+        } else if !(masks is NSNull) { throw WorldError.invalid("Invalid legacy footprint") }
+        let objects = value.objects.filter { indices[$0.position.x+$0.position.z*value.size.x+$0.position.y*value.size.x*value.size.z] != BlockClipboard.omitted }
+        let clipboard = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: value.palette,indices: indices,objects: objects,entities: value.entities)
+        let record = FragmentRecord(name: item.name,tags: metadata["tags"] as? [String] ?? [],anchor: BlockPosition(x: anchor[0],y: anchor[1],z: anchor[2]),clipboard: clipboard)
+        try validate(record); return record
+    }
+
+    private static func validate(_ record: FragmentRecord) throws {
+        try record.clipboard.validate()
+        guard record.format == 1,!record.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,record.name.count <= 120,
+              record.tags.count <= 32,record.tags.allSatisfy({ $0.count <= 80 }),record.clipboard.selection(at: BlockPosition(x: 0,y: 0,z: 0)).contains(record.anchor) else { throw WorldError.invalid("Invalid fragment name, tags or anchor") }
+    }
+    private static func bounded(_ file: URL) throws -> Data {
+        guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Fragment record exceeds 64 MiB") }
+        return try Data(contentsOf: file)
+    }
+    private static func json(_ file: URL) throws -> [String: Any] {
+        guard let value = try JSONSerialization.jsonObject(with: bounded(file)) as? [String: Any] else { throw WorldError.invalid("Invalid fragment metadata") }; return value
+    }
+}

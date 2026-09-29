@@ -9,34 +9,24 @@ struct StructureSource: Sendable {
     let bounds: BlockSelection
     let columns: [ColumnAddress: ChunkColumn]
 
-    init(file: URL) throws {
+    let region: String?
+    let paletteIndex: Int
+
+    init(file: URL,region: String? = nil,paletteIndex: Int = 0) throws {
+        self.region = region; self.paletteIndex = paletteIndex
         guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
         let bytes = try Data(contentsOf: file)
         guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
         self.file = file; digest = Data(SHA256.hash(data: bytes))
-        root = try StructureFormat.decode(bytes,text: file.pathExtension.lowercased() == "snbt")
-        clipboard = try StructureFormat.read(root)
-        let origin = BlockPosition(x: 0,y: clipboard.size.y > 320 ? -64 : 0,z: 0)
-        bounds = clipboard.selection(at: origin)
+        root = try StructureFormat.decode(bytes,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
+        clipboard = try StructureFormat.read(root,region: region,paletteIndex: paletteIndex)
+        let origin: BlockPosition
+        if case .ints(let stored)? = root["StructuraOrigin"],stored.count == 3 { origin = BlockPosition(x: Int(stored[0]),y: Int(stored[1]),z: Int(stored[2])) }
+        else { origin = BlockPosition(x: 0,y: clipboard.size.y > 2048 ? -2048 : clipboard.size.y > 320 ? -64 : 0,z: 0) }
+        let bounds = clipboard.selection(at: origin)
+        self.bounds = bounds
         try bounds.validateEdit()
-        var columns: [ColumnAddress: ChunkColumn] = [:]
-        for address in bounds.columns {
-            var sections: [Int: SectionPage] = [:]
-            for sy in bounds.lower.section...bounds.upper.section {
-                var palette: [BlockState] = [], lookup: [BlockState: UInt16] = [:], indices: [UInt16] = []
-                for y in 0..<16 { for z in 0..<16 { for x in 0..<16 {
-                    let p = BlockPosition(x: address.x*16+x,y: sy*16+y,z: address.z*16+z)
-                    let local = BlockPosition(x: p.x-origin.x,y: p.y-origin.y,z: p.z-origin.z)
-                    let state = bounds.contains(p) ? clipboard.state(local) ?? .omitted : BlockFill.air
-                    if lookup[state] == nil { lookup[state] = UInt16(palette.count); palette.append(state) }
-                    indices.append(lookup[state]!)
-                } } }
-                sections[sy] = SectionPage(y: sy,palette: palette,indices: indices)
-            }
-            let objects = clipboard.objects.map { o in o.moved(to: BlockPosition(x: o.position.x+origin.x,y: o.position.y+origin.y,z: o.position.z+origin.z)) }.filter { $0.position.column == address }
-            columns[address] = ChunkColumn(address: address,dataVersion: clipboard.dataVersion,sections: sections,sourceBytes: 0,fingerprint: 0,blockEntities: objects)
-        }
-        self.columns = columns
+        columns = try clipboard.columns(at: origin)
     }
 
     var location: WorldLocation {
@@ -47,13 +37,47 @@ struct StructureSource: Sendable {
 
     func source(_ address: ColumnAddress) -> ChunkSource? {
         guard columns[address] != nil else { return nil }
-        return ChunkSource(compression: 0,payload: digest+Data("\(address.x),\(address.z)".utf8))
+        return ChunkSource(compression: 0,payload: digest+Data("\(address.x),\(address.z):\(region ?? "*"):\(paletteIndex)".utf8))
     }
 
-    func saveCopy(_ value: BlockClipboard,to destination: URL) throws {
+    func saveCopy(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil) throws {
         guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else { throw WorldError.invalid("Choose a new file for Save as; the original structure and its draft stay separate") }
-        guard value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
+        guard extent?.dimensions == value.size || value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
         guard Data(SHA256.hash(data: try Data(contentsOf: file))) == digest else { throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving") }
+        if root["format_version"] != nil {
+            guard destination.pathExtension.lowercased() == "mcstructure" else { throw WorldError.invalid("Save preserves the Bedrock format; choose .mcstructure") }
+            let generated = try BedrockDocument.root(value)
+            func merge(_ old: NBT,_ fresh: NBT) -> NBT {
+                guard case .compound(var fields) = old,case .compound(let new) = fresh else { return fresh }
+                for (key,item) in new {
+                    if key == "block_palette",let previous = fields[key]?.items {
+                        var entries = item.items.map { entry in
+                            previous.first { $0["name"] == entry["name"] && $0["states"] == entry["states"] } ?? entry
+                        }
+                        entries += previous.filter { !entries.contains($0) }
+                        fields[key] = .list(type: 10,entries)
+                    } else { fields[key] = fields[key].map { merge($0,item) } ?? item }
+                }
+                return .compound(fields)
+            }
+            guard case .compound(var fields) = merge(root,generated) else { throw WorldError.invalid("Invalid Bedrock root") }
+            fields["structure_world_origin"] = root["structure_world_origin"]
+            if let extent { fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]) }
+            _ = try BedrockDocument(.compound(fields))
+            try StructureFormat.writeRoot(.compound(fields),to: destination)
+            return
+        }
+        if root["Materials"] != nil {
+            guard ["nbt","snbt","schem","litematic","schematic"].contains(destination.pathExtension.lowercased()) else { throw WorldError.invalid("Legacy structures require Save as .nbt, .schem or .litematic") }
+            try StructureFormat.write(value,to: destination); return
+        }
+        if root["Regions"] != nil {
+            guard destination.pathExtension.lowercased() == "litematic" else { throw WorldError.invalid("Save as preserves Litematic regions and metadata; choose .litematic") }
+            var output = try LitematicFormat.updating(root,with: value,region: region,offset: SIMD3((extent?.lower.x ?? bounds.lower.x)-bounds.lower.x,(extent?.lower.y ?? bounds.lower.y)-bounds.lower.y,(extent?.lower.z ?? bounds.lower.z)-bounds.lower.z))
+            if let extent,case .compound(var fields) = output { fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]); output = .compound(fields) }
+            try StructureFormat.writeRoot(output,to: destination)
+            return
+        }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
         guard destination.pathExtension.lowercased() == "snbt" || originalSponge == (destination.pathExtension.lowercased() == "schem") else {
             throw WorldError.invalid("Save as preserves the original format. Use Copy and Export to convert selected blocks")
@@ -76,11 +100,14 @@ struct StructureSource: Sendable {
             if case .compound(var fields) = root,root["Schematic"] != nil { fields["Schematic"] = merged; output = .compound(fields) }
             else { output = merged }
         } else {
-            guard root["palettes"] == nil else { throw WorldError.invalid("Alternate palettes need an explicit palette selection before Save as") }
             output = merge(root,generated)
             var originalBlocks: [String: NBT] = [:]
             for block in root["blocks"]?.items ?? [] {
-                originalBlocks[block["pos"]?.items.compactMap(\.integer).map(String.init).joined(separator: ",") ?? ""] = block
+                let p = block["pos"]?.items.compactMap(\.integer) ?? []
+                guard p.count == 3 else { throw WorldError.invalid("Invalid original block record") }
+                let low = extent?.lower ?? bounds.lower
+                let offset = [bounds.lower.x-low.x,bounds.lower.y-low.y,bounds.lower.z-low.z]
+                originalBlocks[zip(p,offset).map { String($0+$1) }.joined(separator: ",")] = block
             }
             if case .compound(var fields) = output {
                 fields["blocks"] = .list(type: 10,(generated["blocks"]?.items ?? []).map { block in
@@ -90,7 +117,12 @@ struct StructureSource: Sendable {
                     return merge(.compound(old),block)
                 }); output = .compound(fields)
             }
+            output = try JavaPaletteWrite.preservingVariants(output,original: root,originalBlocks: originalBlocks,paletteIndex: paletteIndex)
         }
+        if let extent,case .compound(var fields) = output {
+            fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]); output = .compound(fields)
+        }
+        if case .compound(var fields) = output { fields["StructuraImportedHistory"] = nil; output = .compound(fields) }
         try StructureFormat.writeRoot(output,to: destination)
     }
 }

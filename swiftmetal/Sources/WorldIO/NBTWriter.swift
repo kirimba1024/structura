@@ -4,17 +4,23 @@ import zlib
 struct NBTWriter {
     private var bytes = Data()
     private var nodes = 0
+    private var littleEndian = false
 
-    static func encode(_ root: NBT) throws -> Data {
+    static func encode(_ root: NBT,littleEndian: Bool = false) throws -> Data {
         guard case .compound = root else { throw WorldError.invalid("NBT root must be a compound") }
-        var writer = Self(); writer.bytes.append(10); try writer.string(""); try writer.payload(root,depth: 0)
+        var writer = Self(); writer.littleEndian = littleEndian; writer.bytes.append(10); try writer.string(""); try writer.payload(root,depth: 0)
         return writer.bytes
     }
     private mutating func integer<T: FixedWidthInteger>(_ n: T) {
-        var n = n.bigEndian
+        var n = littleEndian ? n.littleEndian : n.bigEndian
         withUnsafeBytes(of: &n) { bytes.append(contentsOf: $0) }
     }
     private mutating func string(_ text: String) throws {
+        if littleEndian {
+            let data = Data(text.utf8)
+            guard data.count <= 65535 else { throw WorldError.invalid("NBT string exceeds 65535 bytes") }
+            integer(UInt16(data.count)); bytes.append(data); return
+        }
         var encoded = Data()
         for unit in text.utf16 {
             if unit > 0 && unit < 128 { encoded.append(UInt8(unit)) }
@@ -30,7 +36,7 @@ struct NBTWriter {
     }
     private mutating func payload(_ value: NBT,depth: Int) throws {
         nodes += 1
-        guard depth < 64,nodes <= 1_000_000,bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its depth or size limit") }
+        guard depth < 64,nodes <= 8_388_608,bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its depth or size limit") }
         switch value {
         case .byte(let n): integer(n)
         case .short(let n): integer(n)

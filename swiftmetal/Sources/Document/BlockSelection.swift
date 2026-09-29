@@ -27,8 +27,8 @@ struct BlockSelection: Equatable, Codable, Sendable {
     }
     func validateEdit() throws {
         guard lower.x >= -30_000_000,upper.x <= 30_000_000,lower.z >= -30_000_000,upper.z <= 30_000_000,
-              lower.y >= -64,upper.y < 320,lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else {
-            throw WorldError.invalid("Select blocks inside the Overworld height range (−64…319)")
+              lower.y >= -2048,upper.y < 2048,lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else {
+            throw WorldError.invalid("Select blocks inside the supported height range (−2048…2047)")
         }
         let d = dimensions
         guard d.x <= 4_194_304,d.z <= 4_194_304,volume <= 4_194_304,

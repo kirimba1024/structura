@@ -1,12 +1,28 @@
 import Foundation
 
 struct BlockClipboard: Codable, Sendable {
+    func compactingPalette() throws -> Self {
+        guard palette.count <= 65536 else { throw WorldError.invalid("Structure palette is oversized") }
+        var unique: [BlockState] = [],lookup: [BlockState: UInt32] = [:],remap: [UInt32] = []
+        for state in palette {
+            if lookup[state] == nil { lookup[state] = UInt32(unique.count); unique.append(state) }
+            remap.append(lookup[state]!)
+        }
+        let mapped = try indices.map { index -> UInt32 in
+            if index == Self.omitted { return index }
+            guard remap.indices.contains(Int(index)) else { throw WorldError.invalid("Invalid palette reference") }
+            return remap[Int(index)]
+        }
+        let result = Self(dataVersion: dataVersion,size: size,palette: unique,indices: mapped,objects: objects,entities: entities)
+        try result.validate(); return result
+    }
     static let omitted = UInt32.max
     let dataVersion: Int
     let size: SIMD3<Int>
     let palette: [BlockState]
     let indices: [UInt32]
     let objects: [BlockEntity]
+    var entities: [NBT]? = nil
 
     func selection(at p: BlockPosition) -> BlockSelection {
         BlockSelection(p,BlockPosition(x: p.x+size.x-1,y: p.y+size.y-1,z: p.z+size.z-1))
@@ -17,7 +33,8 @@ struct BlockClipboard: Codable, Sendable {
     }
 
     func validate() throws {
-        guard dataVersion > 0,dataVersion <= Int32.max,size.x > 0,size.y > 0,size.z > 0,size.x <= 4_194_304,size.y <= 384,size.z <= 4_194_304,
+        try EntityTree.validate(entities ?? [])
+        guard dataVersion > 0,dataVersion <= Int32.max,size.x > 0,size.y > 0,size.z > 0,size.x <= 4_194_304,size.y <= 4096,size.z <= 4_194_304,
               size.x <= 4_194_304/size.z/size.y,indices.count == size.x*size.y*size.z,
               !palette.isEmpty,!palette.contains(.omitted),palette.count <= 65536,Set(palette).count == palette.count,
               indices.allSatisfy({ $0 == Self.omitted || Int($0) < palette.count }),
@@ -48,7 +65,9 @@ struct BlockClipboard: Codable, Sendable {
             let p = object.position
             objects.append(object.moved(to: BlockPosition(x: p.x-selection.lower.x,y: p.y-selection.lower.y,z: p.z-selection.lower.z)))
         } }
-        return Self(dataVersion: version,size: size,palette: palette.isEmpty ? [BlockFill.air] : palette,indices: indices,objects: objects)
+        let entities = try columns.keys.sorted().flatMap { try EntityTree.roots(columns[$0]!.entities) }.filter { try selection.contains(EntityTree.block($0)) }
+        let local = try EntityTree.translated(entities,by: -selection.lower.vector)
+        return Self(dataVersion: version,size: size,palette: palette.isEmpty ? [BlockFill.air] : palette,indices: indices,objects: objects,entities: local.isEmpty ? nil : local)
     }
 }
 
@@ -97,4 +116,6 @@ struct RegionEdit: Sendable {
     var pattern: BlockPattern? = nil
     var includeAir = true
     var cells: Set<BlockPosition>? = nil
+    var removeEntities = false
+    var preserveEntityIDs = false
 }

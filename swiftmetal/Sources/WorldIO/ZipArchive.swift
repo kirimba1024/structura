@@ -9,10 +9,14 @@ struct ZipArchive: Sendable {
         let checksum: UInt32
     }
     let data: Data
-    let entries: [String: Entry]
+    private(set) var entries: [String: Entry]
+    private var overlays: [ZipArchive] = []
 
     init(url: URL) throws {
-        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        try self.init(data: Data(contentsOf: url,options: .mappedIfSafe))
+    }
+
+    init(data: Data) throws {
         self.data = data
         guard data.count >= 22, data.count < 1 << 30 else { throw WorldError.invalid("Invalid resource archive size") }
         func u16(_ at: Int) -> UInt16 { UInt16(data[at]) | UInt16(data[at+1]) << 8 }
@@ -38,7 +42,16 @@ struct ZipArchive: Sendable {
         entries = result
     }
 
+    init(url: URL,packs: [URL]) throws {
+        try self.init(url: url)
+        guard packs.count <= 8 else { throw WorldError.invalid("Use at most eight resource packs") }
+        overlays = try packs.map { try ZipArchive(url: $0) }
+        guard overlays.reduce(data.count,{ $0+$1.data.count }) <= 1 << 30 else { throw WorldError.invalid("Resource packs exceed 1 GiB") }
+        for archive in overlays { entries.merge(archive.entries) { _,new in new } }
+    }
+
     func read(_ name: String) throws -> Data? {
+        for archive in overlays.reversed() { if let bytes = try archive.read(name) { return bytes } }
         guard let entry = entries[name] else { return nil }
         let o = entry.offset
         guard o >= 0, o + 30 <= data.count, data[o..<o+4].elementsEqual([0x50,0x4b,3,4]) else { throw WorldError.invalid("Invalid local ZIP header") }

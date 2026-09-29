@@ -1,0 +1,109 @@
+package dev.structura.tools;
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Map;
+
+public final class ExtractYoungModels {
+    private static Object field(Class<?> type,Object instance,String name) throws Exception {
+        Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(instance);
+    }
+
+    private static String partName(Object root,Object target) throws Exception {
+        Map<?,?> children = (Map<?,?>)field(root.getClass(),root,"n");
+        for (Map.Entry<?,?> entry : children.entrySet()) {
+            if (entry.getValue() == target) return (String)entry.getKey();
+            String nested = partName(entry.getValue(),target);
+            if (nested != null) return nested;
+        }
+        return null;
+    }
+
+    private static void group(StringBuilder output,Object model,Object root,Class<?> ageable,String method,float scale,float y,float z) throws Exception {
+        Method parts = ageable.getDeclaredMethod(method);
+        parts.setAccessible(true);
+        output.append("{\"transform\":[0,").append(y*scale).append(',').append(z*scale)
+            .append(",0,0,0,").append(scale).append(',').append(scale).append(',').append(scale).append("],\"cubes\":[],\"children\":{");
+        boolean first = true;
+        for (Object part : (Iterable<?>)parts.invoke(model)) {
+            String name = partName(root,part);
+            if (name == null) throw new IllegalStateException("Unnamed young model part");
+            if (!first) output.append(',');
+            first = false;
+            output.append('"').append(name).append("\":");
+            ExtractNativeModels.part(output,part);
+        }
+        output.append("}}");
+    }
+
+    public static void main(String[] args) throws Exception {
+        Class.forName("ab").getMethod("a").invoke(null);
+        Class.forName("akt").getMethod("a").invoke(null);
+        Map<?,?> layers = (Map<?,?>) Class.forName("fyh").getMethod("a").invoke(null);
+        Class<?> part = Class.forName("fyk"), consumer = Class.forName("fbm"), pose = Class.forName("fbi");
+        StringBuilder output = new StringBuilder("{\"models\":{");
+        StringBuilder hierarchies = new StringBuilder();
+        boolean first = true;
+        for (String argument : args) {
+            String[] value = argument.split("=");
+            Class<?> type = Class.forName(value[1]);
+            Object location = Class.forName("fyj").getField(value[2]).get(null);
+            Object definition = layers.get(location);
+            Object root = definition.getClass().getMethod("a").invoke(definition);
+            Object model;
+            try {
+                model = type.getConstructor(part).newInstance(root);
+            } catch (NoSuchMethodException ignored) {
+                System.err.println("No simple constructor: " + argument);
+                continue;
+            }
+            type.getField("e").setBoolean(model,true);
+            if (value[0].equals("TURTLE_BABY")) {
+                Object belly = field(type,model,"k");
+                belly.getClass().getField("k").setBoolean(belly,false);
+            }
+            ArrayList<float[]> vertices = new ArrayList<>();
+            Object sink = Proxy.newProxyInstance(consumer.getClassLoader(),new Class<?>[]{consumer},(proxy, method, arguments) -> {
+                if (method.getName().equals("a") && arguments != null && arguments.length == 11) {
+                    vertices.add(new float[]{(float)arguments[0]*16,(float)arguments[1]*16,(float)arguments[2]*16,(float)arguments[4],(float)arguments[5]});
+                    return null;
+                }
+                if (method.isDefault()) return InvocationHandler.invokeDefault(proxy,method,arguments);
+                if (method.getReturnType().isInstance(proxy)) return proxy;
+                throw new IllegalStateException("Unexpected vertex method: " + method);
+            });
+            type.getMethod("a",pose,consumer,int.class,int.class,int.class).invoke(model,pose.getConstructor().newInstance(),sink,0,0,-1);
+            if (vertices.isEmpty() || vertices.size()%4 != 0) throw new IllegalStateException("Invalid young model: " + argument);
+            if (!first) output.append(',');
+            first = false;
+            output.append('"').append(value[0]).append("\":[");
+            for (int i=0;i<vertices.size();i++) {
+                if (i%4 == 0) { if (i>0) output.append(','); output.append('['); }
+                else output.append(',');
+                float[] vertex = vertices.get(i);
+                output.append('[');
+                for (int c=0;c<vertex.length;c++) { if (c>0) output.append(','); output.append(vertex[c]); }
+                output.append(']');
+                if (i%4 == 3) output.append(']');
+            }
+            output.append(']');
+            Class<?> ageable = Class.forName("fuf");
+            if (ageable.isInstance(model)) {
+                if (!hierarchies.isEmpty()) hierarchies.append(',');
+                hierarchies.append('"').append(value[0]).append("\":{\"transform\":[0,0,0,0,0,0,1,1,1],\"cubes\":[],\"children\":{\"young_head\":");
+                float headScale = (boolean)field(ageable,model,"a") ? 1.5f/(float)field(ageable,model,"g") : 1;
+                group(hierarchies,model,root,ageable,"a",headScale,(float)field(ageable,model,"b"),(float)field(ageable,model,"f"));
+                hierarchies.append(",\"young_body\":");
+                group(hierarchies,model,root,ageable,"b",1/(float)field(ageable,model,"h"),(float)field(ageable,model,"i"),0);
+                hierarchies.append("}}");
+            }
+        }
+        String result = output.append("},\"parts\":{").append(hierarchies).append("}}").toString();
+        Class.forName("akt").getMethod("a",String.class).invoke(null,result);
+    }
+}

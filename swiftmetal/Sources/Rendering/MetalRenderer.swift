@@ -7,6 +7,8 @@ struct DrawableFrame: @unchecked Sendable {
     let drawable: any CAMetalDrawable
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
+    var fullbright = false
+    var clip = SIMD4<Float>.zero
 }
 
 private struct CameraFrame {
@@ -14,6 +16,7 @@ private struct CameraFrame {
     var up: SIMD4<Float>
     var forward: SIMD4<Float>
     var projection: SIMD4<Float>
+    var clip: SIMD4<Float>
 }
 
 actor MetalRenderer: TerrainDestination {
@@ -32,12 +35,19 @@ actor MetalRenderer: TerrainDestination {
     private let opaquePipeline: any MTLRenderPipelineState
     private let waterPipeline: any MTLRenderPipelineState
     private let selectionPipeline: any MTLRenderPipelineState
+    private let previewPipeline: any MTLRenderPipelineState
+    private var previewGeometry: (buffer: any MTLBuffer,count: Int,origin: BlockPosition)?
+    private var previewRevision: UInt64 = 0
     private let selectionDepth: any MTLDepthStencilState
     private let objectPipeline: any MTLRenderPipelineState
     private let objectTexture: any MTLTexture
     private let depthWrite: any MTLDepthStencilState
     private let depthRead: any MTLDepthStencilState
     private let uniforms: [any MTLBuffer]
+    private let animationBuffers: [any MTLBuffer]
+    private let animations: [TextureAnimation]
+    private let animationBase: [SIMD4<UInt32>]
+    private let animationStart: Double
     private let modelMargin: Float
     private let models: any MTLBuffer
     private let texture: any MTLTexture
@@ -89,6 +99,9 @@ actor MetalRenderer: TerrainDestination {
         selectionDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         selectionDescriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
         selectionPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.vertexFunction = library.makeFunction(name: "previewVertex")
+        selectionDescriptor.fragmentFunction = library.makeFunction(name: "previewFragment")
+        previewPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         let overlayDepth = MTLDepthStencilDescriptor()
         overlayDepth.depthCompareFunction = .always; overlayDepth.isDepthWriteEnabled = false
         selectionDepth = device.makeDepthStencilState(descriptor: overlayDepth)!
@@ -97,6 +110,12 @@ actor MetalRenderer: TerrainDestination {
         descriptor.isDepthWriteEnabled = false; depthRead = device.makeDepthStencilState(descriptor: descriptor)!
         uniforms = try (0..<3).map { _ in
             guard let buffer = device.makeBuffer(length: MemoryLayout<CameraFrame>.stride, options: .storageModeShared) else { throw WorldError.invalid("Metal uniform allocation failed") }; return buffer
+        }
+        animations = materials.animations; animationStart = openedAt
+        animationBase = materials.textures.indices.map { SIMD4(UInt32($0),UInt32($0),0,0) }
+        animationBuffers = try (0..<3).map { _ in
+            guard let buffer = device.makeBuffer(length: max(1,materials.textures.count)*16,options: .storageModeShared) else { throw WorldError.invalid("Metal animation allocation failed") }
+            return buffer
         }
         let td = MTLTextureDescriptor()
         td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm_srgb
@@ -187,6 +206,14 @@ actor MetalRenderer: TerrainDestination {
         }
     }
 
+    func setPreview(_ geometry: PreviewGeometry?,revision: UInt64) {
+        guard revision >= previewRevision else { return }
+        previewRevision = revision; previewGeometry = nil
+        guard let geometry,!geometry.vertices.isEmpty,geometry.vertices.count <= 786_432 else { return }
+        let buffer = geometry.vertices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
+        if let buffer { previewGeometry = (buffer,geometry.vertices.count,geometry.origin) }
+    }
+
     func draw(_ submission: DrawableFrame) {
         let drawable = submission.drawable, camera = submission.camera
         guard !stopped, let slot = freeSlots.popLast() else { return }
@@ -200,8 +227,11 @@ actor MetalRenderer: TerrainDestination {
         }
         guard let depth, let command = queue.makeCommandBuffer() else { freeSlots.append(slot); return }
         let sy = 1/CameraSnapshot.tangent
-        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,0))
+        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.fullbright ? 1 : 0),clip: submission.clip)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
+        var animated = animationBase
+        for animation in animations { animated[animation.base] = animation.sample(at: start-animationStart) }
+        animated.withUnsafeBytes { animationBuffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = drawable.texture
         pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
@@ -213,6 +243,7 @@ actor MetalRenderer: TerrainDestination {
         encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         encoder.setFragmentTexture(texture,index: 0)
+        encoder.setFragmentBuffer(animationBuffers[slot],offset: 0,index: 0)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
         func distance(_ address: ColumnAddress) -> Double {
             let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
@@ -236,12 +267,20 @@ actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count*6)
             }
         }
+        if let previewGeometry,submission.selection?.preview == true {
+            encoder.setRenderPipelineState(previewPipeline); encoder.setDepthStencilState(depthRead); encoder.setCullMode(.none)
+            encoder.setVertexBuffer(previewGeometry.buffer,offset: 0,index: 0)
+            var origin = SIMD4(SIMD3<Float>(previewGeometry.origin.vector-camera.position),0)
+            encoder.setVertexBytes(&origin,length: 16,index: 2)
+            encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
+            encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: previewGeometry.count)
+        }
         if let overlay = submission.selection {
             encoder.setCullMode(.none)
             var box = SelectionUniforms(overlay,camera: camera.position)
             encoder.setRenderPipelineState(selectionPipeline)
             encoder.setDepthStencilState(depthRead)
-            if overlay.preview {
+            if overlay.preview && previewGeometry == nil {
                 box.lower.w = 1
                 encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 36)

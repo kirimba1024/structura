@@ -10,7 +10,7 @@ indirect enum NBT: Codable, Equatable, Sendable {
     }
     func compounds(_ name: String) throws -> [NBT] {
         guard case .list(let type, let values) = self,
-              type == 10 || (type == 0 && values.isEmpty) else { throw WorldError.invalid("Invalid compound list: \(name)") }
+              type == 10 || values.isEmpty else { throw WorldError.invalid("Invalid compound list: \(name)") }
         return values
     }
     var text: String? { if case .string(let value) = self { return value }; return nil }
@@ -32,7 +32,7 @@ struct NBTReader {
     private var input: BinaryInput
     private var nodes = 0
 
-    init(_ data: Data) { input = BinaryInput(data) }
+    init(_ data: Data,littleEndian: Bool = false) { input = BinaryInput(data,littleEndian: littleEndian) }
 
     mutating func read() throws -> NBT {
         guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
@@ -44,7 +44,7 @@ struct NBTReader {
 
     private mutating func payload(_ kind: UInt8, depth: Int) throws -> NBT {
         nodes += 1
-        guard depth < 64, nodes <= 1_000_000 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }
+        guard depth < 64, nodes <= 8_388_608 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }
         switch kind {
         case 1: return .byte(Int8(bitPattern: try input.u8()))
         case 2: return .short(Int16(bitPattern: try input.u16()))
@@ -56,7 +56,7 @@ struct NBTReader {
         case 8: return .string(try input.string())
         case 9:
             let element = try input.u8(), count = try input.count()
-            guard element <= 12, element != 0 || count == 0, count <= 1_000_000-nodes else { throw WorldError.invalid("Invalid NBT list type") }
+            guard element <= 12, element != 0 || count == 0, count <= 8_388_608-nodes else { throw WorldError.invalid("Invalid NBT list type") }
             var items: [NBT] = []; items.reserveCapacity(count)
             for _ in 0..<count { items.append(try payload(element, depth: depth + 1)) }
             return .list(type: element, items)

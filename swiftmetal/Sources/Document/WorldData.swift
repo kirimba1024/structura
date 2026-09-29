@@ -9,7 +9,7 @@ struct ColumnAddress: Hashable, Codable, Sendable, Comparable {
     }
 
     func offset(_ x: Int, _ z: Int) -> Self { Self(x: self.x + x, z: self.z + z) }
-    var neighbors: [Self] { [offset(-1, 0), offset(1, 0), offset(0, -1), offset(0, 1)] }
+    var neighbors: [Self] { [offset(-1,0),offset(1,0),offset(0,-1),offset(0,1),offset(-1,-1),offset(-1,1),offset(1,-1),offset(1,1)] }
 }
 
 func floorDiv(_ value: Int, _ divisor: Int) -> Int {
@@ -35,7 +35,7 @@ struct SectionPage: Equatable, Codable, Sendable {
     }
 }
 
-struct ChunkColumn: Sendable {
+struct ChunkColumn: Codable, Sendable {
     let address: ColumnAddress
     let dataVersion: Int
     let sections: [Int: SectionPage]
@@ -43,9 +43,11 @@ struct ChunkColumn: Sendable {
     let fingerprint: UInt32
     var entities: [WorldEntity] = []
     var blockEntities: [BlockEntity] = []
+    var biomes: [Int: BiomePage]? = nil
+    var lights: [Int: LightPage]? = nil
     var byteCount: Int {
         sections.values.reduce(sourceBytes) { $0 + $1.indices.count * 2 + $1.palette.count * 128 } +
-        entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount }
+        entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount } + (biomes?.count ?? 0)*256 + (lights?.count ?? 0)*4096
     }
 }
 

@@ -11,7 +11,7 @@ enum SNBT {
     }
 
     static func encode(_ value: NBT) throws -> String {
-        _ = try NBTWriter.encode(value)
+        _ = try NBTWriter.encode(value.tag == 10 ? value : .compound(["value":value]))
         func quote(_ text: String) throws -> String { String(decoding: try JSONEncoder().encode(text),as: UTF8.self) }
         func render(_ value: NBT,depth: Int) throws -> String {
             switch value {

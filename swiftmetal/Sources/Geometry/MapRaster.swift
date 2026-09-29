@@ -6,23 +6,26 @@ struct MapTile: Sendable {
 }
 
 enum MapRaster {
+    static func color(_ state: BlockState,materials: MaterialLibrary,face: Int = 3) -> SIMD4<UInt8> {
+        let material = materials.material(state),layer = Int(material.faces[face])
+        guard layer < materials.textures.count else { return SIMD4(255,0,255,255) }
+        let rgba = materials.textures[layer].rgba
+        var rgb = SIMD3<Double>.zero,count = 0.0
+        for i in stride(from: 0,to: rgba.count,by: 4) where rgba[i+3] > 0 {
+            rgb += SIMD3(Double(rgba[i]),Double(rgba[i+1]),Double(rgba[i+2])); count += 1
+        }
+        rgb /= max(1,count)
+        let tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint
+        for channel in 0..<3 { rgb[channel] *= pow(Double((tint >> (channel*8)) & 255)/255,1/2.2) }
+        return SIMD4(UInt8(clamping: Int(rgb.x)),UInt8(clamping: Int(rgb.y)),UInt8(clamping: Int(rgb.z)),255)
+    }
     static func build(_ column: ChunkColumn,materials: MaterialLibrary,slice: Int?) -> MapTile {
         var colors: [BlockState: SIMD4<UInt8>] = [:]
         var pixels = [UInt8](repeating: 0,count: 1024), heights = [Int16](repeating: -2048,count: 256)
         let sections = column.sections.keys.sorted(by: >)
         func color(_ state: BlockState) -> SIMD4<UInt8> {
             if let ready = colors[state] { return ready }
-            let material = materials.material(state), layer = Int(material.faces[3])
-            guard layer < materials.textures.count else { return SIMD4(255,0,255,255) }
-            let rgba = materials.textures[layer].rgba
-            var rgb = SIMD3<Double>.zero, count = 0.0
-            for i in stride(from: 0,to: rgba.count,by: 4) where rgba[i+3] > 0 {
-                rgb += SIMD3(Double(rgba[i]),Double(rgba[i+1]),Double(rgba[i+2])); count += 1
-            }
-            rgb /= max(1,count)
-            let tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint
-            for channel in 0..<3 { rgb[channel] *= pow(Double((tint >> (channel*8)) & 255)/255,1/2.2) }
-            let value = SIMD4(UInt8(clamping: Int(rgb.x)),UInt8(clamping: Int(rgb.y)),UInt8(clamping: Int(rgb.z)),255)
+            let value = Self.color(state,materials: materials)
             colors[state] = value; return value
         }
         for z in 0..<16 { for x in 0..<16 {

@@ -1,7 +1,7 @@
 # Object model provenance
 
 `Sources/Resources/ObjectModels.json` содержит числовые модели Minecraft 1.21.1:
-213 слоёв `LayerDefinitions`, 84 сопоставления существ и 134 типа особых блоков.
+213 слоёв `LayerDefinitions`, 48 дополнительных young layers, 84 сопоставления существ и 134 типа особых блоков.
 PNG не включены: приложение читает текстуры из установленного client JAR.
 
 Геометрия существ получена отражением `ModelPart` из 1.21.1. Имена полей сверены
@@ -16,12 +16,17 @@ PNG не включены: приложение читает текстуры и
 
 ```sh
 .venv-edit/bin/python swiftmetal/Tools/extract-object-models.py --mappings /path/to/client.txt
+python3 swiftmetal/Tools/extract-young-models.py --mappings /path/to/client.txt
 ```
 
 Инструмент проверяет SHA-1 JAR и mapping по установленному version metadata,
 запускает Java в отдельном временном каталоге; миры не читает и не изменяет.
 При M5 генератор и числовые правила должны перестать зависеть от legacy-модулей.
 Каталог фиксирует исходную позу, не анимацию и не все runtime-позы/слои игры.
+Young generator перехватывает вершины реального `renderToBuffer` с `young=true`
+через Java reflection/VertexConsumer без окна/OpenGL. 42 Ageable иерархии
+сохраняют head/body transforms для Swift poses/equipment; XCTest сравнивает
+их вершины с независимо захваченным рендером. Java нужна только генератору.
 
 Синтетическая галерея (только новый каталог, существующий мир отклоняется):
 
@@ -29,3 +34,44 @@ PNG не включены: приложение читает текстуры и
 python3 swiftmetal/Tools/object-gallery.py --output /tmp/structura-object-gallery-new
 ./swiftmetal/run.sh --world /tmp/structura-object-gallery-new --radius 64 --no-cache --smoke --duration 3 --screenshot /tmp/structura-objects.png
 ```
+
+## Block states и новые ресурсы
+
+`extract-block-states.py` запускает официальный `net.minecraft.data.Main --reports`
+из проверенного по SHA-1 локального client JAR. `BlockStates.json` содержит 1060
+блоков Minecraft1.21.1, их допустимые properties и default states. Генератор нужен
+только разработчику:
+
+```sh
+python3 swiftmetal/Tools/extract-block-states.py
+```
+
+Biome JSON/colormaps и bitmap font providers читаются из установленного JAR и
+resource packs. Текстуры игры не распространяются. WebPExport — самостоятельный
+literal VP8L encoder по [официальной спецификации](https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification),
+проверяется независимыми ImageIO/Pillow decoders. Это lossless pixel output без
+LZ77-компрессии; размер больше оптимизированных WebP encoders. USDC конвертируется
+системным `/usr/bin/usdcat`: ModelIO exporter не прошёл usdchecker по типам shader
+inputs и metadata. В приложение не добавлен Python или внешний USD runtime.
+
+`extract-legacy-states.py` запускает `ExtractLegacyStates.java` по SHA-1-проверенному
+локальному client JAR. `LegacyStates.json` получен из BlockStateData и DataFixer Minecraft1.21.1 (до
+DataVersion3955), затем проверен по каталогу свойств. 4016 numeric ID/metadata
+записей; неподдержанные sentinel/старые leaves не подменяются воздухом.
+`extract-bedrock-states.py` воспроизводит `BedrockStates.json.gz` — 14215 состояний Bedrock1.21.0 (version18153475), полученных
+из установленного PyMCTranslate367 через прежний bridge. 1504 записей требуют
+контекста или меняют состояния: strict их отклоняет, allow-loss перечисляет
+причины. Strict reverse использует только записи без потерь; allow-loss допускает
+контекстные записи с диагностикой. Waterlogging хранится во втором слое.
+Условия исходных переводных данных сохранены в Resources/Licenses/Amulet.txt
+(Amulet Team License1.0.0, Required Notice: Copyright Amulet Team).
+
+`extract-bedrock-history.py` строит `BedrockHistorical.json.gz`: 18 отдельных
+схем 1.10–1.20.80 как deltas относительно 1.21.0, включая исчезнувшие состояния.
+`extract-java-history.py` строит `JavaHistorical.json.gz`: 30 DataVersions
+1.13–1.20.5, 14 deduplicated schemas, defaults/valid properties и перевод в3955.
+Оба используют установленный PyMCTranslate367 через legacy bridge только при
+разработке; runtime Swift читает собственные bounded gzip/JSON таблицы.
+`LegacyEntityNames.json` хранит старые Java entity aliases. Объектное NBT
+нормализуется кодом `LegacyObjectNBT`/`BedrockObjectNBT`, произвольные schemas
+не объявляются переведёнными без потерь.

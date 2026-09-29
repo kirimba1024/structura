@@ -15,6 +15,10 @@ struct ObjectQuad: Sendable {
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
+    func lit(_ packed: UInt8) -> Self {
+        var values = material; values.y = UInt32(packed)+1
+        return Self(geometry: geometry,material: values)
+    }
     func translated(_ offset: SIMD3<Float>) -> Self {
         let p = SIMD4(offset,Float(0)), g = geometry
         return Self(geometry: ModelQuad(p0: g.p0+p,p1: g.p1+p,p2: g.p2+p,p3: g.p3+p,

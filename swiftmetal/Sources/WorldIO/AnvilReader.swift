@@ -5,11 +5,12 @@ struct AnvilReader: Sendable {
     var regions: URL { world.appendingPathComponent("region") }
 
     func location() throws -> WorldLocation {
+        let directoryInfo = try WorldDirectory(world)
         var directory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: regions.path,isDirectory: &directory), directory.boolValue else {
-            throw WorldError.invalid("Choose a Java world with an overworld region folder")
+            throw WorldError.invalid("Choose a generated Java dimension with a region folder")
         }
-        let file = world.appendingPathComponent("level.dat")
+        let file = directoryInfo.root.appendingPathComponent("level.dat")
         var reader = NBTReader(try Inflater.decode(Data(contentsOf: file)))
         let root = try reader.read()
         guard let data = root["Data"], case .compound = data else { throw WorldError.invalid("level.dat has no Data compound") }
@@ -17,12 +18,13 @@ struct AnvilReader: Sendable {
         let position = player?["Pos"]?.items.compactMap(\.number) ?? []
         let rotation = player?["Rotation"]?.items.compactMap(\.number) ?? []
         let spawn = SIMD3<Double>(data["SpawnX"]?.number ?? 0, data["SpawnY"]?.number ?? 96, data["SpawnZ"]?.number ?? 0)
-        let overworld = player?["Dimension"]?.text == "minecraft:overworld" || player?["Dimension"]?.number == 0
-        let point = overworld && position.count == 3 ? SIMD3<Double>(position[0], position[1] + 1.62, position[2]) : spawn + SIMD3(0, 8, 0)
+        let playerDimension = player?["Dimension"]?.text ?? [0:"minecraft:overworld",-1:"minecraft:the_nether",1:"minecraft:the_end"][player?["Dimension"]?.integer ?? 0]
+        let overworld = playerDimension == directoryInfo.dimension.id
+        let point = overworld && position.count == 3 ? SIMD3<Double>(position[0], position[1] + 1.62, position[2]) : (directoryInfo.relativePath.isEmpty ? spawn + SIMD3(0,8,0) : SIMD3(0,80,0))
         guard point.x.isFinite, point.y.isFinite, point.z.isFinite, abs(point.x) < 30_000_001, abs(point.z) < 30_000_001, abs(point.y) < 2048, rotation.allSatisfy(\.isFinite) else {
             throw WorldError.invalid("Invalid player or spawn coordinates")
         }
-        return WorldLocation(position: point, yaw: rotation.first ?? 135, pitch: rotation.count == 2 ? min(89,max(-89,rotation[1])) : 20, name: data["LevelName"]?.text ?? world.lastPathComponent)
+        return WorldLocation(position: point, yaw: rotation.first ?? 135, pitch: rotation.count == 2 ? min(89,max(-89,rotation[1])) : 20, name: (data["LevelName"]?.text ?? directoryInfo.root.lastPathComponent)+(directoryInfo.relativePath.isEmpty ? "" : " / "+directoryInfo.dimension.name))
     }
 
     func read(_ address: ColumnAddress) throws -> ChunkColumn? {
@@ -61,7 +63,7 @@ struct AnvilReader: Sendable {
         try file.seek(toOffset: UInt64(index * 4))
         guard try exact(file, 4) == stamp else { throw WorldError.invalid("World changed while reading; reopen this world") }
         let compression = encoding & 127
-        guard (1...3).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
+        guard (1...4).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
         return ChunkSource(compression: compression,payload: compressed)
     }
 
@@ -71,6 +73,7 @@ struct AnvilReader: Sendable {
         case 1: data = try Inflater.decode(source.payload,windowBits: 31)
         case 2: data = try Inflater.decode(source.payload,windowBits: 15)
         case 3: data = source.payload
+        case 4: data = try LZ4Chunk.decode(source.payload)
         default: throw WorldError.invalid("Unsupported chunk compression")
         }
         return data
@@ -102,11 +105,17 @@ struct AnvilReader: Sendable {
         guard case .int(let x)? = body["xPos"], case .int(let z)? = body["zPos"],
               Int(x) == address.x, Int(z) == address.z else { throw WorldError.invalid("Chunk address does not match its region entry") }
         guard let sections = body["sections"] ?? body["Sections"] else { throw WorldError.invalid("Chunk has no section list") }
-        var pages: [Int: SectionPage] = [:], seen = Set<Int>()
+        guard case .list(let sectionType,let sectionValues) = sections,sectionType == 10 || sectionType == 0 && sectionValues.isEmpty else { throw WorldError.invalid("Invalid section list type") }
+        var pages: [Int: SectionPage] = [:],biomes: [Int: BiomePage] = [:],lights: [Int: LightPage] = [:], seen = Set<Int>()
         for section in try sections.compounds("sections") {
             guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Invalid section Y coordinate") }
             let y = Int(yValue)
             guard seen.insert(y).inserted else { throw WorldError.invalid("Duplicate section Y") }
+            if let data = section["biomes"] { biomes[y] = try BiomePage.read(data) }
+            if section["SkyLight"] != nil || section["BlockLight"] != nil {
+                let light = try LightPage(section)
+                if light.sky != nil || light.block != nil { lights[y] = light }
+            }
             let modern = section["block_states"]
             let states = modern ?? section
             guard case .compound = states else { throw WorldError.invalid("Block states must be a compound") }
@@ -138,7 +147,7 @@ struct AnvilReader: Sendable {
             pages[y] = SectionPage(y: y,palette: palette,indices: indices)
         }
         return try ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
-            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address))
+            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address),biomes: biomes.isEmpty ? nil : biomes,lights: lights.isEmpty ? nil : lights)
     }
 
     static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {

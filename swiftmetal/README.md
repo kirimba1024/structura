@@ -1,228 +1,196 @@
 # Structura · Swift + Metal
 
-Нативный Mac-редактор: точные блоки, кубические LOD, карта и срезы, выделение,
-Fill/Erase/Replace, Copy/Move/Paste, Undo/Redo, отдельный draft и Save copy.
-Один Xcode app target; данные, вычисления и отрисовка внутри приложения.
-Python, Qt, VTK и сторонних Swift packages в runtime нет.
-**Полный паритет ещё не достигнут:** остаток находится в [единственном плане M0–M5](PLAN.md).
+Один Mac-редактор на SwiftUI/AppKit + Metal: миры и структуры, инструменты,
+Save/Undo/recovery, карты, анализ и пакетная публикация. Python/Qt/VTK для запуска
+не нужны. **Полный паритет ещё открыт**; единственная очередь и точный остаток —
+[PLAN M0–M5 / PARITY](PLAN.md).
 
-## Запуск и сборка
+## Запуск
 
 ```sh
 ./swiftmetal/run.sh --world "$HOME/Library/Application Support/minecraft/saves/A"
+./swiftmetal/package.sh
 ```
 
-Команда собирает Release и запускает приложение. Xcode 27 + Metal Toolchain нужны
-разработчику; собранная `swiftmetal/build/Build/Products/Release/Structura.app`
-работает самостоятельно. Apple Silicon, deployment target macOS 15; фактическая
-проверка на M4 Pro, macOS 26.6.2. macOS 15 отдельно не проверена.
-Если отсутствует Metal compiler: `xcodebuild -downloadComponent MetalToolchain`.
+Двойной щелчок по `Structura.command` в корне запускает готовую версию.
+Готовое приложение 0.3.0 — `build/package/Structura.app`, ZIP рядом. Apple Silicon,
+macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal Toolchain
+нужны разработчику. Подпись ad-hoc; macOS 15 и notarization отдельно не приняты.
 
-- WASD/стрелки — полёт; E/Space/Q — вверх/вниз; Shift — быстрее; +/− — скорость.
-- Tab или правая кнопка — поворот; Escape — курсор. Потеря фокуса снимает клавиши.
-- Два клика по блокам — углы выделения, Shift-клик начинает новое. Координаты можно ввести.
-- Миникарта: клик отмечает место, двойной клик переносит; поворот не отменяет перенос.
-  Map + открывает большую карту с масштабом и срезом Y. Миникарта всегда сверху.
-- По умолчанию точный радиус 256, дальний 1024 блока; `--radius` и `--far-radius`
-  меняют их при запуске. Подъём камеры не сжимает подробную область земли.
-- `--assets PATH.jar` задаёт локальный клиент 1.21.1. Текстуры Minecraft в поставку не включаются.
-- `./swiftmetal/package.sh` собирает локальный архив `.app` с ad-hoc подписью.
-  Это ещё не Developer ID/notarized распространение.
+- **Open A** на начальном экране; Worlds содержит найденные и недавние миры.
+  Open/Browse начинает с Minecraft saves. Меню измерения переключает
+  Overworld/Nether/End/custom storage внутри того же мира.
+- WASD/стрелки — полёт, E/Space/Q — вверх/вниз, Shift — быстрее, +/− — скорость.
+  Tab/правая кнопка — взгляд, Escape — курсор/Cancel.
+- Два клика выбирают A/B, Shift-клик начинает заново; доступны точные координаты.
+- Map +: шесть направлений, Surface/Cave/Auto/Slice X/Y/Z, pan/pinch/follow.
+  Клик отмечает место, двойной переносит. При приближении — tiles из полной геометрии блоков, включая плиты, ступени и прозрачные слои;
+  видны entity markers. Clip 3D ограничивает сцену выбранной плоскостью.
+- Resources: Fullbright и до восьми ZIP resource packs, последний имеет приоритет.
+  `--assets PATH.jar`, повторяемый `--pack PATH.zip`; ресурсы игры не включены.
+- Detail 256/view 1024 по умолчанию; `--radius` и `--far-radius` меняют их.
 
-## Поток и границы владельцев
+## Редактирование
 
-```text
-мир → WorldStore (общее чтение) → точные страницы
-                          ├→ TerrainProducts → кэш / mesh + LOD → MetalRenderer
-                          ├→ WorldMap → верх / срез
-                          └→ WorldDocument → команды / draft / Undo → локальная замена сцены
-принятая ревизия Document → WorldExport → новая копия Minecraft-мира
-```
+Box/Shell/Hollow/Walls/Frame/Ellipsoid/Cylinder/Floor/Ceiling, Connected/Plane/Surface,
+Fill/Erase/Replace, смеси с весами/seed и XYZ-градиент. Каталог всех 1060 блоков
+Minecraft 1.21.1 содержит точные defaults; есть поиск/recent/пипетка.
+Условия: имя/state/@property=value/y=0..64/air/solid/nbt, !, &, |;
+`nbt.Items[0].Count=3b` сравнивает typed NBT. Скобки группировки пока отсутствуют.
 
-MainActor ведёт UI/ввод. Ограниченные исполнители: I/O/decode — 2, terrain — 4,
-карта — 1, правки — 1, файловый экспорт — 1. Нет потока/actor на каждый блок.
-Между исполнителями immutable-значения; Document не знает камеры или GPU.
-Новый Open меняет владельцев; старые ответы не попадают в новый документ/кадр.
-Сеанс читает снимок источника: внешние изменения требуют повторного открытия.
+Paint/Erase: drag → отпускание показывает preview → Apply принимает мазок одним
+Undo. Радиус 0…16, круглая/кубическая кисть, интерполяция отсчётов; потеря фокуса
+отменяет мазок. Extrude повторяет однослойный профиль до 128 блоков.
 
-## Готовые меши M1
+Copy/Move/Paste сохраняет block NBT, entities/passengers, sparse masks, UUID links;
+players исключены. Пересекающийся Move — одна команда. XYZ block transforms,
+Y-rotation/mirrors существ, скорости/yaw/leash, sleeping/patrol/hive/portal anchors, hanging Facing и ItemRotation.
+Неподдержанные tilted/entity-specific transformations явно отклоняются.
+Repeat до 64 копий, include air, destination conditions, keep placing, nudges,
+anchor и clipboard между документами. Take включает следование preview за курсором;
+клик закрепляет, XYZ handles и координаты двигают, Apply принимает перенос.
+Fragments сохраняет имя/tags/anchor/данные
+и читает старые fragment bundles.
 
-`source + halo + assets + edit digest + LOD + recipe → receipt → RAM/SQLite hit`;
-при miss — числовой mesh, немедленный результат и необязательная фоновая запись.
-Receipt проверяет SHA-256 сжатых terrain/entity payloads и четырёх соседей, включая
-их отсутствие. Поворот и камера в ключ не входят. Reopen проверяет реальные bytes,
-а не только timestamp. Undo до исходника снова использует исходный продукт.
+Inspect: typed SNBT → Preview → Apply/Cancel → Undo. Inventory slots меняет
+Items/Slot/id/count, сохраняя типы и components; сначала обновляет NBT text.
+Change NBT values и batch set-nbt изменяют существующий typed path у выбранных
+объектов/существ. Устаревшая инспекция отклоняется.
 
-Текущий recipe 8; STQ3 содержит уровень, packed quads, объекты, LZFSE и SHA-256.
-Перед upload проверяются размеры, координаты, прямоугольники, текстуры и модели.
-Повреждённый кэш удаляется локально, недоступный writer не блокирует просмотр.
-Бюджеты: Store 256 MiB, готовые RAM packets 128 MiB, GPU geometry 768 MiB;
-SQLite-профиль 2 GiB с собственными квотами payload/DB/очереди. Это не предел RSS:
-дополнительно живут ресурсы, рабочие buffers, кадры, документ и карта.
+Preview использует общий текстурный mesher; изменения и красные удаления — до
+131072 клеток/граней, включая красный ghost удаления entities; выше остаётся рамка с причиной. Apply дочитывает данные,
+недоступные колонки не считаются воздухом. До 4194304 клеток/64 колонок на область,
+128 колонок на команду. History JSON ограничен 32 MiB; превышение отменяет действие.
 
-## LOD и кадр
+## Документы, Save и восстановление
 
-Coordinator задаёт вложенные XZ-круги полных колонок: точные блоки до R, кубы
-2³ до 2R, 4³ до 4R, 8³ дальше; даль ограничена отдельным радиусом, есть запас 32 блока.
-Читается только нужная область от близи вдаль. Поворот влияет только на frustum draw.
-Поверхность/пещеры пока не имеют отдельного вертикального H.
+Open: Java worlds/level.dat, NBT/SNBT, Sponge1–3, Litematic5–7, Bedrock mcstructure,
+legacy Alpha schematic. Legacy reader/writer использует 4016 проверенных numeric
+ID/metadata mappings из официального Minecraft DataFixer; writer отклоняет
+непредставимые состояния, sparse cells и непереводимое object NBT. Bedrock1.21.0:
+14215 состояний, 8303 уникальных обратимых Java states, waterlogging во втором слое.
+1504 записей требуют соседей или теряют свойства: strict их отклоняет.
+Исторические таблицы включают 18 схем Bedrock1.10–1.20.80 и 30 Java DataVersions
+1.13–1.20.5 с явным обновлением block states до Java1.21.1/DataVersion3955.
+Clipboard → Upgrade to Java 1.21.1 и convert --target-data-version 3955 используют
+общую операцию. Старые Alpha signs/hanging entities нормализуются с сохранением
+typed custom fields. Bedrock containers/signs переносятся при --allow-loss вместе
+с исходным typed payload. Произвольные NBT schemas не переводятся автоматически;
+strict отклоняет такой перевод, существа Bedrock при cross-format conversion
+пропускаются только с явным предупреждением и --allow-loss.
+Sponge1 без DataVersion требует --source-data-version при convert.
 
-Редукция выбирает реальное непрозрачное состояние, затем частоту; цвет не смешивает
-разные блоки. По четырём краям каждой колонки сохраняется точный слой шириной блок.
-Он даёт одинаковую границу при любом соседнем уровне. Ячейки с прозрачным материалом
-остаются точными: вода не получает разную высоту и наложенные поверхности из-за LOD.
-Это проверяемый начальный компромисс: collar и точные прозрачные ячейки стоят памяти
-и вычислений; не заявление об оптимальном дальнем представлении для любого мира.
+Меню Palette/Regions переключает варианты; при пересечении Litematic regions
+появляется выбор отдельного региона. Каждый вариант получает собственный draft/cache
+key. Save выбранной палитры сохраняет остальные варианты по каждой клетке.
+Litematic сохраняет остальные регионы, metadata и правки в промежутках между регионами.
 
-Смежные копланарные грани объединяются в прямоугольники с повторением текстуры;
-поиск прямоугольников использует 16 битовых строк на плоскость. Палитры и секции
-выбираются до внутренних циклов вокселей. Metal получает непрерывный поток вершин
-для каждого draw вместо отдельного instance на грань; формат пакетов/recipe 8 сохранён.
-Дальние кубы используют усреднённый mip собственной текстуры. Пять mip-уровней
-строятся в линейном RGB с сохранением alpha coverage. Alpha-test отделён от воды.
-Полностью закрытые секции пропускают обход граней, bounds берутся по созданной
-геометрии. Обратные opaque-грани отсекаются; перекрещенные растения двусторонние.
+Java/Sponge/Litematic/Bedrock можно расширять selection → Grow → Preview/Apply/Undo,
+в том числе в отрицательные координаты. Create empty columns поддерживает современные
+Java1.18–1.21.1 измерения, включая custom height из level.dat/datapacks; генерации
+ландшафта нет. Предел координат Y −2048…2047, фактическая высота берётся из измерения.
+Undo создания после Save → Save удаляет terrain/entity/POI column references;
+Redo после повторного открытия восстанавливает колонку.
 
-Старый mesh остаётся до готовности замены на GPU в обе стороны LOD. Правка меняет
-всю затронутую группу колонок и halo атомарно; устаревшая ревизия отклоняется.
-Предел памяти откладывает установку, не снимает видимое покрытие. CAMetalDisplayLink,
-три кадра в полёте, camera-relative координаты и reversed-Z. Прозрачность сортируется
-по колонкам; общий правильный порядок пересекающихся прозрачных поверхностей ещё не принят.
+Anvil: gzip/zlib/raw/Java LZ4/internal/external .mcc и entity-регионы. Writer:
+Java1.18–1.21.1. Save: snapshot → staging → SHA/root session lock → journal → install.
+Более новые правки остаются dirty; before-images сохраняют Undo после Save/reopen.
+Recovery откатывает незавершённую установку, внешние изменения не затираются.
+Save as создаёт отдельный документ. Реальные power-loss/disk-full/in-game reopen
+ещё не прошли приёмку.
 
-## Выделение и правки M3
+Drafts: ~/Library/Application Support/Structura/Drafts; --drafts PATH для проверки.
+Close: Save / Keep Draft / Cancel. **Recover** импортирует старые checkpoints в
+новую структуру, не меняя исходный мир. Пять найденных личных checkpoints сверены
+с Python по блокам, block NBT и набору entities; player records сохранены отдельно.
+Старые checkpoints не содержали прежнюю Undo history. SQLite projects schema1–3
+восстанавливаются read-only: выбранный snapshot + section overlay + typed object NBT,
+с проверкой revision/checksums/SCS1. Для structure projects переносится вся
+Undo/Redo history с текущим cursor, entities, block NBT и resize; она продолжает
+работать после Save/reopen. До 4096 команд/32 MiB native history. История world
+projects с несколькими измерениями пока остаётся в исходном SQLite; причина
+показывается в recovery notice, текущий snapshot восстанавливается. SQLite
+остаётся без изменений. Fragments — рядом с Drafts.
 
-Рамка хранит мировые координаты независимо от residency. Box/Shell/Hollow/Walls/Frame/Ellipsoid/Cylinder/Floor/Ceiling,
-Fill/Erase/Replace, Copy/Move/Paste используют точные страницы Document.
-Connected/Plane строят маску внутри box от угла A. Условия принимают имя/state,
-@property=value, y=0..64, air/solid/nbt, !/AND (&)/OR (|); скобок пока нет.
-Смесь 3*stone; 1*dirt использует мировые координаты и seed; XYZ вместо Random
-даёт градиент. Pick читает состояние угла A; nudges сдвигают выделение.
+## Анализ, экспорт и batch
 
-Rotate 90°/Mirror XYZ преобразуют координаты/известные свойства; непредставимые
-или неподдержанные NBT-ориентации отклоняются. Полного реестра defaults ещё нет.
-Copies/Step X/Y/Z дают до 64 размещений одним Apply/Undo. Include air и условие
-назначения относятся к Paste; Move переносит все выбранные ячейки. Keep placing
-оставляет Paste после Apply. Рамка охватывает все повторы.
-
-Inspect and block NBT показывает состояние и typed SNBT существующего блока.
-Preview NBT/Clear NBT → Apply/Cancel → Undo/Redo проходят общую команду Document.
-Смена id и устаревший Inspect отклоняются, типы пустых списков берутся из исходника.
-Ordinary entities и отдельный inventory UI ещё не перенесены.
-
-Шесть быстрых материалов и поле произвольного block state; существование всех
-модовых/нестандартных состояний каталогом пока не проверяется.
-
-Preview пока рамка/объём, не текстурный призрак постройки. Apply дочитывает нужное и
-принимает действие целиком. Пересекающийся Move сначала копирует immutable-источник,
-потом очищает/вставляет одной командой. Сундуки и другие block entities переносят NBT
-и координаты. Обычные существа остаются на месте. Пропущенный блок `.nbt` не равен
-воздуху: Paste его пропускает; явно записанный воздух стирает, structure_void пропускается.
-
-Cancel действует до принятия; после него — Undo всей команды. Неизвестная колонка
-отклоняет команду, а не становится воздухом. До 4 194 304 блоков и 64 колонок на
-область; общая команда — до 4 194 304 блоков суммарно и 128 колонок, история JSON до 32 MiB. Превышение отклоняется
-целиком. Undo/Redo/draft работают по страницам, без поблочной истории.
-
-Draft: `~/Library/Application Support/Structura/Drafts/`, отдельно от удаляемого кэша;
-`--drafts PATH` для проверок. Атомарная запись, flock и проверка предыдущего digest
-не дают второму окну перезаписать первый draft. Restore сверяет исходные SHA-256.
-Выделение сеанса пока не восстанавливается. Полный power-loss журнал остаётся M4.
-
-## Карта и сохранение
-
-Карта использует тот же Store и принятую ревизию Document. Кэш 2048 тайла,
-по одному пикселю на блок; неизвестное показывается штриховкой. Старые ответы
-отменённого запроса не заменяют новую карту. Детальный texture zoom, существа,
-панорамирование большой карты и срез непосредственно в 3D ещё не перенесены.
-
-Open принимает world-каталог, level.dat, NBT/SNBT/Sponge файлы. Структура использует
-тот же Store/Document/terrain/карту/Undo/draft. Пропущенные клетки отличаются от
-воздуха; границы пока фиксированы, до 64 колонок. При высоте 321…384 начало Y = −64.
-Save as записывает новый файл исходного формата, сохраняет root metadata/offset
-и Sponge v2/v3, сверяет SHA исходника. Исходное имя, включая symlink, не принимается.
-Рост структуры и Save на месте пока отсутствуют. Текстовый SNBT читает/пишет
-числовые типы, массивы, списки и Unicode; non-finite числа явно отклоняются.
-
-Import/Export: vanilla Structure `.nbt`, текстовый `.snbt`, Sponge `.schem` v2/v3 (clipboard writer v3; Save as сохраняет версию).
-Сохраняются состояния, свойства, воздух и block-entity NBT. Sparse `.nbt` round-trip
-сохраняет пропущенные позиции; экспорт такого clipboard в `.schem` отклоняется.
-Импорт структур с обычными существами отклоняется явно. DataVersion обязателен
-и сохраняется при экспорте; Copy из разных версий и Paste/Move в несовпадающую
-версию отклоняются целиком. Автоматического преобразования версий нет. Это clipboard блоков,
-не полный паритет метаданных/биомов/offset всех форматов. Основа Sponge:
-[официальная спецификация v3](https://github.com/SpongePowered/Schematic-Specification/blob/master/versions/schematic-3.md).
-
-Save copy принимает снимок ревизии; более новые правки продолжаются независимо.
-Создаётся новый каталог вне исходника. Проверяется session.lock, manifest и SHA
-затронутых чанков; в staging копии изменяются block_states/block_entities,
-инвалидируются light/heightmaps и POI, убираются ticks только изменённых блоков.
-Неизвестные теги сохраняются. Копия повторно читается и публикуется переименованием.
-**Исходный мир не записывается.** Writer пока Java 1.18–1.21.1; большие external
-chunks на запись, Save на месте, crash journal и Minecraft-in-game reopen не приняты.
-
-## JSON-модели M1
-
-Blockstate variants/weighted/multipart, наследование, UV/uvlock, повороты и rescale;
-маски покрытия частичных форм не скрывают целую грань. Общая GPU-таблица: 6177
-шаблонов для ресурсов 1.21.1, 592 992 байта. Выбор варианта стабилен по XYZ, RNG
-Minecraft не обещан. Есть tint редстоуна/стеблей; биомы, анимация жидкостей,
-полная форма fluids/waterlogging, AO и resource packs остаются открытыми.
-
-## Статические объекты M1
-
-134 типа особых блоков, 84 сопоставления существ, лодки/вагонетки, выпавшие предметы
-и падающие блоки проходят reader → model → общий атлас → cache → Metal.
-NBT, включая неизвестные поля и пассажиров, остаётся у данных.
-[Происхождение каталога](Tools/README.md). Monocraft поставляется с OFL.
-
-Открыты детские пропорции, runtime-позы, экипировка/предметы в руках,
-картины/рамки и часть специальных слоёв, сетевые skins. Текст табличек — ASCII;
-неподдержанное получает диагностику, не исчезает молча. Полный визуальный паритет
-всех вариантов не объявлен по одному маршруту A.
-
-## Проверки и замеры
+Analyze: материалы/faces/components/enclosed air, doors/approaches и замкнутые
+omitted pockets. Expand/Shrink — общая морфология; Distance — signed Manhattan.
+Largest part, Remove small parts и Prepare placement готовят проверяемый preview.
+Component filters поддерживают 6/26 соседей, minimum size и maximum parts;
+Largest part использует 26, общий spatial report считает 6. Copy placement-ready
+сохраняет внутренний воздух/оконные проёмы и подходы к дверям, убирает наружный воздух;
+Copy trimmed сокращает bounds. Cleanup/trim общие с batch. Aesthetic report включает
+roof runs, стены, bbox fill, компоненты, материалы, floating/whiskers/cut faces,
+среднюю яркость/p10/p90/warm share по цветам загруженных текстур.
+Полное сравнение классификаторов со всеми legacy fixtures ещё не пройдено.
 
 ```sh
-xcodebuild -destination "platform=macOS,arch=arm64" -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath swiftmetal/build CODE_SIGNING_ALLOWED=NO test
-./swiftmetal/run.sh --world /path/to/copied-world --smoke --radius 256 --far-radius 1024 --duration 40 --cache /tmp/terrain-check --drafts /tmp/drafts-check --output /tmp/flight.json --screenshot /tmp/flight.png
-./swiftmetal/run.sh --world /path/to/synthetic-world --edit-smoke --radius 32 --far-radius 32 --duration 15 --no-cache --drafts /tmp/fresh-edit-draft --output /tmp/edit.json --screenshot /tmp/edit.png
+APP=swiftmetal/build/package/Structura.app/Contents/MacOS/Structura
+"$APP" --batch analyze --input structure.nbt --output metrics.json
+"$APP" --batch convert --input source.litematic --output house.nbt --region House --allow-loss
+"$APP" --batch convert --input old.nbt --output upgraded.nbt --target-data-version 3955
+"$APP" --batch components --input structure.nbt --output filtered.nbt --minimum-part 8 --connectivity 26
+"$APP" --batch fill --input structure.nbt --output filled.nbt --block stone
+"$APP" --batch set-nbt --input house.nbt --output changed.nbt --nbt-path Health --nbt-value 20f
+"$APP" --batch publish --input structure.nbt --output published --allow-loss
+"$APP" --batch generate-tree --input structures --output gallery --allow-loss
+"$APP" --batch recover-draft --input /path/to/checkpoint-bundle --output recovered.nbt
 ```
 
-Smoke требует видимого окна и активного дисплея. `--pitch` и `--height-offset`
-позволяют отдельно смотреть горизонт. `--stationary` отключает маршрут smoke
-для сравнения одного кадра; `presented_fps` учитывает весь промежуток между первым
-и последним показом, включая длинные паузы. `--edit-smoke` использует свежий draft:
-preview/Cancel → Fill → Undo/Redo → overlapping Copy/Move → Undo/Redo.
-`--screenshot` сохраняет Metal кадр и отдельный `.ui.png` с панелями (Metal-слой
-в снимке AppKit чёрный). API Validation отдельно от Release performance.
+Команды: convert/analyze/distance/fill/replace/dilate/erode/prepare/largest/set-nbt/
+components/cleanup/trim/export/publish/generate/generate-tree/recover-draft. Вход сохраняется; выход новый.
+World требует --selection x,y,z:x,y,z. --palette/--region выбирают рабочий вариант;
+--source-data-version применяется только к convert. --pack повторяется также в batch. Strict conversion сообщает о
+нормализации; --allow-loss принимает указанные потери, неизвестные схемы не угадываются.
 
-94 XCTest прошли; после финальных проверок границ повторно прошли 25 затронутых
-тестов. Release/ad-hoc пакет собран и проверен codesign. Упакованные сценарии мира
-и структуры с Metal API/GPU Validation завершили действия до ревизии 6, pending=0;
-структура сохранилась и открылась повторно. Render PNG и основной UI осмотрены.
-Однако оба запуска дали 0 presented callbacks, включая повтор после пробуждения
-дисплея: показ на экране и интерактивная приёмка раскрытых панелей не подтверждены.
-Это функциональная проверка, не новый замер скорости. Размеры/mtime всех 683 файлов
-исходного A прежние. [Полные результаты](measurements/editor-pass.json),
-[конкретный остаток переноса](PLAN.md#parity-сверка-с-python-контрактами).
+Экспорт: OBJ/MTL/STL/GLB/glTF/USDA/USDZ, USDC через встроенный macOS /usr/bin/usdcat
+(при его отсутствии manifest сообщает, что USDC пропущен), десять PNG/WebP,
+четыре вида (включая снизу), SVG со встроенным raster и шесть vector plans, metrics/manifest.
+Generate/publish создают прежние review outputs: structure.usdz, projections.png,
+renders.png, metrics.txt, а также неизменённый original и дополнительные форматы.
+WebP VP8L написан на Swift. VOX — цветные кубы/ограниченная палитра/без entities,
+только при allow-loss. STL не несёт цвет, игровое NBT — в original. Publish/Generate/Tree
+сохраняют original bytes с SHA до/после и публикуют staged каталог атомарно.
 
-[Текущие A/B и условия](measurements/m2-throughput.json): при одинаковой неподвижной
-камере холодный полный R1024 сократился с 25,52 до 18,48 с, точный — с 1,55 до 1,06 с;
-GPU p95 с 20,03 до 9,79 мс, encode p95 с 6,51 до 3,07 мс. Все 13 149 пакетов и
-кадр 2400×1314 совпали. Средний показ около 119,4 FPS сам по себе не закрывает цель
-GPU ≤8,3 мс и полный маршрут. Первый terrain — около 0,59 с от Open; радиусы считаются
-от готовности ресурсов и принятой геометрии, не по показу каждого чанка.
+## Графика и проверка
 
-Улучшение загрузки не универсально: тёплые пары 5,73/5,82 → 6,80/6,56 с; холодный
-полёт в итоговом прогоне 25,29 → 28,97 с. Эти замеры сохранены вместе с улучшениями.
-Дальше по просьбе пользователя сначала закрывается широкий функциональный остаток
-M3/M4 из PARITY; точечная оптимизация откладывается до рабочего покрытия основных
-сценариев. Сравнение с Python/Minecraft не сделано; gate M1/M2 и перенос открыты.
+Store/Products/Document общие для окна и batch; данные не зависят от Metal.
+Recipe11/STQ3, source/8-column halo/assets/edits/LOD receipts; camera не входит в ключ.
+Store256MiB, packets128MiB, GPU768MiB, disk2GiB; отдельно материалы/history/preview.
+I/O pool2, terrain4, карты/правки/preview1. Три кадра в полёте, reversed-Z,
+CAMetalDisplayLink, mipmaps/alpha coverage; LOD0–3 сохраняет точный collar.
 
-[Широкий проход M3/M4](measurements/editor-pass.json): структуры, инструменты и NBT.
+Модели/статические объекты, .mcmeta animations, biome colormaps/overrides и 5×5
+blending, AO полных кубов, сохранённый SkyLight/BlockLight, fullbright и fluid
+levels/slopes/waterlogging. Font providers: bitmap/reference/space/legacy_unicode,
+Unihex ZIP и TTF/CoreText; atlas ограничен 128 MiB. Внешний vanilla asset index
+для Unihex вне client JAR пока не подключается автоматически.
+Articulated armor-stand poses, small/invisible, head pitch, armor/leather dye,
+палитры armor trims, collars/saddles и объёмные предметы в обеих руках.
+48 слоёв детёнышей извлечены из рендера Minecraft1.21.1; 42 имеют hierarchy для
+поз и оборудования. Special poses/item display transforms, swamp noise и
+пересчёт освещения после правки остаются ограничениями; игра не симулируется.
+[Происхождение данных](Tools/README.md).
 
-Исторические результаты сохраняют исходные условия:
-[M0](measurements/m0-baseline.json), [кэш](measurements/m1-cache.json),
-[JSON-модели](measurements/m1-models.json), [объекты](measurements/m1-objects.json),
-[первые правки](measurements/m1-editing.json),
-[первая интеграция](measurements/native-integration.json).
+```sh
+xcodebuild -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath swiftmetal/build CODE_SIGNING_ALLOWED=NO test
+./swiftmetal/run.sh --world /path/to/synthetic-world --edit-smoke --radius 32 --far-radius 32 --duration 15 --no-cache --drafts /tmp/fresh-draft --output /tmp/edit.json --screenshot /tmp/edit.png
+```
+
+163 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
+16 пар Java форматов проходят три цикла возврата; 884736 блоков Apply/Undo/Redo
+одной командой; cancellation во время I/O не принимает поздние страницы.
+1620 состояний 18 исторических Bedrock схем независимо проверены Python decoder.
+World/structure smoke выполнил revision6/Undo/Save as/reopen, без GPU validation
+errors. Текущий показ не подтверждён: Mac заблокирован, что подтвердил CUA;
+пользователь попросил продолжать код без разблокировки. Нулевой presentedTime
+не засчитывается как visual gate. Числа и условия — [editor-pass.json](measurements/editor-pass.json).
+Это functional fixtures, не полный performance gate; раскрытые панели,
+gestures/узкое окно и ручной маршрут не приняты.
+[Прежний M2 профиль](measurements/m2-throughput.json) не выдаётся за новый замер.
+
+Спецификации: [Sponge3](https://github.com/SpongePowered/Schematic-Specification/blob/master/versions/schematic-3.md),
+[Java LZ4](https://github.com/lz4/lz4-java/blob/master/src/java/net/jpountz/lz4/LZ4BlockInputStream.java),
+[WebP lossless](https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification),
+[USDZ](https://openusd.org/release/spec_usdz.html).

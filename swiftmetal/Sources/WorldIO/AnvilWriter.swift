@@ -47,19 +47,28 @@ enum AnvilWriter {
         return .compound(fields)
     }
 
-    static func write(_ changes: [ColumnAddress: Data],to regions: URL) throws {
-        let groups = Dictionary(grouping: changes.keys) { ColumnAddress(x: floorDiv($0.x,32),z: floorDiv($0.z,32)) }
+    static func write(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws {
+        let groups = Dictionary(grouping: Set(changes.keys).union(removing)) { ColumnAddress(x: floorDiv($0.x,32),z: floorDiv($0.z,32)) }
         for (region,addresses) in groups {
             let file = regions.appendingPathComponent("r.\(region.x).\(region.z).mca")
-            var data = try Data(contentsOf: file)
+            try FileManager.default.createDirectory(at: regions,withIntermediateDirectories: true)
+            var data = try FileManager.default.fileExists(atPath: file.path) ? Data(contentsOf: file) : Data(repeating: 0,count: 8192)
             guard data.count >= 8192,data.count <= 512 << 20 else { throw WorldError.invalid("Invalid region export size") }
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
             for address in addresses.sorted() {
-                let compressed = try Deflater.encode(changes[address]!),count = (compressed.count+5+4095)/4096,sector = data.count/4096
-                guard count <= 255,sector <= 0xffffff else { throw WorldError.invalid("Edited chunk exceeds the internal Anvil size; export was cancelled") }
-                var length = UInt32(compressed.count+1).bigEndian
+                if removing.contains(address) {
+                    let index = (address.x-region.x*32)+(address.z-region.z*32)*32
+                    data.replaceSubrange(index*4..<(index*4+4),with: [UInt8](repeating: 0,count: 4))
+                    data.replaceSubrange(4096+index*4..<(4100+index*4),with: [UInt8](repeating: 0,count: 4))
+                    continue
+                }
+                let compressed = try Deflater.encode(changes[address]!),external = compressed.count+5 > 255*4096
+                let payload = external ? Data() : compressed,count = external ? 1 : (compressed.count+5+4095)/4096,sector = data.count/4096
+                guard sector <= 0xffffff else { throw WorldError.invalid("The edited region exceeds its sector limit") }
+                if external { try DurableFile.write(compressed,to: regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")) }
+                var length = UInt32(payload.count+1).bigEndian
                 withUnsafeBytes(of: &length) { data.append(contentsOf: $0) }
-                data.append(2); data.append(compressed)
+                data.append(external ? 0x82 : 2); data.append(payload)
                 data.append(Data(repeating: 0,count: (sector+count)*4096-data.count))
                 let index = (address.x-region.x*32)+(address.z-region.z*32)*32
                 var location = UInt32(sector<<8|count).bigEndian

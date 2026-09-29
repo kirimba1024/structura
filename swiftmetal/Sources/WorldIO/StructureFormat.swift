@@ -1,37 +1,57 @@
 import Foundation
 
 enum StructureFormat {
+    static let extensions = ["nbt","snbt","schem","litematic","mcstructure","schematic"]
     static func read(_ file: URL) throws -> BlockClipboard {
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
         let input = try Data(contentsOf: file)
-        return try read(decode(input,text: file.pathExtension.lowercased() == "snbt"))
+        return try read(decode(input,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure"))
     }
 
-    static func decode(_ data: Data,text: Bool) throws -> NBT {
+    static func decode(_ data: Data,text: Bool,bedrock: Bool = false) throws -> NBT {
         if text {
             guard let value = String(data: data,encoding: .utf8) else { throw WorldError.invalid("SNBT must use UTF-8") }
             return try SNBT.decode(value)
         }
-        var reader = NBTReader(data.starts(with: [0x1f,0x8b]) ? try Inflater.decode(data) : data)
+        var reader = NBTReader(data.starts(with: [0x1f,0x8b]) ? try Inflater.decode(data) : data,littleEndian: bedrock)
         return try reader.read()
     }
 
     static func writeRoot(_ root: NBT,to file: URL) throws {
+        if file.pathExtension.lowercased() == "schematic" { _ = try LegacySchematic.read(root) }
+        if file.pathExtension.lowercased() == "mcstructure" {
+            _ = try BedrockDocument(root)
+            try NBTWriter.encode(root,littleEndian: true).write(to: file,options: .atomic); return
+        }
         let data = try file.pathExtension.lowercased() == "snbt" ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root),gzip: true)
         try data.write(to: file,options: .atomic)
     }
 
-    static func read(_ root: NBT) throws -> BlockClipboard {
+    static func read(_ root: NBT,sourceDataVersion: Int? = nil,region: String? = nil,paletteIndex: Int = 0) throws -> BlockClipboard {
+        if root["format_version"] != nil {
+            let document = try BedrockDocument(root)
+            guard document.positionData.isEmpty,!document.hasUnsupportedSecondary,root["structure"]?["entities"]?.items.isEmpty != false else { throw WorldError.invalid(document.warnings.joined(separator: "; ")+". Use batch convert --allow-loss for an explicit conversion") }
+            return try document.clipboard()
+        }
+        if root["Materials"] != nil { return try LegacySchematic.read(root) }
+        if root["Regions"] != nil { return try LitematicFormat.read(root,region: region) }
         let schematic = root["Schematic"] ?? root
-        if schematic["Version"] != nil { return try sponge(schematic) }
-        let version = try dataVersion(root)
+        if schematic["Version"] != nil { return try sponge(schematic,sourceDataVersion: sourceDataVersion) }
+        let version = try dataVersion(root,declared: sourceDataVersion)
         let dimensions = root["size"]?.items.compactMap(\.integer) ?? []
         guard dimensions.count == 3 else { throw WorldError.invalid("Unsupported structure format") }
         let size3 = SIMD3(dimensions[0],dimensions[1],dimensions[2]), count = try volume(size3)
-        let entries = root["palette"]?.items ?? []
+        let entries: [NBT]
+        if let palettes = root["palettes"]?.items {
+            guard palettes.indices.contains(paletteIndex) else { throw WorldError.invalid("Alternate palette index is out of range") }
+            entries = palettes[paletteIndex].items
+        } else {
+            guard paletteIndex == 0 else { throw WorldError.invalid("This structure has only one palette") }
+            entries = root["palette"]?.items ?? []
+        }
         let palette = try entries.map(state)
-        guard !palette.isEmpty,root["entities"]?.items.isEmpty != false else { throw WorldError.invalid("Structures containing creatures are not supported by the block clipboard") }
+        guard !palette.isEmpty else { throw WorldError.invalid("Structure palette is empty") }
         var indices = [UInt32](repeating: BlockClipboard.omitted,count: count), objects: [BlockEntity] = [], seen = Set<Int>()
         for block in root["blocks"]?.items ?? [] {
             let xyz = block["pos"]?.items.compactMap(\.integer) ?? []
@@ -41,12 +61,20 @@ enum StructureFormat {
             indices[index] = UInt32(id)
             if let nbt = block["nbt"] { objects.append(BlockEntity(position: p,data: nbt).moved(to: p)) }
         }
-        let result = BlockClipboard(dataVersion: version,size: size3,palette: palette,indices: indices,objects: objects)
-        try result.validate(); return result
+        let entities = try (root["entities"]?.compounds("entities") ?? []).map { entry -> NBT in
+            guard case .compound(var fields)? = entry["nbt"],let pos = entry["pos"] else { throw WorldError.invalid("Invalid structure entity") }
+            fields["Pos"] = pos
+            return .compound(fields)
+        }
+        let result = BlockClipboard(dataVersion: version,size: size3,palette: palette,indices: indices,objects: objects,entities: entities.isEmpty ? nil : entities)
+        return try result.compactingPalette()
     }
 
     static func write(_ clipboard: BlockClipboard,to file: URL) throws {
-        let value = try root(clipboard,spongeVersion: file.pathExtension.lowercased() == "schem" ? 3 : nil)
+        guard extensions.contains(file.pathExtension.lowercased()) else { throw WorldError.invalid("Choose NBT, SNBT, Sponge or Litematic output") }
+        if file.pathExtension.lowercased() == "schematic" { try writeRoot(LegacySchematic.root(clipboard),to: file); return }
+        if file.pathExtension.lowercased() == "mcstructure" { try writeRoot(BedrockDocument.root(clipboard),to: file); return }
+        let value = try file.pathExtension.lowercased() == "litematic" ? LitematicFormat.root(clipboard) : root(clipboard,spongeVersion: file.pathExtension.lowercased() == "schem" ? 3 : nil)
         try writeRoot(value,to: file)
     }
 
@@ -68,9 +96,16 @@ enum StructureFormat {
             }
             var fields: [String: NBT] = ["Version":.int(Int32(spongeVersion)),"DataVersion":.int(Int32(clipboard.dataVersion)),
                 "Width":.short(Int16(bitPattern: UInt16(clipboard.size.x))),"Height":.short(Int16(clipboard.size.y)),"Length":.short(Int16(bitPattern: UInt16(clipboard.size.z))),"Offset":.ints([0,0,0])]
-            if spongeVersion == 2 {
+            fields["Entities"] = .list(type: 10,try (clipboard.entities ?? []).map { node in
+                guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid entity") }
+                let id = fields.removeValue(forKey: "id"),pos = fields.removeValue(forKey: "Pos")
+                if spongeVersion == 3 { return .compound(["Id":id!,"Pos":pos!,"Data":.compound(fields)]) }
+                fields["Id"] = id; fields["Pos"] = pos
+                return .compound(fields)
+            })
+            if spongeVersion == 1 || spongeVersion == 2 {
                 fields["Palette"] = .compound(palette); fields["PaletteMax"] = .int(Int32(palette.count)); fields["BlockData"] = .bytes(bytes)
-                fields["BlockEntities"] = .list(type: 10,clipboard.objects.map { object in
+                fields[spongeVersion == 1 ? "TileEntities" : "BlockEntities"] = .list(type: 10,clipboard.objects.map { object in
                     guard case .compound(var fields) = object.data else { return .compound([:]) }
                     fields["Id"] = fields.removeValue(forKey: "id")
                     for key in ["x","y","z"] { fields[key] = nil }
@@ -93,17 +128,20 @@ enum StructureFormat {
                 return .compound(fields)
             }
             root = .compound(["DataVersion":.int(Int32(clipboard.dataVersion)),"size":.list(type: 3,[.int(Int32(clipboard.size.x)),.int(Int32(clipboard.size.y)),.int(Int32(clipboard.size.z))]),
-                "palette":.list(type: 10,clipboard.palette.map(\.nbt)),"blocks":.list(type: 10,blocks),"entities":.list(type: 10,[])])
+                "palette":.list(type: 10,clipboard.palette.map(\.nbt)),"blocks":.list(type: 10,blocks),"entities":.list(type: 10,try (clipboard.entities ?? []).map { node in
+                    let p = try EntityTree.block(node)
+                    return .compound(["pos":node["Pos"]!,"blockPos":.list(type: 3,[.int(Int32(p.x)),.int(Int32(p.y)),.int(Int32(p.z))]),"nbt":node])
+                })])
         }
         return root
     }
 
-    private static func sponge(_ root: NBT) throws -> BlockClipboard {
-        guard let version = root["Version"]?.integer,[2,3].contains(version),let x = root["Width"]?.integer,
+    private static func sponge(_ root: NBT,sourceDataVersion: Int?) throws -> BlockClipboard {
+        guard let version = root["Version"]?.integer,[1,2,3].contains(version),let x = root["Width"]?.integer,
               let y = root["Height"]?.integer,let z = root["Length"]?.integer else { throw WorldError.invalid("Unsupported Sponge schematic version") }
         let size = SIMD3(x & 65535,y & 65535,z & 65535), count = try volume(size), blocks = version == 3 ? root["Blocks"] ?? root : root
         guard case .compound(let entries)? = blocks["Palette"],case .bytes(let bytes)? = blocks[version == 3 ? "Data" : "BlockData"],
-              !entries.isEmpty,entries.count <= 65536,root["Entities"]?.items.isEmpty != false else { throw WorldError.invalid("Invalid schematic palette or unsupported creatures") }
+              !entries.isEmpty,entries.count <= 65536 else { throw WorldError.invalid("Invalid schematic palette") }
         var palette: [BlockState] = [], ids: [UInt32: UInt32] = [:]
         for (name,value) in entries.sorted(by: { ($0.value.integer ?? -1) < ($1.value.integer ?? -1) }) {
             guard let id = value.integer,id >= 0,id <= Int(UInt32.max),ids[UInt32(id)] == nil else { throw WorldError.invalid("Invalid schematic palette index") }
@@ -125,24 +163,32 @@ enum StructureFormat {
         }
         guard cursor == bytes.count else { throw WorldError.invalid("Trailing schematic block bytes") }
         var objects: [BlockEntity] = []
-        for object in blocks["BlockEntities"]?.items ?? [] {
+        for object in blocks[version == 1 ? "TileEntities" : "BlockEntities"]?.items ?? [] {
             guard case .ints(let pos)? = object["Pos"],pos.count == 3,case .compound(var data) = version == 3 ? object["Data"] ?? .compound([:]) : object else { throw WorldError.invalid("Invalid schematic block entity") }
             let p = BlockPosition(x: Int(pos[0]),y: Int(pos[1]),z: Int(pos[2])); _ = try offset(p,size: size)
-            data["id"] = object["Id"]; if version == 2 { data["Id"] = nil; data["Pos"] = nil }
+            data["id"] = object["Id"]; if version < 3 { data["Id"] = nil; data["Pos"] = nil }
             objects.append(BlockEntity(position: p,data: .compound(data)).moved(to: p))
         }
-        let result = BlockClipboard(dataVersion: try dataVersion(root),size: size,palette: palette,indices: indices,objects: objects)
+        let entities = try (root["Entities"]?.compounds("Entities") ?? []).map { node -> NBT in
+            guard case .compound(var fields) = version == 3 ? node["Data"] ?? .compound([:]) : node else { throw WorldError.invalid("Invalid schematic entity") }
+            fields["id"] = node["Id"]; fields["Pos"] = node["Pos"]
+            fields["Id"] = nil
+            return .compound(fields)
+        }
+        let result = BlockClipboard(dataVersion: try dataVersion(root,declared: sourceDataVersion),size: size,palette: palette,indices: indices,objects: objects,entities: entities.isEmpty ? nil : entities)
         try result.validate(); return result
     }
 
-    private static func dataVersion(_ root: NBT) throws -> Int {
-        guard case .int(let value)? = root["DataVersion"],value > 0 else {
+    private static func dataVersion(_ root: NBT,declared: Int? = nil) throws -> Int {
+        if let declared,let existing = root["DataVersion"]?.integer,declared != existing { throw WorldError.invalid("Declared DataVersion conflicts with the source") }
+        let version = root["DataVersion"]?.integer ?? declared
+        guard let value = version,value > 0,value <= Int32.max else {
             throw WorldError.invalid("Structure DataVersion is missing or invalid; version conversion is not supported")
         }
         return Int(value)
     }
 
-    private static func state(_ value: NBT) throws -> BlockState {
+    static func state(_ value: NBT) throws -> BlockState {
         guard let name = value["Name"]?.text else { throw WorldError.invalid("Missing block state name") }
         var properties: [String: String] = [:]
         if let data = value["Properties"] {
@@ -151,8 +197,8 @@ enum StructureFormat {
         }
         return BlockState(name: name,properties: properties)
     }
-    private static func volume(_ size: SIMD3<Int>) throws -> Int {
-        guard size.x > 0,size.y > 0,size.z > 0,size.y <= 384,size.x <= 4_194_304,size.z <= 4_194_304,size.x <= 4_194_304/size.z/size.y else { throw WorldError.invalid("Structure exceeds the clipboard limit") }
+    static func volume(_ size: SIMD3<Int>) throws -> Int {
+        guard size.x > 0,size.y > 0,size.z > 0,size.y <= 4096,size.x <= 4_194_304,size.z <= 4_194_304,size.x <= 4_194_304/size.z/size.y else { throw WorldError.invalid("Structure exceeds the clipboard limit") }
         return size.x*size.y*size.z
     }
     private static func offset(_ p: BlockPosition,size: SIMD3<Int>) throws -> Int {

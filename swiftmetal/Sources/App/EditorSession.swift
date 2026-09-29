@@ -6,19 +6,31 @@ import QuartzCore
 @MainActor final class EditorSession: ObservableObject {
     @Published private(set) var editing: EditingSession?
     @Published var title = "Structura"
-    @Published var status = "Open a Java world to begin"
+    @Published var status = "Open a Minecraft world or structure to begin"
+    @Published private(set) var worldShortcuts: [WorldShortcut] = []
+    @Published private(set) var legacyDrafts: [LegacyDraftItem] = []
     @Published var details = ""
+    @Published var resourcePacks: [URL] = []
+    private var currentInput: URL?
+    @Published private(set) var dimensions: [WorldDimension] = []
+    @Published private(set) var dimensionID = ""
     @Published var coordinates = ""
     @Published var progress = 0.0
     @Published var lookMode = false
     @Published var largeMap = false
+    @Published var fullbright = false
+    @Published var clipScene = false
     @Published var mapRadius = 8
+    @Published var mapProjection: MapProjection = .top
+    @Published var mapMode: MapMode = .surface
+    @Published var mapPinnedCenter: SIMD3<Double>?
     @Published var mapSlice: Int?
     @Published var mapMarker: BlockPosition?
     @Published private(set) var mapImage: CGImage?
     @Published private(set) var mapFrame: MapFrame?
     private var worldMap: WorldMap?
     private var mapCenter: ColumnAddress?
+    private var mapHeight: Int?
     private var mapTicket: UInt64 = 0
     private var teleportTask: Task<Void,Never>?
     private var teleportTicket = 0
@@ -37,24 +49,63 @@ import QuartzCore
     private var finishing = false
     private var lastHUD = 0.0
     var captureInterface: (() -> Void)?
+    private var clipboard: BlockClipboard?
     private var editingCheck: Task<[String: Bool],Error>?
 
     init(options: LaunchOptions) {
         self.options = options
+        resourcePacks = options.packs.isEmpty && !options.smoke ? (UserDefaults.standard.stringArray(forKey: "resourcePacks") ?? []).map { URL(fileURLWithPath: $0) } : options.packs
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
+        if !options.smoke {
+            let radius = UserDefaults.standard.integer(forKey: "mapRadius")
+            mapRadius = max(1,min(16,radius == 0 ? 8 : radius))
+            mapProjection = MapProjection(rawValue: UserDefaults.standard.string(forKey: "mapProjection") ?? "") ?? .top
+            mapMode = MapMode(rawValue: UserDefaults.standard.string(forKey: "mapMode") ?? "") ?? .surface
+        }
+        refreshWorldShortcuts()
+        Task { legacyDrafts = (try? await setup.run { try LegacyDraftImport.list() }) ?? [] }
     }
 
-    func open(_ input: URL) {
+    func recoverDraft(_ item: LegacyDraftItem) {
+        Task {
+            guard await confirmClose() else { return }
+            status = "Recovering legacy draft…"
+            do {
+                let directory = options.draftDirectory.deletingLastPathComponent().appendingPathComponent("Recovered structures")
+                let file = directory.appendingPathComponent("Recovered-"+UUID().uuidString+".nbt")
+                try await setup.run {
+                    try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+                    try LegacyDraftImport.recover(item.url,to: file)
+                }
+                open(file)
+            } catch { details = error.localizedDescription; status = "Recovery failed" }
+        }
+    }
+
+    func refreshWorldShortcuts() {
+        let recent = UserDefaults.standard.stringArray(forKey: "recentWorlds") ?? [],setup = setup
+        Task { worldShortcuts = (try? await setup.run { WorldLocations.discover(recent: recent) }) ?? [] }
+    }
+
+    func chooseShortcut(_ url: URL) {
+        Task { if await confirmClose() { open(url) } }
+    }
+
+    func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0) {
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
+        currentInput = input
+        clipboard = editing?.clipboard ?? clipboard
         opening?.cancel()
         generation += 1
         let ticket = generation, previous = coordinator, previousEditing = editing, previousMap = worldMap
-        renderer = nil; coordinator = nil; editing = nil; worldMap = nil; mapCenter = nil; mapImage = nil; mapFrame = nil
+        renderer = nil; coordinator = nil; editing = nil; worldMap = nil; mapCenter = nil; mapImage = nil; mapFrame = nil; mapPinnedCenter = nil; mapMarker = nil
         teleportTask?.cancel(); teleportTicket += 1
+        dimensions = []; dimensionID = ""
         status = "Reading world and textures…"; details = ""; progress = 0
         editingCheck?.cancel(); editingCheck = nil
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
         releaseInput()
+        let packs = resourcePacks
         let assets = options.assetURL(), device = device, radius = options.radius, timestamp = openedAt
         if options.smoke {
             Task {
@@ -69,9 +120,13 @@ import QuartzCore
             await previousMap?.finish()
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
-                let (location,materials,structure) = try await setup.run {
-                    let structure = ["nbt","schem","snbt"].contains(world.pathExtension.lowercased()) ? try StructureSource(file: world) : nil
-                    return (try structure?.location ?? AnvilReader(world: world).location(),try MaterialLibrary.load(from: assets),structure)
+                let viewKey = region.map { "\nregion:"+$0 } ?? (paletteIndex == 0 ? "" : "\npalette:\(paletteIndex)")
+                let draft = DocumentDraft(world: world,directory: options.draftDirectory,view: viewKey)
+                let (location,materials,structure,dimensions,dimensionID) = try await setup.run {
+                    try FileTransaction.recover(document: world,isWorld: !StructureFormat.extensions.contains(world.pathExtension.lowercased()),draft: draft)
+                    let structure = StructureFormat.extensions.contains(world.pathExtension.lowercased()) ? try StructureSource(file: world,region: region,paletteIndex: paletteIndex) : nil
+                    let directory = structure == nil ? try WorldDirectory(world) : nil
+                    return (try structure?.location ?? AnvilReader(world: world).location(),try MaterialLibrary.load(from: assets,packs: packs),structure,try directory?.dimensions() ?? [],directory?.dimension.id ?? "")
                 }
                 guard ticket == generation else { return }
                 let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: timestamp) }
@@ -81,10 +136,11 @@ import QuartzCore
                 else { camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch }
                 startCamera = camera
                 title = location.name + " — Structura"
+                self.dimensions = dimensions; self.dimensionID = dimensionID
                 self.renderer = renderer
                 let store = WorldStore(world: world,structure: structure)
-                let draft = DocumentDraft(world: world,directory: options.draftDirectory)
-                let document = WorldDocument(world: world,draft: draft,bounds: structure?.bounds) { try await store.documentSource($0) }
+                let backing = structure.map(DocumentPersistence.structure) ?? .world(world)
+                let document = WorldDocument(world: world,draft: draft,bounds: structure?.bounds,persistence: backing,sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
                 try await document.restore()
                 guard ticket == generation else { return }
                 let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: structure == nil ? options.farRadius : radius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
@@ -92,21 +148,32 @@ import QuartzCore
                     self.show(update)
                 }
                 self.coordinator = coordinator
-                let worldMap = WorldMap(store: store,materials: materials) { [weak self] frame in
-                    guard let self,self.generation == ticket else { return }
+                let height = try await setup.run { (try? AnvilReader(world: world).growthVersion().height) ?? .overworld }
+                let worldMap = WorldMap(store: store,materials: materials,height: height) { [weak self] frame in
+                    guard let self,self.generation == ticket,self.mapTicket == frame.revision else { return }
                     self.mapFrame = frame
                     let provider = CGDataProvider(data: frame.pixels as CFData)!
-                    self.mapImage = CGImage(width: frame.width,height: frame.width,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: frame.width*4,
+                    self.mapImage = CGImage(width: frame.imageWidth,height: frame.imageHeight,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: frame.imageWidth*4,
                         space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
                 }
                 self.worldMap = worldMap
-                let editing = EditingSession(document: document,structure: structure,allowedStates: materials.models?.propertyValues ?? [:]) { [weak self] change in
+                let editing = EditingSession(document: document,structure: structure,allowedStates: materials.models?.propertyValues ?? [:],showPreview: { await renderer.setPreview($0,revision: $1) }) { [weak self] change in
                     await coordinator.invalidate(change)
                     await MainActor.run { self?.updateMap(force: true) }
                 }
                 self.editing = editing
-                if let bounds = structure?.bounds { editing.setCorner(bounds.lower,second: false); editing.setCorner(bounds.upper,second: true) }
+                if let structure { mapPinnedCenter = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2 }
+                editing.exportMaterials = materials
+                editing.retainClipboard(clipboard)
+                if let selection = await document.restoredSelection() ?? structure?.bounds {
+                    editing.setCorner(selection.lower,second: false); editing.setCorner(selection.upper,second: true)
+                }
                 await editing.refreshStatus()
+                if structure == nil && !options.smoke {
+                    let recent = UserDefaults.standard.stringArray(forKey: "recentWorlds") ?? []
+                    UserDefaults.standard.set(Array(([world.path]+recent.filter { $0 != world.path }).prefix(8)),forKey: "recentWorlds")
+                    refreshWorldShortcuts()
+                }
                 updateMap(force: true)
                 status = "Loading nearby terrain…"
                 await coordinator.update(position: camera.position)
@@ -120,19 +187,84 @@ import QuartzCore
             } catch {
                 guard ticket == generation else { return }
                 status = "Unable to open world"; details = error.localizedDescription
+                if region == nil,world.pathExtension.lowercased() == "litematic",!options.smoke {
+                    await chooseLitematicRegion(world,reason: error.localizedDescription)
+                }
                 if options.smoke { Task { await finishSmoke(error: error.localizedDescription) } }
             }
         }
     }
 
+    private func chooseLitematicRegion(_ file: URL,reason: String) async {
+        guard let names = try? await setup.run({
+            let bytes = try Data(contentsOf: file)
+            guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
+            return try LitematicFormat.regions(StructureFormat.decode(bytes,text: false)).map(\.name)
+        }),names.count > 1 else { return }
+        let alert = NSAlert()
+        alert.messageText = "Choose a Litematic region"
+        alert.informativeText = reason
+        alert.addButton(withTitle: "Open region"); alert.addButton(withTitle: "Cancel")
+        let picker = NSPopUpButton(frame: NSRect(x: 0,y: 0,width: 320,height: 26))
+        picker.addItems(withTitles: names); alert.accessoryView = picker
+        if alert.runModal() == .alertFirstButtonReturn,let name = picker.titleOfSelectedItem { open(file,region: name) }
+    }
+
+    var clipPlane: SIMD4<Float> {
+        guard clipScene,let plane = mapSlice else { return .zero }
+        let axis = mapProjection.depthAxis,sign: Float = mapProjection.reverseDepth ? -1 : 1
+        var result = SIMD4<Float>.zero; result[axis] = sign
+        result.w = Float(camera.position[axis]-Double(plane))*sign
+        return result
+    }
+
     func releaseInput() {
         camera.keys.removeAll(); camera.looking = false; camera.inputAt = nil; lookMode = false
+        editing?.cancelStroke(); editing?.freezePlacement()
+    }
+
+    func chooseResourcePack() {
+        let panel = NSOpenPanel(); panel.canChooseDirectories = false; panel.allowedContentTypes = [.zip]
+        panel.directoryURL = WorldLocations.minecraftSaves.deletingLastPathComponent().appendingPathComponent("resourcepacks")
+        panel.prompt = "Add pack"
+        panel.begin { [weak self] response in
+            guard response == .OK,let url = panel.url,let self else { return }
+            Task {
+                guard await self.confirmClose() else { return }
+                self.resourcePacks.removeAll { $0 == url }; self.resourcePacks.append(url)
+                UserDefaults.standard.set(self.resourcePacks.map(\.path),forKey: "resourcePacks")
+                self.reloadInput()
+            }
+        }
+    }
+
+    func clearResourcePacks() {
+        Task {
+            guard await confirmClose() else { return }
+            resourcePacks = []; UserDefaults.standard.removeObject(forKey: "resourcePacks")
+            reloadInput()
+        }
+    }
+
+    func chooseStructureView(region: String? = nil,paletteIndex: Int = 0) {
+        guard let source = editing?.structure else { return }
+        Task { if await confirmClose() { open(source.file,region: region,paletteIndex: paletteIndex) } }
+    }
+
+    private func reloadInput() {
+        guard let world = currentInput else { return }
+        open(world,region: editing?.structure?.region,paletteIndex: editing?.structure?.paletteIndex ?? 0)
     }
 
     func chooseWorld() {
         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = true
-        panel.message = "Open a Java world folder, level.dat, Structure NBT/SNBT, or Sponge schematic."
-        panel.begin { [weak self] response in if response == .OK, let url = panel.url { self?.open(url) } }
+        panel.directoryURL = WorldLocations.minecraftSaves
+        panel.prompt = "Open"
+        panel.message = "Open a Java world folder, level.dat, NBT/SNBT, Sponge, Litematic, Bedrock, or legacy structure."
+        panel.begin { [weak self] response in
+            guard response == .OK,let url = panel.url,let self else { return }
+            Task { if await self.confirmClose() { self.open(url) } }
+        }
     }
 
     func show(_ update: StreamingStatus) {
@@ -151,7 +283,7 @@ import QuartzCore
             }
         }
         let moved = camera.advance(seconds: delta,time: time,fast: fast)
-        if moved { updateMap() }
+        if moved { teleportTask?.cancel(); teleportTicket += 1; updateMap() }
         if moved, let coordinator { let position = camera.position; Task { await coordinator.update(position: position) } }
         if time-lastHUD > 0.2 {
             lastHUD = time; coordinates = String(format: "X %.1f   Y %.1f   Z %.1f   ·   %.0f blocks/s",camera.position.x,camera.position.y,camera.position.z,camera.speed)
@@ -159,15 +291,25 @@ import QuartzCore
     }
 
     func updateMap(force: Bool = false) {
-        let center = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
-        guard force || mapCenter != center,let worldMap,let editing else { return }
-        mapCenter = center; mapTicket += 1
+        let structureCenter = editing?.structure.map { ($0.bounds.lower.vector+$0.bounds.upper.vector)/2 }
+        let position = largeMap ? mapPinnedCenter ?? camera.position : structureCenter ?? camera.position
+        let center = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
+        let height = Int(floor(position.y/16))
+        guard force || mapCenter != center || largeMap && mapHeight != height,let worldMap,let editing else { return }
+        mapCenter = center; mapHeight = height; mapTicket += 1
         let ticket = mapTicket
-        let radius = largeMap ? mapRadius : 6, slice = largeMap ? mapSlice : nil
+        let detailed = largeMap
+        let radius = largeMap ? mapRadius : structureCenter == nil ? 6 : 8, slice = largeMap && mapMode != .surface ? mapSlice : nil
+        let projection = largeMap ? mapProjection : .top,mode = largeMap ? mapMode : .surface
+        if !options.smoke {
+            UserDefaults.standard.set(mapRadius,forKey: "mapRadius")
+            UserDefaults.standard.set(mapProjection.rawValue,forKey: "mapProjection")
+            UserDefaults.standard.set(mapMode.rawValue,forKey: "mapMode")
+        }
         Task {
             let view = await editing.document.snapshot()
             guard ticket == mapTicket else { return }
-            await worldMap.update(center: center,radius: radius,slice: slice,view: view,revision: ticket)
+            await worldMap.update(center: center,radius: radius,slice: slice,view: view,revision: ticket,projection: projection,mode: mode,verticalCenter: Int(position.y),documentBounds: view.extent ?? view.initialExtent ?? editing.structure?.bounds,position: position,detailed: detailed)
         }
     }
 
@@ -177,7 +319,7 @@ import QuartzCore
         mapMarker = p
         guard teleport,let editing else { return }
         teleportTask?.cancel(); teleportTicket += 1
-        let ticket = teleportTicket, slice = largeMap ? mapSlice : nil
+        let ticket = teleportTicket, slice = frame.geometry == nil ? nil : p.y
         releaseInput()
         teleportTask = Task {
             do {
@@ -189,8 +331,41 @@ import QuartzCore
                     }
                 }
                 camera.position = SIMD3(Double(p.x)+0.5,Double(height),Double(p.z)+0.5)
+                if let geometry = frame.geometry {
+                    camera.position[geometry.projection.depthAxis] += geometry.projection.reverseDepth ? 2 : -2
+                }
                 await coordinator?.update(position: camera.position); updateMap(force: true)
             } catch { details = error.localizedDescription }
+        }
+    }
+
+    func panMap(_ translation: CGSize,size: CGSize) {
+        guard largeMap,let frame = mapFrame,size.width > 0,size.height > 0 else { return }
+        let pixels = SIMD2(Double(translation.width/size.width)*Double(frame.width),Double(translation.height/size.height)*Double(frame.height))
+        let delta = frame.geometry?.panned(pixels) ?? SIMD3(-pixels.x,0,-pixels.y)
+        var center = (mapPinnedCenter ?? camera.position)+delta
+        center.x = min(29_999_000,max(-29_999_000,center.x)); center.z = min(29_999_000,max(-29_999_000,center.z))
+        center.y = min(319,max(-64,center.y)); mapPinnedCenter = center
+        updateMap(force: true)
+    }
+
+    func centerMap() { mapPinnedCenter = nil; updateMap(force: true) }
+
+    func confirmClose() async -> Bool {
+        guard let editing else { return true }
+        await editing.finish()
+        guard await editing.document.status().isDirty else { return true }
+        releaseInput()
+        let alert = NSAlert()
+        alert.messageText = "Save changes before closing?"
+        alert.informativeText = "Save updates the source document and keeps backups. Keep Draft restores these edits next time."
+        alert.addButton(withTitle: "Save"); alert.addButton(withTitle: "Keep Draft"); alert.addButton(withTitle: "Cancel")
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            do { try await editing.saveAccepted(); return true }
+            catch { let failure = NSAlert(error: error); failure.runModal(); return false }
+        case .alertSecondButtonReturn: return true
+        default: return false
         }
     }
 

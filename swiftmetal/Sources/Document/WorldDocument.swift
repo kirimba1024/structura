@@ -2,44 +2,81 @@ import Foundation
 
 actor WorldDocument {
     typealias Reader = @Sendable (ColumnAddress) async throws -> DocumentSource?
-    let bounds: BlockSelection?
-    private let read: Reader
-    private let draft: DocumentDraft
-    private let compute = WorkPool(name: "Edit preparation",count: 1)
-    private var draftDigest: Data?
-    private var archive: DocumentArchive
-    private var view = DocumentView()
-    private var operation: UUID?
-    private var committing = false
-    private var cancelled = false
-    private var restored = false
+    var initialBounds: BlockSelection?
+    var bounds: BlockSelection? { view.extent ?? initialBounds }
+    let read: Reader
+    let draft: DocumentDraft
+    let compute = WorkPool(name: "Edit preparation",count: 1)
+    let files = WorkPool(name: "Document saving",count: 1)
+    var draftDigest: Data?
+    var archive: DocumentArchive
+    var view = DocumentView()
+    var operation: UUID?
+    var committing = false
+    var cancelled = false
+    var restored = false
+    var worldHeight: WorldHeight?
 
-    init(world: URL,draft: DocumentDraft,bounds: BlockSelection? = nil,read: @escaping Reader) {
-        self.read = read; self.draft = draft; self.bounds = bounds
-        archive = DocumentArchive(world: world.standardizedFileURL.path)
+    var persistence: DocumentPersistence?
+    let sourcesChanged: @Sendable (DocumentPersistence) async -> Void
+    var saving = false
+    var saveBarrier = false
+    var idleWaiters: [CheckedContinuation<Void,Never>] = []
+
+    init(world: URL,draft: DocumentDraft,bounds: BlockSelection? = nil,persistence: DocumentPersistence? = nil,
+         sourcesChanged: @escaping @Sendable (DocumentPersistence) async -> Void = { _ in },read: @escaping Reader) {
+        self.persistence = persistence; self.sourcesChanged = sourcesChanged
+        self.read = read; self.draft = draft; self.initialBounds = bounds
+        archive = DocumentArchive(world: world.standardizedFileURL.path,initialBounds: bounds)
+        view.initialExtent = bounds
     }
 
     func restore() async throws {
         guard !restored, operation == nil else { return }
         let id = UUID(); operation = id
-        defer { operation = nil }
-        let draft = draft
-        guard let stored = try await compute.run({ try draft.read() }) else { restored = true; return }
+        defer { finishOperation(id) }
+        let draft = draft,persistence = persistence
+        let imported = try await compute.run { () -> DraftSnapshot? in
+            if let existing = try draft.read() { return existing }
+            guard case .structure(let source) = persistence,case .bytes(let bytes)? = source.root["StructuraImportedHistory"] else { return nil }
+            guard bytes.count <= DocumentDraft.byteLimit else { throw WorldError.invalid("Imported history exceeds 32 MiB") }
+            let decoded = try JSONDecoder().decode(DocumentArchive.self,from: bytes)
+            var archive = DocumentArchive(world: source.file.standardizedFileURL.path,sources: decoded.sources,commands: decoded.commands,cursor: decoded.cursor,baselines: decoded.baselines,savedDigest: decoded.savedDigest,selection: decoded.selection,initialBounds: decoded.initialBounds)
+            for address in archive.sources.keys { archive.sources[address] = try persistence?.source(address)?.digest }
+            return DraftSnapshot(archive: archive,digest: Data())
+        }
+        guard let stored = imported else { restored = true; return }
         let saved = stored.archive
+        try saved.selection?.validateEdit()
         guard saved.format == 1,saved.world == archive.world,(0...saved.commands.count).contains(saved.cursor),saved.commands.count <= 4096 else {
             throw WorldError.invalid("The editing draft is incompatible; the source world has not been changed")
         }
         for (address,digest) in saved.sources {
-            guard let source = try await read(address),source.digest == digest else {
+            let vacant = saved.commands.compactMap { $0.created?[address] }.first.map { DocumentSource.vacant(address,version: $0.dataVersion) }
+            let current = try await read(address)
+            guard (current ?? vacant)?.digest == digest else {
                 throw WorldError.invalid("The world changed outside Structura at \(address.x), \(address.z). Its draft was preserved separately")
             }
         }
         var restoredView = DocumentView()
+        restoredView.initialExtent = saved.initialBounds ?? initialBounds
+        for (address,column) in saved.baselines ?? [:] {
+            guard address == column.address,saved.sources[address] != nil,column.sections.count <= 256 else { throw WorldError.invalid("Invalid saved baseline") }
+            for (y,page) in column.sections {
+                guard (-128..<128).contains(y),page.y == y,page.indices.count == 4096,!page.palette.isEmpty,
+                      page.palette.count <= 4096,page.indices.allSatisfy({ Int($0) < page.palette.count }) else { throw WorldError.invalid("Invalid saved baseline page") }
+            }
+        }
+        try restoredView.setBaselines(saved.baselines ?? [:])
         for (index,command) in saved.commands.enumerated() {
             try command.selection.validateEdit()
             guard command.pages.count <= 3072,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
+            if let extent = command.extent { try extent.before.validateEdit(); try extent.after.validateEdit() }
+            for (address,column) in command.created ?? [:] {
+                guard saved.sources[address] != nil,column.address == address,column.sections.isEmpty,column.entities.isEmpty,column.blockEntities.isEmpty,(1...Int(Int32.max)).contains(column.dataVersion),command.selection.columns.contains(address) else { throw WorldError.invalid("Invalid new column in draft") }
+            }
             for change in command.pages {
-                guard saved.sources[change.address.column] != nil,(-4..<20).contains(change.address.y) else { throw WorldError.invalid("Invalid draft page address") }
+                guard saved.sources[change.address.column] != nil,(-128..<128).contains(change.address.y) else { throw WorldError.invalid("Invalid draft page address") }
                 for patch in [change.before,change.after].compactMap({ $0 }) {
                     guard patch.page.y == change.address.y,patch.page.indices.count == 4096,!patch.page.palette.isEmpty,
                           patch.page.palette.count <= 4096,patch.page.indices.allSatisfy({ Int($0) < patch.page.palette.count }),
@@ -50,20 +87,32 @@ actor WorldDocument {
                     }
                 }
             }
-            if index < saved.cursor { try restoredView.apply(command.pages,forward: true) }
+            for change in command.entities ?? [] {
+                guard saved.sources[change.column] != nil else { throw WorldError.invalid("Invalid draft entity column") }
+                for values in [change.before,change.after].compactMap({ $0 }) {
+                    let roots = try EntityTree.roots(values)
+                    try EntityTree.validate(roots)
+                    guard try roots.allSatisfy({ try EntityTree.block($0).column == change.column }) else { throw WorldError.invalid("Invalid draft entity position") }
+                }
+            }
+            for (address,column) in command.created ?? [:] { restoredView.originallyAbsent[address] = column.dataVersion }
+            if index < saved.cursor { try restoredView.apply(command,forward: true) }
         }
         restoredView.revision = UInt64(saved.cursor)
-        view = restoredView; archive = saved; draftDigest = stored.digest; restored = true
+        initialBounds = saved.initialBounds ?? initialBounds
+        let digest = stored.digest.isEmpty ? try await compute.run { try draft.write(saved,replacing: nil) } : stored.digest
+        view = restoredView; archive = saved; draftDigest = digest; restored = true
     }
 
     func snapshot() -> DocumentView { view }
+    func restoredSelection() -> BlockSelection? { archive.selection }
     func status() -> DocumentStatus {
         DocumentStatus(revision: view.revision,canUndo: archive.cursor > 0,canRedo: archive.cursor < archive.commands.count,
-                       editedPages: view.pageCount,busy: operation != nil)
+                       editedPages: view.pageCount,busy: operation != nil,isDirty: view.stateDigest != (archive.savedDigest ?? DocumentView().stateDigest),saving: saving)
     }
 
     func column(_ address: ColumnAddress) async throws -> ChunkColumn? {
-        guard let source = try await read(address) else { return nil }
+        guard let source = try await source(address) else { return nil }
         return view.column(source.column)
     }
 
@@ -75,13 +124,13 @@ actor WorldDocument {
 
     func copy(_ selection: BlockSelection,id: UUID) async throws -> BlockClipboard {
         try begin(id)
-        defer { if operation == id { operation = nil } }
+        defer { finishOperation(id) }
         try selection.validateEdit()
         let snapshot = view
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in selection.columns {
             try check(id)
-            guard let source = try await read(address) else { throw WorldError.invalid("The copied region is not fully available") }
+            guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
             columns[address] = snapshot.column(source.column)
         }
         let captured = columns
@@ -96,10 +145,17 @@ actor WorldDocument {
 
     func edit(_ edits: [RegionEdit],label: String,id: UUID) async throws -> DocumentChange {
         try begin(id)
-        defer { if operation == id { operation = nil }; committing = false }
+        defer { finishOperation(id); committing = false }
         guard let selection = edits.last?.selection, (1...65).contains(edits.count) else { throw WorldError.invalid("Invalid edit request") }
+        if worldHeight == nil,case .world(let world) = persistence { worldHeight = try await files.run {
+            guard (try? WorldDirectory(world)) != nil else { return .overworld }
+            return try AnvilReader(world: world).growthVersion().height
+        } }
         for edit in edits {
             try edit.selection.validateEdit()
+            if let worldHeight {
+                guard edit.selection.lower.y >= worldHeight.minimum,edit.selection.upper.y < worldHeight.maximum else { throw WorldError.invalid("The edit is outside this dimension’s height range") }
+            }
             if let bounds {
                 guard bounds.contains(edit.selection.lower),bounds.contains(edit.selection.upper) else { throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds") }
             }
@@ -110,10 +166,15 @@ actor WorldDocument {
         }
         let snapshot = view, columns = Set(edits.flatMap { $0.selection.columns }).sorted()
         guard columns.count <= 128,edits.reduce(0,{ $0+$1.selection.volume }) <= 4_194_304 else { throw WorldError.invalid("One action supports up to 4,194,304 blocks across 128 columns") }
-        var pages: [PageChange] = [], count = 0, sources = archive.sources
+        let placements = try edits.map { edit in
+            let nodes = try EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,copy: !edit.preserveEntityIDs)
+            guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Entity placement extends beyond the selected bounds") }
+            return nodes
+        }
+        var pages: [PageChange] = [], entityChanges: [EntityChange] = [], count = 0, sources = archive.sources
         for address in columns {
             try check(id)
-            guard let source = try await read(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
+            guard let source = try await source(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
             if let expected = sources[address], expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
             sources[address] = source.digest
             let changed = try await compute.run {
@@ -139,13 +200,31 @@ actor WorldDocument {
                 return (pages: changes,count: count)
             }
             pages += changed.pages; count += changed.count
+            let beforeEntities = snapshot.column(source.column).entities
+            let afterEntities = try await compute.run {
+                var roots = try EntityTree.roots(beforeEntities)
+                for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
+                    if edit.removeEntities {
+                        roots = try roots.filter { node in
+                            let p = try EntityTree.block(node)
+                            return !edit.selection.contains(p) || edit.cells?.contains(p) == false
+                        }
+                    }
+                    roots += try placements[i].filter { try EntityTree.block($0).column == address }
+                }
+                return try WorldEntity.read(.list(type: 10,roots))
+            }
+            if beforeEntities != afterEntities {
+                count += max(1,abs(beforeEntities.count-afterEntities.count))
+                entityChanges.append(EntityChange(column: address,before: snapshot.entities[address],after: afterEntities))
+            }
         }
         try check(id)
         guard count > 0 else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
-        let command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages)
+        let command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages,entities: entityChanges.isEmpty ? nil : entityChanges)
         var next = archive
         next.commands = Array(next.commands.prefix(next.cursor))+[command]; next.cursor = next.commands.count
-        let used = Set(next.commands.flatMap { $0.pages.map(\.address.column) })
+        let used = Set(next.commands.flatMap { $0.pages.map(\.address.column)+($0.entities ?? []).map(\.column)+Array(($0.created ?? [:]).keys) }).union(view.baselines.keys)
         next.sources = sources.filter { used.contains($0.key) }
         return try await commit(next,command: command,forward: true,id: id)
     }
@@ -158,31 +237,31 @@ actor WorldDocument {
     func undo(id: UUID) async throws -> DocumentChange { try await travel(forward: false,id: id) }
     func redo(id: UUID) async throws -> DocumentChange { try await travel(forward: true,id: id) }
 
-    private func begin(_ id: UUID) throws {
+    func begin(_ id: UUID) throws {
         guard restored else { throw WorldError.invalid("The editing draft is not ready") }
-        guard operation == nil else { throw WorldError.invalid("Another edit is still being accepted") }
+        guard operation == nil,!saveBarrier else { throw WorldError.invalid("Another edit or save checkpoint is still being accepted") }
         operation = id; cancelled = false
     }
 
-    private func check(_ id: UUID) throws {
+    func check(_ id: UUID) throws {
         try Task.checkCancellation()
         guard operation == id, !cancelled else { throw CancellationError() }
     }
 
-    private func travel(forward: Bool,id: UUID) async throws -> DocumentChange {
+    func travel(forward: Bool,id: UUID) async throws -> DocumentChange {
         try begin(id)
-        defer { if operation == id { operation = nil }; committing = false }
+        defer { finishOperation(id); committing = false }
         let index = forward ? archive.cursor : archive.cursor-1
         guard archive.commands.indices.contains(index) else { throw WorldError.invalid(forward ? "Nothing to redo" : "Nothing to undo") }
         var next = archive; next.cursor += forward ? 1 : -1
         return try await commit(next,command: archive.commands[index],forward: forward,id: id)
     }
 
-    private func commit(_ next: DocumentArchive,command: DocumentCommand,forward: Bool,id: UUID) async throws -> DocumentChange {
+    func commit(_ next: DocumentArchive,command: DocumentCommand,forward: Bool,id: UUID) async throws -> DocumentChange {
         let previous = view
         let replacement = try await compute.run {
             var value = previous
-            try value.apply(command.pages,forward: forward)
+            try value.apply(command,forward: forward)
             value.revision += 1
             return value
         }
@@ -191,7 +270,7 @@ actor WorldDocument {
         let draft = draft, expected = draftDigest
         draftDigest = try await Task.detached { try draft.write(next,replacing: expected) }.value
         archive = next; view = replacement
-        let columns = Set(command.pages.map(\.address.column))
+        let columns = Set(command.pages.map(\.address.column)+(command.entities ?? []).map(\.column)+Array((command.created ?? [:]).keys))
         return DocumentChange(view: view,affected: columns.union(columns.flatMap(\.neighbors)),
                               changedBlocks: command.changedBlocks,label: forward ? command.label : "Undo \(command.label)")
     }

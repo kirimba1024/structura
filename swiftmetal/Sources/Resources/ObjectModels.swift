@@ -18,14 +18,17 @@ struct ObjectModels: Sendable {
     private struct Catalog: Decodable {
         let version: String
         let models: [String:[[[Float]]]]
+        let parts: [String:ModelPart]?
         let creatures: [String:CreatureModel]
         let blocks: [String:[String:[ObjectFace]]]
     }
+    let glyphs: [UInt32: BitmapGlyph]
     let atlas: ObjectAtlas
     let fingerprint: Data
     let version: String
     let creatures: [String:CreatureModel]
     let models: [String:[[[Float]]]]
+    var parts: [String:ModelPart] = [:]
     let blocks: [String:[String:[ObjectFace]]]
     let bakedBlocks: [String:[String:[ObjectQuad]]]
     let properties: [String:Set<String>]
@@ -40,12 +43,14 @@ struct ObjectModels: Sendable {
            let version = fields["id"] as? String, version != catalog.version {
             throw WorldError.invalid("Object models require Minecraft \(catalog.version) resources; selected \(version)")
         }
-        let atlas = try ObjectAtlas.load(archive)
+        var atlas = try ObjectAtlas.load(archive)
+        let glyphs = try BitmapFont.load(archive,atlas: &atlas)
         var hash = SHA256(); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
         }
+        for code in glyphs.keys.sorted() { hash.update(data: Data("\(code):\(glyphs[code]!)".utf8)) }
         var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
         for (name,variants) in catalog.blocks {
             properties[name] = Set(variants.keys.flatMap { $0.split(separator: ",").map { String($0.split(separator: "=")[0]) } })
@@ -54,8 +59,8 @@ struct ObjectModels: Sendable {
                 return bake(face,atlas: atlas)
             } }
         }
-        return Self(atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
-                    models: catalog.models,blocks: catalog.blocks,bakedBlocks: baked,properties: properties)
+        return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
+                    models: catalog.models,parts: catalog.parts ?? [:],blocks: catalog.blocks,bakedBlocks: baked,properties: properties)
     }
 
     static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {

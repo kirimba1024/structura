@@ -28,6 +28,20 @@ struct DocumentCommand: Codable, Sendable {
     let selection: BlockSelection
     let changedBlocks: Int
     let pages: [PageChange]
+    var entities: [EntityChange]? = nil
+    var created: [ColumnAddress: ChunkColumn]? = nil
+    var extent: StructureExtentChange? = nil
+}
+
+struct StructureExtentChange: Codable, Sendable {
+    let before: BlockSelection
+    let after: BlockSelection
+}
+
+struct EntityChange: Codable, Sendable {
+    let column: ColumnAddress
+    let before: [WorldEntity]?
+    let after: [WorldEntity]
 }
 
 struct DocumentArchive: Codable, Sendable {
@@ -36,6 +50,11 @@ struct DocumentArchive: Codable, Sendable {
     var sources: [ColumnAddress: Data] = [:]
     var commands: [DocumentCommand] = []
     var cursor = 0
+    var baselines: [ColumnAddress: ChunkColumn]? = nil
+    var savedDigest: Data? = nil
+    var saveTransaction: String? = nil
+    var selection: BlockSelection? = nil
+    var initialBounds: BlockSelection? = nil
 }
 
 struct DocumentView: Sendable {
@@ -43,9 +62,35 @@ struct DocumentView: Sendable {
     var pages: [ColumnAddress: [Int: PagePatch]] = [:]
     var pageCount: Int { pages.values.reduce(0) { $0+$1.count } }
     var digests: [ColumnAddress: Data] = [:]
+    var entities: [ColumnAddress: [WorldEntity]] = [:]
 
-    func column(_ base: ChunkColumn) -> ChunkColumn {
-        guard let patches = pages[base.address] else { return base }
+    var initialExtent: BlockSelection? = nil
+    var extent: BlockSelection? = nil
+    var created: [ColumnAddress: ChunkColumn] = [:]
+    var originallyAbsent: [ColumnAddress: Int] = [:]
+    var baselines: [ColumnAddress: ChunkColumn] = [:]
+    var baselineDigests: [ColumnAddress: Data] = [:]
+
+    var stateDigest: Data {
+        var hash = SHA256()
+        if let extent,extent != initialExtent { hash.update(data: Data("\(extent.lower):\(extent.upper)".utf8)) }
+        for address in Set(digests.keys).union(created.keys).sorted() {
+            hash.update(data: Data("\(address.x),\(address.z):".utf8))
+            hash.update(data: digests[address] ?? Data())
+            if let column = created[address] { hash.update(data: DocumentSource.vacant(address,version: column.dataVersion).digest) }
+        }
+        return Data(hash.finalize())
+    }
+
+    mutating func setBaselines(_ columns: [ColumnAddress: ChunkColumn]) throws {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        baselines = columns
+        baselineDigests = try columns.mapValues { Data(SHA256.hash(data: try encoder.encode($0))) }
+    }
+
+    func column(_ input: ChunkColumn) -> ChunkColumn {
+        let base = baselines[input.address] ?? input
+        let patches = pages[base.address] ?? [:]
         var sections = base.sections, removed = Set<BlockPosition>(), added: [BlockEntity] = []
         for (y,patch) in patches {
             sections[y] = patch.page
@@ -53,16 +98,17 @@ struct DocumentView: Sendable {
             added += patch.addedObjects ?? []
         }
         return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
-            sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: base.entities,
-            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added)
+            sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
+            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes,lights: base.lights)
     }
 
     func key(_ original: Data,at address: ColumnAddress) -> Data {
         let points = [address]+address.neighbors
-        guard points.contains(where: { digests[$0] != nil }) else { return original }
+        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil }) else { return original }
         var hash = SHA256(); hash.update(data: original)
         for point in points {
             hash.update(data: Data("\(point.x),\(point.z):".utf8))
+            hash.update(data: baselineDigests[point] ?? Data())
             hash.update(data: digests[point] ?? Data())
         }
         return Data(hash.finalize())
@@ -70,11 +116,25 @@ struct DocumentView: Sendable {
 
     mutating func apply(_ changes: [PageChange],forward: Bool) throws {
         for change in changes { pages[change.address.column,default: [:]][change.address.y] = forward ? change.after : change.before }
+        try updateDigests(Set(changes.map(\.address.column)))
+    }
+
+    mutating func apply(_ command: DocumentCommand,forward: Bool) throws {
+        if let extent = command.extent { self.extent = forward ? extent.after : extent.before }
+        for (address,column) in command.created ?? [:] { originallyAbsent[address] = column.dataVersion; created[address] = forward ? column : nil }
+        try apply(command.pages,forward: forward)
+        for change in command.entities ?? [] { entities[change.column] = forward ? change.after : change.before }
+        try updateDigests(Set((command.entities ?? []).map(\.column)))
+    }
+
+    private mutating func updateDigests(_ columns: Set<ColumnAddress>) throws {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        for column in Set(changes.map(\.address.column)) {
+        for column in columns {
             let entries = pages[column,default: [:]].sorted { $0.key < $1.key }.map(\.value)
             if entries.isEmpty { pages[column] = nil }
-            digests[column] = entries.isEmpty ? nil : Data(SHA256.hash(data: try encoder.encode(entries)))
+            var data = entries.isEmpty ? Data() : try encoder.encode(entries)
+            if let entities = entities[column] { data.append(try encoder.encode(entities)) }
+            digests[column] = data.isEmpty ? nil : Data(SHA256.hash(data: data))
         }
     }
 }
@@ -93,4 +153,6 @@ struct DocumentStatus: Sendable {
     let canRedo: Bool
     let editedPages: Int
     let busy: Bool
+    let isDirty: Bool
+    let saving: Bool
 }

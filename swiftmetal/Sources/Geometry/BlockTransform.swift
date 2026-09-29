@@ -94,13 +94,9 @@ extension BlockClipboard {
             let target = transform.point(p,size: size)
             output[target.x+target.z*dimensions.x+target.y*dimensions.x*dimensions.z] = paletteMap[Int(index)]
         }
-        let transformed = try objects.map { object -> BlockEntity in
-            if object.data["Rot"] != nil || object.data["facing"] != nil || object.data["Facing"] != nil {
-                throw WorldError.invalid("This block entity contains orientation data that cannot yet be transformed: \(object.data["id"]?.text ?? "unknown")")
-            }
-            return object.moved(to: transform.point(object.position,size: size))
-        }
-        let result = Self(dataVersion: dataVersion,size: dimensions,palette: mapped,indices: output,objects: transformed)
+        let transformed = try objects.map { try transform.blockEntity($0,size: size) }
+        let nodes = try entities?.map { try transform.entity($0,size: size) }
+        let result = Self(dataVersion: dataVersion,size: dimensions,palette: mapped,indices: output,objects: transformed,entities: nodes)
         try result.validate(); return result
     }
 }

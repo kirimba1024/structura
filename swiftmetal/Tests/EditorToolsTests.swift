@@ -56,7 +56,7 @@ final class EditorToolsTests: XCTestCase {
         let connected = try value.connected(from: origin,in: box,plane: nil)
         let planar = try value.connected(from: origin,in: box,plane: .y)
         XCTAssertEqual(connected.count,4); XCTAssertEqual(planar.count,3)
-        let filtered = value.filtered(in: box,shape: .box,cells: connected)
+        let filtered = try value.filtered(in: box,shape: .box,cells: connected)
         XCTAssertEqual(filtered.indices.filter { $0 != BlockClipboard.omitted }.count,4)
         let all = (0..<27).map { BlockPosition(x: origin.x+$0%3,y: $0/9,z: origin.z+$0/3%3) }
         XCTAssertEqual(all.filter { SelectionShape.walls.contains($0,in: box) }.count,24)

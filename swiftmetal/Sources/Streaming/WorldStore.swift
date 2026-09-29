@@ -11,7 +11,8 @@ actor WorldStore {
     }
     private struct Version: Hashable { let address: ColumnAddress; let digest: Data; let entities: Data? }
     private let reader: AnvilReader
-    private let structure: StructureSource?
+    private var structure: StructureSource?
+    private var epoch: UInt64 = 0
     private let io = WorkPool(name: "World reading",count: 2)
     private var entries: [ColumnAddress: Entry] = [:]
     private var sources: [ColumnAddress: Task<(ChunkSource?,ChunkSource?),Error>] = [:]
@@ -33,15 +34,22 @@ actor WorldStore {
             entry.touched = clock; entries[address] = entry; hits += 1
             return (entry.source,entry.entities)
         }
-        if let task = sources[address] { hits += 1; return try await task.value }
-        let reader = reader, io = io, structure = structure
+        if let task = sources[address] {
+            let generation = epoch
+            hits += 1
+            let value = try await task.value
+            guard generation == epoch else { throw CancellationError() }
+            return value
+        }
+        let reader = reader, io = io, structure = structure, generation = epoch
         let task = Task<(ChunkSource?,ChunkSource?),Error> { try await io.run {
             if let structure { return (structure.source(address),nil) }
             return (try reader.source(address),try reader.source(address,folder: "entities"))
         } }
         sources[address] = task; reads += 1
-        defer { sources[address] = nil }
+        defer { if generation == epoch { sources[address] = nil } }
         let (source,entities) = try await task.value
+        guard generation == epoch else { throw CancellationError() }
         let entry = Entry(source: source,entities: entities,column: nil,touched: clock)
         entries[address] = entry; bytes += entry.bytes
         trim()
@@ -66,8 +74,13 @@ actor WorldStore {
         if let entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == entities?.digest,
            let column = entry.column { return column }
         let version = Version(address: address,digest: source.digest,entities: entities?.digest)
-        if let task = decoded[version] { return try await task.value }
-        let io = io, structure = structure
+        if let task = decoded[version] {
+            let generation = epoch
+            let value = try await task.value
+            guard generation == epoch else { throw CancellationError() }
+            return value
+        }
+        let io = io, structure = structure, generation = epoch
         let task = Task { try await io.run {
             if let column = structure?.columns[address] { return column }
             var column = try AnvilReader.decode(source,address: address)
@@ -75,8 +88,9 @@ actor WorldStore {
             return column
         } }
         decoded[version] = task; decodes += 1
-        defer { decoded[version] = nil }
+        defer { if generation == epoch { decoded[version] = nil } }
         let column = try await task.value
+        guard generation == epoch else { throw CancellationError() }
         if var entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == version.entities {
             bytes -= entry.bytes; entry.column = column; bytes += entry.bytes
             entries[address] = entry; trim()
@@ -111,6 +125,14 @@ actor WorldStore {
         guard let inputs = try await inputs(address) else { return (nil,[:]) }
         let (column,neighbors) = try await neighborhood(inputs)
         return (column,neighbors)
+    }
+
+    func refresh(_ persistence: DocumentPersistence) {
+        epoch &+= 1
+        for task in sources.values { task.cancel() }
+        for task in decoded.values { task.cancel() }
+        sources.removeAll(); decoded.removeAll(); entries.removeAll(); bytes = 0
+        if case .structure(let source) = persistence { structure = source }
     }
 
     func statistics() -> (reads: Int,hits: Int,bytes: Int,decodes: Int) { (reads,hits,bytes,decodes) }

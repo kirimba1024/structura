@@ -26,11 +26,14 @@ import CoreText
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        Task { await session.shutdown(); sender.reply(toApplicationShouldTerminate: true) }
+        Task {
+            guard await session.confirmClose() else { sender.reply(toApplicationShouldTerminate: false); return }
+            await session.shutdown(); sender.reply(toApplicationShouldTerminate: true)
+        }
         return .terminateLater
     }
     func windowDidResignKey(_ notification: Notification) { session.releaseInput() }
-    func windowWillClose(_ notification: Notification) { Task { await session.coordinator?.stop() } }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { NSApplication.shared.terminate(nil); return false }
     @objc private func openWorld() { session.chooseWorld() }
     private func makeMenu() {
         let menu = NSMenu(), app = NSMenuItem(), file = NSMenuItem()
@@ -47,6 +50,13 @@ import CoreText
     @MainActor static func main() {
         do {
             let options = try LaunchOptions(ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil ? Array(CommandLine.arguments.dropFirst()) : [])
+            if let batch = options.batch {
+                Task {
+                    do { let report = try await NativeBatch.run(batch); FileHandle.standardOutput.write(Data((report+"\n").utf8)); exit(0) }
+                    catch { FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1) }
+                }
+                dispatchMain()
+            }
             if options.benchmark {
                 Task {
                     do { try await TerrainBenchmark.run(options); exit(0) }

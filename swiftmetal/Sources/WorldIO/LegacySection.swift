@@ -1,0 +1,41 @@
+import Foundation
+
+enum LegacySection {
+    static func decode(_ bytes: Data) throws -> [Int] {
+        guard (7...16391).contains(bytes.count) else { throw WorldError.invalid("Invalid legacy section length") }
+        var input = BinaryInput(bytes,littleEndian: true)
+        guard Data(try input.take(4)) == Data("SCS1".utf8) else { throw WorldError.invalid("Invalid legacy section signature") }
+        let kind = try input.u8(),count = Int(try input.u16())
+        guard count <= 4096 else { throw WorldError.invalid("Invalid legacy section count") }
+        var result = [Int](repeating: -1,count: 4096)
+        func signed(_ n: UInt32) -> Int { Int(Int32(bitPattern: n)) }
+        switch kind {
+        case 0: break
+        case 1: result = [Int](repeating: signed(try input.u32()),count: 4096)
+        case 2:
+            var slots: [Int] = []
+            for _ in 0..<count {
+                let slot = Int(try input.u16())
+                guard (slot < 4096), (slot > (slots.last ?? -1)) else { throw WorldError.invalid("Invalid legacy sparse section") }
+                slots.append(slot)
+            }
+            for slot in slots { result[slot] = signed(try input.u32()) }
+        case 3:
+            let n = Int(try input.u16())
+            guard (2...4096).contains(n) else { throw WorldError.invalid("Invalid legacy section palette") }
+            var palette: [Int] = []
+            for _ in 0..<n { palette.append(signed(try input.u32())) }
+            for i in result.indices {
+                let index = try n <= 256 ? Int(input.u8()) : Int(input.u16())
+                guard palette.indices.contains(index) else { throw WorldError.invalid("Invalid legacy palette index") }
+                result[i] = palette[index]
+            }
+        case 4: for i in result.indices { result[i] = signed(try input.u32()) }
+        default: throw WorldError.invalid("Unknown legacy section encoding")
+        }
+        guard input.remaining == 0,result.allSatisfy({ $0 >= -1 }),result.filter({ $0 >= 0 }).count == count else { throw WorldError.invalid("Corrupt legacy section contents") }
+        return result
+    }
+
+    static func point(_ index: Int,address: [Int]) -> [Int] { [address[0]*16+index/256,address[1]*16+index/16%16,address[2]*16+index%16] }
+}

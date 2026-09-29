@@ -3,9 +3,10 @@ using namespace metal;
 
 struct Quad { uint position; uint surface; uint tint; uint shape; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; };
 struct RasterVertex {
     float4 position [[position]];
+    float clipping [[clip_distance]];
     float2 uv;
     float4 tint;
     uint layer [[flat]];
@@ -36,11 +37,16 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     }
     float shade = face == 3 ? 1.0 : face == 2 ? 0.55 : face < 2 ? 0.75 : face < 6 ? 0.86 : 1.0;
     uv.y = 1-uv.y;
-    if ((quad.shape & 0x80000000) != 0) {
+    if ((quad.shape & 0xc0000000) == 0x40000000) {
+        uint corner = uint(point.x > 0.5)+uint(point.z > 0.5)*2;
+        point.y *= float((quad.shape >> (corner*7)) & 127)/127.0;
+        if (face < 2 || face > 3) { uv.y = 1-point.y; }
+    } else if ((quad.shape & 0x80000000) != 0) {
         float u = float((quad.shape & 15)+1), v = float(((quad.shape >> 4) & 15)+1);
         point *= face < 2 ? float3(1,v,u) : face < 4 ? float3(u,1,v) : float3(u,v,1);
         uv *= float2(u,v);
         if ((quad.shape & 256) != 0) { point.y *= 0.875; }
+        if ((quad.shape & 65536) != 0) { point.y *= float((quad.shape >> 9) & 127)/127.0; }
     } else if (quad.shape >= 2) {
         uint corner = triangle[vertexIndex];
         float4 modelPoint = models[quad.shape-2].positions[corner];
@@ -55,17 +61,26 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
                           dot(relative,camera.up.xyz)*camera.projection.y,
                           camera.projection.z, dot(relative,camera.forward.xyz));
+    out.clipping = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.uv = uv;
     out.layer = quad.surface & 65535;
     out.kind = ((quad.surface >> 19) & 3) | ((quad.surface >> 19) & 4);
     out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
-    out.tint.rgb *= shade;
+    float ambient = 1.0-float((quad.surface >> (23+triangle[vertexIndex]*2)) & 3)*0.2;
+    float lightLevel = float(max((quad.tint >> 24) & 15,quad.tint >> 28))/15.0;
+    float brightness = 0.03+0.97*lightLevel/(4.0-3.0*lightLevel);
+    out.tint.rgb *= camera.projection.w > 0 ? 1.0 : shade*ambient*brightness;
     return out;
 }
 
-fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<float> tiles [[texture(0)]]) {
+fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
-    float4 color = in.kind >= 4 ? tiles.sample(pixelSampler,in.uv,in.layer,level(4.0)) : tiles.sample(pixelSampler,in.uv,in.layer);
+    uint4 frames = animation[in.layer];
+    float4 color = in.kind >= 4 ? tiles.sample(pixelSampler,in.uv,frames.x,level(4.0)) : tiles.sample(pixelSampler,in.uv,frames.x);
+    if (frames.z != 0) {
+        float4 next = in.kind >= 4 ? tiles.sample(pixelSampler,in.uv,frames.y,level(4.0)) : tiles.sample(pixelSampler,in.uv,frames.y);
+        color = mix(color,next,as_type<float>(frames.z));
+    }
     if (color.a < 0.5 && in.kind != 2 && in.kind < 4) { discard_fragment(); }
     color.rgb *= in.tint.rgb;
     color.a = in.kind == 2 ? min(color.a,0.62) : 1.0;
@@ -88,10 +103,14 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
                           dot(relative,camera.up.xyz)*camera.projection.y,
                           camera.projection.z,dot(relative,camera.forward.xyz));
+    out.clipping = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
-    out.tint.rgb *= point.w;
+    uint light = quad.material.y == 0 ? 255 : quad.material.y-1;
+    float level = float(max(light & 15,light >> 4))/15.0;
+    float brightness = 0.03+0.97*level/(4.0-3.0*level);
+    out.tint.rgb *= camera.projection.w > 0 ? 1.0 : point.w*brightness;
     return out;
 }
 
@@ -119,3 +138,36 @@ vertex SelectionVertex selectionVertex(uint id [[vertex_id]],constant SelectionU
 }
 
 fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) { return in.color; }
+
+struct PreviewInput { float4 position; float4 texture; float4 color; };
+struct PreviewOutput {
+    float4 position [[position]];
+    float clipping [[clip_distance]];
+    float2 uv;
+    float4 color;
+    int layer [[flat]];
+    uint erase [[flat]];
+};
+
+vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInput *vertices [[buffer(0)]],
+    constant CameraFrame &camera [[buffer(1)]],constant float4 &origin [[buffer(2)]]) {
+    PreviewInput input = vertices[id];
+    float3 relative = input.position.xyz+origin.xyz;
+    PreviewOutput out;
+    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y,
+        camera.projection.z,dot(relative,camera.forward.xyz));
+    out.clipping = dot(relative,camera.clip.xyz)+camera.clip.w;
+    out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w); out.color = input.color;
+    return out;
+}
+
+fragment float4 previewFragment(PreviewOutput in [[stage_in]],texture2d_array<float> tiles [[texture(0)]],
+    texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
+    constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
+    float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
+    if (color.a < 0.1) { discard_fragment(); }
+    color *= in.color;
+    color.rgb = mix(color.rgb,in.erase > 0 ? float3(1,0.05,0.02) : float3(0.75,1,0.8),in.erase > 0 ? 0.7 : 0.15);
+    color.a *= 0.55;
+    return color;
+}

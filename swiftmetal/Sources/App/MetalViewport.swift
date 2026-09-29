@@ -10,15 +10,19 @@ import SwiftUI
     private var lastFrame = 0.0
     private var submitting = false
     private var tracking: NSTrackingArea?
+    private let gizmo = PlacementGizmo()
     override var acceptsFirstResponder: Bool { true }
 
     init(session: EditorSession) {
         self.session = session
         super.init(frame: .zero)
-        wantsLayer = true; layer = metalLayer
+        wantsLayer = true
+        layer?.addSublayer(metalLayer)
         metalLayer.device = session.device; metalLayer.pixelFormat = .bgra8Unorm_srgb
         metalLayer.framebufferOnly = false; metalLayer.displaySyncEnabled = true
         metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
+        gizmo.wantsLayer = true; addSubview(gizmo)
+        gizmo.move = { [weak session] point in session?.editing?.freezePlacement(); session?.editing?.movePreview(to: point) }
     }
     required init?(coder: NSCoder) { fatalError("Use init(session:)") }
 
@@ -39,8 +43,12 @@ import SwiftUI
     override func viewDidChangeBackingProperties() { super.viewDidChangeBackingProperties(); resizeDrawable() }
     private func resizeDrawable() {
         let scale = window?.backingScaleFactor ?? 1
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        metalLayer.frame = bounds
         metalLayer.contentsScale = scale
         metalLayer.drawableSize = CGSize(width: max(1,bounds.width*scale),height: max(1,bounds.height*scale))
+        CATransaction.commit()
+        if gizmo.frame != bounds { gizmo.frame = bounds }
     }
 
     func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update) {
@@ -52,7 +60,8 @@ import SwiftUI
         submitting = true
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
-        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay)
+        gizmo.update(camera: camera,selection: session.editing?.preview?.clipboard == nil ? nil : session.editing?.preview?.selection)
+        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,fullbright: session.fullbright,clip: session.clipPlane)
         Task { await renderer.draw(submission); submitting = false }
     }
 
@@ -63,16 +72,27 @@ import SwiftUI
     }
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        guard bounds.width > 0,bounds.height > 0 else { return }
+        guard let ray = ray(for: event) else { return }
+        if session.editing?.followsCursor == true { session.editing?.freezePlacement(); return }
+        if session.editing?.pointerTool == .select { session.editing?.pick(ray,restart: event.modifierFlags.contains(.shift)) }
+        else { session.editing?.beginStroke(ray) }
+    }
+    override func mouseDragged(with event: NSEvent) {
+        if let ray = ray(for: event) { session.editing?.sampleStroke(ray) }
+    }
+    override func mouseUp(with event: NSEvent) { session.editing?.releaseStroke() }
+    private func ray(for event: NSEvent) -> BlockRay? {
+        guard bounds.width > 0,bounds.height > 0 else { return nil }
         let point = session.camera.looking ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(event.locationInWindow,from: nil)
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
                                     aspect: Float(bounds.width/bounds.height),inputAt: nil)
-        session.editing?.pick(camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1),restart: event.modifierFlags.contains(.shift))
+        return camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1)
     }
     override func rightMouseDown(with event: NSEvent) { window?.makeFirstResponder(self); session.camera.looking = true; session.lookMode = true }
     override func rightMouseUp(with event: NSEvent) { session.camera.looking = false; session.lookMode = false }
     override func mouseMoved(with event: NSEvent) {
         if session.camera.looking { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
+        if let ray = ray(for: event) { session.editing?.trackPlacement(ray) }
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
     override func keyDown(with event: NSEvent) {

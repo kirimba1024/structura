@@ -1,81 +1,77 @@
 # Structura
 
-Structura provides Minecraft structure I/O, geometric analysis, rendering and optional editing.
-Its publishing pipeline keeps each author's original structure unchanged.
+One native macOS application for Minecraft worlds and structures, written in Swift
+with a Metal viewport. Editing, maps, format conversion, geometry analysis and
+publication share the same document operations.
 
-The editor is moving entirely to one Apple-native Swift + Metal application in
-[`swiftmetal/`](swiftmetal/README.md). The native app includes cubic LOD, maps, draft editing, clipboard tools, structure import/export and world-copy saving. Full migration remains in progress in the [migration plan](swiftmetal/PLAN.md). The Python components below remain as compatibility references until the
-native application passes acceptance, then leave the active workspace.
+Double-click **`Structura.command`** or open
+[`swiftmetal/build/package/Structura.app`](swiftmetal/build/package/Structura.app).
+The welcome screen lists installed Minecraft worlds; **Open A** opens world A
+directly. **Open…** starts in Minecraft's `saves` folder. The app does not require
+Python. Building from source requires Xcode; texture resources come from the
+installed Minecraft Java 1.21.1 client or an explicitly selected resource archive.
 
-## Publishing pipeline contract
-
-- One input structure produces one output structure.
-- Authored blocks, block states, entities, air, dimensions, and materials are
-  not edited.
-- No terrain, foundation, envelope, surface, sky, cave, or underwater variants
-  are generated.
-
-## Components
-
-- [`structura-core`](https://github.com/kirimba1024/structura-core) — validated Structure NBT I/O and legacy conversion.
-- [`structura-geo`](https://github.com/kirimba1024/structura-geo) — geometry, room/material metrics and placement preparation.
-- [`structura-render`](https://github.com/kirimba1024/structura-render) — textured previews and 3D export.
-- [`structura-edit`](https://github.com/kirimba1024/structura-edit) — Python editing API and
-  optional desktop workbench with preview, undo/redo and native saves.
-- `tools/pipeline.py` — byte-for-byte publishing and original-only rendering.
+The [native guide](swiftmetal/README.md) covers editing, formats and batch options.
+Remaining compatibility and acceptance work is tracked only in the
+[migration plan](swiftmetal/PLAN.md).
 
 ## Commands
 
-Launch the editor after installing its GUI extra:
+Build and launch from source:
 
 ```bash
-.venv-edit/bin/structura-edit
+./swiftmetal/run.sh
 ```
 
-Editing is explicit and separate from the original-only publishing commands below.
-
-Publish the original NBT:
+The packaged executable also runs without a window:
 
 ```bash
-.venv/bin/python tools/pipeline.py publish input.nbt --name example
+swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch generate \
+  --input canonical/path/to/input.nbt --output renders/example
 ```
 
-Render the original NBT to USDZ:
+`generate` and `publish` produce a review folder containing the byte-identical
+`original.nbt`, `structure.usdz`, `projections.png`, `renders.png` (four textured
+perspectives including the underside), `metrics.txt`, JSON metrics, individual
+PNG/WebP views, vector plans and additional 3D formats. Unsupported geometry is
+rejected in strict mode; `--allow-loss` explicitly permits approximations listed
+in `manifest.json`. The source file is never rewritten.
+
+Generate a review folder for every supported structure in a directory:
 
 ```bash
-.venv/bin/python tools/pipeline.py render input.nbt output.usdz
+swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch generate-tree \
+  --input canonical/schematics-structpro --output renders/structpro
 ```
 
-Generate one structure's review folder. When no output directory is supplied,
-the canonical path is mirrored automatically under `renders/`. The folder
-contains `structure.usdz`, `projections.png`, `renders.png` (four textured 3D
-views including the underside), and reproducible `metrics.txt`:
+Convert a structure or recover an old project into a new file:
 
 ```bash
-.venv/bin/python tools/pipeline.py generate canonical/path/to/input.nbt
+swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch convert \
+  --input source.litematic --output converted.nbt --region Selection
+swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch recover-draft \
+  --input project.sqlite --output recovered.nbt
 ```
 
-Generate the same review folder for every NBT under a directory:
+Recovery imports the selected stored view. The original project and its history
+remain intact. Use new output paths for all batch commands.
 
-```bash
-.venv/bin/python tools/pipeline.py generate-tree canonical/schematics-structpro
-```
+## Publishing pipeline contract
 
-Publishing verifies that the output bytes exactly match the input.
+- One input structure produces one unchanged original structure.
+- Authored blocks, states, entities, air, dimensions and materials are preserved.
+- No terrain, foundation, envelope, sky, cave or underwater variants are generated.
+- Publication verifies the original's SHA-256 before and after producing outputs.
+
+Editing and cleanup are explicit operations, separate from publication.
 
 ## Development
 
-Each library is a separate Git repository connected under `libs/` as a submodule.
-Clone with `git clone --recurse-submodules https://github.com/kirimba1024/structura.git`.
-For an existing checkout, run `git submodule update --init --recursive` after pulling
-the workspace to select its pinned library commits.
+Start with [EXPERIENCE.md](EXPERIENCE.md), [DEVELOPMENT.md](DEVELOPMENT.md),
+[UI.md](UI.md) and [AGENTS.md](AGENTS.md). The sole implementation queue is
+[M0–M5](swiftmetal/PLAN.md). Build/package with `./swiftmetal/package.sh`.
 
-Commit and push a changed library first, then commit its new submodule revision
-in this workspace. Legacy editor setup and shared acceptance targets live in the editor repository;
-the active implementation queue is the Swift + Metal migration plan above.
-
-Project-wide coding rules are defined in [AGENTS.md](AGENTS.md).
-Quick launch, debugging and verification commands are in [DEVELOPMENT.md](DEVELOPMENT.md).
-
-Install the local packages together with `pip install -r requirements-dev.txt`.
-The review pipeline obtains metrics from structura-geo.
+`libs/` and `tools/pipeline.py` remain compatibility references and fixtures until
+the native acceptance matrix is complete; they are not app runtime dependencies.
+The legacy libraries are Git submodules. Clone with `--recurse-submodules` or run
+`git submodule update --init --recursive` when reference fixtures are needed.

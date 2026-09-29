@@ -1,33 +1,66 @@
 {
-  "date": "2026-09-28",
-  "scope": "First broad M3/M4 functional pass. Main migration remains open; no new performance acceptance or small-area optimization.",
+  "date": "2026-09-29",
+  "scope": "Release0.3 native completion pass: historic state translation, SQLite structure history, full model maps, components/colors, light/biome/font/equipment/young models. Full PLAN parity and presentation gates remain open.",
   "features": [
     "Standalone Structure NBT, SNBT and Sponge v2/v3 documents through the shared WorldStore/WorldDocument with Save as, source digest checks and draft recovery.",
     "Hollow/Walls/Frame/Cylinder/Floor/Ceiling, connected/planar cell masks, predicates, seeded weighted mixtures and gradients.",
     "XYZ rotation/mirror with representability checks, repeat placements as one command, source masks, skip air, destination conditions and keep placing.",
-    "Typed SNBT block-entity inspector, preview/apply/clear/undo, stale-inspection rejection and retained empty-list tag types."
+    "Typed SNBT block-entity inspector, preview/apply/clear/undo, stale-inspection rejection and retained empty-list tag types.",
+    "Snapshot Save, journal recovery/backups and Undo after Save/reopen; newer edits remain dirty; persisted selection.",
+    "Ordinary entity/passenger copy/move/UUID references and typed entity editor; player exclusions.",
+    "Litematic5-7, Sponge1 explicit source version, Java LZ4 with real lz4-java fixture.",
+    "Native analysis/morphology/distance, common batch operations, original-byte publish and OBJ/STL/GLB/glTF/USDA/USDZ/six PNG/SVG.",
+    "Animated Minecraft textures, bounded textured ghost, brush/Extrude/Surface/NBT paths, six map projections/slices/Cave/pan/pinch.",
+    "Minecraft saves picker, Open A and recent worlds.",
+    "Bedrock little-endian native round-trip and conservative state translation; Alpha numeric legacy reader; preservation of Java alternate palettes.",
+    "Overworld/Nether/End/custom dimension selection with root Save locks; empty modern world columns and Java/Sponge structure growth with Undo.",
+    "Official 1060-block default-state catalog, recent/search materials, typed scalar NBT edits, inventory slots, anchors and native/legacy fragment library.",
+    "Five actual legacy checkpoint bundles recovered to separate Java structures; all block states, block NBT and non-player entity sets agree with the legacy implementation.",
+    "Resource pack overlays, modern biome palettes/tints, Unicode bitmap font providers, fullbright, cubic ambient occlusion, fluid levels/slopes/waterlogging.",
+    "Texture map zoom, Auto mode, entity markers, structure pan/zoom and 3D clipping.",
+    "Lossless native WebP, approximate VOX, system usdcat USDC, hero/four-view renders, vector plans and atomic generate-tree.",
+    "Placement door/approach/omitted-pocket checks, largest component and preparation; common GUI/batch operations.",
+    "Recipe10: eight-column halo receipts, precomputed AO offsets/fluid state data, flat fluid greedy merging.",
+    "GUI Java palettes and Litematic regions with isolated draft/cache keys; per-cell variant preservation, gap edits, growth and metadata counts.",
+    "Take with coalesced cursor following, click-to-freeze and XYZ placement handles; explicit Apply.",
+    "Growth for Java/Sponge/Litematic/Bedrock, custom dimension heights; physical column removal on Undo creation followed by Save, with Redo/reopen.",
+    "4016 official numeric legacy mappings and strict legacy schematic writer; 14215 Bedrock1.21.0 entries, 8303 reversible Java states, waterlogging and explicit context/loss diagnostics.",
+    "Placement cleanup/trim/window-room mask/door clearance and aesthetic metrics through shared GUI/batch operations.",
+    "Articulated armor-stand Pose/ShowArms/NoBasePlate, head pitch, armor slots, leather dye, collars and saddles.",
+    "Original-only generate/publish/tree with SHA verification and structure.usdz/projections.png/renders.png/metrics.txt; underside perspective; root double-click launcher.",
+    "SQLite structure projects schema1-3: snapshot plus complete history/cursor/resize/typed NBT/entities; Undo, Save, reopen and Redo verified; read-only source.",
+    "18 historic Bedrock schemas and 30 Java DataVersions (14 deduplicated schemas) to3955; explicit GUI/batch Upgrade; legacy signs/entities and allow-loss Bedrock common containers/signs with original typed payload.",
+    "SurfaceMesh map tiles for six projections, actual slabs/stairs/cross-model alpha and NBT/biomes; bounded2048 tile cache; red entity deletion ghost.",
+    "6/26-connected components with minimum size/maximum count; texture-weighted luminance/p10/p90/warm-share; shared GUI/batch operations.",
+    "Recipe11: saved SkyLight/BlockLight, fullbright, 5x5 biome tint blending; space/Unihex ZIP/TrueType/legacy_unicode font providers.",
+    "Armor trim palette permutations, extruded held-item geometry on posed hands, small/invisible armor stands;48 native young layers,42 articulated hierarchies compared with Minecraft renderToBuffer."
   ],
   "full_tests": {
     "result": "Passed",
-    "totalTestCount": 94,
-    "passedTests": 94,
+    "totalTestCount": 163,
+    "passedTests": 163,
     "failedTests": 0,
-    "skippedTests": 0
-  },
-  "final_affected_tests": {
-    "result": "Passed",
-    "totalTestCount": 25,
-    "passedTests": 25,
-    "failedTests": 0,
-    "skippedTests": 0
+    "skippedTests": 0,
+    "xcresult": "build/Logs/Test/Test-Structura-2026.09.29_10-00-30-+0300.xcresult",
+    "coverage": "All original regression tests retained;14 MigrationParityTests add full history,16 Java pairs x3 cycles,884736-cell command,cancellation,model-map coverage,version/NBT/font/light and young-model independent geometry checks."
   },
   "package": {
     "configuration": "Release",
     "path": "build/package/Structura.app",
     "signing": "ad-hoc; codesign verification passed",
-    "runtime": "Copied to /private/tmp and launched from /private/tmp without Python"
+    "runtime": "Packaged executable copied to /private/tmp and launched without Python; only USDC conversion uses optional built-in macOS usdcat",
+    "version": "0.3.0",
+    "build": 3,
+    "zip_bytes": 3495822,
+    "runtime_dependencies": "otool verified system Apple frameworks, Swift runtime, zlib and SQLite only; optional built-in usdcat subprocess"
   },
   "native_structure": {
+    "capture_or_gpu_error": null,
+    "capture_pending": false,
+    "complete_radius_ms": 55.04929166818329,
+    "detailed_radius_ready_ms": 55.04929166818329,
+    "document_revision": 6,
+    "duration_seconds": 15,
     "editing_checks": {
       "connected_selection": true,
       "hollow": true,
@@ -39,16 +72,87 @@
       "structure_open": true,
       "undo_redo": true
     },
-    "document_revision": 6,
-    "pending_replacements": 0,
+    "encode_p50_ms": 0.6244166670512641,
+    "encode_p95_ms": 0.6244166670512641,
+    "far_radius": 32,
+    "fatal_error": "No terrain frame was presented; keep the window visible and display awake",
+    "final_camera": [
+      25.7,
+      21.7,
+      25.7
+    ],
+    "first_terrain_presented_ms": null,
+    "frame_interval_max_ms": null,
+    "frame_interval_p50_ms": null,
+    "frame_interval_p95_ms": null,
+    "frame_interval_p99_ms": null,
+    "gpu_device": "Apple M4 Pro",
+    "gpu_geometry_bytes": 11232,
     "gpu_in_flight": 0,
-    "capture_pending": false,
-    "capture_or_gpu_error": null,
-    "resident_columns": 4,
+    "gpu_model_bytes": 592992,
+    "gpu_object_atlas_bytes": 33816576,
+    "gpu_p50_ms": 0.26337500094086863,
+    "gpu_p95_ms": 0.26337500094086863,
+    "initial_camera": {
+      "pitch": 35,
+      "position": [
+        25.7,
+        21.7,
+        25.7
+      ],
+      "yaw": 135
+    },
+    "input_samples": 0,
+    "input_to_present_p95_ms": null,
+    "max_rss_bytes": 332791808,
+    "object_quads": 0,
+    "pending_replacements": 0,
+    "physical_memory_bytes": 25769803776,
+    "presented_fps": null,
     "presented_frames": 0,
-    "fatal_error": "No terrain frame was presented; keep the window visible and display awake"
+    "presented_span_seconds": 0,
+    "products": {
+      "decodes": 1,
+      "meshBuilds": 7,
+      "sourceBytes": 11431,
+      "sourceReads": 22,
+      "sourceReuse": 143
+    },
+    "radius": 32,
+    "recommended_gpu_working_set_bytes": 19069665280,
+    "resident_columns": 1,
+    "resident_lod_columns": {
+      "0": 1
+    },
+    "route": "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; durable draft only",
+    "scope": "Native editor: cubic LOD, map, draft tools, structures and world-copy export",
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 1,
+      "mesh_task_wall_ms_sum": 0.9904583366733277,
+      "missing": 20,
+      "reads": 22,
+      "requested": 21,
+      "reuse": 143,
+      "simplified_block_states": [],
+      "simplified_block_types": 0,
+      "store_bytes": 11431
+    },
+    "terrain_frames": 0,
+    "unpresented_callbacks": 3,
+    "viewport_pixels": [
+      2400,
+      1314
+    ]
   },
   "native_world": {
+    "capture_or_gpu_error": null,
+    "capture_pending": false,
+    "complete_radius_ms": 28.861416665677098,
+    "detailed_radius_ready_ms": 28.861416665677098,
+    "document_revision": 6,
+    "duration_seconds": 15,
     "editing_checks": {
       "cancel_keeps_document": true,
       "copy_exact_blocks": true,
@@ -59,34 +163,401 @@
       "undo_redo_move": true,
       "undo_restores_pages": true
     },
-    "document_revision": 6,
-    "pending_replacements": 0,
+    "encode_p50_ms": 0.6684583331661997,
+    "encode_p95_ms": 1.344291667919606,
+    "far_radius": 32,
+    "fatal_error": "No terrain frame was presented; keep the window visible and display awake",
+    "final_camera": [
+      16,
+      23.62,
+      30
+    ],
+    "first_terrain_presented_ms": null,
+    "frame_interval_max_ms": null,
+    "frame_interval_p50_ms": null,
+    "frame_interval_p95_ms": null,
+    "frame_interval_p99_ms": null,
+    "gpu_device": "Apple M4 Pro",
+    "gpu_geometry_bytes": 152544,
     "gpu_in_flight": 0,
-    "capture_pending": false,
-    "capture_or_gpu_error": null,
-    "resident_columns": 4,
+    "gpu_model_bytes": 592992,
+    "gpu_object_atlas_bytes": 33816576,
+    "gpu_p50_ms": 0.4284999995434191,
+    "gpu_p95_ms": 0.7690000002185116,
+    "initial_camera": {
+      "pitch": 40,
+      "position": [
+        16,
+        23.62,
+        30
+      ],
+      "yaw": 180
+    },
+    "input_samples": 0,
+    "input_to_present_p95_ms": null,
+    "max_rss_bytes": 367034368,
+    "object_quads": 1084,
+    "pending_replacements": 0,
+    "physical_memory_bytes": 25769803776,
+    "presented_fps": null,
     "presented_frames": 0,
-    "fatal_error": "No terrain frame was presented; keep the window visible and display awake"
+    "presented_span_seconds": 0,
+    "products": {
+      "decodes": 4,
+      "meshBuilds": 28,
+      "sourceBytes": 75937,
+      "sourceReads": 169,
+      "sourceReuse": 1302
+    },
+    "radius": 32,
+    "recommended_gpu_working_set_bytes": 19069665280,
+    "resident_columns": 4,
+    "resident_lod_columns": {
+      "0": 4
+    },
+    "route": "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; durable draft only",
+    "scope": "Native editor: cubic LOD, map, draft tools, structures and world-copy export",
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 4,
+      "mesh_task_wall_ms_sum": 17.306083336734446,
+      "missing": 17,
+      "reads": 169,
+      "requested": 21,
+      "reuse": 1302,
+      "simplified_block_states": [],
+      "simplified_block_types": 0,
+      "store_bytes": 75937
+    },
+    "terrain_frames": 0,
+    "unpresented_callbacks": 45,
+    "viewport_pixels": [
+      2400,
+      1314
+    ]
   },
   "visual_check": {
     "render_pngs_inspected": true,
-    "structure_ui_png_inspected": true,
-    "presentation_gate_passed": false,
-    "limitation": "Both launches returned zero presented callbacks, also after one independent display wake attempt. Functional scenarios and offscreen captures completed, with no Metal error. On-display presentation and interactive/expanded-panel acceptance remain unverified. These runs are not performance evidence."
+    "presentation_gate_passed_for_small_smoke": false,
+    "full_interactive_gate_passed": false,
+    "limitation": "Current desktop presentation is blocked by the locked Mac, explicitly confirmed by CUA. User requested continued code work without unlock. CPU export renders were inspected; this does not verify the Metal viewport or interactive acceptance."
   },
-  "source_integrity": {
+  "limits": [
+    "Full remaining matrix is in PLAN PARITY; no claim of completed migration.",
+    "Historic block-state tables and common object conversion are implemented; arbitrary entity/object version schemas and targets other than Java3955 are not.",
+    "Structure SQLite Undo history is imported; multi-dimension/world-project history and old world-view settings remain in the read-only source with recovery notice.",
+    "Known object anchors and hanging orientations are supported; arbitrary entity-specific transformations and special poses/item display transforms remain limited.",
+    "Biome5x5/saved light/expanded font providers/young models are implemented; swamp noise, relighting and external vanilla font assets outside the JAR remain open.",
+    "History archive32MiB; detailed preview131072 cells/faces; editing up to4194304 cells per region.884736-cell command tested.",
+    "No full power-loss/disk-full/game reopen/macOS15/interactive/performance acceptance. No Developer ID signing identity is installed; package is locally ad-hoc signed."
+  ],
+  "temporary_artifacts": "/private/tmp/structura-native-final/",
+  "environment": {
+    "macOS": "27.0 (26A428)",
+    "Xcode": "27.0 (27A266a)",
+    "device": "Apple M4 Pro"
+  },
+  "export": {
+    "native_publish": "Packaged generate: required canonical outputs, unchanged original/SHA, 10 independently decoded WebP/PNG pairs, USDC/USDZ usdchecker passed.",
+    "usda_usdc_usdz_usdchecker": "All passed; USDC uses /usr/bin/usdcat; rejected ModelIO output is not shipped",
+    "webp": "10 views decoded with independent Pillow; exact RGBA equality to PNG (also ImageIO unit test)",
+    "originalSHA256": "cd63ec1b2fae81841e6d5081bfdded5e82e43d97b6a4885bf6cac6e27f2141ec",
+    "vox": "Approximate cube/palette export; independent application acceptance not completed",
+    "source": "Synthetic SNBT; original bytes unchanged"
+  },
+  "prior_source_integrity": {
     "files_before": 683,
     "files_after": 683,
     "unchanged": true,
     "changed_paths": [],
     "check": "relative path, size and nanosecond mtime; original was never opened for writing"
   },
-  "limits": [
-    "Fixed structure bounds, up to 64 columns; growth and save in place are not implemented.",
-    "Rotation handles supported state properties; block defaults and all block-entity orientation schemas are not complete. Unsupported transformations are rejected.",
-    "Conditions have ! then & then | precedence, no parentheses or arbitrary NBT paths.",
-    "Frame preview, not textured ghost or exact changed-cell overlay.",
-    "Ordinary entities, in-place Save/journal, remaining format matrix, export/geo/batch, expanded maps and legacy state migration remain in PLAN PARITY."
+  "source_integrity": {
+    "world_A_written": false,
+    "files_before": 683,
+    "files_after": 683,
+    "unchanged": true,
+    "check": "relative path, byte size and nanosecond mtime; runtime used independent fixtures and copies"
+  },
+  "world_A_stationary": {
+    "capture_or_gpu_error": null,
+    "capture_pending": false,
+    "complete_radius_ms": 19053.68391666525,
+    "detailed_radius_ready_ms": 1103.994833332763,
+    "document_revision": 0,
+    "duration_seconds": 40,
+    "encode_p50_ms": 2.7297916676616296,
+    "encode_p95_ms": 3.3080833327403525,
+    "far_radius": 1024,
+    "fatal_error": null,
+    "final_camera": [
+      -188.74618431892478,
+      150.60167390221991,
+      190.69962716905536
+    ],
+    "first_terrain_presented_ms": 703.562000000602,
+    "frame_interval_max_ms": 58.33308333421883,
+    "frame_interval_p50_ms": 8.33329166744079,
+    "frame_interval_p95_ms": 8.333375000802334,
+    "frame_interval_p99_ms": 16.666625000652857,
+    "gpu_device": "Apple M4 Pro",
+    "gpu_geometry_bytes": 314885216,
+    "gpu_in_flight": 0,
+    "gpu_model_bytes": 592992,
+    "gpu_object_atlas_bytes": 33816576,
+    "gpu_p50_ms": 10.569791667876416,
+    "gpu_p95_ms": 11.329000000841916,
+    "initial_camera": {
+      "pitch": 40,
+      "position": [
+        -188.74618431892478,
+        150.60167390221991,
+        190.69962716905536
+      ],
+      "yaw": 139.44766235351562
+    },
+    "input_samples": 0,
+    "input_to_present_p95_ms": null,
+    "max_rss_bytes": 1106542592,
+    "object_quads": 15112,
+    "pending_replacements": 0,
+    "physical_memory_bytes": 25769803776,
+    "presented_fps": 116.86772222270416,
+    "presented_frames": 4627,
+    "presented_span_seconds": 39.583213500000056,
+    "products": {
+      "decodes": 16211,
+      "meshBuilds": 13149,
+      "sourceBytes": 268225798,
+      "sourceReads": 16211,
+      "sourceReuse": 102299
+    },
+    "radius": 256,
+    "recommended_gpu_working_set_bytes": 19069665280,
+    "resident_columns": 13149,
+    "resident_lod_columns": {
+      "0": 933,
+      "1": 2540,
+      "2": 9676
+    },
+    "route": "stationary; spawn +48.0Y; pitch 40.0",
+    "scope": "Native editor: cubic LOD, map, draft tools, structures and world-copy export",
+    "streaming": {
+      "active": 0,
+      "errors": [],
+      "loaded": 13149,
+      "mesh_task_wall_ms_sum": 53610.14237512791,
+      "missing": 0,
+      "reads": 16211,
+      "requested": 13149,
+      "reuse": 102299,
+      "simplified_block_states": [
+        "Baby proportions: minecraft:axolotl",
+        "Baby proportions: minecraft:pig",
+        "Baby proportions: minecraft:rabbit",
+        "Baby proportions: minecraft:zombie",
+        "Equipment: minecraft:skeleton",
+        "Equipment: minecraft:zombie"
+      ],
+      "simplified_block_types": 6,
+      "store_bytes": 268225798
+    },
+    "terrain_frames": 4626,
+    "unpresented_callbacks": 69,
+    "viewport_pixels": [
+      2400,
+      1314
+    ],
+    "conditions": "APFS clone of original level.dat/region/entities; R256/R1024, stationary 40s, no derived cache, no GPU validation or concurrent build/export. OS file cache not flushed. This is one run, not complete performance acceptance.",
+    "pre_optimization_complete_radius_ms": 27641.53137500034,
+    "scope_note": "Previous package, no OS cache flush, not a current full performance gate."
+  },
+  "legacy_checkpoints": [
+    {
+      "draft": "96f01f4977ce44ee899295f075f9c038",
+      "cells": 210017,
+      "states_equal": true,
+      "block_nbt_equal": true,
+      "old_entities": 9,
+      "new_entities": 8,
+      "entities_equal_unordered": true,
+      "players_preserved_separately": 1
+    },
+    {
+      "draft": "6cc67dadee704b5a85c8568b5ba82846",
+      "cells": 70856,
+      "states_equal": true,
+      "block_nbt_equal": true,
+      "old_entities": 1,
+      "new_entities": 1,
+      "entities_equal_unordered": true,
+      "players_preserved_separately": 0
+    },
+    {
+      "draft": "f0820d00de2f465581776ef843ad8074",
+      "cells": 387551,
+      "states_equal": true,
+      "block_nbt_equal": true,
+      "old_entities": 20,
+      "new_entities": 19,
+      "entities_equal_unordered": true,
+      "players_preserved_separately": 1
+    },
+    {
+      "draft": "881971e6a1e0416e8d56c8d0523388de",
+      "cells": 76867,
+      "states_equal": true,
+      "block_nbt_equal": true,
+      "old_entities": 4,
+      "new_entities": 3,
+      "entities_equal_unordered": true,
+      "players_preserved_separately": 1
+    },
+    {
+      "draft": "5debf2a0776945e8b1a463bddf635301",
+      "cells": 76729,
+      "states_equal": true,
+      "block_nbt_equal": true,
+      "old_entities": 4,
+      "new_entities": 3,
+      "entities_equal_unordered": true,
+      "players_preserved_separately": 1
+    }
   ],
-  "temporary_artifacts": "/private/tmp/structura-editor-pass"
+  "prior_presentation": {
+    "world_report": "/private/tmp/structura-completion/world-final.json",
+    "structure_report": "/private/tmp/structura-completion/structure.json",
+    "scope": "Earlier package with successfully presented frames. Not a validation of the current build."
+  },
+  "presentation_control": {
+    "presented_frames": 0,
+    "unpresented_callbacks": 49,
+    "fatal_error": "No terrain frame was presented; keep the window visible and display awake",
+    "gpu_p95_ms": 2.3132499991334043
+  },
+  "bedrock_matrix": {
+    "entries": 14215,
+    "flagged_context_or_loss": 1504,
+    "reversible_java_states": 8303,
+    "roundtrip": "All 8303 passed in XCTest and packaged CLI; Python independently verified states and positions.",
+    "scope": "Bedrock1.21.0 state version18153475 to Java DataVersion3955; no full entity NBT/version matrix.",
+    "historical": {
+      "schemas": 18,
+      "independent_checked_states": 1620,
+      "result": "All matched after packaged Swift conversion and independent Python NBT decode",
+      "log": "/private/tmp/structura-native-final/versions.log"
+    }
+  },
+  "sqlite_recovery": {
+    "fixture": "Tests/Fixtures/LegacyProject.sqlite",
+    "validation": "Latest snapshot+overlay and revision1 tested; source bytes unchanged; packaged output independently matches all Python cells/states/typed inventory/entities after normalizing block-entity xyz.",
+    "history": "Full structure-project Undo/Redo cursor, resize, typed block NBT/entities persisted through Save and reopen; original fixture unchanged."
+  },
+  "completion_pass": {
+    "world_smoke": {
+      "capture_or_gpu_error": null,
+      "capture_pending": false,
+      "complete_radius_ms": 32.39512499567354,
+      "detailed_radius_ready_ms": 32.39512499567354,
+      "document_revision": 6,
+      "duration_seconds": 20,
+      "editing_checks": {
+        "cancel_keeps_document": true,
+        "copy_exact_blocks": true,
+        "fill_changes_exact_pages": true,
+        "move_overlap": true,
+        "redo_restores_fill": true,
+        "selection_preserved": true,
+        "undo_redo_move": true,
+        "undo_restores_pages": true
+      },
+      "encode_p50_ms": 0.6908333307364956,
+      "encode_p95_ms": 1.3443333300529048,
+      "far_radius": 32,
+      "fatal_error": "No terrain frame was presented; keep the window visible and display awake",
+      "final_camera": [
+        16,
+        23.62,
+        30
+      ],
+      "first_terrain_presented_ms": null,
+      "frame_interval_max_ms": null,
+      "frame_interval_p50_ms": null,
+      "frame_interval_p95_ms": null,
+      "frame_interval_p99_ms": null,
+      "gpu_device": "Apple M4 Pro",
+      "gpu_geometry_bytes": 152544,
+      "gpu_in_flight": 0,
+      "gpu_model_bytes": 592992,
+      "gpu_object_atlas_bytes": 33816576,
+      "gpu_p50_ms": 0.42895833757938817,
+      "gpu_p95_ms": 0.799624998762738,
+      "initial_camera": {
+        "pitch": 40,
+        "position": [
+          16,
+          23.62,
+          30
+        ],
+        "yaw": 180
+      },
+      "input_samples": 0,
+      "input_to_present_p95_ms": null,
+      "max_rss_bytes": 316604416,
+      "object_quads": 1084,
+      "pending_replacements": 0,
+      "physical_memory_bytes": 25769803776,
+      "presented_fps": null,
+      "presented_frames": 0,
+      "presented_span_seconds": 0,
+      "products": {
+        "decodes": 4,
+        "meshBuilds": 28,
+        "sourceBytes": 75937,
+        "sourceReads": 169,
+        "sourceReuse": 1302
+      },
+      "radius": 32,
+      "recommended_gpu_working_set_bytes": 19069665280,
+      "resident_columns": 4,
+      "resident_lod_columns": {
+        "0": 4
+      },
+      "route": "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; durable draft only",
+      "scope": "Native editor: cubic LOD, map, draft tools, structures and world-copy export",
+      "streaming": {
+        "active": 0,
+        "errors": [],
+        "loaded": 4,
+        "mesh_task_wall_ms_sum": 21.64574999915203,
+        "missing": 17,
+        "reads": 169,
+        "requested": 21,
+        "reuse": 1302,
+        "simplified_block_states": [],
+        "simplified_block_types": 0,
+        "store_bytes": 75937
+      },
+      "terrain_frames": 0,
+      "unpresented_callbacks": 65,
+      "viewport_pixels": [
+        2400,
+        1314
+      ]
+    },
+    "java_format_pairs": 16,
+    "cycles_per_pair": 3,
+    "large_command_blocks": 884736,
+    "young_layers": 48,
+    "young_hierarchies": 42,
+    "export": {
+      "directory": "/private/tmp/structura-native-final/models-export",
+      "original_sha_verified": true,
+      "webp_png_pairs_identical": 10,
+      "renders_inspected": true,
+      "manifest_approximations": [],
+      "usdc_usdz_usdchecker": "Both passed with no validation errors"
+    }
+  }
 }

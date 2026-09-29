@@ -4,6 +4,34 @@ struct EntityItems {
     let library: ObjectModels
     let materials: MaterialLibrary?
 
+    func stack(_ item: NBT) -> [ObjectQuad]? {
+        guard let id = item["id"]?.text,id != "minecraft:air" else { return [] }
+        let name = id.replacingOccurrences(of: "minecraft:",with: "")
+        guard let texture = ["item/"+name,"block/"+name,"block/"+name+"_side"].first(where: { library.atlas.tiles[$0] != nil }),let tile = library.atlas.tiles[texture] else { return nil }
+        let width = Int(tile.size.x),height = Int(tile.size.y)
+        guard width <= 128,height <= 128 else { return nil }
+        func opaque(_ x: Int,_ y: Int) -> Bool {
+            guard (0..<width).contains(x),(0..<height).contains(y) else { return false }
+            return library.atlas.pixels[(Int(tile.origin.x)+x+(Int(tile.origin.y)+y)*library.atlas.width)*4+3] >= 128
+        }
+        func quad(_ points: [SIMD3<Float>],_ uv: [SIMD2<Float>]) -> ObjectQuad {
+            ObjectQuad(points: points,uv: uv.map { library.atlas.uv($0,texture: texture,normalized: true) })
+        }
+        let front = [SIMD3<Float>(-0.5,0,0.03125),SIMD3(0.5,0,0.03125),SIMD3(0.5,1,0.03125),SIMD3(-0.5,1,0.03125)]
+        let uv: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
+        var result = [quad(front,uv),quad(front.reversed().map { SIMD3($0.x,$0.y,-$0.z) },Array(uv.reversed()))]
+        for y in 0..<height { for x in 0..<width where opaque(x,y) {
+            let left = Float(x)/Float(width)-0.5,right = Float(x+1)/Float(width)-0.5,top = 1-Float(y)/Float(height),bottom = 1-Float(y+1)/Float(height)
+            let edges = [(x-1,y,SIMD2(left,bottom),SIMD2(left,top)),(x+1,y,SIMD2(right,top),SIMD2(right,bottom)),(x,y-1,SIMD2(left,top),SIMD2(right,top)),(x,y+1,SIMD2(right,bottom),SIMD2(left,bottom))]
+            for (nx,ny,a,b) in edges where !opaque(nx,ny) {
+                let points = [SIMD3(a.x,a.y,-0.03125),SIMD3(b.x,b.y,-0.03125),SIMD3(b.x,b.y,0.03125),SIMD3(a.x,a.y,0.03125)]
+                let texel = SIMD2((Float(x)+0.5)/Float(width),(Float(y)+0.5)/Float(height))
+                result.append(quad(points,[texel,texel,texel,texel]))
+            }
+        } }
+        return result
+    }
+
     func quads(_ entity: WorldEntity) -> [ObjectQuad]? {
         let kind = entity.id.replacingOccurrences(of: "minecraft:",with: "")
         if kind == "falling_block" || kind == "tnt" {

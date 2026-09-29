@@ -10,8 +10,7 @@ struct SignText {
         let centerY: Float = hanging ? 5/16 : 0.5+8*(2/3)/16-(wall ? 5/16 : 0)
         let near: Float = hanging ? 7/16 : 0.5-(2/3)/16+(wall ? 7/16 : 0)
         let far: Float = hanging ? 9/16 : 0.5+(2/3)/16
-        let texture = "font/ascii"
-        guard library.atlas.tiles[texture] != nil else { return [] }
+        guard !library.glyphs.isEmpty else { return [] }
         var result: [ObjectQuad] = []
         for (side,front) in [("front_text",true),("back_text",false)] {
             var lines = data[side]?["messages"]?.items.compactMap(\.text) ?? []
@@ -23,34 +22,27 @@ struct SignText {
                 let text: String
                 if let value = raw.data(using: .utf8), let object = try? JSONSerialization.jsonObject(with: value,options: .fragmentsAllowed) { text = plain(object) }
                 else { text = raw }
-                let codes = text.unicodeScalars.prefix(128).map { scalar -> Int in
-                    if scalar.value < 32 || scalar.value > 126 { approximate.insert("Sign glyph: \(scalar)"); return 63 }
-                    return Int(scalar.value)
+                let glyphs = text.unicodeScalars.prefix(128).compactMap { scalar -> BitmapGlyph? in
+                    if let glyph = library.glyphs[scalar.value] { return glyph }
+                    approximate.insert("Sign glyph: \(scalar)")
+                    return library.glyphs[63]
                 }
-                let advances = codes.map { advance($0) }
-                let width = Float(max(0,advances.reduce(0,+)-1)), step = scale*min(1,maximumWidth/max(1,width))
+                let width = max(0,glyphs.reduce(Float(0)) { $0+$1.advance }-1),step = scale*min(1,maximumWidth/max(1,width))
                 var cursor = 0.5-direction*width*step/2
-                let top = centerY+(2-Float(row))*lineHeight*scale
-                for (code,advance) in zip(codes,advances) {
-                    let edge = cursor+direction*Float(advance-1)*step
-                    let points: [SIMD3<Float>] = [SIMD3(cursor,top,z),SIMD3(edge,top,z),SIMD3(edge,top-8*step,z),SIMD3(cursor,top-8*step,z)]
-                    let u = Float(code%16*8), v = Float(code/16*8), w = Float(advance-1)
-                    result.append(ObjectQuad(points: points,uv: [SIMD2(u,v),SIMD2(u+w,v),SIMD2(u+w,v+8),SIMD2(u,v+8)].map { library.atlas.uv($0,texture: texture) },tint: tint))
-                    cursor += direction*Float(advance)*step
+                let baseline = centerY+(2-Float(row))*lineHeight*scale
+                for glyph in glyphs {
+                    let top = baseline+(glyph.ascent-7)*step,left = cursor+direction*glyph.offset*step,edge = left+direction*glyph.width*step
+                    if glyph.width > 0 {
+                        let points: [SIMD3<Float>] = [SIMD3(left,top,z),SIMD3(edge,top,z),SIMD3(edge,top-glyph.height*step,z),SIMD3(left,top-glyph.height*step,z)]
+                        let origin = glyph.origin,extent = glyph.pixels
+                        let uv = [origin,origin+SIMD2(extent.x,0),origin+extent,origin+SIMD2(0,extent.y)]
+                        result.append(ObjectQuad(points: points,uv: uv.map { library.atlas.uv($0,texture: glyph.texture) },tint: tint))
+                    }
+                    cursor += direction*glyph.advance*step
                 }
             }
         }
         return result
-    }
-
-    private func advance(_ code: Int) -> Int {
-        if code == 32 { return 4 }
-        let atlas = library.atlas, tile = atlas.tiles["font/ascii"]!
-        let x = Int(tile.origin.x)+code%16*8, y = Int(tile.origin.y)+code/16*8
-        for column in (0..<8).reversed() {
-            if (0..<8).contains(where: { atlas.pixels[((y+$0)*atlas.width+x+column)*4+3] > 0 }) { return column+2 }
-        }
-        return 4
     }
 
     private func plain(_ object: Any) -> String {

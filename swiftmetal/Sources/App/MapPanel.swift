@@ -4,55 +4,79 @@ import CoreGraphics
 struct MapPanel: View {
     @ObservedObject var session: EditorSession
     var available: CGSize = CGSize(width: 680,height: 600)
-    private var side: CGFloat { session.largeMap ? max(128,min(480,available.width-32,available.height-112)) : min(208,max(112,available.height-96)) }
+    private var side: CGFloat { session.largeMap ? max(128,min(480,available.width-32,available.height-156)) : min(208,max(112,available.height-96)) }
+    private var mapSize: CGSize {
+        let ratio = session.mapFrame.map { Double($0.height)/Double($0.width) } ?? 1
+        return CGSize(width: ratio > 1 ? side/ratio : side,height: ratio > 1 ? side : side*ratio)
+    }
     var body: some View {
         VStack(spacing: 4) {
             HStack {
                 Button(session.largeMap ? "Close map" : "Map +") { session.largeMap.toggle(); session.updateMap(force: true) }
                 if session.largeMap {
                     Button("−") { session.mapRadius = min(16,session.mapRadius*2); session.updateMap(force: true) }
-                    Button("+") { session.mapRadius = max(2,session.mapRadius/2); session.updateMap(force: true) }
+                    Button("+") { session.mapRadius = max(1,session.mapRadius/2); session.updateMap(force: true) }
+                    Button("Follow me") { session.centerMap() }.disabled(session.mapPinnedCenter == nil)
                 }
                 Spacer()
-                Text(session.mapSlice == nil || !session.largeMap ? "TOP" : "Y \(session.mapSlice!)")
             }
             if session.largeMap {
                 HStack {
-                    Toggle("Slice",isOn: Binding(get: { session.mapSlice != nil },set: { session.mapSlice = $0 ? Int(session.camera.position.y) : nil; session.updateMap(force: true) }))
-                    if session.mapSlice != nil {
-                        Slider(value: Binding(get: { Double(session.mapSlice ?? 64) },set: { session.mapSlice = Int($0) }),in: -64...319,step: 1) { editing in
-                            if !editing { session.updateMap(force: true) }
-                        }
+                    Picker("View",selection: $session.mapProjection) {
+                        ForEach(MapProjection.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                    }.onChange(of: session.mapProjection) { _,_ in session.mapSlice = nil; session.updateMap(force: true) }
+                    Picker("Mode",selection: $session.mapMode) {
+                        ForEach(MapMode.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                    }.onChange(of: session.mapMode) { _,_ in session.updateMap(force: true) }
+                }
+                if session.mapMode != .surface {
+                    HStack {
+                        Text(["X","Y","Z"][session.mapProjection.depthAxis])
+                        TextField("Plane",value: Binding(get: {
+                            session.mapSlice ?? Int((session.mapPinnedCenter ?? session.camera.position)[session.mapProjection.depthAxis])
+                        },set: { session.mapSlice = max(-30_000_000,min(30_000_000,$0)) }),format: .number)
+                            .textFieldStyle(.roundedBorder).onSubmit { session.updateMap(force: true) }
+                        Button("Show") { session.updateMap(force: true) }
+                        Toggle("Clip 3D",isOn: $session.clipScene).disabled(session.mapSlice == nil)
                     }
                 }
             }
-            GeometryReader { geometry in
-                ZStack {
-                    if let image = session.mapImage {
-                        Image(decorative: image,scale: 1).resizable().interpolation(.none)
-                    } else { Color.gray.opacity(0.3) }
-                    if let frame = session.mapFrame {
-                        let x = (session.camera.position.x-Double(frame.origin.x*16))/Double(frame.width)*geometry.size.width
-                        let z = (session.camera.position.z-Double(frame.origin.z*16))/Double(frame.width)*geometry.size.height
-                        Text("▲").foregroundStyle(.red).rotationEffect(.degrees(session.camera.yaw+180)).position(x: x,y: z)
-                        if let marker = session.mapMarker {
-                            Text("+").foregroundStyle(.yellow).position(
-                                x: Double(marker.x-frame.origin.x*16)/Double(frame.width)*geometry.size.width,
-                                y: Double(marker.z-frame.origin.z*16)/Double(frame.width)*geometry.size.height)
+            ZStack {
+                if let image = session.mapImage { Image(decorative: image,scale: 1).resizable().interpolation(.none) }
+                else { Color.gray.opacity(0.3) }
+                if let frame = session.mapFrame {
+                    if session.largeMap {
+                        ForEach(Array(frame.entities.enumerated()),id: \.offset) { _,entity in
+                            let p = frame.coordinates(entity.position)
+                            Button { session.mapMarker = entity.position } label: { Text("●").foregroundStyle(.orange) }
+                                .buttonStyle(.plain).help(entity.name).position(x: p.x*mapSize.width,y: p.y*mapSize.height)
                         }
                     }
-                }.clipped().contentShape(Rectangle()).gesture(
-                    SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture(count: 1)).onEnded { event in
-                        switch event {
-                        case .first(let value): session.mapClick(value.location,size: geometry.size,teleport: true)
-                        case .second(let value): session.mapClick(value.location,size: geometry.size,teleport: false)
-                        }
-                    })
-            }.frame(width: side,height: side)
+                    let camera = session.camera.position
+                    let p = frame.coordinates(BlockPosition(x: Int(floor(camera.x)),y: Int(floor(camera.y)),z: Int(floor(camera.z))))
+                    Text("▲").foregroundStyle(.red).rotationEffect(.degrees(session.mapProjection == .top || !session.largeMap ? session.camera.yaw+180 : 0))
+                        .position(x: p.x*mapSize.width,y: p.y*mapSize.height)
+                    if let marker = session.mapMarker {
+                        let p = frame.coordinates(marker)
+                        Text("+").foregroundStyle(.yellow).position(x: p.x*mapSize.width,y: p.y*mapSize.height)
+                    }
+                }
+            }.frame(width: mapSize.width,height: mapSize.height).clipped().contentShape(Rectangle())
+                .gesture(SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture(count: 1)).onEnded { event in
+                    switch event {
+                    case .first(let value): session.mapClick(value.location,size: mapSize,teleport: true)
+                    case .second(let value): session.mapClick(value.location,size: mapSize,teleport: false)
+                    }
+                })
+                .simultaneousGesture(DragGesture(minimumDistance: 8).onEnded { session.panMap($0.translation,size: mapSize) })
+                .simultaneousGesture(MagnifyGesture().onEnded { value in
+                    guard session.largeMap else { return }
+                    session.mapRadius = min(16,max(1,Int((Double(session.mapRadius)/Double(value.magnification)).rounded())))
+                    session.updateMap(force: true)
+                })
             if session.mapFrame?.loaded != session.mapFrame?.total { ProgressView().controlSize(.mini) }
-            Text("Click: mark · Double-click: go").font(.system(size: 10))
-        }.font(.custom("Monocraft",size: 12)).padding(8)
-            .frame(width: side+16)
+            Text(session.largeMap ? "Drag: pan · Pinch: zoom · Double-click: go" : "Click: mark · Double-click: go").font(.system(size: 10))
+        }.font(.custom("Monocraft",size: 12)).padding(8).frame(width: side+16)
             .background(Color(red: 0.94,green: 0.93,blue: 0.84))
     }
 }

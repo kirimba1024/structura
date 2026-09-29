@@ -4,9 +4,10 @@ import zlib
 struct BinaryInput {
     let bytes: [UInt8]
     var offset = 0
+    let littleEndian: Bool
     var remaining: Int { bytes.count - offset }
 
-    init(_ data: Data) { bytes = Array(data) }
+    init(_ data: Data,littleEndian: Bool = false) { bytes = Array(data); self.littleEndian = littleEndian }
 
     mutating func take(_ count: Int) throws -> ArraySlice<UInt8> {
         guard count >= 0, count <= remaining else { throw WorldError.invalid("Truncated binary data at byte \(offset)") }
@@ -15,9 +16,9 @@ struct BinaryInput {
     }
 
     mutating func u8() throws -> UInt8 { try take(1).first! }
-    mutating func u16() throws -> UInt16 { try take(2).reduce(0) { ($0 << 8) | UInt16($1) } }
-    mutating func u32() throws -> UInt32 { try take(4).reduce(0) { ($0 << 8) | UInt32($1) } }
-    mutating func u64() throws -> UInt64 { try take(8).reduce(0) { ($0 << 8) | UInt64($1) } }
+    mutating func u16() throws -> UInt16 { let n = try take(2).reduce(UInt16(0)) { ($0 << 8) | UInt16($1) }; return littleEndian ? n.byteSwapped : n }
+    mutating func u32() throws -> UInt32 { let n = try take(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }; return littleEndian ? n.byteSwapped : n }
+    mutating func u64() throws -> UInt64 { let n = try take(8).reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }; return littleEndian ? n.byteSwapped : n }
     mutating func count(stride: Int = 1) throws -> Int {
         let n = Int(Int32(bitPattern: try u32()))
         guard n >= 0, n <= 8_388_608, n <= remaining / stride else { throw WorldError.invalid("Invalid binary array length") }
@@ -26,6 +27,10 @@ struct BinaryInput {
 
     mutating func string() throws -> String {
         let raw = Array(try take(Int(u16())))
+        if littleEndian {
+            guard let text = String(bytes: raw,encoding: .utf8) else { throw WorldError.invalid("Invalid Bedrock UTF-8") }
+            return text
+        }
         var units: [UInt16] = []
         var i = 0
         while i < raw.count {

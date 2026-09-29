@@ -24,7 +24,7 @@ struct ObjectAtlas: Sendable {
         let names = archive.entries.keys.filter { name in
             guard name.hasPrefix(prefix), name.hasSuffix(".png") else { return false }
             let key = name.dropFirst(prefix.count)
-            return ["entity/","painting/","item/","block/","font/ascii"].contains { key.hasPrefix($0) }
+            return ["entity/","painting/","item/","block/","font/","models/armor/"].contains { key.hasPrefix($0) }
         }
         var images: [Image] = []
         for name in names {
@@ -37,6 +37,7 @@ struct ObjectAtlas: Sendable {
             let frame = animated && image.height > image.width ? image.cropping(to: CGRect(x: 0,y: 0,width: image.width,height: image.width))! : image
             images.append(Image(name: key,image: frame))
         }
+        images += try PaletteTextures.images(archive).map { Image(name: $0.0,image: $0.1) }
         images.sort { $0.image.height == $1.image.height ? $0.name < $1.name : $0.image.height > $1.image.height }
         let width = 2048
         var x = 1, y = 1, row = 0, tiles: [String:AtlasTile] = [:]

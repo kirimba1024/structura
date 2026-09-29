@@ -64,9 +64,18 @@ for (i, s) in enumerate(objects):
     if name.endswith('pot'):
         block_entities.append({'id': (8, name), 'x': (3, x), 'y': (3, 1), 'z': (3, z), 'sherds': (9, (8, ['minecraft:angler_pottery_sherd', 'minecraft:brick', 'minecraft:brick', 'minecraft:skull_pottery_sherd']))})
     if name.endswith('sign'):
-        block_entities.append({'id': (8, 'minecraft:sign'), 'x': (3, x), 'y': (3, 1), 'z': (3, z), 'front_text': (10, {'messages': (9, (8, ['"Structura"', '"Native"', '"Metal"', '"123456"']))})})
+        block_entities.append({'id': (8, 'minecraft:sign'), 'x': (3, x), 'y': (3, 1), 'z': (3, z), 'front_text': (10, {'messages': (9, (8, ['"Structura"', '"Мир А"', '"Metal"', '"123456"']))})})
     if name.endswith('banner'):
         block_entities.append({'id': (8, 'minecraft:banner'), 'x': (3, x), 'y': (3, 1), 'z': (3, z), 'patterns': (9, (10, [{'pattern': (8, 'minecraft:stripe_center'), 'color': (8, 'red')}]))})
+
+for x in range(2, 10):
+    blocks[x, 1, 30] = state('water', level=x - 2)
+blocks[12, 1, 30] = state('oak_slab', type='bottom', waterlogged='true')
+blocks[13, 1, 30] = state('oak_slab', type='top', waterlogged='true')
+for x in range(20, 24):
+    for y in range(1, 4):
+        blocks[x, y, 30] = state('stone')
+        blocks[20, y, 27 + x - 20] = state('stone')
 
 def region_file(folder, chunks):
     (root / folder).mkdir(exist_ok=True)
@@ -100,11 +109,12 @@ for cz in range(2):
         per = 64 // bits
         longs = [sum((indices[i + j] << j * bits for j in range(min(per, len(indices) - i)))) for i in range(0, len(indices), per)]
         bes = [b for b in block_entities if b['x'][1] // 16 == cx and b['z'][1] // 16 == cz]
-        chunks[cx, cz] = {'DataVersion': (3, 3955), 'xPos': (3, cx), 'zPos': (3, cz), 'sections': (9, (10, [{'Y': (1, 0), 'block_states': (10, {'palette': (9, (10, palette)), 'data': (12, longs)})}])), 'block_entities': (9, (10, bes))}
+        biome = 'minecraft:plains' if cx == 0 else 'minecraft:swamp'
+        chunks[cx, cz] = {'DataVersion': (3, 3955), 'xPos': (3, cx), 'zPos': (3, cz), 'sections': (9, (10, [{'Y': (1, 0), 'block_states': (10, {'palette': (9, (10, palette)), 'data': (12, longs)}), 'biomes': (10, {'palette': (9, (8, [biome]))})}])), 'block_entities': (9, (10, bes))}
         es = [e for e in entities if int(e['Pos'][1][1][0]) // 16 == cx and int(e['Pos'][1][1][2]) // 16 == cz]
         echunks[cx, cz] = {'DataVersion': (3, 3955), 'Position': (11, [cx, cz]), 'Entities': (9, (10, es))}
 region_file('region', chunks)
 region_file('entities', echunks)
-level = {'Data': (10, {'DataVersion': (3, 3955), 'LevelName': (8, 'Object gallery'), 'Player': (10, {'Dimension': (8, 'minecraft:overworld'), 'Pos': (9, (6, [16.0, -32.0, 39.0])), 'Rotation': (9, (5, [180.0, 40.0]))})})}
+level = {'Data': (10, {'DataVersion': (3, 3955), 'LevelName': (8, 'Object gallery'), 'Player': (10, {'Dimension': (8, 'minecraft:overworld'), 'Pos': (9, (6, [16.0, 22.0, 30.0])), 'Rotation': (9, (5, [180.0, 40.0]))})})}
 (root / 'level.dat').write_bytes(gzip.compress(tag(10, '', level)))
 print(root)

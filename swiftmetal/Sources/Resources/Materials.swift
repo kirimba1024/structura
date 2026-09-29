@@ -21,25 +21,31 @@ struct MaterialLibrary: Sendable {
     private static let plants: Set<String> = ["short_grass","tall_grass","fern","large_fern","seagrass","tall_seagrass","dead_bush","dandelion","poppy","blue_orchid","allium","azure_bluet","red_tulip","orange_tulip","white_tulip","pink_tulip","oxeye_daisy","cornflower","lily_of_the_valley","brown_mushroom","red_mushroom","sugar_cane","vine"]
     static let grassTint = linearTint(0xff43956a)
     let textures: [TexturePixels]
+    let biomes: BiomeColors?
+    let animations: [TextureAnimation]
     let layers: [String: UInt16]
     let fingerprint: Data
     let models: BlockModels?
     let objects: ObjectModels?
 
-    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil) {
+    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,animations: [TextureAnimation] = [],biomes: BiomeColors? = nil) {
+        self.biomes = biomes
+        self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
         var hash = SHA256()
         for tile in textures {
             hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
         }
         for name in layers.keys.sorted() { hash.update(data: Data("\(name):\(layers[name]!)\0".utf8)) }
+        for animation in animations { hash.update(data: Data("\(animation.base):\(animation.frames):\(animation.durations):\(animation.interpolate)".utf8)) }
         if let models { hash.update(data: models.fingerprint) }
         if let objects { hash.update(data: objects.fingerprint) }
+        if let biomes { for key in biomes.entries.keys.sorted() { hash.update(data: Data("\(key):\(biomes.entries[key]!)".utf8)) } }
         fingerprint = Data(hash.finalize())
     }
 
-    static func load(from jar: URL) throws -> Self {
-        let archive = try ZipArchive(url: jar)
+    static func load(from jar: URL,packs: [URL] = []) throws -> Self {
+        let archive = try ZipArchive(url: jar,packs: packs)
         let prefix = "assets/minecraft/textures/block/"
         let names = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".png") }.sorted()
         var missing = [UInt8](repeating: 255, count: 16*16*4)
@@ -50,31 +56,27 @@ struct MaterialLibrary: Sendable {
         } }
         var textures = [TexturePixels(name: "missing", rgba: missing)], layers: [String: UInt16] = [:]
         guard names.count < 2048 else { throw WorldError.invalid("Resource pack exceeds the initial texture-array capacity") }
+        var animations: [TextureAnimation] = []
         for name in names {
-            guard let png = try archive.read(name), let source = CGImageSourceCreateWithData(png as CFData, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-                throw WorldError.invalid("Invalid block texture: \(name)")
-            }
-            guard image.width > 0, image.height >= image.width, image.width <= 4096 else { throw WorldError.invalid("Invalid texture dimensions") }
-            let tile = image.cropping(to: CGRect(x: 0, y: 0, width: image.width, height: image.width))!
-            var rgba = [UInt8](repeating: 0, count: 1024)
-            let ok = rgba.withUnsafeMutableBytes { bytes -> Bool in
-                guard let context = CGContext(data: bytes.baseAddress, width: 16, height: 16, bitsPerComponent: 8, bytesPerRow: 64, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-                context.interpolationQuality = .none
-                context.draw(tile, in: CGRect(x: 0, y: 0, width: 16, height: 16))
-                return true
-            }
-            guard ok else { throw WorldError.invalid("Unable to decode texture pixels") }
-            for i in stride(from: 0, to: rgba.count, by: 4) where rgba[i+3] > 0 && rgba[i+3] < 255 {
-                for c in 0..<3 { rgba[i+c] = UInt8(min(255, Int(rgba[i+c])*255/Int(rgba[i+3]))) }
-            }
+            guard let png = try archive.read(name) else { throw WorldError.invalid("Block texture is missing") }
             let key = String(name.dropFirst(prefix.count).dropLast(4))
+            let decoded = try BlockTextureLoader.load(png,metadata: archive.read(name+".mcmeta"),name: key,base: textures.count)
             layers[key] = UInt16(textures.count)
-            textures.append(TexturePixels(name: key, rgba: rgba))
+            textures += decoded.textures
+            if let animation = decoded.animation { animations.append(animation) }
+            guard textures.count <= 2048 else { throw WorldError.invalid("Animated textures exceed the Metal texture-array capacity") }
         }
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
         let loader = BlockModelLoader(layers: layers,opaque: opaque) { try archive.read($0) }
         let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") })
-        return try Self(textures: textures,layers: layers,models: models,objects: ObjectModels.load(archive))
+        return try Self(textures: textures,layers: layers,models: models,objects: ObjectModels.load(archive),animations: animations,biomes: BiomeColors.load(archive))
+    }
+
+    func paletteColors(_ palette: [BlockState]) -> [String: SIMD3<Double>] {
+        Dictionary(uniqueKeysWithValues: palette.map { state in
+            let c = MapRaster.color(state,materials: self)
+            return (state.identifier,SIMD3(Double(c.x)/255,Double(c.y)/255,Double(c.z)/255))
+        })
     }
 
     func material(_ state: BlockState) -> BlockMaterial {

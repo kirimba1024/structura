@@ -5,6 +5,7 @@ struct EntityAppearance {
     let texture: String
     let scale: Float
     let baby: Bool
+    let exactBaby: Bool
 
     init?(_ entity: WorldEntity,models: ObjectModels) {
         let kind = entity.id.replacingOccurrences(of: "minecraft:",with: ""), data = entity.data
@@ -47,8 +48,10 @@ struct EntityAppearance {
         case "phantom": scale = 1+Float(max(0,number("Size")))*0.15
         default: break
         }
-        baby = (data["IsBaby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? 0) < 0
-        self.scale = baby ? scale*0.5 : scale
+        baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
+        exactBaby = baby && models.models[layer+"_BABY"] != nil
+        let smallStand = kind == "armor_stand" && (data["Small"]?.integer ?? data["small"]?.integer ?? 0) != 0
+        self.scale = (baby && !exactBaby) || smallStand ? scale*0.5 : scale
         guard models.models[layer] != nil else { return nil }
         if models.atlas.tiles[texture] == nil {
             guard let fallback = models.creatures[kind]?.texture, models.atlas.tiles[fallback] != nil else { return nil }

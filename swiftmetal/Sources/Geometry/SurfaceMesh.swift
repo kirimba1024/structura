@@ -1,0 +1,80 @@
+import Foundation
+import simd
+
+struct SurfaceFace: Sendable {
+    let points: [SIMD3<Float>]
+    let uv: [SIMD2<Float>]
+    let texture: Int
+    let color: SIMD4<Float>
+    var ambient: [Float]? = nil
+    func color(at corner: Int) -> SIMD4<Float> {
+        let factor = ambient?[corner] ?? 1
+        return SIMD4(color.x*factor,color.y*factor,color.z*factor,color.w)
+    }
+}
+
+struct SurfaceMesh: Sendable {
+    let faces: [SurfaceFace]
+    let limitations: [String]
+
+    static func build(_ value: BlockClipboard,materials: MaterialLibrary,biome: String? = nil) throws -> Self {
+        let origin = BlockPosition(x: 0,y: value.size.y > 2048 ? -2048 : value.size.y > 320 ? -64 : 0,z: 0)
+        var columns = try value.columns(at: origin)
+        if let biome {
+            for address in columns.keys {
+                let pages = Dictionary(uniqueKeysWithValues: columns[address]!.sections.keys.map { ($0,BiomePage(palette: [biome],indices: [UInt16](repeating: 0,count: 64))) })
+                columns[address]?.biomes = pages
+            }
+        }
+        var faces: [SurfaceFace] = [],limitations = Set<String>()
+        for address in columns.keys.sorted() {
+            let column = columns[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a,$0) } })
+            var packet = TerrainMesher.build(column,neighbors: neighbors,materials: materials)
+            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column) }
+            limitations.formUnion(packet.approximateStates)
+            let offset = SIMD3<Float>(Float(address.x*16),-Float(origin.y),Float(address.z*16))
+            for quad in packet.opaque+packet.translucent { faces.append(try unpack(quad,offset: offset,models: materials.models?.quads ?? [])) }
+            for object in packet.objects {
+                let g = object.geometry
+                let points = object.points.map { SIMD3($0.x,$0.y,$0.z)+offset }
+                faces.append(SurfaceFace(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1)))
+            }
+            guard faces.count <= 2_000_000 else { throw WorldError.invalid("Export exceeds two million faces; select a smaller region") }
+        }
+        return Self(faces: faces,limitations: limitations.sorted())
+    }
+
+    static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,models: [ModelQuad]) throws -> SurfaceFace {
+        let side = Int(quad.surface >> 16 & 7)
+        var points: [SIMD3<Float>]
+        if side < 6 { points = ModelGeometry.points(side,lo: .zero,hi: SIMD3(repeating: 1)) }
+        else if side == 6 { points = [SIMD3(0,0,0),SIMD3(1,0,1),SIMD3(1,1,1),SIMD3(0,1,0)] }
+        else { points = [SIMD3(1,0,0),SIMD3(0,0,1),SIMD3(0,1,1),SIMD3(1,1,0)] }
+        var uv: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
+        var shade: Float = side == 3 ? 1 : side == 2 ? 0.55 : side < 2 ? 0.75 : side < 6 ? 0.86 : 1
+        if quad.shape & 0xc0000000 == FluidSurface.flag {
+            points = points.map { SIMD3($0.x,$0.y*FluidSurface.height(quad.shape,x: $0.x,z: $0.z),$0.z) }
+            if side < 2 || side > 3 { uv = zip(uv,points).map { SIMD2($0.x,1-$1.y) } }
+        } else if quad.shape & 0x80000000 != 0 {
+            let u = Float((quad.shape & 15)+1),v = Float((quad.shape >> 4 & 15)+1)
+            let scale = side < 2 ? SIMD3(1,v,u) : side < 4 ? SIMD3(u,1,v) : SIMD3(u,v,1)
+            points = points.map { $0*scale }; uv = uv.map { $0*SIMD2(u,v) }
+            if quad.shape & 256 != 0 { points = points.map { SIMD3($0.x,$0.y*0.875,$0.z) } }
+            if quad.shape & 65536 != 0 { points = points.map { SIMD3($0.x,$0.y*Float(quad.shape >> 9 & 127)/127,$0.z) } }
+        } else if quad.shape >= 2 {
+            let index = Int(quad.shape-2)
+            guard models.indices.contains(index) else { throw WorldError.invalid("Export model index is invalid") }
+            let g = models[index]
+            points = [g.p0,g.p1,g.p2,g.p3].map { SIMD3($0.x,$0.y,$0.z) }
+            uv = [g.uv0,g.uv1,g.uv2,g.uv3]; shade = g.p0.w
+        } else if quad.shape == 1 { points = points.map { SIMD3($0.x,$0.y*0.875,$0.z) } }
+        if quad.surface & (1 << 22) != 0 { points.reverse(); uv.reverse() }
+        let block = SIMD3(Float(quad.position & 255),Float(Int(quad.position >> 8 & 65535)-2048),Float(quad.position >> 24))
+        return SurfaceFace(points: points.map { $0+block+offset },uv: uv,texture: Int(quad.surface & 65535),
+            color: color(quad.tint,shade: shade,alpha: quad.surface >> 19 & 3 == 2 ? 0.62 : 1),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
+    }
+
+    private static func color(_ tint: UInt32,shade: Float,alpha: Float) -> SIMD4<Float> {
+        SIMD4(Float(tint & 255)/255*shade,Float(tint >> 8 & 255)/255*shade,Float(tint >> 16 & 255)/255*shade,alpha)
+    }
+}

@@ -1,6 +1,6 @@
 import Foundation
 
-struct WorldEntity: Sendable {
+struct WorldEntity: Codable, Equatable, Sendable {
     let id: String
     let position: SIMD3<Double>
     let yaw: Float

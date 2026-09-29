@@ -120,7 +120,10 @@ final class WorldTests: XCTestCase {
         let packet = TerrainMesher.build(left,neighbors: [right.address:right],materials: materials)
         XCTAssertEqual(packet.translucent.count,5)
         XCTAssertFalse(packet.translucent.contains { ($0.surface>>16)&7 == 1 })
-        XCTAssertTrue(packet.translucent.allSatisfy { $0.shape == 1 })
+        XCTAssertTrue(packet.translucent.allSatisfy { quad in (0..<4).allSatisfy { corner in
+            let height = FluidSurface.height(quad.shape,x: Float(corner & 1),z: Float(corner >> 1))
+            return height > 0 && height < 1
+        } })
     }
 
     @MainActor func testLosingWindowFocusReleasesFlightInput() throws {

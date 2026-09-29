@@ -1,0 +1,27 @@
+import Foundation
+
+enum BatchPublication {
+    static func generateTree(_ source: URL,to destination: URL,assets: URL,packs: [URL] = [],strict: Bool) throws {
+        let manager = FileManager.default,root = source.standardizedFileURL.resolvingSymlinksInPath(),target = destination.standardizedFileURL.resolvingSymlinksInPath()
+        guard !manager.fileExists(atPath: target.path),!target.path.hasPrefix(root.path+"/"),
+              let files = manager.enumerator(at: root,includingPropertiesForKeys: [.isSymbolicLinkKey,.isRegularFileKey],options: .skipsHiddenFiles) else { throw WorldError.invalid("Choose a source folder and a new output folder outside it") }
+        var inputs: [URL] = []
+        for case let file as URL in files {
+            let values = try file.resourceValues(forKeys: [.isSymbolicLinkKey,.isRegularFileKey])
+            guard values.isSymbolicLink != true else { throw WorldError.invalid("Batch trees cannot contain symbolic links") }
+            if values.isRegularFile == true,StructureFormat.extensions.contains(file.pathExtension.lowercased()) { inputs.append(file) }
+            guard inputs.count <= 10000 else { throw WorldError.invalid("Batch tree exceeds 10,000 structures") }
+        }
+        guard !inputs.isEmpty else { throw WorldError.invalid("The source folder has no structures") }
+        let materials = try MaterialLibrary.load(from: assets,packs: packs),stage = target.deletingLastPathComponent().appendingPathComponent(".structura-tree-"+UUID().uuidString)
+        try manager.createDirectory(at: stage,withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: stage) }
+        for input in inputs.sorted(by: { $0.path < $1.path }) {
+            try Task.checkCancellation()
+            let relative = String(input.path.dropFirst(root.path.count+1)),output = stage.appendingPathComponent(relative+".assets")
+            try manager.createDirectory(at: output.deletingLastPathComponent(),withIntermediateDirectories: true)
+            try NativeExport.package(StructureFormat.read(input),materials: materials,to: output,original: input,strict: strict)
+        }
+        try manager.moveItem(at: stage,to: target); try DurableFile.synchronize(target.deletingLastPathComponent(),directory: true)
+    }
+}
