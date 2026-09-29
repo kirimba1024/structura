@@ -102,8 +102,14 @@ struct WorkspaceView: View {
                 ForEach(session.resourcePacks,id: \.path) { pack in Text(pack.lastPathComponent) }
                 Button("Use vanilla resources") { session.clearResourcePacks() }.disabled(session.resourcePacks.isEmpty)
             }.fixedSize()
-            if !session.legacyDrafts.isEmpty {
+            if !session.legacyDrafts.isEmpty || !session.preservedDrafts.isEmpty {
                 Menu("Recover") {
+                    if let editing = session.editing {
+                        ForEach(session.preservedDrafts) { item in
+                            Button("Reapply \(item.actions) edits kept \(item.date.formatted(date: .abbreviated,time: .shortened))") { editing.recoverPreserved(item) }
+                        }
+                    }
+                    if !session.legacyDrafts.isEmpty && !session.preservedDrafts.isEmpty { Divider() }
                     ForEach(session.legacyDrafts) { item in Button(item.name) { session.recoverDraft(item) } }
                 }.fixedSize()
             }

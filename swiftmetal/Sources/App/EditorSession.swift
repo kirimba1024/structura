@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
     @Published var status = "Open a Minecraft world or structure to begin"
     @Published private(set) var worldShortcuts: [WorldShortcut] = []
     @Published private(set) var legacyDrafts: [LegacyDraftItem] = []
+    @Published private(set) var preservedDrafts: [PreservedDraft] = []
     @Published var details = ""
     @Published var resourcePacks: [URL] = []
     @Published private(set) var chosenClient: URL?
@@ -199,7 +200,10 @@ import UniformTypeIdentifiers
                 self.worldMap = worldMap
                 let editing = EditingSession(document: document,structure: structure,allowedStates: materials.models?.propertyValues ?? [:],showPreview: { await renderer.setPreview($0,revision: $1) }) { [weak self] change in
                     await coordinator.invalidate(change)
-                    await MainActor.run { self?.updateMap(force: true) }
+                    await MainActor.run {
+                        self?.updateMap(force: true)
+                        if self?.preservedDrafts.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) == true { self?.refreshPreserved() }
+                    }
                 }
                 self.editing = editing
                 if let structure { mapPinnedCenter = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2 }
@@ -209,6 +213,7 @@ import UniformTypeIdentifiers
                     editing.setCorner(selection.lower,second: false); editing.setCorner(selection.upper,second: true)
                 }
                 await editing.refreshStatus()
+                refreshPreserved()
                 let notices = [recovery,await document.restoreNotice].compactMap { $0 }
                 if !notices.isEmpty { editing.reportFile(notices.joined(separator: "\n")); details = notices.joined(separator: " ") }
                 if structure == nil && !options.smoke {
@@ -482,6 +487,12 @@ import UniformTypeIdentifiers
         let structure = editing?.structure
         let view = DocumentDraft.view(region: structure?.region,paletteIndex: structure?.paletteIndex ?? 0)
         return (document,structure == nil,DocumentDraft(world: document,directory: options.draftDirectory,view: view))
+    }
+
+    func refreshPreserved() {
+        guard let draft = backupTarget?.draft else { preservedDrafts = []; return }
+        let setup = setup
+        Task { preservedDrafts = (try? await setup.run { PreservedDrafts.list(for: draft) }) ?? [] }
     }
 
     func listBackups() async -> [WorldBackup] {

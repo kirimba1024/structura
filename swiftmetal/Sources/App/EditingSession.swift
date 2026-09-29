@@ -20,8 +20,11 @@ struct FillPreview: Sendable {
     var replaceEntities = false
     var createColumns = false
     var growStructure = false
+    var recovered: [RegionEdit]? = nil
+    var recoveredFile: URL? = nil
     var edits: [RegionEdit] {
         if createColumns || growStructure { return [] }
+        if let recovered { return recovered }
         var result: [RegionEdit] = []
         if let moveSource { result.append(RegionEdit(selection: moveSource,state: BlockFill.air,cells: sourceCells,removeEntities: true)) }
         for i in 0..<repeatCount {
@@ -226,6 +229,14 @@ struct FillPreview: Sendable {
         freezePlacement()
         if preview.growStructure { perform { document,id in try await document.growStructure(to: preview.selection,id: id) }; return }
         if preview.createColumns { perform { document,id in try await document.createColumns(preview.selection,id: id) }; return }
+        if let file = preview.recoveredFile {
+            perform { document,id in
+                let change = try await document.edit(preview.edits,label: preview.label,id: id)
+                try? PreservedDrafts.markRecovered(file)
+                return change
+            }
+            return
+        }
         let retained = keepPlacing && preview.clipboard != nil && preview.moveSource == nil ? preview : nil
         perform(retaining: retained) { document,id in try await document.edit(preview.edits,label: preview.label,id: id) }
     }
@@ -456,6 +467,19 @@ struct FillPreview: Sendable {
         panel.begin { [weak self] response in
             guard response == .OK,let file = panel.url,let self else { return }
             self.fileAction("Writing structure…") { try await write(file) }
+        }
+    }
+
+    func recoverPreserved(_ item: PreservedDraft) {
+        guard !busy else { return }
+        fileAction("Reading preserved edits…") {
+            let archive = try await self.files.run { try PreservedDrafts.load(item.file) }
+            let edits = try await self.document.recoveryEdits(from: archive)
+            let low = edits.map(\.selection.lower),high = edits.map(\.selection.upper)
+            let box = BlockSelection(BlockPosition(x: low.map(\.x).min()!,y: low.map(\.y).min()!,z: low.map(\.z).min()!),
+                                     BlockPosition(x: high.map(\.x).max()!,y: high.map(\.y).max()!,z: high.map(\.z).max()!))
+            self.acceptProposal(FillPreview(selection: box,state: BlockFill.air,recovered: edits,recoveredFile: item.file,actionLabel: "Recover preserved edits"))
+            self.reportFile("Edited sections from \(item.date.formatted(date: .abbreviated,time: .shortened)) replace the current ones in \(edits.count) chunks. Apply keeps them as one Undo action.")
         }
     }
 
