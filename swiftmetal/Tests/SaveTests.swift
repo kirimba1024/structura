@@ -169,3 +169,46 @@ private actor SaveReadGate {
     }
     func release() { blocked?.resume(); blocked = nil }
 }
+
+extension SaveTests {
+    func testWorldChangedInMinecraftOpensAsItIsAndPreservesTheDraft() async throws {
+        let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
+        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
+        let first = BlockPosition(x: 1,y: 1,z: 1),second = BlockPosition(x: 2,y: 1,z: 1)
+        let document = try await document(world)
+        _ = try await document.fill(BlockSelection(first,first),with: glass,id: UUID())
+        _ = try await document.save()
+        _ = try await document.fill(BlockSelection(second,second),with: glass,id: UUID())
+        let region = world.appendingPathComponent("region/r.0.0.mca")
+        try FileManager.default.removeItem(at: region)
+        try FileManager.default.copyItem(at: other.appendingPathComponent("region/r.0.0.mca"),to: region)
+        let reopened = try await self.document(world)
+        let status = await reopened.status(),notice = await reopened.restoreNotice
+        XCTAssertFalse(status.canUndo); XCTAssertFalse(status.isDirty)
+        let column = try await reopened.column(address)
+        XCTAssertEqual(column?.sections[0]?.state(2,1,1),BlockState(name: "minecraft:dirt",properties: [:]))
+        XCTAssertTrue(notice?.contains("unsaved") == true,notice ?? "no notice")
+        let preserved = try FileManager.default.contentsOfDirectory(at: world.appendingPathComponent("draft/Preserved"),includingPropertiesForKeys: nil)
+        XCTAssertEqual(preserved.count,1)
+        let kept = try JSONDecoder().decode(DocumentArchive.self,from: Data(contentsOf: preserved[0]))
+        XCTAssertEqual(kept.commands.count,2); XCTAssertEqual(kept.cursor,2)
+        _ = try await reopened.fill(BlockSelection(first,first),with: glass,id: UUID())
+        _ = try await reopened.save()
+        XCTAssertEqual(try AnvilReader(world: world).read(address)?.sections[0]?.state(1,1,1),glass)
+        XCTAssertEqual(try AnvilReader(world: world).read(address)?.sections[0]?.state(2,1,1),BlockState(name: "minecraft:dirt",properties: [:]))
+    }
+
+    func testChangedWorldWithOnlySavedHistoryReportsArchivedHistory() async throws {
+        let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
+        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
+        let p = BlockPosition(x: 1,y: 1,z: 1),document = try await document(world)
+        _ = try await document.fill(BlockSelection(p,p),with: glass,id: UUID())
+        _ = try await document.save()
+        let region = world.appendingPathComponent("region/r.0.0.mca")
+        try FileManager.default.removeItem(at: region)
+        try FileManager.default.copyItem(at: other.appendingPathComponent("region/r.0.0.mca"),to: region)
+        let reopened = try await self.document(world),notice = await reopened.restoreNotice
+        XCTAssertTrue(notice?.contains("Undo history") == true,notice ?? "no notice")
+        XCTAssertFalse(notice?.contains("unsaved") == true)
+    }
+}

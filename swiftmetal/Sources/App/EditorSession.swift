@@ -196,6 +196,7 @@ import simd
                     editing.setCorner(selection.lower,second: false); editing.setCorner(selection.upper,second: true)
                 }
                 await editing.refreshStatus()
+                if let notice = await document.restoreNotice { editing.reportFile(notice); details = notice }
                 if structure == nil && !options.smoke {
                     let recent = UserDefaults.standard.stringArray(forKey: "recentWorlds") ?? []
                     UserDefaults.standard.set(Array(([world.path]+recent.filter { $0 != world.path }).prefix(8)),forKey: "recentWorlds")

@@ -92,11 +92,13 @@ final class DocumentTests: XCTestCase {
         let file = DocumentDraft(world: world,directory: world.appendingPathComponent("draft")).file
         let before = try Data(contentsOf: file)
         let base = try XCTUnwrap(AnvilReader(world: world).read(address))
-        do {
-            _ = try await Self.makeDocument(world,read: { _ in DocumentSource(column: base,digest: Data([0])) })
-            XCTFail("Changed source accepted")
-        } catch { XCTAssertTrue(error.localizedDescription.contains("changed outside")) }
-        XCTAssertEqual(try Data(contentsOf: file),before)
+        let reopened = try await Self.makeDocument(world,read: { _ in DocumentSource(column: base,digest: Data([0])) })
+        let view = await reopened.snapshot(),status = await reopened.status(),notice = await reopened.restoreNotice
+        XCTAssertTrue(view.pages.isEmpty); XCTAssertFalse(status.canUndo)
+        XCTAssertTrue(notice?.contains("changed outside") == true)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        let preserved = try FileManager.default.contentsOfDirectory(at: file.deletingLastPathComponent().appendingPathComponent("Preserved"),includingPropertiesForKeys: nil)
+        XCTAssertEqual(preserved.count,1); XCTAssertEqual(try Data(contentsOf: preserved[0]),before)
     }
 
     func testPageFillNegativeCoordinatesAndBlockEntityUndo() async throws {

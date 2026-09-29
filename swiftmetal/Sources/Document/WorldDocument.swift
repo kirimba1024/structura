@@ -16,6 +16,7 @@ actor WorldDocument {
     var cancelled = false
     var restored = false
     var worldHeight: WorldHeight?
+    private(set) var restoreNotice: String?
 
     var persistence: DocumentPersistence?
     let sourcesChanged: @Sendable (DocumentPersistence) async -> Void
@@ -53,13 +54,6 @@ actor WorldDocument {
             throw WorldError.invalid("The editing draft is incompatible; the source world has not been changed")
         }
         if let savedCursor = saved.savedCursor,!(0...saved.commands.count).contains(savedCursor) { saved.savedCursor = nil }
-        for (address,digest) in saved.sources {
-            let vacant = saved.commands.compactMap { $0.created?[address] }.first.map { DocumentSource.vacant(address,version: $0.dataVersion) }
-            let current = try await read(address)
-            guard (current ?? vacant)?.digest == digest else {
-                throw WorldError.invalid("The world changed outside Structura at \(address.x), \(address.z). Its draft was preserved separately")
-            }
-        }
         var restoredView = DocumentView()
         restoredView.initialExtent = saved.initialBounds ?? initialBounds
         for (address,column) in saved.baselines ?? [:] {
@@ -101,10 +95,34 @@ actor WorldDocument {
             if index < saved.cursor { try restoredView.apply(command,forward: true) }
         }
         restoredView.revision = UInt64(saved.cursor)
+        for (address,digest) in saved.sources {
+            let vacant = saved.commands.compactMap { $0.created?[address] }.first.map { DocumentSource.vacant(address,version: $0.dataVersion) }
+            let current = try await read(address)
+            guard (current ?? vacant)?.digest == digest else {
+                let unsaved = restoredView.stateDigest != (saved.savedDigest ?? DocumentView().stateDigest)
+                try await setAsideChangedDraft(unsaved: unsaved,at: address)
+                return
+            }
+        }
         initialBounds = saved.initialBounds ?? initialBounds
         let accepted = saved
         let digest = stored.digest.isEmpty ? try await compute.run { try draft.write(accepted,replacing: nil) } : stored.digest
         view = restoredView; archive = accepted; draftDigest = digest; restored = true
+    }
+
+    private func setAsideChangedDraft(unsaved: Bool,at address: ColumnAddress) async throws {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let source = draft.file,name = source.deletingPathExtension().lastPathComponent+"-"+formatter.string(from: Date())+".json"
+        let destination = source.deletingLastPathComponent().appendingPathComponent("Preserved").appendingPathComponent(name)
+        try await compute.run {
+            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
+            try FileManager.default.moveItem(at: source,to: destination)
+        }
+        restoreNotice = unsaved
+            ? "The world changed outside Structura at chunk \(address.x), \(address.z), for example in Minecraft. Your unsaved edits were kept in Preserved/\(name); the world opened as it is now."
+            : "The world changed outside Structura at chunk \(address.x), \(address.z) since the last save. It opened as it is now; the earlier Undo history was kept in Preserved/\(name)."
+        restored = true
     }
 
     func snapshot() -> DocumentView { view }

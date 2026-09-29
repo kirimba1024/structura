@@ -128,6 +128,10 @@ Anvil: gzip/zlib/raw/Java LZ4/internal/external .mcc и entity-регионы. W
 Java1.18–1.21.1. Save: snapshot → staging → SHA/root session lock → journal → install.
 Более новые правки остаются dirty; before-images сохраняют Undo после Save/reopen.
 Recovery откатывает незавершённую установку, внешние изменения не затираются.
+Если мир после правок изменился вне Structura (например, в Minecraft), открытие
+не падает: draft переносится в Drafts/Preserved, мир открывается как есть, а
+notice называет чанк и говорит, были ли там несохранённые правки. Автоматического
+переноса старых правок поверх изменённых чанков пока нет.
 Save as создаёт отдельный документ. Реальные power-loss/disk-full/in-game reopen
 ещё не прошли приёмку.
 
