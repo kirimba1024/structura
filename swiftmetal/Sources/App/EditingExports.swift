@@ -81,13 +81,13 @@ extension EditingSession {
     func exportAssets() {
         guard let selection,let materials = exportMaterials else { return }
         let panel = NSSavePanel(); panel.nameFieldStringValue = "Selection assets"
-        panel.message = "Create a folder with textured OBJ, GLB, USD, geometry STL, PNG/WebP views, vector plans, four-view renders and metrics. VOX is included when approximate export is enabled. Minecraft document data stays in your source."
+        panel.message = "Create a folder with USDZ, textured OBJ, GLB and USD, geometry STL, PNG/WebP views, vector plans, renders and metrics. VOX is included when approximate export is enabled. Minecraft document data stays in your source."
         let strict = !approximateExport
         panel.begin { [weak self] response in
             guard response == .OK,let destination = panel.url,let self else { return }
             self.fileAction("Exporting selection assets…") {
                 let value = try await self.document.copy(selection,id: UUID()),files = self.files
-                try await files.run { try NativeExport.package(value,materials: materials,to: destination,strict: strict) }
+                try await files.run { try NativeExport.package(value,materials: materials,to: destination,strict: strict,set: .complete) }
                 self.reportFile("Assets exported to \(destination.lastPathComponent)")
             }
         }

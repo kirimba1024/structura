@@ -69,7 +69,11 @@ final class NativeOperationsTests: XCTestCase {
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(180),90,60,255],count: 256).flatMap { $0 })],layers: ["stone":0])
         try StructureFormat.write(value,to: source)
         let original = try Data(contentsOf: source)
-        try NativeExport.package(value,materials: materials,to: output,original: source,strict: false)
+        let review = folder.appendingPathComponent("review")
+        try NativeExport.package(value,materials: materials,to: review,original: source,strict: false)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: review.path).sorted(),
+                       ["manifest.json","metrics.json","metrics.txt","original.nbt","projections.png","renders.png","structure.usdz"])
+        try NativeExport.package(value,materials: materials,to: output,original: source,strict: false,set: .complete)
         XCTAssertEqual(try Data(contentsOf: output.appendingPathComponent("original.nbt")),original)
         XCTAssertEqual(try Data(contentsOf: source),original)
         let obj = MDLAsset(url: output.appendingPathComponent("model.obj")),usd = MDLAsset(url: output.appendingPathComponent("model.usda"))
@@ -79,8 +83,12 @@ final class NativeOperationsTests: XCTestCase {
             XCTAssertTrue(try Data(contentsOf: file).starts(with: Data("PXR-USDC".utf8)))
             XCTAssertGreaterThan(MDLAsset(url: file).count,0)
         }
-        let package = try ZipArchive(url: output.appendingPathComponent("model.usdz"))
-        XCTAssertEqual(try package.read("model.usda"),try Data(contentsOf: output.appendingPathComponent("model.usda")))
+        let package = try ZipArchive(url: output.appendingPathComponent("structure.usdz"))
+        let root = FileManager.default.isExecutableFile(atPath: "/usr/bin/usdcat") ? "model.usdc" : "model.usda"
+        XCTAssertEqual(try package.read(root),try Data(contentsOf: output.appendingPathComponent(root)))
+        for duplicate in ["model.usdz","four-views.png","model.gltf","model.bin","front.svg"] {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: output.appendingPathComponent(duplicate).path),duplicate)
+        }
         let glb = try Data(contentsOf: output.appendingPathComponent("model.glb"))
         func integer(_ offset: Int) -> Int { (0..<4).reduce(0) { $0 | Int(glb[offset+$1]) << ($1*8) } }
         XCTAssertEqual(integer(0),0x46546c67); XCTAssertEqual(integer(8),glb.count)

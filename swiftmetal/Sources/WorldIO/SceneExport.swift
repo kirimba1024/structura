@@ -55,10 +55,6 @@ enum SceneExport {
         for n: UInt32 in [0x46546c67,2,UInt32(28+json.count+bytes.count),UInt32(json.count),0x4e4f534a] { NativeExport.append(n,to: &result) }
         result.append(json); NativeExport.append(UInt32(bytes.count),to: &result); NativeExport.append(UInt32(0x004e4942),to: &result); result.append(bytes)
         try DurableFile.write(result,to: file)
-        var external = root
-        external["buffers"] = [["byteLength":bytes.count,"uri":"model.bin"]]
-        try DurableFile.write(bytes,to: file.deletingLastPathComponent().appendingPathComponent("model.bin"))
-        try DurableFile.write(JSONSerialization.data(withJSONObject: external,options: [.sortedKeys]),to: file.deletingPathExtension().appendingPathExtension("gltf"))
     }
 
     static func usda(_ mesh: SurfaceMesh,to file: URL) throws {

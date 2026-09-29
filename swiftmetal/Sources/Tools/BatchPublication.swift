@@ -1,7 +1,7 @@
 import Foundation
 
 enum BatchPublication {
-    static func generateTree(_ source: URL,to destination: URL,assets: URL,packs: [URL] = [],strict: Bool) throws {
+    static func generateTree(_ source: URL,to destination: URL,assets: URL,packs: [URL] = [],strict: Bool,set: ExportSet = .review) throws {
         let manager = FileManager.default,root = source.standardizedFileURL.resolvingSymlinksInPath(),target = destination.standardizedFileURL.resolvingSymlinksInPath()
         guard !manager.fileExists(atPath: target.path),!target.path.hasPrefix(root.path+"/"),
               let files = manager.enumerator(at: root,includingPropertiesForKeys: [.isSymbolicLinkKey,.isRegularFileKey],options: .skipsHiddenFiles) else { throw WorldError.invalid("Choose a source folder and a new output folder outside it") }
@@ -26,7 +26,7 @@ enum BatchPublication {
             let relative = String(input.path.dropFirst(root.path.count+1)),output = stage.appendingPathComponent(relative+".assets")
             do {
                 try manager.createDirectory(at: output.deletingLastPathComponent(),withIntermediateDirectories: true)
-                try NativeExport.package(StructureFormat.read(input),materials: materials,to: output,original: input,strict: strict)
+                try NativeExport.package(StructureFormat.read(input),materials: materials,to: output,original: input,strict: strict,set: set)
             } catch is CancellationError {
                 throw CancellationError()
             } catch {

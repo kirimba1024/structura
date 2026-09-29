@@ -28,11 +28,12 @@ struct BatchRequest: Sendable {
     let paletteIndex: Int
     let nbtPath: String?
     let nbtValue: String?
+    let exportSet: ExportSet
 
     init(_ args: [String]) throws {
         guard let first = args.first,let command = BatchCommand(rawValue: first) else { throw WorldError.invalid("Batch command: convert, analyze, distance, fill, replace, dilate, erode, export, publish. Required: --input PATH --output PATH. Options: --selection x,y,z:x,y,z --block STATE --from STATE --radius 1…32 --assets JAR --allow-loss --source-data-version N --region NAME --palette N") }
         var fields: [String: String] = [:],strict = true,index = 1,packPaths: [String] = []
-        let options: Set<String> = ["--input","--output","--assets","--selection","--block","--from","--radius","--source-data-version","--region","--palette","--nbt-path","--nbt-value","--connectivity","--minimum-part","--maximum-parts","--target-data-version"]
+        let options: Set<String> = ["--input","--output","--assets","--selection","--block","--from","--radius","--source-data-version","--region","--palette","--nbt-path","--nbt-value","--connectivity","--minimum-part","--maximum-parts","--target-data-version","--formats"]
         while index < args.count {
             let key = args[index]; index += 1
             if key == "--allow-loss" { strict = false; continue }
@@ -54,6 +55,10 @@ struct BatchRequest: Sendable {
               let minimumPart = Int(fields["--minimum-part"] ?? "8"),minimumPart > 0,
               let maximumParts = Int(fields["--maximum-parts"] ?? String(Int.max)),maximumParts > 0 else { throw WorldError.invalid("Invalid component filter") }
         self.connectivity = connectivity; self.minimumPart = minimumPart; self.maximumParts = maximumParts
+        guard let exportSet = fields["--formats"].map({ ExportSet(rawValue: $0) }) ?? (command == .export ? .complete : .review) else {
+            throw WorldError.invalid("--formats is review (USDZ, renders, projections and metrics) or complete (adds OBJ, STL, GLB, USD, VOX, views and plans)")
+        }
+        self.exportSet = exportSet
         self.radius = radius; paletteIndex = palette; region = fields["--region"]
         if let text = fields["--target-data-version"] {
             guard text == "3955",command == .convert else { throw WorldError.invalid("--target-data-version 3955 is supported by convert") }

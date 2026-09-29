@@ -12,7 +12,7 @@ struct NativeBatch {
             return try encode(ConversionResult(warnings: warnings,output: request.output.path))
         }
         if request.command == .generateTree {
-            try await pool.run { try BatchPublication.generateTree(request.input,to: request.output,assets: request.assets ?? LaunchOptions([]).assetURL(),packs: request.packs,strict: request.strict) }
+            try await pool.run { try BatchPublication.generateTree(request.input,to: request.output,assets: request.assets ?? LaunchOptions([]).assetURL(),packs: request.packs,strict: request.strict,set: request.exportSet) }
             return try encode(ConversionResult(warnings: [],output: request.output.path))
         }
         if request.command == .convert {
@@ -54,7 +54,7 @@ struct NativeBatch {
             let assets = try request.assets ?? LaunchOptions([]).assetURL()
             try await pool.run {
                 let materials = try MaterialLibrary.load(from: assets,packs: request.packs)
-                try NativeExport.package(value,materials: materials,to: request.output,original: originalOnly ? request.input : nil,strict: request.strict)
+                try NativeExport.package(value,materials: materials,to: request.output,original: originalOnly ? request.input : nil,strict: request.strict,set: request.exportSet)
             }
         case .fill,.replace,.dilate,.erode,.setNBT,.prepare,.largest,.components:
             let edit: RegionEdit
