@@ -13,6 +13,7 @@ import SwiftUI
     private let gizmo = PlacementGizmo()
     private var hoverKey: [Double] = []
     private var captured = false
+    private var capturedAt: TimeInterval = 0
     private var aiming: Bool { session.camera.looking && !NSEvent.modifierFlags.contains(.option) }
     override var acceptsFirstResponder: Bool { true }
 
@@ -103,6 +104,7 @@ import SwiftUI
                 CGWarpMouseCursorPosition(CGPoint(x: center.x,y: top-center.y))
             }
             CGAssociateMouseAndMouseCursorPosition(0)
+            capturedAt = ProcessInfo.processInfo.systemUptime
         } else {
             CGAssociateMouseAndMouseCursorPosition(1); NSCursor.unhide()
         }
@@ -148,7 +150,7 @@ import SwiftUI
     override func rightMouseDown(with event: NSEvent) { window?.makeFirstResponder(self); session.camera.looking = true; session.lookMode = true }
     override func rightMouseUp(with event: NSEvent) { session.camera.looking = false; session.lookMode = false }
     override func mouseMoved(with event: NSEvent) {
-        if aiming { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
+        if aiming,event.timestamp > capturedAt { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
         if let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
