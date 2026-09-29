@@ -58,7 +58,11 @@ enum NativeExport {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted,.sortedKeys]
         let report = try SpatialAnalysis.report(value,colors: materials.paletteColors(value.palette))
         try DurableFile.write(encoder.encode(report),to: staging.appendingPathComponent("metrics.json"))
-        try DurableFile.write(Data(report.text.utf8),to: staging.appendingPathComponent("metrics.txt"))
+        try DurableFile.write(Data(report.text.utf8),to: staging.appendingPathComponent("geometry.txt"))
+        let analysis = try StructureAnalysis.report(value,path: original?.path ?? "selection")
+        try DurableFile.write(Data(analysis.text.utf8),to: staging.appendingPathComponent("metrics.txt"))
+        let ordered = JSONEncoder(); ordered.outputFormatting = [.prettyPrinted]
+        try DurableFile.write(ordered.encode(analysis),to: staging.appendingPathComponent("analysis.json"))
         if let original {
             guard before != nil,try DurableFile.digest(original) == before else { throw WorldError.invalid("The original changed while preparing publication") }
             let copy = staging.appendingPathComponent("original."+original.pathExtension.lowercased())
