@@ -93,6 +93,12 @@ final class SaveTests: XCTestCase {
         XCTAssertThrowsError(try FileTransaction.recover(document: world,isWorld: true,draft: draft))
         XCTAssertEqual(try Data(contentsOf: world.appendingPathComponent(path)),Data([9]))
         XCTAssertTrue(FileManager.default.fileExists(atPath: try XCTUnwrap(backup).path))
+        let notice = try FileTransaction.recoverOrSetAside(document: world,isWorld: true,draft: draft)
+        XCTAssertTrue(notice?.contains("interrupted save") == true)
+        XCTAssertEqual(try Data(contentsOf: world.appendingPathComponent(path)),Data([9]))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try XCTUnwrap(backup).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: draft.file.appendingPathExtension("save.json").path))
+        XCTAssertNil(try FileTransaction.recoverOrSetAside(document: world,isWorld: true,draft: draft))
     }
 
     func testPartialFileInstallRecoversAllOriginals() throws {

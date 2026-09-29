@@ -64,6 +64,11 @@ final class SaveLease: @unchecked Sendable {
     deinit { for descriptor in descriptors { close(descriptor) } }
 }
 
+struct RecoveryConflict: LocalizedError {
+    let reason: String
+    var errorDescription: String? { reason }
+}
+
 struct SaveJournal: Codable, Sendable {
     struct Entry: Codable, Sendable {
         let path: String
@@ -164,9 +169,9 @@ struct FileTransaction: Sendable {
     func rollback() throws {
         for entry in journal.entries {
             let current = try DurableFile.digest(target(entry.path))
-            guard current == entry.before || current == entry.after else { throw WorldError.invalid("Recovery found an external change; backup preserved at \(directory.path)") }
+            guard current == entry.before || current == entry.after else { throw RecoveryConflict(reason: "Recovery found an external change; backup preserved at \(directory.path)") }
             if let before = entry.before {
-                guard try DurableFile.digest(old.appendingPathComponent(entry.path)) == before else { throw WorldError.invalid("Recovery backup is damaged; original files were retained") }
+                guard try DurableFile.digest(old.appendingPathComponent(entry.path)) == before else { throw RecoveryConflict(reason: "Recovery backup is damaged; original files were retained") }
             }
         }
         for entry in journal.entries.reversed() {
@@ -174,7 +179,7 @@ struct FileTransaction: Sendable {
             if try DurableFile.digest(destination) == entry.before { continue }
             if let before = entry.before {
                 let backup = old.appendingPathComponent(entry.path)
-                guard try DurableFile.digest(backup) == before else { throw WorldError.invalid("Recovery backup is damaged; original files were retained") }
+                guard try DurableFile.digest(backup) == before else { throw RecoveryConflict(reason: "Recovery backup is damaged; original files were retained") }
                 try DurableFile.install(backup,to: destination)
             }
             else { try FileManager.default.removeItem(at: destination); try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true) }
@@ -205,10 +210,24 @@ struct FileTransaction: Sendable {
         let matchesDigest = try DurableFile.digest(draft.file) == journal.checkpoint
         if journal.finished || checkpointed || (journal.checkpoint != nil && matchesDigest) {
             for entry in journal.entries {
-                guard try DurableFile.digest(transaction.target(entry.path)) == entry.after else { throw WorldError.invalid("Saved files changed before recovery; backup preserved at \(journal.backup)") }
+                guard try DurableFile.digest(transaction.target(entry.path)) == entry.after else { throw RecoveryConflict(reason: "Saved files changed before recovery; backup preserved at \(journal.backup)") }
             }
             try transaction.finish()
         } else { try transaction.rollback() }
+    }
+
+    static func recoverOrSetAside(document: URL,isWorld: Bool,draft: DocumentDraft) throws -> String? {
+        do {
+            try recover(document: document,isWorld: isWorld,draft: draft)
+            return nil
+        } catch let conflict as RecoveryConflict {
+            let journal = draft.file.appendingPathExtension("save.json")
+            let destination = draft.file.deletingLastPathComponent().appendingPathComponent("Preserved")
+                .appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent+"-"+UUID().uuidString.prefix(8).lowercased()+".save.json")
+            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
+            try FileManager.default.moveItem(at: journal,to: destination)
+            return "An interrupted save could not be finished because the files changed afterwards (\(conflict.reason)). The document opened as it is now; the journal was kept in Preserved/\(destination.lastPathComponent)."
+        }
     }
 
     private init(draft: DocumentDraft,lease: SaveLease,journal: SaveJournal) { self.draft = draft; self.lease = lease; self.journal = journal }

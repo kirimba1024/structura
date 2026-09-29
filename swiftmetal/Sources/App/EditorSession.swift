@@ -157,11 +157,11 @@ import UniformTypeIdentifiers
                 guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
                 let viewKey = region.map { "\nregion:"+$0 } ?? (paletteIndex == 0 ? "" : "\npalette:\(paletteIndex)")
                 let draft = DocumentDraft(world: world,directory: options.draftDirectory,view: viewKey)
-                let (location,materials,structure,dimensions,dimensionID) = try await setup.run {
-                    try FileTransaction.recover(document: world,isWorld: !StructureFormat.extensions.contains(world.pathExtension.lowercased()),draft: draft)
+                let (location,materials,structure,dimensions,dimensionID,recovery) = try await setup.run {
+                    let recovery = try FileTransaction.recoverOrSetAside(document: world,isWorld: !StructureFormat.extensions.contains(world.pathExtension.lowercased()),draft: draft)
                     let structure = StructureFormat.extensions.contains(world.pathExtension.lowercased()) ? try StructureSource(file: world,region: region,paletteIndex: paletteIndex) : nil
                     let directory = structure == nil ? try WorldDirectory(world) : nil
-                    return (try structure?.location ?? AnvilReader(world: world).location(),try MaterialLibrary.load(from: assets,packs: packs),structure,try directory?.dimensions() ?? [],directory?.dimension.id ?? "")
+                    return (try structure?.location ?? AnvilReader(world: world).location(),try MaterialLibrary.load(from: assets,packs: packs),structure,try directory?.dimensions() ?? [],directory?.dimension.id ?? "",recovery)
                 }
                 guard ticket == generation else { return }
                 let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: timestamp) }
@@ -204,7 +204,8 @@ import UniformTypeIdentifiers
                     editing.setCorner(selection.lower,second: false); editing.setCorner(selection.upper,second: true)
                 }
                 await editing.refreshStatus()
-                if let notice = await document.restoreNotice { editing.reportFile(notice); details = notice }
+                let notices = [recovery,await document.restoreNotice].compactMap { $0 }
+                if !notices.isEmpty { editing.reportFile(notices.joined(separator: "\n")); details = notices.joined(separator: " ") }
                 if structure == nil && !options.smoke {
                     let recent = UserDefaults.standard.stringArray(forKey: "recentWorlds") ?? []
                     UserDefaults.standard.set(Array(([world.path]+recent.filter { $0 != world.path }).prefix(8)),forKey: "recentWorlds")
