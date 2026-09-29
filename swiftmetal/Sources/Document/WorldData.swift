@@ -35,6 +35,19 @@ struct SectionPage: Equatable, Codable, Sendable {
     }
 }
 
+extension ChunkColumn {
+    func surface(x: Int,z: Int) -> Int? {
+        for sy in sections.keys.sorted(by: >) {
+            let page = sections[sy]!
+            for y in stride(from: 15,through: 0,by: -1) {
+                let state = page.state(x & 15,y,z & 15)
+                if !state.isAir && !state.isOmitted { return sy*16+y }
+            }
+        }
+        return nil
+    }
+}
+
 struct ChunkColumn: Codable, Sendable {
     let address: ColumnAddress
     let dataVersion: Int

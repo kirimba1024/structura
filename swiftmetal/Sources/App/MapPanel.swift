@@ -48,7 +48,7 @@ struct MapPanel: View {
                     if session.largeMap {
                         ForEach(Array(frame.entities.enumerated()),id: \.offset) { _,entity in
                             let p = frame.coordinates(entity.position)
-                            Button { session.mapMarker = entity.position } label: { Text("●").foregroundStyle(.orange) }
+                            Button { session.selectMapEntity(entity.position) } label: { Text("●").foregroundStyle(.orange) }
                                 .buttonStyle(.plain).help(entity.name).position(x: p.x*mapSize.width,y: p.y*mapSize.height)
                         }
                     }
@@ -75,7 +75,8 @@ struct MapPanel: View {
                     session.updateMap(force: true)
                 })
             if session.mapFrame?.loaded != session.mapFrame?.total { ProgressView().controlSize(.mini) }
-            Text(session.largeMap ? "Drag: pan · Pinch: zoom · Double-click: go" : "Click: mark · Double-click: go").font(.system(size: 10))
+            Text(session.largeMap ? "Click: select corner · Shift: new · Double-click: go · Drag: pan · Pinch: zoom" : "Click: mark · Double-click: go")
+                .font(.system(size: 10)).fixedSize(horizontal: false,vertical: true)
         }.font(Appearance.body).padding(8).frame(width: side+16)
             .background(Appearance.paper)
     }

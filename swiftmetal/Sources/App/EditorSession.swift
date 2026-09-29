@@ -382,25 +382,41 @@ import UniformTypeIdentifiers
         guard let frame = mapFrame,size.width > 0,size.height > 0 else { return }
         let p = frame.position(x: point.x/size.width,z: point.y/size.height)
         mapMarker = p
-        guard teleport,let editing else { return }
+        guard let editing else { return }
+        guard teleport else {
+            if largeMap { selectFromMap(p,exact: frame.geometry != nil,editing: editing) }
+            return
+        }
         teleportTask?.cancel(); teleportTicket += 1
         let ticket = teleportTicket, slice = frame.geometry == nil ? nil : p.y
         releaseInput()
         teleportTask = Task {
             do {
                 guard let column = try await editing.document.column(p.column),ticket == teleportTicket,!Task.isCancelled else { return }
-                var height = slice ?? 96
-                if slice == nil {
-                    outer: for sy in column.sections.keys.sorted(by: >) {
-                        for y in stride(from: 15,through: 0,by: -1) where !column.sections[sy]!.state(p.x & 15,y,p.z & 15).isAir { height = sy*16+y+4; break outer }
-                    }
-                }
+                let height = slice ?? column.surface(x: p.x,z: p.z).map { $0+4 } ?? 96
                 camera.position = SIMD3(Double(p.x)+0.5,Double(height),Double(p.z)+0.5)
                 if let geometry = frame.geometry {
                     camera.position[geometry.projection.depthAxis] += geometry.projection.reverseDepth ? 2 : -2
                 }
                 await coordinator?.update(position: camera.position); updateMap(force: true)
             } catch { details = error.localizedDescription }
+        }
+    }
+
+    func selectMapEntity(_ position: BlockPosition) {
+        mapMarker = position
+        editing?.choose(position,restart: true)
+        editing?.choose(position,restart: false)
+    }
+
+    private func selectFromMap(_ p: BlockPosition,exact: Bool,editing: EditingSession) {
+        let restart = NSEvent.modifierFlags.contains(.shift)
+        guard !exact else { editing.choose(p,restart: restart); return }
+        Task {
+            guard let column = try? await editing.document.column(p.column),let top = column.surface(x: p.x,z: p.z) else {
+                editing.reportFile("This map point has no loaded blocks to select"); return
+            }
+            editing.choose(BlockPosition(x: p.x,y: top,z: p.z),restart: restart)
         }
     }
 

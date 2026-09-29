@@ -180,14 +180,20 @@ struct FillPreview: Sendable {
             do {
                 let point = try await ray.pick { try await document.column($0) }
                 guard ticket == pickRevision, !Task.isCancelled else { return }
-                if let point {
-                    if restart { cornerB = nil; pickingSecond = false }
-                    setCorner(point,second: second)
-                }
+                if let point { choose(point,second: second,restart: restart) }
                 else { message = "No block within 512 blocks; move closer" }
             } catch is CancellationError {
             } catch { if ticket == pickRevision { message = error.localizedDescription } }
         }
+    }
+
+    func choose(_ point: BlockPosition,restart: Bool) {
+        choose(point,second: !restart && cornerA != nil && pickingSecond,restart: restart)
+    }
+
+    private func choose(_ point: BlockPosition,second: Bool,restart: Bool) {
+        if restart { cornerB = nil; pickingSecond = false }
+        setCorner(point,second: second)
     }
 
     func clear() {
