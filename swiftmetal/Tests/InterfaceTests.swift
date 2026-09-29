@@ -50,5 +50,8 @@ import CoreText
         editing.propose(erase: false)
         let preview = try layout(ActionBar(editing: editing),name: "action-bar-preview")
         XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)
+        let goTo = try layout(GoToSheet(session: session),name: "go-to"),controls = try layout(ControlsSheet(),name: "controls")
+        XCTAssertEqual(goTo.width,400); XCTAssertEqual(controls.width,560)
+        XCTAssertGreaterThan(controls.height,300)
     }
 }

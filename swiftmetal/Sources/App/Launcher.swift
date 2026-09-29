@@ -37,7 +37,10 @@ import CoreText
     @objc private func openWorld() { session.chooseWorld() }
     private func makeMenu() {
         let menu = NSMenu(), app = NSMenuItem(), file = NSMenuItem()
-        let appMenu = NSMenu(); appMenu.addItem(withTitle: "Quit Structura",action: #selector(NSApplication.terminate(_:)),keyEquivalent: "q")
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "About Structura",action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent: "")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit Structura",action: #selector(NSApplication.terminate(_:)),keyEquivalent: "q")
         app.submenu = appMenu; menu.addItem(app)
         let fileMenu = NSMenu(title: "File")
         let open = NSMenuItem(title: "Open…",action: #selector(openWorld),keyEquivalent: "o"); open.target = self

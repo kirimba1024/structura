@@ -7,6 +7,7 @@ struct DrawableFrame: @unchecked Sendable {
     let drawable: any CAMetalDrawable
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
+    var bounds: BlockSelection? = nil
     var shading = ShadingOptions()
     var clip = SIMD4<Float>.zero
 }
@@ -290,6 +291,14 @@ actor MetalRenderer: TerrainDestination {
             box.lower.w = 0; box.color.w = 1
             encoder.setDepthStencilState(selectionDepth)
             encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
+            encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
+        }
+        if let bounds = submission.bounds {
+            var outline = SelectionUniforms(box: bounds,camera: camera.position,color: SIMD4(0.3,0.62,0.95,1))
+            encoder.setCullMode(.none)
+            encoder.setRenderPipelineState(selectionPipeline)
+            encoder.setDepthStencilState(selectionDepth)
+            encoder.setVertexBytes(&outline,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
             encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
         }
         encoder.endEncoding()

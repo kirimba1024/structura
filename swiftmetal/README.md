@@ -31,8 +31,9 @@ macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal 
   Клик отмечает место, двойной переносит. При приближении — tiles из полной геометрии блоков, включая плиты, ступени и прозрачные слои;
   видны entity markers. Clip 3D ограничивает сцену выбранной плоскостью.
 - View: Fullbright, Face shading, Ambient occlusion и Animate textures; выбор
-  сохраняется и не перестраивает меши. Resources: до восьми ZIP resource packs,
-  последний имеет приоритет.
+  сохраняется и не перестраивает меши. Там же Structure bounds (голубой контур
+  структуры), Go to coordinates… и Controls and keys…. Resources: до восьми ZIP
+  resource packs, последний имеет приоритет.
   `--assets PATH.jar`, повторяемый `--pack PATH.zip`; ресурсы игры не включены.
 - Detail 256/view 1024 по умолчанию; `--radius` и `--far-radius` меняют их.
 
@@ -43,6 +44,11 @@ Fill/Erase/Replace, смеси с весами/seed и XYZ-градиент. К�
 Minecraft 1.21.1 содержит точные defaults; есть поиск/recent/пипетка.
 Условия: имя/state/@property=value/y=0..64/air/solid/nbt, !, &, |;
 `nbt.Items[0].Count=3b` сравнивает typed NBT. Скобки группировки пока отсутствуют.
+
+All и Select whole structure выделяют всю структуру. Export selection… сразу
+пишет выделение (форма и маска учитываются) в NBT/SNBT/Sponge/Litematic/Bedrock/
+legacy по расширению; Export clipboard… — в разделе Clipboard. Analyze selection
+дополнительно называет шесть самых частых блоков.
 
 Paint/Erase: drag → отпускание показывает preview → Apply принимает мазок одним
 Undo. Радиус 0…16, круглая/кубическая кисть, интерполяция отсчётов; потеря фокуса

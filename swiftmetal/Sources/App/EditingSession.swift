@@ -92,6 +92,7 @@ struct FillPreview: Sendable {
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
     @Published private(set) var history = DocumentHistory()
+    private(set) var documentBounds: BlockSelection?
     @Published var message = "Click two blocks to select · Shift-click to start again"
     @Published var pointerTool: PointerTool = .select
     @Published var brushRadius = 1
@@ -154,6 +155,7 @@ struct FillPreview: Sendable {
         let state = await document.status()
         canUndo = state.canUndo; canRedo = state.canRedo; isDirty = state.isDirty
         history = await document.history()
+        documentBounds = await document.bounds
         search.documentChanged(revision: state.revision)
     }
 
@@ -424,15 +426,37 @@ struct FillPreview: Sendable {
 
     func exportStructure() {
         guard !busy, let clipboard else { return }
-        let panel = NSSavePanel(); panel.nameFieldStringValue = "Selection.schem"
+        chooseStructureFile("Clipboard.schem") { file in
+            try await self.files.run { try StructureFormat.write(clipboard,to: file) }
+            self.fileMessage = "Clipboard exported as \(file.lastPathComponent)"
+        }
+    }
+
+    func exportSelection() {
+        guard !busy,let selection else { return }
+        let shape = shape,cells = selectedCells
+        chooseStructureFile("Selection.schem") { file in
+            let raw = try await self.document.copy(selection,id: UUID())
+            try await self.files.run { try StructureFormat.write(raw.filtered(in: selection,shape: shape,cells: cells),to: file) }
+            self.fileMessage = "Selection exported as \(file.lastPathComponent)"
+        }
+    }
+
+    private func chooseStructureFile(_ name: String,write: @escaping @MainActor (URL) async throws -> Void) {
+        let panel = NSSavePanel(); panel.nameFieldStringValue = name
         panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
+        panel.message = "Choose NBT, SNBT, Sponge .schem, Litematic, Bedrock .mcstructure or legacy .schematic by the file extension."
         panel.begin { [weak self] response in
             guard response == .OK,let file = panel.url,let self else { return }
-            self.fileAction("Writing structure…") {
-                try await self.files.run { try StructureFormat.write(clipboard,to: file) }
-                self.fileMessage = "Structure exported"
-            }
+            self.fileAction("Writing structure…") { try await write(file) }
         }
+    }
+
+    func selectDocument() {
+        guard !busy,let bounds = documentBounds else { return }
+        setCorner(bounds.lower,second: false)
+        setCorner(bounds.upper,second: true)
+        message = "Selected the whole structure"
     }
 
     func retainClipboard(_ value: BlockClipboard?) { clipboard = value; clipboardAnchor = BlockPosition(x: 0,y: 0,z: 0) }

@@ -21,6 +21,8 @@ import simd
     @Published var largeMap = false
     @Published var shading = ShadingOptions() { didSet { storeShading() } }
     @Published private(set) var terrainErrors = 0
+    @Published var showsBounds = true
+    @Published var sheet: WorkspaceSheet?
     @Published var clipScene = false
     @Published var mapRadius = 8
     @Published var mapProjection: MapProjection = .top

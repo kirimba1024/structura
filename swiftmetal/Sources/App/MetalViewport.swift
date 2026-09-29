@@ -61,7 +61,7 @@ import SwiftUI
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
         gizmo.update(camera: camera,selection: session.editing?.preview?.clipboard == nil ? nil : session.editing?.preview?.selection)
-        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,shading: session.shading,clip: session.clipPlane)
+        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,bounds: session.showsBounds ? session.editing?.documentBounds : nil,shading: session.shading,clip: session.clipPlane)
         Task { await renderer.draw(submission); submitting = false }
     }
 

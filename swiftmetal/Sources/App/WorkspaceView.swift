@@ -29,6 +29,12 @@ struct WorkspaceView: View {
             }
             statusBar
         }.font(Appearance.font(13)).foregroundStyle(Appearance.ink).preferredColorScheme(.light)
+            .sheet(item: $session.sheet) { sheet in
+                switch sheet {
+                case .goTo: GoToSheet(session: session)
+                case .controls: ControlsSheet()
+                }
+            }
     }
 
     private var toolbar: some View {
@@ -57,9 +63,13 @@ struct WorkspaceView: View {
                 Toggle("Face shading",isOn: $session.shading.faceShading)
                 Toggle("Ambient occlusion",isOn: $session.shading.ambientOcclusion)
                 Toggle("Animate textures",isOn: $session.shading.animatedTextures)
+                if session.editing?.structure != nil { Toggle("Structure bounds",isOn: $session.showsBounds) }
                 Divider()
                 Button(session.largeMap ? "Close map (M)" : "Open map (M)") { session.toggleMap() }.disabled(session.editing == nil)
                 Button("Frame selection (F)") { session.frameSelection() }.disabled(session.editing == nil)
+                Button("Go to coordinates…") { session.sheet = .goTo }.disabled(session.editing == nil)
+                Divider()
+                Button("Controls and keys…") { session.sheet = .controls }
             }.fixedSize()
             Menu("Resources") {
                 Button("Add resource pack…") { session.chooseResourcePack() }

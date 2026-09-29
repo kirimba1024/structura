@@ -21,7 +21,7 @@ struct EditingPanel: View {
             HistoryPanel(editing: editing)
             HStack {
                 Button("Import…") { editing.importStructure() }
-                Button("Export…") { editing.exportStructure() }.disabled(editing.clipboard == nil)
+                Button("Export selection…") { editing.exportSelection() }.disabled(editing.selection == nil)
                 Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
             }.disabled(editing.busy || editing.fileBusy)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,alignment: .leading).padding(8)
@@ -41,6 +41,9 @@ struct EditingPanel: View {
                 }
                 PanelNote("Drag over blocks, release to preview, then Apply. One Undo reverses the whole stroke.")
             }
+            if editing.selection == nil && editing.structure != nil {
+                Button("Select whole structure") { editing.selectDocument() }.disabled(editing.busy)
+            }
         }
     }
 
@@ -49,6 +52,7 @@ struct EditingPanel: View {
             HStack {
                 Text(selection.description)
                 Spacer()
+                if editing.structure != nil { Button("All") { editing.selectDocument() }.disabled(editing.busy).help("Select the whole structure") }
                 Button("Clear") { editing.clear() }.disabled(editing.busy)
             }
             Grid(alignment: .leading,horizontalSpacing: 4,verticalSpacing: 4) {
@@ -161,6 +165,7 @@ struct EditingPanel: View {
                         TextField("Z",value: $editing.stepZ,formatter: Formatter.blockCoordinate).textFieldStyle(.roundedBorder)
                     }.disabled(editing.preview != nil)
                     PanelNote("Step X / Y / Z is the offset between copies. Move always transfers every selected block.")
+                    Button("Export clipboard…") { editing.exportStructure() }.disabled(editing.fileBusy)
                 }.disabled(editing.busy)
             }
         }

@@ -46,7 +46,16 @@ extension EditingSession {
             let value = try await self.document.copy(selection,id: UUID()),files = self.files
             let colors = self.exportMaterials?.paletteColors(value.palette) ?? [:]
             let report = try await files.run { try SpatialAnalysis.report(value,colors: colors) }
+            var totals: [String: Int] = [:]
+            for (identity,count) in report.materials {
+                let name = identity.split(separator: "[").first.map(String.init) ?? identity
+                let state = BlockState(name: name,properties: [:])
+                if !state.isAir && !state.isOmitted { totals[name,default: 0] += count }
+            }
+            let materials = totals.sorted { ($1.value,$0.key) < ($0.value,$1.key) }.prefix(6)
+                .map { "\($0.key.replacingOccurrences(of: "minecraft:",with: "")) \($0.value.formatted())" }
             self.analysisSummary = "\(report.occupiedCells.formatted()) occupied blocks · \(report.connectedComponents.formatted()) connected parts · \(report.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(report.entityRoots) creatures · \(report.placement.enclosedOmittedVolumes.count) omitted pockets · \(report.placement.omittedDoorApproaches.count) missing door approaches"
+                + (materials.isEmpty ? "" : "\nMost used: "+materials.joined(separator: " · "))
             self.reportFile("Analysis complete; six face neighbors, air spaces bounded by the selection")
         }
     }
