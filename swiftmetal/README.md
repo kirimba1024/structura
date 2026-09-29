@@ -240,7 +240,7 @@ xcodebuild -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structur
 Панели проверяются без окна: `TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` перед
 той же командой `test -only-testing:StructuraTests/InterfaceTests` сохраняет их PNG.
 
-169 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
+186 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
 16 пар Java форматов проходят три цикла возврата; 884736 блоков Apply/Undo/Redo
 одной командой; cancellation во время I/O не принимает поздние страницы.
 1620 состояний 18 исторических Bedrock схем независимо проверены Python decoder.

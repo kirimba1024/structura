@@ -19,7 +19,7 @@ checkpoint/fragments recovery, анализ и пакетный экспорт. 
 Двойной щелчок по `Structura.command` открывает пакетную версию;
 `./swiftmetal/run.sh` собирает и запускает текущие исходники.
 `./swiftmetal/package.sh` создаёт app и ZIP с локальной ad-hoc подписью.
-Xcode XCTest: 169 passed; точный xcresult и runtime evidence —
+Xcode XCTest: 186 passed; точный xcresult и runtime evidence —
 [editor-pass.json](swiftmetal/measurements/editor-pass.json).
 
 ## Старое Python-окружение

@@ -1,60 +1,48 @@
 # Продолжение · 29.09.2026
 
-Работаем в main; большой незакоммиченный перенос сохранять целиком. Начало —
-EXPERIENCE, DEVELOPMENT, UI; единственная очередь [PLAN M0–M5/PARITY](PLAN.md).
-Пользователь просит завершать широкими блоками и быстро. Mac заблокирован;
-пользователь 29.09 явно попросил продолжать код без разблокировки. Не повторять
-пустые GUI прогоны и не просить unlock снова без нового основания.
+Работаем в main. Начало — EXPERIENCE, DEVELOPMENT, UI; единственная очередь
+[PLAN M0–M5/PARITY](PLAN.md). Пользователь просит сначала перенести всё широкими
+блоками аккуратно и без ошибок, затем ограниченная полировка. Mac заблокирован,
+GUI не запускать; интерфейс проверять offscreen-снимками InterfaceTests.
 
-## Текущее приложение
+## Состояние
 
-Release0.3.0/build3: один Swift/Metal executable, весь обычный native edit→Save→Undo
-путь; Worlds/Open A/saves picker; Take/XYZ handles, формы/brush/Extrude, typed NBT/
-inventory/entities/passengers/UUID, fragments/anchors. Java palette/Litematic region
-chooser и сохранение остальных вариантов. Growth всех native structure formats,
-custom heights, создание/удаление пустых world columns с Save/Undo/Redo/reopen.
+Codex оставил Release0.3.0 незакоммиченным; он зафиксирован как checkpoint 272767c.
+Следующий проход (Claude, 13 коммитов после checkpoint) перенёс недостающие части
+старого workbench и исправил блокирующие сценарии открытия:
 
-Последний проход добавил structure SQLite history/cursor/resize/entities с
-Undo/Save/reopen/Redo,18 исторических Bedrock схем,30 Java DataVersions→3955,
-legacy signs/entities и common Bedrock container/sign NBT с явным allow-loss.
-Карты используют полную SurfaceMesh geometry; red entity-deletion ghost; anchors;
-geo components6/26/minimum/maximum и цветовые метрики; biome blend5×5 и сохранённый
-SkyLight/BlockLight; font space/Unihex/TTF/legacy_unicode; held items, armor trim
-palette permutations, small/invisible stands и48 young layers,42 с hierarchy.
-
-Original-only generate/publish/tree сохраняет original SHA и canonical review
-outputs; native PNG/WebP/OBJ/STL/GLB/glTF/USDA/USDZ/VOX. USDC — системный usdcat.
-Legacy runtime для приложения не нужен; dev generators ещё используют локальную
-Java и части legacy, до финального M5 их не удалять.
+- History (Now/Saved, переход к любой строке одной командой), Find objects,
+  NBT Fields (дерево с поиском и typed Set), Backups… (нативные и Python
+  `.structura/backups`: Verify/Restore через журнал, restore сам откатываемый).
+- View: fullbright/face shading/AO/animation/creatures, detail/view distance без
+  переоткрытия, Structure bounds, Go to coordinates, Controls and keys.
+- Прицел, белая рамка и строка Pointing at; захват курсора при взгляде, колесо —
+  скорость, Option — временный курсор; M/F/I/Return/средняя кнопка.
+- Карта: клик в большой карте выбирает углы, маркер существа — его блок.
+- Apply/Cancel/Undo/Save закреплены над панелью; во время preview на месте Undo
+  стоит Cancel. Общий Appearance, панели без обрезанных кнопок.
+- Открытие больше не блокируется: мир, изменённый в Minecraft, повреждённый draft
+  и конфликтный журнал Save переносятся в Drafts/Preserved с notice. Клиент
+  Minecraft ищется автоматически или выбирается в Resources.
+- Swamp grass noise сверен с клиентом 1.21.1 бит-в-бит; vine/sugar cane/pink
+  petals/water cauldron берут цвет биома (recipe12). A/B мешей: без регрессии.
 
 ## Проверки
 
-163 XCTest passed без skips, все прежние regression tests сохранены. Детали и
-точный xcresult — [editor-pass.json](measurements/editor-pass.json).
-Проверены16 Java format pairs ×3 cycles,884736 blocks Apply/Undo/Redo,
-cancel при позднем I/O, полная reversible Bedrock1.21 matrix8303states,
-SQLite history после Save/reopen. Независимый Python decoder сверил1620 состояний
-18 исторических Bedrock схем. Young geometry сравнена с реальным Minecraft
-renderToBuffer, включая hierarchy и armor-slot filtering.
+186 XCTest passed без skips (`xcodebuild … test`, ~30 с). Снимки панелей:
+`TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` + `-only-testing:StructuraTests/InterfaceTests`.
+Показанные кадры и интерактивная приёмка по-прежнему не выполнены (Mac заблокирован).
 
-App/ZIP — build/package, запуск двойным щелчком Structura.command.
-Текущие логи/fixtures — /private/tmp/structura-native-final/.
-GPU validation не сообщила ошибок, world edit smoke revision6/all checks прошёл.
-Показанные кадры0: CUA подтвердил locked Mac. Это не visual/performance acceptance.
-Ранее принятые captures/A benchmark сохранены как исторические, не текущие.
-
-Исходный мир A только read-only: в нём есть .structura journal, открытие может
-запустить recovery. Runtime/Save — исключительно на /private/tmp/structura-completion/A
-или синтетических мирах.683 исходных файла проверяются по path/size/mtime.
+Исходный мир A только read-only (его Python-копии в `.structura/backups` лишь
+перечислялись и проверялись по хешам). Runtime/Save — на /private/tmp/structura-completion/A
+или синтетических мирах.
 
 ## Конкретные границы
 
-Полная очередь и владельцы — PLAN/PARITY. Остались world-project Undo history с
-несколькими измерениями, произвольные entity/object NBT version schemas и часть
-специальных poses/item display transforms. Внешний vanilla font asset index вне
-JAR не подключён, swamp noise и relighting не реализованы. Geo fixtures не
-прошли исчерпывающую oracle-матрицу. Не засчитывать это как полный паритет.
-
-Приёмка: unlocked interactive/cold-warm-flight-teleport, реальные power-loss/
-disk-full/in-game reopen, macOS15, DeveloperID/notarization. Signing identity на
-этом Mac нет. Старые libs удаляются лишь после M5, не ради формальной галочки.
+Не перенесены: восстановление Preserved draft поверх изменённых чанков, переключатели
+Blocks/Entities при вставке, режимы маркеров карты (Icons/Dots/Off) и сетка чанков,
+вращающийся preview выделения, пиксельные иконки инструментов, журнал Issues.
+Из прежнего списка остаются world-project history с несколькими измерениями,
+произвольные entity/object NBT schemas, special poses/display transforms, relighting,
+внешний vanilla font index. Приёмка: unlocked interactive/cold-warm-flight-teleport,
+power-loss/disk-full/in-game reopen, macOS15, DeveloperID/notarization.
