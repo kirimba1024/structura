@@ -106,7 +106,7 @@ extension WorldDocument {
     private static func validate(_ command: DocumentCommand,sources: [ColumnAddress: Data]) throws {
         try command.selection.validateEdit()
         guard command.pages.count <= 3072,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
-        if let extent = command.extent { try extent.before.validateRange(); try extent.after.validateRange() }
+        if let extent = command.extent { try extent.before.validateDocument(); try extent.after.validateDocument() }
         for (address,column) in command.created ?? [:] {
             guard sources[address] != nil,column.address == address,column.sections.isEmpty,column.entities.isEmpty,column.blockEntities.isEmpty,
                   (1...Int(Int32.max)).contains(column.dataVersion),command.selection.columns.contains(address) else { throw WorldError.invalid("Invalid new column in draft") }

@@ -63,7 +63,7 @@ struct NBTReader {
         var blocks = StructureBlocks()
         blocks.positions.reserveCapacity(count*3); blocks.states.reserveCapacity(count)
         for index in 0..<count {
-            var position: [Int32]?,state: Int32?,extra: [String: NBT] = [:]
+            var position: SIMD3<Int32>?,state: Int32?,extra: [String: NBT] = [:]
             while true {
                 let type = try input.u8()
                 if type == 0 { break }
@@ -71,7 +71,8 @@ struct NBTReader {
                 guard extra[name] == nil,name != "pos" || position == nil,name != "state" || state == nil else { throw WorldError.invalid("Duplicate NBT field: \(name)") }
                 if name == "pos" && type == 9 {
                     guard try input.u8() == 3,try input.count(stride: 4) == 3 else { throw WorldError.invalid("Invalid structure block position") }
-                    position = try (0..<3).map { _ in Int32(bitPattern: try input.u32()) }
+                    let x = Int32(bitPattern: try input.u32()),y = Int32(bitPattern: try input.u32()),z = Int32(bitPattern: try input.u32())
+                    position = SIMD3(x,y,z)
                 } else if name == "state" && type == 3 {
                     state = Int32(bitPattern: try input.u32())
                 } else {
@@ -79,7 +80,8 @@ struct NBTReader {
                 }
             }
             guard let position,let state else { throw WorldError.invalid("Invalid structure block") }
-            blocks.positions += position; blocks.states.append(state)
+            blocks.positions.append(position.x); blocks.positions.append(position.y); blocks.positions.append(position.z)
+            blocks.states.append(state)
             if !extra.isEmpty { blocks.extras[index] = extra }
         }
         return blocks

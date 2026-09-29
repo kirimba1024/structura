@@ -4,7 +4,6 @@ import Combine
 @MainActor final class ObjectSearchSession: ObservableObject {
     static let pageSize = 64
     static let nearbyRadius = 8
-    static let columnLimit = 33*33
 
     @Published var text = ""
     @Published var kind: ObjectSearchKind = .all
@@ -44,8 +43,7 @@ import Combine
         task = Task {
             defer { if ticket == self.ticket { running = false } }
             do {
-                let (columns,scope) = await Self.scope(region: region,bounds: document.bounds,center: center)
-                guard columns.count <= Self.columnLimit else { throw WorldError.invalid("Choose a smaller area: search covers up to 33 × 33 chunks") }
+                let (columns,scope) = try await Self.scope(region: region,bounds: document.bounds,center: center)
                 let revision = await document.status().revision
                 var loaded: [ChunkColumn] = [],missing = 0
                 for address in columns {
@@ -68,9 +66,14 @@ import Combine
         }
     }
 
-    private static func scope(region: BlockSelection?,bounds: BlockSelection?,center: SIMD3<Double>) -> ([ColumnAddress],String) {
-        if let region { return (region.columns,"in the selection") }
-        if let bounds { return (bounds.columns,"in the structure") }
+    private static func scope(region: BlockSelection?,bounds: BlockSelection?,center: SIMD3<Double>) throws -> ([ColumnAddress],String) {
+        func limited(_ area: BlockSelection) throws -> [ColumnAddress] {
+            let width = area.upper.column.x-area.lower.column.x+1,depth = area.upper.column.z-area.lower.column.z+1
+            guard width <= 33,depth <= 33 else { throw WorldError.invalid("Choose a smaller area: search covers up to 33 × 33 chunks") }
+            return area.columns
+        }
+        if let region { return (try limited(region),"in the selection") }
+        if let bounds { return (try limited(bounds),"in the structure") }
         let middle = ColumnAddress(x: Int(floor(center.x/16)),z: Int(floor(center.z/16))),r = nearbyRadius
         let columns = (-r...r).flatMap { dz in (-r...r).map { ColumnAddress(x: middle.x+$0,z: middle.z+dz) } }
         return (columns,"within \(r) chunks of the camera")

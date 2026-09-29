@@ -26,7 +26,7 @@ struct StructureSource: Sendable {
         else { origin = BlockPosition(x: 0,y: clipboard.size.y > 2048 ? -2048 : clipboard.size.y > 320 ? -64 : 0,z: 0) }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
-        try bounds.validateRange()
+        try bounds.validateDocument()
         columns = try clipboard.columns(at: origin)
     }
 

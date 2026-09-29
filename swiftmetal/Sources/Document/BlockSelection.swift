@@ -32,6 +32,14 @@ struct BlockSelection: Equatable, Codable, Sendable {
         }
     }
 
+    func validateDocument() throws {
+        try validateRange()
+        let d = dimensions,columns = (upper.column.x-lower.column.x+1)*(upper.column.z-lower.column.z+1)
+        guard d.x <= BlockClipboard.cellLimit/d.z/d.y,columns <= 4096 else {
+            throw WorldError.invalid("A document supports up to \(BlockClipboard.cellLimit.formatted()) blocks across 4,096 columns")
+        }
+    }
+
     func validateEdit() throws {
         try validateRange()
         let d = dimensions
