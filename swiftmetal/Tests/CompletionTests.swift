@@ -206,7 +206,7 @@ extension CompletionTests {
         XCTAssertThrowsError(try BiomePage.read(.compound(["palette":.list(type: 8,[.string("a"),.string("b")])])))
     }
     func testInstalledResourceFontHasCyrillicAndBiomeTints() throws {
-        guard let jar = try? LaunchOptions([]).assetURL() else { throw XCTSkip("Installed Minecraft resources are unavailable") }
+        guard let jar = try? LaunchOptions([]).assetURL(),FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Installed Minecraft resources are unavailable") }
         let archive = try ZipArchive(url: jar)
         var atlas = try ObjectAtlas.load(archive)
         let glyphs = try BitmapFont.load(archive,atlas: &atlas),biomes = try BiomeColors.load(archive)

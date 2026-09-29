@@ -34,6 +34,10 @@ macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal 
   сохраняется и не перестраивает меши. Там же Structure bounds (голубой контур
   структуры), Go to coordinates… и Controls and keys…. Resources: до восьми ZIP
   resource packs, последний имеет приоритет.
+  Текстуры берутся из установленного клиента: 1.21.1, иначе новейший 1.21.x, иначе
+  новейший релиз; Resources → Choose Minecraft client… выбирает JAR вручную и
+  запоминает его, Use installed Minecraft возвращает автоматический выбор. Без
+  клиента открытие называет, что установить или выбрать.
   `--assets PATH.jar`, повторяемый `--pack PATH.zip`; ресурсы игры не включены.
 - Detail 256/view 1024 по умолчанию. View → Detail distance (128–512) и View
   distance (256–2048) меняют их без переоткрытия: пересчитываются только колонки

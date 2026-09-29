@@ -3,6 +3,7 @@ import SwiftUI
 import Metal
 import QuartzCore
 import simd
+import UniformTypeIdentifiers
 
 @MainActor final class EditorSession: ObservableObject {
     @Published private(set) var editing: EditingSession?
@@ -12,6 +13,9 @@ import simd
     @Published private(set) var legacyDrafts: [LegacyDraftItem] = []
     @Published var details = ""
     @Published var resourcePacks: [URL] = []
+    @Published private(set) var chosenClient: URL?
+    private let installedClient = MinecraftClient.automatic()
+    var client: URL? { options.assets ?? chosenClient ?? installedClient }
     private var currentInput: URL?
     @Published private(set) var dimensions: [WorldDimension] = []
     @Published private(set) var dimensionID = ""
@@ -67,6 +71,9 @@ import simd
         viewRadius = remembered ? Self.viewChoices.first { $0 == defaults.integer(forKey: "viewRadius") } ?? options.farRadius : options.farRadius
         resourcePacks = options.packs.isEmpty && !options.smoke ? (UserDefaults.standard.stringArray(forKey: "resourcePacks") ?? []).map { URL(fileURLWithPath: $0) } : options.packs
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
+        if !options.smoke,let path = UserDefaults.standard.string(forKey: "minecraftClient"),FileManager.default.fileExists(atPath: path) {
+            chosenClient = URL(fileURLWithPath: path)
+        }
         if !options.smoke {
             let defaults = UserDefaults.standard
             viewOptions = ViewOptions(fullbright: defaults.bool(forKey: "fullbright"),
@@ -133,7 +140,7 @@ import simd
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
         releaseInput()
         let packs = resourcePacks
-        let assets = options.assetURL(), device = device, radius = detailRadius, farRadius = viewRadius, timestamp = openedAt
+        let assets = client, device = device, radius = detailRadius, farRadius = viewRadius, timestamp = openedAt
         if options.smoke {
             Task {
                 try? await Task.sleep(for: .seconds(options.duration))
@@ -147,6 +154,7 @@ import simd
             await previousMap?.finish()
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
+                guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
                 let viewKey = region.map { "\nregion:"+$0 } ?? (paletteIndex == 0 ? "" : "\npalette:\(paletteIndex)")
                 let draft = DocumentDraft(world: world,directory: options.draftDirectory,view: viewKey)
                 let (location,materials,structure,dimensions,dimensionID) = try await setup.run {
@@ -264,6 +272,27 @@ import simd
                 self.reloadInput()
             }
         }
+    }
+
+    func chooseClient() {
+        let panel = NSOpenPanel(); panel.canChooseDirectories = false
+        panel.allowedContentTypes = UTType(filenameExtension: "jar").map { [$0] } ?? []
+        panel.directoryURL = MinecraftClient.versions
+        panel.prompt = "Use client"
+        panel.message = "Choose a Minecraft Java client JAR, for example versions/\(MinecraftClient.preferredVersion)/\(MinecraftClient.preferredVersion).jar. Its textures and models are read; no game code runs."
+        panel.begin { [weak self] response in
+            guard response == .OK,let url = panel.url,let self else { return }
+            Task { await self.useClient(url) }
+        }
+    }
+
+    func useInstalledClient() { Task { await useClient(nil) } }
+
+    private func useClient(_ url: URL?) async {
+        guard await confirmClose() else { return }
+        chosenClient = url
+        if let url { UserDefaults.standard.set(url.path,forKey: "minecraftClient") } else { UserDefaults.standard.removeObject(forKey: "minecraftClient") }
+        reloadInput()
     }
 
     func clearResourcePacks() {

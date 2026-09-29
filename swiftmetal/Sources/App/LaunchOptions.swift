@@ -55,7 +55,8 @@ struct LaunchOptions: Sendable {
         if smoke && benchmark { throw WorldError.invalid("Choose --smoke or --benchmark") }
     }
 
-    func assetURL() -> URL {
-        assets ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
+    func assetURL() throws -> URL {
+        guard let url = assets ?? MinecraftClient.automatic() else { throw WorldError.invalid(MinecraftClient.missing) }
+        return url
     }
 }

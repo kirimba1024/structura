@@ -80,6 +80,10 @@ struct WorkspaceView: View {
                 Button("Controls and keys…") { session.sheet = .controls }
             }.fixedSize()
             Menu("Resources") {
+                Text(session.client.map { "Textures: Minecraft "+MinecraftClient.version(of: $0) } ?? "Minecraft textures not found")
+                Button("Choose Minecraft client…") { session.chooseClient() }
+                Button("Use installed Minecraft") { session.useInstalledClient() }.disabled(session.chosenClient == nil)
+                Divider()
                 Button("Add resource pack…") { session.chooseResourcePack() }
                 ForEach(session.resourcePacks,id: \.path) { pack in Text(pack.lastPathComponent) }
                 Button("Use vanilla resources") { session.clearResourcePacks() }.disabled(session.resourcePacks.isEmpty)
