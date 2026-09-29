@@ -1,0 +1,60 @@
+import SwiftUI
+
+struct HistoryPanel: View {
+    @ObservedObject var editing: EditingSession
+    @State private var chosen: Int?
+    @State private var expanded: Bool
+
+    init(editing: EditingSession,expanded: Bool = false) {
+        self.editing = editing
+        _expanded = State(initialValue: expanded)
+    }
+
+    var body: some View {
+        let history = editing.history
+        DisclosureGroup("History · \(history.entries.count.formatted()) actions",isExpanded: $expanded) {
+            ScrollViewReader { scroller in
+                ScrollView {
+                    LazyVStack(alignment: .leading,spacing: 0) {
+                        row(0,text: "Opened document",history: history)
+                        ForEach(history.entries) { entry in
+                            row(entry.index,text: "\(entry.label) · \(entry.changedBlocks.formatted()) blocks",history: history)
+                        }
+                    }
+                }
+                .frame(height: 144)
+                .onAppear { scroller.scrollTo(history.cursor,anchor: .center) }
+                .onChange(of: history.cursor) { _,cursor in chosen = nil; scroller.scrollTo(cursor,anchor: .center) }
+                .onChange(of: history.entries.count) { _,_ in chosen = nil }
+            }
+            if let chosen,chosen != history.cursor {
+                Button(title(target: chosen,cursor: history.cursor)) { editing.restoreHistory(to: chosen) }
+                    .disabled(editing.busy || editing.preview != nil)
+            } else {
+                PanelNote("Choose a row to return to that state as one action. Later rows stay available until the next edit.")
+            }
+        }
+    }
+
+    private func row(_ index: Int,text: String,history: DocumentHistory) -> some View {
+        Button { chosen = index } label: {
+            HStack(spacing: 4) {
+                Text("\(index)").frame(width: 36,alignment: .trailing)
+                Text(text).lineLimit(1).truncationMode(.tail)
+                Spacer(minLength: 4)
+                if history.savedCursor == index { Text("Saved").font(Appearance.note) }
+                if history.cursor == index { Text("Now").font(Appearance.note) }
+            }
+            .padding(.vertical,2).padding(.trailing,4)
+            .foregroundStyle(index > history.cursor ? Appearance.muted : Appearance.ink)
+            .background(chosen == index || history.cursor == index ? Appearance.highlight : .clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).id(index)
+    }
+
+    private func title(target: Int,cursor: Int) -> String {
+        let count = abs(target-cursor)
+        return "\(target < cursor ? "Undo" : "Redo") \(count) action\(count == 1 ? "" : "s")"
+    }
+}

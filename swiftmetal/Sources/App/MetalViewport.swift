@@ -61,7 +61,7 @@ import SwiftUI
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
         gizmo.update(camera: camera,selection: session.editing?.preview?.clipboard == nil ? nil : session.editing?.preview?.selection)
-        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,fullbright: session.fullbright,clip: session.clipPlane)
+        let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,shading: session.shading,clip: session.clipPlane)
         Task { await renderer.draw(submission); submitting = false }
     }
 
@@ -72,18 +72,22 @@ import SwiftUI
     }
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
-        guard let ray = ray(for: event) else { return }
+        guard let ray = ray(at: event.locationInWindow) else { return }
         if session.editing?.followsCursor == true { session.editing?.freezePlacement(); return }
         if session.editing?.pointerTool == .select { session.editing?.pick(ray,restart: event.modifierFlags.contains(.shift)) }
         else { session.editing?.beginStroke(ray) }
     }
     override func mouseDragged(with event: NSEvent) {
-        if let ray = ray(for: event) { session.editing?.sampleStroke(ray) }
+        if let ray = ray(at: event.locationInWindow) { session.editing?.sampleStroke(ray) }
     }
     override func mouseUp(with event: NSEvent) { session.editing?.releaseStroke() }
-    private func ray(for event: NSEvent) -> BlockRay? {
+    override func otherMouseDown(with event: NSEvent) {
+        guard event.buttonNumber == 2,let ray = ray(at: event.locationInWindow) else { return }
+        session.editing?.pickMaterial(ray)
+    }
+    private func ray(at location: NSPoint?) -> BlockRay? {
         guard bounds.width > 0,bounds.height > 0 else { return nil }
-        let point = session.camera.looking ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(event.locationInWindow,from: nil)
+        let point = session.camera.looking ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(location ?? .zero,from: nil)
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
                                     aspect: Float(bounds.width/bounds.height),inputAt: nil)
         return camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1)
@@ -92,7 +96,7 @@ import SwiftUI
     override func rightMouseUp(with event: NSEvent) { session.camera.looking = false; session.lookMode = false }
     override func mouseMoved(with event: NSEvent) {
         if session.camera.looking { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
-        if let ray = ray(for: event) { session.editing?.trackPlacement(ray) }
+        if let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
     override func keyDown(with event: NSEvent) {
@@ -102,6 +106,10 @@ import SwiftUI
         case 53: session.releaseInput(); session.editing?.cancel()
         case 24: session.camera.speed = min(1024,session.camera.speed*2)
         case 27: session.camera.speed = max(4,session.camera.speed/2)
+        case 36,76: session.editing?.apply()
+        case 46: if !event.isARepeat { session.toggleMap() }
+        case 3: if !event.isARepeat { session.frameSelection() }
+        case 34: if !event.isARepeat,let ray = ray(at: window?.mouseLocationOutsideOfEventStream) { session.editing?.pickMaterial(ray) }
         default: session.camera.keys.insert(event.keyCode)
         }
         session.camera.inputAt = CACurrentMediaTime()

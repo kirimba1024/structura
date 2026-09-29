@@ -7,7 +7,7 @@ struct DrawableFrame: @unchecked Sendable {
     let drawable: any CAMetalDrawable
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
-    var fullbright = false
+    var shading = ShadingOptions()
     var clip = SIMD4<Float>.zero
 }
 
@@ -227,10 +227,12 @@ actor MetalRenderer: TerrainDestination {
         }
         guard let depth, let command = queue.makeCommandBuffer() else { freeSlots.append(slot); return }
         let sy = 1/CameraSnapshot.tangent
-        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.fullbright ? 1 : 0),clip: submission.clip)
+        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.shading.shaderFlags),clip: submission.clip)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         var animated = animationBase
-        for animation in animations { animated[animation.base] = animation.sample(at: start-animationStart) }
+        if submission.shading.animatedTextures {
+            for animation in animations { animated[animation.base] = animation.sample(at: start-animationStart) }
+        }
         animated.withUnsafeBytes { animationBuffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = drawable.texture

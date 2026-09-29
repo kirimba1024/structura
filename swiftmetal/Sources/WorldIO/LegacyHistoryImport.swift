@@ -126,7 +126,7 @@ enum LegacyHistoryImport {
         }
         if cursor > 0 { for step in steps.prefix(cursor).reversed() { try apply(step,forward: false) } }
         let initial = columns,initialBounds = steps.compactMap(\.extent).first?.before ?? currentBounds
-        var archive = DocumentArchive(world: "",cursor: cursor,baselines: initial,initialBounds: initialBounds),view = DocumentView()
+        var archive = DocumentArchive(world: "",cursor: cursor,baselines: initial,initialBounds: initialBounds,savedCursor: cursor),view = DocumentView()
         view.initialExtent = initialBounds
         try view.setBaselines(initial)
         if cursor == 0 { archive.savedDigest = view.stateDigest }

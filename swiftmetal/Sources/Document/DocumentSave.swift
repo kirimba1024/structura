@@ -17,7 +17,8 @@ extension WorldDocument {
     func save() async throws -> DocumentChange {
         guard restored,operation == nil,!saving,let persistence else { throw WorldError.invalid("Wait for the current operation before saving") }
         saving = true
-        defer { saving = false; saveBarrier = false }
+        defer { saving = false; saveBarrier = false; savingCursor = nil }
+        savingCursor = archive.cursor
         let savedView = view,savedSources = archive.sources,draft = draft,files = files
         var originals = view.baselines
         for address in savedSources.keys where originals[address] == nil {
@@ -39,6 +40,7 @@ extension WorldDocument {
         next.baselines = (next.baselines ?? [:]).merging(originals) { existing,_ in existing }
         next.sources.merge(installation.sources) { _,new in new }
         next.savedDigest = savedView.stateDigest
+        next.savedCursor = savingCursor
         next.saveTransaction = installation.transaction.directory.lastPathComponent
         let nextArchive = next,expected = draftDigest
         var checkpointed = false

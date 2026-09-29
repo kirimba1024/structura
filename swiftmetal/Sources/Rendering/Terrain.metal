@@ -66,10 +66,11 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.layer = quad.surface & 65535;
     out.kind = ((quad.surface >> 19) & 3) | ((quad.surface >> 19) & 4);
     out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
-    float ambient = 1.0-float((quad.surface >> (23+triangle[vertexIndex]*2)) & 3)*0.2;
+    uint shading = uint(camera.projection.w);
+    float ambient = (shading & 4) != 0 ? 1.0 : 1.0-float((quad.surface >> (23+triangle[vertexIndex]*2)) & 3)*0.2;
     float lightLevel = float(max((quad.tint >> 24) & 15,quad.tint >> 28))/15.0;
-    float brightness = 0.03+0.97*lightLevel/(4.0-3.0*lightLevel);
-    out.tint.rgb *= camera.projection.w > 0 ? 1.0 : shade*ambient*brightness;
+    float brightness = (shading & 1) != 0 ? 1.0 : 0.03+0.97*lightLevel/(4.0-3.0*lightLevel);
+    out.tint.rgb *= ((shading & 2) != 0 ? 1.0 : shade)*ambient*brightness;
     return out;
 }
 
@@ -107,10 +108,11 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
+    uint shading = uint(camera.projection.w);
     uint light = quad.material.y == 0 ? 255 : quad.material.y-1;
     float level = float(max(light & 15,light >> 4))/15.0;
-    float brightness = 0.03+0.97*level/(4.0-3.0*level);
-    out.tint.rgb *= camera.projection.w > 0 ? 1.0 : point.w*brightness;
+    float brightness = (shading & 1) != 0 ? 1.0 : 0.03+0.97*level/(4.0-3.0*level);
+    out.tint.rgb *= ((shading & 2) != 0 ? 1.0 : point.w)*brightness;
     return out;
 }
 

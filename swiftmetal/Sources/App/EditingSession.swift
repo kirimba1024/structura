@@ -83,12 +83,15 @@ struct FillPreview: Sendable {
     @Published var nbtPath = "Items[0].Count"
     @Published var nbtValue = "64b"
     @Published var entitySummary = ""
+    @Published var showsBlockInspector = false
+    @Published var showsCreatures = false
     var entityInspection: (selection: BlockSelection,revision: UInt64)?
     @Published private(set) var inspectedState = ""
     @Published private(set) var inspectedObject = false
     private var inspection: (point: BlockPosition,revision: UInt64)?
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
+    @Published private(set) var history = DocumentHistory()
     @Published var message = "Click two blocks to select · Shift-click to start again"
     @Published var pointerTool: PointerTool = .select
     @Published var brushRadius = 1
@@ -127,6 +130,7 @@ struct FillPreview: Sendable {
     let files = WorkPool(name: "Editor files",count: 1)
     @Published var pickingSecond = false
     let document: WorldDocument
+    let search: ObjectSearchSession
     private let changed: @Sendable (DocumentChange) async -> Void
     private var picking: Task<Void,Never>?
     private var pickRevision = 0
@@ -137,6 +141,7 @@ struct FillPreview: Sendable {
 
     init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async -> Void = { _,_ in },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
+        search = ObjectSearchSession(document: document)
     }
     var canCancel: Bool { !busy || operation != nil }
     var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
@@ -148,6 +153,8 @@ struct FillPreview: Sendable {
     func refreshStatus() async {
         let state = await document.status()
         canUndo = state.canUndo; canRedo = state.canRedo; isDirty = state.isDirty
+        history = await document.history()
+        search.documentChanged(revision: state.revision)
     }
 
     func setCorner(_ point: BlockPosition,second: Bool) {
@@ -215,6 +222,7 @@ struct FillPreview: Sendable {
     }
     func undo() { perform { document,id in try await document.undo(id: id) } }
     func redo() { perform { document,id in try await document.redo(id: id) } }
+    func restoreHistory(to index: Int) { perform { document,id in try await document.travel(to: index,id: id) } }
 
     func cancel() {
         if strokeActive { cancelStroke() }
@@ -314,13 +322,27 @@ struct FillPreview: Sendable {
         busy = true
         action = Task {
             defer { busy = false }
+            do { try await adoptMaterial(at: p) } catch { message = error.localizedDescription }
+        }
+    }
+
+    func pickMaterial(_ ray: BlockRay) {
+        guard !busy else { return }
+        let document = document
+        Task {
             do {
-                guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
-                let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockFill.air
-                guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
-                blockIdentifier = state.identifier; message = state.identifier
+                guard let point = try await ray.pick(read: { try await document.column($0) }) else { message = "No block within 512 blocks; move closer"; return }
+                try await adoptMaterial(at: point)
             } catch { message = error.localizedDescription }
         }
+    }
+
+    private func adoptMaterial(at p: BlockPosition) async throws {
+        guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
+        let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockFill.air
+        guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
+        blockIdentifier = state.identifier
+        message = "Material: \(state.identifier)"
     }
 
     func inspectBlock() {

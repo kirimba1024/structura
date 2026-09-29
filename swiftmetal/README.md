@@ -21,12 +21,18 @@ macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal 
   Open/Browse начинает с Minecraft saves. Меню измерения переключает
   Overworld/Nether/End/custom storage внутри того же мира.
 - WASD/стрелки — полёт, E/Space/Q — вверх/вниз, Shift — быстрее, +/− — скорость.
-  Tab/правая кнопка — взгляд, Escape — курсор/Cancel.
+  Tab/правая кнопка — взгляд, Escape — курсор/Cancel. M — карта, F — показать
+  выделение/структуру, I или средняя кнопка — взять блок под курсором в поле блока,
+  Return в сцене — Apply. Клавиши не зависят от раскладки.
 - Два клика выбирают A/B, Shift-клик начинает заново; доступны точные координаты.
+- Apply/Cancel, Undo/Redo и Save закреплены над панелью инструментов. Пока открыт
+  preview, мазок или перенос, на месте Undo стоит Cancel, ⌘Z отменяет только его.
 - Map +: шесть направлений, Surface/Cave/Auto/Slice X/Y/Z, pan/pinch/follow.
   Клик отмечает место, двойной переносит. При приближении — tiles из полной геометрии блоков, включая плиты, ступени и прозрачные слои;
   видны entity markers. Clip 3D ограничивает сцену выбранной плоскостью.
-- Resources: Fullbright и до восьми ZIP resource packs, последний имеет приоритет.
+- View: Fullbright, Face shading, Ambient occlusion и Animate textures; выбор
+  сохраняется и не перестраивает меши. Resources: до восьми ZIP resource packs,
+  последний имеет приоритет.
   `--assets PATH.jar`, повторяемый `--pack PATH.zip`; ресурсы игры не включены.
 - Detail 256/view 1024 по умолчанию; `--radius` и `--far-radius` меняют их.
 
@@ -51,6 +57,16 @@ anchor и clipboard между документами. Take включает с�
 клик закрепляет, XYZ handles и координаты двигают, Apply принимает перенос.
 Fragments сохраняет имя/tags/anchor/данные
 и читает старые fragment bundles.
+
+Find objects ищет блоки, существ и блоки с NBT по словам ID (`chest`, `armor stand`,
+`north`) в выделении, во всей структуре или в 8 чанках вокруг камеры; сначала существа.
+Страницы по 64, до 10000 строк при точном общем числе; Show переносит камеру,
+Select выделяет блок, Inspect открывает NBT блока или существ. После правки
+результат помечается устаревшим до нового Find.
+
+History перечисляет действия документа, текущее состояние и сохранённое (Saved).
+Выбор строки возвращает к ней одним действием Undo/Redo с записью draft; новая
+правка после отката удаляет более поздние строки, как обычная ветка Redo.
 
 Inspect: typed SNBT → Preview → Apply/Cancel → Undo. Inventory slots меняет
 Items/Slot/id/count, сохраняя типы и components; сначала обновляет NBT text.
@@ -178,7 +194,10 @@ xcodebuild -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structur
 ./swiftmetal/run.sh --world /path/to/synthetic-world --edit-smoke --radius 32 --far-radius 32 --duration 15 --no-cache --drafts /tmp/fresh-draft --output /tmp/edit.json --screenshot /tmp/edit.png
 ```
 
-163 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
+Панели проверяются без окна: `TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` перед
+той же командой `test -only-testing:StructuraTests/InterfaceTests` сохраняет их PNG.
+
+169 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
 16 пар Java форматов проходят три цикла возврата; 884736 блоков Apply/Undo/Redo
 одной командой; cancellation во время I/O не принимает поздние страницы.
 1620 состояний 18 исторических Bedrock схем независимо проверены Python decoder.

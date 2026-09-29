@@ -35,8 +35,8 @@ extension WorldDocument {
         }
         guard extent != before else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
         let command = DocumentCommand(label: "Grow structure",selection: extent,changedBlocks: 1,pages: [],created: created,extent: StructureExtentChange(before: before,after: extent))
-        next.commands = Array(next.commands.prefix(next.cursor))+[command]; next.cursor = next.commands.count
-        return try await commit(next,command: command,forward: true,id: id)
+        append(command,to: &next)
+        return try await commit(next,command: command,id: id)
     }
 
     func createColumns(_ selection: BlockSelection,id: UUID) async throws -> DocumentChange {
@@ -56,8 +56,8 @@ extension WorldDocument {
         }
         guard !created.isEmpty else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "All selected columns already exist") }
         let command = DocumentCommand(label: "Create empty columns",selection: selection,changedBlocks: created.count,pages: [],created: created)
-        next.commands = Array(next.commands.prefix(next.cursor))+[command]; next.cursor = next.commands.count
-        return try await commit(next,command: command,forward: true,id: id)
+        append(command,to: &next)
+        return try await commit(next,command: command,id: id)
     }
 }
 

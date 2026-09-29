@@ -31,6 +31,10 @@ struct DocumentCommand: Codable, Sendable {
     var entities: [EntityChange]? = nil
     var created: [ColumnAddress: ChunkColumn]? = nil
     var extent: StructureExtentChange? = nil
+
+    var columns: Set<ColumnAddress> {
+        Set(pages.map(\.address.column)+(entities ?? []).map(\.column)+(created ?? [:]).keys)
+    }
 }
 
 struct StructureExtentChange: Codable, Sendable {
@@ -55,6 +59,13 @@ struct DocumentArchive: Codable, Sendable {
     var saveTransaction: String? = nil
     var selection: BlockSelection? = nil
     var initialBounds: BlockSelection? = nil
+    var savedCursor: Int? = nil
+
+    mutating func append(_ command: DocumentCommand) {
+        if let savedCursor,savedCursor > cursor { self.savedCursor = nil }
+        commands = Array(commands.prefix(cursor))+[command]
+        cursor = commands.count
+    }
 }
 
 struct DocumentView: Sendable {

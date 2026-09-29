@@ -12,7 +12,7 @@ struct MapPanel: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack {
-                Button(session.largeMap ? "Close map" : "Map +") { session.largeMap.toggle(); session.updateMap(force: true) }
+                Button(session.largeMap ? "Close map" : "Map +") { session.toggleMap() }
                 if session.largeMap {
                     Button("−") { session.mapRadius = min(16,session.mapRadius*2); session.updateMap(force: true) }
                     Button("+") { session.mapRadius = max(1,session.mapRadius/2); session.updateMap(force: true) }
@@ -76,7 +76,7 @@ struct MapPanel: View {
                 })
             if session.mapFrame?.loaded != session.mapFrame?.total { ProgressView().controlSize(.mini) }
             Text(session.largeMap ? "Drag: pan · Pinch: zoom · Double-click: go" : "Click: mark · Double-click: go").font(.system(size: 10))
-        }.font(.custom("Monocraft",size: 12)).padding(8).frame(width: side+16)
-            .background(Color(red: 0.94,green: 0.93,blue: 0.84))
+        }.font(Appearance.body).padding(8).frame(width: side+16)
+            .background(Appearance.paper)
     }
 }

@@ -66,8 +66,9 @@ final class SaveTests: XCTestCase {
         _ = try await document.fill(BlockSelection(second,second),with: glass,id: UUID())
         await gate.release()
         _ = try await saving.value
-        let status = await document.status()
+        let status = await document.status(),history = await document.history()
         XCTAssertTrue(status.isDirty)
+        XCTAssertEqual(history.savedCursor,1); XCTAssertEqual(history.cursor,2)
         let disk = try AnvilReader(world: world).read(address)
         XCTAssertEqual(disk?.sections[0]?.state(1,1,1),glass)
         XCTAssertEqual(disk?.sections[0]?.state(2,1,1),stone)

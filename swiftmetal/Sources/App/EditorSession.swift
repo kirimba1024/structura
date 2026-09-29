@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import Metal
 import QuartzCore
+import simd
 
 @MainActor final class EditorSession: ObservableObject {
     @Published private(set) var editing: EditingSession?
@@ -18,7 +19,8 @@ import QuartzCore
     @Published var progress = 0.0
     @Published var lookMode = false
     @Published var largeMap = false
-    @Published var fullbright = false
+    @Published var shading = ShadingOptions() { didSet { storeShading() } }
+    @Published private(set) var terrainErrors = 0
     @Published var clipScene = false
     @Published var mapRadius = 8
     @Published var mapProjection: MapProjection = .top
@@ -57,6 +59,11 @@ import QuartzCore
         resourcePacks = options.packs.isEmpty && !options.smoke ? (UserDefaults.standard.stringArray(forKey: "resourcePacks") ?? []).map { URL(fileURLWithPath: $0) } : options.packs
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
         if !options.smoke {
+            let defaults = UserDefaults.standard
+            shading = ShadingOptions(fullbright: defaults.bool(forKey: "fullbright"),
+                                     faceShading: defaults.object(forKey: "faceShading") as? Bool ?? true,
+                                     ambientOcclusion: defaults.object(forKey: "ambientOcclusion") as? Bool ?? true,
+                                     animatedTextures: defaults.object(forKey: "animatedTextures") as? Bool ?? true)
             let radius = UserDefaults.standard.integer(forKey: "mapRadius")
             mapRadius = max(1,min(16,radius == 0 ? 8 : radius))
             mapProjection = MapProjection(rawValue: UserDefaults.standard.string(forKey: "mapProjection") ?? "") ?? .top
@@ -64,6 +71,15 @@ import QuartzCore
         }
         refreshWorldShortcuts()
         Task { legacyDrafts = (try? await setup.run { try LegacyDraftImport.list() }) ?? [] }
+    }
+
+    private func storeShading() {
+        guard !options.smoke else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(shading.fullbright,forKey: "fullbright")
+        defaults.set(shading.faceShading,forKey: "faceShading")
+        defaults.set(shading.ambientOcclusion,forKey: "ambientOcclusion")
+        defaults.set(shading.animatedTextures,forKey: "animatedTextures")
     }
 
     func recoverDraft(_ item: LegacyDraftItem) {
@@ -268,6 +284,7 @@ import QuartzCore
     }
 
     func show(_ update: StreamingStatus) {
+        terrainErrors = update.errors.count
         progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))
         status = "\(update.loaded) / \(update.requested) columns · \(update.readCount) reads · \(update.reuseCount) reused"
         details = update.errors.isEmpty ? "Detail \(options.radius) · View \(max(options.radius,options.farRadius)) · \(update.approximateTypes) model limitations" : "\(update.errors.count) load errors · \(update.errors.first ?? "")"
@@ -350,6 +367,31 @@ import QuartzCore
     }
 
     func centerMap() { mapPinnedCenter = nil; updateMap(force: true) }
+
+    func toggleMap() {
+        largeMap.toggle()
+        updateMap(force: true)
+    }
+
+    func frameSelection() {
+        guard let editing,let box = editing.preview?.extent ?? editing.selection ?? editing.structure?.bounds else { return }
+        let center = (box.lower.vector+box.upper.vector)/2+0.5
+        let radius = simd_length(SIMD3<Double>(box.dimensions))/2
+        moveCamera(to: center-SIMD3<Double>(camera.forward)*(radius*1.8+3))
+    }
+
+    func look(at point: SIMD3<Double>) {
+        camera.pitch = 30
+        moveCamera(to: point-SIMD3<Double>(camera.forward)*8)
+    }
+
+    func moveCamera(to position: SIMD3<Double>) {
+        teleportTask?.cancel(); teleportTicket += 1
+        camera.position = position
+        let coordinator = coordinator
+        Task { await coordinator?.update(position: position) }
+        updateMap(force: true)
+    }
 
     func confirmClose() async -> Bool {
         guard let editing else { return true }
