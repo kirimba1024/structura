@@ -80,16 +80,6 @@ final class CompletionTests: XCTestCase {
         XCTAssertEqual(copy.clipboard.indices,value.indices); XCTAssertEqual(copy.anchor,record.anchor)
         XCTAssertEqual(try FragmentLibrary.list(at: folder,legacy: folder.appendingPathComponent("absent")).count,1)
     }
-    func testWebPUsesAnIndependentImageIODecoder() throws {
-        let pixels: [UInt8] = [255,0,0,255,0,255,0,255,0,0,255,255,127,31,250,255]
-        let data = try WebPExport.encode(RasterImage(width: 2,height: 2,pixels: pixels))
-        let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData,nil)),image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source,0,nil))
-        XCTAssertEqual(image.width,2); XCTAssertEqual(image.height,2)
-        var decoded = [UInt8](repeating: 0,count: 16)
-        let context = try XCTUnwrap(CGContext(data: &decoded,width: 2,height: 2,bitsPerComponent: 8,bytesPerRow: 8,space: CGColorSpaceCreateDeviceRGB(),bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(image,in: CGRect(x: 0,y: 0,width: 2,height: 2))
-        XCTAssertEqual(decoded,pixels)
-    }
 }
 
 extension CompletionTests {

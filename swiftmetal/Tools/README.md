@@ -47,10 +47,7 @@ python3 swiftmetal/Tools/extract-block-states.py
 ```
 
 Biome JSON/colormaps и bitmap font providers читаются из установленного JAR и
-resource packs. Текстуры игры не распространяются. WebPExport — самостоятельный
-literal VP8L encoder по [официальной спецификации](https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification),
-проверяется независимыми ImageIO/Pillow decoders. Это lossless pixel output без
-LZ77-компрессии; размер больше оптимизированных WebP encoders. USDC конвертируется
+resource packs. Текстуры игры не распространяются. USDC конвертируется
 системным `/usr/bin/usdcat`: ModelIO exporter не прошёл usdchecker по типам shader
 inputs и metadata. В приложение не добавлен Python или внешний USD runtime.
 

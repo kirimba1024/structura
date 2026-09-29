@@ -335,28 +335,11 @@ enum StructureAnalysis {
     }
 }
 
-extension StructureAnalysisReport {
-    var text: String {
-        func python(_ value: Double) -> String { "\(value)" }
-        func python(_ values: [Int]) -> String { "["+values.map(String.init).joined(separator: ", ")+"]" }
-        func python(_ flag: Bool) -> String { flag ? "True" : "False" }
-        let terrain = terrainProfile.map { "{'min_y': \($0.minY), 'max_y': \($0.maxY), 'span': \($0.span), 'block_count': \($0.blockCount), 'density_profile': '\($0.densityProfile)'}" } ?? "None"
-        let environment = "{'water_material_fraction': \(python(environmentFit.waterMaterialFraction)), 'nether_material_fraction': \(python(environmentFit.netherMaterialFraction)), 'glass_fraction': \(python(environmentFit.glassFraction)), 'stone_family_fraction': \(python(environmentFit.stoneFamilyFraction)), 'has_own_ground': \(python(environmentFit.hasOwnGround)), 'cave_friendly_guess': \(python(environmentFit.caveFriendlyGuess))}"
-        let families = "{"+materialFamilies.entries.map { "'\($0.name)': \(python($0.percent))" }.joined(separator: ", ")+"}"
-        let doorText = "["+doors.map { "{'pos': \(python($0.pos)), 'block': '\($0.block)', 'facing': '\($0.facing)'}" }.joined(separator: ", ")+"]"
-        let rows: [(String,String)] = [
-            ("path",path),("size","(\(size.map(String.init).joined(separator: ", ")))"),("block_count","\(blockCount)"),("palette_size","\(paletteSize)"),
-            ("density",python(density)),("components","\(components)"),("main_component_size","\(mainComponentSize)"),("debris_fraction",python(debrisFraction)),
-            ("floating_fraction",python(floatingFraction)),("palette_entropy_bits",python(paletteEntropyBits)),("compression_ratio",python(compressionRatio)),
-            ("mirror_symmetry_x",python(mirrorSymmetryX)),("mirror_symmetry_z",python(mirrorSymmetryZ)),("natural_terrain_fraction",python(naturalTerrainFraction)),
-            ("bedrock_fraction",python(bedrockFraction)),("room_count","\(roomCount)"),("room_sizes",python(roomSizes)),("footprint_elongation",python(footprintElongation)),
-            ("footprint_axis_deg",python(footprintAxisDeg)),("floor_count","\(floorCount)"),("vertical_profile",verticalProfile),("terrain_profile",terrain),
-            ("environment_fit",environment),("material_families",families),("door_count","\(doorCount)"),("doors",doorText),
-            ("light_source_count","\(lightSourceCount)"),("light_coverage",python(lightCoverage))
-        ]
-        var lines = ["summary               : \(summary)"]
-        lines += rows.map { key,value in key.padding(toLength: max(22,key.count),withPad: " ",startingAt: 0)+": "+value }
-        lines += warnings.isEmpty ? ["warnings: none"] : ["warnings:"]+warnings.map { "  - "+$0 }
-        return lines.joined(separator: "\n")+"\n"
+struct SelectionAnalysis: Encodable, Sendable {
+    let spatial: SpatialReport
+    let structure: StructureAnalysisReport
+
+    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],path: String = "selection") throws -> SelectionAnalysis {
+        SelectionAnalysis(spatial: try SpatialAnalysis.report(value,colors: colors),structure: try StructureAnalysis.report(value,path: path))
     }
 }

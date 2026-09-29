@@ -8,36 +8,6 @@ struct RasterImage: Sendable {
 }
 
 enum OrthographicRaster {
-    static let views = ["front","back","left","right","top","bottom","hero","hero-back","hero-left","hero-right"]
-
-    static func render(_ mesh: SurfaceMesh,materials: MaterialLibrary,view: String,maxSide: Int = 1024) throws -> RasterImage {
-        guard views.contains(view) || view == "hero-bottom",(16...4096).contains(maxSide) else { throw WorldError.invalid("Invalid projection settings") }
-        func project(_ p: SIMD3<Float>) -> SIMD3<Float> {
-            switch view {
-            case "front": return SIMD3(p.x,-p.y,p.z)
-            case "back": return SIMD3(-p.x,-p.y,-p.z)
-            case "left": return SIMD3(p.z,-p.y,p.x)
-            case "right": return SIMD3(-p.z,-p.y,-p.x)
-            case "top": return SIMD3(p.x,p.z,-p.y)
-            case "hero","hero-back","hero-left","hero-right","hero-bottom":
-                let angle: Float = view == "hero" ? .pi/4 : view == "hero-back" ? .pi*5/4 : view == "hero-left" ? .pi*3/4 : .pi*7/4
-                let x = p.x*cos(angle)-p.z*sin(angle),z = p.x*sin(angle)+p.z*cos(angle)
-                let vertical: Float = view == "hero-bottom" ? -1 : 1
-                return SIMD3(x,-p.y*0.8164966+z*0.5773503*vertical,-p.y*0.5773503*vertical-z*0.8164966)
-            default: return SIMD3(p.x,-p.z,p.y)
-            }
-        }
-        let points = mesh.faces.flatMap { $0.points.map(project) }
-        guard let first = points.first else { return RasterImage(width: 1,height: 1,pixels: [0,0,0,0]) }
-        let low = points.reduce(first) { simd_min($0,$1) },high = points.reduce(first) { simd_max($0,$1) }
-        let scale = min(16,Float(maxSide-4)/max(1,max(high.x-low.x,high.y-low.y)))
-        let width = max(1,Int(ceil((high.x-low.x)*scale))+4),height = max(1,Int(ceil((high.y-low.y)*scale))+4)
-        return try raster(mesh,materials: materials,width: width,height: height) { point in
-            let p = project(point)
-            return SIMD3((p.x-low.x)*scale+2,(p.y-low.y)*scale+2,p.z)
-        }
-    }
-
     static func tile(_ mesh: SurfaceMesh,materials: MaterialLibrary,projection: MapProjection,side: Int) throws -> RasterImage {
         guard (1...64).contains(side) else { throw WorldError.invalid("Invalid map tile size") }
         return try raster(mesh,materials: materials,width: side,height: side) { p in

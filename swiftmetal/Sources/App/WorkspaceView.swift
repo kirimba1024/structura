@@ -34,9 +34,13 @@ struct WorkspaceView: View {
                             .frame(width: Appearance.panelWidth).fixedSize(horizontal: true,vertical: false)
                     }
                 }.padding(8)
-                if session.editing != nil {
+                if let editing = session.editing {
                     GeometryReader { geometry in
-                        VStack { HStack { Spacer(); MapPanel(session: session,available: geometry.size) }; Spacer() }.padding(8)
+                        VStack(alignment: .trailing,spacing: 8) {
+                            HStack { Spacer(); MapPanel(session: session,available: geometry.size) }
+                            if !session.largeMap { SelectionSides(editing: editing,projections: editing.projections,session: session) }
+                            Spacer()
+                        }.padding(8)
                     }
                 }
             }
@@ -79,6 +83,9 @@ struct WorkspaceView: View {
                 Toggle("Animate textures",isOn: $session.viewOptions.animatedTextures)
                 Toggle("Show creatures",isOn: $session.viewOptions.showsCreatures)
                 if session.editing?.structure != nil { Toggle("Structure bounds",isOn: $session.showsBounds) }
+                if let projections = session.editing?.projections {
+                    Toggle("Selection from six sides",isOn: Binding(get: { projections.shown },set: { projections.shown = $0 }))
+                }
                 Divider()
                 Picker("Detail distance",selection: Binding(get: { session.detailRadius },set: { session.setDistance(detail: $0) })) {
                     ForEach(EditorSession.detailChoices,id: \.self) { Text("\($0) blocks").tag($0) }
@@ -160,5 +167,15 @@ struct WorkspaceView: View {
                 Text(session.details).font(Appearance.note).lineLimit(1).help(session.details).textSelection(.enabled)
             }
         }.frame(maxWidth: .infinity,alignment: .leading).padding(8).background(Appearance.paper)
+    }
+}
+
+private struct SelectionSides: View {
+    @ObservedObject var editing: EditingSession
+    @ObservedObject var projections: ProjectionSession
+    let session: EditorSession
+
+    var body: some View {
+        if editing.selection != nil && projections.shown { ProjectionPanel(projections: projections,session: session) }
     }
 }

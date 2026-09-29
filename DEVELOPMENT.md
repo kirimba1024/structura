@@ -7,7 +7,7 @@
 актуальный Release проверен на Apple M4 Pro, macOS 27.0 (26A428).
 Перенесены LOD/кэш, модели/анимации/биомы/AO/fluids/packs, карты/срезы,
 инструменты/сущности/NBT/inventory/Undo, dimensions/growth, структуры, Save с журналом,
-checkpoint/fragments recovery, анализ и пакетный экспорт. Полная приёмка M1–M5 ещё открыта; актуальные команды и границы — в README приложения.
+checkpoint/fragments recovery, анализ, шесть сторон выделения и экспорт в структуры/3D. Полная приёмка M1–M5 ещё открыта; актуальные команды и границы — в README приложения.
 `core`, `render`, `edit`, `geo` в `libs/` — прежние отдельные Git-репозитории,
 источник контрактов/fixtures до приёмки нового приложения.
 Работаем в существующей основной ветке `main`; отдельные ветки создаём только по просьбе пользователя.
@@ -19,7 +19,7 @@ checkpoint/fragments recovery, анализ и пакетный экспорт. 
 Двойной щелчок по `Structura.command` открывает пакетную версию;
 `./swiftmetal/run.sh` собирает и запускает текущие исходники.
 `./swiftmetal/package.sh` создаёт app и ZIP с локальной ad-hoc подписью.
-Xcode XCTest: 186 passed; точный xcresult и runtime evidence —
+Xcode XCTest: 194 passed; точный xcresult и runtime evidence —
 [editor-pass.json](swiftmetal/measurements/editor-pass.json).
 
 ## Старое Python-окружение

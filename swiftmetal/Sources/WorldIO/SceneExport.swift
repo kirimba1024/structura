@@ -29,7 +29,7 @@ enum SceneExport {
                     let p = face.points[i],uv = face.uv[i],color = face.color(at: i)
                     minimum = simd_min(minimum,p); maximum = simd_max(maximum,p)
                     for n in [p.x,p.y,p.z,normal.x,normal.y,normal.z,uv.x,uv.y,color.x,color.y,color.z,color.w] {
-                        NativeExport.append(n.bitPattern,to: &vertices)
+                        vertices.appendLittleEndian(n.bitPattern)
                     }
                 }
             }
@@ -52,8 +52,8 @@ enum SceneExport {
         while json.count%4 != 0 { json.append(32) }
         guard bytes.count+json.count < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
         var result = Data()
-        for n: UInt32 in [0x46546c67,2,UInt32(28+json.count+bytes.count),UInt32(json.count),0x4e4f534a] { NativeExport.append(n,to: &result) }
-        result.append(json); NativeExport.append(UInt32(bytes.count),to: &result); NativeExport.append(UInt32(0x004e4942),to: &result); result.append(bytes)
+        for n: UInt32 in [0x46546c67,2,UInt32(28+json.count+bytes.count),UInt32(json.count),0x4e4f534a] { result.appendLittleEndian(n) }
+        result.append(json); result.appendLittleEndian(UInt32(bytes.count)); result.appendLittleEndian(UInt32(0x004e4942)); result.append(bytes)
         try DurableFile.write(result,to: file)
     }
 
@@ -79,8 +79,6 @@ enum SceneExport {
             try list(0..<(faces.count*4)) { String($0) }
             try usda.write("]\n        texCoord2f[] primvars:st = [")
             try list(faces.lazy.flatMap(\.uv)) { "(\($0.x), \(1-$0.y))" }
-            try usda.write("] (interpolation = \"faceVarying\")\n        float4[] primvars:tint = [")
-            try list(faces.lazy.flatMap { face in (0..<4).map { face.color(at: $0) } }) { "(\($0.x), \($0.y), \($0.z), \($0.w))" }
             try usda.write("""
             ] (interpolation = "faceVarying")
                     rel material:binding = </Structura/\(name)>
@@ -97,12 +95,12 @@ enum SceneExport {
                     }
                     def Shader "Texture" {
                         uniform token info:id = "UsdUVTexture"
-                        asset inputs:file = @\(NativeExport.textureName(first.texture))@
+                        asset inputs:file = @\(ModelExport.textureName(first.texture))@
                         token inputs:sourceColorSpace = "sRGB"
                         float2 inputs:st.connect = </Structura/\(name)/UV.outputs:result>
                         token inputs:wrapS = "repeat"
                         token inputs:wrapT = "repeat"
-                        float4 inputs:scale.connect = </Structura/\(name)/Tint.outputs:result>
+                        float4 inputs:scale = (\(first.color.x), \(first.color.y), \(first.color.z), \(first.color.w))
                         float3 outputs:rgb
                         float outputs:a
                     }
@@ -110,11 +108,6 @@ enum SceneExport {
                         uniform token info:id = "UsdPrimvarReader_float2"
                         string inputs:varname = "st"
                         float2 outputs:result
-                    }
-                    def Shader "Tint" {
-                        uniform token info:id = "UsdPrimvarReader_float4"
-                        string inputs:varname = "tint"
-                        float4 outputs:result
                     }
                 }
 

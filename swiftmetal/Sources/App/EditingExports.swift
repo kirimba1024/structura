@@ -42,12 +42,16 @@ extension EditingSession {
 
     func analyzeSelection() {
         guard let selection else { return }
+        let shape = shape,cells = selectedCells,materials = exportMaterials
         fileAction("Analyzing selection…") {
-            let value = try await self.document.copy(selection,id: UUID()),files = self.files
-            let colors = self.exportMaterials?.paletteColors(value.palette) ?? [:]
-            let report = try await files.run { try SpatialAnalysis.report(value,colors: colors) }
+            let raw = try await self.document.copy(selection,id: UUID())
+            let analysis = try await self.files.run {
+                let value = try raw.filtered(in: selection,shape: shape,cells: cells)
+                return try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:])
+            }
+            let spatial = analysis.spatial
             var totals: [String: Int] = [:]
-            for (identity,count) in report.materials {
+            for (identity,count) in spatial.materials {
                 let name = identity.split(separator: "[").first.map(String.init) ?? identity
                 let state = BlockState(name: name,properties: [:])
                 if !state.isAir && !state.isOmitted { totals[name,default: 0] += count }
@@ -55,8 +59,11 @@ extension EditingSession {
             let ranked = totals.sorted { ($1.value,$0.key) < ($0.value,$1.key) }
             self.usedMaterials = ranked.prefix(24).map(\.key)
             let materials = ranked.prefix(6).map { "\($0.key.replacingOccurrences(of: "minecraft:",with: "")) \($0.value.formatted())" }
-            self.analysisSummary = "\(report.occupiedCells.formatted()) occupied blocks · \(report.connectedComponents.formatted()) connected parts · \(report.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(report.entityRoots) creatures · \(report.placement.enclosedOmittedVolumes.count) omitted pockets · \(report.placement.omittedDoorApproaches.count) missing door approaches"
-                + (materials.isEmpty ? "" : "\nMost used: "+materials.joined(separator: " · "))
+            let lines = [analysis.structure.summary,
+                "\(spatial.occupiedCells.formatted()) occupied blocks · \(spatial.connectedComponents.formatted()) connected parts · \(spatial.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(spatial.entityRoots) creatures · \(spatial.placement.enclosedOmittedVolumes.count) omitted pockets · \(spatial.placement.omittedDoorApproaches.count) missing door approaches"]
+                + (materials.isEmpty ? [] : ["Most used: "+materials.joined(separator: " · ")])
+                + analysis.structure.warnings.map { "Warning: "+$0 }
+            self.analysisSummary = lines.joined(separator: "\n")
             self.reportFile("Analysis complete; six face neighbors, air spaces bounded by the selection")
         }
     }
@@ -78,17 +85,19 @@ extension EditingSession {
         }
     }
 
-    func exportAssets() {
-        guard let selection,let materials = exportMaterials else { return }
-        let panel = NSSavePanel(); panel.nameFieldStringValue = "Selection assets"
-        panel.message = "Create a folder with USDZ, textured OBJ, GLB and USD, geometry STL, PNG/WebP views, vector plans, renders and metrics. VOX is included when approximate export is enabled. Minecraft document data stays in your source."
-        let strict = !approximateExport
-        panel.begin { [weak self] response in
-            guard response == .OK,let destination = panel.url,let self else { return }
-            self.fileAction("Exporting selection assets…") {
-                let value = try await self.document.copy(selection,id: UUID()),files = self.files
-                try await files.run { try NativeExport.package(value,materials: materials,to: destination,strict: strict,set: .complete) }
-                self.reportFile("Assets exported to \(destination.lastPathComponent)")
+    func exportModel() {
+        guard !busy,let selection else { return }
+        guard let materials = exportMaterials else { reportFile("3D export needs Minecraft textures; choose a client in Resources"); return }
+        let shape = shape,cells = selectedCells
+        FormatSavePanel.begin(name: "Selection",formats: SaveFormat.models,memory: "modelFormat",
+                              message: "Saves how the selected blocks look. Minecraft data such as chest contents stays in structure formats.") { [weak self] file in
+            guard let self else { return }
+            self.fileAction("Exporting 3D model…") {
+                let raw = try await self.document.copy(selection,id: UUID())
+                let result = try await self.files.run {
+                    try ModelExport.write(raw.filtered(in: selection,shape: shape,cells: cells),materials: materials,to: file,strict: false,replacing: true)
+                }
+                self.reportFile((["Exported \(file.lastPathComponent)"]+result.warnings).joined(separator: " · "))
             }
         }
     }

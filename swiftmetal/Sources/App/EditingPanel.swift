@@ -27,8 +27,9 @@ struct EditingPanel: View {
             VStack(alignment: .leading,spacing: 4) {
                 HStack {
                     Button("Import…") { editing.importStructure() }
-                    Button("Export selection…") { editing.exportSelection() }.disabled(editing.selection == nil)
+                    Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil)
                 }
+                Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil)
                 HStack {
                     Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
                     Button("Backups…") { session.sheet = .backups }
@@ -232,7 +233,7 @@ struct EditingPanel: View {
     }
 
     private var analysisSection: some View {
-        DisclosureGroup("Analyze and export…") {
+        DisclosureGroup("Analyze and clean up…") {
             Button("Analyze selection") { editing.analyzeSelection() }
             Button("Largest part…") { editing.proposePreparation(largest: true) }
             Button("Remove small parts…") { editing.filterSmallParts() }.help("Remove parts smaller than 8 blocks; diagonal neighbors connect")
@@ -246,8 +247,6 @@ struct EditingPanel: View {
                 Button("Shrink…") { editing.proposeMorphology(dilate: false) }
             }
             PanelNote("Shapes use six face neighbors inside the selection.")
-            Toggle("Allow approximate models",isOn: $editing.approximateExport)
-            Button("Export assets…") { editing.exportAssets() }
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
     }
 

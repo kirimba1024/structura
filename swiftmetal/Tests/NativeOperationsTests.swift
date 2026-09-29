@@ -62,43 +62,51 @@ final class NativeOperationsTests: XCTestCase {
         XCTAssertThrowsError(try StructureConversion.convert(input,to: output,sourceDataVersion: 1343))
         XCTAssertEqual(try Data(contentsOf: output),Data([1,2,3]))
     }
-    func testExportUsesNativeGeometryAndIndependentUSDReader() throws {
+    func testModelExportWritesTheChosenFormatOnly() throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
-        let output = folder.appendingPathComponent("assets"),source = folder.appendingPathComponent("original.nbt")
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [stone],indices: [0],objects: [])
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(180),90,60,255],count: 256).flatMap { $0 })],layers: ["stone":0])
-        try StructureFormat.write(value,to: source)
-        let original = try Data(contentsOf: source)
-        let review = folder.appendingPathComponent("review")
-        try NativeExport.package(value,materials: materials,to: review,original: source,strict: false)
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: review.path).sorted(),
-                       ["manifest.json","metrics.json","metrics.txt","original.nbt","projections.png","renders.png","structure.usdz"])
-        try NativeExport.package(value,materials: materials,to: output,original: source,strict: false,set: .complete)
-        XCTAssertEqual(try Data(contentsOf: output.appendingPathComponent("original.nbt")),original)
-        XCTAssertEqual(try Data(contentsOf: source),original)
-        let obj = MDLAsset(url: output.appendingPathComponent("model.obj")),usd = MDLAsset(url: output.appendingPathComponent("model.usda"))
-        XCTAssertGreaterThan(obj.count,0); XCTAssertGreaterThan(usd.count,0)
-        if FileManager.default.isExecutableFile(atPath: "/usr/bin/usdcat") {
-            let file = output.appendingPathComponent("model.usdc")
-            XCTAssertTrue(try Data(contentsOf: file).starts(with: Data("PXR-USDC".utf8)))
-            XCTAssertGreaterThan(MDLAsset(url: file).count,0)
+        func export(_ name: String,strict: Bool = false,replacing: Bool = false) throws -> ModelExportResult {
+            try ModelExport.write(value,materials: materials,to: folder.appendingPathComponent(name),strict: strict,replacing: replacing)
         }
-        let package = try ZipArchive(url: output.appendingPathComponent("structure.usdz"))
-        let root = FileManager.default.isExecutableFile(atPath: "/usr/bin/usdcat") ? "model.usdc" : "model.usda"
-        XCTAssertEqual(try package.read(root),try Data(contentsOf: output.appendingPathComponent(root)))
-        for duplicate in ["model.usdz","four-views.png","model.gltf","model.bin","front.svg"] {
-            XCTAssertFalse(FileManager.default.fileExists(atPath: output.appendingPathComponent(duplicate).path),duplicate)
-        }
-        let glb = try Data(contentsOf: output.appendingPathComponent("model.glb"))
+        let usdz = try export("Stone.usdz")
+        XCTAssertEqual(usdz.files.map(\.lastPathComponent),["Stone.usdz"]); XCTAssertEqual(usdz.warnings,["Simplified block models: minecraft:stone"])
+        XCTAssertThrowsError(try export("Strict.usdz",strict: true)) { XCTAssertTrue($0.localizedDescription.contains("approximate")) }
+        let package = try ZipArchive(url: folder.appendingPathComponent("Stone.usdz"))
+        XCTAssertNotNil(try package.read(FileManager.default.isExecutableFile(atPath: "/usr/bin/usdcat") ? "model.usdc" : "model.usda"))
+        XCTAssertNotNil(try package.read("texture-0.png"))
+        XCTAssertGreaterThan(MDLAsset(url: folder.appendingPathComponent("Stone.usdz")).count,0)
+
+        let obj = try export("My stone.obj")
+        XCTAssertEqual(obj.files.map(\.lastPathComponent),["My-stone-textures","My-stone.mtl","My stone.obj"])
+        XCTAssertTrue(try String(contentsOf: folder.appendingPathComponent("My stone.obj"),encoding: .utf8).hasPrefix("mtllib My-stone.mtl\n"))
+        XCTAssertTrue(try String(contentsOf: folder.appendingPathComponent("My-stone.mtl"),encoding: .utf8).contains("map_Kd My-stone-textures/texture-0.png\n"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("My-stone-textures/texture-0.png").path))
+        XCTAssertGreaterThan(MDLAsset(url: folder.appendingPathComponent("My stone.obj")).count,0)
+        XCTAssertThrowsError(try export("My stone.obj"))
+        XCTAssertNoThrow(try export("My stone.obj",replacing: true))
+        try Data("notes".utf8).write(to: folder.appendingPathComponent("My-stone-textures/notes.txt"))
+        XCTAssertThrowsError(try export("My stone.obj",replacing: true)) { XCTAssertTrue($0.localizedDescription.contains("holds other files")) }
+
+        _ = try export("Stone.glb")
+        let glb = try Data(contentsOf: folder.appendingPathComponent("Stone.glb"))
         func integer(_ offset: Int) -> Int { (0..<4).reduce(0) { $0 | Int(glb[offset+$1]) << ($1*8) } }
         XCTAssertEqual(integer(0),0x46546c67); XCTAssertEqual(integer(8),glb.count)
         let length = integer(12),json = try XCTUnwrap(JSONSerialization.jsonObject(with: glb.subdata(in: 20..<(20+length))) as? [String: Any])
         XCTAssertEqual((json["meshes"] as? [[String: Any]])?.count,1)
-        for view in OrthographicRaster.views {
-            let data = try Data(contentsOf: output.appendingPathComponent(view+".png"))
-            XCTAssertTrue(data.starts(with: [137,80,78,71,13,10,26,10]))
-        }
-        XCTAssertThrowsError(try NativeExport.package(value,materials: materials,to: output,strict: false))
+
+        XCTAssertNotNil(try export("Stone.stl").loss)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("Stone.stl")).count,84+12*50)
+        XCTAssertThrowsError(try export("Stone.vox",strict: true))
+        XCTAssertNotNil(try export("Stone.vox").loss)
+        XCTAssertTrue(try Data(contentsOf: folder.appendingPathComponent("Stone.vox")).starts(with: Data("VOX ".utf8)))
+        XCTAssertThrowsError(try export("Stone.png"))
+        let empty = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [BlockFill.air],indices: [0],objects: [])
+        XCTAssertThrowsError(try ModelExport.write(empty,materials: materials,to: folder.appendingPathComponent("Air.glb"),strict: true,replacing: false))
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+        XCTAssertEqual(names,["My stone.obj","My-stone-textures","My-stone.mtl","Stone.glb","Stone.stl","Stone.usdz","Stone.vox"])
+        XCTAssertThrowsError(try BatchRequest(["publish","--input","a.nbt","--output","b"]))
+        XCTAssertThrowsError(try BatchRequest(["export","--input","a.nbt","--output","b.glb","--formats","complete"]))
     }
     func testBatchEditsCopyAndLeavesInputUnchanged() async throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }

@@ -50,6 +50,10 @@ import CoreText
             XCTAssertLessThanOrEqual(size.width,Appearance.panelWidth,name)
             XCTAssertGreaterThan(size.height,40,name)
         }
+        await editing.projections.waitUntilIdle()
+        XCTAssertEqual(editing.projections.images.count,6)
+        let sides = try layout(ProjectionPanel(projections: editing.projections,session: session),name: "six-sides")
+        XCTAssertEqual(sides.width,ProjectionPanel.width); XCTAssertGreaterThan(sides.height,120)
         editing.propose(erase: false)
         let preview = try layout(ActionBar(editing: editing),name: "action-bar-preview")
         XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)

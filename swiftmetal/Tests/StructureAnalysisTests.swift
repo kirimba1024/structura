@@ -23,9 +23,7 @@ final class StructureAnalysisTests: XCTestCase {
         XCTAssertEqual(dome.summary,"33x56x27 | 1 floor(s) | 2 room(s) | nature 55.1%, stone 32.6% | grid-aligned | 0 door(s) | light coverage 72% | 1 warning(s)")
         XCTAssertEqual(dome.footprintAxisDeg,0); XCTAssertEqual(dome.lightCoverage,0.7157); XCTAssertEqual(dome.roomSizes,[11179,826])
         XCTAssertEqual(dome.verticalProfile,"█▄█▄▄█▄█▄▄▇▄▇▄▄█▄▇▃▂▄▂▄▂▂▄▂▄▂▂▄▂▄▂▂▅▃▇▄▄")
-        XCTAssertTrue(boat.text.hasPrefix("summary               : 22x16x33 | 1 floor(s)"))
-        XCTAssertTrue(boat.text.contains("natural_terrain_fraction: 0.0\n"))
-        XCTAssertTrue(boat.text.hasSuffix("warnings: none\n"))
+        XCTAssertEqual(boat.warnings,[]); XCTAssertEqual(inn.warnings.count,1)
     }
 
     func testFloorPeaksFollowScipyProminence() {

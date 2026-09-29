@@ -11,10 +11,6 @@ struct NativeBatch {
             let warnings = recovered.root["StructuraImportedHistory"] == nil ? [recovered.root["StructuraRecoveryNotice"]?.text ?? "Recovered view; original source remains unchanged"] : []
             return try encode(ConversionResult(warnings: warnings,output: request.output.path))
         }
-        if request.command == .generateTree {
-            try await pool.run { try BatchPublication.generateTree(request.input,to: request.output,assets: request.assets ?? LaunchOptions([]).assetURL(),packs: request.packs,strict: request.strict,set: request.exportSet) }
-            return try encode(ConversionResult(warnings: [],output: request.output.path))
-        }
         if request.command == .convert {
             let result = try await pool.run {
                 try StructureConversion.convert(request.input,to: request.output,strict: request.strict,sourceDataVersion: request.sourceDataVersion,targetDataVersion: request.targetDataVersion,region: request.region,paletteIndex: request.paletteIndex)
@@ -34,28 +30,27 @@ struct NativeBatch {
         try await document.restore()
         let value = if let source,request.selection == nil { source.clipboard } else { try await document.copy(selection,id: UUID()) }
         switch request.command {
-        case .convert,.recoverDraft,.generateTree: break
+        case .convert,.recoverDraft: break
         case .cleanup,.trim:
             let result = try await pool.run { try request.command == .cleanup ? PlacementCleanup.cleanup(value) : PlacementCleanup.trim(value) }
             try await pool.run { try StructureFormat.write(result.value,to: request.output) }
         case .analyze:
             let report = try await pool.run {
                 let materials = try request.assets.map { try MaterialLibrary.load(from: $0,packs: request.packs) }
-                return try SpatialAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:])
+                return try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],path: request.input.lastPathComponent)
             }
             try await pool.run { try DurableFile.write(Data(encode(report).utf8),to: request.output) }
         case .distance:
             let distance = try await pool.run { try SpatialAnalysis.signedDistance(value) }
             let result = DistanceReport(size: [value.size.x,value.size.y,value.size.z],values: distance)
             try await pool.run { try DurableFile.write(Data(encode(result).utf8),to: request.output) }
-        case .export,.publish,.generate:
-            let originalOnly = request.command == .publish || request.command == .generate
-            guard !originalOnly || source != nil && request.selection == nil else { throw WorldError.invalid("Publication requires a complete structure file; its original bytes are copied unchanged") }
+        case .export:
             let assets = try request.assets ?? LaunchOptions([]).assetURL()
-            try await pool.run {
+            let result = try await pool.run {
                 let materials = try MaterialLibrary.load(from: assets,packs: request.packs)
-                try NativeExport.package(value,materials: materials,to: request.output,original: originalOnly ? request.input : nil,strict: request.strict,set: request.exportSet)
+                return try ModelExport.write(value,materials: materials,to: request.output,strict: request.strict,replacing: false)
             }
+            return try encode(ConversionResult(warnings: result.warnings,output: request.output.path))
         case .fill,.replace,.dilate,.erode,.setNBT,.prepare,.largest,.components:
             let edit: RegionEdit
             if request.command == .components {

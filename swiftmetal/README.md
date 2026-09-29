@@ -180,7 +180,10 @@ projects с несколькими измерениями пока остаёт�
 ## Анализ, экспорт и batch
 
 Analyze: материалы/faces/components/enclosed air, doors/approaches и замкнутые
-omitted pockets. Expand/Shrink — общая морфология; Distance — signed Manhattan.
+omitted pockets, а также сводка прежнего geo analyze (размер, этажи, комнаты,
+семейства материалов, поворот footprint, двери, освещённость) с его предупреждениями
+о мусоре, висячих частях, захваченном рельефе и bedrock. Анализ учитывает форму
+выделения. Expand/Shrink — общая морфология; Distance — signed Manhattan.
 Largest part, Remove small parts и Prepare placement готовят проверяемый preview.
 Component filters поддерживают 6/26 соседей, minimum size и maximum parts;
 Largest part использует 26, общий spatial report считает 6. Copy placement-ready
@@ -190,39 +193,48 @@ roof runs, стены, bbox fill, компоненты, материалы, floa
 среднюю яркость/p10/p90/warm share по цветам загруженных текстур.
 Полное сравнение классификаторов со всеми legacy fixtures ещё не пройдено.
 
+Six sides справа от сцены показывает выделение сверху, снизу и с четырёх сторон
+в ориентации карты, цветом блоков или семейств материалов. Наложения envelope
+(с контуром), aura, cavern и пунктир уровня земли — порт исторического
+`envelope.py` из [recovered-geo](../docs/recovered-geo/README.md): closing 1,5 и
+заполнение полостей в 3D и по слоям, aura 1, адаптивный cavern 3…6,5, земля по
+ground markers и сглаженному height field. Маски, уровень земли и радиус совпали
+бит-в-бит на 215 структурах canonical; исправлена историческая ошибка: height field
+не учитывал margin и опускал aura/cavern под землю. Проекции строятся в фоне, до
+16,8 млн блоков (241×250×238 с наложениями — 1,9 с). Клик ставит камеру к блоку с той же стороны.
+
 ```sh
 APP=swiftmetal/build/package/Structura.app/Contents/MacOS/Structura
-"$APP" --batch analyze --input structure.nbt --output metrics.json
+"$APP" --batch analyze --input structure.nbt --output analysis.json
+"$APP" --batch export --input structure.nbt --output house.usdz --allow-loss
+"$APP" --batch export --input world --selection 0,60,0:31,90,31 --output house.obj
 "$APP" --batch convert --input source.litematic --output house.nbt --region House --allow-loss
 "$APP" --batch convert --input old.nbt --output upgraded.nbt --target-data-version 3955
 "$APP" --batch components --input structure.nbt --output filtered.nbt --minimum-part 8 --connectivity 26
 "$APP" --batch fill --input structure.nbt --output filled.nbt --block stone
 "$APP" --batch set-nbt --input house.nbt --output changed.nbt --nbt-path Health --nbt-value 20f
-"$APP" --batch publish --input structure.nbt --output published --allow-loss
-"$APP" --batch generate-tree --input structures --output gallery --allow-loss
 "$APP" --batch recover-draft --input /path/to/checkpoint-bundle --output recovered.nbt
 ```
 
-Команды: convert/analyze/distance/fill/replace/dilate/erode/prepare/largest/set-nbt/
-components/cleanup/trim/export/publish/generate/generate-tree/recover-draft. Вход сохраняется; выход новый.
+Команды: convert/analyze/distance/fill/replace/dilate/erode/export/set-nbt/
+recover-draft/prepare/largest/cleanup/trim/components. Вход сохраняется; выход новый.
 World требует --selection x,y,z:x,y,z. --palette/--region выбирают рабочий вариант;
 --source-data-version применяется только к convert. --pack повторяется также в batch. Strict conversion сообщает о
 нормализации; --allow-loss принимает указанные потери, неизвестные схемы не угадываются.
+Analyze пишет JSON с двумя отчётами: `spatial` и `structure` (сводка прежнего analyze).
 
-Экспорт: OBJ/MTL/STL/GLB/glTF/USDA/USDZ, USDC через встроенный macOS /usr/bin/usdcat
-(при его отсутствии manifest сообщает, что USDC пропущен), десять PNG/WebP,
-OBJ/STL/USDA пишутся потоком; до 8 млн граней. GLB/glTF, USDC и USDZ ограничены
-512 МиБ: при --allow-loss слишком большой формат пропускается и назван в manifest
-`skipped`, снимки, метрики и original создаются всегда; strict отказывает. Повторный
-generate даёт побайтно тот же каталог.
-четыре вида (включая снизу), SVG со встроенным raster и шесть vector plans, metrics/manifest.
-Generate/publish создают прежние review outputs: structure.usdz, projections.png,
-renders.png, metrics.txt, а также неизменённый original и дополнительные форматы.
-WebP VP8L написан на Swift. VOX — цветные кубы/ограниченная палитра/без entities,
-только при allow-loss. STL не несёт цвет, игровое NBT — в original. Publish/Generate/Tree
-сохраняют original bytes с SHA до/после и публикуют staged каталог атомарно.
-Generate-tree не бросает библиотеку из-за одной структуры: неудачные перечислены в
-`tree-report.json` с причиной, остальные опубликованы, код выхода ненулевой.
+Export structure сохраняет выделение в выбранный в окне формат структуры; неполная
+форма выделения предлагает .nbt. Export 3D model и batch export пишут один файл,
+формат задаёт расширение: USDZ (корень USDC через системный /usr/bin/usdcat, без него
+USDA; цвет биома — постоянный scale текстуры, файл проходит usdchecker и рендер
+usdrecord), OBJ с `<имя>.mtl` и папкой `<имя>-textures`, GLB, STL (только форма)
+и VOX (цветные кубы, без форм блоков и существ). Пробелы в имени OBJ-спутников
+заменяются дефисами; чужие файлы в папке текстур не перезаписываются. Файлы
+собираются рядом во временной папке и ставятся на место целиком. OBJ/STL/USDA
+пишутся потоком, до 8 млн граней; USDZ и GLB ограничены 512 МиБ. Упрощённые модели
+блоков перечисляются после экспорта; batch без --allow-loss отказывает при них и для VOX.
+Игровое NBT остаётся в форматах структур. Картинки, пакетные каталоги и прогон
+библиотек из приложения удалены по решению 29.09 и остаются в Python-инструментах.
 
 ## Графика и проверка
 
@@ -268,5 +280,4 @@ gestures/узкое окно и ручной маршрут не приняты.
 
 Спецификации: [Sponge3](https://github.com/SpongePowered/Schematic-Specification/blob/master/versions/schematic-3.md),
 [Java LZ4](https://github.com/lz4/lz4-java/blob/master/src/java/net/jpountz/lz4/LZ4BlockInputStream.java),
-[WebP lossless](https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification),
 [USDZ](https://openusd.org/release/spec_usdz.html).

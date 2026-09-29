@@ -530,6 +530,20 @@ import UniformTypeIdentifiers
         moveCamera(to: center-SIMD3<Double>(camera.forward)*(radius*1.8+3))
     }
 
+    func look(at block: BlockPosition,from projection: MapProjection) {
+        var toward = SIMD3<Double>.zero
+        toward[projection.depthAxis] = projection.reverseDepth ? 1 : -1
+        switch projection {
+        case .top: camera.pitch = 89
+        case .bottom: camera.pitch = -89
+        case .north: camera.pitch = 0; camera.yaw = 0
+        case .south: camera.pitch = 0; camera.yaw = 180
+        case .east: camera.pitch = 0; camera.yaw = 90
+        case .west: camera.pitch = 0; camera.yaw = 270
+        }
+        moveCamera(to: block.vector+0.5+toward*12)
+    }
+
     func look(at point: SIMD3<Double>) {
         camera.pitch = 30
         moveCamera(to: point-SIMD3<Double>(camera.forward)*8)

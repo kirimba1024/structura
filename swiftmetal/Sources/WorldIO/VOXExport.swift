@@ -46,7 +46,7 @@ enum VOXExport {
 
     private static func ints(_ values: [Int]) -> Data {
         var data = Data()
-        for value in values { NativeExport.append(Int32(value),to: &data) }
+        for value in values { data.appendLittleEndian(Int32(value)) }
         return data
     }
     private static func dictionary(_ fields: [String: String]) -> Data {

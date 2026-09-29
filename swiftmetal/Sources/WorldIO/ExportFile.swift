@@ -38,3 +38,9 @@ final class ExportFile {
         buffer.removeAll(keepingCapacity: true)
     }
 }
+
+extension Data {
+    mutating func appendLittleEndian<T: FixedWidthInteger>(_ value: T) {
+        Swift.withUnsafeBytes(of: value.littleEndian) { append(contentsOf: $0) }
+    }
+}

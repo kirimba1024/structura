@@ -2,7 +2,7 @@
 
 One native macOS application for Minecraft worlds and structures, written in Swift
 with a Metal viewport. Editing, maps, format conversion, geometry analysis and
-publication share the same document operations.
+export share the same document operations.
 
 Double-click **`Structura.command`** or open
 [`swiftmetal/build/package/Structura.app`](swiftmetal/build/package/Structura.app).
@@ -23,25 +23,17 @@ Build and launch from source:
 ./swiftmetal/run.sh
 ```
 
-The packaged executable also runs without a window:
+In the editor, **Export structure…** saves the selection in a chosen structure
+format and **Export 3D model…** saves it as one USDZ, OBJ (with MTL and a texture
+folder), GLB, STL or VOX file. **Six sides** shows the selection from every side
+with envelope, aura, cavern and ground overlays.
+
+The packaged executable also runs without a window; the output extension selects
+the 3D format:
 
 ```bash
-swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch generate \
-  --input canonical/path/to/input.nbt --output renders/example
-```
-
-`generate` and `publish` produce a review folder containing the byte-identical
-`original.nbt`, `structure.usdz`, `projections.png`, `renders.png` (four textured
-perspectives including the underside), `metrics.txt`, JSON metrics, individual
-PNG/WebP views, vector plans and additional 3D formats. Unsupported geometry is
-rejected in strict mode; `--allow-loss` explicitly permits approximations listed
-in `manifest.json`. The source file is never rewritten.
-
-Generate a review folder for every supported structure in a directory:
-
-```bash
-swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch generate-tree \
-  --input canonical/schematics-structpro --output renders/structpro
+swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch export \
+  --input canonical/path/to/input.nbt --output house.usdz
 ```
 
 Convert a structure or recover an old project into a new file:
@@ -56,14 +48,17 @@ swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch recover-
 Recovery imports the selected stored view. The original project and its history
 remain intact. Use new output paths for all batch commands.
 
-## Publishing pipeline contract
+## Python publication pipeline
+
+Publishing whole structure libraries into review folders (renders, projections,
+metrics and original copies) is not part of the app. It stays in
+`tools/pipeline.py` and the `libs/` render and geo packages for datapack and mod
+work:
 
 - One input structure produces one unchanged original structure.
 - Authored blocks, states, entities, air, dimensions and materials are preserved.
 - No terrain, foundation, envelope, sky, cave or underwater variants are generated.
 - Publication verifies the original's SHA-256 before and after producing outputs.
-
-Editing and cleanup are explicit operations, separate from publication.
 
 ## Development
 

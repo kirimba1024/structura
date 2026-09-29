@@ -27,9 +27,20 @@ Codex оставил Release0.3.0 незакоммиченным; он зафи�
 - Swamp grass noise сверен с клиентом 1.21.1 бит-в-бит; vine/sugar cane/pink
   petals/water cauldron берут цвет биома (recipe12). A/B мешей: без регрессии.
 
+29.09 по решению пользователя пакетная публикация (publish/generate/generate-tree,
+review folders, renders/projections/metrics, копии original) и экспорт картинок
+удалены из приложения; они остаются в Python-инструментах. Вместо этого:
+
+- Export structure (формат выбирается в окне) и Export 3D model: один файл USDZ,
+  OBJ+MTL+папка текстур, GLB, STL или VOX; batch export — тот же путь по расширению.
+  USDZ проверен usdchecker и рендером usdrecord; цвет биома теперь виден вне Structura.
+- Six sides: шесть проекций выделения с envelope/aura/cavern/ground, порт
+  исторического envelope.py, бит-в-бит на 215 canonical; клик ведёт камеру к блоку.
+- Analyze показывает сводку и предупреждения прежнего analyze.
+
 ## Проверки
 
-186 XCTest passed без skips (`xcodebuild … test`, ~30 с). Снимки панелей:
+194 XCTest passed без skips (`xcodebuild … test`, ~30 с). Снимки панелей:
 `TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` + `-only-testing:StructuraTests/InterfaceTests`.
 Показанные кадры и интерактивная приёмка по-прежнему не выполнены (Mac заблокирован).
 
@@ -39,7 +50,8 @@ Codex оставил Release0.3.0 незакоммиченным; он зафи�
 
 ## Конкретные границы
 
-Не перенесены: восстановление Preserved draft поверх изменённых чанков, переключатели
+Six sides не проверена вживую (окна запрещены): крупное выделение, узкое окно,
+клик-переход камеры. Не перенесены: восстановление Preserved draft поверх изменённых чанков, переключатели
 Blocks/Entities при вставке, режимы маркеров карты (Icons/Dots/Off) и сетка чанков,
 вращающийся preview выделения, пиксельные иконки инструментов, журнал Issues.
 Из прежнего списка остаются world-project history с несколькими измерениями,

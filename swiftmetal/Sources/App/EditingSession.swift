@@ -53,8 +53,8 @@ struct FillPreview: Sendable {
         ("Glass",BlockState(name: "minecraft:glass",properties: [:])),
         ("Water",BlockState(name: "minecraft:water",properties: ["level":"0"]))
     ]
-    @Published private(set) var cornerA: BlockPosition?
-    @Published private(set) var cornerB: BlockPosition?
+    @Published private(set) var cornerA: BlockPosition? { didSet { selectionChanged() } }
+    @Published private(set) var cornerB: BlockPosition? { didSet { selectionChanged() } }
     @Published var preview: FillPreview? { didSet { updatePreviewGeometry() } }
     @Published var previewDetail = ""
     var previewTask: Task<Void,Never>?
@@ -73,10 +73,9 @@ struct FillPreview: Sendable {
     }
     func chooseMaterial(_ name: String) { blockIdentifier = name }
     @Published var morphologyRadius = 1
-    @Published var approximateExport = false
     @Published var analysisSummary = ""
     @Published var usedMaterials: [String] = []
-    var exportMaterials: MaterialLibrary?
+    var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
     @Published var objectNBT = ""
     @Published private(set) var inspectedDataVersion = 0
     @Published var entitiesNBT = ""
@@ -111,9 +110,9 @@ struct FillPreview: Sendable {
     var strokeTicket = 0
     @Published var materialIndex = 0
     @Published var replaceIndex = 0
-    @Published var shape: SelectionShape = .box
+    @Published var shape: SelectionShape = .box { didSet { selectionChanged() } }
     @Published private(set) var clipboard: BlockClipboard?
-    @Published var selectedCells: Set<BlockPosition>?
+    @Published var selectedCells: Set<BlockPosition>? { didSet { selectionChanged() } }
     @Published var filterExpression = ""
     @Published var mixture = ""
     @Published var mixtureSeed = 1
@@ -136,6 +135,7 @@ struct FillPreview: Sendable {
     @Published var pickingSecond = false
     let document: WorldDocument
     let search: ObjectSearchSession
+    let projections: ProjectionSession
     private let changed: @Sendable (DocumentChange) async -> Void
     private var picking: Task<Void,Never>?
     private var pickRevision = 0
@@ -147,6 +147,7 @@ struct FillPreview: Sendable {
     init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async -> Void = { _,_ in },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         search = ObjectSearchSession(document: document)
+        projections = ProjectionSession(document: document)
     }
     var canCancel: Bool { !busy || operation != nil }
     var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
@@ -161,6 +162,11 @@ struct FillPreview: Sendable {
         history = await document.history()
         documentBounds = await document.bounds
         search.documentChanged(revision: state.revision)
+        projections.documentChanged(revision: state.revision)
+    }
+
+    private func selectionChanged() {
+        projections.update(selection.map { ProjectionSession.Request(selection: $0,shape: shape,cells: selectedCells) })
     }
 
     func setCorner(_ point: BlockPosition,second: Bool) {
@@ -444,7 +450,7 @@ struct FillPreview: Sendable {
 
     func exportStructure() {
         guard !busy, let clipboard else { return }
-        chooseStructureFile("Clipboard.schem") { file in
+        chooseStructureFile("Clipboard",sparse: clipboard.indices.contains(BlockClipboard.omitted)) { file in
             try await self.files.run { try StructureFormat.write(clipboard,to: file) }
             self.fileMessage = "Clipboard exported as \(file.lastPathComponent)"
         }
@@ -453,20 +459,17 @@ struct FillPreview: Sendable {
     func exportSelection() {
         guard !busy,let selection else { return }
         let shape = shape,cells = selectedCells
-        chooseStructureFile(shape == .box && cells == nil ? "Selection.schem" : "Selection.nbt") { file in
+        chooseStructureFile("Selection",sparse: shape != .box || cells != nil) { file in
             let raw = try await self.document.copy(selection,id: UUID())
             try await self.files.run { try StructureFormat.write(raw.filtered(in: selection,shape: shape,cells: cells),to: file) }
             self.fileMessage = "Selection exported as \(file.lastPathComponent)"
         }
     }
 
-    private func chooseStructureFile(_ name: String,write: @escaping @MainActor (URL) async throws -> Void) {
-        let panel = NSSavePanel(); panel.nameFieldStringValue = name
-        panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose NBT, SNBT, Sponge .schem, Litematic, Bedrock .mcstructure or legacy .schematic by the file extension."
-        panel.begin { [weak self] response in
-            guard response == .OK,let file = panel.url,let self else { return }
-            self.fileAction("Writing structure…") { try await write(file) }
+    private func chooseStructureFile(_ name: String,sparse: Bool,write: @escaping @MainActor (URL) async throws -> Void) {
+        FormatSavePanel.begin(name: name,formats: SaveFormat.structures,memory: "structureFormat",preferred: sparse ? "nbt" : nil,
+                              message: sparse ? "This shape leaves gaps; .nbt, .snbt and .mcstructure keep them as untouched space." : "Blocks, block entities and creatures are saved.") { [weak self] file in
+            self?.fileAction("Writing structure…") { try await write(file) }
         }
     }
 
