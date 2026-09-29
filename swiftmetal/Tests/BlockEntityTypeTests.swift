@@ -39,3 +39,25 @@ final class BlockEntityTypeTests: XCTestCase {
         XCTAssertEqual(StructureFormat.fullRoot(streamed.root,blocks: streamed.blocks)["blocks"],root["blocks"])
     }
 }
+
+extension BlockEntityTypeTests {
+    func testGenerateTreeReportsFailuresAndPublishesTheRest() throws {
+        guard let jar = try? LaunchOptions([]).assetURL(),FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Installed Minecraft resources are unavailable") }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("structura-tree-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("source"),output = root.appendingPathComponent("output")
+        try FileManager.default.createDirectory(at: source.appendingPathComponent("Nested"),withIntermediateDirectories: true)
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let small = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [stone],indices: [0,0],objects: [])
+        try StructureFormat.write(small,to: source.appendingPathComponent("Nested/good.nbt"))
+        try Data([1,2,3]).write(to: source.appendingPathComponent("broken.nbt"))
+        XCTAssertThrowsError(try BatchPublication.generateTree(source,to: output,assets: jar,strict: false)) { error in
+            XCTAssertTrue(error.localizedDescription.contains("1 of 2 structures failed"))
+        }
+        let report = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: output.appendingPathComponent("tree-report.json"))) as? [String: Any])
+        XCTAssertEqual(report["published"] as? Int,1)
+        XCTAssertEqual((report["failed"] as? [[String: String]])?.first?["structure"],"broken.nbt")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: output.appendingPathComponent("Nested/good.nbt.assets/renders.png").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: output.appendingPathComponent("broken.nbt.assets").path))
+    }
+}

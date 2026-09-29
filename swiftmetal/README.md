@@ -221,6 +221,8 @@ renders.png, metrics.txt, а также неизменённый original и д�
 WebP VP8L написан на Swift. VOX — цветные кубы/ограниченная палитра/без entities,
 только при allow-loss. STL не несёт цвет, игровое NBT — в original. Publish/Generate/Tree
 сохраняют original bytes с SHA до/после и публикуют staged каталог атомарно.
+Generate-tree не бросает библиотеку из-за одной структуры: неудачные перечислены в
+`tree-report.json` с причиной, остальные опубликованы, код выхода ненулевой.
 
 ## Графика и проверка
 
