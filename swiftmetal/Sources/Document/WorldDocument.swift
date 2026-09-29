@@ -16,7 +16,7 @@ actor WorldDocument {
     var cancelled = false
     var restored = false
     var worldHeight: WorldHeight?
-    private(set) var restoreNotice: String?
+    var restoreNotice: String?
 
     var persistence: DocumentPersistence?
     let sourcesChanged: @Sendable (DocumentPersistence) async -> Void
@@ -31,98 +31,6 @@ actor WorldDocument {
         self.read = read; self.draft = draft; self.initialBounds = bounds
         archive = DocumentArchive(world: world.standardizedFileURL.path,initialBounds: bounds)
         view.initialExtent = bounds
-    }
-
-    func restore() async throws {
-        guard !restored, operation == nil else { return }
-        let id = UUID(); operation = id
-        defer { finishOperation(id) }
-        let draft = draft,persistence = persistence
-        let imported = try await compute.run { () -> DraftSnapshot? in
-            if let existing = try draft.read() { return existing }
-            guard case .structure(let source) = persistence,case .bytes(let bytes)? = source.root["StructuraImportedHistory"] else { return nil }
-            guard bytes.count <= DocumentDraft.byteLimit else { throw WorldError.invalid("Imported history exceeds 32 MiB") }
-            let decoded = try JSONDecoder().decode(DocumentArchive.self,from: bytes)
-            var archive = DocumentArchive(world: source.file.standardizedFileURL.path,sources: decoded.sources,commands: decoded.commands,cursor: decoded.cursor,baselines: decoded.baselines,savedDigest: decoded.savedDigest,selection: decoded.selection,initialBounds: decoded.initialBounds,savedCursor: decoded.savedCursor)
-            for address in archive.sources.keys { archive.sources[address] = try persistence?.source(address)?.digest }
-            return DraftSnapshot(archive: archive,digest: Data())
-        }
-        guard let stored = imported else { restored = true; return }
-        var saved = stored.archive
-        try saved.selection?.validateEdit()
-        guard saved.format == 1,saved.world == archive.world,(0...saved.commands.count).contains(saved.cursor),saved.commands.count <= 4096 else {
-            throw WorldError.invalid("The editing draft is incompatible; the source world has not been changed")
-        }
-        if let savedCursor = saved.savedCursor,!(0...saved.commands.count).contains(savedCursor) { saved.savedCursor = nil }
-        var restoredView = DocumentView()
-        restoredView.initialExtent = saved.initialBounds ?? initialBounds
-        for (address,column) in saved.baselines ?? [:] {
-            guard address == column.address,saved.sources[address] != nil,column.sections.count <= 256 else { throw WorldError.invalid("Invalid saved baseline") }
-            for (y,page) in column.sections {
-                guard (-128..<128).contains(y),page.y == y,page.indices.count == 4096,!page.palette.isEmpty,
-                      page.palette.count <= 4096,page.indices.allSatisfy({ Int($0) < page.palette.count }) else { throw WorldError.invalid("Invalid saved baseline page") }
-            }
-        }
-        try restoredView.setBaselines(saved.baselines ?? [:])
-        for (index,command) in saved.commands.enumerated() {
-            try command.selection.validateEdit()
-            guard command.pages.count <= 3072,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
-            if let extent = command.extent { try extent.before.validateEdit(); try extent.after.validateEdit() }
-            for (address,column) in command.created ?? [:] {
-                guard saved.sources[address] != nil,column.address == address,column.sections.isEmpty,column.entities.isEmpty,column.blockEntities.isEmpty,(1...Int(Int32.max)).contains(column.dataVersion),command.selection.columns.contains(address) else { throw WorldError.invalid("Invalid new column in draft") }
-            }
-            for change in command.pages {
-                guard saved.sources[change.address.column] != nil,(-128..<128).contains(change.address.y) else { throw WorldError.invalid("Invalid draft page address") }
-                for patch in [change.before,change.after].compactMap({ $0 }) {
-                    guard patch.page.y == change.address.y,patch.page.indices.count == 4096,!patch.page.palette.isEmpty,
-                          patch.page.palette.count <= 4096,patch.page.indices.allSatisfy({ Int($0) < patch.page.palette.count }),
-                          Set((patch.addedObjects ?? []).map(\.position)).count == (patch.addedObjects ?? []).count,
-                          (patch.addedObjects ?? []).allSatisfy({ $0.position.column == change.address.column && $0.position.section == change.address.y }),
-                          patch.removedObjects.allSatisfy({ $0.column == change.address.column && $0.section == change.address.y }) else {
-                        throw WorldError.invalid("Invalid editing draft page")
-                    }
-                }
-            }
-            for change in command.entities ?? [] {
-                guard saved.sources[change.column] != nil else { throw WorldError.invalid("Invalid draft entity column") }
-                for values in [change.before,change.after].compactMap({ $0 }) {
-                    let roots = try EntityTree.roots(values)
-                    try EntityTree.validate(roots)
-                    guard try roots.allSatisfy({ try EntityTree.block($0).column == change.column }) else { throw WorldError.invalid("Invalid draft entity position") }
-                }
-            }
-            for (address,column) in command.created ?? [:] { restoredView.originallyAbsent[address] = column.dataVersion }
-            if index < saved.cursor { try restoredView.apply(command,forward: true) }
-        }
-        restoredView.revision = UInt64(saved.cursor)
-        for (address,digest) in saved.sources {
-            let vacant = saved.commands.compactMap { $0.created?[address] }.first.map { DocumentSource.vacant(address,version: $0.dataVersion) }
-            let current = try await read(address)
-            guard (current ?? vacant)?.digest == digest else {
-                let unsaved = restoredView.stateDigest != (saved.savedDigest ?? DocumentView().stateDigest)
-                try await setAsideChangedDraft(unsaved: unsaved,at: address)
-                return
-            }
-        }
-        initialBounds = saved.initialBounds ?? initialBounds
-        let accepted = saved
-        let digest = stored.digest.isEmpty ? try await compute.run { try draft.write(accepted,replacing: nil) } : stored.digest
-        view = restoredView; archive = accepted; draftDigest = digest; restored = true
-    }
-
-    private func setAsideChangedDraft(unsaved: Bool,at address: ColumnAddress) async throws {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.dateFormat = "yyyyMMdd-HHmmss"
-        let source = draft.file,name = source.deletingPathExtension().lastPathComponent+"-"+formatter.string(from: Date())+".json"
-        let destination = source.deletingLastPathComponent().appendingPathComponent("Preserved").appendingPathComponent(name)
-        try await compute.run {
-            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
-            try FileManager.default.moveItem(at: source,to: destination)
-        }
-        restoreNotice = unsaved
-            ? "The world changed outside Structura at chunk \(address.x), \(address.z), for example in Minecraft. Your unsaved edits were kept in Preserved/\(name); the world opened as it is now."
-            : "The world changed outside Structura at chunk \(address.x), \(address.z) since the last save. It opened as it is now; the earlier Undo history was kept in Preserved/\(name)."
-        restored = true
     }
 
     func snapshot() -> DocumentView { view }

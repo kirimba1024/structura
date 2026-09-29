@@ -213,3 +213,31 @@ extension DocumentTests {
         XCTAssertEqual(column?.sections[0]?.state(1,1,1),glass)
     }
 }
+
+extension DocumentTests {
+    func testUnreadableDraftIsKeptAsideAndTheWorldStillOpens() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await Self.makeDocument(world)
+        let p = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(p,p),with: glass,id: UUID())
+        let file = DocumentDraft(world: world,directory: world.appendingPathComponent("draft")).file
+        for damaged in [Data("{\"format\":1,".utf8),try Data(contentsOf: file).replacingOccurrences(of: "\"cursor\":1",with: "\"cursor\":9")] {
+            try damaged.write(to: file)
+            let reopened = try await Self.makeDocument(world)
+            let notice = await reopened.restoreNotice,status = await reopened.status(),column = try await reopened.column(address)
+            XCTAssertTrue(notice?.contains("could not be restored") == true,notice ?? "no notice")
+            XCTAssertFalse(status.canUndo); XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+            _ = try await reopened.fill(BlockSelection(p,p),with: glass,id: UUID())
+        }
+        let preserved = try FileManager.default.contentsOfDirectory(at: file.deletingLastPathComponent().appendingPathComponent("Preserved"),includingPropertiesForKeys: nil)
+        XCTAssertEqual(preserved.count,2)
+    }
+}
+
+private extension Data {
+    func replacingOccurrences(of target: String,with replacement: String) -> Data {
+        Data(String(decoding: self,as: UTF8.self).replacingOccurrences(of: target,with: replacement).utf8)
+    }
+}
