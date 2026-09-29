@@ -72,6 +72,7 @@ struct FillPreview: Sendable {
     @Published var morphologyRadius = 1
     @Published var approximateExport = false
     @Published var analysisSummary = ""
+    @Published var usedMaterials: [String] = []
     var exportMaterials: MaterialLibrary?
     @Published var objectNBT = ""
     @Published private(set) var inspectedDataVersion = 0

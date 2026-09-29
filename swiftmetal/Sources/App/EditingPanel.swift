@@ -8,10 +8,14 @@ struct EditingPanel: View {
         VStack(alignment: .leading,spacing: 8) {
             tools
             if editing.selection != nil {
+                Divider()
                 selectionSection
+                Divider()
                 blockSection
+                Divider()
                 clipboardSection
             }
+            Divider()
             ObjectSearchPanel(search: editing.search,editing: editing,session: session)
             if editing.selection != nil {
                 objectSection
@@ -19,11 +23,16 @@ struct EditingPanel: View {
             }
             fragments
             HistoryPanel(editing: editing)
-            HStack {
-                Button("Import…") { editing.importStructure() }
-                Button("Export selection…") { editing.exportSelection() }.disabled(editing.selection == nil)
-                Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
-                Button("Backups…") { session.sheet = .backups }
+            Divider()
+            VStack(alignment: .leading,spacing: 4) {
+                HStack {
+                    Button("Import…") { editing.importStructure() }
+                    Button("Export selection…") { editing.exportSelection() }.disabled(editing.selection == nil)
+                }
+                HStack {
+                    Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
+                    Button("Backups…") { session.sheet = .backups }
+                }
             }.disabled(editing.busy || editing.fileBusy)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,alignment: .leading).padding(8)
             .background(Appearance.paper.opacity(0.95))
@@ -70,9 +79,16 @@ struct EditingPanel: View {
     private var blockSection: some View {
         VStack(alignment: .leading,spacing: 8) {
             HStack(spacing: 4) {
-                Picker("Block",selection: $editing.materialIndex) {
-                    ForEach(EditingSession.materials.indices,id: \.self) { Text(EditingSession.materials[$0].0).tag($0) }
-                }.labelsHidden().frame(width: 136).disabled(editing.busy || editing.preview != nil)
+                if editing.blockIdentifier.isEmpty {
+                    Picker("Block",selection: $editing.materialIndex) {
+                        ForEach(EditingSession.materials.indices,id: \.self) { Text(EditingSession.materials[$0].0).tag($0) }
+                    }.frame(width: 172).disabled(editing.busy || editing.preview != nil)
+                } else {
+                    Text("Block")
+                    Text(ObjectSearch.displayName(editing.blockIdentifier)).lineLimit(1).truncationMode(.tail).frame(width: 96,alignment: .leading)
+                        .help(editing.blockIdentifier)
+                    Button("×") { editing.blockIdentifier = "" }.help("Use the block list instead").disabled(editing.busy || editing.preview != nil)
+                }
                 Button("Fill…") { editing.propose(erase: false) }.disabled(editing.busy)
                 Button("Erase…") { editing.propose(erase: true) }.disabled(editing.busy)
             }
@@ -90,9 +106,16 @@ struct EditingPanel: View {
                         ForEach(editing.matchingMaterials,id: \.self) { name in Button(name.replacingOccurrences(of: "minecraft:",with: "")) { editing.chooseMaterial(name) } }
                     }
                 }
-                if !editing.recentMaterials.isEmpty {
-                    Menu("Recent blocks") {
-                        ForEach(editing.recentMaterials,id: \.self) { name in Button(name) { editing.chooseMaterial(name) } }
+                HStack {
+                    if !editing.recentMaterials.isEmpty {
+                        Menu("Recent") {
+                            ForEach(editing.recentMaterials,id: \.self) { name in Button(name) { editing.chooseMaterial(name) } }
+                        }
+                    }
+                    if !editing.usedMaterials.isEmpty {
+                        Menu("Used here") {
+                            ForEach(editing.usedMaterials,id: \.self) { name in Button(name.replacingOccurrences(of: "minecraft:",with: "")) { editing.chooseMaterial(name) } }
+                        }.help("Blocks found by the last Analyze selection, most used first")
                     }
                 }
             }.disabled(editing.busy || editing.preview != nil)
