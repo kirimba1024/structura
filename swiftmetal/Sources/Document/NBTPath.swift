@@ -1,8 +1,10 @@
 import Foundation
 
 struct NBTPath: Sendable {
-    enum Component: Sendable { case key(String),index(Int) }
+    enum Component: Hashable, Sendable { case key(String),index(Int) }
     let components: [Component]
+
+    init(components: [Component]) { self.components = components }
 
     init(_ text: String) throws {
         let chars = Array(text)

@@ -79,6 +79,11 @@ History перечисляет действия документа, текуще
 Выбор строки возвращает к ней одним действием Undo/Redo с записью draft; новая
 правка после отката удаляет более поздние строки, как обычная ветка Redo.
 
+Fields показывает NBT блока или существ деревом: ключи по алфавиту, списки по
+индексам; Find ищет по именам и значениям, включая свёрнутые ветви. Set меняет
+число или строку с сохранением типа (byte/short/int/long/float/double, точный
+int64) и обновляет NBT text; списки, compounds и массивы правятся в тексте.
+
 Inspect: typed SNBT → Preview → Apply/Cancel → Undo. Inventory slots меняет
 Items/Slot/id/count, сохраняя типы и components; сначала обновляет NBT text.
 Change NBT values и batch set-nbt изменяют существующий typed path у выбранных

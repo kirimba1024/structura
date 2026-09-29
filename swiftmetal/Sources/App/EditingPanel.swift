@@ -177,6 +177,7 @@ struct EditingPanel: View {
                 Button("Inspect corner A") { editing.inspectBlock() }
                 if !editing.inspectedState.isEmpty { Text(editing.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
                 if editing.inspectedObject {
+                    NBTTreePanel(text: $editing.objectNBT,expanded: true)
                     InventoryPanel(text: $editing.objectNBT,dataVersion: editing.inspectedDataVersion)
                     TextEditor(text: $editing.objectNBT).font(.system(size: 11,design: .monospaced)).frame(height: 180)
                     HStack {
@@ -195,6 +196,7 @@ struct EditingPanel: View {
                 Button("Find in selection") { editing.inspectEntities() }
                 if !editing.entitySummary.isEmpty {
                     Text(editing.entitySummary).fixedSize(horizontal: false,vertical: true)
+                    NBTTreePanel(text: $editing.entitiesNBT,expanded: true)
                     TextEditor(text: $editing.entitiesNBT).font(.system(size: 11,design: .monospaced)).frame(height: 180)
                     HStack {
                         Button("Preview NBT") { editing.proposeEntities() }

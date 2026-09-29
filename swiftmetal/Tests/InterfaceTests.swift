@@ -7,6 +7,9 @@ import CoreText
     private func layout<V: View>(_ view: V,name: String) throws -> NSSize {
         if let font = Bundle.main.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light))
+        host.frame = NSRect(origin: .zero,size: host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
         let size = host.fittingSize
         host.frame = NSRect(origin: .zero,size: size)
         host.layoutSubtreeIfNeeded()
@@ -50,6 +53,9 @@ import CoreText
         editing.propose(erase: false)
         let preview = try layout(ActionBar(editing: editing),name: "action-bar-preview")
         XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)
+        let tree = try layout(NBTTreePanel(text: .constant(#"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64}],CustomName:"Loot"}"#),expanded: true)
+            .frame(width: Appearance.panelWidth-16),name: "nbt-tree")
+        XCTAssertLessThanOrEqual(tree.width,Appearance.panelWidth)
         let goTo = try layout(GoToSheet(session: session),name: "go-to"),controls = try layout(ControlsSheet(),name: "controls")
         XCTAssertEqual(goTo.width,400); XCTAssertEqual(controls.width,560)
         XCTAssertGreaterThan(controls.height,300)
