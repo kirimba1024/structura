@@ -22,7 +22,7 @@ extension WorldDocument {
     func growStructure(to extent: BlockSelection,id: UUID) async throws -> DocumentChange {
         try begin(id)
         defer { finishOperation(id); committing = false }
-        try extent.validateEdit()
+        try extent.validateRange()
         guard let before = bounds,case .structure(let source) = persistence,
               extent.contains(before.lower),extent.contains(before.upper) else { throw WorldError.invalid("Grow the complete structure without removing existing cells") }
         var created: [ColumnAddress: ChunkColumn] = [:],next = archive

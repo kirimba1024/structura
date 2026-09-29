@@ -76,7 +76,7 @@ extension WorldDocument {
     }
 
     static func rebuild(_ saved: inout DocumentArchive,world: String,initialBounds: BlockSelection?) throws -> DocumentView {
-        try saved.selection?.validateEdit()
+        try saved.selection?.validateRange()
         guard saved.format == 1,saved.world == world,(0...saved.commands.count).contains(saved.cursor),saved.commands.count <= 4096 else {
             throw WorldError.invalid("The editing draft is incompatible")
         }
@@ -106,7 +106,7 @@ extension WorldDocument {
     private static func validate(_ command: DocumentCommand,sources: [ColumnAddress: Data]) throws {
         try command.selection.validateEdit()
         guard command.pages.count <= 3072,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
-        if let extent = command.extent { try extent.before.validateEdit(); try extent.after.validateEdit() }
+        if let extent = command.extent { try extent.before.validateRange(); try extent.after.validateRange() }
         for (address,column) in command.created ?? [:] {
             guard sources[address] != nil,column.address == address,column.sections.isEmpty,column.entities.isEmpty,column.blockEntities.isEmpty,
                   (1...Int(Int32.max)).contains(column.dataVersion),command.selection.columns.contains(address) else { throw WorldError.invalid("Invalid new column in draft") }

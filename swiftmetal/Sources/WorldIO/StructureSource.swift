@@ -5,6 +5,7 @@ struct StructureSource: Sendable {
     let file: URL
     let digest: Data
     let root: NBT
+    let blocks: StructureBlocks?
     let clipboard: BlockClipboard
     let bounds: BlockSelection
     let columns: [ColumnAddress: ChunkColumn]
@@ -18,14 +19,14 @@ struct StructureSource: Sendable {
         let bytes = try Data(contentsOf: file)
         guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
         self.file = file; digest = Data(SHA256.hash(data: bytes))
-        root = try StructureFormat.decode(bytes,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
-        clipboard = try StructureFormat.read(root,region: region,paletteIndex: paletteIndex)
+        (root,blocks) = try StructureFormat.load(bytes,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
+        clipboard = try StructureFormat.read(root,blocks: blocks,region: region,paletteIndex: paletteIndex)
         let origin: BlockPosition
         if case .ints(let stored)? = root["StructuraOrigin"],stored.count == 3 { origin = BlockPosition(x: Int(stored[0]),y: Int(stored[1]),z: Int(stored[2])) }
         else { origin = BlockPosition(x: 0,y: clipboard.size.y > 2048 ? -2048 : clipboard.size.y > 320 ? -64 : 0,z: 0) }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
-        try bounds.validateEdit()
+        try bounds.validateRange()
         columns = try clipboard.columns(at: origin)
     }
 
@@ -102,7 +103,10 @@ struct StructureSource: Sendable {
         } else {
             output = merge(root,generated)
             var originalBlocks: [String: NBT] = [:]
-            for block in root["blocks"]?.items ?? [] {
+            let records = blocks.map { stored in
+                (0..<stored.count).filter { root["palettes"] != nil || stored.extras[$0] != nil }.map(stored.record)
+            } ?? (root["blocks"]?.items ?? [])
+            for block in records {
                 let p = block["pos"]?.items.compactMap(\.integer) ?? []
                 guard p.count == 3 else { throw WorldError.invalid("Invalid original block record") }
                 let low = extent?.lower ?? bounds.lower

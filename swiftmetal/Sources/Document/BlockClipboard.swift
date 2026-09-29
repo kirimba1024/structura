@@ -17,6 +17,8 @@ struct BlockClipboard: Codable, Sendable {
         try result.validate(); return result
     }
     static let omitted = UInt32.max
+    static let cellLimit = 1 << 26
+    static let objectLimit = 1 << 18
     let dataVersion: Int
     let size: SIMD3<Int>
     let palette: [BlockState]
@@ -35,10 +37,10 @@ struct BlockClipboard: Codable, Sendable {
     func validate() throws {
         try EntityTree.validate(entities ?? [])
         guard dataVersion > 0,dataVersion <= Int32.max,size.x > 0,size.y > 0,size.z > 0,size.x <= 4_194_304,size.y <= 4096,size.z <= 4_194_304,
-              size.x <= 4_194_304/size.z/size.y,indices.count == size.x*size.y*size.z,
+              size.x <= Self.cellLimit/size.z/size.y,indices.count == size.x*size.y*size.z,
               !palette.isEmpty,!palette.contains(.omitted),palette.count <= 65536,Set(palette).count == palette.count,
               indices.allSatisfy({ $0 == Self.omitted || Int($0) < palette.count }),
-              Set(objects.map(\.position)).count == objects.count,objects.count <= 16384,objects.allSatisfy({ o in
+              Set(objects.map(\.position)).count == objects.count,objects.count <= Self.objectLimit,objects.allSatisfy({ o in
                   let p = o.position
                   guard case .compound = o.data, let id = o.data["id"]?.text,!id.isEmpty else { return false }
                   return p.x >= 0 && p.x < size.x && p.y >= 0 && p.y < size.y && p.z >= 0 && p.z < size.z

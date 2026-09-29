@@ -50,7 +50,8 @@ struct PaletteColourReport: Codable,Sendable {
             if !state.isAir { counts[state.identifier,default: 0] += 1 }
         }
         var samples: [(Double,Int)] = [],sum = 0.0,total = 0,warm = 0
-        for (state,count) in counts {
+        for state in counts.keys.sorted() {
+            let count = counts[state]!
             guard let c = colors[state],c.x.isFinite,c.y.isFinite,c.z.isFinite else { continue }
             let l = c.x*0.299+c.y*0.587+c.z*0.114
             samples.append((l,count)); total += count; sum += l*Double(count)

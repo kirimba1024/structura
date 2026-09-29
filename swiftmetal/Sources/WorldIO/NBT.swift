@@ -42,6 +42,49 @@ struct NBTReader {
         return root
     }
 
+    mutating func readStructure() throws -> (root: NBT,blocks: StructureBlocks?) {
+        guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
+        _ = try input.string()
+        var fields: [String: NBT] = [:],blocks: StructureBlocks?
+        while true {
+            let type = try input.u8()
+            if type == 0 { break }
+            let name = try input.string()
+            guard fields[name] == nil,name != "blocks" || blocks == nil else { throw WorldError.invalid("Duplicate NBT field: \(name)") }
+            if name == "blocks" && type == 9 { blocks = try blockList() } else { fields[name] = try payload(type,depth: 1) }
+        }
+        guard input.remaining == 0 else { throw WorldError.invalid("Trailing NBT bytes") }
+        return (.compound(fields),blocks)
+    }
+
+    private mutating func blockList() throws -> StructureBlocks {
+        let element = try input.u8(),count = try input.count(stride: 10,maximum: BlockClipboard.cellLimit)
+        guard element == 10 || count == 0 else { throw WorldError.invalid("Structure blocks must be compounds") }
+        var blocks = StructureBlocks()
+        blocks.positions.reserveCapacity(count*3); blocks.states.reserveCapacity(count)
+        for index in 0..<count {
+            var position: [Int32]?,state: Int32?,extra: [String: NBT] = [:]
+            while true {
+                let type = try input.u8()
+                if type == 0 { break }
+                let name = try input.string()
+                guard extra[name] == nil,name != "pos" || position == nil,name != "state" || state == nil else { throw WorldError.invalid("Duplicate NBT field: \(name)") }
+                if name == "pos" && type == 9 {
+                    guard try input.u8() == 3,try input.count(stride: 4) == 3 else { throw WorldError.invalid("Invalid structure block position") }
+                    position = try (0..<3).map { _ in Int32(bitPattern: try input.u32()) }
+                } else if name == "state" && type == 3 {
+                    state = Int32(bitPattern: try input.u32())
+                } else {
+                    extra[name] = try payload(type,depth: 3)
+                }
+            }
+            guard let position,let state else { throw WorldError.invalid("Invalid structure block") }
+            blocks.positions += position; blocks.states.append(state)
+            if !extra.isEmpty { blocks.extras[index] = extra }
+        }
+        return blocks
+    }
+
     private mutating func payload(_ kind: UInt8, depth: Int) throws -> NBT {
         nodes += 1
         guard depth < 64, nodes <= 8_388_608 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }

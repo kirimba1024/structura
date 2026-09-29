@@ -1,12 +1,38 @@
 import Foundation
 import simd
 
+struct Corners<Element: Sendable>: RandomAccessCollection, Sendable {
+    private let first: Element,second: Element,third: Element,fourth: Element
+    var startIndex: Int { 0 }
+    var endIndex: Int { 4 }
+
+    init(_ values: [Element]) {
+        precondition(values.count == 4,"A face has four corners")
+        first = values[0]; second = values[1]; third = values[2]; fourth = values[3]
+    }
+
+    subscript(index: Int) -> Element {
+        switch index {
+        case 0: first
+        case 1: second
+        case 2: third
+        default: fourth
+        }
+    }
+}
+
 struct SurfaceFace: Sendable {
-    let points: [SIMD3<Float>]
-    let uv: [SIMD2<Float>]
+    let points: Corners<SIMD3<Float>>
+    let uv: Corners<SIMD2<Float>>
     let texture: Int
     let color: SIMD4<Float>
-    var ambient: [Float]? = nil
+    let ambient: SIMD4<Float>?
+
+    init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil) {
+        self.points = Corners(points); self.uv = Corners(uv); self.texture = texture; self.color = color
+        self.ambient = ambient.map { SIMD4($0[0],$0[1],$0[2],$0[3]) }
+    }
+
     func color(at corner: Int) -> SIMD4<Float> {
         let factor = ambient?[corner] ?? 1
         return SIMD4(color.x*factor,color.y*factor,color.z*factor,color.w)
@@ -14,6 +40,7 @@ struct SurfaceFace: Sendable {
 }
 
 struct SurfaceMesh: Sendable {
+    static let faceLimit = 8_000_000
     let faces: [SurfaceFace]
     let limitations: [String]
 
@@ -39,7 +66,7 @@ struct SurfaceMesh: Sendable {
                 let points = object.points.map { SIMD3($0.x,$0.y,$0.z)+offset }
                 faces.append(SurfaceFace(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1)))
             }
-            guard faces.count <= 2_000_000 else { throw WorldError.invalid("Export exceeds two million faces; select a smaller region") }
+            guard faces.count <= faceLimit else { throw WorldError.invalid("Export exceeds \(faceLimit.formatted()) faces; select a smaller region") }
         }
         return Self(faces: faces,limitations: limitations.sorted())
     }

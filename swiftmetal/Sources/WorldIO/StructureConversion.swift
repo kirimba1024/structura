@@ -11,7 +11,8 @@ enum StructureConversion {
         guard input.resolvingSymlinksInPath().standardizedFileURL != output.resolvingSymlinksInPath().standardizedFileURL else { throw WorldError.invalid("Conversion needs a separate destination") }
         guard StructureFormat.extensions.contains(output.pathExtension.lowercased()) else { throw WorldError.invalid("Unsupported structure destination") }
         guard try input.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Structure exceeds 64 MiB") }
-        let bytes = try Data(contentsOf: input),root = try StructureFormat.decode(bytes,text: input.pathExtension.lowercased() == "snbt",bedrock: input.pathExtension.lowercased() == "mcstructure")
+        let bytes = try Data(contentsOf: input)
+        let (root,blocks) = try StructureFormat.load(bytes,text: input.pathExtension.lowercased() == "snbt",bedrock: input.pathExtension.lowercased() == "mcstructure")
         if root["format_version"] != nil {
             let source = try BedrockDocument(root)
             if output.pathExtension.lowercased() == "mcstructure" {
@@ -26,11 +27,11 @@ enum StructureConversion {
         let native = root["Materials"] != nil ? false : root["Regions"] != nil ? output.pathExtension.lowercased() == "litematic" : isSponge ? output.pathExtension.lowercased() == "schem" : ["nbt","snbt"].contains(output.pathExtension.lowercased())
         if native,region == nil,paletteIndex == 0,targetDataVersion == nil {
             if root["Regions"] != nil { _ = try LitematicFormat.regions(root) }
-            else { _ = try StructureFormat.read(root,sourceDataVersion: sourceDataVersion ?? (isSponge && sponge["Version"]?.integer == 1 && sponge["DataVersion"] == nil ? 1 : nil)) }
-            try StructureFormat.writeRoot(root,to: output)
+            else { _ = try StructureFormat.read(root,blocks: blocks,sourceDataVersion: sourceDataVersion ?? (isSponge && sponge["Version"]?.integer == 1 && sponge["DataVersion"] == nil ? 1 : nil)) }
+            try StructureFormat.writeRoot(StructureFormat.fullRoot(root,blocks: blocks),to: output)
             return ConversionResult(warnings: [],output: output.path)
         }
-        var value = try StructureFormat.read(root,sourceDataVersion: sourceDataVersion,region: region,paletteIndex: paletteIndex)
+        var value = try StructureFormat.read(root,blocks: blocks,sourceDataVersion: sourceDataVersion,region: region,paletteIndex: paletteIndex)
         var warnings: [String] = []
         if targetDataVersion != nil || output.pathExtension.lowercased() == "mcstructure",value.dataVersion != 3955 {
             let upgraded = try JavaTranslation.upgrade(value,strict: strict)

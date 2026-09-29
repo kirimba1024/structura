@@ -20,6 +20,7 @@ enum SceneExport {
         let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color.w < 1)" }
         for key in groups.keys.sorted() {
             let faces = groups[key]!,first = faces[0]
+            guard bytes.count+faces.count*288 < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
             var vertices = Data(),minimum = SIMD3<Float>(repeating: .infinity),maximum = SIMD3<Float>(repeating: -.infinity)
             for face in faces {
                 let cross = simd_cross(face.points[1]-face.points[0],face.points[2]-face.points[0])
@@ -49,7 +50,7 @@ enum SceneExport {
             "textures":images.indices.map { ["source":$0,"sampler":0] },"samplers":[["magFilter":9728,"minFilter":9728,"wrapS":10497,"wrapT":10497]],"materials":materials]
         var json = try JSONSerialization.data(withJSONObject: root,options: [.sortedKeys])
         while json.count%4 != 0 { json.append(32) }
-        guard bytes.count+json.count < 512 << 20 else { throw WorldError.invalid("GLB export exceeds 512 MiB") }
+        guard bytes.count+json.count < USDZArchive.limit else { throw ExportTooLarge(format: "GLB",limit: USDZArchive.limit) }
         var result = Data()
         for n: UInt32 in [0x46546c67,2,UInt32(28+json.count+bytes.count),UInt32(json.count),0x4e4f534a] { NativeExport.append(n,to: &result) }
         result.append(json); NativeExport.append(UInt32(bytes.count),to: &result); NativeExport.append(UInt32(0x004e4942),to: &result); result.append(bytes)
@@ -62,23 +63,30 @@ enum SceneExport {
 
     static func usda(_ mesh: SurfaceMesh,to file: URL) throws {
         let groups = Dictionary(grouping: mesh.faces) { "\($0.texture):\($0.color)" }
-        var result = "#usda 1.0\n(\n    defaultPrim = \"Structura\"\n    upAxis = \"Y\"\n    metersPerUnit = 1\n)\ndef Xform \"Structura\" {\n"
+        let usda = try ExportFile(file)
+        try usda.write("#usda 1.0\n(\n    defaultPrim = \"Structura\"\n    upAxis = \"Y\"\n    metersPerUnit = 1\n)\ndef Xform \"Structura\" {\n")
+        func list<T>(_ values: some Sequence<T>,_ text: (T) -> String) throws {
+            var line = "",first = true
+            for value in values {
+                line += (first ? "" : ", ")+text(value); first = false
+                if line.utf8.count >= 1 << 16 { try usda.write(line); line = "" }
+            }
+            try usda.write(line)
+        }
         for (index,key) in groups.keys.sorted().enumerated() {
             let faces = groups[key]!,first = faces[0],name = "Material\(index)"
-            let points = faces.flatMap(\.points).map { "(\($0.x), \($0.y), \($0.z))" }.joined(separator: ", ")
-            let uv = faces.flatMap(\.uv).map { "(\($0.x), \(1-$0.y))" }.joined(separator: ", ")
-            let indices = (0..<(faces.count*4)).map(String.init).joined(separator: ", ")
-            let counts = Array(repeating: "4",count: faces.count).joined(separator: ", ")
-            let tints = faces.flatMap { face in (0..<4).map { face.color(at: $0) } }.map { "(\($0.x), \($0.y), \($0.z), \($0.w))" }.joined(separator: ", ")
-            result += """
-                def Mesh "Mesh\(index)" (prepend apiSchemas = ["MaterialBindingAPI"]) {
-                    uniform token subdivisionScheme = "none"
-                    bool doubleSided = true
-                    point3f[] points = [\(points)]
-                    int[] faceVertexCounts = [\(counts)]
-                    int[] faceVertexIndices = [\(indices)]
-                    texCoord2f[] primvars:st = [\(uv)] (interpolation = "faceVarying")
-                    float4[] primvars:tint = [\(tints)] (interpolation = "faceVarying")
+            try usda.write("    def Mesh \"Mesh\(index)\" (prepend apiSchemas = [\"MaterialBindingAPI\"]) {\n        uniform token subdivisionScheme = \"none\"\n        bool doubleSided = true\n        point3f[] points = [")
+            try list(faces.lazy.flatMap(\.points)) { "(\($0.x), \($0.y), \($0.z))" }
+            try usda.write("]\n        int[] faceVertexCounts = [")
+            try list(0..<faces.count) { _ in "4" }
+            try usda.write("]\n        int[] faceVertexIndices = [")
+            try list(0..<(faces.count*4)) { String($0) }
+            try usda.write("]\n        texCoord2f[] primvars:st = [")
+            try list(faces.lazy.flatMap(\.uv)) { "(\($0.x), \(1-$0.y))" }
+            try usda.write("] (interpolation = \"faceVarying\")\n        float4[] primvars:tint = [")
+            try list(faces.lazy.flatMap { face in (0..<4).map { face.color(at: $0) } }) { "(\($0.x), \($0.y), \($0.z), \($0.w))" }
+            try usda.write("""
+            ] (interpolation = "faceVarying")
                     rel material:binding = </Structura/\(name)>
                 }
                 def Material "\(name)" {
@@ -114,9 +122,9 @@ enum SceneExport {
                     }
                 }
 
-            """
+            """)
         }
-        result += "}\n"
-        try DurableFile.write(Data(result.utf8),to: file)
+        try usda.write("}\n")
+        try usda.close()
     }
 }

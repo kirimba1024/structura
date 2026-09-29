@@ -32,7 +32,7 @@ struct NativeBatch {
         let store = WorldStore(world: request.input,structure: source)
         let document = WorldDocument(world: request.input,draft: DocumentDraft(world: request.input,directory: temporary),bounds: source?.bounds) { try await store.documentSource($0) }
         try await document.restore()
-        let value = try await document.copy(selection,id: UUID())
+        let value = if let source,request.selection == nil { source.clipboard } else { try await document.copy(selection,id: UUID()) }
         switch request.command {
         case .convert,.recoverDraft,.generateTree: break
         case .cleanup,.trim:

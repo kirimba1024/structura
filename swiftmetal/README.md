@@ -108,7 +108,12 @@ Preview использует общий текстурный mesher; измен�
 ## Документы, Save и восстановление
 
 Open: Java worlds/level.dat, NBT/SNBT, Sponge1–3, Litematic5–7, Bedrock mcstructure,
-legacy Alpha schematic. Legacy reader/writer использует 4016 проверенных numeric
+legacy Alpha schematic. Список `blocks` в .nbt читается потоком в плоские массивы
+(до 512 МиБ распакованного NBT, 67 108 864 клеток, 262 144 блоков с NBT), поэтому
+открываются и публикуются постройки размером 310×136×365; лимит 4 194 304 блоков
+относится к одному действию правки, а не к документу. Block NBT без `id` (так пишут
+StructPro и другие инструменты) получает тип по реестру block entity 1.21.1:
+табличка — sign, кровать — bed, голова — skull, spawner — mob_spawner. Legacy reader/writer использует 4016 проверенных numeric
 ID/metadata mappings из официального Minecraft DataFixer; writer отклоняет
 непредставимые состояния, sparse cells и непереводимое object NBT. Bedrock1.21.0:
 14215 состояний, 8303 уникальных обратимых Java states, waterlogging во втором слое.
@@ -206,6 +211,10 @@ World требует --selection x,y,z:x,y,z. --palette/--region выбираю�
 
 Экспорт: OBJ/MTL/STL/GLB/glTF/USDA/USDZ, USDC через встроенный macOS /usr/bin/usdcat
 (при его отсутствии manifest сообщает, что USDC пропущен), десять PNG/WebP,
+OBJ/STL/USDA пишутся потоком; до 8 млн граней. GLB/glTF, USDC и USDZ ограничены
+512 МиБ: при --allow-loss слишком большой формат пропускается и назван в manifest
+`skipped`, снимки, метрики и original создаются всегда; strict отказывает. Повторный
+generate даёт побайтно тот же каталог.
 четыре вида (включая снизу), SVG со встроенным raster и шесть vector plans, metrics/manifest.
 Generate/publish создают прежние review outputs: structure.usdz, projections.png,
 renders.png, metrics.txt, а также неизменённый original и дополнительные форматы.

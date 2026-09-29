@@ -2,11 +2,25 @@ import Foundation
 
 enum StructureFormat {
     static let extensions = ["nbt","snbt","schem","litematic","mcstructure","schematic"]
+    static let decodedLimit = 512 << 20
+
     static func read(_ file: URL) throws -> BlockClipboard {
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
-        let input = try Data(contentsOf: file)
-        return try read(decode(input,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure"))
+        let loaded = try load(Data(contentsOf: file),text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
+        return try read(loaded.root,blocks: loaded.blocks)
+    }
+
+    static func load(_ data: Data,text: Bool,bedrock: Bool = false) throws -> (root: NBT,blocks: StructureBlocks?) {
+        if text || bedrock { return (try decode(data,text: text,bedrock: bedrock),nil) }
+        var reader = NBTReader(data.starts(with: [0x1f,0x8b]) ? try Inflater.decode(data,limit: decodedLimit) : data)
+        return try reader.readStructure()
+    }
+
+    static func fullRoot(_ root: NBT,blocks: StructureBlocks?) -> NBT {
+        guard let blocks,case .compound(var fields) = root else { return root }
+        fields["blocks"] = .list(type: 10,(0..<blocks.count).map(blocks.record))
+        return .compound(fields)
     }
 
     static func decode(_ data: Data,text: Bool,bedrock: Bool = false) throws -> NBT {
@@ -28,7 +42,7 @@ enum StructureFormat {
         try data.write(to: file,options: .atomic)
     }
 
-    static func read(_ root: NBT,sourceDataVersion: Int? = nil,region: String? = nil,paletteIndex: Int = 0) throws -> BlockClipboard {
+    static func read(_ root: NBT,blocks: StructureBlocks? = nil,sourceDataVersion: Int? = nil,region: String? = nil,paletteIndex: Int = 0) throws -> BlockClipboard {
         if root["format_version"] != nil {
             let document = try BedrockDocument(root)
             guard document.positionData.isEmpty,!document.hasUnsupportedSecondary,root["structure"]?["entities"]?.items.isEmpty != false else { throw WorldError.invalid(document.warnings.joined(separator: "; ")+". Use batch convert --allow-loss for an explicit conversion") }
@@ -52,14 +66,22 @@ enum StructureFormat {
         }
         let palette = try entries.map(state)
         guard !palette.isEmpty else { throw WorldError.invalid("Structure palette is empty") }
-        var indices = [UInt32](repeating: BlockClipboard.omitted,count: count), objects: [BlockEntity] = [], seen = Set<Int>()
-        for block in root["blocks"]?.items ?? [] {
-            let xyz = block["pos"]?.items.compactMap(\.integer) ?? []
-            guard xyz.count == 3,let id = block["state"]?.integer,palette.indices.contains(id) else { throw WorldError.invalid("Invalid structure block") }
-            let p = BlockPosition(x: xyz[0],y: xyz[1],z: xyz[2]), index = try offset(p,size: size3)
-            guard seen.insert(index).inserted else { throw WorldError.invalid("Duplicate structure block") }
+        var indices = [UInt32](repeating: BlockClipboard.omitted,count: count), objects: [BlockEntity] = []
+        func place(_ p: BlockPosition,state id: Int,nbt: NBT?) throws {
+            guard palette.indices.contains(id) else { throw WorldError.invalid("Invalid structure block") }
+            let index = try offset(p,size: size3)
+            guard indices[index] == BlockClipboard.omitted else { throw WorldError.invalid("Duplicate structure block") }
             indices[index] = UInt32(id)
-            if let nbt = block["nbt"] { objects.append(BlockEntity(position: p,data: nbt).moved(to: p)) }
+            if let nbt { objects.append(BlockEntity(position: p,data: BlockEntityType.completing(nbt,for: palette[id])).moved(to: p)) }
+        }
+        if let blocks {
+            for i in 0..<blocks.count { try place(blocks.position(i),state: Int(blocks.states[i]),nbt: blocks.extras[i]?["nbt"]) }
+        } else {
+            for block in root["blocks"]?.items ?? [] {
+                let xyz = block["pos"]?.items.compactMap(\.integer) ?? []
+                guard xyz.count == 3,let id = block["state"]?.integer else { throw WorldError.invalid("Invalid structure block") }
+                try place(BlockPosition(x: xyz[0],y: xyz[1],z: xyz[2]),state: id,nbt: block["nbt"])
+            }
         }
         let entities = try (root["entities"]?.compounds("entities") ?? []).map { entry -> NBT in
             guard case .compound(var fields)? = entry["nbt"],let pos = entry["pos"] else { throw WorldError.invalid("Invalid structure entity") }
@@ -198,7 +220,9 @@ enum StructureFormat {
         return BlockState(name: name,properties: properties)
     }
     static func volume(_ size: SIMD3<Int>) throws -> Int {
-        guard size.x > 0,size.y > 0,size.z > 0,size.y <= 4096,size.x <= 4_194_304,size.z <= 4_194_304,size.x <= 4_194_304/size.z/size.y else { throw WorldError.invalid("Structure exceeds the clipboard limit") }
+        guard size.x > 0,size.y > 0,size.z > 0,size.y <= 4096,size.x <= 4_194_304,size.z <= 4_194_304,size.x <= BlockClipboard.cellLimit/size.z/size.y else {
+            throw WorldError.invalid("Structure exceeds \(BlockClipboard.cellLimit.formatted()) cells")
+        }
         return size.x*size.y*size.z
     }
     private static func offset(_ p: BlockPosition,size: SIMD3<Int>) throws -> Int {

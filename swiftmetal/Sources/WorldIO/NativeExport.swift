@@ -17,11 +17,21 @@ enum NativeExport {
             guard let bytes = textures[texture] else { throw WorldError.invalid("Export texture is unavailable") }
             try DurableFile.write(bytes,to: staging.appendingPathComponent(textureName(texture)))
         }
+        var skipped: [String: String] = [:]
+        func optional(_ name: String,_ work: () throws -> Void) throws {
+            do { try work() }
+            catch let error as ExportTooLarge where !strict { skipped[name] = error.localizedDescription }
+        }
         try writeOBJ(mesh,to: staging)
         try writeSTL(mesh,to: staging.appendingPathComponent("model.stl"))
-        try SceneExport.glb(mesh,textures: textures,to: staging.appendingPathComponent("model.glb"))
+        try optional("GLB and glTF") { try SceneExport.glb(mesh,textures: textures,to: staging.appendingPathComponent("model.glb")) }
         try SceneExport.usda(mesh,to: staging.appendingPathComponent("model.usda"))
-        let binaryUSD = try USDConversion.binary(staging.appendingPathComponent("model.usda"),to: staging.appendingPathComponent("model.usdc"))
+        let usdaBytes = try staging.appendingPathComponent("model.usda").resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        var binaryUSD = false
+        try optional("USDC") {
+            guard usdaBytes < USDZArchive.limit else { throw ExportTooLarge(format: "USDC",limit: USDZArchive.limit) }
+            binaryUSD = try USDConversion.binary(staging.appendingPathComponent("model.usda"),to: staging.appendingPathComponent("model.usdc"))
+        }
         if !strict { try DurableFile.write(VOXExport.encode(value,materials: materials),to: staging.appendingPathComponent("model.vox")) }
         let four = try OrthographicRaster.fourViews(mesh,materials: materials)
         try DurableFile.write(ExportImages.png(four.pixels,width: four.width,height: four.height),to: staging.appendingPathComponent("four-views.png"))
@@ -31,9 +41,12 @@ enum NativeExport {
         for projection in MapProjection.allCases {
             try DurableFile.write(VectorPlanExport.svg(value,materials: materials,projection: projection),to: staging.appendingPathComponent("plan-"+projection.rawValue.lowercased()+".svg"))
         }
-        let usd = try Data(contentsOf: staging.appendingPathComponent("model.usda"))
-        try USDZArchive.write([("model.usda",usd)]+used.sorted().map { (textureName($0),textures[$0]!) },to: staging.appendingPathComponent("model.usdz"))
-        try manager.copyItem(at: staging.appendingPathComponent("model.usdz"),to: staging.appendingPathComponent("structure.usdz"))
+        try optional("USDZ") {
+            guard usdaBytes < USDZArchive.limit else { throw ExportTooLarge(format: "USDZ",limit: USDZArchive.limit) }
+            let usd = try Data(contentsOf: staging.appendingPathComponent("model.usda"))
+            try USDZArchive.write([("model.usda",usd)]+used.sorted().map { (textureName($0),textures[$0]!) },to: staging.appendingPathComponent("model.usdz"))
+            try manager.copyItem(at: staging.appendingPathComponent("model.usdz"),to: staging.appendingPathComponent("structure.usdz"))
+        }
         for view in OrthographicRaster.views {
             let image = try OrthographicRaster.render(mesh,materials: materials,view: view)
             try DurableFile.write(WebPExport.encode(image),to: staging.appendingPathComponent(view+".webp"))
@@ -53,11 +66,12 @@ enum NativeExport {
             guard try DurableFile.digest(copy) == before else { throw WorldError.invalid("Published original does not match the source bytes") }
             try DurableFile.synchronize(copy)
         }
-        let manifest: [String: Any] = ["format":1,"faces":mesh.faces.count,"approximations":mesh.limitations,
+        var manifest: [String: Any] = ["format":1,"faces":mesh.faces.count,"approximations":mesh.limitations,
             "usdc":binaryUSD ? "System usdcat conversion" : "USDC unavailable; this macOS has no built-in usdcat",
             "originalSHA256":before?.map { String(format: "%02x",$0) }.joined() ?? "",
             "voxelApproximation":strict ? "VOX omitted in strict mode" : "VOX uses opaque colored cubes, reduces palette and omits entities",
             "scope":"Static rendered geometry; STL omits color; view SVG embeds pixels, plan SVG contains vector rectangles; document NBT is carried only by original"]
+        if !skipped.isEmpty { manifest["skipped"] = skipped }
         try DurableFile.write(JSONSerialization.data(withJSONObject: manifest,options: [.prettyPrinted,.sortedKeys]),to: staging.appendingPathComponent("manifest.json"))
         if let original { guard try DurableFile.digest(original) == before else { throw WorldError.invalid("The original changed before publication") } }
         try manager.moveItem(at: staging,to: target)
@@ -67,7 +81,9 @@ enum NativeExport {
     static func textureName(_ id: Int) -> String { id == -1 ? "objects.png" : "texture-\(id).png" }
 
     private static func writeOBJ(_ mesh: SurfaceMesh,to folder: URL) throws {
-        var obj = "mtllib model.mtl\no Structura\n",mtl = "",names: [String: String] = [:]
+        let obj = try ExportFile(folder.appendingPathComponent("model.obj"))
+        var mtl = "",names: [String: String] = [:]
+        try obj.write("mtllib model.mtl\no Structura\n")
         for (index,face) in mesh.faces.enumerated() {
             let key = "\(face.texture):\(face.color)"
             let name: String
@@ -76,26 +92,32 @@ enum NativeExport {
                 name = "m\(names.count)"; names[key] = name
                 mtl += "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(textureName(face.texture))\nmap_d \(textureName(face.texture))\n\n"
             }
-            obj += "usemtl \(name)\n"
-            for p in face.points { obj += "v \(p.x) \(p.y) \(p.z)\n" }
-            for uv in face.uv { obj += "vt \(uv.x) \(1-uv.y)\n" }
-            let ids = (1...4).map { index*4+$0 }
-            obj += "f "+ids.map { "\($0)/\($0)" }.joined(separator: " ")+"\n"
+            var lines = "usemtl \(name)\n"
+            for p in face.points { lines += "v \(p.x) \(p.y) \(p.z)\n" }
+            for uv in face.uv { lines += "vt \(uv.x) \(1-uv.y)\n" }
+            lines += "f "+(1...4).map { "\(index*4+$0)/\(index*4+$0)" }.joined(separator: " ")+"\n"
+            try obj.write(lines)
         }
-        try DurableFile.write(Data(obj.utf8),to: folder.appendingPathComponent("model.obj"))
+        try obj.close()
         try DurableFile.write(Data(mtl.utf8),to: folder.appendingPathComponent("model.mtl"))
     }
 
     private static func writeSTL(_ mesh: SurfaceMesh,to file: URL) throws {
-        var data = Data(repeating: 0,count: 80)
-        append(UInt32(mesh.faces.count*2),to: &data)
+        let stl = try ExportFile(file)
+        var header = Data(repeating: 0,count: 80)
+        append(UInt32(mesh.faces.count*2),to: &header)
+        try stl.write(header)
+        var chunk = Data()
         for face in mesh.faces { for triangle in [[0,1,2],[0,2,3]] {
             let a = face.points[triangle[0]],b = face.points[triangle[1]],c = face.points[triangle[2]],cross = simd_cross(b-a,c-a)
             let normal = simd_length_squared(cross) > 0 ? simd_normalize(cross) : SIMD3<Float>.zero
-            for p in [normal,a,b,c] { for axis in 0..<3 { append(p[axis].bitPattern,to: &data) } }
-            data.append(contentsOf: [0,0])
-        } }
-        try DurableFile.write(data,to: file)
+            for p in [normal,a,b,c] { for axis in 0..<3 { append(p[axis].bitPattern,to: &chunk) } }
+            chunk.append(contentsOf: [0,0])
+        }
+            if chunk.count >= 1 << 20 { try stl.write(chunk); chunk.removeAll(keepingCapacity: true) }
+        }
+        try stl.write(chunk)
+        try stl.close()
     }
 
     static func append<T: FixedWidthInteger>(_ n: T,to data: inout Data) {

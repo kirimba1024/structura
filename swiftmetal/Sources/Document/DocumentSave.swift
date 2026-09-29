@@ -4,7 +4,7 @@ import CryptoKit
 extension WorldDocument {
     func persistSelection(_ selection: BlockSelection?) async throws {
         guard selection != archive.selection else { return }
-        try selection?.validateEdit()
+        try selection?.validateRange()
         let id = UUID(); try begin(id)
         defer { finishOperation(id); committing = false }
         var next = archive; next.selection = selection

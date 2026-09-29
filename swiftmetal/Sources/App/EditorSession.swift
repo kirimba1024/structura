@@ -184,7 +184,7 @@ import UniformTypeIdentifiers
                 let document = WorldDocument(world: world,draft: draft,bounds: structure?.bounds,persistence: backing,sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
                 try await document.restore()
                 guard ticket == generation else { return }
-                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: structure == nil ? farRadius : radius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
+                let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: radius,farRadius: structure.map { Self.reach(of: $0.bounds,radius: radius) } ?? farRadius,cache: cache,store: store,documentView: await document.snapshot()) { [weak self] update in
                     guard let self, self.generation == ticket else { return }
                     self.show(update)
                 }
@@ -446,7 +446,7 @@ import UniformTypeIdentifiers
             UserDefaults.standard.set(viewRadius,forKey: "viewRadius")
         }
         let coordinator = coordinator,position = camera.position,radius = detailRadius
-        let far = editing?.structure == nil ? viewRadius : detailRadius
+        let far = editing?.structure.map { Self.reach(of: $0.bounds,radius: radius) } ?? viewRadius
         Task { await coordinator?.configure(radius: radius,farRadius: far,position: position) }
     }
 
@@ -511,6 +511,11 @@ import UniformTypeIdentifiers
             reloadInput()
             return (true,"Restored \(count) files")
         } catch { return (false,error.localizedDescription) }
+    }
+
+    static func reach(of bounds: BlockSelection,radius: Int) -> Int {
+        let size = bounds.dimensions
+        return min(2048,max(radius,Int(Double(size.x*size.x+size.z*size.z).squareRoot())+64))
     }
 
     func toggleMap() {

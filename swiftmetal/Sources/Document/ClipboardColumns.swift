@@ -4,7 +4,7 @@ extension BlockClipboard {
     func columns(at origin: BlockPosition = BlockPosition(x: 0,y: 0,z: 0)) throws -> [ColumnAddress: ChunkColumn] {
         try validate()
         let bounds = selection(at: origin)
-        try bounds.validateEdit()
+        try bounds.validateRange()
         var columns: [ColumnAddress: ChunkColumn] = [:]
         let entityRoots = try EntityTree.translated(entities ?? [],by: origin.vector)
         guard try entityRoots.allSatisfy({ try bounds.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Structure entities outside its bounds require explicit region selection") }
