@@ -3,10 +3,17 @@ using namespace metal;
 
 struct Quad { uint position; uint surface; uint tint; uint shape; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; };
 struct RasterVertex {
     float4 position [[position]];
-    float clipping [[clip_distance]];
+    float clipping [[clip_distance]] [2];
+    float2 uv;
+    float4 tint;
+    uint layer [[flat]];
+    uint kind [[flat]];
+};
+struct RasterFragment {
+    float4 position [[position]];
     float2 uv;
     float4 tint;
     uint layer [[flat]];
@@ -61,7 +68,8 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
                           dot(relative,camera.up.xyz)*camera.projection.y,
                           camera.projection.z, dot(relative,camera.forward.xyz));
-    out.clipping = dot(relative,camera.clip.xyz)+camera.clip.w;
+    out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
+    out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.uv = uv;
     out.layer = quad.surface & 65535;
     out.kind = ((quad.surface >> 19) & 3) | ((quad.surface >> 19) & 4);
@@ -74,7 +82,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     return out;
 }
 
-fragment float4 terrainFragment(RasterVertex in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],const device uint4 *animation [[buffer(0)]]) {
+fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     uint4 frames = animation[in.layer];
     float4 color = in.kind >= 4 ? tiles.sample(pixelSampler,in.uv,frames.x,level(4.0)) : tiles.sample(pixelSampler,in.uv,frames.x);
@@ -105,7 +113,9 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
                           dot(relative,camera.up.xyz)*camera.projection.y,
                           camera.projection.z,dot(relative,camera.forward.xyz));
     uint shading = uint(camera.projection.w);
-    out.clipping = (shading & 8) != 0 && quad.material.z == 1 ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
+    bool hidden = (shading & 8) != 0 && quad.material.z == 1;
+    out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
+    out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
@@ -116,7 +126,7 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     return out;
 }
 
-fragment float4 objectFragment(RasterVertex in [[stage_in]], texture2d<float> atlas [[texture(0)]]) {
+fragment float4 objectFragment(RasterFragment in [[stage_in]], texture2d<float> atlas [[texture(0)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
     float4 color = atlas.sample(pixelSampler,in.uv);
     if (color.a < 0.5) { discard_fragment(); }
@@ -144,7 +154,14 @@ fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) { return in.c
 struct PreviewInput { float4 position; float4 texture; float4 color; };
 struct PreviewOutput {
     float4 position [[position]];
-    float clipping [[clip_distance]];
+    float clipping [[clip_distance]] [2];
+    float2 uv;
+    float4 color;
+    int layer [[flat]];
+    uint erase [[flat]];
+};
+struct PreviewFragment {
+    float4 position [[position]];
     float2 uv;
     float4 color;
     int layer [[flat]];
@@ -158,12 +175,31 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     PreviewOutput out;
     out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y,
         camera.projection.z,dot(relative,camera.forward.xyz));
-    out.clipping = dot(relative,camera.clip.xyz)+camera.clip.w;
+    out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
+    out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w); out.color = input.color;
     return out;
 }
 
-fragment float4 previewFragment(PreviewOutput in [[stage_in]],texture2d_array<float> tiles [[texture(0)]],
+fragment float4 modelFragment(PreviewFragment in [[stage_in]],texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]]) {
+    constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
+    float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,in.layer);
+    if (color.a < (in.color.a < 1.0 ? 0.1 : 0.5)) { discard_fragment(); }
+    color.rgb *= in.color.rgb;
+    color.a = in.color.a < 1.0 ? min(color.a,in.color.a) : 1.0;
+    return color;
+}
+
+vertex SelectionVertex guideVertex(uint id [[vertex_id]],const device float4 *points [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]]) {
+    float4 point = points[id];
+    SelectionVertex out;
+    out.position = float4(dot(point.xyz,camera.right.xyz)*camera.projection.x,dot(point.xyz,camera.up.xyz)*camera.projection.y,
+        camera.projection.z,dot(point.xyz,camera.forward.xyz));
+    out.color = point.w > 0.5 ? float4(0.35,0.72,1.0,0.5) : float4(1.0,0.88,0.3,0.65);
+    return out;
+}
+
+fragment float4 previewFragment(PreviewFragment in [[stage_in]],texture2d_array<float> tiles [[texture(0)]],
     texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);

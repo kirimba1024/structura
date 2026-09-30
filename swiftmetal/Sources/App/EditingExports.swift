@@ -42,11 +42,11 @@ extension EditingSession {
 
     func analyzeSelection() {
         guard let selection else { return }
-        let shape = shape,cells = selectedCells,materials = exportMaterials
+        let shape = shape,cells = selectedCells,materials = exportMaterials,thickness = thickness
         fileAction("Analyzing selection…") {
             let raw = try await self.document.copy(selection,id: UUID())
             let analysis = try await self.files.run {
-                let value = try raw.filtered(in: selection,shape: shape,cells: cells)
+                let value = try raw.filtered(in: selection,shape: shape,cells: cells,thickness: thickness)
                 return try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:])
             }
             let spatial = analysis.spatial
@@ -88,14 +88,14 @@ extension EditingSession {
     func exportModel() {
         guard !busy,let selection else { return }
         guard let materials = exportMaterials else { reportFile("3D export needs Minecraft textures; choose a client in Resources"); return }
-        let shape = shape,cells = selectedCells
+        let shape = shape,cells = selectedCells,thickness = thickness
         FormatSavePanel.begin(name: "Selection",formats: SaveFormat.models,memory: "modelFormat",
                               message: "Saves how the selected blocks look. Minecraft data such as chest contents stays in structure formats.") { [weak self] file in
             guard let self else { return }
             self.fileAction("Exporting 3D model…") {
                 let raw = try await self.document.copy(selection,id: UUID())
                 let result = try await self.files.run {
-                    try ModelExport.write(raw.filtered(in: selection,shape: shape,cells: cells),materials: materials,to: file,strict: false,replacing: true)
+                    try ModelExport.write(raw.filtered(in: selection,shape: shape,cells: cells,thickness: thickness),materials: materials,to: file,strict: false,replacing: true)
                 }
                 self.reportFile((["Exported \(file.lastPathComponent)"]+result.warnings).joined(separator: " · "))
             }

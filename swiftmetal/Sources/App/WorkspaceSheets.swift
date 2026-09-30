@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WorkspaceSheet: String, Identifiable {
-    case goTo, controls, backups
+    case goTo, controls, backups, issues
     var id: String { rawValue }
 }
 
@@ -63,6 +63,7 @@ struct ControlsSheet: View {
         ("Mouse wheel while looking","Double / halve the flight speed; trackpad scrolling does not"),
         ("Hold Option while looking","Show the pointer for a moment"),
         ("Click","Pick corner A, then B; Shift-click starts again"),
+        ("Click a creature","Select it and show its data; the outline shows what the pointer is on"),
         ("I or the middle button","Use the block under the pointer as the material"),
         ("Return","Apply the ready preview"),
         ("Escape","Cancel the preview, stroke or placement"),
@@ -70,7 +71,8 @@ struct ControlsSheet: View {
         ("⌘S","Save the document"),
         ("M","Open or close the large map"),
         ("F","Frame the selection or structure"),
-        ("Map click / double-click","Mark a place / move the camera there")
+        ("Map click / double-click","Mark a place / move the camera there"),
+        ("Drag in the 3D view","Turn the selection; hovering pauses the rotation")
     ]
 
     var body: some View {

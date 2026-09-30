@@ -43,6 +43,7 @@ extension WorldDocument {
             guard let current = try await column(address) else {
                 throw WorldError.invalid("Chunk \(address.x), \(address.z) is unavailable now; nothing was recovered")
             }
+            for (y,patch) in view.pages[address] ?? [:] { rebased.pages[address]?[y] = Self.merged(patch,over: current.sections[y],at: PageAddress(column: address,y: y)) }
             let desired = rebased.column(current)
             let creatures = view.entities[address] != nil
             let pages = Set(view.pages[address]?.keys ?? [:].keys)
@@ -55,5 +56,22 @@ extension WorldDocument {
         }
         guard !edits.isEmpty else { throw WorldError.invalid("The preserved draft has no edits to recover") }
         return edits
+    }
+
+    static func merged(_ patch: PagePatch,over current: SectionPage?,at address: PageAddress) -> PagePatch {
+        guard let mask = patch.changedCells,mask.count == 512,let current else { return patch }
+        func edited(_ index: Int) -> Bool { mask[index >> 3] & (1 << (index & 7)) != 0 }
+        var palette: [BlockState] = [],lookup: [BlockState: UInt16] = [:],removed: [BlockPosition] = []
+        let indices = (0..<4096).map { i -> UInt16 in
+            let state = edited(i) ? patch.page.palette[Int(patch.page.indices[i])] : current.palette[Int(current.indices[i])]
+            if let id = lookup[state] { return id }
+            let id = UInt16(palette.count); palette.append(state); lookup[state] = id; return id
+        }
+        for i in 0..<4096 where edited(i) {
+            removed.append(BlockPosition(x: address.column.x*16+(i & 15),y: address.y*16+(i >> 8),z: address.column.z*16+(i >> 4 & 15)))
+        }
+        let added = patch.addedObjects?.filter { edited($0.position.index) }
+        return PagePatch(page: SectionPage(y: address.y,palette: palette,indices: indices),removedObjects: removed,
+                         addedObjects: added?.isEmpty == false ? added : nil,changedCells: mask)
     }
 }

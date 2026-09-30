@@ -7,16 +7,16 @@ extension BlockClipboard {
         })
     }
 
-    func filtered(in selection: BlockSelection,shape: SelectionShape,cells: Set<BlockPosition>?) throws -> Self {
+    func filtered(in selection: BlockSelection,shape: SelectionShape,cells: Set<BlockPosition>?,thickness: Int = 1) throws -> Self {
         var output = indices
         for i in output.indices {
             let p = BlockPosition(x: selection.lower.x+i%size.x,y: selection.lower.y+i/(size.x*size.z),z: selection.lower.z+i/size.x%size.z)
-            if !shape.contains(p,in: selection) || cells?.contains(p) == false { output[i] = Self.omitted }
+            if !shape.contains(p,in: selection,thickness: thickness) || cells?.contains(p) == false { output[i] = Self.omitted }
         }
         let retained = objects.filter { output[$0.position.x+$0.position.z*size.x+$0.position.y*size.x*size.z] != Self.omitted }
         let entities = try (entities ?? []).filter { node in
             let local = try EntityTree.block(node),p = BlockPosition(x: local.x+selection.lower.x,y: local.y+selection.lower.y,z: local.z+selection.lower.z)
-            return shape.contains(p,in: selection) && cells?.contains(p) != false
+            return shape.contains(p,in: selection,thickness: thickness) && cells?.contains(p) != false
         }
         return Self(dataVersion: dataVersion,size: size,palette: palette,indices: output,objects: retained,entities: entities.isEmpty ? nil : entities)
     }

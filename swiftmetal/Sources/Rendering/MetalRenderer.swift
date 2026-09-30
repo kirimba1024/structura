@@ -8,9 +8,20 @@ struct DrawableFrame: @unchecked Sendable {
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
     var bounds: BlockSelection? = nil
-    var hover: BlockSelection? = nil
+    var hover: OutlineBox? = nil
+    var pending: BlockSelection? = nil
+    var guides: GuideLines? = nil
     var view = ViewOptions()
     var clip = SIMD4<Float>.zero
+    var clip2 = SIMD4<Float>.zero
+}
+
+struct ModelFrame: @unchecked Sendable {
+    let texture: any MTLTexture
+    var drawable: (any CAMetalDrawable)? = nil
+    let eye: SIMD3<Float>
+    let center: SIMD3<Float>
+    let aspect: Float
 }
 
 private struct CameraFrame {
@@ -19,6 +30,7 @@ private struct CameraFrame {
     var forward: SIMD4<Float>
     var projection: SIMD4<Float>
     var clip: SIMD4<Float>
+    var clip2: SIMD4<Float> = .zero
 }
 
 actor MetalRenderer: TerrainDestination {
@@ -38,8 +50,16 @@ actor MetalRenderer: TerrainDestination {
     private let waterPipeline: any MTLRenderPipelineState
     private let selectionPipeline: any MTLRenderPipelineState
     private let previewPipeline: any MTLRenderPipelineState
+    private let guidePipeline: any MTLRenderPipelineState
+    private let modelPipeline: any MTLRenderPipelineState
+    private let modelBlendPipeline: any MTLRenderPipelineState
+    private let guideBuffers: [any MTLBuffer]
     private var previewGeometry: (buffer: any MTLBuffer,count: Int,origin: BlockPosition)?
     private var previewRevision: UInt64 = 0
+    private var model: (opaque: (buffer: any MTLBuffer,count: Int)?,translucent: (buffer: any MTLBuffer,count: Int)?)?
+    private var modelRevision: UInt64 = 0
+    private var modelDepth: (any MTLTexture)?
+    private var modelInFlight = 0
     private let selectionDepth: any MTLDepthStencilState
     private let objectPipeline: any MTLRenderPipelineState
     private let objectTexture: any MTLTexture
@@ -101,9 +121,19 @@ actor MetalRenderer: TerrainDestination {
         selectionDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         selectionDescriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
         selectionPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.vertexFunction = library.makeFunction(name: "guideVertex")
+        guidePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "previewVertex")
         selectionDescriptor.fragmentFunction = library.makeFunction(name: "previewFragment")
         previewPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.fragmentFunction = library.makeFunction(name: "modelFragment")
+        modelBlendPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.colorAttachments[0].isBlendingEnabled = false
+        modelPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        guideBuffers = try (0..<3).map { _ in
+            guard let buffer = device.makeBuffer(length: 64 << 10,options: .storageModeShared) else { throw WorldError.invalid("Metal guide allocation failed") }
+            return buffer
+        }
         let overlayDepth = MTLDepthStencilDescriptor()
         overlayDepth.depthCompareFunction = .always; overlayDepth.isDepthWriteEnabled = false
         selectionDepth = device.makeDepthStencilState(descriptor: overlayDepth)!
@@ -203,9 +233,73 @@ actor MetalRenderer: TerrainDestination {
             captureError = "Requested frame capture was not submitted"
             captureURL = nil
         }
-        if freeSlots.count < uniforms.count || captureInFlight {
+        if freeSlots.count < uniforms.count || captureInFlight || modelInFlight > 0 {
             await withCheckedContinuation { finishWaiters.append($0) }
         }
+    }
+
+    func setModel(_ value: SelectionModel?,revision: UInt64) {
+        guard revision >= modelRevision else { return }
+        modelRevision = revision
+        guard let value else { model = nil; return }
+        func buffer(_ vertices: [PreviewVertex]) -> (buffer: any MTLBuffer,count: Int)? {
+            guard !vertices.isEmpty else { return nil }
+            return vertices.withUnsafeBytes { bytes in device.makeBuffer(bytes: bytes.baseAddress!,length: bytes.count,options: .storageModeShared) }.map { ($0,vertices.count) }
+        }
+        model = (buffer(value.opaque),buffer(value.translucent))
+    }
+
+    func drawModel(_ frame: ModelFrame,completion: (@Sendable () -> Void)? = nil) {
+        guard !stopped,modelInFlight < 2,let command = queue.makeCommandBuffer() else { completion?(); return }
+        let width = frame.texture.width,height = frame.texture.height
+        if modelDepth?.width != width || modelDepth?.height != height {
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,width: width,height: height,mipmapped: false)
+            descriptor.storageMode = .private; descriptor.usage = .renderTarget
+            modelDepth = device.makeTexture(descriptor: descriptor)
+        }
+        guard let depth = modelDepth else { completion?(); return }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = frame.texture
+        pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = MTLClearColorMake(0.57,0.77,0.86,1)
+        pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0
+        guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { completion?(); return }
+        let forward = simd_normalize(frame.center-frame.eye),sy = 1/CameraSnapshot.tangent
+        let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0))),up = simd_cross(right,forward)
+        var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,0),clip: .zero)
+        var origin = SIMD4(-frame.eye,0)
+        encoder.setCullMode(.none)
+        encoder.setVertexBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)
+        encoder.setVertexBytes(&origin,length: 16,index: 2)
+        encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
+        for (part,blend) in [(model?.opaque,false),(model?.translucent,true)] {
+            guard let part else { continue }
+            encoder.setRenderPipelineState(blend ? modelBlendPipeline : modelPipeline)
+            encoder.setDepthStencilState(blend ? depthRead : depthWrite)
+            encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
+            encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count)
+        }
+        encoder.endEncoding()
+        modelInFlight += 1
+        command.addCompletedHandler { [weak self] _ in
+            completion?()
+            Task { await self?.modelCompleted() }
+        }
+        if let drawable = frame.drawable { command.present(drawable) }
+        command.commit()
+    }
+
+    private func modelCompleted() {
+        modelInFlight -= 1
+        resumeFinishWaiters()
+    }
+
+    private func resumeFinishWaiters() {
+        guard stopped,freeSlots.count == uniforms.count,!captureInFlight,modelInFlight == 0 else { return }
+        let waiters = finishWaiters
+        finishWaiters.removeAll()
+        for waiter in waiters { waiter.resume() }
     }
 
     func setPreview(_ geometry: PreviewGeometry?,revision: UInt64) {
@@ -229,7 +323,7 @@ actor MetalRenderer: TerrainDestination {
         }
         guard let depth, let command = queue.makeCommandBuffer() else { freeSlots.append(slot); return }
         let sy = 1/CameraSnapshot.tangent
-        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.view.shaderFlags),clip: submission.clip)
+        var frame = CameraFrame(right: SIMD4(camera.right,0),up: SIMD4(camera.up,0),forward: SIMD4(camera.forward,0),projection: SIMD4(sy/camera.aspect,sy,0.1,submission.view.shaderFlags),clip: submission.clip,clip2: submission.clip2)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         var animated = animationBase
         if submission.view.animatedTextures {
@@ -294,14 +388,27 @@ actor MetalRenderer: TerrainDestination {
             encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
             encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
         }
-        let outlines = [(submission.bounds,SIMD4<Float>(0.3,0.62,0.95,1)),(submission.hover,SIMD4<Float>(1,1,1,0.9))]
-        for case let (box?,color) in outlines where box != submission.selection?.selection {
+        let chosen = submission.selection.map { OutlineBox($0.selection) }
+        let outlines = [(submission.bounds.map { OutlineBox($0) },SIMD4<Float>(0.3,0.62,0.95,1)),(submission.pending.map { OutlineBox($0) },SIMD4<Float>(1,0.85,0.12,0.6)),
+                        (submission.hover,SIMD4<Float>(1,1,1,0.9))]
+        for case let (box?,color) in outlines where box != chosen {
             var outline = SelectionUniforms(box: box,camera: camera.position,color: color)
             encoder.setCullMode(.none)
             encoder.setRenderPipelineState(selectionPipeline)
             encoder.setDepthStencilState(selectionDepth)
             encoder.setVertexBytes(&outline,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
             encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
+        }
+        if let guides = submission.guides {
+            let points = guides.vertices(camera: camera.position)
+            if !points.isEmpty,points.count*MemoryLayout<SIMD4<Float>>.stride <= guideBuffers[slot].length {
+                points.withUnsafeBytes { guideBuffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
+                encoder.setCullMode(.none)
+                encoder.setRenderPipelineState(guidePipeline)
+                encoder.setDepthStencilState(depthRead)
+                encoder.setVertexBuffer(guideBuffers[slot],offset: 0,index: 0)
+                encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: points.count)
+            }
         }
         encoder.endEncoding()
         var capture: FrameCapture?
@@ -341,11 +448,7 @@ actor MetalRenderer: TerrainDestination {
             catch { captureError = error.localizedDescription }
             captureInFlight = false
         }
-        if stopped && freeSlots.count == uniforms.count && !captureInFlight {
-            let waiters = finishWaiters
-            finishWaiters.removeAll()
-            for waiter in waiters { waiter.resume() }
-        }
+        resumeFinishWaiters()
     }
 
     func report() -> Data {

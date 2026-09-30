@@ -70,9 +70,17 @@ import SwiftUI
         session.camera.inputAt = nil
         gizmo.update(camera: camera,selection: session.editing?.preview?.clipboard == nil ? nil : session.editing?.preview?.selection)
         updateHover()
+        let planes = session.clipPlanes,options = session.viewOptions
+        let guides = options.chunkColumns || options.sectionGrid ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange) : nil
         let submission = DrawableFrame(drawable: update.drawable,camera: camera,selection: session.editing?.overlay,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
-                                       hover: session.hoverBlock.map { BlockSelection($0,$0) },view: session.viewOptions,clip: session.clipPlane)
+                                       hover: session.hoverBox,pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1)
         Task { await renderer.draw(submission); submitting = false }
+    }
+
+    private var pendingSelection: BlockSelection? {
+        guard let editing = session.editing,editing.pointerTool == .select,editing.pickingSecond,editing.cornerB == nil,editing.preview == nil,
+              let corner = editing.cornerA,let hover = session.hoverBlock,hover != corner else { return nil }
+        return BlockSelection(corner,hover)
     }
 
     private func updateHover() {
@@ -145,7 +153,9 @@ import SwiftUI
         let point = aiming ? CGPoint(x: bounds.midX,y: bounds.midY) : convert(location ?? .zero,from: nil)
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
                                     aspect: Float(bounds.width/bounds.height),inputAt: nil)
-        return camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1)
+        var ray = camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1)
+        ray.visible = session.sceneFilter
+        return ray
     }
     override func rightMouseDown(with event: NSEvent) { window?.makeFirstResponder(self); session.camera.looking = true; session.lookMode = true }
     override func rightMouseUp(with event: NSEvent) { session.camera.looking = false; session.lookMode = false }

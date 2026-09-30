@@ -11,6 +11,7 @@ struct MapFrame: Sendable {
     var geometry: MapGeometry? = nil
     var depths: [Int16]? = nil
     var entities: [MapEntity] = []
+    var icons: [String: EntityIcon] = [:]
     var pixelScale = 1
     var imageWidth: Int { width*pixelScale }
     var imageHeight: Int { height*pixelScale }
@@ -37,6 +38,7 @@ struct MapFrame: Sendable {
 struct MapEntity: Sendable {
     let name: String
     let position: BlockPosition
+    var icon: String? = nil
 }
 
 actor WorldMap {
@@ -48,6 +50,7 @@ actor WorldMap {
     private let compute = WorkPool(name: "Map preparation",count: 1)
     private let publish: @MainActor @Sendable (MapFrame) -> Void
     private var entries: [Key: Entry] = [:]
+    private var icons: [String: EntityIcon?] = [:]
     private var task: Task<Void,Never>?
     private var ticket: UInt64 = 0
     private var clock: UInt64 = 0
@@ -96,7 +99,37 @@ actor WorldMap {
         let scale = max(geometry.width,geometry.height) <= 128 ? 8 : 1
         let pixels = scale == 1 ? result.pixels : (try? await compute.run { try MapTextureRaster.build(result,geometry: geometry,columns: captured,materials: materials,scale: scale) }) ?? result.pixels
         guard !Task.isCancelled,ticket == self.ticket else { return }
-        await publish(MapFrame(origin: geometry.bounds.lower.column,width: geometry.width,pixels: pixels,loaded: points.count,total: points.count,revision: ticket,geometry: geometry,depths: result.depths,entities: columns.values.flatMap { $0.entities }.prefix(4096).map { MapEntity(name: $0.id,position: BlockPosition(x: Int(floor($0.position.x)),y: Int(floor($0.position.y)),z: Int(floor($0.position.z)))) },pixelScale: pixels.count == result.pixels.count ? 1 : scale))
+        let (markers,images) = await markers(columns.keys.sorted().flatMap { columns[$0]!.entities },geometry: geometry)
+        guard !Task.isCancelled,ticket == self.ticket else { return }
+        await publish(MapFrame(origin: geometry.bounds.lower.column,width: geometry.width,pixels: pixels,loaded: points.count,total: points.count,revision: ticket,geometry: geometry,
+                               depths: result.depths,entities: markers,icons: images,pixelScale: pixels.count == result.pixels.count ? 1 : scale))
+    }
+
+    private func markers(_ entities: [WorldEntity],geometry: MapGeometry) async -> ([MapEntity],[String: EntityIcon]) {
+        let axis = geometry.projection.depthAxis,range = geometry.mode == .slice ? 1 : geometry.mode == .surface ? Int.max : 16
+        var chosen: [(WorldEntity,BlockPosition)] = []
+        for entity in entities where !["minecraft:marker","minecraft:area_effect_cloud"].contains(entity.id) {
+            let p = BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
+            guard geometry.bounds.contains(p),range == Int.max || abs([p.x,p.y,p.z][axis]-geometry.plane) <= range else { continue }
+            chosen.append((entity,p)); if chosen.count == 4096 { break }
+        }
+        guard let models = materials.objects else { return (chosen.map { MapEntity(name: ObjectNames.label($0.0),position: $0.1) },[:]) }
+        let keys = chosen.map { EntityIcons.key($0.0,models: models) }
+        var missing: [String: WorldEntity] = [:]
+        for (key,item) in zip(keys,chosen) { if let key,icons[key] == nil,missing[key] == nil { missing[key] = item.0 } }
+        if !missing.isEmpty {
+            let requested = missing
+            let made = (try? await compute.run { requested.mapValues { EntityIcons.icon($0,models: models) } }) ?? [:]
+            if icons.count+made.count > 512 { icons.removeAll() }
+            icons.merge(made) { _,new in new }
+        }
+        var images: [String: EntityIcon] = [:]
+        let result = zip(keys,chosen).map { key,item -> MapEntity in
+            guard let key,let icon = icons[key] ?? nil else { return MapEntity(name: ObjectNames.label(item.0),position: item.1) }
+            images[key] = icon
+            return MapEntity(name: ObjectNames.label(item.0),position: item.1,icon: key)
+        }
+        return (result,images)
     }
 
     func finish() async { ticket += 1; task?.cancel(); await task?.value }

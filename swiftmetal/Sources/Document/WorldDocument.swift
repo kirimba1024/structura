@@ -114,8 +114,10 @@ actor WorldDocument {
                 }
                 var changes: [PageChange] = [], count = 0
                 for key in touched.sorted(by: { $0.y < $1.y }) {
-                    let before = snapshot.pages[address]?[key.y], after = local.pages[address]![key.y]!
+                    let before = snapshot.pages[address]?[key.y]
+                    var after = local.pages[address]![key.y]!
                     guard before != after else { continue }
+                    after.changedCells = after.page.differences(from: (snapshot.baselines[address] ?? source.column).sections[key.y])
                     let original = snapshot.column(source.column).sections[key.y]
                     let changed = (0..<4096).filter { index in
                         let old = original.map { $0.palette[Int($0.indices[index])] } ?? BlockFill.air

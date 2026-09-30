@@ -28,6 +28,9 @@ struct MapPanel: View {
                     Picker("Mode",selection: $session.mapMode) {
                         ForEach(MapMode.allCases,id: \.self) { Text($0.rawValue).tag($0) }
                     }.onChange(of: session.mapMode) { _,_ in session.updateMap(force: true) }
+                    Picker("Creatures",selection: $session.mapCreatures) {
+                        ForEach(CreatureMarkers.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                    }.fixedSize().help("Auto shows dots when zoomed out and heads when zoomed in")
                 }
                 if session.mapMode != .surface {
                     HStack {
@@ -37,7 +40,9 @@ struct MapPanel: View {
                         },set: { session.mapSlice = max(-30_000_000,min(30_000_000,$0)) }),format: .number)
                             .textFieldStyle(.roundedBorder).onSubmit { session.updateMap(force: true) }
                         Button("Show") { session.updateMap(force: true) }
-                        Toggle("Clip 3D",isOn: $session.clipScene).disabled(session.mapSlice == nil)
+                        Picker("3D",selection: $session.clipMode) {
+                            ForEach(ClipMode.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                        }.fixedSize().disabled(session.mapSlice == nil).help("Cut hides the scene beyond this plane; Layer keeps only this layer")
                     }
                 }
             }
@@ -45,10 +50,11 @@ struct MapPanel: View {
                 if let image = session.mapImage { Image(decorative: image,scale: 1).resizable().interpolation(.none) }
                 else { Color.gray.opacity(0.3) }
                 if let frame = session.mapFrame {
-                    if session.largeMap {
+                    if session.largeMap && session.mapCreatures != .off {
+                        let icons = session.mapCreatures == .icons || session.mapCreatures == .auto && mapSize.width/CGFloat(max(1,frame.width)) >= 4
                         ForEach(Array(frame.entities.enumerated()),id: \.offset) { _,entity in
                             let p = frame.coordinates(entity.position)
-                            Button { session.selectMapEntity(entity.position) } label: { Text("●").foregroundStyle(.orange) }
+                            Button { session.selectMapEntity(entity.position) } label: { marker(entity,icons: icons) }
                                 .buttonStyle(.plain).help(entity.name).position(x: p.x*mapSize.width,y: p.y*mapSize.height)
                         }
                     }
@@ -79,5 +85,13 @@ struct MapPanel: View {
                 .font(.system(size: 10)).fixedSize(horizontal: false,vertical: true)
         }.font(Appearance.body).padding(8).frame(width: side+16)
             .background(Appearance.paper)
+    }
+
+    @ViewBuilder private func marker(_ entity: MapEntity,icons: Bool) -> some View {
+        if icons,let key = entity.icon,let image = session.mapIcons[key] {
+            Image(decorative: image,scale: 1).interpolation(.none).frame(width: CGFloat(image.width),height: CGFloat(image.height))
+        } else {
+            Circle().fill(Color.orange).overlay(Circle().stroke(Color(red: 20/255,green: 24/255,blue: 22/255),lineWidth: 1)).frame(width: 7,height: 7)
+        }
     }
 }

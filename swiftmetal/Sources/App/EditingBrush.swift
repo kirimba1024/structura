@@ -36,7 +36,7 @@ extension EditingSession {
                 }
                 if strokeReleased { finishStrokePreview() }
             } catch is CancellationError {
-            } catch { cancelStroke(); message = error.localizedDescription }
+            } catch { cancelStroke(); fail(error) }
         }
     }
 
@@ -61,7 +61,7 @@ extension EditingSession {
             preview = try FillPreview(selection: selection,state: state,cells: stroke.cells,predicate: BlockPredicate.parse(filterExpression),
                 pattern: strokeTool == .erase ? nil : BlockPattern.parse(mixture,seed: UInt64(bitPattern: Int64(mixtureSeed)),gradient: BlockAxis(rawValue: gradient)),actionLabel: strokeTool == .erase ? "Erase stroke" : "Paint stroke")
             message = "\(stroke.cells.count.formatted()) brush cells · Release to preview"
-        } catch { cancelStroke(); message = error.localizedDescription }
+        } catch { cancelStroke(); fail(error) }
     }
 
     private func finishStrokePreview() {
@@ -71,9 +71,9 @@ extension EditingSession {
 
     func proposeExtrude() {
         guard !busy,let selection else { return }
-        let axis = transformAxis,distance = extrudeDistance,shape = shape,cells = selectedCells
+        let axis = transformAxis,distance = extrudeDistance,shape = shape,cells = selectedCells,thickness = thickness
         prepareClipboard("Extrude") { value in
-            let filtered = try value.filtered(in: selection,shape: shape,cells: cells)
+            let filtered = try value.filtered(in: selection,shape: shape,cells: cells,thickness: thickness)
             let result = try filtered.extruded(axis: axis,distance: distance)
             var origin = SIMD3(selection.lower.x,selection.lower.y,selection.lower.z)
             origin[axis.index] += min(0,distance)
@@ -83,15 +83,31 @@ extension EditingSession {
         }
     }
 
-    func selectSurface() {
+    func selectSurface(above: Bool = false) {
         guard !busy,let selection else { return }
-        prepareClipboard("Overlay") { value in
-            let cells = value.surfaceCells(in: selection)
-            guard !cells.isEmpty else { throw WorldError.invalid("The selection has no surface blocks") }
+        prepareClipboard(above ? "Above surface" : "Surface") { value in
+            let cells = value.surfaceCells(in: selection,above: above)
+            guard !cells.isEmpty else { throw WorldError.invalid(above ? "No empty cell above the surface fits inside the selection" : "The selection has no surface blocks") }
             return FillPreview(selection: selection,state: BlockFill.air,cells: cells)
         } receive: { proposal in
             self.selectedCells = proposal.cells; self.preview = nil
-            self.message = "Selected \(proposal.cells?.count.formatted() ?? "0") surface blocks · Choose Fill or Erase"
+            let count = proposal.cells?.count.formatted() ?? "0"
+            self.message = above ? "Selected \(count) cells above the surface · Choose Fill to cover it" : "Selected \(count) surface blocks · Choose Fill or Erase"
+        }
+    }
+
+    func selectExposed() {
+        guard !busy,let selection else { return }
+        let low = selection.lower,high = selection.upper
+        let grown = BlockSelection(BlockPosition(x: low.x-1,y: low.y-1,z: low.z-1),BlockPosition(x: high.x+1,y: high.y+1,z: high.z+1))
+        let region = (try? grown.validateEdit()) == nil ? selection : grown,margin = region == grown ? SIMD3(1,1,1) : SIMD3<Int>.zero
+        prepareClipboard("Exposed",region: region) { value in
+            let cells = value.exposedCells(in: selection,margin: margin)
+            guard !cells.isEmpty else { throw WorldError.invalid("The selection has no blocks next to air") }
+            return FillPreview(selection: selection,state: BlockFill.air,cells: cells)
+        } receive: { proposal in
+            self.selectedCells = proposal.cells; self.preview = nil
+            self.message = "Selected \(proposal.cells?.count.formatted() ?? "0") blocks next to air · Choose Fill, Erase or Replace"
         }
     }
 }

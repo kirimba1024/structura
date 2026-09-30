@@ -15,6 +15,27 @@ struct PagePatch: Codable, Equatable, Sendable {
     let page: SectionPage
     let removedObjects: [BlockPosition]
     var addedObjects: [BlockEntity]? = nil
+    var changedCells: Data? = nil
+
+    static func == (lhs: Self,rhs: Self) -> Bool {
+        lhs.page == rhs.page && lhs.removedObjects == rhs.removedObjects && lhs.addedObjects == rhs.addedObjects
+    }
+}
+
+extension SectionPage {
+    func differences(from old: SectionPage?) -> Data? {
+        let lookup = Dictionary(palette.enumerated().map { ($0.element,$0.offset) },uniquingKeysWith: { first,_ in first })
+        let current = palette.map { lookup[$0]! }
+        let previous = old.map { page in page.palette.map { lookup[$0] ?? -1 } }
+        let air = lookup[BlockFill.air] ?? -1
+        var mask = Data(count: 512),changed = false
+        for i in 0..<4096 {
+            let before = old.map { previous![Int($0.indices[i])] } ?? air
+            guard before != current[Int(indices[i])] else { continue }
+            mask[i >> 3] |= 1 << (i & 7); changed = true
+        }
+        return changed ? mask : nil
+    }
 }
 
 struct PageChange: Codable, Sendable {

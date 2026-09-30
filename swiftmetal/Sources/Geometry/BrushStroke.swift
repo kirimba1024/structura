@@ -61,15 +61,38 @@ extension BlockClipboard {
         return Self(dataVersion: dataVersion,size: dimensions,palette: palette,indices: output,objects: [])
     }
 
-    func surfaceCells(in selection: BlockSelection) -> Set<BlockPosition> {
+    func surfaceCells(in selection: BlockSelection,above: Bool = false) -> Set<BlockPosition> {
         var result = Set<BlockPosition>()
         for z in 0..<size.z { for x in 0..<size.x {
             for y in stride(from: size.y-1,through: 0,by: -1) {
                 let p = BlockPosition(x: x,y: y,z: z)
                 guard let state = state(p),!state.isAir else { continue }
-                result.insert(BlockPosition(x: selection.lower.x+x,y: selection.lower.y+y,z: selection.lower.z+z)); break
+                let top = above ? y+1 : y
+                if top < size.y { result.insert(BlockPosition(x: selection.lower.x+x,y: selection.lower.y+top,z: selection.lower.z+z)) }
+                break
             }
         } }
         return result
+    }
+
+    func exposedCells(in selection: BlockSelection,margin: SIMD3<Int>) -> Set<BlockPosition> {
+        var result = Set<BlockPosition>()
+        let steps = [SIMD3(1,0,0),SIMD3(-1,0,0),SIMD3(0,1,0),SIMD3(0,-1,0),SIMD3(0,0,1),SIMD3(0,0,-1)]
+        func open(_ p: SIMD3<Int>) -> Bool {
+            guard p.x >= 0,p.y >= 0,p.z >= 0,p.x < size.x,p.y < size.y,p.z < size.z else { return false }
+            return state(BlockPosition(x: p.x,y: p.y,z: p.z))?.isAir ?? false
+        }
+        for p in selection.positions {
+            let local = SIMD3(p.x,p.y,p.z) &- SIMD3(selection.lower.x,selection.lower.y,selection.lower.z) &+ margin
+            guard let state = state(BlockPosition(x: local.x,y: local.y,z: local.z)),!state.isAir,steps.contains(where: { open(local &+ $0) }) else { continue }
+            result.insert(p)
+        }
+        return result
+    }
+}
+
+extension BlockSelection {
+    var positions: [BlockPosition] {
+        (lower.y...upper.y).flatMap { y in (lower.z...upper.z).flatMap { z in (lower.x...upper.x).map { BlockPosition(x: $0,y: y,z: z) } } }
     }
 }

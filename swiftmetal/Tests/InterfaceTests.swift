@@ -28,6 +28,9 @@ import CoreText
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let editing = EditingSession(document: document) { _ in }
+        let chosenView = editing.projections.mode
+        defer { editing.projections.mode = chosenView }
+        editing.projections.mode = .sides
         let glass = BlockState(name: "minecraft:glass",properties: [:])
         for x in 1...3 { _ = try await document.fill(BlockSelection(BlockPosition(x: x,y: 1,z: 1),BlockPosition(x: x,y: 2,z: 1)),with: glass,id: UUID()) }
         _ = try await document.undo(id: UUID())
@@ -57,6 +60,21 @@ import CoreText
         editing.propose(erase: false)
         let preview = try layout(ActionBar(editing: editing),name: "action-bar-preview")
         XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)
+        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [glass],indices: [0,0],objects: [])
+        editing.acceptProposal(FillPreview(selection: clipboard.selection(at: BlockPosition(x: 1,y: 4,z: 1)),state: BlockFill.air,clipboard: clipboard))
+        editing.setPlacement(creatures: false)
+        XCTAssertEqual(editing.preview?.creatures,false)
+        let placement = try layout(ActionBar(editing: editing),name: "action-bar-placement")
+        XCTAssertLessThanOrEqual(placement.width,Appearance.panelWidth)
+        editing.setPlacement(blocks: false)
+        XCTAssertEqual(editing.preview?.blocks,true,"At least one of blocks or creatures stays on")
+        editing.setPlacement(creatures: true)
+        editing.cancel()
+        session.issues.report("Unable to open A: The world changed while it was read")
+        session.issues.report("Save failed: Disk full")
+        XCTAssertEqual(try layout(IssuesSheet(log: session.issues),name: "issues").width,560)
+        editing.projections.mode = .model
+        XCTAssertEqual(try layout(ProjectionPanel(projections: editing.projections,session: session),name: "selection-3d").width,ProjectionPanel.width)
         let tree = try layout(NBTTreePanel(text: .constant(#"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64}],CustomName:"Loot"}"#),expanded: true)
             .frame(width: Appearance.panelWidth-16),name: "nbt-tree")
         XCTAssertLessThanOrEqual(tree.width,Appearance.panelWidth)

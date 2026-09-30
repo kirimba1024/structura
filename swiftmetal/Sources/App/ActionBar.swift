@@ -41,6 +41,15 @@ struct ActionBar: View {
 
     private var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
+            if editing.preview?.isPlacement == true {
+                HStack(spacing: 12) {
+                    Text("Place")
+                    Toggle("Blocks",isOn: Binding(get: { editing.preview?.blocks ?? true },set: { editing.setPlacement(blocks: $0) }))
+                        .disabled(editing.busy || editing.preview?.creatures == false).help("Blocks, including chests and other block data")
+                    Toggle("Creatures",isOn: Binding(get: { editing.preview?.creatures ?? true },set: { editing.setPlacement(creatures: $0) }))
+                        .disabled(editing.busy || editing.preview?.blocks == false).help("Creatures with their riders")
+                }
+            }
             Toggle("Follow cursor",isOn: $editing.followsCursor)
             PanelNote("Click the scene to place it; drag a colored axis to move along it.")
             HStack {

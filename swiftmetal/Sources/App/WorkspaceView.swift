@@ -51,6 +51,7 @@ struct WorkspaceView: View {
                 case .goTo: GoToSheet(session: session)
                 case .controls: ControlsSheet()
                 case .backups: BackupSheet(session: session)
+                case .issues: IssuesSheet(log: session.issues)
                 }
             }
     }
@@ -82,9 +83,11 @@ struct WorkspaceView: View {
                 Toggle("Ambient occlusion",isOn: $session.viewOptions.ambientOcclusion)
                 Toggle("Animate textures",isOn: $session.viewOptions.animatedTextures)
                 Toggle("Show creatures",isOn: $session.viewOptions.showsCreatures)
+                Toggle("Chunk columns",isOn: $session.viewOptions.chunkColumns)
+                Toggle("Section grid",isOn: $session.viewOptions.sectionGrid)
                 if session.editing?.structure != nil { Toggle("Structure bounds",isOn: $session.showsBounds) }
                 if let projections = session.editing?.projections {
-                    Toggle("Selection from six sides",isOn: Binding(get: { projections.shown },set: { projections.shown = $0 }))
+                    Toggle("Selection view",isOn: Binding(get: { projections.shown },set: { projections.shown = $0 }))
                 }
                 Divider()
                 Picker("Detail distance",selection: Binding(get: { session.detailRadius },set: { session.setDistance(detail: $0) })) {
@@ -162,6 +165,8 @@ struct WorkspaceView: View {
                 if session.terrainErrors > 0 {
                     Button("Retry terrain") { Task { await session.coordinator?.retry() } }
                 }
+                Spacer()
+                IssuesButton(log: session.issues) { session.sheet = .issues }
             }
             if !session.details.isEmpty {
                 Text(session.details).font(Appearance.note).lineLimit(1).help(session.details).textSelection(.enabled)

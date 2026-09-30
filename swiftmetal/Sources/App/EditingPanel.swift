@@ -42,7 +42,9 @@ struct EditingPanel: View {
     private var tools: some View {
         VStack(alignment: .leading,spacing: 8) {
             Picker("Tool",selection: $editing.pointerTool) {
-                ForEach(PointerTool.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(PointerTool.allCases,id: \.self) { tool in
+                    ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase).tag(tool)
+                }
             }.pickerStyle(.segmented).disabled(editing.busy || editing.preview != nil)
             if editing.pointerTool != .select {
                 Stepper("Brush radius: \(editing.brushRadius)",value: $editing.brushRadius,in: 0...16).disabled(editing.strokeActive)
@@ -71,8 +73,14 @@ struct EditingPanel: View {
                 corner(second: false)
                 corner(second: true)
             }.disabled(editing.busy)
-            Picker("Shape",selection: $editing.shape) {
-                ForEach(SelectionShape.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+            HStack {
+                Picker("Shape",selection: $editing.shape) {
+                    ForEach(SelectionShape.allCases,id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                if editing.shape.usesThickness {
+                    Stepper("Layers: \(editing.thickness)",value: $editing.thickness,in: 1...16).fixedSize()
+                        .help(editing.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
+                }
             }.disabled(editing.busy || editing.preview != nil)
         }
     }
@@ -86,18 +94,20 @@ struct EditingPanel: View {
                     }.frame(width: 172).disabled(editing.busy || editing.preview != nil)
                 } else {
                     Text("Block")
-                    Text(ObjectSearch.displayName(editing.blockIdentifier)).lineLimit(1).truncationMode(.tail).frame(width: 96,alignment: .leading)
+                    Text(ObjectNames.display(editing.blockIdentifier)).lineLimit(1).truncationMode(.tail).frame(width: 96,alignment: .leading)
                         .help(editing.blockIdentifier)
                     Button("×") { editing.blockIdentifier = "" }.help("Use the block list instead").disabled(editing.busy || editing.preview != nil)
                 }
-                Button("Fill…") { editing.propose(erase: false) }.disabled(editing.busy)
-                Button("Erase…") { editing.propose(erase: true) }.disabled(editing.busy)
             }
+            HStack {
+                Button { editing.propose(erase: false) } label: { ToolLabel("Fill…",.fill) }
+                Button { editing.propose(erase: true) } label: { ToolLabel("Erase…",.erase) }
+            }.disabled(editing.busy)
             HStack {
                 Picker("Replace",selection: $editing.replaceIndex) {
                     ForEach(EditingSession.materials.indices,id: \.self) { Text(EditingSession.materials[$0].0).tag($0) }
                 }
-                Button("Replace…") { editing.propose(erase: false,replace: true) }
+                Button { editing.propose(erase: false,replace: true) } label: { ToolLabel("Replace…",.replace) }
             }.disabled(editing.busy || editing.preview != nil)
             DisclosureGroup("Block state…") {
                 HStack {
@@ -130,10 +140,14 @@ struct EditingPanel: View {
                 HStack {
                     Button("Connected") { editing.selectConnected(planar: false) }
                     Button("Plane") { editing.selectConnected(planar: true) }
-                    Button("Surface") { editing.selectSurface() }
                     Picker("Axis",selection: $editing.transformAxis) {
                         ForEach(BlockAxis.allCases,id: \.self) { Text($0.rawValue).tag($0) }
                     }.labelsHidden().frame(width: 64)
+                }
+                HStack {
+                    Button("Surface") { editing.selectSurface() }.help("The highest block of each column")
+                    Button("Above") { editing.selectSurface(above: true) }.help("The empty cell above the highest block of each column")
+                    Button("Exposed") { editing.selectExposed() }.help("Blocks with at least one side next to air")
                 }
                 if let count = editing.selectedCells?.count { Text("\(count.formatted()) selected cells") }
                 HStack {
@@ -164,11 +178,11 @@ struct EditingPanel: View {
 
     private var clipboardSection: some View {
         VStack(alignment: .leading,spacing: 8) {
-            HStack {
-                Button("Copy") { editing.copy() }
-                Button("Move…") { editing.copy(move: true) }
-                Button("Take") { editing.copy(move: true,take: true) }
-                Button("Paste…") { editing.paste() }.disabled(editing.clipboard == nil)
+            HStack(spacing: 6) {
+                Button { editing.copy() } label: { ToolLabel("Copy",.copy) }
+                Button { editing.copy(move: true) } label: { ToolLabel("Move…",.move) }
+                Button("Take") { editing.copy(move: true,take: true) }.help("Move with the preview following the pointer")
+                Button { editing.paste() } label: { ToolLabel("Paste…",.paste) }.disabled(editing.clipboard == nil)
             }.disabled(editing.busy)
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
@@ -199,7 +213,7 @@ struct EditingPanel: View {
     private var objectSection: some View {
         VStack(alignment: .leading,spacing: 8) {
             DisclosureGroup("Inspect and block NBT…",isExpanded: $editing.showsBlockInspector) {
-                Button("Inspect corner A") { editing.inspectBlock() }
+                Button { editing.inspectBlock() } label: { ToolLabel("Inspect corner A",.inspect) }
                 if !editing.inspectedState.isEmpty { Text(editing.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
                 if editing.inspectedObject {
                     NBTTreePanel(text: $editing.objectNBT,expanded: true)

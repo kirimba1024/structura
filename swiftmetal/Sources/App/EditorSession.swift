@@ -5,8 +5,17 @@ import QuartzCore
 import simd
 import UniformTypeIdentifiers
 
+enum ClipMode: String, CaseIterable, Sendable {
+    case off = "All",cut = "Cut",layer = "Layer"
+}
+
+enum CreatureMarkers: String, CaseIterable, Sendable {
+    case auto = "Auto",icons = "Icons",dots = "Dots",off = "Off"
+}
+
 @MainActor final class EditorSession: ObservableObject {
     @Published private(set) var editing: EditingSession?
+    let issues: IssueLog
     @Published var title = "Structura"
     @Published var status = "Open a Minecraft world or structure to begin"
     @Published private(set) var worldShortcuts: [WorldShortcut] = []
@@ -29,6 +38,7 @@ import UniformTypeIdentifiers
     @Published var showsBounds = true
     @Published private(set) var hoverLabel = ""
     private(set) var hoverBlock: BlockPosition?
+    private(set) var hoverBox: OutlineBox?
     private var hoverRay: BlockRay?
     private var hoverTask: Task<Void,Never>?
     private var hoverTicket = 0
@@ -37,7 +47,12 @@ import UniformTypeIdentifiers
     static let detailChoices = [128,192,256,384,512]
     static let viewChoices = [256,512,1024,1536,2048]
     @Published var sheet: WorkspaceSheet?
-    @Published var clipScene = false
+    @Published var clipMode = ClipMode.off
+    @Published private(set) var heightRange = -64...319
+    @Published var mapCreatures = CreatureMarkers(rawValue: UserDefaults.standard.string(forKey: "mapCreatures") ?? "") ?? .auto {
+        didSet { if !options.smoke { UserDefaults.standard.set(mapCreatures.rawValue,forKey: "mapCreatures") } }
+    }
+    @Published private(set) var mapIcons: [String: CGImage] = [:]
     @Published var mapRadius = 8
     @Published var mapProjection: MapProjection = .top
     @Published var mapMode: MapMode = .surface
@@ -72,6 +87,8 @@ import UniformTypeIdentifiers
 
     init(options: LaunchOptions) {
         self.options = options
+        let testing = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        issues = IssueLog(directory: options.smoke || testing ? nil : options.draftDirectory.deletingLastPathComponent().appendingPathComponent("Logs"))
         let defaults = UserDefaults.standard,remembered = !options.smoke && !options.distanceGiven
         detailRadius = remembered ? Self.detailChoices.first { $0 == defaults.integer(forKey: "detailRadius") } ?? options.radius : options.radius
         viewRadius = remembered ? Self.viewChoices.first { $0 == defaults.integer(forKey: "viewRadius") } ?? options.farRadius : options.farRadius
@@ -86,7 +103,8 @@ import UniformTypeIdentifiers
                                       faceShading: defaults.object(forKey: "faceShading") as? Bool ?? true,
                                       ambientOcclusion: defaults.object(forKey: "ambientOcclusion") as? Bool ?? true,
                                       animatedTextures: defaults.object(forKey: "animatedTextures") as? Bool ?? true,
-                                      showsCreatures: defaults.object(forKey: "showsCreatures") as? Bool ?? true)
+                                      showsCreatures: defaults.object(forKey: "showsCreatures") as? Bool ?? true,
+                                      chunkColumns: defaults.bool(forKey: "chunkColumns"),sectionGrid: defaults.bool(forKey: "sectionGrid"))
             let radius = UserDefaults.standard.integer(forKey: "mapRadius")
             mapRadius = max(1,min(16,radius == 0 ? 8 : radius))
             mapProjection = MapProjection(rawValue: UserDefaults.standard.string(forKey: "mapProjection") ?? "") ?? .top
@@ -104,6 +122,8 @@ import UniformTypeIdentifiers
         defaults.set(viewOptions.ambientOcclusion,forKey: "ambientOcclusion")
         defaults.set(viewOptions.animatedTextures,forKey: "animatedTextures")
         defaults.set(viewOptions.showsCreatures,forKey: "showsCreatures")
+        defaults.set(viewOptions.chunkColumns,forKey: "chunkColumns")
+        defaults.set(viewOptions.sectionGrid,forKey: "sectionGrid")
     }
 
     func recoverDraft(_ item: LegacyDraftItem) {
@@ -118,7 +138,7 @@ import UniformTypeIdentifiers
                     try LegacyDraftImport.recover(item.url,to: file)
                 }
                 open(file)
-            } catch { details = error.localizedDescription; status = "Recovery failed" }
+            } catch { details = error.localizedDescription; status = "Recovery failed"; issues.report("Recovery of \(item.name) failed: \(details)") }
         }
     }
 
@@ -190,12 +210,15 @@ import UniformTypeIdentifiers
                 }
                 self.coordinator = coordinator
                 let height = try await setup.run { (try? AnvilReader(world: world).growthVersion().height) ?? .overworld }
+                heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
+                mapIcons = [:]
                 let worldMap = WorldMap(store: store,materials: materials,height: height) { [weak self] frame in
                     guard let self,self.generation == ticket,self.mapTicket == frame.revision else { return }
                     self.mapFrame = frame
-                    let provider = CGDataProvider(data: frame.pixels as CFData)!
-                    self.mapImage = CGImage(width: frame.imageWidth,height: frame.imageHeight,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: frame.imageWidth*4,
-                        space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
+                    self.mapImage = Self.image(frame.pixels,width: frame.imageWidth,height: frame.imageHeight)
+                    for (key,icon) in frame.icons where self.mapIcons[key] == nil {
+                        self.mapIcons[key] = Self.image(Data(icon.pixels),width: icon.width,height: icon.height)
+                    }
                 }
                 self.worldMap = worldMap
                 let editing = EditingSession(document: document,structure: structure,allowedStates: materials.models?.propertyValues ?? [:],showPreview: { await renderer.setPreview($0,revision: $1) }) { [weak self] change in
@@ -205,6 +228,7 @@ import UniformTypeIdentifiers
                         if self?.preservedDrafts.contains(where: { !FileManager.default.fileExists(atPath: $0.file.path) }) == true { self?.refreshPreserved() }
                     }
                 }
+                editing.issues = issues
                 self.editing = editing
                 if let structure { mapPinnedCenter = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2 }
                 editing.exportMaterials = materials
@@ -216,6 +240,7 @@ import UniformTypeIdentifiers
                 refreshPreserved()
                 let notices = [recovery,await document.restoreNotice].compactMap { $0 }
                 if !notices.isEmpty { editing.reportFile(notices.joined(separator: "\n")); details = notices.joined(separator: " ") }
+                for notice in notices { issues.report(notice) }
                 if structure == nil && !options.smoke {
                     let recent = UserDefaults.standard.stringArray(forKey: "recentWorlds") ?? []
                     UserDefaults.standard.set(Array(([world.path]+recent.filter { $0 != world.path }).prefix(8)),forKey: "recentWorlds")
@@ -234,6 +259,7 @@ import UniformTypeIdentifiers
             } catch {
                 guard ticket == generation else { return }
                 status = "Unable to open world"; details = error.localizedDescription
+                issues.report("Unable to open \(world.lastPathComponent): \(error.localizedDescription)")
                 if region == nil,world.pathExtension.lowercased() == "litematic",!options.smoke {
                     await chooseLitematicRegion(world,reason: error.localizedDescription)
                 }
@@ -257,12 +283,31 @@ import UniformTypeIdentifiers
         if alert.runModal() == .alertFirstButtonReturn,let name = picker.titleOfSelectedItem { open(file,region: name) }
     }
 
-    var clipPlane: SIMD4<Float> {
-        guard clipScene,let plane = mapSlice else { return .zero }
-        let axis = mapProjection.depthAxis,sign: Float = mapProjection.reverseDepth ? -1 : 1
-        var result = SIMD4<Float>.zero; result[axis] = sign
-        result.w = Float(camera.position[axis]-Double(plane))*sign
-        return result
+    var clipPlanes: (SIMD4<Float>,SIMD4<Float>) {
+        guard clipMode != .off,let plane = mapSlice else { return (.zero,.zero) }
+        let axis = mapProjection.depthAxis,position = camera.position[axis]
+        func keep(above: Bool,of value: Double) -> SIMD4<Float> {
+            var result = SIMD4<Float>.zero; result[axis] = above ? 1 : -1
+            result.w = Float(position-value)*(above ? 1 : -1)
+            return result
+        }
+        if clipMode == .layer { return (keep(above: true,of: Double(plane)),keep(above: false,of: Double(plane+1))) }
+        return (mapProjection.reverseDepth ? keep(above: false,of: Double(plane+1)) : keep(above: true,of: Double(plane)),.zero)
+    }
+
+    var sceneFilter: (@Sendable (BlockPosition) -> Bool)? {
+        guard clipMode != .off,let plane = mapSlice else { return nil }
+        let axis = mapProjection.depthAxis,reverse = mapProjection.reverseDepth,layer = clipMode == .layer
+        return { p in
+            let value = [p.x,p.y,p.z][axis]
+            return layer ? value == plane : reverse ? value <= plane : value >= plane
+        }
+    }
+
+    static func image(_ pixels: Data,width: Int,height: Int) -> CGImage? {
+        guard width > 0,height > 0,pixels.count == width*height*4,let provider = CGDataProvider(data: pixels as CFData) else { return nil }
+        return CGImage(width: width,height: height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: width*4,space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent)
     }
 
     func releaseInput() {
@@ -337,6 +382,7 @@ import UniformTypeIdentifiers
     }
 
     func show(_ update: StreamingStatus) {
+        if update.errors.count > terrainErrors { for error in update.errors.suffix(update.errors.count-terrainErrors).prefix(8) { issues.report("Terrain load error: \(error)") } }
         terrainErrors = update.errors.count
         progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))
         status = "\(update.loaded) / \(update.requested) columns · \(update.readCount) reads · \(update.reuseCount) reused"
@@ -404,14 +450,13 @@ import UniformTypeIdentifiers
                     camera.position[geometry.projection.depthAxis] += geometry.projection.reverseDepth ? 2 : -2
                 }
                 await coordinator?.update(position: camera.position); updateMap(force: true)
-            } catch { details = error.localizedDescription }
+            } catch { details = error.localizedDescription; issues.report("Go to map point failed: \(details)") }
         }
     }
 
     func selectMapEntity(_ position: BlockPosition) {
         mapMarker = position
-        editing?.choose(position,restart: true)
-        editing?.choose(position,restart: false)
+        editing?.selectCreature(at: position)
     }
 
     private func selectFromMap(_ p: BlockPosition,exact: Bool,editing: EditingSession) {
@@ -459,26 +504,38 @@ import UniformTypeIdentifiers
             while let ray = hoverRay,let document = self.editing?.document {
                 hoverRay = nil
                 let ticket = hoverTicket
-                let hit = try? await ray.hit { try await document.column($0) }
+                let target = try? await ray.target { try await document.column($0) }
                 var column: ChunkColumn?
-                if let hit { column = try? await document.column(hit.position.column) }
+                if case .block(let hit) = target { column = try? await document.column(hit.position.column) }
                 guard ticket == hoverTicket else { continue }
-                if let p = hit?.position,let state = column?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) {
-                    hoverBlock = p
-                    let label = "Pointing at \(ObjectSearch.displayName(state.name)) · \(p.x), \(p.y), \(p.z)"
+                switch target {
+                case .entity(let entity):
+                    hoverBlock = nil; hoverBox = EntityBounds.box(entity).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
+                    let p = entity.position
+                    let label = String(format: "Pointing at %@ · %.1f, %.1f, %.1f",ObjectNames.label(entity),p.x,p.y,p.z)
                     if hoverLabel != label { hoverLabel = label }
-                } else {
-                    hoverBlock = nil
-                    if !hoverLabel.isEmpty { hoverLabel = "" }
+                case .block(let hit):
+                    let p = hit.position
+                    if let state = column?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) {
+                        hoverBlock = p; hoverBox = OutlineBox(BlockSelection(p,p))
+                        let label = "Pointing at \(ObjectNames.display(state.name)) · \(p.x), \(p.y), \(p.z)"
+                        if hoverLabel != label { hoverLabel = label }
+                    } else { clearHoverTarget() }
+                case nil: clearHoverTarget()
                 }
                 try? await Task.sleep(for: .milliseconds(33))
             }
         }
     }
 
-    func clearHover() {
-        hoverTicket += 1; hoverRay = nil; hoverBlock = nil
+    private func clearHoverTarget() {
+        hoverBlock = nil; hoverBox = nil
         if !hoverLabel.isEmpty { hoverLabel = "" }
+    }
+
+    func clearHover() {
+        hoverTicket += 1; hoverRay = nil
+        clearHoverTarget()
     }
 
     private var backupTarget: (document: URL,isWorld: Bool,draft: DocumentDraft)? {
@@ -510,7 +567,10 @@ import UniformTypeIdentifiers
             let count = try await setup.run { try WorldBackups.restore(backup) }
             reloadInput()
             return (true,"Restored \(count) files")
-        } catch { return (false,error.localizedDescription) }
+        } catch {
+            issues.report("Restore backup failed: \(error.localizedDescription)")
+            return (false,error.localizedDescription)
+        }
     }
 
     static func reach(of bounds: BlockSelection,radius: Int) -> Int {

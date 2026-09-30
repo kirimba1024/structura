@@ -29,6 +29,9 @@ struct BlockClipboard: Codable, Sendable {
     func selection(at p: BlockPosition) -> BlockSelection {
         BlockSelection(p,BlockPosition(x: p.x+size.x-1,y: p.y+size.y-1,z: p.z+size.z-1))
     }
+    var withoutEntities: Self {
+        var copy = self; copy.entities = nil; return copy
+    }
     func state(_ p: BlockPosition) -> BlockState? {
         let index = indices[p.x+p.z*size.x+p.y*size.x*size.z]
         return index == Self.omitted ? nil : palette[Int(index)]
@@ -82,15 +85,24 @@ extension BlockEntity {
 }
 
 enum SelectionShape: String, CaseIterable, Sendable {
-    case box = "Box", hollow = "Hollow", shell = "Shell", walls = "Walls", frame = "Frame", ellipsoid = "Ellipsoid", cylinder = "Cylinder", floor = "Floor", ceiling = "Ceiling"
-    func contains(_ p: BlockPosition,in selection: BlockSelection) -> Bool {
+    case box = "Box", hollow = "Hollow", shell = "Shell", walls = "Walls", interior = "Interior", frame = "Frame", ellipsoid = "Ellipsoid", cylinder = "Cylinder", floor = "Floor", ceiling = "Ceiling"
+    var usesThickness: Bool { [.hollow,.shell,.walls,.interior,.floor,.ceiling].contains(self) }
+
+    static func depth(_ p: BlockPosition,in selection: BlockSelection,horizontal: Bool = false) -> Int {
+        let sides = [p.x-selection.lower.x,selection.upper.x-p.x,p.z-selection.lower.z,selection.upper.z-p.z]
+        return horizontal ? sides.min()! : min(sides.min()!,p.y-selection.lower.y,selection.upper.y-p.y)
+    }
+
+    func contains(_ p: BlockPosition,in selection: BlockSelection,thickness: Int = 1) -> Bool {
         guard selection.contains(p) else { return false }
+        let layers = max(1,thickness)
         switch self {
         case .box,.hollow: return true
-        case .shell: return p.x == selection.lower.x || p.x == selection.upper.x || p.y == selection.lower.y || p.y == selection.upper.y || p.z == selection.lower.z || p.z == selection.upper.z
-        case .walls: return p.x == selection.lower.x || p.x == selection.upper.x || p.z == selection.lower.z || p.z == selection.upper.z
-        case .floor: return p.y == selection.lower.y
-        case .ceiling: return p.y == selection.upper.y
+        case .shell: return Self.depth(p,in: selection) < layers
+        case .walls: return Self.depth(p,in: selection,horizontal: true) < layers
+        case .interior: return Self.depth(p,in: selection) >= layers
+        case .floor: return p.y-selection.lower.y < layers
+        case .ceiling: return selection.upper.y-p.y < layers
         case .frame:
             return [p.x == selection.lower.x || p.x == selection.upper.x,p.y == selection.lower.y || p.y == selection.upper.y,p.z == selection.lower.z || p.z == selection.upper.z].filter { $0 }.count >= 2
         case .cylinder:
@@ -120,4 +132,6 @@ struct RegionEdit: Sendable {
     var cells: Set<BlockPosition>? = nil
     var removeEntities = false
     var preserveEntityIDs = false
+    var changesBlocks = true
+    var thickness = 1
 }

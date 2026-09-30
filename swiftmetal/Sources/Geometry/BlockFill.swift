@@ -11,6 +11,7 @@ struct BlockFill {
         if let clipboard = edit.clipboard,clipboard.dataVersion != source.dataVersion {
             throw WorldError.invalid("Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(source.dataVersion); version conversion is not supported")
         }
+        guard edit.changesBlocks else { return ([],0) }
         let selection = edit.selection, column = view.column(source), address = column.address
         var changes: [PageChange] = [], count = 0
         let x0 = max(0,selection.lower.x-address.x*16),x1 = min(15,selection.upper.x-address.x*16)
@@ -33,7 +34,7 @@ struct BlockFill {
             for y in y0...y1 { for z in z0...z1 { for x in x0...x1 {
                 let i = x+z*16+y*256
                 let p = BlockPosition(x: address.x*16+x,y: sy*16+y,z: address.z*16+z), old = palette[Int(indices[i])]
-                guard edit.shape.contains(p,in: selection),edit.cells?.contains(p) != false,
+                guard edit.shape.contains(p,in: selection,thickness: edit.thickness),edit.cells?.contains(p) != false,
                       edit.matching == nil || edit.matching == old,
                       edit.predicate.matches(old,at: p,object: existing[p]) else { continue }
                 let local = BlockPosition(x: p.x-selection.lower.x,y: p.y-selection.lower.y,z: p.z-selection.lower.z)
@@ -41,7 +42,7 @@ struct BlockFill {
                 if let clipboard = edit.clipboard {
                     guard let copied = clipboard.state(local),copied.name != "minecraft:structure_void",edit.includeAir || !copied.isAir else { continue }
                     state = copied
-                } else { state = edit.shape == .hollow && !SelectionShape.shell.contains(p,in: selection) ? air : edit.pattern?.state(at: p,in: selection) ?? edit.state }
+                } else { state = edit.shape == .hollow && !SelectionShape.shell.contains(p,in: selection,thickness: edit.thickness) ? air : edit.pattern?.state(at: p,in: selection) ?? edit.state }
                 guard old != state || (edit.clipboard != nil && existing[p] != pasted[p]) else { continue }
                 if lookup[state] == nil { lookup[state] = UInt16(palette.count); palette.append(state) }
                 indices[i] = lookup[state]!; changed.insert(i)
