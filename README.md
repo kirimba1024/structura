@@ -25,8 +25,9 @@ Build and launch from source:
 
 In the editor, **Export structure…** saves the selection in a chosen structure
 format and **Export 3D model…** saves it as one USDZ, OBJ (with MTL and a texture
-folder), GLB, STL or VOX file. **Six sides** shows the selection from every side
-with envelope, aura, cavern and ground overlays.
+folder), GLB, STL or VOX file. The selection view on the right turns the selection
+in 3D or shows it from six sides with envelope, aura, cavern and ground overlays.
+**Issues…** in the status bar keeps full error details with **Copy details**.
 
 The packaged executable also runs without a window; the output extension selects
 the 3D format:
@@ -48,25 +49,15 @@ swiftmetal/build/package/Structura.app/Contents/MacOS/Structura --batch recover-
 Recovery imports the selected stored view. The original project and its history
 remain intact. Use new output paths for all batch commands.
 
-## Python publication pipeline
-
-Publishing whole structure libraries into review folders (renders, projections,
-metrics and original copies) is not part of the app. It stays in
-`tools/pipeline.py` and the `libs/` render and geo packages for datapack and mod
-work:
-
-- One input structure produces one unchanged original structure.
-- Authored blocks, states, entities, air, dimensions and materials are preserved.
-- No terrain, foundation, envelope, sky, cave or underwater variants are generated.
-- Publication verifies the original's SHA-256 before and after producing outputs.
-
 ## Development
 
 Start with [EXPERIENCE.md](EXPERIENCE.md), [DEVELOPMENT.md](DEVELOPMENT.md),
 [UI.md](UI.md) and [AGENTS.md](AGENTS.md). The sole implementation queue is
 [M0–M5](swiftmetal/PLAN.md). Build/package with `./swiftmetal/package.sh`.
 
-`libs/` and `tools/pipeline.py` remain compatibility references and fixtures until
-the native acceptance matrix is complete; they are not app runtime dependencies.
-The legacy libraries are Git submodules. Clone with `--recurse-submodules` or run
-`git submodule update --init --recursive` when reference fixtures are needed.
+`libs/structura-core` and `libs/structura-render` are separate Python libraries
+for the community (Git submodules). The app does not depend on them; the scripts in
+`swiftmetal/Tools` use them only to regenerate bundled tables and models. The former
+Python editor, the geo package, the publication pipeline and the schematic sources
+were removed from this workspace on 30 September 2026; their history stays in Git.
+`canonical/` holds the structures used by the native tests.

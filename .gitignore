@@ -1,17 +1,10 @@
 .venv/
-.venv-edit/
 __pycache__/
 *.pyc
 .DS_Store
 .pytest_cache/
 
-# One-shot deploy build: reproducible from sources/+canonical/+tools/, not hand-maintained.
+# Xcode derived data and packaged app.
 build/
-
-# Canonical renders, mirroring sources/ 1:1 -- tracked later, too heavy for now.
-renders/
-old-chat.txt
-/assets/
-
 xcuserdata/
 *.xcuserstate

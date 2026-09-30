@@ -5,7 +5,7 @@ STRUCTURA — КОНТРАКТ ПОЛЕЗНОЙ РАБОТЫ
 Читать [BALANCE]/[FLOW], затем нужный F0–F7. Менять контракт здесь; причины/контрпримеры —
 в [аудите](algorithmic-audit-2026-09-27.txt), выбор геометрии — в
 [основании](voxel-engine-design.md), задачи/числа — только в
-[общем плане](../libs/structura-edit/docs/structura-edit-roadmap.md); выполнение —
+[общем плане](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/structura-edit-roadmap.md); выполнение —
 [Swift + Metal, M0–M5](../swiftmetal/PLAN.md). Ссылки P0–P5 ниже обозначают прежние
 обязательства; их соответствие M0–M5 записано в плане переноса.
 Новый модуль описывается пятью полями: запрос → входы/версии → выход → владелец → проверка.

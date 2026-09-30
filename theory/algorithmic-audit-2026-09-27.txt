@@ -9,7 +9,7 @@ STRUCTURA — АЛГОРИТМИЧЕСКИЙ АУДИТ И УСИЛЕНИЕ ОС
 [TRANSITIONS], [SEAMS], [MEMORY], [OWNERS], [ACCEPTANCE]. Второй проход —
 [REFINEMENTS], граница завершённого выбора — [DECISIONS]. Остальное объясняет выбор.
 Это дополнение с контрпримерами к [основанию](voxel-engine-design.md), а не новая
-очередь. Численные цели — [roadmap](../libs/structura-edit/docs/structura-edit-roadmap.md);
+очередь. Численные цели — [roadmap](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/structura-edit-roadmap.md);
 выбрана полная миграция на Swift + Metal, исполнение — [M0–M5](../swiftmetal/PLAN.md).
 P0–P5 ниже — номера обязательств до миграции, соответствие указано там же. Прежние
 замеры Python и сравнения платформ остаются историческими данными, не native-результатами.
@@ -50,16 +50,16 @@ P0–P5 ниже — номера обязательств до миграции
 «совершенной архитектурой». Главный риск — начать перенос кода, не уточнив их.
 
 [CODE] Подтверждённые ограничения нынешнего пути
-КОД: [OverviewPreparation.tick](../libs/structura-edit/src/structura_edit/overview_preparation.py)
+КОД: [OverviewPreparation.tick](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/src/structura_edit/overview_preparation.py)
 запускает следующую overview_build с group_limit=1 после освобождения worker.
 Внутренние секции не становятся независимыми задачами общего пула.
 
-КОД: [_build_snapshot / prepare_groups](../libs/structura-edit/src/structura_edit/overview_build.py)
+КОД: [_build_snapshot / prepare_groups](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/src/structura_edit/overview_build.py)
 на каждый такой вызов заново создаёт OverviewInputs, готовит входы и identity.
 Группа 4×4 столбца дочитывается с соседями, затем обрабатываются её секции и материалы.
 Внутри группы сортировка секций учитывает Y; выбор самих групп — по XZ.
 
-КОД: [OverviewInputs](../libs/structura-edit/src/structura_edit/overview_inputs.py)
+КОД: [OverviewInputs](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/src/structura_edit/overview_inputs.py)
 заполняет временную таблицу всего каталога; groups делает GROUP BY и ORDER BY по
 расстоянию. identity перечисляет весь каталог. При N столбцах и G вызовах получаем
 как минимум повторную работу Ω(NG) по каталогу; сортировка может добавить стоимость.
@@ -68,21 +68,21 @@ P0–P5 ниже — номера обязательств до миграции
 Это оценка структуры алгоритма, не замер времени, не чтение 0,84 млрд NBT-чанков.
 Стабильный каталог с локальными обновлениями убирает этот множитель лучше добавления ядер.
 
-КОД: [OverviewPublication.publish](../libs/structura-edit/src/structura_edit/overview_publication.py)
+КОД: [OverviewPublication.publish](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/src/structura_edit/overview_publication.py)
 готовит родителей и вызывает maps до установки метаданных опубликованной группы.
 Ветви карты/геометрии связаны барьером. Родители также ждут pending-группы своего охвата.
 КОД: build_coarse_leaf уже строит кубический меш с шагом 2. build_parent на нижних
 уровнях читает и объединяет дочернюю геометрию; числовой путь есть выше FAR_MIN_LEVEL.
 Поэтому слово coarse не означает «дешёвый дальний результат из исходных чисел» на всём пути.
 
-КОД: [OverviewScene](../libs/structura-edit/src/structura_edit/overview_scene.py)
+КОД: [OverviewScene](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/src/structura_edit/overview_scene.py)
 уже удерживает visible и staged, группирует замены, ограничивает память. Неверно
 объяснять все показанные пользователем дыры отсутствием любого удержания. publish_ready
 имеет ограничение на набор уровней visible/wanted; полный publish ждёт missing целиком.
 Это повод разделять задержку замены, отсутствие данных и геометрическую щель.
 Конкретная причина каждого скриншота без трассы соответствующего запуска НЕ ДОКАЗАНА.
 
-ЗАМЕР: сохранённый [профиль](../libs/structura-edit/docs/archive/2026-09/engine-foundation-2026-09-27.json)
+ЗАМЕР: сохранённый [профиль](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/engine-foundation-2026-09-27.json)
 на фиксированном A, 56960 столбцов: четыре группы под cProfile — 5,025 с;
 листья 1,697 с, карта 1,411 с, родители 0,692 с, чтение 0,571 с cumulative.
 Вложенные интервалы не складываются. Непринятый прототип ранней выдачи дал первый
@@ -193,7 +193,7 @@ Nearest теряет тонкое; «любой solid» раздувает; majo
 27.09: аналитическое дополнение по сохранённым данным и первоисточникам; новых
 запусков и просмотра исходников нет. Политика кэша не ускоряет первый miss.
 
-ЗАМЕР, не новая диагностика: в [отчёте](../libs/structura-edit/docs/archive/2026-09/streaming-demand-2026-09-27.json)
+ЗАМЕР, не новая диагностика: в [отчёте](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/streaming-demand-2026-09-27.json)
 0,525593 с — первая CPU-публикация колонки, не время каждого чанка и не показ кадра.
 В первом шаге отдельно записана инвентаризация 0,270423 с. 128 колонок за 5,666264 с
 дают 22,6 колонки/с, или 44,3 мс полного wall-time на опубликованную колонку в среднем.

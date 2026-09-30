@@ -1,62 +1,52 @@
-# Продолжение · 29.09.2026
+# Продолжение · 30.09.2026
 
 Работаем в main. Начало — EXPERIENCE, DEVELOPMENT, UI; единственная очередь
-[PLAN M0–M5/PARITY](PLAN.md). Пользователь просит сначала перенести всё широкими
-блоками аккуратно и без ошибок, затем ограниченная полировка. Mac заблокирован,
-GUI не запускать; интерфейс проверять offscreen-снимками InterfaceTests.
+[PLAN M0–M5/PARITY](PLAN.md). Mac заблокирован, окна не запускать; интерфейс
+проверять offscreen-снимками InterfaceTests, 3D-вид — офскрин-рендером в тестах.
 
 ## Состояние
 
-Codex оставил Release0.3.0 незакоммиченным; он зафиксирован как checkpoint 272767c.
-Следующий проход (Claude, 13 коммитов после checkpoint) перенёс недостающие части
-старого workbench и исправил блокирующие сценарии открытия:
+Функции прежнего редактора перенесены целиком. Проход 30.09 добавил оставшееся из
+workbench и закрыл хвосты данных:
 
-- History (Now/Saved, переход к любой строке одной командой), Find objects,
-  NBT Fields (дерево с поиском и typed Set), Backups… (нативные и Python
-  `.structura/backups`: Verify/Restore через журнал, restore сам откатываемый).
-- View: fullbright/face shading/AO/animation/creatures, detail/view distance без
-  переоткрытия, Structure bounds, Go to coordinates, Controls and keys.
-- Прицел, белая рамка и строка Pointing at; захват курсора при взгляде, колесо —
-  скорость, Option — временный курсор; M/F/I/Return/средняя кнопка.
-- Карта: клик в большой карте выбирает углы, маркер существа — его блок.
-- Apply/Cancel/Undo/Save закреплены над панелью; во время preview на месте Undo
-  стоит Cancel. Общий Appearance, панели без обрезанных кнопок.
-- Открытие больше не блокируется: мир, изменённый в Minecraft, повреждённый draft
-  и конфликтный журнал Save переносятся в Drafts/Preserved с notice. Клиент
-  Minecraft ищется автоматически или выбирается в Resources.
-- Swamp grass noise сверен с клиентом 1.21.1 бит-в-бит; vine/sugar cane/pink
-  petals/water cauldron берут цвет биома (recipe12). A/B мешей: без регрессии.
+- Пиксельные иконки инструментов (8 SVG прежнего редактора в `ToolIcon`).
+- Issues… в строке состояния с Copy details и Clear reviewed issues; журнал действий
+  и проблем `~/Library/Application Support/Structura/Logs/actions.jsonl` (ротация 4 МиБ).
+- Place: Blocks / Creatures при вставке, переносе и Take.
+- View → Chunk columns и Section grid; жёлтая рамка будущего выделения от угла A.
+- Существа в сцене: рамка и подпись при наведении, клик выделяет и открывает данные;
+  hitbox по таблице Minecraft, срез 3D учитывается.
+- Карта: Creatures Auto/Icons/Dots/Off, иконки голов мобов (порт `entity_icons.py`).
+- Selection view: вкладка 3D вращает выделение (пауза при наведении, поворот мышью),
+  вкладка Six sides как раньше. Clip 3D стал All / Cut / Layer; исправлен сдвиг Cut
+  на один слой для видов сверху/юга/востока.
+- Формы: Interior, Layers 1…16 у Shell/Hollow/Walls/Interior/Floor/Ceiling; Above и
+  Exposed рядом с Surface.
+- Reapply отложенных правок поблочный: `PagePatch.changedCells` помнит клетки правки.
 
-29.09 по решению пользователя пакетная публикация (publish/generate/generate-tree,
-review folders, renders/projections/metrics, копии original) и экспорт картинок
-удалены из приложения; они остаются в Python-инструментах. Вместо этого:
-
-- Export structure (формат выбирается в окне) и Export 3D model: один файл USDZ,
-  OBJ+MTL+папка текстур, GLB, STL или VOX; batch export — тот же путь по расширению.
-  USDZ проверен usdchecker и рендером usdrecord; цвет биома теперь виден вне Structura.
-- Six sides: шесть проекций выделения с envelope/aura/cavern/ground, порт
-  исторического envelope.py, бит-в-бит на 215 canonical; клик ведёт камеру к блоку.
-- Analyze показывает сводку и предупреждения прежнего analyze.
-- Backups больше не хранят дубликат new/; остаются 10 последних копий и самые ранние
-  версии файлов (правило записано в EXPERIENCE как несогласованное предложение).
+Удалены из рабочей папки (история в Git и на GitHub): `libs/structura-edit`,
+`libs/structura-geo`, `tools/`, `sources/`, `notes/`, `docs/audit`,
+`docs/recovered-geo`, CI старого редактора, `.venv-edit`. Остаются
+`libs/structura-core` и `libs/structura-render` (библиотеки для сообщества) и
+`canonical/` (тестовые структуры).
 
 ## Проверки
 
-195 XCTest passed без skips (`xcodebuild … test`, ~30 с). Снимки панелей:
-`TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` + `-only-testing:StructuraTests/InterfaceTests`.
-Показанные кадры и интерактивная приёмка по-прежнему не выполнены (Mac заблокирован).
+204 XCTest passed без skips (`xcodebuild … test`, ~40 с). Снимки панелей и иконок:
+`TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` + `-only-testing:StructuraTests/InterfaceTests`
+`-only-testing:StructuraTests/WorkbenchParityTests`. Показанные кадры и интерактивная
+приёмка по-прежнему не выполнены (Mac заблокирован). Исходный мир A только read-only.
 
-Исходный мир A только read-only (его Python-копии в `.structura/backups` лишь
-перечислялись и проверялись по хешам). Runtime/Save — на /private/tmp/structura-completion/A
-или синтетических мирах.
+## Сознательно не сделано
 
-## Конкретные границы
+Расчёт света (решение пользователя: только сохранённый свет, Fullbright и AO).
+Multi-dimension history старых SQLite world projects (таких проектов нет, проверить
+не на чем), Unifont из asset index (атлас 34 → 128 МиБ), особые позы и display
+transforms, автоматический перевод неизвестных NBT-схем и поворот неизвестных схем
+существ — последних трёх не было и в прежнем редакторе.
 
-Six sides не проверена вживую (окна запрещены): крупное выделение, узкое окно,
-клик-переход камеры. Не перенесены: восстановление Preserved draft поверх изменённых чанков, переключатели
-Blocks/Entities при вставке, режимы маркеров карты (Icons/Dots/Off) и сетка чанков,
-вращающийся preview выделения, пиксельные иконки инструментов, журнал Issues.
-Из прежнего списка остаются world-project history с несколькими измерениями,
-произвольные entity/object NBT schemas, special poses/display transforms, relighting,
-внешний vanilla font index. Приёмка: unlocked interactive/cold-warm-flight-teleport,
-power-loss/disk-full/in-game reopen, macOS15, DeveloperID/notarization.
+## Приёмка
+
+Разблокированный Mac: живой маршрут всех панелей и жестов (3D-вид, иконки на карте,
+выбор существ, сетка, Cut/Layer), cold/warm/flight/teleport, power-loss/disk-full/
+in-game reopen, macOS 15, Developer ID/notarization.

@@ -1,74 +1,55 @@
 # Разработка Structura
 
 Правила — [AGENTS.md](AGENTS.md); перед GUI-правкой — [UI.md](UI.md).
-Новое приложение целиком строится в `swiftmetal/`; [план переноса](swiftmetal/PLAN.md)
-задаёт M0–M5. M0 реализован: [сборка, запуск, проверки и ограничения](swiftmetal/README.md).
+Приложение целиком строится в `swiftmetal/`; [план переноса](swiftmetal/PLAN.md)
+задаёт M0–M5 и остаток приёмки: [сборка, запуск, проверки и ограничения](swiftmetal/README.md).
 Проверены Xcode 27.0 + Metal Toolchain 27A266a, Swift 6.4, macOS SDK 27.0;
 актуальный Release проверен на Apple M4 Pro, macOS 27.0 (26A428).
-Перенесены LOD/кэш, модели/анимации/биомы/AO/fluids/packs, карты/срезы,
-инструменты/сущности/NBT/inventory/Undo, dimensions/growth, структуры, Save с журналом,
-checkpoint/fragments recovery, анализ, шесть сторон выделения и экспорт в структуры/3D. Полная приёмка M1–M5 ещё открыта; актуальные команды и границы — в README приложения.
-`core`, `render`, `edit`, `geo` в `libs/` — прежние отдельные Git-репозитории,
-источник контрактов/fixtures до приёмки нового приложения.
+
+`libs/structura-core` и `libs/structura-render` — отдельные Git-репозитории,
+Python-библиотеки для сообщества (PyPI). Приложение их не импортирует и не запускает;
+`swiftmetal/Tools` использует их только для повторного извлечения таблиц и моделей.
+Прежний Python-редактор (`structura-edit`), пакет `structura-geo`, конвейер публикации
+и исходники библиотеки схематиков удалены из рабочей папки 30.09.2026: история — в Git
+и в их репозиториях на GitHub. `canonical/` остаётся набором тестовых структур.
 Работаем в существующей основной ветке `main`; отдельные ветки создаём только по просьбе пользователя.
 Перед работой проверить статус корня и затронутой библиотеки; не сбрасывать чужие
 изменения и не обновлять submodules вслепую.
 
-## Нативный запуск и проверка
+## Запуск и проверка
 
 Двойной щелчок по `Structura.command` открывает пакетную версию;
 `./swiftmetal/run.sh` собирает и запускает текущие исходники.
 `./swiftmetal/package.sh` создаёт app и ZIP с локальной ad-hoc подписью.
-Xcode XCTest: 195 passed; точный xcresult и runtime evidence —
-[editor-pass.json](swiftmetal/measurements/editor-pass.json).
+Xcode XCTest (`xcodebuild … test`, около 40 с) — команды и число тестов в README приложения.
+Окна приложения не запускать без разрешения пользователя: панели проверяются
+offscreen-снимками InterfaceTests, 3D-вид выделения — офскрин-рендером Metal в тестах.
+Приложение пишет журнал действий и проблем в
+`~/Library/Application Support/Structura/Logs/actions.jsonl` (JSON Lines, до 4 МиБ
+и одна предыдущая часть `actions.1.jsonl`): его читать первым при разборе жалобы.
 
-## Старое Python-окружение
+## Python-библиотеки
 
-Готовая `.venv-edit` — Python, редактор и тесты; `.venv` — инструменты workspace.
-[Установка нового окружения](libs/structura-edit/README.md#install-and-launch).
-
-```bash
-.venv-edit/bin/python -m structura_edit
-.venv-edit/bin/python -m structura_edit libs/structura-render/src/structura_render/data/examples/demo.nbt
-.venv-edit/bin/python tools/check_edit.py cpu
-```
-
-После изменения Python-кода перезапускать GUI и worker целиком. Не править исходники,
-из которых пользователь сейчас тестирует редактор: дождаться сохранения/закрытия
-или работать в отдельной копии. Hot reload отсутствует; CodeVersion обнаруживает
-обычную смену файлов по mtime/size, а не доказывает целостность содержимого.
+`.venv` из `requirements-dev.txt` нужен только для `swiftmetal/Tools/*.py`
+([происхождение данных](swiftmetal/Tools/README.md)); пересоздать:
+`python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`. Тесты и выпуск библиотек
+ведутся в их собственных репозиториях; личный мир можно читать, запись — только на копиях.
 
 ## Куда идти
 
 | Задача | Источник |
 |---|---|
 | Что должен получить человек, верхний уровень | [опыт](EXPERIENCE.md) |
-| Прежние данные/форматы/запись, контракты совместимости | [core](libs/structura-core/docs/architecture.md) |
-| Прежние геометрия/модели/ресурсы | [render](libs/structura-render/docs/architecture.md) |
-| Прежний редактор: владельцы и инварианты | [edit](libs/structura-edit/docs/structura-edit-architecture.md) |
-| Следующая работа и нативные владельцы | [Swift + Metal: M0–M5](swiftmetal/PLAN.md) |
-| Численные цели и прежние замеры | [общий план](libs/structura-edit/docs/structura-edit-roadmap.md) |
+| Следующая работа, владельцы и сверка паритета | [Swift + Metal: M0–M5](swiftmetal/PLAN.md) |
+| Команды, форматы, ограничения приложения | [README приложения](swiftmetal/README.md) |
+| Контракты форматов и записи мира | [core formats](libs/structura-core/docs/formats.md), [world writing](libs/structura-core/docs/world-writing.md) |
+| Модели, ресурсы и выходы render | [render](libs/structura-render/docs/architecture.md) |
 | Поток работы и короткие контракты реализации | [F0–F7](theory/flow-contract.txt) |
 | Причины решений и альтернативы | [основание движка](theory/voxel-engine-design.md), [аудит гарантий](theory/algorithmic-audit-2026-09-27.txt), [справочник по тегам](theory/overview.txt) |
-| Проверки, профили и диагностика | [verification](libs/structura-edit/docs/verification.md) |
+| Прежний редактор и его численные цели (история) | [roadmap](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/structura-edit-roadmap.md), [workbench](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/workbench.md) |
 
-Сначала читать выбранный документ и нужные модули. Архивы и evidence не входят
-в обычный поиск `rg`; для исторического вопроса открыть конкретный файл или
-использовать `rg --no-ignore` внутри нужного архива. Политика поиска не меняет Git.
-
-## Проверки старого приложения
-
-`check_edit.py cpu` выполняет ссылки документации, Ruff, mypy и CPU/QWidget pytest
-без графических окон. `fast` добавляет тесты VTK/OpenGL;
-`native` — обязательные Qt smoke; `full` — оба профиля. Состав и команды по
-подсистемам — в verification. Отсутствующий инструмент или ошибка дают ненулевой
-код; итог и логи сохраняются во временном каталоге. Сборка приложения проверяется
-отдельно [packaging](libs/structura-edit/packaging/README.md).
-
-На этом Mac native Qt требует запуска вне sandbox; offscreen не проверяет реальный
-фокус и захват мыши. Скрипт изолирует draft/recent/cache тестов. Личный мир читать
-можно; запись и восстановление проверять только на временных мирах. Производительность
-измерять без параллельных проверок, профилирование запускать отдельным проходом.
+Сначала читать выбранный документ и нужные модули; архивы и evidence открывать только
+для исторического вопроса.
 
 ## Короткий рабочий контекст
 

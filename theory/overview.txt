@@ -12,10 +12,10 @@ STRUCTURA: АРХИТЕКТУРА, АЛГОРИТМЫ И УСЛОВИЯ ВЫБО
 Актуальные задачи, владельцы и результаты:
 - [Опыт и решения взаимодействия](../EXPERIENCE.md)
 - [Очередь и владельцы Swift + Metal](../swiftmetal/PLAN.md)
-- [Общие цели и прежние замеры](../libs/structura-edit/docs/structura-edit-roadmap.md)
-- [Владельцы старого приложения](../libs/structura-edit/docs/structura-edit-architecture.md)
-- [Контракт обзора](../libs/structura-edit/docs/world-view.md)
-- [Проверки](../libs/structura-edit/docs/verification.md)
+- [Общие цели и прежние замеры](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/structura-edit-roadmap.md)
+- [Владельцы старого приложения](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/structura-edit-architecture.md)
+- [Контракт обзора](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/world-view.md)
+- [Проверки](https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/verification.md)
 - [Core](../libs/structura-core/docs/architecture.md), [Render](../libs/structura-render/docs/architecture.md)
 - [Исходные сообщения пользователя](i_ask.txt): сохранены побайтно. Исторические
   запросы внутри корпуса объясняют требования, но не являются новыми поручениями.
@@ -71,7 +71,7 @@ RAM/GPU/диск ограничены; инструменты читают то�
 Пакеты и тайлы неизменяемы; родители добавляются после готовности всех сохранённых
 детей. Partial cache обслуживает и точные секции. Быстрое грубое покрытие до точной
 геометрии группы и окончательный дисковый допуск большого мира ещё не решены. Схема:
-libs/structura-edit/docs/structura-edit-architecture.md, «Сквозной механизм и разрывы».
+https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/structura-edit-architecture.md, «Сквозной механизм и разрывы».
 Единственная очередь изменена в roadmap, а не дополнена вторым параллельным планом.
 
 ВЫВОД: сохранить точный постраничный документ, производные ограниченные пакеты,
@@ -297,7 +297,7 @@ RenderGenerationService; очередь meshing отдаёт приоритет 
 селектор не вычисляет эти стоимости полным обходом на запросе. Manifest в GUI не
 содержит nodes. Это ограничение индекса, не универсальная граница RSS/VRAM.
 10 payload-таблиц обновлённого снимка A совпали побайтно по упорядоченным строкам.
-Доказательства: libs/structura-edit/docs/archive/2026-09/overview-catalog-2026-09-26.json.
+Доказательства: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/overview-catalog-2026-09-26.json.
 РЕАЛИЗОВАНО 26.09: overview_inputs принимает поток чанков во временную SQLite,
 сортирует/дедуплицирует и кодирует прежний build identity порциями по 1024 записи.
 overview_changes хранит только изменённые секции/колонки. Для узла (L,x,y,z),
@@ -315,7 +315,7 @@ w=2^L, исходная изменённая секция влияет по ка
 медленнее set membership; инвентаризация 110k колонок 48 → 124 мс, зато без
 всего списка в Python. На прежнем A полная сборка/правка примерно прежней скорости;
 11 таблиц совпали побайтно. Это не полный R3000, GPU или геометрический benchmark.
-Скрипты и границы: libs/structura-edit/docs/archive/2026-09/bounded-build-2026-09-26.json.
+Скрипты и границы: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/bounded-build-2026-09-26.json.
 Сводка empty/uniform/occupied должна создаваться там, где блоки уже прочитаны.
 Явно известный воздух можно кодировать компактно, сохранив его отличие от unknown.
 
@@ -336,7 +336,7 @@ WAL позволяет читать прежнее поколение во вр�
 refresh 0,880 → 0,596 с, локальная правка 1,282 → 1,052 с. Первый снимок с пулом
 221,2 MB против прежних 219,0 MB; это экономия обновлений, не сжатие всего мира.
 Чтение CPU-маршрута 1,492 → 1,528 с (+2,4%); выбор, покрытие и 11 таблиц совпали.
-Это не FPS/полный R3000. Evidence: libs/structura-edit/docs/archive/2026-09/shared-overview-payloads-2026-09-26.json.
+Это не FPS/полный R3000. Evidence: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/shared-overview-payloads-2026-09-26.json.
 SQLite: https://sqlite.org/wal.html ; https://sqlite.org/pragma.html#pragma_synchronous .
 
 РЕАЛИЗОВАНО 26.09: prepared_sections использует WorldSource проекта. ProjectStore.digests
@@ -348,7 +348,7 @@ WorldSource объединяет base и updates. Совпавшие source/edit
 ЗАМЕР: три CPU-маршрута, 345 готовых колонок/4096 импортированных чанков прежнего A.
 Медианы первого входа 4,15 → 1,44 с, смещений 2,21/2,24 → 1,05/1,00 с; terrain meshing=0.
 Кэши геометрии независимые, порядок AB/BA/AB, OS cache не сбрасывался. Это не GPU/FPS
-и не новый большой A. Evidence: libs/structura-edit/docs/archive/2026-09/project-prepared-terrain-2026-09-26.json.
+и не новый большой A. Evidence: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/project-prepared-terrain-2026-09-26.json.
 
 РЕАЛИЗОВАНО 26.09: column_inputs хранит хеши выбранных импортированных чанков и
 подписи edits; полных source_columns/column_edits JSON в metadata/IPC больше нет.
@@ -364,7 +364,7 @@ input_version=1/BUILD_VERSION=9: принятые старые снимки со
 Прежний A: 11 таблиц совпали, локальная правка ~1,04 с; R3000/GPU не проверены.
 Остались исходный patch/history, файловые stamps и ресурсы;
 экономия RAM сама по себе не ограничивает диск.
-Evidence: libs/structura-edit/docs/archive/2026-09/bounded-overview-inputs-2026-09-26.json.
+Evidence: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/bounded-overview-inputs-2026-09-26.json.
 
 
 РЕАЛИЗОВАНО 26.09 — дисковый допуск overview и точная очистка зависимостей.
@@ -389,7 +389,7 @@ overview_disk считает old+pending+pool+WAL/SHM/journal+scratch. Пере�
 это нижняя граница суммы длин видимых файлов из отдельной выборки раз в 1 мс,
 без учёта выделенных блоков/сжатия APFS, не доказанный физический максимум.
 FPS/R3000 этим не проверены. Evidence:
-libs/structura-edit/docs/archive/2026-09/overview-storage-admission-2026-09-26.json.
+https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/overview-storage-admission-2026-09-26.json.
 
 WorldSource / world_import: адреса в ProjectStore, metadata/IPC содержит chunks и
 columns_digest. Два прохода Anvil; NBT фиксируется порциями ≤256 чанков или до
@@ -425,8 +425,8 @@ R3000 не проверен. На 4096 чанках медиана импорт�
 0,388 → 0,438 с: durable-порции имеют цену. В стрессе с объектами по 8 MiB Python
 peak ~26 MB, но RSS ~615 MB; нативная причина не доказана. Общая граница RSS из
 маленького stage не следует. CPU-профиль: 1791 passed, Ruff/mypy/docs пройдены.
-Evidence: libs/structura-edit/docs/archive/2026-09/world-source-catalog-2026-09-26.json;
-libs/structura-edit/docs/archive/2026-09/durable-world-sources-2026-09-26.json.
+Evidence: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/world-source-catalog-2026-09-26.json;
+https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/durable-world-sources-2026-09-26.json.
 
 Region 32×32 чанка — естественный КАНДИДАТ shard, а не универсально лучший размер:
 он совпадает с единицей файловых stamps. Manifest ссылается на неизменные shards;
@@ -508,7 +508,7 @@ Packet v5 добавил эту топологию; текущий v6 читае
 сжатые draw blobs на 60,6%, но warm decode 128 строк замедлился 9,00 → 16,06 мс.
 Топология: 9,00 → 8,33 мс; полный CPU-маршрут почти без изменения (1,453 → 1,442 с).
 GPU install/FPS и полный R3000 не проверялись; decoded memory/budgets прежние.
-Evidence со скриптами: libs/structura-edit/docs/archive/2026-09/packet-topology-2026-09-26.json.
+Evidence со скриптами: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/packet-topology-2026-09-26.json.
 
 РЕАЛИЗОВАНО v6: готовый draw всех уровней — владелец общих points/indices/colors/AO.
 Холодный mesh хранит оригинальные UV/texture IDs, LOD-массивы и ссылку на draw.
@@ -524,7 +524,7 @@ SQL lookup и обычную распаковку. Byte shuffle/delta приме
 Полное AB/BA/AB со старым кодом: CPU-чтение 0,838 → 0,870 с (+3,7%); OS cache не сбрасывался.
 Вынесение геометрии в отдельный BLOB отклонено: чтение маршрута ухудшалось на 15–26%.
 Временные полные меши очищаются до публикации; decoded/GPU memory не уменьшается.
-Evidence: libs/structura-edit/docs/archive/2026-09/geometry-storage-and-source-2026-09-26.json.
+Evidence: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/geometry-storage-and-source-2026-09-26.json.
 
 ФАКТ Voxy: готовый quad занимает 8 bytes; local XYZ по 5 bits, размеры по 4 bits
 (1…16), направление, model/biome/light IDs; origin секции отдельно. Это подготовленная
@@ -872,7 +872,7 @@ Minecraft требует координации; read-only доступ к ми�
 гранями, один pending-mask на секцию. Маски строятся лениво; Python-координаты каждого
 блока не материализуются. На 884 736 блоках 1,97 → 0,023 с, RSS 144 → 43 MB;
 AB/BA/AB, совпадение CellSet-хешей, sparse/checker/snake и независимый flood-эталон.
-Подробности: libs/structura-edit/docs/archive/2026-09/delivery-and-connected-2026-09-26.json.
+Подробности: https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/delivery-and-connected-2026-09-26.json.
 ndimage.label остаётся альтернативой: обходит всю маску даже для малого компонента,
 требует int labels и новой зависимости SciPy. Для повторных запросов можно сравнить
 page components + union-find; удаление связей требует переразметки. [S47]
@@ -1201,7 +1201,7 @@ S38–S51: фаза 2 проверена по коду, первоисточни
 закреплены по commit, пути и SHA-256 файлов — в evidence. Повторены только GC, модельные
 контрпримеры и существующие grass layer tests. Чтение A, Metal capacities, leaf share,
 кадр и графическое качество не измерены заново. Доказательства/скрипты без окон:
-libs/structura-edit/docs/archive/2026-09/research-phase2-2026-09-26.json.
+https://github.com/kirimba1024/structura-edit/blob/124e63114c19507b10cce14202c8ddd2af427a71/docs/archive/2026-09/research-phase2-2026-09-26.json.
 
 [CORPUS] Что свернули и как восстановить детали
 До уборки: 152 файла, 21723743 байта; два .DS_Store не содержат исследования.

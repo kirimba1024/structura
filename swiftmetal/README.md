@@ -1,8 +1,8 @@
 # Structura · Swift + Metal
 
 Один Mac-редактор на SwiftUI/AppKit + Metal: миры и структуры, инструменты,
-Save/Undo/recovery, карты, анализ и пакетная публикация. Python/Qt/VTK для запуска
-не нужны. **Полный паритет ещё открыт**; единственная очередь и точный остаток —
+Save/Undo/recovery, карты, анализ, экспорт и пакетные команды. Python/Qt/VTK для
+запуска не нужны. **Полный паритет ещё открыт**; единственная очередь и точный остаток —
 [PLAN M0–M5 / PARITY](PLAN.md).
 
 ## Запуск
@@ -29,17 +29,28 @@ macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal 
   клик выбирает блок под ним; колесо мыши меняет скорость (трекпад — нет), Option
   временно возвращает курсор. Блок под
   курсором или прицелом обведён белой рамкой, строка Pointing at в HUD называет
-  его и координаты; над панелями и во время переноса подсветка скрыта.
+  его и координаты; над панелями и во время переноса подсветка скрыта. Существо перед
+  блоком перекрывает его: обводится рамка существа, подпись называет его (с именем
+  CustomName), клик выделяет его блок и открывает Creatures and inventories. Пока
+  выбран угол A, жёлтая рамка показывает будущее выделение до блока под курсором.
 - Apply/Cancel, Undo/Redo и Save закреплены над панелью инструментов. Пока открыт
   preview, мазок или перенос, на месте Undo стоит Cancel, ⌘Z отменяет только его.
 - Map +: шесть направлений, Surface/Cave/Auto/Slice X/Y/Z, pan/pinch/follow.
   Клик отмечает место, двойной переносит. В большой карте клик ставит угол
   выделения (A, затем B; Shift — новое выделение) по видимому блоку, в виде сверху —
-  по верхнему блоку колонки; клик по маркеру существа выделяет его блок. При приближении — tiles из полной геометрии блоков, включая плиты, ступени и прозрачные слои;
-  видны entity markers. Clip 3D ограничивает сцену выбранной плоскостью.
+  по верхнему блоку колонки; клик по маркеру существа выделяет его и открывает его
+  данные. При приближении — tiles из полной геометрии блоков, включая плиты, ступени и
+  прозрачные слои. Creatures: Auto (точки издалека, головы мобов при 4+ пикселях на
+  блок), Icons, Dots, Off; иконки — голова или профиль моба целыми текселями с тёмным
+  контуром, без рамки, размер на экране постоянный. В срезах видны существа у плоскости
+  среза (Slice ±1, Cave/Auto ±16). Для среза 3D: All, Cut (сцена до плоскости,
+  включая слой среза) или Layer (только этот слой); выбор блоков и существ в сцене
+  тоже учитывает срез.
 - View: Fullbright, Face shading, Ambient occlusion и Animate textures; выбор
-  сохраняется и не перестраивает меши. Там же Structure bounds (голубой контур
-  структуры), Go to coordinates… и Controls and keys…. Resources: до восьми ZIP
+  сохраняется и не перестраивает меши. Chunk columns рисует границы чанков вокруг
+  камеры на всю высоту измерения, Section grid добавляет границы секций по Y (±3
+  секции). Там же Structure bounds (голубой контур структуры), Selection view,
+  Go to coordinates… и Controls and keys…. Resources: до восьми ZIP
   resource packs, последний имеет приоритет.
   Текстуры берутся из установленного клиента: 1.21.1, иначе новейший 1.21.x, иначе
   новейший релиз; Resources → Choose Minecraft client… выбирает JAR вручную и
@@ -55,8 +66,12 @@ macOS 15+; проверено на M4 Pro/macOS 27.0 (26A428). Xcode 27 + Metal 
 
 ## Редактирование
 
-Box/Shell/Hollow/Walls/Frame/Ellipsoid/Cylinder/Floor/Ceiling, Connected/Plane/Surface,
-Fill/Erase/Replace, смеси с весами/seed и XYZ-градиент. Каталог всех 1060 блоков
+Box/Shell/Hollow/Walls/Interior/Frame/Ellipsoid/Cylinder/Floor/Ceiling; у
+Shell/Hollow/Walls/Interior/Floor/Ceiling есть Layers 1…16 (толщина от края выделения;
+Interior — всё глубже этой толщины, Erase с Interior очищает внутренность, оставляя
+стены). Connected/Plane, Surface (верхний блок колонки), Above (пустая клетка над ним)
+и Exposed (блоки, соседние с воздухом), Fill/Erase/Replace, смеси с весами/seed и
+XYZ-градиент. Кнопки инструментов показывают пиксельные иконки прежнего редактора. Каталог всех 1060 блоков
 Minecraft 1.21.1 содержит точные defaults; есть поиск/recent/пипетка.
 Условия: имя/state/@property=value/y=0..64/air/solid/nbt, !, &, |;
 `nbt.Items[0].Count=3b` сравнивает typed NBT. Скобки группировки пока отсутствуют.
@@ -71,7 +86,9 @@ Undo. Радиус 0…16, круглая/кубическая кисть, ин�
 отменяет мазок. Extrude повторяет однослойный профиль до 128 блоков.
 
 Copy/Move/Paste сохраняет block NBT, entities/passengers, sparse masks, UUID links;
-players исключены. Пересекающийся Move — одна команда. XYZ block transforms,
+players исключены. Place: Blocks и Creatures независимо выбирают, что переносится
+(blocks — вместе с сундуками и другим block NBT, creatures — вместе с всадниками);
+невыбранное остаётся на месте, хотя бы один флажок включён. Пересекающийся Move — одна команда. XYZ block transforms,
 Y-rotation/mirrors существ, скорости/yaw/leash, sleeping/patrol/hive/portal anchors, hanging Facing и ItemRotation.
 Неподдержанные tilted/entity-specific transformations явно отклоняются.
 Repeat до 64 копий, include air, destination conditions, keep placing, nudges,
@@ -150,9 +167,11 @@ Save as создаёт отдельный документ. Реальные pow
 Если мир после правок изменился вне Structura (например, в Minecraft), открытие
 не падает: draft переносится в Drafts/Preserved, мир открывается как есть, а
 notice называет чанк и говорит, были ли там несохранённые правки. Recover →
-Reapply N edits kept … возвращает их preview: изменённые тогда секции заменяют
-текущие (поблочного слияния нет — правки Minecraft в тех же секциях уступают
-draft), существа — только в колонках, где их меняли; Apply — одно действие Undo.
+Reapply N edits kept … возвращает их preview поблочно: каждая правка помнит клетки,
+изменённые относительно исходного мира, и только они ложатся поверх текущего мира;
+остальные блоки сохраняют изменения из Minecraft. Drafts без этих отметок (старее
+30.09) заменяют секции целиком, как раньше. Существа — только в колонках, где их
+меняли; Apply — одно действие Undo.
 Повреждённый или несовместимый draft тоже откладывается в Preserved с причиной и
 не блокирует открытие; ошибки чтения самого мира draft не трогают. Журнал
 прерванного Save, который нельзя ни завершить, ни откатить из-за внешних
@@ -169,6 +188,13 @@ Python-редактора из `<мир>/.structura/backups`. Verify сверя�
 вернуть; промежуточные удаляются. Копии Python-редактора не трогаются.
 
 Drafts: ~/Library/Application Support/Structura/Drafts; --drafts PATH для проверки.
+Issues… в строке состояния появляется при первой проблеме и хранит 32 последних
+неповторяющихся текста (ошибки действий, открытия, записи, загрузки terrain, notices
+восстановления) с временем; Copy details копирует их целиком, Clear reviewed issues
+очищает список. Каждое действие (Apply/Undo/Redo/файловые операции: время, итог,
+длительность, число блоков, выделение) и каждая проблема пишутся в
+`~/Library/Application Support/Structura/Logs/actions.jsonl` (до 4 МиБ, затем
+`actions.1.jsonl`); smoke-прогоны и тесты журнал не пишут.
 Close: Save / Keep Draft / Cancel. **Recover** импортирует старые checkpoints в
 новую структуру, не меняя исходный мир. Пять найденных личных checkpoints сверены
 с Python по блокам, block NBT и набору entities; player records сохранены отдельно.
@@ -197,10 +223,13 @@ roof runs, стены, bbox fill, компоненты, материалы, floa
 среднюю яркость/p10/p90/warm share по цветам загруженных текстур.
 Полное сравнение классификаторов со всеми legacy fixtures ещё не пройдено.
 
-Six sides справа от сцены показывает выделение сверху, снизу и с четырёх сторон
-в ориентации карты, цветом блоков или семейств материалов. Наложения envelope
-(с контуром), aura, cavern и пунктир уровня земли — порт исторического
-`envelope.py` из [recovered-geo](../docs/recovered-geo/README.md): closing 1,5 и
+Selection view справа от сцены: вкладка 3D вращает выделение (до 2 097 152 клеток и
+131 072 граней, тот же mesher и текстуры, что сцена), наведение останавливает вращение,
+перетаскивание поворачивает; пока строится новая модель, видна прежняя. Вкладка Six
+sides показывает выделение сверху, снизу и с четырёх сторон в ориентации карты, цветом
+блоков или семейств материалов. Наложения envelope (с контуром), aura, cavern и
+пунктир уровня земли — порт исторического `envelope.py` (сохранён в Git:
+`git show 99f1132:docs/recovered-geo/envelope.py`): closing 1,5 и
 заполнение полостей в 3D и по слоям, aura 1, адаптивный cavern 3…6,5, земля по
 ground markers и сглаженному height field. Маски, уровень земли и радиус совпали
 бит-в-бит на 215 структурах canonical; исправлена историческая ошибка: height field
@@ -238,7 +267,7 @@ usdrecord), OBJ с `<имя>.mtl` и папкой `<имя>-textures`, GLB, STL 
 пишутся потоком, до 8 млн граней; USDZ и GLB ограничены 512 МиБ. Упрощённые модели
 блоков перечисляются после экспорта; batch без --allow-loss отказывает при них и для VOX.
 Игровое NBT остаётся в форматах структур. Картинки, пакетные каталоги и прогон
-библиотек из приложения удалены по решению 29.09 и остаются в Python-инструментах.
+библиотек удалены по решению 29.09; прежний Python-конвейер удалён из рабочей папки 30.09.
 
 ## Графика и проверка
 
@@ -250,16 +279,20 @@ CAMetalDisplayLink, mipmaps/alpha coverage; LOD0–3 сохраняет точн
 
 Модели/статические объекты, .mcmeta animations, biome colormaps/overrides и 5×5
 blending, AO полных кубов, сохранённый SkyLight/BlockLight, fullbright и fluid
-levels/slopes/waterlogging. Трава болот берёт один из двух цветов по тому же
+levels/slopes/waterlogging. Свет не рассчитывается (решение пользователя): берётся
+сохранённый в чанке, Fullbright делает всё ярким; после правки свет клеток не
+обновляется, в сохранённом мире его пересчитывает игра. Трава болот берёт один из двух цветов по тому же
 simplex-шуму biome info, что игра (seed 2345, сверено с клиентом 1.21.1 бит-в-бит);
 лоза, сахарный тростник, стебли pink petals и вода в котле окрашиваются биомом. Font providers: bitmap/reference/space/legacy_unicode,
-Unihex ZIP и TTF/CoreText; atlas ограничен 128 MiB. Внешний vanilla asset index
-для Unihex вне client JAR пока не подключается автоматически.
+Unihex ZIP и TTF/CoreText; atlas ограничен 128 MiB. Unifont 1.21.1 лежит не в
+client JAR, а в asset index; он сознательно не подключается: ~57 тыс. глифов подняли бы
+атлас объектов с 34 до 128 МиБ ради редких знаков. Латиница, кириллица и греческий
+покрыты bitmap-шрифтами игры.
 Articulated armor-stand poses, small/invisible, head pitch, armor/leather dye,
 палитры armor trims, collars/saddles и объёмные предметы в обеих руках.
 48 слоёв детёнышей извлечены из рендера Minecraft1.21.1; 42 имеют hierarchy для
-поз и оборудования. Special poses/item display transforms и пересчёт освещения
-после правки остаются ограничениями; игра не симулируется.
+поз и оборудования. Особые позы (сидя/сон) и display transforms у display entities не
+рисуются, как и в прежнем редакторе; игра не симулируется.
 [Происхождение данных](Tools/README.md).
 
 ```sh
@@ -270,7 +303,7 @@ xcodebuild -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structur
 Панели проверяются без окна: `TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=/tmp/ui` перед
 той же командой `test -only-testing:StructuraTests/InterfaceTests` сохраняет их PNG.
 
-186 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
+204 XCTest passed без failures/skips; Release/ad-hoc package и независимые format checks.
 16 пар Java форматов проходят три цикла возврата; 884736 блоков Apply/Undo/Redo
 одной командой; cancellation во время I/O не принимает поздние страницы.
 1620 состояний 18 исторических Bedrock схем независимо проверены Python decoder.

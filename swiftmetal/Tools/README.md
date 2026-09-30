@@ -12,16 +12,16 @@ PNG не включены: приложение читает текстуры и
 
 Перегенерация — инструмент разработки, не часть запуска или сборки `.app`.
 Нужны локальная установка Minecraft 1.21.1, её официальный `client.txt`, Java 21+
-и прежнее `.venv-edit` до удаления legacy на M5:
+и `.venv` из `requirements-dev.txt` (библиотеки core и render):
 
 ```sh
-.venv-edit/bin/python swiftmetal/Tools/extract-object-models.py --mappings /path/to/client.txt
+.venv/bin/python swiftmetal/Tools/extract-object-models.py --mappings /path/to/client.txt
 python3 swiftmetal/Tools/extract-young-models.py --mappings /path/to/client.txt
 ```
 
 Инструмент проверяет SHA-1 JAR и mapping по установленному version metadata,
 запускает Java в отдельном временном каталоге; миры не читает и не изменяет.
-При M5 генератор и числовые правила должны перестать зависеть от legacy-модулей.
+Генератор зависит только от библиотеки render, которая остаётся для сообщества.
 Каталог фиксирует исходную позу, не анимацию и не все runtime-позы/слои игры.
 Young generator перехватывает вершины реального `renderToBuffer` с `young=true`
 через Java reflection/VertexConsumer без окна/OpenGL. 42 Ageable иерархии
