@@ -1,0 +1,82 @@
+import Foundation
+
+struct WorldCartographySources {
+    struct Source: Sendable {
+        let terrain: ChunkSource
+        let entities: ChunkSource?
+        let entitiesLoaded: Bool
+        let revision: UInt64
+        var entityValues: [WorldEntity]?
+
+        var bytes: Int {
+            terrain.payload.count + (entities?.payload.count ?? 0) + 128 +
+            (entityValues?.reduce(0) { $0+$1.data.byteCount } ?? 0)
+        }
+    }
+
+    private var sources: [ColumnAddress: Source] = [:]
+    private var center = ColumnAddress(x: 0,z: 0)
+    private var revision: UInt64 = 0
+    private let byteLimit: Int
+    private(set) var bytes = 0
+
+    init(byteLimit: Int = 64 << 20) { self.byteLimit = max(0,byteLimit) }
+
+    subscript(address: ColumnAddress) -> Source? { sources[address] }
+    var count: Int { sources.count }
+
+    mutating func remember(_ terrain: ChunkSource,entities: ChunkSource?,entitiesLoaded: Bool,at address: ColumnAddress) {
+        guard contains(address) else { return }
+        let previous = sources[address]
+        let sameTerrain = previous?.terrain.digest == terrain.digest
+        let entities = entitiesLoaded ? entities : (sameTerrain ? previous?.entities : nil)
+        let entitiesLoaded = entitiesLoaded || sameTerrain && previous?.entitiesLoaded == true
+        let sameEntities = previous?.entities?.digest == entities?.digest
+        if sameTerrain,sameEntities,previous?.entitiesLoaded == entitiesLoaded { return }
+        revision &+= 1
+        let values = sameTerrain && sameEntities ? previous?.entityValues : nil
+        retain(Source(terrain: terrain,entities: entities,entitiesLoaded: entitiesLoaded,revision: revision,entityValues: values),at: address)
+    }
+
+    mutating func acceptEntities(_ values: [WorldEntity],at address: ColumnAddress,terrain: Data,entities: Data?) {
+        guard var source = sources[address],source.terrain.digest == terrain,source.entities?.digest == entities else { return }
+        source.entityValues = values
+        retain(source,at: address)
+    }
+
+    @discardableResult mutating func setCenter(_ center: ColumnAddress) -> Bool {
+        guard self.center != center else { return false }
+        self.center = center
+        for address in Array(sources.keys) where !contains(address) { remove(address) }
+        return true
+    }
+
+    mutating func invalidate(_ addresses: Set<ColumnAddress>?) {
+        guard let addresses else {
+            sources.removeAll()
+            bytes = 0
+            return
+        }
+        for address in addresses { remove(address) }
+    }
+
+    func signature(_ addresses: [ColumnAddress]) -> UInt64 {
+        addresses.reduce(UInt64(14695981039346656037)) { ($0 ^ (sources[$1]?.revision ?? 0)) &* 1099511628211 }
+    }
+
+    func contains(_ address: ColumnAddress) -> Bool {
+        abs(address.x-center.x) <= TerrainRange.chunks && abs(address.z-center.z) <= TerrainRange.chunks
+    }
+
+    private mutating func retain(_ source: Source,at address: ColumnAddress) {
+        bytes += source.bytes-(sources[address]?.bytes ?? 0)
+        sources[address] = source
+        while bytes > byteLimit,let oldest = sources.min(by: { $0.value.revision < $1.value.revision }) {
+            remove(oldest.key)
+        }
+    }
+
+    private mutating func remove(_ address: ColumnAddress) {
+        bytes -= sources.removeValue(forKey: address)?.bytes ?? 0
+    }
+}

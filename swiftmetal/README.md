@@ -367,9 +367,9 @@ usdrecord), OBJ с `<имя>.mtl` и папкой `<имя>-textures`, GLB, STL 
 
 ## Графика и проверка
 
-Текущая проверка 04.10: Debug/Release/AddressSanitizer — по 457 тестов, без
-failures/skips/runtime warnings. Архитектурные границы — 286 Swift-файлов, 5 проверок.
-Выборочный ThreadSanitizer: Opening, Execution, Local maps, Save responsiveness
+Текущая проверка 04.10: Debug/Release/AddressSanitizer — по 468 тестов, без
+failures/skips/runtime warnings. Архитектурные границы — 288 Swift-файлов, 5 проверок.
+Ранее выполненный выборочный ThreadSanitizer: Opening, Execution, Local maps, Save responsiveness
 и Cached terrain maps — 19 passed, без сообщений о гонках; это не полный TSan gate.
 Offscreen проверены оригинальные текстуры, mip-усреднение полосатого рисунка,
 равный масштаб осей, локальный zoom без I/O, согласованные маркеры и Save без
@@ -396,6 +396,21 @@ map worker, объединение по колонке, R32 и 64 MiB включ
 0,857/1,245 мс, 56,1% пары decode + Surface. Это последовательный этап с готовыми
 материалами, без meshing и сброса OS cache, а не выигрыш полного кадра.
 Данные — `surface_source_stages_2026_10_04` в [map-reuse](measurements/map-reuse.json).
+
+WorldStoreEntry хранит terrain отдельно от внешних существ; дочитывание сущностей
+сохраняет готовые секции, одновременные full/terrain reads делят числовое задание.
+Картография сохраняет результат в общем кэше 256 MiB. WorldCartographySources
+владеет источниками R32 и метаданными существ вместе в 64 MiB; замена, вытеснение,
+отмена, refresh и смена радиуса не возвращают старые данные. Самостоятельный WorldMap
+продолжает использовать колонки, прочитанные до подключения картографии.
+
+Парный Release/M4 Pro замер на одной каменной секции и внешней сущности, по 200
+повторов: terrain median 13,4 → 0,4 мкс, cartography 14,2 → 0,5 мкс; оба счётчика
+дополнительных декодирований 200 → 0, дополнительных чтений 0. Это CPU-выдача данных,
+без raster/mesh/GPU/показа; общий R32 полёт и холодные параллельные запросы не измерены.
+При вытеснении из общего кэша декодирование нужно снова. Сырые отсчёты, хеши и
+воспроизводимость — `world_store_reuse_2026_10_04` в [map-reuse](measurements/map-reuse.json).
+
 Ранее отдельно измеренные этапы, async lifetime обходы и причины неполной приёмки
 сохранены в [архиве проверок](../theory/archive/2026-10-04-verification-history.md).
 
