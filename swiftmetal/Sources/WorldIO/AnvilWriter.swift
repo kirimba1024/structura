@@ -55,27 +55,35 @@ enum AnvilWriter {
             var data = try FileManager.default.fileExists(atPath: file.path) ? Data(contentsOf: file) : Data(repeating: 0,count: 8192)
             guard data.count >= 8192,data.count <= 512 << 20 else { throw WorldError.invalid("Invalid region export size") }
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
+            var sectors = try RegionSectors(data)
+            func index(_ address: ColumnAddress) -> Int { (address.x-region.x*32)+(address.z-region.z*32)*32 }
+            for address in addresses { sectors.release(index(address)) }
             for address in addresses.sorted() {
                 if removing.contains(address) {
-                    let index = (address.x-region.x*32)+(address.z-region.z*32)*32
+                    let index = index(address)
                     data.replaceSubrange(index*4..<(index*4+4),with: [UInt8](repeating: 0,count: 4))
                     data.replaceSubrange(4096+index*4..<(4100+index*4),with: [UInt8](repeating: 0,count: 4))
                     continue
                 }
                 let compressed = try Deflater.encode(changes[address]!),external = compressed.count+5 > 255*4096
-                let payload = external ? Data() : compressed,count = external ? 1 : (compressed.count+5+4095)/4096,sector = data.count/4096
-                guard sector <= 0xffffff else { throw WorldError.invalid("The edited region exceeds its sector limit") }
+                let payload = external ? Data() : compressed,count = external ? 1 : (compressed.count+5+4095)/4096
+                let sector = sectors.allocate(count,for: index(address))
+                guard sector <= 0xffffff,sector+count <= (512 << 20)/4096 else { throw WorldError.invalid("The edited region exceeds its sector limit") }
                 if external { try DurableFile.write(compressed,to: regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")) }
+                var record = Data()
                 var length = UInt32(payload.count+1).bigEndian
-                withUnsafeBytes(of: &length) { data.append(contentsOf: $0) }
-                data.append(external ? 0x82 : 2); data.append(payload)
-                data.append(Data(repeating: 0,count: (sector+count)*4096-data.count))
-                let index = (address.x-region.x*32)+(address.z-region.z*32)*32
+                withUnsafeBytes(of: &length) { record.append(contentsOf: $0) }
+                record.append(external ? 0x82 : 2); record.append(payload)
+                record.append(Data(repeating: 0,count: count*4096-record.count))
+                if (sector+count)*4096 > data.count { data.append(Data(repeating: 0,count: (sector+count)*4096-data.count)) }
+                data.replaceSubrange(sector*4096..<(sector+count)*4096,with: record)
+                let index = index(address)
                 var location = UInt32(sector<<8|count).bigEndian
                 withUnsafeBytes(of: &location) { data.replaceSubrange(index*4..<(index*4+4),with: $0) }
                 var timestamp = UInt32(Date().timeIntervalSince1970).bigEndian
                 withUnsafeBytes(of: &timestamp) { data.replaceSubrange(4096+index*4..<(4100+index*4),with: $0) }
             }
+            data.count = sectors.byteCount
             try data.write(to: file,options: .atomic)
         }
     }

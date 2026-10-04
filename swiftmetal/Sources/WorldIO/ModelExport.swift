@@ -37,6 +37,7 @@ enum ModelExport {
     }
 
     static func write(_ value: BlockClipboard,materials: MaterialLibrary,to file: URL,strict: Bool,replacing: Bool) throws -> ModelExportResult {
+        try value.validate()
         guard let format = ModelFormat(rawValue: file.pathExtension.lowercased()) else {
             throw WorldError.invalid("Choose a "+ModelFormat.allCases.map { "."+$0.rawValue }.joined(separator: ", ")+" file")
         }
@@ -75,24 +76,23 @@ enum ModelExport {
             guard mesh.faces.allSatisfy({ textures[$0.texture] != nil }) else { throw WorldError.invalid("Export texture is unavailable") }
             if format == .usdz { try writeUSDZ(mesh,textures: textures,work: staging,to: staged) }
             else if format == .glb { try SceneExport.glb(mesh,textures: textures,to: staged) }
-            else if let companions { try writeOBJ(mesh,textures: textures,to: staged,companions: companions,staging: staging) }
+            else if let companions {
+                let opacity = try ExportImages.textures(materials,used: Set(mesh.faces.map(\.texture)),opacity: true)
+                try writeOBJ(mesh,textures: textures,opacity: opacity,to: staged,companions: companions,staging: staging)
+            }
         }
-        for target in targets {
-            let source = staging.appendingPathComponent(target.lastPathComponent)
-            if manager.fileExists(atPath: target.path) { _ = try manager.replaceItemAt(target,withItemAt: source) }
-            else { try manager.moveItem(at: source,to: target) }
-        }
-        try DurableFile.synchronize(parent,directory: true)
+        try ExportPublication.install(targets,from: staging,replacing: replacing)
         return ModelExportResult(files: targets,simplified: simplified,loss: format.loss)
     }
 
     static func textureName(_ id: Int) -> String { id == -1 ? "objects.png" : "texture-\(id).png" }
+    static func opacityName(_ id: Int) -> String { id == -1 ? "objects-opacity.png" : "texture-\(id)-opacity.png" }
 
     private static func checkTextureFolder(_ folder: URL) throws {
         var directory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: folder.path,isDirectory: &directory) else { return }
         let names = directory.boolValue ? try FileManager.default.contentsOfDirectory(atPath: folder.path) : [""]
-        guard names.allSatisfy({ $0 == ".DS_Store" || $0 == "objects.png" || $0.hasPrefix("texture-") && $0.hasSuffix(".png") }) else {
+        guard names.allSatisfy({ $0 == ".DS_Store" || $0 == "objects.png" || $0 == "objects-opacity.png" || $0.hasPrefix("texture-") && $0.hasSuffix(".png") }) else {
             throw WorldError.invalid("\(folder.lastPathComponent) holds other files; choose another name")
         }
     }
@@ -105,9 +105,10 @@ enum ModelExport {
         try USDZArchive.write([(root.lastPathComponent,try Data(contentsOf: root))]+textures.keys.sorted().map { (textureName($0),textures[$0]!) },to: file)
     }
 
-    private static func writeOBJ(_ mesh: SurfaceMesh,textures: [Int: Data],to file: URL,companions: Companions,staging: URL) throws {
+    private static func writeOBJ(_ mesh: SurfaceMesh,textures: [Int: Data],opacity: [Int: Data],to file: URL,companions: Companions,staging: URL) throws {
         let folder = companions.textures.lastPathComponent
         for (id,data) in textures { try DurableFile.write(data,to: staging.appendingPathComponent(folder).appendingPathComponent(textureName(id))) }
+        for (id,data) in opacity { try DurableFile.write(data,to: staging.appendingPathComponent(folder).appendingPathComponent(opacityName(id))) }
         let obj = try ExportFile(file)
         var mtl = "",names: [String: String] = [:]
         try obj.write("mtllib \(companions.materials.lastPathComponent)\no Structura\n")
@@ -118,7 +119,7 @@ enum ModelExport {
             else {
                 name = "m\(names.count)"; names[key] = name
                 let texture = folder+"/"+textureName(face.texture)
-                mtl += "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(texture)\nmap_d \(texture)\n\n"
+                mtl += "newmtl \(name)\nKd \(face.color.x) \(face.color.y) \(face.color.z)\nd \(face.color.w)\nmap_Kd \(texture)\nmap_d \(folder)/\(opacityName(face.texture))\n\n"
             }
             var lines = "usemtl \(name)\n"
             for p in face.points { lines += "v \(p.x) \(p.y) \(p.z)\n" }

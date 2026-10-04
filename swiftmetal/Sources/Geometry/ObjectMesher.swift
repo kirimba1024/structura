@@ -13,9 +13,7 @@ struct ObjectMesher {
             guard quads.count+part.count <= maximumQuads else {
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
-            let point = BlockPosition(x: column.address.x*16+Int(floor(offset.x)),y: Int(floor(offset.y))+1,z: column.address.z*16+Int(floor(offset.z)))
-            let light = VoxelLighting.sample(point,column: column,neighbors: [:])
-            quads.append(contentsOf: part.map { creatures ? $0.translated(offset).lit(light).creature() : $0.translated(offset).lit(light) })
+            quads.append(contentsOf: part.map { creatures ? $0.translated(offset).creature() : $0.translated(offset) })
         }
         for sy in column.sections.keys.sorted() {
             let section = column.sections[sy]!
@@ -35,7 +33,7 @@ struct ObjectMesher {
         }
         creatures = true
         for entity in column.entities {
-            let kind = entity.id.replacingOccurrences(of: "minecraft:",with: "")
+            let kind = entity.id.minecraftPath
             let position = SIMD3<Float>(Float(entity.position.x-Double(column.address.x*16)),Float(entity.position.y),Float(entity.position.z-Double(column.address.z*16)))
             guard abs(position.x) < 64, abs(position.z) < 64, abs(position.y) < 2048 else {
                 approximate.insert("Entity outside its stored column: "+entity.id); continue
@@ -69,7 +67,10 @@ struct ObjectMesher {
                 }
             }
             let equipment = EntityEquipment(entity.data),visible = (entity.data["Invisible"]?.integer ?? entity.data["invisible"]?.integer ?? 0) == 0
-            if visible { try append(mesh(appearance.layer,appearance.texture),offset: position) }
+            if visible {
+                let body: Set<String>? = kind == "player" ? ["head","hat","body","jacket","left_arm","right_arm","left_sleeve","right_sleeve","left_leg","right_leg","left_pants","right_pants"] : nil
+                try append(mesh(appearance.layer,appearance.texture,only: body),offset: position)
+            }
             if visible,kind == "sheep", (entity.data["Sheared"]?.number ?? 0) == 0 {
                 let color = max(0,min(15,entity.data["Color"]?.integer ?? 0))
                 try append(mesh("SHEEP_FUR","entity/sheep/sheep_fur",tint: BlockObjectDetails.dyes[color]),offset: position)
@@ -77,7 +78,7 @@ struct ObjectMesher {
             let armorParts: [Set<String>] = [["left_leg","right_leg"],["body","left_leg","right_leg"],["body","left_arm","right_arm"],["head","hat"]]
             for (slot,item) in equipment.armor.prefix(4).enumerated() {
                 guard let id = item["id"]?.text,id != "minecraft:air" else { continue }
-                let material = id.replacingOccurrences(of: "minecraft:",with: "").split(separator: "_").first.map(String.init) ?? ""
+                let material = id.minecraftPath.split(separator: "_").first.map(String.init) ?? ""
                 let texture = "models/armor/"+(material == "golden" ? "gold" : material)+"_layer_"+(slot == 1 ? "2" : "1")
                 let layer = appearance.layer+(slot == 1 ? "_INNER_ARMOR" : "_OUTER_ARMOR")
                 guard library.parts[layer] != nil,library.atlas.tiles[texture] != nil else { approximate.insert("Equipment: "+id); continue }

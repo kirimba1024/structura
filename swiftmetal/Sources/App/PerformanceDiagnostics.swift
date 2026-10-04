@@ -1,0 +1,50 @@
+import AppKit
+
+@MainActor final class PerformanceDiagnostics {
+    private let work = LatestTask()
+    private let pool = WorkPool(name: "Session diagnostics",count: 1)
+    private let issues: IssueLog
+    private var lastSample = -Double.infinity
+
+    init(issues: IssueLog) { self.issues = issues }
+
+    func collect(workspace: DocumentWorkspace?,source: String?,camera: SIMD3<Double>,opening: LoadingProgress.Snapshot?,saving: LoadingProgress.Snapshot?) async throws -> Data {
+        async let rendering = workspace?.renderer.report()
+        async let terrain = workspace?.coordinator.statistics()
+        async let document = workspace?.document.presentation()
+        let report = await SessionReport(source: source,camera: camera,renderer: rendering,terrain: terrain,document: document,opening: opening,saving: saving)
+        try Task.checkCancellation()
+        return try await pool.run {
+            var report = report
+            report.memory = ProcessMemory.read()
+            return try report.encode()
+        }
+    }
+
+    func record(at time: Double,snapshot: @escaping @MainActor () async throws -> Data) {
+        guard issues.journal != nil,time-lastSample >= 30,!work.running else { return }
+        lastSample = time
+        work.start { [self] ticket in
+            guard let report = try? await snapshot(),work.accepts(ticket) else { return }
+            await issues.performance(report)
+        }
+    }
+
+    func copy(snapshot: @escaping @MainActor () async throws -> Data) {
+        work.start { [self] ticket in
+            do {
+                let report = try await snapshot()
+                guard work.accepts(ticket) else { return }
+                await issues.performance(report)
+                guard work.accepts(ticket),let text = String(data: report,encoding: .utf8) else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text,forType: .string)
+            } catch is CancellationError {
+            } catch {
+                if work.accepts(ticket) { issues.report("Performance report failed: \(error.localizedDescription)") }
+            }
+        }
+    }
+
+    func cancel() { work.cancel(); lastSample = -Double.infinity }
+}

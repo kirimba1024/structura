@@ -3,54 +3,8 @@ import Combine
 import AppKit
 import UniformTypeIdentifiers
 
-struct FillPreview: Sendable {
-    var selection: BlockSelection
-    var state: BlockState
-    var matching: BlockState? = nil
-    var shape: SelectionShape = .box
-    var clipboard: BlockClipboard? = nil
-    var moveSource: BlockSelection? = nil
-    var cells: Set<BlockPosition>? = nil
-    var sourceCells: Set<BlockPosition>? = nil
-    var predicate: BlockPredicate = .any
-    var pattern: BlockPattern? = nil
-    var includeAir = true
-    var repeatCount = 1
-    var step = SIMD3<Int>.zero
-    var replaceEntities = false
-    var createColumns = false
-    var growStructure = false
-    var recovered: [RegionEdit]? = nil
-    var recoveredFile: URL? = nil
-    var blocks = true
-    var creatures = true
-    var thickness = 1
-    var isPlacement: Bool { clipboard != nil && actionLabel == nil && recovered == nil }
-    var edits: [RegionEdit] {
-        if createColumns || growStructure { return [] }
-        if let recovered { return recovered }
-        var result: [RegionEdit] = []
-        if let moveSource { result.append(RegionEdit(selection: moveSource,state: BlockFill.air,cells: sourceCells,removeEntities: creatures,changesBlocks: blocks)) }
-        let placed = creatures ? clipboard : clipboard?.withoutEntities
-        for i in 0..<repeatCount {
-            let offset = step &* SIMD3(repeating: i),p = selection.lower
-            let target = clipboard?.selection(at: BlockPosition(x: p.x+offset.x,y: p.y+offset.y,z: p.z+offset.z)) ?? selection
-            result.append(RegionEdit(selection: target,state: state,matching: matching,shape: shape,clipboard: placed,
-                predicate: predicate,pattern: pattern,includeAir: includeAir,cells: cells,removeEntities: replaceEntities,preserveEntityIDs: replaceEntities || moveSource != nil && i == 0,
-                changesBlocks: blocks,thickness: thickness))
-        }
-        return result
-    }
-    var extent: BlockSelection {
-        let offset = step &* SIMD3(repeating: max(0,repeatCount-1)),a = selection.lower,b = selection.upper
-        return BlockSelection(BlockPosition(x: min(a.x,a.x+offset.x),y: min(a.y,a.y+offset.y),z: min(a.z,a.z+offset.z)),
-            BlockPosition(x: max(b.x,b.x+offset.x),y: max(b.y,b.y+offset.y),z: max(b.z,b.z+offset.z)))
-    }
-    var actionLabel: String? = nil
-    var label: String { actionLabel ?? (moveSource != nil ? "Move" : repeatCount > 1 ? "Repeat" : clipboard != nil ? "Paste" : matching != nil ? "Replace" : state.isAir ? "Erase" : "Fill") }
-}
-
 @MainActor final class EditingSession: ObservableObject {
+    @Published private(set) var saveProgress: LoadingProgress?
     static let materials: [(String,BlockState)] = [
         ("Stone",BlockState(name: "minecraft:stone",properties: [:])),
         ("Dirt",BlockState(name: "minecraft:dirt",properties: [:])),
@@ -61,17 +15,31 @@ struct FillPreview: Sendable {
     ]
     @Published private(set) var cornerA: BlockPosition? { didSet { selectionChanged() } }
     @Published private(set) var cornerB: BlockPosition? { didSet { selectionChanged() } }
+    @Published private(set) var selectedEntity: WorldEntity? { didSet { selectionChanged() } }
     @Published var preview: FillPreview? { didSet { updatePreviewGeometry() } }
+    @Published var virtualStructure: VirtualStructure?
+    @Published var groundWallThickness = 1
+    @Published var selectionFocusTicket = 0
+    var entityShapes: EntityShapeCache?
+    @Published var selectedShape: EntityShape?
+    @Published var selectionState: BlockState?
+    var selectionInfoTask: Task<Void,Never>?
+    @Published var stampReading = false
+    var stampTask: Task<Void,Never>?
+    var stampRay: (ray: BlockRay,spaced: Bool)?
+    var stampTicket = 0
+    @Published var stampSpacing = 1
+    @Published var selectionObject: NBT?
     @Published var previewDetail = ""
     var previewTask: Task<Void,Never>?
     var previewTicket: UInt64 = 0
     let previewPool = WorkPool(name: "Selection preview",count: 1)
     let showPreview: @Sendable (PreviewGeometry?,UInt64) async -> Void
-    @Published private(set) var busy = false
-    @Published private(set) var fileBusy = false
+    var busy: Bool { operations.busy }
+    var fileBusy: Bool { operations.fileBusy }
     @Published private(set) var fileMessage = ""
     @Published var blockIdentifier = ""
-    @Published var recentMaterials: [String] = UserDefaults.standard.stringArray(forKey: "recentMaterials") ?? []
+    @Published var recentMaterials: [String]
     var matchingMaterials: [String] {
         let names = (try? BlockCatalog.shared.get().blocks.keys.sorted()) ?? []
         let search = blockIdentifier.lowercased().split(separator: "[").first.map(String.init) ?? ""
@@ -93,16 +61,18 @@ struct FillPreview: Sendable {
     @Published var nbtValue = "64b"
     @Published var entitySummary = ""
     @Published var showsBlockInspector = false
+    @Published var showsInventory = false
     @Published var showsCreatures = false
-    var entityInspection: (selection: BlockSelection,revision: UInt64)?
+    var entityInspection: (request: SelectionRequest,revision: UInt64)?
     @Published private(set) var inspectedState = ""
     @Published private(set) var inspectedObject = false
     private var inspection: (point: BlockPosition,revision: UInt64)?
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
     @Published private(set) var history = DocumentHistory()
+    private(set) var documentRevision: UInt64 = 0
     private(set) var documentBounds: BlockSelection?
-    @Published var message = "Click two blocks to select · Shift-click to start again"
+    @Published var message = "Click a block or entity · Shift-click to extend"
     @Published var pointerTool: PointerTool = .select
     @Published var brushRadius = 1
     @Published var roundBrush = true
@@ -141,42 +111,68 @@ struct FillPreview: Sendable {
     @Published private(set) var structure: StructureSource?
     @Published private(set) var isDirty = false
     private let allowedStates: [String: [String: Set<String>]]
+    let preferences: WorkspacePreferences
     let files = WorkPool(name: "Editor files",count: 1)
-    @Published var pickingSecond = false
+    @Published var pickingCorner: Bool?
     let document: WorldDocument
     let search: ObjectSearchSession
     let projections: ProjectionSession
     private let changed: @Sendable (DocumentChange) async -> Void
-    private var picking: Task<Void,Never>?
-    private var pickRevision = 0
-    private var action: Task<Void,Never>?
-    private var fileTask: Task<Void,Never>?
+    private let operations: EditingOperations
+    private var operationObservation: AnyCancellable?
+    var picking: Task<Void,Never>?
+    var pickRevision = 0
     private var clipboardTicket = 0
-    private var operation: UUID?
+    private var operation: UUID? { operations.active?.id }
+    private var preparing: Bool { operations.preparing }
 
-    init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async -> Void = { _,_ in },changed: @escaping @Sendable (DocumentChange) async -> Void) {
+    init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: WorkspacePreferences = WorkspacePreferences(),showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async -> Void = { _,_ in },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
+        self.preferences = preferences; recentMaterials = preferences.recentMaterials
+        operations = EditingOperations(document: document)
         search = ObjectSearchSession(document: document)
-        projections = ProjectionSession(document: document)
+        projections = ProjectionSession(document: document,preferences: preferences)
+        operationObservation = operations.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
     }
     var canCancel: Bool { !busy || operation != nil }
     var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
+    var selectionRequest: SelectionRequest? { selection.map { SelectionRequest(selection: $0,shape: shape,cells: selectedCells,thickness: thickness,entity: selectedEntity) } }
+    var selectedEntityBox: OutlineBox? { selectedEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) } }
+    var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
     var overlay: SelectionOverlay? {
         guard let selection = preview?.extent ?? selection else { return nil }
-        return SelectionOverlay(selection: selection,preview: preview != nil,erase: preview?.clipboard == nil && preview?.state.isAir == true)
+        return SelectionOverlay(selection: selection,preview: preview != nil,erase: preview?.clipboard == nil && preview?.state.isAir == true,
+                                brush: preview?.actionLabel == "Paint stroke" || preview?.actionLabel == "Erase stroke",box: preview == nil ? selectedEntityBox : nil)
     }
 
     func refreshStatus() async {
-        let state = await document.status()
+        let presentation = await document.presentation()
+        let state = presentation.status
+        guard !operations.retired,state.revision >= documentRevision else { return }
+        documentRevision = state.revision
         canUndo = state.canUndo; canRedo = state.canRedo; isDirty = state.isDirty
-        history = await document.history()
-        documentBounds = await document.bounds
+        history = presentation.history
+        documentBounds = presentation.bounds
         search.documentChanged(revision: state.revision)
-        projections.documentChanged(revision: state.revision)
+        projections.documentChanged(presentation.view)
+        if let entity = selectedEntity,let point = try? EntityTree.block(entity.data) {
+            let column = try? await document.column(point.column)
+            guard documentRevision == state.revision,selectedEntity == entity else { return }
+            let current = column?.entities.first { value in
+                EntityIdentity(entity.data).map { EntityIdentity(value.data) == $0 } ?? (value == entity)
+            }
+            if let current {
+                if current != entity { selectedEntity = current }
+            } else {
+                selectedEntity = nil; cornerA = nil; cornerB = nil
+            }
+        }
     }
 
     private func selectionChanged() {
-        projections.update(selection.map { ProjectionSession.Request(selection: $0,shape: shape,cells: selectedCells,thickness: thickness) })
+        virtualStructure = nil
+        projections.update(selectionRequest)
+        updateSelectionInformation()
     }
 
     func setPlacement(blocks: Bool? = nil,creatures: Bool? = nil) {
@@ -188,63 +184,17 @@ struct FillPreview: Sendable {
         }
     }
 
-    func selectCreature(at point: BlockPosition) {
-        guard !busy else { return }
-        choose(point,restart: true); choose(point,restart: false)
-        showsCreatures = true
-        inspectEntities()
+    func assignSelection(a: BlockPosition?,b: BlockPosition?,entity: WorldEntity? = nil) {
+        selectedEntity = entity; cornerA = a; cornerB = b
     }
 
-    func setCorner(_ point: BlockPosition,second: Bool) {
-        guard !busy else { return }
-        guard abs(point.x) <= 30_000_000,abs(point.z) <= 30_000_000,(-2048..<2048).contains(point.y) else {
-            message = "Selection coordinates exceed the supported world range"; return
-        }
-        picking?.cancel(); pickRevision += 1; preview = nil; selectedCells = nil; inspection = nil; inspectedState = ""; inspectedObject = false; objectNBT = ""
-        if second { cornerB = point } else { cornerA = point; if !pickingSecond { cornerB = nil } }
-        pickingSecond = true
-        message = "Selection stays in world coordinates while you fly"
-    }
-
-    func pick(_ ray: BlockRay,restart: Bool) {
-        guard !busy else { return }
-        picking?.cancel(); pickRevision += 1
-        let ticket = pickRevision, document = document
-        let second = !restart && cornerA != nil && pickingSecond
-        message = "Reading the selected block…"
-        picking = Task {
-            do {
-                let target = try await ray.target { try await document.column($0) }
-                guard ticket == pickRevision, !Task.isCancelled else { return }
-                switch target {
-                case .block(let hit): choose(hit.position,second: second,restart: restart)
-                case .entity(let entity):
-                    selectCreature(at: BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z))))
-                    message = "Selected \(ObjectNames.label(entity)) · its data is under Creatures and inventories"
-                case nil: message = "No block within 512 blocks; move closer"
-                }
-            } catch is CancellationError {
-            } catch { if ticket == pickRevision { fail(error) } }
-        }
-    }
-
-    func choose(_ point: BlockPosition,restart: Bool) {
-        choose(point,second: !restart && cornerA != nil && pickingSecond,restart: restart)
-    }
-
-    private func choose(_ point: BlockPosition,second: Bool,restart: Bool) {
-        if restart { cornerB = nil; pickingSecond = false }
-        setCorner(point,second: second)
-    }
-
-    func clear() {
-        guard !busy else { return }
-        picking?.cancel(); pickRevision += 1
-        cornerA = nil; cornerB = nil; preview = nil; selectedCells = nil; pickingSecond = false; inspection = nil; inspectedState = ""; inspectedObject = false; objectNBT = ""
-        message = "Click two blocks to select · Shift-click to start again"
+    func resetBlockInspection() {
+        showsInventory = false
+        inspection = nil; inspectedState = ""; inspectedObject = false; objectNBT = ""
     }
 
     func propose(erase: Bool,replace: Bool = false) {
+        guard selectedEntity == nil else { message = "Select blocks to fill, replace or erase; entity data is in Tools → Objects"; return }
         guard !busy, let selection else { return }
         do {
             try selection.validateEdit()
@@ -253,7 +203,7 @@ struct FillPreview: Sendable {
             let state = erase ? BlockFill.air : chosen.isEmpty ? Self.materials[materialIndex].1 : try BlockCatalog.resolve(chosen)
             if !erase {
                 recentMaterials = Array(([state.identifier]+recentMaterials.filter { $0 != state.identifier }).prefix(12))
-                UserDefaults.standard.set(recentMaterials,forKey: "recentMaterials")
+                preferences.recentMaterials = recentMaterials
             }
             preview = try FillPreview(selection: selection,state: state,matching: replace ? Self.materials[replaceIndex].1 : nil,shape: shape,cells: selectedCells,
                 predicate: BlockPredicate.parse(filterExpression),pattern: erase ? nil : BlockPattern.parse(mixture,seed: UInt64(bitPattern: Int64(mixtureSeed)),gradient: BlockAxis(rawValue: gradient)),thickness: thickness)
@@ -262,19 +212,24 @@ struct FillPreview: Sendable {
     }
 
     func apply() {
-        guard let preview, !busy,!strokeActive else { return }
+        guard let preview, !busy,!strokeActive,!stampReading,preview.placementOrigins?.isEmpty != true else { return }
+        stopStamping()
         freezePlacement()
         if preview.growStructure { perform { document,id in try await document.growStructure(to: preview.selection,id: id) }; return }
         if preview.createColumns { perform { document,id in try await document.createColumns(preview.selection,id: id) }; return }
         if let file = preview.recoveredFile {
+            let files = files
             perform { document,id in
-                let change = try await document.edit(preview.edits,label: preview.label,id: id)
-                try? PreservedDrafts.markRecovered(file)
+                guard let recovery = preview.recovered else { throw WorldError.invalid("Reopen Recover before applying these edits") }
+                let change = try await document.recover(recovery,id: id)
+                let archived = (try? await files.run { try PreservedDrafts.markRecovered(file); return true }) ?? false
+                if !archived { return DocumentChange(view: change.view,affected: change.affected,changedBlocks: change.changedBlocks,label: "Recovered; preserved draft could not be archived") }
                 return change
             }
             return
         }
-        let retained = keepPlacing && preview.clipboard != nil && preview.moveSource == nil ? preview : nil
+        var retained = keepPlacing && preview.clipboard != nil && preview.moveSource == nil ? preview : nil
+        if retained?.placementOrigins != nil { retained?.placementOrigins = [] }
         perform(retaining: retained) { document,id in try await document.edit(preview.edits,label: preview.label,id: id) }
     }
     func undo() { perform { document,id in try await document.undo(id: id) } }
@@ -283,48 +238,67 @@ struct FillPreview: Sendable {
 
     func cancel() {
         if strokeActive { cancelStroke() }
-        else if let operation {
+        else if preparing {
+            operations.cancelPreparation()
+            message = "Cancelling…"
+        } else if let operation {
             Task {
-                let cancelled = await document.cancel(operation)
+                let cancelled = await operations.cancel(operation)
                 if self.operation == operation { message = cancelled ? "Cancelling…" : "Accepting the change; Undo will reverse it" }
             }
         } else if busy { message = "Finishing the file operation…" }
-        else { freezePlacement(); preview = nil; picking?.cancel(); pickRevision += 1; message = "Preview cancelled" }
+        else { stopStamping(); freezePlacement(); preview = nil; picking?.cancel(); pickRevision += 1; message = "Preview cancelled" }
     }
 
-    func copy(move: Bool = false,take: Bool = false) {
-        guard !busy, let selection else { return }
-        picking?.cancel(); pickRevision += 1
-        busy = true; let id = UUID(); operation = id; message = "Reading selected blocks…"
+    func copy(move: Bool = false,take: Bool = false,place: Bool = false,stamping: Bool = false) {
+        if let virtualStructure {
+            retainClipboard(virtualStructure.value)
+            if place { paste(stamping: stamping,followCursor: true) }
+            message = "Virtual structure copied · choose a destination, then Paste or Stamp"
+            return
+        }
+        guard !busy, let selection,let request = selectionRequest else { return }
         clipboardTicket += 1; let ticket = clipboardTicket, shape = shape, cells = selectedCells, thickness = thickness
-        action = Task {
-            defer { busy = false; operation = nil }
-            do {
-                let raw = try await document.copy(selection,id: id)
-                let (value,sourceCells) = try await files.run {
-                    let value = try raw.filtered(in: selection,shape: shape,cells: cells,thickness: thickness)
-                    return (value,move ? value.positions(at: selection.lower) : nil)
-                }
-                guard ticket == clipboardTicket else { return }
-                clipboard = value; clipboardAnchor = BlockPosition(x: 0,y: 0,z: 0); preview = nil
-                followsCursor = take
-                if move { preview = FillPreview(selection: selection,state: BlockFill.air,clipboard: value,moveSource: selection,sourceCells: sourceCells,blocks: placeBlocks,creatures: placeCreatures) }
-                message = move ? "Set the destination coordinates, then Apply" : "Copied blocks, block entities and creatures"
-            } catch is CancellationError { message = "Copy cancelled" }
-            catch { fail(error) }
+        let files = files
+        prepareAction("Copy") { document,id in
+            let raw = request.entity == nil ? try await document.copy(selection,id: id) : try await document.readSelection(request).value
+            return try await files.run {
+                let value = request.entity == nil ? try raw.filtered(in: selection,shape: shape,cells: cells,thickness: thickness) : raw
+                return (value,move ? value.positions(at: selection.lower) : nil)
+            }
+        } receive: { value,sourceCells in
+            guard ticket == self.clipboardTicket else { return }
+            self.clipboard = value
+            self.clipboardAnchor = BlockPosition(x: 0,y: 0,z: 0)
+            self.preview = nil
+            self.followsCursor = take || move || place
+            if move {
+                self.preview = FillPreview(selection: selection,state: BlockFill.air,clipboard: value,moveSource: selection,
+                    sourceCells: sourceCells,sourceEntity: request.entity,blocks: request.entity == nil && self.placeBlocks,creatures: self.placeCreatures)
+            }
+            if place { try self.preparePlacement(stamping: stamping,followCursor: true) }
+            if !place { self.message = move ? "Move the preview, click to fix its position, then Apply" : request.entity == nil ? "Copied blocks, block entities and creatures" : "Copied the selected entity" }
         }
     }
 
-    func paste() {
-        guard !busy,let clipboard,let point = cornerA else { return }
+    func paste(stamping: Bool = false,followCursor: Bool = false) {
+        guard !busy,clipboard != nil,cornerA != nil || virtualStructure != nil else { return }
+        do { try preparePlacement(stamping: stamping,followCursor: followCursor) }
+        catch { fail(error) }
+    }
+
+    private func preparePlacement(stamping: Bool,followCursor: Bool) throws {
+        guard let clipboard else { return }
+        let point = cornerA ?? virtualStructure?.origin ?? BlockPosition(x: 0,y: 0,z: 0)
         let origin = BlockPosition(x: point.x-clipboardAnchor.x,y: point.y-clipboardAnchor.y,z: point.z-clipboardAnchor.z)
         let selection = clipboard.selection(at: origin)
-        do {
-            try selection.validateEdit()
-            preview = try FillPreview(selection: selection,state: BlockFill.air,clipboard: clipboard,
-                predicate: BlockPredicate.parse(filterExpression),includeAir: includeAir,repeatCount: repeatCount,step: SIMD3(stepX,stepY,stepZ),blocks: placeBlocks,creatures: placeCreatures)
-            message = "Set the destination coordinates, then Apply"
-        } catch { fail(error) }
+        try selection.validateEdit()
+        preview = try FillPreview(selection: selection,state: BlockFill.air,clipboard: clipboard,placementOrigins: stamping ? [] : nil,
+            predicate: BlockPredicate.parse(filterExpression),includeAir: includeAir,repeatCount: repeatCount,step: SIMD3(stepX,stepY,stepZ),blocks: placeBlocks,creatures: placeCreatures)
+        followsCursor = followCursor
+        pointerTool = .select
+        stampSpacing = max(1,max(clipboard.size.x,clipboard.size.z))
+        message = stamping ? "Click or drag to stamp copies, then Apply the whole batch" : "Move the preview, click to fix its position, then Apply"
     }
 
     func movePreview(to point: BlockPosition) {
@@ -338,113 +312,110 @@ struct FillPreview: Sendable {
 
     func transform(mirror: Bool) {
         guard !busy,let value = preview?.clipboard ?? clipboard else { return }
-        let transform = BlockTransform(axis: transformAxis,mirror: mirror),allowed = allowedStates
-        busy = true; operation = nil
-        action = Task {
-            defer { busy = false }
-            do {
-                let result = try await files.run { try value.transformed(transform,allowed: allowed) }
-                let anchor = transform.point(clipboardAnchor,size: value.size)
-                if var current = preview,current.clipboard != nil {
-                    let point = current.selection.lower
-                    let origin = BlockPosition(x: point.x+clipboardAnchor.x-anchor.x,y: point.y+clipboardAnchor.y-anchor.y,z: point.z+clipboardAnchor.z-anchor.z)
-                    let destination = result.selection(at: origin)
-                    try destination.validateEdit()
-                    current.clipboard = result; current.selection = destination; preview = current
-                }
-                clipboardAnchor = anchor
-                clipboard = result
-                message = "Clipboard transformed · Apply to accept the placement"
-            } catch { fail(error) }
+        let transform = BlockTransform(axis: transformAxis,mirror: mirror),allowed = allowedStates,files = files
+        let originalAnchor = clipboardAnchor
+        prepareAction("Transform") { _,_ in
+            try await files.run { try value.transformed(transform,allowed: allowed) }
+        } receive: { result in
+            let anchor = transform.point(originalAnchor,size: value.size)
+            if var current = self.preview,current.clipboard != nil {
+                let point = current.selection.lower
+                let origin = BlockPosition(x: point.x+originalAnchor.x-anchor.x,y: point.y+originalAnchor.y-anchor.y,z: point.z+originalAnchor.z-anchor.z)
+                let destination = result.selection(at: origin)
+                try destination.validateEdit()
+                current.clipboard = result
+                current.selection = destination
+                self.preview = current
+            }
+            self.clipboard = result
+            if let virtual = self.virtualStructure { self.showVirtual(result,name: virtual.name,origin: virtual.origin) }
+            self.clipboardAnchor = anchor
+            self.message = "Clipboard transformed · Apply to accept the placement"
         }
     }
 
     func selectConnected(planar: Bool) {
         guard !busy,let selection,let start = cornerA else { return }
-        let plane = planar ? transformAxis : nil
-        busy = true; let id = UUID(); operation = id
-        action = Task {
-            defer { busy = false; operation = nil }
-            do {
-                let value = try await document.copy(selection,id: id)
-                let cells = try await files.run { try value.connected(from: start,in: selection,plane: plane) }
-                selectedCells = cells; preview = nil
-                message = "Selected \(cells.count.formatted()) connected blocks inside the box"
-            } catch { fail(error) }
+        let plane = planar ? transformAxis : nil,files = files
+        prepareAction("Select connected") { document,id in
+            let value = try await document.copy(selection,id: id)
+            return try await files.run { try value.connected(from: start,in: selection,plane: plane) }
+        } receive: { cells in
+            self.selectedCells = cells
+            self.preview = nil
+            self.message = "Selected \(cells.count.formatted()) connected blocks inside the box"
         }
     }
 
     func sampleBlock() {
         guard !busy,let p = cornerA else { return }
-        busy = true
-        action = Task {
-            defer { busy = false }
-            do { try await adoptMaterial(at: p) } catch { fail(error) }
+        prepareAction("Sample material") { document,id in
+            try await Self.material(at: p,document: document,id: id)
+        } receive: { state in
+            self.adoptMaterial(state)
         }
     }
 
     func pickMaterial(_ ray: BlockRay) {
-        guard !busy else { return }
-        let document = document
-        Task {
-            do {
-                guard let point = try await ray.pick(read: { try await document.column($0) }) else { message = "No block within 512 blocks; move closer"; return }
-                try await adoptMaterial(at: point)
-            } catch { fail(error) }
+        prepareAction("Pick material") { document,id in
+            guard let point = try await ray.pick(read: { try await document.column($0) }) else { throw WorldError.invalid("No block within 512 blocks; move closer") }
+            return try await Self.material(at: point,document: document,id: id)
+        } receive: { state in
+            self.adoptMaterial(state)
         }
     }
 
-    private func adoptMaterial(at p: BlockPosition) async throws {
-        guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
-        let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockFill.air
-        guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
+    nonisolated private static func material(at p: BlockPosition,document: WorldDocument,id: UUID) async throws -> BlockState {
+        let value = try await document.copy(BlockSelection(p,p),id: id)
+        guard let state = value.state(BlockPosition(x: 0,y: 0,z: 0)),!state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
+        return state
+    }
+
+    private func adoptMaterial(_ state: BlockState) {
         blockIdentifier = state.identifier
         message = "Material: \(state.identifier)"
     }
 
     func inspectBlock() {
         guard !busy,let p = cornerA else { return }
-        busy = true
-        action = Task {
-            defer { busy = false }
-            do {
-                let revision = await document.status().revision
-                guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
-                let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockFill.air
-                guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
-                let object = column.blockEntities.first { $0.position == p }
-                let encoded = try await files.run { try object.map { try SNBT.encode($0.data) } ?? "" }
-                inspectedState = state.identifier; objectNBT = encoded; inspectedObject = object != nil
-                inspectedDataVersion = column.dataVersion
-                inspection = (p,revision)
-                message = object == nil ? "This block has no block-entity NBT" : "Edit the typed NBT, then choose Preview NBT"
-            } catch { fail(error) }
+        let files = files
+        prepareAction("Inspect block") { document,_ in
+            let revision = await document.status().revision
+            guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
+            let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockFill.air
+            guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
+            let object = column.blockEntities.first { $0.position == p }
+            let encoded = try await files.run { try object.map { try SNBT.encode($0.data) } ?? "" }
+            guard await document.status().revision == revision else { throw CancellationError() }
+            return (state: state.identifier,nbt: encoded,hasObject: object != nil,version: column.dataVersion,revision: revision)
+        } receive: { result in
+            self.inspectedState = result.state; self.objectNBT = result.nbt; self.inspectedObject = result.hasObject
+            self.inspectedDataVersion = result.version
+            self.inspection = (p,result.revision)
+            self.message = result.hasObject ? "Edit the typed NBT, then choose Preview NBT" : "This block has no block-entity NBT"
         }
     }
 
     func proposeNBT(remove: Bool = false) {
         guard !busy,let inspected = inspection,inspectedObject else { return }
-        let text = objectNBT
-        busy = true
-        action = Task {
-            defer { busy = false }
-            do {
-                guard await document.status().revision == inspected.revision else { throw WorldError.invalid("The document changed; inspect the block again before editing NBT") }
-                let region = BlockSelection(inspected.point,inspected.point)
-                let value = try await document.copy(region,id: UUID())
-                guard let original = value.objects.first else { throw WorldError.invalid("The block entity is no longer present") }
-                let result = try await files.run {
-                    var objects: [BlockEntity] = []
-                    if !remove {
-                        let data = try SNBT.decode(text).preservingEmptyListTypes(from: original.data)
-                        guard data["id"] == original.data["id"] else { throw WorldError.invalid("Keep the block-entity id unchanged; use a block operation to change its type") }
-                        objects = [BlockEntity(position: original.position,data: data).moved(to: original.position)]
-                    }
-                    return BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: value.palette,indices: value.indices,objects: objects)
+        let text = objectNBT,files = files
+        prepareAction("Preview NBT") { document,id in
+            guard await document.status().revision == inspected.revision else { throw WorldError.invalid("The document changed; inspect the block again before editing NBT") }
+            let region = BlockSelection(inspected.point,inspected.point)
+            let value = try await document.copy(region,id: id)
+            guard let original = value.objects.first else { throw WorldError.invalid("The block entity is no longer present") }
+            let result = try await files.run {
+                var objects: [BlockEntity] = []
+                if !remove {
+                    let data = try SNBT.decode(text).preservingEmptyListTypes(from: original.data)
+                    guard data["id"] == original.data["id"] else { throw WorldError.invalid("Keep the block-entity id unchanged; use a block operation to change its type") }
+                    objects = [BlockEntity(position: original.position,data: data).moved(to: original.position)]
                 }
-                preview = FillPreview(selection: region,state: BlockFill.air,clipboard: result,actionLabel: remove ? "Clear NBT" : "Edit NBT")
-                message = "\(preview!.label) · Apply to accept, Cancel to keep the original"
-            } catch { fail(error) }
+                return BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: value.palette,indices: value.indices,objects: objects)
+            }
+            return FillPreview(selection: region,state: BlockFill.air,clipboard: result,actionLabel: remove ? "Clear NBT" : "Edit NBT")
+        } receive: { proposal in
+            self.acceptProposal(proposal)
         }
     }
 
@@ -473,47 +444,50 @@ struct FillPreview: Sendable {
             self.fileAction("Reading structure…") {
                 let value = try await self.files.run { try StructureFormat.read(file) }
                 guard ticket == self.clipboardTicket else { return }
-                self.clipboard = value; self.clipboardAnchor = BlockPosition(x: 0,y: 0,z: 0)
-                self.fileMessage = "Structure imported; select a destination and choose Paste"
+                self.showVirtual(value,name: file.deletingPathExtension().lastPathComponent)
+                self.fileMessage = "Imported virtual structure · choose a destination and Paste"
             }
         }
     }
 
     func exportStructure() {
         guard !busy, let clipboard else { return }
-        chooseStructureFile("Clipboard",sparse: clipboard.indices.contains(BlockClipboard.omitted)) { file in
+        chooseStructureFile(virtualStructure?.name ?? "Clipboard",sparse: clipboard.indices.contains(BlockClipboard.omitted)) { file in
             try await self.files.run { try StructureFormat.write(clipboard,to: file) }
             self.fileMessage = "Clipboard exported as \(file.lastPathComponent)"
         }
     }
 
     func exportSelection() {
-        guard !busy,let selection else { return }
-        let shape = shape,cells = selectedCells,thickness = thickness
-        chooseStructureFile("Selection",sparse: shape != .box || cells != nil) { file in
-            let raw = try await self.document.copy(selection,id: UUID())
-            try await self.files.run { try StructureFormat.write(raw.filtered(in: selection,shape: shape,cells: cells,thickness: thickness),to: file) }
+        if virtualStructure != nil { exportStructure(); return }
+        guard !busy,let request = selectionRequest else { return }
+        Task {
+            await selectionInfoTask?.value
+            guard selectionRequest == request else { return }
+        chooseStructureFile(selectionFileName,sparse: request.shape != .box || request.cells != nil) { file in
+            let capture = try await self.document.readSelection(request)
+            try await self.files.run { try StructureFormat.write(capture.value,to: file) }
             self.fileMessage = "Selection exported as \(file.lastPathComponent)"
+        }
         }
     }
 
     private func chooseStructureFile(_ name: String,sparse: Bool,write: @escaping @MainActor (URL) async throws -> Void) {
-        FormatSavePanel.begin(name: name,formats: SaveFormat.structures,memory: "structureFormat",preferred: sparse ? "nbt" : nil,
+        FormatSavePanel.begin(name: name,formats: SaveFormat.structures,memory: .structure,preferences: preferences,preferred: sparse ? "nbt" : nil,
                               message: sparse ? "This shape leaves gaps; .nbt, .snbt and .mcstructure keep them as untouched space." : "Blocks, block entities and creatures are saved.") { [weak self] file in
             self?.fileAction("Writing structure…") { try await write(file) }
         }
     }
 
-    func recoverPreserved(_ item: PreservedDraft) {
+    func recoverPreserved(_ item: PreservedDraft,choice: RecoveryChoice = .requireAgreement) {
         guard !busy else { return }
         fileAction("Reading preserved edits…") {
             let archive = try await self.files.run { try PreservedDrafts.load(item.file) }
-            let edits = try await self.document.recoveryEdits(from: archive)
-            let low = edits.map(\.selection.lower),high = edits.map(\.selection.upper)
-            let box = BlockSelection(BlockPosition(x: low.map(\.x).min()!,y: low.map(\.y).min()!,z: low.map(\.z).min()!),
-                                     BlockPosition(x: high.map(\.x).max()!,y: high.map(\.y).max()!,z: high.map(\.z).max()!))
-            self.acceptProposal(FillPreview(selection: box,state: BlockFill.air,recovered: edits,recoveredFile: item.file,actionLabel: "Recover preserved edits"))
-            self.reportFile("Blocks edited on \(item.date.formatted(date: .abbreviated,time: .shortened)) go back over the current world in \(edits.count) chunks; other blocks keep their changes from Minecraft. Apply keeps them as one Undo action.")
+            let recovery = try await self.document.recoveryPlan(from: archive,choice: choice)
+            self.acceptProposal(FillPreview(selection: recovery.selection,state: BlockFill.air,recovered: recovery,recoveredFile: item.file,actionLabel: "Recover preserved edits"))
+            let conflict = recovery.conflicts.total == 0 ? "No conflicts." : "\(recovery.conflicts.blocks) block conflicts, \(recovery.conflicts.creatures) creature conflicts · \(choice.rawValue)."
+            let growth = recovery.growth.map { " \($0.created.count) new chunks\($0.extent == nil ? "" : " and expanded structure bounds")." } ?? ""
+            self.reportFile("Edits kept \(item.date.formatted(date: .abbreviated,time: .shortened)) are ready. \(conflict)\(growth) Apply rechecks changed values; Undo reverses the whole recovery.")
         }
     }
 
@@ -531,10 +505,26 @@ struct FillPreview: Sendable {
     }
 
     func saveAccepted() async throws {
-        let change = try await document.save()
-        if case .structure(let source) = await document.persistence { structure = source }
-        await changed(change); await refreshStatus()
-        fileMessage = isDirty ? "Saved; newer edits remain in the draft" : change.label
+        try await saveAccepted(refreshView: true)
+    }
+
+    func saveAccepted(refreshView: Bool) async throws {
+        let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
+        saveProgress = progress
+        do {
+            let change = try await document.save { progress.update($0) }
+            if case .structure(let source) = await document.persistence { structure = source }
+            await refreshStatus()
+            fileMessage = isDirty ? "Saved; newer changes are still unsaved" : change.label
+            if progress.finish(.completed) { issues?.loading(progress) }
+            if refreshView {
+                let changed = changed
+                Task { await changed(change) }
+            }
+        } catch {
+            if progress.finish(.failed) { issues?.loading(progress) }
+            throw error
+        }
     }
 
     func saveCopy() {
@@ -547,7 +537,7 @@ struct FillPreview: Sendable {
             self.fileAction("Saving a Minecraft world copy…") {
                 if let structure = self.structure {
                     let extent = await self.document.bounds ?? structure.bounds
-                    let value = try await self.document.copy(extent,id: UUID())
+                    let value = try await self.document.readSelection(extent)
                     try await self.files.run { try structure.saveCopy(value,to: destination,extent: extent) }
                     self.fileMessage = "Structure saved as \(destination.lastPathComponent)"
                 } else {
@@ -566,58 +556,91 @@ struct FillPreview: Sendable {
 
     func fileAction(_ text: String,work: @escaping @MainActor () async throws -> Void) {
         guard !busy,!fileBusy else { return }
-        fileBusy = true; fileMessage = text
+        fileMessage = text
         let started = Date()
-        fileTask = Task {
-            defer { fileBusy = false }
-            do { try await work(); issues?.action(text,status: "Done",started: started) }
-            catch is CancellationError { fileMessage = "File operation cancelled"; issues?.action(text,status: "Cancelled",started: started) }
-            catch {
-                fileMessage = error.localizedDescription
-                issues?.report("\(text.replacingOccurrences(of: "…",with: "")) failed: \(fileMessage)")
-                issues?.action(text,status: "Failed",started: started,details: ["error": fileMessage])
-            }
+        operations.startFile(work: work) { [self] error in
+            if let error {
+                if error is CancellationError { fileMessage = "File operation cancelled"; issues?.action(text,status: "Cancelled",started: started) }
+                else {
+                    fileMessage = error.localizedDescription
+                    issues?.report("\(text.replacingOccurrences(of: "…",with: "")) failed: \(fileMessage)")
+                    issues?.action(text,status: "Failed",started: started,details: ["error": fileMessage])
+                }
+            } else { issues?.action(text,status: "Done",started: started) }
         }
     }
 
     func perform(retaining retained: FillPreview? = nil,_ work: @escaping @Sendable (WorldDocument,UUID) async throws -> DocumentChange) {
         guard !busy else { return }
         picking?.cancel(); pickRevision += 1
-        busy = true; let id = UUID(); operation = id
         message = "Reading the required blocks…"
         let label = preview?.label ?? "Edit",started = Date(),region = selection.map { "\($0.lower.x),\($0.lower.y),\($0.lower.z):\($0.upper.x),\($0.upper.y),\($0.upper.z)" } ?? ""
-        action = Task {
-            do {
-                let result = try await work(document,id)
-                await changed(result)
+        operations.start(kind: .change,work: work) { [self] result in
+            switch result {
+            case .success(let change):
                 preview = retained
-                message = "\(result.label) · \(result.changedBlocks.formatted()) blocks · Draft saved"
-                issues?.action(result.label,status: "Done",started: started,details: ["blocks": String(result.changedBlocks),"revision": String(result.revision),"selection": region])
-            } catch is CancellationError {
-                message = "Cancelled; no blocks changed"
-                issues?.action(label,status: "Cancelled",started: started)
-            } catch {
-                fail(error)
-                issues?.action(label,status: "Failed",started: started,details: ["error": error.localizedDescription,"selection": region])
+                if retained != nil { followsCursor = true }
+                await refreshStatus()
+                message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(isDirty ? "Unsaved changes" : "No unsaved changes")"
+                issues?.action(change.label,status: "Done",started: started,details: ["blocks": String(change.changedBlocks),"revision": String(change.revision),"selection": region])
+                await changed(change)
+            case .failure(let error):
+                if error is CancellationError {
+                    message = "Cancelled; no blocks changed"
+                    issues?.action(label,status: "Cancelled",started: started)
+                } else {
+                    fail(error)
+                    issues?.action(label,status: "Failed",started: started,details: ["error": error.localizedDescription,"selection": region])
+                }
+                await refreshStatus()
             }
-            operation = nil; busy = false
-            await refreshStatus()
         }
     }
 
-    func finish() async {
+    func finish(persistSelection: Bool = true) async {
         cancelStroke()
+        freezePlacement()
+        picking?.cancel(); pickRevision += 1
+        if persistSelection { await settleCurrentAction() }
+        else { await settleAcceptedChanges() }
+        search.cancel()
+        projections.cancel()
         previewTask?.cancel(); previewTicket += 1
-        await showPreview(nil,previewTicket)
-        picking?.cancel()
-        if let operation { _ = await document.cancel(operation) }
-        await action?.value
-        await fileTask?.value
+        if persistSelection { await showPreview(nil,previewTicket) }
+        else {
+            let showPreview = showPreview,ticket = previewTicket
+            Task { await showPreview(nil,ticket) }
+        }
+        guard persistSelection else { return }
         do { try await document.persistSelection(selection) }
         catch { fileMessage = "Selection recovery was not saved: \(error.localizedDescription)" }
     }
 
-    func waitForAction() async { await action?.value }
+    func waitForAction() async { await operations.waitForAction() }
+
+    var requiresExitSettlement: Bool {
+        operations.accepting || saveProgress?.snapshot.outcome == nil && saveProgress != nil
+    }
+
+    func cancelBackgroundWork() {
+        stopStamping(); freezePlacement()
+        selectionInfoTask?.cancel()
+        picking?.cancel(); pickRevision += 1
+        search.cancel()
+        projections.cancel()
+        previewTask?.cancel(); previewTicket += 1
+        operations.cancelPreparation()
+    }
+
+    func settleAcceptedChanges() async {
+        await operations.settleAcceptedChanges(waitForSave: saveProgress != nil && saveProgress?.snapshot.outcome == nil)
+    }
+
+    func settleCurrentAction() async {
+        await operations.settle()
+    }
+
+    func retire() { operations.retire(); cancelBackgroundWork() }
 
     func acceptProposal(_ proposal: FillPreview) {
         preview = proposal
@@ -628,14 +651,23 @@ struct FillPreview: Sendable {
 
     func prepareClipboard(_ label: String,region: BlockSelection? = nil,work: @escaping @Sendable (BlockClipboard) throws -> FillPreview,receive: (@MainActor (FillPreview) -> Void)? = nil) {
         guard !busy,let area = region ?? selection else { return }
-        busy = true; let id = UUID(); operation = id
-        action = Task {
-            defer { busy = false; operation = nil }
-            do {
-                let value = try await document.copy(area,id: id)
-                let proposal = try await files.run { try work(value) }
-                if let receive { receive(proposal) } else { acceptProposal(proposal) }
-            } catch { fail(error,label) }
+        let files = files
+        prepareAction(label) { document,id in
+            let value = try await document.copy(area,id: id)
+            return try await files.run { try work(value) }
+        } receive: { proposal in
+            if let receive { receive(proposal) } else { self.acceptProposal(proposal) }
+        }
+    }
+
+    private func prepareAction<Value: Sendable>(_ label: String,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
+        guard !busy else { return }
+        picking?.cancel(); pickRevision += 1
+        message = "\(label)…"
+        operations.start(kind: .preparation,work: work) { [self] result in
+            do { try receive(result.get()) }
+            catch is CancellationError { message = "\(label) cancelled" }
+            catch { fail(error,label) }
         }
     }
 }

@@ -1,0 +1,61 @@
+import Foundation
+import Combine
+import CoreGraphics
+
+@MainActor final class CursorPreview: ObservableObject {
+    private struct Key: Equatable {
+        let request: SelectionRequest
+        let revision: UInt64
+    }
+    private struct Entry { let key: Key; let image: CGImage }
+    @Published private(set) var image: CGImage?
+    @Published private(set) var running = false
+    private var key: Key?
+    private var entries: [Entry] = []
+    private let work = LatestTask()
+    private let compute = WorkPool(name: "Cursor preview",count: 1)
+
+    func update(_ request: SelectionRequest,revision: UInt64,document: WorldDocument,materials: MaterialLibrary) {
+        let key = Key(request: request,revision: revision)
+        guard key != self.key else { return }
+        work.cancel()
+        self.key = key
+        image = nil
+        running = false
+        if let index = entries.firstIndex(where: { $0.key == key }) {
+            let entry = entries.remove(at: index)
+            entries.append(entry)
+            image = entry.image
+            return
+        }
+        running = true
+        let compute = compute
+        work.start { [weak self] ticket in
+            guard let self else { return }
+            defer { if work.accepts(ticket) { running = false } }
+            do {
+                let content = try await document.readSelection(request)
+                guard work.accepts(ticket) else { return }
+                let raster = try await compute.runCancellable { check in
+                    let value = request.entity == nil ? content.value.withoutEntities : content.value
+                    let mesh = try SurfaceMesh.build(value,materials: materials,check: check)
+                    return try OrthographicRaster.thumbnail(mesh,materials: materials)
+                }
+                guard work.accepts(ticket),await document.matches(content.dependencies,in: request.selection),
+                      let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else { return }
+                self.image = image
+                entries.append(Entry(key: key,image: image))
+                if entries.count > 16 { entries.removeFirst(entries.count-16) }
+            } catch {}
+        }
+    }
+
+    func clear() {
+        guard key != nil || image != nil || running else { return }
+        work.cancel(); key = nil
+        if image != nil { image = nil }
+        if running { running = false }
+    }
+    func reset() { clear(); entries = [] }
+    func waitUntilIdle() async { await work.wait() }
+}

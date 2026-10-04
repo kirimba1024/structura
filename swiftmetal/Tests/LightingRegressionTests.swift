@@ -1,0 +1,99 @@
+import XCTest
+import Metal
+@testable import Structura
+
+final class LightingRegressionTests: XCTestCase {
+    func testGrassAndSolidGeometryIgnoreStoredWorldLight() throws {
+        let grass = BlockState(name: "minecraft:tall_grass",properties: ["half":"lower"])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [grass,BlockState(name: "minecraft:stone",properties: [:])],indices: [0,1],objects: [])
+        let column = try XCTUnwrap(value.columns().values.first)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "tall_grass_bottom",rgba: Array(repeating: 255,count: 1024))],layers: ["tall_grass_bottom":0])
+        let initial = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        let root = NBT.compound(["DataVersion":.int(3955),"xPos":.int(0),"zPos":.int(0),"sections":.list(type: 10,[.compound([
+            "Y":.byte(0),"block_states":AnvilWriter.blockStates(try XCTUnwrap(column.sections[0])),
+            "SkyLight":.bytes(Data(repeating: 0,count: 2048)),"BlockLight":.bytes(Data(repeating: 0,count: 2048))])])])
+        let darkColumn = try AnvilReader.column(root,address: column.address,sourceBytes: 0,fingerprint: 0)
+        let dark = TerrainMesher.build(darkColumn,neighbors: [:],materials: materials)
+        XCTAssertEqual(initial.opaque.map(\.surface),dark.opaque.map(\.surface))
+        XCTAssertEqual(initial.opaque.map(\.tint),dark.opaque.map(\.tint))
+    }
+
+    func testMetalGrassKeepsCutoutAndIgnoresLegacyLightBytes() throws {
+        var pixels = [UInt8](repeating: 0,count: 1024)
+        for y in 0..<16 { for x in 0..<16 where x%4 < 2 {
+            let i = (x+y*16)*4
+            pixels[i] = 100; pixels[i+1] = 190; pixels[i+2] = 70; pixels[i+3] = 255
+        } }
+        let dark = try render(texture: pixels,light: 0,ao: 0)
+        let bright = try render(texture: pixels,light: 255,ao: 0)
+        XCTAssertEqual(dark,bright)
+        let clear = Array(bright[0..<4])
+        let covered = stride(from: 0,to: bright.count,by: 4).filter { Array(bright[$0..<$0+4]) != clear }
+        XCTAssertGreaterThan(covered.count,100)
+        XCTAssertLessThan(covered.count,2048)
+        XCTAssertTrue(covered.allSatisfy { bright[$0+1] > 100 },"Opaque grass pixels stay green, without black strips")
+        XCTAssertTrue((40..<88).contains { x in Array(bright[(64*128+x)*4..<(64*128+x)*4+4]) == clear },"Transparent pixels reveal the background")
+        let occluded = try render(texture: pixels,light: 255,ao: 3)
+        XCTAssertNotEqual(bright,occluded,"AO remains available independently of world light")
+    }
+
+    func testAmbientOcclusionDiagonalKeepsRotatedCornersEquallyDark() throws {
+        let white = [UInt8](repeating: 255,count: 1024)
+        let first = try render(texture: white,light: 255,ao: 0,corners: [0,3,0,3])
+        let rotated = try render(texture: white,light: 255,ao: 0,corners: [3,0,3,0])
+        let center = [63,64].flatMap { y in [63,64].map { x in (y*128+x)*4 } }
+        let firstTone = center.reduce(0) { $0+Int(first[$1]) }/center.count
+        let rotatedTone = center.reduce(0) { $0+Int(rotated[$1]) }/center.count
+        XCTAssertLessThan(firstTone,190,"The shared diagonal must connect the occluded corners")
+        XCTAssertEqual(firstTone,rotatedTone,accuracy: 2,"Turning the same corner pattern must not change its central shading")
+        var patterned: [UInt8] = []
+        for y in 0..<16 { for x in 0..<16 { patterned += [UInt8(x*16),UInt8(y*16),120,255] } }
+        let plain = try render(texture: patterned,light: 255,ao: 0)
+        let disabled = try render(texture: patterned,light: 255,ao: 0,corners: [0,3,0,3],flags: 4)
+        XCTAssertEqual(plain,disabled,"Changing the diagonal must preserve texture orientation and the AO toggle")
+    }
+
+    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0) throws -> [UInt8] {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try XCTUnwrap(device.makeDefaultLibrary())
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "terrainFragment")
+        descriptor.colorAttachments[0].pixelFormat = .rgba8Unorm_srgb
+        let pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        let targetDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,width: 128,height: 128,mipmapped: false)
+        targetDescriptor.storageMode = .shared; targetDescriptor.usage = [.renderTarget]
+        let target = try XCTUnwrap(device.makeTexture(descriptor: targetDescriptor))
+        let textureDescriptor = MTLTextureDescriptor()
+        textureDescriptor.textureType = .type2DArray; textureDescriptor.pixelFormat = .rgba8Unorm_srgb
+        textureDescriptor.width = 16; textureDescriptor.height = 16; textureDescriptor.arrayLength = 1
+        textureDescriptor.mipmapLevelCount = 5; textureDescriptor.storageMode = .shared
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: textureDescriptor))
+        for (level,bytes) in TextureMipmaps.build(pixels).enumerated() {
+            let width = 16 >> level
+            bytes.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,width,width),mipmapLevel: level,slice: 0,withBytes: $0.baseAddress!,bytesPerRow: width*4,bytesPerImage: width*width*4) }
+        }
+        let levels = corners ?? Array(repeating: ao,count: 4)
+        let surface = levels.enumerated().reduce(UInt32(5<<16 | 3<<19)) { $0 | $1.element << (23+$1.offset*2) }
+        var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: 0)
+        var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero]
+        var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = target; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = MTLClearColorMake(0.2,0.4,0.7,1)
+        let queue = try XCTUnwrap(device.makeCommandQueue()),command = try XCTUnwrap(queue.makeCommandBuffer())
+        let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
+        encoder.setRenderPipelineState(pipeline); encoder.setCullMode(.none)
+        encoder.setVertexBytes(&quad,length: MemoryLayout<TerrainQuad>.stride,index: 0)
+        encoder.setVertexBytes(&camera,length: 112,index: 1)
+        encoder.setFragmentBytes(&camera,length: 112,index: 1)
+        encoder.setVertexBytes(&origin,length: 16,index: 2)
+        encoder.setVertexBytes(&model,length: 96,index: 3)
+        encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentBytes(&animation,length: 16,index: 0)
+        encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6); encoder.endEncoding()
+        command.commit(); command.waitUntilCompleted()
+        XCTAssertNil(command.error)
+        var result = [UInt8](repeating: 0,count: 128*128*4)
+        target.getBytes(&result,bytesPerRow: 128*4,from: MTLRegionMake2D(0,0,128,128),mipmapLevel: 0)
+        return result
+    }
+}

@@ -134,4 +134,6 @@ struct RegionEdit: Sendable {
     var preserveEntityIDs = false
     var changesBlocks = true
     var thickness = 1
+    var recoveryExpected: BlockClipboard? = nil
+    var entityPatch: EntityPatch? = nil
 }

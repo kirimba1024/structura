@@ -68,8 +68,12 @@ struct BatchRequest: Sendable {
             let corners = text.split(separator: ":",omittingEmptySubsequences: false)
             guard corners.count == 2 else { throw WorldError.invalid("Selection needs x,y,z:x,y,z") }
             let points = try corners.map { corner -> BlockPosition in
-                let values = corner.split(separator: ",",omittingEmptySubsequences: false).compactMap { Int($0) }
-                guard values.count == 3,values.allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else { throw WorldError.invalid("Invalid selection coordinates") }
+                let fields = corner.split(separator: ",",omittingEmptySubsequences: false)
+                guard fields.count == 3 else { throw WorldError.invalid("Selection needs exactly three coordinates per corner") }
+                let values = try fields.map { text in
+                    guard let value = Int(text),(-30_000_000...30_000_000).contains(value) else { throw WorldError.invalid("Invalid selection coordinates") }
+                    return value
+                }
                 return BlockPosition(x: values[0],y: values[1],z: values[2])
             }
             let selection = BlockSelection(points[0],points[1]); try selection.validateEdit(); self.selection = selection

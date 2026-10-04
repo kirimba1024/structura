@@ -94,8 +94,7 @@ enum LegacyProjectImport {
         for (address,body) in try reader.records("base/blocks") {
             guard let address = address as? [Int],address.count == 3,address.allSatisfy({ (-1_875_000...1_875_000).contains($0) }) else { throw WorldError.invalid("Invalid project section address") }
             for (i,state) in try LegacySection.decode(body).enumerated() where state >= 0 {
-                let point = LegacySection.point(i,address: address)
-                guard point.allSatisfy({ abs($0) <= 30_000_000 }) else { throw WorldError.invalid("Invalid project block coordinate") }
+                let point = try LegacySection.point(i,address: address)
                 var fields: [String: NBT] = [:]
                 if case .compound(let record)? = records[point] { fields = record }
                 fields["pos"] = .list(type: 3,point.map { .int(Int32($0)) }); fields["state"] = .int(Int32(state))
@@ -111,10 +110,10 @@ enum LegacyProjectImport {
             guard let palette = page["palette"] as? [Any],let encoded = page["indices"] as? String,let bytes = Data(base64Encoded: encoded) else { throw WorldError.invalid("Invalid project cell page") }
             for (i,index) in try LegacySection.decode(bytes).enumerated() where index >= 0 {
                 guard palette.indices.contains(index) else { throw WorldError.invalid("Invalid project cell palette index") }
-                let point = LegacySection.point(i,address: address)
+                let point = try LegacySection.point(i,address: address)
                 var value = palette[index]
                 if var cell = value as? [String: Any],let origin = cell["origin"] as? [Int],origin.count == 3 {
-                    cell["origin"] = zip(origin,point).map(+); value = cell
+                    cell["origin"] = try LegacySection.translated(origin,by: point); value = cell
                 }
                 cells.append([point,value])
                 guard cells.count <= 4_194_304 else { throw WorldError.invalid("Project cell overlay exceeds the recovery limit") }

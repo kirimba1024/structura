@@ -5,7 +5,7 @@ import AppKit
 
 enum EditorSessionImages {
     @MainActor static func png(_ icon: EntityIcon) -> Data? {
-        guard let image = EditorSession.image(Data(icon.pixels),width: icon.width,height: icon.height) else { return nil }
+        guard let image = PixelImage.rgba(Data(icon.pixels),width: icon.width,height: icon.height) else { return nil }
         let scaled = NSImage(size: NSSize(width: icon.width*8,height: icon.height*8))
         scaled.lockFocus(); NSGraphicsContext.current?.imageInterpolation = .none
         NSImage(cgImage: image,size: NSSize(width: icon.width,height: icon.height)).draw(in: NSRect(x: 0,y: 0,width: icon.width*8,height: icon.height*8))
@@ -103,7 +103,7 @@ final class WorkbenchParityTests: XCTestCase {
         XCTAssertEqual(hill.exposedCells(in: area,margin: .zero).count,2)
     }
 
-    @MainActor func testMobHeadIconsHaveOutlinesAndStayMarkerSized() throws {
+    @MainActor func testMobHeadIconsKeepTheirSilhouetteAndStayMarkerSized() throws {
         let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
         guard FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Minecraft 1.21.1 resources are not installed") }
         let models = try XCTUnwrap(MaterialLibrary.load(from: jar).objects)
@@ -113,7 +113,7 @@ final class WorkbenchParityTests: XCTestCase {
             XCTAssertLessThanOrEqual(max(icon.width,icon.height),30,id)
             XCTAssertGreaterThanOrEqual(min(icon.width,icon.height),6,id)
             XCTAssertEqual(icon.pixels.count,icon.width*icon.height*4)
-            XCTAssertTrue(stride(from: 0,to: icon.pixels.count,by: 4).contains { Array(icon.pixels[$0..<$0+4]) == [20,24,22,255] },"\(id) has a dark outline")
+            XCTAssertTrue(stride(from: 3,to: icon.pixels.count,by: 4).contains { icon.pixels[$0] == 0 },"\(id) keeps a transparent exterior")
             XCTAssertNotNil(EntityIcons.key(entity,models: models))
         }
         let boat = try WorldEntity.read(.list(type: 10,[creature("boat",at: .zero)]))[0]
@@ -178,16 +178,23 @@ final class WorkbenchParityTests: XCTestCase {
         XCTAssertEqual((try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: String])?["label"],"Fill 4")
     }
 
-    func testMergedPatchKeepsTheOtherBlocksFromTheCurrentWorld() {
+    func testOlderDraftWithABaselineRecoversOnlyItsChangedCells() throws {
         let dirt = BlockState(name: "minecraft:dirt",properties: [:])
         let draft = SectionPage(y: 0,palette: [stone,glass],indices: (0..<4096).map { $0 == 5 ? 1 : 0 })
-        var mask = Data(count: 512); mask[0] = 1 << 5
-        let current = SectionPage(y: 0,palette: [dirt],indices: [UInt16](repeating: 0,count: 4096))
-        let merged = WorldDocument.merged(PagePatch(page: draft,removedObjects: [],changedCells: mask),over: current,at: PageAddress(column: ColumnAddress(x: 1,z: 0),y: 0))
-        XCTAssertEqual(merged.page.state(5,0,0),glass)
-        XCTAssertEqual(merged.page.state(6,0,0),dirt)
-        XCTAssertEqual(merged.removedObjects,[BlockPosition(x: 21,y: 0,z: 0)])
-        let legacy = WorldDocument.merged(PagePatch(page: draft,removedObjects: []),over: current,at: PageAddress(column: ColumnAddress(x: 0,z: 0),y: 0))
-        XCTAssertEqual(legacy.page,draft,"Drafts saved before per-block marks replace the section as before")
+        let address = ColumnAddress(x: 1,z: 0),p = BlockPosition(x: 21,y: 0,z: 0)
+        let original = ChunkColumn(address: address,dataVersion: 3955,
+            sections: [0:SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
+        let current = ChunkColumn(address: address,dataVersion: 3955,
+            sections: [0:SectionPage(y: 0,palette: [dirt,stone],indices: (0..<4096).map { $0 == 5 ? 1 : 0 })],sourceBytes: 0,fingerprint: 0)
+        let change = PageChange(address: PageAddress(column: address,y: 0),before: nil,after: PagePatch(page: draft,removedObjects: []))
+        let command = DocumentCommand(label: "Fill",selection: BlockSelection(p,p),changedBlocks: 1,pages: [change])
+        let archive = DocumentArchive(world: "/test",sources: [address:Data([1])],commands: [command],cursor: 1,baselines: [address:original])
+        let recovery = try DraftRecovery(archive,world: "/test",bounds: nil),edit = try XCTUnwrap(recovery.edit(over: current))
+        try RecoveryValidation.check(edit,in: current)
+        let changes = try BlockFill.changes(in: current,view: DocumentView(),edit: edit)
+        var view = DocumentView(); try view.apply(changes.pages,forward: true)
+        XCTAssertEqual(view.column(current).sections[0]?.state(5,0,0),glass)
+        XCTAssertEqual(view.column(current).sections[0]?.state(6,0,0),dirt)
+        XCTAssertEqual(changes.count,1)
     }
 }

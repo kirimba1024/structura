@@ -39,13 +39,17 @@ struct DocumentDraft: Sendable {
     }
 
     func write(_ archive: DocumentArchive,replacing expected: Data?) throws -> Data {
-        let data = try encode(archive)
+        try write(encode(archive),replacing: expected)
+    }
+
+    func write(_ data: Data,replacing expected: Data?) throws -> Data {
+        guard data.count <= Self.byteLimit else { throw WorldError.invalid("Undo history is full. This action was not applied") }
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
         let descriptor = open(file.appendingPathExtension("lock").path,O_CREAT|O_RDWR,0o600)
         guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock the editing draft; no blocks were changed") }
         defer { close(descriptor) }
         guard flock(descriptor,LOCK_EX|LOCK_NB) == 0 else { throw WorldError.invalid("Another window is saving this draft; no blocks were changed") }
-        guard try read()?.digest == expected else { throw WorldError.invalid("Another window changed this draft. Reopen the world before editing") }
+        guard try DurableFile.digest(file) == expected else { throw WorldError.invalid("Another window changed this draft. Reopen the world before editing") }
         try DurableFile.write(data,to: file)
         return Data(SHA256.hash(data: data))
     }

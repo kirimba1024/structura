@@ -1,0 +1,1874 @@
+{
+  "cold_tiles_ms": 3.0437083332799375,
+  "configuration": "Release",
+  "direct_ms": [
+    0.6607500035897829,
+    0.6357500024023466,
+    0.6439166681957431,
+    0.6371249983203597,
+    0.6462916717282496,
+    0.6389166665030643,
+    0.6747916631866246,
+    0.6464166654041037,
+    0.5817916680825874,
+    0.5949999977019615,
+    0.5865416605956852,
+    0.6022500019753352,
+    0.6266249984037131,
+    0.6277499996940605,
+    0.6542916598846205,
+    0.6344166613416746,
+    0.6404583327821456,
+    0.6278333312366158,
+    0.6363333304761909,
+    0.6364583314280026
+  ],
+  "os": "Version 27.0.1 (Build 26A434)",
+  "reused_ms": [
+    0.3424166643526405,
+    0.17179166752612218,
+    0.17441666568629444,
+    0.173291664395947,
+    0.17395833128830418,
+    0.17341666534775868,
+    0.17312500131083652,
+    0.16937499458435923,
+    0.15858333063079044,
+    0.1534166731289588,
+    0.16808333748485893,
+    0.16991666780086234,
+    0.1626250013941899,
+    0.17095833754865453,
+    0.17204166942974553,
+    0.15675000031478703,
+    0.3659583380795084,
+    0.18558333249529824,
+    0.171125000633765,
+    0.1705416725599207
+  ],
+  "scenario": "20 one-block pans; 272x272 blocks, step 2, 384 height; 441 synthetic stone columns; CPU raster only; alternating order",
+  "tile_builds": 323,
+  "tile_cache_bytes": 826880,
+  "tile_hits": 6069,
+  "date": "2026-10-02",
+  "hardware": "<DEVICE>",
+  "notes": [
+    "In-memory synthetic columns and placeholder materials; no world I/O, Metal upload, GPU or presentation.",
+    "20 paired pans in alternating execution order; one cold tile construction. No concurrent ASan run during this measurement.",
+    "Direct and cached pixels, depths and known masks match for every pair. Cold tile preparation does more work than a single sampled raster.",
+    "Byte counter estimates cache payload and metadata; it is not process RSS."
+  ],
+  "reproduce": "xcodebuild -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release ENABLE_TESTABILITY=YES -derivedDataPath /tmp/structura-reuse CODE_SIGNING_ALLOWED=NO test -only-testing:StructuraTests/MapReuseMeasurementsTests",
+  "summary": {
+    "direct_ms": {
+      "count": 20,
+      "median_ms": 0.6363958309520967,
+      "max_ms": 0.6747916631866246
+    },
+    "reused_ms": {
+      "count": 20,
+      "median_ms": 0.1714583340799436,
+      "max_ms": 0.3659583380795084
+    }
+  },
+  "median_ratio": 3.7116646115048155,
+  "result_bundle": "/tmp/structura-implementation-release-pixels-20261002.xcresult",
+  "raw_report": "/tmp/structura-map-reuse-Release-local-id-38cfbb08c448.json",
+  "source_sha256": {
+    "swiftmetal/Sources/Streaming/MapSurfaceCache.swift": "642fd056a2831dc076a2b7a90c01ade84d05302837baa9b07f7932ac5029a466",
+    "swiftmetal/Tests/MapReuseMeasurementsTests.swift": "178f4be7e8e2c53d25a5bba7755b4c5076242bc3bc60359d3e2b692bbde1b0c6"
+  },
+  "fixture_delivery_samples": {
+    "preview_3_cubed_first_ready_ms": 1.303333330724854,
+    "minimap_warm_ms": 0.5789995193481445,
+    "moving_slice_median_ms": 0.9499788284301758,
+    "moving_slice_max_ms": 1.0190010070800781,
+    "new_reads": 0,
+    "one_block_durable_save_ms": 57.431416666076984,
+    "note": "Single fixture scenarios from the same Release bundle stdout. Not presentation, percentile estimates, or an SLA."
+  },
+  "real_A_followthrough": {
+    "scope": "Release M4 Pro, decoded columns of copy A; no GPU/presentation. 12 successive side slice planes, single initial minimap/cave preparations.",
+    "minimap_ms": 144.739031791687,
+    "side_slice_median_ms": 1.9170045852661133,
+    "side_slice_max_ms": 2.2249221801757812,
+    "caves_ms": 47.05393314361572,
+    "caves_reuse_ms": 0.032067298889160156,
+    "additional_reads": 0,
+    "bundle": "/tmp/structura-resume-map.xcresult"
+  },
+  "cartography_implementation_2026_10_02": {
+    "configuration": "Release",
+    "first_ms": 34.09562500019092,
+    "height_contours_ms": 0.8020416717045009,
+    "moving_ms": [
+      14.614541665650904,
+      15.50666666298639,
+      14.581750001525506,
+      16.197333330637775,
+      15.166958328336477,
+      14.654791666544043,
+      14.791249996051192,
+      15.044916668557562,
+      16.19945833226666,
+      14.493374997982755,
+      14.31675000640098,
+      14.78387501265388,
+      14.697125006932765,
+      15.23191666638013,
+      15.501125002629124,
+      14.045375006389804,
+      14.806541657890193,
+      14.801500001340173,
+      16.00870833499357,
+      15.541499989922158,
+      15.398333329358138,
+      14.947666670195758,
+      14.730041672009975
+    ],
+    "new_decodes": 0,
+    "new_reads": 0,
+    "os": "Version 27.0.1 (Build 26A434)",
+    "prepared_columns": 435,
+    "scenario": "24 sequential one-block XYZ moves; Surface + XY and ZY; 384-block world height; predecoded columns; headless publication, no GPU present",
+    "surface_builds": 219,
+    "surface_bytes": 560640,
+    "surface_hits": 288,
+    "world": "temporary copy A",
+    "moving_median_ms": 14.806541657890193,
+    "moving_max_ms": 16.19945833226666,
+    "measurement_date": "2026-10-02",
+    "result_bundle": "/tmp/structura-cartography-A.xcresult",
+    "world_changes": "none; reads on a temporary copy of A",
+    "limitations": "predecoded WorldStore; sequential input then await publication; one route, no drawable/present, cold IO or 3D frame latency",
+    "other_routes": {
+      "mini_ms": 32.01401233673096,
+      "slice_192_median_ms": 1.8630027770996094,
+      "slice_192_max_ms": 2.086043357849121,
+      "caves_ms": 46.78797721862793,
+      "caves_repeat_ms": 0.030040740966796875
+    },
+    "command": "TEST_RUNNER_STRUCTURA_MAP_LATENCY_WORLD=/tmp/structura-followthrough-world-A xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-cartography-release-A CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES -only-testing:StructuraTests/MapCartographyPerformanceTests -only-testing:StructuraTests/MapLatencyTests test",
+    "source_sha256": {
+      "swiftmetal/Sources/App/MapPlaneSession.swift": "c6c74ff998f917e9e928fce9c4153370db22c442649938eab409c47a1426202b",
+      "swiftmetal/Sources/App/MapSession.swift": "1f7ace47436ec0a2789d66774c40c71a7d1729fd31637959e9e82dd0c959cb41",
+      "swiftmetal/Sources/Streaming/WorldMap.swift": "0a26dad77808e11571baf30bf8566a624c0a41851d490543c054ebdcebd79aa6",
+      "swiftmetal/Sources/Streaming/WorldMapProjection.swift": "1304dc1e5e0df8f1f7ac92c8ef86c6057e12de6720a0e4268c7350b5e21f094a",
+      "swiftmetal/Sources/Geometry/MapColoring.swift": "e6c2a38587accddb60ec96482673f0b06368c371f7db7ba7696260847c2635f8"
+    }
+  },
+  "map_hierarchy_2026_10_03": {
+    "configuration": "Release",
+    "first_ms": 33.64870834047906,
+    "height_contours_ms": 0.7055416790535673,
+    "moving_ms": [
+      15.51100000506267,
+      15.749833328300156,
+      16.090833334601484,
+      15.784583345521241,
+      15.346208339906298,
+      15.821249995497055,
+      16.13566666492261,
+      15.381125005660579,
+      20.372499988297932,
+      19.282916662632488,
+      15.119999996386468,
+      15.990875006536953,
+      15.640208337572403,
+      16.635208332445472,
+      21.754541667178273,
+      15.410958338179626,
+      15.594874988892116,
+      16.56670832016971,
+      16.07608333870303,
+      17.87924999371171,
+      16.625041665975004,
+      16.383041656808928,
+      15.342500002589077
+    ],
+    "new_decodes": 0,
+    "new_reads": 0,
+    "os": "Version 27.0.1 (Build 26A434)",
+    "prepared_columns": 435,
+    "ready_image_bytes": 2214864,
+    "ready_image_entries": 3,
+    "ready_image_levels": 9,
+    "ready_image_lookup_mean_ms": 0.0010772083332994953,
+    "scenario": "24 sequential one-block XYZ moves; Surface + XY and ZY; 384-block world height; predecoded columns; headless publication, no GPU present",
+    "surface_builds": 219,
+    "surface_bytes": 560640,
+    "surface_hits": 288,
+    "world": "temporary copy A",
+    "measurement_date": "2026-10-03",
+    "moving_median_ms": 15.990875006536953,
+    "moving_max_ms": 21.754541667178273,
+    "moving_p95_sample_ms": 20.372499988297932,
+    "lookup_samples": 1000,
+    "result_bundle": "/tmp/structura-cartography-final-release.xcresult",
+    "limitations": "435 predecoded WorldStore columns; sequential one-block XYZ moves then await publication; image cache lookup is not input-to-present; no drawable/present, OS-cold IO or 3D frame latency",
+    "world_changes": "none; temporary copy A; no visible window or desktop automation",
+    "command": "TEST_RUNNER_STRUCTURA_MAP_LATENCY_WORLD=/tmp/structura-followthrough-world-A xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-cartography-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES test",
+    "source_sha256": {
+      "swiftmetal/Sources/App/MapReadyCache.swift": "15a012fb8662b1736c2b9f7d575f103c3d6d69cdb1fc4dc93da64469f7e2ee67",
+      "swiftmetal/Sources/Geometry/MapImagePyramid.swift": "3917eeb854f29fb143de7cd8fd26ab84be68aa61e507e4a2495a767872a19d3a",
+      "swiftmetal/Sources/App/MapImageRenderer.swift": "ae8471b1965bef9bdf92469e5eaf51b3a06bb754b96506616760b15d5b3a5fab",
+      "swiftmetal/Sources/App/MapSession.swift": "cd9539f70f5358f05a40a9bee498e8d7c858ae9a99847a82376187184551c2e8",
+      "swiftmetal/Sources/App/MapPlaneSession.swift": "c6c74ff998f917e9e928fce9c4153370db22c442649938eab409c47a1426202b",
+      "swiftmetal/Sources/Streaming/WorldMap.swift": "0a26dad77808e11571baf30bf8566a624c0a41851d490543c054ebdcebd79aa6",
+      "swiftmetal/Sources/Streaming/WorldMapProjection.swift": "a09261e16ec1bae24cc318f412864749e6fac39f11d0b855f5d7de9ce5e8d2ff",
+      "swiftmetal/Tests/MapCartographyPerformanceTests.swift": "bc58335c3fb8eba72162c7048049cbbc4c3a3b445b44e49aa66f05a6d3f003f0"
+    },
+    "validation": {
+      "Debug": {
+        "passed": 374,
+        "failures": 0,
+        "skipped": 0,
+        "runtime_warnings": 0,
+        "result_bundle": "/tmp/structura-cartography-final-debug2.xcresult"
+      },
+      "Release": {
+        "passed": 374,
+        "failures": 0,
+        "skipped": 0,
+        "runtime_warnings": 0,
+        "result_bundle": "/tmp/structura-cartography-final-release.xcresult",
+        "map_world": "temporary copy A"
+      },
+      "AddressSanitizer": {
+        "passed": 374,
+        "failures": 0,
+        "skipped": 0,
+        "runtime_warnings": 0,
+        "result_bundle": "/tmp/structura-cartography-final-asan.xcresult"
+      },
+      "architecture": {
+        "swift_files": 246,
+        "rule_tests": 5
+      },
+      "offscreen_images_directory": "/tmp/structura-cartography-cache-A-snapshots"
+    }
+  },
+  "presentation_regressions_2026_10_03": {
+    "scope": "Correctness, not a latency benchmark. Existing NSHostingView rendered before/after map delivery; no desktop automation or visible app window.",
+    "world": "Read-only temporary copy A for Release map scenarios; synthetic world for inspector layout and atomic slice replacement.",
+    "reproduced_radius": 1051118.283295001,
+    "reproduced_span_blocks": 33635801.06544003,
+    "fixes": [
+      "Restore excessive persisted scale when overview bounds arrive; constrain subsequent zoom to projected world extent.",
+      "Publish complete slice frame and CGImage atomically; hold prior coverage during movement.",
+      "Selection inspector directly left of three persistent maps; maps continue updating.",
+      "AO quad diagonal selected by opposing corner occlusion sums; unchanged quad count, passes and texture coordinates."
+    ],
+    "new_tests": {
+      "MapPresentationTests": 4,
+      "LightingRegressionTests": 1
+    },
+    "verification": {
+      "presentation-final-debug": {
+        "failedTests": 0,
+        "finishTime": 1790985784.231,
+        "passedTests": 379,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1790985699.525,
+        "testFailures": []
+      },
+      "presentation-final-release": {
+        "failedTests": 0,
+        "finishTime": 1790985769.458,
+        "passedTests": 379,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1790985700.018,
+        "testFailures": []
+      },
+      "presentation-final-asan": {
+        "failedTests": 0,
+        "finishTime": 1790985902.855,
+        "passedTests": 379,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1790985699.76,
+        "testFailures": []
+      },
+      "presentation-refactored2-release-asan": {
+        "failedTests": 0,
+        "finishTime": 1790985462.294,
+        "passedTests": 4,
+        "result": "Passed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1790985382.47,
+        "testFailures": []
+      }
+    },
+    "bundles": {
+      "presentation-final-debug": "/tmp/structura-presentation-final-debug.xcresult",
+      "presentation-final-release": "/tmp/structura-presentation-final-release.xcresult",
+      "presentation-final-asan": "/tmp/structura-presentation-final-asan.xcresult",
+      "presentation-refactored2-release-asan": "/tmp/structura-presentation-refactored2-release-asan.xcresult",
+      "ao-diagonal-before2": "/tmp/structura-ao-diagonal-before2.xcresult"
+    },
+    "snapshots": [
+      "/tmp/structura-map-presentation-A/map-restored-1051118.png",
+      "/tmp/structura-map-presentation-A/selection-beside-maps.png"
+    ],
+    "limitations": [
+      "Inspector snapshot checks layout and the native model view; textured preview is separately covered by the existing offscreen Metal render test.",
+      "No real input-to-present flight or performance comparison for the AO shader change.",
+      "Generated async test contexts overflowed in initial Release+ASan. Reference fixtures and separate synchronous phases preserve assertions without disabling optimization or sanitization. Compiler cause not established."
+    ],
+    "reproduce": "TEST_RUNNER_STRUCTURA_MAP_LATENCY_WORLD=/tmp/structura-followthrough-world-A xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-cartography-release ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO test",
+    "source_sha256": {
+      "swiftmetal/Sources/App/MapSession.swift": "37b6deb3f09240b005d61d5bafebcb8c21730e63afea82a9ff497af4d21b80b7",
+      "swiftmetal/Sources/App/MapPlaneSession.swift": "eb871bcf91ba677f2619414a24f51c323ef4633fca9fe6da98740470c70f9f04",
+      "swiftmetal/Sources/App/MapCanvas.swift": "51626cfa9ff9ec68ff5d54cbf05954a19999a71bfa2f5960a5bf80162a4c4a30",
+      "swiftmetal/Sources/App/WorkspaceOverlays.swift": "3333631ad65e1a7ad551478deb95a0bcf90c24abd24b7d5296f6961da6a47a33",
+      "swiftmetal/Sources/App/WorkspaceInspector.swift": "dbb68da73eb2893addf8af75a05c53690fc5ea26f7661cb8bd85963745be69e4",
+      "swiftmetal/Sources/App/EditorSession.swift": "274b6c37f13c97ef3b4026e979f88a57913f02d91faa63f613dbcabcdf611abb",
+      "swiftmetal/Sources/App/ApplicationMenu.swift": "bc1b4254a4a2fa5332abe3c44d68ff75d42502173cf171e196440fa49af25e1f",
+      "swiftmetal/Sources/App/ProjectionPanel.swift": "4e5d59aa8d0570c6af95626c8c3b1d2235fcbce8379a2a613e37df8f7497a958",
+      "swiftmetal/Sources/App/SelectionBoundsPanel.swift": "059f733307ff15e64f1fb23ecce42c0643dd2882ace3199ac0e4c3c380c1e3e4",
+      "swiftmetal/Sources/Geometry/MapViewRegion.swift": "61f9b12aca2dbaa10fd47a6173789c67f3c3dc9a5ef70982ee79bea0aa1a26c8",
+      "swiftmetal/Sources/Rendering/Terrain.metal": "d2cd4245ca7cf5b4d9fc9bd961bcb8d2260fc865d01e65251a2719a7744332a7",
+      "swiftmetal/Tests/MapPresentationTests.swift": "4ac1105aa7f3ebafcda0b1d9054a5c9fa0b1019cffd606671b0cb2587fbe0458",
+      "swiftmetal/Tests/LightingRegressionTests.swift": "505ef3c01a3492feccbb407425d7c5330c9d35ddaaf5c206b7f0dea7e281b859"
+    },
+    "package": {
+      "path": "swiftmetal/build/package/Structura-macOS-arm64.zip",
+      "sha256": "5dd1beede67360d9f7a47d0b776cc1c86fb0a3a8b984ca6651280ef435449b58",
+      "zip_integrity": "passed",
+      "test_bundles": false,
+      "asan_runtime": false,
+      "app_launched": false
+    },
+    "superseded_layout": "Later user instruction on 2026-10-03 replaces the adjacent inspector with a single Map/Preview/Tools sidebar; see surface_navigation_2026_10_03."
+  },
+  "surface_navigation_2026_10_03": {
+    "scope": "Far Surface refinement, coherent coarse-to-fine image layering, empty-area navigation and one right sidebar. Offscreen/native tests only; no desktop automation or visible app window.",
+    "fixes": [
+      "Surface no longer stops refining beyond radius 16. Bounded 24 then 192 sample passes update the requested viewport.",
+      "Completed far projections can reuse their RAM cache without requiring entity markers that are not prepared at that scale.",
+      "Cached and live map images draw coarse to fine; exact known absence clears extrapolated coverage, failed reads remain unknown and incomplete.",
+      "Camera navigation can reach empty coordinates at the current height; selection still requires an actual block.",
+      "Selection opens Preview in place of maps in the existing right sidebar. Map and close restore three maps. Hidden side slices stop preparing."
+    ],
+    "verification": {
+      "final-debug2": {
+        "passedTests": 383,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-refinement-final-debug2.xcresult"
+      },
+      "final-release": {
+        "passedTests": 383,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-refinement-final-release.xcresult"
+      },
+      "final-asan": {
+        "passedTests": 383,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-refinement-final-asan.xcresult"
+      },
+      "release-asan": {
+        "passedTests": 8,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-refinement-release-asan.xcresult"
+      },
+      "copy_A": {
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-map-refinement-A3.xcresult"
+      }
+    },
+    "limitations": [
+      "Not a persistent exact Surface tile pyramid of the entire world.",
+      "First-time data preparation and display/input-to-present latency are different measurements.",
+      "Missing/generated-incomplete terrain in source A is not reconstructed by cache handling.",
+      "Gestures were checked at the operation and native offscreen-layout levels; no physical mouse/trackpad acceptance run."
+    ],
+    "snapshots": [
+      "/tmp/structura-map-refinement-ui/selection-in-sidebar.png",
+      "/tmp/structura-map-refinement-ui/map-restored-after-preview.png"
+    ],
+    "architecture": {
+      "swift_files": 247,
+      "rule_tests": 5
+    },
+    "surface_preparation": {
+      "world": "/tmp/structura-followthrough-world-A (temporary copy, source read only)",
+      "configuration": "Release, arm64, no desktop automation; materials loaded before timer; fresh WorldStore and no persistent map cache; OS file cache not purged after preceding tests.",
+      "center": [
+        40,
+        80,
+        1142
+      ],
+      "span_blocks": 1040,
+      "final_image_width": 174,
+      "final_sample_step_blocks": 6,
+      "first_frame_seconds": 0.443850040435791,
+      "complete_frame_seconds": 3.027022957801819,
+      "first_reads": 4770,
+      "repeated_reads": 0,
+      "repeated_seconds": 2.002716064453125e-05,
+      "excluded": "Input delivery, AppKit/SwiftUI display, GPU presentation and initial resource loading. Not a whole-world cold-start or flight benchmark.",
+      "reproduce": "TEST_RUNNER_STRUCTURA_MAP_NAVIGATION_WORLD=/tmp/structura-followthrough-world-A xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-cartography-release ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO -only-testing:StructuraTests/MapNavigationTests test"
+    },
+    "source_sha256": {
+      "swiftmetal/Sources/App/WorkspaceOverlays.swift": "3214b834bc67b2f3bc8b7a433310646d1983094938d08cc6d0a01805ebeab9bf",
+      "swiftmetal/Sources/App/WorkspaceInspector.swift": "50922a032c15fda7b269966c625c0b8e524dfad510ded4ac279e6ca6caadadbb",
+      "swiftmetal/Sources/App/EditorSession.swift": "48179dc30a803d44118cdcfb083734cdbf23a047e5a64977ca499c50a9678880",
+      "swiftmetal/Sources/App/MapSession.swift": "6e93158a3ee8c99d05a865b15a0df89f93fc7397f10c31e97628c40927fa2e3b",
+      "swiftmetal/Sources/App/MapCanvas.swift": "7d13a2470841411060ea10d196db5f1ebc8078d19171fc79a628424063267454",
+      "swiftmetal/Sources/Geometry/MapGeometry.swift": "a76ee872e9d79f7b381fbcd6c73997c4f3e6422e0149b8f85a8c580865416689",
+      "swiftmetal/Sources/Streaming/WorldMap.swift": "7d13076b332760333c4ed5ad360913d877a331b107f92661582dba8d4facfa97",
+      "swiftmetal/Sources/Streaming/WorldMapProjection.swift": "27aa29951edad5d9ac2ca4eb650338f0644bee123d8040495bc93e324a1ea933",
+      "swiftmetal/Sources/Streaming/MapOverviewExactProjection.swift": "7af04966acd38b45076bf2f5359b703f71489edd68c58d45f24a2e988c4a4961",
+      "swiftmetal/Tests/MapNavigationTests.swift": "1b41728500b0e2a85c3fc1872d4891ec3fb110c84cdb77275d8b893943d5c3fe",
+      "swiftmetal/Tests/MapPresentationTests.swift": "9f346dc904c720a5f16e479d7f2879c53d89a1a4247d3642c1f29108085c9153"
+    },
+    "package": {
+      "path": "swiftmetal/build/package/Structura-macOS-arm64.zip",
+      "sha256": "ff3abf720c3e461f72cd9253fc1df2ec29e3c18c92e8a4cb34737d3764e06dc6",
+      "zip_integrity": "passed",
+      "test_bundles": false,
+      "asan_runtime": false,
+      "app_launched": false
+    }
+  },
+  "surface_detail_navigation_2026_10_03": {
+    "date": "2026-10-03",
+    "configuration": "Release",
+    "hardware": "<DEVICE>",
+    "os": "macOS 27.0.1 (26A434)",
+    "world": "A temporary copy; read-only",
+    "scope": "WorldMap Surface viewport after material preparation; empty WorldStore and no derived disk map cache, OS cache not cleared. No window, input or presentation timing. Second request repeats the completed viewport.",
+    "viewport_blocks": 1040,
+    "final_width": 520,
+    "first_seconds": 0.4871540069580078,
+    "complete_seconds": 5.337918996810913,
+    "first_reads": 4290,
+    "repeat_seconds": 4.7087669372558594e-05,
+    "repeat_reads": 0,
+    "first_before_bounded_preview_seconds": 4.780786037445068,
+    "result_bundle": "/tmp/structura-cursor-map-release/Logs/Test/Test-Structura-2026.10.03_14-32-39-+0300.xcresult"
+  },
+  "followthrough_2026_10_04": {
+    "configuration": "Release",
+    "first_ms": 194.72299999324605,
+    "height_contours_ms": 7.2644999891053885,
+    "moving_ms": [
+      41.69733333401382,
+      43.66183333331719,
+      103.25179167557508,
+      40.395958349108696,
+      41.579625016311184,
+      42.27012497722171,
+      41.81550000794232,
+      40.84354167571291,
+      43.59858331736177,
+      44.27641668007709,
+      43.239041668130085,
+      42.39945832523517,
+      42.69820832996629,
+      42.63791666016914,
+      39.22637499636039,
+      36.79620835464448,
+      39.70904168090783,
+      37.0753750030417,
+      99.70229165628552,
+      36.69254164560698,
+      36.16095834877342,
+      37.28333333856426,
+      36.36866668239236
+    ],
+    "new_decodes": 0,
+    "new_reads": 0,
+    "os": "Version 27.0.1 (Build 26A434)",
+    "prepared_columns": 519,
+    "ready_image_bytes": 23016544,
+    "ready_image_entries": 4,
+    "ready_image_levels": 4,
+    "ready_image_lookup_mean_ms": 0.0009409166814293712,
+    "retained_volume_decodes": 0,
+    "scenario": "24 sequential one-block XYZ moves; Surface + XY and ZY; 384-block world height; predecoded columns; headless publication, no GPU present",
+    "surface_builds": 0,
+    "surface_bytes": 0,
+    "surface_hits": 0,
+    "world": "temporary copy A",
+    "moving_median_ms": 41.69733333401382,
+    "moving_max_ms": 103.25179167557508,
+    "measurement_date": "2026-10-04",
+    "limitations": "519 predecoded columns from a temporary copy of A; sequential requests awaiting CPU publication; no drawable/present, OS-cold I/O, live flight or FPS. No concurrent tests or packaging during measurement.",
+    "source_world_changed": false,
+    "command": "TEST_RUNNER_STRUCTURA_MAP_LATENCY_WORLD=/tmp/structura-followthrough-world-A xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-rework-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES -only-testing:StructuraTests/MapCartographyPerformanceTests -only-testing:StructuraTests/MapLatencyTests test",
+    "other_routes": {
+      "minimap_ms": 132.56502151489258,
+      "slice_192_median_ms": 2.642035484313965,
+      "slice_192_max_ms": 3.756999969482422,
+      "caves_ms": 216.58897399902344,
+      "caves_reuse_ms": 0.033020973205566406
+    },
+    "before_optimization": {
+      "configuration": "Release",
+      "first_ms": 192.50149998697452,
+      "height_contours_ms": 7.5656249828170985,
+      "moving_ms": [
+        48.283958312822506,
+        49.78758332435973,
+        105.16458333586343,
+        46.7542500118725,
+        46.908958320273086,
+        49.30220835376531,
+        48.81729165208526,
+        46.745083323912695,
+        50.242958328453824,
+        51.301416679052636,
+        49.89300001761876,
+        49.63870832580142,
+        49.14837499381974,
+        48.27958330861293,
+        45.947333332151175,
+        43.20829166681506,
+        45.102416683221236,
+        43.23729168390855,
+        100.38291665841825,
+        43.30175000359304,
+        43.55116665828973,
+        44.659749983111396,
+        43.55404165107757
+      ],
+      "new_decodes": 0,
+      "new_reads": 0,
+      "os": "Version 27.0.1 (Build 26A434)",
+      "prepared_columns": 519,
+      "ready_image_bytes": 23016544,
+      "ready_image_entries": 4,
+      "ready_image_levels": 4,
+      "ready_image_lookup_mean_ms": 0.0009764999849721789,
+      "scenario": "24 sequential one-block XYZ moves; Surface + XY and ZY; 384-block world height; predecoded columns; headless publication, no GPU present",
+      "surface_builds": 0,
+      "surface_bytes": 0,
+      "surface_hits": 0,
+      "world": "temporary copy A",
+      "moving_median_ms": 48.27958330861293,
+      "slice_192_median_ms": 5.962014198303223,
+      "slice_192_max_ms": 6.734967231750488
+    },
+    "comparison_notes": "Before/after are separate isolated routes on the same copy of A and host; small sample, not a percentile/SLA or quality tradeoff. New transparent-slice test compares every texel with the model raster and empty space.",
+    "validation": {
+      "debug": {
+        "passedTests": 428,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-rework-build/Logs/Test/Test-Structura-2026.10.04_01-10-43-+0300.xcresult"
+      },
+      "release": {
+        "passedTests": 428,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-rework-release/Logs/Test/Test-Structura-2026.10.04_01-10-42-+0300.xcresult"
+      },
+      "asan": {
+        "passedTests": 428,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "runtimeWarnings": [],
+        "result_bundle": "/tmp/structura-rework-asan/Logs/Test/Test-Structura-2026.10.04_01-10-42-+0300.xcresult"
+      },
+      "architecture": {
+        "swift_files": 276,
+        "rule_tests": 5
+      }
+    },
+    "offscreen_images_directory": "/tmp/structura-followthrough-snapshots",
+    "package": {
+      "path": "swiftmetal/build/package/Structura-macOS-arm64.zip",
+      "bytes": 5119911,
+      "sha256": "6209960d1bde098d109caf707d617486c0ea8ce9e56908021f6abcdefcc9690a",
+      "zip_integrity": "passed",
+      "test_bundles": false,
+      "asan_runtime": false,
+      "app_launched": false,
+      "signature": "ad-hoc"
+    },
+    "source_sha256": {
+      "swiftmetal/Sources/Geometry/MapTextureRaster.swift": "b3b72e4b16ceba5eb0c77c0c4bb1ac7d14fbe75de8aef88e3c06a6b47330ef16",
+      "swiftmetal/Sources/Geometry/MapHistoryRaster.swift": "4ba5ff5d2edb8ba2361f1d6318edc3246821a143dbfdc713f6a650fc08fa399e",
+      "swiftmetal/Sources/Streaming/MapSurfaceHistory.swift": "95a6b7ea342da8e55959bcca6870095af53553dc305f86a4ccaffb467ccf012c",
+      "swiftmetal/Sources/Streaming/WorldStore.swift": "407e66a575a70b0a1a75e6f9febf031e2a291b0715f5f96b1b0f4b91ae3365e4",
+      "swiftmetal/Sources/App/EditorSession.swift": "839bb0a64cb86ac93fea40aaca50f119ef2559ebd19a1abd0e65cdda64ac58a8",
+      "swiftmetal/Sources/App/WorkspaceInspector.swift": "c7dcc09cc36c1f2fa0c0a3ff17a89aac3feaa6bac1f2c4ca5b9444eb186802c7",
+      "swiftmetal/Sources/Geometry/GroundSeparation.swift": "3a24bf33129945574b037088d21231f7cee67317b14a5ee8fdc04237aa4dfbd3",
+      "swiftmetal/Tests/FollowthroughTests.swift": "5d7b6896ce306b720d2e7510d9b88602bd142cc49125531d5e7b3d384fa0b5e1",
+      "swiftmetal/Tests/MapCartographyPerformanceTests.swift": "218ae86f8170725310c8db105a380283740d2c380a0011a4eb82cb1c4e961920"
+    }
+  },
+  "local_gpu_2026_10_04": {
+    "configuration": "Release",
+    "hardware": "<DEVICE>",
+    "world": "A",
+    "camera": [
+      843.4,
+      122,
+      674.3
+    ],
+    "radius_chunks": 32,
+    "samples": 48,
+    "pixels": [
+      640,
+      640
+    ],
+    "p50_ms": 1.3856666628271341,
+    "p95_ms": 1.6097916522994637,
+    "rebuilds": 0,
+    "uploads": 1,
+    "new_source_reads": 0,
+    "new_volume_decodes": 0,
+    "scope": "Warm R32 data; zoom/pan plus GPU readback. No cold preparation, window present or simultaneous 3D flight.",
+    "test": "MapLocalTests/testZoomPanAndOpeningMUseAllPreparedLocalMapsWithoutRebuildingOrReading",
+    "command": "TEST_RUNNER_STRUCTURA_LOCAL_MAP_WORLD=\"/path/to/world-A\" xcodebuild -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-local-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES -only-testing:StructuraTests/MapLocalTests/testZoomPanAndOpeningMUseAllPreparedLocalMapsWithoutRebuildingOrReading test"
+  },
+  "surface_source_stages_2026_10_04": {
+    "date": "2026-10-04",
+    "configuration": "Release",
+    "hardware": "<DEVICE>",
+    "world": "A",
+    "radius_chunks": 8,
+    "center_column": [
+      52,
+      42
+    ],
+    "sample_count": 197,
+    "ungenerated": 0,
+    "scope": "Sequential source read, decode and 16² Surface preparation; local R8 around 843/674; real client materials; no scene, GPU present or OS cache reset",
+    "excluded": [
+      "material loading",
+      "meshing",
+      "scene delivery",
+      "GPU rendering and present",
+      "simultaneous flight",
+      "OS cache reset"
+    ],
+    "stages": {
+      "read": {
+        "median_ms": 0.20120834233239293,
+        "p95_ms": 0.3650000144261867,
+        "total_ms": 40.29041682952084
+      },
+      "decode": {
+        "median_ms": 0.7130833109840751,
+        "p95_ms": 1.0617916705086827,
+        "total_ms": 133.09687466244213
+      },
+      "surface": {
+        "median_ms": 0.8569583296775818,
+        "p95_ms": 1.2449166679289192,
+        "total_ms": 169.7586253285408
+      }
+    },
+    "surface_share_of_decode_and_surface_percent": 56.05268034874556,
+    "interpretation": "Separate stage cost, not a paired full TerrainProducts speedup. Cold-path scheduling requires paired first-mesh/first-map and peak-memory measurements.",
+    "test": "MapSourceAuditTests/testMeasureSourceDecodeAndSurfaceSeparately",
+    "command": "TEST_RUNNER_STRUCTURA_MAP_STAGE_WORLD=\"/path/to/world-A\" xcodebuild -quiet -destination \"platform=macOS,arch=arm64\" -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-map-profile CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES -only-testing:StructuraTests/MapSourceAuditTests/testMeasureSourceDecodeAndSurfaceSeparately test",
+    "samples": [
+      {
+        "decode_ms": 0.397791649447754,
+        "read_ms": 0.5302500212565064,
+        "source_bytes": 6319,
+        "surface_ms": 0.8765833335928619
+      },
+      {
+        "decode_ms": 0.9780833497643471,
+        "read_ms": 0.20362500799819827,
+        "source_bytes": 7556,
+        "surface_ms": 1.0294583335053176
+      },
+      {
+        "decode_ms": 0.9535416902508587,
+        "read_ms": 0.2824583207257092,
+        "source_bytes": 12487,
+        "surface_ms": 1.21254165424034
+      },
+      {
+        "decode_ms": 0.40079167229123414,
+        "read_ms": 0.25470834225416183,
+        "source_bytes": 10897,
+        "surface_ms": 1.1783333320636302
+      },
+      {
+        "decode_ms": 0.3233749885112047,
+        "read_ms": 0.33404165878891945,
+        "source_bytes": 8432,
+        "surface_ms": 0.8115833334159106
+      },
+      {
+        "decode_ms": 0.31812500674277544,
+        "read_ms": 0.2131666406057775,
+        "source_bytes": 7215,
+        "surface_ms": 0.6364583387039602
+      },
+      {
+        "decode_ms": 0.29525000718422234,
+        "read_ms": 0.2017499937210232,
+        "source_bytes": 6101,
+        "surface_ms": 0.5986250180285424
+      },
+      {
+        "decode_ms": 0.2390416630078107,
+        "read_ms": 0.19424999481998384,
+        "source_bytes": 5417,
+        "surface_ms": 0.6447083433158696
+      },
+      {
+        "decode_ms": 0.6867500196676701,
+        "read_ms": 0.20483331172727048,
+        "source_bytes": 7226,
+        "surface_ms": 0.7985833217389882
+      },
+      {
+        "decode_ms": 0.6991249974817038,
+        "read_ms": 0.3297916555311531,
+        "source_bytes": 7339,
+        "surface_ms": 0.878875027410686
+      },
+      {
+        "decode_ms": 0.8066250011324883,
+        "read_ms": 0.1024999946821481,
+        "source_bytes": 9157,
+        "surface_ms": 0.9416250104550272
+      },
+      {
+        "decode_ms": 0.9909583313856274,
+        "read_ms": 0.07816666038706899,
+        "source_bytes": 13732,
+        "surface_ms": 1.0010416735894978
+      },
+      {
+        "decode_ms": 0.8010416640900075,
+        "read_ms": 0.2847916621249169,
+        "source_bytes": 11228,
+        "surface_ms": 0.9927916689775884
+      },
+      {
+        "decode_ms": 0.37145832902751863,
+        "read_ms": 0.06870835204608738,
+        "source_bytes": 8036,
+        "surface_ms": 1.0279999987687916
+      },
+      {
+        "decode_ms": 0.25333333178423345,
+        "read_ms": 0.19929168047383428,
+        "source_bytes": 4809,
+        "surface_ms": 0.6010833312757313
+      },
+      {
+        "decode_ms": 0.28737500542774796,
+        "read_ms": 0.0994583242572844,
+        "source_bytes": 5327,
+        "surface_ms": 0.6393333314917982
+      },
+      {
+        "decode_ms": 0.2406249986961484,
+        "read_ms": 0.09120831964537501,
+        "source_bytes": 4876,
+        "surface_ms": 0.6430000066757202
+      },
+      {
+        "decode_ms": 0.25087498943321407,
+        "read_ms": 0.18654167070053518,
+        "source_bytes": 5913,
+        "surface_ms": 0.5668333324138075
+      },
+      {
+        "decode_ms": 0.2525416493881494,
+        "read_ms": 0.17195832333527505,
+        "source_bytes": 5846,
+        "surface_ms": 0.567541690543294
+      },
+      {
+        "decode_ms": 0.9564999782014638,
+        "read_ms": 0.061458355048671365,
+        "source_bytes": 7640,
+        "surface_ms": 0.9882083395496011
+      },
+      {
+        "decode_ms": 0.7513750169891864,
+        "read_ms": 0.19254165817983449,
+        "source_bytes": 7471,
+        "surface_ms": 0.8578333363402635
+      },
+      {
+        "decode_ms": 0.42816667701117694,
+        "read_ms": 0.20874998881481588,
+        "source_bytes": 6959,
+        "surface_ms": 0.69029166479595
+      },
+      {
+        "decode_ms": 0.8890833414625376,
+        "read_ms": 0.1990000018849969,
+        "source_bytes": 10287,
+        "surface_ms": 0.9274166659452021
+      },
+      {
+        "decode_ms": 0.8119583362713456,
+        "read_ms": 0.3231249866075814,
+        "source_bytes": 13307,
+        "surface_ms": 0.9596250019967556
+      },
+      {
+        "decode_ms": 0.8857916691340506,
+        "read_ms": 0.2076250093523413,
+        "source_bytes": 13892,
+        "surface_ms": 0.9173333237413317
+      },
+      {
+        "decode_ms": 0.6314999773167074,
+        "read_ms": 0.1950416772160679,
+        "source_bytes": 12151,
+        "surface_ms": 1.4224583574105054
+      },
+      {
+        "decode_ms": 0.2917916572187096,
+        "read_ms": 0.19129167776554823,
+        "source_bytes": 7699,
+        "surface_ms": 1.1458333465270698
+      },
+      {
+        "decode_ms": 0.305833324091509,
+        "read_ms": 0.2017499937210232,
+        "source_bytes": 7819,
+        "surface_ms": 0.7206666632555425
+      },
+      {
+        "decode_ms": 0.2565000031609088,
+        "read_ms": 0.1822916674427688,
+        "source_bytes": 5397,
+        "surface_ms": 0.6580833287443966
+      },
+      {
+        "decode_ms": 0.25637500220909715,
+        "read_ms": 0.2611666568554938,
+        "source_bytes": 5840,
+        "surface_ms": 0.6405000167433172
+      },
+      {
+        "decode_ms": 0.2880000101868063,
+        "read_ms": 0.2395416668150574,
+        "source_bytes": 6650,
+        "surface_ms": 0.6484999903477728
+      },
+      {
+        "decode_ms": 0.24220833438448608,
+        "read_ms": 0.20462498650886118,
+        "source_bytes": 4778,
+        "surface_ms": 0.6119583267718554
+      },
+      {
+        "decode_ms": 1.1182500165887177,
+        "read_ms": 0.16379167209379375,
+        "source_bytes": 8717,
+        "surface_ms": 0.9097500005736947
+      },
+      {
+        "decode_ms": 0.7206249865703285,
+        "read_ms": 0.2746666723396629,
+        "source_bytes": 7044,
+        "surface_ms": 0.8135000243782997
+      },
+      {
+        "decode_ms": 0.7963333337102085,
+        "read_ms": 0.032958341762423515,
+        "source_bytes": 7900,
+        "surface_ms": 0.8282499911729246
+      },
+      {
+        "decode_ms": 0.5395416810642928,
+        "read_ms": 0.2996249822899699,
+        "source_bytes": 9029,
+        "surface_ms": 0.6675833137705922
+      },
+      {
+        "decode_ms": 0.9961666655726731,
+        "read_ms": 0.08762499783188105,
+        "source_bytes": 12794,
+        "surface_ms": 1.0976249759551138
+      },
+      {
+        "decode_ms": 1.0343749891035259,
+        "read_ms": 0.1914166787173599,
+        "source_bytes": 13240,
+        "surface_ms": 1.0375833371654153
+      },
+      {
+        "decode_ms": 0.9465416660532355,
+        "read_ms": 0.25633335462771356,
+        "source_bytes": 13016,
+        "surface_ms": 1.022458338411525
+      },
+      {
+        "decode_ms": 0.7133750186767429,
+        "read_ms": 0.30829166644252837,
+        "source_bytes": 10874,
+        "surface_ms": 1.2449166679289192
+      },
+      {
+        "decode_ms": 0.28812498203478754,
+        "read_ms": 0.32195833045989275,
+        "source_bytes": 8516,
+        "surface_ms": 1.3224583526607603
+      },
+      {
+        "decode_ms": 0.30862499261274934,
+        "read_ms": 0.057583325542509556,
+        "source_bytes": 8844,
+        "surface_ms": 1.373708335449919
+      },
+      {
+        "decode_ms": 0.29958333470858634,
+        "read_ms": 0.1937083143275231,
+        "source_bytes": 8244,
+        "surface_ms": 0.6673750176560134
+      },
+      {
+        "decode_ms": 0.2820833178702742,
+        "read_ms": 0.19133335445076227,
+        "source_bytes": 6208,
+        "surface_ms": 0.6544583302456886
+      },
+      {
+        "decode_ms": 0.23762500495649874,
+        "read_ms": 0.05529166082851589,
+        "source_bytes": 5414,
+        "surface_ms": 0.5660000024363399
+      },
+      {
+        "decode_ms": 0.7961249793879688,
+        "read_ms": 0.26754167629405856,
+        "source_bytes": 8400,
+        "surface_ms": 0.8478333475068212
+      },
+      {
+        "decode_ms": 0.5850833258591592,
+        "read_ms": 0.33041666029021144,
+        "source_bytes": 6976,
+        "surface_ms": 0.7308750064112246
+      },
+      {
+        "decode_ms": 0.7843333296477795,
+        "read_ms": 0.06854167440906167,
+        "source_bytes": 7662,
+        "surface_ms": 0.9659166680648923
+      },
+      {
+        "decode_ms": 0.7537916535511613,
+        "read_ms": 0.1441249914932996,
+        "source_bytes": 7205,
+        "surface_ms": 0.8582083391956985
+      },
+      {
+        "decode_ms": 0.7130833109840751,
+        "read_ms": 0.2674999996088445,
+        "source_bytes": 9347,
+        "surface_ms": 0.8428750152233988
+      },
+      {
+        "decode_ms": 0.8441666723228991,
+        "read_ms": 0.28829165967181325,
+        "source_bytes": 9725,
+        "surface_ms": 1.0038750187959522
+      },
+      {
+        "decode_ms": 1.136916660470888,
+        "read_ms": 0.41704167961142957,
+        "source_bytes": 11186,
+        "surface_ms": 1.1715416621882468
+      },
+      {
+        "decode_ms": 0.9508333459962159,
+        "read_ms": 0.38970832247287035,
+        "source_bytes": 11510,
+        "surface_ms": 1.0780833254102618
+      },
+      {
+        "decode_ms": 0.8287499949801713,
+        "read_ms": 0.13854168355464935,
+        "source_bytes": 8491,
+        "surface_ms": 0.8912500052247196
+      },
+      {
+        "decode_ms": 0.6414583185687661,
+        "read_ms": 0.22620832896791399,
+        "source_bytes": 9198,
+        "surface_ms": 0.9305000130552799
+      },
+      {
+        "decode_ms": 0.4706666513811797,
+        "read_ms": 0.34870835952460766,
+        "source_bytes": 10146,
+        "surface_ms": 1.4347083342727274
+      },
+      {
+        "decode_ms": 0.41687500197440386,
+        "read_ms": 0.21112500689923763,
+        "source_bytes": 11422,
+        "surface_ms": 1.3275416567921638
+      },
+      {
+        "decode_ms": 0.381499994546175,
+        "read_ms": 0.2094999945256859,
+        "source_bytes": 8326,
+        "surface_ms": 0.8047916926443577
+      },
+      {
+        "decode_ms": 0.3383750154171139,
+        "read_ms": 0.2732916618697345,
+        "source_bytes": 7371,
+        "surface_ms": 0.74637500802055
+      },
+      {
+        "decode_ms": 0.37612501182593405,
+        "read_ms": 0.21224998636171222,
+        "source_bytes": 7612,
+        "surface_ms": 0.6419166747946292
+      },
+      {
+        "decode_ms": 0.8417083299718797,
+        "read_ms": 0.20270832465030253,
+        "source_bytes": 7866,
+        "surface_ms": 0.8964166627265513
+      },
+      {
+        "decode_ms": 0.80825001350604,
+        "read_ms": 0.08349999552592635,
+        "source_bytes": 8854,
+        "surface_ms": 0.8411250018980354
+      },
+      {
+        "decode_ms": 0.40679165977053344,
+        "read_ms": 0.19508335390128195,
+        "source_bytes": 6642,
+        "surface_ms": 0.8322499925270677
+      },
+      {
+        "decode_ms": 0.7147083233576268,
+        "read_ms": 0.22104167146608233,
+        "source_bytes": 8717,
+        "surface_ms": 0.8986666798591614
+      },
+      {
+        "decode_ms": 0.5742500070482492,
+        "read_ms": 0.20354165462777019,
+        "source_bytes": 8649,
+        "surface_ms": 0.7869583205319941
+      },
+      {
+        "decode_ms": 1.0135833290405571,
+        "read_ms": 0.19662498380057514,
+        "source_bytes": 11572,
+        "surface_ms": 1.0882916685659438
+      },
+      {
+        "decode_ms": 0.9916249837260693,
+        "read_ms": 0.20000000949949026,
+        "source_bytes": 11731,
+        "surface_ms": 0.9906250052154064
+      },
+      {
+        "decode_ms": 1.0244583245366812,
+        "read_ms": 0.1719583524391055,
+        "source_bytes": 11870,
+        "surface_ms": 0.9641666547395289
+      },
+      {
+        "decode_ms": 0.8329999982379377,
+        "read_ms": 0.34716667141765356,
+        "source_bytes": 12366,
+        "surface_ms": 1.1302500206511468
+      },
+      {
+        "decode_ms": 0.8265000069513917,
+        "read_ms": 0.402124976972118,
+        "source_bytes": 14915,
+        "surface_ms": 1.2932500103488564
+      },
+      {
+        "decode_ms": 1.3069166743662208,
+        "read_ms": 0.07579167140647769,
+        "source_bytes": 13944,
+        "surface_ms": 1.2912916427012533
+      },
+      {
+        "decode_ms": 0.901999999769032,
+        "read_ms": 0.3214166790712625,
+        "source_bytes": 9302,
+        "surface_ms": 1.0160833189729601
+      },
+      {
+        "decode_ms": 0.4534583131317049,
+        "read_ms": 0.1725833280943334,
+        "source_bytes": 7398,
+        "surface_ms": 0.6609999982174486
+      },
+      {
+        "decode_ms": 0.37812499795109034,
+        "read_ms": 0.08429164881817997,
+        "source_bytes": 8056,
+        "surface_ms": 0.59216667432338
+      },
+      {
+        "decode_ms": 0.455708330264315,
+        "read_ms": 0.3337916568852961,
+        "source_bytes": 11974,
+        "surface_ms": 0.7664166623726487
+      },
+      {
+        "decode_ms": 0.7645000005140901,
+        "read_ms": 0.08433332550339401,
+        "source_bytes": 7742,
+        "surface_ms": 0.812208338174969
+      },
+      {
+        "decode_ms": 0.752124993596226,
+        "read_ms": 0.20354168373160064,
+        "source_bytes": 8500,
+        "surface_ms": 0.809333345387131
+      },
+      {
+        "decode_ms": 0.5595833354163915,
+        "read_ms": 0.1724166504573077,
+        "source_bytes": 6991,
+        "surface_ms": 0.7043750083539635
+      },
+      {
+        "decode_ms": 0.9155416628345847,
+        "read_ms": 0.17350001144222915,
+        "source_bytes": 8876,
+        "surface_ms": 0.9554583230055869
+      },
+      {
+        "decode_ms": 0.5403333343565464,
+        "read_ms": 0.17404169193468988,
+        "source_bytes": 7546,
+        "surface_ms": 0.7017499883659184
+      },
+      {
+        "decode_ms": 0.884666689671576,
+        "read_ms": 0.17541664419695735,
+        "source_bytes": 8692,
+        "surface_ms": 0.9621666686143726
+      },
+      {
+        "decode_ms": 0.5290416593197733,
+        "read_ms": 0.20062501425854862,
+        "source_bytes": 6755,
+        "surface_ms": 0.6224999960977584
+      },
+      {
+        "decode_ms": 0.7264166488312185,
+        "read_ms": 0.1898749906104058,
+        "source_bytes": 7589,
+        "surface_ms": 0.9341250115539879
+      },
+      {
+        "decode_ms": 3.347708348883316,
+        "read_ms": 0.34100000630132854,
+        "source_bytes": 19703,
+        "surface_ms": 1.1784999805968255
+      },
+      {
+        "decode_ms": 0.8105000015348196,
+        "read_ms": 0.3787916502915323,
+        "source_bytes": 14178,
+        "surface_ms": 1.2691250012721866
+      },
+      {
+        "decode_ms": 1.1397083289921284,
+        "read_ms": 0.0759583490435034,
+        "source_bytes": 11438,
+        "surface_ms": 1.1408333375584334
+      },
+      {
+        "decode_ms": 0.8042916597332805,
+        "read_ms": 0.13891668641008437,
+        "source_bytes": 7372,
+        "surface_ms": 0.9338750096503645
+      },
+      {
+        "decode_ms": 0.846624985570088,
+        "read_ms": 0.24112500250339508,
+        "source_bytes": 8555,
+        "surface_ms": 0.9410000056959689
+      },
+      {
+        "decode_ms": 0.4853749996982515,
+        "read_ms": 0.12329165474511683,
+        "source_bytes": 10655,
+        "surface_ms": 0.6639583443757147
+      },
+      {
+        "decode_ms": 0.34350002533756196,
+        "read_ms": 0.10754165123216808,
+        "source_bytes": 9413,
+        "surface_ms": 0.6137916643638164
+      },
+      {
+        "decode_ms": 0.3614583401940763,
+        "read_ms": 0.19483332289382815,
+        "source_bytes": 5652,
+        "surface_ms": 0.5746250099036843
+      },
+      {
+        "decode_ms": 0.4121249949093908,
+        "read_ms": 0.2776249893940985,
+        "source_bytes": 6181,
+        "surface_ms": 0.5837916687596589
+      },
+      {
+        "decode_ms": 0.8023333211895078,
+        "read_ms": 0.3146250091958791,
+        "source_bytes": 6794,
+        "surface_ms": 0.8545000164303929
+      },
+      {
+        "decode_ms": 0.8218333532568067,
+        "read_ms": 0.26620831340551376,
+        "source_bytes": 7146,
+        "surface_ms": 0.8928749884944409
+      },
+      {
+        "decode_ms": 0.8822916715871543,
+        "read_ms": 0.14595832908526063,
+        "source_bytes": 9280,
+        "surface_ms": 0.7284166640602052
+      },
+      {
+        "decode_ms": 0.33062498550862074,
+        "read_ms": 0.3686250129248947,
+        "source_bytes": 6187,
+        "surface_ms": 0.6288333388511091
+      },
+      {
+        "decode_ms": 0.4384583153296262,
+        "read_ms": 0.21433335496112704,
+        "source_bytes": 7102,
+        "surface_ms": 0.7736250117886811
+      },
+      {
+        "decode_ms": 0.5036250222474337,
+        "read_ms": 0.3289583255536854,
+        "source_bytes": 7147,
+        "surface_ms": 0.6877916457597166
+      },
+      {
+        "decode_ms": 0.7860833429731429,
+        "read_ms": 0.057375000324100256,
+        "source_bytes": 7967,
+        "surface_ms": 0.857124978210777
+      },
+      {
+        "decode_ms": 0.7335416739806533,
+        "read_ms": 0.033166666980832815,
+        "source_bytes": 8077,
+        "surface_ms": 0.8813333115540445
+      },
+      {
+        "decode_ms": 0.8046666625887156,
+        "read_ms": 0.059666665038093925,
+        "source_bytes": 8250,
+        "surface_ms": 0.8473333436995745
+      },
+      {
+        "decode_ms": 0.5736666498705745,
+        "read_ms": 0.18775000353343785,
+        "source_bytes": 6173,
+        "surface_ms": 0.7374999986495823
+      },
+      {
+        "decode_ms": 0.7252083451021463,
+        "read_ms": 0.07895834278315306,
+        "source_bytes": 6851,
+        "surface_ms": 0.9362499986309558
+      },
+      {
+        "decode_ms": 0.8628333162050694,
+        "read_ms": 0.31545833917334676,
+        "source_bytes": 8603,
+        "surface_ms": 0.884250010130927
+      },
+      {
+        "decode_ms": 1.0737083503045142,
+        "read_ms": 0.06699998630210757,
+        "source_bytes": 10433,
+        "surface_ms": 0.9107499790843576
+      },
+      {
+        "decode_ms": 0.624749984126538,
+        "read_ms": 0.05887501174584031,
+        "source_bytes": 9347,
+        "surface_ms": 0.7682916766498238
+      },
+      {
+        "decode_ms": 0.35779166501015425,
+        "read_ms": 0.18999999156221747,
+        "source_bytes": 8503,
+        "surface_ms": 0.7794166740495712
+      },
+      {
+        "decode_ms": 0.669958331855014,
+        "read_ms": 0.19570832955650985,
+        "source_bytes": 6985,
+        "surface_ms": 0.7878750038798898
+      },
+      {
+        "decode_ms": 0.766291661420837,
+        "read_ms": 0.18850000924430788,
+        "source_bytes": 7584,
+        "surface_ms": 0.8883750124368817
+      },
+      {
+        "decode_ms": 0.846249982714653,
+        "read_ms": 0.19025002256967127,
+        "source_bytes": 7425,
+        "surface_ms": 0.8950000046752393
+      },
+      {
+        "decode_ms": 0.6586666568182409,
+        "read_ms": 0.1696250110398978,
+        "source_bytes": 6770,
+        "surface_ms": 0.7815000135451555
+      },
+      {
+        "decode_ms": 0.2737916656769812,
+        "read_ms": 0.2483749995008111,
+        "source_bytes": 5273,
+        "surface_ms": 0.5786666588392109
+      },
+      {
+        "decode_ms": 0.2761666546575725,
+        "read_ms": 0.1642083516344428,
+        "source_bytes": 6644,
+        "surface_ms": 0.6379583501257002
+      },
+      {
+        "decode_ms": 0.27975000557489693,
+        "read_ms": 0.07837501470930874,
+        "source_bytes": 6329,
+        "surface_ms": 0.5648749938700348
+      },
+      {
+        "decode_ms": 0.3872083325404674,
+        "read_ms": 0.053000025218352675,
+        "source_bytes": 6292,
+        "surface_ms": 0.546541647054255
+      },
+      {
+        "decode_ms": 1.0617916705086827,
+        "read_ms": 0.03616666072048247,
+        "source_bytes": 7784,
+        "surface_ms": 1.042041665641591
+      },
+      {
+        "decode_ms": 0.6566666706930846,
+        "read_ms": 0.3508333466015756,
+        "source_bytes": 8227,
+        "surface_ms": 0.8285833173431456
+      },
+      {
+        "decode_ms": 0.7968749850988388,
+        "read_ms": 0.3423750167712569,
+        "source_bytes": 8952,
+        "surface_ms": 0.8933749923016876
+      },
+      {
+        "decode_ms": 0.6182083452586085,
+        "read_ms": 0.3179583291057497,
+        "source_bytes": 7686,
+        "surface_ms": 0.8905833237804472
+      },
+      {
+        "decode_ms": 0.6212083389982581,
+        "read_ms": 0.29541668482124805,
+        "source_bytes": 9875,
+        "surface_ms": 0.8733333088457584
+      },
+      {
+        "decode_ms": 1.2787083396688104,
+        "read_ms": 0.40412499220110476,
+        "source_bytes": 10363,
+        "surface_ms": 1.1888750013895333
+      },
+      {
+        "decode_ms": 0.7844166539143771,
+        "read_ms": 0.20858334028162062,
+        "source_bytes": 8503,
+        "surface_ms": 0.9132083505392075
+      },
+      {
+        "decode_ms": 0.93458330957219,
+        "read_ms": 0.33541666925884783,
+        "source_bytes": 7474,
+        "surface_ms": 0.9446250041946769
+      },
+      {
+        "decode_ms": 0.9196249884553254,
+        "read_ms": 0.24733334430493414,
+        "source_bytes": 6867,
+        "surface_ms": 0.9786250011529773
+      },
+      {
+        "decode_ms": 0.6612083234358579,
+        "read_ms": 0.3492916584946215,
+        "source_bytes": 6553,
+        "surface_ms": 0.7659166876692325
+      },
+      {
+        "decode_ms": 0.5832916649524122,
+        "read_ms": 0.19558332860469818,
+        "source_bytes": 6261,
+        "surface_ms": 0.7274166564457119
+      },
+      {
+        "decode_ms": 0.6254166655708104,
+        "read_ms": 0.19583333050832152,
+        "source_bytes": 7194,
+        "surface_ms": 0.777833309257403
+      },
+      {
+        "decode_ms": 0.31450000824406743,
+        "read_ms": 0.24891665088944137,
+        "source_bytes": 6146,
+        "surface_ms": 0.6707499851472676
+      },
+      {
+        "decode_ms": 0.29349999385885894,
+        "read_ms": 0.3650000144261867,
+        "source_bytes": 6674,
+        "surface_ms": 0.5624583282042295
+      },
+      {
+        "decode_ms": 0.32920832745730877,
+        "read_ms": 0.05954166408628225,
+        "source_bytes": 7426,
+        "surface_ms": 0.5764166708104312
+      },
+      {
+        "decode_ms": 0.6462083256337792,
+        "read_ms": 0.32175000524148345,
+        "source_bytes": 7277,
+        "surface_ms": 0.7834166754037142
+      },
+      {
+        "decode_ms": 0.9027916821651161,
+        "read_ms": 0.22916667512618005,
+        "source_bytes": 7594,
+        "surface_ms": 0.9616666648071259
+      },
+      {
+        "decode_ms": 0.7619999814778566,
+        "read_ms": 0.06854167440906167,
+        "source_bytes": 8076,
+        "surface_ms": 0.9460000146646053
+      },
+      {
+        "decode_ms": 0.8879999804776162,
+        "read_ms": 0.21120833116583526,
+        "source_bytes": 8491,
+        "surface_ms": 0.9507083450444043
+      },
+      {
+        "decode_ms": 0.7644583529327065,
+        "read_ms": 0.22770834038965404,
+        "source_bytes": 10162,
+        "surface_ms": 0.9650833089835942
+      },
+      {
+        "decode_ms": 0.6542500050272793,
+        "read_ms": 0.08095832890830934,
+        "source_bytes": 7693,
+        "surface_ms": 0.8505000150762498
+      },
+      {
+        "decode_ms": 0.7236250094138086,
+        "read_ms": 0.3363333235029131,
+        "source_bytes": 7470,
+        "surface_ms": 0.8584999886807054
+      },
+      {
+        "decode_ms": 0.8214999979827553,
+        "read_ms": 0.17316665616817772,
+        "source_bytes": 8284,
+        "surface_ms": 0.8442916732747108
+      },
+      {
+        "decode_ms": 1.0379166633356363,
+        "read_ms": 0.08720834739506245,
+        "source_bytes": 9189,
+        "surface_ms": 1.0032500140368938
+      },
+      {
+        "decode_ms": 0.812208338174969,
+        "read_ms": 0.20904166740365326,
+        "source_bytes": 7744,
+        "surface_ms": 0.8569583296775818
+      },
+      {
+        "decode_ms": 0.7093749882187694,
+        "read_ms": 0.11716666631400585,
+        "source_bytes": 7162,
+        "surface_ms": 0.8377083286177367
+      },
+      {
+        "decode_ms": 0.8045833092182875,
+        "read_ms": 0.2452083572279662,
+        "source_bytes": 7367,
+        "surface_ms": 0.8743750222492963
+      },
+      {
+        "decode_ms": 0.41758333100005984,
+        "read_ms": 0.22533335140906274,
+        "source_bytes": 5898,
+        "surface_ms": 0.6821249844506383
+      },
+      {
+        "decode_ms": 0.3012083179783076,
+        "read_ms": 0.2028333256021142,
+        "source_bytes": 6299,
+        "surface_ms": 0.5837500211782753
+      },
+      {
+        "decode_ms": 0.4692499933298677,
+        "read_ms": 0.2013749908655882,
+        "source_bytes": 6408,
+        "surface_ms": 0.6288750155363232
+      },
+      {
+        "decode_ms": 0.8955416560638696,
+        "read_ms": 0.19991665612906218,
+        "source_bytes": 7539,
+        "surface_ms": 1.0230000189039856
+      },
+      {
+        "decode_ms": 0.8173749956768006,
+        "read_ms": 0.08054167847149074,
+        "source_bytes": 7035,
+        "surface_ms": 0.8841666567604989
+      },
+      {
+        "decode_ms": 0.7527083216700703,
+        "read_ms": 0.07912499131634831,
+        "source_bytes": 7271,
+        "surface_ms": 0.8872916805557907
+      },
+      {
+        "decode_ms": 0.9527499787509441,
+        "read_ms": 0.2248750242870301,
+        "source_bytes": 7854,
+        "surface_ms": 0.7015833398327231
+      },
+      {
+        "decode_ms": 0.7179999956861138,
+        "read_ms": 0.18174998695030808,
+        "source_bytes": 8287,
+        "surface_ms": 0.808958342531696
+      },
+      {
+        "decode_ms": 0.8724583312869072,
+        "read_ms": 0.310208328301087,
+        "source_bytes": 7597,
+        "surface_ms": 0.9207499970216304
+      },
+      {
+        "decode_ms": 0.5492916679941118,
+        "read_ms": 0.305499997921288,
+        "source_bytes": 8379,
+        "surface_ms": 0.9368333267048001
+      },
+      {
+        "decode_ms": 0.7085000106599182,
+        "read_ms": 0.20079166279174387,
+        "source_bytes": 7509,
+        "surface_ms": 0.7256249955389649
+      },
+      {
+        "decode_ms": 0.6689583242405206,
+        "read_ms": 0.20120834233239293,
+        "source_bytes": 6084,
+        "surface_ms": 0.744166667573154
+      },
+      {
+        "decode_ms": 0.8181250013876706,
+        "read_ms": 0.035458331694826484,
+        "source_bytes": 7326,
+        "surface_ms": 0.8783749944996089
+      },
+      {
+        "decode_ms": 0.7776250131428242,
+        "read_ms": 0.2138333220500499,
+        "source_bytes": 8412,
+        "surface_ms": 0.8699583413545042
+      },
+      {
+        "decode_ms": 0.6267916760407388,
+        "read_ms": 0.25662497500889003,
+        "source_bytes": 6471,
+        "surface_ms": 0.7872916758060455
+      },
+      {
+        "decode_ms": 0.4605833091773093,
+        "read_ms": 0.20000000949949026,
+        "source_bytes": 6798,
+        "surface_ms": 0.6365000153891742
+      },
+      {
+        "decode_ms": 0.6304166454356164,
+        "read_ms": 0.20375000895000994,
+        "source_bytes": 6103,
+        "surface_ms": 0.7780833402648568
+      },
+      {
+        "decode_ms": 0.693499983754009,
+        "read_ms": 0.05820833030156791,
+        "source_bytes": 7341,
+        "surface_ms": 0.8502916898578405
+      },
+      {
+        "decode_ms": 0.8824583201203495,
+        "read_ms": 0.29925000853836536,
+        "source_bytes": 9341,
+        "surface_ms": 0.9837083343882114
+      },
+      {
+        "decode_ms": 0.884958339156583,
+        "read_ms": 0.21516665583476424,
+        "source_bytes": 7272,
+        "surface_ms": 0.9668749989941716
+      },
+      {
+        "decode_ms": 1.1526249872986227,
+        "read_ms": 0.2793750027194619,
+        "source_bytes": 8731,
+        "surface_ms": 1.1721666669473052
+      },
+      {
+        "decode_ms": 0.6252499879337847,
+        "read_ms": 0.05708332173526287,
+        "source_bytes": 7182,
+        "surface_ms": 0.7530833536293358
+      },
+      {
+        "decode_ms": 1.12095833173953,
+        "read_ms": 0.17108331667259336,
+        "source_bytes": 9556,
+        "surface_ms": 0.7944999961182475
+      },
+      {
+        "decode_ms": 0.6428333290386945,
+        "read_ms": 0.27325001428835094,
+        "source_bytes": 6084,
+        "surface_ms": 0.7602499972563237
+      },
+      {
+        "decode_ms": 0.9147500095423311,
+        "read_ms": 0.26954166241921484,
+        "source_bytes": 6021,
+        "surface_ms": 0.9290833259001374
+      },
+      {
+        "decode_ms": 0.7606666767969728,
+        "read_ms": 0.17787498654797673,
+        "source_bytes": 6815,
+        "surface_ms": 0.8569583296775818
+      },
+      {
+        "decode_ms": 0.7424999785143882,
+        "read_ms": 0.30995835550129414,
+        "source_bytes": 7511,
+        "surface_ms": 0.8637083519715816
+      },
+      {
+        "decode_ms": 0.5604583420790732,
+        "read_ms": 0.032166659366339445,
+        "source_bytes": 7315,
+        "surface_ms": 0.6648749986197799
+      },
+      {
+        "decode_ms": 0.43799998820759356,
+        "read_ms": 0.19558335770852864,
+        "source_bytes": 6142,
+        "surface_ms": 0.6309166783466935
+      },
+      {
+        "decode_ms": 0.6434583337977529,
+        "read_ms": 0.19012499251402915,
+        "source_bytes": 7091,
+        "surface_ms": 0.7565416744910181
+      },
+      {
+        "decode_ms": 0.7686666504014283,
+        "read_ms": 0.20058333757333457,
+        "source_bytes": 7839,
+        "surface_ms": 0.9170416742563248
+      },
+      {
+        "decode_ms": 0.8515833469573408,
+        "read_ms": 0.08024999988265336,
+        "source_bytes": 8536,
+        "surface_ms": 1.0111666633747518
+      },
+      {
+        "decode_ms": 0.8664166671223938,
+        "read_ms": 0.03454164834693074,
+        "source_bytes": 8086,
+        "surface_ms": 0.953041686443612
+      },
+      {
+        "decode_ms": 0.742750009521842,
+        "read_ms": 0.13100000796839595,
+        "source_bytes": 7294,
+        "surface_ms": 0.7990833255462348
+      },
+      {
+        "decode_ms": 0.8122916624415666,
+        "read_ms": 0.22258335957303643,
+        "source_bytes": 7558,
+        "surface_ms": 0.8523750002495944
+      },
+      {
+        "decode_ms": 0.506000011228025,
+        "read_ms": 0.20354165462777019,
+        "source_bytes": 6442,
+        "surface_ms": 0.7024999940767884
+      },
+      {
+        "decode_ms": 0.684458325849846,
+        "read_ms": 0.07545834523625672,
+        "source_bytes": 6881,
+        "surface_ms": 0.7987916760612279
+      },
+      {
+        "decode_ms": 0.7884583319537342,
+        "read_ms": 0.3277500218246132,
+        "source_bytes": 7001,
+        "surface_ms": 0.916499993763864
+      },
+      {
+        "decode_ms": 0.4697499971371144,
+        "read_ms": 0.24995833518914878,
+        "source_bytes": 6743,
+        "surface_ms": 0.5824999825563282
+      },
+      {
+        "decode_ms": 0.607041671173647,
+        "read_ms": 0.08066667942330241,
+        "source_bytes": 7979,
+        "surface_ms": 0.832833320600912
+      },
+      {
+        "decode_ms": 0.8516666712239385,
+        "read_ms": 0.06312498589977622,
+        "source_bytes": 7827,
+        "surface_ms": 0.9661249932833016
+      },
+      {
+        "decode_ms": 0.7687916804570705,
+        "read_ms": 0.07604167331010103,
+        "source_bytes": 7246,
+        "surface_ms": 0.8745416707824916
+      },
+      {
+        "decode_ms": 0.7242916617542505,
+        "read_ms": 0.21133333211764693,
+        "source_bytes": 8922,
+        "surface_ms": 0.9217916813213378
+      },
+      {
+        "decode_ms": 0.7197916856966913,
+        "read_ms": 0.22945832461118698,
+        "source_bytes": 8176,
+        "surface_ms": 0.9071249805856496
+      },
+      {
+        "decode_ms": 0.8499583345837891,
+        "read_ms": 0.4259583365637809,
+        "source_bytes": 8199,
+        "surface_ms": 0.983833335340023
+      },
+      {
+        "decode_ms": 0.6550416583195329,
+        "read_ms": 0.23562501883134246,
+        "source_bytes": 7602,
+        "surface_ms": 0.7999583322089165
+      },
+      {
+        "decode_ms": 0.6747500156052411,
+        "read_ms": 0.06783331627957523,
+        "source_bytes": 7065,
+        "surface_ms": 0.8493750065099448
+      },
+      {
+        "decode_ms": 0.6064166664145887,
+        "read_ms": 0.19495835294947028,
+        "source_bytes": 7693,
+        "surface_ms": 0.6774583307560533
+      },
+      {
+        "decode_ms": 0.7321666926145554,
+        "read_ms": 0.18904166063293815,
+        "source_bytes": 7587,
+        "surface_ms": 0.8304999792017043
+      },
+      {
+        "decode_ms": 0.8730416593607515,
+        "read_ms": 0.1995833299588412,
+        "source_bytes": 8087,
+        "surface_ms": 1.0031250130850822
+      },
+      {
+        "decode_ms": 0.3137500025331974,
+        "read_ms": 0.21404167637228966,
+        "source_bytes": 7479,
+        "surface_ms": 0.677583331707865
+      },
+      {
+        "decode_ms": 0.4529583384282887,
+        "read_ms": 0.3798333345912397,
+        "source_bytes": 9077,
+        "surface_ms": 1.3695416564587504
+      },
+      {
+        "decode_ms": 0.45370831503532827,
+        "read_ms": 0.3455833357293159,
+        "source_bytes": 9084,
+        "surface_ms": 1.0708750050980598
+      },
+      {
+        "decode_ms": 0.4165833233855665,
+        "read_ms": 0.3105000068899244,
+        "source_bytes": 8416,
+        "surface_ms": 0.9090416715480387
+      },
+      {
+        "decode_ms": 0.3256250056438148,
+        "read_ms": 0.06299998494796455,
+        "source_bytes": 8681,
+        "surface_ms": 1.1079999967478216
+      }
+    ],
+    "percentile_method": "nearest rank: sorted values[ceil(N*0.95)-1]"
+  }
+}

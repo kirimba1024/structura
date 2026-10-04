@@ -8,7 +8,7 @@ enum VOXExport {
         for (i,index) in value.indices.enumerated() where index != BlockClipboard.omitted {
             let state = value.palette[Int(index)]
             if state.isAir { continue }
-            let color = MapRaster.color(state,materials: materials)
+            let color = materials.averageColor(for: state)
             let quantized = SIMD4<UInt8>(color.x & 0xe0,color.y & 0xe0,color.z & 0xc0,255)
             let id: UInt8
             if let existing = lookup[quantized] { id = existing }

@@ -1,97 +1,87 @@
 import SwiftUI
-import CoreGraphics
 
 struct MapPanel: View {
     @ObservedObject var session: EditorSession
-    var available: CGSize = CGSize(width: 680,height: 600)
-    private var side: CGFloat { session.largeMap ? max(128,min(480,available.width-32,available.height-156)) : min(208,max(112,available.height-96)) }
-    private var mapSize: CGSize {
-        let ratio = session.mapFrame.map { Double($0.height)/Double($0.width) } ?? 1
-        return CGSize(width: ratio > 1 ? side/ratio : side,height: ratio > 1 ? side : side*ratio)
-    }
+    var height = Appearance.mapWidth
+
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 0) {
+            MapCanvas(session: session,frame: session.maps.frame,image: session.maps.image,projection: .top)
+                .frame(height: height)
+                .overlay(alignment: .topTrailing) {
+                    Button { session.toggleMap() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                        .help("Open map · M").padding(4)
+                }
+        }.frame(width: Appearance.mapWidth).background(Appearance.paper)
+            .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
+    }
+}
+
+struct MapWorkspace: View {
+    @ObservedObject var session: EditorSession
+    var usesMetal = true
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { modes; Spacer(minLength: 4); navigation }
+                VStack(spacing: 4) {
+                    HStack { modes; Spacer(minLength: 0) }
+                    HStack { Spacer(minLength: 0); navigation }
+                }
+            }.buttonStyle(PixelButtonStyle(expands: true)).padding(8)
+            HStack(spacing: 8) {
+                PixelPicker(title: "Color",selection: Binding(get: { session.maps.colorStyle.coloring },set: { session.maps.colorStyle.coloring = $0 }),values: MapColoring.allCases)
+                    .frame(width: 168).disabled(session.maps.projection.depthAxis != 1)
+                Toggle("Contours",isOn: Binding(get: { session.maps.colorStyle.contours },set: { session.maps.colorStyle.contours = $0 })).toggleStyle(.checkbox).font(Appearance.note)
+                    .disabled(session.maps.projection.depthAxis != 1).help("Height contours every 8 blocks")
+                Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(.checkbox).font(Appearance.note)
+                Spacer(minLength: 0)
+                PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases).frame(width: 156)
+            }.padding(.horizontal,8).padding(.bottom,8).frame(height: 36)
+            MapCanvas(session: session,frame: session.maps.frames[session.maps.projection],image: session.maps.images[session.maps.projection],projection: session.maps.projection,usesMetal: usesMetal)
+                .overlay(alignment: .topLeading) {
+                    Text(session.maps.status(session.maps.projection))
+                        .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if session.maps.colorStyle.coloring == .height {
+                        HStack(spacing: 4) {
+                            let height = session.maps.mapHeightRange
+                            Text("Y \(height.minimum)")
+                            LinearGradient(colors: (0...3).map { index in
+                                let color = MapColorStyle.heightColor(height.minimum+(height.height-1)*index/3,in: height)
+                                return Color(red: Double(color.x)/255,green: Double(color.y)/255,blue: Double(color.z)/255)
+                            },startPoint: .leading,endPoint: .trailing).frame(width: 64,height: 8)
+                            Text("\(height.maximum-1)")
+                        }.font(Appearance.note).padding(8).background(Appearance.paper)
+                    }
+                }
+                .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
+                .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
             HStack {
-                Button(session.largeMap ? "Close map" : "Map +") { session.toggleMap() }
-                if session.largeMap {
-                    Button("−") { session.mapRadius = min(16,session.mapRadius*2); session.updateMap(force: true) }
-                    Button("+") { session.mapRadius = max(1,session.mapRadius/2); session.updateMap(force: true) }
-                    Button("Follow me") { session.centerMap() }.disabled(session.mapPinnedCenter == nil)
-                }
-                Spacer()
-            }
-            if session.largeMap {
-                HStack {
-                    Picker("View",selection: $session.mapProjection) {
-                        ForEach(MapProjection.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                    }.onChange(of: session.mapProjection) { _,_ in session.mapSlice = nil; session.updateMap(force: true) }
-                    Picker("Mode",selection: $session.mapMode) {
-                        ForEach(MapMode.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                    }.onChange(of: session.mapMode) { _,_ in session.updateMap(force: true) }
-                    Picker("Creatures",selection: $session.mapCreatures) {
-                        ForEach(CreatureMarkers.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                    }.fixedSize().help("Auto shows dots when zoomed out and heads when zoomed in")
-                }
-                if session.mapMode != .surface {
-                    HStack {
-                        Text(["X","Y","Z"][session.mapProjection.depthAxis])
-                        TextField("Plane",value: Binding(get: {
-                            session.mapSlice ?? Int((session.mapPinnedCenter ?? session.camera.position)[session.mapProjection.depthAxis])
-                        },set: { session.mapSlice = max(-30_000_000,min(30_000_000,$0)) }),format: .number)
-                            .textFieldStyle(.roundedBorder).onSubmit { session.updateMap(force: true) }
-                        Button("Show") { session.updateMap(force: true) }
-                        Picker("3D",selection: $session.clipMode) {
-                            ForEach(ClipMode.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                        }.fixedSize().disabled(session.mapSlice == nil).help("Cut hides the scene beyond this plane; Layer keeps only this layer")
-                    }
-                }
-            }
-            ZStack {
-                if let image = session.mapImage { Image(decorative: image,scale: 1).resizable().interpolation(.none) }
-                else { Color.gray.opacity(0.3) }
-                if let frame = session.mapFrame {
-                    if session.largeMap && session.mapCreatures != .off {
-                        let icons = session.mapCreatures == .icons || session.mapCreatures == .auto && mapSize.width/CGFloat(max(1,frame.width)) >= 4
-                        ForEach(Array(frame.entities.enumerated()),id: \.offset) { _,entity in
-                            let p = frame.coordinates(entity.position)
-                            Button { session.selectMapEntity(entity.position) } label: { marker(entity,icons: icons) }
-                                .buttonStyle(.plain).help(entity.name).position(x: p.x*mapSize.width,y: p.y*mapSize.height)
-                        }
-                    }
-                    let camera = session.camera.position
-                    let p = frame.coordinates(BlockPosition(x: Int(floor(camera.x)),y: Int(floor(camera.y)),z: Int(floor(camera.z))))
-                    Text("▲").foregroundStyle(.red).rotationEffect(.degrees(session.mapProjection == .top || !session.largeMap ? session.camera.yaw+180 : 0))
-                        .position(x: p.x*mapSize.width,y: p.y*mapSize.height)
-                    if let marker = session.mapMarker {
-                        let p = frame.coordinates(marker)
-                        Text("+").foregroundStyle(.yellow).position(x: p.x*mapSize.width,y: p.y*mapSize.height)
-                    }
-                }
-            }.frame(width: mapSize.width,height: mapSize.height).clipped().contentShape(Rectangle())
-                .gesture(SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture(count: 1)).onEnded { event in
-                    switch event {
-                    case .first(let value): session.mapClick(value.location,size: mapSize,teleport: true)
-                    case .second(let value): session.mapClick(value.location,size: mapSize,teleport: false)
-                    }
-                })
-                .simultaneousGesture(DragGesture(minimumDistance: 8).onEnded { session.panMap($0.translation,size: mapSize) })
-                .simultaneousGesture(MagnifyGesture().onEnded { value in
-                    guard session.largeMap else { return }
-                    session.mapRadius = min(16,max(1,Int((Double(session.mapRadius)/Double(value.magnification)).rounded())))
-                    session.updateMap(force: true)
-                })
-            if session.mapFrame?.loaded != session.mapFrame?.total { ProgressView().controlSize(.mini) }
-            Text(session.largeMap ? "Click: select corner · Shift: new · Double-click: go · Drag: pan · Pinch: zoom" : "Click: mark · Double-click: go")
-                .font(.system(size: 10)).fixedSize(horizontal: false,vertical: true)
-        }.font(Appearance.body).padding(8).frame(width: side+16)
-            .background(Appearance.paper)
+                Text("Drag / trackpad: pan · Wheel / pinch: zoom · Double-click: go · M / Esc: back")
+                Spacer(minLength: 8)
+            }.font(Appearance.note).padding(.horizontal,8).frame(height: 28)
+        }.font(Appearance.body).background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
     }
 
-    @ViewBuilder private func marker(_ entity: MapEntity,icons: Bool) -> some View {
-        if icons,let key = entity.icon,let image = session.mapIcons[key] {
-            Image(decorative: image,scale: 1).interpolation(.none).frame(width: CGFloat(image.width),height: CGFloat(image.height))
-        } else {
-            Circle().fill(Color.orange).overlay(Circle().stroke(Color(red: 20/255,green: 24/255,blue: 22/255),lineWidth: 1)).frame(width: 7,height: 7)
-        }
+    private var modes: some View {
+        HStack(spacing: 4) {
+            Button("Back · M") { session.toggleMap() }.frame(width: 100)
+            Text("Surface · Local 32 chunks")
+        }.fixedSize()
     }
+
+    private var navigation: some View {
+        HStack(spacing: 4) {
+            Button("−") { session.maps.zoom(0.5) }.frame(width: 28)
+            Button("+") { session.maps.zoom(2) }.frame(width: 28)
+            Button("Go to camera") { session.maps.centerOnCamera() }.frame(width: 132)
+                .help("Move the map to the camera without changing zoom")
+            Button("Fit local") { session.maps.fitWorld() }.frame(width: 104)
+                .disabled(session.maps.frames[.top] == nil).help("Show the current 32-chunk radius")
+        }.fixedSize()
+    }
+
 }

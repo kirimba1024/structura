@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 
 struct BiomeColors: Sendable {
-    struct Colors: Sendable { let grass: UInt32; let foliage: UInt32; let water: UInt32; var swamp = false }
+    struct Colors: Sendable { let grass: UInt32; let foliage: UInt32; let water: UInt32; var swamp = false; var waterFog = BiomeColors.packed(0x050533) }
     let entries: [String: Colors]
     private static let swampLow = packed(0x4c763c),swampHigh = packed(0x6a7039)
     private static let untintedLeaves: Set<String> = ["minecraft:spruce_leaves","minecraft:birch_leaves","minecraft:cherry_leaves","minecraft:azalea_leaves","minecraft:flowering_azalea_leaves"]
@@ -40,7 +40,7 @@ struct BiomeColors: Sendable {
             if modifier == "dark_forest" { g = ((g & 0xfefefe)+0x28340a) >> 1 }
             if modifier == "swamp" { g = 0x6a7039 }
             entries["minecraft:"+String(name.dropFirst(prefix.count).dropLast(5))] = Colors(grass: packed(g),foliage: packed(effects["foliage_color"] as? Int ?? color(foliage)),
-                                                                                          water: packed(effects["water_color"] as? Int ?? 0x3f76e4),swamp: modifier == "swamp")
+                                                                                          water: packed(effects["water_color"] as? Int ?? 0x3f76e4),swamp: modifier == "swamp",waterFog: packed(effects["water_fog_color"] as? Int ?? 0x050533))
         }
         return Self(entries: entries)
     }
@@ -56,8 +56,13 @@ struct BiomeColors: Sendable {
     }
 
     func tint(_ state: BlockState,biome: String,x: Int,z: Int,otherwise: UInt32) -> UInt32 {
+        guard let kind = Self.kind(state) else { return otherwise }
+        return tint(kind: kind,biome: biome,x: x,z: z,otherwise: otherwise)
+    }
+
+    func tint(kind: Int,biome: String,x: Int,z: Int,otherwise: UInt32) -> UInt32 {
         guard let colors = entries[biome] else { return otherwise }
-        switch Self.kind(state) {
+        switch kind {
         case 0: return colors.swamp ? Self.swampGrass(x: x,z: z) : colors.grass
         case 1: return colors.foliage
         case 2: return colors.water

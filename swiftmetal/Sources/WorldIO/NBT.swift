@@ -4,6 +4,24 @@ indirect enum NBT: Codable, Equatable, Sendable {
     case byte(Int8), short(Int16), int(Int32), long(Int64), float(Float), double(Double)
     case bytes(Data), string(String), list(type: UInt8, [NBT]), compound([String: NBT]), ints([Int32]), longs([UInt64])
 
+    static func == (lhs: NBT,rhs: NBT) -> Bool {
+        switch (lhs,rhs) {
+        case (.byte(let a),.byte(let b)): a == b
+        case (.short(let a),.short(let b)): a == b
+        case (.int(let a),.int(let b)): a == b
+        case (.long(let a),.long(let b)): a == b
+        case (.float(let a),.float(let b)): a.bitPattern == b.bitPattern
+        case (.double(let a),.double(let b)): a.bitPattern == b.bitPattern
+        case (.bytes(let a),.bytes(let b)): a == b
+        case (.string(let a),.string(let b)): a == b
+        case (.list(let at,let a),.list(let bt,let b)): at == bt && a == b
+        case (.compound(let a),.compound(let b)): a == b
+        case (.ints(let a),.ints(let b)): a == b
+        case (.longs(let a),.longs(let b)): a == b
+        default: false
+        }
+    }
+
     subscript(_ name: String) -> NBT? {
         guard case .compound(let fields) = self else { return nil }
         return fields[name]

@@ -5,10 +5,7 @@ import UniformTypeIdentifiers
 
 enum ExportImages {
     static func png(_ pixels: [UInt8],width: Int,height: Int) throws -> Data {
-        guard width > 0,height > 0,pixels.count == width*height*4,
-              let provider = CGDataProvider(data: Data(pixels) as CFData),
-              let image = CGImage(width: width,height: height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: width*4,
-                space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,decode: nil,shouldInterpolate: false,intent: .defaultIntent) else { throw WorldError.invalid("Invalid export image") }
+        guard let image = PixelImage.rgba(Data(pixels),width: width,height: height) else { throw WorldError.invalid("Invalid export image") }
         let bytes = NSMutableData()
         guard let writer = CGImageDestinationCreateWithData(bytes,UTType.png.identifier as CFString,1,nil) else { throw WorldError.invalid("PNG export is unavailable") }
         CGImageDestinationAddImage(writer,image,nil)
@@ -16,10 +13,20 @@ enum ExportImages {
         return bytes as Data
     }
 
-    static func textures(_ materials: MaterialLibrary,used: Set<Int>) throws -> [Int: Data] {
+    static func textures(_ materials: MaterialLibrary,used: Set<Int>,opacity: Bool = false) throws -> [Int: Data] {
         var result: [Int: Data] = [:]
-        for (i,tile) in materials.textures.enumerated() where used.contains(i) { result[i] = try png(tile.rgba,width: 16,height: 16) }
-        if used.contains(-1),let atlas = materials.objects?.atlas { result[-1] = try png(atlas.pixels,width: atlas.width,height: atlas.height) }
+        func encode(_ pixels: [UInt8],width: Int,height: Int) throws -> Data {
+            guard opacity else { return try png(pixels,width: width,height: height) }
+            guard pixels.count.isMultiple(of: 4) else { throw WorldError.invalid("Invalid export image") }
+            var alpha = pixels
+            for index in stride(from: 0,to: alpha.count,by: 4) {
+                let value = alpha[index+3]
+                alpha[index] = value; alpha[index+1] = value; alpha[index+2] = value; alpha[index+3] = 255
+            }
+            return try png(alpha,width: width,height: height)
+        }
+        for (i,tile) in materials.textures.enumerated() where used.contains(i) { result[i] = try encode(tile.rgba,width: 16,height: 16) }
+        if used.contains(-1),let atlas = materials.objects?.atlas { result[-1] = try encode(atlas.pixels,width: atlas.width,height: atlas.height) }
         return result
     }
 }

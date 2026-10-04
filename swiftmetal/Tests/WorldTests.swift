@@ -1,5 +1,6 @@
 import XCTest
 import AppKit
+import Combine
 @testable import Structura
 
 final class WorldTests: XCTestCase {
@@ -129,11 +130,15 @@ final class WorldTests: XCTestCase {
     @MainActor func testLosingWindowFocusReleasesFlightInput() throws {
         let delegate = ApplicationDelegate(options: try LaunchOptions([]))
         let session = delegate.session, position = session.camera.position
-        session.camera.keys = [13,49]; session.camera.looking = true
-        session.camera.inputAt = 1; session.lookMode = true
+        session.camera.keys = [13,49]; session.input.active = true
+        session.camera.inputAt = 1
+        let released = expectation(description: "Input released after focus notification")
+        let subscription = session.$input.dropFirst().filter { !$0.active }.first().sink { _ in released.fulfill() }
         delegate.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
+        wait(for: [released],timeout: 1)
+        subscription.cancel()
         XCTAssertTrue(session.camera.keys.isEmpty)
-        XCTAssertFalse(session.camera.looking)
+        XCTAssertTrue(session.input.prefersLook)
         XCTAssertFalse(session.lookMode)
         XCTAssertNil(session.camera.inputAt)
         XCTAssertEqual(session.camera.position,position)

@@ -11,8 +11,8 @@ enum EntityIcons {
     private struct View: Sendable {
         var part: String? = "head"
         var posed = false
-        var yaw: Double = 0
-        var pitch: Double = 0
+        var yaw: Double = -20
+        var pitch: Double = 10
         var height = Double.infinity
         var without: Set<String> = []
         var spread: (prefix: String,pitch: Float,scale: Float)? = nil
@@ -22,13 +22,12 @@ enum EntityIcons {
         let uv: [SIMD2<Double>]
     }
     private static let limit = 24.0
-    private static let outline: [UInt8] = [20,24,22,255]
     private static let views: [String: View] = {
         let top = View(part: nil,pitch: 90),side = View(part: nil,yaw: 90),profile = View(yaw: 90)
         let horse = View(part: "head_parts",posed: true,yaw: -90,pitch: 35),llama = View(height: 10)
         let piglin = View(without: ["left_ear","right_ear"]),squid = View(part: nil,spread: ("tentacle",0.7,0.35))
         return ["armadillo": top,"endermite": top,"phantom": top,"silverfish": top,"turtle": top,
-                "bee": View(part: nil),"parrot": View(part: nil,yaw: -90),"shulker": View(part: nil),
+                "bee": View(part: nil,yaw: -35,pitch: 20),"parrot": View(part: nil,yaw: -90),"shulker": View(part: nil),
                 "camel": profile,"dolphin": profile,"llama": llama,"trader_llama": llama,
                 "horse": horse,"donkey": horse,"mule": horse,"skeleton_horse": horse,"zombie_horse": horse,
                 "cod": side,"salmon": side,"tadpole": side,"tropical_fish": side,
@@ -39,13 +38,13 @@ enum EntityIcons {
     }()
 
     static func key(_ entity: WorldEntity,models: ObjectModels) -> String? {
-        let kind = entity.id.replacingOccurrences(of: "minecraft:",with: "")
+        let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models) else { return nil }
         return "\(kind)|\(appearance.layer)|\(appearance.texture)|\(appearance.exactBaby)"
     }
 
     static func icon(_ entity: WorldEntity,models: ObjectModels) -> EntityIcon? {
-        let kind = entity.id.replacingOccurrences(of: "minecraft:",with: "")
+        let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models),
               let root = models.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],
               let tile = models.atlas.tiles[appearance.texture] else { return nil }
@@ -109,7 +108,7 @@ enum EntityIcons {
         }
         let cut = Int(floor((high.y-low.y)*scale+0.5))+1
         if cut < canvasHeight { for i in (cut*canvasWidth)..<canvas.count { canvas[i] = .zero } }
-        return outlined(canvas,width: canvasWidth,height: canvasHeight)
+        return cropped(canvas,width: canvasWidth,height: canvasHeight)
     }
 
     private static func iconRoot(_ root: ModelPart,view: View) -> ModelPart? {
@@ -125,7 +124,18 @@ enum EntityIcons {
 
     private static func find(_ node: ModelPart,names: Set<String>) -> ModelPart? {
         let keys = node.children.keys.sorted()
-        for name in keys where names.contains(name) { return node.children[name] }
+        for name in keys where names.contains(name) {
+            guard let head = node.children[name],head.transform.count == 9 else { return nil }
+            let attachments: Set<String> = ["beak","wattle","nose","mouth","left_ear","right_ear","left_horn","right_horn"]
+            var children = head.children
+            for key in keys where attachments.contains(key) {
+                guard let part = node.children[key],part.transform.count == 9 else { continue }
+                var transform = part.transform
+                for axis in 0..<3 { transform[axis] -= head.transform[axis] }
+                children[key] = ModelPart(transform: transform,cubes: part.cubes,children: part.children,visible: part.visible)
+            }
+            return ModelPart(transform: head.transform,cubes: head.cubes,children: children,visible: head.visible)
+        }
         for name in keys { if let found = find(node.children[name]!,names: names) { return found } }
         return nil
     }
@@ -174,24 +184,17 @@ enum EntityIcons {
         return offsets.map { center+$0 }
     }
 
-    private static func outlined(_ canvas: [SIMD4<Double>],width: Int,height: Int) -> EntityIcon? {
+    private static func cropped(_ canvas: [SIMD4<Double>],width: Int,height: Int) -> EntityIcon? {
         let solid = canvas.map { $0.w > 0.1 }
-        var grown = solid
-        for y in 0..<height { for x in 0..<width where !solid[x+y*width] {
-            outer: for dy in -1...1 { for dx in -1...1 where dx != 0 || dy != 0 {
-                let nx = x+dx,ny = y+dy
-                if nx >= 0,nx < width,ny >= 0,ny < height,solid[nx+ny*width] { grown[x+y*width] = true; break outer }
-            } }
-        } }
-        let rows = (0..<height).filter { y in (0..<width).contains { grown[$0+y*width] } }
-        let columns = (0..<width).filter { x in (0..<height).contains { grown[x+$0*width] } }
+        let rows = (0..<height).filter { y in (0..<width).contains { solid[$0+y*width] } }
+        let columns = (0..<width).filter { x in (0..<height).contains { solid[x+$0*width] } }
         guard let top = rows.first,let bottom = rows.last,let left = columns.first,let right = columns.last else { return nil }
         var pixels: [UInt8] = []
         pixels.reserveCapacity((bottom-top+1)*(right-left+1)*4)
         for y in top...bottom { for x in left...right {
             let i = x+y*width
-            if grown[i] && !solid[i] { pixels += outline; continue }
-            let value = canvas[i]*255
+            let sample = canvas[i]
+            let value = sample.w > 0 ? SIMD4(sample.x/sample.w,sample.y/sample.w,sample.z/sample.w,sample.w)*255 : .zero
             pixels += [value.x,value.y,value.z,value.w].map { UInt8(max(0,min(255,$0.rounded()))) }
         } }
         return EntityIcon(width: right-left+1,height: bottom-top+1,pixels: pixels)

@@ -24,6 +24,7 @@ actor TerrainCache {
     private var writers: [Data: Task<Void,Never>] = [:]
     private var clock: UInt64 = 0
     private var stats = TerrainCacheStatistics()
+    private var stopped = false
 
     init(directory: URL,memoryLimit: Int = 128 << 20,diskLimit: Int = 2 << 30) {
         disk = TerrainDiskCache(directory: directory,byteLimit: diskLimit)
@@ -56,6 +57,7 @@ actor TerrainCache {
     }
 
     func offer(_ packet: TerrainPacket,key: Data) {
+        guard !stopped else { return }
         remember(packet,key: key)
         let size = cost(packet)
         guard writers[key] == nil else { return }
@@ -81,6 +83,11 @@ actor TerrainCache {
         while !writers.isEmpty {
             for writer in Array(writers.values) { await writer.value }
         }
+    }
+
+    func stop() {
+        stopped = true
+        for writer in writers.values { writer.cancel() }
     }
 
     func statistics() -> TerrainCacheStatistics {

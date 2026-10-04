@@ -86,9 +86,10 @@ final class BlockModelLoader {
         self.layers = layers; self.opaque = opaque; self.read = read
     }
 
-    func load(states: [String]) throws -> BlockModels {
+    func load(states: [String],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> BlockModels {
         var rules: [String:[ModelRule]] = [:], multipart = Set<String>()
-        for path in states.sorted() {
+        for (index,path) in states.sorted().enumerated() {
+            try progress(LoadingStep(title: "Block models",completed: index,total: states.count))
             guard let raw = try data(path) else { continue }
             let state = try JSONDecoder().decode(ModelState.self,from: raw)
             let parts = path.split(separator: "/")
@@ -112,6 +113,7 @@ final class BlockModelLoader {
                 rules[name] = try parts.map { try ModelRule(condition: $0.when ?? .all([]),group: group($0.apply)) }
             } else { throw WorldError.invalid("Blockstate has no variants or multipart") }
         }
+        try progress(LoadingStep(title: "Block models",completed: states.count,total: states.count))
         return BlockModels(rules: rules,multipart: multipart,quads: quads,fingerprint: Data(fingerprint.finalize()))
     }
 
@@ -222,7 +224,8 @@ final class BlockModelLoader {
                 if opaque.contains(layer) { occlusion[direction] = occlusion[direction].union(inside) }
                 let cull = input.cullface.flatMap { ModelGeometry.names.firstIndex(of: $0) }.map { ModelGeometry.direction(ModelGeometry.turn(ModelGeometry.normals[$0],x: x,y: y)) }
                 faces.append(ModelFace(shape: shape,texture: layer,direction: direction,cull: cull == direction && !coverage.isEmpty ? cull : nil,
-                                       coverage: coverage,tinted: (input.tintindex ?? -1) >= 0))
+                                       coverage: coverage,tinted: (input.tintindex ?? -1) >= 0,
+                                       doubleSided: !opaque.contains(layer) && (hi-lo).min() > 0.0001))
             }
         }
         let result = BakedModel(faces: faces,boundary: boundary,occlusion: occlusion,missing: faces.isEmpty || faces.contains { $0.texture == 0 },contained: contained)

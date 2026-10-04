@@ -57,10 +57,9 @@ struct ChunkColumn: Codable, Sendable {
     var entities: [WorldEntity] = []
     var blockEntities: [BlockEntity] = []
     var biomes: [Int: BiomePage]? = nil
-    var lights: [Int: LightPage]? = nil
     var byteCount: Int {
         sections.values.reduce(sourceBytes) { $0 + $1.indices.count * 2 + $1.palette.count * 128 } +
-        entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount } + (biomes?.count ?? 0)*256 + (lights?.count ?? 0)*4096
+        entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount } + (biomes?.count ?? 0)*256
     }
 }
 
@@ -73,7 +72,11 @@ struct WorldLocation: Sendable {
 
 enum WorldError: Error, LocalizedError, Sendable {
     case invalid(String)
+    case notGenerated
     var errorDescription: String? {
-        switch self { case .invalid(let message): message }
+        switch self {
+        case .invalid(let message): message
+        case .notGenerated: "Chunk is not fully generated"
+        }
     }
 }

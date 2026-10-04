@@ -14,25 +14,40 @@ extension WorldDocument {
         archive = next
     }
 
-    func save() async throws -> DocumentChange {
+    func save(progress: @escaping @Sendable (LoadingStep) -> Void = { _ in }) async throws -> DocumentChange {
+        let result = try await saveChanges(progress: progress)
+        if result.label == "Saved",let persistence {
+            WorldBackups.schedulePrune(document: persistence.url,isWorld: persistence.isWorld,draft: draft)
+        }
+        return result
+    }
+
+    private func saveChanges(progress: @escaping @Sendable (LoadingStep) -> Void) async throws -> DocumentChange {
         guard restored,operation == nil,!saving,let persistence else { throw WorldError.invalid("Wait for the current operation before saving") }
+        guard status().isDirty else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No unsaved changes") }
         saving = true
         defer { saving = false; saveBarrier = false; savingCursor = nil }
         savingCursor = archive.cursor
         let savedView = view,savedSources = archive.sources,draft = draft,files = files
+        progress(LoadingStep(title: "Reading changed columns",completed: 0,total: savedSources.count))
         var originals = view.baselines
-        for address in savedSources.keys where originals[address] == nil {
-            if let source = try await source(address) {
-                guard source.digest == savedSources[address] else { throw WorldError.invalid("The source changed before saving") }
-                originals[address] = source.column
-            } else if DocumentSource.vacantVersion(savedSources[address]!) == nil { throw WorldError.invalid("The source changed before saving") }
+        for (index,address) in savedSources.keys.sorted().enumerated() {
+            if originals[address] == nil {
+                if let source = try await source(address) {
+                    guard source.digest == savedSources[address] else { throw WorldError.invalid("The source changed before saving") }
+                    originals[address] = source.column
+                } else if DocumentSource.vacantVersion(savedSources[address]!) == nil { throw WorldError.invalid("The source changed before saving") }
+            }
+            progress(LoadingStep(title: "Reading changed columns",completed: index+1,total: savedSources.count))
         }
         let prepared = try await Task.detached { try await files.run {
-            try persistence.prepare(view: savedView,sources: savedSources,draft: draft)
+            try persistence.prepare(view: savedView,sources: savedSources,draft: draft,progress: progress)
         } }.value
+        defer { prepared.lease.release() }
         saveBarrier = true
         if operation != nil { await withCheckedContinuation { idleWaiters.append($0) } }
         let currentSources = archive.sources
+        progress(LoadingStep(title: "Writing changed files"))
         var installation = try await Task.detached { try await files.run {
             try persistence.install(prepared,sources: currentSources,absentVersions: savedView.originallyAbsent)
         } }.value
@@ -43,6 +58,7 @@ extension WorldDocument {
         next.savedCursor = savingCursor
         next.saveTransaction = installation.transaction.directory.lastPathComponent
         let nextArchive = next,expected = draftDigest
+        progress(LoadingStep(title: "Recording saved changes"))
         var checkpointed = false
         do {
             var replacement = view
@@ -53,19 +69,19 @@ extension WorldDocument {
             installation.transaction = try await Task.detached { try await files.run {
                 var value = prepared; try value.checkpoint(hash); return value
             } }.value
-            draftDigest = try await Task.detached { try await files.run { try draft.write(nextArchive,replacing: expected) } }.value
+            draftDigest = try await Task.detached { try await files.run { try draft.write(encoded,replacing: expected) } }.value
             checkpointed = true
             archive = next; view = replacement
             self.persistence = installation.backing
             let transaction = installation.transaction
+            progress(LoadingStep(title: "Finishing backup"))
             let finalized = try await Task.detached { try await files.run {
                 var value = transaction
-                do { try value.finish() } catch { return false }
-                _ = WorldBackups.prune(document: URL(fileURLWithPath: value.journal.document),isWorld: value.journal.isWorld,draft: value.draft)
+                do { try value.finish(removeStaging: false) } catch { return false }
                 return true
             } }.value
-            await sourcesChanged(installation.backing)
             let columns = Set(savedSources.keys)
+            await sourcesChanged(installation.backing,columns)
             return DocumentChange(view: view,affected: columns.union(columns.flatMap(\.neighbors)),changedBlocks: 0,
                 label: finalized ? "Saved" : "Saved; recovery journal retained")
         } catch {
@@ -76,6 +92,18 @@ extension WorldDocument {
             }
             throw error
         }
+    }
+
+    func discardUnsavedChanges() async throws {
+        guard restored,operation == nil,!saving else { throw WorldError.invalid("Wait for the current edit or save to finish") }
+        guard status().isDirty else { return }
+        let next = DocumentArchive(world: archive.world,initialBounds: initialBounds)
+        let draft = draft,expected = draftDigest
+        saveBarrier = true
+        defer { saveBarrier = false }
+        draftDigest = try await files.run { try draft.write(next,replacing: expected) }
+        archive = next
+        view = DocumentView(); view.initialExtent = initialBounds
     }
 
     func finishOperation(_ id: UUID) {

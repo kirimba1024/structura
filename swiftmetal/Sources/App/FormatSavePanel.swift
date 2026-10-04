@@ -26,16 +26,17 @@ struct SaveFormat: Sendable {
     private let panel = NSSavePanel()
     private let formats: [SaveFormat]
     private let popup = NSPopUpButton(frame: .zero,pullsDown: false)
-    private let memory: String
+    private let memory: WorkspacePreferences.ExportKind
+    private let preferences: WorkspacePreferences
 
-    static func begin(name: String,formats: [SaveFormat],memory: String,preferred: String? = nil,message: String,completion: @escaping @MainActor (URL) -> Void) {
-        FormatSavePanel(name: name,formats: formats,memory: memory,preferred: preferred,message: message).run(completion)
+    static func begin(name: String,formats: [SaveFormat],memory: WorkspacePreferences.ExportKind,preferences: WorkspacePreferences,preferred: String? = nil,message: String,completion: @escaping @MainActor (URL) -> Void) {
+        FormatSavePanel(name: name,formats: formats,memory: memory,preferences: preferences,preferred: preferred,message: message).run(completion)
     }
 
-    private init(name: String,formats: [SaveFormat],memory: String,preferred: String?,message: String) {
-        self.formats = formats; self.memory = memory
+    private init(name: String,formats: [SaveFormat],memory: WorkspacePreferences.ExportKind,preferences: WorkspacePreferences,preferred: String?,message: String) {
+        self.formats = formats; self.memory = memory; self.preferences = preferences
         super.init()
-        let remembered = preferred ?? UserDefaults.standard.string(forKey: memory)
+        let remembered = preferred ?? preferences.exportFormat(memory)
         let chosen = formats.firstIndex { $0.fileExtension == remembered } ?? 0
         popup.addItems(withTitles: formats.map(\.title))
         popup.selectItem(at: chosen)
@@ -62,7 +63,7 @@ struct SaveFormat: Sendable {
     private func run(_ completion: @escaping @MainActor (URL) -> Void) {
         panel.begin { response in
             guard response == .OK,let file = self.panel.url else { return }
-            UserDefaults.standard.set(self.formats[self.popup.indexOfSelectedItem].fileExtension,forKey: self.memory)
+            self.preferences.rememberExport(self.formats[self.popup.indexOfSelectedItem].fileExtension,kind: self.memory)
             completion(file)
         }
     }

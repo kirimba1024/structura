@@ -546,5 +546,208 @@
     "GPU p95 roughly halved, but 9–11ms still misses the 8.3ms work-time target. Mean presented FPS near120 does not close the full frame/input/flight/teleport gate.",
     "Exact equality to the previous native image does not prove Minecraft visual parity, correct ordering of every transparent overlap, or all LOD transitions.",
     "Python/Minecraft performance comparisons, the full format matrix and remaining migration contracts were not completed."
-  ]
+  ],
+  "exact_terrain_phase": {
+    "date": "2026-10-02",
+    "scope": "CPU preparation through TerrainProducts, four in-flight columns; no GPU upload, window, frame presentation, or flight timings. Original world A read-only. OS cache not cleared.",
+    "configuration": "Release, Apple M4 Pro, macOS 27.0.1, Swift 6.4",
+    "radius_blocks": 512,
+    "radius_chunks": 32,
+    "terrain_detail": "exact; no LOD or separate far radius",
+    "cold_derived_cache": {
+      "requested_columns": 3346,
+      "setup_ms": 612.005958332702,
+      "terrain_ms": 4497.07270833369,
+      "elapsed_ms": 5111.485374999575,
+      "packet_bytes": 221341488,
+      "products": {
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134185824,
+          "memoryHits": 0,
+          "misses": 3346,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 3346
+        },
+        "decodes": 3610,
+        "meshBuilds": 3346,
+        "sourceBytes": 268208328,
+        "sourceReads": 3610,
+        "sourceReuse": 26504
+      },
+      "completed_columns": 3346,
+      "first_packet_after_resources_ms": 11.527541666509933
+    },
+    "warm_derived_cache": {
+      "requested_columns": 3346,
+      "setup_ms": 623.372833333633,
+      "terrain_ms": 1490.2431249993242,
+      "elapsed_ms": 2114.072291667071,
+      "packet_bytes": 221341488,
+      "products": {
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3346,
+          "memoryBytes": 134180656,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        },
+        "decodes": 0,
+        "meshBuilds": 0,
+        "sourceBytes": 31073675,
+        "sourceReads": 3610,
+        "sourceReuse": 26504
+      },
+      "completed_columns": 3346,
+      "first_packet_after_resources_ms": 3.0332916667248355
+    },
+    "without_derived_cache_after_numeric_tints": {
+      "requested_columns": 3346,
+      "setup_ms": 600.330958332961,
+      "terrain_ms": 4691.976041666749,
+      "elapsed_ms": 5292.7091666661,
+      "packet_bytes": 221341488,
+      "products": {
+        "decodes": 3610,
+        "meshBuilds": 3346,
+        "sourceBytes": 268208328,
+        "sourceReads": 3610,
+        "sourceReuse": 26504
+      },
+      "completed_columns": 3346,
+      "first_packet_after_resources_ms": 12.013124999612046
+    },
+    "numeric_tint_effect": "No throughput improvement claimed: the 169-column runs remained around 0.24 seconds. Tint parity and unchanged packet byte totals checked.",
+    "followthrough_2026_10_02": {
+      "scope": "Release CPU preparation, same original A read-only; empty derived caches for before/after, OS page cache not cleared. One pair, not a flight/presentation measurement. Packaged cache check verifies reuse only; other activity was not excluded for its timings.",
+      "runs": {
+        "before": {
+          "setup_ms": 598.3186250014114,
+          "terrain_ms": 4733.795125001052,
+          "packet_bytes": 221341488,
+          "requested_columns": 3346,
+          "products": {
+            "cache": {
+              "corruptRecords": 0,
+              "diskHits": 0,
+              "memoryBytes": 134185824,
+              "memoryHits": 0,
+              "misses": 3346,
+              "pendingBytes": 0,
+              "pendingWrites": 0,
+              "skippedWrites": 0,
+              "writes": 3346
+            },
+            "decodes": 3610,
+            "meshBuilds": 3346,
+            "sourceBytes": 268208328,
+            "sourceReads": 3610,
+            "sourceReuse": 26504
+          },
+          "median_mesh_ms": 4.331541666033445,
+          "raw_report": "/tmp/structura-followthrough-release-before-all.json"
+        },
+        "after": {
+          "setup_ms": 647.9712916625431,
+          "terrain_ms": 3221.5228333298,
+          "packet_bytes": 221341488,
+          "requested_columns": 3346,
+          "products": {
+            "cache": {
+              "corruptRecords": 0,
+              "diskHits": 0,
+              "memoryBytes": 134185824,
+              "memoryHits": 0,
+              "misses": 3346,
+              "pendingBytes": 0,
+              "pendingWrites": 0,
+              "skippedWrites": 65,
+              "writes": 3281
+            },
+            "decodes": 3610,
+            "meshBuilds": 3346,
+            "sourceBytes": 268208328,
+            "sourceReads": 3610,
+            "sourceReuse": 26504
+          },
+          "median_mesh_ms": 2.1715000038966537,
+          "raw_report": "/tmp/structura-followthrough-release-final-all.json"
+        },
+        "packaged_cache_check": {
+          "setup_ms": 601.8963750029798,
+          "terrain_ms": 1457.9535416633007,
+          "packet_bytes": 221341488,
+          "requested_columns": 3346,
+          "products": {
+            "cache": {
+              "corruptRecords": 0,
+              "diskHits": 3346,
+              "memoryBytes": 134180656,
+              "memoryHits": 0,
+              "misses": 0,
+              "pendingBytes": 0,
+              "pendingWrites": 0,
+              "skippedWrites": 0,
+              "writes": 0
+            },
+            "decodes": 0,
+            "meshBuilds": 0,
+            "sourceBytes": 31073675,
+            "sourceReads": 3610,
+            "sourceReuse": 26504
+          },
+          "median_mesh_ms": 0.0,
+          "raw_report": "/tmp/structura-followthrough-packaged-warm.json"
+        }
+      },
+      "packet_parity": {
+        "before": 3346,
+        "after": 3346,
+        "compared": 3346,
+        "different": []
+      },
+      "debug_vs_release_169": {
+        "debug_terrain_ms": 4748.01,
+        "release_terrain_ms": 235.83,
+        "note": "Same sources; compiler optimization comparison, not mesher algorithm speedup."
+      },
+      "fluid_gpu": {
+        "scope": "Offscreen scene pass, copy of A, R512, same terrain and camera for both settings; 1920x1080, eye (-1307.7,58.1,501.1), forward +Z; textures held static; four warm-up pairs then 20 alternating pairs. Not presentation or live input.",
+        "off_median_ms": 5.127416661707684,
+        "water_median_ms": 5.2061249953112565,
+        "off_max_ms": 5.485208326717839,
+        "water_max_ms": 5.398499997681938,
+        "raw_report": "/tmp/structura-fluid-world-gpu.txt"
+      },
+      "source_sha256": {
+        "Geometry/TerrainMesher.swift": "1b428f9106adf56857787a1fe3ac6788a4512dfd37172758676540bcd8744c09",
+        "Resources/RenderBlockCache.swift": "2cbbba2f7289c5e097fab494c2c6c4f20c7c1f1935b9b900742fc87da8a863f9",
+        "Streaming/TerrainProducts.swift": "a27233aab6eb4539c8b98b8c146258531cacabe8b75317aa5c057daa5715bfce",
+        "Rendering/Terrain.metal": "4fee9372f4970dc0c8e888cec47d06eb0fe53a5218565a9983a9c8555e01242a",
+        "Geometry/FluidImmersion.swift": "e00f8d27826339bc82e5307f3472fc82f3d67766840e8db994b661fdd71b2662",
+        "App/CameraEnvironment.swift": "eeb53948c8fa2f55c0873fa433fae96ddf3bd01e85e15373af00ab0a5a833a83"
+      },
+      "tests": {
+        "Debug": {
+          "passed": 361,
+          "bundle": "/tmp/structura-followthrough-debug-final.xcresult"
+        },
+        "Release": {
+          "passed": 361,
+          "bundle": "/tmp/structura-followthrough-release-final.xcresult"
+        },
+        "AddressSanitizer": {
+          "passed": 361,
+          "bundle": "/tmp/structura-followthrough-asan-final.xcresult"
+        }
+      }
+    }
+  }
 }

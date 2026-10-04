@@ -27,8 +27,10 @@ struct MaterialLibrary: Sendable {
     let fingerprint: Data
     let models: BlockModels?
     let objects: ObjectModels?
+    let guide: ResourceGuide?
 
-    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,animations: [TextureAnimation] = [],biomes: BiomeColors? = nil) {
+    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil) {
+        self.guide = guide
         self.biomes = biomes
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
@@ -44,7 +46,8 @@ struct MaterialLibrary: Sendable {
         fingerprint = Data(hash.finalize())
     }
 
-    static func load(from jar: URL,packs: [URL] = []) throws -> Self {
+    static func load(from jar: URL,packs: [URL] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
+        try progress(LoadingStep(title: "Reading resource packs"))
         let archive = try ZipArchive(url: jar,packs: packs)
         let prefix = "assets/minecraft/textures/block/"
         let names = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".png") }.sorted()
@@ -57,7 +60,8 @@ struct MaterialLibrary: Sendable {
         var textures = [TexturePixels(name: "missing", rgba: missing)], layers: [String: UInt16] = [:]
         guard names.count < 2048 else { throw WorldError.invalid("Resource pack exceeds the initial texture-array capacity") }
         var animations: [TextureAnimation] = []
-        for name in names {
+        for (index,name) in names.enumerated() {
+            try progress(LoadingStep(title: "Block textures",completed: index,total: names.count))
             guard let png = try archive.read(name) else { throw WorldError.invalid("Block texture is missing") }
             let key = String(name.dropFirst(prefix.count).dropLast(4))
             let decoded = try BlockTextureLoader.load(png,metadata: archive.read(name+".mcmeta"),name: key,base: textures.count)
@@ -66,17 +70,51 @@ struct MaterialLibrary: Sendable {
             if let animation = decoded.animation { animations.append(animation) }
             guard textures.count <= 2048 else { throw WorldError.invalid("Animated textures exceed the Metal texture-array capacity") }
         }
+        try progress(LoadingStep(title: "Block textures",completed: names.count,total: names.count))
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
         let loader = BlockModelLoader(layers: layers,opaque: opaque) { try archive.read($0) }
-        let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") })
-        return try Self(textures: textures,layers: layers,models: models,objects: ObjectModels.load(archive),animations: animations,biomes: BiomeColors.load(archive))
+        let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") },progress: progress)
+        let objects = try ObjectModels.load(archive,progress: progress)
+        try progress(LoadingStep(title: "Biome colors"))
+        let biomes = try BiomeColors.load(archive)
+        try progress(LoadingStep(title: "Finalizing resources"))
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive))
+    }
+
+    func averageColor(for state: BlockState, face: Int = 3,tint override: UInt32? = nil) -> SIMD4<UInt8> {
+        let material = material(state)
+        let faces = models?.groups(for: state)?.flatMap { $0.choices.first?.model.faces ?? [] } ?? []
+        let modelFace = faces.first { $0.direction == face } ?? faces.first
+        let layer = Int(modelFace?.texture ?? material.faces[face])
+        guard layer < textures.count else { return SIMD4(255, 0, 255, 255) }
+        let rgba = textures[layer].rgba
+        var rgb = SIMD3<Double>.zero
+        var count = 0.0
+        for i in stride(from: 0, to: rgba.count, by: 4) where rgba[i + 3] > 0 {
+            rgb += SIMD3(Double(rgba[i]), Double(rgba[i + 1]), Double(rgba[i + 2]))
+            count += 1
+        }
+        rgb /= max(1, count)
+        let tint: UInt32
+        if modelFace?.tinted == false {
+            tint = 0xffffffff
+        } else if let override {
+            tint = override
+        } else if state.name == "minecraft:grass_block" {
+            tint = Self.grassTint
+        } else {
+            tint = material.tint
+        }
+        for channel in 0..<3 { rgb[channel] *= pow(Double((tint >> (channel * 8)) & 255) / 255, 1 / 2.2) }
+        return SIMD4(UInt8(clamping: Int(rgb.x)), UInt8(clamping: Int(rgb.y)), UInt8(clamping: Int(rgb.z)), 255)
     }
 
     func paletteColors(_ palette: [BlockState]) -> [String: SIMD3<Double>] {
-        Dictionary(uniqueKeysWithValues: palette.map { state in
-            let c = MapRaster.color(state,materials: self)
-            return (state.identifier,SIMD3(Double(c.x)/255,Double(c.y)/255,Double(c.z)/255))
-        })
+        Dictionary(
+            uniqueKeysWithValues: palette.map { state in
+                let c = averageColor(for: state)
+                return (state.identifier, SIMD3(Double(c.x) / 255, Double(c.y) / 255, Double(c.z) / 255))
+            })
     }
 
     func material(_ state: BlockState) -> BlockMaterial {

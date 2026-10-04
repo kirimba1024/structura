@@ -33,7 +33,8 @@ struct ObjectModels: Sendable {
     let bakedBlocks: [String:[String:[ObjectQuad]]]
     let properties: [String:Set<String>]
 
-    static func load(_ archive: ZipArchive) throws -> Self {
+    static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
+        try progress(LoadingStep(title: "Creature models"))
         guard let path = Bundle.main.url(forResource: "ObjectModels",withExtension: "json") else {
             throw WorldError.invalid("Object model catalog is missing")
         }
@@ -43,8 +44,10 @@ struct ObjectModels: Sendable {
            let version = fields["id"] as? String, version != catalog.version {
             throw WorldError.invalid("Object models require Minecraft \(catalog.version) resources; selected \(version)")
         }
-        var atlas = try ObjectAtlas.load(archive)
+        var atlas = try ObjectAtlas.load(archive,progress: progress)
+        try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
+        try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256(); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
@@ -71,11 +74,11 @@ struct ObjectModels: Sendable {
     }
 
     func key(_ state: BlockState) -> String {
-        let name = state.name.replacingOccurrences(of: "minecraft:",with: "")
+        let name = state.name.minecraftPath
         return (properties[name] ?? []).sorted().compactMap { key in state.properties[key].map { key+"="+$0 } }.joined(separator: ",")
     }
     func block(_ state: BlockState) -> [ObjectQuad]? {
-        let name = state.name.replacingOccurrences(of: "minecraft:",with: "")
+        let name = state.name.minecraftPath
         return bakedBlocks[name]?[key(state)]
     }
 }

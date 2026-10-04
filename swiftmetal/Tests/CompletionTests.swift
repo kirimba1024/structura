@@ -100,7 +100,7 @@ extension CompletionTests {
         let columns = try value.columns(),bounds = value.selection(at: BlockPosition(x: 0,y: 0,z: 0))
         let geometry = MapGeometry(bounds: bounds,projection: .top,mode: .surface,plane: 0)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
-        let map = MapProjectionRaster.build(geometry,columns: columns,materials: materials)
+        let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
         let pixels = try MapTextureRaster.build(map,geometry: geometry,columns: columns,materials: materials,scale: 8)
         let frame = MapFrame(origin: bounds.lower.column,width: 1,pixels: pixels,loaded: 1,total: 1,geometry: geometry,depths: map.depths,pixelScale: 8)
         XCTAssertEqual(frame.imageWidth,8); XCTAssertEqual(pixels.count,256)
@@ -123,7 +123,7 @@ extension CompletionTests {
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Growth test")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         let store = WorldStore(world: root),draft = DocumentDraft(world: root,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let p = BlockPosition(x: -1,y: 70,z: 33),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID())
@@ -210,7 +210,7 @@ extension CompletionTests {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [stone],indices: [UInt32](repeating: 0,count: 8),objects: [])
         try StructureFormat.write(value,to: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source),draft = DocumentDraft(world: file,directory: root.appendingPathComponent("draft"))
-        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let extent = BlockSelection(BlockPosition(x: -2,y: -1,z: -2),BlockPosition(x: 2,y: 2,z: 2))
         _ = try await document.growStructure(to: extent,id: UUID())

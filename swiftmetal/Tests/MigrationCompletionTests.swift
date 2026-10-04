@@ -108,7 +108,7 @@ final class MigrationCompletionTests: XCTestCase {
         var data = Data("SCS1".utf8); data.append(contentsOf: [2,1,0,0x23,1,7,0,0,0])
         let decoded = try LegacySection.decode(data)
         XCTAssertEqual(decoded[0x123],7)
-        XCTAssertEqual(LegacySection.point(0x123,address: [-1,2,3]),[-15,34,51])
+        XCTAssertEqual(try LegacySection.point(0x123,address: [-1,2,3]),[-15,34,51])
         data.append(0); XCTAssertThrowsError(try LegacySection.decode(data))
     }
 }
@@ -158,7 +158,7 @@ extension MigrationCompletionTests {
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         let store = WorldStore(world: root),draft = DocumentDraft(world: root,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let p = BlockPosition(x: 0,y: 64,z: 0)
         _ = try await document.createColumns(BlockSelection(p,p),id: UUID())
@@ -166,7 +166,7 @@ extension MigrationCompletionTests {
         XCTAssertNotNil(try AnvilReader(world: root).read(p.column))
         _ = try await document.undo(id: UUID()); _ = try await document.save()
         XCTAssertNil(try AnvilReader(world: root).read(p.column))
-        let reopened = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let reopened = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await reopened.restore(); _ = try await reopened.redo(id: UUID()); _ = try await reopened.save()
         XCTAssertNotNil(try AnvilReader(world: root).read(p.column))
     }
@@ -180,7 +180,7 @@ extension MigrationCompletionTests {
         let info = try AnvilReader(world: dimension).growthVersion()
         XCTAssertEqual(info.height,WorldHeight(minimum: -128,height: 768))
         let store = WorldStore(world: dimension),draft = DocumentDraft(world: dimension,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: dimension,draft: draft,persistence: .world(dimension),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: dimension,draft: draft,persistence: .world(dimension),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let p = BlockPosition(x: 1,y: 500,z: 1),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID()); _ = try await document.fill(selection,with: stone,id: UUID()); _ = try await document.save()

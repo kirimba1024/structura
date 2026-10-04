@@ -7,7 +7,6 @@ struct FlightCamera {
     var pitch = 20.0
     var speed = 64.0
     var keys = Set<UInt16>()
-    var looking = false
     var inputAt: Double?
     var forward: SIMD3<Float> {
         let y = yaw * .pi/180, p = pitch * .pi/180

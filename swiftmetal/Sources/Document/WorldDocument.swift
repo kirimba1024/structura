@@ -19,14 +19,14 @@ actor WorldDocument {
     var restoreNotice: String?
 
     var persistence: DocumentPersistence?
-    let sourcesChanged: @Sendable (DocumentPersistence) async -> Void
+    let sourcesChanged: @Sendable (DocumentPersistence,Set<ColumnAddress>) async -> Void
     var saving = false
     var saveBarrier = false
     var savingCursor: Int?
     var idleWaiters: [CheckedContinuation<Void,Never>] = []
 
     init(world: URL,draft: DocumentDraft,bounds: BlockSelection? = nil,persistence: DocumentPersistence? = nil,
-         sourcesChanged: @escaping @Sendable (DocumentPersistence) async -> Void = { _ in },read: @escaping Reader) {
+         sourcesChanged: @escaping @Sendable (DocumentPersistence,Set<ColumnAddress>) async -> Void = { _,_ in },read: @escaping Reader) {
         self.persistence = persistence; self.sourcesChanged = sourcesChanged
         self.read = read; self.draft = draft; self.initialBounds = bounds
         archive = DocumentArchive(world: world.standardizedFileURL.path,initialBounds: bounds)
@@ -51,113 +51,47 @@ actor WorldDocument {
         return true
     }
 
+    func waitForOperation() async {
+        if operation != nil { await withCheckedContinuation { idleWaiters.append($0) } }
+    }
+
     func copy(_ selection: BlockSelection,id: UUID) async throws -> BlockClipboard {
         try begin(id)
         defer { finishOperation(id) }
+        return try await capture(selection,operation: id)
+    }
+
+    func readSelection(_ selection: BlockSelection) async throws -> BlockClipboard {
+        guard restored else { throw WorldError.invalid("The editing draft is not ready") }
+        return try await capture(selection,operation: nil)
+    }
+
+    private func capture(_ selection: BlockSelection,operation id: UUID?) async throws -> BlockClipboard {
         try selection.validateEdit()
         let snapshot = view
+        let dependencies = snapshot.dependencies(in: selection)
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in selection.columns {
-            try check(id)
+            try checkReading(id,selection: selection,dependencies: dependencies)
             guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
+            try checkReading(id,selection: selection,dependencies: dependencies)
             columns[address] = snapshot.column(source.column)
         }
         let captured = columns
         let result = try await compute.run { try BlockClipboard.capture(selection,columns: captured) }
-        try check(id)
+        try checkReading(id,selection: selection,dependencies: dependencies)
         return result
+    }
+
+    private func checkReading(_ id: UUID?,selection: BlockSelection,dependencies: DocumentDependencies) throws {
+        try Task.checkCancellation()
+        if let id { try check(id) }
+        else if saveBarrier { throw CancellationError() }
+        guard view.dependencies(in: selection) == dependencies else { throw CancellationError() }
     }
 
     func fill(_ selection: BlockSelection,with state: BlockState,id: UUID) async throws -> DocumentChange {
         try await edit([RegionEdit(selection: selection,state: state)],label: state.isAir ? "Erase" : "Fill",id: id)
-    }
-
-    func edit(_ edits: [RegionEdit],label: String,id: UUID) async throws -> DocumentChange {
-        try begin(id)
-        defer { finishOperation(id); committing = false }
-        guard let selection = edits.last?.selection, (1...65).contains(edits.count) else { throw WorldError.invalid("Invalid edit request") }
-        if worldHeight == nil,case .world(let world) = persistence { worldHeight = try await files.run {
-            guard (try? WorldDirectory(world)) != nil else { return .overworld }
-            return try AnvilReader(world: world).growthVersion().height
-        } }
-        for edit in edits {
-            try edit.selection.validateEdit()
-            if let worldHeight {
-                guard edit.selection.lower.y >= worldHeight.minimum,edit.selection.upper.y < worldHeight.maximum else { throw WorldError.invalid("The edit is outside this dimension’s height range") }
-            }
-            if let bounds {
-                guard bounds.contains(edit.selection.lower),bounds.contains(edit.selection.upper) else { throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds") }
-            }
-            if let clipboard = edit.clipboard {
-                try clipboard.validate()
-                guard edit.selection.dimensions == clipboard.size else { throw WorldError.invalid("Clipboard dimensions do not match the destination") }
-            }
-        }
-        let snapshot = view, columns = Set(edits.flatMap { $0.selection.columns }).sorted()
-        guard columns.count <= 128,edits.reduce(0,{ $0+$1.selection.volume }) <= 4_194_304 else { throw WorldError.invalid("One action supports up to 4,194,304 blocks across 128 columns") }
-        let placements = try edits.map { edit in
-            let nodes = try EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,copy: !edit.preserveEntityIDs)
-            guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Entity placement extends beyond the selected bounds") }
-            return nodes
-        }
-        var pages: [PageChange] = [], entityChanges: [EntityChange] = [], count = 0, sources = archive.sources
-        for address in columns {
-            try check(id)
-            guard let source = try await source(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
-            if let expected = sources[address], expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
-            sources[address] = source.digest
-            let changed = try await compute.run {
-                var local = snapshot, touched = Set<PageAddress>()
-                for edit in edits where edit.selection.columns.contains(address) {
-                    let result = try BlockFill.changes(in: source.column,view: local,edit: edit)
-                    try local.apply(result.pages,forward: true); touched.formUnion(result.pages.map(\.address))
-                }
-                var changes: [PageChange] = [], count = 0
-                for key in touched.sorted(by: { $0.y < $1.y }) {
-                    let before = snapshot.pages[address]?[key.y]
-                    var after = local.pages[address]![key.y]!
-                    guard before != after else { continue }
-                    after.changedCells = after.page.differences(from: (snapshot.baselines[address] ?? source.column).sections[key.y])
-                    let original = snapshot.column(source.column).sections[key.y]
-                    let changed = (0..<4096).filter { index in
-                        let old = original.map { $0.palette[Int($0.indices[index])] } ?? BlockFill.air
-                        return old != after.page.palette[Int(after.page.indices[index])]
-                    }.count
-                    let metadataChanged = (before?.addedObjects ?? []) != (after.addedObjects ?? []) || (before?.removedObjects ?? []) != after.removedObjects
-                    guard changed > 0 || metadataChanged else { continue }
-                    count += max(changed,metadataChanged ? 1 : 0)
-                    changes.append(PageChange(address: key,before: before,after: after))
-                }
-                return (pages: changes,count: count)
-            }
-            pages += changed.pages; count += changed.count
-            let beforeEntities = snapshot.column(source.column).entities
-            let afterEntities = try await compute.run {
-                var roots = try EntityTree.roots(beforeEntities)
-                for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
-                    if edit.removeEntities {
-                        roots = try roots.filter { node in
-                            let p = try EntityTree.block(node)
-                            return !edit.selection.contains(p) || edit.cells?.contains(p) == false
-                        }
-                    }
-                    roots += try placements[i].filter { try EntityTree.block($0).column == address }
-                }
-                return try WorldEntity.read(.list(type: 10,roots))
-            }
-            if beforeEntities != afterEntities {
-                count += max(1,abs(beforeEntities.count-afterEntities.count))
-                entityChanges.append(EntityChange(column: address,before: snapshot.entities[address],after: afterEntities))
-            }
-        }
-        try check(id)
-        guard count > 0 else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
-        let command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages,entities: entityChanges.isEmpty ? nil : entityChanges)
-        var next = archive
-        append(command,to: &next)
-        let used = next.commands.reduce(into: Set(view.baselines.keys)) { $0.formUnion($1.columns) }
-        next.sources = sources.filter { used.contains($0.key) }
-        return try await commit(next,command: command,id: id)
     }
 
     func exportState() throws -> (world: URL,view: DocumentView,sources: [ColumnAddress: Data]) {
@@ -176,6 +110,7 @@ actor WorldDocument {
     }
 
     func begin(_ id: UUID) throws {
+        try Task.checkCancellation()
         guard restored else { throw WorldError.invalid("The editing draft is not ready") }
         guard operation == nil,!saveBarrier else { throw WorldError.invalid("Another edit or save checkpoint is still being accepted") }
         operation = id; cancelled = false

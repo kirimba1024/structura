@@ -17,6 +17,9 @@ struct ProjectionView: Sendable {
     let geometry: MapGeometry
     let pixels: [UInt8]
     let depths: [Int32]
+    var pixelsPerBlock = 1
+    var pixelWidth: Int { geometry.width*pixelsPerBlock }
+    var pixelHeight: Int { geometry.height*pixelsPerBlock }
 
     func block(x: Int,y: Int) -> BlockPosition? {
         guard (0..<geometry.width).contains(x),(0..<geometry.height).contains(y) else { return nil }
@@ -44,11 +47,12 @@ enum SelectionProjections {
         "terracotta": SIMD3(174,112,86),"metal": SIMD3(104,112,125),"light": SIMD3(244,187,68)
     ]
 
-    static func render(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary?,coloring: ProjectionColoring,layers: ProjectionLayers) throws -> ProjectionSheet {
+    static func render(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary?,coloring: ProjectionColoring,layers: ProjectionLayers,check: @Sendable () throws -> Void = {}) throws -> ProjectionSheet {
+        try check()
         try value.validate()
         guard value.indices.count <= cellLimit else { throw WorldError.invalid("Projections cover up to \(cellLimit.formatted()) blocks; select a smaller area") }
-        let envelope = layers.isEmpty ? nil : try StructureEnvelope.compute(value)
-        let padded = envelope.flatMap { layers.isDisjoint(with: .volumes) ? nil : $0 }
+        let padded = layers.isDisjoint(with: .volumes) ? nil : try StructureEnvelope.compute(value)
+        try check()
         let offset = padded?.offset ?? .zero,size = padded?.size ?? value.size
         let low = BlockPosition(x: origin.x-offset.x,y: origin.y-offset.y,z: origin.z-offset.z)
         let bounds = BlockSelection(low,BlockPosition(x: low.x+size.x-1,y: low.y+size.y-1,z: low.z+size.z-1))
@@ -58,12 +62,15 @@ enum SelectionProjections {
                 return (style,flattened(mask,size: size))
             }
         } ?? []
-        let ground = layers.contains(.ground) ? envelope.map { origin.y+$0.groundY } : nil
-        let views = order.map { projection in
+        let groundLevel = layers.contains(.ground) ? try padded?.groundY ?? StructureEnvelope.groundLevel(value) : nil
+        let ground = groundLevel.map { origin.y+$0 }
+        let views = try order.map { projection in
             let geometry = MapGeometry(bounds: bounds,projection: projection,mode: .surface,plane: 0)
             var canvas = [SIMD3<Double>](repeating: background,count: geometry.width*geometry.height)
             var depths = [Int32](repeating: -1,count: canvas.count),colors: [UInt32: SIMD3<Double>] = [:]
-            for y in 0..<geometry.height { for x in 0..<geometry.width {
+            for y in 0..<geometry.height {
+                try check()
+                for x in 0..<geometry.width {
                 for depth in 0..<geometry.depth {
                     let p = geometry.position(x: x,y: y,depth: depth)
                     let v = SIMD3(p.x-origin.x,p.y-origin.y,p.z-origin.z)
@@ -120,7 +127,7 @@ enum SelectionProjections {
 
     private static func color(_ state: BlockState,materials: MaterialLibrary?,coloring: ProjectionColoring,face: Int) -> SIMD3<Double> {
         if coloring == .blocks,let materials {
-            let rgba = MapRaster.color(state,materials: materials,face: face)
+            let rgba = materials.averageColor(for: state,face: face)
             return SIMD3(Double(rgba.x),Double(rgba.y),Double(rgba.z))
         }
         if let family = family(state.name),let color = familyColors[family] { return color }

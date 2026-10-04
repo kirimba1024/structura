@@ -38,26 +38,30 @@ final class EntityEditingTests: XCTestCase {
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         func open() async throws -> WorldDocument {
             let store = WorldStore(world: world)
-            let doc = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+            let doc = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
             try await doc.restore(); return doc
         }
         let doc = try await open(),address = ColumnAddress(x: 0,z: 0),start = BlockPosition(x: 2,y: 2,z: 2)
         let region = clipboard.selection(at: start)
         _ = try await doc.edit([RegionEdit(selection: region,state: BlockFill.air,clipboard: clipboard)],label: "Paste",id: UUID())
-        let copied = try await doc.copy(region,id: UUID()),id = copied.entities!.first!["UUID"]
-        let destination = copied.selection(at: BlockPosition(x: 2,y: 3,z: 2))
+        let copied = try await doc.readSelection(SelectionRequest(selection: region)),id = copied.value.entities!.first!["UUID"]
+        let destination = copied.value.selection(at: BlockPosition(x: 2,y: 3,z: 2))
         _ = try await doc.edit([RegionEdit(selection: region,state: BlockFill.air,removeEntities: true),
-            RegionEdit(selection: destination,state: BlockFill.air,clipboard: copied,preserveEntityIDs: true)],label: "Move",id: UUID())
-        let moved = try await doc.column(address)
-        XCTAssertEqual(moved?.entities.count,2)
-        XCTAssertEqual(moved?.entities.first?.position,SIMD3(2.5,3.25,2.5))
-        XCTAssertEqual(moved?.entities.first?.data["UUID"],id)
+            RegionEdit(selection: destination,state: BlockFill.air,clipboard: copied.value,preserveEntityIDs: true)],label: "Move",id: UUID())
+        do {
+            let moved = try await doc.column(address)
+            XCTAssertEqual(moved?.entities.count,2)
+            XCTAssertEqual(moved?.entities.first?.position,SIMD3(2.5,3.25,2.5))
+            XCTAssertEqual(moved?.entities.first?.data["UUID"],id)
+        }
         _ = try await doc.save()
         let reopened = try await open()
         _ = try await reopened.undo(id: UUID()); _ = try await reopened.save()
-        let disk = try XCTUnwrap(AnvilReader(world: world).documentSource(address))
-        XCTAssertEqual(disk.column.entities.count,2)
-        XCTAssertEqual(disk.column.entities.first?.position,SIMD3(2.5,2.25,2.5))
+        do {
+            let disk = try XCTUnwrap(AnvilReader(world: world).documentSource(address))
+            XCTAssertEqual(disk.column.entities.count,2)
+            XCTAssertEqual(disk.column.entities.first?.position,SIMD3(2.5,2.25,2.5))
+        }
         _ = try await reopened.undo(id: UUID()); _ = try await reopened.save()
         XCTAssertEqual(try AnvilReader(world: world).documentSource(address)?.column.entities,[])
     }

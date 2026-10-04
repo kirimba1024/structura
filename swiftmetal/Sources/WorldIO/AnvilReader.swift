@@ -100,22 +100,19 @@ struct AnvilReader: Sendable {
         let body = root["Level"] ?? root
         guard case .compound = body else { throw WorldError.invalid("Chunk must be a compound") }
         if let status = body["Status"] {
-            guard let value = status.text, value == "full" || value == "minecraft:full" else { throw WorldError.invalid("Chunk is not fully generated") }
+            guard let value = status.text else { throw WorldError.invalid("Invalid chunk generation status") }
+            guard value == "full" || value == "minecraft:full" else { throw WorldError.notGenerated }
         }
         guard case .int(let x)? = body["xPos"], case .int(let z)? = body["zPos"],
               Int(x) == address.x, Int(z) == address.z else { throw WorldError.invalid("Chunk address does not match its region entry") }
         guard let sections = body["sections"] ?? body["Sections"] else { throw WorldError.invalid("Chunk has no section list") }
         guard case .list(let sectionType,let sectionValues) = sections,sectionType == 10 || sectionType == 0 && sectionValues.isEmpty else { throw WorldError.invalid("Invalid section list type") }
-        var pages: [Int: SectionPage] = [:],biomes: [Int: BiomePage] = [:],lights: [Int: LightPage] = [:], seen = Set<Int>()
+        var pages: [Int: SectionPage] = [:],biomes: [Int: BiomePage] = [:], seen = Set<Int>()
         for section in try sections.compounds("sections") {
             guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Invalid section Y coordinate") }
             let y = Int(yValue)
             guard seen.insert(y).inserted else { throw WorldError.invalid("Duplicate section Y") }
             if let data = section["biomes"] { biomes[y] = try BiomePage.read(data) }
-            if section["SkyLight"] != nil || section["BlockLight"] != nil {
-                let light = try LightPage(section)
-                if light.sky != nil || light.block != nil { lights[y] = light }
-            }
             let modern = section["block_states"]
             let states = modern ?? section
             guard case .compound = states else { throw WorldError.invalid("Block states must be a compound") }
@@ -147,7 +144,7 @@ struct AnvilReader: Sendable {
             pages[y] = SectionPage(y: y,palette: palette,indices: indices)
         }
         return try ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
-            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address),biomes: biomes.isEmpty ? nil : biomes,lights: lights.isEmpty ? nil : lights)
+            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address),biomes: biomes.isEmpty ? nil : biomes)
     }
 
     static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {

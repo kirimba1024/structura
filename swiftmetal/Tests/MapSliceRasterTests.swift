@@ -1,0 +1,34 @@
+import XCTest
+@testable import Structura
+
+final class MapSliceRasterTests: XCTestCase {
+    func testSideSlicesMatchIndividualVoxelsAcrossDirectionsAndChunkBoundaries() throws {
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let materials = MaterialLibrary(textures: [],layers: [:])
+        let bounds = BlockSelection(BlockPosition(x: -19,y: -17,z: -19),BlockPosition(x: 18,y: 18,z: 18))
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for address in bounds.columns where address != ColumnAddress(x: 0,z: 0) {
+            var sections: [Int: SectionPage] = [:]
+            for sy in -2...1 {
+                let indices = (0..<4096).map { UInt16(($0*7+sy+2)%11 == 0 ? 2 : $0%3 == 0 ? 1 : 0) }
+                sections[sy] = SectionPage(y: sy,palette: [BlockFill.air,stone,.omitted],indices: indices)
+            }
+            columns[address] = ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0)
+        }
+        for direction in [MapProjection.north,.south,.east,.west] {
+            let color = materials.averageColor(for: stone,face: direction.face)
+            for step in [1,2,3] { for plane in [-17,-1,0,16] {
+                let geometry = MapGeometry(bounds: bounds,projection: direction,mode: .slice,plane: plane,step: step)
+                let actual = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
+                for y in 0..<geometry.height { for x in 0..<geometry.width {
+                    let point = geometry.position(x: x,y: y,depth: geometry.planeDepth),pixel = x+y*geometry.width
+                    let state = columns[point.column]?.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15)
+                    let solid = state == stone
+                    XCTAssertEqual(actual.depths[pixel],solid ? Int32(geometry.planeDepth) : -1)
+                    XCTAssertEqual(actual.known?[pixel],state == nil || state?.isOmitted == true ? 0 : 255)
+                    XCTAssertEqual(Array(actual.pixels[pixel*4..<pixel*4+4]),solid ? [color.x,color.y,color.z,255] : [0,0,0,0])
+                } }
+            } }
+        }
+    }
+}

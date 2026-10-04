@@ -6,7 +6,7 @@ struct EntityItems {
 
     func stack(_ item: NBT) -> [ObjectQuad]? {
         guard let id = item["id"]?.text,id != "minecraft:air" else { return [] }
-        let name = id.replacingOccurrences(of: "minecraft:",with: "")
+        let name = id.minecraftPath
         guard let texture = ["item/"+name,"block/"+name,"block/"+name+"_side"].first(where: { library.atlas.tiles[$0] != nil }),let tile = library.atlas.tiles[texture] else { return nil }
         let width = Int(tile.size.x),height = Int(tile.size.y)
         guard width <= 128,height <= 128 else { return nil }
@@ -33,7 +33,7 @@ struct EntityItems {
     }
 
     func quads(_ entity: WorldEntity) -> [ObjectQuad]? {
-        let kind = entity.id.replacingOccurrences(of: "minecraft:",with: "")
+        let kind = entity.id.minecraftPath
         if kind == "falling_block" || kind == "tnt" {
             let data = entity.data["BlockState"] ?? entity.data["block_state"]
             guard let name = data?["Name"]?.text ?? (kind == "tnt" ? "minecraft:tnt" : nil), let materials else { return nil }
@@ -59,16 +59,13 @@ struct EntityItems {
             } }
         }
         if kind == "item" {
-            let stack = entity.data["Item"] ?? entity.data["item"]
-            guard let id = stack?["id"]?.text else { return [] }
-            let name = id.replacingOccurrences(of: "minecraft:",with: "")
-            let candidates = ["item/"+name,"block/"+name,"block/"+name+"_side"]
-            guard let texture = candidates.first(where: { library.atlas.tiles[$0] != nil }) else { return nil }
-            let uv = [SIMD2<Float>(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)].map { library.atlas.uv($0,texture: texture,normalized: true) }
-            return (0..<2).map { axis in
-                let p: [SIMD3<Float>] = axis == 0 ? [SIMD3(-0.25,0,0),SIMD3(0.25,0,0),SIMD3(0.25,0.5,0),SIMD3(-0.25,0.5,0)] :
-                    [SIMD3(0,0,-0.25),SIMD3(0,0,0.25),SIMD3(0,0.5,0.25),SIMD3(0,0.5,-0.25)]
-                return ObjectQuad(points: p,uv: uv)
+            guard let item = entity.data["Item"] ?? entity.data["item"] else { return [] }
+            guard let quads = stack(item) else { return nil }
+            let angle = (entity.yaw+45)*Float.pi/180,c = cos(angle),s = sin(angle)
+            return quads.map { quad in
+                let points = quad.points.map { p in SIMD3((c*p.x-s*p.z)*0.5,p.y*0.5,(s*p.x+c*p.z)*0.5) }
+                let g = quad.geometry
+                return ObjectQuad(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],tint: quad.material.x)
             }
         }
         return nil

@@ -1,0 +1,199 @@
+{
+  "date": "2026-09-30",
+  "configuration": "Release",
+  "hardware": "<DEVICE>",
+  "os": "macOS 27.0 (26A428)",
+  "world": "A",
+  "worldAccess": "read-only",
+  "scope": "MapOverview after loading materials; independent of terrain. First attempt uses a new temporary derived cache; operating-system cache is not cleared. No window or presentation timing.",
+  "measurements": [
+    {
+      "attempt": 0,
+      "bytes": 268412288,
+      "firstSeconds": 0.2966209650039673,
+      "reads": 4120,
+      "savedColumns": 183292,
+      "totalSeconds": 5.394917964935303
+    },
+    {
+      "attempt": 1,
+      "bytes": 0,
+      "firstSeconds": 0.404384970664978,
+      "reads": 0,
+      "savedColumns": 183292,
+      "totalSeconds": 0.40463197231292725
+    }
+  ],
+  "latest_audit": {
+    "date": "2026-10-02",
+    "configuration": "Release",
+    "hardware": "<DEVICE>",
+    "os": "macOS 27.0.1",
+    "world": "A; read-only",
+    "saved_columns": 183292,
+    "scope": "MapOverview after materials, bounded samples, no window/presentation; OS cache not cleared. Fresh temporary derived cache and immediate reopening.",
+    "measurements": [
+      {
+        "attempt": 0,
+        "bytes": 268401161,
+        "firstSeconds": 0.3443180322647095,
+        "reads": 6951,
+        "savedColumns": 183292,
+        "totalSeconds": 4.7833720445632935
+      },
+      {
+        "attempt": 1,
+        "bytes": 0,
+        "firstSeconds": 0.36854803562164307,
+        "reads": 0,
+        "savedColumns": 183292,
+        "totalSeconds": 0.3690769672393799
+      }
+    ],
+    "coverage_pass_seconds": [
+      0.36237597465515137,
+      0.6501630544662476,
+      1.401373028755188,
+      4.235995054244995
+    ],
+    "coverage_checks": [
+      "Known pixels never disappear between refinement passes",
+      "Silent refresh uses the same fallback chain as published refinement",
+      "Every occupied voxel position in a 4-cubed summary cell is retained"
+    ],
+    "warm_caves": "Warm caves 0.011520981788635254 s, reuse 2.491474151611328e-05 s, new reads 0",
+    "warm_map_views": "MAP_LATENCY warm decoded terrain: top 131.91497325897217 ms, moving slice median 1.4809370040893555 ms, max 1.5590190887451172 ms, new reads 0",
+    "source_gap_samples": [
+      {
+        "column": [
+          -35,
+          -138
+        ],
+        "status": "minecraft:structure_starts"
+      },
+      {
+        "column": [
+          -5,
+          -138
+        ],
+        "status": "minecraft:structure_starts"
+      },
+      {
+        "column": [
+          95,
+          -138
+        ],
+        "status": "minecraft:structure_starts"
+      },
+      {
+        "column": [
+          170,
+          -113
+        ],
+        "status": "minecraft:structure_starts"
+      },
+      {
+        "column": [
+          175,
+          -88
+        ],
+        "status": "absent"
+      },
+      {
+        "column": [
+          155,
+          187
+        ],
+        "status": "minecraft:structure_starts"
+      },
+      {
+        "column": [
+          175,
+          207
+        ],
+        "status": "absent"
+      },
+      {
+        "column": [
+          125,
+          192
+        ],
+        "status": "absent"
+      }
+    ],
+    "source_gap_interpretation": "Some pale regions of the whole-world map correspond to unfinished or absent world chunks. No terrain is synthesized for these columns."
+  },
+  "cartography_research_2026_10_02": {
+    "date": "2026-10-02",
+    "configuration": "Release",
+    "hardware": "<DEVICE>",
+    "os": "macOS 27.0.1 (26A434)",
+    "world": "A temporary copy; read-only test",
+    "world_path": "/tmp/structura-followthrough-world-A",
+    "scope": "MapOverview only, after material preparation; fresh derived cache then new owners with retained disk atlas. OS file cache not cleared. One pair; first means first partial publication, not useful coverage, exact world map, or input-to-present. Final overview is sampled, not an exact tile pyramid.",
+    "measurements": [
+      {
+        "attempt": 0,
+        "bytes": 268235616,
+        "firstSeconds": 0.21582794189453125,
+        "reads": 6951,
+        "savedColumns": 183292,
+        "totalSeconds": 5.407898902893066
+      },
+      {
+        "attempt": 1,
+        "bytes": 0,
+        "firstSeconds": 0.3230409622192383,
+        "reads": 0,
+        "savedColumns": 183292,
+        "totalSeconds": 0.32366299629211426
+      }
+    ],
+    "validation": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "test": "MapOverviewTests/testOverviewLoadsAllDirectionsOutsideTheCameraAreaAndReusesDiskCache",
+      "bundle": "/tmp/structura-cartography-overview-baseline.xcresult"
+    },
+    "command": "TEST_RUNNER_STRUCTURA_MAP_WORLD=/tmp/structura-followthrough-world-A TEST_RUNNER_STRUCTURA_MAP_REPORT=/tmp/structura-cartography-overview-baseline.json xcodebuild -quiet -destination platform=macOS,arch=arm64 -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-followthrough-build CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES -resultBundlePath /tmp/structura-cartography-overview-baseline.xcresult -only-testing:StructuraTests/MapOverviewTests/testOverviewLoadsAllDirectionsOutsideTheCameraAreaAndReusesDiskCache test",
+    "source_sha256": {
+      "Sources/Streaming/MapOverview.swift": "0d6f7d38053165b56a1f55cc674084135a598cc85f320b0ffb3904da63757e73",
+      "Sources/Streaming/MapOverviewQuery.swift": "1ea8039febf8cf83328ed5b58a787fee34c94d2385d84d2aface60fb63f2eeee",
+      "Sources/Geometry/MapOverviewAtlas.swift": "faf69bdedf76fa99a99fe3471edbfb322105ab881ab2eec5cfb3ded5f7cd38a2",
+      "Sources/Geometry/MapOverviewPlan.swift": "60701791693bf883ee3b4848d7ce78f7e297268843f06d033ff4ecd925830ecc",
+      "Tests/MapOverviewTests.swift": "ec30760b750f249eae59be893fa1014eda766ed1328092c2b87b9ac649eda0b5"
+    }
+  },
+  "surface_detail_2026_10_03": {
+    "date": "2026-10-03",
+    "configuration": "Release",
+    "hardware": "<DEVICE>",
+    "os": "macOS 27.0.1 (26A434)",
+    "world": "A temporary copy; read-only",
+    "saved_columns": 183292,
+    "scope": "Surface MapOverview after material preparation, no window or presentation; fresh temporary derived cache then retained disk column summaries, OS file cache not cleared. First time is a partial publication. Unreadable columns keep the final overview incomplete and prevent caching a complete world atlas. Exact local map and cached viewport reuse measured separately.",
+    "measurements": [
+      {
+        "attempt": 0,
+        "bytes": 268302634,
+        "complete": false,
+        "failedReads": 4311,
+        "firstSeconds": 0.2179030179977417,
+        "reads": 19713,
+        "savedColumns": 183292,
+        "totalSeconds": 15.077720046043396
+      },
+      {
+        "attempt": 1,
+        "bytes": 7311380,
+        "complete": false,
+        "failedReads": 4311,
+        "firstSeconds": 0.22189998626708984,
+        "reads": 9533,
+        "savedColumns": 183292,
+        "totalSeconds": 8.841287970542908
+      }
+    ]
+  }
+}

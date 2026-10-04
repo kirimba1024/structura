@@ -1,4 +1,5 @@
 import XCTest
+import Darwin
 @testable import Structura
 
 final class SaveTests: XCTestCase {
@@ -10,8 +11,64 @@ final class SaveTests: XCTestCase {
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         try FileTransaction.recover(document: world,isWorld: true,draft: draft)
         let store = WorldStore(world: world)
-        let value = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let value = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await value.restore(); return value
+    }
+
+    func testReleasedSaveLeaseCannotUnlockANewerWriter() throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let first = try SaveLease(document: world,isWorld: true)
+        XCTAssertThrowsError(try SaveLease(document: world,isWorld: true))
+        first.release()
+        let second = try SaveLease(document: world,isWorld: true)
+        first.release()
+        XCTAssertThrowsError(try SaveLease(document: world,isWorld: true))
+        second.release()
+        let third = try SaveLease(document: world,isWorld: true)
+        third.release()
+    }
+
+    func testSynchronizationFailureIsNotReportedAsDurableSuccess() throws {
+        var descriptors = [Int32](repeating: 0,count: 2)
+        XCTAssertEqual(pipe(&descriptors),0)
+        defer { close(descriptors[0]); close(descriptors[1]) }
+        let unsupported = URL(fileURLWithPath: "/dev/fd/\(descriptors[0])")
+        XCTAssertThrowsError(try DurableFile.synchronize(unsupported))
+        XCTAssertThrowsError(try DurableFile.synchronize(unsupported,directory: true))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("state")
+        try DurableFile.write(Data("confirmed".utf8),to: file)
+        XCTAssertEqual(try Data(contentsOf: file),Data("confirmed".utf8))
+        try DurableFile.synchronize(directory,directory: true)
+    }
+
+    func testFinishedSaveImmediatelyReleasesTheDocumentLock() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await document(world)
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(point,point),with: glass,id: UUID())
+        _ = try await document.save()
+        let next = try SaveLease(document: world,isWorld: true)
+        next.release()
+        XCTAssertEqual(try AnvilReader(world: world).read(address)?.sections[0]?.state(1,1,1),glass)
+    }
+
+    func testUnchangedSaveDoesNotWriteOrRefreshTheWorld() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
+        let document = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { _,_ in XCTFail("Unchanged save must not refresh terrain") }) { _ in
+            XCTFail("Unchanged save must not reread columns"); return nil
+        }
+        try await document.restore()
+        let original = await document.snapshot()
+        let files = try FileManager.default.subpathsOfDirectory(atPath: world.path)
+        let change = try await document.save()
+        XCTAssertEqual(change.revision,original.revision)
+        XCTAssertTrue(change.affected.isEmpty)
+        XCTAssertEqual(try FileManager.default.subpathsOfDirectory(atPath: world.path),files)
     }
 
     func testSaveUndoSaveReopenKeepsHistoryAndSavedState() async throws {
@@ -39,6 +96,34 @@ final class SaveTests: XCTestCase {
         XCTAssertEqual(try AnvilReader(world: destination).read(address)?.sections[0]?.state(1,1,1),glass)
     }
 
+    func testDiscardDoesNotSaveOrRestoreUnsavedEdits() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await document(world),p = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(p,p),with: glass,id: UUID())
+        try await document.discardUnsavedChanges()
+        let reopened = try await self.document(world),status = await reopened.status()
+        XCTAssertFalse(status.isDirty)
+        XCTAssertEqual(try AnvilReader(world: world).read(address)?.sections[0]?.state(1,1,1),stone)
+        let column = try await reopened.column(address)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
+    }
+
+    func testSmallSaveReportsItsWorkAndDuration() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await document(world),p = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(p,p),with: glass,id: UUID())
+        let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Start"))
+        let start = ProcessInfo.processInfo.systemUptime
+        _ = try await document.save { progress.update($0) }
+        let elapsed = ProcessInfo.processInfo.systemUptime-start
+        progress.finish(.completed)
+        XCTAssertTrue(progress.snapshot.stages.contains { $0.title == "Preparing changed columns" })
+        let saved = await document.status()
+        XCTAssertFalse(saved.isDirty)
+        print("SMALL_SAVE one changed block: \(elapsed*1000) ms")
+        try String(format: "%.3f ms\n",elapsed*1000).write(to: URL(fileURLWithPath: "/tmp/structura-small-save.txt"),atomically: true,encoding: .utf8)
+    }
+
     func testSourceConflictDoesNotOverwriteExternalEdit() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let document = try await document(world),p = BlockPosition(x: 1,y: 1,z: 1)
@@ -53,7 +138,7 @@ final class SaveTests: XCTestCase {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let gate = SaveReadGate(),store = WorldStore(world: world)
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
-        let document = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0) }) {
+        let document = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) {
             await gate.waitIfArmed()
             return try await store.documentSource($0)
         }
@@ -142,7 +227,7 @@ final class SaveTests: XCTestCase {
         try StructureFormat.write(original,to: file)
         func openDocument() async throws -> WorldDocument {
             let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-            let value = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: folder.appendingPathComponent("draft")),bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+            let value = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: folder.appendingPathComponent("draft")),bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
             try await value.restore(); return value
         }
         let document = try await openDocument()

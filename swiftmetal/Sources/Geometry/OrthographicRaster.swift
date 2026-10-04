@@ -8,6 +8,18 @@ struct RasterImage: Sendable {
 }
 
 enum OrthographicRaster {
+    static func selection(_ mesh: SurfaceMesh,materials: MaterialLibrary,geometry: MapGeometry,origin: BlockPosition,pixelsPerBlock: Int) throws -> RasterImage {
+        let width = geometry.width*pixelsPerBlock,height = geometry.height*pixelsPerBlock
+        guard pixelsPerBlock > 0,width <= 4096,height <= 4096 else { throw WorldError.invalid("Selection image is too large") }
+        let offset = SIMD3<Float>(origin.vector-geometry.bounds.lower.vector)
+        return try raster(mesh,materials: materials,width: width,height: height) { point in
+            let p = point+offset,projection = geometry.projection
+            let x = p[projection.horizontalAxis],y = p[projection.verticalAxis],z = p[projection.depthAxis]
+            return SIMD3((projection.reverseHorizontal ? Float(geometry.width)-x : x)*Float(pixelsPerBlock),
+                (projection.reverseVertical ? Float(geometry.height)-y : y)*Float(pixelsPerBlock),projection.reverseDepth ? -z : z)
+        }
+    }
+
     static func tile(_ mesh: SurfaceMesh,materials: MaterialLibrary,projection: MapProjection,side: Int) throws -> RasterImage {
         guard (1...64).contains(side) else { throw WorldError.invalid("Invalid map tile size") }
         return try raster(mesh,materials: materials,width: side,height: side) { p in
@@ -17,7 +29,24 @@ enum OrthographicRaster {
         }
     }
 
-    private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
+    static func thumbnail(_ mesh: SurfaceMesh,materials: MaterialLibrary,side: Int = 128) throws -> RasterImage {
+        guard (16...256).contains(side) else { throw WorldError.invalid("Invalid thumbnail size") }
+        let forward = simd_normalize(SIMD3<Float>(-0.6,-0.55,-0.8))
+        let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0)))
+        let up = simd_cross(right,forward)
+        func rotate(_ p: SIMD3<Float>) -> SIMD3<Float> { SIMD3(simd_dot(p,right),-simd_dot(p,up),simd_dot(p,forward)) }
+        let points = mesh.faces.flatMap { $0.points.map(rotate) }
+        var lower = points.first ?? .zero,upper = lower
+        for point in points { lower = min(lower,point); upper = max(upper,point) }
+        let center = (lower+upper)/2
+        let scale = Float(side-12)/max(0.01,max(upper.x-lower.x,upper.y-lower.y))
+        return try raster(mesh,materials: materials,width: side,height: side,cullBackfaces: true) { p in
+            let point = rotate(p)-center
+            return SIMD3(point.x*scale+Float(side)/2,point.y*scale+Float(side)/2,point.z)
+        }
+    }
+
+    private static func raster(_ mesh: SurfaceMesh,materials: MaterialLibrary,width: Int,height: Int,cullBackfaces: Bool = false,project: (SIMD3<Float>) -> SIMD3<Float>) throws -> RasterImage {
         var pixels = [UInt8](repeating: 0,count: width*height*4),depth = [Float](repeating: .infinity,count: width*height)
         let ordered = mesh.faces.sorted {
             if ($0.color.w < 1) != ($1.color.w < 1) { return $0.color.w >= 1 }
@@ -35,7 +64,7 @@ enum OrthographicRaster {
             for triangle in [[0,1,2],[0,2,3]] {
                 let a = projected[triangle[0]],b = projected[triangle[1]],c = projected[triangle[2]]
                 let area = (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
-                if abs(area) < 0.00001 { continue }
+                if abs(area) < 0.00001 || cullBackfaces && face.texture >= 0 && face.color.w >= 1 && area >= 0 { continue }
                 let x0 = max(0,Int(floor(min(a.x,b.x,c.x)))),x1 = min(width-1,Int(ceil(max(a.x,b.x,c.x))))
                 let y0 = max(0,Int(floor(min(a.y,b.y,c.y)))),y1 = min(height-1,Int(ceil(max(a.y,b.y,c.y))))
                 guard x0 <= x1,y0 <= y1 else { continue }

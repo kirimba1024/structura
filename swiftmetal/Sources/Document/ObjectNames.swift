@@ -8,7 +8,9 @@ enum ObjectNames {
     }
 
     static func label(_ entity: WorldEntity) -> String {
-        let name = display(entity.id)
+        let stack = entity.id == "minecraft:item" ? entity.data["Item"] ?? entity.data["item"] : nil
+        let count = stack?["count"]?.integer ?? stack?["Count"]?.integer ?? 1
+        let name = stack?["id"]?.text.map { display($0)+(count > 1 ? " × \(count)" : "") } ?? display(entity.id)
         guard let custom = entity.data["CustomName"]?.text,!custom.isEmpty else { return name }
         if let data = custom.data(using: .utf8),let object = try? JSONSerialization.jsonObject(with: data,options: [.fragmentsAllowed]) {
             if let text = object as? String,!text.isEmpty { return "\(text) (\(name))" }

@@ -1,4 +1,11 @@
-# Object model provenance
+# Инструменты разработки
+
+`python3 swiftmetal/Tools/check-architecture.py` проверяет границы одного app target:
+данные, вычисления, доставка, кэш, форматы и ресурсы не импортируют UI/Metal и
+не используют типы из App. Скрипт требует только стандартный Python; генераторы
+ниже имеют собственные зависимости. [Карта владельцев](../PLAN.md#owners-одно-приложение-явные-обязанности).
+
+## Object model provenance
 
 `Sources/Resources/ObjectModels.json` содержит числовые модели Minecraft 1.21.1:
 213 слоёв `LayerDefinitions`, 48 дополнительных young layers, 84 сопоставления существ и 134 типа особых блоков.
@@ -11,6 +18,9 @@ PNG не включены: приложение читает текстуры и
 геометрические варианты сохранены, общий поворот выполняет Swift.
 
 Перегенерация — инструмент разработки, не часть запуска или сборки `.app`.
+`check-architecture.py` проверяет границы владельцев Swift-исходников, в том числе
+вложенных каталогов и независимость Execution. `test_architecture.py` проверяет
+запрет обратных зависимостей и UI/GPU-импортов на небольших входах.
 Нужны локальная установка Minecraft 1.21.1, её официальный `client.txt`, Java 21+
 и `.venv` из `requirements-dev.txt` (библиотеки core и render):
 
@@ -32,7 +42,7 @@ Young generator перехватывает вершины реального `re
 
 ```sh
 python3 swiftmetal/Tools/object-gallery.py --output /tmp/structura-object-gallery-new
-./swiftmetal/run.sh --world /tmp/structura-object-gallery-new --radius 64 --no-cache --smoke --duration 3 --screenshot /tmp/structura-objects.png
+./swiftmetal/run.sh --world /tmp/structura-object-gallery-new --no-cache --smoke --duration 3 --screenshot /tmp/structura-objects.png
 ```
 
 ## Block states и новые ресурсы

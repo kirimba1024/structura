@@ -12,7 +12,9 @@ enum SNBT {
 
     static func encode(_ value: NBT) throws -> String {
         _ = try NBTWriter.encode(value.tag == 10 ? value : .compound(["value":value]))
-        func quote(_ text: String) throws -> String { String(decoding: try JSONEncoder().encode(text),as: UTF8.self) }
+        func quote(_ text: String) -> String {
+            "\""+text.replacingOccurrences(of: "\\",with: "\\\\").replacingOccurrences(of: "\"",with: "\\\"")+"\""
+        }
         func render(_ value: NBT,depth: Int) throws -> String {
             switch value {
             case .byte(let n): return "\(n)b"
@@ -25,7 +27,7 @@ enum SNBT {
             case .double(let n):
                 guard n.isFinite else { throw WorldError.invalid("Non-finite NBT numbers cannot be edited as SNBT") }
                 return "\(n)d"
-            case .string(let s): return try quote(s)
+            case .string(let s): return quote(s)
             case .bytes(let bytes): return "[B;"+bytes.map { "\(Int8(bitPattern: $0))b" }.joined(separator: ",")+"]"
             case .ints(let values): return "[I;"+values.map(String.init).joined(separator: ",")+"]"
             case .longs(let values): return "[L;"+values.map { "\(Int64(bitPattern: $0))L" }.joined(separator: ",")+"]"

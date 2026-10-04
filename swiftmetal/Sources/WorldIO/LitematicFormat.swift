@@ -192,7 +192,8 @@ enum LitematicFormat {
         regions.dropFirst().reduce(regions[0].minimum) { a,r in SIMD3(min(a.x,r.minimum.x),min(a.y,r.minimum.y),min(a.z,r.minimum.z)) }
     }
     private static func vector(_ node: NBT?) throws -> SIMD3<Int> {
-        guard let x = node?["x"]?.integer,let y = node?["y"]?.integer,let z = node?["z"]?.integer,[x,y,z].allSatisfy({ abs($0) <= 30_000_000 }) else { throw WorldError.invalid("Invalid Litematic vector") }
+        guard let x = node?["x"]?.integer,let y = node?["y"]?.integer,let z = node?["z"]?.integer,
+              [x,y,z].allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else { throw WorldError.invalid("Invalid Litematic vector") }
         return SIMD3(x,y,z)
     }
     private static func position(_ p: SIMD3<Int>) -> NBT { .compound(["x":.int(Int32(p.x)),"y":.int(Int32(p.y)),"z":.int(Int32(p.z))]) }

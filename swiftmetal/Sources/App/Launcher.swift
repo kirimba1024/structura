@@ -1,19 +1,26 @@
 import AppKit
 import SwiftUI
 import CoreText
+import Combine
 
 @MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let session: EditorSession
     private var window: NSWindow?
+    private var menus: ApplicationMenu?
+    private var titleUpdates: AnyCancellable?
     init(options: LaunchOptions) { session = EditorSession(options: options) }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         if let font = Bundle.main.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
-        window.title = "Structura · Swift + Metal"; window.minSize = NSSize(width: 680,height: 480)
+        window.title = "Structura"; window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth,height: 480)
         window.contentView = NSHostingView(rootView: WorkspaceView(session: session)); window.delegate = self
-        window.center(); window.makeKeyAndOrderFront(nil); self.window = window
+        if let screen = NSScreen.main {
+            window.minSize.width = min(window.minSize.width,screen.visibleFrame.width-24)
+            window.setFrame(WindowPlacement.initialFrame(preferred: window.frame.size,visibleFrame: screen.visibleFrame),display: false)
+        }
+        window.makeKeyAndOrderFront(nil); self.window = window
         if let screenshot = session.options.screenshot {
             session.captureInterface = { [weak window] in
                 guard let view = window?.contentView,let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
@@ -21,32 +28,27 @@ import CoreText
                 try? bitmap.representation(using: .png,properties: [:])?.write(to: screenshot.deletingPathExtension().appendingPathExtension("ui.png"))
             }
         }
-        makeMenu(); NSApplication.shared.activate(ignoringOtherApps: true)
+        menus = ApplicationMenu(session: session)
+        NSApplication.shared.mainMenu = menus?.root
+        titleUpdates = session.$title.sink { [weak window] in window?.title = $0 }
+        NSApplication.shared.activate(ignoringOtherApps: true)
         if let world = session.options.world { session.open(world) }
     }
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+    }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        Task {
-            guard await session.confirmClose() else { sender.reply(toApplicationShouldTerminate: false); return }
-            await session.shutdown(); sender.reply(toApplicationShouldTerminate: true)
-        }
-        return .terminateLater
+        guard session.exitConfirmed else { session.requestExit(); return .terminateCancel }
+        return .terminateNow
     }
-    func windowDidResignKey(_ notification: Notification) { session.releaseInput() }
-    func windowShouldClose(_ sender: NSWindow) -> Bool { NSApplication.shared.terminate(nil); return false }
-    @objc private func openWorld() { session.chooseWorld() }
-    private func makeMenu() {
-        let menu = NSMenu(), app = NSMenuItem(), file = NSMenuItem()
-        let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About Structura",action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent: "")
-        appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Structura",action: #selector(NSApplication.terminate(_:)),keyEquivalent: "q")
-        app.submenu = appMenu; menu.addItem(app)
-        let fileMenu = NSMenu(title: "File")
-        let open = NSMenuItem(title: "Open…",action: #selector(openWorld),keyEquivalent: "o"); open.target = self
-        fileMenu.addItem(open); file.submenu = fileMenu; menu.addItem(file)
-        NSApplication.shared.mainMenu = menu
+    func windowDidResignKey(_ notification: Notification) { Task { session.releaseInput() } }
+    func windowDidChangeScreen(_ notification: Notification) {
+        guard let window,let screen = window.screen,!window.styleMask.contains(.fullScreen) else { return }
+        window.minSize = NSSize(width: min(Appearance.minimumWorkspaceWidth,screen.visibleFrame.width-16),height: min(480,screen.visibleFrame.height-16))
+        window.setFrame(WindowPlacement.constrained(window.frame,to: screen.visibleFrame),display: true)
     }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { session.closeImmediately(); return false }
+
 }
 
 @main enum Launcher {

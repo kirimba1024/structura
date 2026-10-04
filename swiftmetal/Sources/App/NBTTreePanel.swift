@@ -19,7 +19,7 @@ struct NBTTreePanel: View {
     var body: some View {
         DisclosureGroup("Fields…",isExpanded: $expandedPanel) {
             VStack(alignment: .leading,spacing: 6) {
-                TextField("Find a field or value",text: $search).textFieldStyle(.roundedBorder)
+                TextField("Find a field or value",text: $search).textFieldStyle(PixelTextFieldStyle())
                 if let root {
                     let rows = search.isEmpty ? NBTOutline.rows(root,expanded: expanded) : NBTOutline.matches(root,text: search)
                     ScrollView {
@@ -64,7 +64,7 @@ struct NBTTreePanel: View {
         Text("\(row.pathText) · \(NBTOutline.typeName(row.tag))").font(Appearance.note).lineLimit(2).textSelection(.enabled)
         if row.editable {
             HStack {
-                TextField("Value",text: $draft).textFieldStyle(.roundedBorder).onSubmit(set)
+                TextField("Value",text: $draft).textFieldStyle(PixelTextFieldStyle()).onSubmit(set)
                 Button("Set") { set() }
             }
             PanelNote(feedback.isEmpty ? "The value keeps its NBT type. Set updates the NBT text; Preview NBT shows the change before Apply." : feedback)

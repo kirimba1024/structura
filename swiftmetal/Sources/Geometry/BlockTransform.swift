@@ -25,56 +25,64 @@ struct BlockTransform: Sendable {
     }
 
     func direction(_ name: String) -> String {
-        let directions: [String: SIMD3<Int>] = ["east":SIMD3(1,0,0),"west":SIMD3(-1,0,0),"up":SIMD3(0,1,0),"down":SIMD3(0,-1,0),"south":SIMD3(0,0,1),"north":SIMD3(0,0,-1)]
-        guard let value = directions[name] else { return name }
-        let transformed = vector(value)
-        return directions.first { $0.value == transformed }!.key
+        BlockDirection(rawValue: name)?.transformed(by: self).rawValue ?? name
     }
 
     func state(_ state: BlockState,allowed: [String: Set<String>] = [:]) throws -> BlockState {
         let horizontal = mirror ? axis != .y : axis == .y
-        let spatial: Set<String> = ["facing","axis","rotation","orientation","shape","hinge","type","half","face","attachment","north","south","east","west","up","down"]
-        let directional: Set<String> = ["north","south","east","west","up","down"]
         var result: [String: String] = [:]
         for (key,original) in state.properties {
-            var value = original
-            let target = directional.contains(key) ? direction(key) : key
-            switch key {
-            case "facing": value = direction(value)
-            case "axis":
-                guard let i = ["x","y","z"].firstIndex(of: value) else { throw WorldError.invalid("Invalid block axis") }
-                var v = SIMD3<Int>.zero; v[i] = 1
-                let turned = vector(v)
-                value = ["x","y","z"][(0..<3).first { turned[$0] != 0 }!]
-            case "orientation": value = value.split(separator: "_").map { direction(String($0)) }.joined(separator: "_")
-            case "rotation":
-                guard horizontal,let n = Int(value),(0..<16).contains(n) else { throw WorldError.invalid("This block rotation cannot be represented after the transform") }
-                value = String(((mirror ? axis == .x ? -n : 8-n : n+4)%16+16)%16)
-            case "shape":
-                guard horizontal else { throw WorldError.invalid("This block shape cannot be tilted: \(state.name)") }
-                if ["inner_left","inner_right","outer_left","outer_right"].contains(value) {
-                    if mirror { value = value.replacingOccurrences(of: "left",with: "LEFT").replacingOccurrences(of: "right",with: "left").replacingOccurrences(of: "LEFT",with: "right") }
-                } else {
-                    var parts = value.split(separator: "_").map { direction(String($0)) }
-                    let order = ["north","south","east","west"]
-                    if parts.count == 2,parts.allSatisfy({ order.contains($0) }) { parts.sort { order.firstIndex(of: $0)! < order.firstIndex(of: $1)! } }
-                    value = parts.joined(separator: "_")
+            let property = SpatialProperty(rawValue: key)
+            let directionKey = BlockDirection(rawValue: key)
+            let target = directionKey?.transformed(by: self).rawValue ?? key
+            let value = try transformedValue(original,property: property,horizontal: horizontal,state: state)
+            if !horizontal && (property != nil || directionKey != nil) && property != .axis {
+                guard allowed[target]?.contains(value) == true else {
+                    throw WorldError.invalid("No supported orientation for \(state.name): \(target)=\(value)")
                 }
-            case "hinge","type":
-                if horizontal && mirror { value = ["left":"right","right":"left"][value] ?? value }
-                if !horizontal && mirror { value = ["top":"bottom","bottom":"top"][value] ?? value }
-            case "half","face","attachment":
-                guard horizontal || mirror else { throw WorldError.invalid("This block cannot be tilted: \(state.name)") }
-                if !horizontal { value = ["top":"bottom","bottom":"top","upper":"lower","lower":"upper","floor":"ceiling","ceiling":"floor"][value] ?? value }
-            default: break
-            }
-            if !horizontal && spatial.contains(key) && key != "axis" {
-                guard allowed[target]?.contains(value) == true else { throw WorldError.invalid("No supported orientation for \(state.name): \(target)=\(value)") }
             }
             result[target] = value
         }
         return BlockState(name: state.name,properties: result)
     }
+
+    private func transformedValue(_ value: String,property: SpatialProperty?,horizontal: Bool,state: BlockState) throws -> String {
+        switch property {
+        case .facing:
+            guard let direction = BlockDirection(rawValue: value) else { throw WorldError.invalid("Unsupported block direction: \(value)") }
+            return direction.transformed(by: self).rawValue
+        case .axis:
+            guard let source = BlockAxis(rawValue: value.uppercased()) else { throw WorldError.invalid("Invalid block axis") }
+            var basis = SIMD3<Int>.zero
+            basis[source.index] = 1
+            let turned = vector(basis)
+            let target = BlockAxis.allCases.first { turned[$0.index] != 0 }!
+            return target.rawValue.lowercased()
+        case .orientation:
+            return try value.split(separator: "_").map { component in
+                guard let direction = BlockDirection(rawValue: String(component)) else { throw WorldError.invalid("Unsupported block orientation: \(value)") }
+                return direction.transformed(by: self).rawValue
+            }.joined(separator: "_")
+        case .rotation:
+            guard horizontal,let rotation = BlockRotation(value) else { throw WorldError.invalid("This block rotation cannot be represented after the transform") }
+            return String(rotation.transformed(by: self))
+        case .shape:
+            guard horizontal else { throw WorldError.invalid("This block shape cannot be tilted: \(state.name)") }
+            if let stair = StairShape(rawValue: value) { return mirror ? stair.mirrored.rawValue : value }
+            if let rail = RailShape(rawValue: value) { return rail.transformed(by: self).rawValue }
+            return value
+        case .hinge, .type:
+            if horizontal && mirror,let handedness = Handedness(rawValue: value) { return handedness.opposite.rawValue }
+            if !horizontal && mirror,let placement = VerticalPlacement(rawValue: value) { return placement.opposite.rawValue }
+            return value
+        case .half, .face, .attachment:
+            guard horizontal || mirror else { throw WorldError.invalid("This block cannot be tilted: \(state.name)") }
+            if !horizontal,let placement = VerticalPlacement(rawValue: value) { return placement.opposite.rawValue }
+            return value
+        case nil: return value
+        }
+    }
+
 }
 
 extension BlockClipboard {

@@ -1,0 +1,123 @@
+import Foundation
+import Synchronization
+
+final class MapSurfaceCache: Sendable {
+    private struct Key: Hashable {
+        let address: ColumnAddress
+        let minimum: Int
+        let maximum: Int
+        let projection: MapProjection
+        let mode: MapMode
+        let plane: Int
+        let source: UInt32
+        let version: DocumentColumnVersion
+    }
+    private struct Entry {
+        let raster: ProjectedMap
+        let bytes: Int
+        var used: UInt64
+    }
+    private struct State {
+        var entries: [Key: Entry] = [:]
+        var clock: UInt64 = 0
+        var builds = 0
+        var hits = 0
+        var bytes = 0
+    }
+    private let state = Mutex(State())
+    private let countLimit: Int
+    private let byteLimit: Int
+
+    init(countLimit: Int = 2048, byteLimit: Int = 8 << 20) {
+        self.countLimit = max(1, countLimit)
+        self.byteLimit = max(1, byteLimit)
+    }
+
+    var statistics: (builds: Int, hits: Int, entries: Int, bytes: Int) {
+        state.withLock { ($0.builds, $0.hits, $0.entries.count, $0.bytes) }
+    }
+
+    func build(
+        _ geometry: MapGeometry, columns: [ColumnAddress: ChunkColumn], view: DocumentView,
+        materials: MaterialLibrary, check: @Sendable () throws -> Void
+    ) throws -> ProjectedMap {
+        guard geometry.projection.depthAxis == 1 else {
+            return try MapProjectionRaster.build(geometry, columns: columns, materials: materials, check: check)
+        }
+        var tiles: [ColumnAddress: ProjectedMap] = [:]
+        for address in geometry.columns {
+            try check()
+            guard let column = columns[address] else { continue }
+            let key = Key(
+                address: address, minimum: geometry.low.y, maximum: geometry.high.y,
+                projection: geometry.projection, mode: geometry.mode,
+                plane: geometry.mode == .surface ? 0 : geometry.plane,
+                source: column.fingerprint,
+                version: view.version(
+                    at: address, sections: geometry.bounds.lower.section...geometry.bounds.upper.section,
+                    entities: false))
+            let cached = state.withLock { state -> ProjectedMap? in
+                guard var entry = state.entries[key] else { return nil }
+                state.clock &+= 1
+                state.hits += 1
+                entry.used = state.clock
+                state.entries[key] = entry
+                return entry.raster
+            }
+            if let cached {
+                tiles[address] = cached
+                continue
+            }
+            let bounds = BlockSelection(
+                BlockPosition(x: address.x * 16, y: geometry.low.y, z: address.z * 16),
+                BlockPosition(x: address.x * 16 + 15, y: geometry.high.y, z: address.z * 16 + 15))
+            let tile = MapGeometry(
+                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane)
+            let raster = try MapSurfaceRaster.build(
+                tile, columns: [address: column], materials: materials, check: check)
+            state.withLock { state in
+                state.clock &+= 1
+                state.builds += 1
+                let bytes =
+                    raster.pixels.count + raster.depths.count * 4 + (raster.known?.count ?? 0) + 256 + key.version.pages
+                    .count * 128
+                state.bytes -= state.entries[key]?.bytes ?? 0
+                state.entries[key] = Entry(raster: raster, bytes: bytes, used: state.clock)
+                state.bytes += bytes
+                while state.entries.count > countLimit || state.bytes > byteLimit,
+                    let oldest = state.entries.min(by: { $0.value.used < $1.value.used })
+                {
+                    state.bytes -= oldest.value.bytes
+                    state.entries[oldest.key] = nil
+                }
+            }
+            tiles[address] = raster
+        }
+        var pixels = [UInt32](repeating: 0, count: geometry.width * geometry.height)
+        var depths = [Int32](repeating: -1, count: geometry.width * geometry.height)
+        var known = [UInt8](repeating: 0, count: geometry.width * geometry.height)
+        for (address, tile) in tiles {
+            try check()
+            let step = geometry.step
+            let dx = address.x * 16 - geometry.low.x
+            let dz = address.z * 16 - geometry.low.z
+            let x0 = max(0, (dx + step - 1) / step)
+            let x1 = min(geometry.width, (dx + 16 + step - 1) / step)
+            let y0 = max(0, (dz + step - 1) / step)
+            let y1 = min(geometry.height, (dz + 16 + step - 1) / step)
+            guard x0 < x1, y0 < y1 else { continue }
+            tile.pixels.withUnsafeBytes { bytes in
+                for y in y0..<y1 {
+                    for x in x0..<x1 {
+                        let source = x * step - dx + (y * step - dz) * 16
+                        let target = x + y * geometry.width
+                        pixels[target] = bytes.loadUnaligned(fromByteOffset: source * 4, as: UInt32.self)
+                        depths[target] = tile.depths[source]
+                        known[target] = 255
+                    }
+                }
+            }
+        }
+        return ProjectedMap(pixels: pixels.withUnsafeBytes { Data($0) }, depths: depths, known: Data(known))
+    }
+}

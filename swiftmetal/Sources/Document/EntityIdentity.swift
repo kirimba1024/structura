@@ -1,0 +1,27 @@
+import Foundation
+
+struct EntityIdentity: Hashable, Sendable {
+    let words: [Int32]
+
+    init?(_ node: NBT) {
+        if case .ints(let words)? = node["UUID"],words.count == 4 {
+            self.words = words
+        } else if case .long(let most)? = node["UUIDMost"],case .long(let least)? = node["UUIDLeast"] {
+            self.words = [Int32(truncatingIfNeeded: most >> 32),Int32(truncatingIfNeeded: most),
+                          Int32(truncatingIfNeeded: least >> 32),Int32(truncatingIfNeeded: least)]
+        } else { return nil }
+    }
+
+    static func indexed(_ nodes: [NBT]) -> [Self: NBT]? {
+        var roots: [Self: NBT] = [:],seen = Set<Self>()
+        func visit(_ node: NBT) -> Bool {
+            guard let identity = Self(node),seen.insert(identity).inserted else { return false }
+            return (node["Passengers"]?.items ?? []).allSatisfy(visit)
+        }
+        for node in nodes {
+            guard visit(node),let identity = Self(node) else { return nil }
+            roots[identity] = node
+        }
+        return roots
+    }
+}

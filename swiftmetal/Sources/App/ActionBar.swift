@@ -4,31 +4,25 @@ struct ActionBar: View {
     @ObservedObject var editing: EditingSession
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 6) {
-            if let preview = editing.preview {
-                Text(preview.label).font(Appearance.font(13))
-                if !editing.previewDetail.isEmpty { PanelNote(editing.previewDetail) }
-                if preview.clipboard != nil { placement }
-            }
-            HStack(spacing: 8) {
-                if temporary || editing.busy {
-                    if !editing.busy {
-                        Button("Apply") { editing.apply() }.disabled(editing.strokeActive).help("Return in the scene also applies")
-                    }
-                    Button(cancelTitle) { editing.cancel() }.disabled(!editing.canCancel).keyboardShortcut("z",modifiers: .command)
-                } else {
-                    Button("Undo") { editing.undo() }.disabled(!editing.canUndo).keyboardShortcut("z",modifiers: .command)
-                    Button("Redo") { editing.redo() }.disabled(!editing.canRedo).keyboardShortcut("z",modifiers: [.command,.shift])
-                }
-                Spacer()
-                Button("Save") { editing.save() }.keyboardShortcut("s",modifiers: .command).disabled(editing.busy || editing.fileBusy)
-            }
-            Text(editing.message).fixedSize(horizontal: false,vertical: true)
-            if !editing.fileMessage.isEmpty { PanelNote(editing.fileMessage) }
-            PanelNote(editing.isDirty ? "Unsaved edits · recovery draft kept" : "Saved · Undo history kept")
-        }
-        .font(Appearance.body).frame(width: Appearance.panelWidth-16,alignment: .leading).padding(8)
-        .background(Appearance.paper.opacity(0.95))
+        VStack(alignment: .leading,spacing: 4) {
+            HStack(spacing: 4) {
+                Button(temporary || editing.busy ? "Cancel" : "Undo") {
+                    if temporary || editing.busy { editing.cancel() } else { editing.undo() }
+                }.disabled(temporary || editing.busy ? !editing.canCancel : !editing.canUndo)
+                    .help(temporary ? cancelTitle : "Undo the last action")
+                    .frame(maxWidth: .infinity)
+                Button("Redo") { editing.redo() }.disabled(temporary || editing.busy || !editing.canRedo)
+                    .frame(maxWidth: .infinity)
+                Button("Apply") { editing.apply() }.disabled(editing.preview == nil || editing.strokeActive || editing.stampReading || editing.preview?.placementOrigins?.isEmpty == true || editing.busy)
+                    .frame(maxWidth: .infinity)
+                Button("Save") { editing.save() }
+                    .disabled(editing.busy || editing.fileBusy).frame(maxWidth: .infinity)
+            }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
+            ScrollView {
+                Text(([editing.isDirty ? "Unsaved changes" : "Saved",editing.previewDetail,editing.fileMessage] + (editing.preview != nil || editing.busy ? [editing.message] : [])).filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading).fixedSize(horizontal: false,vertical: true)
+            }.frame(height: 24)
+        }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
     }
 
     private var temporary: Bool { editing.preview != nil || editing.strokeActive }
@@ -39,7 +33,7 @@ struct ActionBar: View {
         return editing.preview == nil ? "Cancel" : "Cancel preview"
     }
 
-    private var placement: some View {
+    var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
             if editing.preview?.isPlacement == true {
                 HStack(spacing: 12) {
@@ -51,11 +45,17 @@ struct ActionBar: View {
                 }
             }
             Toggle("Follow cursor",isOn: $editing.followsCursor)
-            PanelNote("Click the scene to place it; drag a colored axis to move along it.")
+            if let origins = editing.preview?.placementOrigins {
+                Text("\(origins.count) copies ready").font(Appearance.note)
+                Stepper("Spacing: \(editing.stampSpacing)",value: $editing.stampSpacing,in: 1...512)
+                PanelNote("Click or drag to add copies. Apply accepts all copies as one Undo action.")
+            } else {
+                PanelNote("Click to fix the preview, then Apply. Drag an axis or enter coordinates to adjust it.")
+            }
             HStack {
                 Text("To")
                 ForEach(0..<3,id: \.self) { axis in
-                    TextField(["X","Y","Z"][axis],value: destination(axis),formatter: Formatter.blockCoordinate).textFieldStyle(.roundedBorder)
+                    TextField(["X","Y","Z"][axis],value: destination(axis),formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
                 }
             }.disabled(editing.busy)
         }

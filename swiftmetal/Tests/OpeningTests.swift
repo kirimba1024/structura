@@ -1,0 +1,116 @@
+import XCTest
+import Metal
+import QuartzCore
+@testable import Structura
+
+final class OpeningTests: XCTestCase {
+    @MainActor func testEditorOpensAndRetiresTheWholeDocumentWithoutAWindow() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("structura-session-"+UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let external = ProcessInfo.processInfo.environment["STRUCTURA_AUDIT_WORLD"].map { URL(fileURLWithPath: $0) }
+        let world = try external ?? makeTestWorld()
+        defer { if external == nil { try? FileManager.default.removeItem(at: world) } }
+        if external == nil {
+            let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+            try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        }
+        XCTContext.runActivity(named: "Opening source: "+world.path) { _ in }
+        let assets = try LaunchOptions([]).assetURL()
+        let options = try LaunchOptions(["--no-cache","--drafts",folder.path,"--assets",assets.path])
+        let session = EditorSession(options: options)
+        session.resourcePacks = []
+        session.open(world)
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing,session.details)
+        XCTAssertNotNil(session.renderer)
+        XCTAssertNil(session.openingStage)
+        XCTAssertFalse(session.editing?.isDirty ?? true)
+        let oldRenderer = session.renderer
+        session.open(world)
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing,session.details)
+        XCTAssertFalse(session.renderer === oldRenderer)
+        session.open(folder.appendingPathComponent("missing-world"))
+        await session.waitForOpening()
+        XCTAssertNil(session.editing)
+        XCTAssertNil(session.renderer)
+        XCTAssertNil(session.coordinator)
+        XCTAssertNil(session.maps.frame)
+        XCTAssertNil(session.maps.crossSections[0].frame)
+        XCTAssertTrue(session.maps.overviewFrames.isEmpty)
+        XCTAssertEqual(session.status,"Unable to open world")
+        await session.shutdown()
+    }
+
+    @MainActor func testCancelledOpeningCannotInstallADocumentLater() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]))
+        session.open(world)
+        session.cancelOpening()
+        await session.waitForOpening()
+        XCTAssertNil(session.editing)
+        XCTAssertNil(session.renderer)
+        XCTAssertNil(session.coordinator)
+        XCTAssertNil(session.openingStage)
+        XCTAssertEqual(session.status,"Opening cancelled")
+        XCTAssertEqual(session.title,"Structura")
+        await session.shutdown()
+    }
+
+    @MainActor func testShutdownStopsPendingChangesAndRetainedPanels() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]))
+        session.open(world)
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details)
+        let point = BlockPosition(x: 1,y: 1,z: 1),region = BlockSelection(point,point)
+        editing.perform { document,id in try await document.fill(region,with: BlockFill.air,id: id) }
+        await session.shutdown()
+        let stopped = await editing.document.status()
+        XCTAssertEqual(stopped.revision,0)
+        XCTAssertFalse(stopped.isDirty)
+        editing.perform { document,id in try await document.fill(region,with: BlockFill.air,id: id) }
+        await editing.waitForAction()
+        let retained = await editing.document.status()
+        XCTAssertEqual(retained.revision,0)
+        XCTAssertFalse(retained.isDirty)
+    }
+
+    func testRestoredWorldStartsAndRevisitsTerrainThroughMetal() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("structura-opening-"+UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let external = ProcessInfo.processInfo.environment["STRUCTURA_AUDIT_WORLD"].map { URL(fileURLWithPath: $0) }
+        let world = try external ?? makeTestWorld()
+        defer { if external == nil { try? FileManager.default.removeItem(at: world) } }
+        let position = try external.map { try AnvilReader(world: $0).location().position } ?? SIMD3<Double>(8,30,8)
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: folder)) { try await store.documentSource($0) }
+        try await document.restore()
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: CACurrentMediaTime())
+        let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,radius: 16,store: store,documentView: await document.snapshot()) { _ in }
+        for destination in [position,position+SIMD3(16,0,0),position] {
+            await coordinator.update(position: destination)
+            var status = await coordinator.statistics()
+            for _ in 0..<2000 where status.active > 0 {
+                try await Task.sleep(for: .milliseconds(5))
+                status = await coordinator.statistics()
+            }
+            XCTAssertEqual(status.active,0)
+            XCTAssertEqual(status.loaded+status.missing,status.requested)
+            XCTAssertGreaterThan(status.loaded,0)
+            XCTAssertTrue(status.errors.isEmpty,status.errors.joined(separator: "\n"))
+        }
+        await coordinator.finish()
+        await renderer.finish()
+        let status = await document.status()
+        XCTAssertEqual(status.revision,0)
+        XCTAssertFalse(status.isDirty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    }
+}

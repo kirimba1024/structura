@@ -43,8 +43,15 @@ struct SurfaceMesh: Sendable {
     static let faceLimit = 8_000_000
     let faces: [SurfaceFace]
     let limitations: [String]
+    var bounds: (lower: SIMD3<Float>,upper: SIMD3<Float>)? {
+        guard let first = faces.first?.points.first else { return nil }
+        var lower = first,upper = first
+        for face in faces { for point in face.points { lower = min(lower,point); upper = max(upper,point) } }
+        return (lower,upper)
+    }
 
-    static func build(_ value: BlockClipboard,materials: MaterialLibrary,biome: String? = nil) throws -> Self {
+    static func build(_ value: BlockClipboard,materials: MaterialLibrary,biome: String? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
         let origin = BlockPosition(x: 0,y: value.size.y > 2048 ? -2048 : value.size.y > 320 ? -64 : 0,z: 0)
         var columns = try value.columns(at: origin)
         if let biome {
@@ -55,6 +62,7 @@ struct SurfaceMesh: Sendable {
         }
         var faces: [SurfaceFace] = [],limitations = Set<String>()
         for address in columns.keys.sorted() {
+            try check()
             let column = columns[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a,$0) } })
             var packet = TerrainMesher.build(column,neighbors: neighbors,materials: materials)
             if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column) }

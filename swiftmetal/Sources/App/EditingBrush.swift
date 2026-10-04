@@ -60,13 +60,13 @@ extension EditingSession {
             let state = strokeTool == .erase ? BlockFill.air : chosen.isEmpty ? Self.materials[materialIndex].1 : try BlockCatalog.resolve(chosen)
             preview = try FillPreview(selection: selection,state: state,cells: stroke.cells,predicate: BlockPredicate.parse(filterExpression),
                 pattern: strokeTool == .erase ? nil : BlockPattern.parse(mixture,seed: UInt64(bitPattern: Int64(mixtureSeed)),gradient: BlockAxis(rawValue: gradient)),actionLabel: strokeTool == .erase ? "Erase stroke" : "Paint stroke")
-            message = "\(stroke.cells.count.formatted()) brush cells · Release to preview"
+            message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }
     }
 
     private func finishStrokePreview() {
         strokeActive = false; stroke = nil; pendingRay = nil
-        message = preview == nil ? "No blocks under the brush" : "Stroke ready · Apply accepts one action, Cancel keeps the world"
+        message = preview == nil ? "No blocks under the brush" : "\(strokeTool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
     }
 
     func proposeExtrude() {

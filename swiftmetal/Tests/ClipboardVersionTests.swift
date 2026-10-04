@@ -55,26 +55,38 @@ final class ClipboardVersionTests: XCTestCase {
         XCTAssertThrowsError(try BlockClipboard.capture(BlockSelection(point,BlockPosition(x: 16,y: 1,z: 1)),columns: [a:first,b:second]))
     }
 
-    func testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws {
+    @MainActor func testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
+        let document = Self.versionedDocument(world)
+        try await document.restore()
+        let source = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 1,y: 1,z: 1))
+        let copied = try await document.copy(source,id: UUID())
+        let destination = BlockPosition(x: 17,y: 1,z: 1)
+        let edits = [RegionEdit(selection: source,state: BlockFill.air),
+                     RegionEdit(selection: copied.selection(at: destination),state: BlockFill.air,clipboard: copied)]
+        let result = await Task { try await document.edit(edits,label: "Move",id: UUID()) }.result
+        switch result {
+        case .success: XCTFail("Cross-version move accepted")
+        case .failure(let error): XCTAssertTrue(error.localizedDescription.contains("DataVersion"))
+        }
+        let state = await document.status()
+        XCTAssertEqual(state.revision,0); XCTAssertFalse(state.canUndo)
+        let view = await document.snapshot()
+        XCTAssertTrue(view.pages.isEmpty)
+        let column = try await document.column(ColumnAddress(x: 0,z: 0))
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
+    }
+
+    private static func versionedDocument(_ world: URL) -> WorldDocument {
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
         let a = ColumnAddress(x: 0,z: 0),b = a.offset(1,0)
         let page = SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))
         let first = ChunkColumn(address: a,dataVersion: 3105,sections: [0:page],sourceBytes: 0,fingerprint: 0)
         let second = ChunkColumn(address: b,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { address in
+        return WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { address in
             address == a ? DocumentSource(column: first,digest: Data([1])) : address == b ? DocumentSource(column: second,digest: Data([2])) : nil
         }
-        try await document.restore()
-        let source = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 1,y: 1,z: 1))
-        let copied = try await document.copy(source,id: UUID()),destination = BlockPosition(x: 17,y: 1,z: 1)
-        do {
-            _ = try await document.edit([RegionEdit(selection: source,state: BlockFill.air),
-                RegionEdit(selection: copied.selection(at: destination),state: BlockFill.air,clipboard: copied)],label: "Move",id: UUID())
-            XCTFail("Cross-version move accepted")
-        } catch { XCTAssertTrue(error.localizedDescription.contains("DataVersion")) }
-        let state = await document.status(), column = try await document.column(a), view = await document.snapshot()
-        XCTAssertEqual(state.revision,0); XCTAssertFalse(state.canUndo); XCTAssertTrue(view.pages.isEmpty)
-        XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
     }
+
 }

@@ -37,5 +37,21 @@ enum LegacySection {
         return result
     }
 
-    static func point(_ index: Int,address: [Int]) -> [Int] { [address[0]*16+index/256,address[1]*16+index/16%16,address[2]*16+index%16] }
+    static func point(_ index: Int,address: [Int]) throws -> [Int] {
+        guard (0..<4096).contains(index),address.count == 3,address.allSatisfy({ (-1_875_000...1_875_000).contains($0) }) else {
+            throw WorldError.invalid("Invalid legacy section address")
+        }
+        return try translated(address.map { $0*16 },by: [index/256,index/16%16,index%16])
+    }
+
+    static func translated(_ point: [Int],by offset: [Int]) throws -> [Int] {
+        guard point.count == 3,offset.count == 3,(point+offset).allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else {
+            throw WorldError.invalid("Invalid legacy block coordinate")
+        }
+        let result = zip(point,offset).map(+)
+        guard result.allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else {
+            throw WorldError.invalid("Legacy block coordinate exceeds the supported world range")
+        }
+        return result
+    }
 }

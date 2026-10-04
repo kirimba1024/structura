@@ -1,0 +1,24 @@
+import SwiftUI
+
+struct NearbyObjectsPanel: View {
+    let session: EditorSession
+    @ObservedObject var editing: EditingSession
+    @ObservedObject var search: ObjectSearchSession
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 10) {
+            Text("Find nearby object").font(Appearance.title)
+            ObjectSearchPanel(search: search,editing: editing,session: session,expanded: true,usesPicker: true)
+            PanelNote("Results are ordered by distance from the camera. Double-click any result to go there.")
+            HStack {
+                Button("Go to nearest") {
+                    if let point = search.result?.matches.first?.position { session.goToObject(point) }
+                }.disabled(search.running || search.result?.matches.isEmpty != false)
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+        }.padding(16).frame(width: 480).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+            .disclosureGroupStyle(PixelDisclosureStyle())
+    }
+}

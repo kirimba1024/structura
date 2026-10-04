@@ -8,7 +8,7 @@ struct EntityAppearance {
     let exactBaby: Bool
 
     init?(_ entity: WorldEntity,models: ObjectModels) {
-        let kind = entity.id.replacingOccurrences(of: "minecraft:",with: ""), data = entity.data
+        let kind = entity.id.minecraftPath, data = entity.data
         var layer: String, texture: String, scale: Float = 1
         if kind == "boat" || kind == "chest_boat" {
             let wood = data["Type"]?.text ?? "oak"
@@ -21,7 +21,7 @@ struct EntityAppearance {
         }
         func number(_ key: String) -> Int { max(-65536,min(65536,data[key]?.integer ?? 0)) }
         func variant(_ key: String,_ names: [String]) -> String { names[max(0,min(names.count-1,number(key)))] }
-        let named = (data["variant"]?.text ?? data["Variant"]?.text ?? "").replacingOccurrences(of: "minecraft:",with: "")
+        let named = (data["variant"]?.text ?? data["Variant"]?.text ?? "").minecraftPath
         switch kind {
         case "axolotl": texture = "entity/axolotl/axolotl_"+variant("Variant",["lucy","wild","gold","cyan","blue"])
         case "cat": texture = "entity/cat/"+(named.isEmpty ? variant("CatType",["tabby","black","red","siamese","british_shorthair","calico","persian","ragdoll","white","jellie","all_black"]) : named)

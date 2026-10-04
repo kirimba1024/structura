@@ -71,4 +71,16 @@ final class ProjectionTests: XCTestCase {
         XCTAssertEqual(pixel(north,2,8),[236,234,222])
         XCTAssertNotEqual(pixel(north,4,6),[236,234,222])
     }
+
+    func testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel() throws {
+        for state in [stone,grass,BlockFill.air] {
+            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(4,4,4),palette: [state],indices: Array(repeating: 0,count: 64),objects: [])
+            let envelope = try StructureEnvelope.compute(value)
+            XCTAssertEqual(try StructureEnvelope.groundLevel(value),envelope?.groundY)
+            let ground = try SelectionProjections.render(value,origin: BlockPosition(x: 10,y: 20,z: 30),materials: nil,coloring: .families,layers: .ground)
+            XCTAssertEqual(ground.groundY,envelope.map { $0.groundY+20 })
+            XCTAssertNil(ground.cavernRadius)
+            XCTAssertEqual(ground.views[0].geometry.width,4)
+        }
+    }
 }

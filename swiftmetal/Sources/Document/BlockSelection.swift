@@ -17,8 +17,16 @@ struct BlockSelection: Equatable, Codable, Sendable {
     }
 
     var dimensions: SIMD3<Int> { SIMD3(upper.x-lower.x+1,upper.y-lower.y+1,upper.z-lower.z+1) }
-    var volume: Int { let d = dimensions; return d.x*d.y*d.z }
-    var description: String { let d = dimensions; return "\(d.x) × \(d.y) × \(d.z) · \(volume.formatted()) blocks" }
+    var volume: Int {
+        let d = dimensions,horizontal = d.x.multipliedReportingOverflow(by: d.z)
+        guard !horizontal.overflow else { return Int.max }
+        let total = horizontal.partialValue.multipliedReportingOverflow(by: d.y)
+        return total.overflow ? Int.max : total.partialValue
+    }
+    var description: String {
+        let d = dimensions,count = volume
+        return "\(d.x) × \(d.y) × \(d.z) · \(count == Int.max ? "more than " : "")\(count.formatted()) blocks"
+    }
     var columns: [ColumnAddress] {
         (lower.column.z...upper.column.z).flatMap { z in (lower.column.x...upper.column.x).map { ColumnAddress(x: $0,z: z) } }
     }

@@ -42,6 +42,7 @@ struct PageChange: Codable, Sendable {
     let address: PageAddress
     let before: PagePatch?
     let after: PagePatch
+    var original: RecoveryPage? = nil
 }
 
 struct DocumentCommand: Codable, Sendable {
@@ -67,6 +68,7 @@ struct EntityChange: Codable, Sendable {
     let column: ColumnAddress
     let before: [WorldEntity]?
     let after: [WorldEntity]
+    var original: [WorldEntity]? = nil
 }
 
 struct DocumentArchive: Codable, Sendable {
@@ -94,6 +96,8 @@ struct DocumentView: Sendable {
     var pages: [ColumnAddress: [Int: PagePatch]] = [:]
     var pageCount: Int { pages.values.reduce(0) { $0+$1.count } }
     var digests: [ColumnAddress: Data] = [:]
+    var pageDigests: [ColumnAddress: [Int: Data]] = [:]
+    var entityDigests: [ColumnAddress: Data] = [:]
     var entities: [ColumnAddress: [WorldEntity]] = [:]
 
     var initialExtent: BlockSelection? = nil
@@ -131,7 +135,7 @@ struct DocumentView: Sendable {
         }
         return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
             sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
-            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes,lights: base.lights)
+            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes)
     }
 
     func key(_ original: Data,at address: ColumnAddress) -> Data {
@@ -147,7 +151,14 @@ struct DocumentView: Sendable {
     }
 
     mutating func apply(_ changes: [PageChange],forward: Bool) throws {
-        for change in changes { pages[change.address.column,default: [:]][change.address.y] = forward ? change.after : change.before }
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        for change in changes {
+            let column = change.address.column,y = change.address.y
+            let patch = forward ? change.after : change.before
+            pages[column,default: [:]][y] = patch
+            pageDigests[column,default: [:]][y] = try patch.map { Data(SHA256.hash(data: try encoder.encode($0))) }
+            if pageDigests[column]?.isEmpty == true { pageDigests[column] = nil }
+        }
         try updateDigests(Set(changes.map(\.address.column)))
     }
 
@@ -165,7 +176,11 @@ struct DocumentView: Sendable {
             let entries = pages[column,default: [:]].sorted { $0.key < $1.key }.map(\.value)
             if entries.isEmpty { pages[column] = nil }
             var data = entries.isEmpty ? Data() : try encoder.encode(entries)
-            if let entities = entities[column] { data.append(try encoder.encode(entities)) }
+            if let entities = entities[column] {
+                let encoded = try encoder.encode(entities)
+                data.append(encoded)
+                entityDigests[column] = Data(SHA256.hash(data: encoded))
+            } else { entityDigests[column] = nil }
             digests[column] = data.isEmpty ? nil : Data(SHA256.hash(data: data))
         }
     }

@@ -35,6 +35,20 @@ enum EntityTree {
         guard nodes.reduce(0,{ $0+$1.byteCount }) <= 16 << 20 else { throw WorldError.invalid("Entity data exceeds 16 MiB") }
     }
 
+    static func difference(from before: [NBT],to after: [NBT]) throws -> (added: [NBT],removed: [NBT]) {
+        func subtract(_ nodes: [NBT],_ excluded: [NBT]) throws -> [NBT] {
+            var counts: [Data: Int] = [:],result: [NBT] = []
+            for node in excluded { counts[try digest(node),default: 0] += 1 }
+            for node in nodes {
+                let key = try digest(node)
+                if counts[key,default: 0] > 0 { counts[key]! -= 1 }
+                else { result.append(node) }
+            }
+            return result
+        }
+        return (try subtract(after,before),try subtract(before,after))
+    }
+
     static func translated(_ nodes: [NBT],by delta: SIMD3<Double>,copy: Bool = false) throws -> [NBT] {
         try validate(nodes)
         var identifiers: [NBTIdentity: NBT] = [:]

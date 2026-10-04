@@ -17,25 +17,33 @@ final class MigrationParityTests: XCTestCase {
         let source = try StructureSource(file: file)
         XCTAssertNotNil(source.root["StructuraImportedHistory"],source.root["StructuraRecoveryNotice"]?.text ?? "")
         let store = WorldStore(world: file,structure: source),draft = DocumentDraft(world: file,directory: folder.appendingPathComponent("draft"))
-        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let status = await document.status()
         XCTAssertTrue(status.canUndo); XCTAssertFalse(status.canRedo); XCTAssertFalse(status.isDirty)
-        _ = try await document.undo(id: UUID())
-        let first = try await document.copy(source.bounds,id: UUID())
-        XCTAssertEqual(first.state(zero)?.name,"minecraft:gold_block")
-        XCTAssertNotEqual(first.state(BlockPosition(x: 19,y: 1,z: 2))?.name,"minecraft:glass")
-        _ = try await document.undo(id: UUID())
-        let initial = try await document.copy(source.bounds,id: UUID())
-        XCTAssertEqual(initial.state(zero),stone)
-        XCTAssertEqual(initial.objects.first?.data["Items"]?.items.first?["count"],.int(3))
+        try await verifyImportedUndo(document,bounds: source.bounds)
         _ = try await document.save()
         let saved = try StructureSource(file: file)
         XCTAssertNil(saved.root["StructuraImportedHistory"])
-        let reopened = WorldDocument(world: file,draft: draft,bounds: saved.bounds,persistence: .structure(saved),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let reopened = WorldDocument(world: file,draft: draft,bounds: saved.bounds,persistence: .structure(saved),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await reopened.restore()
+        try await verifyImportedRedo(reopened,source: source,bounds: saved.bounds)
+    }
+
+    private func verifyImportedUndo(_ document: WorldDocument,bounds: BlockSelection) async throws {
+        _ = try await document.undo(id: UUID())
+        let first = try await document.copy(bounds,id: UUID())
+        XCTAssertEqual(first.state(zero)?.name,"minecraft:gold_block")
+        XCTAssertNotEqual(first.state(BlockPosition(x: 19,y: 1,z: 2))?.name,"minecraft:glass")
+        _ = try await document.undo(id: UUID())
+        let initial = try await document.copy(bounds,id: UUID())
+        XCTAssertEqual(initial.state(zero),stone)
+        XCTAssertEqual(initial.objects.first?.data["Items"]?.items.first?["count"],.int(3))
+    }
+
+    private func verifyImportedRedo(_ reopened: WorldDocument,source: StructureSource,bounds: BlockSelection) async throws {
         _ = try await reopened.redo(id: UUID()); _ = try await reopened.redo(id: UUID())
-        let final = try await reopened.copy(saved.bounds,id: UUID())
+        let final = try await reopened.copy(bounds,id: UUID())
         for i in final.indices.indices {
             let p = PlacementAnalysis.position(i,size: final.size)
             XCTAssertEqual(final.state(p),source.clipboard.state(p))
@@ -119,12 +127,7 @@ final class MigrationParityTests: XCTestCase {
         XCTAssertEqual(restored.objects.first?.data["StructuraBedrockNBT"]?["StructuraJavaNBT"]?["Custom"],.long(123456789))
     }
 
-    func testLightNibbleOrderAndBiomeBoundaryBlending() throws {
-        var bytes = Data(repeating: 0,count: 2048); bytes[0] = 0xf3
-        let light = try LightPage(.compound(["SkyLight":.bytes(bytes),"BlockLight":.bytes(Data(repeating: 0x72,count: 2048))]))
-        XCTAssertEqual(light.sample(0,0,0),0x32); XCTAssertEqual(light.sample(1,0,0),0xf7)
-        XCTAssertLessThan(VoxelLighting.factor(0),VoxelLighting.factor(7)); XCTAssertEqual(VoxelLighting.factor(0xf0),1)
-        XCTAssertThrowsError(try LightPage(.compound(["SkyLight":.bytes(Data([1]))])))
+    func testBiomeBoundaryBlending() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,1,1),palette: [stone],indices: [UInt32](repeating: 0,count: 32),objects: [])
         var columns = try value.columns()
         let a = ColumnAddress(x: 0,z: 0),b = ColumnAddress(x: 1,z: 0)

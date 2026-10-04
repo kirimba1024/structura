@@ -3,13 +3,26 @@ import SwiftUI
 struct InventoryPanel: View {
     @Binding var text: String
     let dataVersion: Int
+    var materials: MaterialLibrary?
+
+    var body: some View {
+        DisclosureGroup("Inventory…") {
+            InventoryGridPanel(text: $text,dataVersion: dataVersion,materials: materials)
+            InventorySlotEditor(text: $text,dataVersion: dataVersion)
+        }
+    }
+}
+
+struct InventorySlotEditor: View {
+    @Binding var text: String
+    let dataVersion: Int
     @State private var slot = 0
     @State private var item = "minecraft:stone"
     @State private var count = 1
     @State private var message = "Read a slot, edit it, then Preview NBT. A count of 0 removes the slot."
 
     var body: some View {
-        DisclosureGroup("Inventory slots…") {
+        DisclosureGroup("Slot fields…") {
             HStack {
                 Text("Slot"); TextField("Slot",value: $slot,format: .number).frame(width: 48)
                 Button("Read") {

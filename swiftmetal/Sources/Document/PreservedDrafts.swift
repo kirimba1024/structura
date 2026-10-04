@@ -14,9 +14,11 @@ enum PreservedDrafts {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory,includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         return files.filter { $0.lastPathComponent.hasPrefix(key) && $0.pathExtension == "json" && !$0.lastPathComponent.hasSuffix(".save.json") }
             .compactMap { file -> PreservedDraft? in
-                guard let archive = try? load(file),archive.cursor > 0 else { return nil }
+                guard let archive = try? load(file),(0...archive.commands.count).contains(archive.cursor),
+                      archive.savedCursor.map({ (0...archive.commands.count).contains($0) }) != false,
+                      archive.cursor != (archive.savedCursor ?? (archive.savedDigest == nil ? 0 : -1)) else { return nil }
                 let date = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                return PreservedDraft(file: file,date: date,actions: archive.cursor)
+                return PreservedDraft(file: file,date: date,actions: max(1,abs(archive.cursor-(archive.savedCursor ?? 0))))
             }
             .sorted { $0.date > $1.date }
     }
@@ -34,44 +36,40 @@ enum PreservedDrafts {
 
 extension WorldDocument {
     func recoveryEdits(from preserved: DocumentArchive) async throws -> [RegionEdit] {
-        var saved = preserved
-        let view = try Self.rebuild(&saved,world: archive.world,initialBounds: initialBounds)
-        var rebased = view
-        try rebased.setBaselines([:])
-        var edits: [RegionEdit] = []
-        for address in Set(view.pages.keys).union(view.entities.keys).sorted() {
-            guard let current = try await column(address) else {
-                throw WorldError.invalid("Chunk \(address.x), \(address.z) is unavailable now; nothing was recovered")
-            }
-            for (y,patch) in view.pages[address] ?? [:] { rebased.pages[address]?[y] = Self.merged(patch,over: current.sections[y],at: PageAddress(column: address,y: y)) }
-            let desired = rebased.column(current)
-            let creatures = view.entities[address] != nil
-            let pages = Set(view.pages[address]?.keys ?? [:].keys)
-            let levels = creatures ? pages.union(current.sections.keys) : pages
-            guard let low = levels.min(),let high = levels.max() else { continue }
-            let box = BlockSelection(BlockPosition(x: address.x*16,y: low*16,z: address.z*16),BlockPosition(x: address.x*16+15,y: high*16+15,z: address.z*16+15))
-            var clipboard = try BlockClipboard.capture(box,columns: [address: desired])
-            if !creatures { clipboard.entities = nil }
-            edits.append(RegionEdit(selection: box,state: BlockFill.air,clipboard: clipboard,includeAir: true,removeEntities: creatures,preserveEntityIDs: true))
-        }
-        guard !edits.isEmpty else { throw WorldError.invalid("The preserved draft has no edits to recover") }
-        return edits
+        let plan = try await recoveryPlan(from: preserved)
+        guard plan.growth == nil else { throw WorldError.invalid("This recovery includes new chunks or structure bounds; apply the complete recovery plan") }
+        return plan.edits
     }
 
-    static func merged(_ patch: PagePatch,over current: SectionPage?,at address: PageAddress) -> PagePatch {
-        guard let mask = patch.changedCells,mask.count == 512,let current else { return patch }
-        func edited(_ index: Int) -> Bool { mask[index >> 3] & (1 << (index & 7)) != 0 }
-        var palette: [BlockState] = [],lookup: [BlockState: UInt16] = [:],removed: [BlockPosition] = []
-        let indices = (0..<4096).map { i -> UInt16 in
-            let state = edited(i) ? patch.page.palette[Int(patch.page.indices[i])] : current.palette[Int(current.indices[i])]
-            if let id = lookup[state] { return id }
-            let id = UInt16(palette.count); palette.append(state); lookup[state] = id; return id
+    func recoveryPlan(from preserved: DocumentArchive,choice: RecoveryChoice = .requireAgreement) async throws -> RecoveryPlan {
+        let id = UUID(); try begin(id)
+        defer { finishOperation(id) }
+        let world = archive.world,bounds = initialBounds
+        let recovery = try await compute.run { try DraftRecovery(preserved,world: world,bounds: bounds) }
+        var columns: [ColumnAddress: ChunkColumn] = [:],missing = Set<ColumnAddress>(),receipts: [ColumnAddress: Data] = [:]
+        for address in recovery.columns {
+            try check(id)
+            if let source = try await source(address) {
+                columns[address] = view.column(source.column)
+                receipts[address] = source.digest
+            }
+            else if let version = recovery.newColumns[address] {
+                let source = DocumentSource.vacant(address,version: version)
+                columns[address] = source.column; receipts[address] = source.digest
+                missing.insert(address)
+            } else {
+                throw WorldError.invalid("Chunk \(address.x), \(address.z) is unavailable now; nothing was recovered")
+            }
         }
-        for i in 0..<4096 where edited(i) {
-            removed.append(BlockPosition(x: address.column.x*16+(i & 15),y: address.y*16+(i >> 8),z: address.column.z*16+(i >> 4 & 15)))
+        try check(id)
+        let current = columns,absent = missing,currentBounds = self.bounds
+        var plan = try await compute.run { try recovery.plan(over: current,missing: absent,bounds: currentBounds,choice: choice) }
+        plan.sources = receipts
+        if let backing = persistence {
+            let expected = receipts
+            try await files.run { try RecoveryValidation.sources(expected,in: backing) }
         }
-        let added = patch.addedObjects?.filter { edited($0.position.index) }
-        return PagePatch(page: SectionPage(y: address.y,palette: palette,indices: indices),removedObjects: removed,
-                         addedObjects: added?.isEmpty == false ? added : nil,changedCells: mask)
+        try check(id)
+        return plan
     }
 }

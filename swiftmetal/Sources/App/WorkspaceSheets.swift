@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WorkspaceSheet: String, Identifiable {
-    case goTo, controls, backups, issues
+    case goTo, controls, backups, issues, exit, players, reference, nearby
     var id: String { rawValue }
 }
 
@@ -27,7 +27,7 @@ struct GoToSheet: View {
             HStack {
                 ForEach([("X",$x),("Y",$y),("Z",$z)],id: \.0) { label,value in
                     Text(label)
-                    TextField(label,text: value).textFieldStyle(.roundedBorder)
+                    TextField(label,text: value).textFieldStyle(PixelTextFieldStyle())
                 }
             }
             if !problem.isEmpty { Text(problem).fixedSize(horizontal: false,vertical: true) }
@@ -59,19 +59,22 @@ struct ControlsSheet: View {
         ("E or Space / Q","Fly up / down"),
         ("Shift","Fly four times faster"),
         ("+ / −","Double / halve the flight speed"),
-        ("Tab or hold the right button","Look around; Tab again returns the pointer"),
+        ("Mouse / Tab","Free look starts on opening; Tab switches to the pointer"),
+        ("Hold the right button","Look temporarily while in pointer mode"),
+        ("Shift + `","Return focus to the scene and look around"),
         ("Mouse wheel while looking","Double / halve the flight speed; trackpad scrolling does not"),
         ("Hold Option while looking","Show the pointer for a moment"),
-        ("Click","Pick corner A, then B; Shift-click starts again"),
+        ("Click / Shift-click","Select one block / extend from the selection anchor"),
+        ("1 / 2","Set corner A / B at the camera position"),
         ("Click a creature","Select it and show its data; the outline shows what the pointer is on"),
         ("I or the middle button","Use the block under the pointer as the material"),
         ("Return","Apply the ready preview"),
-        ("Escape","Cancel the preview, stroke or placement"),
+        ("Escape / Escape twice","Return to look / show save and quit options"),
         ("⌘Z / ⇧⌘Z","Undo / Redo; Cancel while a preview is open"),
         ("⌘S","Save the document"),
-        ("M","Open or close the large map"),
-        ("F","Frame the selection or structure"),
-        ("Map click / double-click","Mark a place / move the camera there"),
+        ("M","Open or close the full workspace map"),
+        ("F","Frame the selection or structure; center the open map"),
+        ("Map click / double-click","Enlarge a view, select a block / go there and close the map"),
         ("Drag in the 3D view","Turn the selection; hovering pauses the rotation")
     ]
 

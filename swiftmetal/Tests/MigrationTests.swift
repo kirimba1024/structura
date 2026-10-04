@@ -30,7 +30,7 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(units(merged),units(quads)); XCTAssertLessThan(merged.count,quads.count)
     }
 
-    func testLODColumnInterfacesStayExactAtEveryLevelAndNegativeCoordinate() throws {
+    func testExactTerrainCachePreservesNegativeCoordinatesAndWater() throws {
         let address = ColumnAddress(x: -1,z: -1), materials = MaterialLibrary(textures: [],layers: ["stone":1,"water_still":2])
         let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
         let page = SectionPage(y: -1,palette: [BlockFill.air,stone,water],indices: (0..<4096).map { i in
@@ -39,14 +39,10 @@ final class MigrationTests: XCTestCase {
         })
         let column = ChunkColumn(address: address,dataVersion: 3955,sections: [-1:page],sourceBytes: 0,fingerprint: 0)
         let exact = TerrainMesher.build(column,neighbors: [:],materials: materials)
-        for level in 1...3 {
-            let coarse = TerrainMesher.build(column,neighbors: [:],materials: materials,level: level)
-            XCTAssertEqual(units(coarse.opaque,boundary: true),units(exact.opaque,boundary: true))
-            XCTAssertEqual(units(coarse.translucent,boundary: true),units(exact.translucent,boundary: true))
-            let record = try XCTUnwrap(TerrainPacketCodec.encode(coarse))
-            let restored = try TerrainPacketCodec.decode(record,address: address,layerCount: 3)
-            XCTAssertEqual(restored.level,level); XCTAssertEqual(units(restored.opaque),units(coarse.opaque))
-        }
+        let record = try XCTUnwrap(TerrainPacketCodec.encode(exact))
+        let restored = try TerrainPacketCodec.decode(record,address: address,layerCount: 3)
+        XCTAssertEqual(units(restored.opaque),units(exact.opaque))
+        XCTAssertEqual(units(restored.translucent),units(exact.translucent))
     }
 
     func testMipmapsDoNotDarkenTransparentEdgesOrLoseDenseFoliage() {
@@ -88,17 +84,22 @@ final class MigrationTests: XCTestCase {
         let store = WorldStore(world: world),address = ColumnAddress(x: 0,z: 0)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
+        try await moveOverlappingBlocks(in: document,at: address)
+        _ = try await document.undo(id: UUID())
+        let undone = try await document.column(address)
+        XCTAssertEqual(undone?.sections[0]?.state(1,1,1),glass)
+        XCTAssertEqual(undone?.sections[0]?.state(4,1,1),stone)
+    }
+
+    private func moveOverlappingBlocks(in document: WorldDocument,at address: ColumnAddress) async throws {
         let from = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 1,z: 1))
         _ = try await document.fill(from,with: glass,id: UUID())
-        let copied = try await document.copy(from,id: UUID()),to = copied.selection(at: BlockPosition(x: 2,y: 1,z: 1))
-        let moved = try await document.edit([RegionEdit(selection: from,state: BlockFill.air),RegionEdit(selection: to,state: BlockFill.air,clipboard: copied)],label: "Move",id: UUID())
+        let copied = try await document.readSelection(SelectionRequest(selection: from)),to = copied.value.selection(at: BlockPosition(x: 2,y: 1,z: 1))
+        let moved = try await document.edit([RegionEdit(selection: from,state: BlockFill.air),RegionEdit(selection: to,state: BlockFill.air,clipboard: copied.value)],label: "Move",id: UUID())
         XCTAssertEqual(moved.changedBlocks,2)
         let column = try await document.column(address)
         XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockFill.air)
         for x in 2...4 { XCTAssertEqual(column?.sections[0]?.state(x,1,1),glass) }
-        _ = try await document.undo(id: UUID())
-        let undone = try await document.column(address)
-        XCTAssertEqual(undone?.sections[0]?.state(1,1,1),glass); XCTAssertEqual(undone?.sections[0]?.state(4,1,1),stone)
     }
 
     func testWorldCopyPreservesOriginalAndCanBeOpenedWithoutDraft() async throws {
@@ -129,12 +130,21 @@ final class MigrationTests: XCTestCase {
         XCTAssertThrowsError(try AnvilReader(world: world).read(address))
     }
 
-    func testMapSliceUsesExactDocumentHeight() {
-        let pixels = [UInt8](repeating: 255,count: 1024), materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: pixels)],layers: ["stone":0])
-        let page = SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))
+    func testMapSliceUsesExactDocumentHeight() throws {
+        let stoneColor: [UInt8] = [180,90,60,255],glassColor: [UInt8] = [40,120,200,255]
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: stoneColor),TexturePixels(name: "glass",rgba: glassColor)],layers: ["stone":0,"glass":1])
+        let page = SectionPage(y: 0,palette: [stone,glass],indices: (0..<4096).map { $0/256 < 8 ? 0 : 1 })
         let column = ChunkColumn(address: ColumnAddress(x: -1,z: 0),dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
-        let top = MapRaster.build(column,materials: materials,slice: nil),slice = MapRaster.build(column,materials: materials,slice: 7)
-        XCTAssertEqual(Set(top.heights),[15]); XCTAssertEqual(Set(slice.heights),[7])
+        func pixels(_ plane: Int?) throws -> Data {
+            let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: -16,y: 0,z: 0),BlockPosition(x: -1,y: 15,z: 15)),
+                                       projection: .top,mode: plane == nil ? .surface : .slice,plane: plane ?? 0)
+            return try MapProjectionRaster.build(geometry,columns: [column.address: column],materials: materials).pixels
+        }
+        let top = try pixels(nil),slice = try pixels(7)
+        XCTAssertEqual(top,Data(Array(repeating: glassColor,count: 256).flatMap { $0 }))
+        XCTAssertEqual(slice,Data(Array(repeating: stoneColor,count: 256).flatMap { $0 }))
+        XCTAssertEqual(try pixels(8),top)
+        XCTAssertEqual(try pixels(-1),Data(count: 1024))
     }
     func testSparseClipboardKeepsOmittedBlocksButPastesAuthoredAir() async throws {
         let world = try makeTestWorld()

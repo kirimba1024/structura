@@ -1,0 +1,125 @@
+import Foundation
+
+struct ResourceGuide: Sendable {
+    struct Entry: Identifiable, Sendable {
+        let id: String
+        let name: String
+        let kinds: Set<String>
+        let description: String
+        let tags: [String]
+        let properties: [String: [String]]
+        var wiki: URL? {
+            let title = name.replacingOccurrences(of: " ",with: "_")
+            return URL(string: "https://minecraft.wiki/w/"+title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)!)
+        }
+    }
+    let entries: [Entry]
+    private let indices: [String: Int]
+
+    init(entries: [Entry]) {
+        self.entries = entries.sorted { ($0.name,$0.id) < ($1.name,$1.id) }
+        indices = Dictionary(uniqueKeysWithValues: self.entries.enumerated().map { ($0.element.id,$0.offset) })
+    }
+
+    func entry(_ identifier: String) -> Entry? { indices[ResourceIdentifier(identifier).identifier].map { entries[$0] } }
+
+    func search(_ query: String,kind: String? = nil,limit: Int = 8) -> [Entry] {
+        let query = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = query.replacingOccurrences(of: "_",with: " ").split(whereSeparator: \.isWhitespace).map(String.init)
+        return entries.compactMap { entry -> (Entry,Int)? in
+            guard kind == nil || entry.kinds.contains(kind!) else { return nil }
+            let name = entry.name.lowercased(),id = entry.id.lowercased()
+            let primary = name+" "+id.replacingOccurrences(of: "_",with: " ")
+            let information = entry.description.lowercased()+" "+entry.tags.joined(separator: " ")
+            guard words.allSatisfy({ primary.contains($0) || information.contains($0) }) else { return nil }
+            let rank = name == query || id == query ? 0 : name.hasPrefix(query) || id.minecraftPath.hasPrefix(query) ? 1 : primary.contains(query) ? 2 : words.allSatisfy({ primary.contains($0) }) ? 3 : 4
+            return (entry,rank)
+        }.sorted { ($0.1,$0.0.name,$0.0.id) < ($1.1,$1.0.name,$1.0.id) }.prefix(limit).map(\.0)
+    }
+
+    static func load(_ archive: ZipArchive) throws -> Self {
+        let catalog = try BlockCatalog.shared.get()
+        let language = try archive.read("assets/minecraft/lang/en_us.json").map {
+            try JSONDecoder().decode([String: String].self,from: $0)
+        } ?? [:]
+        var names: [String: String] = [:],kinds: [String: Set<String>] = [:]
+        for (key,name) in language {
+            let parts = key.split(separator: ".")
+            guard parts.count == 3,["block","item","entity"].contains(String(parts[0])) else { continue }
+            let id = String(parts[1])+":"+String(parts[2])
+            kinds[id,default: []].insert(String(parts[0])); names[id] = name
+        }
+        for id in catalog.blocks.keys {
+            kinds[id,default: []].insert("block")
+            if archive.entries["assets/minecraft/models/item/"+id.minecraftPath+".json"] != nil {
+                kinds[id,default: []].insert("item")
+            }
+            if names[id] == nil { names[id] = id.minecraftPath.split(separator: "_").map { $0.capitalized }.joined(separator: " ") }
+        }
+        var memberships: [String: Set<String>] = [:]
+        for kind in ["block","item","entity_type"] {
+            let prefix = "data/minecraft/tags/"+kind+"/"
+            let paths = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".json") }
+            var tags: [String: [String]] = [:]
+            for path in paths {
+                guard let data = try archive.read(path),let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],let values = json["values"] as? [Any] else { continue }
+                tags["minecraft:"+String(path.dropFirst(prefix.count).dropLast(5))] = values.compactMap { value in
+                    value as? String ?? (value as? [String: Any])?["id"] as? String
+                }
+            }
+            func members(_ tag: String,seen: Set<String>) -> Set<String> {
+                guard !seen.contains(tag),seen.count < 32 else { return [] }
+                var seen = seen; seen.insert(tag)
+                return (tags[tag] ?? []).reduce(into: Set<String>()) { result,value in
+                    if value.hasPrefix("#") { result.formUnion(members(String(value.dropFirst()),seen: seen)) }
+                    else { result.insert(ResourceIdentifier(value).identifier) }
+                }
+            }
+            for tag in tags.keys {
+                for id in members(tag,seen: []) { memberships[id,default: []].insert(tag) }
+            }
+        }
+        let notes = try Bundle.main.url(forResource: "ResourceNotes",withExtension: "json").map {
+            try JSONDecoder().decode([String: String].self,from: Data(contentsOf: $0))
+        } ?? [:]
+        return Self(entries: kinds.map { id,types in
+            let tags = (memberships[id] ?? []).sorted()
+            let description = notes[id] ?? categoryDescription(tags: tags,kinds: types)
+            return Entry(id: id,name: names[id] ?? id,kinds: types,description: description,tags: tags,properties: catalog.blocks[id]?.properties ?? [:])
+        })
+    }
+
+    private static func categoryDescription(tags: [String],kinds: Set<String>) -> String {
+        let families: [(String,String)] = [
+            ("leaves","Tree foliage with a cutout texture. Its saved distance and persistence states control leaf decay in Minecraft."),
+            ("logs","A tree trunk or stem. The axis state chooses the direction of its grain; it can be used for construction and crafting."),
+            ("planks","A wooden building material used in construction and crafting."),
+            ("stairs","A stepped building block. Facing, half and shape states describe its direction, height and corner connections."),
+            ("slabs","A half-height building block. The type state distinguishes bottom, top and double slabs."),
+            ("doors","A two-block entrance. Its states describe facing, hinge, upper or lower half, and whether it is open."),
+            ("trapdoors","A hinged hatch. Facing, half and open states describe its placement."),
+            ("buttons","A short-lived redstone input. Facing and attachment states describe the mounting surface."),
+            ("pressure_plates","A redstone input activated by objects standing on it."),
+            ("rails","A track for minecarts. Its shape state describes straight, sloped or curved track."),
+            ("beds","A two-part resting place. Its states distinguish the head and foot and their direction."),
+            ("wool","A colored building material. Wool can block the passage of vibrations to sculk sensors."),
+            ("flowers","A decorative plant. Saved block states describe any orientation or growth information available for it."),
+            ("crops","A cultivated plant. The age state records its current growth stage."),
+            ("fences","A narrow barrier whose connections depend on adjacent blocks."),
+            ("walls","A masonry barrier with saved connection and post states."),
+            ("signs","A text display. Its block data stores text, color and other sign settings."),
+            ("swords","A handheld weapon. Enchantments, damage and custom names belong to the individual item stack."),
+            ("pickaxes","A mining tool. Its individual item components store damage and enchantments."),
+            ("axes","A chopping tool. Its individual item components store damage and enchantments."),
+            ("shovels","A digging tool. Its individual item components store damage and enchantments."),
+            ("hoes","A farming tool. Its individual item components store damage and enchantments."),
+            ("arrows","A projectile for bows and crossbows. Special effects, when present, belong to the item stack."),
+            ("fishes","An aquatic creature. Its saved entity data describes the individual fish and any variant."),
+            ("boats","A rideable water vehicle. Passengers and other instance data are stored with the entity.")
+        ]
+        for (tag,description) in families where tags.contains("minecraft:"+tag) { return description }
+        if kinds.contains("entity") { return "A Minecraft entity. Position, rotation and instance-specific data are stored separately from its model; inspect the selected entity to see those values." }
+        if kinds.contains("block") { return "A Minecraft building block. The state fields below describe its available variants; the selected instance may also contain block data." }
+        return "A Minecraft item stored in a stack. Count, enchantments, damage and other available components can be inspected in the inventory editor."
+    }
+}

@@ -136,40 +136,23 @@ struct BedrockDocument: Sendable {
 }
 
 enum BedrockStates {
-    static let plain: Set<String> = Set("air stone granite polished_granite diorite polished_diorite andesite polished_andesite cobblestone mossy_cobblestone bedrock dirt coarse_dirt sand red_sand gravel glass tinted_glass obsidian crying_obsidian netherrack end_stone soul_sand soul_soil glowstone sea_lantern iron_block gold_block diamond_block emerald_block coal_block lapis_block redstone_block netherite_block copper_block clay bricks stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks bookshelf packed_ice blue_ice slime_block honey_block honeycomb_block sponge wet_sponge structure_void barrier".split(separator: " ").map(String.init))
-    static let colors = ["white","orange","magenta","light_blue","yellow","lime","pink","gray","light_gray","cyan","purple","blue","brown","green","red","black"]
-    static func simple(_ name: String) -> Bool {
-        plain.contains(name) || colors.contains(where: { name == $0+"_wool" || name == $0+"_concrete" || name == $0+"_terracotta" || name == $0+"_stained_glass" }) || ["oak","spruce","birch","jungle","acacia","dark_oak","mangrove","cherry","bamboo","crimson","warped"].contains(where: { name == $0+"_planks" })
-    }
     static func java(_ value: NBT,allowLoss: Bool = false) throws -> BlockState {
-        if let entry = try BedrockTranslation.shared.get().entry(value) {
-            guard allowLoss || entry.warnings.isEmpty else { throw WorldError.invalid("Bedrock conversion needs context or changes states: "+entry.warnings.joined(separator: "; ")) }
-            return try BlockState(identifier: entry.state)
+        let table = try BedrockTranslation.shared.get()
+        guard let entry = try table.entry(value) else {
+            throw WorldError.invalid("No verified Bedrock translation for \(value["name"]?.text ?? "unknown block"); native .mcstructure copies remain available")
         }
-        guard let name = value["name"]?.text,name.hasPrefix("minecraft:"),case .compound(let states) = value["states"] ?? .compound([:]) else { throw WorldError.invalid("Unsupported Bedrock block") }
-        let short = String(name.dropFirst(10))
-        if simple(short),states.isEmpty { return BlockState(name: name,properties: [:]) }
-        if short == "grass_block",states.isEmpty { return BlockState(name: name,properties: ["snowy":"false"]) }
-        if short == "water" || short == "lava",Set(states.keys) == ["liquid_depth"],let level = states["liquid_depth"]?.integer,(0...15).contains(level) {
-            return BlockState(name: name,properties: ["level":String(level)])
+        guard allowLoss || entry.warnings.isEmpty else {
+            throw WorldError.invalid("Bedrock conversion needs context or changes states: "+entry.warnings.joined(separator: "; "))
         }
-        if short.hasSuffix("_log") || short.hasSuffix("_wood") || short.hasSuffix("_stem") || short.hasSuffix("_hyphae"),Set(states.keys) == ["pillar_axis"],let axis = states["pillar_axis"]?.text,["x","y","z"].contains(axis) {
-            return BlockState(name: name,properties: ["axis":axis])
-        }
-        throw WorldError.invalid("No verified native Bedrock translation for \(name); native .mcstructure copies remain available")
+        return try BlockState(identifier: entry.state)
     }
+
     static func bedrock(_ value: BlockState,allowLoss: Bool = false) throws -> NBT {
-        let short = String(value.name.dropFirst(10)),properties = value.properties
-        var states: [String: NBT] = [:]
-        if value.name.hasPrefix("minecraft:"),simple(short),properties.isEmpty {} else if short == "grass_block",properties == ["snowy":"false"] {} else if ["water","lava"].contains(short),Set(properties.keys) == ["level"],let n = Int(properties["level"] ?? ""),(0...15).contains(n) {
-            states["liquid_depth"] = .int(Int32(n))
-        } else if short.hasSuffix("_log") || short.hasSuffix("_wood") || short.hasSuffix("_stem") || short.hasSuffix("_hyphae"),Set(properties.keys) == ["axis"],let axis = properties["axis"],["x","y","z"].contains(axis) {
-            states["pillar_axis"] = .string(axis)
-        } else {
-            let normalized = try BlockCatalog.resolve(value.identifier)
-            if let translated = try (allowLoss ? BedrockTranslation.lossyReverse : BedrockTranslation.reverse).get()[normalized] { return translated }
-            throw WorldError.invalid("No lossless native Java to Bedrock translation for \(value.identifier)")
+        let state = try BlockCatalog.resolve(value.identifier)
+        let table = try (allowLoss ? BedrockTranslation.lossyReverse : BedrockTranslation.reverse).get()
+        guard let translated = table[state] else {
+            throw WorldError.invalid("No verified Java to Bedrock translation for \(state.identifier)")
         }
-        return .compound(["name":.string(value.name),"states":.compound(states),"version":.int(18153475)])
+        return translated
     }
 }

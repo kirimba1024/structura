@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum ToolIcon {
-    case select, move, copy, fill, replace, erase, paste, inspect
+    case select, move, copy, fill, replace, erase, paste, inspect, blocks, objects, history, files, stamp
 
     private var strokes: [[CGPoint]] {
         func path(_ values: [CGFloat]) -> [CGPoint] { stride(from: 0,to: values.count,by: 2).map { CGPoint(x: values[$0],y: values[$0+1]) } }
@@ -14,6 +14,11 @@ enum ToolIcon {
         case .replace: return [path([2,4,14,4,11,1]),path([14,12,2,12,5,15])]
         case .erase: return [path([2,10,9,3,14,8,8,14,6,14,2,10]),path([6,6,11,11]),path([7,14,15,14])]
         case .paste: return [path([5,3,2,3,2,15,14,15,14,3,11,3]),path([5,1,11,1,11,5,5,5,5,1]),path([5,8,11,8]),path([5,11,9,11])]
+        case .blocks: return [path([2,4,8,1,14,4,14,12,8,15,2,12,2,4]),path([2,4,8,7,14,4]),path([8,7,8,15])]
+        case .objects: return [path([3,15,3,11,6,9,10,9,13,11,13,15]),path([5,2,11,2,11,7,5,7,5,2])]
+        case .history: return [path([2,6,2,2]),path([2,6,6,6]),path([3,5,5,2,11,2,14,5,14,11,11,14,5,14,2,11]),path([8,4,8,8,11,10])]
+        case .files: return [path([2,4,2,2,7,2,9,4,14,4,14,14,2,14,2,4,14,4])]
+        case .stamp: return [path([2,10,6,10,6,3,10,3,10,10,14,10,14,13,2,13,2,10]),path([3,15,13,15])]
         case .inspect: return [path([11,11,15,15]),path([7,4,7,8]),path([7,9,7,10])]
         }
     }

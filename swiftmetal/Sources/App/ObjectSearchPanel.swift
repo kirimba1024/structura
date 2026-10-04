@@ -4,10 +4,12 @@ struct ObjectSearchPanel: View {
     @ObservedObject var search: ObjectSearchSession
     @ObservedObject var editing: EditingSession
     let session: EditorSession
+    let usesPicker: Bool
     @State private var expanded: Bool
 
-    init(search: ObjectSearchSession,editing: EditingSession,session: EditorSession,expanded: Bool = false) {
+    init(search: ObjectSearchSession,editing: EditingSession,session: EditorSession,expanded: Bool = false,usesPicker: Bool = false) {
         self.search = search; self.editing = editing; self.session = session
+        self.usesPicker = usesPicker
         _expanded = State(initialValue: expanded)
     }
 
@@ -15,7 +17,8 @@ struct ObjectSearchPanel: View {
         DisclosureGroup("Find objects…",isExpanded: $expanded) {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
-                    TextField("Name or ID, e.g. chest",text: $search.text).textFieldStyle(.roundedBorder).onSubmit(find)
+                    if usesPicker { ResourcePicker(identifier: $search.text,materials: editing.exportMaterials,kind: nil) }
+                    else { TextField("Name or ID, e.g. chest",text: $search.text).textFieldStyle(PixelTextFieldStyle()).onSubmit(find) }
                     Button(search.running ? "Stop" : "Find") { search.running ? search.cancel() : find() }
                 }
                 HStack {
@@ -49,7 +52,7 @@ struct ObjectSearchPanel: View {
             if let match = search.chosen {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
                 HStack {
-                    Button("Show") { session.look(at: match.position) }
+                    Button("Go to") { session.goToObject(match.position) }
                     Button("Select") { select(match) }.disabled(editing.busy || editing.preview != nil)
                     Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
                 }
@@ -68,7 +71,12 @@ struct ObjectSearchPanel: View {
             .background(search.chosen == match ? Appearance.highlight : .clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).help(match.isCreature ? "Creature · \(match.identity)" : match.identity)
+        .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture(count: 2).onEnded {
+            search.chosen = match
+            session.goToObject(match.position)
+        })
+        .help("Double-click to go to \(match.name) · \(match.identity)")
     }
 
     private func find() {
@@ -76,13 +84,16 @@ struct ObjectSearchPanel: View {
     }
 
     private func select(_ match: ObjectMatch) {
-        editing.setCorner(match.block,second: false)
-        editing.setCorner(match.block,second: true)
+        if match.isCreature { editing.selectCreature(at: match.block) }
+        else { editing.choose(match.block,extending: false) }
     }
 
     private func inspect(_ match: ObjectMatch) {
         select(match)
-        if match.isCreature { editing.inspectEntities(); editing.showsCreatures = true }
-        else { editing.inspectBlock(); editing.showsBlockInspector = true }
+        Task {
+            await editing.waitForSelection()
+            if match.isCreature { editing.inspectEntities(); editing.showsCreatures = true }
+            else { editing.inspectBlock(); editing.showsBlockInspector = true }
+        }
     }
 }

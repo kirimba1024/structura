@@ -1,0 +1,134 @@
+import AppKit
+import XCTest
+@testable import Structura
+
+final class NavigationRegressionTests: XCTestCase {
+    func testFreeLookSurvivesTemporaryPointerAndFocusLoss() {
+        var input = ViewportInput()
+        XCTAssertTrue(input.prefersLook)
+        XCTAssertFalse(input.looking)
+        input.active = true
+        XCTAssertTrue(input.looking)
+        input.rightButtonHeld = true
+        input.rightButtonHeld = false
+        XCTAssertTrue(input.looking)
+        input.optionHeld = true
+        XCTAssertFalse(input.looking)
+        input.optionHeld = false
+        XCTAssertTrue(input.looking)
+        input.suspend()
+        XCTAssertTrue(input.prefersLook)
+        XCTAssertFalse(input.looking)
+        input.active = true
+        XCTAssertTrue(input.looking)
+        input.prefersLook = false
+        input.rightButtonHeld = true
+        XCTAssertTrue(input.looking)
+        input.rightButtonHeld = false
+        XCTAssertFalse(input.looking)
+    }
+
+    func testShiftAndTemporaryPointerReleaseNeverSelectDuringFlight() {
+        var input = ViewportInput()
+        input.active = true; input.shiftHeld = true
+        XCTAssertFalse(input.canSelect)
+        XCTAssertFalse(input.extending)
+        input.optionHeld = true
+        XCTAssertFalse(input.looking)
+        XCTAssertFalse(input.canSelect)
+        XCTAssertFalse(input.extending)
+        input.prefersLook = false
+        XCTAssertTrue(input.canSelect)
+        XCTAssertTrue(input.extending)
+        input.rightButtonHeld = true
+        XCTAssertFalse(input.cursorMode)
+        XCTAssertFalse(input.extending)
+        input.rightButtonHeld = false
+        input.suspend()
+        XCTAssertTrue(input.cursorMode)
+        XCTAssertFalse(input.canSelect)
+    }
+
+    func testEscapeRequiresTwoSeparatePressesWithinTheWindow() {
+        var input = ViewportInput()
+        XCTAssertFalse(input.escape(at: 1))
+        XCTAssertFalse(input.escape(at: 2))
+        XCTAssertTrue(input.escape(at: 2.4))
+        XCTAssertFalse(input.escape(at: 2.5))
+        input.suspend()
+        XCTAssertFalse(input.escape(at: 2.6))
+    }
+
+    @MainActor func testFlightCornerKeysKeepSelectionAndExplicitPickUsesCursor() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]))
+        session.open(world)
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details)
+        let viewport = MetalViewport(session: session)
+        editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
+        let selected = editing.selection
+        session.camera.position = SIMD3(30,75,40)
+        session.input.active = true; session.input.shiftHeld = true
+        func press(_ code: UInt16) throws {
+            viewport.keyDown(with: try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [.shift],timestamp: 1,windowNumber: 0,context: nil,characters: "1",charactersIgnoringModifiers: "1",isARepeat: false,keyCode: code)))
+        }
+        for code: UInt16 in [18,19,34,36] { try press(code) }
+        XCTAssertEqual(editing.selection,selected)
+        editing.pickingCorner = true
+        session.startSelecting()
+        XCTAssertTrue(session.input.canSelect)
+        XCTAssertEqual(editing.pickingCorner,true)
+        try press(19)
+        XCTAssertEqual(editing.cornerB,BlockPosition(x: 30,y: 75,z: 40))
+        session.startLooking()
+        XCTAssertNil(editing.pickingCorner)
+        XCTAssertFalse(session.input.extending)
+        await session.shutdown()
+    }
+
+    @MainActor func testViewportEscapeReturnsToLookThenOffersExit() throws {
+        let session = EditorSession(options: try LaunchOptions([]))
+        session.terminateApplication = {}
+        let viewport = MetalViewport(session: session)
+        session.input.prefersLook = false
+        func escape(_ time: TimeInterval,repeat repeated: Bool = false) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "\u{1b}",charactersIgnoringModifiers: "\u{1b}",isARepeat: repeated,keyCode: 53))
+        }
+        viewport.keyDown(with: try escape(100))
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try escape(100.1,repeat: true))
+        XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try escape(100.2))
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(session.lookMode)
+    }
+
+    @MainActor func testOpeningImmediatelyShowsAStageAndCanBeCancelled() throws {
+        let session = EditorSession(options: try LaunchOptions([]))
+        session.open(URL(fileURLWithPath: "/private/tmp/structura-opening-feedback-test"))
+        XCTAssertEqual(session.openingStage,"Reading world…")
+        XCTAssertEqual(session.openingName,"structura-opening-feedback-test")
+        session.cancelOpening()
+        XCTAssertNil(session.openingStage)
+        XCTAssertNil(session.editing)
+        XCTAssertEqual(session.status,"Opening cancelled")
+    }
+
+    func testMapZoomRejectsInvalidGesturesAndSupportsWorldScale() {
+        for scale in [0,-1,Double.nan,Double.infinity,-Double.infinity] {
+            XCTAssertNil(MapInteraction.radius(8,magnification: scale))
+        }
+        XCTAssertEqual(MapInteraction.radius(8,magnification: .leastNonzeroMagnitude),1_875_000)
+        XCTAssertEqual(MapInteraction.radius(8,magnification: .greatestFiniteMagnitude),-0.375)
+        XCTAssertEqual(MapInteraction.radius(8,magnification: 2),3.75)
+        XCTAssertEqual(MapInteraction.radius(8,magnification: 0.5),16.5)
+        XCTAssertFalse(MapInteraction.contains(CGPoint(x: CGFloat.infinity,y: 1),size: CGSize(width: 100,height: 100)))
+        XCTAssertFalse(MapInteraction.contains(CGPoint(x: 1,y: 1),size: .zero))
+        XCTAssertFalse(MapInteraction.contains(CGPoint(x: 101,y: 1),size: CGSize(width: 100,height: 100)))
+    }
+}

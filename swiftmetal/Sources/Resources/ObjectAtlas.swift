@@ -18,7 +18,7 @@ struct ObjectAtlas: Sendable {
         return (tile.origin + (normalized ? point*tile.size : point)) / SIMD2(Float(width),Float(height))
     }
 
-    static func load(_ archive: ZipArchive) throws -> Self {
+    static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         struct Image { let name: String; let image: CGImage }
         let prefix = "assets/minecraft/textures/"
         let names = archive.entries.keys.filter { name in
@@ -27,7 +27,8 @@ struct ObjectAtlas: Sendable {
             return ["entity/","painting/","item/","block/","font/","models/armor/"].contains { key.hasPrefix($0) }
         }
         var images: [Image] = []
-        for name in names {
+        for (index,name) in names.enumerated() {
+            try progress(LoadingStep(title: "Object textures",completed: index,total: names.count))
             guard let data = try archive.read(name), let source = CGImageSourceCreateWithData(data as CFData,nil),
                   let image = CGImageSourceCreateImageAtIndex(source,0,nil), image.width <= 4096, image.height <= 4096 else {
                 throw WorldError.invalid("Invalid object texture: \(name)")
@@ -37,6 +38,8 @@ struct ObjectAtlas: Sendable {
             let frame = animated && image.height > image.width ? image.cropping(to: CGRect(x: 0,y: 0,width: image.width,height: image.width))! : image
             images.append(Image(name: key,image: frame))
         }
+        try progress(LoadingStep(title: "Object textures",completed: names.count,total: names.count))
+        try progress(LoadingStep(title: "Texture palettes"))
         images += try PaletteTextures.images(archive).map { Image(name: $0.0,image: $0.1) }
         images.sort { $0.image.height == $1.image.height ? $0.name < $1.name : $0.image.height > $1.image.height }
         let width = 2048
@@ -51,7 +54,8 @@ struct ObjectAtlas: Sendable {
         while height < y+row+1 { height *= 2 }
         guard height <= 8192 else { throw WorldError.invalid("Object atlas exceeds its memory budget") }
         var pixels = [UInt8](repeating: 0,count: width*height*4)
-        for item in images {
+        for (index,item) in images.enumerated() {
+            try progress(LoadingStep(title: "Texture atlas",completed: index,total: images.count))
             let w = item.image.width, h = item.image.height, tile = tiles[item.name]!
             var rgba = [UInt8](repeating: 0,count: w*h*4)
             let ok = rgba.withUnsafeMutableBytes { bytes -> Bool in
@@ -70,6 +74,7 @@ struct ObjectAtlas: Sendable {
                 for c in 0..<4 { pixels[target+c] = rgba[source+c] }
             } }
         }
+        try progress(LoadingStep(title: "Texture atlas",completed: images.count,total: images.count))
         return Self(width: width,height: height,pixels: pixels,tiles: tiles)
     }
 }

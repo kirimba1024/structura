@@ -1,68 +1,4 @@
 import Foundation
-import CryptoKit
-import Darwin
-
-enum DurableFile {
-    static func digest(_ file: URL) throws -> Data? {
-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        let handle = try FileHandle(forReadingFrom: file)
-        defer { try? handle.close() }
-        var hash = SHA256()
-        while let bytes = try handle.read(upToCount: 1 << 20),!bytes.isEmpty { hash.update(data: bytes) }
-        return Data(hash.finalize())
-    }
-
-    static func synchronize(_ file: URL,directory: Bool = false) throws {
-        let descriptor = open(file.path,O_RDONLY)
-        guard descriptor >= 0 else { throw WorldError.invalid("Unable to synchronize \(file.lastPathComponent)") }
-        defer { close(descriptor) }
-        if fsync(descriptor) != 0 && !directory { throw WorldError.invalid("Unable to synchronize \(file.lastPathComponent)") }
-        if !directory { _ = fcntl(descriptor,F_FULLFSYNC) }
-    }
-
-    static func write(_ data: Data,to file: URL) throws {
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
-        try data.write(to: file,options: .atomic)
-        try synchronize(file); try synchronize(file.deletingLastPathComponent(),directory: true)
-    }
-
-    static func install(_ source: URL,to target: URL) throws {
-        let manager = FileManager.default,parent = target.deletingLastPathComponent()
-        try manager.createDirectory(at: parent,withIntermediateDirectories: true)
-        let temporary = parent.appendingPathComponent(".structura-install-"+UUID().uuidString)
-        defer { try? manager.removeItem(at: temporary) }
-        try manager.copyItem(at: source,to: temporary)
-        try synchronize(temporary)
-        guard rename(temporary.path,target.path) == 0 else { throw WorldError.invalid("Unable to replace \(target.lastPathComponent)") }
-        try synchronize(parent,directory: true)
-    }
-}
-
-final class SaveLease: @unchecked Sendable {
-    private let descriptors: [Int32]
-
-    init(document: URL,isWorld: Bool) throws {
-        let manager = FileManager.default
-        let worldRoot = isWorld ? (try? WorldDirectory(document).root) ?? document : document
-        let lock = isWorld ? worldRoot.appendingPathComponent(".structura/write.lock") : document.appendingPathExtension("structura-lock")
-        try manager.createDirectory(at: lock.deletingLastPathComponent(),withIntermediateDirectories: true)
-        let descriptor = open(lock.path,O_CREAT|O_RDWR,0o600)
-        guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock this document for saving") }
-        guard flock(descriptor,LOCK_EX|LOCK_NB) == 0 else { close(descriptor); throw WorldError.invalid("Another window is saving this document") }
-        var opened = [descriptor]
-        let session = worldRoot.appendingPathComponent("session.lock")
-        if isWorld && manager.fileExists(atPath: session.path) {
-            let game = open(session.path,O_RDWR)
-            guard game >= 0 else { close(descriptor); throw WorldError.invalid("Unable to check the Minecraft session lock") }
-            var lock = flock(l_start: 0,l_len: 0,l_pid: 0,l_type: Int16(F_WRLCK),l_whence: Int16(SEEK_SET))
-            guard fcntl(game,F_SETLK,&lock) != -1 else { close(game); close(descriptor); throw WorldError.invalid("Close this world in Minecraft before saving") }
-            opened.append(game)
-        }
-        descriptors = opened
-    }
-
-    deinit { for descriptor in descriptors { close(descriptor) } }
-}
 
 struct RecoveryConflict: LocalizedError {
     let reason: String
@@ -101,8 +37,28 @@ struct FileTransaction: Sendable {
         let root = isWorld ? document : document.deletingLastPathComponent()
         let backup = draft.file.deletingLastPathComponent().appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent).appendingPathComponent(UUID().uuidString).resolvingSymlinksInPath().standardizedFileURL
         journal = SaveJournal(format: 1,document: document.path,root: root.path,isWorld: isWorld,backup: backup.path,entries: [],checkpoint: nil,finished: false)
-        try FileManager.default.createDirectory(at: staging,withIntermediateDirectories: true)
-        for path in Set(paths).sorted() { try add(path) }
+        do {
+            try FileManager.default.createDirectory(at: staging,withIntermediateDirectories: true)
+            for path in Set(paths).sorted() { try add(path) }
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
+        }
+    }
+
+    static func prepare(document: URL,isWorld: Bool,draft: DocumentDraft,paths: [String],lease: SaveLease,
+                        writing: (URL) throws -> Void,progress: @Sendable (LoadingStep) -> Void) throws -> Self {
+        var transaction = try Self(document: document,isWorld: isWorld,draft: draft,paths: paths,lease: lease)
+        do {
+            try writing(transaction.staging)
+            progress(LoadingStep(title: "Checking file integrity"))
+            try transaction.seal()
+            return transaction
+        } catch {
+            try? FileManager.default.removeItem(at: transaction.journalFile)
+            try? FileManager.default.removeItem(at: transaction.directory)
+            throw error
+        }
     }
 
     private func target(_ path: String) throws -> URL {
@@ -174,14 +130,14 @@ struct FileTransaction: Sendable {
 
     mutating func checkpoint(_ digest: Data) throws { journal.checkpoint = digest; try persist() }
 
-    mutating func finish() throws {
+    mutating func finish(removeStaging: Bool = true) throws {
         journal.finished = true
         let data = try JSONEncoder().encode(journal)
         try DurableFile.write(data,to: directory.appendingPathComponent("manifest.json"))
         try DurableFile.write(data,to: journalFile)
         try FileManager.default.removeItem(at: journalFile)
         try DurableFile.synchronize(journalFile.deletingLastPathComponent(),directory: true)
-        try? FileManager.default.removeItem(at: staging)
+        if removeStaging { try? FileManager.default.removeItem(at: staging) }
     }
 
     func rollback() throws {
@@ -203,7 +159,7 @@ struct FileTransaction: Sendable {
             else { try FileManager.default.removeItem(at: destination); try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true) }
         }
         if FileManager.default.fileExists(atPath: journalFile.path) { try FileManager.default.removeItem(at: journalFile) }
-        try? FileManager.default.removeItem(at: staging)
+        try? FileManager.default.removeItem(at: directory)
     }
 
     private func persist() throws {
@@ -224,6 +180,7 @@ struct FileTransaction: Sendable {
         guard journal.format == 1,journal.document == document.path,journal.root == root.path,journal.isWorld == isWorld,
               URL(fileURLWithPath: journal.backup).resolvingSymlinksInPath().path.hasPrefix(backups),journal.entries.count <= 4096 else { throw WorldError.invalid("Recovery journal does not belong to this document") }
         let lease = try SaveLease(document: document,isWorld: isWorld)
+        defer { lease.release() }
         var transaction = Self(draft: draft,lease: lease,journal: journal)
         let checkpointed = try draft.read()?.archive.saveTransaction == transaction.directory.lastPathComponent
         let matchesDigest = try DurableFile.digest(draft.file) == journal.checkpoint

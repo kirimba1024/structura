@@ -9,17 +9,22 @@ final class PreservedRecoveryTests: XCTestCase {
     private func document(_ world: URL) async throws -> (WorldDocument,DocumentDraft) {
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         let store = WorldStore(world: world)
-        let value = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0) }) { try await store.documentSource($0) }
+        let value = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await value.restore()
         return (value,draft)
     }
 
     func testPreservedEditsReapplyOverTheChangedWorldAsOneUndo() async throws {
-        let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
+        let world = try makeTestWorld(),other = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
         let (first,_) = try await document(world)
         for x in [1,2] { _ = try await first.fill(BlockSelection(BlockPosition(x: x,y: 1,z: 1),BlockPosition(x: x,y: 1,z: 1)),with: glass,id: UUID()) }
         _ = try await first.undo(id: UUID())
+        let (external,_) = try await document(other)
+        for p in [BlockPosition(x: 2,y: 1,z: 1),BlockPosition(x: 3,y: 3,z: 3)] {
+            _ = try await external.fill(BlockSelection(p,p),with: dirt,id: UUID())
+        }
+        _ = try await external.save()
         let region = world.appendingPathComponent("region/r.0.0.mca")
         try FileManager.default.removeItem(at: region); try FileManager.default.copyItem(at: other.appendingPathComponent("region/r.0.0.mca"),to: region)
         let (reopened,draft) = try await document(world)
@@ -37,6 +42,70 @@ final class PreservedRecoveryTests: XCTestCase {
         XCTAssertTrue(PreservedDrafts.list(for: draft).isEmpty)
         _ = try await reopened.undo(id: UUID())
         let undone = try await reopened.column(address)
-        XCTAssertEqual(undone?.sections[0]?.state(1,1,1),dirt)
+        XCTAssertEqual(undone?.sections[0]?.state(1,1,1),BlockState(name: "minecraft:stone",properties: [:]))
+        XCTAssertEqual(undone?.sections[0]?.state(2,1,1),dirt)
+    }
+
+    func testConflictingBlockLeavesWorldAndPreservedDraftUnchanged() async throws {
+        let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
+        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
+        let (first,_) = try await document(world),p = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await first.fill(BlockSelection(p,p),with: glass,id: UUID())
+        let region = world.appendingPathComponent("region/r.0.0.mca"),external = try Data(contentsOf: other.appendingPathComponent("region/r.0.0.mca"))
+        try external.write(to: region)
+        let (reopened,draft) = try await document(world),item = try XCTUnwrap(PreservedDrafts.list(for: draft).first)
+        let preserved = try Data(contentsOf: item.file)
+        do {
+            _ = try await reopened.recoveryEdits(from: PreservedDrafts.load(item.file))
+            XCTFail("Conflicting recovery was offered")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("Recovery conflict at block 1, 1, 1"),error.localizedDescription) }
+        XCTAssertEqual(try Data(contentsOf: region),external)
+        XCTAssertEqual(try Data(contentsOf: item.file),preserved)
+        let status = await reopened.status()
+        XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canUndo); XCTAssertFalse(status.busy)
+    }
+
+    func testRecoveryUsesTheLastSavedRevisionAndKeepsLaterExternalChanges() async throws {
+        let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
+        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
+        let (first,draft) = try await document(world),p = BlockPosition(x: 1,y: 1,z: 1),q = BlockPosition(x: 2,y: 1,z: 1)
+        _ = try await first.fill(BlockSelection(p,p),with: glass,id: UUID())
+        _ = try await first.save()
+        _ = try await first.fill(BlockSelection(q,q),with: glass,id: UUID())
+        let preserved = try XCTUnwrap(draft.read()?.archive)
+        let (external,_) = try await document(other)
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        _ = try await external.fill(BlockSelection(q,q),with: stone,id: UUID())
+        _ = try await external.save()
+        try Data(contentsOf: other.appendingPathComponent("region/r.0.0.mca")).write(to: world.appendingPathComponent("region/r.0.0.mca"))
+        let (reopened,_) = try await document(world),edits = try await reopened.recoveryEdits(from: preserved)
+        _ = try await reopened.edit(edits,label: "Recover",id: UUID())
+        let recovered = try await reopened.column(address)
+        XCTAssertEqual(recovered?.sections[0]?.state(1,1,1),dirt,"Already saved glass must not overwrite the later external dirt")
+        XCTAssertEqual(recovered?.sections[0]?.state(2,1,1),glass)
+    }
+
+    func testUndoOfASavedEditIsListedAndRecovered() async throws {
+        let world = try makeTestWorld(),other = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }
+        let (first,_) = try await document(world),p = BlockPosition(x: 1,y: 1,z: 1),q = BlockPosition(x: 2,y: 1,z: 1)
+        _ = try await first.fill(BlockSelection(p,p),with: glass,id: UUID())
+        _ = try await first.save()
+        _ = try await first.undo(id: UUID())
+        let (external,_) = try await document(other)
+        _ = try await external.fill(BlockSelection(p,p),with: glass,id: UUID())
+        _ = try await external.fill(BlockSelection(q,q),with: dirt,id: UUID())
+        _ = try await external.save()
+        try Data(contentsOf: other.appendingPathComponent("region/r.0.0.mca")).write(to: world.appendingPathComponent("region/r.0.0.mca"))
+        let (reopened,draft) = try await document(world),item = try XCTUnwrap(PreservedDrafts.list(for: draft).first)
+        XCTAssertEqual(item.actions,1)
+        let edits = try await reopened.recoveryEdits(from: PreservedDrafts.load(item.file))
+        _ = try await reopened.edit(edits,label: "Recover",id: UUID())
+        let recovered = try await reopened.column(address)
+        XCTAssertEqual(recovered?.sections[0]?.state(1,1,1),BlockState(name: "minecraft:stone",properties: [:]))
+        XCTAssertEqual(recovered?.sections[0]?.state(2,1,1),dirt)
+        _ = try await reopened.undo(id: UUID())
+        let undone = try await reopened.column(address)
+        XCTAssertEqual(undone?.sections[0]?.state(1,1,1),glass)
     }
 }

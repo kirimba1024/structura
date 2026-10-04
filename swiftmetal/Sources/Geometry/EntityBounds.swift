@@ -35,8 +35,9 @@ enum EntityBounds {
     private static let hidden: Set<String> = ["marker","area_effect_cloud"]
 
     static func box(_ entity: WorldEntity) -> (lower: SIMD3<Double>,upper: SIMD3<Double>)? {
-        let kind = entity.id.replacingOccurrences(of: "minecraft:",with: ""),data = entity.data,p = entity.position
+        let kind = entity.id.minecraftPath,data = entity.data,p = entity.position
         guard !hidden.contains(kind) else { return nil }
+        if kind == "item" { return (p-SIMD3(0.25,0,0.25),p+SIMD3(0.25,0.5,0.25)) }
         if hanging.contains(kind) { return (p-SIMD3(repeating: 0.5),p+SIMD3(repeating: 0.5)) }
         var size = sizes[kind] ?? SIMD2(0.6,1.8)
         if kind == "interaction",let width = data["width"]?.number,let height = data["height"]?.number,width.isFinite,height.isFinite {

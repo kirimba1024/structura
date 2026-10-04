@@ -1,6 +1,5 @@
 import Foundation
 import QuartzCore
-import CryptoKit
 
 struct PreparedTerrain: Sendable {
     let packet: TerrainPacket
@@ -23,36 +22,37 @@ actor TerrainProducts {
     private let store: WorldStore
     private let cpu = WorkPool(name: "Terrain computation",count: 4)
     private let materials: MaterialLibrary
+    private let blocks: RenderBlockCache
     private let cache: TerrainCache?
     private let worldIdentity: Data
     private var meshBuilds = 0
 
     init(world: URL,materials: MaterialLibrary,cache: TerrainCache? = nil,store: WorldStore? = nil) {
         self.store = store ?? WorldStore(world: world); self.materials = materials; self.cache = cache
+        blocks = RenderBlockCache(materials: materials)
         worldIdentity = Data((world.standardizedFileURL.path+"\0").utf8)
     }
 
-    func prepare(_ address: ColumnAddress,using view: DocumentView = DocumentView(),level: Int = 0) async throws -> PreparedTerrain? {
-        guard (0...3).contains(level) else { throw WorldError.invalid("Invalid terrain detail level") }
+    func prepare(_ address: ColumnAddress,using view: DocumentView = DocumentView()) async throws -> PreparedTerrain? {
         let started = CACurrentMediaTime()
         guard let inputs = try await store.inputs(address) else {
             guard let base = view.created[address] else { return nil }
-            let column = view.column(base),materials = materials
+            let column = view.column(base),materials = materials,blocks = blocks
             var neighbors: [ColumnAddress: ChunkColumn] = [:]
             for neighbor in address.neighbors {
                 if let source = try await store.read(neighbor) ?? view.created[neighbor] { neighbors[neighbor] = view.column(source) }
             }
             let halo = neighbors
             let packet = try await cpu.run {
-                let terrain = TerrainMesher.build(column,neighbors: halo,materials: materials,level: level)
-                guard level == 0,let objects = materials.objects else { return terrain }
+                let terrain = TerrainMesher.build(column,neighbors: halo,materials: materials,blocks: blocks)
+                guard let objects = materials.objects else { return terrain }
                 return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column)
             }
             return PreparedTerrain(packet: packet,readMilliseconds: 0,meshMilliseconds: (CACurrentMediaTime()-started)*1000,reused: false,documentRevision: view.revision)
         }
-        let baseKey = view.key(inputs.key(world: worldIdentity,materials: materials.fingerprint),at: address)
-        let key = Data(SHA256.hash(data: baseKey+Data([UInt8(level)])))
+        let key = view.key(inputs.key(world: worldIdentity,materials: materials.fingerprint),at: address)
         if let packet = try await cache?.read(key,address: address,layerCount: materials.textures.count,modelCount: materials.models?.quads.count ?? 0) {
+            await store.prepareCachedCartography(inputs)
             return PreparedTerrain(packet: packet,readMilliseconds: (CACurrentMediaTime()-started)*1000,
                                    meshMilliseconds: 0,reused: true,documentRevision: view.revision)
         }
@@ -61,11 +61,11 @@ actor TerrainProducts {
         var neighbors = halo.mapValues { view.column($0) }
         for address in address.neighbors where neighbors[address] == nil { if let created = view.created[address] { neighbors[address] = view.column(created) } }
         try Task.checkCancellation()
-        let meshStart = CACurrentMediaTime(), materials = materials
+        let meshStart = CACurrentMediaTime(), materials = materials,blocks = blocks
         let meshNeighbors = neighbors
         let packet = try await cpu.run {
-            let terrain = TerrainMesher.build(column,neighbors: meshNeighbors,materials: materials,level: level)
-            guard level == 0, let objects = materials.objects else { return terrain }
+            let terrain = TerrainMesher.build(column,neighbors: meshNeighbors,materials: materials,blocks: blocks)
+            guard  let objects = materials.objects else { return terrain }
             return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column)
         }
         try Task.checkCancellation()

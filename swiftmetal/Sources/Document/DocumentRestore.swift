@@ -7,6 +7,7 @@ extension WorldDocument {
         defer { finishOperation(id) }
         let prepared: (snapshot: DraftSnapshot,archive: DocumentArchive,view: DocumentView)?
         do { prepared = try await prepareDraft() }
+        catch is CancellationError { throw CancellationError() }
         catch {
             let reason = error.localizedDescription
             try await setAsideDraft { name in
@@ -77,17 +78,33 @@ extension WorldDocument {
 
     static func rebuild(_ saved: inout DocumentArchive,world: String,initialBounds: BlockSelection?) throws -> DocumentView {
         try saved.selection?.validateRange()
+        try (saved.initialBounds ?? initialBounds)?.validateDocument()
         guard saved.format == 1,saved.world == world,(0...saved.commands.count).contains(saved.cursor),saved.commands.count <= 4096 else {
             throw WorldError.invalid("The editing draft is incompatible")
+        }
+        guard saved.sources.keys.allSatisfy({ (-1_875_000...1_875_000).contains($0.x) && (-1_875_000...1_875_000).contains($0.z) }) else {
+            throw WorldError.invalid("Invalid editing draft column address")
         }
         if let savedCursor = saved.savedCursor,!(0...saved.commands.count).contains(savedCursor) { saved.savedCursor = nil }
         var view = DocumentView()
         view.initialExtent = saved.initialBounds ?? initialBounds
         for (address,column) in saved.baselines ?? [:] {
-            guard address == column.address,saved.sources[address] != nil,column.sections.count <= 256 else { throw WorldError.invalid("Invalid saved baseline") }
+            guard address == column.address,saved.sources[address] != nil,column.sections.count <= 256,
+                  (1...Int(Int32.max)).contains(column.dataVersion),(0...256 << 20).contains(column.sourceBytes) else { throw WorldError.invalid("Invalid saved baseline") }
             for (y,page) in column.sections {
                 guard (-128..<128).contains(y),page.y == y,validPage(page) else { throw WorldError.invalid("Invalid saved baseline page") }
             }
+            for (y,page) in column.biomes ?? [:] {
+                guard (-128..<128).contains(y),(1...64).contains(page.palette.count),page.indices.count == 64,
+                      page.indices.allSatisfy({ Int($0) < page.palette.count }) else { throw WorldError.invalid("Invalid saved biome page") }
+            }
+            guard Set(column.blockEntities.map(\.position)).count == column.blockEntities.count else { throw WorldError.invalid("Duplicate saved block entity") }
+            for object in column.blockEntities {
+                try BlockSelection(object.position,object.position).validateRange()
+                guard object.position.column == address,case .compound = object.data else { throw WorldError.invalid("Invalid saved block entity") }
+            }
+            let entities = try WorldEntity.read(.list(type: 10,EntityTree.roots(column.entities)))
+            guard entities == column.entities else { throw WorldError.invalid("Invalid saved entity metadata") }
         }
         try view.setBaselines(saved.baselines ?? [:])
         for (index,command) in saved.commands.enumerated() {
@@ -105,7 +122,7 @@ extension WorldDocument {
 
     private static func validate(_ command: DocumentCommand,sources: [ColumnAddress: Data]) throws {
         try command.selection.validateEdit()
-        guard command.pages.count <= 3072,command.changedBlocks > 0 else { throw WorldError.invalid("Invalid editing draft command") }
+        guard command.pages.count <= 3072,(1...Int(Int32.max)).contains(command.changedBlocks) else { throw WorldError.invalid("Invalid editing draft command") }
         if let extent = command.extent { try extent.before.validateDocument(); try extent.after.validateDocument() }
         for (address,column) in command.created ?? [:] {
             guard sources[address] != nil,column.address == address,column.sections.isEmpty,column.entities.isEmpty,column.blockEntities.isEmpty,
@@ -113,9 +130,11 @@ extension WorldDocument {
         }
         for change in command.pages {
             guard sources[change.address.column] != nil,(-128..<128).contains(change.address.y) else { throw WorldError.invalid("Invalid draft page address") }
+            try change.original?.validate(at: change.address)
             for patch in [change.before,change.after].compactMap({ $0 }) {
                 let added = patch.addedObjects ?? []
-                guard patch.page.y == change.address.y,validPage(patch.page),Set(added.map(\.position)).count == added.count,
+                guard patch.page.y == change.address.y,validPage(patch.page),patch.changedCells == nil || patch.changedCells?.count == 512,
+                      Set(added.map(\.position)).count == added.count,
                       added.allSatisfy({ $0.position.column == change.address.column && $0.position.section == change.address.y }),
                       patch.removedObjects.allSatisfy({ $0.column == change.address.column && $0.section == change.address.y }) else {
                     throw WorldError.invalid("Invalid editing draft page")
@@ -124,9 +143,10 @@ extension WorldDocument {
         }
         for change in command.entities ?? [] {
             guard sources[change.column] != nil else { throw WorldError.invalid("Invalid draft entity column") }
-            for values in [change.before,change.after].compactMap({ $0 }) {
+            for values in [change.before,change.after,change.original].compactMap({ $0 }) {
                 let roots = try EntityTree.roots(values)
                 try EntityTree.validate(roots)
+                guard try WorldEntity.read(.list(type: 10,roots)) == values else { throw WorldError.invalid("Invalid draft entity metadata") }
                 guard try roots.allSatisfy({ try EntityTree.block($0).column == change.column }) else { throw WorldError.invalid("Invalid draft entity position") }
             }
         }

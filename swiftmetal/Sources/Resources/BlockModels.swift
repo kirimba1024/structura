@@ -28,6 +28,7 @@ struct ModelFace: Sendable {
     let cull: Int?
     let coverage: FaceMask
     let tinted: Bool
+    var doubleSided = false
 }
 
 struct BakedModel: Sendable {
@@ -93,6 +94,7 @@ struct RenderBlock: Sendable {
     let groups: [ModelGroup]
     let occlusion: [FaceMask]
     let boundary: [FaceMask]
+    let doubleSidedBoundary: [FaceMask]
     let kind: UInt32
     let tint: UInt32
     let water: Bool
@@ -104,20 +106,13 @@ struct RenderBlock: Sendable {
     static let air = RenderBlock(groups: [],occlusion: Array(repeating: FaceMask(),count: 6),
         boundary: Array(repeating: FaceMask(),count: 6),kind: 0,tint: 0xffffffff,water: false,fallback: nil,approximate: false)
 
-    init(state: BlockState,materials: MaterialLibrary,cubic: Bool = false) {
+    init(state: BlockState,materials: MaterialLibrary) {
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air; return
         }
-        var material = materials.material(state)
-        if cubic {
-            if let group = materials.models?.groups(for: state)?.first, let model = group.choices.first?.model {
-                var faces = material.faces
-                for face in model.faces where face.direction < 6 { faces[face.direction] = face.texture }
-                material = BlockMaterial(faces: faces,tint: material.tint,kind: 0)
-            } else { material = BlockMaterial(faces: material.faces,tint: material.tint,kind: 0) }
-        }
+        let material = materials.material(state)
         kind = material.kind; tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint; water = ["minecraft:water","minecraft:bubble_column"].contains(state.name)
-        if !cubic, !water, state.name != "minecraft:lava",
+        if !water, state.name != "minecraft:lava",
            let groups = materials.models?.groups(for: state), groups.contains(where: { $0.choices.contains(where: { !$0.model.faces.isEmpty }) }) {
             self.groups = groups; fallback = nil
             contained = groups.allSatisfy { $0.choices.allSatisfy { $0.model.contained } }
@@ -132,17 +127,31 @@ struct RenderBlock: Sendable {
             }
             occlusion = kind == 2 ? Array(repeating: FaceMask(),count: 6) : opaque
             boundary = bounds
+            var backs = Array(repeating: FaceMask(),count: 6)
+            for group in groups {
+                for side in 0..<6 {
+                    let guaranteed = group.choices.reduce(FaceMask.full) { mask,choice in
+                        let coverage = choice.model.faces.filter { $0.doubleSided && $0.cull == side }
+                            .reduce(FaceMask()) { $0.union($1.coverage) }
+                        return mask.intersection(coverage)
+                    }
+                    backs[side] = backs[side].union(guaranteed)
+                }
+            }
+            doubleSidedBoundary = backs
             approximate = groups.contains { $0.choices.contains { $0.model.missing } }
         } else {
             groups = []; fallback = material; contained = true
-            occlusion = Array(repeating: material.isOpaque ? .full : FaceMask(),count: 6)
+            occlusion = Array(repeating: material.isOpaque && FluidSurface.kind(state) == 0 ? .full : FaceMask(),count: 6)
             boundary = Array(repeating: material.isCross ? FaceMask() : .full,count: 6)
-            approximate = !cubic && !water && state.name != "minecraft:lava"
+            doubleSidedBoundary = Array(repeating: kind == 1 && !material.isCross ? .full : FaceMask(),count: 6)
+            approximate = !water && state.name != "minecraft:lava"
         }
     }
 
     private init(groups: [ModelGroup],occlusion: [FaceMask],boundary: [FaceMask],kind: UInt32,tint: UInt32,
                  water: Bool,fallback: BlockMaterial?,approximate: Bool) {
+        self.doubleSidedBoundary = Array(repeating: FaceMask(),count: 6)
         self.groups = groups; self.occlusion = occlusion; self.boundary = boundary; self.kind = kind
         self.tint = tint; self.water = water; self.fallback = fallback; self.approximate = approximate; self.contained = true
     }

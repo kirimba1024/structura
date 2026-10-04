@@ -18,10 +18,7 @@ struct FrameCapture: @unchecked Sendable {
             let from = y*stride+x*4, to = (y*width+x)*4
             rgba[to] = source[from+2]; rgba[to+1] = source[from+1]; rgba[to+2] = source[from]; rgba[to+3] = 255
         } }
-        let provider = CGDataProvider(data: Data(rgba) as CFData)!
-        guard let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width*4,
-                                  space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
-                                  provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
+        guard let image = PixelImage.rgba(Data(rgba),width: width,height: height),
               let destination = CGImageDestinationCreateWithURL(path as CFURL, UTType.png.identifier as CFString, 1, nil) else { throw WorldError.invalid("Unable to create frame capture") }
         CGImageDestinationAddImage(destination,image,nil)
         guard CGImageDestinationFinalize(destination) else { throw WorldError.invalid("Unable to save frame capture") }

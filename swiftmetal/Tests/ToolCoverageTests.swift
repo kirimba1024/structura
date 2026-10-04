@@ -12,14 +12,15 @@ final class ToolCoverageTests: XCTestCase {
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
-        let bounds = try XCTUnwrap(stroke.bounds),before = try await document.copy(bounds,id: UUID())
+        let bounds = try XCTUnwrap(stroke.bounds),request = SelectionRequest(selection: bounds)
+        let before = try await document.readSelection(request)
         let paintedState = BlockState(name: "minecraft:glass",properties: [:])
         _ = try await document.edit([RegionEdit(selection: bounds,state: paintedState,cells: stroke.cells)],label: "Paint stroke",id: UUID())
-        let painted = try await document.copy(bounds,id: UUID())
-        XCTAssertEqual(painted.state(BlockPosition(x: 5,y: 0,z: 0)),paintedState)
+        let painted = try await document.readSelection(request)
+        XCTAssertEqual(painted.value.state(BlockPosition(x: 5,y: 0,z: 0)),paintedState)
         _ = try await document.undo(id: UUID())
-        let restored = try await document.copy(bounds,id: UUID())
-        XCTAssertEqual(restored.palette,before.palette); XCTAssertEqual(restored.indices,before.indices)
+        let restored = try await document.readSelection(request)
+        XCTAssertEqual(restored.value.palette,before.value.palette); XCTAssertEqual(restored.value.indices,before.value.indices)
         let status = await document.status(); XCTAssertFalse(status.canUndo)
     }
 
@@ -46,13 +47,13 @@ final class ToolCoverageTests: XCTestCase {
                 let pixel = geometry.coordinate(p)
                 XCTAssertEqual(geometry.position(x: pixel.x,y: pixel.y,depth: pixel.z),p)
             }
-            let map = MapProjectionRaster.build(geometry,columns: columns,materials: materials)
+            let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
             XCTAssertTrue(map.depths.allSatisfy { $0 == 0 })
         }
         let outside = MapGeometry(bounds: bounds,projection: .top,mode: .slice,plane: 4)
-        XCTAssertTrue(MapProjectionRaster.build(outside,columns: columns,materials: materials).depths.allSatisfy { $0 == -1 })
+        XCTAssertTrue(try MapProjectionRaster.build(outside,columns: columns,materials: materials).depths.allSatisfy { $0 == -1 })
         let slice = MapGeometry(bounds: bounds,projection: .top,mode: .slice,plane: 6)
-        XCTAssertTrue(MapProjectionRaster.build(slice,columns: columns,materials: materials).depths.allSatisfy { $0 == 1 })
+        XCTAssertTrue(try MapProjectionRaster.build(slice,columns: columns,materials: materials).depths.allSatisfy { $0 == 1 })
     }
 
     func testNBTPathPredicatesKeepTypesAndQuotedOperators() throws {

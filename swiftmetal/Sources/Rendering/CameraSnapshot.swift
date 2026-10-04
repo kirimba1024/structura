@@ -23,6 +23,12 @@ struct CameraSnapshot: Sendable {
         return BlockRay(origin: position,direction: SIMD3<Double>(simd_normalize(direction)))
     }
 
+    func project(_ point: SIMD3<Double>) -> SIMD2<Float>? {
+        let offset = SIMD3<Float>(point-position),depth = simd_dot(offset,forward)
+        guard depth > 0.05 else { return nil }
+        return SIMD2(simd_dot(offset,right)/(depth*Self.tangent*aspect),simd_dot(offset,up)/(depth*Self.tangent))
+    }
+
     func intersects(_ address: ColumnAddress, minimumY: Int, maximumY: Int,margin: Float = 0) -> Bool {
         let center = SIMD3<Float>(Float(Double(address.x*16+8)-position.x),
                                  Float(Double(minimumY+maximumY)/2-position.y),

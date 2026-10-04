@@ -1,0 +1,61 @@
+import SwiftUI
+
+struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable where Value.RawValue == String {
+    @Binding var selection: Value
+    let values: [Value]
+    @Environment(\.isEnabled) private var enabled
+
+    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
+
+    func makeNSView(context: Context) -> PixelPopUpButton {
+        let button = PixelPopUpButton(frame: .zero,pullsDown: false)
+        button.target = context.coordinator; button.action = #selector(Coordinator.choose(_:))
+        button.setContentHuggingPriority(.defaultLow,for: .horizontal)
+        updateNSView(button,context: context)
+        return button
+    }
+
+    func updateNSView(_ button: PixelPopUpButton,context: Context) {
+        context.coordinator.selection = $selection
+        context.coordinator.values = values
+        let titles = values.map(\.rawValue)
+        if button.itemTitles != titles { button.removeAllItems(); button.addItems(withTitles: titles) }
+        if button.titleOfSelectedItem != selection.rawValue { button.selectItem(withTitle: selection.rawValue) }
+        button.isEnabled = enabled
+        button.setAccessibilityLabel(selection.rawValue)
+        button.needsDisplay = true
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var selection: Binding<Value>
+        var values: [Value]
+        init(selection: Binding<Value>,values: [Value]) { self.selection = selection; self.values = values }
+        @objc func choose(_ sender: NSPopUpButton) {
+            guard values.indices.contains(sender.indexOfSelectedItem) else { return }
+            selection.wrappedValue = values[sender.indexOfSelectedItem]
+        }
+    }
+}
+
+final class PixelPopUpButton: NSPopUpButton {
+    override var intrinsicContentSize: NSSize { NSSize(width: 80,height: Appearance.controlHeight) }
+    override func draw(_ dirtyRect: NSRect) {
+        let context = NSGraphicsContext.current?.cgContext
+        context?.saveGState()
+        defer { context?.restoreGState() }
+        NSGraphicsContext.current?.cgContext.setShouldAntialias(false)
+        NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        NSColor(Appearance.paper).setFill(); bounds.fill()
+        let ink = NSColor(Appearance.ink).withAlphaComponent(isEnabled ? 1 : 0.45)
+        NSColor(Appearance.muted).withAlphaComponent(isEnabled ? 1 : 0.4).setStroke()
+        let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5,dy: 0.5)); edge.lineWidth = 1; edge.stroke()
+        let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byTruncatingTail
+        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont(name: "Monocraft",size: 13.5) ?? NSFont.monospacedSystemFont(ofSize: 12,weight: .regular),.foregroundColor: ink,.paragraphStyle: paragraph]
+        let title = titleOfSelectedItem ?? ""
+        let height = ceil(title.size(withAttributes: attributes).height)
+        title.draw(in: CGRect(x: 8,y: floor((bounds.height-height)/2),width: max(0,bounds.width-28),height: height),withAttributes: attributes)
+        let x = bounds.maxX-12,y = bounds.midY
+        let arrow = NSBezierPath(); arrow.move(to: CGPoint(x: x-3,y: y-2)); arrow.line(to: CGPoint(x: x+3,y: y-2)); arrow.line(to: CGPoint(x: x,y: y+3)); arrow.close()
+        ink.setFill(); arrow.fill()
+    }
+}

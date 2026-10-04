@@ -2,6 +2,19 @@ import XCTest
 @testable import Structura
 
 final class StreamingTests: XCTestCase {
+    @MainActor func testFinalPublicationHasNoActiveWork() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let completed = expectation(description: "Final status after removing the last task")
+        completed.assertForOverFulfill = false
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: [:]),renderer: RecordingTerrainDestination(),radius: 16) { value in
+            if value.requested > 0,value.loaded+value.missing == value.requested,value.active == 0 { completed.fulfill() }
+        }
+        await coordinator.update(position: SIMD3(8,30,8))
+        await fulfillment(of: [completed],timeout: 5)
+        await coordinator.finish()
+    }
+
     func testReadRegionAndCoalesceConcurrentRequests() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
@@ -274,24 +287,24 @@ private actor RecordingTerrainDestination: TerrainDestination {
 }
 
 extension StreamingTests {
-    func testChangingDistancesRequestsOnlyTheNewArea() async throws {
+    func testFixedRangeMovementReusesTheInstalledTerrain() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let scene = RecordingTerrainDestination()
-        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene,radius: 16) { _ in }
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene) { _ in }
         let position = SIMD3<Double>(8,80,8)
         await coordinator.update(position: position)
-        let near = try await settled(coordinator)
-        XCTAssertEqual(near.requested,TerrainCoordinator.addresses(around: position,radius: 16).count)
-        await coordinator.configure(radius: 16,farRadius: 64,position: position)
-        let far = try await settled(coordinator)
-        XCTAssertEqual(far.requested,TerrainCoordinator.addresses(around: position,radius: 64).count)
-        XCTAssertGreaterThan(far.requested,near.requested)
-        XCTAssertEqual(far.loaded,1)
-        await coordinator.configure(radius: 16,farRadius: 16,position: position)
-        let back = try await settled(coordinator)
-        XCTAssertEqual(back.requested,near.requested)
-        XCTAssertEqual(back.loaded,1)
+        let first = try await settled(coordinator)
+        XCTAssertEqual(first.requested,TerrainCoordinator.addresses(around: position,radius: 512).count)
+        XCTAssertEqual(first.loaded,1)
+        await coordinator.update(position: position+SIMD3(16,0,0))
+        let moved = try await settled(coordinator)
+        XCTAssertEqual(moved.requested,first.requested)
+        XCTAssertEqual(moved.loaded,1)
+        await coordinator.update(position: position)
+        let returned = try await settled(coordinator)
+        XCTAssertEqual(returned.products.meshBuilds,first.products.meshBuilds)
+        XCTAssertEqual(returned.readCount,moved.readCount)
         await coordinator.finish()
     }
 }

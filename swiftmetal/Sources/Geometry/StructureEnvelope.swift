@@ -14,6 +14,13 @@ struct StructureEnvelope: Sendable {
     let groundY: Int
     let cavernRadius: Double
 
+    static func groundLevel(_ value: BlockClipboard) throws -> Int? {
+        try value.validate()
+        let solid = value.indices.map { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }
+        guard solid.contains(true) else { return nil }
+        return baseLevel(value,solid: solid,size: value.size,margin: 0)
+    }
+
     static func compute(_ value: BlockClipboard) throws -> StructureEnvelope? {
         try value.validate()
         let solid = value.indices.map { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }
@@ -76,8 +83,8 @@ struct StructureEnvelope: Sendable {
         let plane = size.x*size.z
         var footprint = Set<Int>()
         for i in solid.indices where solid[i] { footprint.insert(i%plane) }
-        var extended = base,dipped = false
-        for y in base..<min(size.y,base+16) {
+        var extended = base,dipped = base < 0
+        for y in max(0,base)..<min(size.y,base+16) {
             let coverage = Double((0..<plane).filter { solid[y*plane+$0] }.count)/Double(footprint.count)
             if coverage < 0.5 { dipped = true } else if coverage >= 0.85 && dipped { extended = y }
         }

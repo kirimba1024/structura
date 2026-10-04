@@ -4,9 +4,52 @@ import CoreText
 @testable import Structura
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testWorldMapRendersAfterOpeningAboveTheTerrain() async throws {
+        let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_LATENCY_WORLD"]
+        let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
+        defer { if path == nil { try? FileManager.default.removeItem(at: world) } }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("test-draft"))) { try await store.documentSource($0) }
+        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let session = EditorSession(options: try LaunchOptions([]))
+        session.maps.mode = .slice
+        await session.maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        _ = try await store.read(ColumnAddress(x: 0,z: 0))
+        let position = path == nil ? SIMD3<Double>(8,124,8) : SIMD3<Double>(-188,124,190)
+        session.camera.position = position
+        session.maps.update(position: position,sideVisible: true)
+        await session.maps.waitUntilIdle()
+        _ = try layout(VStack(spacing: 0) {
+            MapPanel(session: session)
+            ForEach(session.maps.crossSections,id: \.projection) { plane in MapCrossSection(session: session,plane: plane) }
+        }.frame(width: 320),name: "three-maps-loaded")
+        let editing = EditingSession(document: document) { _ in }
+        _ = try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: 1200,height: 704),name: "map-sidebar-loaded")
+        let started = Date()
+        session.maps.shown = true
+        session.maps.update(position: position,sideVisible: false,force: true)
+        await session.maps.waitUntilIdle()
+        XCTAssertEqual(session.maps.mode,.surface)
+        XCTAssertFalse(session.maps.isUpdating(.top))
+        XCTAssertNotNil(session.maps.images[.top])
+        XCTAssertTrue(session.maps.frames[.top]?.pixels.contains(where: { $0 != 0 }) == true)
+        print("MAP_OPEN visible surface ready: \(Date().timeIntervalSince(started)*1000) ms")
+        _ = try layout(MapWorkspace(session: session).frame(width: 1200,height: 680),name: "world-map-loaded")
+        session.maps.colorStyle = MapColorStyle(coloring: .height,contours: true)
+        session.maps.chunkGrid = true
+        await session.maps.waitUntilIdle()
+        _ = try layout(MapWorkspace(session: session).frame(width: 680,height: 452),name: "world-map-height")
+        session.maps.chooseMode(.cutaway)
+        session.maps.setPlane(path == nil ? 4 : 80)
+        await session.maps.waitUntilIdle()
+        _ = try layout(MapWorkspace(session: session).frame(width: 1200,height: 680),name: "world-map-cutaway")
+        await session.maps.retire().value
+    }
+
     private func layout<V: View>(_ view: V,name: String) throws -> NSSize {
         if let font = Bundle.main.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
-        let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light))
+        let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
+        host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: host.fittingSize)
         host.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
@@ -19,6 +62,21 @@ import CoreText
             try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
         }
         return size
+    }
+
+    func testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT() throws {
+        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let guide = try XCTUnwrap(materials.guide)
+        let reference = try layout(ResourceGuidePanel(guide: guide,selected: "minecraft:sculk_sensor"),name: "reference-sculk")
+        XCTAssertEqual(reference,CGSize(width: 650,height: 520))
+        let nbt = #"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64},{Slot:8b,id:"minecraft:diamond_sword",count:1,components:{"minecraft:damage":3}}]}"#
+        let grid = try layout(InventoryGridPanel(text: .constant(nbt),dataVersion: 3955,materials: materials).frame(width: Appearance.panelWidth-16),name: "inventory-chest")
+        XCTAssertEqual(grid.width,Appearance.panelWidth-16)
+        XCTAssertGreaterThan(grid.height,170)
+        let entry = try XCTUnwrap(guide.entry("minecraft:sculk_sensor"))
+        let card = try layout(ResourceGuideCard(entry: entry).frame(width: Appearance.panelWidth-16),name: "reference-card")
+        XCTAssertEqual(card.width,Appearance.panelWidth-16)
+        XCTAssertGreaterThan(card.height,40)
     }
 
     func testEditingPanelsFitTheSidePanel() async throws {
@@ -43,6 +101,33 @@ import CoreText
         XCTAssertEqual(editing.search.result?.total,4)
         editing.search.chosen = editing.search.rows.first
         let session = EditorSession(options: try LaunchOptions([]))
+        XCTAssertEqual(try layout(WorkspaceView(session: session).frame(width: 680,height: 452),name: "whole-window-680"),CGSize(width: 680,height: 452))
+        for tab in ["Bounds","Blocks","Place","Objects","History","Files"] {
+            let size = try layout(EditingPanel(editing: editing,session: session,tab: tab),name: "tools-"+tab.lowercased())
+            XCTAssertEqual(size.width,Appearance.panelWidth,tab)
+        }
+
+        XCTAssertEqual(try layout(WorkspaceDock(session: session,editing: editing).frame(width: 680),name: "bottom-dock-680"),CGSize(width: 680,height: Appearance.dockHeight))
+        for size in [CGSize(width: 1040,height: 340),CGSize(width: 1512,height: 850)] {
+            let suffix = String(Int(size.width))
+            let empty = try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: size.width,height: size.height),name: "workspace-"+suffix)
+            XCTAssertEqual(empty,size)
+            session.toolsShown = true
+            XCTAssertEqual(try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: size.width,height: size.height),name: "workspace-tools-"+suffix),size)
+            session.toolsShown = false
+            session.maps.shown = true
+            XCTAssertEqual(try layout(MapWorkspace(session: session).frame(width: size.width,height: size.height),name: "map-grid-"+suffix),size)
+            session.maps.focus(.north)
+            XCTAssertEqual(try layout(MapWorkspace(session: session).frame(width: size.width,height: size.height),name: "map-focused-"+suffix),size)
+            session.maps.focus(nil)
+            session.maps.shown = false
+        }
+        for width in [680.0,1200.0] {
+            XCTAssertEqual(try layout(LoadingStatusBar(session: session).frame(width: width),name: "loading-\(Int(width))"),CGSize(width: width,height: Appearance.statusHeight))
+            XCTAssertGreaterThan(try layout(ExitSheet(session: session).frame(width: width),name: "exit-\(Int(width))").height,100)
+            _ = try layout(LoadingProgressCell(title: "Loading terrain 1900 / 3357",value: 0.56,elapsed: "1m 11s",remaining: "56s")
+                .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-progress-\(Int(width))")
+        }
 
         for (name,size) in [
             ("editing-panel",try layout(EditingPanel(editing: editing,session: session),name: "editing-panel")),
@@ -60,12 +145,16 @@ import CoreText
         editing.propose(erase: false)
         let preview = try layout(ActionBar(editing: editing),name: "action-bar-preview")
         XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)
+        XCTAssertEqual(preview.height,Appearance.actionHeight)
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [glass],indices: [0,0],objects: [])
         editing.acceptProposal(FillPreview(selection: clipboard.selection(at: BlockPosition(x: 1,y: 4,z: 1)),state: BlockFill.air,clipboard: clipboard))
         editing.setPlacement(creatures: false)
         XCTAssertEqual(editing.preview?.creatures,false)
         let placement = try layout(ActionBar(editing: editing),name: "action-bar-placement")
         XCTAssertLessThanOrEqual(placement.width,Appearance.panelWidth)
+        XCTAssertEqual(placement.height,Appearance.actionHeight)
+        editing.reportFile(String(repeating: "A long error must remain readable without moving the buttons. ",count: 12))
+        XCTAssertEqual(try layout(ActionBar(editing: editing),name: "action-bar-error"),placement)
         editing.setPlacement(blocks: false)
         XCTAssertEqual(editing.preview?.blocks,true,"At least one of blocks or creatures stays on")
         editing.setPlacement(creatures: true)

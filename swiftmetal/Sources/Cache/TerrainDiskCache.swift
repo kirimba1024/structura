@@ -9,10 +9,10 @@ final class TerrainDiskCache: Sendable {
     private let payloadLimit: Int
     private let transient = unsafeBitCast(-1,to: sqlite3_destructor_type.self)
 
-    init(directory: URL,byteLimit: Int) {
+    init(directory: URL,byteLimit: Int,retainingEntries: Bool = false) {
         self.directory = directory
-        pageLimit = max(16,byteLimit/2/4096)
-        payloadLimit = pageLimit*4096*3/4
+        pageLimit = retainingEntries ? 536_870_911 : max(16,byteLimit/2/4096)
+        payloadLimit = retainingEntries ? Int.max/2 : pageLimit*4096*3/4
     }
 
     deinit { connection.withLock { if let db = $0 { sqlite3_close(db) } } }

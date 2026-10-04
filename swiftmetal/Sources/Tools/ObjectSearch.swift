@@ -3,6 +3,7 @@ import Foundation
 enum ObjectSearchKind: String, CaseIterable, Sendable {
     case all = "All objects"
     case creatures = "Creatures"
+    case items = "Dropped items"
     case blocks = "Blocks"
     case blockData = "Block data"
 }
@@ -13,8 +14,9 @@ struct ObjectMatch: Identifiable, Hashable, Sendable {
     let identity: String
     let block: BlockPosition
     let position: SIMD3<Double>
+    var label: String? = nil
 
-    var name: String { ObjectNames.display(identity) }
+    var name: String { label ?? ObjectNames.display(identity) }
 }
 
 struct ObjectSearchResult: Sendable {
@@ -38,23 +40,36 @@ enum ObjectSearch {
     }
 
     static func search(_ columns: [ChunkColumn],text: String,kind: ObjectSearchKind,region: BlockSelection? = nil,
-                       cells: Set<BlockPosition>? = nil,limit: Int = limit) throws -> ObjectSearchResult {
+                       cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil) throws -> ObjectSearchResult {
         guard text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
         let words = words(text), ordered = columns.sorted { ($0.address.z,$0.address.x) < ($1.address.z,$1.address.x) }
         var result = ObjectSearchResult(searchedColumns: columns.count)
+        func nearer(_ a: ObjectMatch,_ b: ObjectMatch) -> Bool {
+            guard let center else { return a.id < b.id }
+            let first = a.position-center,second = b.position-center
+            let da = first.x*first.x+first.y*first.y+first.z*first.z
+            let db = second.x*second.x+second.y*second.y+second.z*second.z
+            return da == db ? a.id < b.id : da < db
+        }
         func included(_ p: BlockPosition) -> Bool { (region?.contains(p) ?? true) && (cells?.contains(p) ?? true) }
-        func record(creature: Bool,identity: String,block: BlockPosition,position: SIMD3<Double>) {
-            if result.matches.count < limit {
-                result.matches.append(ObjectMatch(id: result.total,isCreature: creature,identity: identity,block: block,position: position))
+        func record(creature: Bool,identity: String,block: BlockPosition,position: SIMD3<Double>,label: String? = nil) {
+            if center != nil || result.matches.count < limit {
+                result.matches.append(ObjectMatch(id: result.total,isCreature: creature,identity: identity,block: block,position: position,label: label))
+                if center != nil,result.matches.count >= max(2,limit*2) {
+                    result.matches.sort(by: nearer)
+                    result.matches = Array(result.matches.prefix(limit))
+                }
             }
             result.total += 1
         }
-        if kind == .all || kind == .creatures {
+        if kind == .all || kind == .creatures || kind == .items {
             for column in ordered {
                 try Task.checkCancellation()
-                for entity in column.entities where matches(entity.id,words: words) {
+                for entity in column.entities {
+                    guard kind != .items || entity.id == "minecraft:item",
+                          matches(entity.id+" "+ObjectNames.label(entity)+" "+(entity.data["Item"]?["id"]?.text ?? ""),words: words) else { continue }
                     let block = BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
-                    if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position) }
+                    if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position,label: ObjectNames.label(entity)) }
                 }
             }
         }
@@ -89,6 +104,7 @@ enum ObjectSearch {
                 }
             }
         }
+        if center != nil { result.matches.sort(by: nearer); result.matches = Array(result.matches.prefix(limit)) }
         return result
     }
 }

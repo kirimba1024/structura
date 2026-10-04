@@ -17,8 +17,7 @@ import Combine
     private var revision: UInt64 = 0
     private let document: WorldDocument
     private let pool = WorkPool(name: "Object search",count: 1)
-    private var task: Task<Void,Never>?
-    private var ticket = 0
+    private let work = LatestTask()
 
     init(document: WorldDocument) { self.document = document }
 
@@ -36,12 +35,11 @@ import Combine
     }
 
     func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>) {
-        task?.cancel(); ticket += 1
-        let ticket = ticket,text = text,kind = kind,document = document,pool = pool
+        let text = text,kind = kind,document = document,pool = pool
         let region = inSelection ? selection : nil
         running = true; status = "Searching…"
-        task = Task {
-            defer { if ticket == self.ticket { running = false } }
+        work.start { [self] ticket in
+            defer { if work.accepts(ticket) { running = false } }
             do {
                 let (columns,scope) = try await Self.scope(region: region,bounds: document.bounds,center: center)
                 let revision = await document.status().revision
@@ -54,15 +52,21 @@ import Combine
                 }
                 let captured = loaded
                 var found = try await pool.run {
-                    try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells)
+                    try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center)
                 }
                 found.unavailableColumns = missing
-                guard ticket == self.ticket,!Task.isCancelled else { return }
+                let currentRevision = await document.status().revision
+                guard work.accepts(ticket) else { return }
+                guard currentRevision == revision else {
+                    stale = true
+                    status = "The document changed; search again for current results"
+                    return
+                }
                 self.revision = revision; stale = false
-                result = found; page = 0; chosen = nil
+                result = found; page = 0; chosen = found.matches.first
                 status = summary(found,scope: scope)
             } catch is CancellationError {
-            } catch { if ticket == self.ticket { status = error.localizedDescription } }
+            } catch { if work.accepts(ticket) { status = error.localizedDescription } }
         }
     }
 
@@ -79,10 +83,10 @@ import Combine
         return (columns,"within \(r) chunks of the camera")
     }
 
-    func waitUntilIdle() async { await task?.value }
+    func waitUntilIdle() async { await work.wait() }
 
     func cancel() {
-        task?.cancel(); ticket += 1
+        work.cancel()
         running = false
     }
 
@@ -92,7 +96,8 @@ import Combine
 
     private func summary(_ found: ObjectSearchResult,scope: String) -> String {
         var text = found.total == 0 ? "No matches \(scope)" : "\(found.total.formatted()) matches \(scope)"
-        if !found.isComplete { text += "; showing the first \(found.matches.count.formatted()), narrow the search to see the rest" }
+        if !found.isComplete { text += "; showing the nearest \(found.matches.count.formatted()), narrow the search to see the rest" }
+        if found.total > 0 { text += " · double-click to go there" }
         if found.unavailableColumns > 0 { text += " · \(found.unavailableColumns.formatted()) chunks unavailable" }
         return text
     }

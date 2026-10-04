@@ -1,0 +1,28 @@
+import SwiftUI
+
+@MainActor struct WorkspaceMapLayout {
+    let surface: CGFloat
+    let slice: CGFloat
+
+    init(height: CGFloat) {
+        let images = max(3,height-MapCrossSection.headerHeight*2)
+        surface = min(Appearance.mapWidth,max(1,(images*0.45/Appearance.grid).rounded(.down)*Appearance.grid))
+        slice = max(1,(images-surface)/2)
+    }
+}
+
+struct WorkspaceMaps: View {
+    @ObservedObject var session: EditorSession
+    let height: CGFloat
+
+    var body: some View {
+        let layout = WorkspaceMapLayout(height: height)
+        VStack(spacing: 0) {
+            MapPanel(session: session,height: layout.surface)
+            ForEach(session.maps.crossSections,id: \.projection) { plane in
+                MapCrossSection(session: session,plane: plane,imageHeight: layout.slice)
+            }
+        }.frame(width: Appearance.panelWidth,height: height,alignment: .top).background(Appearance.paper)
+            .overlay(alignment: .leading) { Rectangle().fill(Appearance.muted).frame(width: 1) }
+    }
+}

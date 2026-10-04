@@ -1,0 +1,104 @@
+import SwiftUI
+
+struct WorkspaceInspector: View {
+    @ObservedObject var session: EditorSession
+    @ObservedObject var editing: EditingSession
+    let height: CGFloat
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                VStack(alignment: .leading,spacing: 0) {
+                    Text(editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName).font(Appearance.body).lineLimit(1).help(editing.selectionName)
+                    Text(session.input.prefersLook ? "Free look · Tab: cursor" : "Cursor · Tab: free look").font(Appearance.note)
+                }
+                Spacer(minLength: 0)
+                Button { editing.clear() } label: { Image(systemName: "xmark") }
+                    .frame(width: 28).help("Clear selection").disabled(editing.selection == nil && editing.virtualStructure == nil || editing.busy)
+            }.padding(4).frame(height: 36)
+            ScrollView {
+                VStack(spacing: 0) {
+                    PointerTools(editing: editing).padding(8)
+                    if editing.selection != nil || editing.virtualStructure != nil {
+                        selectionCoordinates.padding(.horizontal,8).padding(.bottom,8)
+                        if editing.preview?.isPlacement == true {
+                            ActionBar(editing: editing).placement.padding(8)
+                        } else {
+                            ProjectionPanel(projections: editing.projections,session: session)
+                        }
+                        SelectionActions(editing: editing,session: session).padding(8)
+                        if editing.virtualStructure == nil { SelectionInformationPanel(editing: editing).padding(8) }
+                        if editing.selectedEntity == nil,editing.virtualStructure == nil {
+                            DisclosureGroup("Selection bounds and shape…") {
+                                SelectionEditor(editing: editing,session: session)
+                            }.padding(8)
+                        }
+                        GroundSeparationPanel(editing: editing).padding(8)
+                    } else {
+                        Text("Select a block or entity to inspect it").font(Appearance.note).padding(8)
+                    }
+                    ClipboardPanel(editing: editing).padding(8)
+                    if session.cursorMode,!session.inspection.name.isEmpty {
+                        CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
+                    }
+                    EditingPanel(editing: editing,session: session)
+                }
+            }.frame(height: max(1,height-36)).clipped()
+        }.frame(width: Appearance.panelWidth).background(Appearance.paper)
+            .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
+    }
+
+    private var selectionCoordinates: some View {
+        VStack(alignment: .leading,spacing: 4) {
+            if let virtual = editing.virtualStructure {
+                Text("Virtual structure · \(virtual.value.size.x) × \(virtual.value.size.y) × \(virtual.value.size.z)")
+                if let origin = virtual.origin { PositionCoordinates(position: origin.vector,integral: true,label: "Source") }
+                Text("Copy, transform or place this structure; the world changes only after Apply.")
+            } else if let entity = editing.selectedEntity {
+                PositionCoordinates(position: entity.position)
+            } else if let selection = editing.selection {
+                if selection.volume == 1 {
+                    PositionCoordinates(position: selection.lower.vector,integral: true)
+                } else {
+                    let center = (selection.lower.vector+selection.upper.vector+SIMD3(repeating: 1))/2
+                    Text(selection.description)
+                    PositionCoordinates(position: center,label: "Center")
+                    PositionCoordinates(position: selection.lower.vector,integral: true,label: "From")
+                    PositionCoordinates(position: selection.upper.vector,integral: true,label: "To")
+                }
+            }
+        }.font(Appearance.note).monospacedDigit().textSelection(.enabled).frame(maxWidth: .infinity,alignment: .leading)
+    }
+
+}
+
+struct SelectionActions: View {
+    @ObservedObject var editing: EditingSession
+    @ObservedObject var session: EditorSession
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                Button { editing.copy() } label: { ToolLabel("Copy",.copy) }
+                Button { editing.copy(move: true,take: true) } label: { ToolLabel("Move",.move) }.disabled(editing.virtualStructure != nil)
+                Button { editing.deleteSelection() } label: { ToolLabel("Delete",.erase) }.disabled(editing.preview != nil)
+            }
+            HStack(spacing: 4) {
+                Button { editing.copy(place: true) } label: { ToolLabel("Duplicate",.copy) }
+                Button { editing.copy(place: true,stamping: true) } label: { ToolLabel("Stamp",.stamp) }
+            }
+            HStack(spacing: 4) {
+                Menu("Export") {
+                    Button("Structure…") { editing.exportSelection() }
+                    Button("3D model…") { editing.exportModel() }
+                }
+                Button("NBT") {
+                    session.toolTab = "Objects"; session.toolsShown = true; session.previewShown = false
+                    if editing.selectedEntity != nil { editing.showsCreatures = true; editing.inspectEntities() }
+                    else { editing.showsBlockInspector = true; editing.inspectBlock() }
+                }.disabled(editing.virtualStructure != nil)
+                Button("Frame") { session.frameSelection() }.help("Move the camera to see the whole selection · F")
+            }
+        }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy || editing.selection == nil && editing.virtualStructure == nil || editing.preview != nil)
+    }
+}

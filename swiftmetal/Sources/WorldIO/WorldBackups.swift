@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 struct WorldBackup: Identifiable, Sendable {
     struct File: Sendable {
@@ -14,9 +15,11 @@ struct WorldBackup: Identifiable, Sendable {
     let draft: DocumentDraft
     let files: [File]
     let copies: URL
+    var pages: [String: BackupPages] = [:]
 
     var root: URL { isWorld ? document : document.deletingLastPathComponent() }
     func copy(of path: String) -> URL { copies.appendingPathComponent(path) }
+    var pageDirectory: URL { copies.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("backup-blobs") }
 }
 
 struct BackupReview: Sendable {
@@ -27,8 +30,20 @@ struct BackupReview: Sendable {
 
 enum WorldBackups {
     static let recentKept = 10
+    static let maintenance = DeferredWork<URL>(name: "Backup cleanup",countLimit: 64,byteLimit: 64)
+    private static let access = Mutex(())
+
+    static func schedulePrune(document: URL,isWorld: Bool,draft: DocumentDraft) {
+        maintenance.enqueue(draft.file) {
+            _ = prune(document: document,isWorld: isWorld,draft: draft)
+        }
+    }
 
     static func prune(document: URL,isWorld: Bool,draft: DocumentDraft) -> Int {
+        access.withLock { _ in pruneLocked(document: document,isWorld: isWorld,draft: draft) }
+    }
+
+    private static func pruneLocked(document: URL,isWorld: Bool,draft: DocumentDraft) -> Int {
         let backups = list(document: document,isWorld: isWorld,draft: draft).filter { !$0.legacy }
         var kept = Set(backups.prefix(recentKept).map(\.id)),earliest: [String: String] = [:]
         for backup in backups.reversed() { for file in backup.files where earliest[file.path] == nil { earliest[file.path] = backup.id } }
@@ -56,24 +71,36 @@ enum WorldBackups {
     static func review(_ backup: WorldBackup) throws -> BackupReview {
         var damaged: [String] = [],changed: [String] = []
         for file in backup.files {
-            if let before = file.before,try DurableFile.digest(backup.copy(of: file.path)) != before { damaged.append(file.path) }
+            if let before = file.before {
+                let actual = backup.pages[file.path].map { try? $0.read(at: backup.pageDirectory) } ?? (try? DurableFile.digest(backup.copy(of: file.path)))
+                if actual != before { damaged.append(file.path) }
+            }
             if try DurableFile.digest(backup.root.appendingPathComponent(file.path)) != file.after { changed.append(file.path) }
         }
         return BackupReview(damaged: damaged,changed: changed)
     }
 
     static func restore(_ backup: WorldBackup) throws -> Int {
+        try access.withLock { _ in try restoreLocked(backup) }
+    }
+
+    private static func restoreLocked(_ backup: WorldBackup) throws -> Int {
         try FileTransaction.recover(document: backup.document,isWorld: backup.isWorld,draft: backup.draft)
         let lease = try SaveLease(document: backup.document,isWorld: backup.isWorld)
+        defer { lease.release() }
         var transaction = try FileTransaction(document: backup.document,isWorld: backup.isWorld,draft: backup.draft,paths: backup.files.map(\.path),lease: lease)
         do {
             for file in backup.files {
                 guard let before = file.before else { try transaction.remove(file.path); continue }
                 let source = backup.copy(of: file.path),staged = transaction.staging.appendingPathComponent(file.path)
-                guard try DurableFile.digest(source) == before else { throw WorldError.invalid("Backup file \(file.path) no longer matches its recorded hash; nothing was restored") }
                 try FileManager.default.createDirectory(at: staged.deletingLastPathComponent(),withIntermediateDirectories: true)
                 if FileManager.default.fileExists(atPath: staged.path) { try FileManager.default.removeItem(at: staged) }
-                try FileManager.default.copyItem(at: source,to: staged)
+                if let pages = backup.pages[file.path] {
+                    guard try pages.read(at: backup.pageDirectory,to: staged) == before else { throw WorldError.invalid("Backup file \(file.path) no longer matches its recorded hash; nothing was restored") }
+                } else {
+                    guard try DurableFile.digest(source) == before else { throw WorldError.invalid("Backup file \(file.path) no longer matches its recorded hash; nothing was restored") }
+                    try FileManager.default.copyItem(at: source,to: staged)
+                }
             }
             try transaction.seal()
         } catch {
@@ -84,7 +111,7 @@ enum WorldBackups {
         do { try transaction.install() }
         catch { try transaction.rollback(); throw error }
         try transaction.finish()
-        _ = prune(document: backup.document,isWorld: backup.isWorld,draft: backup.draft)
+        _ = pruneLocked(document: backup.document,isWorld: backup.isWorld,draft: backup.draft)
         return backup.files.count
     }
 
@@ -104,16 +131,24 @@ enum WorldBackups {
 
     private static func legacyBackup(_ directory: URL,world: URL,drafts: URL) -> WorldBackup? {
         guard let data = try? Data(contentsOf: directory.appendingPathComponent("manifest.json")),data.count <= 4 << 20,
-              let fields = try? JSONSerialization.jsonObject(with: data) as? [String: Any],fields["schema_version"] as? Int == 2,
-              fields["kind"] as? String == "save",fields["phase"] as? String == "complete",
-              let before = fields["files"] as? [String: String],let after = fields["after"] as? [String: String] else { return nil }
+              let fields = try? JSONDecoder().decode(PythonBackupManifest.self,from: data),[2,3].contains(fields.schema_version),
+              ["save","restore"].contains(fields.kind),fields.phase == "complete" else { return nil }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.timeZone = TimeZone(identifier: "UTC"); formatter.dateFormat = "yyyyMMdd'T'HHmmss"
         guard let date = formatter.date(from: String(directory.lastPathComponent.prefix(15))) else { return nil }
-        let paths = Set(before.keys).union(after.keys).sorted()
-        guard paths.allSatisfy({ !$0.isEmpty && !$0.hasPrefix("/") && !$0.split(separator: "/").contains("..") }) else { return nil }
-        let files = paths.map { WorldBackup.File(path: $0,before: before[$0].flatMap(hex),after: after[$0].flatMap(hex)) }
-        return WorldBackup(id: directory.path,date: date,legacy: true,document: world,isWorld: true,draft: DocumentDraft(world: world,directory: drafts),files: files,copies: directory)
+        let paths = Set(fields.files.keys).union(fields.after.keys).sorted()
+        let hashes = fields.files.values.compactMap { $0 }+fields.after.values.compactMap { $0 }
+        let pages = fields.chunks ?? [:]
+        let validPages = pages.allSatisfy { path,record in
+            guard fields.schema_version == 3,(fields.files[path] ?? nil) != nil else { return false }
+            do { try record.validate(); return true } catch { return false }
+        }
+        guard !paths.isEmpty,paths.count <= 4096,
+              paths.allSatisfy({ !$0.isEmpty && !$0.hasPrefix("/") && !$0.split(separator: "/",omittingEmptySubsequences: false).contains(where: { $0 == ".." || $0 == "." || $0.isEmpty }) }),
+              hashes.allSatisfy({ hex($0) != nil }),
+              validPages else { return nil }
+        let files = paths.map { WorldBackup.File(path: $0,before: (fields.files[$0] ?? nil).flatMap(hex),after: (fields.after[$0] ?? nil).flatMap(hex)) }
+        return WorldBackup(id: directory.path,date: date,legacy: true,document: world,isWorld: true,draft: DocumentDraft(world: world,directory: drafts),files: files,copies: directory,pages: pages)
     }
 
     private static func hex(_ text: String) -> Data? {

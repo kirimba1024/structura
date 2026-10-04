@@ -7,31 +7,6 @@ struct Issue: Identifiable, Sendable {
     let text: String
 }
 
-actor ActionJournal {
-    static let limit = 4 << 20
-    nonisolated let file: URL
-
-    init(directory: URL) { file = directory.appendingPathComponent("actions.jsonl") }
-
-    func write(_ fields: [String: String]) {
-        let manager = FileManager.default
-        guard var line = try? JSONSerialization.data(withJSONObject: fields,options: [.sortedKeys]) else { return }
-        line.append(10)
-        do {
-            try manager.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
-            if let size = try? manager.attributesOfItem(atPath: file.path)[.size] as? Int,size+line.count > Self.limit {
-                let previous = file.deletingLastPathComponent().appendingPathComponent("actions.1.jsonl")
-                try? manager.removeItem(at: previous)
-                try manager.moveItem(at: file,to: previous)
-            }
-            if let handle = try? FileHandle(forWritingTo: file) {
-                defer { try? handle.close() }
-                try handle.seekToEnd(); try handle.write(contentsOf: line)
-            } else { try line.write(to: file,options: .atomic) }
-        } catch {}
-    }
-}
-
 @MainActor final class IssueLog: ObservableObject {
     static let capacity = 32
     @Published private(set) var issues: [Issue] = []
@@ -61,6 +36,15 @@ actor ActionJournal {
 
     func clear() { issues = [] }
 
+    func loading(_ progress: LoadingProgress) {
+        let value = progress.snapshot
+        record(["kind": "stages","name": value.name,"outcome": value.outcome?.rawValue ?? "In progress",
+                "seconds": String(format: "%.3f",value.elapsed(at: ProcessInfo.processInfo.systemUptime)),
+                "stages": value.stages.map { "\($0.title): "+String(format: "%.3f s",$0.seconds) }.joined(separator: "; ")])
+    }
+
+    func performance(_ data: Data) async { await journal?.writePerformance(data) }
+
     func copyDetails() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(details,forType: .string)
@@ -79,9 +63,8 @@ struct IssuesButton: View {
     let open: () -> Void
 
     var body: some View {
-        if !log.issues.isEmpty {
-            Button("Issues (\(log.issues.count))…",action: open).help("Read or copy the full details of recent problems")
-        }
+        Button("Issues \(log.issues.count)",action: open).disabled(log.issues.isEmpty)
+            .frame(width: 104).help("Read or copy the full details of recent problems")
     }
 }
 

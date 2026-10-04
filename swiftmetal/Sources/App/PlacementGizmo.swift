@@ -52,12 +52,17 @@ import simd
     }
     override func draw(_ dirtyRect: NSRect) {
         for handle in handles {
-            let color: NSColor = [.systemRed,.systemGreen,.systemBlue][handle.axis]
+            let color = NSColor(Appearance.axes[handle.axis])
             let path = NSBezierPath(); path.move(to: handle.start); path.line(to: handle.end)
-            NSColor.black.withAlphaComponent(0.75).setStroke(); path.lineWidth = 6; path.stroke()
-            color.setStroke(); path.lineWidth = 3; path.stroke()
-            color.setFill(); NSBezierPath(ovalIn: CGRect(x: handle.end.x-5,y: handle.end.y-5,width: 10,height: 10)).fill()
-            (["X","Y","Z"][handle.axis] as NSString).draw(at: CGPoint(x: handle.end.x+7,y: handle.end.y-6),withAttributes: [.font:NSFont.boldSystemFont(ofSize: 12),.foregroundColor:color])
+            NSColor.black.withAlphaComponent(0.75).setStroke(); path.lineWidth = 7; path.stroke()
+            color.setStroke(); path.lineWidth = 4; path.stroke()
+            let dx = handle.end.x-handle.start.x,dy = handle.end.y-handle.start.y,length = max(1,hypot(dx,dy))
+            let ux = dx/length,uy = dy/length
+            let tip = NSBezierPath(); tip.move(to: handle.end)
+            tip.line(to: CGPoint(x: handle.end.x-ux*12-uy*6,y: handle.end.y-uy*12+ux*6))
+            tip.line(to: CGPoint(x: handle.end.x-ux*12+uy*6,y: handle.end.y-uy*12-ux*6)); tip.close()
+            color.setFill(); tip.fill()
+            (["X","Y","Z"][handle.axis] as NSString).draw(at: CGPoint(x: handle.end.x-4,y: handle.end.y-22),withAttributes: [.font:NSFont.boldSystemFont(ofSize: 12),.foregroundColor:color])
         }
     }
     override func mouseDown(with event: NSEvent) {

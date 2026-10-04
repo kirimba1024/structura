@@ -1,123 +1,252 @@
-import Foundation
 import CoreGraphics
+import Foundation
 
 enum SelectionViewMode: String, CaseIterable, Sendable {
-    case model = "3D", sides = "Six sides"
+    case model = "3D"
+    case sides = "Six sides"
 }
 
 @MainActor final class ProjectionSession: ObservableObject {
-    struct Request: Equatable {
-        let selection: BlockSelection
-        let shape: SelectionShape
-        let cells: Set<BlockPosition>?
-        var thickness = 1
+    private struct ContentKey: Equatable {
+        let request: Request
+        let dependencies: DocumentDependencies
+        let materials: Data?
+        var virtualRevision = 0
+        var layers: ProjectionLayers = []
+        var coloring: ProjectionColoring = .blocks
     }
+    private struct SheetEntry {
+        let key: ContentKey
+        let sheet: ProjectionSheet
+        let images: [CGImage]
+        var bytes: Int { sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 } }
+    }
+    typealias Request = SelectionRequest
 
-    @Published var shown = UserDefaults.standard.object(forKey: "projectionsShown") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(shown,forKey: "projectionsShown"); refresh() }
+    @Published var shown: Bool {
+        didSet {
+            storeSettings()
+            if shown != oldValue { refresh() }
+        }
     }
-    @Published var mode = SelectionViewMode(rawValue: UserDefaults.standard.string(forKey: "selectionViewMode") ?? "") ?? .model {
-        didSet { UserDefaults.standard.set(mode.rawValue,forKey: "selectionViewMode"); refresh() }
+    @Published var mode: SelectionViewMode {
+        didSet {
+            storeSettings()
+            if mode != oldValue { refresh() }
+        }
     }
-    @Published var layers = ProjectionLayers(rawValue: UserDefaults.standard.object(forKey: "projectionLayers") as? Int ?? ProjectionLayers.volumes.union(.ground).rawValue) {
-        didSet { UserDefaults.standard.set(layers.rawValue,forKey: "projectionLayers"); refresh() }
+    @Published var layers: ProjectionLayers {
+        didSet {
+            storeSettings()
+            if layers != oldValue { refresh() }
+        }
     }
-    @Published var coloring = ProjectionColoring(rawValue: UserDefaults.standard.string(forKey: "projectionColoring") ?? "") ?? .blocks {
-        didSet { UserDefaults.standard.set(coloring.rawValue,forKey: "projectionColoring"); refresh() }
+    @Published var coloring: ProjectionColoring {
+        didSet {
+            storeSettings()
+            if coloring != oldValue { refresh() }
+        }
     }
     @Published private(set) var sheet: ProjectionSheet?
-    @Published private(set) var images: [CGImage] = [] { didSet { enlarged = nil } }
+    @Published private(set) var images: [CGImage] = [] {
+        didSet { if !images.elementsEqual(oldValue, by: { $0 === $1 }) { enlarged = nil } }
+    }
     @Published private(set) var model: SelectionModel?
     @Published private(set) var modelRevision = 0
     @Published private(set) var status = "Select an area to see it from six sides."
     @Published private(set) var running = false
     var materials: MaterialLibrary? { didSet { refresh() } }
+    var orbit = ModelOrbit()
     private let document: WorldDocument
-    private let pool = WorkPool(name: "Selection projections",count: 1)
+    private let preferences: WorkspacePreferences
+    private let pool = WorkPool(name: "Selection projections", count: 1)
     private var request: Request?
-    private var revision: UInt64?
-    private var task: Task<Void,Never>?
-    private var ticket = 0
-    private var shownMode: SelectionViewMode?
-    private var enlarged: (factor: Int,images: [CGImage])?
+    private var virtualValue: BlockClipboard?
+    private var virtualRevision = 0
+    private var view = DocumentView()
+    private let work = LatestTask()
+    private var modelKey: ContentKey?
+    private var captured: (request: Request, content: CapturedSelection)?
+    private var sheets: [SheetEntry] = []
+    private var enlarged: (factor: Int, images: [CGImage])?
+    var isEntity: Bool { request?.entity != nil || virtualValue.map { !($0.entities ?? []).isEmpty && $0.indices.allSatisfy { $0 == BlockClipboard.omitted } } == true }
 
-    init(document: WorldDocument) { self.document = document }
+    init(document: WorldDocument, preferences: WorkspacePreferences = WorkspacePreferences()) {
+        self.document = document
+        self.preferences = preferences
+        let settings = preferences.preview
+        shown = settings.shown
+        mode = settings.mode
+        layers = settings.layers
+        coloring = settings.coloring
+    }
+
+    private func storeSettings() {
+        preferences.preview = .init(shown: shown, mode: mode, layers: layers, coloring: coloring)
+    }
 
     func update(_ request: Request?) {
-        guard request != self.request else { return }
+        guard request != self.request || virtualValue != nil else { return }
+        virtualValue = nil
+        if request?.entity != self.request?.entity {
+            sheet = nil; images = []
+            if model != nil { publish(model: nil) }
+            modelKey = nil
+        }
         self.request = request
         refresh()
     }
 
-    func documentChanged(revision: UInt64) {
-        guard revision != self.revision else { return }
-        self.revision = revision
+    func showVirtual(_ value: BlockClipboard) {
+        virtualRevision += 1
+        virtualValue = value
+        request = Request(selection: value.selection(at: BlockPosition(x: 0,y: 0,z: 0)))
+        modelKey = nil; captured = nil; sheets = []
+        shown = true
         refresh()
     }
 
-    func waitUntilIdle() async { await task?.value }
+    func documentChanged(_ view: DocumentView) {
+        guard view.revision >= self.view.revision else { return }
+        let changed =
+            request.map { self.view.dependencies(in: $0.selection) != view.dependencies(in: $0.selection) } ?? false
+        self.view = view
+        if changed,virtualValue == nil { refresh() }
+    }
+
+    func waitUntilIdle() async { await work.wait() }
+
+    func cancel() {
+        work.cancel()
+        running = false
+    }
 
     private func publish(model value: SelectionModel?) {
-        model = value; modelRevision += 1
+        model = value
+        modelRevision += 1
     }
 
     private func refresh() {
-        task?.cancel(); ticket += 1
-        guard shown,let request else {
-            running = false; sheet = nil; images = []; if model != nil { publish(model: nil) }
+        work.cancel()
+        guard let request else {
+            running = false
+            sheet = nil
+            images = []
+            if model != nil { publish(model: nil) }
+            modelKey = nil
+            captured = nil
+            sheets = []
             status = "Select an area to see it."
+            return
+        }
+        guard shown else {
+            running = false
+            return
+        }
+        let dependencies = view.dependencies(in: request.selection)
+        let baseKey = ContentKey(request: request, dependencies: dependencies, materials: materials?.fingerprint,virtualRevision: virtualRevision)
+        let key =
+            mode == .model
+            ? baseKey
+            : ContentKey(
+                request: request, dependencies: dependencies, materials: materials?.fingerprint,virtualRevision: virtualRevision, layers: layers,
+                coloring: coloring)
+        if mode == .sides, let index = sheets.firstIndex(where: { $0.key == key }) {
+            let ready = sheets.remove(at: index)
+            sheets.append(ready)
+            sheet = ready.sheet
+            images = ready.images
+            running = false
+            status = Self.summary(ready.sheet)
+            return
+        }
+        if mode == .model, key == modelKey, let model {
+            running = false
+            status = Self.summary(model)
             return
         }
         let limit = mode == .model ? SelectionModel.cellLimit : SelectionProjections.cellLimit
         guard request.selection.volume <= limit else {
-            running = false; sheet = nil; images = []; if model != nil { publish(model: nil) }
-            status = "This view shows up to \(limit.formatted()) blocks; the selection has \(request.selection.volume.formatted())."
+            running = false
+            sheet = nil
+            images = []
+            if model != nil { publish(model: nil) }
+            status =
+                "This view shows up to \(limit.formatted()) blocks; the selection has \(request.selection.volume.formatted())."
             return
         }
-        let ticket = ticket,document = document,pool = pool,layers = layers,coloring = coloring,materials = materials,mode = mode
-        if shownMode != mode { status = "" }
+        let document = document
+        let pool = pool
+        let layers = layers
+        let coloring = coloring
+        let materials = materials
+        let mode = mode
+        let virtualValue = virtualValue
+        let entityOnly = isEntity
+        status = "Updating selection…"
         running = true
-        task = Task {
-            defer { if ticket == self.ticket { running = false } }
+        work.start { [self] ticket in
+            defer { if work.accepts(ticket) { running = false } }
             do {
-                try await Task.sleep(for: .milliseconds(120))
-                let raw = try await document.copy(request.selection,id: UUID())
-                let value = try await pool.run { try raw.filtered(in: request.selection,shape: request.shape,cells: request.cells,thickness: request.thickness) }
+                try Task.checkCancellation()
+                let content: CapturedSelection
+                if let virtualValue {
+                    content = CapturedSelection(revision: 0,value: virtualValue,dependencies: dependencies)
+                } else if let captured, captured.request == request, captured.content.dependencies == key.dependencies,
+                    await document.matches(captured.content.dependencies, in: request.selection)
+                {
+                    content = captured.content
+                } else {
+                    content = try await document.readSelection(request)
+                    guard work.accepts(ticket) else { return }
+                    captured = (request, content)
+                }
+                guard work.accepts(ticket) else { return }
+                let readyKey = ContentKey(
+                    request: request, dependencies: content.dependencies, materials: key.materials,virtualRevision: key.virtualRevision, layers: key.layers,
+                    coloring: key.coloring)
+                let value = virtualValue == nil && request.entity == nil && request.selection.volume == 1 ? content.value.withoutEntities : content.value
                 if mode == .model {
                     guard let materials else { return }
-                    let built = try await pool.run { try SelectionModel.build(value,materials: materials) }
-                    guard ticket == self.ticket else { return }
-                    publish(model: built); shownMode = mode
-                    status = built.faces == 0 ? "The selection has no visible blocks." : "\(built.faces.formatted()) faces · drag to turn, hover pauses"
+                    let built = try await pool.runCancellable { check in
+                        try SelectionModel.build(value, materials: materials, check: check)
+                    }
+                    let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                    guard current, work.accepts(ticket)
+                    else { return }
+                    publish(model: built)
+                    modelKey = readyKey
+                    status = Self.summary(built)
                     return
                 }
-                let sheet = try await pool.run { try SelectionProjections.render(value,origin: request.selection.lower,materials: materials,coloring: coloring,layers: layers) }
-                guard ticket == self.ticket else { return }
-                self.sheet = sheet; shownMode = mode
+                let sheet = try await pool.runCancellable { check in
+                    if entityOnly {
+                        guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
+                        return try EntityProjections.render(value,origin: request.selection.lower,materials: materials,check: check)
+                    }
+                    return try SelectionProjections.render(value, origin: request.selection.lower, materials: materials, coloring: coloring,
+                        layers: layers, check: check)
+                }
+                let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                guard current, work.accepts(ticket) else {
+                    return
+                }
+                self.sheet = sheet
                 images = sheet.views.compactMap(Self.image)
+                sheets.append(SheetEntry(key: readyKey, sheet: sheet, images: images))
+                while sheets.count > 4 || sheets.count > 1 && sheets.reduce(0, { $0 + $1.bytes }) > 32 << 20 {
+                    sheets.removeFirst()
+                }
                 status = Self.summary(sheet)
             } catch is CancellationError {
             } catch {
-                guard ticket == self.ticket else { return }
-                sheet = nil; images = []; status = error.localizedDescription
+                guard work.accepts(ticket) else { return }
+                sheet = nil
+                images = []
+                if request.entity != nil { publish(model: nil); modelKey = nil }
+                status = error.localizedDescription
             }
         }
-    }
-
-    func images(pixelsPerBlock factor: Int) -> [CGImage] {
-        guard factor > 1 else { return images }
-        if let enlarged,enlarged.factor == factor,enlarged.images.count == images.count { return enlarged.images }
-        let result = images.map { Self.enlarge($0,by: factor) ?? $0 }
-        enlarged = (factor,result)
-        return result
-    }
-
-    private static func enlarge(_ image: CGImage,by factor: Int) -> CGImage? {
-        guard let context = CGContext(data: nil,width: image.width*factor,height: image.height*factor,bitsPerComponent: 8,bytesPerRow: 0,
-                                      space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        context.interpolationQuality = .none
-        context.draw(image,in: CGRect(x: 0,y: 0,width: image.width*factor,height: image.height*factor))
-        return context.makeImage()
     }
 
     private static func summary(_ sheet: ProjectionSheet) -> String {
@@ -127,10 +256,38 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         return parts.joined(separator: " · ")
     }
 
+    func images(pixelsPerBlock factor: Int) -> [CGImage] {
+        guard factor > 1 else { return images }
+        if let enlarged, enlarged.factor == factor { return enlarged.images }
+        let result = images.enumerated().map { index,image in
+            let density = sheet?.views[index].pixelsPerBlock ?? 1
+            return Self.enlarge(image, by: max(1,factor/density)) ?? image
+        }
+        enlarged = (factor, result)
+        return result
+    }
+
+    private static func enlarge(_ image: CGImage, by factor: Int) -> CGImage? {
+        let width = image.width.multipliedReportingOverflow(by: factor)
+        let height = image.height.multipliedReportingOverflow(by: factor)
+        guard !width.overflow, !height.overflow, width.partialValue <= 4096, height.partialValue <= 4096,
+            let context = CGContext(
+                data: nil, width: width.partialValue, height: height.partialValue, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        context.interpolationQuality = .none
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width.partialValue, height: height.partialValue))
+        return context.makeImage()
+    }
+
+    private static func summary(_ model: SelectionModel) -> String {
+        model.faces == 0
+            ? "The selection has no visible blocks."
+            : "\(model.faces.formatted()) faces · scroll to zoom, hold to pause, drag to turn"
+    }
+
     private static func image(_ view: ProjectionView) -> CGImage? {
-        guard let provider = CGDataProvider(data: Data(view.pixels) as CFData) else { return nil }
-        return CGImage(width: view.geometry.width,height: view.geometry.height,bitsPerComponent: 8,bitsPerPixel: 32,bytesPerRow: view.geometry.width*4,
-                       space: CGColorSpace(name: CGColorSpace.sRGB)!,bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),provider: provider,
-                       decode: nil,shouldInterpolate: false,intent: .defaultIntent)
+        PixelImage.rgba(Data(view.pixels), width: view.pixelWidth, height: view.pixelHeight)
     }
 }

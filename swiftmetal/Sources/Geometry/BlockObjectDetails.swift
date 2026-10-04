@@ -8,14 +8,14 @@ struct BlockObjectDetails {
 
     func apply(_ original: [ObjectQuad],state: BlockState,data: NBT?,approximate: inout Set<String>) -> [ObjectQuad] {
         guard let data else { return original }
-        let name = state.name.replacingOccurrences(of: "minecraft:",with: "")
+        let name = state.name.minecraftPath
         guard let faces = library.blocks[name]?[library.key(state)] else { return original }
         var result = original
         if name == "decorated_pot" {
             let sherds = data["sherds"]?.items.compactMap(\.text) ?? []
             if sherds.count == 4 {
                 for i in 0..<min(4,faces.count) {
-                    let sherd = sherds[i].replacingOccurrences(of: "minecraft:",with: "")
+                    let sherd = sherds[i].minecraftPath
                     let texture = sherd.hasSuffix("_pottery_sherd") ? "entity/decorated_pot/"+sherd.replacingOccurrences(of: "_pottery_sherd",with: "_pottery_pattern") : faces[i].texture
                     if library.atlas.tiles[texture] != nil { result[i] = ObjectModels.bake(faces[i],atlas: library.atlas,texture: texture) }
                     else { approximate.insert("Pot decoration: "+sherd) }
@@ -25,7 +25,7 @@ struct BlockObjectDetails {
         if name.contains("banner") {
             let patterns = (data["patterns"] ?? data["Patterns"])?.items ?? []
             for (depth,pattern) in patterns.prefix(16).enumerated() {
-                let patternName = (pattern["pattern"]?.text ?? pattern["Pattern"]?.text ?? "").replacingOccurrences(of: "minecraft:",with: "")
+                let patternName = (pattern["pattern"]?.text ?? pattern["Pattern"]?.text ?? "").minecraftPath
                 let texture = "entity/banner/"+patternName
                 let color = pattern["color"]?.text.flatMap { Self.colorNames.firstIndex(of: $0) } ?? max(0,min(15,pattern["Color"]?.integer ?? 0))
                 guard library.atlas.tiles[texture] != nil else { approximate.insert("Banner pattern: "+patternName); continue }

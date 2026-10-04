@@ -4,6 +4,8 @@ import simd
 struct BlockRay: Sendable {
     let origin: SIMD3<Double>
     let direction: SIMD3<Double>
+    var includesFluids = false
+    var entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil
     var visible: (@Sendable (BlockPosition) -> Bool)? = nil
 
     func pick(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {
@@ -25,11 +27,29 @@ struct BlockRay: Sendable {
     }
 
     func target(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Target? {
-        let traced = try await trace(read: read)
+        let traced = try await trace(read: read,stopAtUnknown: true)
+        var columns = traced.columns,visited = Set(columns.keys)
+        for address in traced.columns.keys {
+            for x in -1...1 { for z in -1...1 {
+                let neighbor = ColumnAddress(x: address.x+x,z: address.z+z)
+                guard visited.insert(neighbor).inserted else { continue }
+                let lower = SIMD3<Double>(Double(neighbor.x*16-8),-2048,Double(neighbor.z*16-8))
+                let upper = SIMD3<Double>(Double(neighbor.x*16+24),2048,Double(neighbor.z*16+24))
+                guard let reach = distance(to: lower,upper),reach <= traced.distance else { continue }
+                if let column = try await read(neighbor) { columns[neighbor] = column }
+            } }
+        }
         var nearest: (distance: Double,entity: WorldEntity)?
-        for column in traced.columns.values {
+        for column in columns.values {
             for entity in column.entities {
-                guard let box = EntityBounds.box(entity),let reach = self.distance(to: box.lower,box.upper),reach <= traced.distance else { continue }
+                guard let approximate = EntityBounds.box(entity) else { continue }
+                let padding = min(32,max(1,simd_length(approximate.upper-approximate.lower)/2))
+                guard let possible = self.distance(to: approximate.lower-SIMD3(repeating: padding),approximate.upper+SIMD3(repeating: padding)),possible <= traced.distance else { continue }
+                let shape = try await entityShape?(entity)
+                let box = shape.map { (lower: $0.lower,upper: $0.upper) } ?? EntityBounds.box(entity)
+                guard let box,let broad = self.distance(to: box.lower,box.upper),broad <= traced.distance else { continue }
+                let reach = shape?.intersection(origin: origin,direction: direction) ?? (shape == nil ? broad : nil)
+                guard let reach,reach <= traced.distance else { continue }
                 if let visible,!visible(BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))) { continue }
                 if nearest.map({ reach < $0.distance }) ?? true { nearest = (reach,entity) }
             }
@@ -53,7 +73,7 @@ struct BlockRay: Sendable {
         return max(0,near)
     }
 
-    private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> (hit: Hit?,columns: [ColumnAddress: ChunkColumn],distance: Double) {
+    private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?,stopAtUnknown: Bool = false) async throws -> (hit: Hit?,columns: [ColumnAddress: ChunkColumn],distance: Double) {
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
               simd_length_squared(direction) > 0,abs(origin.x) < 30_000_001,abs(origin.z) < 30_000_001,abs(origin.y) < 2048 else { return (nil,[:],0) }
         let d = simd_normalize(direction)
@@ -64,23 +84,32 @@ struct BlockRay: Sendable {
             increment[axis] = d[axis] == 0 ? .infinity : abs(1/d[axis])
             next[axis] = d[axis] == 0 ? .infinity : (Double(cell[axis]+(step[axis] > 0 ? 1 : 0))-origin[axis])/d[axis]
         }
+        var fluid: Hit?
         var columns: [ColumnAddress: ChunkColumn] = [:],normal = SIMD3<Int>.zero,entered = 0.0
         for _ in 0..<1536 {
             try Task.checkCancellation()
             let p = BlockPosition(x: cell.x,y: cell.y,z: cell.z)
             if columns[p.column] == nil {
-                guard let column = try await read(p.column) else { throw WorldError.invalid("The selected ray reaches an unavailable column") }
+                guard let column = try await read(p.column) else {
+                    if stopAtUnknown { return (fluid,columns,entered) }
+                    throw WorldError.invalid("The selected ray reaches an unavailable column")
+                }
                 columns[p.column] = column
             }
             if let page = columns[p.column]?.sections[p.section],visible?(p) ?? true {
                 let state = page.palette[Int(page.indices[p.index])]
-                if !state.isAir && !state.isOmitted { return (Hit(position: p,normal: normal),columns,entered) }
+                if !state.isAir && !state.isOmitted {
+                    let hit = Hit(position: p,normal: normal)
+                    if !includesFluids && ["minecraft:water","minecraft:lava"].contains(state.name) {
+                        if fluid == nil { fluid = hit }
+                    } else { return (hit,columns,entered) }
+                }
             }
             let distance = min(next.x,next.y,next.z)
-            guard distance <= 512 else { return (nil,columns,512) }
+            guard distance <= 512 else { return (fluid,columns,512) }
             entered = distance; normal = .zero
             for axis in 0..<3 where next[axis] <= distance+1e-10 { cell[axis] += step[axis]; next[axis] += increment[axis]; normal[axis] = -step[axis] }
         }
-        return (nil,columns,entered)
+        return (fluid,columns,entered)
     }
 }
