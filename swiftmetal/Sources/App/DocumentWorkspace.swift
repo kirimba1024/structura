@@ -64,19 +64,18 @@ import Metal
         self.store = store; self.maps = maps; self.preferences = preferences; self.issues = issues; self.changed = changed
     }
 
-    func connect(cache: URL?,clipboard: BlockClipboard?) async throws {
+    func connect(clipboard: BlockClipboard?) async throws {
         guard active else { throw CancellationError() }
         connected = true
         await entityShapes.connect(materials)
-        await maps.connect(store: store,materials: materials,height: source.height,world: source.world,cache: cache,document: document,bounds: source.structure?.bounds)
+        await maps.connect(store: store,materials: materials,height: source.height,document: document,bounds: source.structure?.bounds)
         try Task.checkCancellation()
         guard active else { throw CancellationError() }
         editing.retainClipboard(clipboard)
         let selection = await document.restoredSelection() ?? source.structure?.bounds
         guard active else { throw CancellationError() }
         if let selection {
-            editing.setCorner(selection.lower,second: false)
-            editing.setCorner(selection.upper,second: true)
+            editing.select(selection)
         }
         selectionReady = true
         await editing.refreshStatus()

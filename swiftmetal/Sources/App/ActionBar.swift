@@ -2,24 +2,27 @@ import SwiftUI
 
 struct ActionBar: View {
     @ObservedObject var editing: EditingSession
+    @ObservedObject var placing: PlacementSession
+
+    init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 Button(temporary || editing.busy ? "Cancel" : "Undo") {
                     if temporary || editing.busy { editing.cancel() } else { editing.undo() }
-                }.disabled(temporary || editing.busy ? !editing.canCancel : !editing.canUndo)
+                }.disabled(temporary || editing.busy ? !editing.canCancel : !editing.canUndo || editing.placement.reading)
                     .help(temporary ? cancelTitle : "Undo the last action")
                     .frame(maxWidth: .infinity)
-                Button("Redo") { editing.redo() }.disabled(temporary || editing.busy || !editing.canRedo)
+                Button("Redo") { editing.redo() }.disabled(temporary || editing.busy || editing.placement.reading || !editing.canRedo)
                     .frame(maxWidth: .infinity)
-                Button("Apply") { editing.apply() }.disabled(editing.preview == nil || editing.strokeActive || editing.stampReading || editing.preview?.placementOrigins?.isEmpty == true || editing.busy)
+                Button("Apply") { editing.apply() }.disabled(editing.preview == nil || editing.strokeActive || editing.busy)
                     .frame(maxWidth: .infinity)
                 Button("Save") { editing.save() }
                     .disabled(editing.busy || editing.fileBusy).frame(maxWidth: .infinity)
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
             ScrollView {
-                Text(([editing.isDirty ? "Unsaved changes" : "Saved",editing.previewDetail,editing.fileMessage] + (editing.preview != nil || editing.busy ? [editing.message] : [])).filter { !$0.isEmpty }.joined(separator: " · "))
+                Text(([editing.isDirty ? "Unsaved changes" : "Saved",editing.previewDetail,editing.fileMessage] + (editing.preview != nil || editing.isStamping || editing.busy ? [editing.message] : [])).filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading).fixedSize(horizontal: false,vertical: true)
             }.frame(height: 24)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
@@ -29,35 +32,39 @@ struct ActionBar: View {
 
     private var cancelTitle: String {
         if editing.strokeActive { return "Cancel stroke" }
-        if editing.preview?.clipboard != nil { return "Cancel placement" }
+        if editing.preview?.isPlacement == true { return "Cancel placement" }
         return editing.preview == nil ? "Cancel" : "Cancel preview"
     }
 
     var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
-            if editing.preview?.isPlacement == true {
+            if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {
                     Text("Place")
-                    Toggle("Blocks",isOn: Binding(get: { editing.preview?.blocks ?? true },set: { editing.setPlacement(blocks: $0) }))
-                        .disabled(editing.busy || editing.preview?.creatures == false).help("Blocks, including chests and other block data")
-                    Toggle("Creatures",isOn: Binding(get: { editing.preview?.creatures ?? true },set: { editing.setPlacement(creatures: $0) }))
-                        .disabled(editing.busy || editing.preview?.blocks == false).help("Creatures with their riders")
+                    Toggle("Blocks",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
+                        .disabled(editing.busy || !editing.placement.creatures).help("Blocks, including chests and other block data")
+                    Toggle("Creatures",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
+                        .disabled(editing.busy || !editing.placement.blocks).help("Creatures with their riders")
                 }
             }
-            Toggle("Follow cursor",isOn: $editing.followsCursor)
-            if let origins = editing.preview?.placementOrigins {
-                Text("\(origins.count) copies ready").font(Appearance.note)
-                Stepper("Spacing: \(editing.stampSpacing)",value: $editing.stampSpacing,in: 1...512)
-                PanelNote("Click or drag to add copies. Apply accepts all copies as one Undo action.")
+            if editing.isStamping {
+                HStack {
+                    Text("Stamp").font(Appearance.body)
+                    Spacer()
+                    Button("Done") { editing.stopStamping(); editing.message = "Stamp stopped" }
+                }
+                Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
+                PanelNote("Click or drag to stamp immediately. Undo reverses each copy.")
             } else {
+                Toggle("Follow cursor",isOn: $placing.followsCursor)
                 PanelNote("Click to fix the preview, then Apply. Drag an axis or enter coordinates to adjust it.")
+                HStack {
+                    Text("To")
+                    ForEach(0..<3,id: \.self) { axis in
+                        TextField(["X","Y","Z"][axis],value: destination(axis),formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
+                    }
+                }.disabled(editing.busy)
             }
-            HStack {
-                Text("To")
-                ForEach(0..<3,id: \.self) { axis in
-                    TextField(["X","Y","Z"][axis],value: destination(axis),formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
-                }
-            }.disabled(editing.busy)
         }
     }
 

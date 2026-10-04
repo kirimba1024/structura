@@ -16,7 +16,9 @@ extension WorldDocument {
             try await files.run { try RecoveryValidation.sources(expectedSources,in: backing) }
             try check(id)
         }
-        guard let selection = growth?.selection ?? edits.last?.selection,edits.count <= 65,!edits.isEmpty || growth != nil else { throw WorldError.invalid("Invalid edit request") }
+        guard let selection = growth?.selection ?? edits.last?.selection,!edits.isEmpty || growth != nil else { throw WorldError.invalid("Invalid edit request") }
+        let created = growth?.created ?? [:]
+        let columns = try EditLimits.validate(edits,created: Set(created.keys))
         if worldHeight == nil,case .world(let world) = persistence { worldHeight = try await files.run {
             guard (try? WorldDirectory(world)) != nil else { return .overworld }
             return try AnvilReader(world: world).growthVersion().height
@@ -39,7 +41,6 @@ extension WorldDocument {
             }
         }
         for edit in edits {
-            try edit.selection.validateEdit()
             if let worldHeight {
                 guard edit.selection.lower.y >= worldHeight.minimum,edit.selection.upper.y < worldHeight.maximum else { throw WorldError.invalid("The edit is outside this dimension’s height range") }
             }
@@ -55,10 +56,8 @@ extension WorldDocument {
                 guard edit.selection.dimensions == expected.size else { throw WorldError.invalid("Recovery bounds no longer match the preview") }
             }
         }
-        let created = growth?.created ?? [:]
         let newSources = Dictionary(uniqueKeysWithValues: created.map { address,version in (address,DocumentSource.vacant(address,version: version)) })
-        let snapshot = view, columns = Set(edits.flatMap { $0.selection.columns }).union(created.keys).sorted()
-        guard columns.count <= 128,edits.reduce(0,{ $0+$1.selection.volume }) <= 4_194_304 else { throw WorldError.invalid("One action supports up to 4,194,304 blocks across 128 columns") }
+        let snapshot = view
         let placements = try edits.map { edit in
             let nodes = try EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector,copy: !edit.preserveEntityIDs)
             guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Entity placement extends beyond the selected bounds") }

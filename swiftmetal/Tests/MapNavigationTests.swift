@@ -2,9 +2,10 @@ import XCTest
 @testable import Structura
 
 @MainActor final class MapNavigationTests: XCTestCase {
-    func testSurfaceRefinesBeyondSixteenChunksAndReusesTheCompleteViewport() async throws {
+    func testSurfaceUsesPreparedTilesAndReusesTheCompleteViewport() async throws {
         let fixture = try SurfaceNavigationFixture()
         defer { fixture.removeTemporaryWorld() }
+        try await fixture.prepareSources()
         await fixture.map.useOverview(fixture.overview)
         await fixture.request(revision: 1)
         await fixture.map.waitUntilIdle()
@@ -23,9 +24,10 @@ import XCTest
         await fixture.overview.stop()
     }
 
-    func testAbsentColumnsClearExtrapolatedSurfaceCoverage() async throws {
+    func testUnreadColumnsRemainUnknownInsteadOfBecomingEmptyTerrain() async throws {
         let fixture = try SurfaceNavigationFixture(useExternalWorld: false)
         defer { fixture.removeTemporaryWorld() }
+        try await fixture.prepareSources()
         await fixture.map.useOverview(fixture.overview)
         await fixture.request(revision: 1)
         await fixture.map.waitUntilIdle()
@@ -60,11 +62,14 @@ import XCTest
         let fixture = try SurfaceNavigationFixture(useExternalWorld: false)
         defer { fixture.removeTemporaryWorld() }
         try fixture.damageSource()
+        try await fixture.prepareSources()
         await fixture.map.useOverview(fixture.overview)
         await fixture.request(revision: 1)
         await fixture.map.waitUntilIdle()
         fixture.verifyUnreadableCoverage()
         try fixture.restoreSource()
+        await fixture.store.refresh(.world(fixture.world),affected: [ColumnAddress(x: 0,z: 0)])
+        try await fixture.prepareSources()
         await fixture.request(revision: 2)
         await fixture.map.waitUntilIdle()
         XCTAssertEqual(fixture.received.last?.isComplete,true)
@@ -78,6 +83,7 @@ import XCTest
     let world: URL
     let temporary: Bool
     let store: WorldStore
+    let materials: MaterialLibrary
     let overview: MapOverview
     let map: WorldMap
     let frames: SurfaceNavigationFrames
@@ -89,11 +95,23 @@ import XCTest
         temporary = path == nil
         world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         store = WorldStore(world: world)
-        let materials = try temporary ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
-        overview = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
+        materials = try temporary ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        overview = MapOverview(store: store,materials: materials)
         let frames = SurfaceNavigationFrames()
         self.frames = frames
-        map = WorldMap(store: store,materials: materials) { frames.values.append($0) }
+        map = WorldMap(store: store,materials: materials,localPresentation: true) { frames.values.append($0) }
+    }
+
+    func prepareSources() async throws {
+        await overview.setLocalCenter(ColumnAddress(x: 0,z: temporary ? 0 : 71))
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        if temporary { _ = try? await store.read(ColumnAddress(x: 0,z: 0)) }
+        else {
+            for z in 39...103 { for x in -32...32 {
+                _ = try? await store.read(ColumnAddress(x: x,z: z))
+            } }
+        }
+        await overview.waitUntilIdle()
     }
 
     func request(revision: UInt64) async {
@@ -120,7 +138,7 @@ import XCTest
     func verifyAbsentCoverage() {
         guard let frame = received.last,let geometry = frame.geometry,let known = frame.known else { XCTFail("No refined surface"); return }
         let point = geometry.coordinate(BlockPosition(x: 40,y: 0,z: -40)),i = point.x+point.y*geometry.width
-        XCTAssertEqual(known[i],255,"An absent column must clear extrapolated overview terrain")
+        XCTAssertEqual(known[i],0,"Unvisited terrain must remain unknown")
         XCTAssertEqual(frame.pixels[i*4+3],0)
         XCTAssertEqual(frame.depths?[i],-1)
     }
@@ -142,7 +160,7 @@ import XCTest
         guard let frame = received.last,let geometry = frame.geometry else { XCTFail("No refined surface"); return }
         let point = geometry.coordinate(BlockPosition(x: 8,y: 0,z: 8)),i = point.x+point.y*geometry.width
         XCTAssertEqual(frame.known?[i],0,"A read error is not evidence of empty terrain")
-        XCTAssertFalse(frame.isComplete,"Incomplete terrain must be retried rather than cached as complete")
+        XCTAssertTrue(frame.isComplete,"Ready describes the local frame, not coverage of unreadable terrain")
     }
 
     func removeTemporaryWorld() {

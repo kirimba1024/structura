@@ -22,7 +22,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         let pool = WorkPool(name: "Cartography publication test",count: 1)
         let store = WorldStore(world: world,mapIO: pool)
         let materials = MaterialLibrary(textures: [],layers: [:])
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
         _ = try await store.inputs(address)

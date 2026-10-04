@@ -75,7 +75,7 @@ final class InspectionWorkflowTests: XCTestCase {
         }
     }
 
-    func testStampBatchChangesOnlyAfterApplyAndUndoReversesTheWholeBatch() async throws {
+    func testStampAppliesImmediatelyWithoutPreviewAndUndoReversesEachCopy() async throws {
         try await StampFixture.verify()
     }
 
@@ -131,41 +131,44 @@ final class InspectionWorkflowTests: XCTestCase {
         let fixture = try StampFixture()
         defer { try? FileManager.default.removeItem(at: fixture.world) }
         try await fixture.document.restore()
-        try fixture.prepare()
-        let pending = await fixture.identifiers()
-        XCTAssertTrue(pending.allSatisfy { $0 == "minecraft:air" })
-        fixture.editing.apply()
+        fixture.prepare()
+        XCTAssertTrue(fixture.editing.isStamping)
+        XCTAssertNil(fixture.editing.preview)
+        XCTAssertFalse(fixture.editing.placement.followsCursor)
+        let initial = await fixture.identifiers()
+        XCTAssertEqual(initial,["minecraft:air","minecraft:air"])
+        try fixture.editing.stamp(at: fixture.first)
         await fixture.editing.waitForAction()
-        let accepted = await fixture.identifiers()
-        XCTAssertEqual(accepted.first,fixture.glass.identifier)
-        XCTAssertEqual(accepted.last,fixture.glass.identifier)
-        XCTAssertTrue(fixture.editing.followsCursor)
-        XCTAssertEqual(fixture.editing.preview?.placementOrigins,[])
+        let firstCopy = await fixture.identifiers()
+        XCTAssertEqual(firstCopy,[fixture.glass.identifier,"minecraft:air"])
+        XCTAssertNil(fixture.editing.preview)
+        try fixture.editing.stamp(at: fixture.second)
+        await fixture.editing.waitForAction()
+        let secondCopy = await fixture.identifiers()
+        XCTAssertEqual(secondCopy,[fixture.glass.identifier,fixture.glass.identifier])
         fixture.editing.undo()
         await fixture.editing.waitForAction()
-        let reversed = await fixture.identifiers()
-        XCTAssertEqual(reversed,pending)
+        let oneUndone = await fixture.identifiers()
+        XCTAssertEqual(oneUndone,firstCopy)
+        XCTAssertTrue(fixture.editing.isStamping)
+        fixture.editing.undo()
+        await fixture.editing.waitForAction()
+        let bothUndone = await fixture.identifiers()
+        XCTAssertEqual(bothUndone,initial)
         await fixture.editing.finish()
     }
 
-    func prepare() throws {
+    func prepare() {
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [glass],indices: [0],objects: [])
-        var proposal = FillPreview(selection: clipboard.selection(at: first),state: BlockFill.air,clipboard: clipboard)
-        proposal.placementOrigins = []
-        editing.keepPlacing = true
-        editing.acceptProposal(proposal)
-        try editing.appendStamp(at: first)
-        try editing.appendStamp(at: second)
+        editing.retainClipboard(clipboard)
+        editing.choose(first,extending: false)
+        editing.paste(stamping: true)
     }
 
     func identifiers() async -> [String] {
-        let view = await document.snapshot()
-        let base = ChunkColumn(address: first.column,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
-        let column = view.column(base)
-        return (first.z...second.z).flatMap { z in
-            (first.x...second.x).map { x in
-                (column.sections[first.section]?.state(x & 15,first.y & 15,z & 15) ?? BlockFill.air).identifier
-            }
+        let column = try? await document.column(first.column)
+        return [first,second].map { point in
+            (column?.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockFill.air).identifier
         }
     }
 }

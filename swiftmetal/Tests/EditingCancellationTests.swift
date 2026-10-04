@@ -36,10 +36,10 @@ final class EditingCancellationTests: XCTestCase {
         let cancelled = expectation(description: "Cancel returns before calculation")
         let release = DispatchSemaphore(value: 0)
         defer { release.signal() }
-        editing.prepareClipboard("Prepare") { value in
+        editing.prepareProposal("Prepare") { value in
             began.fulfill()
             release.wait()
-            return FillPreview(selection: area,state: BlockFill.air,clipboard: value)
+            return EditProposal.placement(PlacementPlan(clipboard: value,origin: area.lower))
         }
         await fulfillment(of: [began],timeout: 5)
         let state = await editing.document.status()
@@ -69,7 +69,7 @@ final class EditingCancellationTests: XCTestCase {
         await editing.waitForAction()
         XCTAssertNil(editing.preview)
         XCTAssertNil(editing.clipboard)
-        XCTAssertFalse(editing.followsCursor)
+        XCTAssertFalse(editing.placement.followsCursor)
         XCTAssertFalse(editing.busy)
         await editing.finish()
     }
@@ -91,9 +91,9 @@ final class EditingCancellationTests: XCTestCase {
         await editing.settleCurrentAction()
         XCTAssertNotNil(editing.preview)
         XCTAssertEqual(published.withLock { $0 },before)
-        editing.followsCursor = true
+        editing.placement.followsCursor = true
         await editing.finish(persistSelection: false)
-        XCTAssertFalse(editing.followsCursor)
+        XCTAssertFalse(editing.placement.followsCursor)
     }
 
     @MainActor func testCancelledPreviewCannotRestoreItsDescriptionAfterRendering() async throws {

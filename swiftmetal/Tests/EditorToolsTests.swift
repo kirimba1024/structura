@@ -72,9 +72,10 @@ final class EditorToolsTests: XCTestCase {
         try await document.restore()
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [dirt,BlockFill.air],indices: [0,1],objects: [])
         let start = BlockPosition(x: 1,y: 1,z: 1)
-        let preview = FillPreview(selection: value.selection(at: start),state: BlockFill.air,clipboard: value,predicate: .name("minecraft:stone"),includeAir: false,repeatCount: 4,step: SIMD3(3,0,0))
+        var placement = PlacementPlan(clipboard: value,origin: start,predicate: .name("minecraft:stone"),includeAir: false,repeatCount: 4,step: SIMD3(3,0,0))
+        let preview = EditProposal.placement(placement)
         XCTAssertEqual(preview.extent.upper.x,11)
-        let result = try await document.edit(preview.edits,label: preview.label,id: UUID())
+        let result = try await document.edit(preview.validatedEdits(),label: preview.label,id: UUID())
         XCTAssertEqual(result.changedBlocks,4)
         let column = try await document.column(ColumnAddress(x: 0,z: 0))
         for x in [1,4,7,10] {
@@ -83,8 +84,8 @@ final class EditorToolsTests: XCTestCase {
         }
         _ = try await document.undo(id: UUID())
         let undone = await document.snapshot(); XCTAssertTrue(undone.pages.isEmpty)
-        var invalid = preview; invalid.repeatCount = 8
-        do { _ = try await document.edit(invalid.edits,label: "Repeat",id: UUID()); XCTFail("Unknown columns accepted") } catch {}
+        placement.repeatCount = 8
+        do { _ = try await document.edit(EditProposal.placement(placement).validatedEdits(),label: "Repeat",id: UUID()); XCTFail("Unknown columns accepted") } catch {}
         let after = await document.snapshot(); XCTAssertTrue(after.pages.isEmpty)
         let status = await document.status(); XCTAssertTrue(status.canRedo)
     }

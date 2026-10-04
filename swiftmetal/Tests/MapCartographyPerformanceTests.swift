@@ -24,7 +24,7 @@ import XCTest
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: draft)) { try await store.documentSource($0) }
         let maps = MapSession()
         for plane in maps.crossSections { plane.projects = false }
-        await maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         let before = await store.statistics()
         let volumeBefore = await store.cartographyStatistics()
         var milliseconds: [Double] = []

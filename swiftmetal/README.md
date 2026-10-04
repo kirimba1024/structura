@@ -145,8 +145,13 @@ Y-rotation/mirrors существ, скорости/yaw/leash, sleeping/patrol/h
 Неподдержанные tilted/entity-specific transformations явно отклоняются.
 Repeat до 64 копий, include air, destination conditions, keep placing, nudges,
 anchor и clipboard между документами. Move показывает перенос исходника, Duplicate
-показывает одну копию; Stamp собирает клики/мазок в пакет копий для одного Apply/Undo.
-Клик закрепляет одиночный preview, XYZ handles и координаты двигают его.
+показывает одну копию. Stamp применяет копию сразу по клику, без ghost/Apply;
+drag соблюдает Spacing, каждая копия имеет отдельный Undo. Done, смена pointer tool
+или Clear завершают режим; потеря фокуса прекращает ожидающее чтение цели.
+Stamp использует общие лимиты клетки/колонки для каждой копии; Repeat — до 64
+копий в одной команде. Сохранение мира остаётся через Save.
+Клик закрепляет Paste/Move preview, XYZ handles и координаты двигают размещение.
+Обычные правки блоков/NBT сохраняют свою область; Keep placing относится к размещению.
 Fragments сохраняет имя/tags/anchor/данные
 и читает старые fragment bundles.
 
@@ -367,8 +372,20 @@ usdrecord), OBJ с `<имя>.mtl` и папкой `<имя>-textures`, GLB, STL 
 
 ## Графика и проверка
 
-Текущая проверка 04.10: Debug/Release/AddressSanitizer — по 468 тестов, без
-failures/skips/runtime warnings. Архитектурные границы — 288 Swift-файлов, 5 проверок.
+Текущая проверка 04.10: Debug/Release/AddressSanitizer — по 464 теста, без
+failures/skips/runtime warnings. Архитектурные границы — 284 Swift-файла, 5 проверок.
+Прямой Stamp проверен через клик, Spacing, очередь быстрых кликов, стабильную
+поверхность протягивания, Undo и отмену позднего чтения. Старые atlas/cache тесты
+заменены проверками действующего локального R32; атомарность выбора и общие
+ограничения команд имеют отдельные регрессии. App/ZIP пересобраны без запуска окна,
+локальная подпись и целостность ZIP проверены; XCTest/ASan runtime в пакет не входят.
+FillPreview заменён явными вариантами EditProposal; PlacementPlan хранит параметры
+Paste/Move/Repeat, PlacementSession — ввод, режимы и отмену через LatestTask.
+Правка с clipboard остаётся в своей области даже при Keep placing и произвольном
+названии операции. Рост использует предел документа; восстановление пустого чанка
+проверено через Apply, перенос сохранённого файла и один Undo.
+Полные результаты: `/tmp/structura-simplify-{debug,release,asan}/Logs/Test/`,
+прогоны `20-15-58`, `20-15-55`, `20-15-59` соответственно, 04.10.2026 (+0300).
 Ранее выполненный выборочный ThreadSanitizer: Opening, Execution, Local maps, Save responsiveness
 и Cached terrain maps — 19 passed, без сообщений о гонках; это не полный TSan gate.
 Offscreen проверены оригинальные текстуры, mip-усреднение полосатого рисунка,

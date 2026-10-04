@@ -37,7 +37,6 @@ final class OpeningTests: XCTestCase {
         XCTAssertNil(session.coordinator)
         XCTAssertNil(session.maps.frame)
         XCTAssertNil(session.maps.crossSections[0].frame)
-        XCTAssertTrue(session.maps.overviewFrames.isEmpty)
         XCTAssertEqual(session.status,"Unable to open world")
         await session.shutdown()
     }

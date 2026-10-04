@@ -51,9 +51,9 @@ struct BlockSelection: Equatable, Codable, Sendable {
     func validateEdit() throws {
         try validateRange()
         let d = dimensions
-        guard d.x <= 4_194_304,d.z <= 4_194_304,volume <= 4_194_304,
-              (upper.column.x-lower.column.x+1)*(upper.column.z-lower.column.z+1) <= 64 else {
-            throw WorldError.invalid("This editing preview supports up to 4,194,304 blocks across 64 columns per action")
+        guard d.x <= EditLimits.cells,d.z <= EditLimits.cells,volume <= EditLimits.cells,
+              (upper.column.x-lower.column.x+1)*(upper.column.z-lower.column.z+1) <= EditLimits.selectionColumns else {
+            throw WorldError.invalid("This editing preview supports up to \(EditLimits.cells.formatted()) blocks across \(EditLimits.selectionColumns) columns")
         }
     }
 }

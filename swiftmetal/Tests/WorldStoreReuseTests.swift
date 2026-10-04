@@ -45,7 +45,7 @@ final class WorldStoreReuseTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
         let materials = MaterialLibrary(textures: [],layers: [:])
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
         _ = try await store.inputs(address)
@@ -95,7 +95,7 @@ final class WorldStoreReuseTests: XCTestCase {
         let store = WorldStore(world: world)
         let mapStore = WorldStore(world: world)
         let materials = MaterialLibrary(textures: [],layers: [:])
-        let history = MapOverview(store: mapStore,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
+        let history = MapOverview(store: mapStore,materials: materials)
         await mapStore.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
         let original = try await store.read(address)

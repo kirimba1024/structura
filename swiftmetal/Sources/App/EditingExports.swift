@@ -5,38 +5,38 @@ extension EditingSession {
     func preparePlacementClipboard(trimOnly: Bool) {
         prepareClipboard(trimOnly ? "Trimming" : "Preparing placement") { value in
             let result = try trimOnly ? PlacementCleanup.trim(value) : PlacementCleanup.cleanup(value)
-            return FillPreview(selection: result.value.selection(at: result.offset),state: BlockFill.air,clipboard: result.value)
-        } receive: { proposal in
-            self.retainClipboard(proposal.clipboard)
+            return result.value
+        } receive: { clipboard in
+            self.retainClipboard(clipboard)
             self.message = "Prepared clipboard; choose a destination and Paste, or export it"
         }
     }
 
     func growStructure() {
         guard let selection else { return }
-        acceptProposal(FillPreview(selection: selection,state: BlockFill.air,growStructure: true,actionLabel: "Grow structure to selection"))
+        acceptProposal(.growStructure(selection))
     }
 
     func createColumns() {
         guard let selection else { return }
-        acceptProposal(FillPreview(selection: selection,state: BlockFill.air,createColumns: true,actionLabel: "Create empty columns"))
+        acceptProposal(.createColumns(selection))
     }
 
     func proposePreparation(largest: Bool) {
         guard let selection else { return }
-        prepareClipboard(largest ? "Keeping largest part" : "Preparing placement") { source in
+        prepareProposal(largest ? "Keeping largest part" : "Preparing placement") { source in
             var result = try largest ? PlacementAnalysis.largestComponent(source) : PlacementAnalysis.prepare(source)
             result.entities = nil
-            return FillPreview(selection: selection,state: BlockFill.air,clipboard: result,actionLabel: largest ? "Keep largest part" : "Prepare placement")
+            return .edit(RegionEdit(selection: selection,state: BlockFill.air,clipboard: result),label: largest ? "Keep largest part" : "Prepare placement")
         }
     }
 
     func filterSmallParts() {
         guard let selection else { return }
-        prepareClipboard("Removing small parts") { value in
+        prepareProposal("Removing small parts") { value in
             var result = try ComponentFilter.keeping(value,minimum: 8)
             result.entities = nil
-            return FillPreview(selection: selection,state: BlockFill.air,clipboard: result,actionLabel: "Remove parts smaller than 8 blocks")
+            return .edit(RegionEdit(selection: selection,state: BlockFill.air,clipboard: result),label: "Remove parts smaller than 8 blocks")
         }
     }
 
@@ -75,7 +75,7 @@ extension EditingSession {
         prepareClipboard("Preparing shape") { value in
             var replacement = try SpatialAnalysis.morphology(value,radius: radius,dilate: dilate,material: BlockCatalog.resolve(chosen))
             replacement.entities = nil
-            return FillPreview(selection: selection,state: BlockFill.air,clipboard: replacement,actionLabel: dilate ? "Expand shape" : "Shrink shape")
+            return EditProposal.edit(RegionEdit(selection: selection,state: BlockFill.air,clipboard: replacement),label: dilate ? "Expand shape" : "Shrink shape")
         } receive: { proposal in
             self.acceptProposal(proposal)
             self.reportFile("Shape ready; Apply accepts it as one Undo action")
@@ -95,7 +95,7 @@ extension EditingSession {
         guard let request = selectionRequest else { return }
         guard let materials = exportMaterials else { reportFile("3D export needs Minecraft textures; choose a client in Resources"); return }
         Task { [self] in
-            await selectionInfoTask?.value
+            await selectionInformation.wait()
             guard selectionRequest == request else { return }
             FormatSavePanel.begin(name: selectionFileName,formats: SaveFormat.models,memory: .model,preferences: preferences,
                               message: "Saves how the selected blocks look. Minecraft data such as chest contents stays in structure formats.") { [weak self] file in

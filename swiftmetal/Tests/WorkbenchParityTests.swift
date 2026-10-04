@@ -67,22 +67,22 @@ final class WorkbenchParityTests: XCTestCase {
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: .world(world)) { try await store.documentSource($0) }
         try await document.restore()
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [glass],indices: [0,0],objects: [],entities: [creature("pig",at: SIMD3(0.5,0,0.5))])
-        var preview = FillPreview(selection: clipboard.selection(at: BlockPosition(x: 2,y: 2,z: 2)),state: BlockFill.air,clipboard: clipboard)
-        XCTAssertTrue(preview.isPlacement)
-        preview.creatures = false
-        _ = try await document.edit(preview.edits,label: preview.label,id: UUID())
+        var placement = PlacementPlan(clipboard: clipboard,origin: BlockPosition(x: 2,y: 2,z: 2),creatures: false)
+        XCTAssertTrue(EditProposal.placement(placement).isPlacement)
+        _ = try await document.edit(EditProposal.placement(placement).validatedEdits(),label: placement.label,id: UUID())
         var placed = try await document.column(ColumnAddress(x: 0,z: 0))
         XCTAssertEqual(placed?.sections[0]?.state(2,2,2),glass)
         XCTAssertEqual(placed?.entities.count,0)
-        preview.selection = clipboard.selection(at: BlockPosition(x: 4,y: 2,z: 2)); preview.creatures = true; preview.blocks = false
-        _ = try await document.edit(preview.edits,label: preview.label,id: UUID())
+        placement.origin = BlockPosition(x: 4,y: 2,z: 2); placement.creatures = true; placement.blocks = false
+        _ = try await document.edit(EditProposal.placement(placement).validatedEdits(),label: placement.label,id: UUID())
         placed = try await document.column(ColumnAddress(x: 0,z: 0))
         XCTAssertEqual(placed?.sections[0]?.state(4,2,2),stone)
         XCTAssertEqual(placed?.entities.map(\.id),["minecraft:pig"])
-        let moved = FillPreview(selection: clipboard.selection(at: BlockPosition(x: 6,y: 2,z: 2)),state: BlockFill.air,clipboard: clipboard,
-                                moveSource: clipboard.selection(at: BlockPosition(x: 4,y: 2,z: 2)),blocks: true,creatures: false)
-        XCTAssertEqual(moved.edits.first?.removeEntities,false,"Leaving creatures behind keeps them at the source")
-        XCTAssertNil(moved.edits.last?.clipboard?.entities)
+        let moved = EditProposal.placement(PlacementPlan(clipboard: clipboard,origin: BlockPosition(x: 6,y: 2,z: 2),
+            source: SelectionRequest(selection: clipboard.selection(at: BlockPosition(x: 4,y: 2,z: 2))),blocks: true,creatures: false))
+        let edits = try moved.validatedEdits()
+        XCTAssertEqual(edits.first?.removeEntities,false,"Leaving creatures behind keeps them at the source")
+        XCTAssertNil(edits.last?.clipboard?.entities)
     }
 
     func testThicknessInteriorAboveSurfaceAndExposedCells() throws {

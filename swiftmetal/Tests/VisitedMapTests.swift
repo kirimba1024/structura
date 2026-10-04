@@ -6,8 +6,7 @@ final class VisitedMapTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world,byteLimit: 1),materials = MaterialLibrary(textures: [],layers: [:])
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
         let read = try await store.read(address)
@@ -30,13 +29,12 @@ final class VisitedMapTests: XCTestCase {
         await history.stop()
     }
 
-    func testOpeningZoomingAndRestoringMapNeverReadsUntouchedTerrain() async throws {
+    func testOpeningZoomingAndStartingANewLocalMapNeverReadsUntouchedTerrain() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let cache = world.appendingPathComponent("cartography"),materials = MaterialLibrary(textures: [],layers: [:])
+        let materials = MaterialLibrary(textures: [],layers: [:])
         let store = WorldStore(world: world)
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: cache) { _ in }
-        await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let bounds = BlockSelection(BlockPosition(x: -512,y: -64,z: -512),BlockPosition(x: 511,y: 319,z: 511))
         let geometry = MapGeometry(bounds: bounds,projection: .top,mode: .surface,plane: 0)
@@ -59,12 +57,12 @@ final class VisitedMapTests: XCTestCase {
         let zoomed = await store.statistics()
         XCTAssertEqual(zoomed.reads,touched.reads)
         XCTAssertEqual(zoomed.decodes,touched.decodes)
-        await history.waitForCache(); await history.stop()
+        await history.stop()
         let fresh = WorldStore(world: world)
-        let restored = MapOverview(store: fresh,materials: materials,height: .overworld,world: world,cache: cache) { _ in }
-        await restored.enableHistory()
+        let restored = MapOverview(store: fresh,materials: materials)
         let recovered = await restored.project(geometry,view: DocumentView(),revision: 3)
-        XCTAssertEqual(recovered?.pixels,expected)
+        XCTAssertEqual(recovered?.total,0)
+        XCTAssertTrue(recovered?.known?.allSatisfy { $0 == 0 } == true)
         XCTAssertTrue(recovered?.isComplete == true)
         let reopened = await fresh.statistics()
         XCTAssertEqual(reopened.reads,0)
@@ -76,8 +74,7 @@ final class VisitedMapTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),materials = MaterialLibrary(textures: [],layers: [:])
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
         let source = try await store.documentSource(address)
@@ -102,8 +99,7 @@ final class VisitedMapTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),materials = MaterialLibrary(textures: [],layers: [:])
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let output = MapFrameRecorder()
         let map = WorldMap(store: store,materials: materials) { output.append($0) }

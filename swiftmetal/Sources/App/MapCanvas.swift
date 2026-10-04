@@ -104,12 +104,11 @@ struct MapCanvas: View {
         let world = region.position(SIMD2(point.x/size.width,point.y/size.height))
         var position = BlockPosition(x: Int(floor(world.x)),y: Int(floor(world.y)),z: Int(floor(world.z)))
         var exact = false
-        for frame in [frame,session.maps.mode == .surface ? session.maps.overviewFrames[projection] : nil].compactMap({ $0 }) where compatible(frame) {
+        if let frame,compatible(frame) {
             let unit = frame.coordinates(position)
             if let known = session.maps.exactPosition(in: frame,x: unit.x,z: unit.y) {
                 position = known
                 exact = true
-                break
             }
         }
         session.mapClick(position,teleport: teleport,exact: exact,projection: projection)

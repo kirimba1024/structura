@@ -40,9 +40,9 @@ actor WorldDocument {
                        editedPages: view.pageCount,busy: operation != nil,isDirty: view.stateDigest != (archive.savedDigest ?? DocumentView().stateDigest),saving: saving)
     }
 
-    func column(_ address: ColumnAddress) async throws -> ChunkColumn? {
+    func column(_ address: ColumnAddress,view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {
         guard let source = try await source(address) else { return nil }
-        return view.column(source.column)
+        return (snapshot ?? view).column(source.column)
     }
 
     func cancel(_ id: UUID) -> Bool {

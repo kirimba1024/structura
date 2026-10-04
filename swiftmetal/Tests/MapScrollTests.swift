@@ -55,7 +55,7 @@ import XCTest
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let maps = MapSession()
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         maps.shown = true
         maps.update(position: SIMD3(1,2,1),sideVisible: false,force: true)
         await maps.waitUntilIdle()

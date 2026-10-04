@@ -35,7 +35,7 @@ Computer Use и запуск рабочего окна без разрешени
 - Одна левая форма без вкладок: имя, Center/From/To либо одиночный XYZ, preview,
   Bounds, Copy / Move / Duplicate / Stamp, NBT/инвентарь, hover и раскрываемые
   Blocks / Objects / History / Files. Hover не накрывает поля. Take убран.
-  Stamp: клики/мазок → один Apply → один Undo, лимиты клеток и чанков.
+  Stamp: клик/drag → немедленное размещение без ghost/Apply; Undo каждой копии, Spacing и лимиты команды.
 - Resources → Minecraft reference: офлайн-каталог, собственные короткие пояснения,
   категории и доступные состояния. Факты экземпляра — из NBT. Wiki доступна ссылкой;
   полного зеркала Wiki нет, неизвестные игровые числа не выдумываются.
@@ -47,12 +47,18 @@ Computer Use и запуск рабочего окна без разрешени
 - Строки — формат Minecraft; внутри пространственных операций enum. Round-trip
   проверен по каталогу, неподдерживаемые потери отвергаются.
 
-- Import / Geometry → Remove ground: виртуальная структура, world не меняется до
-  Apply. Защищаются building details, timber, закрытые комнаты/подвал и 1–4 слоя стен.
+- Import / Geometry → Remove ground: виртуальная структура; Paste размещает её
+  через Apply, Stamp применяет копии сразу. Защищаются building details, timber, закрытые комнаты/подвал и 1–4 слоя стен.
   Это эвристика: natural stone alone отвергается. Frame не дублируется Teleport/Align.
 - У лавы остаётся соседняя стенка над поверхностью жидкости; terrain recipe 19.
 - Surface history хранит состояния/биом для текстур, один raster вместо множества
   промежуточных кадров; локальный сжатый volume 64 MiB переживает decoded LRU.
+- Упрощение: удалены старый мировой overview и не используемые UI-флаги; выбор
+  публикуется целиком, LatestTask защищает picking и сведения, EditLimits общий
+  для предложений/Document. EditProposal задаёт тип команды, PlacementPlan —
+  Paste/Move/Repeat; PlacementSession владеет режимами и отменой ввода. Маски и
+  clipboard готовятся без фиктивного preview. Остаток — SIMPLIFY в PLAN: владелец
+  selection, общий lifetime renderer-preview и измерение уведомлений окна.
 - Готовый terrain cache не пропускает Surface и существ: уже прочитанные источники
   готовятся одним существующим map worker, без задержки меша и нового I/O.
   Очередь по колонкам ограничена R32 и 64 MiB; версия правок, источники и Stop
@@ -60,8 +66,8 @@ Computer Use и запуск рабочего окна без разрешени
 
 ## Проверки и границы выводов
 
-Debug/Release/ASan: по 457 passed, без failures/skips/runtime warnings.
-Архитектурные границы: 286 Swift-файлов и 5 тестов инструмента.
+Debug/Release/ASan: по 464 passed, без failures/skips/runtime warnings.
+Архитектурные границы: 284 Swift-файла и 5 тестов инструмента.
 Тёплый zoom/pan на A/R32: 48 GPU-readback кадров 640², median 1,386 / p95
 1,610 мс, пересборок 0, upload 1, чтений/decode 0. Новая местность готовится
 отдельно; это не живые FPS и не input-to-present. Рабочее окно не запускалось.

@@ -101,7 +101,7 @@ import Combine
     }
 
     func prepare() async throws {
-        await maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         maps.update(position: position,sideVisible: false)
         let center = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
         let radius = temporary ? 0 : 32

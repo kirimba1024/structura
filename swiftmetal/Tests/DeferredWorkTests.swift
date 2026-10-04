@@ -39,7 +39,7 @@ final class DeferredWorkTests: XCTestCase {
         await jobs.waitUntilIdle()
     }
 
-    func testMapPublishesWhileItsDiskWriterIsBlocked() async throws {
+    func testLocalMapPublishesWhileBackgroundDiskWorkIsBlocked() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let writes = DeferredWork<Data>(name: "Slow map disk", countLimit: 256, byteLimit: 8 << 20)
@@ -52,16 +52,20 @@ final class DeferredWorkTests: XCTestCase {
             _ = release.wait(timeout: .now() + 5)
         }
         await fulfillment(of: [started], timeout: 2)
-        let map = MapOverview(
-            store: WorldStore(world: world), materials: MaterialLibrary(textures: [], layers: [:]), height: .overworld,
-            world: world, cache: world.appendingPathComponent("cache"), writes: writes
-        ) { frames in if frames.first?.isComplete == true { published.fulfill() } }
-        await map.start(near: ColumnAddress(x: 0, z: 0), view: DocumentView())
-        await fulfillment(of: [published], timeout: 2)
+        let store = WorldStore(world: world),materials = MaterialLibrary(textures: [],layers: [:])
+        let history = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: history,view: DocumentView())
+        _ = try await store.read(ColumnAddress(x: 0,z: 0))
+        let map = WorldMap(store: store,materials: materials,localPresentation: true) { frame in
+            if frame.isComplete { published.fulfill() }
+        }
+        await map.useOverview(history)
+        await map.update(center: ColumnAddress(x: 0,z: 0),radius: 1,slice: nil,view: DocumentView(),revision: 1)
+        await fulfillment(of: [published],timeout: 2)
         await map.waitUntilIdle()
         release.signal()
-        await map.waitForCache()
-        await map.stop()
+        await writes.waitUntilIdle()
+        await map.finish(); await history.stop()
     }
 
     func testDurableSaveFinishesWhileBackupCleanupIsBlocked() async throws {

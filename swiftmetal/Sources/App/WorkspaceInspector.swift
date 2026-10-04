@@ -3,7 +3,12 @@ import SwiftUI
 struct WorkspaceInspector: View {
     @ObservedObject var session: EditorSession
     @ObservedObject var editing: EditingSession
+    @ObservedObject var placing: PlacementSession
     let height: CGFloat
+
+    init(session: EditorSession,editing: EditingSession,height: CGFloat) {
+        self.session = session; self.editing = editing; placing = editing.placement; self.height = height
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,7 +26,7 @@ struct WorkspaceInspector: View {
                     PointerTools(editing: editing).padding(8)
                     if editing.selection != nil || editing.virtualStructure != nil {
                         selectionCoordinates.padding(.horizontal,8).padding(.bottom,8)
-                        if editing.preview?.isPlacement == true {
+                        if editing.preview?.isPlacement == true || editing.isStamping {
                             ActionBar(editing: editing).placement.padding(8)
                         } else {
                             ProjectionPanel(projections: editing.projections,session: session)
@@ -53,7 +58,7 @@ struct WorkspaceInspector: View {
             if let virtual = editing.virtualStructure {
                 Text("Virtual structure · \(virtual.value.size.x) × \(virtual.value.size.y) × \(virtual.value.size.z)")
                 if let origin = virtual.origin { PositionCoordinates(position: origin.vector,integral: true,label: "Source") }
-                Text("Copy, transform or place this structure; the world changes only after Apply.")
+                Text("Copy or transform this structure. Paste uses Apply; Stamp places each copy immediately.")
             } else if let entity = editing.selectedEntity {
                 PositionCoordinates(position: entity.position)
             } else if let selection = editing.selection {
@@ -93,7 +98,7 @@ struct SelectionActions: View {
                     Button("3D model…") { editing.exportModel() }
                 }
                 Button("NBT") {
-                    session.toolTab = "Objects"; session.toolsShown = true; session.previewShown = false
+                    session.toolTab = "Objects"
                     if editing.selectedEntity != nil { editing.showsCreatures = true; editing.inspectEntities() }
                     else { editing.showsBlockInspector = true; editing.inspectBlock() }
                 }.disabled(editing.virtualStructure != nil)

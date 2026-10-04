@@ -2,23 +2,23 @@ import Foundation
 
 extension EditingSession {
     func updateSelectionInformation() {
-        selectionInfoTask?.cancel()
+        selectionInformation.cancel()
         selectionState = nil; selectionObject = nil; selectedShape = nil
         guard let request = selectionRequest else { return }
         if let entity = request.entity,let shapes = entityShapes {
-            selectionInfoTask = Task {
+            selectionInformation.start { [self] ticket in
                 let shape = try? await shapes.shape(entity)
-                guard !Task.isCancelled,selectionRequest == request else { return }
+                guard selectionInformation.accepts(ticket),selectionRequest == request else { return }
                 selectedShape = shape
             }
             return
         }
         guard request.entity == nil,request.selection.volume == 1 else { return }
         let point = request.selection.lower
-        selectionInfoTask = Task {
+        selectionInformation.start { [self] ticket in
             do {
                 let column = try await document.column(point.column)
-                guard !Task.isCancelled,selectionRequest == request else { return }
+                guard selectionInformation.accepts(ticket),selectionRequest == request else { return }
                 selectionObject = column?.blockEntities.first { $0.position == point }?.data
                 selectionState = column?.sections[point.section].map { $0.palette[Int($0.indices[point.index])] }
             } catch {}

@@ -1,7 +1,64 @@
 import XCTest
+import Combine
 @testable import Structura
 
 final class SelectionFlowTests: XCTestCase {
+    @MainActor func testSelectionPublishesOnlyCompleteTargetsAndClearKeepsItsForm() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        try await document.restore()
+        let editing = EditingSession(document: document) { _ in }
+        editing.shape = .shell; editing.thickness = 3
+        var values: [EditingSelectionState] = []
+        let observation = editing.$selected.dropFirst().sink { values.append($0) }
+        let a = BlockPosition(x: 1,y: 1,z: 1),b = BlockPosition(x: 7,y: 1,z: 1)
+        editing.choose(a,extending: false)
+        XCTAssertEqual(values.count,1)
+        XCTAssertEqual(values.last?.a,a); XCTAssertEqual(values.last?.b,a)
+        editing.choose(b,extending: true)
+        XCTAssertEqual(values.count,2)
+        XCTAssertEqual(values.last?.a,a); XCTAssertEqual(values.last?.b,b)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound([
+            "id":.string("minecraft:cow"),"Pos":.list(type: 6,[.double(4.5),.double(2),.double(4.5)])
+        ])])).first)
+        editing.select(entity)
+        XCTAssertEqual(values.count,3)
+        XCTAssertEqual(values.last?.entity,entity)
+        XCTAssertEqual(values.last?.a,BlockPosition(x: 4,y: 2,z: 4))
+        XCTAssertEqual(values.last?.b,values.last?.a)
+        editing.clear()
+        XCTAssertEqual(values.count,4)
+        XCTAssertEqual(values.last,EditingSelectionState())
+        XCTAssertEqual(editing.shape,.shell); XCTAssertEqual(editing.thickness,3)
+        observation.cancel()
+        await editing.finish()
+    }
+
+    @MainActor func testLatePickingCannotReplaceANewerDirectSelection() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let began = expectation(description: "Selection read began"),gate = SelectionReadGate(began: began)
+        let column = try XCTUnwrap(AnvilReader(world: world).read(ColumnAddress(x: 0,z: 0)))
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in
+            await gate.wait()
+            return DocumentSource(column: column,digest: Data([1]))
+        }
+        try await document.restore()
+        let editing = EditingSession(document: document) { _ in }
+        editing.pick(BlockRay(origin: SIMD3(1.5,20,1.5),direction: SIMD3(0,-1,0)),extending: false)
+        let old = editing.picking.task
+        await fulfillment(of: [began],timeout: 2)
+        let point = BlockPosition(x: 6,y: 4,z: 6)
+        editing.choose(point,extending: false)
+        await gate.release()
+        await old?.value
+        await editing.selectionInformation.wait()
+        XCTAssertEqual(editing.selection,BlockSelection(point,point))
+        await editing.finish()
+    }
+
     func testSurfaceSkipsAirAndOmittedCells() {
         let air = BlockState(name: "minecraft:air",properties: [:]),stone = BlockState(name: "minecraft:stone",properties: [:])
         var lower = [UInt16](repeating: 0,count: 4096),upper = [UInt16](repeating: 0,count: 4096)
@@ -37,5 +94,26 @@ final class SelectionFlowTests: XCTestCase {
         XCTAssertNil(editing.pickingCorner)
         editing.choose(p(5),extending: false)
         XCTAssertEqual(editing.selection,BlockSelection(p(5),p(5)))
+    }
+}
+
+private actor SelectionReadGate {
+    let began: XCTestExpectation
+    private var waiters: [CheckedContinuation<Void,Never>] = []
+    private var released = false
+    private var started = false
+
+    init(began: XCTestExpectation) { self.began = began }
+
+    func wait() async {
+        guard !released else { return }
+        if !started { started = true; began.fulfill() }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    func release() {
+        released = true
+        let pending = waiters; waiters.removeAll()
+        for waiter in pending { waiter.resume() }
     }
 }

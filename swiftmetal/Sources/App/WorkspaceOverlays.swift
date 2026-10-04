@@ -22,20 +22,16 @@ struct WorkspaceOverlays: View {
             }
         }
         .onChange(of: editing.selectionRequest,initial: true) { _,request in
-            if request == nil { session.previewShown = false; session.toolsShown = true }
             editing.projections.shown = request != nil || editing.virtualStructure != nil
         }
         .onChange(of: editing.virtualStructure?.id) { _,_ in
             editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil
         }
-        .onChange(of: editing.selectionFocusTicket) { _,_ in
-            session.previewShown = true; session.toolsShown = false
-        }
-        .onAppear {
-            if editing.selection != nil { session.previewShown = true; session.toolsShown = false }
+        .onReceive(editing.placement.$stamp) { stamp in
+            if stamp != nil { session.startSelecting() }
         }
         .onChange(of: editing.preview?.isPlacement) { _,placing in
-            if placing == true { session.previewShown = true; session.toolsShown = false; session.startSelecting() }
+            if placing == true { session.startSelecting() }
         }
     }
 

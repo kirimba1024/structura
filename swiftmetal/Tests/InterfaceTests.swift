@@ -13,7 +13,7 @@ import CoreText
         let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
         let session = EditorSession(options: try LaunchOptions([]))
         session.maps.mode = .slice
-        await session.maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         let position = path == nil ? SIMD3<Double>(8,124,8) : SIMD3<Double>(-188,124,190)
         session.camera.position = position
@@ -112,9 +112,7 @@ import CoreText
             let suffix = String(Int(size.width))
             let empty = try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: size.width,height: size.height),name: "workspace-"+suffix)
             XCTAssertEqual(empty,size)
-            session.toolsShown = true
             XCTAssertEqual(try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: size.width,height: size.height),name: "workspace-tools-"+suffix),size)
-            session.toolsShown = false
             session.maps.shown = true
             XCTAssertEqual(try layout(MapWorkspace(session: session).frame(width: size.width,height: size.height),name: "map-grid-"+suffix),size)
             session.maps.focus(.north)
@@ -147,16 +145,16 @@ import CoreText
         XCTAssertLessThanOrEqual(preview.width,Appearance.panelWidth)
         XCTAssertEqual(preview.height,Appearance.actionHeight)
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [glass],indices: [0,0],objects: [])
-        editing.acceptProposal(FillPreview(selection: clipboard.selection(at: BlockPosition(x: 1,y: 4,z: 1)),state: BlockFill.air,clipboard: clipboard))
+        editing.acceptProposal(.placement(PlacementPlan(clipboard: clipboard,origin: BlockPosition(x: 1,y: 4,z: 1))))
         editing.setPlacement(creatures: false)
-        XCTAssertEqual(editing.preview?.creatures,false)
+        XCTAssertEqual(editing.preview?.placement?.creatures,false)
         let placement = try layout(ActionBar(editing: editing),name: "action-bar-placement")
         XCTAssertLessThanOrEqual(placement.width,Appearance.panelWidth)
         XCTAssertEqual(placement.height,Appearance.actionHeight)
         editing.reportFile(String(repeating: "A long error must remain readable without moving the buttons. ",count: 12))
         XCTAssertEqual(try layout(ActionBar(editing: editing),name: "action-bar-error"),placement)
         editing.setPlacement(blocks: false)
-        XCTAssertEqual(editing.preview?.blocks,true,"At least one of blocks or creatures stays on")
+        XCTAssertEqual(editing.preview?.placement?.blocks,true,"At least one of blocks or creatures stays on")
         editing.setPlacement(creatures: true)
         editing.cancel()
         session.issues.report("Unable to open A: The world changed while it was read")

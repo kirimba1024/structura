@@ -10,8 +10,7 @@ import XCTest
         try await document.restore()
         let maps = MapSession()
         for plane in maps.crossSections { plane.projects = false }
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,
-                           world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         maps.update(position: SIMD3(3,60,5),sideVisible: true)
         await maps.waitUntilIdle()
@@ -64,8 +63,7 @@ import XCTest
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         let maps = MapSession()
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,
-                           world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         maps.shown = true
         maps.radius = 0

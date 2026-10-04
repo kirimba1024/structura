@@ -4,9 +4,9 @@ extension EditingSession {
     func proposeNBTBatch() {
         guard let selection else { return }
         let path = nbtPath,value = nbtValue
-        prepareClipboard("Editing selected NBT values") { source in
+        prepareProposal("Editing selected NBT values") { source in
             let result = try NBTEditing.replacing(source,path: path,literal: value)
-            return FillPreview(selection: selection,state: BlockFill.air,clipboard: result,replaceEntities: true,actionLabel: "Change NBT values")
+            return .edit(RegionEdit(selection: selection,state: BlockFill.air,clipboard: result,removeEntities: true,preserveEntityIDs: true),label: "Change NBT values")
         }
     }
 
@@ -51,8 +51,10 @@ extension EditingSession {
             if let entity = inspection.request.entity {
                 patch = try EntityPatch(before: [entity.data],after: EntityTree.translated(result.entities ?? [],by: selection.lower.vector),scoped: false,selected: true)
             } else { patch = nil }
-            self.acceptProposal(FillPreview(selection: selection,state: BlockFill.air,clipboard: result,entityPatch: patch,
-                replaceEntities: patch == nil,blocks: false,actionLabel: remove ? "Remove entities" : "Edit entities"))
+            let edit: RegionEdit
+            if let patch { edit = RegionEdit(selection: selection,state: BlockFill.air,changesBlocks: false,entityPatch: patch) }
+            else { edit = RegionEdit(selection: selection,state: BlockFill.air,clipboard: result,removeEntities: true,preserveEntityIDs: true,changesBlocks: false) }
+            self.acceptProposal(.edit(edit,label: remove ? "Remove entities" : "Edit entities"))
         }
     }
 }

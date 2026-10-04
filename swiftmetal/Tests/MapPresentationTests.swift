@@ -24,12 +24,11 @@ import Combine
         editing.projections.mode = .model
         let session = EditorSession(options: try LaunchOptions([]))
         XCTAssertTrue(session.maps.crossSections.allSatisfy(\.projects))
-        await session.maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         let host = NSHostingView(rootView: WorkspaceOverlays(session: session,editing: editing).frame(width: 1200,height: 704)
             .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
         host.frame = CGRect(x: 0,y: 0,width: 1200,height: 704)
         _ = try terrainPixels(in: host)
-        XCTAssertFalse(session.previewShown)
         let before = descendants(host).filter { $0 is MapScrollInput.Control }.map { host.convert($0.bounds,from: $0) }
         XCTAssertEqual(before.count,3)
         let scene = try XCTUnwrap(descendants(host).first { $0 is MetalViewport })
@@ -43,7 +42,6 @@ import Combine
         _ = try terrainPixels(in: host)
         await editing.projections.waitUntilIdle()
         _ = try terrainPixels(in: host,name: "selection-in-sidebar")
-        XCTAssertTrue(session.previewShown)
         let model = try XCTUnwrap(descendants(host).first { $0 is SelectionModelCanvas })
         let modelBounds = host.convert(model.bounds,from: model)
         XCTAssertLessThanOrEqual(modelBounds.maxX,host.bounds.maxX)
@@ -52,7 +50,6 @@ import Combine
         let maps = descendants(host).filter { $0 is MapScrollInput.Control }
         XCTAssertEqual(maps.count,3)
         XCTAssertEqual(maps.map { host.convert($0.bounds,from: $0) },before)
-        session.previewShown = false
         _ = try terrainPixels(in: host,name: "map-restored-after-preview")
         XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count,3)
         session.camera.position = SIMD3(2,70,3)
@@ -64,14 +61,10 @@ import Combine
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode },[.slice,.slice])
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane },[3,2])
-        session.toolsShown = true
         _ = try terrainPixels(in: host)
         XCTAssertEqual(descendants(host).filter { $0 is MapScrollInput.Control }.count,3)
-        session.toolsShown = false
         editing.clear()
         _ = try terrainPixels(in: host)
-        XCTAssertFalse(session.previewShown)
-        XCTAssertTrue(session.toolsShown)
         XCTAssertEqual(host.convert(scene.bounds,from: scene),sceneBounds)
         await session.maps.retire().value
         await editing.finish()
@@ -158,12 +151,12 @@ import Combine
     func show(radius: Double) async throws {
         session = EditorSession(options: try LaunchOptions([]))
         let session = try XCTUnwrap(session)
-        await session.maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         try openBeforeDelivery(radius: radius)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
-        await session.maps.waitForOverview()
+        await session.maps.waitUntilIdle()
         await session.maps.waitUntilIdle()
         try await Task.sleep(for: .milliseconds(100))
         try verifyDeliveryAndZoom(radius: radius)

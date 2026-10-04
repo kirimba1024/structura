@@ -56,7 +56,6 @@ import simd
         let session = EditorSession(options: try LaunchOptions([]))
         session.camera = FlightCamera(position: ray.origin,yaw: -90,pitch: 0)
         try snapshot(WorkspaceOverlays(session: session,editing: editing),name: "selected-cow",size: CGSize(width: 1200,height: 680))
-        XCTAssertTrue(session.previewShown)
         editing.projections.mode = .model
         await editing.projections.waitUntilIdle()
         XCTAssertGreaterThan(try XCTUnwrap(editing.projections.model).faces,10)
@@ -213,7 +212,7 @@ import simd
         editing.inspectEntities(); await editing.settleCurrentAction()
         XCTAssertEqual(editing.entityInspection?.request.entity,cow)
         editing.proposeEntities(remove: true); await editing.settleCurrentAction()
-        XCTAssertEqual(editing.preview?.entityPatch?.before,[cow.data])
+        XCTAssertEqual(try editing.preview?.validatedEdits().first?.entityPatch?.before,[cow.data])
         editing.apply(); await editing.waitForAction()
         let column = try await document.column(ColumnAddress(x: 0,z: 0))
         XCTAssertEqual(column?.entities,[neighbor])

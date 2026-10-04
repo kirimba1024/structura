@@ -47,7 +47,7 @@ import XCTest
         }
         try await document.restore()
         let maps = MapSession()
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         for index in 0..<100 {
             maps.update(position: SIMD3(Double(index),366,Double(index)),sideVisible: true)
@@ -73,7 +73,7 @@ import XCTest
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let maps = MapSession()
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         let resolved = expectation(description: "Exact surface point")
         XCTAssertTrue(maps.resolvePoint(BlockPosition(x: 1,y: 3,z: 1),projection: .top) { point in
@@ -100,7 +100,7 @@ import XCTest
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { await source.read($0) }
         try await document.restore()
         let maps = MapSession()
-        await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         let published = expectation(description: "Closed picking must not publish")
         published.isInverted = true
         XCTAssertTrue(maps.resolvePoint(BlockPosition(x: 1,y: 3,z: 1),projection: .top) { _ in published.fulfill() })
@@ -111,7 +111,7 @@ import XCTest
         await maps.retire().value
     }
 
-    func testStructureOverviewHeightFollowsGrowthAndUndoEvenWithoutChangedColumns() async throws {
+    func testStructureSurfaceHeightFollowsGrowthAndUndoEvenWithoutChangedColumns() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root,withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -121,46 +121,50 @@ import XCTest
         let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: root.appendingPathComponent("draft")),bounds: source.bounds,persistence: .structure(source)) { try await store.documentSource($0) }
         try await document.restore()
         let maps = MapSession()
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,world: file,cache: root.appendingPathComponent("cache"),document: document,bounds: source.bounds)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: source.bounds)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
-        await maps.startOverview(near: .zero,view: await document.snapshot())
-        await maps.waitForOverview()
-        let initial = try XCTUnwrap(maps.overviewFrames[.top])
+        maps.update(position: .zero,sideVisible: false,force: true)
+        await maps.waitUntilIdle()
+        let initial = try XCTUnwrap(maps.frames[.top])
         XCTAssertEqual(initial.geometry?.bounds.upper.y,1)
         let extent = BlockSelection(BlockPosition(x: 0,y: -3,z: 0),BlockPosition(x: 1,y: 33,z: 1))
         let growth = try await document.growStructure(to: extent,id: UUID())
         XCTAssertTrue(growth.affected.isEmpty)
         await maps.documentChanged(growth)
-        await maps.waitForOverview()
-        XCTAssertEqual(maps.overviewFrames[.top]?.geometry?.bounds.lower.y,-3)
-        XCTAssertEqual(maps.overviewFrames[.top]?.geometry?.bounds.upper.y,33)
+        maps.update(position: .zero,sideVisible: false,force: true)
+        await maps.waitUntilIdle()
+        XCTAssertEqual(maps.frames[.top]?.geometry?.bounds.lower.y,-3)
+        XCTAssertEqual(maps.frames[.top]?.geometry?.bounds.upper.y,33)
         await maps.documentChanged(try await document.undo(id: UUID()))
-        await maps.waitForOverview()
-        XCTAssertEqual(maps.overviewFrames[.top]?.geometry?.bounds.upper.y,1)
-        XCTAssertEqual(maps.overviewFrames[.top]?.pixels,initial.pixels)
+        maps.update(position: .zero,sideVisible: false,force: true)
+        await maps.waitUntilIdle()
+        XCTAssertEqual(maps.frames[.top]?.geometry?.bounds.upper.y,1)
+        XCTAssertEqual(maps.frames[.top]?.pixels,initial.pixels)
         await maps.retire().value
     }
 
-    func testAnOldOverviewRequestCannotLowerTheDocumentRevision() async throws {
+    func testAnOldDocumentChangeCannotLowerTheSurfaceRevision() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let maps = MapSession(),position = SIMD3<Double>(1,2,1)
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: ["stone":1]),height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: ["stone":1]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         let original = await document.snapshot()
-        await maps.startOverview(near: position,view: original)
-        await maps.waitForOverview()
+        maps.update(position: position,sideVisible: false,force: true)
+        await maps.waitUntilIdle()
         let point = BlockPosition(x: 1,y: 1,z: 1)
         let change = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
         await maps.documentChanged(change)
-        await maps.waitForOverview()
-        XCTAssertEqual(maps.overviewFrames[.top]?.revision,1)
-        await maps.startOverview(near: position,view: original)
-        await maps.waitForOverview()
-        XCTAssertEqual(maps.overviewFrames[.top]?.revision,1)
+        maps.update(position: position,sideVisible: false,force: true)
+        await maps.waitUntilIdle()
+        XCTAssertEqual(maps.frames[.top]?.documentRevision,1)
+        await maps.documentChanged(DocumentChange(view: original,affected: [],changedBlocks: 0,label: "Old result"))
+        maps.update(position: position,sideVisible: false,force: true)
+        await maps.waitUntilIdle()
+        XCTAssertEqual(maps.frames[.top]?.documentRevision,1)
         await maps.retire().value
     }
 
@@ -171,12 +175,11 @@ import XCTest
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let maps = MapSession()
-        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         maps.update(position: SIMD3(8,8,8),sideVisible: false)
         await maps.waitUntilIdle()
         let mini = try XCTUnwrap(maps.frame)
-        XCTAssertTrue(maps.overviewFrames.isEmpty)
         maps.shown = true
         maps.chooseMode(.cave)
         await maps.waitUntilIdle()
@@ -234,16 +237,15 @@ import XCTest
         try await document.restore()
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
         let maps = MapSession()
-        await maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         maps.update(position: SIMD3(1,2,1),sideVisible: true,force: true)
-        await maps.startOverview(near: SIMD3(1,2,1),view: await document.snapshot())
+        maps.update(position: SIMD3(1,2,1),sideVisible: false,force: true)
         await maps.retire().value
         await maps.waitUntilIdle()
         XCTAssertNil(maps.frame)
         XCTAssertNil(maps.crossSections[0].frame)
         XCTAssertTrue(maps.frames.isEmpty)
-        XCTAssertTrue(maps.overviewFrames.isEmpty)
     }
 
     func testSameCameraPositionRefreshesTheCrossSectionAfterAnEdit() async throws {
@@ -255,7 +257,7 @@ import XCTest
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
         let maps = MapSession(),position = SIMD3<Double>(1,2,1)
         for plane in maps.crossSections { plane.projects = false }
-        await maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         maps.update(position: position,sideVisible: true,force: true)
         await maps.waitUntilIdle()

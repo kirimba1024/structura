@@ -1,6 +1,6 @@
 import Foundation
 
-private final class SelectionEntity: Equatable, Sendable {
+final class SelectionEntity: Equatable, Sendable {
     let value: WorldEntity
 
     init(_ value: WorldEntity) { self.value = value }

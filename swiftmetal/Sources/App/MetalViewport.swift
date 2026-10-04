@@ -116,7 +116,7 @@ import SwiftUI
         submitting = true
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
-        gizmo.update(camera: camera,selection: !session.cursorMode || session.editing?.preview?.clipboard == nil ? nil : session.editing?.preview?.selection)
+        gizmo.update(camera: camera,selection: session.cursorMode ? session.editing?.preview?.placement?.selection : nil)
         updateHover()
         let planes = session.clipPlanes,options = session.viewOptions
         let guides = options.chunkColumns || options.sectionGrid ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange) : nil
@@ -128,7 +128,7 @@ import SwiftUI
 
     private var pendingSelection: BlockSelection? {
         guard session.cursorMode,session.input.extending || session.editing?.pickingCorner == true,
-              let editing = session.editing,editing.pointerTool == .select,editing.preview == nil,
+              let editing = session.editing,editing.pointerTool == .select,editing.preview == nil,!editing.isStamping,
               let corner = editing.cornerA,let hover = session.hoverBlock,hover != corner else { return nil }
         return BlockSelection(corner,hover)
     }
@@ -214,9 +214,9 @@ import SwiftUI
         guard session.input.canSelect else { return }
         session.input.lastEscape = nil
         guard let ray = ray(at: event.locationInWindow) else { return }
-        if session.editing?.preview?.placementOrigins != nil { session.editing?.stamp(ray); return }
+        if session.editing?.isStamping == true { session.editing?.stamp(ray); return }
         if session.editing?.preview?.isPlacement == true {
-            if session.editing?.followsCursor == true { session.editing?.freezePlacement() }
+            if session.editing?.placement.followsCursor == true { session.editing?.freezePlacement() }
             return
         }
         if session.editing?.pointerTool == .select {
@@ -228,7 +228,7 @@ import SwiftUI
         if let press = selectionPress,hypot(event.locationInWindow.x-press.point.x,event.locationInWindow.y-press.point.y) > 4 { selectionPress = nil }
         if aiming { mouseMoved(with: event) }
         if session.input.canSelect,let ray = ray(at: event.locationInWindow) {
-            if session.editing?.preview?.placementOrigins != nil { session.editing?.stamp(ray,spaced: true) }
+            if session.editing?.isStamping == true { session.editing?.stamp(ray,spaced: true) }
             else { session.editing?.sampleStroke(ray) }
         }
     }

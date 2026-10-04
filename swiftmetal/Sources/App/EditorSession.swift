@@ -20,9 +20,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     @Published private(set) var openingName = ""
     @Published private(set) var terrainLoading: LoadingProgress?
     @Published private(set) var loading: LoadingProgress?
-    @Published var toolsShown = false
     @Published var toolTab = "Blocks"
-    @Published var previewShown = false
     @Published private(set) var worldShortcuts: [WorldShortcut] = []
     @Published private(set) var legacyDrafts: [LegacyDraftItem] = []
     @Published private(set) var preservedDrafts: [PreservedDraft] = []
@@ -225,7 +223,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                 players.draft = DocumentDraft(world: source.world,directory: options.draftDirectory)
                 let height = source.height
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
-                try await workspace.connect(cache: options.cacheDirectory,clipboard: clipboard)
+                try await workspace.connect(clipboard: clipboard)
                 guard ticket == generation,!Task.isCancelled else { return }
                 let editing = workspace.editing,document = workspace.document,coordinator = workspace.coordinator
                 self.editing = editing
@@ -341,14 +339,14 @@ enum ClipMode: String, CaseIterable, Sendable {
     func releaseInput() {
         clearHover()
         camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
-        editing?.cancelStroke(); editing?.freezePlacement()
+        editing?.cancelStroke(); editing?.freezePlacement(); editing?.freezeStamping()
     }
 
     func toggleLook() {
         camera.keys.removeAll(); camera.inputAt = nil
         input.rightButtonHeld = false
         input.prefersLook.toggle()
-        if input.prefersLook { clearHover(); editing?.cancelStroke(); editing?.freezePlacement(); editing?.pickingCorner = nil }
+        if input.prefersLook { clearHover(); editing?.cancelStroke(); editing?.freezePlacement(); editing?.freezeStamping(); editing?.pickingCorner = nil }
         focusScene?()
     }
 
@@ -359,19 +357,9 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func startLooking() {
-        clearHover(); editing?.cancelStroke(); editing?.freezePlacement(); editing?.pickingCorner = nil
+        clearHover(); editing?.cancelStroke(); editing?.freezePlacement(); editing?.freezeStamping(); editing?.pickingCorner = nil
         input.prefersLook = true
         focusScene?()
-    }
-
-    func cancelAndLook() {
-        if maps.shown { toggleMap(); return }
-        if let editing {
-            if editing.preview != nil || editing.strokeActive || editing.busy { editing.cancel() }
-            editing.pickingCorner = nil
-            editing.pointerTool = .select
-        }
-        startLooking()
     }
 
     func chooseResourcePack() {
@@ -551,7 +539,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func hover(_ ray: BlockRay?) {
-        inspection.update(cursorMode && editing?.followsCursor == false ? ray : nil)
+        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil)
     }
 
     func clearHover() { inspection.clear() }

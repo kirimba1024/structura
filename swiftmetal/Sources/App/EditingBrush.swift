@@ -58,8 +58,9 @@ extension EditingSession {
         do {
             let chosen = blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
             let state = strokeTool == .erase ? BlockFill.air : chosen.isEmpty ? Self.materials[materialIndex].1 : try BlockCatalog.resolve(chosen)
-            preview = try FillPreview(selection: selection,state: state,cells: stroke.cells,predicate: BlockPredicate.parse(filterExpression),
-                pattern: strokeTool == .erase ? nil : BlockPattern.parse(mixture,seed: UInt64(bitPattern: Int64(mixtureSeed)),gradient: BlockAxis(rawValue: gradient)),actionLabel: strokeTool == .erase ? "Erase stroke" : "Paint stroke")
+            preview = try .edit(RegionEdit(selection: selection,state: state,predicate: BlockPredicate.parse(filterExpression),
+                pattern: strokeTool == .erase ? nil : BlockPattern.parse(mixture,seed: UInt64(bitPattern: Int64(mixtureSeed)),gradient: BlockAxis(rawValue: gradient)),cells: stroke.cells),
+                label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
             message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }
     }
@@ -72,14 +73,14 @@ extension EditingSession {
     func proposeExtrude() {
         guard !busy,let selection else { return }
         let axis = transformAxis,distance = extrudeDistance,shape = shape,cells = selectedCells,thickness = thickness
-        prepareClipboard("Extrude") { value in
+        prepareProposal("Extrude") { value in
             let filtered = try value.filtered(in: selection,shape: shape,cells: cells,thickness: thickness)
             let result = try filtered.extruded(axis: axis,distance: distance)
             var origin = SIMD3(selection.lower.x,selection.lower.y,selection.lower.z)
             origin[axis.index] += min(0,distance)
             let target = result.selection(at: BlockPosition(x: origin.x,y: origin.y,z: origin.z))
             try target.validateEdit()
-            return FillPreview(selection: target,state: BlockFill.air,clipboard: result,actionLabel: "Extrude")
+            return .edit(RegionEdit(selection: target,state: BlockFill.air,clipboard: result),label: "Extrude")
         }
     }
 
@@ -88,10 +89,10 @@ extension EditingSession {
         prepareClipboard(above ? "Above surface" : "Surface") { value in
             let cells = value.surfaceCells(in: selection,above: above)
             guard !cells.isEmpty else { throw WorldError.invalid(above ? "No empty cell above the surface fits inside the selection" : "The selection has no surface blocks") }
-            return FillPreview(selection: selection,state: BlockFill.air,cells: cells)
-        } receive: { proposal in
-            self.selectedCells = proposal.cells; self.preview = nil
-            let count = proposal.cells?.count.formatted() ?? "0"
+            return cells
+        } receive: { cells in
+            self.selectedCells = cells; self.preview = nil
+            let count = cells.count.formatted()
             self.message = above ? "Selected \(count) cells above the surface · Choose Fill to cover it" : "Selected \(count) surface blocks · Choose Fill or Erase"
         }
     }
@@ -104,10 +105,10 @@ extension EditingSession {
         prepareClipboard("Exposed",region: region) { value in
             let cells = value.exposedCells(in: selection,margin: margin)
             guard !cells.isEmpty else { throw WorldError.invalid("The selection has no blocks next to air") }
-            return FillPreview(selection: selection,state: BlockFill.air,cells: cells)
-        } receive: { proposal in
-            self.selectedCells = proposal.cells; self.preview = nil
-            self.message = "Selected \(proposal.cells?.count.formatted() ?? "0") blocks next to air · Choose Fill, Erase or Replace"
+            return cells
+        } receive: { cells in
+            self.selectedCells = cells; self.preview = nil
+            self.message = "Selected \(cells.count.formatted()) blocks next to air · Choose Fill, Erase or Replace"
         }
     }
 }

@@ -2,13 +2,17 @@ import SwiftUI
 
 struct PointerTools: View {
     @ObservedObject var editing: EditingSession
+    @ObservedObject var placing: PlacementSession
+
+    init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
+
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
-                    Button { editing.pointerTool = tool } label: {
+                    Button { editing.stopStamping(); editing.pointerTool = tool } label: {
                         ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
-                    }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.pointerTool == tool))
+                    }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.pointerTool == tool && !editing.isStamping))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
             if editing.pointerTool != .select {

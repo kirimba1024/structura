@@ -71,9 +71,7 @@ private final class CachedTerrainMapFixture: Sendable {
 
     func verifySurface() async throws {
         let store = WorldStore(world: world)
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.useLocalPresentation()
-        await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let products = TerrainProducts(world: world,materials: materials,cache: TerrainCache(directory: cache),store: store)
         let prepared = try await products.prepare(address)
@@ -109,8 +107,7 @@ private final class CachedTerrainMapFixture: Sendable {
     func verifyIndependentPreparation(occupied: XCTestExpectation,prepared: XCTestExpectation,gate: DispatchSemaphore,
                                      started: () async -> Void,delivered: () async -> Void) async throws {
         let store = WorldStore(world: world)
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.useLocalPresentation(); await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
         await started()
@@ -135,8 +132,7 @@ private final class CachedTerrainMapFixture: Sendable {
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
-        let history = MapOverview(store: store,materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.useLocalPresentation(); await history.enableHistory()
+        let history = MapOverview(store: store,materials: materials)
         let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
         await started()
         let source = try XCTUnwrap(AnvilReader(world: world).source(address))
@@ -154,8 +150,7 @@ private final class CachedTerrainMapFixture: Sendable {
     }
 
     func verifyBoundedStop(occupied: XCTestExpectation,gate: DispatchSemaphore,started: () async -> Void) async throws {
-        let history = MapOverview(store: WorldStore(world: world),materials: materials,height: .overworld,world: world,cache: nil) { _ in }
-        await history.useLocalPresentation(); await history.enableHistory()
+        let history = MapOverview(store: WorldStore(world: world),materials: materials)
         let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
         await started()
         let source = ChunkSource(compression: 3,payload: Data(repeating: 0,count: 20 << 20))

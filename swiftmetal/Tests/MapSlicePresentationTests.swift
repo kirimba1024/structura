@@ -21,7 +21,7 @@ import SwiftUI
             : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
         let session = EditorSession(options: try LaunchOptions([]))
         session.camera.position = path == nil ? SIMD3(8,175.4,8) : SIMD3(66.3,175.4,94.1)
-        await session.maps.connect(store: store,materials: materials,height: .overworld,world: world,cache: nil,document: document,bounds: nil)
+        await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         session.maps.update(position: session.camera.position,sideVisible: false)
         let center = ColumnAddress(x: Int(floor(session.camera.position.x/16)),z: Int(floor(session.camera.position.z/16)))
         for z in -7...7 { for x in -7...7 { _ = try await store.read(center.offset(x,z)) } }

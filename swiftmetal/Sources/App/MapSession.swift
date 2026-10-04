@@ -28,9 +28,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     @Published private(set) var image: CGImage?
     @Published private(set) var frame: MapFrame?
     let crossSections = [MapPlaneSession(.north),MapPlaneSession(.east)]
-    private var planeObservations: [AnyCancellable] = []
-    @Published private(set) var overviewFrames: [MapProjection: MapFrame] = [:]
-    @Published private(set) var overviewImages: [MapProjection: CGImage] = [:]
     @Published private(set) var icons: [String: CGImage] = [:]
     private var overview: MapOverview?
     private var worldMap: WorldMap?
@@ -53,7 +50,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     private var mapTicket: UInt64 = 0
     private var miniFrame: MapFrame?
     private var miniImage: CGImage?
-    private var overviewStarted = false
     private var detailResolution = 1024
 
     @Published var shown = false {
@@ -70,14 +66,11 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         radius = settings.radius; projection = settings.projection; mode = settings.mode; creatures = settings.creatures
         colorStyle = settings.colors; chunkGrid = settings.grid
         imageRenderer.update(colorStyle)
-        planeObservations = crossSections.map { plane in
-            plane.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
-        }
     }
 
     private func storeSettings() { preferences.map = .init(radius: radius,projection: projection,mode: mode,creatures: creatures,colors: colorStyle,grid: chunkGrid) }
 
-    func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,world: URL,cache: URL?,document: WorldDocument,bounds: BlockSelection?) async {
+    func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?) async {
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
@@ -87,36 +80,19 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         let epoch = epoch
         let map = WorldMap(store: store,materials: materials,height: height,localPresentation: true) { [weak self] value in
             guard let self,self.epoch == epoch,value.revision <= self.mapTicket,value.documentRevision == self.documentRevision else { return }
-            self.imageRenderer.render(value,key: .local(value.geometry?.projection ?? .top),height: self.mapHeightRange) { [weak self] frame,image,pixels in
+            self.imageRenderer.render(value,key: value.geometry?.projection ?? .top,height: self.mapHeightRange) { [weak self] frame,image,pixels in
                 guard let self,self.epoch == epoch,frame.revision <= self.mapTicket,frame.documentRevision == self.documentRevision else { return }
                 self.receive(frame,image: image,pixels: pixels)
             }
         }
         worldMap = map
         for plane in crossSections { plane.connect(store: store,materials: materials,height: height,document: document) }
-        let overviewHeight = bounds.map { WorldHeight(minimum: $0.lower.y,height: $0.dimensions.y) } ?? height
-        let overview = MapOverview(store: store,materials: materials,height: overviewHeight,world: world,cache: cache,changed: { [weak self] in
+        let overview = MapOverview(store: store,materials: materials) { [weak self] in
             guard let self,self.epoch == epoch else { return }
-            if self.overviewStarted,let document = self.document,let overview = self.overview {
-                Task { await overview.describe(view: document.snapshot()) }
-            }
             self.update(position: self.cameraPosition,sideVisible: self.sideVisible,force: true)
-        }) { [weak self] values in
-            guard let self,self.epoch == epoch else { return }
-            for value in values {
-                guard value.revision == self.documentRevision,let direction = value.geometry?.projection else { continue }
-                self.imageRenderer.render(value,key: .overview(direction),height: self.mapHeightRange) { [weak self] frame,image,_ in
-                    guard let self,self.epoch == epoch,frame.revision == self.documentRevision else { return }
-                    self.overviewFrames[direction] = frame
-                    self.overviewImages[direction] = image
-                    if direction == self.projection,self.restoreVisibleScale() { self.request(force: true) }
-                }
-            }
         }
         self.overview = overview
-        await overview.useLocalPresentation()
         let view = await document.snapshot()
-        await overview.enableHistory()
         await store.configureCartography(materials: materials,history: overview,view: view)
         await map.useOverview(overview)
     }
@@ -137,21 +113,11 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
     }
 
-    func startOverview(near position: SIMD3<Double>,view: DocumentView) async {
-        guard document != nil,view.revision >= documentRevision else { return }
-        documentRevision = view.revision
-        overviewStarted = true
-        await overview?.describe(view: view)
-    }
-
     func documentChanged(_ change: DocumentChange) async {
         guard change.revision >= documentRevision else { return }
         documentRevision = change.revision
         structureBounds = change.view.extent ?? change.view.initialExtent
         if let overview { await overview.store.updateCartography(view: change.view,affected: change.affected) }
-        if overviewStarted {
-            await overview?.describe(view: change.view)
-        }
     }
 
     func returnToScene() {
@@ -170,7 +136,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         let map = worldMap,overview = overview
         worldMap = nil
         self.overview = nil
-        overviewStarted = false
         document = nil; store = nil; volumeCenter = nil
         documentRevision = 0
         structureBounds = nil
@@ -186,8 +151,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         miniImage = nil
         frames = [:]
         images = [:]
-        overviewFrames = [:]
-        overviewImages = [:]
         icons = [:]
         focused = nil
         return Task {
@@ -221,7 +184,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     func status(_ projection: MapProjection) -> String {
         let plane = effectivePlane
         let title = mode == .surface ? "Surface" : "\(mode == .cave ? "Caves" : mode.rawValue) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
-        let frame = frames[projection] ?? (mode == .surface ? overviewFrames[projection] : nil)
+        let frame = frames[projection]
         if isUpdating(projection) {
             let count = frame.map { " · \($0.loaded) / \($0.total) chunks" } ?? ""
             let previous = frame.flatMap { value -> String? in
@@ -367,11 +330,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
 
     private func restoreVisibleScale() -> Bool {
         guard shown,region(projection).span > maximumSpan(projection) else { return false }
-        if mode != .surface {
-            radius = (maximumSpan(projection)/16-1)/2
-            pinnedCenter = cameraPosition
-            return true
-        }
         radius = (maximumSpan(projection)/16-1)/2
         pinnedCenter = cameraPosition
         return true
@@ -482,7 +440,5 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     }
 
     func surfaceStatistics() async -> (builds: Int,hits: Int,entries: Int,bytes: Int)? { await worldMap?.surfaceStatistics }
-
-    func waitForOverview() async { await overview?.waitUntilIdle() }
 
 }
