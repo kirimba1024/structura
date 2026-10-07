@@ -2,11 +2,6 @@ import Foundation
 
 enum FluidSurface {
     static let flag: UInt32 = 0x40000000
-    static func kind(_ state: BlockState) -> Int {
-        if state.name == "minecraft:lava" { return 2 }
-        if state.properties["waterlogged"] == "true" || ["minecraft:water","minecraft:bubble_column","minecraft:seagrass","minecraft:tall_seagrass","minecraft:kelp","minecraft:kelp_plant"].contains(state.name) { return 1 }
-        return 0
-    }
 
     static func levelHeight(_ state: BlockState) -> Float {
         let level = Int(state.properties["level"] ?? "0") ?? 0

@@ -50,6 +50,7 @@ enum OrthographicRaster {
         var pixels = [UInt8](repeating: 0,count: width*height*4),depth = [Float](repeating: .infinity,count: width*height)
         let ordered = mesh.faces.sorted {
             if ($0.color.w < 1) != ($1.color.w < 1) { return $0.color.w >= 1 }
+            if $0.overlay != $1.overlay { return !$0.overlay }
             return project($0.points.reduce(.zero,+)/4).z > project($1.points.reduce(.zero,+)/4).z
         }
         for (number,face) in ordered.enumerated() {

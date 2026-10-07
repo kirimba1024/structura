@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct LoadingStatusBar: View {
-    @ObservedObject var session: EditorSession
+    @Bindable var session: EditorSession
     @State private var detailsShown = false
 
     var body: some View {
         TimelineView(.periodic(from: .now,by: 0.2)) { _ in
-            let savingProgress = session.editing?.saveProgress?.snapshot
+            let savingProgress = session.editing?.statusModel.saveProgress?.snapshot
             let saving = savingProgress?.outcome == nil && savingProgress != nil
             let terrain = session.terrainLoading?.snapshot
             let progress = saving ? savingProgress : session.openingStage != nil ? session.loading?.snapshot : terrain

@@ -15,7 +15,7 @@ final class DocumentReadTests: XCTestCase {
         XCTAssertEqual(captured.value.indices.filter { $0 != BlockClipboard.omitted }.count,26)
         let status = await document.status()
         XCTAssertFalse(status.busy)
-        _ = try await document.fill(box,with: BlockFill.air,id: UUID())
+        _ = try await document.fill(box,with: BlockState.air,id: UUID())
         let next = try await document.readSelection(request)
         XCTAssertEqual(next.revision,1)
         XCTAssertNotEqual(next.value.palette,captured.value.palette)
@@ -45,7 +45,7 @@ final class DocumentReadTests: XCTestCase {
         let before = await document.status()
         XCTAssertFalse(before.busy)
         let target = inSelection ? point : BlockPosition(x: 17,y: 1,z: 1)
-        let change = try await document.fill(BlockSelection(target,target),with: BlockFill.air,id: UUID())
+        let change = try await document.fill(BlockSelection(target,target),with: BlockState.air,id: UUID())
         XCTAssertEqual(change.changedBlocks,1)
         await source.release()
         if inSelection {
@@ -53,7 +53,7 @@ final class DocumentReadTests: XCTestCase {
             catch is CancellationError {}
         } else {
             let captured = try await reading.value
-            XCTAssertEqual(captured.value.state(BlockPosition(x: 0,y: 0,z: 0)),BlockState(name: "minecraft:stone",properties: [:]))
+            XCTAssertEqual(captured.value.state(BlockPosition.zero),BlockState(name: "minecraft:stone",properties: [:]))
         }
         let state = await document.status()
         XCTAssertEqual(state.revision,1)

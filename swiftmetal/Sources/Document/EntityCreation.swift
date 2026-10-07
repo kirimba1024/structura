@@ -1,0 +1,31 @@
+import Foundation
+
+enum EntityCreationKind: String,CaseIterable,Sendable { case entity = "Entity",item = "Dropped item" }
+
+struct EntityCreation: Sendable {
+    var kind = EntityCreationKind.entity
+    var identifier = "minecraft:cow"
+    var count = 1
+    var nbt = ""
+
+    func build(at position: SIMD3<Double>,dataVersion: Int) throws -> NBT {
+        let name = try BlockState(identifier: identifier)
+        guard name.properties.isEmpty else { throw WorldError.invalid("Use a resource ID without block properties") }
+        let template = nbt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let root = template.isEmpty ? NBT.compound([:]) : try SNBT.decode(template)
+        guard case .compound(var fields) = root else { throw WorldError.invalid("Entity NBT must be a compound") }
+        fields["id"] = .string(kind == .item ? "minecraft:item" : name.name)
+        fields["Pos"] = .list(type: 6,[.double(position.x),.double(position.y),.double(position.z)])
+        if kind == .item {
+            guard (1...127).contains(count) else { throw WorldError.invalid("Item count must be 1…127") }
+            let inventory = try InventoryEditing.update(.compound([:]),slot: 0,item: name.name,count: count,dataVersion: dataVersion)
+            guard case .compound(var stack)? = inventory["Items"]?.items.first else { throw WorldError.invalid("Unable to create item stack") }
+            if case .compound(let custom)? = fields["Item"] {
+                for (key,value) in custom where !["id","Count","count","Slot"].contains(key) { stack[key] = value }
+            }
+            stack["Slot"] = nil
+            fields["Item"] = .compound(stack)
+        }
+        return try EntityTree.translated([.compound(fields)],by: .zero,copy: true)[0]
+    }
+}

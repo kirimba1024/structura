@@ -14,7 +14,7 @@ final class RecoveryGrowthTests: XCTestCase {
 
     private func document(_ url: URL,_ name: String,structure: StructureSource? = nil) async throws -> (WorldDocument,DocumentDraft) {
         let store = WorldStore(world: url,structure: structure),draft = DocumentDraft(file: url.deletingLastPathComponent().appendingPathComponent(name+".json"))
-        let document = WorldDocument(world: url,draft: draft,bounds: structure?.bounds,persistence: structure.map { .structure($0) } ?? .world(url),
+        let document = WorldDocument(world: url,draft: draft,bounds: structure?.bounds,persistence: structure.map(DocumentPersistence.structure) ?? DocumentPersistence.world(url),
             sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         return (document,draft)

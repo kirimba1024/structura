@@ -7,9 +7,11 @@ extension BlockClipboard {
         })
     }
 
-    func filtered(in selection: BlockSelection,shape: SelectionShape,cells: Set<BlockPosition>?,thickness: Int = 1) throws -> Self {
+    func filtered(in selection: BlockSelection,shape: SelectionShape,cells: Set<BlockPosition>?,thickness: Int = 1,check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
         var output = indices
         for i in output.indices {
+            if i & 4095 == 0 { try check() }
             let p = BlockPosition(x: selection.lower.x+i%size.x,y: selection.lower.y+i/(size.x*size.z),z: selection.lower.z+i/size.x%size.z)
             if !shape.contains(p,in: selection,thickness: thickness) || cells?.contains(p) == false { output[i] = Self.omitted }
         }
@@ -21,7 +23,8 @@ extension BlockClipboard {
         return Self(dataVersion: dataVersion,size: size,palette: palette,indices: output,objects: retained,entities: entities.isEmpty ? nil : entities)
     }
 
-    func connected(from start: BlockPosition,in selection: BlockSelection,plane: BlockAxis?) throws -> Set<BlockPosition> {
+    func connected(from start: BlockPosition,in selection: BlockSelection,plane: BlockAxis?,check: @Sendable () throws -> Void = {}) throws -> Set<BlockPosition> {
+        try check()
         let local = BlockPosition(x: start.x-selection.lower.x,y: start.y-selection.lower.y,z: start.z-selection.lower.z)
         guard selection.contains(start),let target = state(local) else { throw WorldError.invalid("Choose a known starting block") }
         var seen = [Bool](repeating: false,count: indices.count), queue = [local.x+local.z*size.x+local.y*size.x*size.z]
@@ -29,6 +32,7 @@ extension BlockClipboard {
         let steps: [SIMD3<Int>] = [SIMD3(1,0,0),SIMD3(-1,0,0),SIMD3(0,1,0),SIMD3(0,-1,0),SIMD3(0,0,1),SIMD3(0,0,-1)]
         var cursor = 0
         while cursor < queue.count {
+            if cursor & 4095 == 0 { try check() }
             let index = queue[cursor]; cursor += 1
             let p = SIMD3(index%size.x,index/(size.x*size.z),index/size.x%size.z)
             for step in steps where plane == nil || step[plane!.index] == 0 {

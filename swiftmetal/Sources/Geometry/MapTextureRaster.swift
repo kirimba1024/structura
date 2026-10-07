@@ -15,10 +15,10 @@ enum MapTextureRaster {
                 for depth in start..<end {
                     let point = geometry.position(x: x,y: y,depth: depth)
                     guard let column = columns[point.column] else { break }
-                    let state = column.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockFill.air
+                    let state = column.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockState.air
                     if state.isOmitted { break }
                     if state.isAir { continue }
-                    let object = column.blockEntities.first { $0.position == point }?.moved(to: BlockPosition(x: 0,y: 0,z: 0))
+                    let object = column.blockEntities.first { $0.position == point }?.moved(to: BlockPosition.zero)
                     let biome = column.biomes?[point.section]?.name(point.x,point.y,point.z) ?? "minecraft:plains"
                     let key = state.identifier+biome+(try object.map { try SNBT.encode($0.data) } ?? "")
                     let tile: RasterImage

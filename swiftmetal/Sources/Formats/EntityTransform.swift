@@ -1,0 +1,35 @@
+import Foundation
+
+enum EntityTransform {
+    static func applying(_ pose: EntityPose,to entity: WorldEntity) throws -> WorldEntity {
+        let pose = try pose.validated()
+        let delta = pose.position-entity.position
+        let moved: NBT
+        if entity.id == "minecraft:player" {
+            guard case .compound(var fields) = entity.data else { throw WorldError.invalid("Invalid player data") }
+            fields["Pos"] = .list(type: 6,[.double(pose.position.x),.double(pose.position.y),.double(pose.position.z)])
+            moved = .compound(fields)
+        } else { moved = try EntityTree.translated([entity.data],by: delta)[0] }
+        let data = rotation(moved,yaw: pose.yaw,pitch: pose.pitch)
+        guard let result = try WorldEntity.read(.list(type: 10,[data])).first else { throw WorldError.invalid("Invalid entity data") }
+        return result
+    }
+
+    static func aligned(_ entity: WorldEntity) -> WorldEntity {
+        let data = rotation(entity.data,yaw: 0,pitch: 0)
+        return WorldEntity(id: entity.id,position: entity.position,yaw: 0,data: data)
+    }
+
+    static func aligned(_ value: BlockClipboard) throws -> BlockClipboard {
+        var result = value
+        result.entities = (value.entities ?? []).map { rotation($0,yaw: 0,pitch: 0) }
+        return result
+    }
+
+    static func rotation(_ data: NBT,yaw: Double,pitch: Double) -> NBT {
+        guard case .compound(var fields) = data else { return data }
+        let doubles = data["Rotation"]?.items.first?.tag == 6
+        fields["Rotation"] = doubles ? .list(type: 6,[.double(yaw),.double(pitch)]) : .list(type: 5,[.float(Float(yaw)),.float(Float(pitch))])
+        return .compound(fields)
+    }
+}

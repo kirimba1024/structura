@@ -2,14 +2,16 @@ import SwiftUI
 
 struct ObjectSearchPanel: View {
     @ObservedObject var search: ObjectSearchSession
-    @ObservedObject var editing: EditingSession
+    @Bindable var editing: EditingSession
     let session: EditorSession
     let usesPicker: Bool
+    let fillsSpace: Bool
     @State private var expanded: Bool
 
-    init(search: ObjectSearchSession,editing: EditingSession,session: EditorSession,expanded: Bool = false,usesPicker: Bool = false) {
+    init(search: ObjectSearchSession,editing: EditingSession,session: EditorSession,expanded: Bool = false,usesPicker: Bool = false,fillsSpace: Bool = false) {
         self.search = search; self.editing = editing; self.session = session
         self.usesPicker = usesPicker
+        self.fillsSpace = fillsSpace
         _expanded = State(initialValue: expanded)
     }
 
@@ -18,7 +20,7 @@ struct ObjectSearchPanel: View {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
                     if usesPicker { ResourcePicker(identifier: $search.text,materials: editing.exportMaterials,kind: nil) }
-                    else { TextField("Name or ID, e.g. chest",text: $search.text).textFieldStyle(PixelTextFieldStyle()).onSubmit(find) }
+                    else { TextField("Name or ID, e.g. chest",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
                     Button(search.running ? "Stop" : "Find") { search.running ? search.cancel() : find() }
                 }
                 HStack {
@@ -28,6 +30,10 @@ struct ObjectSearchPanel: View {
                     Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil)
                 }
                 PanelNote(search.status)
+                if search.kind == .inventory {
+                    Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil)
+                    PanelNote("Searches stored item stacks, including nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
+                }
                 if search.stale { PanelNote("The document changed after this search; Find again for current results.") }
                 if let result = search.result,!result.matches.isEmpty {
                     results(result)
@@ -42,7 +48,7 @@ struct ObjectSearchPanel: View {
                 LazyVStack(alignment: .leading,spacing: 0) {
                     ForEach(search.rows) { match in row(match) }
                 }
-            }.frame(height: 160)
+            }.frame(height: fillsSpace ? 420 : 160)
             HStack {
                 Button("‹") { search.turnPage(-1) }.disabled(search.page == 0)
                 let first = search.page*ObjectSearchSession.pageSize
@@ -51,10 +57,11 @@ struct ObjectSearchPanel: View {
             }
             if let match = search.chosen {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
+                if let item = match.item { Text(item.pathText+(item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
                 HStack {
-                    Button("Go to") { session.goToObject(match.position) }
-                    Button("Select") { select(match) }.disabled(editing.busy || editing.preview != nil)
-                    Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)
+                    Button("Go to") { go(match) }
+                    Button("Select") { select(match) }.disabled(editing.busy || editing.preview != nil || search.stale || search.running || match.playerID != nil)
+                    Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || search.stale || search.running)
                 }
             }
         }
@@ -74,26 +81,45 @@ struct ObjectSearchPanel: View {
         .buttonStyle(.plain)
         .simultaneousGesture(TapGesture(count: 2).onEnded {
             search.chosen = match
-            session.goToObject(match.position)
+            go(match)
         })
         .help("Double-click to go to \(match.name) · \(match.identity)")
     }
 
     private func find() {
-        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position)
+        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world)
     }
 
     private func select(_ match: ObjectMatch) {
-        if match.isCreature { editing.selectCreature(at: match.block) }
+        if let entity = match.entity { editing.selectCreature(entity) }
+        else if match.isCreature { editing.selectCreature(at: match.block) }
         else { editing.choose(match.block,extending: false) }
     }
 
     private func inspect(_ match: ObjectMatch) {
-        select(match)
         Task {
+            guard session.editing === editing,await search.validate() else { return }
+            if let playerID = match.playerID {
+                await session.players.reload()
+                guard session.editing === editing,session.players.players.contains(where: { $0.id == playerID }) else { return }
+                session.players.choose(playerID)
+                session.openPlayerDataEditor(focusPath: match.item.map { $0.path+[.key($0.countKey)] })
+                return
+            }
+            select(match)
             await editing.waitForSelection()
-            if match.isCreature { editing.inspectEntities(); editing.showsCreatures = true }
-            else { editing.inspectBlock(); editing.showsBlockInspector = true }
+            guard session.editing === editing,await search.validate() else { return }
+            let path = match.item.map { (match.isCreature ? [.key("Entities"),.index(0)] : [])+$0.path+[.key($0.countKey)] }
+            session.openDataEditor(focusPath: path)
+        }
+    }
+
+    private func go(_ match: ObjectMatch) {
+        guard let playerID = match.playerID else { session.goToObject(match.position); return }
+        Task {
+            await session.players.reload()
+            guard session.editing === editing else { return }
+            if let player = session.players.players.first(where: { $0.id == playerID }) { session.goToPlayer(player) }
         }
     }
 }

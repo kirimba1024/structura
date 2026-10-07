@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct ClipboardPanel: View {
-    @ObservedObject var editing: EditingSession
-    @ObservedObject var placing: PlacementSession
+    @Bindable var editing: EditingSession
+    @Bindable var placing: PlacementSession
 
     init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
 
@@ -22,14 +22,14 @@ struct ClipboardPanel: View {
                         Button("Rotate 90°") { editing.transform(mirror: false) }
                         Button("Mirror") { editing.transform(mirror: true) }
                     }
-                    Toggle("Include air",isOn: $editing.includeAir).disabled(editing.preview != nil || editing.isStamping)
+                    Toggle("Include air",isOn: $editing[dynamicMember: \.materialModel.includeAir]).disabled(editing.preview != nil || editing.isStamping)
                     Toggle("Keep placing after Apply",isOn: $editing.keepPlacing).disabled(editing.isStamping)
                     Stepper("Copies: \(editing.repeatCount)",value: $editing.repeatCount,in: 1...EditLimits.copies).disabled(editing.preview != nil || editing.isStamping)
                     HStack {
                         Text("Step")
-                        TextField("X",value: $editing.stepX,formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
-                        TextField("Y",value: $editing.stepY,formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
-                        TextField("Z",value: $editing.stepZ,formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
+                        TextField("X",value: $editing.stepX,formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
+                        TextField("Y",value: $editing.stepY,formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
+                        TextField("Z",value: $editing.stepZ,formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
                     }.disabled(editing.preview != nil || editing.isStamping)
                     PanelNote("Copies and Step apply to Paste. Stamp places one copy per click. Move transfers every selected block.")
                     Button("Export clipboard…") { editing.exportStructure() }.disabled(editing.fileBusy)

@@ -13,19 +13,22 @@ enum TerrainPacketCodec {
         let objects: Int
         let fingerprint: UInt32
         let approximations: [String]
+        let entityRanges: [EntityMeshRange]
+        let overlays: Int
     }
 
     static func encode(_ packet: TerrainPacket) throws -> Data? {
         guard packet.byteCount < maximumBytes else { return nil }
         let header = try JSONEncoder().encode(Header(address: packet.address,minimumY: packet.minimumY,
             maximumY: packet.maximumY,opaque: packet.opaque.count,translucent: packet.translucent.count,
-            objects: packet.objects.count,fingerprint: packet.sourceFingerprint,approximations: packet.approximateStates.sorted()))
+            objects: packet.objects.count,fingerprint: packet.sourceFingerprint,approximations: packet.approximateStates.sorted(),entityRanges: packet.entityRanges,overlays: packet.overlays.count))
         guard header.count <= 1 << 20 else { return nil }
         var raw = Data()
         append(UInt32(header.count),to: &raw); raw.append(header)
         packet.opaque.withUnsafeBytes { raw.append(contentsOf: $0) }
         packet.translucent.withUnsafeBytes { raw.append(contentsOf: $0) }
         packet.objects.withUnsafeBytes { raw.append(contentsOf: $0) }
+        packet.overlays.withUnsafeBytes { raw.append(contentsOf: $0) }
         guard raw.count <= maximumBytes else { return nil }
         var compressed = Data(count: raw.count)
         let count = compressed.withUnsafeMutableBytes { output in
@@ -34,7 +37,7 @@ enum TerrainPacketCodec {
                     input.bindMemory(to: UInt8.self).baseAddress!,raw.count,nil,COMPRESSION_LZFSE)
             }
         }
-        var record = Data("STQ4".utf8)
+        var record = Data("STQ5".utf8)
         record.append(count == 0 ? 0 : 1); append(UInt32(raw.count),to: &record)
         if count > 0 { compressed.count = count; record.append(compressed) }
         else { record.append(raw) }
@@ -45,7 +48,7 @@ enum TerrainPacketCodec {
     static func decode(_ record: Data,address: ColumnAddress,layerCount: Int,modelCount: Int = 0) throws -> TerrainPacket {
         func invalid() -> WorldError { .invalid("Invalid terrain cache record") }
         guard record.count >= 41, record.count <= maximumBytes+41,
-              record.prefix(4) == Data("STQ4".utf8),
+              record.prefix(4) == Data("STQ5".utf8),
               Data(SHA256.hash(data: record.dropLast(32))) == record.suffix(32) else { throw invalid() }
         let size = Int(integer(record,at: 5))
         guard size >= 4, size <= maximumBytes else { throw invalid() }
@@ -70,10 +73,17 @@ enum TerrainPacketCodec {
         let headerSize = Int(integer(raw,at: 0))
         guard headerSize <= 1 << 20, headerSize <= raw.count-4 else { throw invalid() }
         let h = try JSONDecoder().decode(Header.self,from: raw.subdata(in: 4..<(4+headerSize)))
+        var previousEnd = 0
+        for entity in h.entityRanges {
+            guard entity.key.count == 32,!entity.quads.isEmpty,entity.quads.lowerBound >= previousEnd,
+                  entity.quads.upperBound <= h.objects else { throw invalid() }
+            previousEnd = entity.quads.upperBound
+        }
         guard h.address == address, h.minimumY >= -4096, h.maximumY <= 4096, h.minimumY < h.maximumY,
               h.opaque >= 0, h.translucent >= 0, h.opaque <= maximumBytes/16, h.translucent <= maximumBytes/16,
               h.objects >= 0, h.objects <= maximumBytes/MemoryLayout<ObjectQuad>.stride,
-              raw.count == 4+headerSize+(h.opaque+h.translucent)*16+h.objects*MemoryLayout<ObjectQuad>.stride else { throw invalid() }
+              h.overlays >= 0,h.overlays <= maximumBytes/16,
+              raw.count == 4+headerSize+(h.opaque+h.translucent+h.overlays)*16+h.objects*MemoryLayout<ObjectQuad>.stride else { throw invalid() }
         func quads(_ offset: Int,_ count: Int) throws -> [TerrainQuad] {
             let result = [TerrainQuad](unsafeUninitializedCapacity: count) { buffer,initialized in
                 if count > 0 {
@@ -109,7 +119,8 @@ enum TerrainPacketCodec {
         guard objects.allSatisfy(\.valid) else { throw invalid() }
         return try TerrainPacket(address: address,opaque: quads(4+headerSize,h.opaque),
             translucent: quads(4+headerSize+h.opaque*16,h.translucent),minimumY: h.minimumY,maximumY: h.maximumY,
-            sourceFingerprint: h.fingerprint,approximateStates: Set(h.approximations),objects: objects)
+            sourceFingerprint: h.fingerprint,approximateStates: Set(h.approximations),objects: objects,entityRanges: h.entityRanges,
+            overlays: quads(4+headerSize+(h.opaque+h.translucent)*16+h.objects*MemoryLayout<ObjectQuad>.stride,h.overlays))
     }
 
     private static func append(_ value: UInt32,to data: inout Data) {

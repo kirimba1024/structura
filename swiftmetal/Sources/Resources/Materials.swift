@@ -2,6 +2,7 @@ import Foundation
 import CryptoKit
 import CoreGraphics
 import ImageIO
+import Synchronization
 
 struct TexturePixels: Sendable {
     let name: String
@@ -13,12 +14,14 @@ struct BlockMaterial: Sendable {
     let tint: UInt32
     let kind: UInt32
     var isOpaque: Bool { kind == 0 }
-    var isFluid: Bool { kind == 2 }
     var isCross: Bool { kind == 3 }
 }
 
 struct MaterialLibrary: Sendable {
-    private static let plants: Set<String> = ["short_grass","tall_grass","fern","large_fern","seagrass","tall_seagrass","dead_bush","dandelion","poppy","blue_orchid","allium","azure_bluet","red_tulip","orange_tulip","white_tulip","pink_tulip","oxeye_daisy","cornflower","lily_of_the_valley","brown_mushroom","red_mushroom","sugar_cane","vine"]
+    private final class MaterialCache: Sendable {
+        let values = Mutex<[BlockState: BlockMaterial]>([:])
+    }
+    private let materialCache = MaterialCache()
     static let grassTint = linearTint(0xff43956a)
     let textures: [TexturePixels]
     let biomes: BiomeColors?
@@ -118,6 +121,16 @@ struct MaterialLibrary: Sendable {
     }
 
     func material(_ state: BlockState) -> BlockMaterial {
+        if let value = materialCache.values.withLock({ $0[state] }) { return value }
+        let value = resolvedMaterial(state)
+        materialCache.values.withLock {
+            if $0.count >= 8192 { $0.removeAll(keepingCapacity: true) }
+            $0[state] = value
+        }
+        return value
+    }
+
+    private func resolvedMaterial(_ state: BlockState) -> BlockMaterial {
         let name = String(state.name.split(separator: ":").last ?? "")
         func layer(_ key: String) -> UInt16 { layers[key] ?? 0 }
         var side = name, top = name, bottom = name, tint: UInt32 = 0xffffffff, kind: UInt32 = 0
@@ -147,7 +160,7 @@ struct MaterialLibrary: Sendable {
         if name == "lily_pad" { tint = 0xff308020 }
         if name == "water_cauldron" { tint = 0xffe46e3f }
 
-        if Self.plants.contains(name) {
+        if BlockTraits(state,guide: guide).crossPlant {
             kind = 3
             if name.contains("grass") || name.contains("fern") || name == "vine" { tint = 0xff429c61 }
             if state.properties["half"] == "upper", layers[name+"_top"] != nil { side = name+"_top" }

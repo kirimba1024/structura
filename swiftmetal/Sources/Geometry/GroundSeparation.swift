@@ -6,15 +6,30 @@ struct GroundSeparation: Sendable {
     let preservedTerrain: Int
 
     static func build(_ source: BlockClipboard,guide: ResourceGuide?,wallThickness: Int = 1,
+                      keep: String = "",remove: String = "",origin: BlockPosition = BlockPosition.zero,
                       check: @Sendable () throws -> Void = {}) throws -> Self {
         try source.validate()
         guard source.indices.count <= 2_097_152,(1...4).contains(wallThickness) else {
             throw WorldError.invalid("Remove ground supports up to 2,097,152 cells and walls from 1 to 4 blocks")
         }
-        let grid = VoxelGrid(source)
+        let grid = try VoxelGrid(source,check: check)
         let types = source.palette.map { isLandscape($0,guide: guide) }
-        let terrain = source.indices.map { $0 != BlockClipboard.omitted && types[Int($0)] }
-        let construction = source.indices.indices.map { grid.solid[$0] && !terrain[$0] }
+        let keepRule = keep.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : try BlockExpression.predicate(keep)
+        let removeRule = remove.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : try BlockExpression.predicate(remove)
+        let objects = Dictionary(source.objects.map { ($0.position,$0) },uniquingKeysWith: { first,_ in first })
+        var kept = [Bool](repeating: false,count: source.indices.count),forced = kept
+        var terrain = kept
+        for i in source.indices.indices {
+            if i & 4095 == 0 { try check() }
+            guard grid.solid[i] else { continue }
+            let local = BlockPosition(x: i % source.size.x,y: i/(source.size.x*source.size.z),z: (i/source.size.x) % source.size.z)
+            let point = origin+local
+            let state = source.palette[Int(source.indices[i])]
+            kept[i] = keepRule?.matches(state,at: point,object: objects[local]) ?? false
+            forced[i] = !kept[i] && objects[local] == nil && (removeRule?.matches(state,at: point,object: nil) ?? false)
+            terrain[i] = types[Int(source.indices[i])] || forced[i]
+        }
+        let construction = source.indices.indices.map { kept[$0] || grid.solid[$0] && !terrain[$0] }
         guard construction.contains(true) || !source.objects.isEmpty else {
             throw WorldError.invalid("No distinct building material was found. Add building details to the selection; natural stone alone cannot identify a building safely.")
         }
@@ -30,7 +45,7 @@ struct GroundSeparation: Sendable {
             }
         }
         var protected = construction
-        for object in source.objects { if let i = PlacementAnalysis.index(object.position,size: source.size) { protected[i] = true } }
+        for object in source.objects { if let i = BlockVolumeIndex.index(object.position,size: source.size) { protected[i] = true } }
         let timberTypes = source.palette.map { state in
             ["_log","_wood","_stem","_hyphae"].contains { state.name.hasSuffix($0) }
                 || guide?.entry(state.name)?.tags.contains("minecraft:logs") == true
@@ -69,9 +84,10 @@ struct GroundSeparation: Sendable {
             }
             frontier = next
         }
+        for i in forced.indices where forced[i] { protected[i] = false }
         queue = []; cursor = 0
         var removed = [Bool](repeating: false,count: source.indices.count)
-        for i in terrain.indices where terrain[i] && !protected[i] && grid.neighbors(i).contains(nil) {
+        for i in terrain.indices where terrain[i] && !protected[i] && (forced[i] || grid.neighbors(i).contains(nil)) {
             removed[i] = true; queue.append(i)
         }
         while cursor < queue.count {
@@ -90,10 +106,6 @@ struct GroundSeparation: Sendable {
     }
 
     private static func isLandscape(_ state: BlockState,guide: ResourceGuide?) -> Bool {
-        let natural: Set<String> = ["stone","deepslate","granite","diorite","andesite","tuff","calcite","dirt","coarse_dirt","rooted_dirt","grass_block","podzol","mycelium","mud","clay","sand","red_sand","gravel","bedrock","netherrack","end_stone","soul_sand","soul_soil","basalt","blackstone","snow","snow_block","ice","packed_ice","blue_ice","water","lava","short_grass","tall_grass","fern","large_fern","dead_bush","seagrass","tall_seagrass","kelp","kelp_plant","vine","glow_lichen"]
-        let name = state.name.minecraftPath
-        if natural.contains(name) || name.hasSuffix("_ore") { return true }
-        let tags = guide?.entry(state.name)?.tags ?? []
-        return tags.contains { ["minecraft:leaves","minecraft:logs","minecraft:flowers","minecraft:base_stone_overworld","minecraft:base_stone_nether","minecraft:dirt","minecraft:sand","minecraft:snow"].contains($0) }
+        BlockTraits(state,guide: guide).landscape
     }
 }

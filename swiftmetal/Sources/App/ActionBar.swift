@@ -1,43 +1,54 @@
 import SwiftUI
 
 struct ActionBar: View {
-    @ObservedObject var editing: EditingSession
-    @ObservedObject var placing: PlacementSession
+    @Bindable var editing: EditingSession
+    @Bindable var placing: PlacementSession
+    var session: EditorSession?
 
-    init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
+    init(editing: EditingSession,session: EditorSession? = nil) { self.editing = editing; placing = editing.placement; self.session = session }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
-                Button(temporary || editing.busy ? "Cancel" : "Undo") {
-                    if temporary || editing.busy { editing.cancel() } else { editing.undo() }
-                }.disabled(temporary || editing.busy ? !editing.canCancel : !editing.canUndo || editing.placement.reading)
-                    .help(temporary ? cancelTitle : "Undo the last action")
+                if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
+                    Button("Cancel") { session.entityTransform.cancel(in: session) }.disabled(!session.entityTransform.hasPlayerPreview)
+                    Button("Apply") { Task { await session.entityTransform.applyPlayer(in: session) } }.disabled(!session.entityTransform.hasPlayerPreview)
+                    Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy).frame(width: 120)
+                } else {
+                let primary = EditorCommand.primary(in: editing)
+                Button(primary.title) { primary.perform(in: editing) }
+                    .disabled(!primary.enabled(in: editing)).help(temporary ? cancelTitle : "Undo the last action")
                     .frame(maxWidth: .infinity)
-                Button("Redo") { editing.redo() }.disabled(temporary || editing.busy || editing.placement.reading || !editing.canRedo)
-                    .frame(maxWidth: .infinity)
-                Button("Apply") { editing.apply() }.disabled(editing.preview == nil || editing.strokeActive || editing.busy)
-                    .frame(maxWidth: .infinity)
-                Button("Save") { editing.save() }
-                    .disabled(editing.busy || editing.fileBusy).frame(maxWidth: .infinity)
+                ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
+                    Button(command.title) { command.perform(in: editing) }
+                        .disabled(!command.enabled(in: editing)).frame(maxWidth: .infinity)
+                }
+                }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
-            ScrollView {
-                Text(([editing.isDirty ? "Unsaved changes" : "Saved",editing.previewDetail,editing.fileMessage] + (editing.preview != nil || editing.isStamping || editing.busy ? [editing.message] : [])).filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading).fixedSize(horizontal: false,vertical: true)
-            }.frame(height: 24)
+            Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
+                .fixedSize(horizontal: false,vertical: true)
+                .frame(maxWidth: .infinity,minHeight: 28,maxHeight: 28,alignment: .topLeading).help(status)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
     }
 
-    private var temporary: Bool { editing.preview != nil || editing.strokeActive }
+    private var temporary: Bool { editing.preview != nil || editing.brushModel.strokeActive }
+    private var status: String {
+        if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
+            return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+        return [editing.statusModel.isDirty ? "Unsaved changes" : "Saved",editing.previewDetail,editing.statusModel.fileMessage,editing.statusModel.message]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
 
     private var cancelTitle: String {
-        if editing.strokeActive { return "Cancel stroke" }
+        if editing.brushModel.strokeActive { return "Cancel stroke" }
         if editing.preview?.isPlacement == true { return "Cancel placement" }
         return editing.preview == nil ? "Cancel" : "Cancel preview"
     }
 
     var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
+            Toggle("Apply immediately",isOn: $editing[dynamicMember: \.brushModel.applyImmediately]).disabled(editing.busy || editing.brushModel.strokeActive)
             if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {
                     Text("Place")
@@ -51,32 +62,30 @@ struct ActionBar: View {
                 HStack {
                     Text("Stamp").font(Appearance.body)
                     Spacer()
-                    Button("Done") { editing.stopStamping(); editing.message = "Stamp stopped" }
+                    Button("Done") { editing.placement.stopStamping(); editing.statusModel.message = "Stamp stopped" }
                 }
                 Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
-                PanelNote("Click or drag to stamp immediately. Undo reverses each copy.")
+                PanelNote(editing.brushModel.applyImmediately ? "Click or drag to stamp. Undo reverses each copy." : "Click to preview a stamp, then Apply or Cancel.")
             } else {
                 Toggle("Follow cursor",isOn: $placing.followsCursor)
-                PanelNote("Click to fix the preview, then Apply. Drag an axis or enter coordinates to adjust it.")
+                PanelNote(editing.brushModel.applyImmediately ? "Click to apply the placement. Undo reverses it." : "Click to fix the preview, then Apply. Esc or Cancel discards it.")
                 HStack {
                     Text("To")
-                    ForEach(0..<3,id: \.self) { axis in
-                        TextField(["X","Y","Z"][axis],value: destination(axis),formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle())
+                    ForEach(BlockAxis.allCases,id: \.self) { axis in
+                        TextField(axis.rawValue,value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
                     }
                 }.disabled(editing.busy)
             }
         }
     }
 
-    private func destination(_ axis: Int) -> Binding<Int> {
+    private func destination(_ axis: BlockAxis) -> Binding<Int> {
         Binding {
-            let p = editing.preview?.selection.lower ?? BlockPosition(x: 0,y: 0,z: 0)
-            return [p.x,p.y,p.z][axis]
+            let p = editing.preview?.selection.lower ?? BlockPosition.zero
+            return p[axis]
         } set: { value in
             guard let p = editing.preview?.selection.lower else { return }
-            var xyz = [p.x,p.y,p.z]
-            xyz[axis] = value
-            editing.movePreview(to: BlockPosition(x: xyz[0],y: xyz[1],z: xyz[2]))
+            editing.movePreview(to: p.replacing(axis,with: value))
         }
     }
 }

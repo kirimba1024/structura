@@ -32,6 +32,7 @@ struct ObjectModels: Sendable {
     let blocks: [String:[String:[ObjectFace]]]
     let bakedBlocks: [String:[String:[ObjectQuad]]]
     let properties: [String:Set<String>]
+    var icons: [String:ObjectIcon] = [:]
 
     static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Creature models"))
@@ -47,6 +48,7 @@ struct ObjectModels: Sendable {
         var atlas = try ObjectAtlas.load(archive,progress: progress)
         try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
+        let icons = try ObjectIcons.load(archive,progress: progress)
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256(); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         for key in atlas.tiles.keys.sorted() {
@@ -54,6 +56,11 @@ struct ObjectModels: Sendable {
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
         }
         for code in glyphs.keys.sorted() { hash.update(data: Data("\(code):\(glyphs[code]!)".utf8)) }
+        for key in icons.keys.sorted() {
+            let icon = icons[key]!
+            hash.update(data: Data("\(key):\(icon.width):\(icon.height):\(icon.outlined)\0".utf8))
+            hash.update(data: Data(icon.pixels))
+        }
         var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
         for (name,variants) in catalog.blocks {
             properties[name] = Set(variants.keys.flatMap { $0.split(separator: ",").map { String($0.split(separator: "=")[0]) } })
@@ -63,7 +70,7 @@ struct ObjectModels: Sendable {
             } }
         }
         return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
-                    models: catalog.models,parts: catalog.parts ?? [:],blocks: catalog.blocks,bakedBlocks: baked,properties: properties)
+                    models: catalog.models,parts: catalog.parts ?? [:],blocks: catalog.blocks,bakedBlocks: baked,properties: properties,icons: icons)
     }
 
     static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {

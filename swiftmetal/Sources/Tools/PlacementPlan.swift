@@ -26,14 +26,14 @@ struct PlacementPlan: Sendable {
         var result: [RegionEdit] = []
         if let source {
             let patch = creatures ? source.entity.map { EntityPatch(before: [$0.data],after: [],scoped: false,selected: true) } : nil
-            result.append(RegionEdit(selection: source.selection,state: BlockFill.air,cells: source.cells,
+            result.append(RegionEdit(selection: source.selection,state: BlockState.air,cells: source.cells,
                 removeEntities: creatures && source.entity == nil,changesBlocks: blocks,entityPatch: patch))
         }
         let placed = creatures ? clipboard : clipboard.withoutEntities
         for i in 0..<repeatCount {
             let offset = step &* SIMD3(repeating: i)
             let point = BlockPosition(x: origin.x+offset.x,y: origin.y+offset.y,z: origin.z+offset.z)
-            result.append(RegionEdit(selection: clipboard.selection(at: point),state: BlockFill.air,clipboard: placed,
+            result.append(RegionEdit(selection: clipboard.selection(at: point),state: BlockState.air,clipboard: placed,
                 predicate: predicate,includeAir: includeAir,preserveEntityIDs: source != nil && i == 0,changesBlocks: blocks))
         }
         return result

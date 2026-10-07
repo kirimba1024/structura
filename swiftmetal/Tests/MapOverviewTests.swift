@@ -7,7 +7,7 @@ final class MapOverviewTests: XCTestCase {
         let land = BlockState(name: "minecraft:stone",properties: [:]),water = BlockState(name: "minecraft:water",properties: [:])
         var indices = [UInt16](repeating: 0,count: 4096)
         for z in 0..<16 { for x in 0..<16 { indices[x+z*16] = x == z ? 2 : 1 } }
-        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockFill.air,land,water],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockState.air,land,water],indices: indices)],sourceBytes: 0,fingerprint: 0)
         let textures = [TexturePixels(name: "stone",rgba: (0..<256).flatMap { _ in [UInt8(20),180,40,255] }),
             TexturePixels(name: "water",rgba: (0..<256).flatMap { _ in [UInt8(20),40,220,255] })]
         let materials = MaterialLibrary(textures: textures,layers: ["stone":0,"water":1])

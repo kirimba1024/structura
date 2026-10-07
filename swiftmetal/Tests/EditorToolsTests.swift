@@ -33,18 +33,18 @@ final class EditorToolsTests: XCTestCase {
 
     func testConditionsAndWeightedPatternsHaveStableWorldCoordinates() throws {
         let p = BlockPosition(x: -17,y: 7,z: 20)
-        let rule = try BlockPredicate.parse("stone & y=0..10 | @axis=y & !air")
+        let rule = try BlockExpression.predicate("stone & y=0..10 | @axis=y & !air")
         XCTAssertTrue(rule.matches(stone,at: p,object: nil))
         XCTAssertFalse(rule.matches(dirt,at: p,object: nil))
         XCTAssertFalse(BlockPredicate.solid.matches(.omitted,at: p,object: nil))
-        let mix = try XCTUnwrap(BlockPattern.parse("3*stone; 1*dirt",seed: 17,gradient: nil))
+        let mix = try XCTUnwrap(BlockExpression.pattern("3*stone; 1*dirt",seed: 17,gradient: nil))
         let a = BlockSelection(BlockPosition(x: -32,y: 0,z: 0),BlockPosition(x: 31,y: 15,z: 31))
         let b = BlockSelection(p,BlockPosition(x: -1,y: 9,z: 31))
         XCTAssertEqual(mix.state(at: p,in: a),mix.state(at: p,in: b))
-        let gradient = try XCTUnwrap(BlockPattern.parse("stone; dirt",seed: 17,gradient: .y))
+        let gradient = try XCTUnwrap(BlockExpression.pattern("stone; dirt",seed: 17,gradient: .y))
         XCTAssertEqual(gradient.state(at: a.lower,in: a),stone)
         XCTAssertEqual(gradient.state(at: a.upper,in: a),dirt)
-        XCTAssertThrowsError(try BlockPattern.parse("0*stone",seed: 0,gradient: nil))
+        XCTAssertThrowsError(try BlockExpression.pattern("0*stone",seed: 0,gradient: nil))
     }
 
     func testConnectedSelectionAndShapesOperateOnExactCells() throws {
@@ -52,7 +52,7 @@ final class EditorToolsTests: XCTestCase {
         let box = BlockSelection(origin,BlockPosition(x: -14,y: 2,z: -14))
         var indices = [UInt32](repeating: 1,count: 27)
         for i in [0,1,4,13,26] { indices[i] = 0 }
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [stone,BlockFill.air],indices: indices,objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [stone,BlockState.air],indices: indices,objects: [])
         let connected = try value.connected(from: origin,in: box,plane: nil)
         let planar = try value.connected(from: origin,in: box,plane: .y)
         XCTAssertEqual(connected.count,4); XCTAssertEqual(planar.count,3)
@@ -70,7 +70,7 @@ final class EditorToolsTests: XCTestCase {
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [dirt,BlockFill.air],indices: [0,1],objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [dirt,BlockState.air],indices: [0,1],objects: [])
         let start = BlockPosition(x: 1,y: 1,z: 1)
         var placement = PlacementPlan(clipboard: value,origin: start,predicate: .name("minecraft:stone"),includeAir: false,repeatCount: 4,step: SIMD3(3,0,0))
         let preview = EditProposal.placement(placement)
@@ -95,7 +95,7 @@ final class EditorToolsTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("source.nbt"),output = folder.appendingPathComponent("edited.nbt")
-        let value = BlockClipboard(dataVersion: 3105,size: SIMD3(3,2,2),palette: [stone,BlockFill.air],indices: [0,BlockClipboard.omitted,1,0,0,0,0,0,0,0,0,0],objects: [])
+        let value = BlockClipboard(dataVersion: 3105,size: SIMD3(3,2,2),palette: [stone,BlockState.air],indices: [0,BlockClipboard.omitted,1,0,0,0,0,0,0,0,0,0],objects: [])
         guard case .compound(var root) = try StructureFormat.root(value,spongeVersion: nil) else { return XCTFail("Root") }
         root["Custom"] = .long(42)
         try Deflater.encode(NBTWriter.encode(.compound(root)),gzip: true).write(to: file)

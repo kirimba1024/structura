@@ -7,7 +7,7 @@ struct RecoveryPage: Codable, Sendable {
 
     init(column: ChunkColumn,y: Int) {
         dataVersion = column.dataVersion
-        page = column.sections[y] ?? SectionPage(y: y,palette: [BlockFill.air],indices: [UInt16](repeating: 0,count: 4096))
+        page = column.sections[y] ?? SectionPage(y: y,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
         objects = column.blockEntities.filter { $0.position.section == y }
     }
 

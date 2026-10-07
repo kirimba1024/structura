@@ -10,10 +10,11 @@ enum AmbientOcclusion {
             return SIMD3(normal+a,normal+b,normal+a+b)
         }
     }
-    static func packed(face: Int,center: Int,halo: [UInt32],solid: [Bool]) -> UInt32 {
+    static func packed(face: Int,center: Int,halo: [UInt32],solid: [Bool],corners: SIMD4<UInt8> = SIMD4(0,1,2,3)) -> UInt32 {
         guard face < 6 else { return 0 }
         var result: UInt32 = 0
-        for (corner,sample) in samples[face].enumerated() {
+        for corner in 0..<4 {
+            let sample = samples[face][Int(corners[corner])]
             let sideA = solid[Int(halo[center+sample.x])],sideB = solid[Int(halo[center+sample.y])]
             let diagonal = solid[Int(halo[center+sample.z])]
             let level = sideA && sideB ? 3 : (sideA ? 1 : 0)+(sideB ? 1 : 0)+(diagonal ? 1 : 0)

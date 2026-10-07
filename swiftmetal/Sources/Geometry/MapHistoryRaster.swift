@@ -16,6 +16,7 @@ enum MapHistoryRaster {
         for tile in tiles {
             try check()
             guard let colors = tile.surface,let heights = tile.heights else { continue }
+            let tileIndices = nativeTextures && !materials.textures.isEmpty ? try tile.samples?.textureIndices(&builder) : nil
             for row in 0..<16 { for x in 0..<16 {
                 let point = BlockPosition(x: tile.address.x*16+x,y: 0,z: tile.address.z*16+row)
                 guard point.x >= geometry.low.x,point.x <= geometry.high.x,point.z >= geometry.low.z,point.z <= geometry.high.z else { continue }
@@ -23,9 +24,8 @@ enum MapHistoryRaster {
                 known[target] = 255
                 if heights[source] != Int32.min { depths[target] = max(depths[target],Int32(geometry.high.y)-heights[source]) }
                 let color = colors[source]
-                if nativeTextures,!materials.textures.isEmpty,let samples = tile.samples,samples.indices.contains(source) {
-                    let sample = samples[source]
-                    indices[target] = try builder.index(sample.states.map { MapTileKey(state: $0,biome: sample.biome) })
+                if let tileIndices,tileIndices.indices.contains(source) {
+                    indices[target] = tileIndices[source]
                 }
                 if geometry.step > 1 {
                     sums[target] &+= SIMD4(UInt64(color & 255),UInt64(color >> 8 & 255),UInt64(color >> 16 & 255),UInt64(color >> 24))

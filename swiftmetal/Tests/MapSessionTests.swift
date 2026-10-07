@@ -118,7 +118,7 @@ import XCTest
         let file = root.appendingPathComponent("structure.nbt"),stone = BlockState(name: "minecraft:stone",properties: [:])
         try StructureFormat.write(BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [stone],indices: Array(repeating: 0,count: 8),objects: []),to: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: root.appendingPathComponent("draft")),bounds: source.bounds,persistence: .structure(source)) { try await store.documentSource($0) }
+        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: root.appendingPathComponent("draft")),bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
         try await document.restore()
         let maps = MapSession()
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: source.bounds)
@@ -156,7 +156,7 @@ import XCTest
         maps.update(position: position,sideVisible: false,force: true)
         await maps.waitUntilIdle()
         let point = BlockPosition(x: 1,y: 1,z: 1)
-        let change = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
+        let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         await maps.documentChanged(change)
         maps.update(position: position,sideVisible: false,force: true)
         await maps.waitUntilIdle()
@@ -263,7 +263,7 @@ import XCTest
         await maps.waitUntilIdle()
         let before = try XCTUnwrap(maps.crossSections[0].frame)
         let point = BlockPosition(x: 1,y: 1,z: 1)
-        _ = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
+        _ = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         maps.update(position: position,sideVisible: true,force: true)
         maps.update(position: position,sideVisible: true,force: true)
         await maps.waitUntilIdle()

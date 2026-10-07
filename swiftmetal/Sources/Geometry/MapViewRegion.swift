@@ -25,8 +25,8 @@ struct MapViewRegion: Equatable, Sendable {
         position(SIMD2(0.5,0.5)-fraction)
     }
 
-    func zoomed(by scale: Double,at anchor: SIMD2<Double>,maximumSpan: Double = 60_000_000) -> Self {
-        let next = min(maximumSpan,max(4,span/scale)),point = position(anchor)
+    func zoomed(by scale: Double,at anchor: SIMD2<Double>,maximumSpan: Double = 60_000_000,minimumSpan: Double = 4) -> Self {
+        let next = min(maximumSpan,max(minimumSpan,span/scale)),point = position(anchor)
         let vertical = verticalSpan.map { $0*next/span }
         var region = Self(center: center,span: next,projection: projection,verticalSpan: vertical)
         region = Self(center: center+point-region.position(anchor),span: next,projection: projection,verticalSpan: vertical)

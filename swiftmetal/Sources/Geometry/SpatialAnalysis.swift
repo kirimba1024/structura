@@ -18,11 +18,14 @@ struct SpatialReport: Codable, Sendable {
 }
 
 enum SpatialAnalysis {
-    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:]) throws -> SpatialReport {
+    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> SpatialReport {
+        try check()
         try value.validate()
-        let grid = VoxelGrid(value)
+        let grid = try VoxelGrid(value,check: check)
         var materials: [String: Int] = [:],occupied = 0,faces = 0
-        for i in value.indices.indices where grid.known[i] {
+        for i in value.indices.indices {
+            if i & 4095 == 0 { try check() }
+            guard grid.known[i] else { continue }
             materials[value.palette[Int(value.indices[i])].identifier,default: 0] += 1
             if grid.solid[i] {
                 occupied += 1
@@ -30,11 +33,14 @@ enum SpatialAnalysis {
             }
         }
         var seen = [Bool](repeating: false,count: value.indices.count),components = 0,largest = 0,rooms: [Int] = []
-        for start in seen.indices where !seen[start] && grid.known[start] {
+        for start in seen.indices {
+            if start & 4095 == 0 { try check() }
+            guard !seen[start] && grid.known[start] else { continue }
             let solid = grid.solid[start]
             var queue = [start],cursor = 0,open = false
             seen[start] = true
             while cursor < queue.count {
+                if cursor & 4095 == 0 { try check() }
                 let i = queue[cursor]; cursor += 1
                 for candidate in grid.neighbors(i) {
                     guard let n = candidate,grid.known[n] else { open = true; continue }
@@ -48,19 +54,22 @@ enum SpatialAnalysis {
             omittedCells: grid.known.filter { !$0 }.count,occupiedCells: occupied,exposedFaces: faces,
             connectedComponents: components,largestComponent: largest,enclosedAirVolumes: rooms.sorted(by: >),materials: materials,
             entityRoots: value.entities?.count ?? 0,blockEntities: value.objects.count,
-            connectivity: "Six face neighbors; non-air occupied; omitted cells open the boundary",placement: try PlacementAnalysis.report(value),aesthetics: try AestheticAnalysis.report(value,colors: colors))
+            connectivity: "Six face neighbors; non-air occupied; omitted cells open the boundary",placement: try PlacementAnalysis.report(value,check: check),aesthetics: try AestheticAnalysis.report(value,colors: colors,guide: guide,check: check))
     }
 
-    static func morphology(_ value: BlockClipboard,radius: Int,dilate: Bool,material: BlockState) throws -> BlockClipboard {
+    static func morphology(_ value: BlockClipboard,radius: Int,dilate: Bool,material: BlockState,check: @Sendable () throws -> Void = {}) throws -> BlockClipboard {
+        try check()
         try value.validate()
         guard (1...32).contains(radius),!material.isAir,!material.isOmitted else { throw WorldError.invalid("Morphology requires a solid material and radius 1…32") }
-        let grid = VoxelGrid(value)
+        let grid = try VoxelGrid(value,check: check)
         var distance = [Int16](repeating: .max,count: value.indices.count),queue: [Int] = [],cursor = 0
         for i in distance.indices {
+            if i & 4095 == 0 { try check() }
             if grid.solid[i] == dilate && grid.known[i] { distance[i] = 0; queue.append(i) }
             else if !dilate && grid.neighbors(i).contains(where: { $0 == nil || !grid.known[$0!] }) { distance[i] = 1; queue.append(i) }
         }
         while cursor < queue.count {
+            if cursor & 4095 == 0 { try check() }
             let i = queue[cursor]; cursor += 1
             guard distance[i] < radius else { continue }
             for n in grid.neighbors(i).compactMap({ $0 }) where grid.known[n] && distance[n] > distance[i]+1 {
@@ -68,10 +77,13 @@ enum SpatialAnalysis {
             }
         }
         var palette = value.palette,indices = value.indices
-        let replacement = dilate ? material : BlockFill.air
+        let replacement = dilate ? material : BlockState.air
         if !palette.contains(replacement) { palette.append(replacement) }
         let id = UInt32(palette.firstIndex(of: replacement)!)
-        for i in indices.indices where grid.known[i] && grid.solid[i] != dilate && distance[i] <= radius { indices[i] = id }
+        for i in indices.indices {
+            if i & 4095 == 0 { try check() }
+            if grid.known[i] && grid.solid[i] != dilate && distance[i] <= radius { indices[i] = id }
+        }
         let objects = value.objects.filter { object in
             let p = object.position,i = p.x+p.z*value.size.x+p.y*value.size.x*value.size.z
             return indices[i] == value.indices[i]
@@ -80,22 +92,29 @@ enum SpatialAnalysis {
         try result.validate(); return result
     }
 
-    static func signedDistance(_ value: BlockClipboard) throws -> [Int32] {
+    static func signedDistance(_ value: BlockClipboard,check: @Sendable () throws -> Void = {}) throws -> [Int32] {
+        try check()
         try value.validate()
-        let grid = VoxelGrid(value)
+        let grid = try VoxelGrid(value,check: check)
         var distance = [Int32](repeating: .max,count: value.indices.count),queue: [Int] = [],cursor = 0
-        for i in distance.indices where grid.known[i] {
+        for i in distance.indices {
+            if i & 4095 == 0 { try check() }
+            guard grid.known[i] else { continue }
             if grid.neighbors(i).contains(where: { n in n == nil || !grid.known[n!] || grid.solid[n!] != grid.solid[i] }) {
                 distance[i] = 1; queue.append(i)
             }
         }
         while cursor < queue.count {
+            if cursor & 4095 == 0 { try check() }
             let i = queue[cursor]; cursor += 1
             for n in grid.neighbors(i).compactMap({ $0 }) where grid.known[n] && distance[n] > distance[i]+1 {
                 distance[n] = distance[i]+1; queue.append(n)
             }
         }
-        return distance.indices.map { !grid.known[$0] ? 0 : grid.solid[$0] ? -distance[$0] : distance[$0] }
+        return try distance.indices.map { i in
+            if i & 4095 == 0 { try check() }
+            return !grid.known[i] ? 0 : grid.solid[i] ? -distance[i] : distance[i]
+        }
     }
 }
 
@@ -103,10 +122,16 @@ struct VoxelGrid {
     let size: SIMD3<Int>
     let known: [Bool]
     let solid: [Bool]
-    init(_ value: BlockClipboard) {
+    init(_ value: BlockClipboard,check: @Sendable () throws -> Void = {}) rethrows {
+        try check()
         size = value.size
-        known = value.indices.map { $0 != BlockClipboard.omitted }
-        solid = value.indices.map { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }
+        var known = [Bool](repeating: false,count: value.indices.count),solid = known
+        for i in value.indices.indices {
+            if i & 4095 == 0 { try check() }
+            known[i] = value.indices[i] != BlockClipboard.omitted
+            solid[i] = known[i] && !value.palette[Int(value.indices[i])].isAir
+        }
+        self.known = known; self.solid = solid
     }
     func neighbors(_ i: Int) -> [Int?] {
         let x = i%size.x,z = i/size.x%size.z,y = i/(size.x*size.z),plane = size.x*size.z

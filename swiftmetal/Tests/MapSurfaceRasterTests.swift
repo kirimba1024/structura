@@ -5,7 +5,7 @@ import XCTest
 final class MapSurfaceRasterTests: XCTestCase {
     func testAllDirectionsAndModesMatchExactVoxelTracingAcrossSectionGaps() throws {
         let materials = MaterialLibrary(textures: [], layers: [:])
-        let palette = [BlockFill.air, BlockState(name: "minecraft:stone", properties: [:]), BlockState.omitted]
+        let palette = [BlockState.air, BlockState(name: "minecraft:stone", properties: [:]), BlockState.omitted]
         let address = ColumnAddress(x: -1, z: -1)
         let sections = Dictionary(
             uniqueKeysWithValues: [-2, 0, 1].map { sy in
@@ -33,7 +33,7 @@ final class MapSurfaceRasterTests: XCTestCase {
                             for x in 0..<geometry.width {
                                 func state(_ depth: Int) -> BlockState {
                                     let p = geometry.position(x: x, y: y, depth: depth)
-                                    return sections[p.section]?.state(p.x & 15, p.y & 15, p.z & 15) ?? BlockFill.air
+                                    return sections[p.section]?.state(p.x & 15, p.y & 15, p.z & 15) ?? BlockState.air
                                 }
                                 let axis = direction.depthAxis
                                 let low = [bounds.lower.x, bounds.lower.y, bounds.lower.z][axis]

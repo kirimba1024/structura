@@ -8,8 +8,9 @@ struct ViewOptions: Equatable, Sendable {
     var showsCreatures = true
     var chunkColumns = false
     var sectionGrid = false
+    var surfaceGrid = false
 
     var shaderFlags: Float {
-        Float((faceShading ? 0 : 2) | (ambientOcclusion ? 0 : 4) | (showsCreatures ? 0 : 8))
+        Float((faceShading ? 0 : 2) | (ambientOcclusion ? 0 : 4) | (showsCreatures ? 0 : 8) | (surfaceGrid ? 16 : 0))
     }
 }

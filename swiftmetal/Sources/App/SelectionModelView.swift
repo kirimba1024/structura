@@ -45,7 +45,7 @@ struct ModelOrbit: Equatable, Sendable {
     private var gestureMonitor: Any?
     private var lastFrame = 0.0
     private var installed = -1
-    private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int)?
+    private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
     private var submitting = false
 
     init(session: EditorSession,projections: ProjectionSession) {
@@ -93,7 +93,7 @@ struct ModelOrbit: Equatable, Sendable {
     func metalDisplayLink(_ link: CAMetalDisplayLink,needsUpdate update: CAMetalDisplayLink.Update) {
         let time = CACurrentMediaTime(),delta = lastFrame == 0 ? 0 : time-lastFrame
         lastFrame = time
-        if !dragging { orbit.advance(delta) }
+        if !dragging,!projections.rotationPaused,projections.mode == .model { orbit.advance(delta) }
         guard let renderer = session.renderer,!submitting else { return }
         let revision = projections.modelRevision,install = revision != installed
         guard let model = projections.model else {
@@ -102,10 +102,12 @@ struct ModelOrbit: Equatable, Sendable {
         }
         let size = bounds.size
         let animation = model.hasAnimatedTextures && session.viewOptions.animatedTextures ? Int(time*20) : 0
-        if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation { return }
-        installed = revision; drawn = (revision,orbit,size,animation); submitting = true
+        if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode { return }
+        installed = revision; drawn = (revision,orbit,size,animation,projections.mode); submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,time: time)
+        var viewOrbit = orbit
+        if projections.mode == .isometric { viewOrbit.azimuth = 45; viewOrbit.elevation = 35.26438968 }
+        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: viewOrbit.eye(center: model.center,radius: model.radius,aspect: aspect),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,time: time)
         Task {
             if install { await renderer.setModel(model,revision: UInt64(revision)) }
             await renderer.drawModel(frame); submitting = false
@@ -113,7 +115,7 @@ struct ModelOrbit: Equatable, Sendable {
     }
 
     override func mouseDown(with event: NSEvent) { dragging = true; NSCursor.closedHand.push() }
-    override func mouseDragged(with event: NSEvent) { orbit.drag(dx: event.deltaX,dy: event.deltaY) }
+    override func mouseDragged(with event: NSEvent) { if projections.mode == .model { orbit.drag(dx: event.deltaX,dy: event.deltaY) } }
     override func mouseUp(with event: NSEvent) { dragging = false; NSCursor.pop() }
     override func magnify(with event: NSEvent) { orbit.magnify(event.magnification) }
     override func scrollWheel(with event: NSEvent) {

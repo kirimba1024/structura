@@ -48,6 +48,30 @@ import XCTest
         XCTAssertNil(maps.pinnedCenter)
     }
 
+    func testEveryMiniMapSupportsPointerZoomAndDragThenFollowsFlight() throws {
+        let maps = MapSession(),size = CGSize(width: 320,height: 200)
+        let camera = SIMD3<Double>(-166,128,148),anchor = SIMD2<Double>(0.2,0.7)
+        maps.update(position: camera,sideVisible: true)
+        let motion = try XCTUnwrap(MapInteraction.scroll(SIMD2(0,12),precise: true,zoom: true))
+        for direction in [MapProjection.top,.north,.east] {
+            let before = maps.miniRegion(at: camera,projection: direction,size: size)
+            maps.scroll(motion,size: size,projection: direction,anchor: anchor)
+            let zoomed = maps.miniRegion(at: camera,projection: direction,size: size)
+            XCTAssertLessThan(zoomed.span,before.span)
+            for axis in 0..<3 { XCTAssertEqual(zoomed.position(anchor)[axis],before.position(anchor)[axis],accuracy: 1e-9) }
+            maps.pan(CGSize(width: 64,height: 20),size: size,projection: direction)
+            let dragged = maps.miniRegion(at: camera,projection: direction,size: size)
+            XCTAssertEqual(dragged.center,zoomed.panned(SIMD2(0.2,0.1)))
+            maps.update(position: camera,sideVisible: true,force: true)
+            XCTAssertEqual(maps.miniRegion(at: camera,projection: direction,size: size),dragged)
+        }
+        let spans = maps.miniSpans
+        maps.update(position: camera+SIMD3(1,0,0),sideVisible: true)
+        XCTAssertTrue(maps.miniCenters.isEmpty)
+        XCTAssertEqual(maps.miniSpans,spans)
+        XCTAssertEqual(maps.miniRegion(at: camera+SIMD3(1,0,0),projection: .top,size: size).center,camera+SIMD3(1,0,0))
+    }
+
     func testScrollBurstUsesThePreparedRegionAndRetirementClearsIt() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

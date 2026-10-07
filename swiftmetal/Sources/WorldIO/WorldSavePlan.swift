@@ -52,7 +52,7 @@ struct WorldSavePlan: Sendable {
             }
             var patches: [Int: PagePatch] = [:]
             for y in Set(desired.sections.keys).union(source.column.sections.keys) {
-                let old = source.column.sections[y],page = desired.sections[y] ?? SectionPage(y: y,palette: [BlockFill.air],indices: [UInt16](repeating: 0,count: 4096))
+                let old = source.column.sections[y],page = desired.sections[y] ?? SectionPage(y: y,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
                 let metadata = source.column.blockEntities.filter { $0.position.section == y } != desired.blockEntities.filter { $0.position.section == y }
                 if page != old || metadata {
                     guard !page.palette.contains(.omitted) else { throw WorldError.invalid("Omitted structure cells cannot be written into a world") }

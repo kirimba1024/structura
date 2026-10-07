@@ -1,0 +1,1584 @@
+{
+  "format": 1,
+  "date": "2026-10-07",
+  "scope": "Headless Swift+Metal observability and public-operation scenarios; no GUI was opened",
+  "git_head": "35497963e4033eab7d5751ef26c633cfc3ee42d5",
+  "source_sha256": "b5edf1341db75ae5a76fec760b5d0e6a9856b6de6d19ec27ff46367431480e8b",
+  "source_digest_files": 533,
+  "environment": {
+    "configuration": "Release",
+    "cpu": "Apple M4 Pro",
+    "gpu": "Apple M4 Pro",
+    "machine": "<DEVICE>",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "page_cache": "uncontrolled",
+    "processors": "12",
+    "thermal_state": "0",
+    "viewport": "256x160 offscreen"
+  },
+  "build": {
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "binary_uuid": "UUID: local-id-58b433632ab5 (arm64) /private/tmp/structura-observability-release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+    "symbol_uuid": "UUID: local-id-58b433632ab5 (arm64) /private/tmp/structura-observability-release/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+    "process_runs_per_mode": 20,
+    "samples_per_run": 3,
+    "extended": false,
+    "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+  },
+  "standard": {
+    "processes": 40,
+    "independent_pairs": 20,
+    "samples_per_scenario_per_process": 3,
+    "scenarios_per_process": 32,
+    "raw_reports": 1280,
+    "measured_samples": 3840,
+    "oracle": "All 40 xcodebuild test processes exited successfully; every result was verified before writing a measurement",
+    "representative_xctest": {
+      "result": "Passed",
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 1,
+      "totalTestCount": 15,
+      "startTime": 1791357402.462,
+      "finishTime": 1791357414.435,
+      "warnings": []
+    },
+    "runner_exit_code": 2
+  },
+  "normal_cpu_overhead": {
+    "status": "inconclusive",
+    "counts": {
+      "passed": 13,
+      "inconclusive": 19,
+      "regression": 0
+    },
+    "allowed_relative_change": 0.01,
+    "scenarios": {
+      "analysis-preview-16384": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 7.312999999999988,
+        "after_median": 7.3215,
+        "change_interval_95": [
+          -0.017283448556323355,
+          0.010936855138255819
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "analysis-preview-4096": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 2.042999999999992,
+        "after_median": 2.0675000000000097,
+        "change_interval_95": [
+          -0.0076017655713530585,
+          0.028841372451527292
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "analysis-preview-8192": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 3.788499999999999,
+        "after_median": 3.769500000000008,
+        "change_interval_95": [
+          -0.0225840336134413,
+          0.016951414842503842
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "batch-fill": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 7.2895000000003165,
+        "after_median": 7.2905000000000655,
+        "change_interval_95": [
+          -0.008508302456477379,
+          0.010591471801894237
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "brush-128": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.19200000000000728,
+        "after_median": 0.18800000000004502,
+        "change_interval_95": [
+          -0.053164556961921794,
+          0.007772020725352657
+        ],
+        "allowed_change": 0.01
+      },
+      "brush-256": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.38700000000000045,
+        "after_median": 0.38299999999998136,
+        "change_interval_95": [
+          -0.024234693877558278,
+          0.016905071521575277
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "brush-64": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.14249999999998408,
+        "after_median": 0.13050000000001205,
+        "change_interval_95": [
+          -0.2074829931972184,
+          0.010638297872288982
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "cleanup-search-1024": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 1.4654999999999063,
+        "after_median": 1.4409999999999172,
+        "change_interval_95": [
+          -0.027008777852854493,
+          0.0017313019389384454
+        ],
+        "allowed_change": 0.01
+      },
+      "cleanup-search-2048": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 2.8329999999998563,
+        "after_median": 2.849499999999921,
+        "change_interval_95": [
+          -0.0022951977400588186,
+          0.019419205416066676
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "cleanup-search-4096": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 5.661500000000046,
+        "after_median": 5.6724999999999,
+        "change_interval_95": [
+          -0.010214864388868206,
+          0.018104742559385878
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-16384": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 10.094500000000153,
+        "after_median": 9.983499999999822,
+        "change_interval_95": [
+          -0.021070811744415607,
+          0.007171314741138746
+        ],
+        "allowed_change": 0.01
+      },
+      "edit-32768": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 17.822000000000116,
+        "after_median": 17.757000000000062,
+        "change_interval_95": [
+          -0.01158225363171106,
+          0.008580166506198195
+        ],
+        "allowed_change": 0.01
+      },
+      "edit-65536": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 34.858999999999924,
+        "after_median": 34.70049999999992,
+        "change_interval_95": [
+          -0.013499213499206353,
+          0.004653448176196839
+        ],
+        "allowed_change": 0.01
+      },
+      "entity-move": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 26.30699999999979,
+        "after_median": 26.479499999999916,
+        "change_interval_95": [
+          -0.009233436345833401,
+          0.015407936142466605
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "format-litematic": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.32150000000001455,
+        "after_median": 0.3185000000000855,
+        "change_interval_95": [
+          -0.055891238670724985,
+          0.044334975369145546
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "format-mcstructure": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.9945000000000164,
+        "after_median": 0.9774999999999636,
+        "change_interval_95": [
+          -0.04369414101300273,
+          0.002010050251666007
+        ],
+        "allowed_change": 0.01
+      },
+      "format-nbt": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 4.344000000000051,
+        "after_median": 4.360500000000002,
+        "change_interval_95": [
+          -0.014854905573509547,
+          0.023798303487303274
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "format-schem": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.2859999999999445,
+        "after_median": 0.29349999999988086,
+        "change_interval_95": [
+          0.006944444444279885,
+          0.08303886925758919
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "format-schematic": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 1.3475000000000819,
+        "after_median": 1.3395000000000437,
+        "change_interval_95": [
+          -0.01781737193755273,
+          0.0033569563594031404
+        ],
+        "allowed_change": 0.01
+      },
+      "format-snbt": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 22.865000000000123,
+        "after_median": 22.857000000000085,
+        "change_interval_95": [
+          -0.006628561493482454,
+          0.008998426383567404
+        ],
+        "allowed_change": 0.01
+      },
+      "geometry-16384": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 5.385500000000093,
+        "after_median": 5.462500000000091,
+        "change_interval_95": [
+          -0.005276564774380654,
+          0.027628407194490334
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "geometry-4096": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 1.4324999999998909,
+        "after_median": 1.4200000000000728,
+        "change_interval_95": [
+          -0.019457956914539887,
+          0.009187279151887218
+        ],
+        "allowed_change": 0.01
+      },
+      "geometry-8192": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 2.736499999999978,
+        "after_median": 2.7394999999999072,
+        "change_interval_95": [
+          -0.016381638163797896,
+          0.012566993162032025
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "map-flight": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 115.39399999999978,
+        "after_median": 115.25800000000027,
+        "change_interval_95": [
+          -0.006199579777430686,
+          0.0023126252852831986
+        ],
+        "allowed_change": 0.01
+      },
+      "model-glb": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.8785000000002583,
+        "after_median": 0.8824999999999363,
+        "change_interval_95": [
+          -0.01237345331855555,
+          0.035199076745076496
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "model-stl": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.6479999999999109,
+        "after_median": 0.6285000000002583,
+        "change_interval_95": [
+          -0.04261796042519139,
+          -0.0063291139239003424
+        ],
+        "allowed_change": 0.01
+      },
+      "model-vox": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.8215000000000146,
+        "after_median": 0.8249999999998181,
+        "change_interval_95": [
+          -0.004836759371381838,
+          0.01466992665058009
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "open-reopen": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 1312.2535000000003,
+        "after_median": 1308.9664999999995,
+        "change_interval_95": [
+          -0.005381307437557159,
+          0.002684752018737191
+        ],
+        "allowed_change": 0.01
+      },
+      "render-32": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 4.012500000000273,
+        "after_median": 4.045999999999822,
+        "change_interval_95": [
+          -0.006156119182378239,
+          0.02246069378591331
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "save-recover": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 11.024000000000342,
+        "after_median": 10.020000000000437,
+        "change_interval_95": [
+          -0.17908475136293633,
+          0.0328004276203091
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "scheduler-batch": {
+        "status": "passed",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 378.11350000000004,
+        "after_median": 379.05400000000014,
+        "change_interval_95": [
+          -0.005579589646423133,
+          0.008443282990879153
+        ],
+        "allowed_change": 0.01
+      },
+      "terrain-flight-r16": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.9595000000003893,
+        "after_median": 0.968000000000302,
+        "change_interval_95": [
+          -0.009221311474496119,
+          0.018887722980571287
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      }
+    }
+  },
+  "extended": {
+    "processes": 3,
+    "modes": [
+      "off",
+      "normal",
+      "profile"
+    ],
+    "samples_per_scenario_per_process": 1,
+    "scenarios_per_process": 33,
+    "raw_reports": 99,
+    "oracle": "All three xcodebuild test processes exited successfully, including large history and entity move",
+    "representative_xctest": {
+      "result": "Passed",
+      "passedTests": 15,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "totalTestCount": 15,
+      "startTime": 1791357988.402,
+      "finishTime": 1791358011.582,
+      "warnings": []
+    },
+    "statistical_status": "inconclusive: one pair cannot establish a speed bound",
+    "runner_exit_code": 2,
+    "observations": {
+      "off": {
+        "large-history": {
+          "units": 512000,
+          "sample": {
+            "cpuMilliseconds": 6664.278,
+            "footprintAfter": 430343704,
+            "milliseconds": 7255.206958332565,
+            "residentAfter": 756350976,
+            "residentBefore": 756678656
+          },
+          "work": {}
+        },
+        "terrain-flight-r512": {
+          "units": 512,
+          "sample": {
+            "cpuMilliseconds": 27.604999999999563,
+            "footprintAfter": 220578944,
+            "milliseconds": 35.03412497229874,
+            "residentAfter": 280756224,
+            "residentBefore": 280756224
+          },
+          "work": {}
+        },
+        "entity-move": {
+          "units": 128,
+          "sample": {
+            "cpuMilliseconds": 26.121000000000095,
+            "footprintAfter": 49857640,
+            "milliseconds": 37.51258330885321,
+            "residentAfter": 242925568,
+            "residentBefore": 242843648
+          },
+          "work": {}
+        },
+        "scheduler-batch": {
+          "units": 256,
+          "sample": {
+            "cpuMilliseconds": 372.82399999999996,
+            "footprintAfter": 26051544,
+            "milliseconds": 368.121916661039,
+            "residentAfter": 81805312,
+            "residentBefore": 81772544
+          },
+          "work": {
+            "accepted": 0,
+            "completed": 0,
+            "profiled": 0,
+            "timed": 0
+          }
+        }
+      },
+      "normal": {
+        "large-history": {
+          "units": 512000,
+          "sample": {
+            "cpuMilliseconds": 6713.6990000000005,
+            "footprintAfter": 426198576,
+            "milliseconds": 7271.926833316684,
+            "residentAfter": 753893376,
+            "residentBefore": 754302976
+          },
+          "work": {}
+        },
+        "terrain-flight-r512": {
+          "units": 512,
+          "sample": {
+            "cpuMilliseconds": 26.742999999999938,
+            "footprintAfter": 223691928,
+            "milliseconds": 35.04129167413339,
+            "residentAfter": 283820032,
+            "residentBefore": 283820032
+          },
+          "work": {}
+        },
+        "entity-move": {
+          "units": 128,
+          "sample": {
+            "cpuMilliseconds": 26.364000000000033,
+            "footprintAfter": 50431104,
+            "milliseconds": 38.57437503756955,
+            "residentAfter": 246153216,
+            "residentBefore": 246087680
+          },
+          "work": {}
+        },
+        "scheduler-batch": {
+          "units": 256,
+          "sample": {
+            "cpuMilliseconds": 378.293,
+            "footprintAfter": 25953264,
+            "milliseconds": 373.511083307676,
+            "residentAfter": 81723392,
+            "residentBefore": 81674240
+          },
+          "work": {
+            "accepted": 512,
+            "completed": 512,
+            "profiled": 0,
+            "timed": 10
+          }
+        }
+      },
+      "profile": {
+        "large-history": {
+          "units": 512000,
+          "sample": {
+            "cpuMilliseconds": 6744.046,
+            "footprintAfter": 428230168,
+            "milliseconds": 7313.5147916618735,
+            "residentAfter": 754876416,
+            "residentBefore": 755236864
+          },
+          "work": {}
+        },
+        "terrain-flight-r512": {
+          "units": 512,
+          "sample": {
+            "cpuMilliseconds": 28.159000000000106,
+            "footprintAfter": 222921880,
+            "milliseconds": 35.11829167837277,
+            "residentAfter": 282951680,
+            "residentBefore": 282951680
+          },
+          "work": {}
+        },
+        "entity-move": {
+          "units": 128,
+          "sample": {
+            "cpuMilliseconds": 25.88299999999981,
+            "footprintAfter": 49955968,
+            "milliseconds": 36.52374999364838,
+            "residentAfter": 245121024,
+            "residentBefore": 245055488
+          },
+          "work": {}
+        },
+        "scheduler-batch": {
+          "units": 256,
+          "sample": {
+            "cpuMilliseconds": 380.57500000000005,
+            "footprintAfter": 25740224,
+            "milliseconds": 375.99141662940383,
+            "residentAfter": 81608704,
+            "residentBefore": 81575936
+          },
+          "work": {
+            "accepted": 512,
+            "completed": 512,
+            "profiled": 512,
+            "timed": 512
+          }
+        }
+      }
+    }
+  },
+  "verification": {
+    "debug": {
+      "result": "Passed",
+      "passedTests": 696,
+      "failedTests": 0,
+      "skippedTests": 15,
+      "totalTestCount": 711,
+      "startTime": 1791356209.512,
+      "finishTime": 1791356552.924,
+      "warnings": [
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+      ]
+    },
+    "release": {
+      "result": "Passed",
+      "passedTests": 696,
+      "failedTests": 0,
+      "skippedTests": 15,
+      "totalTestCount": 711,
+      "startTime": 1791356098.488,
+      "finishTime": 1791356194.785,
+      "warnings": [
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+      ]
+    },
+    "asan": {
+      "result": "Passed",
+      "passedTests": 693,
+      "failedTests": 0,
+      "skippedTests": 15,
+      "totalTestCount": 708,
+      "startTime": 1791354828.341,
+      "finishTime": 1791356075.543,
+      "warnings": [
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+      ]
+    },
+    "debug-asan-target": {
+      "result": "Passed",
+      "passedTests": 17,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "totalTestCount": 17,
+      "startTime": 1791357353.07,
+      "finishTime": 1791357354.286,
+      "warnings": []
+    },
+    "tsan": {
+      "result": "Passed",
+      "passedTests": 21,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "totalTestCount": 21,
+      "startTime": 1791356988.379,
+      "finishTime": 1791356996.457,
+      "warnings": [
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+      ]
+    },
+    "release-asan": {
+      "result": "Failed",
+      "passedTests": 676,
+      "failedTests": 20,
+      "skippedTests": 15,
+      "totalTestCount": 711,
+      "startTime": 1791356676.44,
+      "finishTime": 1791356869.065,
+      "warnings": [
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+        "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+      ],
+      "failures": [
+        {
+          "test": "InteractionRegressionTests/testContinuousEntityAndItemTransformPreservesTypesAndUndoAcrossColumns()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EntitySelectionTests/testCursorPreviewTracksCowItemAndBlockWithoutChangingTheSelection()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "InspectionWorkflowTests/testDisplayedPlayerParticipatesInPickingAndIsOccludedBySolidBlocks()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "InteractionRegressionTests/testDroppedStackDragCommitsFractionalPositionAndPreservesContents()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EntitySelectionTests/testEntityExtendingAcrossAChunkEdgeIsPickedBeforeUnknownTerrain()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "StampPlacementTests/testFreezeDropsPendingStampAndKeepsAcceptedCopyForUndo()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EntitySelectionTests/testHoverClickAndBothPreviewsUseOneCowAmongNearbyEntities()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EditorFeedbackTests/testMapClickChoosesTheExactEntitySharingABlockAndSwitchesToSelect()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "MapLatencyTests/testMiniAndMovingSliceReuseAlreadyDecodedTerrain()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "StampPlacementTests/testPendingClicksArePreservedWhileDragSamplesAreCoalesced()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "WorkbenchParityTests/testPointerChoosesACreatureInFrontOfTheBlockBehindIt()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "MapFlightMeasurementsTests/testProjectionBlockStepsKeepKnownSurfaceAndReuseReadTerrain()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "StampPlacementTests/testRayStampUsesTheHitFaceAndDragSpacingWithoutApply()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EntitySelectionTests/testRemovingSelectedEntityFromTheInspectorKeepsTheNeighbor()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "EntitySelectionTests/testRepeatedSuspendingCowHoverClickAndCancellationKeepTheSameTarget()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "StreamingTests/testReportedNineteenByFourByThirteenMoveRefreshesAllWorldMeshesThroughUndoRedo()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "StampPlacementTests/testStampQueueAcceptsSixteenPendingClicksAndReportsOverflow()",
+          "text": "Crash: Structura"
+        },
+        {
+          "test": "InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply()",
+          "text": "Crash: Structura"
+        }
+      ]
+    },
+    "before-asan": {
+      "result": "Failed",
+      "passedTests": 0,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "totalTestCount": 1,
+      "startTime": 1791358057.463,
+      "finishTime": 1791358195.538,
+      "warnings": [],
+      "failures": [
+        {
+          "test": "ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory()",
+          "text": "Crash: Structura. libsystem_c.dylib: abort() called"
+        }
+      ]
+    }
+  },
+  "architecture": {
+    "swift_files": 383,
+    "dependency_exceptions": 0,
+    "dependency_cycles": 0,
+    "rule_tests": 23,
+    "independent_typecheck": {
+      "Model": 24,
+      "Formats_with_support": 55,
+      "Document_with_support": 189
+    }
+  },
+  "comparison_tool": {
+    "tests_passed": 8
+  },
+  "release_asan_control": {
+    "test": "ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory()",
+    "current_trace": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d00107dcb0 at pc 0x00010eefec28 bp 0x00016f427430 sp 0x00016f427428\nWRITE of size 8 at 0x61d00107dcb0 thread T0\n    #0 0x00010eefec24 in (11) suspend resume partial function for StructuraTests.ClipboardVersionTests.testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws -> ()+0x1f0 (/private/tmp/structura-observability-entity-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x72c24)\n    #1 0x0002cbb6fc4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61d00107dcb0 is located 0 bytes after 2096-byte region [0x61d00107d480,0x61d00107dcb0)\nallocated by thread T0 here:\n    #0 0x00010392d274 in malloc+0x78 (/private/tmp/structura-observability-entity-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x00019f083db0 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1edb0)\n    #2 0x0002cbb7bda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00010ef00814 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.ClipboardVersionTests.testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws -> ()+0x68 (/private/tmp/structura-observability-entity-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x74814)\n    #4 0x0002cbb6fc4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (/private/tmp/structura-observability-entity-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x72c24) in (11) suspend resume partial function for StructuraTests.ClipboardVersionTests.testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws -> ()+0x1f0",
+    "before_trace": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d0001d2cb0 at pc 0x00010ef56bcc bp 0x00016f0a3ba0 sp 0x00016f0a3b98\nWRITE of size 8 at 0x61d0001d2cb0 thread T0\n    #0 0x00010ef56bc8 in (11) suspend resume partial function for StructuraTests.ClipboardVersionTests.testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws -> ()+0x1f0 (/private/tmp/structura-observability-before-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x72bc8)\n    #1 0x0002cbb6fc4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\n0x61d0001d2cb0 is located 0 bytes after 2096-byte region [0x61d0001d2480,0x61d0001d2cb0)\nallocated by thread T0 here:\n    #0 0x000103d75274 in malloc+0x78 (/private/tmp/structura-observability-before-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/Frameworks/libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41274)\n    #1 0x00019f083db0 in _malloc_type_malloc_outlined+0x40 (/usr/lib/system/libsystem_malloc.dylib:arm64e+0x1edb0)\n    #2 0x0002cbb7bda8 in swift::StackAllocator<984ul, &swift::TaskAllocatorSlabMetadata, swift::TaskAllocatorConfiguration>::alloc(unsigned long)+0xf8 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0xeda8)\n    #3 0x00010ef587b8 in (1) suspend resume partial function for @objc closure #1 () async -> () in StructuraTests.ClipboardVersionTests.testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws -> ()+0x68 (/private/tmp/structura-observability-before-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x747b8)\n    #4 0x0002cbb6fc4c in swift::runJobInEstablishedExecutorContext(swift::Job*, swift::SerialExecutorRef, swift::TaskExecutorRef)+0x144 (/usr/lib/swift/libswift_Concurrency.dylib:arm64e+0x2c4c)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow (/private/tmp/structura-observability-before-asan/Build/Products/Release/Structura.app/Contents/PlugIns/StructuraTests.xctest/Contents/MacOS/StructuraTests:arm64+0x72bc8) in (11) suspend resume partial function for StructuraTests.ClipboardVersionTests.testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws -> ()+0x1f0",
+    "method": "Temporary copy of Sources/Tests/project; saved pre-change files restored, new observability and performance files removed. EditorSession constructor and journal rotation test restored to the former APIs. The selected legacy test and numerical owners were unchanged.",
+    "observation": "Both configurations report WRITE 8 bytes immediately after a 2096-byte generated async context at the same suspend resume partial function. Exact compiler/runtime cause is not established.",
+    "gate": "Open; optimized AddressSanitizer is not claimed to pass"
+  },
+  "package": {
+    "app": "build/package/Structura.app",
+    "symbols": "build/package/Structura-symbols.zip",
+    "binary_and_dsym_uuid": "local-id-ff05123fbaf8",
+    "signing": "ad-hoc verification passed",
+    "zip_integrity": "app and symbols passed"
+  },
+  "raw_archive": "observability-2026-10-07-raw.zip",
+  "limitations": [
+    "No pre-implementation latency baseline was supplied; the comparison proves only Off/Normal behavior on this build.",
+    "Normal CPU bound is confirmed for 13 scenarios; 19 remain inconclusive. No confirmed CPU regression was observed.",
+    "Open measurement has an in-memory IssueLog. Periodic snapshot, journal rotation and live-flight CPU overhead are not covered by this A/B route; functionality of bounded/failing writes is tested separately.",
+    "No real present/input-to-present or macOS15/Minecraft compatibility run was made. Offscreen completion is not presentation.",
+    "R512 fixture contains one known terrain column; it is not evidence of full real-world R512 flight speed.",
+    "Process RSS/footprint are raw observations, not proof that additional retained diagnostics memory is within 2 MiB.",
+    "Full Debug+ASan ran before the final three regression additions; the latest diagnostic changes passed 17 targeted Debug+ASan tests.",
+    "The two QoS warnings in full functional/TSan runs come from semaphore-based scheduler tests; no data race was reported."
+  ],
+  "raw_archive_sha256": "82acef799ce349a2818ae09907bae532c54b7cb6705eff5ffde796b14abed96e",
+  "map_player_disk_full_followup": {
+    "date": "2026-10-07",
+    "scope": "Headless map preparation and gestures, player save/conflict/recovery, and real ENOSPC on a disposable HFS+ 32 MiB volume; no GUI was opened",
+    "source_files_sha256": {
+      "swiftmetal/Sources/WorldIO/PlayerStorage.swift": "da3e79404d37752566b1807d953fee446ad5b8da7d070f15613e7579a48ef6c3",
+      "swiftmetal/Tests/DiskFullTests.swift": "1153f98edec69ce7f49af0ce9c43e5ab4339af22b4b03c7cf8c6c6daf04a7980",
+      "swiftmetal/Tests/PlayerSaveScenario.swift": "c226653f5494e5af5228f895708e39e503877f775ca755e9f32af0910ab66e31",
+      "swiftmetal/Tests/PlayerStorageTests.swift": "b4217531079fa18ba1cc1f95f5dd1f41221c5d5827030d553be48ef51bc8dab5",
+      "swiftmetal/Tests/MapWorkflowScenario.swift": "e968bfc56320187a1630f9a38300534cb598f4713b9a69a2a6f0b947988520f4",
+      "swiftmetal/Tests/MapWorkflowTests.swift": "b84ae2e88f47d5179e020de54317276d6185b042d5452458ac5f04e83ce756e8",
+      "swiftmetal/Tests/WorkflowPerformanceTests.swift": "5f74f8d71c8805f6b529aa4153b2d46fb68f6baa78913a8ff24ea1e2d6a051a5",
+      "swiftmetal/Tests/ScenePerformanceTests.swift": "65e39eeabf0e697a9efd2a71db049b25c565ffaff642f33973f951ddc2a0306e",
+      "swiftmetal/Tools/performance.py": "e99076f5adab56431545869e16b705969dc13d366a90e13bfb0025c938c3e5e2",
+      "swiftmetal/Tools/disk-full.py": "4a7ba48c033194df701a3e5baab760ba95bbb13f082e25ef44bd89c8914a40f9"
+    },
+    "verification": {
+      "debug": {
+        "result": "Passed",
+        "passedTests": 712,
+        "failedTests": 0,
+        "skippedTests": 19,
+        "totalTestCount": 731,
+        "startTime": 1791386749.513,
+        "finishTime": 1791387086.142,
+        "warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ]
+      },
+      "release": {
+        "result": "Passed",
+        "passedTests": 713,
+        "failedTests": 0,
+        "skippedTests": 19,
+        "totalTestCount": 732,
+        "startTime": 1791387208.401,
+        "finishTime": 1791387420.645,
+        "warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ]
+      },
+      "disk_full_driver_debug": {
+        "result": "Passed",
+        "passedTests": 3,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 3,
+        "startTime": 1791387150.299,
+        "finishTime": 1791387154.187,
+        "warnings": []
+      },
+      "functional_target_debug": {
+        "result": "Passed",
+        "passedTests": 9,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 9,
+        "startTime": 1791386685.433,
+        "finishTime": 1791386689.376,
+        "warnings": []
+      },
+      "debug_asan_target": {
+        "result": "Passed",
+        "passedTests": 42,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 42,
+        "startTime": 1791387687.687,
+        "finishTime": 1791387774.599,
+        "warnings": []
+      }
+    },
+    "measurements": {
+      "independent_pairs": 20,
+      "processes": 40,
+      "samples_per_scenario_per_process": 3,
+      "scenarios_per_process": 7,
+      "raw_reports": 280,
+      "measured_samples": 840,
+      "normal_latency": {
+        "map-cold-column": {
+          "median_ms": 227.99670830136165,
+          "max_ms": 232.69220831571147,
+          "samples": 60,
+          "budget_ms": 1000
+        },
+        "map-filter-edit": {
+          "median_ms": 21.612937503959984,
+          "max_ms": 25.619208347052336,
+          "samples": 60,
+          "budget_ms": 1000
+        },
+        "map-modes": {
+          "median_ms": 2.1195416629780084,
+          "max_ms": 2.587374998256564,
+          "samples": 60,
+          "budget_ms": 1000
+        },
+        "player-conflict-local": {
+          "median_ms": 0.6788749888073653,
+          "max_ms": 0.9116249857470393,
+          "samples": 60,
+          "budget_ms": 1000
+        },
+        "player-conflict-profile": {
+          "median_ms": 0.6619791965931654,
+          "max_ms": 1.2264583492651582,
+          "samples": 60,
+          "budget_ms": 1000
+        },
+        "player-save-local": {
+          "median_ms": 43.004291655961424,
+          "max_ms": 51.1749999714084,
+          "samples": 60,
+          "budget_ms": 1000
+        },
+        "player-save-profile": {
+          "median_ms": 44.64577083126642,
+          "max_ms": 49.6399583062157,
+          "samples": 60,
+          "budget_ms": 1000
+        }
+      },
+      "normal_cpu_overhead": {
+        "format": 1,
+        "status": "inconclusive",
+        "comparison": "diagnostics CPU overhead",
+        "scenarios": {
+          "map-cold-column": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 92.98799999999997,
+            "after_median": 94.44299999999998,
+            "change_interval_95": [
+              -0.004194230013697675,
+              0.02928346195110576
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "map-filter-edit": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 21.056500000000028,
+            "after_median": 20.927999999999997,
+            "change_interval_95": [
+              -0.053418653165506313,
+              0.059852763210975546
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "map-modes": {
+            "status": "passed",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 3.6884999999999195,
+            "after_median": 3.6070000000000277,
+            "change_interval_95": [
+              -0.04637368562955724,
+              0.006068965517223246
+            ],
+            "allowed_change": 0.01
+          },
+          "player-conflict-local": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.7650000000000432,
+            "after_median": 0.7739999999999441,
+            "change_interval_95": [
+              -0.056710775047207784,
+              0.07061197041015399
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "player-conflict-profile": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.7604999999999791,
+            "after_median": 0.7889999999999873,
+            "change_interval_95": [
+              -0.04171855541732594,
+              0.14678899082580843
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "player-save-local": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 9.906000000000006,
+            "after_median": 9.829999999999984,
+            "change_interval_95": [
+              -0.07218536488762772,
+              0.0839609765960645
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "player-save-profile": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 12.367000000000019,
+            "after_median": 12.386000000000081,
+            "change_interval_95": [
+              -0.0867149948782564,
+              0.06735514910207052
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          }
+        }
+      },
+      "oracle": "All 40 selected XCTest processes exited successfully; result and budget checks passed before report publication",
+      "baseline_latency_comparison": "Not measured; these are new scenario baselines"
+    },
+    "raw_archive": "observability-workflows-2026-10-07-raw.zip",
+    "limitations": [
+      "Cold map input is one synthetic known 16-cubed column; OS page cache is uncontrolled, not full R32 or disk-cold",
+      "Isometric timing covers preparation and gestures; existing offscreen tests cover pixels, not presentation",
+      "Normal CPU overhead remains inconclusive for six of seven variants; periodic live-flight writing is not covered",
+      "Real power loss, broad APFS disk-full, in-game reopen, macOS15 and installed Developer ID/notarized app remain unverified",
+      "Existing Release+ASan failures described by release_asan_control were not retried in this follow-up"
+    ],
+    "raw_archive_sha256": "ce536d7fab9508e1df863130b264882de008817497a96ed02619fe70879b5eee",
+    "package": {
+      "artifacts": {
+        "Structura-macOS-arm64.zip": {
+          "sha256": "42e8ab66bc913d9e19e578b0da7a1f5f07ad66e358b807bc61b666238c27107a",
+          "bytes": 6257605,
+          "zip_integrity": "passed",
+          "xctest_or_asan_runtime": false
+        },
+        "Structura-symbols.zip": {
+          "sha256": "0242bf9e8073220d816b6885377087bfe1d2e33ad4b27c0a35c4c7521c9fa537",
+          "bytes": 9335959,
+          "zip_integrity": "passed",
+          "xctest_or_asan_runtime": false
+        }
+      },
+      "binary_and_dsym_uuid": "local-id-b31a25ce53c1",
+      "signature": "ad-hoc; codesign --verify --deep --strict passed; no application window was opened",
+      "headless_batch": {
+        "operation": "analyze",
+        "fixture_sha256": "d76e28e97a5c328b4456d247be92d813996c3f9bc70f224d4224748170785cce",
+        "expected": {
+          "size": [
+            1,
+            1,
+            1
+          ],
+          "knownCells": 1,
+          "omittedCells": 0,
+          "occupiedCells": 1,
+          "exposedFaces": 6,
+          "connectedComponents": 1,
+          "largestComponent": 1,
+          "entityRoots": 0,
+          "blockEntities": 0,
+          "materials": {
+            "minecraft:stone": 1
+          }
+        },
+        "result": "passed"
+      }
+    },
+    "architecture": {
+      "swift_files": 384,
+      "known_references": 0,
+      "cyclic_groups": 0,
+      "rule_tests": 23,
+      "comparison_tool_tests": 8,
+      "changed_files_diff_check": "passed"
+    }
+  },
+  "interaction_preview_2026_10_07": {
+    "scope": "M3 picking, fractional entity drag and six-side CPU publication; no GUI or present",
+    "command": "python3 swiftmetal/Tools/performance.py run --suite interaction --output /tmp/structura-interaction-performance-accepted --derived /tmp/structura-release --pairs 20 --repetitions 3",
+    "source_sha256": "0db8949fe52141dca546d300e3459d19ee0723101bd9b2d079981b5ea1f9b6be",
+    "source_digest_files": 545,
+    "build": {
+      "xcode": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-b46f48b11b0d (arm64) /private/tmp/structura-release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "symbol_uuid": "UUID: local-id-b46f48b11b0d (arm64) /private/tmp/structura-release/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+      "process_runs_per_mode": 20,
+      "samples_per_run": 3,
+      "extended": false,
+      "suite": "interaction",
+      "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+    },
+    "environment": {
+      "configuration": "Release",
+      "cpu": "Apple M4 Pro",
+      "gpu": "Apple M4 Pro",
+      "machine": "<DEVICE>",
+      "os": "Version 27.0.1 (Build 26A434)",
+      "page_cache": "uncontrolled",
+      "processors": "12",
+      "thermal_state": "0",
+      "viewport": "none-cpu-publication"
+    },
+    "validation": {
+      "full_debug": {
+        "result": "Passed",
+        "passedTests": 714,
+        "failedTests": 0,
+        "skippedTests": 26,
+        "totalTestCount": 740,
+        "startTime": 1791391226.619,
+        "finishTime": 1791391586.999,
+        "runtimeWarnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ]
+      },
+      "full_release": {
+        "result": "Passed",
+        "passedTests": 714,
+        "failedTests": 0,
+        "skippedTests": 26,
+        "totalTestCount": 740,
+        "startTime": 1791391605.89,
+        "finishTime": 1791391705.834,
+        "runtimeWarnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ]
+      },
+      "debug_asan_related": {
+        "result": "Passed",
+        "passedTests": 21,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 21,
+        "startTime": 1791391743.575,
+        "finishTime": 1791391971.732,
+        "runtimeWarnings": []
+      },
+      "final_fixture_debug": {
+        "result": "Passed",
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 4,
+        "startTime": 1791392064.408,
+        "finishTime": 1791392081.596,
+        "runtimeWarnings": []
+      },
+      "final_fixture_asan": {
+        "result": "Passed",
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "totalTestCount": 1,
+        "startTime": 1791392113.661,
+        "finishTime": 1791392116.305,
+        "runtimeWarnings": []
+      },
+      "fixture_refinement": "The two opposite corner markers were added after the full Debug/Release and related ASan suites. All four final workflows, the final projection under ASan and all 40 Release measurement processes were rerun.",
+      "architecture": {
+        "swift_files": 384,
+        "references": 0,
+        "cyclic_groups": 0,
+        "compiler_boundaries": {
+          "Model": 24,
+          "Formats": 55,
+          "Document": 190
+        },
+        "rule_tests": 23,
+        "comparison_tests": 10
+      }
+    },
+    "measurements": {
+      "independent_pairs": 20,
+      "processes": 40,
+      "scenarios_per_process": 13,
+      "raw_reports": 520,
+      "measured_samples": 1560,
+      "oracle": "All processes completed successfully; exact selection, complete NBT, preserved blocks/neighbor, one Undo, all six projection orientations/pixels/depths/rotation verified before saving each report",
+      "runner_exit_code": 2,
+      "normal_latency": {
+        "entity-drag-apply": {
+          "median_process_ms": 3.9575833070557564,
+          "max_ms": 4.17895830469206,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm-session-through-action-completion",
+          "fixture_sha256": "965eb4d6ac986f442bd06fbfddc0784d6b09061cde5f50df5f26112ca772aa13",
+          "units": 65
+        },
+        "entity-drag-cancel": {
+          "median_process_ms": 0.4136458446737379,
+          "max_ms": 0.738375005312264,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm-session-through-action-completion",
+          "fixture_sha256": "e7ee82d6af907b98b8040d8de15b4575b4b8fefb6cc4c54657a6cf4841a89b11",
+          "units": 65
+        },
+        "entity-drag-immediate": {
+          "median_process_ms": 3.9611250103916973,
+          "max_ms": 4.247958306223154,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm-session-through-action-completion",
+          "fixture_sha256": "c8038229ad3c2876bab4b2ce319b7fe1e400f6b3941477d8faf7d1a802f520dc",
+          "units": 65
+        },
+        "picking-128": {
+          "median_process_ms": 25.545604177750647,
+          "max_ms": 27.553333318792284,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm",
+          "fixture_sha256": "07c25c9c90c477837ff1fa73452cf803eedce5bd5eb0a7f67030fb509debe05e",
+          "units": 128
+        },
+        "picking-32": {
+          "median_process_ms": 6.1261458322405815,
+          "max_ms": 9.566416672896594,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm",
+          "fixture_sha256": "07c25c9c90c477837ff1fa73452cf803eedce5bd5eb0a7f67030fb509debe05e",
+          "units": 32
+        },
+        "picking-64": {
+          "median_process_ms": 11.363145837094635,
+          "max_ms": 14.675958314910531,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm",
+          "fixture_sha256": "07c25c9c90c477837ff1fa73452cf803eedce5bd5eb0a7f67030fb509debe05e",
+          "units": 64
+        },
+        "preview-entity-sides": {
+          "median_process_ms": 1.9323749875184149,
+          "max_ms": 2.608124981634319,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "fresh-preview-ready-input",
+          "fixture_sha256": "0869db4410ee57ed041b6e1de99ced56a13b692b693babf70a829989c87379ad",
+          "units": 2
+        },
+        "preview-sides-16384": {
+          "median_process_ms": 0.2297708415426314,
+          "max_ms": 0.27712504379451275,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "fresh-preview-ready-input",
+          "fixture_sha256": "544799b0174a73d0ee2214650991767feef43895bbf06236d610477fe6d61639",
+          "units": 16384
+        },
+        "preview-sides-4096": {
+          "median_process_ms": 0.12993751442991197,
+          "max_ms": 0.1808333327062428,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "fresh-preview-ready-input",
+          "fixture_sha256": "e511297963a126d4ff72bf7828588d270ed4f789fd0ae773bbcbf715f45d67e0",
+          "units": 4096
+        },
+        "preview-sides-8192": {
+          "median_process_ms": 0.1653333310969174,
+          "max_ms": 0.21404167637228966,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "fresh-preview-ready-input",
+          "fixture_sha256": "1a5a479de65965e2b4a64f78080efe4f09b924a0df864dfc7c2e1a00d957c4de",
+          "units": 8192
+        },
+        "preview-switch-16384": {
+          "median_process_ms": 0.1207708555739373,
+          "max_ms": 0.13712502550333738,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm",
+          "fixture_sha256": "544799b0174a73d0ee2214650991767feef43895bbf06236d610477fe6d61639",
+          "units": 16
+        },
+        "preview-switch-4096": {
+          "median_process_ms": 0.12777082156389952,
+          "max_ms": 0.18408329924568534,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm",
+          "fixture_sha256": "e511297963a126d4ff72bf7828588d270ed4f789fd0ae773bbcbf715f45d67e0",
+          "units": 16
+        },
+        "preview-switch-8192": {
+          "median_process_ms": 0.12350000906735659,
+          "max_ms": 0.14641665620729327,
+          "samples": 60,
+          "budget_ms": 1000,
+          "cache": "warm",
+          "fixture_sha256": "1a5a479de65965e2b4a64f78080efe4f09b924a0df864dfc7c2e1a00d957c4de",
+          "units": 16
+        }
+      },
+      "normal_cpu_overhead": {
+        "format": 1,
+        "status": "inconclusive",
+        "comparison": "diagnostics CPU overhead",
+        "scenarios": {
+          "entity-drag-apply": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 9.394499999999994,
+            "after_median": 9.338500000000067,
+            "change_interval_95": [
+              -0.028764981761329134,
+              0.01571815718156988
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "entity-drag-cancel": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 1.4569999999999368,
+            "after_median": 1.4289999999999736,
+            "change_interval_95": [
+              -0.09600000000000364,
+              0.039051603905189136
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "entity-drag-immediate": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 8.95650000000012,
+            "after_median": 9.00649999999996,
+            "change_interval_95": [
+              -0.016376033981686966,
+              0.042550757792382043
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "picking-128": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 76.44400000000019,
+            "after_median": 77.44499999999994,
+            "change_interval_95": [
+              -0.08599216391037956,
+              0.11759363376870735
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "picking-32": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 20.71699999999987,
+            "after_median": 20.950000000000045,
+            "change_interval_95": [
+              -0.08246922296256265,
+              0.14733910732989353
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "picking-64": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 38.03049999999985,
+            "after_median": 36.11600000000021,
+            "change_interval_95": [
+              -0.1579082600237307,
+              0.043407384941996474
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-entity-sides": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 6.5014999999999645,
+            "after_median": 6.577499999999873,
+            "change_interval_95": [
+              -0.01668806161747549,
+              0.07846153846154325
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-sides-16384": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.24899999999979627,
+            "after_median": 0.25600000000031287,
+            "change_interval_95": [
+              -0.019157088121283583,
+              0.06490872210886933
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-sides-4096": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.15950000000020736,
+            "after_median": 0.15850000000000364,
+            "change_interval_95": [
+              -0.1381215469628806,
+              0.31847133757757007
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-sides-8192": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.1939999999997326,
+            "after_median": 0.19249999999988177,
+            "change_interval_95": [
+              -0.025510204079880694,
+              0.03645833333246973
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-switch-16384": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.12299999999981992,
+            "after_median": 0.12099999999986721,
+            "change_interval_95": [
+              -0.03225806451896829,
+              0.01659751037305246
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-switch-4096": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.12450000000012551,
+            "after_median": 0.12800000000015643,
+            "change_interval_95": [
+              -0.17218543046519164,
+              0.4412955465560211
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          },
+          "preview-switch-8192": {
+            "status": "inconclusive",
+            "metric": "cpuMilliseconds",
+            "runs": 20,
+            "before_median": 0.1230000000000473,
+            "after_median": 0.12400000000025102,
+            "change_interval_95": [
+              -0.01599999999962165,
+              0.032786885247032105
+            ],
+            "allowed_change": 0.01,
+            "reason": "Noise overlaps the allowed slowdown"
+          }
+        }
+      },
+      "normal_cpu_overhead_counts": {
+        "inconclusive": 13
+      }
+    },
+    "raw_archive": "observability-interaction-2026-10-07-raw.zip",
+    "raw_archive_sha256": "033a2fb3ea0c74782ac3901e2d3030c0199cdaefe09c22d6782389dc253739f6",
+    "limitations": [
+      "This establishes a reproducible baseline, not an algorithm speedup; no previous baseline was supplied.",
+      "CPU publication and durable action completion only; no live input-to-present, mouse/trackpad acceptance or installed app.",
+      "CPU <=1% inconclusive in all 13 final scenarios. No confirmed overhead regression.",
+      "RSS/footprint after the operation are observations, not operation peak memory.",
+      "Two existing QoS warnings in each full suite remain visible; no Release+ASan or external platform gate is closed."
+    ]
+  }
+}

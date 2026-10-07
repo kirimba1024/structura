@@ -2,6 +2,40 @@ import XCTest
 @testable import Structura
 
 final class MapSliceRasterTests: XCTestCase {
+    func testSideProjectionsMatchVoxelRaysIncludingUnknownEmptyAndReversedSections() throws {
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let materials = MaterialLibrary(textures: [],layers: [:])
+        let bounds = BlockSelection(BlockPosition(x: -19,y: -17,z: -19),BlockPosition(x: 18,y: 18,z: 18))
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for address in bounds.columns where address != ColumnAddress(x: 0,z: 0) {
+            var sections: [Int: SectionPage] = [:]
+            for sy in -2...1 where sy != 1 {
+                sections[sy] = SectionPage(y: sy,palette: [BlockState.air,stone,.omitted],indices: (0..<4096).map {
+                    UInt16(($0*7+sy+2)%11 == 0 ? 2 : $0%3 == 0 ? 1 : 0)
+                })
+            }
+            columns[address] = ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0)
+        }
+        for direction in [MapProjection.north,.south,.east,.west] { for step in [1,2,3] {
+            let geometry = MapGeometry(bounds: bounds,projection: direction,mode: .projection,plane: 0,step: step)
+            let actual = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
+            for y in 0..<geometry.height { for x in 0..<geometry.width {
+                let pixel = x+y*geometry.width
+                var expectedDepth: Int32 = -1,known: UInt8 = 255
+                for depth in 0..<geometry.depth {
+                    let point = geometry.position(x: x,y: y,depth: depth)
+                    guard let column = columns[point.column] else { known = 0; continue }
+                    let state = column.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockState.air
+                    if state.isOmitted { known = 0 }
+                    else if !state.isAir { expectedDepth = Int32(depth); break }
+                }
+                XCTAssertEqual(actual.depths[pixel],expectedDepth)
+                XCTAssertEqual(actual.known?[pixel],known)
+                XCTAssertEqual(actual.pixels[pixel*4+3],expectedDepth < 0 ? 0 : 255)
+            } }
+        } }
+    }
+
     func testSideSlicesMatchIndividualVoxelsAcrossDirectionsAndChunkBoundaries() throws {
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let materials = MaterialLibrary(textures: [],layers: [:])
@@ -11,7 +45,7 @@ final class MapSliceRasterTests: XCTestCase {
             var sections: [Int: SectionPage] = [:]
             for sy in -2...1 {
                 let indices = (0..<4096).map { UInt16(($0*7+sy+2)%11 == 0 ? 2 : $0%3 == 0 ? 1 : 0) }
-                sections[sy] = SectionPage(y: sy,palette: [BlockFill.air,stone,.omitted],indices: indices)
+                sections[sy] = SectionPage(y: sy,palette: [BlockState.air,stone,.omitted],indices: indices)
             }
             columns[address] = ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0)
         }

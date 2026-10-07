@@ -2,10 +2,10 @@ import Foundation
 
 extension EditingSession {
     func updatePreviewGeometry() {
-        previewTask?.cancel(); previewTicket += 1
-        let ticket = previewTicket,proposal = preview,document = document,materials = exportMaterials,show = showPreview
+        let proposal = preview,document = document,materials = exportMaterials,show = showPreview
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
-        previewTask = Task {
+        previewWork.start { [self] request in
+            let ticket = request.generation
             guard let proposal,let materials else { await show(nil,ticket); return }
             do {
                 try Task.checkCancellation()
@@ -14,7 +14,7 @@ extension EditingSession {
                     previewDetail = "\(growth.created.count) new chunks\(growth.extent == nil ? "" : " · expanded structure bounds") · bounds preview"
                     return
                 }
-                let groups = try PreviewGeometry.groups(edits)
+                let groups = try await previewPool.runCancellable { check in try EditPreview.groups(edits,check: check) }
                 let revision = await document.status().revision
                 var columns: [ColumnAddress: ChunkColumn] = [:]
                 for address in Set(groups.flatMap { $0.bounds.columns }) {
@@ -25,14 +25,14 @@ extension EditingSession {
                     columns[address] = column
                 }
                 let captured = columns
-                let geometry = try await previewPool.run { try PreviewGeometry.combined(groups,columns: captured,materials: materials) }
+                let geometry = try await previewPool.runCancellable { check in try EditPreview.combined(groups,columns: captured,materials: materials,check: check) }
                 let currentRevision = await document.status().revision
-                guard ticket == previewTicket,!Task.isCancelled,currentRevision == revision else { return }
+                guard previewWork.accepts(request),currentRevision == revision else { return }
                 await show(geometry,ticket)
-                guard ticket == previewTicket,!Task.isCancelled else { return }
+                guard previewWork.accepts(request) else { return }
                 previewDetail = "\(geometry.changedCells.formatted()) changed cells · red marks removal"
             } catch is CancellationError {
-            } catch { if ticket == previewTicket { await show(nil,ticket); previewDetail = error.localizedDescription } }
+            } catch { if previewWork.accepts(request) { await show(nil,ticket); previewDetail = error.localizedDescription } }
         }
     }
 }

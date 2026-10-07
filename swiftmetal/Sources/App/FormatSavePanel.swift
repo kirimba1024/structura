@@ -29,8 +29,13 @@ struct SaveFormat: Sendable {
     private let memory: WorkspacePreferences.ExportKind
     private let preferences: WorkspacePreferences
 
-    static func begin(name: String,formats: [SaveFormat],memory: WorkspacePreferences.ExportKind,preferences: WorkspacePreferences,preferred: String? = nil,message: String,completion: @escaping @MainActor (URL) -> Void) {
-        FormatSavePanel(name: name,formats: formats,memory: memory,preferences: preferences,preferred: preferred,message: message).run(completion)
+    static func begin(dialogs: WindowDialogs,name: String,formats: [SaveFormat],memory: WorkspacePreferences.ExportKind,preferences: WorkspacePreferences,preferred: String? = nil,message: String,completion: @escaping @MainActor (URL) -> Void) {
+        let chooser = FormatSavePanel(name: name,formats: formats,memory: memory,preferences: preferences,preferred: preferred,message: message)
+        let ticket = dialogs.generation
+        Task {
+            guard dialogs.generation == ticket else { return }
+            await chooser.run(dialogs: dialogs,completion: completion)
+        }
     }
 
     private init(name: String,formats: [SaveFormat],memory: WorkspacePreferences.ExportKind,preferences: WorkspacePreferences,preferred: String?,message: String) {
@@ -60,11 +65,10 @@ struct SaveFormat: Sendable {
         panel.nameFieldStringValue = stem+"."+format.fileExtension
     }
 
-    private func run(_ completion: @escaping @MainActor (URL) -> Void) {
-        panel.begin { response in
-            guard response == .OK,let file = self.panel.url else { return }
-            self.preferences.rememberExport(self.formats[self.popup.indexOfSelectedItem].fileExtension,kind: self.memory)
-            completion(file)
-        }
+    private func run(dialogs: WindowDialogs,completion: @escaping @MainActor (URL) -> Void) async {
+        let ticket = dialogs.generation
+        guard await dialogs.response(to: panel) == .OK,let file = panel.url,!Task.isCancelled,dialogs.generation == ticket else { return }
+        preferences.rememberExport(formats[popup.indexOfSelectedItem].fileExtension,kind: memory)
+        completion(file)
     }
 }

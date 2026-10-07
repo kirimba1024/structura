@@ -12,7 +12,7 @@ struct WorldBackup: Identifiable, Sendable {
     let legacy: Bool
     let document: URL
     let isWorld: Bool
-    let draft: DocumentDraft
+    let draft: any HistoryStore
     let files: [File]
     let copies: URL
     var pages: [String: BackupPages] = [:]
@@ -33,17 +33,17 @@ enum WorldBackups {
     static let maintenance = DeferredWork<URL>(name: "Backup cleanup",countLimit: 64,byteLimit: 64)
     private static let access = Mutex(())
 
-    static func schedulePrune(document: URL,isWorld: Bool,draft: DocumentDraft) {
+    static func schedulePrune(document: URL,isWorld: Bool,draft: any HistoryStore) {
         maintenance.enqueue(draft.file) {
             _ = prune(document: document,isWorld: isWorld,draft: draft)
         }
     }
 
-    static func prune(document: URL,isWorld: Bool,draft: DocumentDraft) -> Int {
+    static func prune(document: URL,isWorld: Bool,draft: any HistoryStore) -> Int {
         access.withLock { _ in pruneLocked(document: document,isWorld: isWorld,draft: draft) }
     }
 
-    private static func pruneLocked(document: URL,isWorld: Bool,draft: DocumentDraft) -> Int {
+    private static func pruneLocked(document: URL,isWorld: Bool,draft: any HistoryStore) -> Int {
         let backups = list(document: document,isWorld: isWorld,draft: draft).filter { !$0.legacy }
         var kept = Set(backups.prefix(recentKept).map(\.id)),earliest: [String: String] = [:]
         for backup in backups.reversed() { for file in backup.files where earliest[file.path] == nil { earliest[file.path] = backup.id } }
@@ -57,7 +57,7 @@ enum WorldBackups {
         return removed
     }
 
-    static func list(document: URL,isWorld: Bool,draft: DocumentDraft) -> [WorldBackup] {
+    static func list(document: URL,isWorld: Bool,draft: any HistoryStore) -> [WorldBackup] {
         let drafts = draft.file.deletingLastPathComponent()
         let native = drafts.appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent)
         var result = directories(native).compactMap { nativeBackup($0,drafts: drafts) }
@@ -124,7 +124,11 @@ enum WorldBackups {
         let manifest = directory.appendingPathComponent("manifest.json")
         guard let data = try? Data(contentsOf: manifest),data.count <= 4 << 20,let journal = try? JSONDecoder().decode(SaveJournal.self,from: data),journal.finished,
               let date = try? manifest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return nil }
-        let draft = DocumentDraft(file: drafts.appendingPathComponent(directory.deletingLastPathComponent().lastPathComponent+".json"))
+        let key = directory.deletingLastPathComponent().lastPathComponent
+        let name = journal.draftFile ?? key+".json"
+        guard [key+".json",key+".sqlite"].contains(name) else { return nil }
+        let file = drafts.appendingPathComponent(name)
+        let draft: any HistoryStore = name.hasSuffix(".sqlite") ? JournalHistory(file: file) : DocumentDraft(file: file)
         return WorldBackup(id: directory.path,date: date,legacy: false,document: URL(fileURLWithPath: journal.document),isWorld: journal.isWorld,draft: draft,
                            files: journal.entries.map { WorldBackup.File(path: $0.path,before: $0.before,after: $0.after) },copies: directory.appendingPathComponent("old"))
     }

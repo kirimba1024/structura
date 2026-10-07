@@ -10,7 +10,7 @@ final class MapCoverageTests: XCTestCase {
         let occupied = MapOverviewColumn(address: a,sections: [:],surface: Array(repeating: 0xff55aa55,count: 256),heights: Array(repeating: 15,count: 256))
         let neighbor = MapOverviewColumn(address: b,sections: [:],surface: Array(repeating: 0xffaa5555,count: 256),heights: Array(repeating: 7,count: 256))
         await map.record(occupied); await map.record(neighbor)
-        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 47,y: 15,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition.zero,BlockPosition(x: 47,y: 15,z: 15)),projection: .top,mode: .surface,plane: 0)
         let initialValue = await map.project(geometry,view: DocumentView(),revision: 1)
         let initial = try XCTUnwrap(initialValue)
         await map.record(MapOverviewColumn(address: a,sections: [:]))
@@ -39,7 +39,7 @@ final class MapCoverageTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),map = MapOverview(store: store,materials: MaterialLibrary(textures: [],layers: [:]))
-        let address = ColumnAddress(x: TerrainRange.chunks+1,z: 0)
+        let address = ColumnAddress(x: TerrainRange.chunks+3,z: 0)
         let tile = MapOverviewColumn(address: address,sections: [:],surface: Array(repeating: 0xff55aa55,count: 256),heights: Array(repeating: 15,count: 256))
         let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: address.x*16,y: 0,z: 0),BlockPosition(x: address.x*16+15,y: 15,z: 15)),projection: .top,mode: .surface,plane: 0)
         await map.record(tile)
@@ -66,7 +66,7 @@ final class MapCoverageTests: XCTestCase {
                 let dx = offset & 3,dz = offset>>2 & 3,dy = offset>>4
                 indices[x*4+dx+(z*4+dz)*16+(y*4+dy)*256] = 1
             } } }
-            let page = SectionPage(y: -1,palette: [BlockFill.air,stone],indices: indices)
+            let page = SectionPage(y: -1,palette: [BlockState.air,stone],indices: indices)
             let column = ChunkColumn(address: ColumnAddress(x: -2,z: -3),dataVersion: 3955,sections: [-1:page],sourceBytes: 0,fingerprint: 0)
             var colors: [BlockState: UInt32] = [:]
             let summary = MapOverviewColumn.build(column,materials: materials,colors: &colors)

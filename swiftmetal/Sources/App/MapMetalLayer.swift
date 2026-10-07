@@ -4,19 +4,23 @@ import MetalKit
 struct MapMetalLayer: NSViewRepresentable {
     let frame: MapFrame
     let region: MapViewRegion
+    let publish: @MainActor (MapFrame) -> Void
 
     func makeNSView(context: Context) -> MapMetalView { MapMetalView() }
 
     func updateNSView(_ view: MapMetalView,context: Context) {
-        view.frameData = frame; view.region = region
-        view.setNeedsDisplay(view.bounds)
+        view.update(frame,region: region,publish: publish)
     }
 }
 
 final class MapMetalView: MTKView,MTKViewDelegate {
     private let mapRenderer: MapMetalRenderer?
-    var frameData: MapFrame?
-    var region: MapViewRegion?
+    private let compute = WorkPool(name: "Map texture changes",count: 1,priority: .interactive)
+    private let preparation = LatestTask()
+    private var requestedID: UUID?
+    private var frameData: MapFrame?
+    private var region: MapViewRegion?
+    private var publish: @MainActor (MapFrame) -> Void = { _ in }
 
     init() {
         let device = MTLCreateSystemDefaultDevice()
@@ -30,10 +34,34 @@ final class MapMetalView: MTKView,MTKViewDelegate {
 
     required init(coder: NSCoder) { fatalError("Map views are created programmatically") }
 
+    func update(_ frame: MapFrame,region: MapViewRegion,publish: @escaping @MainActor (MapFrame) -> Void) {
+        self.region = region
+        self.publish = publish
+        setNeedsDisplay(bounds)
+        guard requestedID != frame.renderID,let mapRenderer else { return }
+        requestedID = frame.renderID
+        let previous = mapRenderer.textureState,compute = compute,preparation = preparation
+        preparation.start { [weak self] ticket in
+            guard let result = try? await compute.runCancellable({ check in
+                var state = previous
+                let update = try state.update(frame,check: check)
+                return (state,update)
+            }),preparation.accepts(ticket),let self else { return }
+            do {
+                try mapRenderer.prepare(result.1,state: result.0)
+                self.frameData = frame
+                self.publish(frame)
+                self.setNeedsDisplay(self.bounds)
+            } catch { self.requestedID = nil }
+        }
+    }
+
+    func waitUntilIdle() async { await preparation.wait() }
+
     func mtkView(_ view: MTKView,drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
-        guard let frameData,let region,let mapRenderer,(try? mapRenderer.prepare(frameData)) != nil,
+        guard let frameData,let region,let mapRenderer,
               let drawable = currentDrawable,let descriptor = currentRenderPassDescriptor,
               let command = mapRenderer.queue.makeCommandBuffer() else { return }
         mapRenderer.encode(frame: frameData,region: region,size: drawableSize,descriptor: descriptor,command: command)

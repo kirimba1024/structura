@@ -31,12 +31,12 @@ final class WorldCartographySourcesTests: XCTestCase {
     }
 
     func testByteBudgetIncludesEntitiesAndEvictionRemovesTheirMetadata() throws {
-        let limit = 259+entity.data.byteCount
+        let limit = 259+entity.data.byteCount+RecencyOrder<ColumnAddress>.entryBytes*2
         var cache = WorldCartographySources(byteLimit: limit)
         cache.remember(terrain,entities: external,entitiesLoaded: true,at: address)
         cache.acceptEntities([entity],at: address,terrain: terrain.digest,entities: external.digest)
         let first = try XCTUnwrap(cache[address])
-        XCTAssertEqual(first.bytes,130+entity.data.byteCount)
+        XCTAssertEqual(first.bytes,130+entity.data.byteCount+RecencyOrder<ColumnAddress>.entryBytes)
         XCTAssertEqual(cache.bytes,first.bytes)
         cache.remember(terrain,entities: nil,entitiesLoaded: true,at: address.offset(1,0))
         cache.remember(terrain,entities: nil,entitiesLoaded: true,at: address.offset(2,0))
@@ -52,9 +52,9 @@ final class WorldCartographySourcesTests: XCTestCase {
         cache.remember(terrain,entities: external,entitiesLoaded: true,at: address)
         cache.acceptEntities([entity],at: address,terrain: terrain.digest,entities: external.digest)
         cache.remember(terrain,entities: nil,entitiesLoaded: true,at: edge)
-        cache.remember(terrain,entities: nil,entitiesLoaded: true,at: edge.offset(1,0))
+        cache.remember(terrain,entities: nil,entitiesLoaded: true,at: edge.offset(3,0))
         XCTAssertEqual(cache.count,2)
-        cache.setCenter(edge.offset(1,0))
+        cache.setCenter(edge.offset(3,0))
         XCTAssertNil(cache[address])
         XCTAssertNotNil(cache[edge])
         cache.invalidate([edge])

@@ -171,6 +171,7 @@ final class BlockModelLoader {
         let source = try definition(application.model)
         var contained = true
         var faces: [ModelFace] = [], boundary = Array(repeating: FaceMask(),count: 6), occlusion = boundary
+        var facePoints: [[SIMD3<Float>]] = [],opaqueFaces = Set<[SIMD3<Float>]>()
         for element in source.elements ?? [] {
             guard element.from.count == 3, element.to.count == 3,
                   (element.from+element.to).allSatisfy({ $0.isFinite && (-16...32).contains($0) }) else { throw WorldError.invalid("Invalid block model bounds") }
@@ -223,10 +224,18 @@ final class BlockModelLoader {
                 boundary[direction] = boundary[direction].union(inside)
                 if opaque.contains(layer) { occlusion[direction] = occlusion[direction].union(inside) }
                 let cull = input.cullface.flatMap { ModelGeometry.names.firstIndex(of: $0) }.map { ModelGeometry.direction(ModelGeometry.turn(ModelGeometry.normals[$0],x: x,y: y)) }
+                let ambientCorners = points.map { point in UInt8(canonical.firstIndex { simd_length_squared($0-point) < 0.000001 } ?? 0) }
                 faces.append(ModelFace(shape: shape,texture: layer,direction: direction,cull: cull == direction && !coverage.isEmpty ? cull : nil,
                                        coverage: coverage,tinted: (input.tintindex ?? -1) >= 0,
-                                       doubleSided: !opaque.contains(layer) && (hi-lo).min() > 0.0001))
+                                       doubleSided: !opaque.contains(layer) && (hi-lo).min() > 0.0001,
+                                       ambientCorners: SIMD4(ambientCorners[0],ambientCorners[1],ambientCorners[2],ambientCorners[3])))
+                facePoints.append(points)
+                if opaque.contains(layer) { opaqueFaces.insert(points) }
             }
+        }
+        for index in faces.indices where !opaque.contains(faces[index].texture) && opaqueFaces.contains(facePoints[index]) {
+            faces[index].overlay = true
+            faces[index].doubleSided = false
         }
         let result = BakedModel(faces: faces,boundary: boundary,occlusion: occlusion,missing: faces.isEmpty || faces.contains { $0.texture == 0 },contained: contained)
         baked[key] = result

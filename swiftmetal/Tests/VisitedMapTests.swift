@@ -81,9 +81,9 @@ final class VisitedMapTests: XCTestCase {
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in source }
         try await document.restore()
         let point = BlockPosition(x: 1,y: 15,z: 1)
-        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 15,y: 31,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition.zero,BlockPosition(x: 15,y: 31,z: 15)),projection: .top,mode: .surface,plane: 0)
         let before = await history.project(geometry,view: DocumentView(),revision: 1)
-        let change = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
+        let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         await store.updateCartography(view: change.view,affected: change.affected)
         let changed = await history.project(geometry,view: change.view,revision: 2)
         XCTAssertNotEqual(changed?.depths,before?.depths)
@@ -103,7 +103,7 @@ final class VisitedMapTests: XCTestCase {
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let output = MapFrameRecorder()
         let map = WorldMap(store: store,materials: materials) { output.append($0) }
-        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 15,y: 31,z: 15)),projection: .north,mode: .slice,plane: 4)
+        let geometry = MapGeometry(bounds: BlockSelection(BlockPosition.zero,BlockPosition(x: 15,y: 31,z: 15)),projection: .north,mode: .slice,plane: 4)
         await map.update(geometry: geometry,view: DocumentView(),revision: 1)
         await map.waitUntilIdle()
         let before = await store.statistics()

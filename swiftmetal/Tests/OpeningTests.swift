@@ -17,19 +17,25 @@ final class OpeningTests: XCTestCase {
         XCTContext.runActivity(named: "Opening source: "+world.path) { _ in }
         let assets = try LaunchOptions([]).assetURL()
         let options = try LaunchOptions(["--no-cache","--drafts",folder.path,"--assets",assets.path])
-        let session = EditorSession(options: options)
+        let preferences = WorkspacePreferences()
+        preferences.view.ambientOcclusion = false
+        let session = EditorSession(options: options,preferences: preferences)
         session.resourcePacks = []
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
         XCTAssertNotNil(session.renderer)
         XCTAssertNil(session.openingStage)
-        XCTAssertFalse(session.editing?.isDirty ?? true)
+        XCTAssertFalse(session.viewOptions.ambientOcclusion)
+        XCTAssertEqual(preferences.recentWorlds,[world.path])
+        XCTAssertFalse(session.editing?.statusModel.isDirty ?? true)
         let oldRenderer = session.renderer
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
         XCTAssertFalse(session.renderer === oldRenderer)
+        XCTAssertTrue(session.preferences === preferences)
+        XCTAssertEqual(preferences.recentWorlds,[world.path])
         session.open(folder.appendingPathComponent("missing-world"))
         await session.waitForOpening()
         XCTAssertNil(session.editing)
@@ -67,12 +73,12 @@ final class OpeningTests: XCTestCase {
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
         let point = BlockPosition(x: 1,y: 1,z: 1),region = BlockSelection(point,point)
-        editing.perform { document,id in try await document.fill(region,with: BlockFill.air,id: id) }
+        editing.perform { document,id in try await document.fill(region,with: BlockState.air,id: id) }
         await session.shutdown()
         let stopped = await editing.document.status()
         XCTAssertEqual(stopped.revision,0)
         XCTAssertFalse(stopped.isDirty)
-        editing.perform { document,id in try await document.fill(region,with: BlockFill.air,id: id) }
+        editing.perform { document,id in try await document.fill(region,with: BlockState.air,id: id) }
         await editing.waitForAction()
         let retained = await editing.document.status()
         XCTAssertEqual(retained.revision,0)

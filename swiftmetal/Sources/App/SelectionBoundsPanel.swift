@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SelectionBoundsPanel: View {
     static let height = Appearance.controlHeight*4+12
-    @ObservedObject var editing: EditingSession
+    @Bindable var editing: EditingSession
     @State private var second = false
     @State private var step = 1
     var pick: (() -> Void)?
@@ -18,30 +18,30 @@ struct SelectionBoundsPanel: View {
                 Spacer(minLength: 4)
                 Text("Step").font(Appearance.note)
                 TextField("Step",value: $step,formatter: Formatter.blockCoordinate)
-                    .textFieldStyle(PixelTextFieldStyle()).frame(width: 64)
+                    .modifier(PixelTextFieldAppearance()).frame(width: 64)
                     .onChange(of: step) { _,value in step = min(1_000_000,max(1,value)) }
                 if let pick {
-                    Button("Pick") { editing.pickingCorner = second; pick() }
+                    Button("Pick") { editing.selectionModel.pickingCorner = second; pick() }
                         .help("Set this corner by clicking a block")
                 }
             }
-            ForEach(0..<3,id: \.self) { axis in
+            ForEach(BlockAxis.allCases,id: \.self) { axis in
                 HStack(spacing: 4) {
-                    Text(["X","Y","Z"][axis]).foregroundStyle(Appearance.axes[axis]).frame(width: 20)
+                    Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index]).frame(width: 20)
                     Button("−") { editing.shiftCorner(second: second,axis: axis,by: -step) }.frame(width: 32)
                     TextField("Coordinate",value: coordinate(axis),formatter: Formatter.blockCoordinate)
-                        .textFieldStyle(PixelTextFieldStyle()).font(Appearance.note.monospaced())
-                        .accessibilityLabel("Corner \(second ? "B" : "A") \(["X","Y","Z"][axis])")
+                        .modifier(PixelTextFieldAppearance()).font(Appearance.note.monospaced())
+                        .accessibilityLabel("Corner \(second ? "B" : "A") \(axis.rawValue)")
                     Button("+") { editing.shiftCorner(second: second,axis: axis,by: step) }.frame(width: 32)
                 }
             }
         }.frame(height: Self.height).buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
     }
 
-    private func coordinate(_ axis: Int) -> Binding<Int> {
+    private func coordinate(_ axis: BlockAxis) -> Binding<Int> {
         Binding(get: {
-            let point = (second ? editing.cornerB : editing.cornerA) ?? editing.cornerA ?? BlockPosition(x: 0,y: 0,z: 0)
-            return [point.x,point.y,point.z][axis]
+            let point = (second ? editing.cornerB : editing.cornerA) ?? editing.cornerA ?? BlockPosition.zero
+            return point[axis]
         },set: { editing.setCornerCoordinate($0,second: second,axis: axis) })
     }
 }

@@ -56,7 +56,7 @@ import Combine
         session.updateMap(force: true)
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode },[.projection,.projection])
-        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane },[8,8])
+        XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.plane },[3,2])
         for plane in session.maps.crossSections { session.maps.projectCrossSection(plane.projection,enabled: false) }
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.crossSections.map { $0.frame?.geometry?.mode },[.slice,.slice])
@@ -184,7 +184,7 @@ import Combine
         session.maps.zoom(2,anchor: anchor)
         for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: 1e-7) }
         session.maps.zoom(0.00001,anchor: anchor)
-        XCTAssertLessThanOrEqual(session.maps.region(.top).span,session.maps.maximumSpan(.top))
+        XCTAssertLessThanOrEqual(session.maps.region(.top).span,session.maps.maximumSpan)
         let center = try XCTUnwrap(session.maps.frame).region.center
         XCTAssertEqual(session.maps.region(.top).center.x,center.x)
         XCTAssertEqual(session.maps.region(.top).center.z,center.z)

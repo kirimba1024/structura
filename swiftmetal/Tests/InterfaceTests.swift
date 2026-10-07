@@ -24,6 +24,8 @@ import CoreText
             ForEach(session.maps.crossSections,id: \.projection) { plane in MapCrossSection(session: session,plane: plane) }
         }.frame(width: 320),name: "three-maps-loaded")
         let editing = EditingSession(document: document) { _ in }
+        XCTAssertEqual(try layout(EntityCreationPanel(editing: editing,session: session,expanded: true).frame(width: Appearance.panelWidth-16),name: "add-entity").width,Appearance.panelWidth-16)
+        XCTAssertEqual(try layout(EntityCreationPanel(editing: editing,session: session,creation: EntityCreation(kind: .item,identifier: "minecraft:diamond",count: 7),expanded: true).frame(width: Appearance.panelWidth-16),name: "add-dropped-item").width,Appearance.panelWidth-16)
         _ = try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: 1200,height: 704),name: "map-sidebar-loaded")
         let started = Date()
         session.maps.shown = true
@@ -43,7 +45,39 @@ import CoreText
         session.maps.setPlane(path == nil ? 4 : 80)
         await session.maps.waitUntilIdle()
         _ = try layout(MapWorkspace(session: session).frame(width: 1200,height: 680),name: "world-map-cutaway")
+        session.maps.setBlockFilter(.init(family: .ores))
+        session.maps.creatureFamily = .hostile
+        await session.maps.waitUntilIdle()
+        XCTAssertEqual(try layout(MapWorkspace(session: session,usesMetal: false).frame(width: 680,height: 452),name: "world-map-find-ores"),CGSize(width: 680,height: 452))
+        session.maps.selectProjection(.east)
+        await session.maps.waitUntilIdle()
+        _ = try layout(MapWorkspace(session: session,usesMetal: false).frame(width: 1040,height: 640),name: "world-map-find-east")
         await session.maps.retire().value
+    }
+
+    func testPlayerInspectorKeepsInventoryOnSelectAndFieldsFitTheFullEditor() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let data: NBT = .compound(["id":.string("minecraft:player"),"Name":.string("Kiri"),"Pos":.list(type: 6,[.double(4.5),.double(1),.double(4.5)]),
+            "Rotation":.list(type: 5,[.float(37),.float(21)]),"Health":.float(20),"SelectedItemSlot":.int(3),"Inventory":.list(type: 10,[])])
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+        let player = PlayerData(id: "local",name: "Kiri",file: fixture.file,world: fixture.root,nested: true,root: data,player: data,digest: Data(),dataVersion: 3955)
+        session.scenePlayer.show(player,entity: entity)
+        session.scenePlayer.selectDisplayed(editing: editing)
+        await editing.projections.waitUntilIdle()
+        for tool in [PointerTool.select,.paint,.erase] {
+            editing.brushModel.pointerTool = tool
+            let size = try layout(WorkspaceInspector(session: session,editing: editing,height: 650),name: "player-inspector-"+tool.rawValue.lowercased())
+            XCTAssertEqual(size.width,Appearance.panelWidth)
+            XCTAssertEqual(session.scenePlayer.selected?.id,"local")
+        }
+        editing.brushModel.pointerTool = .select
+        let dock = try layout(ActionBar(editing: editing,session: session),name: "player-actions")
+        XCTAssertEqual(dock.width,Appearance.panelWidth-16)
+        _ = try layout(NBTTreePanel(text: .constant(try SNBT.encode(data)),expanded: true,fillsSpace: true,focusPath: [.key("SelectedItemSlot")],player: true).frame(width: 680,height: 452),name: "player-fields")
+        await session.shutdown()
     }
 
     private func layout<V: View>(_ view: V,name: String) throws -> NSSize {
@@ -77,6 +111,20 @@ import CoreText
         let card = try layout(ResourceGuideCard(entry: entry).frame(width: Appearance.panelWidth-16),name: "reference-card")
         XCTAssertEqual(card.width,Appearance.panelWidth-16)
         XCTAssertGreaterThan(card.height,40)
+        let values = NBTFocusValues()
+        let host = NSHostingView(rootView: NBTFocusView(values: values))
+        host.frame = NSRect(x: 0,y: 0,width: 640,height: 420)
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        func fields(_ view: NSView) -> [String] {
+            (view as? NSTextField).map { [$0.stringValue] } ?? view.subviews.flatMap(fields)
+        }
+        XCTAssertTrue(fields(host).contains("7"))
+        values.text = #"{Items:[{id:"minecraft:diamond",Count:64b}]}"#
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        host.layoutSubtreeIfNeeded()
+        XCTAssertTrue(fields(host).contains("64"))
+        XCTAssertFalse(fields(host).contains("7"))
     }
 
     func testEditingPanelsFitTheSidePanel() async throws {
@@ -101,10 +149,22 @@ import CoreText
         XCTAssertEqual(editing.search.result?.total,4)
         editing.search.chosen = editing.search.rows.first
         let session = EditorSession(options: try LaunchOptions([]))
+        editing.brushModel.pointerTool = .paint; editing.brushModel.brushOperation = .raise
+        XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-brush" ).width,Appearance.panelWidth-16)
+        editing.brushModel.brushOperation = .level
+        XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-level" ).width,Appearance.panelWidth-16)
+        editing.brushModel.brushOperation = .smooth; editing.brushModel.moveWithTerrain = true
+        XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-smooth" ).width,Appearance.panelWidth-16)
+        editing.brushModel.pointerTool = .select; editing.brushModel.brushOperation = .paint
         XCTAssertEqual(try layout(WorkspaceView(session: session).frame(width: 680,height: 452),name: "whole-window-680"),CGSize(width: 680,height: 452))
-        for tab in ["Bounds","Blocks","Place","Objects","History","Files"] {
-            let size = try layout(EditingPanel(editing: editing,session: session,tab: tab),name: "tools-"+tab.lowercased())
+        for section in [ToolSection.blocks,.objects,.history,.files] {
+            let tab = section.rawValue
+            let size = try layout(EditingPanel(editing: editing,session: session,section: section).frame(width: Appearance.panelWidth),name: "tools-"+tab.lowercased())
             XCTAssertEqual(size.width,Appearance.panelWidth,tab)
+        }
+
+        for section in ToolSection.allCases {
+            XCTAssertEqual(try layout(ToolWorkspace(session: session,editing: editing,section: section).frame(width: 1040,height: 640),name: "tools-workspace-"+section.rawValue.lowercased()),CGSize(width: 1040,height: 640))
         }
 
         XCTAssertEqual(try layout(WorkspaceDock(session: session,editing: editing).frame(width: 680),name: "bottom-dock-680"),CGSize(width: 680,height: Appearance.dockHeight))
@@ -128,7 +188,7 @@ import CoreText
         }
 
         for (name,size) in [
-            ("editing-panel",try layout(EditingPanel(editing: editing,session: session),name: "editing-panel")),
+            ("editing-panel",try layout(EditingPanel(editing: editing,session: session).frame(width: Appearance.panelWidth),name: "editing-panel")),
             ("action-bar",try layout(ActionBar(editing: editing),name: "action-bar")),
             ("history",try layout(HistoryPanel(editing: editing,expanded: true).frame(width: Appearance.panelWidth-16),name: "history")),
             ("find",try layout(ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true).frame(width: Appearance.panelWidth-16),name: "find"))
@@ -151,7 +211,7 @@ import CoreText
         let placement = try layout(ActionBar(editing: editing),name: "action-bar-placement")
         XCTAssertLessThanOrEqual(placement.width,Appearance.panelWidth)
         XCTAssertEqual(placement.height,Appearance.actionHeight)
-        editing.reportFile(String(repeating: "A long error must remain readable without moving the buttons. ",count: 12))
+        editing.statusModel.fileMessage = String(repeating: "A long error must remain readable without moving the buttons. ",count: 12)
         XCTAssertEqual(try layout(ActionBar(editing: editing),name: "action-bar-error"),placement)
         editing.setPlacement(blocks: false)
         XCTAssertEqual(editing.preview?.placement?.blocks,true,"At least one of blocks or creatures stays on")
@@ -169,5 +229,16 @@ import CoreText
         XCTAssertEqual(goTo.width,400); XCTAssertEqual(controls.width,560)
         XCTAssertEqual(try layout(BackupSheet(session: session),name: "backups").width,520)
         XCTAssertGreaterThan(controls.height,300)
+    }
+}
+
+@MainActor private final class NBTFocusValues: ObservableObject {
+    @Published var text = #"{Items:[{id:"minecraft:diamond",Count:7b}]}"#
+}
+
+private struct NBTFocusView: View {
+    @ObservedObject var values: NBTFocusValues
+    var body: some View {
+        NBTTreePanel(text: $values.text,expanded: true,fillsSpace: true,focusPath: [.key("Items"),.index(0),.key("Count")])
     }
 }

@@ -5,6 +5,7 @@ struct InventoryGridPanel: View {
     let dataVersion: Int
     var key = "Items"
     var materials: MaterialLibrary?
+    var acceptance = "Preview NBT, then Apply to accept."
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
     @State private var selected = 0
@@ -14,7 +15,7 @@ struct InventoryGridPanel: View {
     @State private var icons: [String: CGImage] = [:]
     @State private var iconFingerprint: Data?
     @State private var loot = false
-    private static let worker = WorkPool(name: "Inventory",count: 1)
+    private static let worker = WorkPool(name: "Inventory",count: 1,priority: .interactive)
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
@@ -44,7 +45,7 @@ struct InventoryGridPanel: View {
             ResourcePicker(identifier: $item,materials: materials)
             HStack(spacing: 4) {
                 Text("Count").font(Appearance.note)
-                TextField("Count",value: $count,formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle()).frame(width: 60)
+                TextField("Count",value: $count,formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).frame(width: 60)
                 Button("Set slot") { update(count) }
                 Button("Empty") { update(0) }
             }.buttonStyle(PixelButtonStyle(expands: true))
@@ -70,7 +71,7 @@ struct InventoryGridPanel: View {
     private func update(_ amount: Int) {
         do {
             text = try SNBT.encode(InventoryEditing.update(SNBT.decode(text),slot: selected,item: item,count: amount,dataVersion: dataVersion,key: key))
-            message = "Slot updated in the NBT draft. Preview NBT, then Apply to accept. Other item fields are preserved."
+            message = "Slot updated in the NBT draft. \(acceptance) Other item fields are preserved."
         } catch { message = error.localizedDescription }
     }
 

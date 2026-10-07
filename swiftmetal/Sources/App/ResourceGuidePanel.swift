@@ -26,10 +26,7 @@ struct ResourceGuidePanel: View {
         _selected = State(initialValue: selected)
     }
     private var matches: [ResourceGuide.Entry] {
-        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return query.isEmpty ? guide.entries : guide.entries.filter {
-            $0.name.localizedCaseInsensitiveContains(query) || $0.id.localizedCaseInsensitiveContains(query) || $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
-        }
+        guide.search(search,limit: guide.entries.count)
     }
 
     var body: some View {
@@ -39,7 +36,7 @@ struct ResourceGuidePanel: View {
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            TextField("Search blocks, items, entities and categories",text: $search).textFieldStyle(PixelTextFieldStyle())
+            TextField("Search blocks, items, entities and categories",text: $search).modifier(PixelTextFieldAppearance())
             HStack(alignment: .top,spacing: 12) {
                 ScrollViewReader { proxy in
                     ScrollView {

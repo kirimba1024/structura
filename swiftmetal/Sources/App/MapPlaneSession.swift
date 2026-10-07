@@ -17,6 +17,7 @@ import CoreGraphics
     private var map: WorldMap?
     private var document: WorldDocument?
     private var desired: MapGeometry?
+    private var requested: MapGeometry?
     private var demand: UInt64 = 0
     private var ticket: UInt64 = 0
     private var epoch: UInt64 = 0
@@ -25,11 +26,11 @@ import CoreGraphics
 
     init(_ projection: MapProjection) { self.projection = projection }
 
-    func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument) {
+    func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,projections: MapProjectionCache = MapProjectionCache()) {
         self.document = document
         let epoch = epoch
-        map = WorldMap(store: store,materials: materials,height: height,localPresentation: true) { [weak self] value in
-            guard let self,self.epoch == epoch,value.revision == self.ticket,value.isComplete,
+        map = WorldMap(store: store,materials: materials,height: height,localPresentation: true,projections: projections) { [weak self] value in
+            guard let self,self.epoch == epoch,self.accepts(value),value.isComplete,
                   let image = PixelImage.rgba(value.pixels,width: value.imageWidth,height: value.imageHeight) else { return }
             self.content = Content(frame: value,image: image)
         }
@@ -52,6 +53,7 @@ import CoreGraphics
                 let view = await document.snapshot()
                 guard self.epoch == epoch,!Task.isCancelled else { return }
                 ticket &+= 1
+                requested = desired
                 await map.update(geometry: desired,view: view,revision: ticket,includeMarkers: false)
                 await map.waitUntilIdle()
                 rendered = current
@@ -66,6 +68,7 @@ import CoreGraphics
         task?.cancel()
         task = nil
         desired = nil
+        requested = nil
         updating = false
         if let map {
             let ticket = ticket
@@ -85,13 +88,19 @@ import CoreGraphics
 
     func waitUntilIdle() async { await task?.value }
 
+    func statistics() async -> MapPreparationMetrics? { await map?.statistics() }
+
     func finish() async {
         suspend()
         await map?.finish()
     }
 
     func accepts(_ frame: MapFrame) -> Bool {
-        frame.revision == ticket && frame.geometry == desired
+        guard frame.revision == ticket,frame.geometry == requested,
+              let geometry = frame.geometry,let desired else { return false }
+        return geometry.projection == desired.projection && geometry.mode == desired.mode
+            && geometry.filter == desired.filter && geometry.step == desired.step
+            && geometry.startsAtPlane == desired.startsAtPlane
     }
 
     func zoom(_ factor: Double) {
@@ -123,18 +132,20 @@ import CoreGraphics
         return MapViewRegion(center: center,span: horizontal,projection: projection,verticalSpan: vertical)
     }
 
-    static func geometry(at position: SIMD3<Double>,height: WorldHeight,projection: MapProjection,projects: Bool = false,span: Double = Double(TerrainRange.blocks*2)) -> MapGeometry {
+    static func geometry(at position: SIMD3<Double>,height: WorldHeight,projection: MapProjection,projects: Bool = false,span: Double = Double(TerrainRange.blocks*2),plane fixedPlane: Int? = nil) -> MapGeometry {
         let axis = projection.horizontalAxis,depth = projection.depthAxis
         let horizontal = floorDiv(Int(floor(position[axis])),16)*16+8
-        let plane = projects ? floorDiv(Int(floor(position[depth])),16)*16+8 : Int(floor(position[depth]))
+        let plane = fixedPlane ?? Int(floor(position[depth]))
+        let centerDepth = floorDiv(Int(floor(position[depth])),16)*16+8
         var lower = SIMD3<Int>.zero,upper = SIMD3<Int>.zero
         let half = TerrainRange.blocks
         lower[axis] = horizontal-half
         upper[axis] = horizontal+half-1
         lower.y = height.minimum; upper.y = height.maximum-1
-        lower[depth] = plane-(projects ? TerrainRange.blocks : 0); upper[depth] = plane+(projects ? TerrainRange.blocks-1 : 0)
+        lower[depth] = projects ? centerDepth-TerrainRange.blocks : plane
+        upper[depth] = projects ? centerDepth+TerrainRange.blocks-1 : plane
         return MapGeometry(bounds: BlockSelection(
             BlockPosition(x: lower.x,y: lower.y,z: lower.z),BlockPosition(x: upper.x,y: upper.y,z: upper.z)),
-            projection: projection,mode: projects ? .projection : .slice,plane: plane,step: max(1,(height.height*2+32+1023)/1024))
+            projection: projection,mode: projects ? .projection : .slice,plane: plane,step: max(1,(height.height*2+32+1023)/1024),startsAtPlane: projects)
     }
 }

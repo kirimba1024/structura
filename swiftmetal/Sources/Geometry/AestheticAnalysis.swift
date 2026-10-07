@@ -23,24 +23,31 @@ struct AestheticReport: Codable,Sendable {
 }
 
 enum AestheticAnalysis {
-    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:]) throws -> AestheticReport {
+    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> AestheticReport {
+        try check()
         try value.validate()
-        let grid = VoxelGrid(value),size = value.size,occupied = grid.solid.filter { $0 }.count,total = Double(max(1,occupied))
+        let grid = try VoxelGrid(value,check: check),size = value.size,occupied = grid.solid.filter { $0 }.count,total = Double(max(1,occupied))
+        let traits = value.palette.map { BlockTraits($0,guide: guide) }
         var low = size,high = SIMD3<Int>(repeating: -1),heights = [Int](repeating: -1,count: size.x*size.z)
         var counts: [String: Int] = [:],floating = 0,leaves = 0,logs = 0,faces = [Int](repeating: 0,count: 6)
-        for i in grid.solid.indices where grid.solid[i] {
-            let p = PlacementAnalysis.position(i,size: size),v = SIMD3(p.x,p.y,p.z),name = value.palette[Int(value.indices[i])].name
+        for i in grid.solid.indices {
+            if i & 4095 == 0 { try check() }
+            guard grid.solid[i] else { continue }
+            let p = PlacementAnalysis.position(i,size: size),v = SIMD3(p.x,p.y,p.z),state = Int(value.indices[i]),name = value.palette[state].name
             low = SIMD3(min(low.x,v.x),min(low.y,v.y),min(low.z,v.z)); high = SIMD3(max(high.x,v.x),max(high.y,v.y),max(high.z,v.z))
             heights[p.x+p.z*size.x] = max(heights[p.x+p.z*size.x],p.y); counts[name,default: 0] += 1
             if p.y > 0 && !grid.solid[i-size.x*size.z] { floating += 1 }
-            if name.hasSuffix("_leaves") { leaves += 1 }
-            if name.hasSuffix("_log") || name.hasSuffix("_stem") { logs += 1 }
+            if traits[state].leaves { leaves += 1 }
+            if traits[state].log { logs += 1 }
             for axis in 0..<3 { if v[axis] == 0 { faces[axis*2] += 1 }; if v[axis] == size[axis]-1 { faces[axis*2+1] += 1 } }
         }
         var seen = [Bool](repeating: false,count: grid.solid.count),components: [Int] = []
-        for start in seen.indices where grid.solid[start] && !seen[start] {
+        for start in seen.indices {
+            if start & 4095 == 0 { try check() }
+            guard grid.solid[start] && !seen[start] else { continue }
             var queue = [start],cursor = 0; seen[start] = true
             while cursor < queue.count {
+                if cursor & 4095 == 0 { try check() }
                 let i = queue[cursor]; cursor += 1
                 for n in grid.neighbors(i).compactMap({ $0 }) where grid.solid[n] && !seen[n] { seen[n] = true; queue.append(n) }
             }
@@ -49,9 +56,12 @@ enum AestheticAnalysis {
         var wall = 0
         for axis in [0,2] {
             seen = [Bool](repeating: false,count: grid.solid.count)
-            for start in seen.indices where grid.solid[start] && !seen[start] {
+            for start in seen.indices {
+                if start & 4095 == 0 { try check() }
+                guard grid.solid[start] && !seen[start] else { continue }
                 var queue = [start],cursor = 0; seen[start] = true
                 while cursor < queue.count {
+                    if cursor & 4095 == 0 { try check() }
                     let i = queue[cursor]; cursor += 1
                     for (direction,candidate) in grid.neighbors(i).enumerated() {
                         if axis == 0 && direction < 2 || axis == 2 && (2...3).contains(direction) { continue }
@@ -67,6 +77,7 @@ enum AestheticAnalysis {
             for row in 0..<rows {
                 var length = 0,previous = -1
                 for column in 0..<columns {
+                    if column & 4095 == 0 { try check() }
                     let h = heights[axis == 0 ? column+row*size.x : row+column*size.x]
                     if h >= 0 && h == previous { length += 1 }
                     else { if length > 1 { runs.append(length) }; length = h >= 0 ? 1 : 0 }
@@ -75,7 +86,9 @@ enum AestheticAnalysis {
                 if length > 1 { runs.append(length) }
             }
         }
-        for z in 0..<size.z { for x in 0..<size.x where heights[x+z*size.x] >= 0 {
+        for z in 0..<size.z { for x in 0..<size.x {
+            if x & 255 == 0 { try check() }
+            guard heights[x+z*size.x] >= 0 else { continue }
             var neighbors = 0
             for dz in -1...1 { for dx in -1...1 where dx != 0 || dz != 0 {
                 if x+dx >= 0,x+dx < size.x,z+dz >= 0,z+dz < size.z,heights[x+dx+(z+dz)*size.x] >= 0 { neighbors += 1 }

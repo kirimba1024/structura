@@ -11,6 +11,7 @@ import Metal
     private let maps: MapSession
     private let preferences: WorkspacePreferences
     private let issues: IssueLog
+    private let dialogs: WindowDialogs
     private let changed: @MainActor () -> Void
     private var connected = false
     private var selectionReady = false
@@ -21,7 +22,7 @@ import Metal
     var editing: EditingSession {
         if let editingSession { return editingSession }
         let renderer = renderer
-        let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,
+        let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,height: source.height,dialogs: dialogs,
             showPreview: { geometry,revision in await renderer.setPreview(geometry,revision: revision) }) { [weak self] change in
                 await self?.deliver(change)
             }
@@ -32,11 +33,12 @@ import Metal
         return editing
     }
 
-    static func prepare(source: DocumentOpening,draft: DocumentDraft,materials: MaterialLibrary,device: any MTLDevice,
-                        openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,
+    static func prepare(source: DocumentOpening,draft: any HistoryStore,materials: MaterialLibrary,device: any MTLDevice,
+                        openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
                         progress: @MainActor (LoadingStep) -> Void,
                         publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
-        let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: openedAt) }
+        let mode = issues.mode
+        let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: openedAt,diagnostics: mode) }
         do {
             try Task.checkCancellation()
             let world = source.world
@@ -49,7 +51,7 @@ import Metal
             try Task.checkCancellation()
             let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,cache: cache,store: store,documentView: await document.snapshot(),publish: publish)
             return DocumentWorkspace(source: source,materials: materials,renderer: renderer,coordinator: coordinator,document: document,
-                                     store: store,maps: maps,preferences: preferences,issues: issues,changed: changed)
+                                     store: store,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,changed: changed)
         } catch {
             await renderer.finish()
             throw error
@@ -59,9 +61,10 @@ import Metal
     private let store: WorldStore
 
     private init(source: DocumentOpening,materials: MaterialLibrary,renderer: MetalRenderer,coordinator: TerrainCoordinator,document: WorldDocument,
-                 store: WorldStore,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,changed: @escaping @MainActor () -> Void) {
+                 store: WorldStore,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,changed: @escaping @MainActor () -> Void) {
         self.source = source; self.materials = materials; self.renderer = renderer; self.coordinator = coordinator; self.document = document
         self.store = store; self.maps = maps; self.preferences = preferences; self.issues = issues; self.changed = changed
+        self.dialogs = dialogs
     }
 
     func connect(clipboard: BlockClipboard?) async throws {
@@ -94,6 +97,8 @@ import Metal
         active = false
         editingSession?.retire()
     }
+
+    func mapDiagnostics() async throws -> Data { try await maps.diagnostics() }
 
     func retire() -> Task<Void,Never> {
         if let retirement { return retirement }

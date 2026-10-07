@@ -35,7 +35,7 @@ final class WorkbenchParityTests: XCTestCase {
     }
 
     func testPointerChoosesACreatureInFrontOfTheBlockBehindIt() async throws {
-        let wall = try column({ i in (i & 15) == 8 ? self.stone : BlockFill.air },entities: [creature("zombie",at: SIMD3(4.5,2,4.5))])
+        let wall = try column({ i in (i & 15) == 8 ? self.stone : BlockState.air },entities: [creature("zombie",at: SIMD3(4.5,2,4.5))])
         let ray = BlockRay(origin: SIMD3(0.5,3,4.5),direction: SIMD3(1,0,0))
         guard case .entity(let entity)? = try await ray.target(read: { _ in wall }) else { return XCTFail("The zombie in front of the wall is the target") }
         XCTAssertEqual(entity.id,"minecraft:zombie")
@@ -64,7 +64,7 @@ final class WorkbenchParityTests: XCTestCase {
     func testPlacementCanLeaveBlocksOrCreaturesBehind() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: .world(world)) { try await store.documentSource($0) }
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world)) { try await store.documentSource($0) }
         try await document.restore()
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [glass],indices: [0,0],objects: [],entities: [creature("pig",at: SIMD3(0.5,0,0.5))])
         var placement = PlacementPlan(clipboard: clipboard,origin: BlockPosition(x: 2,y: 2,z: 2),creatures: false)
@@ -86,21 +86,21 @@ final class WorkbenchParityTests: XCTestCase {
     }
 
     func testThicknessInteriorAboveSurfaceAndExposedCells() throws {
-        let box = BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 5,y: 5,z: 5))
+        let box = BlockSelection(BlockPosition.zero,BlockPosition(x: 5,y: 5,z: 5))
         let inner = BlockPosition(x: 2,y: 2,z: 2),edge = BlockPosition(x: 1,y: 3,z: 3)
         XCTAssertTrue(SelectionShape.interior.contains(inner,in: box,thickness: 2))
         XCTAssertFalse(SelectionShape.interior.contains(edge,in: box,thickness: 2))
         XCTAssertTrue(SelectionShape.shell.contains(edge,in: box,thickness: 2))
         XCTAssertFalse(SelectionShape.shell.contains(edge,in: box))
         XCTAssertTrue(SelectionShape.floor.contains(BlockPosition(x: 3,y: 1,z: 3),in: box,thickness: 2))
-        let hill = BlockClipboard(dataVersion: 3955,size: SIMD3(2,3,1),palette: [BlockFill.air,stone],indices: [1,1,1,0,0,0],objects: [])
+        let hill = BlockClipboard(dataVersion: 3955,size: SIMD3(2,3,1),palette: [BlockState.air,stone],indices: [1,1,1,0,0,0],objects: [])
         let area = hill.selection(at: BlockPosition(x: 10,y: 0,z: 0))
-        XCTAssertEqual(hill.surfaceCells(in: area,above: true),[BlockPosition(x: 10,y: 2,z: 0),BlockPosition(x: 11,y: 1,z: 0)])
-        XCTAssertEqual(hill.surfaceCells(in: area),[BlockPosition(x: 10,y: 1,z: 0),BlockPosition(x: 11,y: 0,z: 0)])
+        XCTAssertEqual(try hill.surfaceCells(in: area,above: true),[BlockPosition(x: 10,y: 2,z: 0),BlockPosition(x: 11,y: 1,z: 0)])
+        XCTAssertEqual(try hill.surfaceCells(in: area),[BlockPosition(x: 10,y: 1,z: 0),BlockPosition(x: 11,y: 0,z: 0)])
         let solid = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [stone],indices: [UInt32](repeating: 0,count: 27),objects: [])
         let core = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 1,y: 1,z: 1))
-        XCTAssertTrue(solid.exposedCells(in: core,margin: SIMD3(1,1,1)).isEmpty,"A block surrounded by stone is not exposed")
-        XCTAssertEqual(hill.exposedCells(in: area,margin: .zero).count,2)
+        XCTAssertTrue(try solid.exposedCells(in: core,margin: SIMD3(1,1,1)).isEmpty,"A block surrounded by stone is not exposed")
+        XCTAssertEqual(try hill.exposedCells(in: area,margin: .zero).count,2)
     }
 
     @MainActor func testMobHeadIconsKeepTheirSilhouetteAndStayMarkerSized() throws {
@@ -169,8 +169,10 @@ final class WorkbenchParityTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("structura-journal-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let journal = ActionJournal(directory: directory)
-        let long = String(repeating: "x",count: 1 << 20)
-        for i in 0..<5 { await journal.write(["kind": "action","label": "Fill \(i)","text": long]) }
+        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+        try Data(repeating: 120,count: ActionJournal.limit-32).write(to: journal.file)
+        for i in 0..<5 { journal.write(["kind": "action","label": "Fill \(i)"]) }
+        await journal.waitUntilIdle()
         let current = try Data(contentsOf: journal.file)
         XCTAssertLessThanOrEqual(current.count,ActionJournal.limit)
         XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent("actions.1.jsonl").path))
@@ -191,7 +193,7 @@ final class WorkbenchParityTests: XCTestCase {
         let archive = DocumentArchive(world: "/test",sources: [address:Data([1])],commands: [command],cursor: 1,baselines: [address:original])
         let recovery = try DraftRecovery(archive,world: "/test",bounds: nil),edit = try XCTUnwrap(recovery.edit(over: current))
         try RecoveryValidation.check(edit,in: current)
-        let changes = try BlockFill.changes(in: current,view: DocumentView(),edit: edit)
+        let changes = try EditPreparation.column(current,view: DocumentView(),edits: [edit],placements: [[]])
         var view = DocumentView(); try view.apply(changes.pages,forward: true)
         XCTAssertEqual(view.column(current).sections[0]?.state(5,0,0),glass)
         XCTAssertEqual(view.column(current).sections[0]?.state(6,0,0),dirt)

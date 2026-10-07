@@ -78,14 +78,14 @@ final class NavigationRegressionTests: XCTestCase {
         }
         for code: UInt16 in [18,19,34,36] { try press(code) }
         XCTAssertEqual(editing.selection,selected)
-        editing.pickingCorner = true
+        editing.selectionModel.pickingCorner = true
         session.startSelecting()
         XCTAssertTrue(session.input.canSelect)
-        XCTAssertEqual(editing.pickingCorner,true)
+        XCTAssertEqual(editing.selectionModel.pickingCorner,true)
         try press(19)
         XCTAssertEqual(editing.cornerB,BlockPosition(x: 30,y: 75,z: 40))
         session.startLooking()
-        XCTAssertNil(editing.pickingCorner)
+        XCTAssertNil(editing.selectionModel.pickingCorner)
         XCTAssertFalse(session.input.extending)
         await session.shutdown()
     }
@@ -117,6 +117,50 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(session.openingStage)
         XCTAssertNil(session.editing)
         XCTAssertEqual(session.status,"Opening cancelled")
+    }
+
+    @MainActor func testWorkspaceKeysShareOverlayRepeatAndTextEditingRules() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]))
+        session.open(world)
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing,session.details)
+        let viewport = MetalViewport(session: session)
+        func event(_ key: UInt16,at time: TimeInterval = 10,repeated: Bool = false) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "",charactersIgnoringModifiers: "",isARepeat: repeated,keyCode: key))
+        }
+        session.toolWorkspace = .blocks
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape)))
+        XCTAssertNil(session.toolWorkspace)
+        XCTAssertNil(session.input.lastEscape)
+        session.dataEditor = DataEditorContext(target: .block,title: "Block")
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.map),editingText: true))
+        XCTAssertFalse(session.maps.shown)
+        XCTAssertNotNil(session.dataEditor)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.map)))
+        XCTAssertTrue(session.maps.shown)
+        XCTAssertNil(session.dataEditor)
+        viewport.keyDown(with: try event(ViewportKey.map,repeated: true))
+        XCTAssertTrue(session.maps.shown)
+        viewport.keyDown(with: try event(ViewportKey.escape))
+        XCTAssertFalse(session.maps.shown)
+        XCTAssertNil(session.input.lastEscape)
+        session.dataEditor = DataEditorContext(target: .block,title: "Block")
+        viewport.keyDown(with: try event(ViewportKey.escape,at: 10.1))
+        XCTAssertNil(session.dataEditor)
+        XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try event(ViewportKey.escape,at: 10.2))
+        XCTAssertEqual(session.input.lastEscape,10.2)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.3,repeated: true)))
+        XCTAssertNil(session.sheet)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.4)))
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
+        XCTAssertEqual(session.sheet,.exit)
+        await session.shutdown()
     }
 
     func testMapZoomRejectsInvalidGesturesAndSupportsWorldScale() {

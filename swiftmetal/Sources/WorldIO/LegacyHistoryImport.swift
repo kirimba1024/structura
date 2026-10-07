@@ -31,7 +31,7 @@ enum LegacyHistoryImport {
             metadata[key] = try LegacyProjectReader.json(bytes)
         }
         let value = try StructureFormat.read(current),original = try StructureFormat.read(base)
-        let currentBounds = value.selection(at: BlockPosition(x: 0,y: 0,z: 0))
+        let currentBounds = value.selection(at: BlockPosition.zero)
         var offsets = [SIMD3<Int>](repeating: .zero,count: count+1)
         func resize(_ i: Int) throws -> (SIMD3<Int>,SIMD3<Int>,SIMD3<Int>)? {
             guard let key = index[i]["key"] as? String,let record = metadata[key] else { throw WorldError.invalid("History entry is missing") }
@@ -100,7 +100,7 @@ enum LegacyHistoryImport {
             guard totalCells <= 4_194_304,cells.count+entityChanges.count+(extent == nil ? 0 : 1) == index[i]["cells"] as? Int else { throw WorldError.invalid("History size or entry count is invalid") }
             steps.append(Step(label: record["label"] as? String ?? "Recovered edit",cells: cells,entities: entityChanges,extent: extent))
         }
-        var columns = try value.columns(),entityRecords: [String: NBT] = [:]
+        var columns = try ClipboardColumns.build(value),entityRecords: [String: NBT] = [:]
         for (key,raw) in entities { entityRecords[key] = try entity(raw,offset: .zero) }
         let version = value.dataVersion
         func apply(_ step: Step,forward: Bool) throws {

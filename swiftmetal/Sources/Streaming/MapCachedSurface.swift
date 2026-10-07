@@ -10,8 +10,9 @@ struct MapSurfaceSource: Sendable {
     let source: ChunkSource
     let entities: ChunkSource?
     let view: DocumentView
+    var volume: MapColumnVolume? = nil
     var signature: Signature { Signature(digest: source.digest,entities: entities?.digest,version: view.version(at: address,entities: false)) }
-    var byteCount: Int { source.payload.count+(entities?.payload.count ?? 0)+128 }
+    var byteCount: Int { source.payload.count+(entities?.payload.count ?? 0)+(volume?.byteCount ?? 0)+128 }
 }
 
 struct MapSurfaceSourceMetrics: Codable,Sendable {
@@ -23,20 +24,40 @@ struct MapSurfaceSourceMetrics: Codable,Sendable {
     var peakPendingBytes = 0
     var decodeMilliseconds = 0.0
     var surfaceMilliseconds = 0.0
+    var reusedVolumes = 0
+    var lastQueueMilliseconds: Double? = nil
+    var lastPreparationMilliseconds: Double? = nil
 }
 
 extension MapOverview {
-    func offerCachedSource(_ source: ChunkSource,at address: ColumnAddress,view: DocumentView,entities: ChunkSource? = nil) {
-        guard surfaceRequestsAllowed,containsLocally(address) else { return }
-        let request = MapSurfaceSource(address: address,source: source,entities: entities,view: view)
+    func offerCachedSource(_ source: ChunkSource,at address: ColumnAddress,view: DocumentView,entities: ChunkSource? = nil,volume: MapColumnVolume? = nil,onlyMissing: Bool = false) async {
+        guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(address) else { return }
+        guard !onlyMissing || !surfaceTiles.contains(address) else { return }
+        let request = MapSurfaceSource(address: address,source: source,entities: entities,view: view,volume: volume)
         let signature = request.signature
         guard surfaceSourceSignatures[address] != signature else { return }
         surfaceSourceSignatures[address] = signature
+        if let retained = surfaceTiles.reusable(at: address,signature: signature) {
+            surfaceSourceBytes -= surfaceSources.removeValue(forKey: address)?.byteCount ?? 0
+            surfaceQueuedAt[address] = nil
+            await store.acceptCartographyEntities(retained.entities,at: address,terrain: signature.digest,entities: signature.entities)
+            if let volume { await store.acceptCartographyVolume(volume,terrain: signature.digest) }
+            guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(address),surfaceSourceSignatures[address] == signature else {
+                if surfaceSourceSignatures[address] == signature { surfaceSourceSignatures[address] = nil }
+                return
+            }
+            if surfaceTiles.restore(retained) { surfaceDidChange() }
+            return
+        }
         if surfaceSources[address] == nil { surfaceSourceOrder.append(address) }
         surfaceSourceBytes += request.byteCount-(surfaceSources[address]?.byteCount ?? 0)
         surfaceSources[address] = request
-        while surfaceSourceBytes+surfaceSourceActiveBytes > 64 << 20,let old = nextSurfaceSource() {
-            surfaceSourceSignatures[old.address] = nil
+        surfaceQueuedAt[address] = ProcessInfo.processInfo.systemUptime
+        while surfaceSourceBytes+surfaceSourceActiveBytes > 64 << 20,
+              let address = surfaceSources.keys.max(by: { distanceFromCenter($0) < distanceFromCenter($1) }),
+              let old = surfaceSources.removeValue(forKey: address) {
+            surfaceSourceBytes -= old.byteCount
+            surfaceSourceSignatures[address] = nil; surfaceQueuedAt[address] = nil
             surfaceSourceMetrics.dropped += 1
         }
         surfaceSourceMetrics.peakPendingBytes = max(surfaceSourceMetrics.peakPendingBytes,surfaceSourceBytes+surfaceSourceActiveBytes)
@@ -45,14 +66,21 @@ extension MapOverview {
     }
 
     func invalidateSurfaceSources(in addresses: Set<ColumnAddress>?) {
+        surfaceTiles.invalidate(addresses)
+        discardSurfaceRequests(in: addresses)
+    }
+
+    func discardSurfaceRequests(in addresses: Set<ColumnAddress>?) {
         guard let addresses else {
             surfaceSources.removeAll(); surfaceSourceOrder.removeAll(); surfaceSourceHead = 0
             surfaceSourceBytes = 0; surfaceSourceSignatures.removeAll()
+            surfaceQueuedAt.removeAll()
             return
         }
         for address in addresses {
             surfaceSourceBytes -= surfaceSources.removeValue(forKey: address)?.byteCount ?? 0
             surfaceSourceSignatures[address] = nil
+            surfaceQueuedAt[address] = nil
         }
     }
 
@@ -70,6 +98,9 @@ extension MapOverview {
             if surfaceSourceHead > 4096 { surfaceSourceOrder.removeFirst(surfaceSourceHead); surfaceSourceHead = 0 }
             if let request = surfaceSources.removeValue(forKey: address) {
                 surfaceSourceBytes -= request.byteCount
+                if let started = surfaceQueuedAt.removeValue(forKey: address) {
+                    surfaceSourceMetrics.lastQueueMilliseconds = (ProcessInfo.processInfo.systemUptime-started)*1000
+                }
                 return request
             }
         }
@@ -87,23 +118,27 @@ extension MapOverview {
             do {
                 let result = try await compute.runCancellable { check in
                     let started = ProcessInfo.processInfo.systemUptime
-                    var column = try AnvilReader.decode(request.source,address: request.address)
+                    var column = try request.volume?.column() ?? AnvilReader.decode(request.source,address: request.address)
+                    let volume = request.volume ?? MapColumnVolume(column)
                     if let entities = request.entities { column.entities = try AnvilReader.entities(entities,address: request.address) }
                     try check()
                     let decoded = ProcessInfo.processInfo.systemUptime
                     var colors: [BlockState: UInt32] = [:]
                     let tile = MapOverviewColumn.build(request.view.column(column),materials: materials,colors: &colors,includeVolume: false)
                     try check()
-                    return (tile,(decoded-started)*1000,(ProcessInfo.processInfo.systemUptime-decoded)*1000,column.entities)
+                    return (tile,(decoded-started)*1000,(ProcessInfo.processInfo.systemUptime-decoded)*1000,column.entities,volume)
                 }
                 guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(request.address),
                       surfaceSourceSignatures[request.address] == signature else { continue }
                 surfaceSourceMetrics.prepared += 1
+                if request.volume != nil { surfaceSourceMetrics.reusedVolumes += 1 }
                 surfaceSourceMetrics.decodeMilliseconds += result.1
                 surfaceSourceMetrics.surfaceMilliseconds += result.2
+                surfaceSourceMetrics.lastPreparationMilliseconds = result.1+result.2
                 await store.acceptCartographyEntities(result.3,at: request.address,terrain: signature.digest,entities: signature.entities)
+                await store.acceptCartographyVolume(result.4,terrain: signature.digest)
                 guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { continue }
-                await record(result.0)
+                record(result.0,signature: signature,entities: result.3)
             } catch is CancellationError { return }
             catch {
                 guard surfaceSourceSignatures[request.address] == signature else { continue }

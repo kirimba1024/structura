@@ -33,7 +33,7 @@ import simd
         projections.mode = .sides
         projections.mode = .sides
         XCTAssertFalse(projections.running)
-        let changed = try await document.fill(bounds,with: BlockFill.air,id: UUID())
+        let changed = try await document.fill(bounds,with: BlockState.air,id: UUID())
         projections.documentChanged(changed.view)
         XCTAssertTrue(projections.running)
         await projections.waitUntilIdle()
@@ -95,7 +95,7 @@ import simd
             projections.mode = .sides
             XCTAssertFalse(projections.running)
         }
-        let inside = try await document.fill(bounds,with: BlockFill.air,id: UUID())
+        let inside = try await document.fill(bounds,with: BlockState.air,id: UUID())
         projections.documentChanged(inside.view)
         XCTAssertTrue(projections.running)
         await projections.waitUntilIdle()

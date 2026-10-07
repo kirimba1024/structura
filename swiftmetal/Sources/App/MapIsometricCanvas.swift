@@ -1,0 +1,111 @@
+import SwiftUI
+import MetalKit
+
+struct MapIsometricCanvas: View {
+    @Bindable var session: EditorSession
+    @GestureState private var translation = CGSize.zero
+    @GestureState private var magnification = 1.0
+    @GestureState private var anchor = UnitPoint.center
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let base = session.maps.isometricRegion(size: size)
+            let zoomed = base.zoomed(by: magnification,at: SIMD2(anchor.x,anchor.y))
+            let region = IsometricMapRegion(center: zoomed.panned(SIMD2(translation.width/max(1,size.width),translation.height/max(1,size.height))),
+                span: zoomed.span,turn: zoomed.turn,aspect: zoomed.aspect)
+            IsometricMetalLayer(renderer: session.renderer,region: region,selection: session.editing?.overlay,marker: session.maps.marker,grid: session.maps.chunkGrid,height: session.maps.mapHeightRange)
+                .contentShape(Rectangle())
+                .background(MapScrollInput(enabled: true,zoomOnly: false) { motion,point,size in
+                    session.maps.scroll(motion,size: size,projection: .top,anchor: SIMD2(point.x/size.width,point.y/size.height))
+                })
+                .simultaneousGesture(DragGesture(minimumDistance: 4).updating($translation) { value,state,_ in state = value.translation }
+                    .onEnded { session.maps.pan($0.translation,size: size) })
+                .simultaneousGesture(MagnifyGesture().updating($magnification) { value,state,_ in
+                    let factor = Double(value.magnification)
+                    if factor.isFinite,factor > 0 { state = factor }
+                }.updating($anchor) { value,state,_ in state = value.startAnchor }.onEnded { value in
+                    session.maps.scroll(.zoom(Double(value.magnification)),size: size,projection: .top,anchor: SIMD2(value.startAnchor.x,value.startAnchor.y))
+                })
+                .gesture(SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture(count: 1)).onEnded { event in
+                    switch event {
+                    case .first(let value): click(value.location,size: size,region: region,teleport: true)
+                    case .second(let value): click(value.location,size: size,region: region,teleport: false)
+                    }
+                })
+                .overlay(alignment: .topLeading) {
+                    Text("Isometric · Loaded terrain").font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
+                }
+        }.clipped()
+    }
+
+    private func click(_ point: CGPoint,size: CGSize,region: IsometricMapRegion,teleport: Bool) {
+        guard MapInteraction.contains(point,size: size) else { return }
+        let camera = IsometricMetalView.camera(region)
+        let ray = camera.ray(x: point.x/size.width*2-1,y: 1-point.y/size.height*2)
+        session.maps.resolveIsometric(ray) { position in
+            if let position { session.mapClick(position,teleport: teleport,exact: true,projection: .top) }
+        }
+    }
+}
+
+private struct IsometricMetalLayer: NSViewRepresentable {
+    let renderer: MetalRenderer?
+    let region: IsometricMapRegion
+    let selection: SelectionOverlay?
+    let marker: BlockPosition?
+    let grid: Bool
+    let height: WorldHeight
+
+    func makeNSView(context: Context) -> IsometricMetalView { IsometricMetalView() }
+    func updateNSView(_ view: IsometricMetalView,context: Context) {
+        view.renderer = renderer; view.region = region; view.selection = selection; view.marker = marker
+        view.guides = nil
+        view.grid = grid
+        view.refresh()
+    }
+}
+
+final class IsometricMetalView: MTKView,MTKViewDelegate {
+    var renderer: MetalRenderer?
+    var region: IsometricMapRegion?
+    var selection: SelectionOverlay?
+    var marker: BlockPosition?
+    var guides: GuideLines?
+    var grid = false
+    private var submitting = false
+    private var dirty = false
+
+    init() {
+        super.init(frame: .zero,device: MTLCreateSystemDefaultDevice())
+        colorPixelFormat = .bgra8Unorm_srgb
+        framebufferOnly = false
+        isPaused = true; enableSetNeedsDisplay = true; delegate = self
+    }
+    required init(coder: NSCoder) { fatalError("Map views are created programmatically") }
+
+    static func camera(_ region: IsometricMapRegion) -> CameraSnapshot {
+        CameraSnapshot(position: region.eye,forward: SIMD3<Float>(region.forward),aspect: Float(region.aspect),inputAt: nil,orthographicSpan: Float(region.span/region.aspect))
+    }
+
+    func refresh() { dirty = true; setNeedsDisplay(bounds) }
+    func mtkView(_ view: MTKView,drawableSizeWillChange size: CGSize) { refresh() }
+
+    func draw(in view: MTKView) {
+        guard !submitting,let renderer,let region,let drawable = currentDrawable else { return }
+        submitting = true; dirty = false
+        var frame = DrawableFrame(texture: drawable.texture,drawable: drawable,camera: Self.camera(region),selection: selection,guides: guides)
+        frame.view.animatedTextures = false
+        frame.view.surfaceGrid = grid
+        frame.hover = marker.map { OutlineBox(BlockSelection($0,$0)) }
+        Task { [weak self] in
+            await renderer.draw(frame) { [weak self] _,_ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    submitting = false
+                    if dirty { setNeedsDisplay(bounds) }
+                }
+            }
+        }
+    }
+}

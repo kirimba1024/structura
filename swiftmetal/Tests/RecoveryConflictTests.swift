@@ -3,7 +3,7 @@ import XCTest
 
 final class RecoveryConflictTests: XCTestCase {
     private let address = ColumnAddress(x: 0,z: 0)
-    private let p = BlockPosition(x: 0,y: 0,z: 0)
+    private let p = BlockPosition.zero
     private let q = BlockPosition(x: 1,y: 0,z: 0)
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let glass = BlockState(name: "minecraft:glass",properties: [:])
@@ -12,7 +12,7 @@ final class RecoveryConflictTests: XCTestCase {
     private func column(_ states: [BlockState],objects: [BlockEntity] = [],entities: [NBT] = []) throws -> ChunkColumn {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(states.count,1,1),palette: states,
                                    indices: states.indices.map { UInt32($0) },objects: objects,entities: entities)
-        return try XCTUnwrap(value.compactingPalette().columns()[address])
+        return try XCTUnwrap(ClipboardColumns.build(value.compactingPalette())[address])
     }
 
     private func document(_ root: URL,column: ChunkColumn,name: String) async throws -> (WorldDocument,DocumentDraft) {

@@ -6,15 +6,19 @@ enum ObjectSearchKind: String, CaseIterable, Sendable {
     case items = "Dropped items"
     case blocks = "Blocks"
     case blockData = "Block data"
+    case inventory = "Inventory items"
 }
 
-struct ObjectMatch: Identifiable, Hashable, Sendable {
+struct ObjectMatch: Identifiable, Equatable, Sendable {
     let id: Int
     let isCreature: Bool
     let identity: String
     let block: BlockPosition
     let position: SIMD3<Double>
     var label: String? = nil
+    var entity: WorldEntity? = nil
+    var item: InventoryMatch? = nil
+    var playerID: String? = nil
 
     var name: String { label ?? ObjectNames.display(identity) }
 }
@@ -42,6 +46,7 @@ enum ObjectSearch {
     static func search(_ columns: [ChunkColumn],text: String,kind: ObjectSearchKind,region: BlockSelection? = nil,
                        cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil) throws -> ObjectSearchResult {
         guard text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
+        if kind == .inventory { return try InventorySearch.search(columns,text: text,region: region,cells: cells,limit: limit,center: center) }
         let words = words(text), ordered = columns.sorted { ($0.address.z,$0.address.x) < ($1.address.z,$1.address.x) }
         var result = ObjectSearchResult(searchedColumns: columns.count)
         func nearer(_ a: ObjectMatch,_ b: ObjectMatch) -> Bool {
@@ -52,9 +57,9 @@ enum ObjectSearch {
             return da == db ? a.id < b.id : da < db
         }
         func included(_ p: BlockPosition) -> Bool { (region?.contains(p) ?? true) && (cells?.contains(p) ?? true) }
-        func record(creature: Bool,identity: String,block: BlockPosition,position: SIMD3<Double>,label: String? = nil) {
+        func record(creature: Bool,identity: String,block: BlockPosition,position: SIMD3<Double>,label: String? = nil,entity: WorldEntity? = nil) {
             if center != nil || result.matches.count < limit {
-                result.matches.append(ObjectMatch(id: result.total,isCreature: creature,identity: identity,block: block,position: position,label: label))
+                result.matches.append(ObjectMatch(id: result.total,isCreature: creature,identity: identity,block: block,position: position,label: label,entity: entity))
                 if center != nil,result.matches.count >= max(2,limit*2) {
                     result.matches.sort(by: nearer)
                     result.matches = Array(result.matches.prefix(limit))
@@ -69,7 +74,7 @@ enum ObjectSearch {
                     guard kind != .items || entity.id == "minecraft:item",
                           matches(entity.id+" "+ObjectNames.label(entity)+" "+(entity.data["Item"]?["id"]?.text ?? ""),words: words) else { continue }
                     let block = BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
-                    if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position,label: ObjectNames.label(entity)) }
+                    if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position,label: ObjectNames.label(entity),entity: entity) }
                 }
             }
         }

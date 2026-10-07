@@ -83,11 +83,11 @@ final class DeferredWorkTests: XCTestCase {
         let store = WorldStore(world: world)
         let draft = DocumentDraft(world: world, directory: world.appendingPathComponent("draft"))
         let document = WorldDocument(
-            world: world, draft: draft, persistence: .world(world), sourcesChanged: { await store.refresh($0,affected: $1) }
+            world: world, draft: draft, persistence: DocumentPersistence.world(world), sourcesChanged: { await store.refresh($0,affected: $1) }
         ) { try await store.documentSource($0) }
         try await document.restore()
         let point = BlockPosition(x: 1, y: 1, z: 1)
-        _ = try await document.fill(BlockSelection(point, point), with: BlockFill.air, id: UUID())
+        _ = try await document.fill(BlockSelection(point, point), with: BlockState.air, id: UUID())
         let saving = Task {
             let result = try await document.save()
             saved.fulfill()
@@ -96,7 +96,7 @@ final class DeferredWorkTests: XCTestCase {
         await fulfillment(of: [saved], timeout: 2)
         let result = try await saving.value
         XCTAssertEqual(result.label, "Saved")
-        XCTAssertEqual(try AnvilReader(world: world).read(point.column)?.sections[0]?.state(1, 1, 1), BlockFill.air)
+        XCTAssertEqual(try AnvilReader(world: world).read(point.column)?.sections[0]?.state(1, 1, 1), BlockState.air)
         XCTAssertFalse(FileManager.default.fileExists(atPath: draft.file.appendingPathExtension("save.json").path))
         release.signal()
         await WorldBackups.maintenance.waitUntilIdle()

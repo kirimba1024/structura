@@ -16,7 +16,7 @@ enum MapSliceRaster {
             guard let column = columns[address] else { continue }
             let palettes = column.sections.mapValues { page in
                 page.palette.map { state -> UInt32 in
-                    guard !state.isAir,!state.isOmitted else { return 0 }
+                    guard geometry.filter.matches(state,guide: materials.guide) else { return 0 }
                     if let value = colors[state] { return value }
                     let c = materials.averageColor(for: state,face: geometry.projection.face)
                     let value = UInt32(c.x) | UInt32(c.y)<<8 | UInt32(c.z)<<16 | 0xff000000

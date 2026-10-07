@@ -50,9 +50,9 @@ final class ClipboardVersionTests: XCTestCase {
         let first = ChunkColumn(address: a,dataVersion: 3105,sections: [0:page],sourceBytes: 0,fingerprint: 0)
         let second = ChunkColumn(address: b,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
         let point = BlockPosition(x: 15,y: 1,z: 1)
-        let copied = try BlockClipboard.capture(BlockSelection(point,point),columns: [a:first])
+        let copied = try ClipboardCapture.read(BlockSelection(point,point),columns: [a:first])
         XCTAssertEqual(copied.dataVersion,3105)
-        XCTAssertThrowsError(try BlockClipboard.capture(BlockSelection(point,BlockPosition(x: 16,y: 1,z: 1)),columns: [a:first,b:second]))
+        XCTAssertThrowsError(try ClipboardCapture.read(BlockSelection(point,BlockPosition(x: 16,y: 1,z: 1)),columns: [a:first,b:second]))
     }
 
     @MainActor func testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory() async throws {
@@ -63,8 +63,8 @@ final class ClipboardVersionTests: XCTestCase {
         let source = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 1,y: 1,z: 1))
         let copied = try await document.copy(source,id: UUID())
         let destination = BlockPosition(x: 17,y: 1,z: 1)
-        let edits = [RegionEdit(selection: source,state: BlockFill.air),
-                     RegionEdit(selection: copied.selection(at: destination),state: BlockFill.air,clipboard: copied)]
+        let edits = [RegionEdit(selection: source,state: BlockState.air),
+                     RegionEdit(selection: copied.selection(at: destination),state: BlockState.air,clipboard: copied)]
         let result = await Task { try await document.edit(edits,label: "Move",id: UUID()) }.result
         switch result {
         case .success: XCTFail("Cross-version move accepted")

@@ -85,6 +85,7 @@ import Combine
     let materials: MaterialLibrary
     let maps = MapSession()
     let position: SIMD3<Double>
+    private var readyColumns = Set<ColumnAddress>()
 
     init() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -97,7 +98,7 @@ import Combine
         document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: root.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         let texture = TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(90),120,150,255],count: 256).flatMap { $0 })
         materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
-        position = temporary ? SIMD3(8,90,8) : SIMD3(843.4,122,674.3)
+        position = temporary ? SIMD3(8,90,8) : SIMD3(-944.6,156.5,444.9)
     }
 
     func prepare() async throws {
@@ -106,22 +107,48 @@ import Combine
         let center = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
         let radius = temporary ? 0 : 32
         for z in -radius...radius { for x in -radius...radius where x*x+z*z <= radius*radius {
-            _ = try await store.read(center.offset(x,z))
+            let address = center.offset(x,z)
+            do {
+                if try await store.read(address) != nil { readyColumns.insert(address) }
+            } catch WorldError.notGenerated {}
         } }
+        let started = ProcessInfo.processInfo.systemUptime
+        let volumeBefore = await store.cartographyStatistics().decodes
         maps.update(position: position,sideVisible: true,force: true)
         await maps.waitUntilIdle()
+        if !temporary {
+            let milliseconds = (ProcessInfo.processInfo.systemUptime-started)*1000
+            try "Local Surface + two projections after source reads: \(milliseconds) ms; generated columns \(readyColumns.count)"
+                .write(toFile: "/tmp/structura-local-preparation.txt",atomically: true,encoding: .utf8)
+            let volumeAfter = await store.cartographyStatistics().decodes
+            let stats = await store.cartographyVolumeStatistics()
+            XCTAssertEqual(volumeAfter,volumeBefore)
+            XCTAssertGreaterThanOrEqual(stats.entries,readyColumns.count)
+            try JSONSerialization.data(withJSONObject: ["entries":stats.entries,"bytes":stats.bytes,"hits":stats.hits,
+                "additional_anvil_decodes":volumeAfter-volumeBefore,"prepared_views_ms":milliseconds],options: [.prettyPrinted,.sortedKeys])
+                .write(to: URL(fileURLWithPath: "/tmp/structura-local-packed-volume.json"))
+        }
     }
 
     func verifyZoom() async throws {
         let frame = try XCTUnwrap(maps.frame),planes = try maps.crossSections.map { try XCTUnwrap($0.frame) }
         XCTAssertEqual(frame.width,1024)
         XCTAssertEqual(planes.map(\.width),[1024,1024])
+        if !temporary {
+            let bytes = ([frame]+planes).map {
+                $0.pixels.count+($0.depths?.count ?? 0)*4+($0.known?.count ?? 0)+$0.coverage.count*32+($0.textures?.byteCount ?? 0)
+            }
+            try "Prepared frame bytes Surface/North/East: \(bytes)".write(toFile: "/tmp/structura-local-frame-bytes.txt",atomically: true,encoding: .utf8)
+        }
         let reads = await store.statistics().reads
         let decodes = await store.cartographyStatistics().decodes
         maps.shown = true
         maps.focus(.east)
         await maps.waitUntilIdle()
-        XCTAssertEqual(maps.mode,.surface); XCTAssertEqual(maps.projection,.top)
+        XCTAssertEqual(maps.mode,.projection); XCTAssertEqual(maps.projection,.east)
+        XCTAssertEqual(maps.frame?.renderID,planes[1].renderID)
+        maps.chooseMode(.surface)
+        await maps.waitUntilIdle()
         let ready = try XCTUnwrap(maps.frame),renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
         try renderer.prepare(ready)
         var samples: [Double] = []
@@ -145,8 +172,20 @@ import Combine
         print(report)
         if !temporary {
             try report.write(toFile: "/tmp/structura-local-map-performance.txt",atomically: true,encoding: .utf8)
+            let geometry = try XCTUnwrap(frame.geometry),known = try XCTUnwrap(frame.known)
+            for address in readyColumns {
+                let point = BlockPosition(x: address.x*16+8,y: 0,z: address.z*16+8)
+                guard point.x >= geometry.bounds.lower.x,point.x <= geometry.bounds.upper.x,
+                      point.z >= geometry.bounds.lower.z,point.z <= geometry.bounds.upper.z else { continue }
+                let coordinate = geometry.coordinate(point)
+                XCTAssertEqual(known[coordinate.x+coordinate.y*geometry.width],255,"Missing ready Surface chunk \(address)")
+            }
+            let surface = try renderer.snapshot(frame: ready,region: maps.region(.top),width: 640,height: 640)
+            try ExportImages.png(surface.pixels,width: surface.width,height: surface.height)
+                .write(to: URL(fileURLWithPath: "/tmp/structura-local-Surface.png"))
             for plane in maps.crossSections {
                 let value = try XCTUnwrap(plane.frame)
+                XCTAssertTrue(value.depths?.contains(where: { $0 >= 0 }) == true)
                 let region = plane.region(at: position,height: .overworld,aspect: 0.625)
                 let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
                 let image = try renderer.snapshot(frame: value,region: region,width: 640,height: 400)

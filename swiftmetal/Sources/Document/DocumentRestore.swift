@@ -49,34 +49,19 @@ extension WorldDocument {
     }
 
     private func setAsideDraft(_ notice: (String?) -> String) async throws {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.dateFormat = "yyyyMMdd-HHmmss"
-        let suffix = UUID().uuidString.prefix(8).lowercased()
-        let source = draft.file,name = source.deletingPathExtension().lastPathComponent+"-"+formatter.string(from: Date())+"-"+suffix+".json"
-        let destination = source.deletingLastPathComponent().appendingPathComponent("Preserved").appendingPathComponent(name)
-        let moved = try await compute.run { () -> Bool in
-            guard FileManager.default.fileExists(atPath: source.path) else { return false }
-            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
-            try FileManager.default.moveItem(at: source,to: destination)
-            return true
-        }
-        restoreNotice = notice(moved ? name : nil)
+        let draft = draft
+        let name = try await compute.run { try draft.preserve() }
+        restoreNotice = notice(name)
         restored = true
     }
 
-    private static func readDraft(_ draft: DocumentDraft,persistence: DocumentPersistence?) throws -> DraftSnapshot? {
+    private static func readDraft(_ draft: any HistoryStore,persistence: (any DocumentBacking)?) throws -> DraftSnapshot? {
         if let existing = try draft.read() { return existing }
-        guard case .structure(let source) = persistence,case .bytes(let bytes)? = source.root["StructuraImportedHistory"] else { return nil }
-        guard bytes.count <= DocumentDraft.byteLimit else { throw WorldError.invalid("Imported history exceeds 32 MiB") }
-        let decoded = try JSONDecoder().decode(DocumentArchive.self,from: bytes)
-        var archive = DocumentArchive(world: source.file.standardizedFileURL.path,sources: decoded.sources,commands: decoded.commands,cursor: decoded.cursor,
-                                      baselines: decoded.baselines,savedDigest: decoded.savedDigest,selection: decoded.selection,
-                                      initialBounds: decoded.initialBounds,savedCursor: decoded.savedCursor)
-        for address in archive.sources.keys { archive.sources[address] = try persistence?.source(address)?.digest }
-        return DraftSnapshot(archive: archive,digest: Data())
+        return try persistence?.importedHistory()
     }
 
     static func rebuild(_ saved: inout DocumentArchive,world: String,initialBounds: BlockSelection?) throws -> DocumentView {
+        saved.ensureCommandIdentifiers()
         try saved.selection?.validateRange()
         try (saved.initialBounds ?? initialBounds)?.validateDocument()
         guard saved.format == 1,saved.world == world,(0...saved.commands.count).contains(saved.cursor),saved.commands.count <= 4096 else {
@@ -145,7 +130,7 @@ extension WorldDocument {
             guard sources[change.column] != nil else { throw WorldError.invalid("Invalid draft entity column") }
             for values in [change.before,change.after,change.original].compactMap({ $0 }) {
                 let roots = try EntityTree.roots(values)
-                try EntityTree.validate(roots)
+                try WorldEntity.validateRoots(roots)
                 guard try WorldEntity.read(.list(type: 10,roots)) == values else { throw WorldError.invalid("Invalid draft entity metadata") }
                 guard try roots.allSatisfy({ try EntityTree.block($0).column == change.column }) else { throw WorldError.invalid("Invalid draft entity position") }
             }

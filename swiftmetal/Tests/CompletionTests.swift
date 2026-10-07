@@ -20,7 +20,7 @@ final class CompletionTests: XCTestCase {
     }
     func testBedrockSparseAxisOrderAndNativeUnknownMetadata() throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
-        let value = BlockClipboard(dataVersion: 3953,size: SIMD3(2,2,3),palette: [stone,BlockFill.air],indices: [0,1,.max,0,1,0,1,0,0,1,0,.max],objects: [])
+        let value = BlockClipboard(dataVersion: 3953,size: SIMD3(2,2,3),palette: [stone,BlockState.air],indices: [0,1,.max,0,1,0,1,0,0,1,0,.max],objects: [])
         guard case .compound(var fields) = try BedrockDocument.root(value) else { return XCTFail() }
         fields["Unknown"] = .string("Preserved")
         let root = NBT.compound(fields),input = folder.appendingPathComponent("source.mcstructure"),output = folder.appendingPathComponent("copy.mcstructure")
@@ -97,7 +97,7 @@ extension CompletionTests {
     }
     func testTextureMapKeepsBlockCoordinatesWhenZoomed() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [stone],indices: [0],objects: [])
-        let columns = try value.columns(),bounds = value.selection(at: BlockPosition(x: 0,y: 0,z: 0))
+        let columns = try ClipboardColumns.build(value),bounds = value.selection(at: BlockPosition.zero)
         let geometry = MapGeometry(bounds: bounds,projection: .top,mode: .surface,plane: 0)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
@@ -123,13 +123,13 @@ extension CompletionTests {
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Growth test")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         let store = WorldStore(world: root),draft = DocumentDraft(world: root,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let p = BlockPosition(x: -1,y: 70,z: 33),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID())
         XCTAssertNil(try AnvilReader(world: root).read(p.column))
         _ = try await document.fill(selection,with: stone,id: UUID())
-        let restored = WorldDocument(world: root,draft: draft,persistence: .world(root)) { try await store.documentSource($0) }
+        let restored = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root)) { try await store.documentSource($0) }
         try await restored.restore()
         let pending = try await restored.column(p.column)
         XCTAssertEqual(pending?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15),stone)
@@ -164,14 +164,14 @@ extension CompletionTests {
         try source.saveCopy(source.clipboard,to: output)
         let written = try StructureFormat.decode(Data(contentsOf: output),text: false)
         let alternate = try StructureFormat.read(written,paletteIndex: 1)
-        XCTAssertEqual(alternate.state(BlockPosition(x: 0,y: 0,z: 0)),dirt)
+        XCTAssertEqual(alternate.state(BlockPosition.zero),dirt)
         XCTAssertEqual(alternate.state(BlockPosition(x: 1,y: 0,z: 0)),gold)
     }
     func testFluidHeightsAgreeAcrossColumnsAndReachExport() throws {
         let water = (0...7).map { BlockState(name: "minecraft:water",properties: ["level":String($0)]) }
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(18,1,2),palette: water,indices: (0..<36).map { UInt32($0%18 == 16 ? 5 : 0) },objects: [])
         let materials = MaterialLibrary(textures: [TexturePixels(name: "water",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["water_still":0])
-        let columns = try value.columns(),left = ColumnAddress(x: 0,z: 0),right = ColumnAddress(x: 1,z: 0)
+        let columns = try ClipboardColumns.build(value),left = ColumnAddress(x: 0,z: 0),right = ColumnAddress(x: 1,z: 0)
         let a = TerrainMesher.build(columns[left]!,neighbors: [right:columns[right]!],materials: materials)
         let b = TerrainMesher.build(columns[right]!,neighbors: [left:columns[left]!],materials: materials)
         let qa = try XCTUnwrap(a.translucent.first { $0.surface >> 16 & 7 == 3 && $0.position & 255 == 15 && $0.position >> 24 == 0 })
@@ -181,7 +181,7 @@ extension CompletionTests {
         XCTAssertTrue(face.points.allSatisfy { $0.y > 0 && $0.y < 1 })
         let record = try XCTUnwrap(TerrainPacketCodec.encode(b))
         XCTAssertEqual(try TerrainPacketCodec.decode(record,address: right,layerCount: 1).translucent.map(\.shape),b.translucent.map(\.shape))
-        XCTAssertEqual(FluidSurface.kind(try BlockCatalog.resolve("oak_slab[waterlogged=true]")),1)
+        XCTAssertEqual(FluidKind.of(try BlockCatalog.resolve("oak_slab[waterlogged=true]")),1)
     }
     func testAmbientCornerOcclusionAndBiomePacking() throws {
         var halo = [UInt32](repeating: 0,count: 18*18*18)
@@ -210,7 +210,7 @@ extension CompletionTests {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [stone],indices: [UInt32](repeating: 0,count: 8),objects: [])
         try StructureFormat.write(value,to: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source),draft = DocumentDraft(world: file,directory: root.appendingPathComponent("draft"))
-        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: DocumentPersistence.structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let extent = BlockSelection(BlockPosition(x: -2,y: -1,z: -2),BlockPosition(x: 2,y: 2,z: 2))
         _ = try await document.growStructure(to: extent,id: UUID())
@@ -224,7 +224,7 @@ extension CompletionTests {
         _ = try await document.save()
         XCTAssertEqual(try StructureSource(file: file).bounds,source.bounds)
         let reopenedSource = try StructureSource(file: file),reopenedStore = WorldStore(world: file,structure: reopenedSource)
-        let reopened = WorldDocument(world: file,draft: draft,bounds: reopenedSource.bounds,persistence: .structure(reopenedSource)) { try await reopenedStore.documentSource($0) }
+        let reopened = WorldDocument(world: file,draft: draft,bounds: reopenedSource.bounds,persistence: DocumentPersistence.structure(reopenedSource)) { try await reopenedStore.documentSource($0) }
         try await reopened.restore()
         _ = try await reopened.redo(id: UUID())
         let redone = await reopened.bounds

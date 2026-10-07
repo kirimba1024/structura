@@ -101,7 +101,7 @@ struct AnvilReader: Sendable {
         guard case .compound = body else { throw WorldError.invalid("Chunk must be a compound") }
         if let status = body["Status"] {
             guard let value = status.text else { throw WorldError.invalid("Invalid chunk generation status") }
-            guard value == "full" || value == "minecraft:full" else { throw WorldError.notGenerated }
+            guard ["initialize_light","light","spawn","full"].contains(value.replacingOccurrences(of: "minecraft:",with: "")) else { throw WorldError.notGenerated }
         }
         guard case .int(let x)? = body["xPos"], case .int(let z)? = body["zPos"],
               Int(x) == address.x, Int(z) == address.z else { throw WorldError.invalid("Chunk address does not match its region entry") }
@@ -144,7 +144,7 @@ struct AnvilReader: Sendable {
             pages[y] = SectionPage(y: y,palette: palette,indices: indices)
         }
         return try ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
-            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address),biomes: biomes.isEmpty ? nil : biomes)
+            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address),biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text)
     }
 
     static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {

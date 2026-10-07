@@ -6,8 +6,8 @@ enum Appearance {
     static let minimumWorkspaceWidth: CGFloat = panelWidth*2+400
     static let controlHeight: CGFloat = 28
     static let mapWidth = panelWidth
-    static let actionHeight: CGFloat = 56
-    static let dockHeight: CGFloat = 64
+    static let actionHeight: CGFloat = 60
+    static let dockHeight: CGFloat = 68
     static let statusHeight: CGFloat = 32
     static let paper = Color(red: 241/255,green: 238/255,blue: 220/255)
     static let ink = Color(red: 38/255,green: 59/255,blue: 48/255)
@@ -48,9 +48,9 @@ struct PixelButtonStyle: ButtonStyle {
     }
 }
 
-struct PixelTextFieldStyle: TextFieldStyle {
-    func _body(configuration: TextField<Self._Label>) -> some View {
-        configuration.textFieldStyle(.plain).padding(.horizontal,4)
+struct PixelTextFieldAppearance: ViewModifier {
+    func body(content: Content) -> some View {
+        content.textFieldStyle(.plain).padding(.horizontal,4)
             .frame(height: Appearance.controlHeight)
             .background(Appearance.input).border(Appearance.muted,width: 1)
     }

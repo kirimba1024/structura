@@ -3,6 +3,23 @@ import Synchronization
 @testable import Structura
 
 final class MapCachedTerrainTests: XCTestCase {
+    func testRepeatedTeleportRestoresExactSurfaceAndEntityMarkersWithoutPreparingOrReadingAgain() async throws {
+        let fixture = try CachedTerrainMapFixture()
+        defer { fixture.remove() }
+        try await fixture.verifyTeleportReuse()
+    }
+
+    func testEditingOutsideTheLocalRadiusInvalidatesTheDormantSurface() async throws {
+        let fixture = try CachedTerrainMapFixture()
+        defer { fixture.remove() }
+        try await fixture.verifyTeleportReuseAfterEdit()
+    }
+
+    func testMovingTheMapCenterBackfillsAlreadyReadTerrainWithoutReadingOrDecodingAgain() async throws {
+        let fixture = try CachedTerrainMapFixture()
+        defer { fixture.remove() }
+        try await fixture.verifyCenterRecovery()
+    }
     func testWarmTerrainCacheStillPopulatesTheLocalSurfaceWithoutMeshingAgain() async throws {
         let fixture = try CachedTerrainMapFixture()
         defer { fixture.remove() }
@@ -67,6 +84,93 @@ private final class CachedTerrainMapFixture: Sendable {
         let prepared = try await products.prepare(address)
         XCTAssertFalse(try XCTUnwrap(prepared).reused)
         await products.finish()
+    }
+
+    func verifyTeleportReuse() async throws {
+        let store = WorldStore(world: world)
+        let overview = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        _ = try await store.read(address)
+        await overview.waitUntilIdle()
+        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0,y: -64,z: 0),.init(x: 15,y: 319,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let first = await overview.project(geometry,view: DocumentView(),revision: 1)
+        let expected = try XCTUnwrap(first)
+        let before = await overview.statistics(),reads = await store.statistics()
+        let snapshotRevision = await overview.historyTiles[address]?.revision
+        for _ in 0..<3 {
+            await store.setCartographyCenter(address.offset(80,80))
+            let away = await overview.project(geometry,view: DocumentView(),revision: 2)
+            XCTAssertEqual(away?.total,0)
+            XCTAssertTrue(away?.known?.allSatisfy { $0 == 0 } == true)
+            await store.setCartographyCenter(address)
+            await overview.waitUntilIdle()
+            let restored = await overview.project(geometry,view: DocumentView(),revision: 3)
+            XCTAssertEqual(restored?.pixels,expected.pixels)
+            XCTAssertEqual(restored?.depths,expected.depths)
+            XCTAssertEqual(restored?.known,expected.known)
+            XCTAssertEqual(restored?.textures?.indices,expected.textures?.indices)
+            XCTAssertEqual(restored?.textures?.tiles.map(\.pixels),expected.textures?.tiles.map(\.pixels))
+            let entities = await store.cartographyEntities([address],view: DocumentView())
+            XCTAssertEqual(entities.map(\.id),["minecraft:pig"])
+        }
+        let after = await overview.statistics(),finalReads = await store.statistics()
+        let finalRevision = await overview.historyTiles[address]?.revision
+        XCTAssertEqual(finalRevision,snapshotRevision)
+        XCTAssertEqual(after.source.prepared,before.source.prepared)
+        XCTAssertEqual(after.source.pending,0)
+        XCTAssertEqual(after.raster?.builds,before.raster?.builds)
+        XCTAssertEqual(after.retained?.hits,3)
+        XCTAssertLessThanOrEqual(after.retained?.bytes ?? Int.max,256 << 20)
+        XCTAssertEqual(finalReads.reads,reads.reads)
+        XCTAssertEqual(finalReads.decodes,reads.decodes)
+        await overview.stop()
+        let stopped = await overview.statistics()
+        XCTAssertEqual(stopped.retained?.bytes,0)
+    }
+
+    func verifyTeleportReuseAfterEdit() async throws {
+        let store = WorldStore(world: world)
+        let overview = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        let source = try await store.documentSource(address)
+        await overview.waitUntilIdle()
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in source }
+        try await document.restore()
+        await store.setCartographyCenter(address.offset(80,80))
+        let point = BlockPosition(x: 1,y: 15,z: 1)
+        let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
+        await store.updateCartography(view: change.view,affected: change.affected)
+        let before = await overview.statistics()
+        await store.setCartographyCenter(address)
+        await overview.waitUntilIdle()
+        let height = await overview.historyTiles[address]?.tile.heights?[17]
+        let after = await overview.statistics()
+        XCTAssertEqual(height,14)
+        XCTAssertEqual(after.source.prepared,before.source.prepared+1)
+        XCTAssertEqual(after.retained?.hits,0)
+        await overview.stop()
+    }
+
+    func verifyCenterRecovery() async throws {
+        let store = WorldStore(world: world)
+        let overview = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: overview,view: DocumentView())
+        await store.setCartographyCenter(address.offset(-40,0))
+        await overview.setLocalCenter(address.offset(-40,0))
+        _ = try await store.read(address)
+        let empty = await overview.historyTiles.isEmpty
+        XCTAssertTrue(empty)
+        let before = await store.statistics()
+        await store.setCartographyCenter(address)
+        await overview.waitUntilIdle()
+        let geometry = MapGeometry(bounds: BlockSelection(.init(x: 0,y: -64,z: 0),.init(x: 15,y: 319,z: 15)),projection: .top,mode: .surface,plane: 0)
+        let frame = await overview.project(geometry,view: DocumentView(),revision: 1)
+        XCTAssertEqual(frame?.known?.filter { $0 == 255 }.count,256)
+        XCTAssertTrue(frame?.pixels.contains { $0 != 0 } == true)
+        let after = await store.statistics(),metrics = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(after.reads,before.reads); XCTAssertEqual(after.decodes,before.decodes)
+        XCTAssertEqual(metrics.reusedVolumes,1); XCTAssertEqual(metrics.pending,0)
+        await overview.stop()
     }
 
     func verifySurface() async throws {
@@ -138,13 +242,13 @@ private final class CachedTerrainMapFixture: Sendable {
         let source = try XCTUnwrap(AnvilReader(world: world).source(address))
         await history.offerCachedSource(source,at: address,view: DocumentView())
         let point = BlockPosition(x: 1,y: 15,z: 1)
-        let change = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
+        let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         await history.invalidateSurfaceSources(in: [address])
         await history.offerCachedSource(source,at: address,view: change.view)
         gate.signal()
         _ = try await busy.value
         await history.waitUntilIdle()
-        let height = await history.historyTiles[address]?.heights?[17]
+        let height = await history.historyTiles[address]?.tile.heights?[17]
         XCTAssertEqual(height,14)
         await history.stop()
     }

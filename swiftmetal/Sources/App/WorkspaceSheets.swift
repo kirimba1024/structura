@@ -27,7 +27,7 @@ struct GoToSheet: View {
             HStack {
                 ForEach([("X",$x),("Y",$y),("Z",$z)],id: \.0) { label,value in
                     Text(label)
-                    TextField(label,text: value).textFieldStyle(PixelTextFieldStyle())
+                    TextField(label,text: value).modifier(PixelTextFieldAppearance())
                 }
             }
             if !problem.isEmpty { Text(problem).fixedSize(horizontal: false,vertical: true) }
@@ -74,8 +74,8 @@ struct ControlsSheet: View {
         ("⌘S","Save the document"),
         ("M","Open or close the full workspace map"),
         ("F","Frame the selection or structure; center the open map"),
-        ("Map click / double-click","Enlarge a view, select a block / go there and close the map"),
-        ("Drag in the 3D view","Turn the selection; hovering pauses the rotation")
+        ("Map click / double-click","Select a block / go there and close the map"),
+        ("Drag in the 3D view","Turn the selection; hold to pause the rotation")
     ]
 
     var body: some View {

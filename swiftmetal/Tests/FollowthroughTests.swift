@@ -18,13 +18,13 @@ final class FollowthroughTests: XCTestCase {
     }
 
     func testNearestSearchIncludesDroppedItemContentsAndKeepsTheClosestBeyondTheLimit() throws {
-        let far = BlockPosition(x: 0,y: 0,z: 0),near = BlockPosition(x: 15,y: 0,z: 15)
+        let far = BlockPosition.zero,near = BlockPosition(x: 15,y: 0,z: 15)
         var indices = [UInt16](repeating: 0,count: 4096)
         indices[far.index] = 1; indices[near.index] = 1
         let node: NBT = .compound(["id":.string("minecraft:item"),"Pos":.list(type: 6,[.double(14),.double(1),.double(15)]),
                                    "Item":.compound(["id":.string("minecraft:diamond"),"count":.int(2)])])
         let entities = try WorldEntity.read(.list(type: 10,[node]))
-        let column = ChunkColumn(address: far.column,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockFill.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)],sourceBytes: 0,fingerprint: 0,entities: entities)
+        let column = ChunkColumn(address: far.column,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockState.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)],sourceBytes: 0,fingerprint: 0,entities: entities)
         let result = try ObjectSearch.search([column],text: "stone",kind: .blocks,limit: 1,center: SIMD3(15,0,15))
         XCTAssertEqual(result.total,2)
         XCTAssertEqual(result.matches.first?.block,near)
@@ -45,11 +45,11 @@ final class FollowthroughTests: XCTestCase {
                 indices[i] = wall ? y >= 5 ? 3 : 2 : 0
             }
         } } }
-        let source = BlockClipboard(dataVersion: 3955,size: size,palette: [BlockFill.air,dirt,stone,planks],indices: indices,objects: [])
+        let source = BlockClipboard(dataVersion: 3955,size: size,palette: [BlockState.air,dirt,stone,planks],indices: indices,objects: [])
         let result = try GroundSeparation.build(source,guide: nil)
         XCTAssertGreaterThan(result.removed,400)
         XCTAssertEqual(result.value.state(BlockPosition(x: 4,y: 2,z: 6)),stone)
-        XCTAssertEqual(result.value.state(BlockPosition(x: 6,y: 2,z: 6)),BlockFill.air)
+        XCTAssertEqual(result.value.state(BlockPosition(x: 6,y: 2,z: 6)),BlockState.air)
         XCTAssertNil(result.value.state(BlockPosition(x: 0,y: 2,z: 0)))
         XCTAssertEqual(source.state(BlockPosition(x: 0,y: 2,z: 0)),dirt)
         XCTAssertThrowsError(try GroundSeparation.build(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: []),guide: nil))
@@ -82,7 +82,7 @@ final class FollowthroughTests: XCTestCase {
         var indices = [UInt16](repeating: 0,count: 4096)
         indices[0] = 1; indices[15*16+3*256] = 2
         let address = ColumnAddress(x: -1,z: -1)
-        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockFill.air,stone,dirt],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockState.air,stone,dirt],indices: indices)],sourceBytes: 0,fingerprint: 0)
         var colors: [BlockState: UInt32] = [:]
         let tile = MapOverviewColumn.build(column,materials: materials,colors: &colors,includeVolume: false)
         let restored = try PropertyListDecoder().decode(MapOverviewColumn.self,from: PropertyListEncoder().encode(tile))
@@ -102,7 +102,7 @@ final class FollowthroughTests: XCTestCase {
         XCTAssertTrue(RenderBlock(state: lava,materials: materials).occlusion.allSatisfy { $0 != .full })
         var indices = [UInt16](repeating: 0,count: 4096)
         indices[1+1*16+1*256] = 1; indices[2+1*16+1*256] = 2
-        let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockFill.air,stone,lava],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockState.air,stone,lava],indices: indices)],sourceBytes: 0,fingerprint: 0)
         let packet = TerrainMesher.build(column,neighbors: [:],materials: materials)
         XCTAssertTrue(packet.opaque.contains { $0.position & 255 == 1 && $0.position >> 24 == 1 && $0.surface >> 16 & 7 == 1 })
     }
@@ -113,8 +113,8 @@ final class FollowthroughTests: XCTestCase {
         }
         let materials = MaterialLibrary(textures: [TexturePixels(name: "glass",rgba: rgba)],layers: ["glass":0])
         let glass = BlockState(name: "minecraft:glass",properties: [:])
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [glass,BlockFill.air],indices: [0,1],objects: [])
-        let columns = try value.columns(),bounds = value.selection(at: BlockPosition(x: 0,y: 0,z: 0))
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [glass,BlockState.air],indices: [0,1],objects: [])
+        let columns = try ClipboardColumns.build(value),bounds = value.selection(at: BlockPosition.zero)
         let geometry = MapGeometry(bounds: bounds,projection: .top,mode: .slice,plane: 0)
         let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
         let pixels = try MapTextureRaster.build(map,geometry: geometry,columns: columns,materials: materials,scale: 16)

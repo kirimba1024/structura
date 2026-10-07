@@ -7,16 +7,18 @@ struct WorldCartographySources {
         let entitiesLoaded: Bool
         let revision: UInt64
         var entityValues: [WorldEntity]?
+        var unavailable = false
 
         var bytes: Int {
             terrain.payload.count + (entities?.payload.count ?? 0) + 128 +
-            (entityValues?.reduce(0) { $0+$1.data.byteCount } ?? 0)
+            (entityValues?.reduce(0) { $0+$1.data.byteCount } ?? 0)+RecencyOrder<ColumnAddress>.entryBytes
         }
     }
 
     private var sources: [ColumnAddress: Source] = [:]
     private var center = ColumnAddress(x: 0,z: 0)
     private var revision: UInt64 = 0
+    private var order = RecencyOrder<ColumnAddress>()
     private let byteLimit: Int
     private(set) var bytes = 0
 
@@ -35,7 +37,14 @@ struct WorldCartographySources {
         if sameTerrain,sameEntities,previous?.entitiesLoaded == entitiesLoaded { return }
         revision &+= 1
         let values = sameTerrain && sameEntities ? previous?.entityValues : nil
-        retain(Source(terrain: terrain,entities: entities,entitiesLoaded: entitiesLoaded,revision: revision,entityValues: values),at: address)
+        retain(Source(terrain: terrain,entities: entities,entitiesLoaded: entitiesLoaded,revision: revision,entityValues: values,
+            unavailable: sameTerrain && previous?.unavailable == true),at: address)
+    }
+
+    mutating func markUnavailable(at address: ColumnAddress,revision: UInt64) {
+        guard var source = sources[address],source.revision == revision else { return }
+        source.unavailable = true
+        sources[address] = source
     }
 
     mutating func acceptEntities(_ values: [WorldEntity],at address: ColumnAddress,terrain: Data,entities: Data?) {
@@ -54,6 +63,7 @@ struct WorldCartographySources {
     mutating func invalidate(_ addresses: Set<ColumnAddress>?) {
         guard let addresses else {
             sources.removeAll()
+            order.removeAll()
             bytes = 0
             return
         }
@@ -65,18 +75,20 @@ struct WorldCartographySources {
     }
 
     func contains(_ address: ColumnAddress) -> Bool {
-        abs(address.x-center.x) <= TerrainRange.chunks && abs(address.z-center.z) <= TerrainRange.chunks
+        abs(address.x-center.x) <= TerrainRange.chunks+2 && abs(address.z-center.z) <= TerrainRange.chunks+2
     }
 
     private mutating func retain(_ source: Source,at address: ColumnAddress) {
         bytes += source.bytes-(sources[address]?.bytes ?? 0)
+        if sources[address]?.revision != source.revision { order.touch(address) }
         sources[address] = source
-        while bytes > byteLimit,let oldest = sources.min(by: { $0.value.revision < $1.value.revision }) {
-            remove(oldest.key)
+        while bytes > byteLimit,let oldest = order.oldest {
+            remove(oldest)
         }
     }
 
     private mutating func remove(_ address: ColumnAddress) {
         bytes -= sources.removeValue(forKey: address)?.bytes ?? 0
+        order.remove(address)
     }
 }

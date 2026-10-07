@@ -3,6 +3,7 @@ import Foundation
 @MainActor enum EditingSmoke {
     static func run(_ editing: EditingSession,address: ColumnAddress) async throws -> [String: Bool] {
         let document = editing.document
+        let fill = try BlockCatalog.resolve(editing.materialModel.blockIdentifier)
         guard let original = try await document.column(address) else { throw WorldError.invalid("Editing check needs an existing starting column") }
         let x = 8,z = 8
         let top = original.sections.values.flatMap { page in
@@ -18,9 +19,9 @@ import Foundation
         try await Task.sleep(for: .seconds(1))
         try Task.checkCancellation()
         editing.apply(); await editing.waitForAction()
-        guard await document.status().canUndo else { throw WorldError.invalid("Fill was not accepted: \(editing.message)") }
+        guard await document.status().canUndo else { throw WorldError.invalid("Fill was not accepted: \(editing.statusModel.message)") }
         let after = try await document.column(address)
-        guard after?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == EditingSession.materials[0].1 else {
+        guard after?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == fill else {
             throw WorldError.invalid("Fill did not change the exact document")
         }
         try await Task.sleep(for: .seconds(1))
@@ -32,12 +33,12 @@ import Foundation
         let redone = try await document.column(address)
         guard redone?.sections == after?.sections,selection == editing.selection else { throw WorldError.invalid("Redo or selection persistence failed") }
         editing.copy(move: true); await editing.waitForAction()
-        guard editing.clipboard != nil else { throw WorldError.invalid("Copy failed: \(editing.message)") }
+        guard editing.clipboard != nil else { throw WorldError.invalid("Copy failed: \(editing.statusModel.message)") }
         let destination = BlockPosition(x: a.x+1,y: a.y,z: a.z)
         editing.movePreview(to: destination); editing.apply(); await editing.waitForAction()
         let moved = try await document.column(address)
-        guard moved?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == BlockFill.air,
-              moved?.sections[a.section]?.state(destination.x & 15,a.y & 15,a.z & 15) == EditingSession.materials[0].1 else {
+        guard moved?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == BlockState.air,
+              moved?.sections[a.section]?.state(destination.x & 15,a.y & 15,a.z & 15) == fill else {
             throw WorldError.invalid("Move did not preserve the overlapping destination")
         }
         editing.undo(); await editing.waitForAction()

@@ -2,7 +2,7 @@ import Foundation
 
 actor EntityShapeCache {
     private struct Entry { let entity: WorldEntity; let shape: EntityShape? }
-    private let worker = WorkPool(name: "Entity picking",count: 1)
+    private let worker = WorkPool(name: "Entity picking",count: 1,priority: .interactive)
     private var materials: MaterialLibrary?
     private var entries: [Entry] = []
     private var epoch: UInt64 = 0

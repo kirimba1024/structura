@@ -2,6 +2,51 @@ import XCTest
 @testable import Structura
 
 @MainActor final class EditProposalTests: XCTestCase {
+    func testReplaceUsesAnyCatalogBlockAndMatchesItsExactState() async throws {
+        let fixture = try ProposalFixture()
+        defer { fixture.remove() }
+        try await fixture.document.restore()
+        let first = BlockPosition(x: 1,y: 1,z: 1),second = BlockPosition(x: 2,y: 1,z: 1)
+        let horizontal = try BlockCatalog.resolve("oak_log[axis=x]"),vertical = try BlockCatalog.resolve("oak_log[axis=y]")
+        _ = try await fixture.document.fill(BlockSelection(first,first),with: horizontal,id: UUID())
+        _ = try await fixture.document.fill(BlockSelection(second,second),with: vertical,id: UUID())
+        fixture.editing.select(BlockSelection(first,second))
+        fixture.editing.materialModel.replaceIdentifier = horizontal.identifier
+        fixture.editing.materialModel.blockIdentifier = "glass"
+        fixture.editing.propose(erase: false,replace: true)
+        XCTAssertNotNil(fixture.editing.preview)
+        fixture.editing.apply()
+        await fixture.editing.waitForAction()
+        let column = try await fixture.document.column(first.column)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),try BlockCatalog.resolve("glass"))
+        XCTAssertEqual(column?.sections[0]?.state(2,1,1),vertical)
+        let history = await fixture.document.history()
+        XCTAssertEqual(history.entries.count,3)
+        fixture.editing.undo()
+        await fixture.editing.waitForAction()
+        let undone = try await fixture.document.column(first.column)
+        XCTAssertEqual(undone?.sections[0]?.state(1,1,1),horizontal)
+        XCTAssertEqual(undone?.sections[0]?.state(2,1,1),vertical)
+        await fixture.editing.finish(persistSelection: false)
+    }
+
+    func testFailedApplyKeepsTheProposalAvailableForRetryOrCancel() async throws {
+        let fixture = try ProposalFixture()
+        defer { fixture.remove() }
+        try await fixture.document.restore()
+        let point = BlockPosition(x: 48,y: 1,z: 48),selection = BlockSelection(point,point)
+        fixture.editing.acceptProposal(.edit(RegionEdit(selection: selection,state: try BlockCatalog.resolve("glass"))))
+        fixture.editing.apply()
+        await fixture.editing.waitForAction()
+        XCTAssertEqual(fixture.editing.preview?.selection,selection)
+        let history = await fixture.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertFalse(fixture.editing.statusModel.message.isEmpty)
+        fixture.editing.cancel()
+        XCTAssertNil(fixture.editing.preview)
+        await fixture.editing.finish(persistSelection: false)
+    }
+
     func testClipboardEditStaysAtItsTargetAndIsAcceptedOnceWithKeepPlacing() async throws {
         let fixture = try ProposalFixture()
         defer { fixture.remove() }
@@ -10,7 +55,7 @@ import XCTest
         let glass = BlockState(name: "minecraft:glass",properties: [:])
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [glass],indices: [0],objects: [])
         fixture.editing.keepPlacing = true
-        fixture.editing.acceptProposal(.edit(RegionEdit(selection: selection,state: BlockFill.air,clipboard: clipboard),label: "Paint stroke"))
+        fixture.editing.acceptProposal(.edit(RegionEdit(selection: selection,state: BlockState.air,clipboard: clipboard),label: "Paint stroke"))
         XCTAssertFalse(try XCTUnwrap(fixture.editing.preview).isPlacement)
         XCTAssertFalse(try XCTUnwrap(fixture.editing.overlay).brush,"Display text cannot turn an edit into a brush")
         fixture.editing.movePreview(to: BlockPosition(x: 8,y: 2,z: 2))
@@ -100,7 +145,7 @@ import XCTest
         root = try makeTestWorld()
         if structure {
             world = root.appendingPathComponent("structure.nbt")
-            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 2),palette: [BlockFill.air],indices: [UInt32](repeating: 0,count: 8),objects: [])
+            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 2),palette: [BlockState.air],indices: [UInt32](repeating: 0,count: 8),objects: [])
             try StructureFormat.write(value,to: world)
             source = try StructureSource(file: world)
         } else {
@@ -111,14 +156,14 @@ import XCTest
         }
         let store = WorldStore(world: world,structure: source)
         draft = DocumentDraft(world: world,directory: root.appendingPathComponent("draft"))
-        document = WorldDocument(world: world,draft: draft,bounds: source?.bounds,persistence: source.map { .structure($0) } ?? .world(world)) { try await store.documentSource($0) }
+        document = WorldDocument(world: world,draft: draft,bounds: source?.bounds,persistence: source.map(DocumentPersistence.structure) ?? DocumentPersistence.world(world)) { try await store.documentSource($0) }
         editing = EditingSession(document: document,structure: source) { _ in }
     }
 
     func makeEditor(name: String) -> EditingSession {
         let store = WorldStore(world: world,structure: source)
         let draft = DocumentDraft(world: world,directory: root.appendingPathComponent(name))
-        let document = WorldDocument(world: world,draft: draft,bounds: source?.bounds,persistence: source.map { .structure($0) } ?? .world(world)) { try await store.documentSource($0) }
+        let document = WorldDocument(world: world,draft: draft,bounds: source?.bounds,persistence: source.map(DocumentPersistence.structure) ?? DocumentPersistence.world(world)) { try await store.documentSource($0) }
         return EditingSession(document: document,structure: source) { _ in }
     }
 

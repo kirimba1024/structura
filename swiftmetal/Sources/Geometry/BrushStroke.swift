@@ -5,30 +5,37 @@ enum PointerTool: String, CaseIterable {
 }
 
 struct BrushStroke {
-    let radius: Int
-    let round: Bool
+    let settings: BrushSettings
+    let height: WorldHeight
+    var radius: Int { settings.radius }
+    var round: Bool { settings.shape == .sphere }
     private(set) var cells = Set<BlockPosition>()
     private(set) var last: BlockPosition?
     private(set) var bounds: BlockSelection?
 
-    mutating func append(_ point: BlockPosition) throws {
+    init(radius: Int,round: Bool) { settings = BrushSettings(radius: radius,shape: round ? .sphere : .box); height = .overworld }
+    init(settings: BrushSettings,height: WorldHeight = .overworld) { self.settings = settings; self.height = height }
+
+    mutating func append(_ point: BlockPosition,check: @Sendable () throws -> Void = {}) throws {
+        try check()
         guard (0...16).contains(radius) else { throw WorldError.invalid("Brush radius must be 0…16") }
         let start = last ?? point
         let delta = SIMD3(point.x-start.x,point.y-start.y,point.z-start.z)
         let steps = max(1,abs(delta.x),abs(delta.y),abs(delta.z))
         guard steps <= 512 else { throw WorldError.invalid("The brush moved too far; finish this stroke first") }
         var additions = Set<BlockPosition>()
+        let offsets = settings.offsets
         for step in 0...steps {
+            try check()
             let center = SIMD3(start.x,start.y,start.z) &+ SIMD3(
                 Int((Double(delta.x*step)/Double(steps)).rounded()),
                 Int((Double(delta.y*step)/Double(steps)).rounded()),
                 Int((Double(delta.z*step)/Double(steps)).rounded()))
-            for y in -radius...radius { for z in -radius...radius { for x in -radius...radius {
-                if round && x*x+y*y+z*z > radius*radius { continue }
-                let p = BlockPosition(x: center.x+x,y: center.y+y,z: center.z+z)
-                guard (-64..<320).contains(p.y) else { continue }
+            for offset in offsets {
+                let p = BlockPosition(x: center.x+offset.x,y: center.y+offset.y,z: center.z+offset.z)
+                guard (height.minimum..<height.maximum).contains(p.y) else { continue }
                 additions.insert(p)
-            } } }
+            }
         }
         guard let first = additions.first else { return }
         var low = bounds?.lower ?? first,high = bounds?.upper ?? first
@@ -44,15 +51,17 @@ struct BrushStroke {
 }
 
 extension BlockClipboard {
-    func extruded(axis: BlockAxis,distance: Int) throws -> Self {
+    func extruded(axis: BlockAxis,distance: Int,check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
         guard distance != 0,abs(distance) <= 128,size[axis.index] == 1 else {
             throw WorldError.invalid("Extrude requires a one-block-thick selection on the chosen axis and a distance of 1…128")
         }
         var dimensions = size; dimensions[axis.index] = abs(distance)+1
-        let bounds = BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: dimensions.x-1,y: dimensions.y-1,z: dimensions.z-1))
+        let bounds = BlockSelection(BlockPosition.zero,BlockPosition(x: dimensions.x-1,y: dimensions.y-1,z: dimensions.z-1))
         try bounds.validateEdit()
         var output = [UInt32](repeating: Self.omitted,count: dimensions.x*dimensions.y*dimensions.z)
         for y in 0..<dimensions.y { for z in 0..<dimensions.z { for x in 0..<dimensions.x {
+            if (x+z*dimensions.x+y*dimensions.x*dimensions.z) & 4095 == 0 { try check() }
             var original = SIMD3(x,y,z); original[axis.index] = 0
             let index = indices[original.x+original.z*size.x+original.y*size.x*size.z]
             if index != Self.omitted && !palette[Int(index)].isAir { output[x+z*dimensions.x+y*dimensions.x*dimensions.z] = index }
@@ -61,9 +70,11 @@ extension BlockClipboard {
         return Self(dataVersion: dataVersion,size: dimensions,palette: palette,indices: output,objects: [])
     }
 
-    func surfaceCells(in selection: BlockSelection,above: Bool = false) -> Set<BlockPosition> {
+    func surfaceCells(in selection: BlockSelection,above: Bool = false,check: @Sendable () throws -> Void = {}) rethrows -> Set<BlockPosition> {
+        try check()
         var result = Set<BlockPosition>()
         for z in 0..<size.z { for x in 0..<size.x {
+            if (x+z*size.x) & 255 == 0 { try check() }
             for y in stride(from: size.y-1,through: 0,by: -1) {
                 let p = BlockPosition(x: x,y: y,z: z)
                 guard let state = state(p),!state.isAir else { continue }
@@ -75,24 +86,22 @@ extension BlockClipboard {
         return result
     }
 
-    func exposedCells(in selection: BlockSelection,margin: SIMD3<Int>) -> Set<BlockPosition> {
+    func exposedCells(in selection: BlockSelection,margin: SIMD3<Int>,check: @Sendable () throws -> Void = {}) rethrows -> Set<BlockPosition> {
+        try check()
         var result = Set<BlockPosition>()
         let steps = [SIMD3(1,0,0),SIMD3(-1,0,0),SIMD3(0,1,0),SIMD3(0,-1,0),SIMD3(0,0,1),SIMD3(0,0,-1)]
         func open(_ p: SIMD3<Int>) -> Bool {
             guard p.x >= 0,p.y >= 0,p.z >= 0,p.x < size.x,p.y < size.y,p.z < size.z else { return false }
             return state(BlockPosition(x: p.x,y: p.y,z: p.z))?.isAir ?? false
         }
-        for p in selection.positions {
+        let dimensions = selection.dimensions
+        for i in 0..<selection.volume {
+            if i & 4095 == 0 { try check() }
+            let p = BlockPosition(x: selection.lower.x+i%dimensions.x,y: selection.lower.y+i/(dimensions.x*dimensions.z),z: selection.lower.z+i/dimensions.x%dimensions.z)
             let local = SIMD3(p.x,p.y,p.z) &- SIMD3(selection.lower.x,selection.lower.y,selection.lower.z) &+ margin
             guard let state = state(BlockPosition(x: local.x,y: local.y,z: local.z)),!state.isAir,steps.contains(where: { open(local &+ $0) }) else { continue }
             result.insert(p)
         }
         return result
-    }
-}
-
-extension BlockSelection {
-    var positions: [BlockPosition] {
-        (lower.y...upper.y).flatMap { y in (lower.z...upper.z).flatMap { z in (lower.x...upper.x).map { BlockPosition(x: $0,y: y,z: z) } } }
     }
 }

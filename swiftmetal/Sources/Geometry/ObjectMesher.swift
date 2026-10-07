@@ -32,7 +32,13 @@ struct ObjectMesher {
             }
         }
         creatures = true
+        var entityRanges: [EntityMeshRange] = []
         for entity in column.entities {
+            let start = quads.count
+            let key = try EntityTree.digest(EntityTree.renderNode(entity.data))
+            defer {
+                if start < quads.count { entityRanges.append(EntityMeshRange(key: key,quads: start..<quads.count)) }
+            }
             let kind = entity.id.minecraftPath
             let position = SIMD3<Float>(Float(entity.position.x-Double(column.address.x*16)),Float(entity.position.y),Float(entity.position.z-Double(column.address.z*16)))
             guard abs(position.x) < 64, abs(position.z) < 64, abs(position.y) < 2048 else {
@@ -56,7 +62,7 @@ struct ObjectMesher {
                 let young = appearance.exactBaby ? library.models[layer+"_BABY"] : nil
                 guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
                 let hierarchy = library.parts[layer+(young == nil ? "" : "_BABY")]
-                let needsPose = only != nil || kind == "armor_stand" || (entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0
+                let needsPose = only != nil || EntityModelParts.isHorse(entity.data) || kind == "armor_stand" || (entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0
                 let posed = needsPose ? hierarchy.map { ArticulatedModel.faces($0,data: entity.data,only: only) } ?? model : model
                 return posed.map { face in
                     let points = face.map { vertex -> SIMD3<Float> in
@@ -118,7 +124,7 @@ struct ObjectMesher {
                 }
             }
         }
-        packet.objects = quads; packet.approximateStates = approximate
+        packet.objects = quads; packet.entityRanges = entityRanges; packet.approximateStates = approximate
         if !quads.isEmpty {
             let ys = quads.flatMap { $0.points.map(\.y) }
             packet.minimumY = min(packet.minimumY,Int(floor(ys.min()!)))

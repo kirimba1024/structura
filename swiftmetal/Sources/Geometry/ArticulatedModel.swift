@@ -1,14 +1,6 @@
 import Foundation
 import simd
 
-struct ModelPart: Decodable,Sendable {
-    struct Cube: Decodable,Sendable { let quads: [[[Float]]] }
-    let transform: [Float]
-    let cubes: [Cube]
-    let children: [String: ModelPart]
-    var visible: Bool? = nil
-}
-
 enum ArticulatedModel {
     private static func local(_ part: ModelPart,name: String,data: NBT) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
@@ -21,7 +13,7 @@ enum ArticulatedModel {
             else if name == "right_arm" { t[3] = -15 * .pi/180; t[5] = 10 * .pi/180 }
             else if name == "left_leg" { t[5] = -1 * .pi/180 }
             else if name == "right_leg" { t[5] = 1 * .pi/180 }
-        } else if name == "head",let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
+        } else if name == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
             t[3] += Float(max(-90,min(90,pitch))) * .pi/180
         }
         let rx = simd_float4x4(simd_quatf(angle: t[3],axis: SIMD3(1,0,0)))
@@ -49,7 +41,7 @@ enum ArticulatedModel {
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
         var result: [[[Float]]] = []
         func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool) {
-            guard depth <= 32,part.transform.count == 9,part.visible != false else { return }
+            guard depth <= 32,part.transform.count == 9,part.visible != false,EntityModelParts.visible(name,data: data) else { return }
             let matrix = parent*local(part,name: name,data: data)
             let selected = only == nil || included || only!.contains(name)
             let hidden = armorStand && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1 || name == "base_plate" && data["NoBasePlate"]?.integer == 1)

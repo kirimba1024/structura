@@ -4,7 +4,7 @@ import XCTest
 final class ExactTerrainTopologyTests: XCTestCase {
     func testTintCachePreservesBiomeBordersHeightBandsAndBlockKinds() {
         let names = ["grass_block","short_grass","oak_leaves","vine","water","fern"]
-        let states = [BlockFill.air]+names.map { BlockState(name: "minecraft:"+$0,properties: [:]) }
+        let states = [BlockState.air]+names.map { BlockState(name: "minecraft:"+$0,properties: [:]) }
         let colors = BiomeColors(entries: [
             "cold": .init(grass: 0xff16384a,foliage: 0xff19394b,water: 0xff1a3a4c),
             "warm": .init(grass: 0xff9b723d,foliage: 0xff9c733e,water: 0xff9d743f),
@@ -46,7 +46,7 @@ final class ExactTerrainTopologyTests: XCTestCase {
     }
 
     func testSlopesTunnelsOverhangsAndThinSurfacesMatchEveryExposedVoxel() {
-        let states = [BlockFill.air]+["minecraft:stone","minecraft:dirt","minecraft:grass_block"].map { BlockState(name: $0,properties: [:]) }
+        let states = [BlockState.air]+["minecraft:stone","minecraft:dirt","minecraft:grass_block"].map { BlockState(name: $0,properties: [:]) }
         let materials = MaterialLibrary(textures: [],layers: [:])
         let offsets = [(-1,0,0),(1,0,0),(0,-1,0),(0,1,0),(0,0,-1),(0,0,1)]
         for scenario in 0..<4 {

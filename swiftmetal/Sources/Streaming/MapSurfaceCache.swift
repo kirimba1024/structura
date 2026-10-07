@@ -2,24 +2,25 @@ import Foundation
 import Synchronization
 
 final class MapSurfaceCache: Sendable {
-    private struct Key: Hashable {
+    private struct Key: Hashable, Sendable {
         let address: ColumnAddress
         let minimum: Int
         let maximum: Int
         let projection: MapProjection
         let mode: MapMode
+        let filter: MapBlockFilter
         let plane: Int
+        let startsAtPlane: Bool
         let source: UInt32
         let version: DocumentColumnVersion
     }
     private struct Entry {
         let raster: ProjectedMap
         let bytes: Int
-        var used: UInt64
     }
     private struct State {
         var entries: [Key: Entry] = [:]
-        var clock: UInt64 = 0
+        var order = RecencyOrder<Key>()
         var builds = 0
         var hits = 0
         var bytes = 0
@@ -51,17 +52,17 @@ final class MapSurfaceCache: Sendable {
             let key = Key(
                 address: address, minimum: geometry.low.y, maximum: geometry.high.y,
                 projection: geometry.projection, mode: geometry.mode,
+                filter: geometry.filter,
                 plane: geometry.mode == .surface ? 0 : geometry.plane,
+                startsAtPlane: geometry.startsAtPlane,
                 source: column.fingerprint,
                 version: view.version(
                     at: address, sections: geometry.bounds.lower.section...geometry.bounds.upper.section,
                     entities: false))
             let cached = state.withLock { state -> ProjectedMap? in
-                guard var entry = state.entries[key] else { return nil }
-                state.clock &+= 1
+                guard let entry = state.entries[key] else { return nil }
                 state.hits += 1
-                entry.used = state.clock
-                state.entries[key] = entry
+                state.order.touch(key)
                 return entry.raster
             }
             if let cached {
@@ -72,23 +73,23 @@ final class MapSurfaceCache: Sendable {
                 BlockPosition(x: address.x * 16, y: geometry.low.y, z: address.z * 16),
                 BlockPosition(x: address.x * 16 + 15, y: geometry.high.y, z: address.z * 16 + 15))
             let tile = MapGeometry(
-                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane)
+                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane,filter: geometry.filter,startsAtPlane: geometry.startsAtPlane)
             let raster = try MapSurfaceRaster.build(
                 tile, columns: [address: column], materials: materials, check: check)
             state.withLock { state in
-                state.clock &+= 1
                 state.builds += 1
                 let bytes =
-                    raster.pixels.count + raster.depths.count * 4 + (raster.known?.count ?? 0) + 256 + key.version.pages
+                    raster.pixels.count + raster.depths.count * 4 + (raster.known?.count ?? 0) + 256 + RecencyOrder<Key>.entryBytes + key.version.pages
                     .count * 128
                 state.bytes -= state.entries[key]?.bytes ?? 0
-                state.entries[key] = Entry(raster: raster, bytes: bytes, used: state.clock)
+                state.entries[key] = Entry(raster: raster, bytes: bytes)
+                state.order.touch(key)
                 state.bytes += bytes
                 while state.entries.count > countLimit || state.bytes > byteLimit,
-                    let oldest = state.entries.min(by: { $0.value.used < $1.value.used })
+                    let oldest = state.order.oldest
                 {
-                    state.bytes -= oldest.value.bytes
-                    state.entries[oldest.key] = nil
+                    state.bytes -= state.entries.removeValue(forKey: oldest)!.bytes
+                    state.order.remove(oldest)
                 }
             }
             tiles[address] = raster
@@ -113,7 +114,7 @@ final class MapSurfaceCache: Sendable {
                         let target = x + y * geometry.width
                         pixels[target] = bytes.loadUnaligned(fromByteOffset: source * 4, as: UInt32.self)
                         depths[target] = tile.depths[source]
-                        known[target] = 255
+                        known[target] = tile.known?[source] ?? 255
                     }
                 }
             }

@@ -4,12 +4,18 @@ using namespace metal;
 struct Quad { uint position; uint surface; uint tint; uint shape; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
 struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; };
+float4 projectPoint(float3 relative,constant CameraFrame &camera) {
+    float depth = dot(relative,camera.forward.xyz);
+    float2 screen = float2(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y);
+    return camera.right.w > 0 ? float4(screen,1-depth*camera.projection.z,1) : float4(screen,camera.projection.z,depth);
+}
 struct RasterVertex {
     float4 position [[position]];
     float clipping [[clip_distance]] [2];
     float2 uv;
     float4 tint;
     float fogDistance;
+    float2 gridCoordinate;
     uint layer [[flat]];
     uint kind [[flat]];
 };
@@ -18,6 +24,7 @@ struct RasterFragment {
     float2 uv;
     float4 tint;
     float fogDistance;
+    float2 gridCoordinate;
     uint layer [[flat]];
     uint kind [[flat]];
 };
@@ -69,12 +76,11 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     float3 block = float3(quad.position & 255, int((quad.position >> 8) & 65535)-2048, quad.position >> 24);
     float3 relative = block + point + origin.xyz;
     RasterVertex out;
-    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
-                          dot(relative,camera.up.xyz)*camera.projection.y,
-                          camera.projection.z, dot(relative,camera.forward.xyz));
+    out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
+    out.gridCoordinate = relative.xz+float2(camera.up.w,camera.forward.w);
     out.uv = uv;
     out.layer = quad.surface & 65535;
     out.kind = (quad.surface >> 19) & 3;
@@ -95,6 +101,11 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<
     }
     if (color.a < 0.5 && in.kind != 2) { discard_fragment(); }
     color.rgb *= in.tint.rgb;
+    if ((uint(camera.projection.w) & 16) != 0) {
+        float2 cell = fract(in.gridCoordinate/16.0)*16.0;
+        float2 edge = min(cell,16.0-cell)/max(fwidth(in.gridCoordinate),float2(0.0001));
+        color.rgb *= 1.0-0.3*(1.0-smoothstep(0.0,1.0,min(edge.x,edge.y)));
+    }
     if (camera.fog.w > 0) { color.rgb = mix(color.rgb,camera.fog.rgb,saturate(in.fogDistance)); }
     color.a = in.kind == 2 ? min(color.a,0.62) : 1.0;
     return color;
@@ -113,14 +124,13 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     float4 point = quad.geometry.positions[index];
     float3 relative = point.xyz + origin.xyz;
     RasterVertex out;
-    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,
-                          dot(relative,camera.up.xyz)*camera.projection.y,
-                          camera.projection.z,dot(relative,camera.forward.xyz));
+    out.position = projectPoint(relative,camera);
     uint shading = uint(camera.projection.w);
     bool hidden = (shading & 8) != 0 && quad.material.z == 1;
     out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
+    out.gridCoordinate = float2(0);
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
@@ -147,8 +157,7 @@ vertex SelectionVertex selectionVertex(uint id [[vertex_id]],constant SelectionU
     uint corner = box.lower.w > 0 ? faces[id] : edges[id];
     float3 point = mix(box.lower.xyz,box.upper.xyz,float3(corner & 1,(corner >> 1) & 1,(corner >> 2) & 1));
     SelectionVertex out;
-    out.position = float4(dot(point,camera.right.xyz)*camera.projection.x,dot(point,camera.up.xyz)*camera.projection.y,
-        camera.projection.z,dot(point,camera.forward.xyz));
+    out.position = projectPoint(point,camera);
     out.color = box.color;
     out.dashed = box.lower.w == 0 ? box.upper.w : 0;
     return out;
@@ -181,8 +190,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     PreviewInput input = vertices[id];
     float3 relative = input.position.xyz+origin.xyz;
     PreviewOutput out;
-    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y,
-        camera.projection.z,dot(relative,camera.forward.xyz));
+    out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w); out.color = input.color;
@@ -208,8 +216,7 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [
 vertex SelectionVertex guideVertex(uint id [[vertex_id]],const device float4 *points [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]]) {
     float4 point = points[id];
     SelectionVertex out;
-    out.position = float4(dot(point.xyz,camera.right.xyz)*camera.projection.x,dot(point.xyz,camera.up.xyz)*camera.projection.y,
-        camera.projection.z,dot(point.xyz,camera.forward.xyz));
+    out.position = projectPoint(point.xyz,camera);
     out.color = point.w > 0.5 ? float4(0.35,0.72,1.0,0.5) : float4(1.0,0.88,0.3,0.65);
     return out;
 }
@@ -218,8 +225,7 @@ vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *poi
     constant float4 &color [[buffer(2)]],constant float4 &origin [[buffer(3)]]) {
     float3 relative = points[id].xyz+origin.xyz;
     SelectionVertex out;
-    out.position = float4(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y,
-        camera.projection.z,dot(relative,camera.forward.xyz));
+    out.position = projectPoint(relative,camera);
     out.color = color;
     return out;
 }

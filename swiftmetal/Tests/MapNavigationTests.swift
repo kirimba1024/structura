@@ -68,7 +68,7 @@ import XCTest
         await fixture.map.waitUntilIdle()
         fixture.verifyUnreadableCoverage()
         try fixture.restoreSource()
-        await fixture.store.refresh(.world(fixture.world),affected: [ColumnAddress(x: 0,z: 0)])
+        await fixture.store.refresh(DocumentPersistence.world(fixture.world),affected: [ColumnAddress(x: 0,z: 0)])
         try await fixture.prepareSources()
         await fixture.request(revision: 2)
         await fixture.map.waitUntilIdle()

@@ -11,7 +11,7 @@ final class NativeOperationsTests: XCTestCase {
     private func shell() -> BlockClipboard {
         var indices = [UInt32](repeating: 1,count: 125)
         for y in 1...3 { for z in 1...3 { for x in 1...3 { indices[x+z*5+y*25] = 0 } } }
-        return BlockClipboard(dataVersion: 3955,size: SIMD3(5,5,5),palette: [BlockFill.air,stone],indices: indices,objects: [])
+        return BlockClipboard(dataVersion: 3955,size: SIMD3(5,5,5),palette: [BlockState.air,stone],indices: indices,objects: [])
     }
     func testConnectivityRoomsLeaksAndMorphology() throws {
         let shell = shell(),report = try SpatialAnalysis.report(shell)
@@ -101,7 +101,7 @@ final class NativeOperationsTests: XCTestCase {
         XCTAssertNotNil(try export("Stone.vox").loss)
         XCTAssertTrue(try Data(contentsOf: folder.appendingPathComponent("Stone.vox")).starts(with: Data("VOX ".utf8)))
         XCTAssertThrowsError(try export("Stone.png"))
-        let empty = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [BlockFill.air],indices: [0],objects: [])
+        let empty = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [BlockState.air],indices: [0],objects: [])
         XCTAssertThrowsError(try ModelExport.write(empty,materials: materials,to: folder.appendingPathComponent("Air.glb"),strict: true,replacing: false))
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
         XCTAssertEqual(names,["My stone.obj","My-stone-textures","My-stone.mtl","Stone.glb","Stone.stl","Stone.usdz","Stone.vox"])
@@ -116,6 +116,23 @@ final class NativeOperationsTests: XCTestCase {
         let request = try BatchRequest(["fill","--input",input.path,"--output",output.path,"--selection","1,1,1:3,3,3","--block","glass"])
         _ = try await NativeBatch.run(request)
         XCTAssertEqual(try StructureFormat.read(output).state(BlockPosition(x: 2,y: 2,z: 2))?.name,"minecraft:glass")
+        XCTAssertEqual(try Data(contentsOf: input),before)
+    }
+
+    func testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource() async throws {
+        let directory = try folder(); defer { try? FileManager.default.removeItem(at: directory) }
+        let input = directory.appendingPathComponent("source.nbt"),output = directory.appendingPathComponent("analysis.json")
+        try StructureFormat.write(AnalysisFixture(modules: 1).value,to: input)
+        let before = try Data(contentsOf: input)
+        _ = try await NativeBatch.run(BatchRequest(["analyze","--input",input.path,"--output",output.path]))
+        let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: output)) as? [String:Any])
+        let structure = try XCTUnwrap(json["structure"] as? [String:Any])
+        let spatial = try XCTUnwrap(json["spatial"] as? [String:Any])
+        XCTAssertEqual(structure["room_count"] as? Int,1)
+        XCTAssertEqual(structure["room_sizes"] as? [Int],[27])
+        XCTAssertEqual(spatial["enclosedAirVolumes"] as? [Int],[27])
+        XCTAssertEqual(structure["light_source_count"] as? Int,1)
+        XCTAssertEqual(structure["natural_terrain_fraction"] as? Double,0)
         XCTAssertEqual(try Data(contentsOf: input),before)
     }
 }

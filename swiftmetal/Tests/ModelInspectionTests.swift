@@ -6,6 +6,56 @@ import simd
 final class ModelInspectionTests: XCTestCase {
     private static let resources = Result { try MaterialLibrary.load(from: LaunchOptions([]).assetURL()) }
 
+    func testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection() throws {
+        let materials = try Self.resources.get(),state = try BlockCatalog.resolve("minecraft:grass_block")
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: [])
+        let column = try XCTUnwrap(ClipboardColumns.build(value).values.first)
+        let packet = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        XCTAssertEqual(packet.opaque.count,6); XCTAssertEqual(packet.overlays.count,4)
+        let cached = try TerrainPacketCodec.decode(XCTUnwrap(TerrainPacketCodec.encode(packet)),address: column.address,layerCount: materials.textures.count,modelCount: materials.models?.quads.count ?? 0)
+        func words(_ quads: [TerrainQuad]) -> [SIMD4<UInt32>] { quads.map { SIMD4($0.position,$0.surface,$0.tint,$0.shape) } }
+        XCTAssertEqual(words(cached.opaque),words(packet.opaque)); XCTAssertEqual(words(cached.overlays),words(packet.overlays))
+        let mesh = try SurfaceMesh.build(value,materials: materials),model = try SelectionModel.build(mesh,materials: materials)
+        XCTAssertEqual(mesh.faces.count,10); XCTAssertEqual(model.opaque.count,36); XCTAssertEqual(model.overlays.count,24)
+        let reordered = SurfaceMesh(faces: Array(mesh.faces.reversed()),limitations: mesh.limitations)
+        for projection in MapProjection.allCases {
+            let geometry = MapGeometry(bounds: value.selection(at: .zero),projection: projection,mode: .surface,plane: 0)
+            let first = try OrthographicRaster.selection(mesh,materials: materials,geometry: geometry,origin: .zero,pixelsPerBlock: 32)
+            let shuffled = try OrthographicRaster.selection(reordered,materials: materials,geometry: geometry,origin: .zero,pixelsPerBlock: 32)
+            XCTAssertEqual(first.pixels,shuffled.pixels,projection.rawValue)
+        }
+    }
+
+    @MainActor func testGrassOverlayIsVisibleAndCacheStableFromAllFourWorldDirections() async throws {
+        let fixture = try GrassOverlayFixture(materials: Self.resources.get())
+        try await fixture.verify()
+    }
+
+    @MainActor func testPlayerAndDonkeyPreviewRenderAsCompleteModels() async throws {
+        let materials = try Self.resources.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 320,height: 240,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        for (index,kind) in ["player","donkey"].enumerated() {
+            let node: NBT = .compound(["id":.string("minecraft:"+kind),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),"Rotation":.list(type: 5,[.float(0),.float(0)])])
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
+            let model = try SelectionModel.build(SurfaceMesh.build(entity: entity,materials: materials),materials: materials)
+            await renderer.setModel(model,revision: UInt64(index+1))
+            let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 4/3),center: model.center,aspect: 4/3,animatedTextures: false)
+            await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
+            var pixels = [UInt8](repeating: 0,count: 320*240*4)
+            texture.getBytes(&pixels,bytesPerRow: 320*4,from: MTLRegionMake2D(0,0,320,240),mipmapLevel: 0)
+            let background = Array(pixels[0..<4])
+            XCTAssertGreaterThan(stride(from: 0,to: pixels.count,by: 4).filter { Array(pixels[$0..<$0+4]) != background }.count,1000)
+            if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                for i in stride(from: 0,to: pixels.count,by: 4) { pixels.swapAt(i,i+2) }
+                try ExportImages.png(pixels,width: 320,height: 240).write(to: URL(fileURLWithPath: directory).appendingPathComponent("preview-"+kind+".png"))
+            }
+        }
+        await renderer.finish()
+    }
+
     func testReferenceCoversEveryBlockAndLoadsItemAndEntityDescriptionsOffline() throws {
         let materials = try Self.resources.get(),guide = try XCTUnwrap(materials.guide)
         let catalog = try BlockCatalog.shared.get()
@@ -77,5 +127,58 @@ final class ModelInspectionTests: XCTestCase {
         let paused = await render(0.05,enabled: false)
         XCTAssertEqual(first,paused)
         await renderer.finish()
+    }
+}
+
+@MainActor private final class GrassOverlayFixture {
+    private let renderer: MetalRenderer
+    private let texture: any MTLTexture
+    private let packet: TerrainPacket
+    private let cached: TerrainPacket
+    private let base: TerrainPacket
+
+    init(materials: MaterialLibrary) throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),state = try BlockCatalog.resolve("minecraft:grass_block")
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: [])
+        let column = try XCTUnwrap(ClipboardColumns.build(value).values.first)
+        packet = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        cached = try TerrainPacketCodec.decode(XCTUnwrap(TerrainPacketCodec.encode(packet)),address: column.address,layerCount: materials.textures.count,modelCount: materials.models?.quads.count ?? 0)
+        var without = packet; without.overlays = []; base = without
+        renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 128,height: 128,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+    }
+
+    func verify() async throws {
+        _ = await renderer.retain([packet.address],revision: 1)
+        do {
+            for direction in [SIMD3<Double>(0,0,-1),SIMD3(0,0,1),SIMD3(-1,0,0),SIMD3(1,0,0)] {
+                try await compare(eye: SIMD3<Double>(0.5,1,0.5)+direction*2)
+            }
+        } catch {
+            await renderer.finish()
+            throw error
+        }
+        await renderer.finish()
+    }
+
+    private func compare(eye: SIMD3<Double>) async throws {
+        let original = try await render(packet,eye: eye)
+        let restored = try await render(cached,eye: eye)
+        let without = try await render(base,eye: eye)
+        XCTAssertEqual(original,restored)
+        XCTAssertNotEqual(original,without)
+    }
+
+    private func render(_ packet: TerrainPacket,eye: SIMD3<Double>) async throws -> [UInt8] {
+        _ = try await renderer.install([packet],documentRevision: 0)
+        let camera = CameraSnapshot(position: eye,forward: simd_normalize(SIMD3<Float>(SIMD3<Double>(0.5,0.5,0.5)-eye)),aspect: 1,inputAt: nil)
+        var frame = DrawableFrame(texture: texture,camera: camera)
+        frame.view.animatedTextures = false
+        await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } } }
+        var pixels = [UInt8](repeating: 0,count: 128*128*4)
+        texture.getBytes(&pixels,bytesPerRow: 128*4,from: MTLRegionMake2D(0,0,128,128),mipmapLevel: 0)
+        return pixels
     }
 }

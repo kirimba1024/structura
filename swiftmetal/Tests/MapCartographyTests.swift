@@ -102,9 +102,9 @@ final class MapColoringTests: XCTestCase {
         for y in [0,1,8,9,10,15] { indices[y*256] = 1 }
         let address = ColumnAddress(x: 0,z: 0)
         let column = ChunkColumn(address: address,dataVersion: 3955,
-            sections: [0: SectionPage(y: 0,palette: [BlockFill.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
+            sections: [0: SectionPage(y: 0,palette: [BlockState.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
         for (mode,plane,expected) in [(MapMode.surface,9,15),(.cutaway,9,9),(.cave,9,1),(.slice,7,-1),(.cutaway,7,1)] {
-            let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 0,y: 15,z: 0)),
+            let geometry = MapGeometry(bounds: BlockSelection(BlockPosition.zero,BlockPosition(x: 0,y: 15,z: 0)),
                                        projection: .top,mode: mode,plane: plane)
             let result = try MapProjectionRaster.build(geometry,columns: [address: column],materials: MaterialLibrary(textures: [],layers: [:]))
             XCTAssertEqual(result.depths.first,expected < 0 ? -1 : Int32(15-expected),"\(mode) at \(plane)")

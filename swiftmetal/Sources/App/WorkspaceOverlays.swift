@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct WorkspaceOverlays: View {
-    @ObservedObject var session: EditorSession
-    @ObservedObject var editing: EditingSession
+    @Bindable var session: EditorSession
+    @Bindable var editing: EditingSession
 
     var body: some View {
         GeometryReader { geometry in
@@ -22,13 +22,16 @@ struct WorkspaceOverlays: View {
             }
         }
         .onChange(of: editing.selectionRequest,initial: true) { _,request in
-            editing.projections.shown = request != nil || editing.virtualStructure != nil
+            editing.projections.shown = request != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
         }
         .onChange(of: editing.virtualStructure?.id) { _,_ in
-            editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil
+            editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
         }
-        .onReceive(editing.placement.$stamp) { stamp in
-            if stamp != nil { session.startSelecting() }
+        .onChange(of: session.scenePlayer.selected?.id) { _,_ in
+            editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
+        }
+        .onChange(of: editing.placement.isStamping,initial: true) { _,stamping in
+            if stamping { session.startSelecting() }
         }
         .onChange(of: editing.preview?.isPlacement) { _,placing in
             if placing == true { session.startSelecting() }
@@ -39,12 +42,12 @@ struct WorkspaceOverlays: View {
 }
 
 struct WorkspaceDock: View {
-    @ObservedObject var session: EditorSession
-    @ObservedObject var editing: EditingSession
+    @Bindable var session: EditorSession
+    @Bindable var editing: EditingSession
 
     var body: some View {
         HStack(alignment: .top,spacing: 0) {
-            ActionBar(editing: editing).padding(.horizontal,8).padding(.vertical,4).frame(width: Appearance.panelWidth)
+            ActionBar(editing: editing,session: session).padding(.horizontal,8).padding(.vertical,4).frame(width: Appearance.panelWidth)
                 .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
             VStack(alignment: .leading,spacing: 4) {
                 HStack(spacing: 12) {
@@ -69,7 +72,7 @@ struct MapCrossSection: View {
     static let headerHeight: CGFloat = 32
     static let imageHeight = Appearance.mapWidth/2
     static var height: CGFloat { headerHeight+imageHeight }
-    @ObservedObject var session: EditorSession
+    @Bindable var session: EditorSession
     @ObservedObject var plane: MapPlaneSession
     var imageHeight: CGFloat = Self.imageHeight
 
@@ -78,13 +81,16 @@ struct MapCrossSection: View {
             HStack(spacing: 4) {
                 let direction = plane.projection
                 let current = Int(floor(session.camera.position[direction.depthAxis]))
-                let coordinate = plane.projects ? current : plane.frame?.geometry?.plane ?? current
+                let coordinate = plane.frame?.geometry?.plane ?? current
                 Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)").monospacedDigit()
                 Toggle("Projection",isOn: Binding(get: { plane.projects },set: { session.maps.projectCrossSection(direction,enabled: $0) }))
-                    .toggleStyle(.checkbox).help("Project the loaded terrain within the local 32-chunk radius")
+                    .toggleStyle(.checkbox).help("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
                 Spacer(minLength: 0)
+                Text("Zoom").foregroundStyle(Appearance.muted)
                 Button("−") { session.maps.zoomCrossSection(direction,factor: 0.5) }.frame(width: 24)
+                    .help("Zoom out").accessibilityLabel("Zoom out")
                 Button("+") { session.maps.zoomCrossSection(direction,factor: 2) }.frame(width: 24)
+                    .help("Zoom in").accessibilityLabel("Zoom in")
             }.font(Appearance.note).padding(.horizontal,4).frame(height: Self.headerHeight)
             MapCanvas(session: session,frame: plane.frame,image: plane.image,projection: plane.projection)
                 .frame(height: imageHeight)

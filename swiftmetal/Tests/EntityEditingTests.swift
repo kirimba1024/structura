@@ -8,7 +8,7 @@ final class EntityEditingTests: XCTestCase {
                 "Pos":.list(type: 6,[.double(0.5),.double(1),.double(0.5)]),"Owner":.ints([1,2,3,4])])])])
     }
     private var clipboard: BlockClipboard {
-        BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [BlockFill.air],indices: [0,0],objects: [],entities: [entity])
+        BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [BlockState.air],indices: [0,0],objects: [],entities: [entity])
     }
 
     func testEntityFormatsKeepTypedNBTAndPassengers() throws {
@@ -38,16 +38,16 @@ final class EntityEditingTests: XCTestCase {
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         func open() async throws -> WorldDocument {
             let store = WorldStore(world: world)
-            let doc = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+            let doc = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
             try await doc.restore(); return doc
         }
         let doc = try await open(),address = ColumnAddress(x: 0,z: 0),start = BlockPosition(x: 2,y: 2,z: 2)
         let region = clipboard.selection(at: start)
-        _ = try await doc.edit([RegionEdit(selection: region,state: BlockFill.air,clipboard: clipboard)],label: "Paste",id: UUID())
+        _ = try await doc.edit([RegionEdit(selection: region,state: BlockState.air,clipboard: clipboard)],label: "Paste",id: UUID())
         let copied = try await doc.readSelection(SelectionRequest(selection: region)),id = copied.value.entities!.first!["UUID"]
         let destination = copied.value.selection(at: BlockPosition(x: 2,y: 3,z: 2))
-        _ = try await doc.edit([RegionEdit(selection: region,state: BlockFill.air,removeEntities: true),
-            RegionEdit(selection: destination,state: BlockFill.air,clipboard: copied.value,preserveEntityIDs: true)],label: "Move",id: UUID())
+        _ = try await doc.edit([RegionEdit(selection: region,state: BlockState.air,removeEntities: true),
+            RegionEdit(selection: destination,state: BlockState.air,clipboard: copied.value,preserveEntityIDs: true)],label: "Move",id: UUID())
         do {
             let moved = try await doc.column(address)
             XCTAssertEqual(moved?.entities.count,2)

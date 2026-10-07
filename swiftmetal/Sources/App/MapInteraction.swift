@@ -32,9 +32,5 @@ enum MapInteraction {
         valid(point: point,size: size) && point.x >= 0 && point.y >= 0 && point.x <= size.width && point.y <= size.height
     }
 
-    static func fitted(_ available: CGSize,frame: MapFrame?) -> CGSize {
-        let width = CGFloat(max(1,frame?.width ?? 1)),height = CGFloat(max(1,frame?.height ?? 1))
-        let scale = max(0,min(available.width/width,available.height/height))
-        return CGSize(width: width*scale,height: height*scale)
-    }
+
 }

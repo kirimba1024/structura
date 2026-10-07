@@ -46,7 +46,7 @@ extension WorldDocument {
                 if let identity = EntityIdentity(entity.data) { return EntityIdentity($0.data) == identity }
                 return $0 == entity
             }) else { throw WorldError.invalid("The selected entity is no longer here; select it again") }
-            value = try BlockClipboard(dataVersion: column.dataVersion,size: request.selection.dimensions,palette: [BlockFill.air],
+            value = try BlockClipboard(dataVersion: column.dataVersion,size: request.selection.dimensions,palette: [BlockState.air],
                 indices: [UInt32](repeating: BlockClipboard.omitted,count: request.selection.volume),objects: [],
                 entities: EntityTree.translated([current.data],by: -request.selection.lower.vector))
         } else {

@@ -2,7 +2,7 @@ import AppKit
 
 @MainActor final class PerformanceDiagnostics {
     private let work = LatestTask()
-    private let pool = WorkPool(name: "Session diagnostics",count: 1)
+    private let pool = WorkPool(name: "Session diagnostics",count: 1,priority: .maintenance)
     private let issues: IssueLog
     private var lastSample = -Double.infinity
 
@@ -12,9 +12,14 @@ import AppKit
         async let rendering = workspace?.renderer.report()
         async let terrain = workspace?.coordinator.statistics()
         async let document = workspace?.document.presentation()
-        let report = await SessionReport(source: source,camera: camera,renderer: rendering,terrain: terrain,document: document,opening: opening,saving: saving)
+        async let maps = workspace?.mapDiagnostics()
+        var report = await SessionReport(source: source,camera: camera,renderer: rendering,terrain: terrain,document: document,opening: opening,saving: saving)
+        report.maps = try await maps
+        report.execution = WorkScheduler.shared.report()
+        report.journal = issues.journal?.statistics
+        report.issueOccurrences = issues.occurrenceCount
         try Task.checkCancellation()
-        return try await pool.run {
+        return try await pool.run { [report] in
             var report = report
             report.memory = ProcessMemory.read()
             return try report.encode()
@@ -25,8 +30,13 @@ import AppKit
         guard issues.journal != nil,time-lastSample >= 30,!work.running else { return }
         lastSample = time
         work.start { [self] ticket in
-            guard let report = try? await snapshot(),work.accepts(ticket) else { return }
-            await issues.performance(report)
+            do {
+                let report = try await snapshot()
+                if work.accepts(ticket) { issues.performance(report) }
+            } catch is CancellationError {
+            } catch {
+                if work.accepts(ticket) { issues.report("Performance report failed: \(error.localizedDescription)",code: "diagnostics.snapshot_failed") }
+            }
         }
     }
 
@@ -35,7 +45,7 @@ import AppKit
             do {
                 let report = try await snapshot()
                 guard work.accepts(ticket) else { return }
-                await issues.performance(report)
+                issues.performance(report)
                 guard work.accepts(ticket),let text = String(data: report,encoding: .utf8) else { return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(text,forType: .string)

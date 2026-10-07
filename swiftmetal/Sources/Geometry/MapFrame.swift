@@ -74,4 +74,5 @@ struct MapEntity: Sendable {
     let name: String
     let position: BlockPosition
     var icon: String? = nil
+    var entity: WorldEntity? = nil
 }

@@ -2,13 +2,8 @@ import Foundation
 import CryptoKit
 import Darwin
 
-struct DraftSnapshot: Sendable {
-    let archive: DocumentArchive
-    let digest: Data
-}
-
-struct DocumentDraft: Sendable {
-    static let byteLimit = 32 << 20
+struct DocumentDraft: HistoryStore {
+    static let byteLimit = HistoryLimits.bytes
     let file: URL
 
     init(world: URL,directory: URL,view: String = "") {
@@ -52,5 +47,9 @@ struct DocumentDraft: Sendable {
         guard try DurableFile.digest(file) == expected else { throw WorldError.invalid("Another window changed this draft. Reopen the world before editing") }
         try DurableFile.write(data,to: file)
         return Data(SHA256.hash(data: data))
+    }
+
+    func preserve() throws -> String? {
+        try HistoryFiles.preserve(file)
     }
 }

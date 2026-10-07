@@ -17,7 +17,7 @@ extension WorldDocument {
     func save(progress: @escaping @Sendable (LoadingStep) -> Void = { _ in }) async throws -> DocumentChange {
         let result = try await saveChanges(progress: progress)
         if result.label == "Saved",let persistence {
-            WorldBackups.schedulePrune(document: persistence.url,isWorld: persistence.isWorld,draft: draft)
+            persistence.schedulePrune(draft: draft)
         }
         return result
     }
@@ -43,7 +43,7 @@ extension WorldDocument {
         let prepared = try await Task.detached { try await files.run {
             try persistence.prepare(view: savedView,sources: savedSources,draft: draft,progress: progress)
         } }.value
-        defer { prepared.lease.release() }
+        defer { prepared.release() }
         saveBarrier = true
         if operation != nil { await withCheckedContinuation { idleWaiters.append($0) } }
         let currentSources = archive.sources
@@ -94,8 +94,9 @@ extension WorldDocument {
         }
     }
 
-    func discardUnsavedChanges() async throws {
+    func discardUnsavedChanges(expectedRevision: UInt64? = nil) async throws {
         guard restored,operation == nil,!saving else { throw WorldError.invalid("Wait for the current edit or save to finish") }
+        if let expectedRevision,view.revision != expectedRevision { throw WorldError.invalid("The document changed while the save confirmation was open; close it again to review the current changes") }
         guard status().isDirty else { return }
         let next = DocumentArchive(world: archive.world,initialBounds: initialBounds)
         let draft = draft,expected = draftDigest

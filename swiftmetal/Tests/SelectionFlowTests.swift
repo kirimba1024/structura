@@ -1,5 +1,4 @@
 import XCTest
-import Combine
 @testable import Structura
 
 final class SelectionFlowTests: XCTestCase {
@@ -10,9 +9,13 @@ final class SelectionFlowTests: XCTestCase {
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let editing = EditingSession(document: document) { _ in }
-        editing.shape = .shell; editing.thickness = 3
+        editing.selectionModel.shape = .shell; editing.selectionModel.thickness = 3
         var values: [EditingSelectionState] = []
-        let observation = editing.$selected.dropFirst().sink { values.append($0) }
+        let changed = editing.selectionModel.changed
+        editing.selectionModel.changed = {
+            changed()
+            values.append(editing.selectionModel.selected)
+        }
         let a = BlockPosition(x: 1,y: 1,z: 1),b = BlockPosition(x: 7,y: 1,z: 1)
         editing.choose(a,extending: false)
         XCTAssertEqual(values.count,1)
@@ -31,8 +34,7 @@ final class SelectionFlowTests: XCTestCase {
         editing.clear()
         XCTAssertEqual(values.count,4)
         XCTAssertEqual(values.last,EditingSelectionState())
-        XCTAssertEqual(editing.shape,.shell); XCTAssertEqual(editing.thickness,3)
-        observation.cancel()
+        XCTAssertEqual(editing.selectionModel.shape,.shell); XCTAssertEqual(editing.selectionModel.thickness,3)
         await editing.finish()
     }
 
@@ -48,13 +50,13 @@ final class SelectionFlowTests: XCTestCase {
         try await document.restore()
         let editing = EditingSession(document: document) { _ in }
         editing.pick(BlockRay(origin: SIMD3(1.5,20,1.5),direction: SIMD3(0,-1,0)),extending: false)
-        let old = editing.picking.task
+        let old = editing.selectionModel.picking.task
         await fulfillment(of: [began],timeout: 2)
         let point = BlockPosition(x: 6,y: 4,z: 6)
         editing.choose(point,extending: false)
         await gate.release()
         await old?.value
-        await editing.selectionInformation.wait()
+        await editing.selectionModel.information.wait()
         XCTAssertEqual(editing.selection,BlockSelection(point,point))
         await editing.finish()
     }
@@ -88,10 +90,10 @@ final class SelectionFlowTests: XCTestCase {
         XCTAssertEqual(editing.selection,BlockSelection(p(9),p(9)))
         editing.choose(p(7),extending: true)
         XCTAssertEqual(editing.selection,BlockSelection(p(7),p(9)))
-        editing.pickingCorner = false
+        editing.selectionModel.pickingCorner = false
         editing.choose(p(2),extending: false)
         XCTAssertEqual(editing.cornerA,p(2)); XCTAssertEqual(editing.cornerB,p(7))
-        XCTAssertNil(editing.pickingCorner)
+        XCTAssertNil(editing.selectionModel.pickingCorner)
         editing.choose(p(5),extending: false)
         XCTAssertEqual(editing.selection,BlockSelection(p(5),p(5)))
     }

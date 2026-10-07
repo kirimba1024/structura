@@ -12,7 +12,7 @@ struct Crosshair: View {
 }
 
 struct WorkspaceView: View {
-    @ObservedObject var session: EditorSession
+    @Bindable var session: EditorSession
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,6 +20,10 @@ struct WorkspaceView: View {
                 if let editing = session.editing,session.openingStage == nil {
                     WorkspaceOverlays(session: session,editing: editing)
                     if session.maps.shown { MapWorkspace(session: session) }
+                    if let section = session.toolWorkspace { ToolWorkspace(session: session,editing: editing,section: section) }
+                    if let context = session.dataEditor {
+                        DataWorkspace(session: session,editing: editing,players: session.players,context: context)
+                    }
                 } else {
                     ViewportHost(session: session)
                     if session.openingStage != nil { Appearance.highlight.opacity(0.4).allowsHitTesting(false) }
@@ -27,7 +31,7 @@ struct WorkspaceView: View {
                 }
 
             }
-            if !session.maps.shown,let editing = session.editing,session.openingStage == nil {
+            if !session.maps.shown,session.dataEditor == nil,session.toolWorkspace == nil,let editing = session.editing,session.openingStage == nil {
                 WorkspaceDock(session: session,editing: editing)
             }
             LoadingStatusBar(session: session)
@@ -41,13 +45,13 @@ struct WorkspaceView: View {
                 case .controls: ControlsSheet()
                 case .backups: BackupSheet(session: session)
                 case .issues: IssuesSheet(log: session.issues)
-                case .exit: ExitSheet(session: session)
+                case .exit: ExitSheet(session: session.applicationRoot)
                 case .players: PlayersPanel(session: session,players: session.players)
                 case .nearby:
                     if let editing = session.editing { NearbyObjectsPanel(session: session,editing: editing,search: editing.search) }
                 case .reference:
                     if let guide = session.editing?.exportMaterials?.guide {
-                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionState?.name)
+                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name)
                     }
                 }
             }
@@ -61,6 +65,7 @@ struct WorkspaceView: View {
                 Button("Open \(world.name)") { session.chooseShortcut(world.url) }
             }
             Button("Browse worlds and structures…") { session.chooseWorld() }
+            Button("New structure…") { session.workshop.createEmpty() }
         }.padding(20).frame(maxWidth: 440,alignment: .leading)
             .background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
     }

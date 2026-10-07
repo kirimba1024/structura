@@ -1,0 +1,87 @@
+{
+  "swiftFiles": 384,
+  "dependencies": {
+    "App": [
+      "Cache",
+      "Diagnostics",
+      "Document",
+      "Execution",
+      "Formats",
+      "Geometry",
+      "Model",
+      "Rendering",
+      "Resources",
+      "Streaming",
+      "Tools",
+      "WorldIO"
+    ],
+    "Cache": [
+      "Execution",
+      "Geometry",
+      "Model",
+      "Resources"
+    ],
+    "Diagnostics": [
+      "Execution",
+      "Model"
+    ],
+    "Document": [
+      "Execution",
+      "Formats",
+      "Geometry",
+      "Model"
+    ],
+    "Execution": [],
+    "Formats": [
+      "Model"
+    ],
+    "Geometry": [
+      "Formats",
+      "Model",
+      "Resources"
+    ],
+    "Model": [],
+    "Rendering": [
+      "Diagnostics",
+      "Execution",
+      "Geometry",
+      "Model",
+      "Resources"
+    ],
+    "Resources": [
+      "Execution",
+      "Formats",
+      "Model"
+    ],
+    "Streaming": [
+      "Cache",
+      "Document",
+      "Execution",
+      "Geometry",
+      "Model",
+      "Resources",
+      "WorldIO"
+    ],
+    "Tools": [
+      "Document",
+      "Execution",
+      "Formats",
+      "Geometry",
+      "Model",
+      "Resources"
+    ],
+    "WorldIO": [
+      "Document",
+      "Execution",
+      "Formats",
+      "Geometry",
+      "Model",
+      "Resources"
+    ]
+  },
+  "cycles": [],
+  "foreignExtensions": 7,
+  "workPoolSites": 32,
+  "observableObjects": 6,
+  "legacyReferences": 0
+}

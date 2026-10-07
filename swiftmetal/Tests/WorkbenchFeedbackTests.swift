@@ -1,12 +1,13 @@
 import XCTest
 import Combine
+import Observation
 import SwiftUI
 import Synchronization
 @testable import Structura
 
 final class WorkbenchFeedbackTests: XCTestCase {
     @MainActor func testClosingTheWindowBypassesExitQuestionsAndRendering() throws {
-        let delegate = ApplicationDelegate(options: try LaunchOptions([]))
+        let delegate = ApplicationDelegate(options: try LaunchOptions([]),launchesInterface: false)
         let session = delegate.session
         var terminations = 0
         session.terminateApplication = { terminations += 1 }
@@ -25,10 +26,15 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root)) { _ in nil }
         let editing = EditingSession(document: document) { _ in }
         let inspection = SceneInspection()
-        var changes = 0
-        let tokens = [editing.objectWillChange.sink { changes += 1 },inspection.preview.objectWillChange.sink { changes += 1 }]
+        let notifications = Mutex(0)
+        withObservationTracking {
+            _ = editing.preview
+            _ = editing.brushModel.strokeActive
+        } onChange: { notifications.withLock { $0 += 1 } }
+        let tokens = [inspection.preview.objectWillChange.sink { notifications.withLock { $0 += 1 } }]
         let start = ProcessInfo.processInfo.systemUptime
-        for _ in 0..<1200 { editing.freezePlacement(); inspection.clear() }
+        for _ in 0..<1200 { editing.placement.freezePlacement(); inspection.clear() }
+        let changes = notifications.withLock { $0 }
         print("IDLE_FLIGHT 1200 frames: \(ProcessInfo.processInfo.systemUptime-start) s, \(changes) view notifications")
         XCTAssertEqual(changes,0)
         withExtendedLifetime(tokens) {}
@@ -85,7 +91,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),gate = PreviewExitGate()
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: .world(world)) {
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world)) {
             try await store.documentSource($0)
         }
         try await document.restore()
@@ -105,7 +111,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         try await saving.value
         let saved = await document.status()
         XCTAssertFalse(saved.isDirty)
-        XCTAssertEqual(editing.saveProgress?.snapshot.outcome,.completed)
+        XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome,.completed)
     }
 
     @MainActor func testToolsHaveDistinctPreviewOutlines() throws {
@@ -122,13 +128,13 @@ final class WorkbenchFeedbackTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),gate = PreviewExitGate()
         let accepted = expectation(description: "Accepted edit"),finished = expectation(description: "Finish before rendering")
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: .world(world)) {
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world)) {
             try await store.documentSource($0)
         }
         try await document.restore()
         let editing = EditingSession(document: document) { _ in accepted.fulfill(); await gate.wait() }
         let point = BlockPosition(x: 1,y: 1,z: 1)
-        editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: id) }
+        editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: BlockState.air,id: id) }
         await fulfillment(of: [accepted],timeout: 2)
         Task { await editing.finish(persistSelection: false); finished.fulfill() }
         await fulfillment(of: [finished],timeout: 1)
@@ -141,7 +147,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
     func testMapSkyAndUnknownCellsDoNotPaintCheckerboardOverOverview() throws {
         let address = ColumnAddress(x: 0,z: 0)
         let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
-        let bounds = BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 15,y: 15,z: 15))
+        let bounds = BlockSelection(BlockPosition.zero,BlockPosition(x: 15,y: 15,z: 15))
         for direction in [MapProjection.top,.south,.east] {
             let geometry = MapGeometry(bounds: bounds,projection: direction,mode: .surface,plane: 8)
             let map = try MapProjectionRaster.build(geometry,columns: [address:column],materials: MaterialLibrary(textures: [],layers: [:]))

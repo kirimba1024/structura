@@ -56,7 +56,9 @@ actor TerrainProducts {
             return PreparedTerrain(packet: packet,readMilliseconds: (CACurrentMediaTime()-started)*1000,
                                    meshMilliseconds: 0,reused: true,documentRevision: view.revision)
         }
-        let (base,halo) = try await store.neighborhood(inputs)
+        let base: ChunkColumn,halo: [ColumnAddress: ChunkColumn]
+        do { (base,halo) = try await store.neighborhood(inputs) }
+        catch WorldError.notGenerated { return nil }
         let column = view.column(base)
         var neighbors = halo.mapValues { view.column($0) }
         for address in address.neighbors where neighbors[address] == nil { if let created = view.created[address] { neighbors[address] = view.column(created) } }

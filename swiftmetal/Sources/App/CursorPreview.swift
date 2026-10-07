@@ -13,7 +13,7 @@ import CoreGraphics
     private var key: Key?
     private var entries: [Entry] = []
     private let work = LatestTask()
-    private let compute = WorkPool(name: "Cursor preview",count: 1)
+    private let compute = WorkPool(name: "Cursor preview",count: 1,priority: .interactive)
 
     func update(_ request: SelectionRequest,revision: UInt64,document: WorldDocument,materials: MaterialLibrary) {
         let key = Key(request: request,revision: revision)
@@ -34,15 +34,20 @@ import CoreGraphics
             guard let self else { return }
             defer { if work.accepts(ticket) { running = false } }
             do {
-                let content = try await document.readSelection(request)
-                guard work.accepts(ticket) else { return }
-                let raster = try await compute.runCancellable { check in
-                    let value = request.entity == nil ? content.value.withoutEntities : content.value
-                    let mesh = try SurfaceMesh.build(value,materials: materials,check: check)
-                    return try OrthographicRaster.thumbnail(mesh,materials: materials)
+                let raster: RasterImage
+                if let entity = request.entity {
+                    raster = try await compute.runCancellable { check in
+                        try OrthographicRaster.thumbnail(SurfaceMesh.build(entity: entity,materials: materials,check: check),materials: materials)
+                    }
+                } else {
+                    let content = try await document.readSelection(request)
+                    guard work.accepts(ticket) else { return }
+                    raster = try await compute.runCancellable { check in
+                        try OrthographicRaster.thumbnail(SurfaceMesh.build(content.value.withoutEntities,materials: materials,check: check),materials: materials)
+                    }
+                    guard await document.matches(content.dependencies,in: request.selection) else { return }
                 }
-                guard work.accepts(ticket),await document.matches(content.dependencies,in: request.selection),
-                      let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else { return }
+                guard work.accepts(ticket),let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else { return }
                 self.image = image
                 entries.append(Entry(key: key,image: image))
                 if entries.count > 16 { entries.removeFirst(entries.count-16) }

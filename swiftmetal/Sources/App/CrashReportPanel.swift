@@ -1,0 +1,106 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct CrashReportPanel: View {
+    @Bindable var session: EditorSession
+    @Bindable var editing: EditingSession
+    @State private var text = ""
+    @State private var hints: [CrashReportHint] = []
+    @State private var status = "Paste a crash report or open a text file. Coordinates are clues; inspect the current object before editing."
+    @State private var useCurrentDimension = false
+    @State private var running = false
+    @State private var work = LatestTask()
+    private static let worker = WorkPool(name: "Crash report",count: 1,priority: .maintenance)
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            HStack {
+                Button("Open report…") { open() }
+                Button(running ? "Stop" : "Find locations") { running ? stop() : parse() }
+                Toggle("Use current dimension when unspecified",isOn: $useCurrentDimension)
+            }
+            TextEditor(text: $text).font(.system(size: 12,design: .monospaced)).frame(height: 220)
+            PanelNote(status)
+            ForEach(hints) { hint in
+                VStack(alignment: .leading,spacing: 4) {
+                    Text("\(hint.position.x), \(hint.position.y), \(hint.position.z) · \(hint.dimension ?? "Dimension unspecified")").font(Appearance.body)
+                    if let identity = hint.identity { Text(identity).textSelection(.enabled) }
+                    if let uuid = hint.uuid { Text(uuid.uuidString).font(Appearance.note).textSelection(.enabled) }
+                    Text(hint.excerpt).font(.system(size: 11,design: .monospaced)).textSelection(.enabled)
+                    HStack {
+                        Button("Go to") { session.goToObject(hint.position.vector+0.5) }.disabled(!available(hint))
+                        Button("Inspect current object") { inspect(hint) }.disabled(!available(hint) || editing.busy || editing.fileBusy || editing.preview != nil)
+                    }
+                }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.input)
+            }
+            PanelNote("Export the selected object or structure before a repair. Preview changes, Apply, then Save. A report may refer to an older world state; the listed object is not a proven cause.")
+        }.padding(12).onDisappear { stop() }
+    }
+
+    private func available(_ hint: CrashReportHint) -> Bool {
+        hint.dimension.map { $0 == session.dimensionID } ?? useCurrentDimension
+    }
+
+    private func stop() { work.cancel(); running = false }
+
+    private func parse() {
+        let source = text
+        running = true
+        work.start { ticket in
+            defer { if work.accepts(ticket) { running = false } }
+            do {
+                let result = try await Self.worker.runCancellable { check in try CrashReportHints.parse(source,check: check) }
+                guard work.accepts(ticket),text == source else { return }
+                hints = result
+                status = result.isEmpty ? "No supported coordinate fields found. Copy explicit locations into Find objects or Go to." : "\(result.count) explicit locations · current dimension: \(session.dimensionID)"
+            } catch { if work.accepts(ticket) { status = error.localizedDescription } }
+        }
+    }
+
+    private func open() {
+        let panel = NSOpenPanel(); panel.canChooseDirectories = false; panel.allowedContentTypes = [.plainText,.text]
+        running = true
+        work.start { ticket in
+            defer { if work.accepts(ticket) { running = false } }
+            guard let file = await session.chooseFile(panel),work.accepts(ticket),session.editing === editing else { return }
+            do {
+                let source = try await Self.worker.run {
+                    guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 1 << 20 else { throw WorldError.invalid("Crash reports support up to 1 MiB") }
+                    return try String(contentsOf: file,encoding: .utf8)
+                }
+                guard work.accepts(ticket),session.editing === editing else { return }
+                text = source; hints = []; status = "Report loaded; Find locations extracts explicit coordinates."
+            } catch { if work.accepts(ticket) { status = error.localizedDescription } }
+        }
+    }
+
+    private func inspect(_ hint: CrashReportHint) {
+        work.start { ticket in
+            do {
+                let revision = await editing.document.status().revision
+                let column = try await editing.document.column(hint.position.column)
+                guard work.accepts(ticket),session.editing === editing,available(hint),!editing.busy,!editing.fileBusy,editing.preview == nil,
+                      await editing.document.status().revision == revision else { return }
+                let entities = column?.entities.filter { entity in
+                    guard (try? EntityTree.block(entity.data)) == hint.position,
+                          hint.identity.map({ $0 == entity.id }) ?? true else { return false }
+                    if let uuid = hint.uuid { return EntityIdentity(entity.data)?.uuid == uuid }
+                    return true
+                } ?? []
+                if entities.count == 1 { editing.selectCreature(entities[0]); await editing.waitForSelection() }
+                else if entities.count > 1 { status = "Several entities share this location; use Find objects to choose the exact target"; return }
+                else if hint.uuid != nil { status = "The reported entity UUID is not at this location in the current world"; return }
+                else {
+                    let state = column?.sections[hint.position.section]?.state(hint.position.x & 15,hint.position.y & 15,hint.position.z & 15)
+                    let object = column?.blockEntities.first { $0.position == hint.position }
+                    if let identity = hint.identity,state?.name != identity,object?.data["id"]?.text != identity {
+                        status = "The reported object is not at this location in the current world"; return
+                    }
+                    editing.choose(hint.position,extending: false)
+                }
+                guard work.accepts(ticket),session.editing === editing else { return }
+                session.openDataEditor()
+            } catch { status = error.localizedDescription }
+        }
+    }
+}

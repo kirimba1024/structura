@@ -2,8 +2,8 @@ import SwiftUI
 
 struct CursorInspectionPanel: View {
     static let height: CGFloat = 112
-    @ObservedObject var session: EditorSession
-    @ObservedObject var inspection: SceneInspection
+    @Bindable var session: EditorSession
+    let inspection: SceneInspection
     @ObservedObject var preview: CursorPreview
 
     var body: some View {

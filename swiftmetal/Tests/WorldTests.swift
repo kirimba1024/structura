@@ -1,6 +1,7 @@
 import XCTest
 import AppKit
 import Combine
+import Observation
 @testable import Structura
 
 final class WorldTests: XCTestCase {
@@ -127,21 +128,13 @@ final class WorldTests: XCTestCase {
         } })
     }
 
-    @MainActor func testLosingWindowFocusReleasesFlightInput() throws {
-        let delegate = ApplicationDelegate(options: try LaunchOptions([]))
-        let session = delegate.session, position = session.camera.position
-        session.camera.keys = [13,49]; session.input.active = true
-        session.camera.inputAt = 1
+    @MainActor func testLosingWindowFocusReleasesFlightInput() async throws {
+        let fixture = try FocusReleaseFixture()
         let released = expectation(description: "Input released after focus notification")
-        let subscription = session.$input.dropFirst().filter { !$0.active }.first().sink { _ in released.fulfill() }
-        delegate.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification))
-        wait(for: [released],timeout: 1)
-        subscription.cancel()
-        XCTAssertTrue(session.camera.keys.isEmpty)
-        XCTAssertTrue(session.input.prefersLook)
-        XCTAssertFalse(session.lookMode)
-        XCTAssertNil(session.camera.inputAt)
-        XCTAssertEqual(session.camera.position,position)
+        fixture.observe(released)
+        fixture.release()
+        await fulfillment(of: [released],timeout: 1)
+        fixture.verify()
     }
 
     func testCameraRotationDoesNotMovePosition() {
@@ -168,7 +161,8 @@ final class WorldTests: XCTestCase {
         for time in [1.048,1.016,1.032] { metrics.presented(at: time,terrain: true,inputAt: nil) }
         let report = metrics.report()
         XCTAssertEqual(report["first_terrain_presented_ms"] as? Double ?? 0,16,accuracy: 0.001)
-        XCTAssertEqual(report["frame_interval_p99_ms"] as? Double ?? 0,16,accuracy: 0.001)
+        XCTAssertEqual(report["frame_interval_p95_ms"] as? Double ?? 0,16,accuracy: 0.001)
+        XCTAssertTrue(report["frame_interval_p99_ms"] is NSNull)
     }
 
     private func column(at address: ColumnAddress,blocks: [(Int,Int,Int)],state: BlockState? = nil) -> ChunkColumn {
@@ -178,4 +172,32 @@ final class WorldTests: XCTestCase {
     }
 
 
+}
+
+@MainActor private final class FocusReleaseFixture {
+    let delegate: ApplicationDelegate
+    let position: SIMD3<Double>
+
+    init() throws {
+        delegate = ApplicationDelegate(options: try LaunchOptions([]),launchesInterface: false)
+        position = delegate.session.camera.position
+        delegate.session.camera.keys = [ViewportKey.w,ViewportKey.space]
+        delegate.session.input.active = true
+        delegate.session.camera.inputAt = 1
+    }
+
+    func observe(_ expectation: XCTestExpectation) {
+        withObservationTracking { _ = delegate.session.input.active } onChange: { expectation.fulfill() }
+    }
+
+    func release() { delegate.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification)) }
+
+    func verify() {
+        let session = delegate.session
+        XCTAssertTrue(session.camera.keys.isEmpty)
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertFalse(session.lookMode)
+        XCTAssertNil(session.camera.inputAt)
+        XCTAssertEqual(session.camera.position,position)
+    }
 }

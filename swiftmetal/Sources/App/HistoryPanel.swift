@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HistoryPanel: View {
-    @ObservedObject var editing: EditingSession
+    @Bindable var editing: EditingSession
     @State private var chosen: Int?
     @State private var expanded: Bool
 
@@ -11,7 +11,7 @@ struct HistoryPanel: View {
     }
 
     var body: some View {
-        let history = editing.history
+        let history = editing.statusModel.history
         DisclosureGroup("History · \(history.entries.count.formatted()) actions",isExpanded: $expanded) {
             ScrollViewReader { scroller in
                 ScrollView {

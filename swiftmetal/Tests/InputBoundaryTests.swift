@@ -20,7 +20,7 @@ final class InputBoundaryTests: XCTestCase {
 
     func testDraftRejectsInvalidBoundsAddressesAndBiomeIndicesBeforeRendering() throws {
         let world = "/tmp/structura-invalid-draft",address = ColumnAddress(x: 0,z: 0)
-        var bounds = DocumentArchive(world: world,initialBounds: BlockSelection(BlockPosition(x: Int.min,y: 0,z: 0),BlockPosition(x: 0,y: 0,z: 0)))
+        var bounds = DocumentArchive(world: world,initialBounds: BlockSelection(BlockPosition(x: Int.min,y: 0,z: 0),BlockPosition.zero))
         XCTAssertThrowsError(try WorldDocument.rebuild(&bounds,world: world,initialBounds: nil))
         var addresses = DocumentArchive(world: world,sources: [ColumnAddress(x: Int.max,z: 0):Data()])
         XCTAssertThrowsError(try WorldDocument.rebuild(&addresses,world: world,initialBounds: nil))
@@ -40,7 +40,7 @@ final class InputBoundaryTests: XCTestCase {
     }
 
     func testLegacyDraftRejectsAnUnrepresentableSourceOrigin() throws {
-        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockFill.air],indices: [0],objects: [])
+        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockState.air],indices: [0],objects: [])
         let root = try StructureFormat.root(clipboard,spongeVersion: nil)
         XCTAssertThrowsError(try LegacyDraftImport.recovered(root,record: ["origin":[Int.min,0,0]],patch: ["cells":[],"entities":[:]]))
     }
@@ -73,7 +73,7 @@ final class InputBoundaryTests: XCTestCase {
         let editing = EditingSession(document: document) { _ in }
         editing.setCorner(BlockPosition(x: Int.min,y: 0,z: 0),second: false)
         XCTAssertNil(editing.selection)
-        XCTAssertTrue(editing.message.contains("supported world range"))
+        XCTAssertTrue(editing.statusModel.message.contains("supported world range"))
     }
 
     func testWorldSizedSelectionCanBeDescribedAndRejectedWithoutOverflow() throws {

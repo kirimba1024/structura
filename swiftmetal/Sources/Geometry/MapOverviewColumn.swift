@@ -6,9 +6,14 @@ struct MapOverviewColumn: Codable, Sendable {
     let sections: [Int: [UInt32]]
     var surface: [UInt32]?
     var heights: [Int32]?
-    var samples: [MapSurfaceSample]?
+    var samples: MapSurfaceSamples?
 
-    var byteCount: Int { 2048+(samples?.reduce(0) { $0+64+$1.states.reduce(0) { $0+64+$1.identifier.utf8.count } } ?? 0)+sections.count*256 }
+    var byteCount: Int { 2048+(samples?.byteCount ?? 0)+sections.count*256 }
+
+    init(address: ColumnAddress,sections: [Int: [UInt32]],surface: [UInt32]? = nil,heights: [Int32]? = nil,samples: [MapSurfaceSample]? = nil) {
+        self.address = address; self.sections = sections; self.surface = surface; self.heights = heights
+        self.samples = samples.map(MapSurfaceSamples.init)
+    }
 
     static func build(_ column: ChunkColumn,materials: MaterialLibrary,colors cache: inout [BlockState: UInt32],includeVolume: Bool = true) -> Self {
         for page in column.sections.values { for state in page.palette where !state.isAir && !state.isOmitted && cache[state] == nil {
@@ -48,7 +53,7 @@ struct MapOverviewColumn: Codable, Sendable {
                 let biome = column.biomes?[floorDiv(Int(height),16)]?.name(x,Int(height),z) ?? "minecraft:plains"
                 var states: [BlockState] = []
                 for y in stride(from: Int(height),through: minimum,by: -1) {
-                    let state = column.sections[floorDiv(y,16)]?.state(x & 15,y & 15,z & 15) ?? BlockFill.air
+                    let state = column.sections[floorDiv(y,16)]?.state(x & 15,y & 15,z & 15) ?? BlockState.air
                     if state.isAir { continue }
                     if state.isOmitted { break }
                     states.append(state)
@@ -61,7 +66,7 @@ struct MapOverviewColumn: Codable, Sendable {
     }
 }
 
-struct MapSurfaceSample: Codable, Equatable, Sendable {
+struct MapSurfaceSample: Codable, Hashable, Sendable {
     let states: [BlockState]
     let biome: String
 }

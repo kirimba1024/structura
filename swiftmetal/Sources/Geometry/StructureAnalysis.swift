@@ -1,5 +1,4 @@
 import Foundation
-import zlib
 
 struct StructureAnalysisReport: Encodable, Sendable {
     struct Door: Encodable, Equatable, Sendable {
@@ -76,6 +75,8 @@ struct StructureAnalysisReport: Encodable, Sendable {
     let lightSourceCount: Int
     let lightCoverage: Double
     let warnings: [String]
+    let connectivity = "26 touching neighbors for occupied blocks; six face neighbors for enclosed air; selection edges and omitted neighbors open air"
+    let lightCoverageMetric = "Known active vanilla sources within Euclidean radius \(StructureAnalysis.lightRadius) blocks; ignores occlusion and Minecraft light propagation"
 
     enum CodingKeys: String, CodingKey {
         case summary,path,size,blockCount = "block_count",paletteSize = "palette_size",density,components,mainComponentSize = "main_component_size"
@@ -84,18 +85,25 @@ struct StructureAnalysisReport: Encodable, Sendable {
         case roomCount = "room_count",roomSizes = "room_sizes",footprintElongation = "footprint_elongation",footprintAxisDeg = "footprint_axis_deg",floorCount = "floor_count"
         case verticalProfile = "vertical_profile",terrainProfile = "terrain_profile",environmentFit = "environment_fit",materialFamilies = "material_families"
         case doorCount = "door_count",doors,lightSourceCount = "light_source_count",lightCoverage = "light_coverage",warnings
+        case connectivity,lightCoverageMetric = "light_coverage_metric"
     }
 }
 
 enum StructureAnalysis {
     static let lightRadius = 7
 
-    static func report(_ value: BlockClipboard,path: String) throws -> StructureAnalysisReport {
+    static func report(_ value: BlockClipboard,path: String,guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> StructureAnalysisReport {
+        try check()
         try value.validate()
         let size = value.size,count = value.indices.count,names = value.palette.map(\.name)
+        let traits = value.palette.map { BlockTraits($0,guide: guide) }
         var solid = [Bool](repeating: false,count: count),air = [Bool](repeating: false,count: count)
+        var known = [Bool](repeating: false,count: count)
         var perState = [Int](repeating: 0,count: value.palette.count),blockCount = 0,airCount = 0,ys: [Int: Int] = [:]
-        for i in 0..<count where value.indices[i] != BlockClipboard.omitted {
+        for i in 0..<count {
+            if i & 4095 == 0 { try check() }
+            guard value.indices[i] != BlockClipboard.omitted else { continue }
+            known[i] = true
             let state = Int(value.indices[i])
             if value.palette[state].isAir { air[i] = true; airCount += 1; continue }
             solid[i] = true; blockCount += 1; perState[state] += 1
@@ -106,7 +114,7 @@ enum StructureAnalysis {
         let total = Double(max(blockCount,1)),volume = Double(size.x*size.y*size.z)
         func share(_ accept: (String) -> Bool) -> Double { Double(histogram.filter { accept($0.key) }.values.reduce(0,+))/total }
 
-        let solidLabels = label(solid,size: size,connectivity: 26)
+        let solidLabels = try VoxelComponents.label(solid,size: size,connectivity: 26,check: check)
         let components = solidLabels.sizes.sorted(by: >),main = components.first ?? 0
         let debris = components.isEmpty ? 0 : 1-Double(main)/Double(components.reduce(0,+))
         var floating = 0.0
@@ -122,77 +130,50 @@ enum StructureAnalysis {
             let p = Double(histogram[name]!)/total
             return sum-p*log2(p)
         }
-        let rooms = label(air,size: size,connectivity: 6).sizes.sorted(by: >)
-        let natural = share { MaterialCategories.natural.contains($0) }
+        let rooms = try VoxelComponents.label(air,size: size,connectivity: 6,known: known,check: check).enclosedSizes.sorted(by: >)
+        let natural = Double(perState.indices.reduce(0) { $0+(traits[$1].ground ? perState[$1] : 0) })/total
         let bedrock = Double(histogram["minecraft:bedrock"] ?? 0)/total
-        let footprint = footprintElongation(solid,size: size,count: blockCount)
+        let footprint = try footprintElongation(solid,size: size,count: blockCount,check: check)
         let stone = share { $0.contains("stone") || $0.contains("cobble") || $0.contains("brick") },glass = share { $0.contains("glass") }
         let environment = StructureAnalysisReport.EnvironmentFit(
             waterMaterialFraction: rounded(share { MaterialCategories.water.contains($0) },4),netherMaterialFraction: rounded(share { MaterialCategories.nether.contains($0) },4),
             glassFraction: rounded(glass,4),stoneFamilyFraction: rounded(stone,4),hasOwnGround: natural > 0.15,caveFriendlyGuess: stone > 0.5 && glass < 0.05)
         var families: [String: Int] = [:],firstSeen: [String: Int] = [:]
         for (state,n) in perState.enumerated() where n > 0 {
-            let family = MaterialCategories.family(names[state])
+            let family = MaterialCategories.family(names[state],guide: guide)
             families[family,default: 0] += n
             if firstSeen[family] == nil { firstSeen[family] = state }
         }
         let shares = families.sorted { $0.value != $1.value ? $0.value > $1.value : firstSeen[$0.key]! < firstSeen[$1.key]! }
             .map { (name: $0.key,percent: rounded(100*Double($0.value)/total,1)) }
-        let doors = doorList(value,solid: solid)
-        let lights = lightCoverage(value,solid: solid,air: air,airCount: airCount)
+        let doors = try doorList(value,solid: solid,check: check)
+        let lights = try lightCoverage(value,states: traits.map(\.emitsLight),solid: solid,air: air,airCount: airCount,check: check)
         let density = Double(blockCount)/volume
         var warnings: [String] = []
         if debris > 0.005 { warnings.append("debris: \(components.count-1) disconnected component(s), \(String(format: "%.1f",debris*100))% of blocks -- consider dropping") }
         if floating > 0.02 { warnings.append("floating: \(String(format: "%.1f",floating*100))% of blocks have no support chain to the floor plane -- check for a detached wing") }
         if density < 0.02 { warnings.append("very low density (\(String(format: "%.2f",density*100))%) -- bounding box likely still has untrimmed padding") }
-        if natural > 0.15 { warnings.append("likely captured terrain: \(String(format: "%.1f",natural*100))% of blocks are natural material (dirt/grass/stone/...) -- check for an attached hill/tree") }
+        if natural > 0.15 { warnings.append("possible captured terrain: \(String(format: "%.1f",natural*100))% of blocks are ground material -- check the selection") }
         if bedrock > 0.001 { warnings.append("bedrock: \(String(format: "%.1f",bedrock*100))% of blocks -- almost never a deliberate material choice, near-certain sign the selection reached the world floor") }
         let floors = floorCount(ys)
-        var summaryParts = ["\(size.x)x\(size.y)x\(size.z)","\(floors) floor(s)","\(rooms.count) room(s)",
+        var summaryParts = ["\(size.x)x\(size.y)x\(size.z)","\(floors) floor(s)","\(rooms.count) enclosed air space(s)",
                             shares.prefix(2).map { "\($0.name) \($0.percent)%" }.joined(separator: ", "),
                             footprint.angle < 5 || footprint.angle > 85 ? "grid-aligned" : "rotated \(footprint.angle) deg",
-                            "\(doors.count) door(s)","light coverage \(String(format: "%.0f",lights.coverage*100))%"]
+                            "\(doors.count) door(s)","light proximity \(String(format: "%.0f",lights.coverage*100))%"]
         if !warnings.isEmpty { summaryParts.append("\(warnings.count) warning(s)") }
         return StructureAnalysisReport(
             summary: summaryParts.joined(separator: " | "),path: path,size: [size.x,size.y,size.z],blockCount: blockCount,paletteSize: value.palette.count,
             density: rounded(density,4),components: components.count,mainComponentSize: main,debrisFraction: rounded(debris,4),floatingFraction: rounded(floating,4),
-            paletteEntropyBits: rounded(entropy,3),compressionRatio: rounded(compressionRatio(value,solid: solid),4),
-            mirrorSymmetryX: rounded(mirror(value,solid: solid,axis: 0,count: blockCount),3),mirrorSymmetryZ: rounded(mirror(value,solid: solid,axis: 2,count: blockCount),3),
+            paletteEntropyBits: rounded(entropy,3),compressionRatio: rounded(try StructureCompression.ratio(value,solid: solid,check: check),4),
+            mirrorSymmetryX: rounded(try mirror(value,solid: solid,axis: 0,count: blockCount,check: check),3),mirrorSymmetryZ: rounded(try mirror(value,solid: solid,axis: 2,count: blockCount,check: check),3),
             naturalTerrainFraction: rounded(natural,4),bedrockFraction: rounded(bedrock,4),roomCount: rooms.count,roomSizes: Array(rooms.prefix(8)),
             footprintElongation: rounded(footprint.elongation,2),footprintAxisDeg: footprint.angle,floorCount: floors,
             verticalProfile: ys.isEmpty ? "" : sparkline(ys,from: ys.keys.min()!,to: ys.keys.max()!),
-            terrainProfile: terrainProfile(value,solid: solid),environmentFit: environment,materialFamilies: .init(entries: shares),
+            terrainProfile: try terrainProfile(value,ground: traits.map(\.ground),solid: solid,check: check),environmentFit: environment,materialFamilies: .init(entries: shares),
             doorCount: doors.count,doors: doors,lightSourceCount: lights.count,lightCoverage: lights.coverage,warnings: warnings)
     }
 
     static func rounded(_ value: Double,_ digits: Int) -> Double { Double(String(format: "%.\(digits)f",value)) ?? value }
-
-    static func label(_ mask: [Bool],size: SIMD3<Int>,connectivity: Int) -> (labels: [Int32],sizes: [Int]) {
-        var labels = [Int32](repeating: 0,count: mask.count),sizes: [Int] = [],queue: [Int] = []
-        var offsets: [SIMD3<Int>] = []
-        for dy in -1...1 { for dz in -1...1 { for dx in -1...1 {
-            let distance = abs(dx)+abs(dy)+abs(dz)
-            if distance > 0 && (connectivity == 26 || distance == 1) { offsets.append(SIMD3(dx,dy,dz)) }
-        } } }
-        let plane = size.x*size.z
-        for start in mask.indices where mask[start] && labels[start] == 0 {
-            let label = Int32(sizes.count+1)
-            labels[start] = label; queue = [start]
-            var cursor = 0
-            while cursor < queue.count {
-                let i = queue[cursor]; cursor += 1
-                let x = i%size.x,z = i/size.x%size.z,y = i/plane
-                for offset in offsets {
-                    let nx = x+offset.x,ny = y+offset.y,nz = z+offset.z
-                    guard nx >= 0,ny >= 0,nz >= 0,nx < size.x,ny < size.y,nz < size.z else { continue }
-                    let n = nx+nz*size.x+ny*plane
-                    if mask[n] && labels[n] == 0 { labels[n] = label; queue.append(n) }
-                }
-            }
-            sizes.append(queue.count)
-        }
-        return (labels,sizes)
-    }
 
     static func sparkline(_ counts: [Int: Int],from low: Int,to high: Int,width: Int = 40) -> String {
         guard !counts.isEmpty else { return "" }
@@ -237,13 +218,18 @@ enum StructureAnalysis {
         return x[peak]-max(left,right)
     }
 
-    private static func footprintElongation(_ solid: [Bool],size: SIMD3<Int>,count: Int) -> (elongation: Double,angle: Double) {
+    private static func footprintElongation(_ solid: [Bool],size: SIMD3<Int>,count: Int,check: @Sendable () throws -> Void) throws -> (elongation: Double,angle: Double) {
         guard count >= 2 else { return (1,0) }
         var sumX = 0.0,sumZ = 0.0
-        for i in solid.indices where solid[i] { sumX += Double(i%size.x); sumZ += Double(i/size.x%size.z) }
+        for i in solid.indices {
+            if i & 4095 == 0 { try check() }
+            if solid[i] { sumX += Double(i%size.x); sumZ += Double(i/size.x%size.z) }
+        }
         let meanX = sumX/Double(count),meanZ = sumZ/Double(count)
         var xx = 0.0,zz = 0.0,xz = 0.0
-        for i in solid.indices where solid[i] {
+        for i in solid.indices {
+            if i & 4095 == 0 { try check() }
+            guard solid[i] else { continue }
             let dx = Double(i%size.x)-meanX,dz = Double(i/size.x%size.z)-meanZ
             xx += dx*dx; zz += dz*dz; xz += dx*dz
         }
@@ -258,31 +244,13 @@ enum StructureAnalysis {
         return ((major/minor).squareRoot(),axis == 90 ? 0 : axis)
     }
 
-    private static func compressionRatio(_ value: BlockClipboard,solid: [Bool]) -> Double {
-        let size = value.size
-        var raw = Data()
-        raw.reserveCapacity(solid.reduce(0) { $0+($1 ? 16 : 0) })
-        for x in 0..<size.x { for y in 0..<size.y { for z in 0..<size.z {
-            let i = x+z*size.x+y*size.x*size.z
-            guard solid[i] else { continue }
-            for n in [UInt32(x),UInt32(y),UInt32(z),value.indices[i]] { withUnsafeBytes(of: n.bigEndian) { raw.append(contentsOf: $0) } }
-        } } }
-        guard !raw.isEmpty else { return 0 }
-        var length = compressBound(uLong(raw.count))
-        var output = Data(count: Int(length))
-        let status = output.withUnsafeMutableBytes { target in
-            raw.withUnsafeBytes { source in
-                compress2(target.bindMemory(to: Bytef.self).baseAddress,&length,source.bindMemory(to: Bytef.self).baseAddress,uLong(raw.count),9)
-            }
-        }
-        return status == Z_OK ? Double(length)/Double(raw.count) : 0
-    }
-
-    private static func mirror(_ value: BlockClipboard,solid: [Bool],axis: Int,count: Int) -> Double {
+    private static func mirror(_ value: BlockClipboard,solid: [Bool],axis: Int,count: Int,check: @Sendable () throws -> Void) throws -> Double {
         guard count > 0 else { return 0 }
         let size = value.size
         var matches = 0
-        for i in solid.indices where solid[i] {
+        for i in solid.indices {
+            if i & 4095 == 0 { try check() }
+            guard solid[i] else { continue }
             var p = SIMD3(i%size.x,i/(size.x*size.z),i/size.x%size.z)
             let extent = axis == 0 ? size.x : size.z,component = axis == 0 ? 0 : 2
             p[component] = extent-1-p[component]
@@ -292,20 +260,24 @@ enum StructureAnalysis {
         return Double(matches)/Double(count)
     }
 
-    private static func terrainProfile(_ value: BlockClipboard,solid: [Bool]) -> StructureAnalysisReport.TerrainProfile? {
+    private static func terrainProfile(_ value: BlockClipboard,ground: [Bool],solid: [Bool],check: @Sendable () throws -> Void) throws -> StructureAnalysisReport.TerrainProfile? {
         let size = value.size
         var ys: [Int: Int] = [:],count = 0
-        for i in solid.indices where solid[i] && MaterialCategories.natural.contains(value.palette[Int(value.indices[i])].name) {
+        for i in solid.indices {
+            if i & 4095 == 0 { try check() }
+            guard solid[i] && ground[Int(value.indices[i])] else { continue }
             ys[i/(size.x*size.z),default: 0] += 1; count += 1
         }
         guard let low = ys.keys.min(),let high = ys.keys.max() else { return nil }
         return .init(minY: low,maxY: high,span: high-low+1,blockCount: count,densityProfile: sparkline(ys,from: low,to: high))
     }
 
-    private static func doorList(_ value: BlockClipboard,solid: [Bool]) -> [StructureAnalysisReport.Door] {
+    private static func doorList(_ value: BlockClipboard,solid: [Bool],check: @Sendable () throws -> Void) throws -> [StructureAnalysisReport.Door] {
         let size = value.size
         var doors: [StructureAnalysisReport.Door] = []
-        for i in solid.indices where solid[i] {
+        for i in solid.indices {
+            if i & 4095 == 0 { try check() }
+            guard solid[i] else { continue }
             let state = value.palette[Int(value.indices[i])]
             guard state.name.hasSuffix("_door"),state.properties["half"] == "lower",let facing = state.properties["facing"],["north","south","east","west"].contains(facing) else { continue }
             doors.append(.init(pos: [i%size.x,i/(size.x*size.z),i/size.x%size.z],block: state.name,facing: facing))
@@ -313,25 +285,13 @@ enum StructureAnalysis {
         return doors.sorted { $0.pos.lexicographicallyPrecedes($1.pos) }
     }
 
-    private static func lightCoverage(_ value: BlockClipboard,solid: [Bool],air: [Bool],airCount: Int) -> (count: Int,coverage: Double) {
-        let size = value.size,plane = size.x*size.z
-        let lights = solid.indices.filter { solid[$0] && MaterialCategories.lights.contains(value.palette[Int(value.indices[$0])].name) }
-        guard !lights.isEmpty,airCount > 0 else { return (lights.count,0) }
-        var offsets: [SIMD3<Int>] = []
-        for dy in -lightRadius...lightRadius { for dz in -lightRadius...lightRadius { for dx in -lightRadius...lightRadius where dx*dx+dy*dy+dz*dz <= lightRadius*lightRadius {
-            offsets.append(SIMD3(dx,dy,dz))
-        } } }
-        var covered = [Bool](repeating: false,count: air.count),coveredCount = 0
-        for light in lights {
-            let x = light%size.x,z = light/size.x%size.z,y = light/plane
-            for offset in offsets {
-                let nx = x+offset.x,ny = y+offset.y,nz = z+offset.z
-                guard nx >= 0,ny >= 0,nz >= 0,nx < size.x,ny < size.y,nz < size.z else { continue }
-                let n = nx+nz*size.x+ny*plane
-                if air[n] && !covered[n] { covered[n] = true; coveredCount += 1 }
-            }
+    private static func lightCoverage(_ value: BlockClipboard,states: [Bool],solid: [Bool],air: [Bool],airCount: Int,check: @Sendable () throws -> Void) throws -> (count: Int,coverage: Double) {
+        let features = try solid.indices.map { i in
+            if i & 4095 == 0 { try check() }
+            return solid[i] && states[Int(value.indices[i])]
         }
-        return (lights.count,rounded(Double(coveredCount)/Double(airCount),4))
+        let result = try LightCoverage.measure(features,air: air,size: value.size,radius: lightRadius,check: check)
+        return (result.lights,airCount > 0 ? rounded(Double(result.covered)/Double(airCount),4) : 0)
     }
 }
 
@@ -339,7 +299,7 @@ struct SelectionAnalysis: Encodable, Sendable {
     let spatial: SpatialReport
     let structure: StructureAnalysisReport
 
-    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],path: String = "selection") throws -> SelectionAnalysis {
-        SelectionAnalysis(spatial: try SpatialAnalysis.report(value,colors: colors),structure: try StructureAnalysis.report(value,path: path))
+    static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],path: String = "selection",guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> SelectionAnalysis {
+        SelectionAnalysis(spatial: try SpatialAnalysis.report(value,colors: colors,guide: guide,check: check),structure: try StructureAnalysis.report(value,path: path,guide: guide,check: check))
     }
 }

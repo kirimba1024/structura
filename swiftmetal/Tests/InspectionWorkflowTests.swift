@@ -4,7 +4,7 @@ import XCTest
 final class InspectionWorkflowTests: XCTestCase {
     func testUnderwaterPlantAndFishArePickedThroughWaterButNotThroughStone() async throws {
         let address = ColumnAddress(x: 0,z: 0)
-        let states = [BlockFill.air,BlockState(name: "minecraft:water",properties: [:]),BlockState(name: "minecraft:kelp",properties: [:]),BlockState(name: "minecraft:stone",properties: [:])]
+        let states = [BlockState.air,BlockState(name: "minecraft:water",properties: [:]),BlockState(name: "minecraft:kelp",properties: [:]),BlockState(name: "minecraft:stone",properties: [:])]
         var indices = [UInt16](repeating: 0,count: 4096)
         for x in 0..<8 { indices[x+4*16+3*256] = 1 }
         indices[6+4*16+3*256] = 2
@@ -79,6 +79,27 @@ final class InspectionWorkflowTests: XCTestCase {
         try await StampFixture.verify()
     }
 
+    func testStampPreviewChangesNothingUntilApplyAndCanBeCancelled() async throws {
+        try await StampFixture.verifyPreview()
+    }
+
+    func testDisplayedPlayerParticipatesInPickingAndIsOccludedBySolidBlocks() async throws {
+        let player = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string("minecraft:player"),"Pos":.list(type: 6,[.double(4.5),.double(3),.double(4.5)])])])).first)
+        var ray = BlockRay(origin: SIMD3(0.5,3.2,4.5),direction: SIMD3(1,0,0))
+        ray.additionalEntities = [player]
+        let address = ColumnAddress(x: 0,z: 0)
+        let empty = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
+        let target = try await ray.target { $0 == address ? empty : nil }
+        guard case .entity(let selected) = target else { return XCTFail("The displayed player must be selectable") }
+        XCTAssertEqual(selected,player)
+        var indices = [UInt16](repeating: 0,count: 4096)
+        indices[2+4*16+3*256] = 1
+        let solid = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [BlockState.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let occluded = try await ray.target { $0 == address ? solid : nil }
+        guard case .block(let hit) = occluded else { return XCTFail("The player behind stone must stay occluded") }
+        XCTAssertEqual(hit.position.x,2)
+    }
+
     @MainActor func testPlayerGoToAndInventorySavePreserveUnknownPlayerAndWorldData() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
@@ -86,7 +107,7 @@ final class InspectionWorkflowTests: XCTestCase {
         let root = NBT.compound(["Data":.compound(["Player":player,"DataVersion":.int(3955),"LevelName":.string("Keep me")]),"CustomRoot":.long(99)])
         let file = world.appendingPathComponent("level.dat")
         try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
-        let saved = try XCTUnwrap(PlayerData.list(world).first)
+        let saved = try XCTUnwrap(PlayerStorage.list(world).first)
         let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("editor-draft").path]))
         session.open(world)
         await session.waitForOpening()
@@ -102,13 +123,13 @@ final class InspectionWorkflowTests: XCTestCase {
         XCTAssertTrue(session.input.prefersLook)
         await session.shutdown()
         let updated = try InventoryEditing.update(saved.player,slot: 0,item: "minecraft:diamond",count: 12,dataVersion: 3955,key: "Inventory")
-        try saved.save(updated,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")))
-        let reopened = try XCTUnwrap(PlayerData.list(world).first)
+        try PlayerStorage.save(saved,updated,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")))
+        let reopened = try XCTUnwrap(PlayerStorage.list(world).first)
         XCTAssertEqual(reopened.root["CustomRoot"],.long(99))
         XCTAssertEqual(reopened.root["Data"]?["LevelName"],.string("Keep me"))
         XCTAssertEqual(reopened.player["CustomPlayer"],.long(42))
         XCTAssertEqual(try InventoryEditing.items(reopened.player,key: "Inventory").first?["count"],.int(12))
-        XCTAssertThrowsError(try saved.save(updated,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))))
+        XCTAssertThrowsError(try PlayerStorage.save(saved,updated,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))))
     }
 }
 
@@ -131,6 +152,7 @@ final class InspectionWorkflowTests: XCTestCase {
         let fixture = try StampFixture()
         defer { try? FileManager.default.removeItem(at: fixture.world) }
         try await fixture.document.restore()
+        fixture.editing.brushModel.applyImmediately = true
         fixture.prepare()
         XCTAssertTrue(fixture.editing.isStamping)
         XCTAssertNil(fixture.editing.preview)
@@ -158,6 +180,30 @@ final class InspectionWorkflowTests: XCTestCase {
         await fixture.editing.finish()
     }
 
+    static func verifyPreview() async throws {
+        let fixture = try StampFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.world) }
+        try await fixture.document.restore()
+        fixture.prepare()
+        let original = await fixture.identifiers()
+        try fixture.editing.stamp(at: fixture.first)
+        XCTAssertNotNil(fixture.editing.preview)
+        let pending = await fixture.identifiers()
+        XCTAssertEqual(pending,original)
+        fixture.editing.cancel()
+        XCTAssertNil(fixture.editing.preview)
+        fixture.prepare()
+        try fixture.editing.stamp(at: fixture.first)
+        fixture.editing.apply(); await fixture.editing.waitForAction()
+        let accepted = await fixture.identifiers()
+        XCTAssertEqual(accepted,[fixture.glass.identifier,"minecraft:air"])
+        XCTAssertTrue(fixture.editing.isStamping)
+        fixture.editing.undo(); await fixture.editing.waitForAction()
+        let undone = await fixture.identifiers()
+        XCTAssertEqual(undone,original)
+        await fixture.editing.finish()
+    }
+
     func prepare() {
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [glass],indices: [0],objects: [])
         editing.retainClipboard(clipboard)
@@ -168,7 +214,7 @@ final class InspectionWorkflowTests: XCTestCase {
     func identifiers() async -> [String] {
         let column = try? await document.column(first.column)
         return [first,second].map { point in
-            (column?.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockFill.air).identifier
+            (column?.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockState.air).identifier
         }
     }
 }

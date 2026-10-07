@@ -1,33 +1,40 @@
 import Foundation
-import Combine
+import Observation
 
-@MainActor final class EditingOperations: ObservableObject {
+@Observable @MainActor final class EditingOperations {
     enum Kind { case preparation,change }
     struct Active {
         let id: UUID
         let kind: Kind
     }
 
-    @Published private(set) var active: Active?
-    @Published private(set) var fileBusy = false
-    @Published private(set) var retired = false
+    private(set) var active: Active?
+    private(set) var fileBusy = false
+    private(set) var retired = false
     private let document: WorldDocument
     private var action: Task<Void,Never>?
+    private var actionID: UUID?
+    private var fileID: UUID?
     private var file: Task<Void,Never>?
 
     init(document: WorldDocument) { self.document = document }
 
+    var diagnosticID: String? { (active?.id ?? fileID)?.uuidString }
+
     var busy: Bool { active != nil || retired }
     var preparing: Bool { active?.kind == .preparation }
-    var accepting: Bool { active?.kind == .change }
 
     func start<Value: Sendable>(kind: Kind,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
                                completed: @escaping @MainActor (Result<Value,Error>) async -> Void) {
         guard !busy else { return }
         let id = UUID()
         active = Active(id: id,kind: kind)
+        actionID = id
         action = Task {
-            defer { if active?.id == id { active = nil; action = nil } }
+            defer {
+                if active?.id == id { active = nil }
+                if actionID == id { action = nil; actionID = nil }
+            }
             let result: Result<Value,Error>
             do {
                 try Task.checkCancellation()
@@ -36,15 +43,16 @@ import Combine
                 result = .success(value)
             } catch { result = .failure(error) }
             guard !retired,active?.id == id else { return }
+            if kind == .preparation { active = nil }
             await completed(result)
         }
     }
 
-    func startFile(work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
+    func startFile(diagnostics: Bool = false,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
         guard !busy,!fileBusy else { return }
-        fileBusy = true
+        fileBusy = true; fileID = diagnostics ? UUID() : nil
         file = Task {
-            defer { fileBusy = false; file = nil }
+            defer { fileBusy = false; file = nil; fileID = nil }
             do {
                 try Task.checkCancellation()
                 try await work()
@@ -62,11 +70,13 @@ import Combine
         return await document.cancel(id)
     }
 
-    func waitForAction() async { await action?.value }
+    func waitForAction() async {
+        while let action { await action.value }
+    }
 
     func settle() async {
         if let active { _ = await cancel(active.id) }
-        await action?.value
+        await waitForAction()
         await file?.value
     }
 

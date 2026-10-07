@@ -1,0 +1,31 @@
+import Foundation
+
+struct FoliageCleanup: Sendable {
+    let value: BlockClipboard
+    let removed: Int
+    let protected: Int
+
+    static func build(_ source: BlockClipboard,guide: ResourceGuide?,keepCrops: Bool = true,
+                      check: @Sendable () throws -> Void = {}) throws -> Self {
+        try source.validate()
+        let filter = MapBlockFilter(family: .foliage)
+        let matches = source.palette.map { filter.matches($0,guide: guide) }
+        let crops = source.palette.map { BlockTraits($0,guide: guide).crop }
+        let protectedCells = Set(source.objects.map { $0.position.x+$0.position.z*source.size.x+$0.position.y*source.size.x*source.size.z })
+        var palette = source.palette
+        let air: UInt32
+        if let found = palette.firstIndex(of: BlockState.air) { air = UInt32(found) }
+        else { air = UInt32(palette.count); palette.append(BlockState.air) }
+        var indices = source.indices,removed = 0,protected = 0
+        for i in indices.indices {
+            if i & 4095 == 0 { try check() }
+            let id = indices[i]
+            guard id != BlockClipboard.omitted,matches[Int(id)] else { continue }
+            if protectedCells.contains(i) || keepCrops && crops[Int(id)] { protected += 1; continue }
+            indices[i] = air; removed += 1
+        }
+        return Self(value: BlockClipboard(dataVersion: source.dataVersion,size: source.size,palette: palette,indices: indices,
+            objects: source.objects,entities: source.entities),removed: removed,protected: protected)
+    }
+
+}

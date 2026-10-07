@@ -132,10 +132,10 @@ struct DraftRecovery: Sendable {
         guard lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else { throw WorldError.invalid("The recovered chunk is outside the current structure bounds") }
         let box = BlockSelection(lower,upper)
         try box.validateEdit()
-        let wanted = try BlockClipboard.capture(box,columns: [address: result]),before = try BlockClipboard.capture(box,columns: [address: current])
+        let wanted = try ClipboardCapture.read(box,columns: [address: result]),before = try ClipboardCapture.read(box,columns: [address: current])
         let clipboard = try Self.sparse(wanted,changed: changed,box: box,address: address)
         let comparison = try Self.sparse(before,changed: changed,box: box,address: address)
-        return RegionEdit(selection: box,state: BlockFill.air,clipboard: clipboard,includeAir: true,
+        return RegionEdit(selection: box,state: BlockState.air,clipboard: clipboard,includeAir: true,
                           preserveEntityIDs: true,recoveryExpected: comparison,entityPatch: entities)
     }
 

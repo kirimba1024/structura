@@ -110,11 +110,11 @@ final class DocumentTests: XCTestCase {
         let base = ChunkColumn(address: position.column,dataVersion: 3955,sections: [-1:page],sourceBytes: 0,fingerprint: 1,blockEntities: [entity])
         let document = try await Self.makeDocument(world,read: { address in address == base.address ? DocumentSource(column: base,digest: Data([1])) : nil })
         let selection = BlockSelection(position,position)
-        let erased = try await document.fill(selection,with: BlockFill.air,id: UUID())
+        let erased = try await document.fill(selection,with: BlockState.air,id: UUID())
         XCTAssertEqual(erased.changedBlocks,1)
         let after = try await document.column(position.column)
         XCTAssertEqual(after?.blockEntities.count,0)
-        XCTAssertEqual(after?.sections[-1]?.state(15,15,15),BlockFill.air)
+        XCTAssertEqual(after?.sections[-1]?.state(15,15,15),BlockState.air)
         _ = try await document.undo(id: UUID())
         let restored = try await document.column(position.column)
         XCTAssertEqual(restored?.blockEntities.count,1)
@@ -129,7 +129,7 @@ final class DocumentTests: XCTestCase {
         _ = try await document.undo(id: UUID())
         let noop = try await document.fill(selection,with: stone,id: UUID()), redo = await document.status()
         XCTAssertEqual(noop.changedBlocks,0); XCTAssertTrue(redo.canRedo)
-        _ = try await document.fill(selection,with: BlockFill.air,id: UUID())
+        _ = try await document.fill(selection,with: BlockState.air,id: UUID())
         let branched = await document.status()
         XCTAssertFalse(branched.canRedo); XCTAssertTrue(branched.canUndo)
         _ = try await document.undo(id: UUID())
@@ -189,7 +189,7 @@ extension DocumentTests {
         let editing = EditingSession(document: document) { _ in }
         let checks = try await EditingSmoke.run(editing,address: address)
         XCTAssertTrue(checks.values.allSatisfy { $0 })
-        XCTAssertTrue(editing.canUndo)
+        XCTAssertTrue(editing.statusModel.canUndo)
         XCTAssertEqual(editing.selection?.volume,192)
         let recovered = try await Self.makeDocument(world)
         let state = await recovered.status()
@@ -205,7 +205,7 @@ extension DocumentTests {
         let first = try await Self.makeDocument(world), second = try await Self.makeDocument(world)
         let p = BlockPosition(x: 1,y: 1,z: 1), selection = BlockSelection(p,p)
         _ = try await first.fill(selection,with: glass,id: UUID())
-        do { _ = try await second.fill(selection,with: BlockFill.air,id: UUID()); XCTFail("Stale window replaced the draft") }
+        do { _ = try await second.fill(selection,with: BlockState.air,id: UUID()); XCTFail("Stale window replaced the draft") }
         catch { XCTAssertTrue(error.localizedDescription.contains("Another window changed")) }
         let unchanged = await second.snapshot()
         XCTAssertTrue(unchanged.pages.isEmpty)

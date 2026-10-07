@@ -19,10 +19,11 @@ struct SaveJournal: Codable, Sendable {
     var entries: [Entry]
     var checkpoint: Data?
     var finished: Bool
+    var draftFile: String? = nil
 }
 
-struct FileTransaction: Sendable {
-    let draft: DocumentDraft
+struct FileTransaction: DocumentSaveTransaction {
+    let draft: any HistoryStore
     let lease: SaveLease
     var journal: SaveJournal
     private var removals = Set<String>()
@@ -31,12 +32,14 @@ struct FileTransaction: Sendable {
     var old: URL { directory.appendingPathComponent("old") }
     var journalFile: URL { draft.file.appendingPathExtension("save.json") }
 
-    init(document: URL,isWorld: Bool,draft: DocumentDraft,paths: [String],lease: SaveLease) throws {
+    func release() { lease.release() }
+
+    init(document: URL,isWorld: Bool,draft: any HistoryStore,paths: [String],lease: SaveLease) throws {
         self.draft = draft; self.lease = lease
         let document = document.resolvingSymlinksInPath().standardizedFileURL
         let root = isWorld ? document : document.deletingLastPathComponent()
         let backup = draft.file.deletingLastPathComponent().appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent).appendingPathComponent(UUID().uuidString).resolvingSymlinksInPath().standardizedFileURL
-        journal = SaveJournal(format: 1,document: document.path,root: root.path,isWorld: isWorld,backup: backup.path,entries: [],checkpoint: nil,finished: false)
+        journal = SaveJournal(format: 1,document: document.path,root: root.path,isWorld: isWorld,backup: backup.path,entries: [],checkpoint: nil,finished: false,draftFile: draft.file.lastPathComponent)
         do {
             try FileManager.default.createDirectory(at: staging,withIntermediateDirectories: true)
             for path in Set(paths).sorted() { try add(path) }
@@ -46,7 +49,7 @@ struct FileTransaction: Sendable {
         }
     }
 
-    static func prepare(document: URL,isWorld: Bool,draft: DocumentDraft,paths: [String],lease: SaveLease,
+    static func prepare(document: URL,isWorld: Bool,draft: any HistoryStore,paths: [String],lease: SaveLease,
                         writing: (URL) throws -> Void,progress: @Sendable (LoadingStep) -> Void) throws -> Self {
         var transaction = try Self(document: document,isWorld: isWorld,draft: draft,paths: paths,lease: lease)
         do {
@@ -168,7 +171,7 @@ struct FileTransaction: Sendable {
         try DurableFile.write(data,to: journalFile)
     }
 
-    static func recover(document: URL,isWorld: Bool,draft: DocumentDraft) throws {
+    static func recover(document: URL,isWorld: Bool,draft: any HistoryStore) throws {
         let file = draft.file.appendingPathExtension("save.json")
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         let data = try Data(contentsOf: file)
@@ -182,8 +185,9 @@ struct FileTransaction: Sendable {
         let lease = try SaveLease(document: document,isWorld: isWorld)
         defer { lease.release() }
         var transaction = Self(draft: draft,lease: lease,journal: journal)
-        let checkpointed = try draft.read()?.archive.saveTransaction == transaction.directory.lastPathComponent
-        let matchesDigest = try DurableFile.digest(draft.file) == journal.checkpoint
+        let snapshot = try draft.read()
+        let checkpointed = snapshot?.archive.saveTransaction == transaction.directory.lastPathComponent
+        let matchesDigest = snapshot?.digest == journal.checkpoint
         if journal.finished || checkpointed || (journal.checkpoint != nil && matchesDigest) {
             for entry in journal.entries {
                 guard try DurableFile.digest(transaction.target(entry.path)) == entry.after else { throw RecoveryConflict(reason: "Saved files changed before recovery; backup preserved at \(journal.backup)") }
@@ -192,7 +196,7 @@ struct FileTransaction: Sendable {
         } else { try transaction.rollback() }
     }
 
-    static func recoverOrSetAside(document: URL,isWorld: Bool,draft: DocumentDraft) throws -> String? {
+    static func recoverOrSetAside(document: URL,isWorld: Bool,draft: any HistoryStore) throws -> String? {
         do {
             try recover(document: document,isWorld: isWorld,draft: draft)
             return nil
@@ -206,5 +210,5 @@ struct FileTransaction: Sendable {
         }
     }
 
-    private init(draft: DocumentDraft,lease: SaveLease,journal: SaveJournal) { self.draft = draft; self.lease = lease; self.journal = journal }
+    private init(draft: any HistoryStore,lease: SaveLease,journal: SaveJournal) { self.draft = draft; self.lease = lease; self.journal = journal }
 }

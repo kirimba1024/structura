@@ -2,6 +2,8 @@ import Foundation
 
 enum MapColoring: String,CaseIterable,Sendable {
     case material = "Material",height = "Height",slope = "Slope",relief = "Relief"
+    case entities = "Entity density",items = "Dropped item stacks"
+    var isDensity: Bool { self == .entities || self == .items }
 }
 
 struct MapColorStyle: Equatable,Sendable {
@@ -9,6 +11,7 @@ struct MapColorStyle: Equatable,Sendable {
     var contours = false
 
     func pixels(_ frame: MapFrame,height: WorldHeight,check: @Sendable () throws -> Void = {}) throws -> Data {
+        if coloring.isDensity { return try MapObjectDensity.pixels(frame,itemsOnly: coloring == .items,check: check) }
         guard coloring != .material || contours,let geometry = frame.geometry,
               geometry.projection.depthAxis == 1,let depths = frame.depths,
               depths.count == frame.width*frame.height else { return frame.pixels }
@@ -32,7 +35,7 @@ struct MapColorStyle: Equatable,Sendable {
                     case .height: color = Self.heightColor(value,in: height)
                     case .slope:
                         color = gradient.map { Self.slopeColor(atan(hypot($0.x,$0.y))*180 / .pi) }
-                    case .relief,.material: color = nil
+                    case .relief,.material,.entities,.items: color = nil
                     }
                     let shade = coloring == .relief ? gradient.map { Self.relief($0) } ?? 1 : 1
                     for py in 0..<scale {

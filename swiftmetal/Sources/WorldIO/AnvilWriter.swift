@@ -6,6 +6,7 @@ enum AnvilWriter {
             throw WorldError.invalid("World export currently supports Java 1.18–1.21.1 chunks")
         }
         let original = try AnvilReader.column(root,address: column.address,sourceBytes: 0,fingerprint: 0)
+        guard original.isFullyGenerated,column.isFullyGenerated else { throw WorldError.invalid("Cannot save edits into a chunk that is still being generated") }
         var sections = fields["sections"]?.items ?? [], present = Set<Int>()
         for i in sections.indices {
             guard case .compound(var section) = sections[i],let y = section["Y"]?.integer else { throw WorldError.invalid("Invalid section during export") }
@@ -28,8 +29,8 @@ enum AnvilWriter {
                 guard let x = tick["x"]?.integer,let z = tick["z"]?.integer else { return true }
                 let sy = floorDiv(y,16)
                 guard patches[sy] != nil else { return true }
-                let before = original.sections[sy]?.state(x & 15,y & 15,z & 15) ?? BlockFill.air
-                let after = column.sections[sy]?.state(x & 15,y & 15,z & 15) ?? BlockFill.air
+                let before = original.sections[sy]?.state(x & 15,y & 15,z & 15) ?? BlockState.air
+                let after = column.sections[sy]?.state(x & 15,y & 15,z & 15) ?? BlockState.air
                 return before == after
             })
         }
@@ -86,13 +87,5 @@ enum AnvilWriter {
             data.count = sectors.byteCount
             try data.write(to: file,options: .atomic)
         }
-    }
-}
-
-extension BlockState {
-    var nbt: NBT {
-        var fields: [String: NBT] = ["Name":.string(name)]
-        if !properties.isEmpty { fields["Properties"] = .compound(properties.mapValues(NBT.string)) }
-        return .compound(fields)
     }
 }

@@ -5,9 +5,9 @@ actor WorldDocument {
     var initialBounds: BlockSelection?
     var bounds: BlockSelection? { view.extent ?? initialBounds }
     let read: Reader
-    let draft: DocumentDraft
-    let compute = WorkPool(name: "Edit preparation",count: 1)
-    let files = WorkPool(name: "Document saving",count: 1)
+    let draft: any HistoryStore
+    let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
+    let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
     var draftDigest: Data?
     var archive: DocumentArchive
     var view = DocumentView()
@@ -18,15 +18,15 @@ actor WorldDocument {
     var worldHeight: WorldHeight?
     var restoreNotice: String?
 
-    var persistence: DocumentPersistence?
-    let sourcesChanged: @Sendable (DocumentPersistence,Set<ColumnAddress>) async -> Void
+    var persistence: (any DocumentBacking)?
+    let sourcesChanged: @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void
     var saving = false
     var saveBarrier = false
     var savingCursor: Int?
     var idleWaiters: [CheckedContinuation<Void,Never>] = []
 
-    init(world: URL,draft: DocumentDraft,bounds: BlockSelection? = nil,persistence: DocumentPersistence? = nil,
-         sourcesChanged: @escaping @Sendable (DocumentPersistence,Set<ColumnAddress>) async -> Void = { _,_ in },read: @escaping Reader) {
+    init(world: URL,draft: any HistoryStore,bounds: BlockSelection? = nil,persistence: (any DocumentBacking)? = nil,
+         sourcesChanged: @escaping @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void = { _,_ in },read: @escaping Reader) {
         self.persistence = persistence; self.sourcesChanged = sourcesChanged
         self.read = read; self.draft = draft; self.initialBounds = bounds
         archive = DocumentArchive(world: world.standardizedFileURL.path,initialBounds: bounds)
@@ -78,7 +78,7 @@ actor WorldDocument {
             columns[address] = snapshot.column(source.column)
         }
         let captured = columns
-        let result = try await compute.run { try BlockClipboard.capture(selection,columns: captured) }
+        let result = try await compute.run { try ClipboardCapture.read(selection,columns: captured) }
         try checkReading(id,selection: selection,dependencies: dependencies)
         return result
     }

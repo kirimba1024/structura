@@ -1,24 +1,30 @@
 import AppKit
 import SwiftUI
 import CoreText
-import Combine
 
 @MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let session: EditorSession
     private var window: NSWindow?
     private var menus: ApplicationMenu?
-    private var titleUpdates: AnyCancellable?
-    init(options: LaunchOptions) { session = EditorSession(options: options) }
+    private let launchesInterface: Bool
+    init(options: LaunchOptions,launchesInterface: Bool) {
+        self.launchesInterface = launchesInterface
+        let persistent = launchesInterface && !options.smoke
+        let preferences = WorkspacePreferences(defaults: persistent ? .standard : nil)
+        let directory = persistent ? options.draftDirectory.deletingLastPathComponent().appendingPathComponent("Logs") : nil
+        session = EditorSession(options: options,preferences: preferences,issues: IssueLog(directory: directory,mode: options.diagnostics))
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
+        guard launchesInterface else { return }
         if let font = Bundle.main.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
         window.title = "Structura"; window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth,height: 480)
-        window.contentView = NSHostingView(rootView: WorkspaceView(session: session)); window.delegate = self
+        session.dialogs.window = window
+        window.contentView = NSHostingView(rootView: WorkshopContainer(session: session)); window.delegate = self
         if let screen = NSScreen.main {
             window.minSize.width = min(window.minSize.width,screen.visibleFrame.width-24)
-            window.setFrame(WindowPlacement.initialFrame(preferred: window.frame.size,visibleFrame: screen.visibleFrame),display: false)
+            window.setFrame(WindowPlacement.initialFrame(visibleFrame: screen.visibleFrame),display: false)
         }
         window.makeKeyAndOrderFront(nil); self.window = window
         if let screenshot = session.options.screenshot {
@@ -30,12 +36,11 @@ import Combine
         }
         menus = ApplicationMenu(session: session)
         NSApplication.shared.mainMenu = menus?.root
-        titleUpdates = session.$title.sink { [weak window] in window?.title = $0 }
         NSApplication.shared.activate(ignoringOtherApps: true)
         if let world = session.options.world { session.open(world) }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+        launchesInterface
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard session.exitConfirmed else { session.requestExit(); return .terminateCancel }
@@ -54,7 +59,9 @@ import Combine
 @main enum Launcher {
     @MainActor static func main() {
         do {
-            let options = try LaunchOptions(ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil ? Array(CommandLine.arguments.dropFirst()) : [])
+            let launchesInterface = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+            let options = try LaunchOptions(launchesInterface ? Array(CommandLine.arguments.dropFirst()) : [])
+            WorkScheduler.shared.configure(launchesInterface ? options.diagnostics : .off,profile: DiagnosticLogging.profile)
             if let batch = options.batch {
                 Task {
                     do { let report = try await NativeBatch.run(batch); FileHandle.standardOutput.write(Data((report+"\n").utf8)); exit(0) }
@@ -71,7 +78,7 @@ import Combine
             }
             let app = NSApplication.shared
             app.setActivationPolicy(.regular)
-            let delegate = ApplicationDelegate(options: options); app.delegate = delegate
+            let delegate = ApplicationDelegate(options: options,launchesInterface: launchesInterface); app.delegate = delegate
             withExtendedLifetime(delegate) { app.run() }
         } catch {
             FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1)

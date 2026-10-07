@@ -17,6 +17,10 @@ final class MapMetalRenderer {
     private var atlas: (any MTLTexture)?
     private var identity: UUID?
     private(set) var uploads = 0
+    private(set) var textureAllocations = 0
+    private(set) var uploadedBytes = 0
+    private(set) var lastUploadBytes = 0
+    private(set) var textureState = MapTextureState()
 
     init(device: any MTLDevice) throws {
         self.device = device
@@ -35,32 +39,35 @@ final class MapMetalRenderer {
 
     func prepare(_ frame: MapFrame) throws {
         guard identity != frame.renderID else { return }
-        guard let command = queue.makeCommandBuffer() else { throw WorldError.invalid("Map upload is unavailable") }
-        let color = try texture(width: frame.imageWidth,height: frame.imageHeight,format: .rgba8Unorm_srgb,mipmapped: true)
-        frame.pixels.withUnsafeBytes { bytes in
-            if let base = bytes.baseAddress { color.replace(region: MTLRegionMake2D(0,0,color.width,color.height),mipmapLevel: 0,withBytes: base,bytesPerRow: color.width*4) }
+        var state = textureState
+        let update = try state.update(frame)
+        try prepare(update,state: state)
+    }
+
+    func prepare(_ update: MapTextureUpdate,state: MapTextureState) throws {
+        guard identity == update.previousID,state.renderID == update.renderID else {
+            throw WorldError.invalid("Map upload no longer matches the displayed image")
         }
-        let index = try texture(width: frame.width,height: frame.height,format: .r16Uint)
-        let values = frame.textures?.indices ?? [UInt16](repeating: 0,count: frame.width*frame.height)
-        values.withUnsafeBytes { bytes in
-            index.replace(region: MTLRegionMake2D(0,0,index.width,index.height),mipmapLevel: 0,withBytes: bytes.baseAddress!,bytesPerRow: index.width*2)
+        let color = try update.replaceColors
+            ? texture(width: update.imageSize.x,height: update.imageSize.y,format: .rgba8Unorm_srgb,mipmapped: true) : colors
+        let index = try update.replaceIndices
+            ? texture(width: update.gridSize.x,height: update.gridSize.y,format: .r16Uint) : indices
+        let image = try update.replaceAtlas
+            ? texture(width: 2048,height: update.atlasRows*16,format: .rgba8Unorm_srgb,mipmapped: true) : atlas
+        guard let color,let index,let image else { throw WorldError.invalid("Map upload is unavailable") }
+        let requests = update.colors.map { MapTextureUpload(patch: $0,texture: color,bytesPerPixel: 4) }
+            + update.indices.map { MapTextureUpload(patch: $0,texture: index,bytesPerPixel: 2) }
+            + update.atlas.map { MapTextureUpload(patch: $0,texture: image,bytesPerPixel: 4) }
+        if !requests.isEmpty {
+            guard let command = queue.makeCommandBuffer() else { throw WorldError.invalid("Map upload is unavailable") }
+            try MapTextureUpload.encode(requests,device: device,command: command,
+                mipmaps: (update.colors.isEmpty ? [] : [color])+(update.atlas.isEmpty ? [] : [image]))
+            command.commit()
+            uploads += 1
         }
-        let tiles = frame.textures?.tiles ?? []
-        let columns = min(128,max(1,tiles.count)),rows = max(1,(tiles.count+columns-1)/columns)
-        let image = try texture(width: columns*16,height: rows*16,format: .rgba8Unorm_srgb,mipmapped: true)
-        for (number,tile) in tiles.enumerated() {
-            tile.pixels.withUnsafeBytes { bytes in
-                image.replace(region: MTLRegionMake2D(number%columns*16,number/columns*16,16,16),mipmapLevel: 0,withBytes: bytes.baseAddress!,bytesPerRow: 64)
-            }
-        }
-        if tiles.isEmpty {
-            let empty = [UInt8](repeating: 0,count: 1024)
-            empty.withUnsafeBytes { image.replace(region: MTLRegionMake2D(0,0,16,16),mipmapLevel: 0,withBytes: $0.baseAddress!,bytesPerRow: 64) }
-        }
-        guard let blit = command.makeBlitCommandEncoder() else { throw WorldError.invalid("Map upload is unavailable") }
-        blit.generateMipmaps(for: color); blit.generateMipmaps(for: image); blit.endEncoding()
-        command.commit()
-        colors = color; indices = index; atlas = image; identity = frame.renderID; uploads += 1
+        textureAllocations += [update.replaceColors,update.replaceIndices,update.replaceAtlas].filter { $0 }.count
+        lastUploadBytes = update.byteCount; uploadedBytes += update.byteCount
+        colors = color; indices = index; atlas = image; identity = update.renderID; textureState = state
     }
 
     func encode(frame: MapFrame,region: MapViewRegion,size: CGSize,descriptor: MTLRenderPassDescriptor,command: any MTLCommandBuffer) {
@@ -98,7 +105,7 @@ final class MapMetalRenderer {
 
     private func texture(width: Int,height: Int,format: MTLPixelFormat,mipmapped: Bool = false) throws -> any MTLTexture {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format,width: width,height: height,mipmapped: mipmapped)
-        descriptor.storageMode = .shared; descriptor.usage = [.shaderRead]
+        descriptor.storageMode = .private; descriptor.usage = [.shaderRead]
         guard let value = device.makeTexture(descriptor: descriptor) else { throw WorldError.invalid("Map image is too large") }
         return value
     }

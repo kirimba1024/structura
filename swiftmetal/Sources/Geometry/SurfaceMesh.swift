@@ -27,6 +27,7 @@ struct SurfaceFace: Sendable {
     let texture: Int
     let color: SIMD4<Float>
     let ambient: SIMD4<Float>?
+    var overlay = false
 
     init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil) {
         self.points = Corners(points); self.uv = Corners(uv); self.texture = texture; self.color = color
@@ -53,7 +54,7 @@ struct SurfaceMesh: Sendable {
     static func build(_ value: BlockClipboard,materials: MaterialLibrary,biome: String? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
         let origin = BlockPosition(x: 0,y: value.size.y > 2048 ? -2048 : value.size.y > 320 ? -64 : 0,z: 0)
-        var columns = try value.columns(at: origin)
+        var columns = try ClipboardColumns.build(value,at: origin)
         if let biome {
             for address in columns.keys {
                 let pages = Dictionary(uniqueKeysWithValues: columns[address]!.sections.keys.map { ($0,BiomePage(palette: [biome],indices: [UInt16](repeating: 0,count: 64))) })
@@ -69,6 +70,11 @@ struct SurfaceMesh: Sendable {
             limitations.formUnion(packet.approximateStates)
             let offset = SIMD3<Float>(Float(address.x*16),-Float(origin.y),Float(address.z*16))
             for quad in packet.opaque+packet.translucent { faces.append(try unpack(quad,offset: offset,models: materials.models?.quads ?? [])) }
+            for quad in packet.overlays {
+                var face = try unpack(quad,offset: offset,models: materials.models?.quads ?? [])
+                face.overlay = true
+                faces.append(face)
+            }
             for object in packet.objects {
                 let g = object.geometry
                 let points = object.points.map { SIMD3($0.x,$0.y,$0.z)+offset }
@@ -77,6 +83,24 @@ struct SurfaceMesh: Sendable {
             guard faces.count <= faceLimit else { throw WorldError.invalid("Export exceeds \(faceLimit.formatted()) faces; select a smaller region") }
         }
         return Self(faces: faces,limitations: limitations.sorted())
+    }
+
+    static func build(entity: WorldEntity,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
+        guard let models = materials.objects else { throw WorldError.invalid("Entity models are still loading") }
+        let origin = try EntityTree.block(entity.data),address = origin.column
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,
+            entities: try WorldEntity.read(.list(type: 10,[entity.data])))
+        let empty = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: [])
+        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column)
+        let offset = SIMD3<Float>(Float(address.x*16-origin.x),-Float(origin.y),Float(address.z*16-origin.z))
+        let faces = try packet.objects.map { object in
+            try check()
+            let g = object.geometry
+            return SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
+                texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
+        }
+        return Self(faces: faces,limitations: packet.approximateStates.sorted())
     }
 
     static func unpack(_ quad: TerrainQuad,offset: SIMD3<Float>,models: [ModelQuad]) throws -> SurfaceFace {

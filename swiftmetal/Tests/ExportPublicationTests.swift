@@ -70,7 +70,7 @@ final class ExportPublicationTests: XCTestCase {
         let file = root.appendingPathComponent("stone.obj")
         try DurableFile.write(Data("original".utf8),to: file)
         let materials = MaterialLibrary(textures: [],layers: [:])
-        let invalid = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockFill.air],indices: [3],objects: [])
+        let invalid = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockState.air],indices: [3],objects: [])
         XCTAssertThrowsError(try ModelExport.write(invalid,materials: materials,to: file,strict: false,replacing: true))
         XCTAssertEqual(try Data(contentsOf: file),Data("original".utf8))
     }

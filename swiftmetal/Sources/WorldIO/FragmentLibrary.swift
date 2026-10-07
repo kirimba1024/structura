@@ -88,7 +88,7 @@ enum FragmentLibrary {
     private static func validate(_ record: FragmentRecord) throws {
         try record.clipboard.validate()
         guard record.format == 1,!record.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,record.name.count <= 120,
-              record.tags.count <= 32,record.tags.allSatisfy({ $0.count <= 80 }),record.clipboard.selection(at: BlockPosition(x: 0,y: 0,z: 0)).contains(record.anchor) else { throw WorldError.invalid("Invalid fragment name, tags or anchor") }
+              record.tags.count <= 32,record.tags.allSatisfy({ $0.count <= 80 }),record.clipboard.selection(at: BlockPosition.zero).contains(record.anchor) else { throw WorldError.invalid("Invalid fragment name, tags or anchor") }
     }
     private static func bounded(_ file: URL) throws -> Data {
         guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Fragment record exceeds 64 MiB") }

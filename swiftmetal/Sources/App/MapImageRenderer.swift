@@ -28,7 +28,7 @@ import CoreGraphics
         let task = work[key] ?? LatestTask()
         work[key] = task
         let frame = source.frame,style = style,height = source.height
-        if style == MapColorStyle() || frame.geometry?.projection.depthAxis != 1 {
+        if style == MapColorStyle() || !style.coloring.isDensity && (frame.geometry?.mode != .surface || frame.geometry?.projection.depthAxis != 1) {
             task.cancel()
             source.publish(frame,PixelImage.rgba(frame.pixels,width: frame.imageWidth,height: frame.imageHeight),frame.pixels)
             return

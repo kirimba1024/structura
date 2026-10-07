@@ -5,21 +5,36 @@ final class ProjectionTests: XCTestCase {
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let grass = BlockState(name: "minecraft:grass_block",properties: ["snowy":"false"])
 
-    func testMorphologyMatchesScipy() {
+    func testOneBlockUsesSixTexturedFacesWithoutDiagnosticLayers() throws {
+        let names = ["grass_block_top","grass_block_side","dirt"]
+        let textures = names.enumerated().map { i,name in TexturePixels(name: name,rgba: Array(repeating: [UInt8(70+i*60),UInt8(90+i*30),UInt8(120-i*30),255],count: 256).flatMap { $0 }) }
+        let materials = MaterialLibrary(textures: textures,layers: Dictionary(uniqueKeysWithValues: names.enumerated().map { ($0.element,UInt16($0.offset)) }))
+        let origin = BlockPosition(x: 0,y: 64,z: 0)
+        let block = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [grass],indices: [0],objects: [])
+        let sheet = try SelectionProjections.render(block,origin: origin,materials: materials,coloring: .families,layers: [.ground,.envelope,.aura,.cavern])
+        XCTAssertEqual(sheet.views.count,6)
+        XCTAssertTrue(sheet.views.allSatisfy { $0.pixelsPerBlock == 16 && $0.pixels.count == 1024 })
+        XCTAssertNil(sheet.groundY); XCTAssertNil(sheet.cavernRadius)
+        XCTAssertNotEqual(sheet.views[0].pixels,sheet.views[1].pixels)
+        XCTAssertNotEqual(sheet.views[0].pixels,sheet.views[3].pixels)
+        XCTAssertTrue([1,2,4,5].allSatisfy { side in stride(from: 3,to: sheet.views[side].pixels.count,by: 4).allSatisfy { sheet.views[side].pixels[$0] == 255 } })
+    }
+
+    func testMorphologyMatchesScipy() throws {
         let size = SIMD3(7,7,7)
         var mask = [Bool](repeating: false,count: 343)
         for y in 2..<5 { for z in 2..<5 { for x in 2..<5 { mask[x+z*7+y*49] = true } } }
         mask[3+3*7+3*49] = false
-        XCTAssertEqual(VoxelMorphology.dilated(mask,size: size,radius: 1.5).filter { $0 }.count,117)
-        XCTAssertEqual(VoxelMorphology.eroded(mask,size: size,radius: 1).filter { $0 }.count,0)
-        XCTAssertEqual(VoxelMorphology.filledHoles(mask,size: size).filter { $0 }.count,27)
-        XCTAssertEqual(VoxelMorphology.closed(mask,size: size,radius: 1.5).filter { $0 }.count,27)
-        let distances = VoxelMorphology.squaredDistances(to: mask,size: size)
+        XCTAssertEqual(try VoxelMorphology.dilated(mask,size: size,radius: 1.5).filter { $0 }.count,117)
+        XCTAssertEqual(try VoxelMorphology.eroded(mask,size: size,radius: 1).filter { $0 }.count,0)
+        XCTAssertEqual(try VoxelMorphology.filledHoles(mask,size: size).filter { $0 }.count,27)
+        XCTAssertEqual(try VoxelMorphology.closed(mask,size: size,radius: 1.5).filter { $0 }.count,27)
+        let distances = try VoxelMorphology.squaredDistances(to: mask,size: size)
         XCTAssertEqual([distances[0],distances[3*7+3*49],distances[342]],[12,4,12])
         var ring = [Bool](repeating: false,count: 81)
         for z in 2..<7 { for x in 2..<7 where !(3..<6).contains(x) || !(3..<6).contains(z) { ring[x+z*9] = true } }
-        XCTAssertEqual(VoxelMorphology.filledHoles(ring,size: SIMD3(9,1,9),axes: [0,2]).filter { $0 }.count,25)
-        XCTAssertEqual(VoxelMorphology.filledHoles(ring,size: SIMD3(9,1,9)).filter { $0 }.count,16)
+        XCTAssertEqual(try VoxelMorphology.filledHoles(ring,size: SIMD3(9,1,9),axes: [0,2]).filter { $0 }.count,25)
+        XCTAssertEqual(try VoxelMorphology.filledHoles(ring,size: SIMD3(9,1,9)).filter { $0 }.count,16)
     }
 
     func testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures() throws {
@@ -37,7 +52,7 @@ final class ProjectionTests: XCTestCase {
         let origin = BlockPosition(x: 10,y: 64,z: 20)
         var indices = [UInt32](repeating: 0,count: 24)
         indices[0] = 1; indices[2+3*3+1*12] = 2
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,2,4),palette: [BlockFill.air,stone,BlockState(name: "minecraft:glass",properties: [:])],indices: indices,objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,2,4),palette: [BlockState.air,stone,BlockState(name: "minecraft:glass",properties: [:])],indices: indices,objects: [])
         let sheet = try SelectionProjections.render(value,origin: origin,materials: nil,coloring: .families,layers: [])
         XCTAssertEqual(sheet.views.map(\.geometry.projection),[.top,.north,.east,.bottom,.south,.west])
         XCTAssertEqual(sheet.views.map { [$0.geometry.width,$0.geometry.height] },[[3,4],[3,2],[4,2],[3,4],[3,2],[4,2]])
@@ -67,13 +82,13 @@ final class ProjectionTests: XCTestCase {
         let inner = haloed*0.74+SIMD3(190,76,226)*0.26
         XCTAssertEqual(pixel(top,7,7),[UInt8(inner.x),UInt8(inner.y),UInt8(inner.z)])
         XCTAssertEqual(pixel(top,0,0),[236,234,222])
-        XCTAssertEqual(pixel(north,0,8),[129,128,122])
+        XCTAssertEqual(pixel(north,0,8),[236,234,222])
         XCTAssertEqual(pixel(north,2,8),[236,234,222])
         XCTAssertNotEqual(pixel(north,4,6),[236,234,222])
     }
 
     func testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel() throws {
-        for state in [stone,grass,BlockFill.air] {
+        for state in [stone,grass,BlockState.air] {
             let value = BlockClipboard(dataVersion: 3955,size: SIMD3(4,4,4),palette: [state],indices: Array(repeating: 0,count: 64),objects: [])
             let envelope = try StructureEnvelope.compute(value)
             XCTAssertEqual(try StructureEnvelope.groundLevel(value),envelope?.groundY)

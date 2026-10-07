@@ -11,39 +11,60 @@ struct Issue: Identifiable, Sendable {
     static let capacity = 32
     @Published private(set) var issues: [Issue] = []
     let journal: ActionJournal?
+    let mode: DiagnosticMode
+    private(set) var occurrenceCount = 0
+    private var repetitions: [String: (count: Int,last: Double)] = [:]
+    var enabled: Bool { mode != .off }
 
-    init(directory: URL?) { journal = directory.map { ActionJournal(directory: $0) } }
+    init(directory: URL?,mode: DiagnosticMode = .normal) {
+        self.mode = mode
+        journal = mode == .off ? nil : directory.map { ActionJournal(directory: $0) }
+    }
 
     var details: String {
         issues.map { "\($0.date.formatted(date: .abbreviated,time: .standard))\n\($0.text)" }.joined(separator: "\n\n")
     }
 
-    func report(_ text: String) {
+    func report(_ text: String,code: String = "operation.issue",operation: String? = nil) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         issues.removeAll { $0.text == text }
         issues.append(Issue(date: Date(),text: text))
         if issues.count > Self.capacity { issues.removeFirst(issues.count-Self.capacity) }
-        record(["kind": "issue","text": String(text.prefix(16000))])
-    }
-
-    func action(_ label: String,status: String,started: Date,details: [String: String] = [:]) {
-        var fields = details
-        fields["kind"] = "action"; fields["label"] = label; fields["status"] = status
-        fields["seconds"] = String(format: "%.3f",Date().timeIntervalSince(started))
+        guard mode != .off else { return }
+        occurrenceCount += 1
+        let now = ProcessInfo.processInfo.systemUptime
+        let previous = repetitions[text]
+        if repetitions.count >= Self.capacity,previous == nil { repetitions = [:] }
+        let count = (previous?.count ?? 0)+1
+        let emit = previous == nil || now-(previous?.last ?? now) >= 30
+        repetitions[text] = (count,emit ? now : previous!.last)
+        guard emit else { return }
+        DiagnosticLogging.issue(text,code: code)
+        var fields = ["kind":"issue","code":code,"text":String(text.prefix(3000)),"occurrences":String(count)]
+        fields["operation_id"] = operation
         record(fields)
     }
 
-    func clear() { issues = [] }
+    func action(_ label: String,status: String,started: Double,details: @autoclosure () -> [String: String] = [:]) {
+        guard mode != .off else { return }
+        var fields = details()
+        fields["kind"] = "action"; fields["label"] = label; fields["status"] = status
+        fields["seconds"] = String(format: "%.3f",max(0,ProcessInfo.processInfo.systemUptime-started))
+        record(fields)
+    }
+
+    func clear() { issues = []; repetitions = [:] }
 
     func loading(_ progress: LoadingProgress) {
+        guard mode != .off,journal != nil else { return }
         let value = progress.snapshot
         record(["kind": "stages","name": value.name,"outcome": value.outcome?.rawValue ?? "In progress",
                 "seconds": String(format: "%.3f",value.elapsed(at: ProcessInfo.processInfo.systemUptime)),
                 "stages": value.stages.map { "\($0.title): "+String(format: "%.3f s",$0.seconds) }.joined(separator: "; ")])
     }
 
-    func performance(_ data: Data) async { await journal?.writePerformance(data) }
+    func performance(_ data: Data) { journal?.writePerformance(data) }
 
     func copyDetails() {
         NSPasteboard.general.clearContents()
@@ -54,7 +75,7 @@ struct Issue: Identifiable, Sendable {
         guard let journal else { return }
         var fields = fields
         fields["time"] = Date().ISO8601Format()
-        Task { await journal.write(fields) }
+        journal.write(fields)
     }
 }
 

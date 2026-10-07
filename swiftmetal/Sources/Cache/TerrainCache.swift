@@ -14,15 +14,15 @@ struct TerrainCacheStatistics: Codable, Sendable {
 }
 
 actor TerrainCache {
-    private struct Resident { let packet: TerrainPacket; var touched: UInt64; let bytes: Int }
+    private struct Resident { let packet: TerrainPacket; let bytes: Int }
     private let disk: TerrainDiskCache
     private let io = WorkPool(name: "Terrain cache",count: 1)
-    private let writerPool = WorkPool(name: "Terrain persistence",count: 1)
+    private let writerPool = WorkPool(name: "Terrain persistence",count: 1,priority: .maintenance)
     private let memoryLimit: Int
     private let writeLimit = 16 << 20
     private var residents: [Data: Resident] = [:]
     private var writers: [Data: Task<Void,Never>] = [:]
-    private var clock: UInt64 = 0
+    private var order = RecencyOrder<Data>()
     private var stats = TerrainCacheStatistics()
     private var stopped = false
 
@@ -33,9 +33,8 @@ actor TerrainCache {
 
     func read(_ key: Data,address: ColumnAddress,layerCount: Int,modelCount: Int = 0) async throws -> TerrainPacket? {
         try Task.checkCancellation()
-        clock &+= 1
-        if var entry = residents[key] {
-            entry.touched = clock; residents[key] = entry; stats.memoryHits += 1
+        if let entry = residents[key] {
+            order.touch(key); stats.memoryHits += 1
             return entry.packet
         }
         if let writer = writers[key] { await writer.value }
@@ -96,19 +95,19 @@ actor TerrainCache {
     }
 
     private func cost(_ packet: TerrainPacket) -> Int {
-        (packet.opaque.capacity+packet.translucent.capacity)*MemoryLayout<TerrainQuad>.stride+packet.objects.capacity*MemoryLayout<ObjectQuad>.stride+256+packet.approximateStates.reduce(0) { $0+$1.utf8.count+32 }
+        (packet.opaque.capacity+packet.translucent.capacity)*MemoryLayout<TerrainQuad>.stride+packet.objects.capacity*MemoryLayout<ObjectQuad>.stride+256+RecencyOrder<Data>.entryBytes+packet.approximateStates.reduce(0) { $0+$1.utf8.count+32 }
     }
 
     private func remember(_ packet: TerrainPacket,key: Data) {
         let bytes = cost(packet)
         guard bytes <= memoryLimit else { return }
-        if let old = residents.removeValue(forKey: key) { stats.memoryBytes -= old.bytes }
+        if let old = residents.removeValue(forKey: key) { stats.memoryBytes -= old.bytes; order.remove(key) }
         while stats.memoryBytes+bytes > memoryLimit,
-              let victim = residents.min(by: { $0.value.touched < $1.value.touched }) {
-            stats.memoryBytes -= victim.value.bytes; residents[victim.key] = nil
+              let victim = order.oldest {
+            stats.memoryBytes -= residents.removeValue(forKey: victim)!.bytes; order.remove(victim)
         }
-        clock &+= 1
-        residents[key] = Resident(packet: packet,touched: clock,bytes: bytes)
+        residents[key] = Resident(packet: packet,bytes: bytes)
+        order.touch(key)
         stats.memoryBytes += bytes
     }
 }

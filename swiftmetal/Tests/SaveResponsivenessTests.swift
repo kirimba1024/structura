@@ -6,18 +6,18 @@ final class SaveResponsivenessTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),gate = SaveRefreshGate()
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: .world(world),
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world),
             sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let point = BlockPosition(x: 1,y: 1,z: 1)
-        _ = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
+        _ = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         let editing = EditingSession(document: document) { _ in await gate.wait() }
         let saved = expectation(description: "Save finishes before refresh")
         let started = ProcessInfo.processInfo.systemUptime
         let task = Task { try await editing.saveAccepted(); saved.fulfill() }
         await fulfillment(of: [saved],timeout: 2)
-        XCTAssertEqual(editing.saveProgress?.snapshot.outcome,.completed)
-        XCTAssertFalse(editing.isDirty)
+        XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome,.completed)
+        XCTAssertFalse(editing.statusModel.isDirty)
         print("SAVE_UI no wait for blocked scene refresh: \((ProcessInfo.processInfo.systemUptime-started)*1000) ms")
         await gate.release()
         try await task.value
@@ -31,12 +31,12 @@ final class SaveResponsivenessTests: XCTestCase {
         let payload = try NBTWriter.encode(AnvilWriter.emptyRoot(other,dimension: "minecraft:overworld",height: .overworld))
         try AnvilWriter.write([other.address:payload],to: world.appendingPathComponent("region"))
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: .world(world),
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world),
             sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         _ = try await store.read(.init(x: 0,z: 0)); _ = try await store.read(other.address)
         let point = BlockPosition(x: 1,y: 1,z: 1)
-        _ = try await document.fill(BlockSelection(point,point),with: BlockFill.air,id: UUID())
+        _ = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         _ = try await document.save()
         let before = await store.statistics()
         _ = try await store.read(other.address)

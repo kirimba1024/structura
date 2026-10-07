@@ -16,7 +16,7 @@ final class MapReuseTests: XCTestCase {
                     for y in [0, 1, 8, 15] where (x + z + y) % 3 != 0 { indices[x + z * 16 + y * 256] = 1 }
                 }
             }
-            let page = SectionPage(y: 0, palette: [BlockFill.air, stone], indices: indices)
+            let page = SectionPage(y: 0, palette: [BlockState.air, stone], indices: indices)
             columns[address] = ChunkColumn(
                 address: address, dataVersion: 3955, sections: [0: page], sourceBytes: 0, fingerprint: UInt32(x + 1))
         }
@@ -54,8 +54,8 @@ final class MapReuseTests: XCTestCase {
         _ = try cache.build(moved, columns: [address: column], view: DocumentView(), materials: materials, check: {})
         XCTAssertEqual(cache.statistics.builds, 1)
         XCTAssertEqual(cache.statistics.hits, 1)
-        let changed = try BlockFill.changes(
-            in: column, view: DocumentView(), selection: geometry.bounds, state: BlockFill.air)
+        let changed = try EditPreparation.column(column,view: DocumentView(),
+            edits: [RegionEdit(selection: geometry.bounds,state: BlockState.air)],placements: [[]])
         var view = DocumentView()
         try view.apply(changed.pages, forward: true)
         let empty = try cache.build(
@@ -82,7 +82,7 @@ final class MapReuseTests: XCTestCase {
         let first = try XCTUnwrap(frames.frame)
         let before = await store.statistics()
         var view = DocumentView()
-        let page = SectionPage(y: 0, palette: [BlockFill.air], indices: [UInt16](repeating: 0, count: 4096))
+        let page = SectionPage(y: 0, palette: [BlockState.air], indices: [UInt16](repeating: 0, count: 4096))
         try view.apply(
             [
                 PageChange(
@@ -127,7 +127,7 @@ final class MapReuseTests: XCTestCase {
         for y in [2, 12] { indices[1 + 1 * 16 + y * 256] = 1 }
         let column = ChunkColumn(
             address: ColumnAddress(x: 0, z: 0), dataVersion: 3955,
-            sections: [0: SectionPage(y: 0, palette: [BlockFill.air, stone], indices: indices)], sourceBytes: 0,
+            sections: [0: SectionPage(y: 0, palette: [BlockState.air, stone], indices: indices)], sourceBytes: 0,
             fingerprint: 0)
         let point = BlockPosition(x: 1, y: 2, z: 1)
         let height = WorldHeight(minimum: 0, height: 16)

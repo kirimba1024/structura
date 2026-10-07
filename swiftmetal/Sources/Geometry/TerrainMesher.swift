@@ -17,7 +17,12 @@ struct TerrainPacket: Sendable {
     let sourceFingerprint: UInt32
     var approximateStates: Set<String>
     var objects: [ObjectQuad] = []
-    var byteCount: Int { (opaque.count + translucent.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride }
+    var entityRanges: [EntityMeshRange] = []
+    var overlays: [TerrainQuad] = []
+    var byteCount: Int {
+        (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride
+            + entityRanges.reduce(0) { $0+MemoryLayout<EntityMeshRange>.stride+$1.key.count }
+    }
 }
 
 enum TerrainMesher {
@@ -28,13 +33,13 @@ enum TerrainMesher {
     }
 
     static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil) -> TerrainPacket {
-        var opaque: [TerrainQuad] = [], translucent: [TerrainQuad] = [], approximations = Set<String>()
+        var opaque: [TerrainQuad] = [], translucent: [TerrainQuad] = [],overlays: [TerrainQuad] = [], approximations = Set<String>()
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0], fluids: [String:UInt32] = [:]
         let grassLayer = materials.layers["grass_block_top"]
         let fluidStates = [BlockState(name: "minecraft:water",properties: ["level":"0"]),BlockState(name: "minecraft:lava",properties: ["level":"0"])]
         let fluidMaterials = fluidStates.map { materials.material($0) }
-        var blockStates = [BlockFill.air]
+        var blockStates = [BlockState.air]
         var blocks = [RenderBlock.air], states: [BlockState:UInt32] = [:]
         var prepared: [ColumnAddress:[Int:[UInt32]]] = [:]
         let columns = [column]+neighbors.keys.sorted().compactMap { neighbors[$0] }
@@ -67,7 +72,7 @@ enum TerrainMesher {
             }
         }
         let contained = blocks.map(\.contained),air = blocks.map(\.isAir)
-        let fluidKinds = blockStates.map(FluidSurface.kind),fluidHeights = blockStates.map(FluidSurface.levelHeight)
+        let fluidKinds = blockStates.map(FluidKind.of),fluidHeights = blockStates.map(FluidSurface.levelHeight)
         let tintKinds = blockStates.map(BiomeColors.kind),fluidTintKinds = fluidStates.map(BiomeColors.kind)
         let cells = column.sections.mapValues { page in
             let palette = prepared[column.address]![page.y]!
@@ -147,8 +152,8 @@ enum TerrainMesher {
                     }
                     if pure { continue }
                 }
-                func ambient(_ face: Int) -> UInt32 {
-                    block.kind != 2 ? AmbientOcclusion.packed(face: face,center: center,halo: halo,solid: occludes) : 0
+                func ambient(_ face: Int,corners: SIMD4<UInt8> = SIMD4(0,1,2,3)) -> UInt32 {
+                    block.kind != 2 ? AmbientOcclusion.packed(face: face,center: center,halo: halo,solid: occludes,corners: corners) : 0
                 }
                 if let material = block.fallback {
                     if material.isCross {
@@ -175,10 +180,11 @@ enum TerrainMesher {
                         let model = group.choose(seed &+ UInt64(part) &* 0x9e3779b97f4a7c15)
                         for face in model.faces {
                             if let side = face.cull, hidden(side,face.coverage) { continue }
-                            let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction) : 0
+                            let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction,corners: face.ambientCorners) : 0
                             let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<16 | block.kind<<19 | lighting,
                                 tint: face.tinted ? tinted(block.tint,kind: tintKinds[Int(id)]) : 0xffffffff,shape: face.shape)
-                            if block.kind == 2 { translucent.append(quad) }
+                            if face.overlay { overlays.append(quad) }
+                            else if block.kind == 2 { translucent.append(quad) }
                             else {
                                 opaque.append(quad)
                                 if face.doubleSided && !(face.cull.map { hasOppositeBack($0,face.coverage) } ?? false) {
@@ -190,16 +196,18 @@ enum TerrainMesher {
                 }
             }
         }
-        let mergedOpaque = QuadMerge.merge(opaque),mergedTranslucent = QuadMerge.merge(translucent)
+        let mergedOpaque = QuadMerge.merge(opaque),mergedTranslucent = QuadMerge.merge(translucent),mergedOverlays = QuadMerge.merge(overlays)
         var minimumY = Int.max, maximumY = Int.min
-        for quads in [mergedOpaque,mergedTranslucent] { for quad in quads {
+        for quads in [mergedOpaque,mergedTranslucent,mergedOverlays] { for quad in quads {
             let y = Int(quad.position >> 8 & 65535)-2048,face = quad.surface >> 16 & 7
             let height = quad.shape & 0x80000000 != 0 && (face < 2 || face > 3) ? Int(quad.shape >> 4 & 15)+1 : 1
             minimumY = min(minimumY,y); maximumY = max(maximumY,y+height)
         } }
         if minimumY == Int.max { minimumY = 0; maximumY = 1 }
-        return TerrainPacket(address: column.address,opaque: mergedOpaque,translucent: mergedTranslucent,
+        var packet = TerrainPacket(address: column.address,opaque: mergedOpaque,translucent: mergedTranslucent,
             minimumY: minimumY,maximumY: maximumY,sourceFingerprint: column.fingerprint,approximateStates: approximations)
+        packet.overlays = mergedOverlays
+        return packet
     }
 
     static func seed(x: Int,y: Int,z: Int) -> UInt64 {

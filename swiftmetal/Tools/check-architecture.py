@@ -1,53 +1,281 @@
+import argparse
+import json
 import re
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "Sources"
-HEADLESS = {"Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
-PURE = {"Document", "Geometry", "Cache", "WorldIO", "Resources"}
+BASELINE = Path(__file__).with_name("architecture-baseline.json")
+HEADLESS = {"Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
+PURE = {"Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
 UI_MODULES = {"AppKit", "SwiftUI", "UIKit", "Metal", "MetalKit"}
-DECLARATION = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|public|internal|nonisolated)\s+)*(?:struct|class|enum|actor|protocol)\s+(\w+)", re.MULTILINE)
+ALLOWED = {
+    "Model": set(),
+    "Execution": set(),
+    "Formats": {"Model", "Execution"},
+    "WorldIO": {"Model", "Formats", "Resources", "Geometry", "Document", "Execution"},
+    "Resources": {"Model", "Formats", "Execution"},
+    "Geometry": {"Model", "Formats", "Resources"},
+    "Document": {"Model", "Formats", "Geometry", "Execution"},
+    "Cache": {"Model", "Geometry", "Resources", "Execution"},
+    "Diagnostics": {"Model", "Execution"},
+    "Tools": {"Model", "Formats", "Document", "Geometry", "Resources", "Execution"},
+    "Streaming": {"Model", "Formats", "Document", "WorldIO", "Resources", "Geometry", "Cache", "Execution", "Diagnostics"},
+    "Rendering": {"Model", "Resources", "Geometry", "Diagnostics", "Execution"},
+    "App": HEADLESS | {"Rendering"},
+}
+DECLARATION = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated|indirect|distributed)\s+)*(?:struct|class|enum|actor|protocol|typealias|func)\s+(\w+)", re.MULTILINE)
 IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import(?:\s+(?:class|enum|func|let|protocol|struct|typealias|var))?\s+(\w+)", re.MULTILINE)
+EXTENSION = re.compile(r"^(?:(?:private|fileprivate|public|internal|package|nonisolated)\s+)*extension\s+(\w+(?:\.\w+)*)", re.MULTILINE)
+STRING = re.compile(r'(#+)?("""|")')
+OBSERVABLE = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated)\s+)*(?:class|struct)\s+(\w+)[^{}]*:\s*[^{}]*\bObservableObject\b", re.MULTILINE)
 
 
-def violations(sources):
-    owners = {}
-    for path, text in sources.items():
-        layer = path.relative_to(SOURCE).parts[0]
-        owners.setdefault(layer, set()).update(DECLARATION.findall(text))
+def code_only(text):
+    index = 0
+
+    def scan(stop=False):
+        nonlocal index
+        output = []
+        depth = 0
+        while index < len(text):
+            if text.startswith("//", index):
+                end = text.find("\n", index)
+                index = len(text) if end < 0 else end
+                output.append(" ")
+            elif text.startswith("/*", index):
+                index += 2
+                nesting = 1
+                while index < len(text) and nesting:
+                    if text.startswith("/*", index):
+                        nesting += 1
+                        index += 2
+                    elif text.startswith("*/", index):
+                        nesting -= 1
+                        index += 2
+                    else:
+                        output.append("\n" if text[index] == "\n" else " ")
+                        index += 1
+                output.append(" ")
+            elif match := STRING.match(text, index):
+                hashes = match[1] or ""
+                end = match[2] + hashes
+                escape = "\\" + hashes
+                index += len(match[0])
+                output.append(" ")
+                while index < len(text):
+                    if text.startswith(escape + "(", index):
+                        index += len(escape) + 1
+                        output.extend([" ", scan(True), " "])
+                    elif text.startswith(escape, index):
+                        index += len(escape) + 1
+                    elif text.startswith(end, index):
+                        index += len(end)
+                        break
+                    else:
+                        if text[index] == "\n":
+                            output.append("\n")
+                        index += 1
+                output.append(" ")
+            elif stop and text[index] == ")" and depth == 0:
+                index += 1
+                return "".join(output)
+            else:
+                char = text[index]
+                if char == "(":
+                    depth += 1
+                elif char == ")":
+                    depth -= 1
+                output.append(char)
+                index += 1
+        return "".join(output)
+
+    return scan()
+
+
+def analyze(sources):
+    cleaned = {path: code_only(text) for path, text in sources.items()}
+    declarations = {}
+    for path, code in cleaned.items():
+        owner = path.relative_to(SOURCE).parts[0]
+        for name in DECLARATION.findall(code):
+            declarations.setdefault(name, set()).add(owner)
+    symbols = {name: next(iter(owners)) for name, owners in declarations.items() if len(owners) == 1}
+    files = {}
+    for path, code in cleaned.items():
+        relative = path.relative_to(SOURCE)
+        owner = relative.parts[0]
+        references = {}
+        for token in set(re.findall(r"\b\w+\b", code)):
+            target = symbols.get(token)
+            if target and target != owner:
+                references.setdefault(target, set()).add(token)
+        foreign = sorted(name for name in EXTENSION.findall(code) if symbols.get(name.split(".")[0], owner) != owner)
+        files[str(relative)] = {
+            "owner": owner,
+            "imports": sorted(UI_MODULES.intersection(IMPORT.findall(code))),
+            "references": references,
+            "extensions": foreign,
+            "workPools": len(re.findall(r"\bWorkPool\s*\(", code)) if owner != "Execution" else 0,
+            "observableObjects": sorted(OBSERVABLE.findall(code)),
+        }
+    return files
+
+
+def exceptions(files):
+    result = {"schema": 1, "dependencies": {}, "extensions": {}, "workPools": {}, "observableObjects": {}}
+    for path, item in sorted(files.items()):
+        owner = item["owner"]
+        references = sorted(f"{target}.{name}" for target, names in item["references"].items() if target not in ALLOWED.get(owner, set()) for name in names)
+        if references:
+            result["dependencies"][path] = references
+        for field in ["extensions", "workPools", "observableObjects"]:
+            if item[field]:
+                result[field][path] = item[field]
+    return result
+
+
+def violations(sources, baseline=None):
+    baseline = baseline or {}
     problems = []
-    for path, text in sources.items():
-        layer = path.relative_to(SOURCE).parts[0]
-        if layer not in HEADLESS | {"App", "Rendering"}:
-            problems.append(f"{path.relative_to(SOURCE)} has no declared owner")
+    filenames = {}
+    for path in sources:
+        filenames.setdefault(path.name.casefold(), []).append(str(path.relative_to(SOURCE)))
+    for paths in filenames.values():
+        if len(paths) > 1:
+            problems.append(f"Duplicate Swift filename: {', '.join(sorted(paths))}")
+    files = analyze(sources)
+    for path, item in sorted(files.items()):
+        owner = item["owner"]
+        if owner not in ALLOWED:
+            problems.append(f"{path} has no declared owner")
             continue
-        if layer not in HEADLESS:
-            continue
-        imports = UI_MODULES.intersection(IMPORT.findall(text))
-        if imports:
-            problems.append(f"{path.relative_to(SOURCE)} imports UI/GPU modules: {', '.join(sorted(imports))}")
-        forbidden = {"App", "Rendering"}
-        if layer in PURE:
+        if owner in HEADLESS and item["imports"]:
+            problems.append(f"{path} imports UI/GPU modules: {', '.join(item['imports'])}")
+        forbidden = {"App", "Rendering"} if owner in HEADLESS else set()
+        if owner in PURE:
             forbidden.add("Streaming")
-        if layer == "Execution":
-            forbidden = set(owners) - {"Execution"}
-        tokens = set(re.findall(r"\b\w+\b", text))
-        for owner in sorted(forbidden):
-            references = owners.get(owner, set()).intersection(tokens)
-            if references:
-                problems.append(f"{path.relative_to(SOURCE)} depends on {owner} types: {', '.join(sorted(references))}")
+        if owner == "Geometry":
+            forbidden.add("Document")
+        if owner in {"Model", "Execution"}:
+            forbidden = set(ALLOWED) - {owner}
+        for target, names in sorted(item["references"].items()):
+            rejected = sorted(name for name in names if target in forbidden or target not in ALLOWED[owner])
+            if rejected:
+                problems.append(f"{path} depends on {target} types: {', '.join(rejected)}")
+        known_extensions = baseline.get("extensions", {}).get(path, [])
+        for name in item["extensions"]:
+            if name not in known_extensions:
+                problems.append(f"{path} extends foreign type: {name}")
+        known_pools = baseline.get("workPools", {}).get(path, 0)
+        if item["workPools"] > known_pools:
+            problems.append(f"{path} creates {item['workPools']} WorkPool instances (baseline: {known_pools})")
+        known_models = baseline.get("observableObjects", {}).get(path, [])
+        for name in item["observableObjects"]:
+            if name not in known_models:
+                problems.append(f"{path} adds ObservableObject: {name}")
     return problems
 
 
+def cycles(edges):
+    remaining = set(edges)
+    result = []
+
+    def reachable(start):
+        found = {start}
+        pending = [start]
+        while pending:
+            for target in edges.get(pending.pop(), set()) - found:
+                found.add(target)
+                pending.append(target)
+        return found
+
+    while remaining:
+        first = min(remaining)
+        group = {owner for owner in reachable(first) if first in reachable(owner)}
+        remaining -= group
+        if len(group) > 1:
+            result.append(sorted(group))
+    return result
+
+
+def report(files):
+    edges = {owner: set() for owner in ALLOWED}
+    for item in files.values():
+        edges.setdefault(item["owner"], set()).update(item["references"])
+    return {
+        "swiftFiles": len(files),
+        "dependencies": {owner: sorted(targets) for owner, targets in sorted(edges.items())},
+        "cycles": cycles(edges),
+        "foreignExtensions": sum(len(item["extensions"]) for item in files.values()),
+        "workPoolSites": sum(item["workPools"] for item in files.values()),
+        "observableObjects": sum(len(item["observableObjects"]) for item in files.values()),
+        "legacyReferences": sum(len(names) for names in exceptions(files)["dependencies"].values()),
+    }
+
+
+def prune(baseline, current):
+    result = {"schema": 1}
+    for field in ["dependencies", "extensions", "workPools", "observableObjects"]:
+        result[field] = {}
+        for path, known in baseline.get(field, {}).items():
+            actual = current[field].get(path, 0 if field == "workPools" else [])
+            retained = min(known, actual) if field == "workPools" else sorted(set(known).intersection(actual))
+            if retained:
+                result[field][path] = retained
+    return result
+
+
+def typecheck():
+    groups = [
+        ("Model", ["Model"]),
+        ("Formats", ["Model", "Execution", "Formats"]),
+        ("Document", ["Model", "Execution", "Formats", "Resources", "Geometry", "Document"]),
+    ]
+    with tempfile.TemporaryDirectory(prefix="structura-boundaries-") as temporary:
+        for name, owners in groups:
+            sources = sorted(str(path) for owner in owners for path in (SOURCE / owner).rglob("*.swift"))
+            result = subprocess.run([
+                "xcrun", "swiftc", "-typecheck", "-swift-version", "6", "-module-name", "StructuraBoundary",
+                "-module-cache-path", temporary + "/cache", *sources,
+            ], capture_output=True, text=True)
+            if result.returncode:
+                print(result.stderr, file=sys.stderr)
+                return result.returncode
+            print(f"{name} compiler boundary passed ({len(sources)} source files)")
+    return 0
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--graph", action="store_true")
+    parser.add_argument("--typecheck", action="store_true")
+    parser.add_argument("--prune-baseline", action="store_true")
+    arguments = parser.parse_args()
     sources = {path: path.read_text() for path in SOURCE.rglob("*.swift")}
-    problems = violations(sources)
+    baseline = json.loads(BASELINE.read_text())
+    if baseline.get("schema") != 1:
+        raise ValueError("Unsupported architecture baseline")
+    files = analyze(sources)
+    if arguments.prune_baseline:
+        baseline = prune(baseline, exceptions(files))
+        BASELINE.write_text(json.dumps(baseline, ensure_ascii=False, indent=2) + "\n")
+    problems = violations(sources, baseline)
+    stale = baseline != prune(baseline, exceptions(files))
+    if stale:
+        problems.append("Architecture baseline has resolved entries; run --prune-baseline")
+    if arguments.graph:
+        print(json.dumps(report(files), ensure_ascii=False, indent=2))
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
-    print(f"Architecture boundaries passed for {len(sources)} Swift files")
-    return 0
+    if not arguments.graph:
+        summary = report(files)
+        print(f"Architecture boundaries passed for {len(sources)} Swift files; {summary['legacyReferences']} known references, {len(summary['cycles'])} cyclic groups")
+    return typecheck() if arguments.typecheck else 0
 
 
 if __name__ == "__main__":

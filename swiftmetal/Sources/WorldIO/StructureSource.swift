@@ -27,7 +27,7 @@ struct StructureSource: Sendable {
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
         try bounds.validateDocument()
-        columns = try clipboard.columns(at: origin)
+        columns = try ClipboardColumns.build(clipboard,at: origin)
     }
 
     var location: WorldLocation {

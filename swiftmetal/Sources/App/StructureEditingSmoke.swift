@@ -7,16 +7,16 @@ import Foundation
         guard await document.status().revision == 0 else { throw WorldError.invalid("Use a fresh draft for the structure editing smoke") }
         let a = BlockPosition(x: p.x+1,y: p.y+1,z: p.z+1),b = BlockPosition(x: p.x+3,y: p.y+3,z: p.z+3)
         editing.setCorner(a,second: false); editing.setCorner(b,second: true)
-        editing.shape = .hollow; editing.propose(erase: false); editing.apply(); await editing.waitForAction()
+        editing.selectionModel.shape = .hollow; editing.propose(erase: false); editing.apply(); await editing.waitForAction()
         let first = try await document.copy(BlockSelection(a,b),id: UUID())
         guard first.state(BlockPosition(x: 1,y: 1,z: 1))?.isAir == true else { throw WorldError.invalid("Hollow did not clear its interior") }
         editing.undo(); await editing.waitForAction(); editing.redo(); await editing.waitForAction()
         editing.copy(); await editing.waitForAction()
         editing.transformAxis = .y; editing.transform(mirror: false); await editing.waitForAction()
         editing.transformAxis = .x; editing.transform(mirror: true); await editing.waitForAction()
-        editing.shape = .box; editing.repeatCount = 3; editing.stepX = 4; editing.includeAir = false; editing.keepPlacing = true
+        editing.selectionModel.shape = .box; editing.repeatCount = 3; editing.stepX = 4; editing.materialModel.includeAir = false; editing.keepPlacing = true
         editing.paste(); editing.apply(); await editing.waitForAction()
-        guard editing.preview != nil,await document.status().revision == 4 else { throw WorldError.invalid("Repeat or keep placing failed: \(editing.message)") }
+        guard editing.preview != nil,await document.status().revision == 4 else { throw WorldError.invalid("Repeat or keep placing failed: \(editing.statusModel.message)") }
         editing.cancel(); editing.undo(); await editing.waitForAction(); editing.redo(); await editing.waitForAction()
         editing.selectConnected(planar: false); await editing.waitForAction()
         guard editing.selectedCells?.isEmpty == false else { throw WorldError.invalid("Connected selection failed") }

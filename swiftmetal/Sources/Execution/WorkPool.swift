@@ -2,22 +2,24 @@ import Foundation
 import Synchronization
 
 final class WorkPool: Sendable {
-    private let queue: OperationQueue
-    var outstanding: Int { queue.operationCount }
+    private let scheduler: WorkScheduler
+    private let client: UUID
+    var outstanding: Int { scheduler.outstanding(client) }
 
-    init(name: String, count: Int) {
-        queue = OperationQueue()
-        queue.name = name
-        queue.maxConcurrentOperationCount = count
-        queue.qualityOfService = .userInitiated
+    init(name: String,count: Int,priority: WorkPriority = .foreground,scheduler: WorkScheduler = .shared) {
+        precondition(count > 0)
+        self.scheduler = scheduler
+        client = scheduler.register(name: name,limit: count,priority: priority)
     }
+
+    deinit { scheduler.retire(client) }
 
     func run<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
         try await runCancellable { _ in try operation() }
     }
 
     func runCancellable<T: Sendable>(_ operation: @escaping @Sendable (@Sendable () throws -> Void) throws -> T) async throws -> T {
-        let result = WorkResult(operation)
+        let result = WorkResult(operation),id = UUID()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
             return try await withCheckedThrowingContinuation { continuation in
@@ -25,9 +27,14 @@ final class WorkPool: Sendable {
                     continuation.resume(throwing: CancellationError())
                     return
                 }
-                queue.addOperation { result.execute() }
+                if !scheduler.enqueue(client: client,id: id,cancelled: { result.isCancelled },execute: { result.execute() }) {
+                    result.finish(.failure(result.isCancelled ? CancellationError() : WorkSchedulingError.full))
+                }
             }
-        } onCancel: { result.cancel() }
+        } onCancel: {
+            result.cancel()
+            scheduler.cancel(client: client,id: id)
+        }
     }
 }
 
@@ -44,17 +51,21 @@ private final class WorkResult<Value: Sendable>: Sendable {
         state = Mutex(State(operation: operation))
     }
 
-    func execute() {
+    func execute() -> WorkOutcome {
         let operation = state.withLock {
             let operation = $0.operation
             $0.operation = nil
             return operation
         }
-        guard let operation else { return }
-        finish(Result {
+        guard let operation else { return .cancelled }
+        do {
             if isCancelled { throw CancellationError() }
-            return try operation { if self.isCancelled { throw CancellationError() } }
-        })
+            finish(.success(try operation { if self.isCancelled { throw CancellationError() } }))
+            return .completed
+        } catch {
+            finish(.failure(error))
+            return error is CancellationError ? .cancelled : .failed
+        }
     }
 
     func attach(_ continuation: CheckedContinuation<Value,Error>) -> Bool {

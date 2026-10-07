@@ -12,17 +12,17 @@ final class EditingCancellationTests: XCTestCase {
             try await document.fill(selection,with: BlockState(name: "minecraft:stone",properties: [:]),id: id)
         }
         await editing.waitForAction()
-        XCTAssertFalse(editing.isDirty)
-        XCTAssertTrue(editing.message.contains("No unsaved changes"),editing.message)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertTrue(editing.statusModel.message.contains("No unsaved changes"),editing.statusModel.message)
         editing.perform { document,id in
             try await document.fill(selection,with: BlockState(name: "minecraft:glass",properties: [:]),id: id)
         }
         await editing.waitForAction()
-        XCTAssertTrue(editing.isDirty)
+        XCTAssertTrue(editing.statusModel.isDirty)
         editing.undo()
         await editing.waitForAction()
-        XCTAssertFalse(editing.isDirty)
-        XCTAssertTrue(editing.message.contains("No unsaved changes"),editing.message)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        XCTAssertTrue(editing.statusModel.message.contains("No unsaved changes"),editing.statusModel.message)
         await editing.finish()
     }
 
@@ -36,9 +36,10 @@ final class EditingCancellationTests: XCTestCase {
         let cancelled = expectation(description: "Cancel returns before calculation")
         let release = DispatchSemaphore(value: 0)
         defer { release.signal() }
-        editing.prepareProposal("Prepare") { value in
+        editing.prepareProposal("Prepare") { value,check in
             began.fulfill()
             release.wait()
+            try check()
             return EditProposal.placement(PlacementPlan(clipboard: value,origin: area.lower))
         }
         await fulfillment(of: [began],timeout: 5)
@@ -52,7 +53,7 @@ final class EditingCancellationTests: XCTestCase {
         _ = try await editing.files.run { true }
         XCTAssertNil(editing.preview)
         XCTAssertFalse(editing.busy)
-        XCTAssertEqual(editing.message,"Prepare cancelled")
+        XCTAssertEqual(editing.statusModel.message,"Prepare cancelled")
         let final = await editing.document.status()
         XCTAssertFalse(final.isDirty)
         XCTAssertFalse(final.canUndo)
@@ -64,7 +65,7 @@ final class EditingCancellationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let editing = try await editor(world)
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
-        editing.copy(move: true,take: true)
+        editing.copy(move: true)
         editing.cancel()
         await editing.waitForAction()
         XCTAssertNil(editing.preview)
@@ -86,7 +87,7 @@ final class EditingCancellationTests: XCTestCase {
         let editing = EditingSession(document: document,showPreview: { geometry,_ in published.withLock { $0.append(geometry != nil) } }) { _ in }
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
         editing.propose(erase: false)
-        await editing.previewTask?.value
+        await editing.previewWork.task?.value
         let before = published.withLock { $0 }
         await editing.settleCurrentAction()
         XCTAssertNotNil(editing.preview)
@@ -112,12 +113,12 @@ final class EditingCancellationTests: XCTestCase {
         editing.exportMaterials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
         editing.propose(erase: true)
-        let rendering = editing.previewTask
+        let rendering = editing.previewWork.task
         await fulfillment(of: [began],timeout: 5)
         editing.cancel()
         await gate.release()
         await rendering?.value
-        await editing.previewTask?.value
+        await editing.previewWork.task?.value
         XCTAssertNil(editing.preview)
         XCTAssertEqual(editing.previewDetail,"")
         await editing.finish()

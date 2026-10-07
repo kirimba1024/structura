@@ -6,65 +6,81 @@ struct TrimmedClipboard: Sendable {
 }
 
 enum PlacementCleanup {
-    static func trim(_ value: BlockClipboard) throws -> TrimmedClipboard {
+    static func trim(_ value: BlockClipboard,check: @Sendable () throws -> Void = {}) throws -> TrimmedClipboard {
+        try check()
         try value.validate()
-        let grid = VoxelGrid(value)
-        var points = grid.solid.indices.filter { grid.solid[$0] }.map { PlacementAnalysis.position($0,size: value.size) }
-        points += try (value.entities ?? []).map(EntityTree.block)
-        guard let first = points.first else { throw WorldError.invalid("The selection has no occupied blocks or creatures") }
-        var lo = first,hi = first
-        for p in points {
+        let grid = try VoxelGrid(value,check: check)
+        var lo = BlockPosition(x: value.size.x,y: value.size.y,z: value.size.z),hi = BlockPosition(x: -1,y: -1,z: -1)
+        func include(_ p: BlockPosition) {
             lo = BlockPosition(x: min(lo.x,p.x),y: min(lo.y,p.y),z: min(lo.z,p.z))
             hi = BlockPosition(x: max(hi.x,p.x),y: max(hi.y,p.y),z: max(hi.z,p.z))
         }
+        for i in grid.solid.indices {
+            if i & 4095 == 0 { try check() }
+            if grid.solid[i] { include(PlacementAnalysis.position(i,size: value.size)) }
+        }
+        for entity in value.entities ?? [] { try check(); include(try EntityTree.block(entity)) }
+        guard hi.x >= 0 else { throw WorldError.invalid("The selection has no occupied blocks or creatures") }
         let bounds = BlockSelection(lo,hi)
         guard lo.x >= 0,lo.y >= 0,lo.z >= 0,hi.x < value.size.x,hi.y < value.size.y,hi.z < value.size.z else { throw WorldError.invalid("Entities outside the structure cannot be trimmed") }
         var indices: [UInt32] = []
-        for y in lo.y...hi.y { for z in lo.z...hi.z { for x in lo.x...hi.x { indices.append(value.indices[x+z*value.size.x+y*value.size.x*value.size.z]) } } }
+        for y in lo.y...hi.y { for z in lo.z...hi.z {
+            try check()
+            let start = lo.x+z*value.size.x+y*value.size.x*value.size.z
+            indices.append(contentsOf: value.indices[start..<(start+hi.x-lo.x+1)])
+        } }
         let objects = value.objects.filter { bounds.contains($0.position) }.map { $0.moved(to: BlockPosition(x: $0.position.x-lo.x,y: $0.position.y-lo.y,z: $0.position.z-lo.z)) }
         let entities = try EntityTree.translated(value.entities ?? [],by: -lo.vector)
         let trimmed = BlockClipboard(dataVersion: value.dataVersion,size: bounds.dimensions,palette: value.palette,indices: indices,objects: objects,entities: entities)
         return TrimmedClipboard(value: try trimmed.compactingPalette(),offset: lo)
     }
 
-    static func cleanup(_ input: BlockClipboard) throws -> TrimmedClipboard {
-        let trimmed = try trim(input),value = try PlacementAnalysis.prepare(trimmed.value),grid = VoxelGrid(value)
-        let closed = boxFilter(boxFilter(grid.solid,size: value.size,dilate: true),size: value.size,dilate: false)
+    static func cleanup(_ input: BlockClipboard,check: @Sendable () throws -> Void = {}) throws -> TrimmedClipboard {
+        let trimmed = try trim(input,check: check),value = try PlacementAnalysis.prepare(trimmed.value,check: check),grid = try VoxelGrid(value,check: check)
+        let closed = try boxFilter(boxFilter(grid.solid,size: value.size,dilate: true,check: check),size: value.size,dilate: false,check: check)
         var exterior = [Bool](repeating: false,count: closed.count),queue: [Int] = [],cursor = 0
-        for i in closed.indices where !closed[i] && grid.neighbors(i).contains(where: { $0 == nil }) { exterior[i] = true; queue.append(i) }
+        for i in closed.indices {
+            if i & 4095 == 0 { try check() }
+            if !closed[i] && grid.neighbors(i).contains(where: { $0 == nil }) { exterior[i] = true; queue.append(i) }
+        }
         while cursor < queue.count {
-            if cursor & 4095 == 0 { try Task.checkCancellation() }
+            if cursor & 4095 == 0 { try check() }
             let i = queue[cursor]; cursor += 1
             for n in grid.neighbors(i).compactMap({ $0 }) where !closed[n] && !exterior[n] { exterior[n] = true; queue.append(n) }
         }
         let holes = closed.indices.map { !closed[$0] && !exterior[$0] }
         var indices = value.indices
-        for i in indices.indices where grid.known[i] && !grid.solid[i] {
+        for i in indices.indices {
+            if i & 4095 == 0 { try check() }
+            guard grid.known[i] && !grid.solid[i] else { continue }
             let interior = holes[i] || closed[i] && grid.neighbors(i).contains { $0.map { holes[$0] } ?? false }
             if !interior { indices[i] = BlockClipboard.omitted }
         }
         var palette = value.palette
-        if !palette.contains(BlockFill.air) { palette.append(BlockFill.air) }
-        let air = UInt32(palette.firstIndex(of: BlockFill.air)!)
-        for i in indices.indices where grid.solid[i] {
+        if !palette.contains(BlockState.air) { palette.append(BlockState.air) }
+        let air = UInt32(palette.firstIndex(of: BlockState.air)!)
+        for i in indices.indices {
+            if i & 4095 == 0 { try check() }
+            guard grid.solid[i] else { continue }
             let state = value.palette[Int(value.indices[i])]
             guard state.name.hasSuffix("_door"),state.properties["half"] == "lower",let facing = PlacementAnalysis.facing[state.properties["facing"] ?? ""] else { continue }
             let p = PlacementAnalysis.position(i,size: value.size)
             for sign in [-1,1] { for step in 1...2 { for dy in 0...1 {
                 let target = BlockPosition(x: p.x+facing.x*sign*step,y: p.y+dy,z: p.z+facing.z*sign*step)
-                if let n = PlacementAnalysis.index(target,size: value.size),!grid.solid[n] { indices[n] = air }
+                if let n = BlockVolumeIndex.index(target,size: value.size),!grid.solid[n] { indices[n] = air }
             } } }
         }
         let result = BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: palette,indices: indices,objects: value.objects,entities: value.entities)
         return TrimmedClipboard(value: try result.compactingPalette(),offset: trimmed.offset)
     }
 
-    private static func boxFilter(_ input: [Bool],size: SIMD3<Int>,dilate: Bool) -> [Bool] {
+    private static func boxFilter(_ input: [Bool],size: SIMD3<Int>,dilate: Bool,check: @Sendable () throws -> Void) throws -> [Bool] {
         var value = input
         let strides = [1,size.x*size.z,size.x]
         for axis in 0..<3 {
             var next = value
             for i in value.indices {
+                if i & 4095 == 0 { try check() }
                 let p = PlacementAnalysis.position(i,size: size),coordinate = [p.x,p.y,p.z][axis]
                 let left = coordinate == 0 ? true : value[i-strides[axis]]
                 let right = coordinate+1 == size[axis] ? true : value[i+strides[axis]]

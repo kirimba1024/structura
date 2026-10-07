@@ -33,7 +33,7 @@ final class MigrationTests: XCTestCase {
     func testExactTerrainCachePreservesNegativeCoordinatesAndWater() throws {
         let address = ColumnAddress(x: -1,z: -1), materials = MaterialLibrary(textures: [],layers: ["stone":1,"water_still":2])
         let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
-        let page = SectionPage(y: -1,palette: [BlockFill.air,stone,water],indices: (0..<4096).map { i in
+        let page = SectionPage(y: -1,palette: [BlockState.air,stone,water],indices: (0..<4096).map { i in
             let x = i & 15,z = i>>4 & 15,y = i>>8
             return y < (x*3+z*5)%12 ? 1 : y < 9 ? 2 : 0
         })
@@ -69,7 +69,7 @@ final class MigrationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         let p = BlockPosition(x: 1,y: 0,z: 0)
         let data = NBT.compound(["id":.string("minecraft:chest"),"x":.int(1),"y":.int(0),"z":.int(0),"Items":.list(type: 10,[]),"CustomName":.string("Keep")])
-        let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,2),palette: [BlockFill.air,BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])],indices: [0,1,0,0],objects: [BlockEntity(position: p,data: data)])
+        let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,2),palette: [BlockState.air,BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])],indices: [0,1,0,0],objects: [BlockEntity(position: p,data: data)])
         for ext in ["schem","nbt"] {
             let file = folder.appendingPathComponent("copy."+ext)
             try StructureFormat.write(clip,to: file)
@@ -95,10 +95,10 @@ final class MigrationTests: XCTestCase {
         let from = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 1,z: 1))
         _ = try await document.fill(from,with: glass,id: UUID())
         let copied = try await document.readSelection(SelectionRequest(selection: from)),to = copied.value.selection(at: BlockPosition(x: 2,y: 1,z: 1))
-        let moved = try await document.edit([RegionEdit(selection: from,state: BlockFill.air),RegionEdit(selection: to,state: BlockFill.air,clipboard: copied.value)],label: "Move",id: UUID())
+        let moved = try await document.edit([RegionEdit(selection: from,state: BlockState.air),RegionEdit(selection: to,state: BlockState.air,clipboard: copied.value)],label: "Move",id: UUID())
         XCTAssertEqual(moved.changedBlocks,2)
         let column = try await document.column(address)
-        XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockFill.air)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockState.air)
         for x in 2...4 { XCTAssertEqual(column?.sections[0]?.state(x,1,1),glass) }
     }
 
@@ -152,15 +152,15 @@ final class MigrationTests: XCTestCase {
         let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
-        let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,1),palette: [BlockFill.air,glass],indices: [0,BlockClipboard.omitted,1],objects: [])
+        let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,1),palette: [BlockState.air,glass],indices: [0,BlockClipboard.omitted,1],objects: [])
         let file = world.appendingPathComponent("sparse.nbt")
         try StructureFormat.write(clip,to: file)
         let restored = try StructureFormat.read(file)
         XCTAssertEqual(restored.indices,clip.indices)
         XCTAssertThrowsError(try StructureFormat.write(restored,to: world.appendingPathComponent("sparse.schem")))
-        _ = try await document.edit([RegionEdit(selection: restored.selection(at: BlockPosition(x: 1,y: 1,z: 1)),state: BlockFill.air,clipboard: restored)],label: "Paste",id: UUID())
+        _ = try await document.edit([RegionEdit(selection: restored.selection(at: BlockPosition(x: 1,y: 1,z: 1)),state: BlockState.air,clipboard: restored)],label: "Paste",id: UUID())
         let column = try await document.column(address)
-        XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockFill.air)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockState.air)
         XCTAssertEqual(column?.sections[0]?.state(2,1,1),stone)
         XCTAssertEqual(column?.sections[0]?.state(3,1,1),glass)
     }
@@ -172,10 +172,10 @@ final class MigrationTests: XCTestCase {
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         try await document.restore()
         let chest = BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])
-        let object = BlockEntity(position: BlockPosition(x: 0,y: 0,z: 0),data: .compound(["id":.string("minecraft:chest"),"CustomName":.string("Keep me"),"Items":.list(type: 10,[])]))
+        let object = BlockEntity(position: BlockPosition.zero,data: .compound(["id":.string("minecraft:chest"),"CustomName":.string("Keep me"),"Items":.list(type: 10,[])]))
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [chest],indices: [0],objects: [object])
         let point = BlockPosition(x: 3,y: 4,z: 5)
-        _ = try await document.edit([RegionEdit(selection: clipboard.selection(at: point),state: BlockFill.air,clipboard: clipboard)],label: "Paste",id: UUID())
+        _ = try await document.edit([RegionEdit(selection: clipboard.selection(at: point),state: BlockState.air,clipboard: clipboard)],label: "Paste",id: UUID())
         let pasted = try await document.column(address)
         XCTAssertEqual(pasted?.blockEntities,[object.moved(to: point)])
         _ = try await document.undo(id: UUID())
@@ -222,7 +222,8 @@ final class MigrationTests: XCTestCase {
         fields["Unfamiliar"] = .long(123456789)
         let root = NBT.compound(fields), column = try AnvilReader.column(root,address: address,sourceBytes: 0,fingerprint: 0)
         let point = BlockPosition(x: 1,y: 1,z: 1)
-        let changed = try BlockFill.changes(in: column,view: DocumentView(),selection: BlockSelection(point,point),state: glass)
+        let changed = try EditPreparation.column(column,view: DocumentView(),
+            edits: [RegionEdit(selection: BlockSelection(point,point),state: glass)],placements: [[]])
         var view = DocumentView(); try view.apply(changed.pages,forward: true)
         let written = try AnvilWriter.patch(root,column: view.column(column),patches: view.pages[address]!)
         XCTAssertEqual(written["Unfamiliar"],fields["Unfamiliar"])
@@ -233,7 +234,8 @@ final class MigrationTests: XCTestCase {
         let page = SectionPage(y: 0,palette: [stone,glass],indices: (0..<4096).map { $0 & 15 == 2 ? 1 : 0 })
         let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
         let selection = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 3,z: 3))
-        let shell = try BlockFill.changes(in: column,view: DocumentView(),edit: RegionEdit(selection: selection,state: BlockFill.air,matching: glass,shape: .shell))
+        let shell = try EditPreparation.column(column,view: DocumentView(),
+            edits: [RegionEdit(selection: selection,state: BlockState.air,matching: glass,shape: .shell)],placements: [[]])
         XCTAssertEqual(shell.count,8)
         var view = DocumentView(); try view.apply(shell.pages,forward: true)
         XCTAssertEqual(view.column(column).sections[0]?.state(2,2,2),glass)

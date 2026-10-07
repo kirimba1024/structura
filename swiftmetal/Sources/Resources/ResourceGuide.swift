@@ -15,26 +15,48 @@ struct ResourceGuide: Sendable {
     }
     let entries: [Entry]
     private let indices: [String: Int]
+    private struct SearchEntry: Sendable {
+        let index: Int
+        let name: String
+        let id: String
+        let path: String
+        let primary: String
+        let information: String
+    }
+    private let searchEntries: [SearchEntry]
+    static let catalog: Result<Self,Error> = Result {
+        let blocks = try BlockCatalog.shared.get().blocks
+        return Self(entries: blocks.map { id,block in
+            Entry(id: id,name: id.minecraftPath.split(separator: "_").map { $0.capitalized }.joined(separator: " "),
+                  kinds: ["block"],description: "",tags: [],properties: block.properties)
+        })
+    }
 
     init(entries: [Entry]) {
         self.entries = entries.sorted { ($0.name,$0.id) < ($1.name,$1.id) }
         indices = Dictionary(uniqueKeysWithValues: self.entries.enumerated().map { ($0.element.id,$0.offset) })
+        searchEntries = self.entries.enumerated().map { index,entry in
+            let name = Self.normalized(entry.name),id = Self.normalized(entry.id)
+            return SearchEntry(index: index,name: name,id: id,path: Self.normalized(entry.id.minecraftPath),
+                primary: name+" "+id,information: Self.normalized(entry.description+" "+entry.tags.joined(separator: " ")))
+        }
     }
 
     func entry(_ identifier: String) -> Entry? { indices[ResourceIdentifier(identifier).identifier].map { entries[$0] } }
 
     func search(_ query: String,kind: String? = nil,limit: Int = 8) -> [Entry] {
-        let query = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        let words = query.replacingOccurrences(of: "_",with: " ").split(whereSeparator: \.isWhitespace).map(String.init)
-        return entries.compactMap { entry -> (Entry,Int)? in
-            guard kind == nil || entry.kinds.contains(kind!) else { return nil }
-            let name = entry.name.lowercased(),id = entry.id.lowercased()
-            let primary = name+" "+id.replacingOccurrences(of: "_",with: " ")
-            let information = entry.description.lowercased()+" "+entry.tags.joined(separator: " ")
-            guard words.allSatisfy({ primary.contains($0) || information.contains($0) }) else { return nil }
-            let rank = name == query || id == query ? 0 : name.hasPrefix(query) || id.minecraftPath.hasPrefix(query) ? 1 : primary.contains(query) ? 2 : words.allSatisfy({ primary.contains($0) }) ? 3 : 4
-            return (entry,rank)
-        }.sorted { ($0.1,$0.0.name,$0.0.id) < ($1.1,$1.0.name,$1.0.id) }.prefix(limit).map(\.0)
+        guard limit > 0 else { return [] }
+        let query = Self.normalized(query),words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        return searchEntries.compactMap { entry -> (Int,Int)? in
+            if let kind,!entries[entry.index].kinds.contains(kind) { return nil }
+            guard words.allSatisfy({ entry.primary.contains($0) || entry.information.contains($0) }) else { return nil }
+            let rank = entry.name == query || entry.id == query ? 0 : entry.name.hasPrefix(query) || entry.path.hasPrefix(query) ? 1 : entry.primary.contains(query) ? 2 : words.allSatisfy({ entry.primary.contains($0) }) ? 3 : 4
+            return (entry.index,rank)
+        }.sorted { ($0.1,$0.0) < ($1.1,$1.0) }.prefix(limit).map { entries[$0.0] }
+    }
+
+    private static func normalized(_ value: String) -> String {
+        value.lowercased().replacingOccurrences(of: "_",with: " ").split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
     static func load(_ archive: ZipArchive) throws -> Self {

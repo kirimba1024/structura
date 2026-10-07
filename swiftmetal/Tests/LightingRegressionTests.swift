@@ -3,10 +3,49 @@ import Metal
 @testable import Structura
 
 final class LightingRegressionTests: XCTestCase {
+    func testSandDirtAndGrassKeepCornerOcclusionUnderWater() throws {
+        let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
+        let materials = try MaterialLibrary.load(from: jar)
+        for name in ["sand","dirt","grass_block"] { for turn in 0..<4 { for offset in [0,14,-18] {
+            let state = BlockState(name: "minecraft:"+name,properties: [:])
+            let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
+            let flipX = turn & 1 != 0,flipZ = turn & 2 != 0
+            let wallX = flipX ? 2 : 1,wallZ = flipZ ? 2 : 1
+            let point = BlockPosition(x: offset+(flipX ? 1 : 2),y: 0,z: offset+(flipZ ? 1 : 2))
+            func packet(wet: Bool) throws -> TerrainPacket {
+                var indices = [UInt32](repeating: wet ? 2 : 0,count: 4*3*4)
+                for y in 0..<3 { for z in 0..<4 { for x in 0..<4 where y == 0 || x == wallX || z == wallZ {
+                    indices[x+z*4+y*16] = 1
+                } } }
+                let value = BlockClipboard(dataVersion: 3955,size: SIMD3(4,3,4),palette: [.air,state,water],indices: indices,objects: [])
+                let columns = try ClipboardColumns.build(value,at: .init(x: offset,y: 0,z: offset))
+                let column = try XCTUnwrap(columns[point.column])
+                return TerrainMesher.build(column,neighbors: columns,materials: materials)
+            }
+            let dry = try packet(wet: false),wet = try packet(wet: true)
+            func corner(_ packet: TerrainPacket) throws -> TerrainQuad {
+                try XCTUnwrap(packet.opaque.first { Int($0.position & 255) == point.x & 15 && Int($0.position >> 24) == point.z & 15 && (($0.position >> 8) & 65535) == 2048 && ($0.surface >> 16 & 7) == 3 })
+            }
+            let top = try corner(dry)
+            XCTAssertNotEqual(top.surface & 0x7f800000,0,name)
+            XCTAssertEqual(top.surface,try corner(wet).surface,name)
+            let points: [SIMD4<Float>]
+            if top.shape >= 2,let models = materials.models {
+                let quad = models.quads[Int(top.shape)-2]
+                points = [quad.p0,quad.p1,quad.p2,quad.p3]
+            } else { points = [SIMD4(0,1,1,0),SIMD4(1,1,1,0),SIMD4(1,1,0,0),SIMD4(0,1,0,0)] }
+            for (index,point) in points.enumerated() {
+                let x = (point.x < 0.5) != flipX,z = (point.z < 0.5) != flipZ
+                let expected: UInt32 = x && z ? 3 : x || z ? 2 : 0
+                XCTAssertEqual(top.surface >> (23+index*2) & 3,expected,"\(name) turn \(turn), origin \(offset), world corner \(point)")
+            }
+        } } }
+    }
+
     func testGrassAndSolidGeometryIgnoreStoredWorldLight() throws {
         let grass = BlockState(name: "minecraft:tall_grass",properties: ["half":"lower"])
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [grass,BlockState(name: "minecraft:stone",properties: [:])],indices: [0,1],objects: [])
-        let column = try XCTUnwrap(value.columns().values.first)
+        let column = try XCTUnwrap(ClipboardColumns.build(value).values.first)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "tall_grass_bottom",rgba: Array(repeating: 255,count: 1024))],layers: ["tall_grass_bottom":0])
         let initial = TerrainMesher.build(column,neighbors: [:],materials: materials)
         let root = NBT.compound(["DataVersion":.int(3955),"xPos":.int(0),"zPos":.int(0),"sections":.list(type: 10,[.compound([

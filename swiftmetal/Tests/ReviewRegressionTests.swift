@@ -81,15 +81,15 @@ final class ReviewRegressionTests: XCTestCase {
         try AnvilWriter.write([address:try NBTWriter.encode(.compound(fields))],to: world.appendingPathComponent("region"))
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) {
+        let document = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) {
             try await store.documentSource($0)
         }
         try await document.restore()
         let p = BlockPosition(x: 2,y: 2,z: 2)
-        _ = try await document.fill(BlockSelection(p,p),with: BlockFill.air,id: UUID())
+        _ = try await document.fill(BlockSelection(p,p),with: BlockState.air,id: UUID())
         _ = try await document.save()
         XCTAssertEqual(try reader.read(address)?.blockEntities.first?.data,payload)
-        let reopened = WorldDocument(world: world,draft: draft,persistence: .world(world)) { try await store.documentSource($0) }
+        let reopened = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world)) { try await store.documentSource($0) }
         try await reopened.restore()
         let status = await reopened.status()
         XCTAssertFalse(status.isDirty)

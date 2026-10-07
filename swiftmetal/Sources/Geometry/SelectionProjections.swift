@@ -50,8 +50,11 @@ enum SelectionProjections {
     static func render(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary?,coloring: ProjectionColoring,layers: ProjectionLayers,check: @Sendable () throws -> Void = {}) throws -> ProjectionSheet {
         try check()
         try value.validate()
+        if value.size == SIMD3(repeating: 1),let materials {
+            return try blockTextures(value,origin: origin,materials: materials,check: check)
+        }
         guard value.indices.count <= cellLimit else { throw WorldError.invalid("Projections cover up to \(cellLimit.formatted()) blocks; select a smaller area") }
-        let padded = layers.isDisjoint(with: .volumes) ? nil : try StructureEnvelope.compute(value)
+        let padded = layers.isDisjoint(with: .volumes) ? nil : try StructureEnvelope.compute(value,check: check)
         try check()
         let offset = padded?.offset ?? .zero,size = padded?.size ?? value.size
         let low = BlockPosition(x: origin.x-offset.x,y: origin.y-offset.y,z: origin.z-offset.z)
@@ -62,7 +65,7 @@ enum SelectionProjections {
                 return (style,flattened(mask,size: size))
             }
         } ?? []
-        let groundLevel = layers.contains(.ground) ? try padded?.groundY ?? StructureEnvelope.groundLevel(value) : nil
+        let groundLevel = layers.contains(.ground) ? try padded?.groundY ?? StructureEnvelope.groundLevel(value,check: check) : nil
         let ground = groundLevel.map { origin.y+$0 }
         let views = try order.map { projection in
             let geometry = MapGeometry(bounds: bounds,projection: projection,mode: .surface,plane: 0)
@@ -94,12 +97,6 @@ enum SelectionProjections {
                     } }
                 }
             }
-            if let ground,projection.depthAxis != 1 {
-                let row = geometry.coordinate(BlockPosition(x: low.x,y: ground,z: low.z)).y
-                if (0..<geometry.height).contains(row) {
-                    for x in 0..<geometry.width where (x/2)%2 == 0 { canvas[x+row*geometry.width] *= 0.55 }
-                }
-            }
             var pixels = [UInt8](repeating: 255,count: canvas.count*4)
             for (i,color) in canvas.enumerated() {
                 for channel in 0..<3 { pixels[i*4+channel] = UInt8(min(255,max(0,color[channel])).rounded(.towardZero)) }
@@ -109,19 +106,32 @@ enum SelectionProjections {
         return ProjectionSheet(views: views,groundY: ground,cavernRadius: padded?.cavernRadius)
     }
 
-    static func family(_ name: String) -> String? {
+    private static func blockTextures(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,
+                                      check: @Sendable () throws -> Void) throws -> ProjectionSheet {
+        let mesh = try SurfaceMesh.build(value.withoutEntities,materials: materials,check: check)
+        let views = try order.map { projection in
+            try check()
+            let geometry = MapGeometry(bounds: BlockSelection(origin,origin),projection: projection,mode: .surface,plane: 0)
+            let raster = try OrthographicRaster.tile(mesh,materials: materials,projection: projection,side: 16)
+            return ProjectionView(geometry: geometry,pixels: raster.pixels,depths: [value.state(BlockPosition.zero).map { !$0.isAir } == true ? 0 : -1],pixelsPerBlock: 16)
+        }
+        return ProjectionSheet(views: views,groundY: nil,cavernRadius: nil)
+    }
+
+    static func family(_ name: String,guide: ResourceGuide? = nil) -> String? {
+        let traits = BlockTraits(BlockState(name: name,properties: [:]),guide: guide)
         func has(_ parts: [String]) -> Bool { parts.contains { name.contains($0) } }
-        if has(["grass","leaves","flower","sapling","vine","fern","lichen"]) { return name.contains("grass_block") ? "grass" : "plant" }
+        if traits.foliage || name == "minecraft:grass_block" { return name.contains("grass_block") ? "grass" : "plant" }
         if has(["dirt","mud","podzol","mycelium"]) { return "dirt" }
         if has(["sand","gravel"]) { return "sand" }
-        if has(["_log","_stem","hyphae"]) { return "log" }
-        if has(["planks","wood","fence","door","ladder"]) { return "wood" }
+        if traits.log { return "log" }
+        if traits.wood { return "wood" }
         if name.contains("glass") { return "glass" }
         if name.contains("terracotta") { return "terracotta" }
         if has(["brick","cobble","deepslate"]) { return "brick" }
         if has(["stone","andesite","diorite","granite","slate"]) { return "stone" }
         if has(["iron","copper","gold","chain","bars"]) { return "metal" }
-        if has(["torch","lantern","light","candle"]) { return "light" }
+        if traits.light { return "light" }
         return nil
     }
 
@@ -130,7 +140,7 @@ enum SelectionProjections {
             let rgba = materials.averageColor(for: state,face: face)
             return SIMD3(Double(rgba.x),Double(rgba.y),Double(rgba.z))
         }
-        if let family = family(state.name),let color = familyColors[family] { return color }
+        if let family = family(state.name,guide: materials?.guide),let color = familyColors[family] { return color }
         let hash = state.name.utf8.reduce(UInt32(2166136261)) { ($0 ^ UInt32($1))&*16777619 }
         let hue = Double(hash & 0xffff)/65535*6,sector = Int(hue)%6,f = hue-Double(Int(hue))
         let v = 0.78*255,p = v*(1-0.48),q = v*(1-0.48*f),t = v*(1-0.48*(1-f))

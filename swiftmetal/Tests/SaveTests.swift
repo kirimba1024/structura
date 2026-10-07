@@ -11,7 +11,7 @@ final class SaveTests: XCTestCase {
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         try FileTransaction.recover(document: world,isWorld: true,draft: draft)
         let store = WorldStore(world: world)
-        let value = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let value = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await value.restore(); return value
     }
 
@@ -59,7 +59,7 @@ final class SaveTests: XCTestCase {
     func testUnchangedSaveDoesNotWriteOrRefreshTheWorld() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
-        let document = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { _,_ in XCTFail("Unchanged save must not refresh terrain") }) { _ in
+        let document = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { _,_ in XCTFail("Unchanged save must not refresh terrain") }) { _ in
             XCTFail("Unchanged save must not reread columns"); return nil
         }
         try await document.restore()
@@ -138,7 +138,7 @@ final class SaveTests: XCTestCase {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let gate = SaveReadGate(),store = WorldStore(world: world)
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
-        let document = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) {
+        let document = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) {
             await gate.waitIfArmed()
             return try await store.documentSource($0)
         }
@@ -222,12 +222,12 @@ final class SaveTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appendingPathComponent("model.nbt"),p = BlockPosition(x: 0,y: 0,z: 0)
+        let file = folder.appendingPathComponent("model.nbt"),p = BlockPosition.zero
         let original = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [stone],indices: [0],objects: [])
         try StructureFormat.write(original,to: file)
         func openDocument() async throws -> WorldDocument {
             let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-            let value = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: folder.appendingPathComponent("draft")),bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+            let value = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: folder.appendingPathComponent("draft")),bounds: source.bounds,persistence: DocumentPersistence.structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
             try await value.restore(); return value
         }
         let document = try await openDocument()

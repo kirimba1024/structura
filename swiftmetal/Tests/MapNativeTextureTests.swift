@@ -23,7 +23,7 @@ final class MapNativeTextureTests: XCTestCase {
         let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
         let materials = MaterialLibrary(textures: [TexturePixels(name: "water_still",rgba: Array(repeating: [UInt8(200),220,255,255],count: 256).flatMap { $0 })],layers: ["water_still":0])
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,3,1),palette: [water],indices: Array(repeating: 0,count: 6),objects: [])
-        let columns = try value.columns(at: .init(x: 0,y: 0,z: 0))
+        let columns = try ClipboardColumns.build(value,at: .init(x: 0,y: 0,z: 0))
         let geometry = MapGeometry(bounds: value.selection(at: .init(x: 0,y: 0,z: 0)),projection: .north,mode: .slice,plane: 0)
         let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
         let grid = try XCTUnwrap(MapTextureGrid.build(map,geometry: geometry,columns: columns,materials: materials,cache: MapTileCache(),check: {}))

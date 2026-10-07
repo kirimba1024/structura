@@ -1,29 +1,54 @@
 import SwiftUI
 
 struct PointerTools: View {
-    @ObservedObject var editing: EditingSession
-    @ObservedObject var placing: PlacementSession
+    @Bindable var editing: EditingSession
+    @Bindable var placing: PlacementSession
+    var includesWholeStructure: Bool
 
-    init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
+    init(editing: EditingSession,includesWholeStructure: Bool = true) { self.editing = editing; placing = editing.placement; self.includesWholeStructure = includesWholeStructure }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
-                    Button { editing.stopStamping(); editing.pointerTool = tool } label: {
+                    Button { editing.choosePointerTool(tool) } label: {
                         ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
-                    }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.pointerTool == tool && !editing.isStamping))
+                    }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.pointerTool == tool && !editing.isStamping))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
-            if editing.pointerTool != .select {
-                Stepper("Brush radius: \(editing.brushRadius)",value: $editing.brushRadius,in: 0...16).disabled(editing.strokeActive)
-                Toggle("Round brush",isOn: $editing.roundBrush).disabled(editing.strokeActive)
-                if editing.selection == nil {
-                    TextField("Block: minecraft:stone",text: $editing.blockIdentifier).textFieldStyle(PixelTextFieldStyle())
+            Toggle("Apply immediately",isOn: $editing[dynamicMember: \.brushModel.applyImmediately]).disabled(editing.brushModel.strokeActive || editing.busy)
+            Group {
+                if editing.brushModel.pointerTool != .select {
+                    if editing.brushModel.pointerTool == .paint {
+                        PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases).disabled(editing.brushModel.strokeActive)
+                    }
+                    Stepper("Brush radius: \(editing.brushModel.brushRadius)",value: $editing[dynamicMember: \.brushModel.brushRadius],in: 0...16).disabled(editing.brushModel.strokeActive)
+                    if editing.usesTerrainBrush {
+                        PixelPicker(title: "Footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square]).disabled(editing.brushModel.strokeActive)
+                        if editing.brushModel.brushOperation == .level {
+                            Stepper("Target Y: \(editing.brushModel.terrainTargetY)",value: $editing[dynamicMember: \.brushModel.terrainTargetY],in: editing.height.minimum...editing.height.maximum-1).disabled(editing.brushModel.strokeActive)
+                            PixelPicker(title: "Level",selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],values: TerrainLevelMode.allCases).disabled(editing.brushModel.strokeActive)
+                        } else {
+                            Stepper("\(editing.brushModel.brushOperation == .smooth ? "Max change" : "Amount"): \(editing.brushModel.terrainAmount) blocks",value: $editing[dynamicMember: \.brushModel.terrainAmount],in: 1...16).disabled(editing.brushModel.strokeActive)
+                        }
+                        TextField("Fill: automatic subsoil",text: $editing[dynamicMember: \.brushModel.terrainFill]).modifier(PixelTextFieldAppearance()).disabled(editing.brushModel.strokeActive)
+                        Toggle("Move with terrain",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain]).disabled(editing.brushModel.strokeActive)
+                        PanelNote(editing.brushModel.moveWithTerrain ? "Moves supported blocks and creatures together. Connected objects move whole; blocked moves are skipped." : "Keeps the surface layer. Plants, creatures, water, caves and block data skip the column.")
+                        if editing.brushModel.brushOperation == .smooth { PanelNote("Uses the middle height of the surrounding 3 × 3 ground columns. Each stroke changes height by at most Max change.") }
+                    } else {
+                        PixelPicker(title: "Shape",selection: $editing[dynamicMember: \.brushModel.brushShape],values: BrushShape.allCases).disabled(editing.brushModel.strokeActive)
+                        if editing.brushModel.brushShape == .cylinder || editing.brushModel.brushShape == .disk || editing.brushModel.brushShape == .square {
+                            PixelPicker(title: "Axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases).disabled(editing.brushModel.strokeActive)
+                            if editing.brushModel.brushShape == .cylinder { Stepper("Height: \(editing.brushModel.brushHeight)",value: $editing[dynamicMember: \.brushModel.brushHeight],in: 1...33).disabled(editing.brushModel.strokeActive) }
+                        }
+                        if editing.selection == nil {
+                            TextField("Block: minecraft:stone",text: $editing[dynamicMember: \.materialModel.blockIdentifier]).modifier(PixelTextFieldAppearance())
+                        }
+                    }
+                    PanelNote(editing.brushModel.applyImmediately ? "Click again to repeat, or drag and release. One Undo reverses each stroke." : "Click or drag to preview, then Apply. Apply immediately lets you repeat clicks. Esc or Cancel discards the preview.")
                 }
-                PanelNote("Drag over blocks, release to preview, then Apply. One Undo reverses the whole stroke.")
-            }
-            if editing.selection == nil && editing.structure != nil {
+            }.disabled(editing.busy || editing.preview != nil)
+            if includesWholeStructure,editing.brushModel.pointerTool == .select,editing.selection == nil && editing.structure != nil {
                 Button("Select whole structure") { editing.selectDocument() }.disabled(editing.busy)
             }
         }

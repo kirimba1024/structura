@@ -9,7 +9,7 @@ final class PreservedRecoveryTests: XCTestCase {
     private func document(_ world: URL) async throws -> (WorldDocument,DocumentDraft) {
         let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
         let store = WorldStore(world: world)
-        let value = WorldDocument(world: world,draft: draft,persistence: .world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let value = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await value.restore()
         return (value,draft)
     }

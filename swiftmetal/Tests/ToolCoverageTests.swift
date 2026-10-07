@@ -25,20 +25,20 @@ final class ToolCoverageTests: XCTestCase {
     }
 
     func testExtrudeUsesSparseProfileAndSurfaceSelection() throws {
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,2),palette: [stone,BlockFill.air],indices: [0,1,BlockClipboard.omitted,0],objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,2),palette: [stone,BlockState.air],indices: [0,1,BlockClipboard.omitted,0],objects: [])
         let result = try value.extruded(axis: .y,distance: -3)
         XCTAssertEqual(result.size,SIMD3(2,4,2))
         XCTAssertEqual(result.state(BlockPosition(x: 0,y: 3,z: 0)),stone)
         XCTAssertNil(result.state(BlockPosition(x: 1,y: 3,z: 0)))
         XCTAssertThrowsError(try value.extruded(axis: .x,distance: 2))
         let origin = BlockPosition(x: -12,y: -4,z: -9)
-        XCTAssertEqual(result.surfaceCells(in: result.selection(at: origin)),[
+        XCTAssertEqual(try result.surfaceCells(in: result.selection(at: origin)),[
             BlockPosition(x: -12,y: -1,z: -9),BlockPosition(x: -11,y: -1,z: -8)])
     }
 
     func testSixMapProjectionsRoundTripAndExactSlice() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,3,4),palette: [stone],indices: [UInt32](repeating: 0,count: 24),objects: [])
-        let columns = try value.columns(at: BlockPosition(x: -2,y: 5,z: -4))
+        let columns = try ClipboardColumns.build(value,at: BlockPosition(x: -2,y: 5,z: -4))
         let bounds = value.selection(at: BlockPosition(x: -2,y: 5,z: -4))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(180),90,60,255],count: 256).flatMap { $0 })],layers: ["stone":0])
         for projection in MapProjection.allCases {
@@ -57,21 +57,21 @@ final class ToolCoverageTests: XCTestCase {
     }
 
     func testNBTPathPredicatesKeepTypesAndQuotedOperators() throws {
-        let p = BlockPosition(x: 0,y: 0,z: 0)
+        let p = BlockPosition.zero
         let object = BlockEntity(position: p,data: try SNBT.decode("{Items:[{id:'minecraft:stone',Count:3b}],CustomName:'A|B&C'}"))
-        XCTAssertTrue(try BlockPredicate.parse("nbt.Items[0].Count=3b & nbt.CustomName='A|B&C'").matches(stone,at: p,object: object))
-        XCTAssertFalse(try BlockPredicate.parse("nbt.Items[0].Count=3").matches(stone,at: p,object: object))
-        XCTAssertTrue(try BlockPredicate.parse("!nbt.Items[1]").matches(stone,at: p,object: object))
-        XCTAssertThrowsError(try BlockPredicate.parse("stone |"))
+        XCTAssertTrue(try BlockExpression.predicate("nbt.Items[0].Count=3b & nbt.CustomName='A|B&C'").matches(stone,at: p,object: object))
+        XCTAssertFalse(try BlockExpression.predicate("nbt.Items[0].Count=3").matches(stone,at: p,object: object))
+        XCTAssertTrue(try BlockExpression.predicate("!nbt.Items[1]").matches(stone,at: p,object: object))
+        XCTAssertThrowsError(try BlockExpression.predicate("stone |"))
     }
 
     func testPreviewShowsOnlyChangedCellsAndMarksErasure() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [stone],indices: [0,0],objects: [])
-        let origin = BlockPosition(x: 0,y: 4,z: 0),columns = try value.columns(at: origin)
+        let origin = BlockPosition(x: 0,y: 4,z: 0),columns = try ClipboardColumns.build(value,at: origin)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
-        let noChange = try PreviewGeometry.build([RegionEdit(selection: value.selection(at: origin),state: stone)],columns: columns,materials: materials)
+        let noChange = try EditPreview.build([RegionEdit(selection: value.selection(at: origin),state: stone)],columns: columns,materials: materials)
         XCTAssertEqual(noChange.changedCells,0); XCTAssertTrue(noChange.vertices.isEmpty)
-        let erased = try PreviewGeometry.build([RegionEdit(selection: BlockSelection(origin,origin),state: BlockFill.air)],columns: columns,materials: materials)
+        let erased = try EditPreview.build([RegionEdit(selection: BlockSelection(origin,origin),state: BlockState.air)],columns: columns,materials: materials)
         XCTAssertEqual(erased.changedCells,1); XCTAssertFalse(erased.vertices.isEmpty)
         XCTAssertTrue(erased.vertices.allSatisfy { $0.texture.w == 1 })
     }

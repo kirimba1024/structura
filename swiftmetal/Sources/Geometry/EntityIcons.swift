@@ -10,9 +10,8 @@ struct EntityIcon: Equatable, Sendable {
 enum EntityIcons {
     private struct View: Sendable {
         var part: String? = "head"
-        var posed = false
-        var yaw: Double = -20
-        var pitch: Double = 10
+        var yaw: Double = 0
+        var pitch: Double = 0
         var height = Double.infinity
         var without: Set<String> = []
         var spread: (prefix: String,pitch: Float,scale: Float)? = nil
@@ -23,14 +22,16 @@ enum EntityIcons {
     }
     private static let limit = 24.0
     private static let views: [String: View] = {
-        let top = View(part: nil,pitch: 90),side = View(part: nil,yaw: 90),profile = View(yaw: 90)
-        let horse = View(part: "head_parts",posed: true,yaw: -90,pitch: 35),llama = View(height: 10)
+        let top = View(part: nil,pitch: 90),side = View(part: nil,yaw: 90)
+        let profile = View(yaw: 90)
+        let llama = View(height: 10)
         let piglin = View(without: ["left_ear","right_ear"]),squid = View(part: nil,spread: ("tentacle",0.7,0.35))
         return ["armadillo": top,"endermite": top,"phantom": top,"silverfish": top,"turtle": top,
-                "bee": View(part: nil,yaw: -35,pitch: 20),"parrot": View(part: nil,yaw: -90),"shulker": View(part: nil),
-                "camel": profile,"dolphin": profile,"llama": llama,"trader_llama": llama,
-                "horse": horse,"donkey": horse,"mule": horse,"skeleton_horse": horse,"zombie_horse": horse,
-                "cod": side,"salmon": side,"tadpole": side,"tropical_fish": side,
+                "bee": View(part: nil),"parrot": side,"shulker": View(part: nil),"armor_stand": View(part: nil),
+                "horse": profile,"donkey": profile,"mule": profile,"skeleton_horse": profile,"zombie_horse": profile,
+                "camel": side,"goat": side,"rabbit": side,
+                "llama": llama,"trader_llama": llama,
+                "cod": side,"salmon": side,"tadpole": side,"tropical_fish": side,"dolphin": side,
                 "ghast": View(part: "body"),"strider": View(part: "body"),
                 "piglin": piglin,"piglin_brute": piglin,"zombified_piglin": piglin,
                 "ravager": View(without: ["left_horn","right_horn"]),"warden": View(without: ["left_tendril","right_tendril"]),
@@ -38,15 +39,18 @@ enum EntityIcons {
     }()
 
     static func key(_ entity: WorldEntity,models: ObjectModels) -> String? {
+        let identifier = ResourceIdentifier(entity.id).identifier
+        if models.icons[identifier] != nil { return "icon|"+identifier }
         let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models) else { return nil }
         return "\(kind)|\(appearance.layer)|\(appearance.texture)|\(appearance.exactBaby)"
     }
 
     static func icon(_ entity: WorldEntity,models: ObjectModels) -> EntityIcon? {
+        if let image = models.icons[ResourceIdentifier(entity.id).identifier] { return resource(image) }
         let kind = entity.id.minecraftPath
         guard models.creatures[kind] != nil,let appearance = EntityAppearance(entity,models: models),
-              let root = models.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],
+              let root = models.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")] ?? models.parts[appearance.layer],
               let tile = models.atlas.tiles[appearance.texture] else { return nil }
         let view = views[kind] ?? View()
         guard let node = iconRoot(root,view: view) else { return nil }
@@ -82,7 +86,8 @@ enum EntityIcons {
         let low = SIMD2(flat.map(\.x).min()!,flat.map(\.y).min()!)
         var high = SIMD2(flat.map(\.x).max()!,flat.map(\.y).max()!)
         high.y = min(high.y,low.y+view.height)
-        let extent = max(high.x-low.x,high.y-low.y),scale = extent <= limit/2 ? 2 : 1/ceil(extent/limit)
+        let extent = max(high.x-low.x,high.y-low.y)
+        let scale = extent <= limit ? max(1,floor(limit/extent)) : 1/ceil(extent/limit)
         let screens = faces.map { face in face.points.map { SIMD2(floor(($0.x-low.x)*scale+0.5)+1,floor(($0.y-low.y)*scale+0.5)+1) } }
         let canvasWidth = Int(screens.flatMap { $0.map(\.x) }.max()!)+2,canvasHeight = Int(screens.flatMap { $0.map(\.y) }.max()!)+2
         guard canvasWidth <= 256,canvasHeight <= 256 else { return nil }
@@ -108,7 +113,36 @@ enum EntityIcons {
         }
         let cut = Int(floor((high.y-low.y)*scale+0.5))+1
         if cut < canvasHeight { for i in (cut*canvasWidth)..<canvas.count { canvas[i] = .zero } }
-        return cropped(canvas,width: canvasWidth,height: canvasHeight)
+        return cropped(canvas,width: canvasWidth,height: canvasHeight).map(outlined)
+    }
+
+    private static func resource(_ image: ObjectIcon) -> EntityIcon? {
+        let scale = min(1,limit/Double(max(image.width,image.height)))
+        let width = max(1,Int((Double(image.width)*scale).rounded())),height = max(1,Int((Double(image.height)*scale).rounded()))
+        var canvas = [SIMD4<Double>](repeating: .zero,count: width*height)
+        for y in 0..<height { for x in 0..<width {
+            let sx = min(image.width-1,Int((Double(x)+0.5)/scale)),sy = min(image.height-1,Int((Double(y)+0.5)/scale))
+            let offset = (sx+sy*image.width)*4,alpha = Double(image.pixels[offset+3])/255
+            canvas[x+y*width] = SIMD4(Double(image.pixels[offset])*alpha,Double(image.pixels[offset+1])*alpha,Double(image.pixels[offset+2])*alpha,alpha*255)/255
+        } }
+        guard let icon = cropped(canvas,width: width,height: height) else { return nil }
+        return image.outlined ? icon : outlined(icon)
+    }
+
+    private static func outlined(_ icon: EntityIcon) -> EntityIcon {
+        let width = icon.width+2,height = icon.height+2
+        var pixels = [UInt8](repeating: 0,count: width*height*4)
+        for y in 0..<icon.height { for x in 0..<icon.width where icon.pixels[(x+y*icon.width)*4+3] > 25 {
+            for (dx,dy) in [(0,-1),(-1,0),(1,0),(0,1)] {
+                let offset = (x+1+dx+(y+1+dy)*width)*4
+                pixels.replaceSubrange(offset..<offset+4,with: [40,35,29,220])
+            }
+        } }
+        for y in 0..<icon.height { for x in 0..<icon.width {
+            let source = (x+y*icon.width)*4,target = (x+1+(y+1)*width)*4
+            if icon.pixels[source+3] > 0 { pixels.replaceSubrange(target..<target+4,with: icon.pixels[source..<source+4]) }
+        } }
+        return EntityIcon(width: width,height: height,pixels: pixels)
     }
 
     private static func iconRoot(_ root: ModelPart,view: View) -> ModelPart? {
@@ -117,8 +151,7 @@ enum EntityIcons {
             return part == "head" ? trimmed(root,without: view.without,spread: view.spread) : nil
         }
         guard found.transform.count == 9 else { return nil }
-        let rotation = view.posed ? Array(found.transform[3..<6]) : [0,0,0]
-        let placed = ModelPart(transform: [0,0,0]+rotation+Array(found.transform[6..<9]),cubes: found.cubes,children: found.children,visible: found.visible)
+        let placed = ModelPart(transform: [0,0,0,0,0,0]+Array(found.transform[6..<9]),cubes: found.cubes,children: found.children,visible: found.visible)
         return trimmed(placed,without: view.without,spread: view.spread)
     }
 
@@ -126,7 +159,7 @@ enum EntityIcons {
         let keys = node.children.keys.sorted()
         for name in keys where names.contains(name) {
             guard let head = node.children[name],head.transform.count == 9 else { return nil }
-            let attachments: Set<String> = ["beak","wattle","nose","mouth","left_ear","right_ear","left_horn","right_horn"]
+            let attachments: Set<String> = ["beak","wattle","nose","mouth","upper_mouth","left_ear","right_ear","left_horn","right_horn"]
             var children = head.children
             for key in keys where attachments.contains(key) {
                 guard let part = node.children[key],part.transform.count == 9 else { continue }

@@ -16,7 +16,7 @@ final class WorkbenchRegressionTests: XCTestCase {
 
     func testWindowStartsInsideUsableScreenIncludingNegativeMonitorOrigin() {
         for visible in [NSRect(x: 0,y: 72,width: 1440,height: 780),NSRect(x: -1280,y: 60,width: 1280,height: 620)] {
-            let frame = WindowPlacement.initialFrame(preferred: NSSize(width: 1200,height: 828),visibleFrame: visible)
+            let frame = WindowPlacement.initialFrame(visibleFrame: visible)
             XCTAssertTrue(visible.contains(frame))
             XCTAssertEqual(frame.midX,visible.midX,accuracy: 0.01)
             XCTAssertEqual(frame.midY,visible.midY,accuracy: 0.01)
@@ -35,7 +35,7 @@ final class WorkbenchRegressionTests: XCTestCase {
     }
 
     func testExactTerrainDoesNotRaiseAFlatGrassSurface() {
-        let states = [BlockFill.air,BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:dirt",properties: [:]),BlockState(name: "minecraft:grass_block",properties: [:])]
+        let states = [BlockState.air,BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:dirt",properties: [:]),BlockState(name: "minecraft:grass_block",properties: [:])]
         let materials = MaterialLibrary(textures: [],layers: ["stone":1,"dirt":2,"grass_block_top":3,"grass_block_side":4])
         let page = SectionPage(y: 0,palette: states,indices: (0..<4096).map { i in
             let y = i/256
@@ -60,9 +60,52 @@ final class WorkbenchRegressionTests: XCTestCase {
 
     @MainActor func testNativeMenuHasAllWorkspaceCommandsWithoutAnInnerFileMenu() throws {
         let session = EditorSession(options: try LaunchOptions([])),menus = ApplicationMenu(session: session)
-        XCTAssertEqual(menus.root.items.map(\.title),["Structura","File","Edit","World","View","Resources","Window","Help"])
+        XCTAssertEqual(menus.root.items.map(\.title),["Structura","File","Edit","Blocks","Objects","History","World","View","Resources","Window","Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
         XCTAssertTrue(file.items.contains { $0.title == "Open…" && $0.keyEquivalent == "o" })
         XCTAssertTrue(file.items.contains { $0.title == "Save" && $0.keyEquivalent == "s" })
+    }
+
+    @MainActor func testHistoryMenuCannotUndoOrRedoWhileAPreviewIsActive() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]))
+        session.open(world)
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details)
+        let point = BlockPosition.zero,selection = BlockSelection(point,point)
+        for state in [BlockState.air,BlockState(name: "minecraft:gold_block",properties: [:])] {
+            editing.perform { document,id in try await document.fill(selection,with: state,id: id) }
+            await editing.waitForAction()
+        }
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.canUndo)
+        XCTAssertTrue(editing.statusModel.canRedo)
+        let menu = ApplicationMenu(session: session)
+        let history = try XCTUnwrap(menu.root.item(withTitle: "History")?.submenu)
+        let original = try [XCTUnwrap(history.item(withTitle: "Undo")),XCTUnwrap(history.item(withTitle: "Redo"))]
+        for item in original {
+            let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
+            XCTAssertTrue(validation.validateMenuItem(item))
+        }
+        let revision = await editing.document.status().revision
+        editing.preview = .edit(RegionEdit(selection: selection,state: .air),label: "Remove")
+        menu.refresh(history)
+        for item in history.items.prefix(2) {
+            let validation = try XCTUnwrap(item.target as? NSMenuItemValidation)
+            XCTAssertFalse(validation.validateMenuItem(item))
+        }
+        for item in original {
+            let target = try XCTUnwrap(item.target as? NSObject),action = try XCTUnwrap(item.action)
+            _ = target.perform(action,with: item)
+            await editing.waitForAction()
+            let current = await editing.document.status().revision
+            XCTAssertEqual(current,revision)
+            XCTAssertNotNil(editing.preview)
+        }
+        await session.shutdown()
     }
 }

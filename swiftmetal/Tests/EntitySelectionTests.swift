@@ -19,13 +19,37 @@ import simd
 
     private func document(_ root: URL,entities: [WorldEntity]) async throws -> WorldDocument {
         let stone = BlockState(name: "minecraft:stone",properties: [:])
-        let page = SectionPage(y: 0,palette: [BlockFill.air,stone],indices: (0..<4096).map { UInt16(($0 & 15) == 8 ? 1 : 0) })
+        let page = SectionPage(y: 0,palette: [BlockState.air,stone],indices: (0..<4096).map { UInt16(($0 & 15) == 8 ? 1 : 0) })
         let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0: page],sourceBytes: 0,fingerprint: 0,entities: entities)
         let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root.appendingPathComponent("draft"))) {
             $0 == column.address ? DocumentSource(column: column,digest: Data()) : nil
         }
         try await document.restore()
         return document
+    }
+
+    func testRepeatedSuspendingCowHoverClickAndCancellationKeepTheSameTarget() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cow = try entity("cow",41,at: SIMD3(4.5,2,4.5))
+        let document = try await document(root,entities: [cow])
+        let editing = EditingSession(document: document) { _ in },inspection = SceneInspection()
+        let shapes = EntityShapeCache()
+        await shapes.connect(try Self.resources.get())
+        var ray = BlockRay(origin: SIMD3(0.5,3,4.5),direction: SIMD3(1,0,0))
+        ray.entityShape = { entity in try await Task.sleep(for: .microseconds(50)); return try await shapes.shape(entity) }
+        inspection.connect(document)
+        for i in 0..<64 {
+            inspection.update(ray)
+            if i % 4 == 0 { inspection.clear(); inspection.update(ray) }
+            editing.pick(ray,extending: false)
+            await editing.waitForSelection(); await inspection.waitUntilIdle()
+            XCTAssertEqual(inspection.entity,cow); XCTAssertEqual(editing.selectedEntity,cow)
+            inspection.update(ray,entities: false)
+            await inspection.waitUntilIdle()
+            XCTAssertNil(inspection.entity); XCTAssertEqual(inspection.block?.x,8)
+        }
+        inspection.clear(); await inspection.waitUntilIdle(); await editing.finish()
     }
 
     func testHoverClickAndBothPreviewsUseOneCowAmongNearbyEntities() async throws {

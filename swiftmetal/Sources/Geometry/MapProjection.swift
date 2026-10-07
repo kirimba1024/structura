@@ -32,12 +32,14 @@ enum MapMode: String, CaseIterable, Codable, Sendable {
     case cutaway = "Cutaway"
     case cave = "Cave"
     case auto = "Auto"
+    case isometric = "Isometric"
 }
 
 struct ProjectedMap: Sendable {
     let pixels: Data
     let depths: [Int32]
     var known: Data? = nil
+    var unknownDepths: [SIMD2<Int32>]? = nil
 
     func occupiedHeight(in geometry: MapGeometry) -> WorldHeight? {
         guard geometry.projection.verticalAxis == 1,
@@ -60,6 +62,9 @@ enum MapProjectionRaster {
         if geometry.mode == .slice {
             return try MapSliceRaster.build(geometry,columns: columns,materials: materials,check: check)
         }
+        if geometry.mode == .projection {
+            return try MapSideProjectionRaster.build(geometry,columns: columns,materials: materials,check: check)
+        }
         var pixels = [UInt8](repeating: 0, count: geometry.width * geometry.height * 4)
         var depths = [Int32](repeating: -1, count: geometry.width * geometry.height)
         var known = Data(repeating: 255, count: geometry.width * geometry.height)
@@ -69,7 +74,7 @@ enum MapProjectionRaster {
             let local = [p.x,p.y,p.z][geometry.projection.depthAxis] & 15
             let span = geometry.projection.reverseDepth ? local+1 : 16-local
             guard let column = columns[p.column] else { return (nil,span) }
-            guard let page = column.sections[p.section] else { return (BlockFill.air,span) }
+            guard let page = column.sections[p.section] else { return (BlockState.air,span) }
             if page.palette.count == 1 {
                 let value = page.palette[0]
                 return (value.isOmitted ? nil : value,span)

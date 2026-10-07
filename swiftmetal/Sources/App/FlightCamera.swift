@@ -21,12 +21,12 @@ struct FlightCamera {
         guard seconds > 0, !keys.isEmpty else { return false }
         let f = SIMD3<Double>(forward), right = simd_normalize(simd_cross(f,SIMD3(0,1,0)))
         var movement = SIMD3<Double>.zero
-        if keys.contains(13) || keys.contains(126) { movement += f }
-        if keys.contains(1) || keys.contains(125) { movement -= f }
-        if keys.contains(0) || keys.contains(123) { movement -= right }
-        if keys.contains(2) || keys.contains(124) { movement += right }
-        if keys.contains(14) || keys.contains(49) { movement.y += 1 }
-        if keys.contains(12) { movement.y -= 1 }
+        if keys.contains(ViewportKey.w) || keys.contains(ViewportKey.up) { movement += f }
+        if keys.contains(ViewportKey.s) || keys.contains(ViewportKey.down) { movement -= f }
+        if keys.contains(ViewportKey.a) || keys.contains(ViewportKey.left) { movement -= right }
+        if keys.contains(ViewportKey.d) || keys.contains(ViewportKey.right) { movement += right }
+        if keys.contains(ViewportKey.e) || keys.contains(ViewportKey.space) { movement.y += 1 }
+        if keys.contains(ViewportKey.q) { movement.y -= 1 }
         guard simd_length_squared(movement) > 0 else { return false }
         position += simd_normalize(movement)*speed*(fast ? 4 : 1)*min(seconds,0.05)
         inputAt = time; return true

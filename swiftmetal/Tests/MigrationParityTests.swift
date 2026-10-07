@@ -2,7 +2,7 @@ import XCTest
 @testable import Structura
 
 final class MigrationParityTests: XCTestCase {
-    private let zero = BlockPosition(x: 0,y: 0,z: 0)
+    private let zero = BlockPosition.zero
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -17,7 +17,7 @@ final class MigrationParityTests: XCTestCase {
         let source = try StructureSource(file: file)
         XCTAssertNotNil(source.root["StructuraImportedHistory"],source.root["StructuraRecoveryNotice"]?.text ?? "")
         let store = WorldStore(world: file,structure: source),draft = DocumentDraft(world: file,directory: folder.appendingPathComponent("draft"))
-        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: .structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: DocumentPersistence.structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let status = await document.status()
         XCTAssertTrue(status.canUndo); XCTAssertFalse(status.canRedo); XCTAssertFalse(status.isDirty)
@@ -25,7 +25,7 @@ final class MigrationParityTests: XCTestCase {
         _ = try await document.save()
         let saved = try StructureSource(file: file)
         XCTAssertNil(saved.root["StructuraImportedHistory"])
-        let reopened = WorldDocument(world: file,draft: draft,bounds: saved.bounds,persistence: .structure(saved),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let reopened = WorldDocument(world: file,draft: draft,bounds: saved.bounds,persistence: DocumentPersistence.structure(saved),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await reopened.restore()
         try await verifyImportedRedo(reopened,source: source,bounds: saved.bounds)
     }
@@ -75,7 +75,7 @@ final class MigrationParityTests: XCTestCase {
         XCTAssertEqual(transformed.data["ExitPortal"]?["X"],.int(4))
     }
     func testDiagonalComponentsAndMinimumFilterPreserveEntitiesAndObjects() throws {
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [stone,BlockFill.air],indices: (0..<27).map { [0,13,26].contains($0) ? 0 : 1 },objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [stone,BlockState.air],indices: (0..<27).map { [0,13,26].contains($0) ? 0 : 1 },objects: [])
         XCTAssertEqual(try ComponentFilter.components(value).map(\.count),[3])
         XCTAssertEqual(try ComponentFilter.components(value,connectivity: 6).map(\.count),[1,1,1])
         XCTAssertEqual(try ComponentFilter.keeping(value,minimum: 3).indices.filter { $0 == 0 }.count,3)
@@ -129,7 +129,7 @@ final class MigrationParityTests: XCTestCase {
 
     func testBiomeBoundaryBlending() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,1,1),palette: [stone],indices: [UInt32](repeating: 0,count: 32),objects: [])
-        var columns = try value.columns()
+        var columns = try ClipboardColumns.build(value)
         let a = ColumnAddress(x: 0,z: 0),b = ColumnAddress(x: 1,z: 0)
         columns[a]?.biomes = [0:BiomePage(palette: ["red"],indices: [UInt16](repeating: 0,count: 64))]
         columns[b]?.biomes = [0:BiomePage(palette: ["blue"],indices: [UInt16](repeating: 0,count: 64))]
@@ -160,8 +160,8 @@ final class MigrationParityTests: XCTestCase {
 
     func testNearlyNineHundredThousandBlocksApplyUndoAndRedoAsOneAction() async throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 96),palette: [BlockFill.air],indices: [UInt32](repeating: 0,count: 96*96*96),objects: [])
-        let columns = try value.columns(),bounds = value.selection(at: zero)
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 96),palette: [BlockState.air],indices: [UInt32](repeating: 0,count: 96*96*96),objects: [])
+        let columns = try ClipboardColumns.build(value),bounds = value.selection(at: zero)
         let document = WorldDocument(world: folder,draft: DocumentDraft(world: folder,directory: folder.appendingPathComponent("drafts")),bounds: bounds) { address in
             columns[address].map { DocumentSource(column: $0,digest: Data([1])) }
         }
@@ -177,8 +177,8 @@ final class MigrationParityTests: XCTestCase {
 
     func testCancellationDuringSourceReadNeverCommitsLatePages() async throws {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 16),palette: [BlockFill.air],indices: [UInt32](repeating: 0,count: 4096),objects: [])
-        let column = try XCTUnwrap(value.columns()[ColumnAddress(x: 0,z: 0)]),gate = HistoryReadGate()
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 16),palette: [BlockState.air],indices: [UInt32](repeating: 0,count: 4096),objects: [])
+        let column = try XCTUnwrap(ClipboardColumns.build(value)[ColumnAddress(x: 0,z: 0)]),gate = HistoryReadGate()
         let draft = DocumentDraft(world: folder,directory: folder.appendingPathComponent("drafts"))
         let document = WorldDocument(world: folder,draft: draft) { _ in
             await gate.read(); return DocumentSource(column: column,digest: Data([1]))
@@ -200,8 +200,8 @@ final class MigrationParityTests: XCTestCase {
         let objects = ObjectModels(glyphs: [:],atlas: atlas,fingerprint: Data(),version: "1.21.1",creatures: ["pig":CreatureModel(layer: "PIG",texture: "pig")],models: ["PIG":[face]],blocks: [:],bakedBlocks: [:],properties: [:])
         let materials = MaterialLibrary(textures: [TexturePixels(name: "white",rgba: [UInt8](repeating: 255,count: 1024))],layers: [:],objects: objects)
         let entity: NBT = .compound(["id":.string("minecraft:pig"),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)])])
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,3,1),palette: [BlockFill.air],indices: [0,0,0],objects: [],entities: [entity])
-        let preview = try PreviewGeometry.build([RegionEdit(selection: value.selection(at: zero),state: BlockFill.air,removeEntities: true)],columns: value.columns(),materials: materials)
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,3,1),palette: [BlockState.air],indices: [0,0,0],objects: [],entities: [entity])
+        let preview = try EditPreview.build([RegionEdit(selection: value.selection(at: zero),state: BlockState.air,removeEntities: true)],columns: ClipboardColumns.build(value),materials: materials)
         XCTAssertEqual(preview.changedCells,1); XCTAssertFalse(preview.vertices.isEmpty)
         XCTAssertTrue(preview.vertices.allSatisfy { $0.texture.w == 1 })
     }

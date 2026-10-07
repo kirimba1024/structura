@@ -163,6 +163,106 @@ final class StreamingTests: XCTestCase {
         XCTAssertEqual(value,7)
     }
 
+    func testMoveRefreshesWorldMeshWithUnfinishedAndEarlyGenerationNeighbors() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let source = try XCTUnwrap(AnvilReader(world: world).source(.init(x: 0,z: 0)))
+        var reader = NBTReader(try AnvilReader.payload(source))
+        guard case .compound(let base) = try reader.read() else { return XCTFail("Expected compound") }
+        var changes: [ColumnAddress:Data] = [:]
+        for (x,status) in [(0,"minecraft:full"),(1,"minecraft:initialize_light"),(-1,"minecraft:carvers")] {
+            var fields = base; fields["Status"] = .string(status); fields["xPos"] = .int(Int32(x))
+            changes[.init(x: x,z: 0)] = try NBTWriter.encode(.compound(fields))
+        }
+        try AnvilWriter.write(changes,to: world.appendingPathComponent("region"))
+        let store = WorldStore(world: world),scene = RecordingTerrainDestination()
+        let materials = MaterialLibrary(textures: [],layers: ["stone":1])
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        try await document.restore()
+        let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 16,store: store) { _ in }
+        await coordinator.update(position: SIMD3(8,30,8))
+        let loaded = try await settled(coordinator)
+        XCTAssertTrue(loaded.errors.isEmpty)
+        let beforePacket = await scene.packet(.init(x: 0,z: 0))
+        let before = try XCTUnwrap(beforePacket)
+        let partialColumn = try await document.column(.init(x: 1,z: 0))
+        let partial = try XCTUnwrap(partialColumn)
+        XCTAssertFalse(partial.isFullyGenerated)
+        XCTAssertFalse(MapColumnVolume(partial).column().isFullyGenerated)
+        let region = world.appendingPathComponent("region/r.0.0.mca"),originalBytes = try Data(contentsOf: region)
+        do {
+            _ = try await document.fill(BlockSelection(.init(x: 16,y: 0,z: 0),.init(x: 16,y: 0,z: 0)),with: .air,id: UUID())
+            XCTFail("Unfinished chunk was edited")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("still being generated")) }
+        let selected = BlockSelection(.init(x: 1,y: 14,z: 1),.init(x: 2,y: 15,z: 2))
+        let capture = try await document.readSelection(selected)
+        let plan = PlacementPlan(clipboard: capture,origin: .init(x: 6,y: 20,z: 6),source: .init(selection: selected))
+        let moved = try await document.edit(plan.edits(),label: "Move",id: UUID())
+        await coordinator.invalidate(moved)
+        let refreshed = try await settled(coordinator)
+        XCTAssertTrue(refreshed.errors.isEmpty)
+        let changedPacket = await scene.packet(.init(x: 0,z: 0))
+        let packet = try XCTUnwrap(changedPacket)
+        XCTAssertEqual(packet.revision,1)
+        XCTAssertNotEqual(packet.opaque,before.opaque)
+        XCTAssertTrue(packet.opaque.contains { ($0 >> 8 & 65535) >= 2068 })
+        let updatedColumn = try await document.column(.init(x: 0,z: 0))
+        let updated = try XCTUnwrap(updatedColumn)
+        XCTAssertEqual(updated.sections[0]?.state(1,14,1),.air)
+        XCTAssertEqual(updated.sections[1]?.state(6,4,6).name,"minecraft:stone")
+        let undone = try await document.undo(id: UUID())
+        await coordinator.invalidate(undone)
+        _ = try await settled(coordinator)
+        let restoredPacket = await scene.packet(.init(x: 0,z: 0))
+        let restored = try XCTUnwrap(restoredPacket)
+        XCTAssertEqual(restored.revision,2); XCTAssertEqual(restored.opaque,before.opaque)
+        XCTAssertEqual(try Data(contentsOf: region),originalBytes)
+        await coordinator.finish()
+    }
+
+    func testReportedNineteenByFourByThirteenMoveRefreshesAllWorldMeshesThroughUndoRedo() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let origin = BlockPosition(x: -2608,y: 96,z: 1952)
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,16,32),palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],
+            indices: (0..<16384).map { $0/(32*32) < 8 ? 1 : 0 },objects: [])
+        let columns = try ClipboardColumns.build(value,at: origin)
+        let changes = try columns.mapValues { column in
+            try NBTWriter.encode(.compound(["DataVersion":.int(3955),"Status":.string("minecraft:full"),"xPos":.int(Int32(column.address.x)),"zPos":.int(Int32(column.address.z)),
+                "sections":.list(type: 10,column.sections.values.sorted { $0.y < $1.y }.map { .compound(["Y":.byte(Int8($0.y)),"block_states":AnvilWriter.blockStates($0)]) })]))
+        }
+        try AnvilWriter.write(changes,to: world.appendingPathComponent("region"))
+        let store = WorldStore(world: world),scene = RecordingTerrainDestination(),materials = MaterialLibrary(textures: [],layers: ["stone":1])
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        try await document.restore()
+        let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 48,store: store) { _ in }
+        await coordinator.update(position: SIMD3(-2596,112,1968)); _ = try await settled(coordinator)
+        let selection = BlockSelection(.init(x: -2605,y: 101,z: 1961),.init(x: -2587,y: 104,z: 1973))
+        XCTAssertEqual(selection.dimensions,SIMD3(19,4,13))
+        let captured = try await document.readSelection(selection)
+        let plan = PlacementPlan(clipboard: captured,origin: selection.lower+SIMD3(4,2,5),source: .init(selection: selection))
+        let moved = try await document.edit(plan.edits(),label: "Move",id: UUID())
+        await coordinator.invalidate(moved); _ = try await settled(coordinator)
+        let destination = try await document.readSelection(plan.clipboard.selection(at: plan.origin))
+        XCTAssertEqual(destination.indices,captured.indices)
+        XCTAssertEqual(destination.palette,captured.palette)
+        for action in 0..<2 {
+            let change = action == 0 ? try await document.undo(id: UUID()) : try await document.redo(id: UUID())
+            await coordinator.invalidate(change)
+            let state = try await settled(coordinator)
+            XCTAssertTrue(state.errors.isEmpty)
+            var current: [ColumnAddress:ChunkColumn] = [:]
+            for address in columns.keys { current[address] = try await document.column(address) }
+            for (address,column) in current {
+                let installed = await scene.packet(address)
+                let expected = TerrainMesher.build(column,neighbors: current,materials: materials)
+                XCTAssertEqual(installed?.revision,change.revision)
+                XCTAssertEqual(installed?.opaque,expected.opaque.map(\.position),"\(address)")
+            }
+        }
+        await coordinator.finish()
+    }
+
     private func settled(_ coordinator: TerrainCoordinator) async throws -> StreamingStatus {
         for _ in 0..<1000 {
             let status = await coordinator.statistics()
@@ -268,15 +368,15 @@ extension StreamingTests {
 private actor RecordingTerrainDestination: TerrainDestination {
     private var retained = Set<ColumnAddress>(), demand: UInt64 = 0
     private var required: [ColumnAddress: UInt64] = [:]
-    private var installed: [ColumnAddress: (revision: UInt64,translucent: Int)] = [:]
-    func packet(_ address: ColumnAddress) -> (revision: UInt64,translucent: Int)? { installed[address] }
+    private var installed: [ColumnAddress: (revision: UInt64,translucent: Int,opaque: [UInt32])] = [:]
+    func packet(_ address: ColumnAddress) -> (revision: UInt64,translucent: Int,opaque: [UInt32])? { installed[address] }
     func invalidate(_ addresses: Set<ColumnAddress>,documentRevision: UInt64) {
         for address in addresses { required[address] = max(required[address,default: 0],documentRevision) }
     }
     func install(_ packets: [TerrainPacket],documentRevision: UInt64) -> UInt64? {
         let packets = packets.filter { retained.contains($0.address) }
         guard packets.allSatisfy({ documentRevision >= required[$0.address,default: 0] }) else { return nil }
-        for packet in packets { installed[packet.address] = (documentRevision,packet.translucent.count) }
+        for packet in packets { installed[packet.address] = (documentRevision,packet.translucent.count,packet.opaque.map(\.position)) }
         return demand
     }
     func retain(_ addresses: Set<ColumnAddress>,revision: UInt64) -> Set<ColumnAddress> {

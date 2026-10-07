@@ -3,7 +3,11 @@ import simd
 
 enum EntityProjections {
     static func render(_ value: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> ProjectionSheet {
-        let mesh = try SurfaceMesh.build(value,materials: materials,check: check)
+        let mesh = try SurfaceMesh.build(try EntityTransform.aligned(value),materials: materials,check: check)
+        return try render(mesh,origin: origin,materials: materials,check: check)
+    }
+
+    static func render(_ mesh: SurfaceMesh,origin: BlockPosition,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> ProjectionSheet {
         guard let extent = mesh.bounds else { throw WorldError.invalid("This entity has no visible model") }
         let lower = SIMD3(Int(floor(extent.lower.x)),Int(floor(extent.lower.y)),Int(floor(extent.lower.z)))
         let upper = SIMD3(Int(ceil(extent.upper.x)),Int(ceil(extent.upper.y)),Int(ceil(extent.upper.z)))

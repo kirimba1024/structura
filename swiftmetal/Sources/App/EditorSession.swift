@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import Combine
+import Observation
 import Metal
 import QuartzCore
 import simd
@@ -11,43 +11,49 @@ enum ClipMode: String, CaseIterable, Sendable {
     case off = "All",cut = "Cut",layer = "Layer"
 }
 
-@MainActor final class EditorSession: ObservableObject {
-    @Published private(set) var editing: EditingSession?
+@Observable @MainActor final class EditorSession {
+    private(set) var editing: EditingSession?
     let issues: IssueLog
-    @Published var title = "Structura"
-    @Published var status = "Open a world or structure"
-    @Published private(set) var openingStage: String?
-    @Published private(set) var openingName = ""
-    @Published private(set) var terrainLoading: LoadingProgress?
-    @Published private(set) var loading: LoadingProgress?
-    @Published var toolTab = "Blocks"
-    @Published private(set) var worldShortcuts: [WorldShortcut] = []
-    @Published private(set) var legacyDrafts: [LegacyDraftItem] = []
-    @Published private(set) var preservedDrafts: [PreservedDraft] = []
-    @Published var details = ""
-    @Published var resourcePacks: [URL] = []
-    @Published private(set) var chosenClient: URL?
+    @ObservationIgnored let dialogs: WindowDialogs
+    var title = "Structura"
+    var status = "Open a world or structure"
+    private(set) var openingStage: String?
+    private(set) var openingName = ""
+    private(set) var terrainLoading: LoadingProgress?
+    private(set) var loading: LoadingProgress?
+    var dataEditor: DataEditorContext?
+    var toolWorkspace: ToolSection?
+    private(set) var worldShortcuts: [WorldShortcut] = []
+    private(set) var legacyDrafts: [LegacyDraftItem] = []
+    private(set) var preservedDrafts: [PreservedDraft] = []
+    var details = ""
+    var resourcePacks: [URL] = []
+    private(set) var chosenClient: URL?
     private let installedClient = MinecraftClient.automatic()
     var client: URL? { options.assets ?? chosenClient ?? installedClient }
-    private var currentInput: URL?
-    @Published private(set) var dimensions: [WorldDimension] = []
-    @Published private(set) var dimensionID = ""
-    @Published var coordinates = ""
-    @Published var progress = 0.0
-    @Published var input = ViewportInput()
+    @ObservationIgnored private var currentInput: URL?
+    private(set) var dimensions: [WorldDimension] = []
+    private(set) var dimensionID = ""
+    var coordinates = ""
+    var progress = 0.0
+    var input = ViewportInput()
     var lookMode: Bool { input.looking }
-    var cursorMode: Bool { input.cursorMode && !maps.shown }
-    var focusScene: (() -> Void)?
-    var exitConfirmed = false
+    var cursorMode: Bool { input.cursorMode && !maps.shown && dataEditor == nil && toolWorkspace == nil }
+    @ObservationIgnored var focusScene: (() -> Void)?
+    @ObservationIgnored var exitConfirmed = false
     var terminateApplication: () -> Void = { Darwin._exit(0) }
-    @Published private(set) var exitBusy = false
-    @Published private(set) var exitError = ""
-    private(set) var closing = false
-    @Published var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
-    @Published private(set) var terrainErrors = 0
-    @Published var showsBounds = true
+    private(set) var exitBusy = false
+    private(set) var exitError = ""
+    @ObservationIgnored private(set) var closing = false
+    var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
+    private(set) var terrainErrors = 0
+    var showsBounds = true
     let players = PlayerSession()
+    let scenePlayer = ScenePlayerSession()
+    let entityDrag = EntityDragSession()
+    let entityTransform = EntityTransformSession()
     private let playerGeometry = LatestTask()
+    let playerData = LatestTask()
     private let playerWorker = WorkPool(name: "Player models",count: 1)
     let inspection = SceneInspection()
     let environment = CameraEnvironment()
@@ -55,19 +61,25 @@ enum ClipMode: String, CaseIterable, Sendable {
     var hoverBlock: BlockPosition? { inspection.block }
     var entityShapes: EntityShapeCache? { workspace?.entityShapes }
     var hoverBox: OutlineBox? { inspection.outline }
-    @Published var sheet: WorkspaceSheet?
-    @Published var clipMode = ClipMode.off
-    @Published private(set) var heightRange = -64...319
+    var sheet: WorkspaceSheet?
+    var clipMode = ClipMode.off
+    private(set) var heightRange = -64...319
     let maps: MapSession
-    private var observations: [AnyCancellable] = []
-    var camera = FlightCamera()
-    @Published private var workspace: DocumentWorkspace?
+    @ObservationIgnored var camera = FlightCamera()
+    @ObservationIgnored private var workspace: DocumentWorkspace?
     var renderer: MetalRenderer? { workspace?.renderer }
     var coordinator: TerrainCoordinator? { workspace?.coordinator }
     let device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()
     let options: LaunchOptions
     let preferences: WorkspacePreferences
-    private let testing: Bool
+    let isWorkshop: Bool
+    @ObservationIgnored weak var applicationSession: EditorSession?
+    var applicationRoot: EditorSession { applicationSession ?? self }
+    var hasUnsavedDocuments: Bool {
+        let root = applicationRoot
+        return root.editing?.statusModel.isDirty == true || root.workshop.editor?.editing?.statusModel.isDirty == true
+    }
+    @ObservationIgnored lazy var workshop = StructureWorkshop(parent: self)
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
     private let catalogFiles = WorkPool(name: "Document catalog",count: 1)
@@ -76,26 +88,26 @@ enum ClipMode: String, CaseIterable, Sendable {
     private let preservedWork = LatestTask()
     private let recoveryWork = LatestTask()
     private let diagnostics: PerformanceDiagnostics
-    private var generation = 0
-    private var opening: Task<Void,Never>?
-    private var retirement: Task<Void,Never>?
-    private var startCamera = FlightCamera()
-    private var openedAt = 0.0
-    private var captured = false
-    private var finishing = false
-    private var lastHUD = 0.0
-    var captureInterface: (() -> Void)?
-    private var clipboard: BlockClipboard?
-    private var editingCheck: Task<[String: Bool],Error>?
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var opening: Task<Void,Never>?
+    @ObservationIgnored private var retirement: Task<Void,Never>?
+    @ObservationIgnored private var startCamera = FlightCamera()
+    @ObservationIgnored private var openedAt = 0.0
+    @ObservationIgnored private var captured = false
+    @ObservationIgnored private var finishing = false
+    @ObservationIgnored private var lastHUD = 0.0
+    @ObservationIgnored var captureInterface: (() -> Void)?
+    @ObservationIgnored private var clipboard: BlockClipboard?
+    @ObservationIgnored private var editingCheck: Task<[String: Bool],Error>?
 
-    init(options: LaunchOptions) {
+    init(options: LaunchOptions,preferences: WorkspacePreferences = WorkspacePreferences(),issues: IssueLog? = nil,isWorkshop: Bool = false,dialogs: WindowDialogs = WindowDialogs()) {
         self.options = options
-        let testing = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        self.testing = testing
-        let preferences = WorkspacePreferences(defaults: options.smoke || testing ? nil : .standard)
+        self.isWorkshop = isWorkshop
+        self.dialogs = dialogs
         self.preferences = preferences
         maps = MapSession(preferences: preferences)
-        issues = IssueLog(directory: options.smoke || testing ? nil : options.draftDirectory.deletingLastPathComponent().appendingPathComponent("Logs"))
+        let issues = issues ?? IssueLog(directory: nil,mode: options.diagnostics)
+        self.issues = issues
         diagnostics = PerformanceDiagnostics(issues: issues)
         resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
@@ -103,8 +115,6 @@ enum ClipMode: String, CaseIterable, Sendable {
             chosenClient = client
         }
         viewOptions = preferences.view
-        observations = [maps.objectWillChange.sink { [weak self] in self?.objectWillChange.send() },
-                        inspection.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }]
         refreshWorldShortcuts()
         legacyWork.start { [self] ticket in
             let items = (try? await catalogFiles.run { try LegacyDraftImport.list() }) ?? []
@@ -145,8 +155,10 @@ enum ClipMode: String, CaseIterable, Sendable {
         Task { if await confirmClose() { open(url) } }
     }
 
-    func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0) {
+    func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil) {
         guard !closing,!exitBusy else { return }
+        dataEditor = nil
+        toolWorkspace = nil
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         currentInput = input
         clipboard = editing?.clipboard ?? clipboard
@@ -183,24 +195,28 @@ enum ClipMode: String, CaseIterable, Sendable {
             guard ticket == generation,!Task.isCancelled else { return }
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
-                guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
+                guard assets != nil || preparedMaterials != nil else { throw WorldError.invalid(MinecraftClient.missing) }
                 let viewKey = DocumentDraft.view(region: region,paletteIndex: paletteIndex)
-                let draft = DocumentDraft(world: world,directory: options.draftDirectory,view: viewKey)
+                let draft = JournalHistory(world: world,directory: options.draftDirectory,view: viewKey)
                 let source = try await setup.run { try DocumentOpening(world,draft: draft,region: region,paletteIndex: paletteIndex) }
                 let location = source.location,structure = source.structure
                 guard ticket == generation else { return }
                 openingStage = "Loading textures and models…"
-                let materials = try await setup.runCancellable { check in
-                    try MaterialLibrary.load(from: assets,packs: packs) { step in
-                        try check()
-                        loading.update(step)
+                let materials: MaterialLibrary
+                if let preparedMaterials { materials = preparedMaterials }
+                else if let assets {
+                    materials = try await setup.runCancellable { check in
+                        try MaterialLibrary.load(from: assets,packs: packs) { step in
+                            try check()
+                            loading.update(step)
+                        }
                     }
-                }
+                } else { throw WorldError.invalid(MinecraftClient.missing) }
                 guard ticket == generation else { return }
                 openingStage = "Preparing the view…"
                 loading.update(LoadingStep(title: "Preparing the view"))
                 let workspace = try await DocumentWorkspace.prepare(source: source,draft: draft,materials: materials,device: device,openedAt: timestamp,
-                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,progress: { step in
+                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,progress: { step in
                         self.openingStage = step.title+"…"
                         loading.update(step)
                     },publish: { [weak self] update in
@@ -219,8 +235,8 @@ enum ClipMode: String, CaseIterable, Sendable {
                 startCamera = camera
                 title = location.name + " — Structura"
                 dimensions = source.dimensions; dimensionID = source.dimensionID
-                players.world = source.structure == nil ? source.world : nil
-                players.draft = DocumentDraft(world: source.world,directory: options.draftDirectory)
+                players.world = source.profileWorld
+                players.draft = JournalHistory(world: source.profileWorld ?? source.world,directory: options.draftDirectory)
                 let height = source.height
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
                 try await workspace.connect(clipboard: clipboard)
@@ -234,9 +250,9 @@ enum ClipMode: String, CaseIterable, Sendable {
                 refreshPreserved()
                 let notices = [source.recoveryNotice,await document.restoreNotice].compactMap { $0 }
                 guard ticket == generation,!Task.isCancelled else { return }
-                if !notices.isEmpty { editing.reportFile(notices.joined(separator: "\n")); details = notices.joined(separator: " ") }
+                if !notices.isEmpty { editing.statusModel.fileMessage = notices.joined(separator: "\n"); details = notices.joined(separator: " ") }
                 for notice in notices { issues.report(notice) }
-                if structure == nil && !options.smoke && !testing {
+                if structure == nil && !options.smoke {
                     let recent = preferences.recentWorlds
                     preferences.recentWorlds = [world.path]+recent.filter { $0 != world.path }
                     refreshWorldShortcuts()
@@ -282,14 +298,20 @@ enum ClipMode: String, CaseIterable, Sendable {
     func waitForOpening() async { await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        dialogs.cancel()
         releaseInput()
         maps.cancelPicking()
         let previous = retirement,current = workspace?.retire()
         diagnostics.cancel()
+        playerGeometry.cancel()
+        playerData.cancel()
         inspection.connect(nil)
         environment.connect(nil)
         editing = nil; workspace = nil
         players.reset()
+        entityTransform.reset()
+        scenePlayer.reset()
+        entityDrag.cancel()
         dimensions = []; dimensionID = ""; preservedDrafts = []
         let task = Task {
             await current?.value
@@ -312,7 +334,9 @@ enum ClipMode: String, CaseIterable, Sendable {
         alert.addButton(withTitle: "Open region"); alert.addButton(withTitle: "Cancel")
         let picker = NSPopUpButton(frame: NSRect(x: 0,y: 0,width: 320,height: 26))
         picker.addItems(withTitles: names); alert.accessoryView = picker
-        if alert.runModal() == .alertFirstButtonReturn,let name = picker.titleOfSelectedItem { open(file,region: name) }
+        let response = await dialogs.response(to: alert)
+        guard self.generation == generation,!closing,!Task.isCancelled else { return }
+        if response == .alertFirstButtonReturn,let name = picker.titleOfSelectedItem { open(file,region: name) }
     }
 
     var clipPlanes: (SIMD4<Float>,SIMD4<Float>) {
@@ -329,24 +353,25 @@ enum ClipMode: String, CaseIterable, Sendable {
 
     var sceneFilter: (@Sendable (BlockPosition) -> Bool)? {
         guard clipMode != .off,let plane = maps.slice else { return nil }
-        let axis = maps.projection.depthAxis,reverse = maps.projection.reverseDepth,layer = clipMode == .layer
+        let axis = BlockAxis.allCases[maps.projection.depthAxis],reverse = maps.projection.reverseDepth,layer = clipMode == .layer
         return { p in
-            let value = [p.x,p.y,p.z][axis]
+            let value = p[axis]
             return layer ? value == plane : reverse ? value <= plane : value >= plane
         }
     }
 
     func releaseInput() {
+        entityDrag.cancel()
         clearHover()
         camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
-        editing?.cancelStroke(); editing?.freezePlacement(); editing?.freezeStamping()
+        editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping()
     }
 
     func toggleLook() {
         camera.keys.removeAll(); camera.inputAt = nil
         input.rightButtonHeld = false
         input.prefersLook.toggle()
-        if input.prefersLook { clearHover(); editing?.cancelStroke(); editing?.freezePlacement(); editing?.freezeStamping(); editing?.pickingCorner = nil }
+        if input.prefersLook { clearHover(); editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping(); editing?.selectionModel.pickingCorner = nil }
         focusScene?()
     }
 
@@ -357,7 +382,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func startLooking() {
-        clearHover(); editing?.cancelStroke(); editing?.freezePlacement(); editing?.freezeStamping(); editing?.pickingCorner = nil
+        clearHover(); editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping(); editing?.selectionModel.pickingCorner = nil
         input.prefersLook = true
         focusScene?()
     }
@@ -366,14 +391,11 @@ enum ClipMode: String, CaseIterable, Sendable {
         let panel = NSOpenPanel(); panel.canChooseDirectories = false; panel.allowedContentTypes = [.zip]
         panel.directoryURL = WorldLocations.minecraftSaves.deletingLastPathComponent().appendingPathComponent("resourcepacks")
         panel.prompt = "Add pack"
-        panel.begin { [weak self] response in
-            guard response == .OK,let url = panel.url,let self else { return }
-            Task {
-                guard await self.confirmClose() else { return }
-                self.resourcePacks.removeAll { $0 == url }; self.resourcePacks.append(url)
-                self.preferences.resourcePacks = self.resourcePacks
-                self.reloadInput()
-            }
+        Task {
+            guard let url = await chooseFile(panel),await confirmClose() else { return }
+            resourcePacks.removeAll { $0 == url }; resourcePacks.append(url)
+            preferences.resourcePacks = resourcePacks
+            reloadInput()
         }
     }
 
@@ -383,9 +405,9 @@ enum ClipMode: String, CaseIterable, Sendable {
         panel.directoryURL = MinecraftClient.versions
         panel.prompt = "Use client"
         panel.message = "Choose a Minecraft Java client JAR, for example versions/\(MinecraftClient.preferredVersion)/\(MinecraftClient.preferredVersion).jar. Its textures and models are read; no game code runs."
-        panel.begin { [weak self] response in
-            guard response == .OK,let url = panel.url,let self else { return }
-            Task { await self.useClient(url) }
+        Task {
+            guard let url = await chooseFile(panel) else { return }
+            await useClient(url)
         }
     }
 
@@ -421,10 +443,19 @@ enum ClipMode: String, CaseIterable, Sendable {
         panel.directoryURL = WorldLocations.minecraftSaves
         panel.prompt = "Open"
         panel.message = "Open a Java world folder, level.dat, NBT/SNBT, Sponge, Litematic, Bedrock, or legacy structure."
-        panel.begin { [weak self] response in
-            guard response == .OK,let url = panel.url,let self else { return }
-            Task { if await self.confirmClose() { self.open(url) } }
+        Task {
+            guard let url = await chooseFile(panel),await confirmClose() else { return }
+            open(url)
         }
+    }
+
+    func chooseFile(_ panel: NSSavePanel) async -> URL? {
+        guard !closing,!Task.isCancelled else { return nil }
+        let ticket = generation
+        releaseInput()
+        let response = await dialogs.response(to: panel)
+        guard ticket == generation,!closing,!Task.isCancelled,response == .OK else { return nil }
+        return panel.url
     }
 
     func show(_ update: StreamingStatus) {
@@ -471,10 +502,10 @@ enum ClipMode: String, CaseIterable, Sendable {
         if workspace != nil { recordPerformance(at: time) }
     }
 
-    func performanceReport() async throws -> Data {
+    func performanceReport(details: Bool = false) async throws -> Data {
         let ticket = generation
-        let report = try await diagnostics.collect(workspace: workspace,source: currentInput?.path,camera: camera.position,
-                                                   opening: loading?.snapshot,saving: editing?.saveProgress?.snapshot)
+        let report = try await diagnostics.collect(workspace: workspace,source: details ? currentInput?.path : currentInput?.lastPathComponent,camera: camera.position,
+                                                   opening: loading?.snapshot,saving: editing?.statusModel.saveProgress?.snapshot)
         guard ticket == generation,!closing else { throw CancellationError() }
         return report
     }
@@ -482,7 +513,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     func copyPerformanceReport() {
         diagnostics.copy { [weak self] in
             guard let self else { throw CancellationError() }
-            return try await self.performanceReport()
+            return try await self.performanceReport(details: true)
         }
     }
 
@@ -533,23 +564,32 @@ enum ClipMode: String, CaseIterable, Sendable {
         moveCamera(to: destination)
     }
 
-    func selectMapEntity(_ position: BlockPosition) {
-        maps.marker = position
-        editing?.selectCreature(at: position)
+    func selectMapEntity(_ marker: MapEntity) {
+        guard let editing,!editing.busy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
+        maps.marker = nil
+        if MapMarkerLayout.same(marker.entity,scenePlayer.entity) {
+            editing.brushModel.pointerTool = .select
+            scenePlayer.selectDisplayed(editing: editing)
+            return
+        }
+        scenePlayer.clear()
+        editing.brushModel.pointerTool = .select
+        if let entity = marker.entity { editing.selectCreature(entity) }
+        else { editing.selectCreature(at: marker.position) }
     }
 
     func hover(_ ray: BlockRay?) {
-        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil)
+        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,entities: editing?.brushModel.pointerTool == .select)
     }
 
     func clearHover() { inspection.clear() }
 
-    private var backupTarget: (document: URL,isWorld: Bool,draft: DocumentDraft)? {
+    private var backupTarget: (document: URL,isWorld: Bool,draft: any HistoryStore)? {
         guard let input = currentInput else { return nil }
         let document = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         let structure = editing?.structure
         let view = DocumentDraft.view(region: structure?.region,paletteIndex: structure?.paletteIndex ?? 0)
-        return (document,structure == nil,DocumentDraft(world: document,directory: options.draftDirectory,view: view))
+        return (document,structure == nil,JournalHistory(world: document,directory: options.draftDirectory,view: view))
     }
 
     func refreshPreserved() {
@@ -584,17 +624,13 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func toggleMap() {
-        releaseInput()
-        maps.shown.toggle()
-        if !maps.shown { maps.returnToScene() }
-        updateMap(force: true)
-        if !maps.shown { focusScene?() }
+        guard canNavigateWorkspace else { return }
+        if dataEditor != nil { closeDataEditor() }
+        showWorkspace(maps.shown ? .scene : .map(nil))
     }
 
     func openMap(_ projection: MapProjection) {
-        releaseInput()
-        maps.shown = true
-        maps.focus(projection)
+        showWorkspace(.map(projection))
     }
 
     func frameSelection() {
@@ -649,7 +685,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         } else { issues.report("The player's dimension has no saved terrain: "+player.dimension) }
     }
 
-    private func showPlayer(_ player: PlayerData) {
+    func showPlayer(_ player: PlayerData) {
         guard let materials = editing?.exportMaterials,let renderer,case .compound(var data) = player.player else { return }
         data["id"] = .string("minecraft:player")
         data["CustomName"] = .string(player.name)
@@ -659,6 +695,42 @@ enum ClipMode: String, CaseIterable, Sendable {
             let built = try? await worker.run { try SceneObjects.build([entity],materials: materials) }
             guard playerGeometry.accepts(ticket),!closing else { return }
             await renderer.setSceneObjects(built)
+            scenePlayer.show(player,entity: entity)
+        }
+    }
+
+    func waitForPlayerGeometry() async { await playerGeometry.wait() }
+
+    func pickTarget(_ ray: BlockRay,extending: Bool) {
+        guard let editing,!editing.busy,editing.brushModel.pointerTool == .select,editing.preview == nil else { return }
+        if ray.additionalEntities.isEmpty { scenePlayer.clear(); editing.pick(ray,extending: extending) }
+        else { scenePlayer.pick(ray,editing: editing,extending: extending) }
+    }
+
+    func clearSelection() { entityTransform.cancel(in: self); scenePlayer.clear(); editing?.clear() }
+
+    @discardableResult func cancelGhost() -> Bool {
+        if entityTransform.hasPlayerPreview { entityTransform.cancel(in: self); input.lastEscape = nil; return true }
+        guard let editing,editing.preview != nil || editing.brushModel.strokeActive || editing.isStamping || editing.preparing else { return false }
+        entityDrag.cancel()
+        entityTransform.cancel(in: self)
+        editing.cancel()
+        input.lastEscape = nil
+        return true
+    }
+
+    func editSelectedPlayer(tab: DataEditorTab = .fields,inventoryKey: String = "Inventory") {
+        guard canNavigateWorkspace,let editing,let player = scenePlayer.selected,!players.busy else { return }
+        if players.selected?.id == player.id,players.selected?.world == player.world {
+            openPlayerDataEditor(tab: tab,inventoryKey: inventoryKey)
+            return
+        }
+        playerData.start { [self] ticket in
+            if !players.players.contains(where: { $0.id == player.id && $0.world == player.world }) { await players.reload() }
+            guard playerData.accepts(ticket),self.editing === editing,scenePlayer.selected?.id == player.id,
+                  canNavigateWorkspace,players.players.contains(where: { $0.id == player.id && $0.world == player.world }) else { return }
+            if players.chosen != player.id { players.choose(player.id) }
+            openPlayerDataEditor(tab: tab,inventoryKey: inventoryKey)
         }
     }
 
@@ -673,31 +745,42 @@ enum ClipMode: String, CaseIterable, Sendable {
     func closeImmediately() {
         closing = true
         exitConfirmed = true
+        dialogs.cancel()
+        workshop.editor?.dialogs.cancel()
         releaseInput()
         opening?.cancel()
+        playerData.cancel()
         workspace?.stopAcceptingChanges()
         diagnostics.cancel()
         terminateApplication()
     }
 
     func continueEditing() {
+        if let applicationSession { applicationSession.continueEditing(); return }
         guard !exitBusy,!closing else { return }
         sheet = nil
+        workshop.editor?.sheet = nil
         exitError = ""
         input.lastEscape = nil
-        startLooking()
+        let active = workshop.activeEditor ?? self
+        active.startLooking()
         Task { @MainActor [weak self] in
             await Task.yield()
-            self?.focusScene?()
+            guard let self else { return }
+            (self.workshop.activeEditor ?? self).focusScene?()
         }
     }
 
     func requestExit() {
+        if let applicationSession { applicationSession.requestExit(); return }
         guard !exitBusy,!closing else { return }
-        releaseInput(); editing?.cancelBackgroundWork(); sheet = .exit; exitError = ""
+        releaseInput(); editing?.cancelBackgroundWork()
+        let active = workshop.activeEditor ?? self
+        active.releaseInput(); active.editing?.cancelBackgroundWork(); active.sheet = .exit; exitError = ""
     }
 
     func quit(save: Bool) {
+        if let applicationSession { applicationSession.quit(save: save); return }
         if !save {
             closeImmediately()
             return
@@ -708,7 +791,9 @@ enum ClipMode: String, CaseIterable, Sendable {
             guard !closing else { return }
             do {
                 await editing?.finish(persistSelection: false)
+                await workshop.editor?.editing?.finish(persistSelection: false)
                 try await editing?.saveAccepted(refreshView: false)
+                try await workshop.editor?.editing?.saveAccepted(refreshView: false)
                 guard !closing else { return }
                 closeImmediately()
             } catch {
@@ -719,24 +804,32 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func confirmClose() async -> Bool {
+        guard !closing,!Task.isCancelled else { return false }
         if exitConfirmed { return true }
         guard let editing else { return true }
         let ticket = generation
         await editing.settleCurrentAction()
-        let dirty = await editing.document.status().isDirty
-        guard ticket == generation,!closing else { return false }
-        guard dirty else { return true }
+        let state = await editing.document.status()
+        guard ticket == generation,!closing,!Task.isCancelled else { return false }
+        guard state.isDirty else { return true }
         releaseInput()
         let alert = NSAlert()
         alert.messageText = "Save changes before closing?"
         alert.informativeText = "Save writes your edits. Don't Save discards unsaved changes."
         alert.addButton(withTitle: "Save"); alert.addButton(withTitle: "Don't Save"); alert.addButton(withTitle: "Cancel")
-        switch alert.runModal() {
+        let response = await dialogs.response(to: alert)
+        guard ticket == generation,!closing,!Task.isCancelled,self.editing === editing else { return false }
+        switch response {
         case .alertFirstButtonReturn:
             do { try await editing.saveAccepted(); return ticket == generation && !closing }
-            catch { let failure = NSAlert(error: error); failure.runModal(); return false }
+            catch {
+                guard ticket == generation,!closing,!Task.isCancelled else { return false }
+                issues.report(error.localizedDescription)
+                _ = await dialogs.response(to: NSAlert(error: error))
+                return false
+            }
         case .alertSecondButtonReturn:
-            do { try await editing.document.discardUnsavedChanges(); return ticket == generation && !closing }
+            do { try await editing.document.discardUnsavedChanges(expectedRevision: state.revision); return ticket == generation && !closing }
             catch { issues.report(error.localizedDescription); return false }
         default: return false
         }
@@ -744,10 +837,13 @@ enum ClipMode: String, CaseIterable, Sendable {
 
     func shutdown(drainRendering: Bool = true) async {
         closing = true
+        dialogs.cancel()
+        await workshop.editor?.shutdown(drainRendering: drainRendering)
         workspace?.stopAcceptingChanges()
         inspection.connect(nil)
         environment.connect(nil)
         diagnostics.cancel()
+        playerData.cancel()
         shortcutsWork.cancel(); legacyWork.cancel(); preservedWork.cancel(); recoveryWork.cancel()
         generation += 1
         releaseInput()

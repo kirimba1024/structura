@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-enum DocumentPersistence: Sendable {
+enum DocumentPersistence: DocumentBacking {
     case world(URL)
     case structure(StructureSource)
 
@@ -9,6 +9,52 @@ enum DocumentPersistence: Sendable {
         switch self { case .world(let url): url; case .structure(let source): source.file }
     }
     var isWorld: Bool { if case .world = self { return true }; return false }
+
+    var structureVersion: Int? {
+        if case .structure(let source) = self { return source.clipboard.dataVersion }
+        return nil
+    }
+
+    func growthInfo() throws -> DocumentGrowthInfo {
+        guard case .world(let world) = self else { throw WorldError.invalid("Create columns is available in Java worlds") }
+        let info = try AnvilReader(world: world).growthVersion()
+        return DocumentGrowthInfo(version: info.version,height: info.height)
+    }
+
+    func editingHeight() throws -> WorldHeight? {
+        guard case .world(let world) = self else { return nil }
+        guard (try? WorldDirectory(world)) != nil else { return .overworld }
+        return try growthInfo().height
+    }
+
+    func importedHistory() throws -> DraftSnapshot? {
+        guard case .structure(let source) = self,case .bytes(let bytes)? = source.root["StructuraImportedHistory"] else { return nil }
+        guard bytes.count <= HistoryLimits.bytes else { throw WorldError.invalid("Imported history exceeds 32 MiB") }
+        let decoded = try JSONDecoder().decode(DocumentArchive.self,from: bytes)
+        var archive = DocumentArchive(world: source.file.standardizedFileURL.path,sources: decoded.sources,commands: decoded.commands,cursor: decoded.cursor,
+            baselines: decoded.baselines,savedDigest: decoded.savedDigest,selection: decoded.selection,
+            initialBounds: decoded.initialBounds,savedCursor: decoded.savedCursor)
+        for address in archive.sources.keys { archive.sources[address] = try self.source(address)?.digest }
+        return DraftSnapshot(archive: archive,digest: Data())
+    }
+
+    func checkSources(_ expected: [ColumnAddress: Data]) throws {
+        let current = try reloaded()
+        let worldVersion = current.isWorld && expected.values.contains(where: { DocumentSource.vacantVersion($0) != nil })
+            ? try current.growthInfo().version : nil
+        for (address,digest) in expected {
+            let source = try current.source(address)
+            let absentVersion = DocumentSource.vacantVersion(digest)
+            let matches = source?.digest == digest || source == nil && absentVersion != nil && absentVersion == worldVersion
+            guard matches else {
+                throw WorldError.invalid("Chunk \(address.x), \(address.z) changed on disk after this document was opened. Nothing was recovered; reopen the document before using Recover")
+            }
+        }
+    }
+
+    func schedulePrune(draft: any HistoryStore) {
+        WorldBackups.schedulePrune(document: url,isWorld: isWorld,draft: draft)
+    }
 
     func reloaded() throws -> Self {
         switch self { case .world: return self; case .structure(let source): return try .structure(StructureSource(file: source.file,region: source.region,paletteIndex: source.paletteIndex)) }
@@ -23,7 +69,7 @@ enum DocumentPersistence: Sendable {
         }
     }
 
-    func prepare(view: DocumentView,sources: [ColumnAddress: Data],draft: DocumentDraft,progress: @Sendable (LoadingStep) -> Void = { _ in }) throws -> FileTransaction {
+    func prepare(view: DocumentView,sources: [ColumnAddress: Data],draft: any HistoryStore,progress: @Sendable (LoadingStep) -> Void = { _ in }) throws -> any DocumentSaveTransaction {
         progress(LoadingStep(title: "Checking previous save"))
         try FileTransaction.recover(document: url,isWorld: isWorld,draft: draft)
         let lease = try SaveLease(document: url,isWorld: isWorld)
@@ -43,7 +89,7 @@ enum DocumentPersistence: Sendable {
             let extent = view.extent ?? view.initialExtent ?? source.bounds
             let bases = source.columns.merging(view.created) { existing,_ in existing }
             let columns = bases.filter { extent.columns.contains($0.key) }.mapValues { view.column($0) }
-            let value = try BlockClipboard.capture(extent,columns: columns)
+            let value = try ClipboardCapture.read(extent,columns: columns)
             return try FileTransaction.prepare(document: source.file,isWorld: false,draft: draft,paths: [source.file.lastPathComponent],lease: lease,writing: { staging in
                 let file = staging.appendingPathComponent(source.file.lastPathComponent)
                 try source.saveCopy(value,to: file,extent: view.extent)
@@ -59,7 +105,8 @@ enum DocumentPersistence: Sendable {
         }
     }
 
-    func install(_ transaction: FileTransaction,sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int] = [:]) throws -> SaveInstallation {
+    func install(_ prepared: any DocumentSaveTransaction,sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int] = [:]) throws -> SaveInstallation {
+        guard let transaction = prepared as? FileTransaction else { throw WorldError.invalid("Unsupported save transaction") }
         do {
             try transaction.install()
             let backing = try reloaded()
@@ -77,12 +124,6 @@ enum DocumentPersistence: Sendable {
             throw error
         }
     }
-}
-
-struct SaveInstallation: Sendable {
-    var transaction: FileTransaction
-    let backing: DocumentPersistence
-    let sources: [ColumnAddress: Data]
 }
 
 extension AnvilReader {

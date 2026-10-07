@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SelectionEditor: View {
-    @ObservedObject var editing: EditingSession
-    @ObservedObject var session: EditorSession
+    @Bindable var editing: EditingSession
+    @Bindable var session: EditorSession
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
@@ -21,10 +21,10 @@ struct SelectionEditor: View {
             }
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
             HStack {
-                PixelPicker(title: "Shape",selection: $editing.shape,values: SelectionShape.allCases)
-                if editing.shape.usesThickness {
-                    Stepper("Layers: \(editing.thickness)",value: $editing.thickness,in: 1...16).fixedSize()
-                        .help(editing.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
+                PixelPicker(title: "Shape",selection: $editing[dynamicMember: \.selectionModel.shape],values: SelectionShape.allCases)
+                if editing.selectionModel.shape.usesThickness {
+                    Stepper("Layers: \(editing.selectionModel.thickness)",value: $editing[dynamicMember: \.selectionModel.thickness],in: 1...16).fixedSize()
+                        .help(editing.selectionModel.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
                 }
             }.disabled(editing.busy || editing.preview != nil)
         }
@@ -38,8 +38,8 @@ struct SelectionEditor: View {
             Button("Prepare placement…") { editing.proposePreparation(largest: false) }
             Button("Copy placement-ready") { editing.preparePlacementClipboard(trimOnly: false) }
             Button("Copy trimmed") { editing.preparePlacementClipboard(trimOnly: true) }
-            if !editing.analysisSummary.isEmpty { Text(editing.analysisSummary).fixedSize(horizontal: false,vertical: true) }
-            Stepper("Shape radius: \(editing.morphologyRadius)",value: $editing.morphologyRadius,in: 1...32)
+            if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
+            Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
             HStack {
                 Button("Expand…") { editing.proposeMorphology(dilate: true) }
                 Button("Shrink…") { editing.proposeMorphology(dilate: false) }

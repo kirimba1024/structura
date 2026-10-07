@@ -22,6 +22,7 @@ struct WorldStoreEntry: Sendable {
     }
 
     var bytes: Int {
+        RecencyOrder<ColumnAddress>.entryBytes +
         128 + (source?.payload.count ?? 0) + (entities?.payload.count ?? 0) +
         (terrain.map { $0.byteCount-$0.sourceBytes } ?? 0) +
         (entityValues?.reduce(0) { $0+$1.data.byteCount } ?? 0)

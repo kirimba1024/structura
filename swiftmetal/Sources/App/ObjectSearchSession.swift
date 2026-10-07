@@ -8,6 +8,7 @@ import Combine
     @Published var text = ""
     @Published var kind: ObjectSearchKind = .all
     @Published var inSelection = false
+    @Published var includesPlayers = false
     @Published var chosen: ObjectMatch?
     @Published private(set) var result: ObjectSearchResult?
     @Published private(set) var page = 0
@@ -34,8 +35,9 @@ import Combine
         chosen = nil
     }
 
-    func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>) {
+    func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil) {
         let text = text,kind = kind,document = document,pool = pool
+        let playersWorld = kind == .inventory && includesPlayers ? playersWorld : nil
         let region = inSelection ? selection : nil
         running = true; status = "Searching…"
         work.start { [self] ticket in
@@ -51,8 +53,12 @@ import Combine
                     } catch is CancellationError { throw CancellationError() } catch { missing += 1 }
                 }
                 let captured = loaded
-                var found = try await pool.run {
-                    try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center)
+                var found = try await pool.runCancellable { check in
+                    if kind == .inventory {
+                        let players = try playersWorld.map { try PlayerStorage.list($0,check: check) } ?? []
+                        return try InventorySearch.search(captured,text: text,region: region,cells: region == nil ? nil : cells,players: players,center: center)
+                    }
+                    return try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center)
                 }
                 found.unavailableColumns = missing
                 let currentRevision = await document.status().revision
@@ -64,7 +70,7 @@ import Combine
                 }
                 self.revision = revision; stale = false
                 result = found; page = 0; chosen = found.matches.first
-                status = summary(found,scope: scope)
+                status = summary(found,scope: scope+(playersWorld == nil ? "" : " and all saved player profiles"))
             } catch is CancellationError {
             } catch { if work.accepts(ticket) { status = error.localizedDescription } }
         }
@@ -84,6 +90,15 @@ import Combine
     }
 
     func waitUntilIdle() async { await work.wait() }
+
+    func validate() async -> Bool {
+        guard !running else { status = "Wait for the current search to finish"; return false }
+        guard !stale,await document.status().revision == revision else {
+            stale = true; status = "The document changed; search again before inspecting a result"
+            return false
+        }
+        return true
+    }
 
     func cancel() {
         work.cancel()

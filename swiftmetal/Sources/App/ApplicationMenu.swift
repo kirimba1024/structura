@@ -2,11 +2,12 @@ import AppKit
 
 @MainActor final class ApplicationMenu: NSObject, NSMenuDelegate {
     let root = NSMenu()
-    private let session: EditorSession
+    private let rootSession: EditorSession
+    private var session: EditorSession { rootSession.workshop.activeEditor ?? rootSession }
     private var contents: [String: (NSMenu) -> Void] = [:]
 
     init(session: EditorSession) {
-        self.session = session
+        rootSession = session
         super.init()
         section("Structura") { menu in
             menu.addItem(withTitle: "About Structura",action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent: "")
@@ -18,6 +19,9 @@ import AppKit
         }
         section("File",build: file)
         section("Edit",build: edit)
+        section("Blocks",build: blocks)
+        section("Objects",build: objects)
+        section("History",build: history)
         section("World",build: world)
         section("View",build: view)
         section("Resources",build: resources)
@@ -25,10 +29,10 @@ import AppKit
             menu.addItem(withTitle: "Minimize",action: #selector(NSWindow.performMiniaturize(_:)),keyEquivalent: "m")
             menu.addItem(withTitle: "Zoom",action: #selector(NSWindow.performZoom(_:)),keyEquivalent: "")
         }
-        section("Help") { [session] menu in
-            self.add("Controls and keys…",to: menu) { session.sheet = .controls }
-            self.add("Issues…",to: menu) { session.sheet = .issues }
-            self.add("Copy performance report",to: menu) { session.copyPerformanceReport() }
+        section("Help") { menu in
+            self.add("Controls and keys…",to: menu) { self.session.sheet = .controls }
+            self.add("Issues…",to: menu) { self.session.sheet = .issues }
+            self.add("Copy performance report",to: menu) { self.session.copyPerformanceReport() }
         }
     }
 
@@ -54,12 +58,19 @@ import AppKit
         root.addItem(item)
     }
 
-    @discardableResult private func add(_ title: String,to menu: NSMenu,key: String = "",enabled: Bool = true,checked: Bool? = nil,action: @escaping () -> Void) -> NSMenuItem {
-        let item = CommandMenuItem(title: title,key: key,action: action)
-        item.available = enabled
+    @discardableResult private func add(_ title: String,to menu: NSMenu,key: String = "",enabled: @autoclosure @escaping () -> Bool = true,checked: Bool? = nil,action: @escaping () -> Void) -> NSMenuItem {
+        let origin = session,editing = origin.editing
+        let item = CommandMenuItem(title: title,key: key,available: { [weak self,weak origin,weak editing] in
+            guard let self,let origin,!origin.closing,self.session === origin,origin.editing === editing else { return false }
+            return enabled()
+        },action: action)
         if let checked { item.state = checked ? .on : .off }
         menu.addItem(item)
         return item
+    }
+
+    private func command(_ command: WorkspaceCommand,to menu: NSMenu,title: String? = nil) {
+        add(title ?? command.title,to: menu,enabled: command.enabled(in: self.session)) { command.perform(in: self.session) }
     }
 
     private func submenu(_ title: String,in menu: NSMenu,build: (NSMenu) -> Void) {
@@ -72,22 +83,24 @@ import AppKit
 
     private func file(_ menu: NSMenu) {
         add("Open…",to: menu,key: "o") { self.session.chooseWorld() }
+        add("New structure…",to: menu) { self.rootSession.workshop.createEmpty() }
         let editing = session.editing
-        let ready = editing != nil && editing?.busy == false && editing?.fileBusy == false
-        add("Save",to: menu,key: "s",enabled: ready) { editing?.save() }
-        add(editing?.structure == nil ? "Save copy…" : "Save as…",to: menu,enabled: ready) { editing?.saveCopy() }
+        let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
+        add(EditorCommand.save.title,to: menu,key: "s",enabled: EditorCommand.save.enabled(in: editing)) { EditorCommand.save.perform(in: editing) }
+        add(editing?.structure == nil ? "Save copy…" : "Save as…",to: menu,enabled: ready()) { editing?.saveCopy() }
+        add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
-        add("Import structure…",to: menu,enabled: ready) { editing?.importStructure() }
-        add("Export structure…",to: menu,enabled: ready && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }
-        add("Export 3D model…",to: menu,enabled: ready && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
+        add("Import structure…",to: menu,enabled: ready()) { editing?.importStructure() }
+        add("Export structure…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }
+        add("Export 3D model…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
         menu.addItem(.separator())
-        add("Backups…",to: menu,enabled: ready) { self.session.sheet = .backups }
+        add("Backups…",to: menu,enabled: ready()) { self.session.sheet = .backups }
         if !session.legacyDrafts.isEmpty || !session.preservedDrafts.isEmpty {
             submenu("Recover edits",in: menu) { child in
                 for item in session.preservedDrafts {
                     submenu("Reapply \(item.actions) edits kept \(item.date.formatted(date: .abbreviated,time: .shortened))",in: child) { choices in
                         for choice in RecoveryChoice.allCases {
-                            add(choice.rawValue,to: choices,enabled: ready) { editing?.recoverPreserved(item,choice: choice) }
+                            add(choice.rawValue,to: choices,enabled: ready()) { editing?.recoverPreserved(item,choice: choice) }
                         }
                     }
                 }
@@ -104,23 +117,22 @@ import AppKit
             return
         }
         let editing = session.editing
-        let ready = editing != nil && editing?.busy == false
-        let temporary = editing?.preview != nil || editing?.strokeActive == true
-        add(temporary ? "Cancel preview" : "Undo",to: menu,key: "z",enabled: ready && (temporary || editing?.canUndo == true)) {
-            if temporary { editing?.cancel() } else { editing?.undo() }
-        }
-        add("Redo",to: menu,key: "Z",enabled: ready && !temporary && editing?.canRedo == true) { editing?.redo() }
+        let ready = { editing != nil && editing?.busy == false }
+        let primary = editing.map { EditorCommand.primary(in: $0) } ?? .undo
+        add(primary == .cancel ? "Cancel preview" : primary.title,to: menu,key: "z",enabled: primary.enabled(in: editing)) { primary.perform(in: editing) }
+        add(EditorCommand.redo.title,to: menu,key: "Z",enabled: EditorCommand.redo.enabled(in: editing)) { EditorCommand.redo.perform(in: editing) }
         menu.addItem(.separator())
-        add("Copy selection",to: menu,key: "c",enabled: ready && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
-        add("Move selection…",to: menu,key: "x",enabled: ready && editing?.selection != nil) { editing?.copy(move: true) }
-        add("Paste",to: menu,key: "v",enabled: ready) { editing?.paste() }
-        add("Delete selection",to: menu,key: "\u{8}",enabled: ready && editing?.selection != nil && !temporary) { editing?.deleteSelection() }
-        add("Clear selection",to: menu,enabled: ready && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.clear() }
+        add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
+        add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(move: true) }
+        add("Paste",to: menu,key: "v",enabled: ready()) { editing?.paste() }
+        add(EditorCommand.delete.title,to: menu,key: "\u{8}",enabled: EditorCommand.delete.enabled(in: editing)) { EditorCommand.delete.perform(in: editing) }
+        add("Clear selection",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.clear() }
     }
 
     private func world(_ menu: NSMenu) {
-        add("Players…",to: menu,enabled: session.players.world != nil) { self.session.sheet = .players }
-        add("Find nearby object…",to: menu,enabled: session.editing != nil) { self.session.sheet = .nearby }
+        command(.diagnostics,to: menu)
+        command(.players,to: menu)
+        command(.findObjects,to: menu,title: "Find nearby object…")
         menu.addItem(.separator())
         for world in session.worldShortcuts { add(world.name,to: menu) { self.session.chooseShortcut(world.url) } }
         if !session.dimensions.isEmpty {
@@ -145,8 +157,30 @@ import AppKit
         }
     }
 
+    private func blocks(_ menu: NSMenu) {
+        let editing = session.editing
+        for tool in PointerTool.allCases {
+            add(tool.rawValue,to: menu,enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
+                checked: editing?.brushModel.pointerTool == tool) { editing?.choosePointerTool(tool); self.session.closeTools(); self.session.startSelecting() }
+        }
+        add("Fill, replace and selection options…",to: menu,enabled: editing != nil) { self.session.openTools(.blocks) }
+        add("Apply immediately",to: menu,enabled: editing != nil && editing?.busy == false,checked: editing?.brushModel.applyImmediately ?? false) { editing?.brushModel.applyImmediately.toggle() }
+    }
+
+    private func objects(_ menu: NSMenu) {
+        for value in [WorkspaceCommand.findObjects,.editData,.editEntities,.players] { command(value,to: menu) }
+    }
+
+    private func history(_ menu: NSMenu) {
+        let editing = session.editing
+        add(EditorCommand.undo.title,to: menu,enabled: EditorCommand.undo.enabled(in: editing)) { EditorCommand.undo.perform(in: editing) }
+        add(EditorCommand.redo.title,to: menu,enabled: EditorCommand.redo.enabled(in: editing)) { EditorCommand.redo.perform(in: editing) }
+        add("Document history…",to: menu,enabled: editing != nil) { self.session.openTools(.history) }
+    }
+
     private func view(_ menu: NSMenu) {
         let ready = session.editing != nil
+        command(.studySelection,to: menu)
         add(session.maps.shown ? "Close map (M)" : "Open map (M)",to: menu,enabled: ready) { self.session.toggleMap() }
         add("Frame selection (F)",to: menu,enabled: ready) { self.session.frameSelection() }
         add("Go to coordinates…",to: menu,enabled: ready) { self.session.sheet = .goTo }
@@ -158,29 +192,30 @@ import AppKit
     }
 
     private func resources(_ menu: NSMenu) {
-        add("Minecraft reference…",to: menu,enabled: session.editing?.exportMaterials?.guide != nil) { self.session.sheet = .reference }
+        add("Minecraft reference…",to: menu,enabled: self.session.editing?.exportMaterials?.guide != nil) { self.session.sheet = .reference }
         menu.addItem(.separator())
         add(session.client.map { "Textures: Minecraft "+MinecraftClient.version(of: $0) } ?? "Minecraft textures not found",to: menu,enabled: false) {}
         add("Choose Minecraft client…",to: menu) { self.session.chooseClient() }
-        add("Use installed Minecraft",to: menu,enabled: session.chosenClient != nil) { self.session.useInstalledClient() }
+        add("Use installed Minecraft",to: menu,enabled: self.session.chosenClient != nil) { self.session.useInstalledClient() }
         menu.addItem(.separator())
         add("Add resource pack…",to: menu) { self.session.chooseResourcePack() }
         for pack in session.resourcePacks { add(pack.lastPathComponent,to: menu,enabled: false) {} }
-        add("Use vanilla resources",to: menu,enabled: !session.resourcePacks.isEmpty) { self.session.clearResourcePacks() }
+        add("Use vanilla resources",to: menu,enabled: !self.session.resourcePacks.isEmpty) { self.session.clearResourcePacks() }
     }
 }
 
 @MainActor private final class CommandMenuItem: NSMenuItem, NSMenuItemValidation {
-    var available = true
+    private let available: () -> Bool
     private let perform: () -> Void
 
-    init(title: String,key: String,action: @escaping () -> Void) {
+    init(title: String,key: String,available: @escaping () -> Bool,action: @escaping () -> Void) {
+        self.available = available
         perform = action
         super.init(title: title,action: #selector(invoke),keyEquivalent: key)
         target = self
     }
 
     required init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    @objc private func invoke() { if available { perform() } }
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { available }
+    @objc private func invoke() { if available() { perform() } }
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { available() }
 }

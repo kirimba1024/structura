@@ -29,7 +29,7 @@ final class NBTEditingTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let file = directory.appendingPathComponent("source.snbt"),copy = directory.appendingPathComponent("copy.snbt")
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [BlockFill.air],indices: [0,BlockClipboard.omitted],objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [BlockState.air],indices: [0,BlockClipboard.omitted],objects: [])
         try StructureFormat.write(value,to: file)
         let source = try StructureSource(file: file)
         let alias = directory.appendingPathComponent("alias")
@@ -52,8 +52,8 @@ final class NBTEditingTests: XCTestCase {
         let editing = EditingSession(document: document) { _ in }
         editing.setCorner(position,second: false)
         editing.inspectBlock(); await editing.waitForAction()
-        XCTAssertTrue(editing.inspectedObject)
-        editing.objectNBT = editing.objectNBT.replacingOccurrences(of: "Original",with: "Changed")
+        XCTAssertTrue(editing.objectModel.inspectedObject)
+        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "Original",with: "Changed")
         editing.proposeNBT(); await editing.waitForAction()
         XCTAssertEqual(editing.preview?.label,"Edit NBT")
         editing.apply(); await editing.waitForAction()
@@ -63,7 +63,7 @@ final class NBTEditingTests: XCTestCase {
         editing.undo(); await editing.waitForAction()
         let undone = try await document.column(address); XCTAssertEqual(undone?.blockEntities,[object])
         editing.proposeNBT(); await editing.waitForAction()
-        XCTAssertNil(editing.preview); XCTAssertTrue(editing.message.contains("inspect the block again"))
+        XCTAssertNil(editing.preview); XCTAssertTrue(editing.statusModel.message.contains("inspect the block again"))
         editing.inspectBlock(); await editing.waitForAction()
         editing.proposeNBT(remove: true); await editing.waitForAction()
         editing.apply(); await editing.waitForAction()

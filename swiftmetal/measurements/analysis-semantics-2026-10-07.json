@@ -1,0 +1,254 @@
+{
+  "format": 1,
+  "date": "2026-10-07",
+  "scope": "M3/M4 analysis semantics and scenario coverage",
+  "changes": [
+    "Shared ground/leaves/log traits with available tags; namespaces do not imply vanilla traits",
+    "Known light sources respect lit and level; light category remains independent",
+    "Only enclosed known air counts; selection edges and omitted neighbors open air; occupied connectivity remains 26/6"
+  ],
+  "validation": {
+    "Debug": {
+      "passed": 703,
+      "skipped": 16,
+      "failed": 0
+    },
+    "Release": {
+      "passed": 703,
+      "skipped": 16,
+      "failed": 0,
+      "existingQosFixtureWarnings": 2
+    },
+    "DebugAddressSanitizerTargeted": {
+      "passed": 19,
+      "skipped": 0,
+      "failed": 0
+    },
+    "architecture": {
+      "swiftFiles": 384,
+      "knownReferences": 0,
+      "cyclicGroups": 0,
+      "compilerBoundaries": {
+        "Model": 24,
+        "Formats": 55,
+        "Document": 190
+      },
+      "ruleTests": 23,
+      "performanceComparisonTests": 8
+    }
+  },
+  "canonicalOracle": {
+    "oracle": "Independent Python stdlib NBT reader and positive-axis disjoint sets",
+    "fixtures": [
+      {
+        "fixture": "canonical/schematics-structpro/Water/[AManofKent]Fishingboat.nbt",
+        "sha256": "3dec23e35e66bdb54ea98737c781b5946969d14d392322933288382149182b14",
+        "known": 3435,
+        "air": 22,
+        "air_components": 6,
+        "enclosed": []
+      },
+      {
+        "fixture": "canonical/schematics-structpro/Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt",
+        "sha256": "036becb0ad2bf54487bce1980c2bbaa654eeef7b584f77ca03c55b532d4df2a3",
+        "known": 4400,
+        "air": 617,
+        "air_components": 10,
+        "enclosed": []
+      },
+      {
+        "fixture": "canonical/schematics-structpro/Underground/[Mattkpc]UndergroundMirrorDome.nbt",
+        "sha256": "b81d3b9aff64413ae01115f1f938072e6530b9d9c203108f3c0db0ec36488a51",
+        "known": 49895,
+        "air": 12005,
+        "air_components": 2,
+        "enclosed": [
+          826
+        ]
+      }
+    ]
+  },
+  "scenarioMeasurements": {
+    "processesPerMode": 1,
+    "samplesPerScenarioPerProcess": 3,
+    "verifiedTimedResults": 63,
+    "reports": 21,
+    "environment": {
+      "configuration": "Release",
+      "cpu": "Apple M4 Pro",
+      "gpu": "Apple M4 Pro",
+      "machine": "<DEVICE>",
+      "os": "Version 27.0.1 (Build 26A434)",
+      "page_cache": "uncontrolled",
+      "processors": "12",
+      "thermal_state": "0",
+      "viewport": "256x160 offscreen"
+    },
+    "summaries": {
+      "off": {
+        "analysis-preview-16384": {
+          "medianMilliseconds": 6.903250003233552,
+          "maximumMilliseconds": 6.993499991949648,
+          "medianCpuMilliseconds": 6.979000000000013,
+          "maximumFootprintAfterBytes": 27886528
+        },
+        "analysis-preview-4096": {
+          "medianMilliseconds": 1.9772499799728394,
+          "maximumMilliseconds": 1.9999166834168136,
+          "medianCpuMilliseconds": 2.004000000000019,
+          "maximumFootprintAfterBytes": 20513728
+        },
+        "analysis-preview-8192": {
+          "medianMilliseconds": 3.635541710536927,
+          "maximumMilliseconds": 3.893874993082136,
+          "medianCpuMilliseconds": 3.681999999999988,
+          "maximumFootprintAfterBytes": 23446464
+        },
+        "scheduler-batch": {
+          "medianMilliseconds": 355.5108750006184,
+          "maximumMilliseconds": 362.24441666854545,
+          "medianCpuMilliseconds": 359.9280000000001,
+          "maximumFootprintAfterBytes": 28148672
+        },
+        "tagged-analysis-10976": {
+          "medianMilliseconds": 20.380333357024938,
+          "maximumMilliseconds": 20.449500007089227,
+          "medianCpuMilliseconds": 20.396999999999935,
+          "maximumFootprintAfterBytes": 28246976
+        },
+        "tagged-analysis-21952": {
+          "medianMilliseconds": 46.898333355784416,
+          "maximumMilliseconds": 47.77612496400252,
+          "medianCpuMilliseconds": 46.91599999999971,
+          "maximumFootprintAfterBytes": 30901184
+        },
+        "tagged-analysis-43904": {
+          "medianMilliseconds": 101.89099999843165,
+          "maximumMilliseconds": 102.12758328998461,
+          "medianCpuMilliseconds": 101.83199999999988,
+          "maximumFootprintAfterBytes": 23577560
+        }
+      },
+      "normal": {
+        "analysis-preview-16384": {
+          "medianMilliseconds": 7.067083322908729,
+          "maximumMilliseconds": 7.196000020485371,
+          "medianCpuMilliseconds": 7.159999999999997,
+          "maximumFootprintAfterBytes": 27984832
+        },
+        "analysis-preview-4096": {
+          "medianMilliseconds": 2.042874984908849,
+          "maximumMilliseconds": 2.0540833356790245,
+          "medianCpuMilliseconds": 2.0570000000000164,
+          "maximumFootprintAfterBytes": 20513704
+        },
+        "analysis-preview-8192": {
+          "medianMilliseconds": 3.631916653830558,
+          "maximumMilliseconds": 3.843375016003847,
+          "medianCpuMilliseconds": 3.7620000000000005,
+          "maximumFootprintAfterBytes": 23528384
+        },
+        "scheduler-batch": {
+          "medianMilliseconds": 359.56654167966917,
+          "maximumMilliseconds": 361.44325003260747,
+          "medianCpuMilliseconds": 364.0300000000001,
+          "maximumFootprintAfterBytes": 28181440
+        },
+        "tagged-analysis-10976": {
+          "medianMilliseconds": 20.5922499881126,
+          "maximumMilliseconds": 20.616458321455866,
+          "medianCpuMilliseconds": 20.61999999999989,
+          "maximumFootprintAfterBytes": 28427200
+        },
+        "tagged-analysis-21952": {
+          "medianMilliseconds": 47.10237501421943,
+          "maximumMilliseconds": 47.25162498652935,
+          "medianCpuMilliseconds": 47.10500000000002,
+          "maximumFootprintAfterBytes": 31507392
+        },
+        "tagged-analysis-43904": {
+          "medianMilliseconds": 102.48079168377444,
+          "maximumMilliseconds": 103.37570833507925,
+          "medianCpuMilliseconds": 102.45899999999983,
+          "maximumFootprintAfterBytes": 23659480
+        }
+      },
+      "profile": {
+        "analysis-preview-16384": {
+          "medianMilliseconds": 7.095250010024756,
+          "maximumMilliseconds": 7.196541642770171,
+          "medianCpuMilliseconds": 7.186999999999955,
+          "maximumFootprintAfterBytes": 28214208
+        },
+        "analysis-preview-4096": {
+          "medianMilliseconds": 2.0475416677072644,
+          "maximumMilliseconds": 2.077041659504175,
+          "medianCpuMilliseconds": 2.0649999999999977,
+          "maximumFootprintAfterBytes": 20284352
+        },
+        "analysis-preview-8192": {
+          "medianMilliseconds": 3.7619166541844606,
+          "maximumMilliseconds": 3.8213333464227617,
+          "medianCpuMilliseconds": 3.799999999999983,
+          "maximumFootprintAfterBytes": 22873024
+        },
+        "scheduler-batch": {
+          "medianMilliseconds": 364.4027083646506,
+          "maximumMilliseconds": 364.6795416716486,
+          "medianCpuMilliseconds": 368.376,
+          "maximumFootprintAfterBytes": 28394432
+        },
+        "tagged-analysis-10976": {
+          "medianMilliseconds": 20.534583367407322,
+          "maximumMilliseconds": 20.58658335590735,
+          "medianCpuMilliseconds": 20.54399999999987,
+          "maximumFootprintAfterBytes": 28509120
+        },
+        "tagged-analysis-21952": {
+          "medianMilliseconds": 47.15941665926948,
+          "maximumMilliseconds": 47.37566661788151,
+          "medianCpuMilliseconds": 47.153999999999996,
+          "maximumFootprintAfterBytes": 31261656
+        },
+        "tagged-analysis-43904": {
+          "medianMilliseconds": 101.61895834608003,
+          "maximumMilliseconds": 102.07362502114847,
+          "medianCpuMilliseconds": 101.67799999999988,
+          "maximumFootprintAfterBytes": 23430104
+        }
+      }
+    },
+    "relativeLatencyComparison": "inconclusive: no matching latency baseline",
+    "diagnosticsCpuBudget": "inconclusive: fewer than 20 independent matched runs",
+    "cache": "warm; setup and independent verification outside measured interval",
+    "timing": "CPU operation completion, no presentation",
+    "memorySampling": "Resident and footprint after completion; not transient per-operation peak"
+  },
+  "testBinaryUuid": "UUID: local-id-a42bc0a845c1 (arm64) /tmp/structura-release/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+  "rawArchive": "analysis-semantics-2026-10-07-raw.zip",
+  "rawArchiveSha256": "73abf38ffe2115ab98e238f3f5bf6a4053b9d1737db62b2b9f725cd059d83dea",
+  "limits": [
+    "Sources are heuristic; Minecraft light propagation and arbitrary mod emission schemas are not computed",
+    "room_count and room_sizes keep their JSON names with corrected enclosed-air semantics",
+    "No working window, input-to-present, Minecraft reopen, power loss, disk full, macOS15 or Developer ID gate completed"
+  ],
+  "package": {
+    "signature": "ad-hoc; codesign --verify --deep --strict passed in package.sh",
+    "appBinaryUuid": "UUID: local-id-dc1d8a6b1c98 (arm64) swiftmetal/build/package/Structura.app/Contents/MacOS/Structura",
+    "symbolsUuid": "UUID: local-id-dc1d8a6b1c98 (arm64) swiftmetal/build/package/symbols/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+    "matchingSymbols": true,
+    "archives": {
+      "Structura-macOS-arm64.zip": {
+        "bytes": 6257315,
+        "sha256": "1bd1f2973283eb521e35fafbc81cbcc12a75a73126b6690cce0dab55d2b04ab4",
+        "integrity": "passed"
+      },
+      "Structura-symbols.zip": {
+        "bytes": 9336969,
+        "sha256": "cbf2e60c5649bc76a6ccadcc8f23b76439a78cb77ad5224c40f577b4a5a276b5",
+        "integrity": "passed"
+      }
+    },
+    "workingWindowLaunched": false
+  }
+}

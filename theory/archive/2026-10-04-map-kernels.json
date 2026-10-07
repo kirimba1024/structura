@@ -1,0 +1,230 @@
+{
+  "date": "2026-10-04",
+  "purpose": "Single-thread kernel prototype for the map module design in theory/map-module.md. Not the application and not Swift.",
+  "host": "Apple M4 Pro (the development Mac), measured inside the Claude desktop Linux VM",
+  "vm": {
+    "kernel": "6.8.0-138-generic",
+    "arch": "aarch64",
+    "cores_visible": 4
+  },
+  "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "flags": "-O2",
+  "threads": 1,
+  "source": "theory/archive/2026-10-04-map-kernels.c",
+  "source_sha256": "d796a2695b67a47d517c14211dc8aebe02174cbe8641323580417e37e101d2e1",
+  "reproduce": "gcc -O2 -o /tmp/map-kernels theory/archive/2026-10-04-map-kernels.c -lm && /tmp/map-kernels",
+  "world": "Deterministic synthetic 64x64 chunks, 384 high: noise height field, sea, ore-mixed stone, caves, trees, plants. No Minecraft data.",
+  "limitations": [
+    "C, not Swift: the Swift kernels must be gated by their own Release measurements.",
+    "Linux VM on the M4 Pro, one thread; macOS native timing may differ.",
+    "Synthetic world; real palettes, biomes and modded states are not represented.",
+    "No chunk decoding, no Metal upload, no presentation, no SwiftUI.",
+    "Every fast kernel is compared with a direct per-voxel oracle in the same run; oracle_mismatches must be 0."
+  ],
+  "runs": [
+    {
+      "window": {
+        "chunks": 64,
+        "blocks": 1024,
+        "height": 384
+      },
+      "world": {
+        "generation_s": 6.24,
+        "mixed_sections": 42601,
+        "uniform_sections": 55703,
+        "palette_mean": 8.9,
+        "palette_max": 15,
+        "water_columns_percent": 18.2,
+        "overlay_columns_percent": 62.7
+      },
+      "packed_volume_mib": 84.3,
+      "packed_bytes_per_chunk": 21589,
+      "column_field_mib": 8.0,
+      "pack_us_per_mixed_section": 5.22,
+      "pack_us_per_chunk": 54.3,
+      "summarize_chunk_us": {
+        "median": 10.9,
+        "p95": 15.5,
+        "max": 26.6
+      },
+      "summarize_window_ms": 44.9,
+      "summarize_worst_case_chunk_us": 54.1,
+      "colorize_chunk_us": {
+        "median": 1.2,
+        "p95": 1.4
+      },
+      "colorize_window_ms": 5.1,
+      "slice_xy_ms": {
+        "median": 0.185,
+        "max": 0.354
+      },
+      "slice_zy_ms": {
+        "median": 0.224,
+        "max": 0.455
+      },
+      "projection_north_ms": {
+        "median": 4.46,
+        "max": 4.91
+      },
+      "projection_east_ms": {
+        "median": 3.01,
+        "max": 3.75
+      },
+      "projection_other_depth_origins_ms": {
+        "median": 4.93,
+        "max": 5.41
+      },
+      "projection_per_ray_scan_ms": 32.9,
+      "projection_work": {
+        "pixels": 393216,
+        "hits": 201167,
+        "voxel_tests": 426201,
+        "column_visits": 71562
+      },
+      "projection_strip_16_columns_us": {
+        "north_median": 74.5,
+        "north_max": 215.0,
+        "east_median": 50.0,
+        "east_max": 197.7
+      },
+      "scroll_clear_two_strips_us": 33.3,
+      "oracle_mismatches": 0
+    },
+    {
+      "window": {
+        "chunks": 64,
+        "blocks": 1024,
+        "height": 384
+      },
+      "world": {
+        "generation_s": 6.13,
+        "mixed_sections": 42601,
+        "uniform_sections": 55703,
+        "palette_mean": 8.9,
+        "palette_max": 15,
+        "water_columns_percent": 18.2,
+        "overlay_columns_percent": 62.7
+      },
+      "packed_volume_mib": 84.3,
+      "packed_bytes_per_chunk": 21589,
+      "column_field_mib": 8.0,
+      "pack_us_per_mixed_section": 4.83,
+      "pack_us_per_chunk": 50.3,
+      "summarize_chunk_us": {
+        "median": 10.4,
+        "p95": 14.5,
+        "max": 25.8
+      },
+      "summarize_window_ms": 42.8,
+      "summarize_worst_case_chunk_us": 57.4,
+      "colorize_chunk_us": {
+        "median": 1.2,
+        "p95": 1.4
+      },
+      "colorize_window_ms": 5.2,
+      "slice_xy_ms": {
+        "median": 0.18,
+        "max": 0.3
+      },
+      "slice_zy_ms": {
+        "median": 0.221,
+        "max": 0.351
+      },
+      "projection_north_ms": {
+        "median": 4.45,
+        "max": 4.75
+      },
+      "projection_east_ms": {
+        "median": 2.8,
+        "max": 3.27
+      },
+      "projection_other_depth_origins_ms": {
+        "median": 4.55,
+        "max": 4.75
+      },
+      "projection_per_ray_scan_ms": 32.6,
+      "projection_work": {
+        "pixels": 393216,
+        "hits": 201167,
+        "voxel_tests": 426201,
+        "column_visits": 71562
+      },
+      "projection_strip_16_columns_us": {
+        "north_median": 74.8,
+        "north_max": 86.7,
+        "east_median": 45.6,
+        "east_max": 63.9
+      },
+      "scroll_clear_two_strips_us": 30.3,
+      "oracle_mismatches": 0
+    },
+    {
+      "window": {
+        "chunks": 64,
+        "blocks": 1024,
+        "height": 384
+      },
+      "world": {
+        "generation_s": 6.13,
+        "mixed_sections": 42601,
+        "uniform_sections": 55703,
+        "palette_mean": 8.9,
+        "palette_max": 15,
+        "water_columns_percent": 18.2,
+        "overlay_columns_percent": 62.7
+      },
+      "packed_volume_mib": 84.3,
+      "packed_bytes_per_chunk": 21589,
+      "column_field_mib": 8.0,
+      "pack_us_per_mixed_section": 5.18,
+      "pack_us_per_chunk": 53.8,
+      "summarize_chunk_us": {
+        "median": 10.5,
+        "p95": 15.2,
+        "max": 31.2
+      },
+      "summarize_window_ms": 43.7,
+      "summarize_worst_case_chunk_us": 57.2,
+      "colorize_chunk_us": {
+        "median": 1.2,
+        "p95": 1.4
+      },
+      "colorize_window_ms": 5.2,
+      "slice_xy_ms": {
+        "median": 0.178,
+        "max": 0.251
+      },
+      "slice_zy_ms": {
+        "median": 0.216,
+        "max": 0.344
+      },
+      "projection_north_ms": {
+        "median": 4.44,
+        "max": 4.89
+      },
+      "projection_east_ms": {
+        "median": 2.98,
+        "max": 3.15
+      },
+      "projection_other_depth_origins_ms": {
+        "median": 4.58,
+        "max": 4.85
+      },
+      "projection_per_ray_scan_ms": 33.1,
+      "projection_work": {
+        "pixels": 393216,
+        "hits": 201167,
+        "voxel_tests": 426201,
+        "column_visits": 71562
+      },
+      "projection_strip_16_columns_us": {
+        "north_median": 81.8,
+        "north_max": 124.5,
+        "east_median": 55.9,
+        "east_max": 79.6
+      },
+      "scroll_clear_two_strips_us": 30.5,
+      "oracle_mismatches": 0
+    }
+  ]
+}

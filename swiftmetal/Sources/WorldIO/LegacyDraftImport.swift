@@ -50,7 +50,7 @@ enum LegacyDraftImport {
         let value = try StructureFormat.read(.compound(readable),paletteIndex: record["palette"] as? Int ?? 0)
         var palette = value.palette,indices = value.indices,objects = Dictionary(uniqueKeysWithValues: value.objects.map { ($0.position,$0) })
         guard let cells = patch["cells"] as? [[Any]],cells.count <= 4_194_304 else { throw WorldError.invalid("Invalid legacy draft cells") }
-        let bounds = value.selection(at: BlockPosition(x: 0,y: 0,z: 0))
+        let bounds = value.selection(at: BlockPosition.zero)
         for item in cells {
             guard item.count == 2,let coordinates = item[0] as? [Int],coordinates.count == 3 else { throw WorldError.invalid("Invalid legacy draft position") }
             let p = BlockPosition(x: coordinates[0],y: coordinates[1],z: coordinates[2])

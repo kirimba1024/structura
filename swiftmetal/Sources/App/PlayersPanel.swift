@@ -7,7 +7,7 @@ import SwiftUI
     @Published var status = ""
     @Published private(set) var busy = false
     var world: URL?
-    var draft: DocumentDraft?
+    var draft: (any HistoryStore)?
     private let worker = WorkPool(name: "Players",count: 1)
     var selected: PlayerData? { players.first { $0.id == chosen } }
 
@@ -18,7 +18,7 @@ import SwiftUI
         busy = true
         defer { busy = false }
         do {
-            let rows = try await worker.runCancellable { check in try PlayerData.list(world,check: check) }
+            let rows = try await worker.runCancellable { check in try PlayerStorage.list(world,check: check) }
             guard self.world == world else { return }
             players = rows
             choose(rows.first { $0.id == chosen }?.id ?? rows.first?.id)
@@ -31,21 +31,22 @@ import SwiftUI
         text = selected.flatMap { try? SNBT.encode($0.player) } ?? ""
     }
 
-    func save() async {
-        guard !busy,let player = selected,let draft else { return }
+    @discardableResult func save() async -> Bool {
+        guard !busy,let player = selected,let draft else { return false }
         let source = text
         busy = true
         do {
-            try await worker.run { try player.save(SNBT.decode(source),draft: draft) }
+            try await worker.run { try PlayerStorage.save(player,SNBT.decode(source),draft: draft) }
             busy = false
             await reload()
             status = "Player saved; a backup was kept"
-        } catch { busy = false; status = error.localizedDescription }
+            return true
+        } catch { busy = false; status = error.localizedDescription; return false }
     }
 }
 
 struct PlayersPanel: View {
-    @ObservedObject var session: EditorSession
+    @Bindable var session: EditorSession
     @ObservedObject var players: PlayerSession
     @Environment(\.dismiss) private var dismiss
 
@@ -69,14 +70,15 @@ struct PlayersPanel: View {
                     if let player = players.selected {
                         VStack(alignment: .leading,spacing: 8) {
                             Text(player.name).font(Appearance.body).textSelection(.enabled)
+                            Button("Open full editor") { session.openPlayerDataEditor() }
                             if let point = player.position {
                                 Text(String(format: "XYZ: %.1f %.1f %.1f",point.x,point.y,point.z)).font(Appearance.note)
                                 Button("Go to player") { session.goToPlayer(player) }
                             }
                             DisclosureGroup("Inventory…") {
-                                InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",materials: session.editing?.exportMaterials)
+                                InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",materials: session.editing?.exportMaterials,acceptance: "Save player to accept.")
                             }
-                            NBTTreePanel(text: $players.text,expanded: true)
+                            NBTTreePanel(text: $players.text,expanded: true,player: true)
                             DisclosureGroup("Raw NBT…") {
                                 TextEditor(text: $players.text).font(.system(size: 11,design: .monospaced)).frame(height: 160)
                             }

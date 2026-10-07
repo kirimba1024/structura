@@ -1,0 +1,56 @@
+import Foundation
+
+struct SessionReport: Sendable {
+    let source: String?
+    let camera: SIMD3<Double>
+    let renderer: Data?
+    let terrain: StreamingStatus?
+    let document: DocumentPresentation?
+    let opening: LoadingProgress.Snapshot?
+    let saving: LoadingProgress.Snapshot?
+    var memory: ProcessMemory? = nil
+    var maps: Data? = nil
+    var execution: WorkReport? = nil
+    var journal: JournalStatistics? = nil
+    var issueOccurrences = 0
+
+    func encode(at date: Date = Date(),uptime: Double = ProcessInfo.processInfo.systemUptime) throws -> Data {
+        var report: [String: Any] = ["format": 2,"time": date.ISO8601Format(),"source": source as Any? ?? NSNull(),
+                                   "camera": [camera.x,camera.y,camera.z],"scene_radius_blocks": TerrainRange.blocks]
+        #if DEBUG
+        let configuration = "Debug"
+        #else
+        let configuration = "Release"
+        #endif
+        let info = Bundle.main.infoDictionary ?? [:]
+        report["environment"] = ["version": info["CFBundleShortVersionString"] as? String ?? "unknown",
+            "build": info["CFBundleVersion"] as? String ?? "unknown","os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "processors": ProcessInfo.processInfo.processorCount,"configuration": configuration]
+        report["execution"] = try execution.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
+        report["journal"] = try journal.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
+        report["issue_occurrences"] = issueOccurrences
+        report["process_memory"] = memory?.fields as Any? ?? NSNull()
+        report["maps"] = try maps.map { try JSONSerialization.jsonObject(with: $0) } ?? NSNull()
+        if let renderer { report["rendering"] = try JSONSerialization.jsonObject(with: renderer) }
+        if let terrain {
+            report["products"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(terrain.products))
+            report["terrain"] = ["loaded": terrain.loaded,"requested": terrain.requested,"missing": terrain.missing,"active": terrain.active,
+                "reads": terrain.readCount,"reused": terrain.reuseCount,"mesh_ms": terrain.meshMilliseconds,"cpu_bytes": terrain.cpuBytes,
+                "complete_radius_ms": terrain.completeRadiusMilliseconds as Any? ?? NSNull(),"errors": Array(terrain.errors.prefix(32))] as [String: Any]
+        }
+        if let document {
+            report["document"] = ["revision": document.status.revision,"dirty": document.status.isDirty,"editing": document.status.busy,
+                "saving": document.status.saving,"edited_pages": document.status.editedPages,"history_cursor": document.history.cursor,
+                "history_count": document.history.entries.count,"saved_cursor": document.history.savedCursor as Any? ?? NSNull()] as [String: Any]
+        }
+        if let opening { report["opening"] = Self.progress(opening,at: uptime) }
+        if let saving { report["save"] = Self.progress(saving,at: uptime) }
+        return try JSONSerialization.data(withJSONObject: report,options: [.sortedKeys])
+    }
+
+    private static func progress(_ value: LoadingProgress.Snapshot,at uptime: Double) -> [String: Any] {
+        ["name": value.name,"outcome": value.outcome?.rawValue as Any? ?? NSNull(),"seconds": value.elapsed(at: uptime),
+         "stage": value.step.title,"stage_seconds": value.stageElapsed(at: uptime),"completed": value.step.completed,"total": value.step.total as Any? ?? NSNull(),
+         "stages": value.stages.map { ["title": $0.title,"seconds": $0.seconds] as [String: Any] }]
+    }
+}

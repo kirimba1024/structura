@@ -13,16 +13,15 @@ extension WorldDocument {
         try begin(id)
         defer { finishOperation(id); committing = false }
         if let expectedSources,let backing = persistence {
-            try await files.run { try RecoveryValidation.sources(expectedSources,in: backing) }
+            try await files.run { try backing.checkSources(expectedSources) }
             try check(id)
         }
         guard let selection = growth?.selection ?? edits.last?.selection,!edits.isEmpty || growth != nil else { throw WorldError.invalid("Invalid edit request") }
         let created = growth?.created ?? [:]
         let columns = try EditLimits.validate(edits,created: Set(created.keys))
-        if worldHeight == nil,case .world(let world) = persistence { worldHeight = try await files.run {
-            guard (try? WorldDirectory(world)) != nil else { return .overworld }
-            return try AnvilReader(world: world).growthVersion().height
-        } }
+        if worldHeight == nil,let backing = persistence {
+            worldHeight = try await files.run { try backing.editingHeight() }
+        }
         let targetBounds = growth?.extent?.after ?? bounds
         if let growth {
             try growth.selection.validateEdit()
@@ -31,7 +30,7 @@ extension WorldDocument {
             }
             if let extent = growth.extent {
                 guard extent.before == bounds,extent.after.contains(extent.before.lower),extent.after.contains(extent.before.upper),
-                      case .structure = persistence else { throw WorldError.invalid("Structure bounds changed after the recovery preview. Reopen Recover before applying") }
+                      persistence?.structureVersion != nil else { throw WorldError.invalid("Structure bounds changed after the recovery preview. Reopen Recover before applying") }
                 try extent.after.validateDocument()
             }
             for (address,version) in growth.created {
@@ -63,13 +62,15 @@ extension WorldDocument {
             guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else { throw WorldError.invalid("Entity placement extends beyond the selected bounds") }
             return nodes
         }
+        let prepared = try await compute.runCancellable { check in try EditPreparation.Inputs(edits: edits,placements: placements,check: check) }
         var pages: [PageChange] = [], entityChanges: [EntityChange] = [], count = created.count+(growth?.extent == nil ? 0 : 1), sources = archive.sources
         for address in columns {
             try check(id)
             guard let source = try await source(address) ?? newSources[address] else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
+            guard source.column.isFullyGenerated else { throw WorldError.invalid("Chunk \(address.x), \(address.z) is still being generated. Its terrain is available for viewing; no edits were applied") }
             if let expected = sources[address], expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
             sources[address] = source.digest
-            let changed = try await compute.run { try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements) }
+            let changed = try await compute.runCancellable { check in try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: prepared,check: check) }
             pages += changed.pages; count += changed.count
             if let entities = changed.entities { entityChanges.append(entities) }
         }

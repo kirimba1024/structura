@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct WorkspaceInspector: View {
-    @ObservedObject var session: EditorSession
-    @ObservedObject var editing: EditingSession
-    @ObservedObject var placing: PlacementSession
+    @Bindable var session: EditorSession
+    @Bindable var editing: EditingSession
+    @Bindable var placing: PlacementSession
     let height: CGFloat
 
     init(session: EditorSession,editing: EditingSession,height: CGFloat) {
@@ -14,23 +14,37 @@ struct WorkspaceInspector: View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading,spacing: 0) {
-                    Text(editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName).font(Appearance.body).lineLimit(1).help(editing.selectionName)
+                    Text(editing.brushModel.pointerTool == .select ? session.scenePlayer.selected?.name ?? (editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName) : editing.brushModel.pointerTool.rawValue).font(Appearance.body).lineLimit(1).help(editing.selectionName)
                     Text(session.input.prefersLook ? "Free look · Tab: cursor" : "Cursor · Tab: free look").font(Appearance.note)
                 }
                 Spacer(minLength: 0)
-                Button { editing.clear() } label: { Image(systemName: "xmark") }
-                    .frame(width: 28).help("Clear selection").disabled(editing.selection == nil && editing.virtualStructure == nil || editing.busy)
+                Button { session.clearSelection() } label: { Image(systemName: "xmark") }
+                    .frame(width: 28).help("Clear selection").disabled(session.scenePlayer.selected == nil && editing.selection == nil && editing.virtualStructure == nil || editing.busy)
             }.padding(4).frame(height: 36)
             ScrollView {
                 VStack(spacing: 0) {
-                    PointerTools(editing: editing).padding(8)
-                    if editing.selection != nil || editing.virtualStructure != nil {
+                    PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil).padding(8)
+                    if editing.brushModel.pointerTool == .select,let player = session.scenePlayer.selected {
+                        ProjectionPanel(projections: editing.projections,session: session)
+                        VStack(alignment: .leading,spacing: 8) {
+                            Text("Saved player").font(Appearance.note)
+                            if let position = player.position { PositionCoordinates(position: position) }
+                            HStack(spacing: 4) {
+                                Button("Inventory") { session.editSelectedPlayer(tab: .inventory) }
+                                Button("Ender chest") { session.editSelectedPlayer(tab: .inventory,inventoryKey: "EnderItems") }
+                            }.buttonStyle(PixelButtonStyle(expands: true))
+                            EntityTransformPanel(session: session)
+                            Button("Edit player data") { session.editSelectedPlayer() }
+                            PanelNote("Inventory and NBT belong to this player's saved profile.")
+                        }.padding(8)
+                    } else if editing.brushModel.pointerTool == .select,editing.selection != nil || editing.virtualStructure != nil {
                         selectionCoordinates.padding(.horizontal,8).padding(.bottom,8)
                         if editing.preview?.isPlacement == true || editing.isStamping {
                             ActionBar(editing: editing).placement.padding(8)
                         } else {
                             ProjectionPanel(projections: editing.projections,session: session)
                         }
+                        if editing.selectedEntity != nil { EntityTransformPanel(session: session) }
                         SelectionActions(editing: editing,session: session).padding(8)
                         if editing.virtualStructure == nil { SelectionInformationPanel(editing: editing).padding(8) }
                         if editing.selectedEntity == nil,editing.virtualStructure == nil {
@@ -39,14 +53,13 @@ struct WorkspaceInspector: View {
                             }.padding(8)
                         }
                         GroundSeparationPanel(editing: editing).padding(8)
-                    } else {
+                    } else if editing.brushModel.pointerTool == .select {
                         Text("Select a block or entity to inspect it").font(Appearance.note).padding(8)
                     }
-                    ClipboardPanel(editing: editing).padding(8)
-                    if session.cursorMode,!session.inspection.name.isEmpty {
+                    if editing.brushModel.pointerTool == .select,session.scenePlayer.selected == nil { ClipboardPanel(editing: editing).padding(8) }
+                    if session.cursorMode,!session.inspection.name.isEmpty,session.scenePlayer.selected == nil || !MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity) {
                         CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
                     }
-                    EditingPanel(editing: editing,session: session)
                 }
             }.frame(height: max(1,height-36)).clipped()
         }.frame(width: Appearance.panelWidth).background(Appearance.paper)
@@ -78,30 +91,30 @@ struct WorkspaceInspector: View {
 }
 
 struct SelectionActions: View {
-    @ObservedObject var editing: EditingSession
-    @ObservedObject var session: EditorSession
+    @Bindable var editing: EditingSession
+    @Bindable var session: EditorSession
 
     var body: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
                 Button { editing.copy() } label: { ToolLabel("Copy",.copy) }
-                Button { editing.copy(move: true,take: true) } label: { ToolLabel("Move",.move) }.disabled(editing.virtualStructure != nil)
+                Button {
+                    if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
+                    else { editing.copy(move: true) }
+                } label: { ToolLabel("Move",.move) }.disabled(editing.virtualStructure != nil)
                 Button { editing.deleteSelection() } label: { ToolLabel("Delete",.erase) }.disabled(editing.preview != nil)
             }
             HStack(spacing: 4) {
                 Button { editing.copy(place: true) } label: { ToolLabel("Duplicate",.copy) }
                 Button { editing.copy(place: true,stamping: true) } label: { ToolLabel("Stamp",.stamp) }
             }
+            Button("Edit in workspace…") { session.workshop.editSelected() }.disabled(session.isWorkshop)
             HStack(spacing: 4) {
                 Menu("Export") {
                     Button("Structure…") { editing.exportSelection() }
                     Button("3D model…") { editing.exportModel() }
                 }
-                Button("NBT") {
-                    session.toolTab = "Objects"
-                    if editing.selectedEntity != nil { editing.showsCreatures = true; editing.inspectEntities() }
-                    else { editing.showsBlockInspector = true; editing.inspectBlock() }
-                }.disabled(editing.virtualStructure != nil)
+                Button("NBT") { WorkspaceCommand.editData.perform(in: session) }.disabled(!WorkspaceCommand.editData.enabled(in: session))
                 Button("Frame") { session.frameSelection() }.help("Move the camera to see the whole selection · F")
             }
         }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy || editing.selection == nil && editing.virtualStructure == nil || editing.preview != nil)

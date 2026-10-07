@@ -27,7 +27,7 @@ extension SectionPage {
         let lookup = Dictionary(palette.enumerated().map { ($0.element,$0.offset) },uniquingKeysWith: { first,_ in first })
         let current = palette.map { lookup[$0]! }
         let previous = old.map { page in page.palette.map { lookup[$0] ?? -1 } }
-        let air = lookup[BlockFill.air] ?? -1
+        let air = lookup[BlockState.air] ?? -1
         var mask = Data(count: 512),changed = false
         for i in 0..<4096 {
             let before = old.map { previous![Int($0.indices[i])] } ?? air
@@ -46,6 +46,7 @@ struct PageChange: Codable, Sendable {
 }
 
 struct DocumentCommand: Codable, Sendable {
+    var identifier: UUID? = UUID()
     let label: String
     let selection: BlockSelection
     let changedBlocks: Int
@@ -83,6 +84,10 @@ struct DocumentArchive: Codable, Sendable {
     var selection: BlockSelection? = nil
     var initialBounds: BlockSelection? = nil
     var savedCursor: Int? = nil
+
+    mutating func ensureCommandIdentifiers() {
+        for index in commands.indices where commands[index].identifier == nil { commands[index].identifier = UUID() }
+    }
 
     mutating func append(_ command: DocumentCommand) {
         if let savedCursor,savedCursor > cursor { self.savedCursor = nil }
@@ -135,7 +140,7 @@ struct DocumentView: Sendable {
         }
         return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
             sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
-            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes)
+            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes,generationStatus: base.generationStatus)
     }
 
     func key(_ original: Data,at address: ColumnAddress) -> Data {

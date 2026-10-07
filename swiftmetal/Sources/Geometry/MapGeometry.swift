@@ -6,6 +6,8 @@ struct MapGeometry: Equatable, Sendable {
     let mode: MapMode
     let plane: Int
     var step: Int = 1
+    var filter = MapBlockFilter()
+    var startsAtPlane = false
 
     var width: Int { (bounds.dimensions[projection.horizontalAxis] + step - 1) / step }
     var height: Int { (bounds.dimensions[projection.verticalAxis] + step - 1) / step }
@@ -19,6 +21,15 @@ struct MapGeometry: Equatable, Sendable {
     }
 
     var columns: [ColumnAddress] {
+        if startsAtPlane,mode == .projection,projection.depthAxis != 1 {
+            let range = depthRange(isCave: false)
+            guard !range.isEmpty else { return [] }
+            var lower = low,upper = high
+            let a = position(x: 0,y: 0,depth: range.lowerBound).vector[projection.depthAxis]
+            let b = position(x: 0,y: 0,depth: range.upperBound-1).vector[projection.depthAxis]
+            lower[projection.depthAxis] = min(Int(a),Int(b)); upper[projection.depthAxis] = max(Int(a),Int(b))
+            return BlockSelection(BlockPosition(x: lower.x,y: lower.y,z: lower.z),BlockPosition(x: upper.x,y: upper.y,z: upper.z)).columns
+        }
         guard mode == .slice, projection.depthAxis != 1 else { return bounds.columns }
         let axis = projection.depthAxis
         guard (low[axis]...high[axis]).contains(plane) else { return [] }
@@ -63,7 +74,8 @@ struct MapGeometry: Equatable, Sendable {
     }
 
     func depthRange(isCave: Bool) -> Range<Int> {
-        let start = mode == .slice || mode == .cutaway || isCave ? min(depth, max(0, planeDepth)) : 0
+        if startsAtPlane,!(0..<depth).contains(planeDepth) { return 0..<0 }
+        let start = mode == .slice || mode == .cutaway || isCave || startsAtPlane ? min(depth, max(0, planeDepth)) : 0
         let end = mode == .slice ? min(depth, max(0, planeDepth + 1)) : depth
         return start..<end
     }

@@ -1,22 +1,24 @@
 import Foundation
 
 enum ComponentFilter {
-    static func components(_ value: BlockClipboard,connectivity: Int = 26) throws -> [[Int]] {
+    static func components(_ value: BlockClipboard,connectivity: Int = 26,check: @Sendable () throws -> Void = {}) throws -> [[Int]] {
+        try check()
         guard connectivity == 6 || connectivity == 26 else { throw WorldError.invalid("Connectivity must be 6 or 26") }
         try value.validate()
-        let grid = VoxelGrid(value)
+        let grid = try VoxelGrid(value,check: check)
         var seen = [Bool](repeating: false,count: grid.solid.count),result: [[Int]] = []
-        for start in seen.indices where grid.solid[start] && !seen[start] {
-            try Task.checkCancellation()
+        for start in seen.indices {
+            if start & 4095 == 0 { try check() }
+            guard grid.solid[start] && !seen[start] else { continue }
             var queue = [start],cursor = 0; seen[start] = true
             while cursor < queue.count {
                 let i = queue[cursor]; cursor += 1
-                if cursor%4096 == 0 { try Task.checkCancellation() }
+                if cursor & 4095 == 0 { try check() }
                 let p = PlacementAnalysis.position(i,size: value.size)
                 for dy in -1...1 { for dz in -1...1 { for dx in -1...1 {
                     let distance = abs(dx)+abs(dy)+abs(dz)
                     guard distance > 0,connectivity == 26 || distance == 1,
-                          let n = PlacementAnalysis.index(BlockPosition(x: p.x+dx,y: p.y+dy,z: p.z+dz),size: value.size),grid.solid[n],!seen[n] else { continue }
+                          let n = BlockVolumeIndex.index(BlockPosition(x: p.x+dx,y: p.y+dy,z: p.z+dz),size: value.size),grid.solid[n],!seen[n] else { continue }
                     seen[n] = true; queue.append(n)
                 } } }
             }
@@ -25,14 +27,15 @@ enum ComponentFilter {
         return result.sorted { $0.count == $1.count ? $0[0] < $1[0] : $0.count > $1.count }
     }
 
-    static func keeping(_ value: BlockClipboard,minimum: Int = 1,maximumParts: Int = Int.max,connectivity: Int = 26) throws -> BlockClipboard {
+    static func keeping(_ value: BlockClipboard,minimum: Int = 1,maximumParts: Int = Int.max,connectivity: Int = 26,check: @Sendable () throws -> Void = {}) throws -> BlockClipboard {
         guard minimum > 0,maximumParts > 0 else { throw WorldError.invalid("Component limits must be positive") }
-        let groups = try components(value,connectivity: connectivity)
+        let groups = try components(value,connectivity: connectivity,check: check)
         let keep = Set(groups.filter { $0.count >= minimum }.prefix(maximumParts).flatMap { $0 })
-        return try PlacementAnalysis.replacing(value,states: value.indices.indices.map { i in
+        return try PlacementAnalysis.replacing(value,states: try value.indices.indices.map { i in
+            if i & 4095 == 0 { try check() }
             let state = value.indices[i] == .max ? nil : value.palette[Int(value.indices[i])]
-            return state?.isAir == false && !keep.contains(i) ? BlockFill.air : nil
-        })
+            return state?.isAir == false && !keep.contains(i) ? BlockState.air : nil
+        },check: check)
     }
 }
 

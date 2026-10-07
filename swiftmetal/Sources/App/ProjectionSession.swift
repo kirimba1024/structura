@@ -4,6 +4,7 @@ import Foundation
 enum SelectionViewMode: String, CaseIterable, Sendable {
     case model = "3D"
     case sides = "Six sides"
+    case isometric = "Isometric"
 }
 
 @MainActor final class ProjectionSession: ObservableObject {
@@ -48,27 +49,27 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         }
     }
     @Published private(set) var sheet: ProjectionSheet?
-    @Published private(set) var images: [CGImage] = [] {
-        didSet { if !images.elementsEqual(oldValue, by: { $0 === $1 }) { enlarged = nil } }
-    }
+    @Published private(set) var images: [CGImage] = []
     @Published private(set) var model: SelectionModel?
     @Published private(set) var modelRevision = 0
     @Published private(set) var status = "Select an area to see it from six sides."
     @Published private(set) var running = false
     var materials: MaterialLibrary? { didSet { refresh() } }
     var orbit = ModelOrbit()
+    @Published var rotationPaused = false
     private let document: WorldDocument
     private let preferences: WorkspacePreferences
     private let pool = WorkPool(name: "Selection projections", count: 1)
     private var request: Request?
     private var virtualValue: BlockClipboard?
+    private var standaloneEntity: WorldEntity?
     private var virtualRevision = 0
     private var view = DocumentView()
     private let work = LatestTask()
     private var modelKey: ContentKey?
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
-    private var enlarged: (factor: Int, images: [CGImage])?
+    var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
     var isEntity: Bool { request?.entity != nil || virtualValue.map { !($0.entities ?? []).isEmpty && $0.indices.allSatisfy { $0 == BlockClipboard.omitted } } == true }
 
     init(document: WorldDocument, preferences: WorkspacePreferences = WorkspacePreferences()) {
@@ -86,9 +87,10 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
     }
 
     func update(_ request: Request?) {
-        guard request != self.request || virtualValue != nil else { return }
+        guard request != self.request || virtualValue != nil || standaloneEntity != nil else { return }
         virtualValue = nil
-        if request?.entity != self.request?.entity {
+        standaloneEntity = nil
+        if request != self.request {
             sheet = nil; images = []
             if model != nil { publish(model: nil) }
             modelKey = nil
@@ -98,10 +100,22 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
     }
 
     func showVirtual(_ value: BlockClipboard) {
+        standaloneEntity = nil
         virtualRevision += 1
         virtualValue = value
-        request = Request(selection: value.selection(at: BlockPosition(x: 0,y: 0,z: 0)))
+        request = Request(selection: value.selection(at: BlockPosition.zero))
         modelKey = nil; captured = nil; sheets = []
+        shown = true
+        refresh()
+    }
+
+    func showEntity(_ entity: WorldEntity) {
+        guard standaloneEntity != entity,let point = try? EntityTree.block(entity.data) else { return }
+        virtualRevision += 1
+        standaloneEntity = entity; virtualValue = nil
+        request = Request(selection: BlockSelection(point,point),entity: entity)
+        modelKey = nil; captured = nil; sheets = []; sheet = nil; images = []
+        if model != nil { publish(model: nil) }
         shown = true
         refresh()
     }
@@ -146,7 +160,7 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         let dependencies = view.dependencies(in: request.selection)
         let baseKey = ContentKey(request: request, dependencies: dependencies, materials: materials?.fingerprint,virtualRevision: virtualRevision)
         let key =
-            mode == .model
+            mode != .sides
             ? baseKey
             : ContentKey(
                 request: request, dependencies: dependencies, materials: materials?.fingerprint,virtualRevision: virtualRevision, layers: layers,
@@ -160,12 +174,12 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
             status = Self.summary(ready.sheet)
             return
         }
-        if mode == .model, key == modelKey, let model {
+        if mode != .sides, key == modelKey, let model {
             running = false
             status = Self.summary(model)
             return
         }
-        let limit = mode == .model ? SelectionModel.cellLimit : SelectionProjections.cellLimit
+        let limit = mode != .sides ? SelectionModel.cellLimit : SelectionProjections.cellLimit
         guard request.selection.volume <= limit else {
             running = false
             sheet = nil
@@ -183,12 +197,29 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         let mode = mode
         let virtualValue = virtualValue
         let entityOnly = isEntity
+        let standaloneEntity = standaloneEntity
         status = "Updating selection…"
         running = true
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { running = false } }
             do {
                 try Task.checkCancellation()
+                if let standaloneEntity {
+                    guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
+                    let mesh = try await pool.runCancellable { check in try SurfaceMesh.build(entity: EntityTransform.aligned(standaloneEntity),materials: materials,check: check) }
+                    guard work.accepts(ticket) else { return }
+                    if mode != .sides {
+                        let built = try await pool.runCancellable { check in try SelectionModel.build(mesh,materials: materials,check: check) }
+                        guard work.accepts(ticket) else { return }
+                        publish(model: built); modelKey = key; status = Self.summary(built)
+                    } else {
+                        let sheet = try await pool.runCancellable { check in try EntityProjections.render(mesh,origin: request.selection.lower,materials: materials,check: check) }
+                        guard work.accepts(ticket) else { return }
+                        self.sheet = sheet; images = sheet.views.compactMap(Self.image)
+                        remember(sheet,key: key); status = Self.summary(sheet)
+                    }
+                    return
+                }
                 let content: CapturedSelection
                 if let virtualValue {
                     content = CapturedSelection(revision: 0,value: virtualValue,dependencies: dependencies)
@@ -206,10 +237,10 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
                     request: request, dependencies: content.dependencies, materials: key.materials,virtualRevision: key.virtualRevision, layers: key.layers,
                     coloring: key.coloring)
                 let value = virtualValue == nil && request.entity == nil && request.selection.volume == 1 ? content.value.withoutEntities : content.value
-                if mode == .model {
+                if mode != .sides {
                     guard let materials else { return }
                     let built = try await pool.runCancellable { check in
-                        try SelectionModel.build(value, materials: materials, check: check)
+                        try SelectionModel.build(entityOnly ? try EntityTransform.aligned(value) : value, materials: materials, check: check)
                     }
                     let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
                     guard current, work.accepts(ticket)
@@ -233,10 +264,7 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
                 }
                 self.sheet = sheet
                 images = sheet.views.compactMap(Self.image)
-                sheets.append(SheetEntry(key: readyKey, sheet: sheet, images: images))
-                while sheets.count > 4 || sheets.count > 1 && sheets.reduce(0, { $0 + $1.bytes }) > 32 << 20 {
-                    sheets.removeFirst()
-                }
+                remember(sheet,key: readyKey)
                 status = Self.summary(sheet)
             } catch is CancellationError {
             } catch {
@@ -249,36 +277,16 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         }
     }
 
+    private func remember(_ sheet: ProjectionSheet,key: ContentKey) {
+        sheets.append(SheetEntry(key: key,sheet: sheet,images: images))
+        while sheets.count > 4 || sheets.count > 1 && sheets.reduce(0, { $0+$1.bytes }) > 32 << 20 { sheets.removeFirst() }
+    }
+
     private static func summary(_ sheet: ProjectionSheet) -> String {
         var parts: [String] = []
         if let radius = sheet.cavernRadius { parts.append("Cavern radius \(radius.formatted())") }
         if let ground = sheet.groundY { parts.append("ground Y \(ground)") }
         return parts.joined(separator: " · ")
-    }
-
-    func images(pixelsPerBlock factor: Int) -> [CGImage] {
-        guard factor > 1 else { return images }
-        if let enlarged, enlarged.factor == factor { return enlarged.images }
-        let result = images.enumerated().map { index,image in
-            let density = sheet?.views[index].pixelsPerBlock ?? 1
-            return Self.enlarge(image, by: max(1,factor/density)) ?? image
-        }
-        enlarged = (factor, result)
-        return result
-    }
-
-    private static func enlarge(_ image: CGImage, by factor: Int) -> CGImage? {
-        let width = image.width.multipliedReportingOverflow(by: factor)
-        let height = image.height.multipliedReportingOverflow(by: factor)
-        guard !width.overflow, !height.overflow, width.partialValue <= 4096, height.partialValue <= 4096,
-            let context = CGContext(
-                data: nil, width: width.partialValue, height: height.partialValue, bitsPerComponent: 8, bytesPerRow: 0,
-                space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
-        context.interpolationQuality = .none
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width.partialValue, height: height.partialValue))
-        return context.makeImage()
     }
 
     private static func summary(_ model: SelectionModel) -> String {

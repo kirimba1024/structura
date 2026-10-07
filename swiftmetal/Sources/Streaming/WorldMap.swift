@@ -15,20 +15,41 @@ actor WorldMap {
     private var pending: (MapGeometry,DocumentView,UInt64,Bool)?
     private var generation: UInt64 = 0
     var overview: MapOverview?
-    var projectedFrames: [(geometry: MapGeometry, dependencies: DocumentDependencies, frame: MapFrame)] = []
+    let projections: MapProjectionCache
     var ticket: UInt64 = 0
     var historyRevision: UInt64 = 0
     var cachedRevision: UInt64 = 0
+    var metrics = MapPreparationMetrics()
+    var requestStartedAt: [UInt64: Double] = [:]
+
+    func statistics() -> MapPreparationMetrics {
+        var result = metrics
+        let cache = projections.rasters.statistics
+        result.rasterCache = MapRasterMetrics(builds: cache.builds,hits: cache.hits,entries: cache.entries,bytes: cache.bytes,
+            reusedProducts: cache.reused,reusedTexturePixels: cache.textureReuses,rayMilliseconds: cache.rayMilliseconds,textureMilliseconds: cache.textureMilliseconds)
+        return result
+    }
+
+    func deliver(_ frame: MapFrame) async {
+        metrics.published += 1
+        metrics.lastMilliseconds = requestStartedAt[frame.revision].map { (ProcessInfo.processInfo.systemUptime-$0)*1000 }
+        metrics.knownPixels = frame.known?.reduce(0) { $0+($1 == 0 ? 0 : 1) } ?? frame.width*frame.height
+        metrics.totalPixels = frame.width*frame.height
+        metrics.loadedColumns = frame.loaded; metrics.requestedColumns = frame.geometry?.columns.count ?? frame.total
+        metrics.plane = frame.geometry?.plane; metrics.mode = frame.geometry?.mode.rawValue
+        await publish(frame)
+    }
 
     init(
         store: WorldStore, materials: MaterialLibrary, height: WorldHeight = .overworld,
-        localPresentation: Bool = false,publish: @escaping @MainActor @Sendable (MapFrame) -> Void
+        localPresentation: Bool = false,projections: MapProjectionCache = MapProjectionCache(),publish: @escaping @MainActor @Sendable (MapFrame) -> Void
     ) {
         self.store = store
         self.materials = materials
         self.height = height
         self.publish = publish
         self.localPresentation = localPresentation
+        self.projections = projections
     }
 
     func update(
@@ -79,18 +100,19 @@ actor WorldMap {
     func markers(_ entities: [WorldEntity], geometry: MapGeometry) async -> ([MapEntity], [String: EntityIcon])
     {
         let axis = geometry.projection.depthAxis
-        let range = geometry.mode == .slice ? 1 : geometry.mode == .surface ? Int.max : 16
+        let range = geometry.mode == .slice ? 1 : geometry.mode == .surface || geometry.mode == .projection ? Int.max : 16
         var chosen: [(WorldEntity, BlockPosition)] = []
         for entity in entities where !["minecraft:marker", "minecraft:area_effect_cloud"].contains(entity.id) {
             let p = BlockPosition(
                 x: Int(floor(entity.position.x)), y: Int(floor(entity.position.y)), z: Int(floor(entity.position.z)))
             guard geometry.bounds.contains(p), range == Int.max || abs([p.x, p.y, p.z][axis] - geometry.plane) <= range
             else { continue }
+            if geometry.startsAtPlane,!geometry.depthRange(isCave: false).contains(geometry.coordinate(p).z) { continue }
             chosen.append((entity, p))
             if chosen.count == 4096 { break }
         }
         guard let models = materials.objects else {
-            return (chosen.map { MapEntity(name: ObjectNames.label($0.0), position: $0.1) }, [:])
+            return (chosen.map { MapEntity(name: ObjectNames.label($0.0), position: $0.1,entity: $0.0) }, [:])
         }
         let keys = chosen.map { EntityIcons.key($0.0, models: models) }
         var missing: [String: WorldEntity] = [:]
@@ -106,10 +128,10 @@ actor WorldMap {
         var images: [String: EntityIcon] = [:]
         let result = zip(keys, chosen).map { key, item -> MapEntity in
             guard let key, let icon = icons[key] ?? nil else {
-                return MapEntity(name: ObjectNames.label(item.0), position: item.1)
+                return MapEntity(name: ObjectNames.label(item.0), position: item.1,entity: item.0)
             }
             images[key] = icon
-            return MapEntity(name: ObjectNames.label(item.0), position: item.1, icon: key)
+            return MapEntity(name: ObjectNames.label(item.0), position: item.1, icon: key,entity: item.0)
         }
         return (result, images)
     }

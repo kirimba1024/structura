@@ -85,10 +85,10 @@ final class EntityRecoveryTests: XCTestCase {
             models: ["PIG":[face]],blocks: [:],bakedBlocks: [:],properties: [:])
         let materials = MaterialLibrary(textures: [],layers: [:],objects: models)
         let root = pig(1),other = pig(2,2)
-        let box = BlockSelection(BlockPosition(x: 0,y: 0,z: 0),BlockPosition(x: 3,y: 3,z: 3))
-        let edit = RegionEdit(selection: box,state: BlockFill.air,changesBlocks: false,
+        let box = BlockSelection(BlockPosition.zero,BlockPosition(x: 3,y: 3,z: 3))
+        let edit = RegionEdit(selection: box,state: BlockState.air,changesBlocks: false,
             entityPatch: EntityPatch(before: [root],after: [],scoped: true))
-        let preview = try PreviewGeometry.build([edit],columns: [a:column(a,[root,other])],materials: materials)
+        let preview = try EditPreview.build([edit],columns: [a:column(a,[root,other])],materials: materials)
         XCTAssertEqual(preview.changedCells,1)
         XCTAssertFalse(preview.vertices.isEmpty)
         XCTAssertTrue(preview.vertices.allSatisfy { $0.texture.w == 1 })
@@ -106,10 +106,10 @@ final class EntityRecoveryTests: XCTestCase {
     }
 
     func testRecoveryPatchCannotChangeCreaturesOutsideItsPreviewBounds() throws {
-        let root = pig(1),column = try column(a,[root]),p = BlockPosition(x: 0,y: 0,z: 0)
-        let edit = RegionEdit(selection: BlockSelection(p,p),state: BlockFill.air,changesBlocks: false,
+        let root = pig(1),column = try column(a,[root]),p = BlockPosition.zero
+        let edit = RegionEdit(selection: BlockSelection(p,p),state: BlockState.air,changesBlocks: false,
             entityPatch: EntityPatch(before: [root],after: [],scoped: true))
         XCTAssertThrowsError(try EditPreparation.column(column,view: DocumentView(),edits: [edit],placements: [[]]))
-        XCTAssertThrowsError(try PreviewGeometry.build([edit],columns: [a:column],materials: MaterialLibrary(textures: [],layers: [:])))
+        XCTAssertThrowsError(try EditPreview.build([edit],columns: [a:column],materials: MaterialLibrary(textures: [],layers: [:])))
     }
 }

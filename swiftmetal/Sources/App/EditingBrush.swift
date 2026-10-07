@@ -1,99 +1,123 @@
 import Foundation
 
 extension EditingSession {
+    func choosePointerTool(_ tool: PointerTool) {
+        guard !busy,preview == nil else { return }
+        selectionModel.picking.cancel(); cancelStroke(); placement.stopStamping()
+        if tool != .select,selectedEntity != nil { clear() }
+        brushModel.pointerTool = tool
+    }
+
     func beginStroke(_ ray: BlockRay) {
-        guard !busy,pointerTool != .select,preview == nil else { return }
+        guard !busy,brushModel.pointerTool != .select,preview == nil else { return }
+        selectionModel.picking.cancel()
         cancelStroke()
-        stroke = BrushStroke(radius: brushRadius,round: roundBrush)
-        strokeTool = pointerTool; strokeReleased = false
-        strokeActive = true
-        sampleStroke(ray)
+        do {
+            strokeTerrain = usesTerrainBrush ? try terrainSettings() : nil
+        } catch { fail(error); return }
+        stroke = BrushStroke(settings: brushSettings,height: height)
+        strokeTool = brushModel.pointerTool; strokeReleased = false
+        brushModel.strokeActive = true
+        enqueueStroke(ray,ordered: true)
     }
 
     func sampleStroke(_ ray: BlockRay) {
-        guard strokeActive,!strokeReleased else { return }
-        pendingRay = ray
-        guard strokeTask == nil else { return }
-        let ticket = strokeTicket
-        strokeTask = Task {
-            defer { if ticket == strokeTicket { strokeTask = nil } }
+        guard brushModel.strokeActive,!strokeReleased else { return }
+        enqueueStroke(ray)
+    }
+
+    private func enqueueStroke(_ ray: BlockRay,ordered: Bool = false) {
+        strokeInput.send(ray,ordered: ordered) { [self] ray,_,ticket in
             do {
-                while let ray = pendingRay,ticket == strokeTicket {
-                    pendingRay = nil
-                    let document = document
-                    let point = try await ray.pick { try await document.column($0) }
-                    guard ticket == strokeTicket,!Task.isCancelled else { return }
-                    if let point,let current = stroke {
-                        let sampled = try await previewPool.run { var next = current; try next.append(point); return next }
-                        guard ticket == strokeTicket,!Task.isCancelled else { return }
-                        stroke = sampled
-                        if let bounds = await document.bounds,let painted = stroke?.bounds,
-                           !bounds.contains(painted.lower) || !bounds.contains(painted.upper) {
-                            throw WorldError.invalid("Keep the brush inside the structure")
-                        }
-                        updateStrokePreview()
-                    }
+                let document = document
+                let point = try await ray.pick { try await document.column($0) }
+                guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
+                let sampled = try await previewPool.runCancellable { check in var next = current; try next.append(point,check: check); return next }
+                guard strokeInput.accepts(ticket) else { return }
+                let bounds = await document.bounds
+                guard strokeInput.accepts(ticket) else { return }
+                if let bounds,let painted = sampled.bounds,
+                   !bounds.contains(painted.lower) || !bounds.contains(painted.upper) {
+                    throw WorldError.invalid("Keep the brush inside the structure")
                 }
-                if strokeReleased { finishStrokePreview() }
+                stroke = sampled
+                updateStrokePreview()
             } catch is CancellationError {
-            } catch { cancelStroke(); fail(error) }
+            } catch {
+                guard strokeInput.accepts(ticket) else { return }
+                cancelStroke(); fail(error)
+            }
+        } finished: { [self] _ in
+            if strokeReleased { finishStrokePreview() }
         }
     }
 
     func releaseStroke() {
-        guard strokeActive else { return }
+        guard brushModel.strokeActive else { return }
         strokeReleased = true
-        if strokeTask == nil { finishStrokePreview() }
+        if !strokeInput.running { finishStrokePreview() }
     }
 
     func cancelStroke() {
-        guard strokeActive || strokeTask != nil else { return }
-        strokeTicket += 1; strokeTask?.cancel(); strokeTask = nil; pendingRay = nil
-        stroke = nil; strokeActive = false; preview = nil
-        message = "Stroke cancelled"
+        guard brushModel.strokeActive || strokeInput.running else { return }
+        strokeInput.cancel()
+        stroke = nil; strokeTerrain = nil; brushModel.strokeActive = false; preview = nil
+        statusModel.message = "Stroke cancelled"
     }
+
+    func waitForStroke() async { await strokeInput.waitUntilIdle() }
 
     private func updateStrokePreview() {
         guard let stroke,let selection = stroke.bounds else { return }
+        if let settings = strokeTerrain {
+            statusModel.message = "\(settings.operation.rawValue) · \(Set(stroke.cells.map { SIMD2($0.x,$0.z) }).count) columns · Release to inspect"
+            return
+        }
         do {
-            let chosen = blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
-            let state = strokeTool == .erase ? BlockFill.air : chosen.isEmpty ? Self.materials[materialIndex].1 : try BlockCatalog.resolve(chosen)
-            preview = try .edit(RegionEdit(selection: selection,state: state,predicate: BlockPredicate.parse(filterExpression),
-                pattern: strokeTool == .erase ? nil : BlockPattern.parse(mixture,seed: UInt64(bitPattern: Int64(mixtureSeed)),gradient: BlockAxis(rawValue: gradient)),cells: stroke.cells),
+            let chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+            let state = strokeTool == .erase ? BlockState.air : try BlockCatalog.resolve(chosen)
+            preview = try .edit(RegionEdit(selection: selection,state: state,predicate: BlockExpression.predicate(materialModel.filterExpression),
+                pattern: strokeTool == .erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: stroke.cells),
                 label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
-            message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
+            statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }
     }
 
     private func finishStrokePreview() {
-        strokeActive = false; stroke = nil; pendingRay = nil
-        message = preview == nil ? "No blocks under the brush" : "\(strokeTool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
+        if let settings = strokeTerrain,let stroke {
+            brushModel.strokeActive = false; self.stroke = nil; strokeTerrain = nil
+            prepareTerrainStroke(stroke,settings: settings)
+            return
+        }
+        brushModel.strokeActive = false; stroke = nil
+        statusModel.message = preview == nil ? "No blocks under the brush" : "\(strokeTool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
+        if let preview { submit(preview,immediately: brushModel.applyImmediately) }
     }
 
     func proposeExtrude() {
         guard !busy,let selection else { return }
-        let axis = transformAxis,distance = extrudeDistance,shape = shape,cells = selectedCells,thickness = thickness
-        prepareProposal("Extrude") { value in
-            let filtered = try value.filtered(in: selection,shape: shape,cells: cells,thickness: thickness)
-            let result = try filtered.extruded(axis: axis,distance: distance)
+        let axis = transformAxis,distance = brushModel.extrudeDistance,shape = selectionModel.shape,cells = selectedCells,thickness = selectionModel.thickness
+        prepareProposal("Extrude") { value,check in
+            let filtered = try value.filtered(in: selection,shape: shape,cells: cells,thickness: thickness,check: check)
+            let result = try filtered.extruded(axis: axis,distance: distance,check: check)
             var origin = SIMD3(selection.lower.x,selection.lower.y,selection.lower.z)
             origin[axis.index] += min(0,distance)
             let target = result.selection(at: BlockPosition(x: origin.x,y: origin.y,z: origin.z))
             try target.validateEdit()
-            return .edit(RegionEdit(selection: target,state: BlockFill.air,clipboard: result),label: "Extrude")
+            return .edit(RegionEdit(selection: target,state: BlockState.air,clipboard: result),label: "Extrude")
         }
     }
 
     func selectSurface(above: Bool = false) {
         guard !busy,let selection else { return }
-        prepareClipboard(above ? "Above surface" : "Surface") { value in
-            let cells = value.surfaceCells(in: selection,above: above)
+        prepareClipboard(above ? "Above surface" : "Surface") { value,check in
+            let cells = try value.surfaceCells(in: selection,above: above,check: check)
             guard !cells.isEmpty else { throw WorldError.invalid(above ? "No empty cell above the surface fits inside the selection" : "The selection has no surface blocks") }
             return cells
         } receive: { cells in
             self.selectedCells = cells; self.preview = nil
             let count = cells.count.formatted()
-            self.message = above ? "Selected \(count) cells above the surface · Choose Fill to cover it" : "Selected \(count) surface blocks · Choose Fill or Erase"
+            self.statusModel.message = above ? "Selected \(count) cells above the surface · Choose Fill to cover it" : "Selected \(count) surface blocks · Choose Fill or Erase"
         }
     }
 
@@ -102,13 +126,13 @@ extension EditingSession {
         let low = selection.lower,high = selection.upper
         let grown = BlockSelection(BlockPosition(x: low.x-1,y: low.y-1,z: low.z-1),BlockPosition(x: high.x+1,y: high.y+1,z: high.z+1))
         let region = (try? grown.validateEdit()) == nil ? selection : grown,margin = region == grown ? SIMD3(1,1,1) : SIMD3<Int>.zero
-        prepareClipboard("Exposed",region: region) { value in
-            let cells = value.exposedCells(in: selection,margin: margin)
+        prepareClipboard("Exposed",region: region) { value,check in
+            let cells = try value.exposedCells(in: selection,margin: margin,check: check)
             guard !cells.isEmpty else { throw WorldError.invalid("The selection has no blocks next to air") }
             return cells
         } receive: { cells in
             self.selectedCells = cells; self.preview = nil
-            self.message = "Selected \(cells.count.formatted()) blocks next to air · Choose Fill, Erase or Replace"
+            self.statusModel.message = "Selected \(cells.count.formatted()) blocks next to air · Choose Fill, Erase or Replace"
         }
     }
 }

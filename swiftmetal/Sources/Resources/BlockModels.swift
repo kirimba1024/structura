@@ -29,6 +29,8 @@ struct ModelFace: Sendable {
     let coverage: FaceMask
     let tinted: Bool
     var doubleSided = false
+    var overlay = false
+    var ambientCorners = SIMD4<UInt8>(0,1,2,3)
 }
 
 struct BakedModel: Sendable {
@@ -142,7 +144,7 @@ struct RenderBlock: Sendable {
             approximate = groups.contains { $0.choices.contains { $0.model.missing } }
         } else {
             groups = []; fallback = material; contained = true
-            occlusion = Array(repeating: material.isOpaque && FluidSurface.kind(state) == 0 ? .full : FaceMask(),count: 6)
+            occlusion = Array(repeating: material.isOpaque && FluidKind.of(state) == 0 ? .full : FaceMask(),count: 6)
             boundary = Array(repeating: material.isCross ? FaceMask() : .full,count: 6)
             doubleSidedBoundary = Array(repeating: kind == 1 && !material.isCross ? .full : FaceMask(),count: 6)
             approximate = !water && state.name != "minecraft:lava"

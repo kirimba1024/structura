@@ -1,92 +1,67 @@
 import SwiftUI
 
 struct EditingPanel: View {
-    @ObservedObject var editing: EditingSession
+    @Bindable var editing: EditingSession
     let session: EditorSession
 
-    @State var tab = "Blocks"
-
-    init(editing: EditingSession,session: EditorSession,tab: String? = nil) {
-        self.editing = editing; self.session = session
-        _tab = State(initialValue: ["Bounds","Place"].contains(tab ?? session.toolTab) ? "Blocks" : tab ?? session.toolTab)
-    }
+    var section: ToolSection = .blocks
 
     var body: some View {
-        VStack(alignment: .leading,spacing: 4) {
-            DisclosureGroup(isExpanded: expanded("Blocks")) {
+        Group {
+            if section == .blocks {
                 if editing.selection != nil { blockSection.disabled(editing.selectedEntity != nil) }
                 else { PanelNote("Select blocks to fill, replace or erase.") }
-            } label: { ToolLabel("Blocks",.blocks) }
-            DisclosureGroup(isExpanded: expanded("Objects")) {
-                Button("Players…") { session.sheet = .players }.disabled(session.players.world == nil)
-                ObjectSearchPanel(search: editing.search,editing: editing,session: session)
-                if editing.selection != nil { objectSection }
-            } label: { ToolLabel("Objects",.objects) }
-            DisclosureGroup(isExpanded: expanded("History")) {
-                HistoryPanel(editing: editing,expanded: true)
-            } label: { ToolLabel("History",.history) }
-            DisclosureGroup(isExpanded: expanded("Files")) {
-                VStack(spacing: 4) {
+            } else if section == .objects {
+                VStack(alignment: .leading,spacing: 8) {
+                    ForEach([WorkspaceCommand.players,.editData,.editEntities],id: \.self) { command in
+                        Button(command.title) { command.perform(in: session) }.disabled(!command.enabled(in: session))
+                    }
+                    EntityCreationPanel(editing: editing,session: session)
+                    ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,fillsSpace: true)
+                    if editing.selection != nil { objectSection }
+                }
+            } else if section == .history { HistoryPanel(editing: editing,expanded: true) }
+            else {
+                VStack(alignment: .leading,spacing: 4) {
                     Button("Import…") { editing.importStructure() }
                     Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                     Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    Button(editing.structure == nil ? "Save copy…" : "Save as…") { editing.saveCopy() }
+                    Button("Save copy…") { editing.saveCopy() }
                     Button("Backups…") { session.sheet = .backups }
                     fragments
                 }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
-            } label: { ToolLabel("Files",.files) }
-
-        }.font(Appearance.body).frame(width: Appearance.panelWidth-16,alignment: .leading).padding(8)
+            }
+        }.font(Appearance.body).frame(maxWidth: .infinity,alignment: .leading).padding(8)
             .background(Appearance.paper)
-            .onChange(of: session.toolTab) { _,value in tab = value }
-            .onChange(of: tab) { _,value in session.toolTab = value }
-    }
-
-    private func expanded(_ section: String) -> Binding<Bool> {
-        Binding(get: { tab == section },set: { tab = $0 ? section : "" })
     }
 
     private var blockSection: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
-                if editing.blockIdentifier.isEmpty {
-                    Picker("Block",selection: $editing.materialIndex) {
-                        ForEach(EditingSession.materials.indices,id: \.self) { Text(EditingSession.materials[$0].0).tag($0) }
-                    }.frame(width: 172).disabled(editing.busy || editing.preview != nil)
-                } else {
-                    Text("Block")
-                    Text(ObjectNames.display(editing.blockIdentifier)).lineLimit(1).truncationMode(.tail).frame(width: 96,alignment: .leading)
-                        .help(editing.blockIdentifier)
-                    Button("×") { editing.blockIdentifier = "" }.help("Use the block list instead").disabled(editing.busy || editing.preview != nil)
-                }
-            }
+                Text("Block").frame(width: 64,alignment: .leading)
+                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+            }.disabled(editing.busy || editing.preview != nil)
             HStack(spacing: 4) {
                 Button { editing.propose(erase: false) } label: { ToolLabel("Fill…",.fill) }
                 Button { editing.propose(erase: true) } label: { ToolLabel("Erase…",.erase) }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy)
-            HStack {
-                Picker("Replace",selection: $editing.replaceIndex) {
-                    ForEach(EditingSession.materials.indices,id: \.self) { Text(EditingSession.materials[$0].0).tag($0) }
-                }
+            HStack(alignment: .top,spacing: 4) {
+                ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier],materials: editing.exportMaterials,kind: "block")
+                    .help("Exact block state to replace with the Block selected above; omitted properties use Minecraft defaults")
                 Button { editing.propose(erase: false,replace: true) } label: { ToolLabel("Replace…",.replace) }
+                    .buttonStyle(PixelButtonStyle()).frame(width: 128)
             }.disabled(editing.busy || editing.preview != nil)
             DisclosureGroup("Block state…") {
+                Button("Pick selected block") { editing.sampleBlock() }.help("Use the block at corner A; I or the middle button picks the block under the pointer")
                 HStack {
-                    TextField("minecraft:stone",text: $editing.blockIdentifier).textFieldStyle(PixelTextFieldStyle())
-                    Button("Pick") { editing.sampleBlock() }.help("Use the block at corner A; I or the middle button picks the block under the pointer")
-                    Menu("Find") {
-                        ForEach(editing.matchingMaterials,id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
-                    }
-                }
-                HStack {
-                    if !editing.recentMaterials.isEmpty {
+                    if !editing.materialModel.recentMaterials.isEmpty {
                         Menu("Recent") {
-                            ForEach(editing.recentMaterials,id: \.self) { name in Button(name) { editing.chooseMaterial(name) } }
+                            ForEach(editing.materialModel.recentMaterials,id: \.self) { name in Button(name) { editing.chooseMaterial(name) } }
                         }
                     }
-                    if !editing.usedMaterials.isEmpty {
+                    if !editing.materialModel.usedMaterials.isEmpty {
                         Menu("Used here") {
-                            ForEach(editing.usedMaterials,id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
+                            ForEach(editing.materialModel.usedMaterials,id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
                         }.help("Blocks found by the last Analyze selection, most used first")
                     }
                 }
@@ -112,19 +87,19 @@ struct EditingPanel: View {
                 }
                 if let count = editing.selectedCells?.count { Text("\(count.formatted()) selected cells") }
                 HStack {
-                    Stepper("Extrude: \(editing.extrudeDistance)",value: $editing.extrudeDistance,in: -128...128)
+                    Stepper("Extrude: \(editing.brushModel.extrudeDistance)",value: $editing[dynamicMember: \.brushModel.extrudeDistance],in: -128...128)
                     Button("Preview") { editing.proposeExtrude() }
                 }
                 PanelNote("Extrude repeats a one-block-thick selection along the chosen axis.")
-                TextField("Only: stone | dirt & y=0..64",text: $editing.filterExpression).textFieldStyle(PixelTextFieldStyle())
+                TextField("Only: stone | dirt & y=0..64",text: $editing[dynamicMember: \.materialModel.filterExpression]).modifier(PixelTextFieldAppearance())
                 PanelNote("Conditions: air, solid, nbt, @property=value; ! excludes, & combines, | accepts either.")
-                TextField("Mix: 3*stone; 1*dirt",text: $editing.mixture).textFieldStyle(PixelTextFieldStyle())
+                TextField("Mix: 3*stone; 1*dirt",text: $editing[dynamicMember: \.materialModel.mixture]).modifier(PixelTextFieldAppearance())
                 HStack {
-                    Picker("Mix",selection: $editing.gradient) {
+                    Picker("Mix",selection: $editing[dynamicMember: \.materialModel.gradient]) {
                         ForEach(["Random","X","Y","Z"],id: \.self) { Text($0).tag($0) }
                     }
                     Text("Seed")
-                    TextField("Seed",value: $editing.mixtureSeed,formatter: Formatter.blockCoordinate).textFieldStyle(PixelTextFieldStyle()).frame(width: 72)
+                    TextField("Seed",value: $editing[dynamicMember: \.materialModel.mixtureSeed],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).frame(width: 72)
                 }
                 HStack {
                     Text("Nudge")
@@ -139,13 +114,13 @@ struct EditingPanel: View {
 
     private var objectSection: some View {
         VStack(alignment: .leading,spacing: 4) {
-            DisclosureGroup("Inspect and block NBT…",isExpanded: $editing.showsBlockInspector) {
+            DisclosureGroup("Inspect and block NBT…",isExpanded: $editing[dynamicMember: \.objectModel.showsBlockInspector]) {
                 Button { editing.inspectBlock() } label: { ToolLabel("Inspect corner A",.inspect) }
-                if !editing.inspectedState.isEmpty { Text(editing.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
-                if editing.inspectedObject {
-                    NBTTreePanel(text: $editing.objectNBT,expanded: true)
-                    InventoryPanel(text: $editing.objectNBT,dataVersion: editing.inspectedDataVersion,materials: editing.exportMaterials)
-                    TextEditor(text: $editing.objectNBT).font(.system(size: 11,design: .monospaced)).frame(height: 180)
+                if !editing.objectModel.inspectedState.isEmpty { Text(editing.objectModel.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
+                if editing.objectModel.inspectedObject {
+                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true)
+                    InventoryPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials)
+                    TextEditor(text: $editing[dynamicMember: \.objectModel.objectNBT]).font(.system(size: 11,design: .monospaced)).frame(height: 180)
                     HStack {
                         Button("Preview NBT") { editing.proposeNBT() }
                         Button("Clear NBT…") { editing.proposeNBT(remove: true) }
@@ -153,17 +128,17 @@ struct EditingPanel: View {
                 }
             }.disabled(editing.busy || editing.preview != nil)
             DisclosureGroup("Change NBT values…") {
-                TextField("Path, e.g. Items[0].Count",text: $editing.nbtPath)
-                TextField("Typed value, e.g. 64b",text: $editing.nbtValue)
+                TextField("Path, e.g. Items[0].Count",text: $editing[dynamicMember: \.objectModel.nbtPath])
+                TextField("Typed value, e.g. 64b",text: $editing[dynamicMember: \.objectModel.nbtValue])
                 PanelNote("Updates existing paths in selected block objects and creatures. Keeps each NBT type.")
                 Button("Preview NBT changes") { editing.proposeNBTBatch() }.disabled(editing.busy)
             }
-            DisclosureGroup("Creatures and inventories…",isExpanded: $editing.showsCreatures) {
+            DisclosureGroup("Creatures and inventories…",isExpanded: $editing[dynamicMember: \.objectModel.showsCreatures]) {
                 Button("Find in selection") { editing.inspectEntities() }
-                if !editing.entitySummary.isEmpty {
-                    Text(editing.entitySummary).fixedSize(horizontal: false,vertical: true)
-                    NBTTreePanel(text: $editing.entitiesNBT,expanded: true)
-                    TextEditor(text: $editing.entitiesNBT).font(.system(size: 11,design: .monospaced)).frame(height: 180)
+                if !editing.objectModel.entitySummary.isEmpty {
+                    Text(editing.objectModel.entitySummary).fixedSize(horizontal: false,vertical: true)
+                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.entitiesNBT],expanded: true)
+                    TextEditor(text: $editing[dynamicMember: \.objectModel.entitiesNBT]).font(.system(size: 11,design: .monospaced)).frame(height: 180)
                     HStack {
                         Button("Preview NBT") { editing.proposeEntities() }
                         Button("Remove…") { editing.proposeEntities(remove: true) }
@@ -182,8 +157,8 @@ struct EditingPanel: View {
             TextField("Tags, separated by commas",text: $editing.fragmentTags)
             HStack {
                 Text("Anchor")
-                ForEach(0..<3,id: \.self) { axis in
-                    TextField(["X","Y","Z"][axis],value: anchor(axis),format: .number)
+                ForEach(BlockAxis.allCases,id: \.self) { axis in
+                    TextField(axis.rawValue,value: anchor(axis),format: .number)
                 }
             }
             Button("Refresh library") { editing.refreshFragments() }
@@ -193,15 +168,13 @@ struct EditingPanel: View {
         }
     }
 
-    private func anchor(_ axis: Int) -> Binding<Int> {
+    private func anchor(_ axis: BlockAxis) -> Binding<Int> {
         Binding {
             let p = editing.clipboardAnchor
-            return [p.x,p.y,p.z][axis]
+            return p[axis]
         } set: { value in
             let p = editing.clipboardAnchor
-            var xyz = [p.x,p.y,p.z]
-            xyz[axis] = value
-            editing.clipboardAnchor = BlockPosition(x: xyz[0],y: xyz[1],z: xyz[2])
+            editing.clipboardAnchor = p.replacing(axis,with: value)
         }
     }
 

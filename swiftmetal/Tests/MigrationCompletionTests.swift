@@ -14,7 +14,7 @@ final class MigrationCompletionTests: XCTestCase {
             guard let state = try? LegacySchematic.state(id,data: metadata),checked.insert(state).inserted else { continue }
             let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: [])
             let decoded = try LegacySchematic.read(LegacySchematic.root(value))
-            XCTAssertEqual(decoded.state(BlockPosition(x: 0,y: 0,z: 0)),state)
+            XCTAssertEqual(decoded.state(BlockPosition.zero),state)
         } }
         XCTAssertGreaterThan(checked.count,1200)
         XCTAssertEqual(try LegacySchematic.state(53,data: 5).properties["half"],"top")
@@ -83,11 +83,11 @@ final class MigrationCompletionTests: XCTestCase {
         root["Marker"] = .string("keep"); try StructureFormat.writeRoot(.compound(root),to: input)
         let source = try StructureSource(file: input)
         let grown = BlockClipboard(dataVersion: 3953,size: SIMD3(2,1,1),palette: [stone,dirt],indices: [1,0],objects: [])
-        let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition(x: 0,y: 0,z: 0))
+        let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition.zero)
         try source.saveCopy(grown,to: output,extent: extent)
         let saved = try StructureSource(file: output)
         XCTAssertEqual(saved.bounds,extent); XCTAssertEqual(saved.root["Marker"],.string("keep"))
-        XCTAssertEqual(saved.clipboard.state(BlockPosition(x: 0,y: 0,z: 0)),dirt)
+        XCTAssertEqual(saved.clipboard.state(BlockPosition.zero),dirt)
     }
     func testPlacementCleanupRetainsRoomAndWindowButOmitsExteriorAir() throws {
         let size = SIMD3(9,7,9)
@@ -96,7 +96,7 @@ final class MigrationCompletionTests: XCTestCase {
             if x == 1 || x == 7 || z == 1 || z == 7 || y == 1 || y == 5 { indices[x+z*9+y*81] = 0 }
         } } }
         indices[1+4*9+3*81] = 1
-        let value = BlockClipboard(dataVersion: 3955,size: size,palette: [stone,BlockFill.air],indices: indices,objects: [])
+        let value = BlockClipboard(dataVersion: 3955,size: size,palette: [stone,BlockState.air],indices: indices,objects: [])
         let cleaned = try PlacementCleanup.cleanup(value)
         XCTAssertEqual(cleaned.offset,BlockPosition(x: 1,y: 1,z: 1))
         XCTAssertTrue(cleaned.value.state(BlockPosition(x: 3,y: 2,z: 3))?.isAir == true)
@@ -121,7 +121,7 @@ extension MigrationCompletionTests {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [stairs],indices: [0],objects: [])
         let root = try BedrockDocument.root(value),document = try BedrockDocument(root)
         XCTAssertFalse(document.hasUnsupportedSecondary)
-        XCTAssertEqual(try StructureFormat.read(root).state(BlockPosition(x: 0,y: 0,z: 0)),stairs)
+        XCTAssertEqual(try StructureFormat.read(root).state(BlockPosition.zero),stairs)
         let upperDoor: NBT = .compound(["name":.string("minecraft:wooden_door"),"version":.int(18153475),"states":.compound(["direction":.int(0),"door_hinge_bit":.byte(0),"open_bit":.byte(0),"upper_block_bit":.byte(1)])])
         XCTAssertThrowsError(try BedrockStates.java(upperDoor))
         XCTAssertEqual(try BedrockStates.java(upperDoor,allowLoss: true).name,"minecraft:oak_door")
@@ -144,21 +144,21 @@ extension MigrationCompletionTests {
         try LegacyProjectImport.recover(fixture,to: output)
         let value = try StructureFormat.read(output)
         XCTAssertEqual(value.size,SIMD3(20,2,3))
-        XCTAssertEqual(value.state(BlockPosition(x: 0,y: 0,z: 0))?.name,"minecraft:gold_block")
+        XCTAssertEqual(value.state(BlockPosition.zero)?.name,"minecraft:gold_block")
         XCTAssertEqual(value.state(BlockPosition(x: 19,y: 1,z: 2))?.name,"minecraft:glass")
         XCTAssertEqual(value.objects.first?.data["Items"]?.items.first?["Slot"],.byte(0))
         XCTAssertEqual(value.objects.first?.data["Items"]?.items.first?["count"],.int(3))
         XCTAssertEqual(try Data(contentsOf: fixture),original)
         let previous = folder.appendingPathComponent("Previous.nbt")
         try LegacyProjectImport.recover(fixture,to: previous,revision: 1)
-        XCTAssertEqual(try StructureFormat.read(previous).state(BlockPosition(x: 0,y: 0,z: 0)),stone)
+        XCTAssertEqual(try StructureFormat.read(previous).state(BlockPosition.zero),stone)
     }
     func testCreationUndoAfterSaveRemovesColumnAndRedoRecreatesIt() async throws {
         let root = try folder(); defer { try? FileManager.default.removeItem(at: root) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         let store = WorldStore(world: root),draft = DocumentDraft(world: root,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let p = BlockPosition(x: 0,y: 64,z: 0)
         _ = try await document.createColumns(BlockSelection(p,p),id: UUID())
@@ -166,7 +166,7 @@ extension MigrationCompletionTests {
         XCTAssertNotNil(try AnvilReader(world: root).read(p.column))
         _ = try await document.undo(id: UUID()); _ = try await document.save()
         XCTAssertNil(try AnvilReader(world: root).read(p.column))
-        let reopened = WorldDocument(world: root,draft: draft,persistence: .world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let reopened = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await reopened.restore(); _ = try await reopened.redo(id: UUID()); _ = try await reopened.save()
         XCTAssertNotNil(try AnvilReader(world: root).read(p.column))
     }
@@ -180,7 +180,7 @@ extension MigrationCompletionTests {
         let info = try AnvilReader(world: dimension).growthVersion()
         XCTAssertEqual(info.height,WorldHeight(minimum: -128,height: 768))
         let store = WorldStore(world: dimension),draft = DocumentDraft(world: dimension,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: dimension,draft: draft,persistence: .world(dimension),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let document = WorldDocument(world: dimension,draft: draft,persistence: DocumentPersistence.world(dimension),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         try await document.restore()
         let p = BlockPosition(x: 1,y: 500,z: 1),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID()); _ = try await document.fill(selection,with: stone,id: UUID()); _ = try await document.save()

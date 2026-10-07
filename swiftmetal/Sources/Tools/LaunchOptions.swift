@@ -17,6 +17,7 @@ struct LaunchOptions: Sendable {
     var smoke = false
     var stationary = false
     var editSmoke = false
+    var diagnostics = DiagnosticMode.normal
 
     init(_ args: [String] = Array(CommandLine.arguments.dropFirst())) throws {
         if args.first == "--batch" { batch = try BatchRequest(Array(args.dropFirst())); return }
@@ -32,6 +33,9 @@ struct LaunchOptions: Sendable {
             guard index < args.count else { throw WorldError.invalid("Missing value for \(arg)") }
             let value = args[index]; index += 1
             switch arg {
+            case "--diagnostics":
+                guard let mode = DiagnosticMode(rawValue: value) else { throw WorldError.invalid("Diagnostics must be off, normal or profile") }
+                diagnostics = mode
             case "--drafts": draftDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--cache": cacheDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--world": world = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
