@@ -12,7 +12,7 @@ struct TerrainAttachments {
     var entityBounds: [BlockPosition] = []
     var rejected = Set<SIMD2<Int>>()
 
-    static func prepare(_ source: BlockClipboard,region: BlockSelection,profile: TerrainProfile,deltas: [SIMD2<Int>: Int],ground: [Bool],
+    static func prepare(_ source: BlockClipboard,region: BlockSelection,profile: TerrainProfile,deltas: [SIMD2<Int>: Int],ground: [Bool],plants: [Bool],canopy: TerrainCanopy,
                         check: @Sendable () throws -> Void) throws -> Self {
         var result = Self(),visited = Set<BlockPosition>(),groups: [Group] = []
         func contains(_ p: BlockPosition) -> Bool { p.x >= 0 && p.y >= 0 && p.z >= 0 && p.x < source.size.x && p.y < source.size.y && p.z < source.size.z }
@@ -47,6 +47,10 @@ struct TerrainAttachments {
                         guard contains(next) else { complete = false; continue }
                         guard occupied(next) else { continue }
                         if terrain(next) { continue }
+                        if let owner = canopy.owners[p],let other = canopy.owners[next],owner != other { continue }
+                        let nextID = id(next)
+                        if nextID != BlockClipboard.omitted,plants[Int(value)] != plants[Int(nextID)] { continue }
+                        if plants[Int(value)],offset.y == 0 { continue }
                         if visited.insert(next).inserted { queue.append(next) }
                     }
                 }

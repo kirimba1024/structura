@@ -12,8 +12,11 @@ struct GroundLayerPanel: View {
                     Text("to")
                     TextField("Maximum",value: $editing[dynamicMember: \.groundModel.layerMaximum],formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
                 }
-                TextField("Only: dirt | sand",text: $editing[dynamicMember: \.groundModel.layerFilter]).modifier(PixelTextFieldAppearance())
-                TextField("Replace with: minecraft:stone",text: $editing[dynamicMember: \.groundModel.layerReplacement]).modifier(PixelTextFieldAppearance())
+                MaterialChoices(title: "Materials to change",expression: $editing[dynamicMember: \.groundModel.layerFilter],materials: editing.exportMaterials)
+                HStack {
+                    Text("Replace with")
+                    ResourcePicker(identifier: $editing[dynamicMember: \.groundModel.layerReplacement],materials: editing.exportMaterials,kind: "block")
+                }
                 HStack {
                     Button("Replace layer") { editing.changeGroundLayer(erase: false) }
                     Button("Erase layer") { editing.changeGroundLayer(erase: true) }

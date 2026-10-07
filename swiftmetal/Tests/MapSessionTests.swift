@@ -125,7 +125,7 @@ import XCTest
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
         maps.update(position: .zero,sideVisible: false,force: true)
         await maps.waitUntilIdle()
-        let initial = try XCTUnwrap(maps.frames[.top])
+        let initial = try XCTUnwrap(maps.contents[.top]?.frame)
         XCTAssertEqual(initial.geometry?.bounds.upper.y,1)
         let extent = BlockSelection(BlockPosition(x: 0,y: -3,z: 0),BlockPosition(x: 1,y: 33,z: 1))
         let growth = try await document.growStructure(to: extent,id: UUID())
@@ -133,13 +133,13 @@ import XCTest
         await maps.documentChanged(growth)
         maps.update(position: .zero,sideVisible: false,force: true)
         await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frames[.top]?.geometry?.bounds.lower.y,-3)
-        XCTAssertEqual(maps.frames[.top]?.geometry?.bounds.upper.y,33)
+        XCTAssertEqual(maps.contents[.top]?.frame.geometry?.bounds.lower.y,-3)
+        XCTAssertEqual(maps.contents[.top]?.frame.geometry?.bounds.upper.y,33)
         await maps.documentChanged(try await document.undo(id: UUID()))
         maps.update(position: .zero,sideVisible: false,force: true)
         await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frames[.top]?.geometry?.bounds.upper.y,1)
-        XCTAssertEqual(maps.frames[.top]?.pixels,initial.pixels)
+        XCTAssertEqual(maps.contents[.top]?.frame.geometry?.bounds.upper.y,1)
+        XCTAssertEqual(maps.contents[.top]?.frame.pixels,initial.pixels)
         await maps.retire().value
     }
 
@@ -160,11 +160,11 @@ import XCTest
         await maps.documentChanged(change)
         maps.update(position: position,sideVisible: false,force: true)
         await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frames[.top]?.documentRevision,1)
+        XCTAssertEqual(maps.contents[.top]?.frame.documentRevision,1)
         await maps.documentChanged(DocumentChange(view: original,affected: [],changedBlocks: 0,label: "Old result"))
         maps.update(position: position,sideVisible: false,force: true)
         await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frames[.top]?.documentRevision,1)
+        XCTAssertEqual(maps.contents[.top]?.frame.documentRevision,1)
         await maps.retire().value
     }
 
@@ -183,7 +183,7 @@ import XCTest
         maps.shown = true
         maps.chooseMode(.cave)
         await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frames[.top]?.geometry?.mode,.cave)
+        XCTAssertEqual(maps.contents[.top]?.frame.geometry?.mode,.cave)
         maps.shown = false
         maps.returnToScene()
         XCTAssertEqual(maps.frame?.geometry?.mode,.surface)
@@ -245,7 +245,7 @@ import XCTest
         await maps.waitUntilIdle()
         XCTAssertNil(maps.frame)
         XCTAssertNil(maps.crossSections[0].frame)
-        XCTAssertTrue(maps.frames.isEmpty)
+        XCTAssertTrue(maps.contents.isEmpty)
     }
 
     func testSameCameraPositionRefreshesTheCrossSectionAfterAnEdit() async throws {

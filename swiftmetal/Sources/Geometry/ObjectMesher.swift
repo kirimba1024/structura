@@ -6,16 +6,18 @@ struct ObjectMesher {
     var materials: MaterialLibrary? = nil
     private var maximumQuads: Int { (16 << 20)/MemoryLayout<ObjectQuad>.stride }
 
-    func attach(to source: TerrainPacket,column: ChunkColumn) throws -> TerrainPacket {
+    func attach(to source: TerrainPacket,column: ChunkColumn,cells: Set<BlockPosition>? = nil) throws -> TerrainPacket {
         var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates, creatures = false
         let data = Dictionary(column.blockEntities.map { ($0.position,$0.data) },uniquingKeysWith: { _,last in last })
         func append(_ part: [ObjectQuad],offset: SIMD3<Float>) throws {
             guard quads.count+part.count <= maximumQuads else {
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
-            quads.append(contentsOf: part.map { creatures ? $0.translated(offset).creature() : $0.translated(offset) })
+            quads.append(contentsOf: part.map { creatures ? $0.translated(offset).creature() : $0.translated(offset).block(at: SIMD3(Int(offset.x),Int(offset.y),Int(offset.z))) })
         }
+        let selectedSections = cells.map { Set($0.filter { $0.column == column.address }.map(\.section)) }
         for sy in column.sections.keys.sorted() {
+            if let selectedSections,!selectedSections.contains(sy) { continue }
             let section = column.sections[sy]!
             let shapes = section.palette.map { library.block($0) }
             if shapes.allSatisfy({ $0 == nil }) { continue }
@@ -23,6 +25,7 @@ struct ObjectMesher {
                 guard let shape = shapes[Int(id)] else { continue }
                 let x = index & 15, z = index>>4 & 15, y = sy*16+(index>>8)
                 let position = BlockPosition(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
+                if let cells,!cells.contains(position) { continue }
                 let state = section.palette[Int(id)]
                 let parts = BlockObjectDetails(library: library).apply(shape,state: state,data: data[position],approximate: &approximate)
                 let angle: Float = state.name.hasSuffix("shulker_box") ? Float(0) :

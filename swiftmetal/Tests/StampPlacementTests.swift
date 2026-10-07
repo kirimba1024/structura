@@ -189,12 +189,12 @@ final class StampPlacementTests: XCTestCase {
         try await fixture.document.restore()
         let placement = fixture.editing.placement
         placement.followsCursor = true
-        placement.track(fixture.ray(2),anchor: .zero) { _ in XCTFail("Cancelled placement moved") } failed: { XCTFail($0.localizedDescription) }
+        placement.track(fixture.ray(2),anchor: .zero,entityOnly: false) { _ in XCTFail("Cancelled placement moved") } failed: { XCTFail($0.localizedDescription) }
         await fulfillment(of: [began],timeout: 2)
         placement.freezePlacement(); placement.followsCursor = true
         for x in 4...10 {
-            placement.track(fixture.ray(x),anchor: .zero) { point in
-                XCTAssertEqual(point,BlockPosition(x: 10,y: 16,z: 2)); moved.fulfill()
+            placement.track(fixture.ray(x),anchor: .zero,entityOnly: false) { point in
+                XCTAssertEqual(point,SIMD3<Double>(10,16,2)); moved.fulfill()
             } failed: { XCTFail($0.localizedDescription) }
         }
         await gate.release()

@@ -32,7 +32,7 @@ enum TerrainMesher {
         let color: UInt32
     }
 
-    static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil) -> TerrainPacket {
+    static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil,cells selectedCells: Set<BlockPosition>? = nil,merge: Bool = true) -> TerrainPacket {
         var opaque: [TerrainQuad] = [], translucent: [TerrainQuad] = [],overlays: [TerrainQuad] = [], approximations = Set<String>()
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0], fluids: [String:UInt32] = [:]
@@ -79,7 +79,9 @@ enum TerrainMesher {
             return page.indices.map { palette[Int($0)] }
         }
         let offsets = [-1,1,-324,324,-18,18]
+        let selectedSections = selectedCells.map { Set($0.filter { $0.column == column.address }.map(\.section)) }
         for sy in column.sections.keys.sorted() {
+            if let selectedSections,!selectedSections.contains(sy) { continue }
             let palette = prepared[column.address]![sy]!, sectionCells = cells[sy]!
             if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
             var halo = [UInt32](repeating: 0,count: 18*18*18)
@@ -112,6 +114,8 @@ enum TerrainMesher {
                 let fluid = fluidKinds[Int(id)]
                 if air[Int(id)] && fluid == 0 { continue }
                 let x = index & 15, z = (index>>4)&15, y = sy*16+(index>>8)
+                let point = BlockPosition(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
+                if let selectedCells,!selectedCells.contains(point) { continue }
                 let center = x+1+(z+1)*18+((index>>8)+1)*324
                 if contained[Int(id)],
                    fullFaces[Int(halo[center-1])] & 2 != 0,
@@ -121,7 +125,6 @@ enum TerrainMesher {
                    fullFaces[Int(halo[center-18])] & 32 != 0,
                    fullFaces[Int(halo[center+18])] & 16 != 0 { continue }
                 let block = blocks[Int(id)]
-                let point = BlockPosition(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
                 func tinted(_ color: UInt32,kind: Int?) -> UInt32 {
                     guard materials.biomes != nil,let kind else { return color }
                     let key = TintKey(kind: kind,cell: x+z*16+(y & 12)*64,color: color)
@@ -196,7 +199,9 @@ enum TerrainMesher {
                 }
             }
         }
-        let mergedOpaque = QuadMerge.merge(opaque),mergedTranslucent = QuadMerge.merge(translucent),mergedOverlays = QuadMerge.merge(overlays)
+        let mergedOpaque = merge ? QuadMerge.merge(opaque) : opaque
+        let mergedTranslucent = merge ? QuadMerge.merge(translucent) : translucent
+        let mergedOverlays = merge ? QuadMerge.merge(overlays) : overlays
         var minimumY = Int.max, maximumY = Int.min
         for quads in [mergedOpaque,mergedTranslucent,mergedOverlays] { for quad in quads {
             let y = Int(quad.position >> 8 & 65535)-2048,face = quad.surface >> 16 & 7

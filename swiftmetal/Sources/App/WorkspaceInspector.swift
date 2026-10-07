@@ -52,7 +52,6 @@ struct WorkspaceInspector: View {
                                 SelectionEditor(editing: editing,session: session)
                             }.padding(8)
                         }
-                        GroundSeparationPanel(editing: editing).padding(8)
                     } else if editing.brushModel.pointerTool == .select {
                         Text("Select a block or entity to inspect it").font(Appearance.note).padding(8)
                     }
@@ -71,7 +70,7 @@ struct WorkspaceInspector: View {
             if let virtual = editing.virtualStructure {
                 Text("Virtual structure · \(virtual.value.size.x) × \(virtual.value.size.y) × \(virtual.value.size.z)")
                 if let origin = virtual.origin { PositionCoordinates(position: origin.vector,integral: true,label: "Source") }
-                Text("Copy or transform this structure. Paste uses Apply; Stamp places each copy immediately.")
+                Text("Copy to transfer this structure, or Duplicate to place copies with a cursor preview.")
             } else if let entity = editing.selectedEntity {
                 PositionCoordinates(position: entity.position)
             } else if let selection = editing.selection {
@@ -97,17 +96,14 @@ struct SelectionActions: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
-                Button { editing.copy() } label: { ToolLabel("Copy",.copy) }
                 Button {
                     if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
-                    else { editing.copy(move: true) }
+                    else { editing.copy(.move) }
                 } label: { ToolLabel("Move",.move) }.disabled(editing.virtualStructure != nil)
                 Button { editing.deleteSelection() } label: { ToolLabel("Delete",.erase) }.disabled(editing.preview != nil)
             }
-            HStack(spacing: 4) {
-                Button { editing.copy(place: true) } label: { ToolLabel("Duplicate",.copy) }
-                Button { editing.copy(place: true,stamping: true) } label: { ToolLabel("Stamp",.stamp) }
-            }
+            Button { editing.copy(.stamp) } label: { ToolLabel("Duplicate",.copy) }
+                .help("Place one copy or repeat with clicks and dragging. Esc finishes placement. Copy in Edit transfers content to another document.")
             Button("Edit in workspace…") { session.workshop.editSelected() }.disabled(session.isWorkshop)
             HStack(spacing: 4) {
                 Menu("Export") {

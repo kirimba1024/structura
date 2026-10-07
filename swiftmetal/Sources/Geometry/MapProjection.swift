@@ -13,6 +13,7 @@ enum MapProjection: String, CaseIterable, Codable, Sendable {
     var reverseDepth: Bool { self == .top || self == .south || self == .east }
     var reverseHorizontal: Bool { self == .south || self == .west }
     var reverseVertical: Bool { depthAxis != 1 }
+    var viewLabel: String { rawValue+" "+["X","Y","Z"][depthAxis]+(reverseDepth ? "-" : "+") }
     var face: Int {
         switch self {
         case .top: 3

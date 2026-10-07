@@ -12,6 +12,7 @@ struct BlockTraits: Sendable {
     let light: Bool
     let emitsLight: Bool
     let crossPlant: Bool
+    let groundPlant: Bool
 
     init(_ state: BlockState,guide: ResourceGuide? = nil) {
         let identifier = ResourceIdentifier(state.name),path = identifier.path
@@ -36,6 +37,7 @@ struct BlockTraits: Sendable {
             })
         light = vanilla && (Self.lights.contains(path) || path.hasSuffix("_candle") || path.hasSuffix("_candle_cake"))
         emitsLight = Self.emitsLight(state,known: light)
+        groundPlant = foliage && !leaves && !path.contains("vine") && !path.contains("lichen") && !path.contains("hanging")
         crossPlant = vanilla && Self.crossPlants.contains(path)
         landscape = ground || vanilla && Self.landscapeNames.contains(path)
             || tagged(["leaves","logs","flowers","snow"])
@@ -60,7 +62,7 @@ struct BlockTraits: Sendable {
         "tall_grass","fern","large_fern","dead_bush","seagrass","tall_seagrass","kelp","kelp_plant","vine","glow_lichen"]
     private static let crops: Set<String> = ["wheat","carrots","potatoes","beetroots","nether_wart","cocoa","sweet_berry_bush","melon_stem",
         "pumpkin_stem","attached_melon_stem","attached_pumpkin_stem","torchflower_crop","pitcher_crop"]
-    private static let plants: Set<String> = crops.union(crossPlants).union(["bush","glow_lichen","hanging_roots","lily_pad","kelp","kelp_plant",
+    private static let plants: Set<String> = crops.union(crossPlants).union(["bush","pink_petals","wildflowers","leaf_litter","sunflower","lilac","rose_bush","peony","torchflower","pitcher_plant","glow_lichen","hanging_roots","lily_pad","kelp","kelp_plant",
         "moss_carpet","pale_moss_carpet","pale_hanging_moss","weeping_vines","weeping_vines_plant","twisting_vines","twisting_vines_plant",
         "cave_vines","cave_vines_plant"])
     private static let crossPlants: Set<String> = ["short_grass","tall_grass","fern","large_fern","seagrass","tall_seagrass","dead_bush","dandelion",

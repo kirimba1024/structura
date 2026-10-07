@@ -48,4 +48,11 @@ import Observation
         picking.cancel()
         information.cancel()
     }
+
+    func showInformation(_ column: ChunkColumn,at point: BlockPosition) {
+        guard let request,request.entity == nil,request.selection.volume == 1,request.selection.lower == point else { return }
+        information.cancel()
+        selectionObject = column.blockEntities.first { $0.position == point }?.data
+        selectionState = column.sections[point.section].map { $0.palette[Int($0.indices[point.index])] }
+    }
 }

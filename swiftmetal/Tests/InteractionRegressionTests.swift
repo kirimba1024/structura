@@ -131,7 +131,7 @@ import simd
         let expected = try EntityProjections.render(mesh,origin: .init(x: 4,y: 16,z: 4),materials: Self.resources.get())
         XCTAssertEqual(rotated.views.map(\.pixels),expected.views.map(\.pixels))
         XCTAssertEqual(rotated.views.count,6); XCTAssertTrue(rotated.views.allSatisfy { $0.pixels.contains(where: { $0 != 0 }) })
-        projections.mode = .isometric; await projections.waitUntilIdle()
+        projections.mode = .model; await projections.waitUntilIdle()
         XCTAssertNotNil(projections.model); XCTAssertTrue(projections.rotationPaused)
         let changed = BlockSelection(.init(x: 0,y: 0,z: 0),.init(x: 3,y: 3,z: 3))
         projections.update(.init(selection: changed))
@@ -213,8 +213,18 @@ import simd
         XCTAssertTrue(session.cancelGhost()); await session.waitForPlayerGeometry()
         XCTAssertEqual(session.scenePlayer.entity?.position,saved.position)
         transform.activate(.move,in: session)
+        editing.brushModel.applyImmediately = true
+        for i in 0..<50 {
+            var sample = pose; sample.position.x += Double(i)/100
+            transform.update(sample,in: session)
+        }
         transform.update(pose,in: session)
-        await transform.applyPlayer(in: session)
+        let beforeGesture = await editing.document.history()
+        XCTAssertTrue(beforeGesture.entries.isEmpty)
+        transform.finishGesture(in: session)
+        transform.finishGesture(in: session)
+        await transform.waitUntilIdle()
+        XCTAssertFalse(transform.hasPlayerPreview)
         XCTAssertEqual(try SNBT.decode(session.players.text)["Pos"],.list(type: 6,[.double(17.375),.double(16.125),.double(4.625)]),editing.statusModel.message)
         XCTAssertEqual(try SNBT.decode(session.players.text)["Inventory"],inventory)
         XCTAssertEqual(try SNBT.decode(session.players.text)["EnderItems"],inventory)

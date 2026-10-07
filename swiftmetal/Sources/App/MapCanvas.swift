@@ -37,15 +37,10 @@ struct MapCanvas: View {
                 .onChange(of: session.maps.shown ? Int(min(1536,max(512,size.width*displayScale))) : 0,initial: true) { _,value in
                     if value > 0 { session.maps.setDetailResolution(value) }
                 }
-                .background(MapScrollInput(enabled: true,zoomOnly: !session.maps.shown) { motion,point,size in
+                .background(MapScrollInput(enabled: true,zoomOnly: !session.maps.shown,click: { point,size,count,_ in
+                    click(point,size: size,region: region,teleport: count > 1)
+                }) { motion,point,size in
                     session.maps.scroll(motion,size: size,projection: projection,anchor: SIMD2(point.x/size.width,point.y/size.height),frame: presentedFrame)
-                })
-                .gesture(SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture(count: 1)).onEnded { event in
-                    switch event {
-                    case .first(let value): click(value.location,size: size,region: region,teleport: true)
-                    case .second(let value):
-                        click(value.location,size: size,region: region,teleport: false)
-                    }
                 })
                 .simultaneousGesture(DragGesture(minimumDistance: 4).updating($translation) { value,state,_ in
                     state = value.translation
@@ -100,9 +95,11 @@ struct MapCanvas: View {
         if !session.maps.shown,projection.depthAxis != 1,
            frame?.geometry?.mode != .projection,
            frame?.geometry?.plane != Int(floor(session.camera.position[projection.depthAxis])) { return }
-        if !teleport,session.maps.creatures != .off,let frame,compatible(frame),
+        if session.maps.creatures != .off,let frame,compatible(frame),
            let hit = MapMarkerLayout.hit(point,entities: markerEntities(frame),region: region,size: size,icons: usesIcons(region,size: size),selected: selectedEntity) {
-            session.selectMapEntity(hit); return
+            if teleport { session.teleportMapEntity(hit) }
+            else { session.selectMapEntity(hit) }
+            return
         }
         let world = region.position(SIMD2(point.x/size.width,point.y/size.height))
         var position = BlockPosition(x: Int(floor(world.x)),y: Int(floor(world.y)),z: Int(floor(world.z)))

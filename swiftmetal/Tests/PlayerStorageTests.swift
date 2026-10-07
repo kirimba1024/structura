@@ -2,6 +2,34 @@ import XCTest
 @testable import Structura
 
 final class PlayerStorageTests: XCTestCase {
+    func testAnUnreadableProfileDoesNotHideHealthyPlayersOrDisappearSilently() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let broken = scenario.file.deletingLastPathComponent().appendingPathComponent("broken.dat")
+        let bytes = Data("damaged NBT".utf8)
+        try bytes.write(to: broken)
+        let catalog = try PlayerStorage.catalog(scenario.world)
+        XCTAssertEqual(catalog.items.map(\.file),[scenario.player.file])
+        XCTAssertEqual(catalog.issues.map { $0.file.lastPathComponent },[broken.lastPathComponent])
+        let issue = try XCTUnwrap(catalog.issues.first)
+        XCTAssertTrue(FileManager.default.contentsEqual(atPath: issue.file.path,andPath: broken.path))
+        XCTAssertFalse(issue.message.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: broken),bytes)
+    }
+
+    func testAnUnreadableLocalProfileStillAllowsStandaloneProfilesAndCancellation() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let file = scenario.world.appendingPathComponent("level.dat")
+        try Data("damaged level.dat".utf8).write(to: file)
+        let catalog = try PlayerStorage.catalog(scenario.world)
+        XCTAssertEqual(catalog.items.map(\.file),[scenario.player.file])
+        XCTAssertEqual(catalog.issues.map(\.file),[file.resolvingSymlinksInPath()])
+        XCTAssertThrowsError(try PlayerStorage.catalog(scenario.world,check: { throw CancellationError() })) { error in
+            XCTAssertTrue(error is CancellationError)
+        }
+    }
+
     func testPlayerFileOutsideTheWorldIsRejectedWithoutChangingEitherWorld() throws {
         let scenario = try PlayerSaveScenario(nested: false),other = try makeTestWorld()
         defer { scenario.remove(); try? FileManager.default.removeItem(at: other) }

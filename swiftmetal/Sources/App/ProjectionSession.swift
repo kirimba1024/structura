@@ -4,7 +4,6 @@ import Foundation
 enum SelectionViewMode: String, CaseIterable, Sendable {
     case model = "3D"
     case sides = "Six sides"
-    case isometric = "Isometric"
 }
 
 @MainActor final class ProjectionSession: ObservableObject {
@@ -53,6 +52,12 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
     @Published private(set) var model: SelectionModel?
     @Published private(set) var modelRevision = 0
     @Published private(set) var status = "Select an area to see it from six sides."
+
+    func modelFailed(_ error: Error,revision: Int) {
+        guard modelRevision == revision else { return }
+        status = "Unable to display the selection model: "+error.localizedDescription
+    }
+
     @Published private(set) var running = false
     var materials: MaterialLibrary? { didSet { refresh() } }
     var orbit = ModelOrbit()
@@ -70,7 +75,7 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
     var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
-    var isEntity: Bool { request?.entity != nil || virtualValue.map { !($0.entities ?? []).isEmpty && $0.indices.allSatisfy { $0 == BlockClipboard.omitted } } == true }
+    var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
     init(document: WorldDocument, preferences: WorkspacePreferences = WorkspacePreferences()) {
         self.document = document

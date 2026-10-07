@@ -1580,5 +1580,109 @@
       "RSS/footprint after the operation are observations, not operation peak memory.",
       "Two existing QoS warnings in each full suite remain visible; no Release+ASan or external platform gate is closed."
     ]
+  },
+  "interaction_fixes_2026_10_08": {
+    "date": "2026-10-08",
+    "scope": "Integrated interaction fixes and code audit; offscreen XCTest and Metal, no application window opened",
+    "base_git_head": "9f1057e16d3876a21f5ae9df12b2b7bc8dfaadaa",
+    "tested_source": {
+      "sha256": "58ce71c57ecf3c3a18cec03ba2ad078e9faaa64931ad1eb43b71ec83ace8bbdd",
+      "files": 557,
+      "method": "Sorted relative paths, NUL, file contents, NUL; Swift and Metal files in swiftmetal/Sources and swiftmetal/Tests"
+    },
+    "suites": {
+      "debug": {
+        "result": "Passed",
+        "passed": 748,
+        "skipped": 26,
+        "failed": 0,
+        "seconds": 463.35700011253357,
+        "runtime_warnings": 2,
+        "xcresult": "/tmp/structura-interaction-debug/Logs/Test/Test-Structura-2026.10.08_01-02-21-+0300.xcresult"
+      },
+      "release": {
+        "result": "Passed",
+        "passed": 748,
+        "skipped": 26,
+        "failed": 0,
+        "seconds": 254.21099996566772,
+        "runtime_warnings": 2,
+        "xcresult": "/tmp/structura-interaction-release/Logs/Test/Test-Structura-2026.10.08_01-10-06-+0300.xcresult"
+      },
+      "asan": {
+        "result": "Passed",
+        "passed": 748,
+        "skipped": 26,
+        "failed": 0,
+        "seconds": 1666.2139999866486,
+        "runtime_warnings": 2,
+        "xcresult": "/tmp/structura-interaction-asan/Logs/Test/Test-Structura-2026.10.08_01-14-22-+0300.xcresult"
+      }
+    },
+    "architecture": {
+      "swift_files": 395,
+      "reverse_references": 0,
+      "cycles": 0,
+      "independent_typecheck_files": {
+        "Model": 24,
+        "Formats": 55,
+        "Document": 192
+      },
+      "rule_tests_passed": 23
+    },
+    "package": {
+      "signature": "valid ad-hoc package",
+      "uuid": "local-id-bcb10797f8a4",
+      "architecture": "arm64",
+      "archives": [
+        {
+          "name": "Structura-macOS-arm64.zip",
+          "bytes": 6369122
+        },
+        {
+          "name": "Structura-symbols.zip",
+          "bytes": 9489645
+        }
+      ],
+      "unexpected_test_runtimes": []
+    },
+    "prepared_isometric_pick_smoke": {
+      "configuration": "Release",
+      "independent_processes": 1,
+      "clicks": 20,
+      "total_milliseconds": 1.997833,
+      "milliseconds_per_click": 0.09989165,
+      "cache": "Prepared synthetic EditorFeedbackFixture map",
+      "source_test": "CurrentInteractionTests.testIsometricPicksExactAnimalAndBlockNameFromPreparedMap",
+      "scope": "Single CPU completion smoke; no A/B comparison or input-to-present claim"
+    },
+    "gesture_regressions": {
+      "player_motion_samples": 50,
+      "player_world_commands": 0,
+      "player_profile_write": "Explicit Save player only",
+      "block_motion_samples": 100,
+      "block_commands_before_release": 0,
+      "block_commands_after_release": 1,
+      "brush_commit": "One command per completed stroke",
+      "duplicate_commit": "One command per deliberately placed copy, spacing suppresses repeated positions"
+    },
+    "history_compatibility": {
+      "legacy_plain_json_and_gzip_rows": true,
+      "stored_budget_bytes": 33554432,
+      "expanded_record_budget_bytes": 134217728,
+      "command_limit": 4096,
+      "regression": "Baselines with raw JSON exceeding 32 MiB fit under 1 MiB when compressed and reopen correctly"
+    },
+    "preview_regressions": [
+      "Exposed neighboring faces match the accepted remeshed world in offscreen Metal",
+      "Entity and item movement have no block bounds",
+      "Paste rotation retains clipboard contents and never cuts the old selection",
+      "Paste confirmation waits for the click ray target",
+      "Accepted block selection and coordinates move to the destination"
+    ],
+    "limits": [
+      "Live mouse and trackpad gestures, native sheet focus and input-to-present remain in M3 acceptance",
+      "Debug and ASan timings are correctness evidence, not performance comparisons"
+    ]
   }
 }

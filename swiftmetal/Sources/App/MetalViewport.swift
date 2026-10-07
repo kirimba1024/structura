@@ -15,9 +15,7 @@ import SwiftUI
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
     private var captured = false
-    private var capturedAt: TimeInterval = 0
     private var pointerMotion = PointerMotion()
-    private var pointerOrigin: CGPoint?
     private var eventMonitor: Any?
     private var notifications: [NSObjectProtocol] = []
     private var menuActive = false
@@ -39,13 +37,20 @@ import SwiftUI
             if var pose = session.entityTransform.pose(in: session) {
                 pose.position = position; session.entityTransform.update(pose,in: session)
             } else {
-                session.editing?.placement.freezePlacement()
-                session.editing?.movePreview(to: BlockPosition(x: Int(position.x),y: Int(position.y),z: Int(position.z)))
+                guard let editing = session.editing else { return }
+                editing.blockTransform.move(BlockPosition(x: Int(position.x.rounded()),y: Int(position.y.rounded()),z: Int(position.z.rounded())),in: editing)
             }
         }
+        gizmo.finished = { [weak session] in
+            guard let session else { return }
+            if session.entityTransform.pose(in: session) != nil { session.entityTransform.finishGesture(in: session) }
+            else if let editing = session.editing { editing.blockTransform.finish(in: editing) }
+        }
         gizmo.rotate = { [weak session] rotation in
-            guard let session,var pose = session.entityTransform.pose(in: session) else { return }
-            pose.yaw = rotation.x; pose.pitch = rotation.y; session.entityTransform.update(pose,in: session)
+            guard let session else { return }
+            if var pose = session.entityTransform.pose(in: session) {
+                pose.yaw = rotation.x; pose.pitch = rotation.y; session.entityTransform.update(pose,in: session)
+            } else if let editing = session.editing { editing.blockTransform.rotate(Int((rotation.x/90).rounded()),in: editing) }
         }
     }
     required init?(coder: NSCoder) { fatalError("Use init(session:)") }
@@ -116,9 +121,10 @@ import SwiftUI
         submitting = true
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
-        let pose = session.cursorMode && session.editing?.brushModel.pointerTool == .select ? session.entityTransform.pose(in: session) : nil
-        gizmo.update(camera: camera,selection: session.cursorMode ? session.editing?.preview?.placement?.selection : nil,
-            pose: pose,rotating: session.entityTransform.mode == .rotate,snap: pose == nil || session.entityTransform.snap)
+        let pose = session.cursorMode && session.editing?.brushModel.pointerTool == .select && session.editing?.isStamping == false ? session.entityTransform.pose(in: session) : nil
+        let blocks = session.cursorMode && session.editing?.brushModel.pointerTool == .select && session.editing?.isStamping == false && session.editing?.selectedEntity == nil
+        gizmo.update(camera: camera,selection: blocks ? session.editing?.preview?.placement?.selection ?? session.editing?.selection : nil,
+            pose: pose,pitch: session.entityTransform.supportsPitch(in: session),blockYaw: Double(session.editing?.blockTransform.turns ?? 0)*90,snap: pose == nil || session.entityTransform.snap)
         updateHover()
         let brush = brushCursor
         if preparedRenderer != ObjectIdentifier(renderer) { preparedRenderer = ObjectIdentifier(renderer); preparedBrush = nil }
@@ -129,7 +135,7 @@ import SwiftUI
         let planes = session.clipPlanes,options = session.viewOptions
         let guides = options.chunkColumns || options.sectionGrid ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange) : nil
         let submission = DrawableFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
-                                       hover: brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
+                                       hover: brush == nil && session.cursorMode && session.inspection.shape == nil && session.editing?.overlay?.showsBounds != false ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
                                        fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
         Task { await renderer.draw(submission); submitting = false }
     }
@@ -146,12 +152,15 @@ import SwiftUI
         let pointer = window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
         let p = session.camera.position
         let key = [p.x,p.y,p.z,session.camera.yaw,session.camera.pitch,pointer.map { Double($0.x) } ?? .nan,pointer.map { Double($0.y) } ?? .nan,Double(session.editing?.documentRevision ?? 0),session.editing?.brushModel.pointerTool == .select ? 0 : 1]
-        guard key != hoverKey else { return }
-        hoverKey = key
+        let modifierKey = key+[session.input.optionHeld ? 1 : 0,session.editing?.isStamping == true ? 1 : 0,session.editing?.placement.followsCursor == true ? 1 : 0,Double(session.editing?.previewTicket ?? 0)]
+        guard modifierKey != hoverKey else { return }
+        hoverKey = modifierKey
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
             session.clearHover(); return
         }
-        session.hover(ray(at: window.mouseLocationOutsideOfEventStream))
+        let ray = ray(at: window.mouseLocationOutsideOfEventStream)
+        session.hover(ray)
+        if let ray { session.editing?.trackPlacement(ray) }
     }
 
     private func pointsAtScene(_ location: NSPoint) -> Bool {
@@ -163,21 +172,13 @@ import SwiftUI
         guard wanted != captured else { return }
         captured = wanted
         if wanted {
-            let point = NSEvent.mouseLocation,top = NSScreen.screens.first?.frame.maxY ?? 0
-            pointerOrigin = CGPoint(x: point.x,y: top-point.y)
             NSCursor.hide()
             CGAssociateMouseAndMouseCursorPosition(0)
-            if let window,let screen = window.screen ?? NSScreen.screens.first {
-                let center = window.convertPoint(toScreen: convert(CGPoint(x: bounds.midX,y: bounds.midY),to: nil))
-                let top = NSScreen.screens.first?.frame.maxY ?? screen.frame.maxY
-                CGWarpMouseCursorPosition(CGPoint(x: center.x,y: top-center.y))
-            }
-            capturedAt = ProcessInfo.processInfo.systemUptime
+            let capturedAt = ProcessInfo.processInfo.systemUptime
             pointerMotion.begin(at: capturedAt)
         } else {
             CGAssociateMouseAndMouseCursorPosition(1)
-            if let pointerOrigin { CGWarpMouseCursorPosition(pointerOrigin) }
-            pointerOrigin = nil
+            pointerMotion.end()
             NSCursor.unhide()
         }
     }
@@ -190,7 +191,7 @@ import SwiftUI
         input.optionHeld = NSEvent.modifierFlags.contains(.option)
         input.shiftHeld = NSEvent.modifierFlags.contains(.shift)
         if !input.looking { session.camera.keys.removeAll(); session.camera.inputAt = nil }
-        if !input.canSelect { selectionPress = nil; session.editing?.cancelStroke(); session.editing?.placement.freezePlacement() }
+        if !input.canSelect { session.entityDrag.cancel(); session.editing?.blockTransform.freeze(); selectionPress = nil; session.editing?.cancelStroke(); session.editing?.placement.freezePlacement() }
         if input != session.input { session.input = input }
         capturePointer(input.looking)
     }
@@ -225,7 +226,7 @@ import SwiftUI
         selectionPress = nil
         if session.editing?.isStamping == true { session.editing?.stamp(ray); return }
         if session.editing?.preview?.isPlacement == true {
-            session.editing?.confirmPlacement()
+            session.editing?.confirmPlacement(ray)
             return
         }
         if session.editing?.brushModel.pointerTool == .select {
@@ -256,9 +257,10 @@ import SwiftUI
     }
     private var entityAuras: [EntityAura] {
         var result: [EntityAura] = []
-        if let shape = session.editing?.selectionModel.selectedShape { result.append(EntityAura(shape: shape,selected: true)) }
+        let proposal = session.editing?.preview ?? session.editing?.placement.hint
+        if let shape = proposal == nil ? session.editing?.selectionModel.selectedShape : session.editing?.previewShape { result.append(EntityAura(shape: shape,selected: true)) }
         if let shape = session.scenePlayer.selectedShape { result.append(EntityAura(shape: shape,selected: true)) }
-        if session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
+        if proposal == nil,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
             result.append(EntityAura(shape: shape,selected: false))
         }
         return result
@@ -276,6 +278,9 @@ import SwiftUI
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
                                     aspect: Float(bounds.width/bounds.height),inputAt: nil)
         var ray = camera.ray(x: point.x/bounds.width*2-1,y: point.y/bounds.height*2-1)
+        ray.includesFluids = session.input.optionHeld
+        ray.terrain = session.editing?.usesTerrainBrush == true
+        ray.terrainGuide = session.editing?.exportMaterials?.guide
         ray.visible = session.sceneFilter
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
@@ -300,7 +305,7 @@ import SwiftUI
         if handleWorkspaceKey(with: event) { return }
         guard !session.maps.shown,session.dataEditor == nil,session.toolWorkspace == nil else { return }
         switch event.keyCode {
-        case ViewportKey.tab: if !event.isARepeat { session.toggleLook() }
+        case ViewportKey.tab: if !event.isARepeat { session.toggleLook(); updateInput() }
         case ViewportKey.faster: session.camera.speed = min(1024,session.camera.speed*2)
         case ViewportKey.slower: session.camera.speed = max(4,session.camera.speed/2)
         case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session.editing) }

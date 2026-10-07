@@ -9,7 +9,12 @@ struct EditingPanel: View {
     var body: some View {
         Group {
             if section == .blocks {
-                if editing.selection != nil { blockSection.disabled(editing.selectedEntity != nil) }
+                if editing.selection != nil {
+                    VStack(alignment: .leading,spacing: 8) {
+                        blockSection
+                        GroundSeparationPanel(editing: editing)
+                    }.disabled(editing.selectedEntity != nil)
+                }
                 else { PanelNote("Select blocks to fill, replace or erase.") }
             } else if section == .objects {
                 VStack(alignment: .leading,spacing: 8) {

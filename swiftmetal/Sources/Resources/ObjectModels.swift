@@ -50,7 +50,7 @@ struct ObjectModels: Sendable {
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
         let icons = try ObjectIcons.load(archive,progress: progress)
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("articulated-head-and-block-preview-1".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
@@ -70,7 +70,7 @@ struct ObjectModels: Sendable {
             } }
         }
         return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
-                    models: catalog.models,parts: catalog.parts ?? [:],blocks: catalog.blocks,bakedBlocks: baked,properties: properties,icons: icons)
+                    models: catalog.models,parts: (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead),blocks: catalog.blocks,bakedBlocks: baked,properties: properties,icons: icons)
     }
 
     static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {

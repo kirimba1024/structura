@@ -63,7 +63,7 @@ enum EditPreview {
         let before = try ClipboardCapture.read(bounds,columns: columns,check: check)
         let prepared = columns.mapValues { view.column($0) }
         let after = try ClipboardCapture.read(bounds,columns: prepared,check: check)
-        var geometry = try PreviewGeometry.build(before: before,after: after,origin: bounds.lower,materials: materials,check: check)
+        var geometry = try PreviewGeometry.build(before: before,after: after,origin: bounds.lower,materials: materials,context: prepared,check: check)
         for address in bounds.columns {
             try check()
             let old = columns[address]?.entities.map { EntityTree.renderNode($0.data) } ?? []

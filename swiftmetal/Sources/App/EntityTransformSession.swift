@@ -11,11 +11,12 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     private(set) var candidate: WorldEntity?
     private var player: PlayerData?
     private let updates = InputQueue<EntityPose>()
+    private var finishing: Task<Void,Never>?
     var hasPlayerPreview: Bool { player != nil && candidate != original }
 
     func activate(_ mode: EntityTransformMode,in session: EditorSession,entity: WorldEntity? = nil) {
-        guard let editing = session.editing,!editing.busy else { return }
-        if pose(in: session) != nil { self.mode = mode; return }
+        guard finishing == nil,let editing = session.editing,!editing.busy else { return }
+        if enabled,pose(in: session) != nil,(player != nil || editing.selectedEntity == original) { self.mode = mode; return }
         guard editing.preview == nil else { return }
         let source = entity ?? session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? editing.selectedEntity
         guard let source else { return }
@@ -25,23 +26,27 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         player = source == session.scenePlayer.entity ? session.scenePlayer.displayed : nil
         editing.placement.freezePlacement()
         if player != nil { session.scenePlayer.selectDisplayed(editing: editing) }
-        else { editing.select(source) }
-        editing.statusModel.message = mode == .move ? "Drag an axis · Snap is optional" : "Drag Yaw or Pitch · Apply or Cancel"
+        else { session.scenePlayer.clear(); editing.select(source) }
+        editing.statusModel.message = "Drag the object, an axis or a rotation ring"
     }
 
     func pose(in session: EditorSession) -> EntityPose? {
-        guard enabled,let original else { return nil }
+        guard let original,enabled else {
+            guard let editing = session.editing,!editing.busy,editing.preview == nil else { return nil }
+            return (session.scenePlayer.selected == nil ? editing.selectedEntity : session.scenePlayer.entity).map(EntityPose.init)
+        }
         if player != nil {
             guard session.scenePlayer.selected?.id == player?.id else { return nil }
         } else {
-            guard session.editing?.selectedEntity == original else { return nil }
-            if candidate != original,session.editing?.preview == nil { return nil }
+            guard session.editing?.selectedEntity == original else { return session.editing?.selectedEntity.map(EntityPose.init) }
+            if candidate != original,session.editing?.preview == nil { return session.editing?.selectedEntity.map(EntityPose.init) }
         }
         return candidate.map(EntityPose.init)
     }
 
     func update(_ pose: EntityPose,in session: EditorSession) {
-        guard enabled,let original,let editing = session.editing,!editing.busy else { return }
+        if !enabled || self.pose(in: session) == nil || (player == nil && session.editing?.selectedEntity != original) { activate(.move,in: session) }
+        guard finishing == nil,enabled,let original,let editing = session.editing,!editing.busy else { return }
         do {
             let changed = try EntityTransform.applying(pose,to: original)
             candidate = changed
@@ -55,12 +60,32 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
                     await session.waitForPlayerGeometry()
                 }
             } else {
-                let plan = EntityTransformPlan(before: original,after: changed,label: mode == .rotate ? "Rotate entity" : "Move entity")
+                if changed == original { editing.preview = nil; return }
+                let plan = EntityTransformPlan(before: original,after: changed,label: "Transform entity")
                 _ = try plan.edits()
                 editing.preview = .entity(plan)
                 editing.statusModel.message = "\(plan.label) preview · Apply or Cancel"
             }
         } catch { editing.statusModel.message = error.localizedDescription }
+    }
+
+    func finishGesture(in session: EditorSession) {
+        guard finishing == nil,candidate != original,let editing = session.editing,editing.brushModel.applyImmediately else { return }
+        if hasPlayerPreview {
+            finishing = Task { [weak self,weak session] in
+                guard let self,let session else { return }
+                await applyPlayer(in: session)
+                finishing = nil
+            }
+        }
+        else { editing.apply() }
+    }
+
+    func supportsPitch(in session: EditorSession) -> Bool {
+        let selected = session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? session.editing?.selectedEntity
+        guard let entity = enabled && selected == original ? candidate ?? selected : selected,
+              let objects = session.editing?.exportMaterials?.objects,let appearance = EntityAppearance(entity,models: objects),let root = objects.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")] else { return false }
+        return ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) != nil
     }
 
     func applyPlayer(in session: EditorSession) async {
@@ -87,11 +112,12 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func reset() {
+        finishing?.cancel(); finishing = nil
         updates.cancel()
         player = nil; original = nil; candidate = nil; enabled = false
     }
 
-    func waitUntilIdle() async { await updates.waitUntilIdle() }
+    func waitUntilIdle() async { await updates.waitUntilIdle(); await finishing?.value }
 
     func savePlayer(in session: EditorSession) async {
         if hasPlayerPreview { await applyPlayer(in: session) }

@@ -41,11 +41,11 @@ final class JournalHistory: HistoryStore {
             try database.validateSize()
             if let head = try database.blobs("SELECT payload,digest FROM head WHERE slot=1",columns: 2).first {
                 guard head[1].count == 32 else { throw WorldError.invalid("Invalid undo history checkpoint") }
-                var archive = try JSONDecoder().decode(DocumentArchive.self,from: head[0])
-                archive.commands = try database.blobs("SELECT payload FROM commands ORDER BY position").map { try JSONDecoder().decode(DocumentCommand.self,from: $0[0]) }
+                var archive = try HistoryPayload.decode(DocumentArchive.self,from: head[0])
+                archive.commands = try database.blobs("SELECT payload FROM commands ORDER BY position").map { try HistoryPayload.decode(DocumentCommand.self,from: $0[0]) }
                 var baselines: [ColumnAddress: ChunkColumn] = [:]
                 for row in try database.blobs("SELECT payload FROM baselines") {
-                    let column = try JSONDecoder().decode(ChunkColumn.self,from: row[0])
+                    let column = try HistoryPayload.decode(ChunkColumn.self,from: row[0])
                     guard baselines.updateValue(column,forKey: column.address) == nil else { throw WorldError.invalid("Duplicate undo history baseline") }
                 }
                 archive.baselines = baselines.isEmpty ? nil : baselines
@@ -81,7 +81,7 @@ final class JournalHistory: HistoryStore {
         head.commands = []; head.baselines = nil
         let update = Update(format: 1,transaction: UUID(),expected: previous?.digest,head: head,prefix: prefix,
             commands: Array(archive.commands.dropFirst(prefix)),baselines: changed,removed: removed)
-        let data = try Self.encoder().encode(update)
+        let data = try HistoryPayload.encode(update)
         guard data.count <= HistoryLimits.bytes else { throw WorldError.invalid("Undo history is full. This action was not applied") }
         return data
     }
@@ -92,7 +92,7 @@ final class JournalHistory: HistoryStore {
 
     func write(_ data: Data,replacing expected: Data?) throws -> Data {
         guard data.count <= HistoryLimits.bytes else { throw WorldError.invalid("Undo history is full. This action was not applied") }
-        let update = try JSONDecoder().decode(Update.self,from: data)
+        let update = try HistoryPayload.decode(Update.self,from: data)
         guard update.format == 1,update.expected == expected,update.prefix >= 0,
               update.prefix+update.commands.count <= 4096,update.head.commands.isEmpty,update.head.baselines == nil else {
             throw WorldError.invalid("Invalid undo history update")
@@ -111,15 +111,15 @@ final class JournalHistory: HistoryStore {
         guard update.prefix <= count else { throw WorldError.invalid("Undo history changed while this action was being prepared") }
         try database.execute("DELETE FROM commands WHERE position>=\(update.prefix)")
         for (offset,command) in update.commands.enumerated() {
-            try database.put("INSERT INTO commands(position,payload) VALUES(\(update.prefix+offset),?)",[try Self.encoder().encode(command)])
+            try database.put("INSERT INTO commands(position,payload) VALUES(\(update.prefix+offset),?)",[try HistoryPayload.encode(command)])
         }
         for address in update.removed { try database.execute("DELETE FROM baselines WHERE x=\(address.x) AND z=\(address.z)") }
         for (address,column) in update.baselines {
             guard address == column.address else { throw WorldError.invalid("Invalid undo history baseline address") }
-            try database.put("INSERT OR REPLACE INTO baselines(x,z,payload) VALUES(\(address.x),\(address.z),?)",[try Self.encoder().encode(column)])
+            try database.put("INSERT OR REPLACE INTO baselines(x,z,payload) VALUES(\(address.x),\(address.z),?)",[try HistoryPayload.encode(column)])
         }
         let digest = Data(SHA256.hash(data: data))
-        try database.put("INSERT OR REPLACE INTO head(slot,payload,digest) VALUES(1,?,?)",[try Self.encoder().encode(update.head),digest])
+        try database.put("INSERT OR REPLACE INTO head(slot,payload,digest) VALUES(1,?,?)",[try HistoryPayload.encode(update.head),digest])
         try database.validateSize()
         try database.execute("COMMIT")
         cached.withLock { value in
@@ -157,8 +157,4 @@ final class JournalHistory: HistoryStore {
         cached.withLock { $0 = Cached(identifiers: snapshot.archive.commands.map(\.identifier),baselines: snapshot.archive.baselines ?? [:],digest: snapshot.digest,migrated: migrated) }
     }
 
-    private static func encoder() -> JSONEncoder {
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
-        return encoder
-    }
 }

@@ -69,10 +69,14 @@ enum EditPreparation {
                 }
                 roots = try patch.applying(to: roots)
             }
-            if edit.removeEntities {
+            if edit.removeEntities || edit.removeCreatures || edit.removeItems {
                 roots = try roots.filter { node in
                     let p = try EntityTree.block(node)
-                    return !edit.selection.contains(p) || edit.cells?.contains(p) == false
+                    guard edit.selection.contains(p),edit.cells?.contains(p) != false else { return true }
+                    let nodes = try EntityTree.renderNodes([node])
+                    if nodes.contains(where: { $0["id"]?.text == "minecraft:player" }) { return true }
+                    let item = node["id"]?.text == "minecraft:item"
+                    return !(edit.removeEntities || (item ? edit.removeItems : edit.removeCreatures))
                 }
             }
             roots += inputs.entities[i][address] ?? []

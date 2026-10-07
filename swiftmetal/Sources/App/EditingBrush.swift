@@ -30,7 +30,15 @@ extension EditingSession {
         strokeInput.send(ray,ordered: ordered) { [self] ray,_,ticket in
             do {
                 let document = document
-                let point = try await ray.pick { try await document.column($0) }
+                let point: BlockPosition?
+                if strokeTool == .erase,brushModel.eraseCreatures || brushModel.eraseItems {
+                    let target = try await ray.target { try await document.column($0) }
+                    switch target {
+                    case .block(let hit): point = hit.position
+                    case .entity(let entity): point = entity.id == "minecraft:player" ? nil : try EntityTree.block(entity.data)
+                    case nil: point = nil
+                    }
+                } else { point = try await ray.pick { try await document.column($0) } }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
                 let sampled = try await previewPool.runCancellable { check in var next = current; try next.append(point,check: check); return next }
                 guard strokeInput.accepts(ticket) else { return }
@@ -77,7 +85,7 @@ extension EditingSession {
             let chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
             let state = strokeTool == .erase ? BlockState.air : try BlockCatalog.resolve(chosen)
             preview = try .edit(RegionEdit(selection: selection,state: state,predicate: BlockExpression.predicate(materialModel.filterExpression),
-                pattern: strokeTool == .erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: stroke.cells),
+                pattern: strokeTool == .erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: stroke.cells,removeCreatures: strokeTool == .erase && brushModel.eraseCreatures,removeItems: strokeTool == .erase && brushModel.eraseItems,changesBlocks: strokeTool != .erase || brushModel.eraseBlocks),
                 label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
             statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }

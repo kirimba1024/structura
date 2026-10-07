@@ -44,6 +44,7 @@ struct ModelOrbit: Equatable, Sendable {
     private var dragging = false
     private var gestureMonitor: Any?
     private var lastFrame = 0.0
+    private var failedRevision: Int?
     private var installed = -1
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
     private var submitting = false
@@ -96,21 +97,33 @@ struct ModelOrbit: Equatable, Sendable {
         if !dragging,!projections.rotationPaused,projections.mode == .model { orbit.advance(delta) }
         guard let renderer = session.renderer,!submitting else { return }
         let revision = projections.modelRevision,install = revision != installed
+        guard revision != failedRevision else { return }
         guard let model = projections.model else {
-            if install { installed = revision; drawn = nil; Task { await renderer.setModel(nil,revision: UInt64(revision)) } }
+            if install { installed = revision; drawn = nil; Task { try? await renderer.setModel(nil,revision: UInt64(revision)) } }
             return
         }
         let size = bounds.size
         let animation = model.hasAnimatedTextures && session.viewOptions.animatedTextures ? Int(time*20) : 0
         if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode { return }
-        installed = revision; drawn = (revision,orbit,size,animation,projections.mode); submitting = true
+        submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        var viewOrbit = orbit
-        if projections.mode == .isometric { viewOrbit.azimuth = 45; viewOrbit.elevation = 35.26438968 }
-        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: viewOrbit.eye(center: model.center,radius: model.radius,aspect: aspect),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,time: time)
+        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,time: time)
+        let nextDrawn = (revision,orbit,size,animation,projections.mode)
         Task {
-            if install { await renderer.setModel(model,revision: UInt64(revision)) }
-            await renderer.drawModel(frame); submitting = false
+            defer { submitting = false }
+            do {
+                if install { try await renderer.setModel(model,revision: UInt64(revision)) }
+                guard session.renderer === renderer,projections.modelRevision == revision else { return }
+                installed = revision; drawn = nextDrawn
+                await renderer.drawModel(frame)
+            } catch {
+                guard session.renderer === renderer,projections.modelRevision == revision else { return }
+                failedRevision = revision; drawn = nil
+                projections.modelFailed(error,revision: revision)
+                session.issues.report("Unable to display the selection model: "+error.localizedDescription)
+                try? await renderer.setModel(nil,revision: UInt64(revision))
+                await renderer.drawModel(frame)
+            }
         }
     }
 

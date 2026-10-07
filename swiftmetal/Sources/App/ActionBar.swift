@@ -31,7 +31,7 @@ struct ActionBar: View {
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
     }
 
-    private var temporary: Bool { editing.preview != nil || editing.brushModel.strokeActive }
+    private var temporary: Bool { editing.preview != nil || editing.brushModel.strokeActive || editing.isStamping }
     private var status: String {
         if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
             return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -60,22 +60,34 @@ struct ActionBar: View {
             }
             if editing.isStamping {
                 HStack {
-                    Text("Stamp").font(Appearance.body)
+                    Text("Duplicate").font(Appearance.body)
                     Spacer()
-                    Button("Done") { editing.placement.stopStamping(); editing.statusModel.message = "Stamp stopped" }
+                    Button("Done") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
                 }
                 Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
-                PanelNote(editing.brushModel.applyImmediately ? "Click or drag to stamp. Undo reverses each copy." : "Click to preview a stamp, then Apply or Cancel.")
+                PanelNote(editing.brushModel.applyImmediately ? "Click or drag to place copies. Undo reverses each copy." : "Click to preview a copy, then Apply or Cancel.")
             } else {
                 Toggle("Follow cursor",isOn: $placing.followsCursor)
                 PanelNote(editing.brushModel.applyImmediately ? "Click to apply the placement. Undo reverses it." : "Click to fix the preview, then Apply. Esc or Cancel discards it.")
                 HStack {
                     Text("To")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
-                        TextField(axis.rawValue,value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
+                        if editing.preview?.placement?.clipboard.isEntityOnly == true {
+                            TextField(axis.rawValue,value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance())
+                        } else {
+                            TextField(axis.rawValue,value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
+                        }
                     }
                 }.disabled(editing.busy)
             }
+        }
+    }
+
+    private func entityDestination(_ axis: BlockAxis) -> Binding<Double> {
+        Binding { editing.preview?.placement?.position[axis.index] ?? 0 } set: { value in
+            guard var point = editing.preview?.placement?.position else { return }
+            point[axis.index] = value
+            editing.moveEntityPreview(to: point)
         }
     }
 

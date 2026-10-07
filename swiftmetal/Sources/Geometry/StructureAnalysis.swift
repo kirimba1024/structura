@@ -95,18 +95,20 @@ enum StructureAnalysis {
     static func report(_ value: BlockClipboard,path: String,guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> StructureAnalysisReport {
         try check()
         try value.validate()
-        let size = value.size,count = value.indices.count,names = value.palette.map(\.name)
-        let traits = value.palette.map { BlockTraits($0,guide: guide) }
-        var solid = [Bool](repeating: false,count: count),air = [Bool](repeating: false,count: count)
-        var known = [Bool](repeating: false,count: count)
+        let grid = try VoxelGrid(value,check: check),air = try grid.air(check: check)
+        let rooms = try VoxelComponents.label(air,size: value.size,connectivity: 6,known: grid.known,check: check).enclosedSizes
+        return try report(value,path: path,grid: grid,air: air,rooms: rooms,traits: value.palette.map { BlockTraits($0,guide: guide) },guide: guide,check: check)
+    }
+
+    static func report(_ value: BlockClipboard,path: String,grid: VoxelGrid,air: [Bool],rooms: [Int],traits: [BlockTraits],guide: ResourceGuide?,check: @Sendable () throws -> Void) throws -> StructureAnalysisReport {
+        let size = value.size,count = value.indices.count,names = value.palette.map(\.name),solid = grid.solid
         var perState = [Int](repeating: 0,count: value.palette.count),blockCount = 0,airCount = 0,ys: [Int: Int] = [:]
         for i in 0..<count {
             if i & 4095 == 0 { try check() }
             guard value.indices[i] != BlockClipboard.omitted else { continue }
-            known[i] = true
             let state = Int(value.indices[i])
-            if value.palette[state].isAir { air[i] = true; airCount += 1; continue }
-            solid[i] = true; blockCount += 1; perState[state] += 1
+            if value.palette[state].isAir { airCount += 1; continue }
+            blockCount += 1; perState[state] += 1
             ys[i/(size.x*size.z),default: 0] += 1
         }
         var histogram: [String: Int] = [:]
@@ -130,7 +132,7 @@ enum StructureAnalysis {
             let p = Double(histogram[name]!)/total
             return sum-p*log2(p)
         }
-        let rooms = try VoxelComponents.label(air,size: size,connectivity: 6,known: known,check: check).enclosedSizes.sorted(by: >)
+        let rooms = rooms.sorted(by: >)
         let natural = Double(perState.indices.reduce(0) { $0+(traits[$1].ground ? perState[$1] : 0) })/total
         let bedrock = Double(histogram["minecraft:bedrock"] ?? 0)/total
         let footprint = try footprintElongation(solid,size: size,count: blockCount,check: check)
@@ -300,6 +302,14 @@ struct SelectionAnalysis: Encodable, Sendable {
     let structure: StructureAnalysisReport
 
     static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],path: String = "selection",guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> SelectionAnalysis {
-        SelectionAnalysis(spatial: try SpatialAnalysis.report(value,colors: colors,guide: guide,check: check),structure: try StructureAnalysis.report(value,path: path,guide: guide,check: check))
+        try check()
+        try value.validate()
+        let grid = try VoxelGrid(value,check: check),air = try grid.air(check: check)
+        let traits = value.palette.map { BlockTraits($0,guide: guide) }
+        let components = try VoxelComponents.label(grid.solid,size: value.size,connectivity: 6,check: check).sizes
+        let rooms = try VoxelComponents.label(air,size: value.size,connectivity: 6,known: grid.known,check: check).enclosedSizes
+        return SelectionAnalysis(
+            spatial: try SpatialAnalysis.report(value,grid: grid,components: components,rooms: rooms,traits: traits,colors: colors,guide: guide,check: check),
+            structure: try StructureAnalysis.report(value,path: path,grid: grid,air: air,rooms: rooms,traits: traits,guide: guide,check: check))
     }
 }

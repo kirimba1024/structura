@@ -2,6 +2,25 @@ import XCTest
 @testable import Structura
 
 final class PreservedRecoveryTests: XCTestCase {
+    func testAnUnreadablePreservedDraftIsReportedAndKept() throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
+        let directory = draft.file.deletingLastPathComponent().appendingPathComponent("Preserved")
+        try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+        let broken = directory.appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent+"-broken.json")
+        let bytes = Data("damaged history".utf8)
+        try bytes.write(to: broken)
+        let catalog = PreservedDrafts.catalog(for: draft)
+        XCTAssertTrue(catalog.items.isEmpty)
+        XCTAssertEqual(catalog.issues.map { $0.file.lastPathComponent },[broken.lastPathComponent])
+        let issue = try XCTUnwrap(catalog.issues.first)
+        XCTAssertTrue(FileManager.default.contentsEqual(atPath: issue.file.path,andPath: broken.path))
+        XCTAssertFalse(issue.message.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: broken),bytes)
+        XCTAssertThrowsError(try PreservedDrafts.catalog(for: draft,check: { throw CancellationError() }))
+    }
+
     private let address = ColumnAddress(x: 0,z: 0)
     private let glass = BlockState(name: "minecraft:glass",properties: [:])
     private let dirt = BlockState(name: "minecraft:dirt",properties: [:])

@@ -41,7 +41,7 @@ final class TerrainMovingTests: XCTestCase {
         let settings = TerrainBrushSettings(operation: .raise,amount: 1,targetY: 0,levelMode: .both,fill: nil,moveWithTerrain: true)
         let result = try TerrainBrush.build(linked,region: linked.selection(at: .zero),footprint: [SIMD2(2,2)],settings: settings,guide: nil)
         XCTAssertNil(result.value); XCTAssertEqual(result.skipped,1)
-        let noMovement = TerrainBrushSettings(operation: .lower,amount: 1,targetY: 0,levelMode: .both,fill: nil)
+        let noMovement = TerrainBrushSettings(operation: .lower,amount: 1,targetY: 0,levelMode: .both,fill: nil,moveWithTerrain: false)
         let protected = try TerrainBrush.build(base,region: base.selection(at: .zero),footprint: [SIMD2(2,2)],settings: noMovement,guide: nil)
         XCTAssertNil(protected.value)
     }

@@ -4,14 +4,14 @@ struct GroundSeparationPanel: View {
     @Bindable var editing: EditingSession
 
     var body: some View {
-        DisclosureGroup("Geometry…") {
+        DisclosureGroup("Terrain cleanup…") {
             VStack(alignment: .leading,spacing: 6) {
                 Button("Remove ground") { editing.removeGround() }
                     .buttonStyle(PixelButtonStyle(expands: true))
                 Stepper("Keep wall thickness: \(editing.groundModel.groundWallThickness)",value: $editing[dynamicMember: \.groundModel.groundWallThickness],in: 1...4)
-                TextField("Keep: stone & y=-4..2",text: $editing[dynamicMember: \.groundModel.groundKeep]).modifier(PixelTextFieldAppearance())
-                TextField("Remove: dirt | grass_block",text: $editing[dynamicMember: \.groundModel.groundRemove]).modifier(PixelTextFieldAppearance())
-                PanelNote("Keep protects matching blocks and wins over Remove. Heights use world coordinates when the source has an origin, otherwise structure coordinates. Blocks with data stay protected.")
+                MaterialChoices(title: "Always keep",expression: $editing[dynamicMember: \.groundModel.groundKeep],materials: editing.exportMaterials)
+                MaterialChoices(title: "Also remove",expression: $editing[dynamicMember: \.groundModel.groundRemove],materials: editing.exportMaterials)
+                PanelNote("Works on the selected blocks. Always keep takes priority; blocks with data are protected.")
                 PanelNote("Creates a virtual copy. Keeps building materials, enclosed rooms and surrounding walls; removes connected landscape at the selection's edge. Stone buildings and open basements may need a thicker wall setting or a tighter selection.")
                 Button("Remove foliage") { editing.removeFoliage() }.buttonStyle(PixelButtonStyle(expands: true))
                 Toggle("Keep crops",isOn: $editing[dynamicMember: \.groundModel.keepCrops])

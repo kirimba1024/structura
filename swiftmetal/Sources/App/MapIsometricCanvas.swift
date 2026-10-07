@@ -6,6 +6,7 @@ struct MapIsometricCanvas: View {
     @GestureState private var translation = CGSize.zero
     @GestureState private var magnification = 1.0
     @GestureState private var anchor = UnitPoint.center
+    @State private var picking = MapIsometricPicking()
 
     var body: some View {
         GeometryReader { geometry in
@@ -16,7 +17,9 @@ struct MapIsometricCanvas: View {
                 span: zoomed.span,turn: zoomed.turn,aspect: zoomed.aspect)
             IsometricMetalLayer(renderer: session.renderer,region: region,selection: session.editing?.overlay,marker: session.maps.marker,grid: session.maps.chunkGrid,height: session.maps.mapHeightRange)
                 .contentShape(Rectangle())
-                .background(MapScrollInput(enabled: true,zoomOnly: false) { motion,point,size in
+                .background(MapScrollInput(enabled: true,zoomOnly: false,click: { point,size,count,flags in
+                    click(point,size: size,region: region,teleport: count > 1,extending: flags.contains(.shift),fluids: flags.contains(.option))
+                }) { motion,point,size in
                     session.maps.scroll(motion,size: size,projection: .top,anchor: SIMD2(point.x/size.width,point.y/size.height))
                 })
                 .simultaneousGesture(DragGesture(minimumDistance: 4).updating($translation) { value,state,_ in state = value.translation }
@@ -27,25 +30,27 @@ struct MapIsometricCanvas: View {
                 }.updating($anchor) { value,state,_ in state = value.startAnchor }.onEnded { value in
                     session.maps.scroll(.zoom(Double(value.magnification)),size: size,projection: .top,anchor: SIMD2(value.startAnchor.x,value.startAnchor.y))
                 })
-                .gesture(SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture(count: 1)).onEnded { event in
-                    switch event {
-                    case .first(let value): click(value.location,size: size,region: region,teleport: true)
-                    case .second(let value): click(value.location,size: size,region: region,teleport: false)
-                    }
-                })
+                .onChange(of: region) { picking.cancel() }
+                .onDisappear { picking.cancel() }
                 .overlay(alignment: .topLeading) {
-                    Text("Isometric · Loaded terrain").font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
+                    Text(selectionLabel).font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
                 }
         }.clipped()
     }
 
-    private func click(_ point: CGPoint,size: CGSize,region: IsometricMapRegion,teleport: Bool) {
+    private var selectionLabel: String {
+        if let player = session.scenePlayer.selected { return player.name }
+        guard let editing = session.editing,let selection = editing.selection else { return "Isometric · Loaded terrain" }
+        let point = selection.lower
+        return "\(editing.selectionName) · X \(point.x)  Y \(point.y)  Z \(point.z)"
+    }
+
+    private func click(_ point: CGPoint,size: CGSize,region: IsometricMapRegion,teleport: Bool,extending: Bool,fluids: Bool) {
         guard MapInteraction.contains(point,size: size) else { return }
         let camera = IsometricMetalView.camera(region)
-        let ray = camera.ray(x: point.x/size.width*2-1,y: 1-point.y/size.height*2)
-        session.maps.resolveIsometric(ray) { position in
-            if let position { session.mapClick(position,teleport: teleport,exact: true,projection: .top) }
-        }
+        var ray = camera.ray(x: point.x/size.width*2-1,y: 1-point.y/size.height*2)
+        ray.includesFluids = fluids
+        picking.pick(ray,in: session,teleport: teleport,extending: extending)
     }
 }
 

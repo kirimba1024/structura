@@ -16,13 +16,14 @@ enum EntityTransform {
     }
 
     static func aligned(_ entity: WorldEntity) -> WorldEntity {
-        let data = rotation(entity.data,yaw: 0,pitch: 0)
-        return WorldEntity(id: entity.id,position: entity.position,yaw: 0,data: data)
+        let yaw = entity.id == "minecraft:item" ? -45.0 : 0
+        let data = rotation(entity.data,yaw: yaw,pitch: 0)
+        return WorldEntity(id: entity.id,position: entity.position,yaw: Float(yaw),data: data)
     }
 
     static func aligned(_ value: BlockClipboard) throws -> BlockClipboard {
         var result = value
-        result.entities = (value.entities ?? []).map { rotation($0,yaw: 0,pitch: 0) }
+        result.entities = (value.entities ?? []).map { rotation($0,yaw: $0["id"]?.text == "minecraft:item" ? -45 : 0,pitch: 0) }
         return result
     }
 

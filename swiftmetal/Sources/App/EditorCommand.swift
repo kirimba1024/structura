@@ -15,12 +15,12 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor static func primary(in editing: EditingSession) -> Self {
-        editing.preview != nil || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
+        editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
     }
 
     @MainActor func enabled(in editing: EditingSession?) -> Bool {
         guard let editing else { return false }
-        let temporary = editing.preview != nil || editing.brushModel.strokeActive
+        let temporary = editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive
         switch self {
         case .undo: return !temporary && !editing.busy && !editing.placement.reading && editing.statusModel.canUndo
         case .redo: return !temporary && !editing.busy && !editing.placement.reading && editing.statusModel.canRedo

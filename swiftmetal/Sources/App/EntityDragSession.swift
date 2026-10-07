@@ -4,6 +4,9 @@ import Foundation
     private let work = LatestTask()
     private let input = InputQueue<BlockRay>()
     private var plan: PlacementPlan?
+    private var blockSource: BlockPosition?
+    private var blockAnchor = BlockPosition.zero
+    private var entitySource = false
     private var moving = false
     private var released = false
     private weak var session: EditorSession?
@@ -16,7 +19,10 @@ import Foundation
         work.start { [self] ticket in
             do {
                 let target = try await ray.target { try await editing.document.column($0) }
-                guard work.accepts(ticket),case .entity(let entity) = target else { return }
+                guard work.accepts(ticket) else { return }
+                if case .block(let hit) = target,session != nil { blockSource = hit.position; return }
+                guard case .entity(let entity) = target else { return }
+                entitySource = true
                 if let session {
                     session.entityTransform.activate(.move,in: session,entity: entity)
                     return
@@ -54,7 +60,7 @@ import Foundation
         do {
             let hit = try await ray.hit { try await editing.document.column($0) }
             guard input.accepts(ticket),editing.brushModel.pointerTool == .select,!editing.busy,let hit else { return }
-            if let session,let current = session.entityTransform.pose(in: session) {
+            if entitySource,let session,let current = session.entityTransform.pose(in: session) {
                 var pose = current
                 let point = ray.surfacePoint(hit)
                 let normal = SIMD3<Double>(hit.normal)
@@ -62,6 +68,17 @@ import Foundation
                 if session.entityTransform.snap { pose.position = SIMD3(pose.position.x.rounded(),pose.position.y.rounded(),pose.position.z.rounded()) }
                 session.entityTransform.update(pose,in: session)
                 await session.entityTransform.waitUntilIdle()
+                return
+            }
+            if session != nil,let source = blockSource {
+                if editing.preview == nil {
+                    session?.scenePlayer.clear()
+                    session?.entityTransform.reset()
+                    if editing.selectedEntity != nil || editing.selection?.contains(source) != true { editing.choose(source,extending: false) }
+                    blockAnchor = source-(editing.selection?.lower ?? source)
+                }
+                editing.blockTransform.move(hit.position+hit.normal-blockAnchor,in: editing)
+                await editing.blockTransform.waitUntilIdle()
                 return
             }
             guard let initial = plan else { return }
@@ -77,12 +94,14 @@ import Foundation
     }
 
     private func finish() {
-        if moving,let session,let editing,session.entityTransform.pose(in: session) != nil {
+        if moving,entitySource,let session,let editing,session.entityTransform.pose(in: session) != nil {
             editing.statusModel.message = "Move preview · Apply or Cancel"
-            if editing.brushModel.applyImmediately {
-                if session.entityTransform.hasPlayerPreview { Task { await session.entityTransform.applyPlayer(in: session) } }
-                else { editing.apply() }
-            }
+            session.entityTransform.finishGesture(in: session)
+            cancel()
+            return
+        }
+        if moving,blockSource != nil,let editing {
+            editing.blockTransform.finish(in: editing)
             cancel()
             return
         }
@@ -93,7 +112,7 @@ import Foundation
     }
 
     func cancel() {
-        work.cancel(); input.cancel(); plan = nil; moving = false; released = false; editing = nil; session = nil
+        work.cancel(); input.cancel(); plan = nil; blockSource = nil; entitySource = false; blockAnchor = .zero; moving = false; released = false; editing = nil; session = nil
     }
 
     func waitUntilIdle() async { await work.wait(); await input.waitUntilIdle() }

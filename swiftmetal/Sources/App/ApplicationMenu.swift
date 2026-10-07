@@ -95,16 +95,16 @@ import AppKit
         add("Export 3D model…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
         menu.addItem(.separator())
         add("Backups…",to: menu,enabled: ready()) { self.session.sheet = .backups }
-        if !session.legacyDrafts.isEmpty || !session.preservedDrafts.isEmpty {
+        if !session.catalog.legacyDrafts.isEmpty || !session.catalog.preservedDrafts.isEmpty {
             submenu("Recover edits",in: menu) { child in
-                for item in session.preservedDrafts {
+                for item in session.catalog.preservedDrafts {
                     submenu("Reapply \(item.actions) edits kept \(item.date.formatted(date: .abbreviated,time: .shortened))",in: child) { choices in
                         for choice in RecoveryChoice.allCases {
                             add(choice.rawValue,to: choices,enabled: ready()) { editing?.recoverPreserved(item,choice: choice) }
                         }
                     }
                 }
-                for item in session.legacyDrafts { add(item.name,to: child) { self.session.recoverDraft(item) } }
+                for item in session.catalog.legacyDrafts { add(item.name,to: child) { self.session.recoverDraft(item) } }
             }
         }
     }
@@ -123,7 +123,7 @@ import AppKit
         add(EditorCommand.redo.title,to: menu,key: "Z",enabled: EditorCommand.redo.enabled(in: editing)) { EditorCommand.redo.perform(in: editing) }
         menu.addItem(.separator())
         add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
-        add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(move: true) }
+        add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(.move) }
         add("Paste",to: menu,key: "v",enabled: ready()) { editing?.paste() }
         add(EditorCommand.delete.title,to: menu,key: "\u{8}",enabled: EditorCommand.delete.enabled(in: editing)) { EditorCommand.delete.perform(in: editing) }
         add("Clear selection",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.clear() }
@@ -134,7 +134,7 @@ import AppKit
         command(.players,to: menu)
         command(.findObjects,to: menu,title: "Find nearby object…")
         menu.addItem(.separator())
-        for world in session.worldShortcuts { add(world.name,to: menu) { self.session.chooseShortcut(world.url) } }
+        for world in session.catalog.worldShortcuts { add(world.name,to: menu) { self.session.chooseShortcut(world.url) } }
         if !session.dimensions.isEmpty {
             menu.addItem(.separator())
             for dimension in session.dimensions {

@@ -3,7 +3,11 @@ import CryptoKit
 
 enum PlayerStorage {
     static func list(_ input: URL,check: () throws -> Void = {}) throws -> [PlayerData] {
-        let world = try WorldDirectory(input).root.resolvingSymlinksInPath().standardizedFileURL,manager = FileManager.default
+        try catalog(input,check: check).items
+    }
+
+    static func catalog(_ input: URL,check: () throws -> Void = {}) throws -> FileCatalog<PlayerData> {
+        let world = try WorldDirectory(input).root.resolvingSymlinksInPath().standardizedFileURL
         let parent = world.deletingLastPathComponent()
         let caches = (parent.lastPathComponent == "saves" ? [parent.deletingLastPathComponent().appendingPathComponent("usercache.json")] : [])+[world.appendingPathComponent("usercache.json")]
         var names: [String:String] = [:]
@@ -14,34 +18,40 @@ enum PlayerStorage {
             for value in values where UUID(uuidString: value.uuid) != nil { names[value.uuid.lowercased()] = value.name }
         }
         let directory = world.appendingPathComponent("playerdata")
-        let files = (try? manager.contentsOfDirectory(at: directory,includingPropertiesForKeys: [.isRegularFileKey])) ?? []
+        let listing = FileCatalog<URL>.directory(directory,keys: [.isRegularFileKey])
+        let files = listing.items.filter { $0.pathExtension == "dat" }
         guard files.count <= 4096 else { throw WorldError.invalid("This world has more than 4,096 player files") }
-        var players: [PlayerData] = []
+        var catalog = FileCatalog<PlayerData>(issues: listing.issues)
         var identities = Set<String>()
-        for file in [world.appendingPathComponent("level.dat")]+files.filter({ $0.pathExtension == "dat" }).sorted(by: { $0.path < $1.path }) {
+        for file in [world.appendingPathComponent("level.dat")]+files.sorted(by: { $0.path < $1.path }) {
             try check()
-            let nested = file.lastPathComponent == "level.dat"
-            let compressed = try Data(contentsOf: file)
-            var reader = NBTReader(try Inflater.decode(compressed,limit: 8 << 20))
-            let root = try reader.read()
-            guard let node = nested ? root["Data"]?["Player"] : root else { continue }
-            guard case .compound = node else { throw WorldError.invalid("Invalid player data in \(file.lastPathComponent)") }
-            let uuid = EntityIdentity(node).map { identity -> String in
-                let compact = identity.words.map { String(format: "%08x",UInt32(bitPattern: $0)) }.joined()
-                let parts = [8,4,4,4,12]
-                var offset = compact.startIndex
-                return parts.map { length in
-                    let end = compact.index(offset,offsetBy: length)
-                    defer { offset = end }
-                    return String(compact[offset..<end])
-                }.joined(separator: "-")
-            } ?? (nested ? "local" : file.deletingPathExtension().lastPathComponent.lowercased())
-            guard identities.insert(uuid).inserted else { continue }
-            let name = names[uuid] ?? node["Name"]?.text ?? (nested ? "Local player" : uuid)
-            players.append(PlayerData(id: uuid,name: name,file: file,world: world,nested: nested,root: root,player: node,
-                digest: Data(SHA256.hash(data: compressed)),dataVersion: root["DataVersion"]?.integer ?? root["Data"]?["DataVersion"]?.integer ?? 0))
+            do {
+                let nested = file.lastPathComponent == "level.dat"
+                let compressed = try Data(contentsOf: file)
+                var reader = NBTReader(try Inflater.decode(compressed,limit: 8 << 20))
+                let root = try reader.read()
+                guard let node = nested ? root["Data"]?["Player"] : root else { continue }
+                guard case .compound = node else { throw WorldError.invalid("Invalid player data in \(file.lastPathComponent)") }
+                let uuid = EntityIdentity(node).map { identity -> String in
+                    let compact = identity.words.map { String(format: "%08x",UInt32(bitPattern: $0)) }.joined()
+                    let parts = [8,4,4,4,12]
+                    var offset = compact.startIndex
+                    return parts.map { length in
+                        let end = compact.index(offset,offsetBy: length)
+                        defer { offset = end }
+                        return String(compact[offset..<end])
+                    }.joined(separator: "-")
+                } ?? (nested ? "local" : file.deletingPathExtension().lastPathComponent.lowercased())
+                guard identities.insert(uuid).inserted else { continue }
+                let name = names[uuid] ?? node["Name"]?.text ?? (nested ? "Local player" : uuid)
+                catalog.items.append(PlayerData(id: uuid,name: name,file: file,world: world,nested: nested,root: root,player: node,
+                    digest: Data(SHA256.hash(data: compressed)),dataVersion: root["DataVersion"]?.integer ?? root["Data"]?["DataVersion"]?.integer ?? 0))
+            } catch is CancellationError { throw CancellationError() }
+            catch { catalog.issues.append(FileReadIssue(file: file,message: error.localizedDescription)) }
         }
-        return players.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        try check()
+        catalog.items.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return catalog
     }
 
     private struct CachedName: Decodable { let uuid: String; let name: String }

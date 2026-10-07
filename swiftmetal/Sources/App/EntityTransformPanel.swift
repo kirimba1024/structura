@@ -6,32 +6,27 @@ struct EntityTransformPanel: View {
     var body: some View {
         let transform = session.entityTransform
         VStack(alignment: .leading,spacing: 4) {
-            HStack(spacing: 4) {
-                ForEach(EntityTransformMode.allCases,id: \.self) { mode in
-                    Button(mode.rawValue) { transform.activate(mode,in: session) }
-                        .buttonStyle(PixelButtonStyle(expands: true,selected: transform.enabled && transform.mode == mode))
-                }
-                Toggle("Snap",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
-                    .help("Move: 1 block · Rotate: 15°")
-            }
-            if let pose = transform.pose(in: session) {
-                if transform.mode == .move {
-                    HStack {
-                        ForEach(0..<3) { axis in
-                            Text(["X","Y","Z"][axis]).foregroundStyle(Appearance.axes[axis])
-                            TextField("Position",value: coordinate(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance())
-                        }
+            if transform.pose(in: session) != nil {
+                HStack {
+                    ForEach(0..<3) { axis in
+                        Text(["X","Y","Z"][axis]).foregroundStyle(Appearance.axes[axis])
+                        TextField("Position",value: coordinate(axis),format: .number.precision(.fractionLength(0...3)))
+                            .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
                     }
-                } else {
-                    HStack {
-                        Text("Yaw")
-                        TextField("Yaw",value: angle(0),format: .number.precision(.fractionLength(0...2))).modifier(PixelTextFieldAppearance())
+                }
+                HStack {
+                    Text("Yaw")
+                    TextField("Yaw",value: angle(0),format: .number.precision(.fractionLength(0...2)))
+                        .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
+                    if transform.supportsPitch(in: session) {
                         Text("Pitch")
-                        TextField("Pitch",value: angle(1),format: .number.precision(.fractionLength(0...2))).modifier(PixelTextFieldAppearance())
+                        TextField("Pitch",value: angle(1),format: .number.precision(.fractionLength(0...2)))
+                            .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
                     }
-                    PanelNote("Yaw: 0° South · 90° West · Pitch: −90° up, 90° down")
+                    Toggle("Snap",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
+                        .help("Move: 1 block · Rotate: 15°")
                 }
-                Text(String(format: "XYZ %.3f %.3f %.3f",pose.position.x,pose.position.y,pose.position.z)).font(Appearance.note).lineLimit(1)
+                PanelNote("Drag the object to place it, an axis to move, or a ring to rotate.")
             }
         }.padding(8).disabled(session.editing?.busy == true)
     }

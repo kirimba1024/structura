@@ -43,12 +43,12 @@ import SwiftUI
         for direction in [MapProjection.north,.south,.east,.west] {
             session.maps.selectProjection(direction)
             await session.maps.waitUntilIdle()
-            let frame = try XCTUnwrap(session.maps.frames[direction])
+            let frame = try XCTUnwrap(session.maps.contents[direction]?.frame)
             XCTAssertEqual(frame.geometry?.mode,.slice)
             XCTAssertEqual(frame.geometry?.bounds.lower.y,-64)
             XCTAssertEqual(frame.geometry?.bounds.upper.y,319)
             XCTAssertFalse(session.maps.isUpdating(direction))
-            XCTAssertGreaterThan(try render(session,projection: direction,frame: frame,image: session.maps.images[direction],
+            XCTAssertGreaterThan(try render(session,projection: direction,frame: frame,image: session.maps.contents[direction]?.image,
                 size: CGSize(width: 640,height: 640),name: "slice-full-\(direction.rawValue)"),500)
         }
         session.maps.selectProjection(.top)

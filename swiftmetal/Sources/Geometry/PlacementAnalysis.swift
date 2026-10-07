@@ -11,7 +11,11 @@ enum PlacementAnalysis {
     static func report(_ value: BlockClipboard,check: @Sendable () throws -> Void = {}) throws -> PlacementReport {
         try check()
         try value.validate()
-        let grid = try VoxelGrid(value,check: check),pockets = try enclosedOmitted(value,check: check)
+        return try report(value,grid: VoxelGrid(value,check: check),check: check)
+    }
+
+    static func report(_ value: BlockClipboard,grid: VoxelGrid,check: @Sendable () throws -> Void) throws -> PlacementReport {
+        let pockets = try enclosedOmitted(grid,check: check)
         let doors = try doorApproaches(value,grid: grid,check: check)
         func points(_ values: Set<BlockPosition>) -> [[Int]] { values.map { [$0.x,$0.y,$0.z] }.sorted { $0.lexicographicallyPrecedes($1) } }
         return PlacementReport(doors: doors.count,omittedDoorApproaches: points(doors.missing),blockedDoorApproaches: points(doors.blocked),enclosedOmittedVolumes: pockets.map(\.count).sorted(by: >))
@@ -36,8 +40,11 @@ enum PlacementAnalysis {
     }
 
     static func enclosedOmitted(_ value: BlockClipboard,check: @Sendable () throws -> Void = {}) rethrows -> [[Int]] {
-        let grid = try VoxelGrid(value,check: check)
-        var seen = [Bool](repeating: false,count: value.indices.count),result: [[Int]] = []
+        try enclosedOmitted(VoxelGrid(value,check: check),check: check)
+    }
+
+    private static func enclosedOmitted(_ grid: VoxelGrid,check: @Sendable () throws -> Void) rethrows -> [[Int]] {
+        var seen = [Bool](repeating: false,count: grid.known.count),result: [[Int]] = []
         for start in seen.indices {
             if start & 4095 == 0 { try check() }
             guard !seen[start] && !grid.known[start] else { continue }

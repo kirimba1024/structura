@@ -65,7 +65,7 @@ final class EditingCancellationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let editing = try await editor(world)
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
-        editing.copy(move: true)
+        editing.copy(.move)
         editing.cancel()
         await editing.waitForAction()
         XCTAssertNil(editing.preview)

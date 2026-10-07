@@ -53,13 +53,14 @@ import Combine
                     } catch is CancellationError { throw CancellationError() } catch { missing += 1 }
                 }
                 let captured = loaded
-                var found = try await pool.runCancellable { check in
+                let (matches,playerIssues) = try await pool.runCancellable { check -> (ObjectSearchResult,[FileReadIssue]) in
                     if kind == .inventory {
-                        let players = try playersWorld.map { try PlayerStorage.list($0,check: check) } ?? []
-                        return try InventorySearch.search(captured,text: text,region: region,cells: region == nil ? nil : cells,players: players,center: center)
+                        let catalog = try playersWorld.map { try PlayerStorage.catalog($0,check: check) } ?? FileCatalog<PlayerData>()
+                        return (try InventorySearch.search(captured,text: text,region: region,cells: region == nil ? nil : cells,players: catalog.items,center: center),catalog.issues)
                     }
-                    return try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center)
+                    return (try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center),[])
                 }
+                var found = matches
                 found.unavailableColumns = missing
                 let currentRevision = await document.status().revision
                 guard work.accepts(ticket) else { return }
@@ -70,7 +71,8 @@ import Combine
                 }
                 self.revision = revision; stale = false
                 result = found; page = 0; chosen = found.matches.first
-                status = summary(found,scope: scope+(playersWorld == nil ? "" : " and all saved player profiles"))
+                status = summary(found,scope: scope+(playersWorld == nil ? "" : " and saved player profiles"))
+                if !playerIssues.isEmpty { status += "\n"+playerIssues.map(\.description).joined(separator: "\n") }
             } catch is CancellationError {
             } catch { if work.accepts(ticket) { status = error.localizedDescription } }
         }

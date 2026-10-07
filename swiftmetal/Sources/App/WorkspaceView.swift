@@ -61,7 +61,7 @@ struct WorkspaceView: View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Your Minecraft worlds").font(Appearance.title)
             Text("Open starts in Minecraft’s saves folder.").fixedSize(horizontal: false,vertical: true)
-            ForEach(Array(session.worldShortcuts.prefix(6))) { world in
+            ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
                 Button("Open \(world.name)") { session.chooseShortcut(world.url) }
             }
             Button("Browse worlds and structures…") { session.chooseWorld() }

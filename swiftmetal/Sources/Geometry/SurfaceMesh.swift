@@ -133,6 +133,12 @@ struct SurfaceMesh: Sendable {
             color: color(quad.tint,shade: shade,alpha: quad.surface >> 19 & 3 == 2 ? 0.62 : 1),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
     }
 
+    static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>) -> SurfaceFace {
+        let g = object.geometry
+        return SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
+                           texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
+    }
+
     private static func color(_ tint: UInt32,shade: Float,alpha: Float) -> SIMD4<Float> {
         SIMD4(Float(tint & 255)/255*shade,Float(tint >> 8 & 255)/255*shade,Float(tint >> 16 & 255)/255*shade,alpha)
     }

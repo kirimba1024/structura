@@ -22,6 +22,14 @@ struct PointerTools: View {
                     if editing.brushModel.pointerTool == .paint {
                         PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases).disabled(editing.brushModel.strokeActive)
                     }
+                    if editing.brushModel.pointerTool == .erase {
+                        HStack {
+                            Toggle("Blocks",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
+                            Toggle("Creatures",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
+                            Toggle("Dropped items",isOn: $editing[dynamicMember: \.brushModel.eraseItems])
+                        }.toggleStyle(.checkbox).disabled(editing.brushModel.strokeActive)
+                        PanelNote("Players are kept. One Undo restores the entire stroke.")
+                    }
                     Stepper("Brush radius: \(editing.brushModel.brushRadius)",value: $editing[dynamicMember: \.brushModel.brushRadius],in: 0...16).disabled(editing.brushModel.strokeActive)
                     if editing.usesTerrainBrush {
                         PixelPicker(title: "Footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square]).disabled(editing.brushModel.strokeActive)
@@ -31,7 +39,12 @@ struct PointerTools: View {
                         } else {
                             Stepper("\(editing.brushModel.brushOperation == .smooth ? "Max change" : "Amount"): \(editing.brushModel.terrainAmount) blocks",value: $editing[dynamicMember: \.brushModel.terrainAmount],in: 1...16).disabled(editing.brushModel.strokeActive)
                         }
-                        TextField("Fill: automatic subsoil",text: $editing[dynamicMember: \.brushModel.terrainFill]).modifier(PixelTextFieldAppearance()).disabled(editing.brushModel.strokeActive)
+                        VStack(alignment: .leading,spacing: 4) {
+                            Toggle("Automatic subsoil",isOn: Binding(get: { editing.brushModel.terrainFill.isEmpty },set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" }))
+                            if !editing.brushModel.terrainFill.isEmpty {
+                                ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill],materials: editing.exportMaterials,kind: "block")
+                            }
+                        }.disabled(editing.brushModel.strokeActive)
                         Toggle("Move with terrain",isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain]).disabled(editing.brushModel.strokeActive)
                         PanelNote(editing.brushModel.moveWithTerrain ? "Moves supported blocks and creatures together. Connected objects move whole; blocked moves are skipped." : "Keeps the surface layer. Plants, creatures, water, caves and block data skip the column.")
                         if editing.brushModel.brushOperation == .smooth { PanelNote("Uses the middle height of the surrounding 3 × 3 ground columns. Each stroke changes height by at most Max change.") }
@@ -41,8 +54,8 @@ struct PointerTools: View {
                             PixelPicker(title: "Axis",selection: $editing[dynamicMember: \.brushModel.brushAxis],values: BlockAxis.allCases).disabled(editing.brushModel.strokeActive)
                             if editing.brushModel.brushShape == .cylinder { Stepper("Height: \(editing.brushModel.brushHeight)",value: $editing[dynamicMember: \.brushModel.brushHeight],in: 1...33).disabled(editing.brushModel.strokeActive) }
                         }
-                        if editing.selection == nil {
-                            TextField("Block: minecraft:stone",text: $editing[dynamicMember: \.materialModel.blockIdentifier]).modifier(PixelTextFieldAppearance())
+                        if editing.brushModel.pointerTool == .paint {
+                            ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
                         }
                     }
                     PanelNote(editing.brushModel.applyImmediately ? "Click again to repeat, or drag and release. One Undo reverses each stroke." : "Click or drag to preview, then Apply. Apply immediately lets you repeat clicks. Esc or Cancel discards the preview.")

@@ -114,7 +114,7 @@ import simd
         let model = try XCTUnwrap(editing.projections.model)
         guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal is unavailable") }
         let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
-        await renderer.setModel(model,revision: 1)
+        try await renderer.setModel(model,revision: 1)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 128,height: 128,mipmapped: false)
         descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
@@ -142,7 +142,7 @@ import simd
         }
         func render(_ vertices: [PreviewVertex],eye: SIMD3<Float>,revision: UInt64) async throws -> [UInt8] {
             let model = SelectionModel(opaque: vertices,translucent: [],center: SIMD3(0.5,0.5,0),radius: 1,faces: vertices.count/6)
-            await renderer.setModel(model,revision: revision)
+            try await renderer.setModel(model,revision: revision)
             let frame = ModelFrame(texture: texture,eye: eye,center: model.center,aspect: 1)
             await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
             var pixels = [UInt8](repeating: 0,count: 128*128*4)
@@ -202,7 +202,7 @@ import simd
         let cow = try entity("cow",1,at: SIMD3(4.5,2,4.5)),neighbor = try entity("sheep",2,at: SIMD3(4.75,2,4.5))
         let document = try await document(root,entities: [cow,neighbor])
         let editing = EditingSession(document: document) { _ in }
-        editing.select(cow); editing.copy(move: true); await editing.waitForAction()
+        editing.select(cow); editing.copy(.move); await editing.waitForAction()
         editing.movePreview(to: BlockPosition(x: 6,y: 2,z: 4))
         editing.apply(); await editing.waitForAction()
         let moved = try await document.column(ColumnAddress(x: 0,z: 0))

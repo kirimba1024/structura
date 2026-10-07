@@ -250,5 +250,153 @@
       }
     },
     "workingWindowLaunched": false
+  },
+  "preparationReuseAB": {
+    "format": 1,
+    "processesPerVariant": 20,
+    "order": "Before/after on even pairs; after/before on odd pairs",
+    "warmupsPerScenario": 3,
+    "samplesPerScenarioPerProcess": 5,
+    "environment": {
+      "machine": "<DEVICE>",
+      "cpu": "Apple M4 Pro",
+      "compiler": "swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0",
+      "xcode": "Xcode 27.0\nBuild version 27A266a",
+      "os": "Version 27.0.1 (Build 26A434)",
+      "processors": 12
+    },
+    "scope": "Warm SelectionAnalysis.report CPU computation; optimized Swift 6 core executable, no WorkPool, I/O, GUI, or GPU; OS page cache uncontrolled",
+    "oracle": "Independent synthetic room/module counts, traits and Euclidean light coverage from AnalysisFixture.verify outside timer; sorted full JSON digest identical across variants and every run",
+    "bootstrap": "Paired bootstrap of process medians; performance.py interval, seed 3955, 4000 iterations",
+    "sourceManifest": "manifest.json contains SHA256 of harness and every compiled source; only four analysis source files differ",
+    "limitations": [
+      "An existing Release editor process stayed active; it was not interrupted",
+      "Memory is sampled at interval boundaries and process peak RSS; it is not peak physical footprint within a call",
+      "This mechanism comparison does not close the full M3/M4 performance gates"
+    ],
+    "verifiedTimedResults": 600,
+    "scenarios": {
+      "10976": {
+        "fixtureDigest": "eaad4980d0ce5ebd823e686c70e47c96922bda72b3d1a8c8c392bff131d324d4",
+        "resultDigest": "54629cb66d01ea9881521cd87878ecd35327f145feb43c94222eb8366979e923",
+        "thermalStates": [
+          0
+        ],
+        "metrics": {
+          "milliseconds": {
+            "beforeMedian": 22.82447915058583,
+            "afterMedian": 21.7996041465085,
+            "change": -0.04490244869622906,
+            "changeInterval95": [
+              -0.05245674327389038,
+              -0.036771136817129624
+            ]
+          },
+          "cpuMilliseconds": {
+            "beforeMedian": 22.739000000000004,
+            "afterMedian": 21.710500000000025,
+            "change": -0.04523066097893402,
+            "changeInterval95": [
+              -0.051807123479478356,
+              -0.039194985153414685
+            ]
+          }
+        },
+        "memoryMedianOfProcessMaximumAfterBytes": {
+          "before": {
+            "rss_bytes": 11370496.0,
+            "peak_rss_bytes": 11370496.0,
+            "physical_footprint_bytes": 4923992.0
+          },
+          "after": {
+            "rss_bytes": 11288576.0,
+            "peak_rss_bytes": 11288576.0,
+            "physical_footprint_bytes": 4850264.0
+          }
+        },
+        "status": "passed"
+      },
+      "21952": {
+        "fixtureDigest": "b3cac3e4808b35348175129c11b0ddcdcabb88dfa39fd1d79fe233e8c5f41c64",
+        "resultDigest": "617db6cd47c135d3bd6a56159bb5ea8c02d0e2551e7c96a063841c0fa4898a06",
+        "thermalStates": [
+          0
+        ],
+        "metrics": {
+          "milliseconds": {
+            "beforeMedian": 52.40156248328276,
+            "afterMedian": 50.26197913684882,
+            "change": -0.040830525752290514,
+            "changeInterval95": [
+              -0.044705055740021926,
+              -0.03595054496299355
+            ]
+          },
+          "cpuMilliseconds": {
+            "beforeMedian": 52.2225,
+            "afterMedian": 50.047500000000014,
+            "change": -0.041648714634496264,
+            "changeInterval95": [
+              -0.044407894736842146,
+              -0.038241101037013836
+            ]
+          }
+        },
+        "memoryMedianOfProcessMaximumAfterBytes": {
+          "before": {
+            "rss_bytes": 12419072.0,
+            "peak_rss_bytes": 12419072.0,
+            "physical_footprint_bytes": 5964388.0
+          },
+          "after": {
+            "rss_bytes": 12337152.0,
+            "peak_rss_bytes": 12337152.0,
+            "physical_footprint_bytes": 5882456.0
+          }
+        },
+        "status": "passed"
+      },
+      "43904": {
+        "fixtureDigest": "8777e16a966198247521b03e436a9aa094590d78fe76b89b87e2eed9d6bb2700",
+        "resultDigest": "e4fd206263d845db80d1c9a82ab31d180135aabcaf6b53cea14323a318b8780b",
+        "thermalStates": [
+          0
+        ],
+        "metrics": {
+          "milliseconds": {
+            "beforeMedian": 113.39689584565349,
+            "afterMedian": 109.56420830916613,
+            "change": -0.03379887525055447,
+            "changeInterval95": [
+              -0.03868766288020653,
+              -0.031608879347940766
+            ]
+          },
+          "cpuMilliseconds": {
+            "beforeMedian": 113.03000000000009,
+            "afterMedian": 108.89300000000003,
+            "change": -0.03660090241528846,
+            "changeInterval95": [
+              -0.03987998058509368,
+              -0.03412777196745442
+            ]
+          }
+        },
+        "memoryMedianOfProcessMaximumAfterBytes": {
+          "before": {
+            "rss_bytes": 14024704.0,
+            "peak_rss_bytes": 14024704.0,
+            "physical_footprint_bytes": 7578200.0
+          },
+          "after": {
+            "rss_bytes": 13959168.0,
+            "peak_rss_bytes": 13959168.0,
+            "physical_footprint_bytes": 7512676.0
+          }
+        },
+        "status": "passed"
+      }
+    },
+    "rawArchive": "analysis-preparation-reuse-2026-10-07-raw.zip"
   }
 }

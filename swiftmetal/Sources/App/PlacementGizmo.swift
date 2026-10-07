@@ -9,21 +9,25 @@ import simd
         let pixelsPerBlock: CGFloat
     }
     var move: ((SIMD3<Double>) -> Void)?
+    var finished: (() -> Void)?
     var rotate: ((SIMD2<Double>) -> Void)?
     private var rings: [(axis: Int,points: [CGPoint])] = []
     private var rotation = SIMD2<Double>.zero
     private var snapping = true
+    private var rotationStep = 15.0
     private var rotating = false
+    private var changed = false
     private var ringDrag: (axis: Int,start: Double,last: Double,total: Double,rotation: SIMD2<Double>)?
     private var handles: [Handle] = []
     private var origin: SIMD3<Double>?
     private var dragging: (handle: Handle,start: CGPoint,origin: SIMD3<Double>)?
     override var isOpaque: Bool { false }
 
-    func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,rotating: Bool = false,snap: Bool = true) {
+    func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,rotating: Bool = false,pitch: Bool = true,blockYaw: Double = 0,snap: Bool = true) {
         guard dragging == nil,ringDrag == nil else { return }
-        self.rotating = pose != nil && rotating; snapping = snap
-        rotation = pose.map { SIMD2($0.yaw,$0.pitch) } ?? .zero
+        self.rotating = pose != nil || selection != nil; snapping = snap
+        rotationStep = pose == nil ? 90 : 15
+        rotation = pose.map { SIMD2($0.yaw,$0.pitch) } ?? SIMD2(blockYaw,0)
         origin = pose?.position ?? selection?.lower.vector
         guard let origin else { handles = []; rings = []; needsDisplay = true; return }
         func project(_ point: SIMD3<Double>) -> CGPoint? {
@@ -40,7 +44,7 @@ import simd
             let depth = Double(simd_dot(SIMD3<Float>(point-camera.position),camera.forward))
             let radius = max(0.05,depth*Double(CameraSnapshot.tangent)*128/max(1,bounds.height))
             let yaw = rotation.x*Double.pi/180,right = SIMD3(cos(yaw),0,sin(yaw))
-            for axis in 0..<2 {
+            for axis in 0..<(pose != nil && pitch ? 2 : 1) {
                 let a = axis == 0 ? SIMD3<Double>(1,0,0) : right
                 let b = axis == 0 ? SIMD3<Double>(0,0,1) : SIMD3<Double>(0,1,0)
                 let points = (0...96).compactMap { i -> CGPoint? in
@@ -49,7 +53,6 @@ import simd
                 }
                 if points.count == 97 { rings.append((axis,points)) }
             }
-            handles = []; needsDisplay = true; return
         }
         handles = (0..<3).compactMap { axis in
             var target = point; target[axis] += 1
@@ -123,8 +126,9 @@ import simd
         }
     }
     override func mouseDown(with event: NSEvent) {
+        changed = false
         let p = convert(event.locationInWindow,from: nil)
-        if let ring = ring(at: p) {
+        if handle(at: p) == nil,let ring = ring(at: p) {
             ringDrag = (ring.axis,ring.angle,ring.angle,0,rotation)
             return
         }
@@ -141,8 +145,8 @@ import simd
             drag.total += change; drag.last = angle; ringDrag = drag
             var result = drag.rotation
             let amount = drag.total*180/Double.pi
-            result[drag.axis] += snapping ? (amount/15).rounded()*15 : amount
-            rotate?(result)
+            result[drag.axis] += snapping ? (amount/rotationStep).rounded()*rotationStep : amount
+            if result != drag.rotation || changed { changed = true; rotate?(result) }
             return
         }
         guard let drag = dragging else { return }
@@ -151,7 +155,13 @@ import simd
         let offset = ((p.x-drag.start.x)*dx+(p.y-drag.start.y)*dy)/hypot(dx,dy)/h.pixelsPerBlock
         guard offset.isFinite,abs(offset) < 30_000_000 else { return }
         var position = drag.origin; position[h.axis] += snapping ? offset.rounded() : offset
-        move?(position)
+        if position != drag.origin || changed { changed = true; move?(position) }
     }
-    override func mouseUp(with event: NSEvent) { dragging = nil; ringDrag = nil }
+    override func mouseUp(with event: NSEvent) {
+        guard dragging != nil || ringDrag != nil else { return }
+        mouseDragged(with: event)
+        dragging = nil; ringDrag = nil
+        if changed { finished?() }
+        changed = false
+    }
 }

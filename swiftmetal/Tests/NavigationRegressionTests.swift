@@ -28,13 +28,16 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertFalse(input.looking)
     }
 
-    func testShiftAndTemporaryPointerReleaseNeverSelectDuringFlight() {
+    func testShiftOnlyExtendsInCursorAndOptionTemporarilyEnablesSelection() {
         var input = ViewportInput()
         input.active = true; input.shiftHeld = true
         XCTAssertFalse(input.canSelect)
         XCTAssertFalse(input.extending)
         input.optionHeld = true
         XCTAssertFalse(input.looking)
+        XCTAssertTrue(input.canSelect)
+        XCTAssertTrue(input.extending)
+        input.optionHeld = false
         XCTAssertFalse(input.canSelect)
         XCTAssertFalse(input.extending)
         input.prefersLook = false

@@ -4,6 +4,31 @@ import Darwin
 @testable import Structura
 
 final class JournalHistoryTests: XCTestCase {
+    func testCompressedBaselinesSaveBeyondTheOldJSONLimitAndReadMixedLegacyRows() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let journal = JournalHistory(world: directory,directory: directory)
+        var archive = DocumentArchive(world: directory.path)
+        archive.append(command(0))
+        archive.baselines = Dictionary(uniqueKeysWithValues: (0..<20).map { x in
+            let address = ColumnAddress(x: x,z: 0)
+            let sections = Dictionary(uniqueKeysWithValues: (-128..<128).map { y in
+                (y,SectionPage(y: y,palette: [.air],indices: [UInt16](repeating: 0,count: 4096)))
+            })
+            return (address,ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0))
+        })
+        let raw = try JSONEncoder().encode(archive)
+        XCTAssertGreaterThan(raw.count,HistoryLimits.bytes)
+        let token = try journal.write(archive,replacing: nil)
+        let database = try HistoryDatabase(file: journal.file,writing: true)
+        try database.put("UPDATE commands SET payload=? WHERE position=0",[try JSONEncoder().encode(archive.commands[0])])
+        let restored = try XCTUnwrap(JournalHistory(file: journal.file).read())
+        XCTAssertEqual(restored.digest,token)
+        XCTAssertEqual(restored.archive.commands.first?.label,archive.commands.first?.label)
+        XCTAssertEqual(restored.archive.baselines,archive.baselines)
+        XCTAssertLessThan(try database.integer("SELECT SUM(length(payload)) FROM baselines"),1 << 20)
+    }
+
     func testLegacyDraftMigratesWithUndoAndSurvivesSaveAndReopen() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

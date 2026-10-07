@@ -65,7 +65,7 @@ final class ToolCoverageTests: XCTestCase {
         XCTAssertThrowsError(try BlockExpression.predicate("stone |"))
     }
 
-    func testPreviewShowsOnlyChangedCellsAndMarksErasure() throws {
+    func testPreviewCountsChangesMarksErasureAndRebuildsExposedNeighbors() throws {
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [stone],indices: [0,0],objects: [])
         let origin = BlockPosition(x: 0,y: 4,z: 0),columns = try ClipboardColumns.build(value,at: origin)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
@@ -73,7 +73,9 @@ final class ToolCoverageTests: XCTestCase {
         XCTAssertEqual(noChange.changedCells,0); XCTAssertTrue(noChange.vertices.isEmpty)
         let erased = try EditPreview.build([RegionEdit(selection: BlockSelection(origin,origin),state: BlockState.air)],columns: columns,materials: materials)
         XCTAssertEqual(erased.changedCells,1); XCTAssertFalse(erased.vertices.isEmpty)
-        XCTAssertTrue(erased.vertices.allSatisfy { $0.texture.w == 1 })
+        XCTAssertTrue(erased.vertices.contains { $0.texture.w == 1 })
+        XCTAssertTrue(erased.vertices.contains { $0.texture.w == 2 })
+        XCTAssertFalse(erased.vertices.contains { $0.texture.w == 0 })
     }
 
     func testMinecraftJavaLZ4FixtureAndCorruption() throws {

@@ -10,7 +10,7 @@ struct ClipboardPanel: View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 Button { editing.paste(followCursor: true) } label: { ToolLabel("Paste",.paste) }
-                Button { editing.paste(stamping: true,followCursor: true) } label: { ToolLabel("Stamp",.stamp) }
+                Button { editing.paste(stamping: true,followCursor: true) } label: { ToolLabel("Duplicate",.copy) }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.clipboard == nil || editing.busy || editing.preview != nil)
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
@@ -31,7 +31,7 @@ struct ClipboardPanel: View {
                         TextField("Y",value: $editing.stepY,formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
                         TextField("Z",value: $editing.stepZ,formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
                     }.disabled(editing.preview != nil || editing.isStamping)
-                    PanelNote("Copies and Step apply to Paste. Stamp places one copy per click. Move transfers every selected block.")
+                    PanelNote("Copies and Step apply to Paste. Duplicate places copies with clicks or dragging. Move transfers every selected block.")
                     Button("Export clipboard…") { editing.exportStructure() }.disabled(editing.fileBusy)
                 }.disabled(editing.busy)
             }

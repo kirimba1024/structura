@@ -9,7 +9,8 @@ struct TerrainBrushSettings: Sendable {
     let targetY: Int
     let levelMode: TerrainLevelMode
     let fill: BlockState?
-    var moveWithTerrain = false
+    static let defaultMoveWithTerrain = true
+    var moveWithTerrain = defaultMoveWithTerrain
 }
 
 struct TerrainBrushResult: Sendable {
@@ -34,8 +35,8 @@ enum TerrainBrush {
                       settings: TerrainBrushSettings,guide: ResourceGuide?,check: @Sendable () throws -> Void = {}) throws -> TerrainBrushResult {
         try source.validate()
         guard settings.operation != .paint,(1...16).contains(settings.amount) else { throw WorldError.invalid("Terrain amount must be 1…16 blocks") }
-        let ground = source.palette.map { isGround($0,guide: guide) }
-        let foliage = source.palette.map { MapBlockFilter(family: .foliage).matches($0,guide: guide) }
+        let traits = source.palette.map { BlockTraits($0,guide: guide) }
+        let ground = traits.map(\.ground),foliage = traits.map(\.foliage)
         let profile = try TerrainProfile(source,ground: ground,foliage: foliage,moving: settings.moveWithTerrain,check: check)
         let protected = Set(source.objects.filter { !settings.moveWithTerrain || $0.position.y <= (profile.top($0.position.x,$0.position.z) ?? source.size.y) }.map { SIMD2($0.position.x,$0.position.z) })
         let entities = try WorldEntity.read(.list(type: 10,source.entities ?? [])).map {
@@ -90,7 +91,7 @@ enum TerrainBrush {
             guard safe else { skipped += 1; continue }
             planned[SIMD2(x,z)] = delta
         }
-        let attachments = settings.moveWithTerrain ? try TerrainAttachments.prepare(source,region: region,profile: profile,deltas: planned,ground: ground,check: check) : TerrainAttachments()
+        let attachments = settings.moveWithTerrain ? try TerrainAttachments.prepare(source,region: region,profile: profile,deltas: planned,ground: ground,plants: traits.map(\.groundPlant),canopy: TerrainCanopy(source,logs: traits.map(\.log),leaves: traits.map(\.leaves),check: check),check: check) : TerrainAttachments()
         skipped += attachments.rejected.count
         for (point,delta) in planned where !attachments.rejected.contains(point) {
             try check()

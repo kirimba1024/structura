@@ -6,6 +6,11 @@ struct WorldEntity: Codable, Equatable, Sendable {
     let yaw: Float
     let data: NBT
 
+    var referenceIdentifier: String {
+        guard id == "minecraft:item" else { return id }
+        return (data["Item"] ?? data["item"])?["id"]?.text ?? id
+    }
+
     static func validateRoots(_ nodes: [NBT]) throws {
         let entities = try WorldEntity.read(.list(type: 10,nodes))
         guard entities.allSatisfy({ !["minecraft:player","Player","player"].contains($0.id) }) else { throw WorldError.invalid("Players cannot be included in an entity operation") }

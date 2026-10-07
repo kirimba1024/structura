@@ -15,8 +15,11 @@ import Observation
     var terrainTargetY = 64
     var terrainLevelMode = TerrainLevelMode.both
     var terrainFill = ""
-    var moveWithTerrain = false
+    var moveWithTerrain = TerrainBrushSettings.defaultMoveWithTerrain
     var applyImmediately = false
+    var eraseBlocks = true
+    var eraseCreatures = false
+    var eraseItems = false
     var strokeActive = false
     var extrudeDistance = 1
 }

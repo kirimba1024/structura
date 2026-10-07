@@ -11,6 +11,8 @@ struct RegionEdit: Sendable {
     var includeAir = true
     var cells: Set<BlockPosition>? = nil
     var removeEntities = false
+    var removeCreatures = false
+    var removeItems = false
     var preserveEntityIDs = false
     var changesBlocks = true
     var thickness = 1

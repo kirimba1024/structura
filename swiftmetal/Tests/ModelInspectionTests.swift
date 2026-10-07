@@ -1,10 +1,48 @@
 import XCTest
 import Metal
 import simd
+import Synchronization
 @testable import Structura
 
 final class ModelInspectionTests: XCTestCase {
     private static let resources = Result { try MaterialLibrary.load(from: LaunchOptions([]).assetURL()) }
+
+    func testFailedModelUploadKeepsTheWholePreviousModelAndAllowsRetry() async throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal is unavailable") }
+        let red = TexturePixels(name: "red",rgba: Array(repeating: [UInt8(255),0,0,255],count: 256).flatMap { $0 })
+        let blue = TexturePixels(name: "blue",rgba: Array(repeating: [UInt8(0),0,255,255],count: 256).flatMap { $0 })
+        let materials = MaterialLibrary(textures: [red,blue],layers: ["stone":0,"dirt":1])
+        func model(_ name: String) throws -> SelectionModel {
+            try SelectionModel.build(BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [BlockState(name: name,properties: [:])],indices: [0],objects: []),materials: materials)
+        }
+        let first = try model("minecraft:stone"),second = try model("minecraft:dirt"),allocations = Mutex(0)
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0,modelAllocator: { vertices in
+            let fails = allocations.withLock { count in count += 1; return count == 3 }
+            if fails { return nil }
+            return vertices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
+        })
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 64,height: 64,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        func render() async -> [UInt8] {
+            let frame = ModelFrame(texture: texture,eye: SIMD3(2,2,3),center: first.center,aspect: 1,animatedTextures: false)
+            await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
+            var pixels = [UInt8](repeating: 0,count: 64*64*4)
+            texture.getBytes(&pixels,bytesPerRow: 64*4,from: MTLRegionMake2D(0,0,64,64),mipmapLevel: 0)
+            return pixels
+        }
+        try await renderer.setModel(first,revision: 1)
+        let original = await render()
+        let replacement = SelectionModel(opaque: second.opaque,translucent: second.opaque,center: second.center,radius: second.radius,faces: second.faces)
+        do { try await renderer.setModel(replacement,revision: 3); XCTFail("The second buffer allocation must fail") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("allocate")) }
+        let afterFailure = await render()
+        XCTAssertEqual(afterFailure,original)
+        try await renderer.setModel(second,revision: 2)
+        let retried = await render()
+        XCTAssertNotEqual(retried,original)
+        await renderer.finish()
+    }
 
     func testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection() throws {
         let materials = try Self.resources.get(),state = try BlockCatalog.resolve("minecraft:grass_block")
@@ -41,7 +79,7 @@ final class ModelInspectionTests: XCTestCase {
             let node: NBT = .compound(["id":.string("minecraft:"+kind),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),"Rotation":.list(type: 5,[.float(0),.float(0)])])
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
             let model = try SelectionModel.build(SurfaceMesh.build(entity: entity,materials: materials),materials: materials)
-            await renderer.setModel(model,revision: UInt64(index+1))
+            try await renderer.setModel(model,revision: UInt64(index+1))
             let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 4/3),center: model.center,aspect: 4/3,animatedTextures: false)
             await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
             var pixels = [UInt8](repeating: 0,count: 320*240*4)
@@ -111,7 +149,7 @@ final class ModelInspectionTests: XCTestCase {
         let model = try SelectionModel.build(value,materials: materials)
         XCTAssertTrue(model.hasAnimatedTextures)
         let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
-        await renderer.setModel(model,revision: 1)
+        try await renderer.setModel(model,revision: 1)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 64,height: 64,mipmapped: false)
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))

@@ -5,7 +5,7 @@ struct SelectionInformationPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            if let guide = editing.exportMaterials?.guide,let id = editing.selectedEntity?.id ?? editing.selectionModel.selectionState?.name,let entry = guide.entry(id) {
+            if let guide = editing.exportMaterials?.guide,let id = editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name,let entry = guide.entry(id) {
                 ResourceGuideCard(entry: entry)
             }
             if let entity = editing.selectedEntity { savedValues(entity.data) }

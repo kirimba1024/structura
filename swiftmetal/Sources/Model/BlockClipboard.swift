@@ -29,6 +29,7 @@ struct BlockClipboard: Codable, Sendable {
     func selection(at p: BlockPosition) -> BlockSelection {
         BlockSelection(p,BlockPosition(x: p.x+size.x-1,y: p.y+size.y-1,z: p.z+size.z-1))
     }
+    var isEntityOnly: Bool { !(entities ?? []).isEmpty && indices.allSatisfy { $0 == Self.omitted } }
     var withoutEntities: Self {
         var copy = self; copy.entities = nil; return copy
     }

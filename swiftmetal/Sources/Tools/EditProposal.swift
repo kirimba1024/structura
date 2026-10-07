@@ -13,6 +13,24 @@ enum EditProposal: Sendable {
         return nil
     }
     var isPlacement: Bool { placement != nil }
+    var showsBlockBounds: Bool {
+        switch self {
+        case .entity: return false
+        case .placement(let plan): return !plan.clipboard.isEntityOnly
+        case .edit(let edit,_,_): return edit.changesBlocks && edit.clipboard?.isEntityOnly != true
+        default: return true
+        }
+    }
+    var displayedEntity: WorldEntity? {
+        switch self {
+        case .entity(let plan): return plan.after
+        case .placement(let plan) where plan.clipboard.isEntityOnly:
+            return try? WorldEntity.read(.list(type: 10,EntityTree.translated(plan.clipboard.entities ?? [],by: plan.origin.vector))).first
+        case .edit(let edit,_,_) where !showsBlockBounds:
+            return try? WorldEntity.read(.list(type: 10,EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector))).first
+        default: return nil
+        }
+    }
     var selection: BlockSelection {
         switch self {
         case .edit(let edit,_,_): return edit.selection
@@ -26,6 +44,13 @@ enum EditProposal: Sendable {
     var erase: Bool {
         if case .edit(let edit,_,_) = self { return edit.clipboard == nil && edit.state.isAir }
         return false
+    }
+    var showsRemovals: Bool {
+        switch self {
+        case .placement,.entity: return false
+        case .edit(let edit,_,_): return edit.clipboard == nil
+        default: return true
+        }
     }
     var brush: Bool {
         if case .edit(_,_,let brush) = self { return brush }

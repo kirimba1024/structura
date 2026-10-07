@@ -2,8 +2,9 @@ import Foundation
 
 extension EditingSession {
     func updatePreviewGeometry() {
-        let proposal = preview,document = document,materials = exportMaterials,show = showPreview
+        let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
+        previewShape = nil
         previewWork.start { [self] request in
             let ticket = request.generation
             guard let proposal,let materials else { await show(nil,ticket); return }
@@ -17,20 +18,33 @@ extension EditingSession {
                 let groups = try await previewPool.runCancellable { check in try EditPreview.groups(edits,check: check) }
                 let revision = await document.status().revision
                 var columns: [ColumnAddress: ChunkColumn] = [:]
-                for address in Set(groups.flatMap { $0.bounds.columns }) {
+                let required = Set(groups.flatMap { $0.bounds.columns })
+                let surroundings = Set(groups.flatMap { group in
+                    BlockSelection(group.bounds.lower+SIMD3(repeating: -1),group.bounds.upper+SIMD3(repeating: 1)).columns
+                })
+                for address in surroundings {
                     try Task.checkCancellation()
                     let current = try await document.column(address)
                     let vacant = proposal.recoveryGrowth?.created[address].map { DocumentSource.vacant(address,version: $0).column }
-                    guard let column = current ?? vacant else { throw WorldError.invalid("Detailed preview needs all source columns") }
+                    guard let column = current ?? vacant else {
+                        if required.contains(address) { throw WorldError.invalid("Detailed preview needs all source columns") }
+                        continue
+                    }
                     columns[address] = column
                 }
                 let captured = columns
-                let geometry = try await previewPool.runCancellable { check in try EditPreview.combined(groups,columns: captured,materials: materials,check: check) }
+                let geometry = try await previewPool.runCancellable { check in
+                    let geometry = try EditPreview.combined(groups,columns: captured,materials: materials,check: check)
+                    return proposal.showsRemovals ? geometry : geometry.destinationOnly
+                }
                 let currentRevision = await document.status().revision
                 guard previewWork.accepts(request),currentRevision == revision else { return }
+                let shape = if let entity = proposal.displayedEntity { try await entityShapes?.shape(entity) } else { nil as EntityShape? }
+                guard previewWork.accepts(request) else { return }
+                previewShape = shape
                 await show(geometry,ticket)
                 guard previewWork.accepts(request) else { return }
-                previewDetail = "\(geometry.changedCells.formatted()) changed cells · red marks removal"
+                previewDetail = "\(geometry.changedCells.formatted()) changed cells"+(proposal.showsRemovals ? " · red marks removal" : " · destination preview")
             } catch is CancellationError {
             } catch { if previewWork.accepts(request) { await show(nil,ticket); previewDetail = error.localizedDescription } }
         }

@@ -26,8 +26,14 @@ enum AestheticAnalysis {
     static func report(_ value: BlockClipboard,colors: [String: SIMD3<Double>] = [:],guide: ResourceGuide? = nil,check: @Sendable () throws -> Void = {}) throws -> AestheticReport {
         try check()
         try value.validate()
-        let grid = try VoxelGrid(value,check: check),size = value.size,occupied = grid.solid.filter { $0 }.count,total = Double(max(1,occupied))
+        let grid = try VoxelGrid(value,check: check)
+        let components = try VoxelComponents.label(grid.solid,size: value.size,connectivity: 6,check: check).sizes
         let traits = value.palette.map { BlockTraits($0,guide: guide) }
+        return try report(value,grid: grid,components: components,traits: traits,colors: colors,check: check)
+    }
+
+    static func report(_ value: BlockClipboard,grid: VoxelGrid,components: [Int],traits: [BlockTraits],colors: [String: SIMD3<Double>],check: @Sendable () throws -> Void) throws -> AestheticReport {
+        let size = value.size,occupied = grid.solid.filter { $0 }.count,total = Double(max(1,occupied))
         var low = size,high = SIMD3<Int>(repeating: -1),heights = [Int](repeating: -1,count: size.x*size.z)
         var counts: [String: Int] = [:],floating = 0,leaves = 0,logs = 0,faces = [Int](repeating: 0,count: 6)
         for i in grid.solid.indices {
@@ -41,18 +47,7 @@ enum AestheticAnalysis {
             if traits[state].log { logs += 1 }
             for axis in 0..<3 { if v[axis] == 0 { faces[axis*2] += 1 }; if v[axis] == size[axis]-1 { faces[axis*2+1] += 1 } }
         }
-        var seen = [Bool](repeating: false,count: grid.solid.count),components: [Int] = []
-        for start in seen.indices {
-            if start & 4095 == 0 { try check() }
-            guard grid.solid[start] && !seen[start] else { continue }
-            var queue = [start],cursor = 0; seen[start] = true
-            while cursor < queue.count {
-                if cursor & 4095 == 0 { try check() }
-                let i = queue[cursor]; cursor += 1
-                for n in grid.neighbors(i).compactMap({ $0 }) where grid.solid[n] && !seen[n] { seen[n] = true; queue.append(n) }
-            }
-            components.append(queue.count)
-        }
+        var seen: [Bool]
         var wall = 0
         for axis in [0,2] {
             seen = [Bool](repeating: false,count: grid.solid.count)

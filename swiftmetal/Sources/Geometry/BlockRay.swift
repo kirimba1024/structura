@@ -4,6 +4,8 @@ import simd
 struct BlockRay: Sendable {
     let origin: SIMD3<Double>
     let direction: SIMD3<Double>
+    var terrain = false
+    var terrainGuide: ResourceGuide?
     var includesFluids = false
     var entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil
     var visible: (@Sendable (BlockPosition) -> Bool)? = nil
@@ -31,7 +33,9 @@ struct BlockRay: Sendable {
     }
 
     func hit(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Hit? {
-        try await trace(read: read).hit
+        let traced = try await trace(read: read)
+        guard terrain,let hit = traced.hit,let column = traced.columns[hit.position.column] else { return traced.hit }
+        return try TerrainProfile.ground(in: column,at: hit.position,guide: terrainGuide).map { Hit(position: $0,normal: SIMD3(0,1,0)) }
     }
 
     func target(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Target? {

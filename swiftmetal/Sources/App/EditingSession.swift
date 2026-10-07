@@ -3,6 +3,8 @@ import Observation
 import AppKit
 import UniformTypeIdentifiers
 
+enum CopyIntent { case copy,move,duplicate,stamp }
+
 @Observable @MainActor final class EditingSession {
     let selectionModel = EditingSelectionModel()
     let brushModel = EditingBrushModel()
@@ -16,9 +18,11 @@ import UniformTypeIdentifiers
     var preview: EditProposal? { didSet { updatePreviewGeometry() } }
     var virtualStructure: VirtualStructure?
     var entityShapes: EntityShapeCache?
+    let blockTransform = BlockTransformSession()
     let placement: PlacementSession
     var isStamping: Bool { placement.isStamping }
     var previewDetail = ""
+    var previewShape: EntityShape?
     let previewWork = LatestTask()
     var previewTicket: UInt64 { previewWork.generation }
     let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
@@ -83,6 +87,7 @@ import UniformTypeIdentifiers
         placement = PlacementSession(document: document,operations: operations)
         search = ObjectSearchSession(document: document)
         projections = ProjectionSession(document: document,preferences: preferences)
+        placement.hintChanged = { [weak self] in self?.updatePreviewGeometry() }
         selectionModel.changed = { [weak self] in self?.selectionChanged() }
     }
     var canCancel: Bool { !busy || operation != nil }
@@ -91,9 +96,10 @@ import UniformTypeIdentifiers
     var selectedEntityBox: OutlineBox? { selectedEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) } }
     var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
     var overlay: SelectionOverlay? {
-        guard let selection = preview?.extent ?? selection else { return nil }
-        return SelectionOverlay(selection: selection,preview: preview != nil,erase: preview?.erase == true,
-                                brush: preview?.brush == true,box: preview == nil ? selectedEntityBox : nil)
+        let proposal = preview ?? placement.hint
+        guard let selection = proposal?.extent ?? selection else { return nil }
+        return SelectionOverlay(selection: selection,preview: proposal != nil,erase: proposal?.erase == true,
+                                brush: proposal?.brush == true,showsBounds: proposal?.showsBlockBounds ?? (selectedEntity == nil),box: proposal == nil ? selectedEntityBox : nil)
     }
 
     func refreshStatus(searching addresses: Set<ColumnAddress> = []) async {
@@ -217,9 +223,12 @@ import UniformTypeIdentifiers
             }
         case .entity(let plan):
             perform(label: proposal.label,selecting: plan.after) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
-        case .edit,.placement:
+        case .placement(let plan):
             let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
-            perform(label: proposal.label,retaining: retained) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
+            let entity = proposal.displayedEntity
+            perform(label: proposal.label,retaining: retained,selecting: entity,selectingBlocks: entity == nil ? plan.selection : nil) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
+        case .edit:
+            perform(label: proposal.label) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
         }
     }
     func undo() { placement.freezeStamping(); perform { document,id in try await document.undo(id: id) } }
@@ -227,6 +236,7 @@ import UniformTypeIdentifiers
     func restoreHistory(to index: Int) { placement.freezeStamping(); perform { document,id in try await document.travel(to: index,id: id) } }
 
     func cancel() {
+        blockTransform.cancel()
         let wasStamping = isStamping
         placement.stopStamping()
         if brushModel.strokeActive { cancelStroke() }
@@ -239,14 +249,15 @@ import UniformTypeIdentifiers
                 if self.operation == operation { statusModel.message = cancelled ? "Cancelling…" : "Accepting the change; Undo will reverse it" }
             }
         } else if busy { statusModel.message = "Finishing the file operation…" }
-        else { placement.freezePlacement(); preview = nil; selectionModel.picking.cancel(); statusModel.message = wasStamping ? "Stamp stopped" : "Preview cancelled" }
+        else { placement.freezePlacement(); preview = nil; selectionModel.picking.cancel(); statusModel.message = wasStamping ? "Duplication stopped" : "Preview cancelled" }
     }
 
-    func copy(move: Bool = false,place: Bool = false,stamping: Bool = false) {
+    func copy(_ intent: CopyIntent = .copy) {
+        let move = intent == .move,place = intent == .duplicate || intent == .stamp,stamping = intent == .stamp
         if let virtualStructure {
             retainClipboard(virtualStructure.value)
             if place { paste(stamping: stamping,followCursor: true) }
-            else { statusModel.message = "Virtual structure copied · choose a destination, then Paste or Stamp" }
+            else { statusModel.message = "Virtual structure copied · choose a destination, then Paste or Duplicate" }
             return
         }
         guard !busy, let selection,let request = selectionRequest else { return }
@@ -274,8 +285,8 @@ import UniformTypeIdentifiers
         }
     }
 
-    func paste(stamping: Bool = false,followCursor: Bool = false) {
-        guard !busy,clipboard != nil,cornerA != nil || virtualStructure != nil else { return }
+    func paste(stamping: Bool = false,followCursor: Bool = true) {
+        guard !busy,clipboard != nil else { return }
         do { try preparePlacement(stamping: stamping,followCursor: followCursor) }
         catch { fail(error) }
     }
@@ -292,7 +303,7 @@ import UniformTypeIdentifiers
             preview = nil
             placement.stamp = stamp
             self.placement.spacing = max(1,max(clipboard.size.x,clipboard.size.z))
-            statusModel.message = brushModel.applyImmediately ? "Click or drag to stamp · Undo reverses each copy" : "Click to preview a stamp · Apply or Cancel"
+            statusModel.message = brushModel.applyImmediately ? "Click or drag to duplicate · Undo reverses each copy" : "Click to preview a copy · Apply or Cancel"
         } else {
             let proposal = EditProposal.placement(PlacementPlan(clipboard: clipboard,origin: origin,
                 predicate: predicate,includeAir: materialModel.includeAir,repeatCount: repeatCount,step: SIMD3(stepX,stepY,stepZ),blocks: placement.blocks,creatures: placement.creatures))
@@ -300,6 +311,7 @@ import UniformTypeIdentifiers
             placement.stopStamping(); placement.freezePlacement()
             preview = proposal
             placement.followsCursor = followCursor
+            blockTransform.cancel()
             statusModel.message = "Move the preview, click to fix its position, then Apply"
         }
         brushModel.pointerTool = .select
@@ -341,7 +353,7 @@ import UniformTypeIdentifiers
                 self.placement.stamp = placement
             }
             self.clipboardAnchor = anchor
-            self.statusModel.message = self.isStamping ? (self.brushModel.applyImmediately ? "Clipboard transformed · click to stamp" : "Clipboard transformed · click to preview a stamp") : "Clipboard transformed · Apply to accept the placement"
+            self.statusModel.message = self.isStamping ? (self.brushModel.applyImmediately ? "Clipboard transformed · click to duplicate" : "Clipboard transformed · click to preview a copy") : "Clipboard transformed · Apply to accept the placement"
         }
     }
 
@@ -581,7 +593,7 @@ import UniformTypeIdentifiers
         }
     }
 
-    func perform(label: String? = nil,retaining retained: EditProposal? = nil,selecting entity: WorldEntity? = nil,_ work: @escaping @Sendable (WorldDocument,UUID) async throws -> DocumentChange) {
+    func perform(label: String? = nil,retaining retained: EditProposal? = nil,selecting entity: WorldEntity? = nil,selectingBlocks blocks: BlockSelection? = nil,_ work: @escaping @Sendable (WorldDocument,UUID) async throws -> DocumentChange) {
         guard !busy else { return }
         selectionModel.picking.cancel()
         statusModel.message = "Reading the required blocks…"
@@ -593,8 +605,12 @@ import UniformTypeIdentifiers
             case .success(let change):
                 preview = retained
                 if let entity,let point = try? EntityTree.block(entity.data) { assignSelection(a: point,b: point,entity: entity) }
+                else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
                 if retained != nil { placement.followsCursor = true }
                 await refreshStatus(searching: change.affected)
+                if let selection,selectedEntity == nil,change.affected.contains(selection.lower.column) {
+                    selectionModel.updateInformation(document: document,shapes: entityShapes)
+                }
                 statusModel.message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
                 issues?.action(change.label,status: "Done",started: started,details: ["operation_id": operations.diagnosticID ?? "","blocks": String(change.changedBlocks),"revision": String(change.revision),"selection": region])
                 await changed(change)
@@ -633,6 +649,7 @@ import UniformTypeIdentifiers
     func waitForAction() async { await operations.waitForAction() }
 
     func cancelBackgroundWork() {
+        blockTransform.cancel()
         placement.stop()
         selectionModel.information.cancel()
         selectionModel.picking.cancel()

@@ -11,13 +11,19 @@ struct PreviewGeometry: Sendable {
     let vertices: [PreviewVertex]
     let origin: BlockPosition
     let changedCells: Int
+    var replacedBlocks: [BlockPosition] = []
     var replacedEntities: Set<Data> = []
+    var destinationOnly: Self {
+        Self(vertices: vertices.filter { $0.texture.w != 1 },origin: origin,changedCells: changedCells,
+             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities)
+    }
     private static let vertexLimit = 786_432
 
     struct Builder {
         let origin: BlockPosition
         private var vertices: [PreviewVertex] = []
         private var changedCells = 0
+        private var replacedBlocks: [BlockPosition] = []
         private var replacedEntities = Set<Data>()
 
         init(origin: BlockPosition) { self.origin = origin }
@@ -30,18 +36,20 @@ struct PreviewGeometry: Sendable {
             vertices += part.vertices.map {
                 PreviewVertex(position: $0.position+SIMD4(offset,0),texture: $0.texture,color: $0.color)
             }
+            replacedBlocks += part.replacedBlocks
             changedCells += part.changedCells
             replacedEntities.formUnion(part.replacedEntities)
         }
 
         var geometry: PreviewGeometry {
-            PreviewGeometry(vertices: vertices,origin: origin,changedCells: changedCells,replacedEntities: replacedEntities)
+            PreviewGeometry(vertices: vertices,origin: origin,changedCells: changedCells,
+                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities)
         }
     }
 
-    static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> Self {
+    static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,context: [ColumnAddress:ChunkColumn]? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
-        var addedIndices = after.indices,removedIndices = before.indices,count = 0
+        var addedIndices = after.indices,removedIndices = before.indices,count = 0,replaced: [BlockPosition] = []
         let oldObjects = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.position,$0) })
         let newObjects = Dictionary(uniqueKeysWithValues: after.objects.map { ($0.position,$0) })
         for i in before.indices.indices {
@@ -52,6 +60,7 @@ struct PreviewGeometry: Sendable {
                 addedIndices[i] = BlockClipboard.omitted; removedIndices[i] = BlockClipboard.omitted; continue
             }
             count += 1
+            replaced.append(p+SIMD3(origin.x,origin.y,origin.z))
             if new?.isAir != false { addedIndices[i] = BlockClipboard.omitted }
             else { removedIndices[i] = BlockClipboard.omitted }
         }
@@ -64,7 +73,9 @@ struct PreviewGeometry: Sendable {
             objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted },entities: difference.removed)
         var vertices: [PreviewVertex] = []
         for (value,erase) in [(additions,false),(removals,true)] {
-            let mesh = try SurfaceMesh.build(value,materials: materials,check: check)
+            let displayed = context != nil && !erase ? BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [.air],
+                indices: [UInt32](repeating: BlockClipboard.omitted,count: value.indices.count),objects: [],entities: value.entities) : value
+            let mesh = try SurfaceMesh.build(displayed,materials: materials,check: check)
             guard vertices.count+mesh.faces.count*6 <= vertexLimit else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown") }
             for face in mesh.faces {
                 try check()
@@ -73,6 +84,11 @@ struct PreviewGeometry: Sendable {
                 }
             }
         }
-        return Self(vertices: vertices,origin: origin,changedCells: count)
+        let geometry = Self(vertices: vertices,origin: origin,changedCells: count,replacedBlocks: replaced)
+        guard let context,!replaced.isEmpty else { return geometry }
+        var builder = Builder(origin: origin)
+        try builder.append(geometry)
+        try builder.append(PreviewBlocks.build(changed: replaced,columns: context,origin: origin,materials: materials,check: check))
+        return builder.geometry
     }
 }

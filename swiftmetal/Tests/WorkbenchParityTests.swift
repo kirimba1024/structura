@@ -136,7 +136,7 @@ final class WorkbenchParityTests: XCTestCase {
         XCTAssertGreaterThan(model.faces,0)
         XCTAssertEqual(model.center,SIMD3(1.5,1.5,1.5))
         let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
-        await renderer.setModel(model,revision: 1)
+        try await renderer.setModel(model,revision: 1)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 64,height: 64,mipmapped: false)
         descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))

@@ -14,6 +14,7 @@ enum ClipMode: String, CaseIterable, Sendable {
 @Observable @MainActor final class EditorSession {
     private(set) var editing: EditingSession?
     let issues: IssueLog
+    let catalog: DocumentCatalog
     @ObservationIgnored let dialogs: WindowDialogs
     var title = "Structura"
     var status = "Open a world or structure"
@@ -23,9 +24,6 @@ enum ClipMode: String, CaseIterable, Sendable {
     private(set) var loading: LoadingProgress?
     var dataEditor: DataEditorContext?
     var toolWorkspace: ToolSection?
-    private(set) var worldShortcuts: [WorldShortcut] = []
-    private(set) var legacyDrafts: [LegacyDraftItem] = []
-    private(set) var preservedDrafts: [PreservedDraft] = []
     var details = ""
     var resourcePacks: [URL] = []
     private(set) var chosenClient: URL?
@@ -48,7 +46,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
     private(set) var terrainErrors = 0
     var showsBounds = true
-    let players = PlayerSession()
+    let players: PlayerSession
     let scenePlayer = ScenePlayerSession()
     let entityDrag = EntityDragSession()
     let entityTransform = EntityTransformSession()
@@ -82,10 +80,6 @@ enum ClipMode: String, CaseIterable, Sendable {
     @ObservationIgnored lazy var workshop = StructureWorkshop(parent: self)
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
-    private let catalogFiles = WorkPool(name: "Document catalog",count: 1)
-    private let shortcutsWork = LatestTask()
-    private let legacyWork = LatestTask()
-    private let preservedWork = LatestTask()
     private let recoveryWork = LatestTask()
     private let diagnostics: PerformanceDiagnostics
     @ObservationIgnored private var generation = 0
@@ -108,6 +102,8 @@ enum ClipMode: String, CaseIterable, Sendable {
         maps = MapSession(preferences: preferences)
         let issues = issues ?? IssueLog(directory: nil,mode: options.diagnostics)
         self.issues = issues
+        players = PlayerSession(issues: issues)
+        catalog = DocumentCatalog(preferences: preferences,issues: issues)
         diagnostics = PerformanceDiagnostics(issues: issues)
         resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
         cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
@@ -115,11 +111,7 @@ enum ClipMode: String, CaseIterable, Sendable {
             chosenClient = client
         }
         viewOptions = preferences.view
-        refreshWorldShortcuts()
-        legacyWork.start { [self] ticket in
-            let items = (try? await catalogFiles.run { try LegacyDraftImport.list() }) ?? []
-            if legacyWork.accepts(ticket) { legacyDrafts = items }
-        }
+
     }
 
     func recoverDraft(_ item: LegacyDraftItem) {
@@ -130,7 +122,7 @@ enum ClipMode: String, CaseIterable, Sendable {
             do {
                 let directory = options.draftDirectory.deletingLastPathComponent().appendingPathComponent("Recovered structures")
                 let file = directory.appendingPathComponent("Recovered-"+UUID().uuidString+".nbt")
-                try await catalogFiles.run {
+                try await catalog.files.run {
                     try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
                     try LegacyDraftImport.recover(item.url,to: file)
                 }
@@ -140,14 +132,6 @@ enum ClipMode: String, CaseIterable, Sendable {
                 guard recoveryWork.accepts(request),generation == ticket,!closing else { return }
                 details = error.localizedDescription; status = "Recovery failed"; issues.report("Recovery of \(item.name) failed: \(details)")
             }
-        }
-    }
-
-    func refreshWorldShortcuts() {
-        let recent = preferences.recentWorlds,files = catalogFiles
-        shortcutsWork.start { [self] ticket in
-            let worlds = (try? await files.run { WorldLocations.discover(recent: recent) }) ?? []
-            if shortcutsWork.accepts(ticket) { worldShortcuts = worlds }
         }
     }
 
@@ -164,7 +148,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         clipboard = editing?.clipboard ?? clipboard
         opening?.cancel()
         recoveryWork.cancel()
-        preservedWork.cancel()
+        catalog.refreshPreserved(for: nil)
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
         let ticket = generation,retirement = retireDocument()
@@ -196,27 +180,9 @@ enum ClipMode: String, CaseIterable, Sendable {
             do {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 guard assets != nil || preparedMaterials != nil else { throw WorldError.invalid(MinecraftClient.missing) }
-                let viewKey = DocumentDraft.view(region: region,paletteIndex: paletteIndex)
-                let draft = JournalHistory(world: world,directory: options.draftDirectory,view: viewKey)
-                let source = try await setup.run { try DocumentOpening(world,draft: draft,region: region,paletteIndex: paletteIndex) }
-                let location = source.location,structure = source.structure
-                guard ticket == generation else { return }
-                openingStage = "Loading textures and models…"
-                let materials: MaterialLibrary
-                if let preparedMaterials { materials = preparedMaterials }
-                else if let assets {
-                    materials = try await setup.runCancellable { check in
-                        try MaterialLibrary.load(from: assets,packs: packs) { step in
-                            try check()
-                            loading.update(step)
-                        }
-                    }
-                } else { throw WorldError.invalid(MinecraftClient.missing) }
-                guard ticket == generation else { return }
-                openingStage = "Preparing the view…"
-                loading.update(LoadingStep(title: "Preparing the view"))
-                let workspace = try await DocumentWorkspace.prepare(source: source,draft: draft,materials: materials,device: device,openedAt: timestamp,
-                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,progress: { step in
+                let workspace = try await DocumentWorkspace.open(input: world,draftDirectory: options.draftDirectory,region: region,paletteIndex: paletteIndex,
+                    assets: assets,packs: packs,preparedMaterials: preparedMaterials,device: device,openedAt: timestamp,
+                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,loading: loading,progress: { step in
                         self.openingStage = step.title+"…"
                         loading.update(step)
                     },publish: { [weak self] update in
@@ -229,6 +195,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                     })
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
                 self.workspace = workspace
+                let source = workspace.source,structure = source.structure,materials = workspace.materials,location = source.location
                 camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
                 if options.smoke && !options.editSmoke { camera.position.y += options.heightOffset ?? 48; camera.pitch = options.cameraPitch ?? 40 }
                 else { camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch }
@@ -255,7 +222,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                 if structure == nil && !options.smoke {
                     let recent = preferences.recentWorlds
                     preferences.recentWorlds = [world.path]+recent.filter { $0 != world.path }
-                    refreshWorldShortcuts()
+                    catalog.refreshWorlds()
                 }
                 updateMap(force: true)
                 status = "Loading nearby terrain…"
@@ -312,7 +279,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         entityTransform.reset()
         scenePlayer.reset()
         entityDrag.cancel()
-        dimensions = []; dimensionID = ""; preservedDrafts = []
+        dimensions = []; dimensionID = ""; catalog.refreshPreserved(for: nil)
         let task = Task {
             await current?.value
             await previous?.value
@@ -592,23 +559,15 @@ enum ClipMode: String, CaseIterable, Sendable {
         return (document,structure == nil,JournalHistory(world: document,directory: options.draftDirectory,view: view))
     }
 
-    func refreshPreserved() {
-        guard let draft = backupTarget?.draft else { preservedDrafts = []; return }
-        let files = catalogFiles,ticket = generation
-        preservedWork.start { [self] request in
-            let items = (try? await files.run { PreservedDrafts.list(for: draft) }) ?? []
-            guard preservedWork.accepts(request),ticket == generation,!closing else { return }
-            preservedDrafts = items
-        }
-    }
+    func refreshPreserved() { catalog.refreshPreserved(for: backupTarget?.draft) }
 
     func listBackups() async -> [WorldBackup] {
         guard let target = backupTarget else { return [] }
-        return (try? await catalogFiles.run { WorldBackups.list(document: target.document,isWorld: target.isWorld,draft: target.draft) }) ?? []
+        return (try? await catalog.files.run { WorldBackups.list(document: target.document,isWorld: target.isWorld,draft: target.draft) }) ?? []
     }
 
     func reviewBackup(_ backup: WorldBackup) async throws -> BackupReview {
-        try await catalogFiles.run { try WorldBackups.review(backup) }
+        try await catalog.files.run { try WorldBackups.review(backup) }
     }
 
     func restoreBackup(_ backup: WorldBackup) async -> (done: Bool,text: String) {
@@ -693,9 +652,10 @@ enum ClipMode: String, CaseIterable, Sendable {
         let worker = playerWorker
         playerGeometry.start { [self] ticket in
             let built = try? await worker.run { try SceneObjects.build([entity],materials: materials) }
+            let shape = try? await entityShapes?.shape(entity)
             guard playerGeometry.accepts(ticket),!closing else { return }
             await renderer.setSceneObjects(built)
-            scenePlayer.show(player,entity: entity)
+            scenePlayer.show(player,entity: entity,shape: shape)
         }
     }
 
@@ -750,6 +710,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         releaseInput()
         opening?.cancel()
         playerData.cancel()
+        players.reset()
         workspace?.stopAcceptingChanges()
         diagnostics.cancel()
         terminateApplication()
@@ -844,7 +805,8 @@ enum ClipMode: String, CaseIterable, Sendable {
         environment.connect(nil)
         diagnostics.cancel()
         playerData.cancel()
-        shortcutsWork.cancel(); legacyWork.cancel(); preservedWork.cancel(); recoveryWork.cancel()
+        players.reset()
+        catalog.stop(); recoveryWork.cancel()
         generation += 1
         releaseInput()
         opening?.cancel()

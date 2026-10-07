@@ -47,6 +47,16 @@ struct TerrainProfile {
         self.heights = heights
     }
 
+    static func ground(in column: ChunkColumn,at point: BlockPosition,guide: ResourceGuide?) throws -> BlockPosition? {
+        guard let first = column.sections.keys.min(),let last = column.sections.keys.max() else { return nil }
+        let lower = BlockPosition(x: point.x,y: first*16,z: point.z)
+        let region = BlockSelection(lower,BlockPosition(x: point.x,y: last*16+15,z: point.z))
+        let source = try ClipboardCapture.read(region,columns: [column.address: column])
+        let traits = source.palette.map { BlockTraits($0,guide: guide) }
+        let profile = try Self(source,ground: traits.map(\.ground),foliage: traits.map(\.foliage),moving: true,check: { try Task.checkCancellation() })
+        return profile.top(0,0).map { BlockPosition(x: point.x,y: $0+lower.y,z: point.z) }
+    }
+
     private static let surfaceCover: Set<String> = ["minecraft:grass_block","minecraft:podzol","minecraft:mycelium"]
 
     func top(_ x: Int,_ z: Int) -> Int? {

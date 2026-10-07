@@ -80,13 +80,151 @@ import simd
         XCTAssertThrowsError(try TerrainPacketCodec.decode(XCTUnwrap(TerrainPacketCodec.encode(packet)),address: column.address,layerCount: materials.textures.count))
     }
 
-    private func pixels(_ renderer: MetalRenderer,device: any MTLDevice,bounds: BlockSelection) async throws -> [UInt8] {
+    func testRemovalPreviewSuppressesOriginalPlantAndCancelRestoresIt() async throws {
+        let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let palette = [BlockState.air,BlockState(name: "minecraft:short_grass",properties: [:])]
+        let point = BlockPosition(x: 6,y: 2,z: 4),address = point.column
+        var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0: SectionPage(y: 0,palette: palette,indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let bounds = BlockSelection(point,point),edit = RegionEdit(selection: bounds,state: .air)
+        let geometry = try EditPreview.build([edit],columns: [address: column],materials: materials)
+        XCTAssertEqual(geometry.replacedBlocks,[point])
+        XCTAssertTrue(geometry.vertices.allSatisfy { $0.texture.w == 1 })
+        let packet = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let reference = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        _ = await renderer.retain([address],revision: 1)
+        _ = try await renderer.install([packet],documentRevision: 0)
+        let before = try await pixels(renderer,device: device,bounds: bounds)
+        await renderer.setPreview(geometry,revision: 1)
+        await reference.setPreview(geometry,revision: 1)
+        let preview = try await pixels(renderer,device: device,bounds: bounds)
+        let expected = try await pixels(reference,device: device,bounds: bounds)
+        XCTAssertEqual(preview,expected)
+        XCTAssertNotEqual(preview,before)
+        await renderer.setPreview(nil,revision: 2)
+        let cancelled = try await pixels(renderer,device: device,bounds: bounds)
+        XCTAssertEqual(cancelled,before)
+        await renderer.finish(); await reference.finish()
+    }
+
+    func testPreviewCellMaskHandlesCollisionsNegativePositionsAndSparseGroups() {
+        let origin = BlockPosition(x: -30_000_000,y: -64,z: 30_000_000)
+        let points = (0..<1000).map { i in origin+SIMD3(i%17,i/17%19,-i/323) }
+        let mask = PreviewCellMask(points+points,origin: origin)
+        XCTAssertLessThanOrEqual(mask.slots.count,points.count*4)
+        for point in points { XCTAssertTrue(mask.contains(point)) }
+        XCTAssertFalse(mask.contains(origin+SIMD3(100,100,100)))
+        XCTAssertFalse(PreviewCellMask([],origin: origin).contains(origin))
+    }
+
+    func testChickenHeadAttachmentsRotateTogetherAroundTheSamePivot() throws {
+        let models = try XCTUnwrap(Self.materials.get().objects)
+        let model = try XCTUnwrap(models.creatures["chicken"])
+        let root = try XCTUnwrap(models.parts[model.layer])
+        XCTAssertNil(root.children["beak"]); XCTAssertNil(root.children["red_thing"])
+        let head = try XCTUnwrap(root.children["head"])
+        XCTAssertNotNil(head.children["beak"]); XCTAssertNotNil(head.children["red_thing"])
+        let flat = NBT.compound(["id":.string("minecraft:chicken"),"Rotation":.list(type: 5,[.float(0),.float(0)])])
+        let tilted = NBT.compound(["id":.string("minecraft:chicken"),"Rotation":.list(type: 5,[.float(0),.float(45)])])
+        let original = try XCTUnwrap(ArticulatedModel.anchor(root,name: "head",data: flat))
+        let turned = try XCTUnwrap(ArticulatedModel.anchor(root,name: "head",data: tilted))
+        for name in ["beak","red_thing"] {
+            let before = try XCTUnwrap(ArticulatedModel.anchor(root,name: name,data: flat))
+            let after = try XCTUnwrap(ArticulatedModel.anchor(root,name: name,data: tilted))
+            let localBefore = simd_inverse(original)*before,localAfter = simd_inverse(turned)*after
+            for axis in 0..<4 { XCTAssertLessThan(simd_length(localBefore[axis]-localAfter[axis]),0.00001) }
+        }
+    }
+
+    func testRaisedGroundSuppressesOriginalFacesInsideAMergedQuad() async throws {
+        let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let address = ColumnAddress(x: 0,z: 0),point = BlockPosition(x: 6,y: 2,z: 4)
+        let grass = BlockState(name: "minecraft:grass_block",properties: [:]),dirt = BlockState(name: "minecraft:dirt",properties: [:])
+        var indices = [UInt16](repeating: 0,count: 4096)
+        for x in 5...7 { indices[BlockPosition(x: x,y: 2,z: 4).index] = 1 }
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0: SectionPage(y: 0,palette: [.air,grass],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [.air,dirt,grass],indices: [1,2],objects: [])
+        let edit = RegionEdit(selection: clipboard.selection(at: point),state: .air,clipboard: clipboard)
+        let proposal = EditProposal.edit(edit,label: "Raise terrain",brush: true)
+        XCTAssertFalse(proposal.showsRemovals)
+        let geometry = try EditPreview.build([edit],columns: [address: column],materials: materials).destinationOnly
+        XCTAssertTrue(geometry.vertices.allSatisfy { $0.texture.w != 1 })
+        var faces: [TerrainQuad] = [],kept: [TerrainQuad] = []
+        for x in 5...7 { for face in 0..<6 {
+            let quad = TerrainQuad(position: UInt32(x) | UInt32(2050)<<8 | UInt32(4)<<24,
+                surface: UInt32(materials.material(grass).faces[face]) | UInt32(face)<<16,tint: 0xffffffff,shape: 0)
+            faces.append(quad)
+            if x != 6 { kept.append(quad) }
+        } }
+        let merged = QuadMerge.merge(faces)
+        XCTAssertTrue(merged.contains { $0.shape & 0x80000000 != 0 })
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let reference = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        for (target,quads) in [(renderer,merged),(reference,kept)] {
+            _ = await target.retain([address],revision: 1)
+            _ = try await target.install([TerrainPacket(address: address,opaque: quads,translucent: [],minimumY: 2,maximumY: 4,sourceFingerprint: 0,approximateStates: [])],documentRevision: 0)
+            await target.setPreview(geometry,revision: 1)
+        }
+        let actual = try await pixels(renderer,device: device,bounds: edit.selection)
+        let expected = try await pixels(reference,device: device,bounds: edit.selection)
+        XCTAssertEqual(actual,expected)
+        await renderer.finish(); await reference.finish()
+    }
+
+    func testDroppedItemSixSidesIgnoreWorldRotationAndPreserveTheStackAppearance() throws {
+        let materials = try Self.materials.get()
+        func sheet(_ id: String,yaw: Float) throws -> ProjectionSheet {
+            let root = NBT.compound(["id":.string("minecraft:item"),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),
+                "Rotation":.list(type: 5,[.float(yaw),.float(38)]),"Item":.compound(["id":.string(id),"count":.int(3)])])
+            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [BlockClipboard.omitted],objects: [],entities: [root])
+            return try EntityProjections.render(value,origin: .zero,materials: materials)
+        }
+        let egg = try sheet("minecraft:egg",yaw: 31),turned = try sheet("minecraft:egg",yaw: 152),diamond = try sheet("minecraft:diamond",yaw: 31)
+        XCTAssertEqual(egg.views.map(\.pixels),turned.views.map(\.pixels))
+        XCTAssertNotEqual(egg.views.map(\.pixels),diamond.views.map(\.pixels))
+        let top = try XCTUnwrap(egg.views.first)
+        var occupied: [SIMD2<Int>] = []
+        for y in 0..<top.geometry.height*top.pixelsPerBlock { for x in 0..<top.geometry.width*top.pixelsPerBlock where top.pixels[(x+y*top.geometry.width*top.pixelsPerBlock)*4+3] != 0 { occupied.append(SIMD2(x,y)) } }
+        let width = try XCTUnwrap(occupied.map(\.x).max())-XCTUnwrap(occupied.map(\.x).min())
+        let height = try XCTUnwrap(occupied.map(\.y).max())-XCTUnwrap(occupied.map(\.y).min())
+        XCTAssertLessThan(height,width/4)
+    }
+
+    func testRemovedBlockPreviewRebuildsExposedNeighborsAndMatchesTheAcceptedMesh() async throws {
+        let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let address = ColumnAddress(x: 0,z: 0),point = BlockPosition(x: 6,y: 3,z: 3)
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        var indices = [UInt16](repeating: 0,count: 4096)
+        for y in 1...3 { for z in 3...5 { for x in 5...7 { indices[BlockPosition(x: x,y: y,z: z).index] = 1 } } }
+        let before = ChunkColumn(address: address,dataVersion: 3955,sections: [0: SectionPage(y: 0,palette: [.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        indices[point.index] = 0
+        let after = ChunkColumn(address: address,dataVersion: 3955,sections: [0: SectionPage(y: 0,palette: [.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        let edit = RegionEdit(selection: BlockSelection(point,point),state: .air)
+        let geometry = try EditPreview.build([edit],columns: [address: before],materials: materials).destinationOnly
+        XCTAssertTrue(geometry.vertices.contains { $0.texture.w == 2 })
+        XCTAssertTrue(geometry.replacedBlocks.contains(point+SIMD3(0,-1,0)))
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let reference = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        for (target,column) in [(renderer,before),(reference,after)] {
+            _ = await target.retain([address],revision: 1)
+            _ = try await target.install([TerrainMesher.build(column,neighbors: [:],materials: materials)],documentRevision: 0)
+        }
+        await renderer.setPreview(geometry,revision: 1)
+        let actual = try await pixels(renderer,device: device,bounds: edit.selection,showsBounds: false)
+        let expected = try await pixels(reference,device: device,bounds: edit.selection,showsBounds: false)
+        let difference = zip(actual,expected).filter { abs(Int($0)-Int($1)) > 3 }.count
+        XCTAssertLessThan(difference,actual.count/100)
+        await renderer.finish(); await reference.finish()
+    }
+
+    private func pixels(_ renderer: MetalRenderer,device: any MTLDevice,bounds: BlockSelection,showsBounds: Bool = true) async throws -> [UInt8] {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 256,height: 160,mipmapped: false)
         descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         let eye = SIMD3<Double>(6,5,-3),forward = simd_normalize(SIMD3<Float>(6,2.7,4.5)-SIMD3<Float>(eye))
         let camera = CameraSnapshot(position: eye,forward: forward,aspect: 1.6,inputAt: nil)
-        let frame = DrawableFrame(texture: texture,camera: camera,selection: SelectionOverlay(selection: bounds,preview: true,erase: false))
+        let frame = DrawableFrame(texture: texture,camera: camera,selection: SelectionOverlay(selection: bounds,preview: true,erase: false,showsBounds: showsBounds))
         await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
             Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } }
         }

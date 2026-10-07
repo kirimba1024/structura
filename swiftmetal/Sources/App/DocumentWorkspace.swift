@@ -33,10 +33,23 @@ import Metal
         return editing
     }
 
-    static func prepare(source: DocumentOpening,draft: any HistoryStore,materials: MaterialLibrary,device: any MTLDevice,
-                        openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
-                        progress: @MainActor (LoadingStep) -> Void,
-                        publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
+    static func open(input: URL,draftDirectory: URL,region: String?,paletteIndex: Int,assets: URL?,packs: [URL],preparedMaterials: MaterialLibrary?,
+                     device: any MTLDevice,openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
+                     loading: LoadingProgress,progress: @MainActor (LoadingStep) -> Void,
+                     publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
+        let draft = JournalHistory(world: input,directory: draftDirectory,view: DocumentDraft.view(region: region,paletteIndex: paletteIndex))
+        let source = try await setup.run { try DocumentOpening(input,draft: draft,region: region,paletteIndex: paletteIndex) }
+        try Task.checkCancellation()
+        progress(LoadingStep(title: "Loading textures and models"))
+        let materials: MaterialLibrary
+        if let preparedMaterials { materials = preparedMaterials }
+        else if let assets {
+            materials = try await setup.runCancellable { check in
+                try MaterialLibrary.load(from: assets,packs: packs) { step in try check(); loading.update(step) }
+            }
+        } else { throw WorldError.invalid(MinecraftClient.missing) }
+        try Task.checkCancellation()
+        progress(LoadingStep(title: "Preparing the view"))
         let mode = issues.mode
         let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: openedAt,diagnostics: mode) }
         do {

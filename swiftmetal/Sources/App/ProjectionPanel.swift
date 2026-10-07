@@ -17,9 +17,9 @@ struct ProjectionPanel: View {
                     ForEach(SelectionViewMode.allCases,id: \.self) { mode in
                         Button { projections.mode = mode } label: { Text(mode == .sides ? "6 sides" : mode.rawValue).fixedSize() }
                             .buttonStyle(PixelButtonStyle(expands: true,selected: projections.mode == mode))
-                            .frame(width: mode == .sides ? 84 : mode == .isometric ? 100 : 36)
+                            .frame(width: mode == .sides ? 84 : 36)
                     }
-                }.buttonStyle(PixelButtonStyle(expands: true)).frame(width: 228)
+                }.buttonStyle(PixelButtonStyle(expands: true)).frame(width: 124)
                 Spacer(minLength: 0)
                 if panelWidth == Self.width {
                     Button { session.openTools(.structure) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
@@ -82,7 +82,7 @@ struct ProjectionPanel: View {
 
     private func side(_ view: ProjectionView,image: CGImage,scale: CGFloat,density: CGFloat,groundY: Int?,index: Int) -> some View {
         VStack(alignment: .leading,spacing: 2) {
-            Text(view.geometry.projection.rawValue).font(Appearance.note).lineLimit(1).fixedSize()
+            Text(view.geometry.projection.viewLabel).font(Appearance.note).lineLimit(1).fixedSize()
             Image(decorative: image,scale: density).resizable().interpolation(.none)
                 .frame(width: CGFloat(view.geometry.width)*scale,height: CGFloat(view.geometry.height)*scale)
                 .overlay { ProjectionGroundLine(view: view,groundY: groundY) }

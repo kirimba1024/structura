@@ -32,9 +32,10 @@ import Foundation
         editing.redo(); await editing.waitForAction()
         let redone = try await document.column(address)
         guard redone?.sections == after?.sections,selection == editing.selection else { throw WorldError.invalid("Redo or selection persistence failed") }
-        editing.copy(move: true); await editing.waitForAction()
+        editing.copy(.move); await editing.waitForAction()
         guard editing.clipboard != nil else { throw WorldError.invalid("Copy failed: \(editing.statusModel.message)") }
         let destination = BlockPosition(x: a.x+1,y: a.y,z: a.z)
+        let movedSelection = BlockSelection(destination,b+SIMD3(1,0,0))
         editing.movePreview(to: destination); editing.apply(); await editing.waitForAction()
         let moved = try await document.column(address)
         guard moved?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == BlockState.air,
@@ -46,7 +47,7 @@ import Foundation
         guard moveUndone?.sections == redone?.sections else { throw WorldError.invalid("Undo did not reverse the whole Move") }
         editing.redo(); await editing.waitForAction()
         let moveRedone = try await document.column(address)
-        guard moveRedone?.sections == moved?.sections,selection == editing.selection else { throw WorldError.invalid("Redo Move or selection persistence failed") }
+        guard moveRedone?.sections == moved?.sections,movedSelection == editing.selection else { throw WorldError.invalid("Redo Move or destination selection failed") }
         return ["cancel_keeps_document":true,"fill_changes_exact_pages":true,"undo_restores_pages":true,"redo_restores_fill":true,
                 "selection_preserved":true,"copy_exact_blocks":true,"move_overlap":true,"undo_redo_move":true]
     }

@@ -8,19 +8,31 @@ struct PreservedDraft: Identifiable, Sendable {
 }
 
 enum PreservedDrafts {
-    static func list(for draft: any HistoryStore) -> [PreservedDraft] {
+    static func list(for draft: any HistoryStore) -> [PreservedDraft] { catalog(for: draft).items }
+
+    static func catalog(for draft: any HistoryStore) -> FileCatalog<PreservedDraft> { catalog(for: draft,check: {}) }
+
+    static func catalog(for draft: any HistoryStore,check: () throws -> Void) rethrows -> FileCatalog<PreservedDraft> {
         let directory = draft.file.deletingLastPathComponent().appendingPathComponent("Preserved")
         let key = draft.file.deletingPathExtension().lastPathComponent+"-"
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory,includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
-        return files.filter { $0.lastPathComponent.hasPrefix(key) && ["json","sqlite"].contains($0.pathExtension) && !$0.lastPathComponent.hasSuffix(".save.json") && !$0.lastPathComponent.hasSuffix(".legacy.json") }
-            .compactMap { file -> PreservedDraft? in
-                guard let archive = try? load(file),(0...archive.commands.count).contains(archive.cursor),
-                      archive.savedCursor.map({ (0...archive.commands.count).contains($0) }) != false,
-                      archive.cursor != (archive.savedCursor ?? (archive.savedDigest == nil ? 0 : -1)) else { return nil }
-                let date = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-                return PreservedDraft(file: file,date: date,actions: max(1,abs(archive.cursor-(archive.savedCursor ?? 0))))
-            }
-            .sorted { $0.date > $1.date }
+        let listing = FileCatalog<URL>.directory(directory,keys: [.contentModificationDateKey])
+        var catalog = FileCatalog<PreservedDraft>(issues: listing.issues)
+        for file in listing.items where file.lastPathComponent.hasPrefix(key) && ["json","sqlite"].contains(file.pathExtension)
+            && !file.lastPathComponent.hasSuffix(".save.json") && !file.lastPathComponent.hasSuffix(".legacy.json") {
+            try check()
+            do {
+                let archive = try load(file)
+                guard (0...archive.commands.count).contains(archive.cursor),
+                      archive.savedCursor.map({ (0...archive.commands.count).contains($0) }) != false else {
+                    throw WorldError.invalid("The preserved history has an invalid position")
+                }
+                guard archive.cursor != (archive.savedCursor ?? (archive.savedDigest == nil ? 0 : -1)) else { continue }
+                let date = try file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast
+                catalog.items.append(PreservedDraft(file: file,date: date,actions: max(1,abs(archive.cursor-(archive.savedCursor ?? 0)))))
+            } catch { catalog.issues.append(FileReadIssue(file: file,message: error.localizedDescription)) }
+        }
+        catalog.items.sort { $0.date > $1.date }
+        return catalog
     }
 
     static func load(_ file: URL) throws -> DocumentArchive {
@@ -37,4 +49,3 @@ enum PreservedDrafts {
         try FileManager.default.moveItem(at: file,to: file.deletingPathExtension().appendingPathExtension("recovered"))
     }
 }
-

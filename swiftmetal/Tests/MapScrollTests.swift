@@ -91,6 +91,6 @@ import XCTest
         await maps.retire().value
         await maps.waitUntilIdle()
         XCTAssertNil(maps.frame)
-        XCTAssertTrue(maps.frames.isEmpty)
+        XCTAssertTrue(maps.contents.isEmpty)
     }
 }

@@ -21,7 +21,7 @@ struct ProjectionDetail: View {
         VStack(spacing: 4) {
             HStack {
                 Button("All sides") { back() }
-                Text(view.geometry.projection.rawValue).font(Appearance.note)
+                Text(view.geometry.projection.viewLabel).font(Appearance.note)
                 Spacer(minLength: 0)
                 Button("−") { span = min(4_194_304,span*2) }
                 Button("+") { span = max(0.25,span/2) }

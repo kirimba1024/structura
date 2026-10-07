@@ -5,6 +5,7 @@ struct SelectionOverlay: Sendable {
     let preview: Bool
     let erase: Bool
     var brush = false
+    var showsBounds = true
     var box: OutlineBox? = nil
     var outline: OutlineBox { box ?? OutlineBox(selection) }
 }

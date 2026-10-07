@@ -1,6 +1,21 @@
 import Foundation
 
 extension WorldStore {
+    func cachedCartographyColumn(_ address: ColumnAddress) -> ChunkColumn? {
+        guard let source = cartographySources[address] else {
+            return mapMaterials == nil || cartographySources.contains(address) ? entries[address]?.column : nil
+        }
+        guard !source.unavailable else { return nil }
+        let entry = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0 : nil }
+        if let column = entry?.column(using: source.entities) { return column }
+        guard var column = mapVolumes.volume(at: address,digest: source.terrain.digest)?.column() ?? entry?.terrain else { return nil }
+        if let entities = source.entities {
+            guard let values = source.entityValues ?? entry.flatMap({ $0.entities?.digest == entities.digest ? $0.entityValues : nil }) else { return nil }
+            column.entities = values
+        }
+        return column
+    }
+
     private struct CartographyRequest: Sendable {
         let address: ColumnAddress
         let source: WorldCartographySources.Source

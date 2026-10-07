@@ -70,7 +70,7 @@ final class TerrainBrushTests: XCTestCase {
     }
 
     private func settings(_ operation: BrushOperation,amount: Int = 1,target: Int = 72,mode: TerrainLevelMode = .both) -> TerrainBrushSettings {
-        TerrainBrushSettings(operation: operation,amount: amount,targetY: target,levelMode: mode,fill: nil)
+        TerrainBrushSettings(operation: operation,amount: amount,targetY: target,levelMode: mode,fill: nil,moveWithTerrain: false)
     }
 
     private func ground(_ heights: [Int]) -> BlockClipboard {

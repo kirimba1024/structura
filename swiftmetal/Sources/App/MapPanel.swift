@@ -61,9 +61,9 @@ struct MapWorkspace: View {
     }
 
     @ViewBuilder private var displayControls: some View {
-        if session.maps.mode != .isometric {
+        if session.maps.mode == .surface && session.maps.projection.depthAxis == 1 {
             PixelPicker(title: "Color",selection: Binding(get: { session.maps.colorStyle.coloring },set: { session.maps.colorStyle.coloring = $0 }),
-                values: session.maps.mode == .surface && session.maps.projection.depthAxis == 1 ? MapColoring.allCases : [.material,.entities,.items])
+                values: MapColoring.allCases)
                 .frame(width: 200)
         }
         if session.maps.mode == .surface {
@@ -84,25 +84,12 @@ struct MapWorkspace: View {
         Group {
                 if session.maps.mode == .isometric { MapIsometricCanvas(session: session) }
                 else {
-                MapCanvas(session: session,frame: session.maps.frames[session.maps.projection],image: session.maps.images[session.maps.projection],projection: session.maps.projection,usesMetal: usesMetal)
+                MapCanvas(session: session,frame: session.maps.contents[session.maps.projection]?.frame,image: session.maps.contents[session.maps.projection]?.image,projection: session.maps.projection,usesMetal: usesMetal)
                 .overlay(alignment: .topLeading) {
                     Text(session.maps.status(session.maps.projection))
                         .font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
                 }
                 .overlay(alignment: .topTrailing) {
-                    if session.maps.colorStyle.coloring.isDensity {
-                        VStack(alignment: .trailing,spacing: 4) {
-                            Text("Known \(session.maps.colorStyle.coloring == .items ? "item stacks" : "entities") / 16 × 16 projected cells")
-                            HStack(spacing: 6) {
-                                ForEach([0,1,4,16,64],id: \.self) { count in
-                                    let color = MapObjectDensity.color(count)
-                                    Rectangle().fill(Color(red: Double(color.x)/255,green: Double(color.y)/255,blue: Double(color.z)/255)).frame(width: 12,height: 8)
-                                    Text(count == 64 ? "64+" : String(count))
-                                }
-                            }
-                            Text("Current map bounds · up to 4,096 markers · not server tick time")
-                        }.font(Appearance.note).padding(8).background(Appearance.paper)
-                    }
                     if session.maps.mode == .surface,session.maps.colorStyle.coloring == .height {
                         HStack(spacing: 4) {
                             let height = session.maps.mapHeightRange
@@ -133,7 +120,7 @@ struct MapWorkspace: View {
             Button("Go to camera") { session.maps.centerOnCamera() }.frame(width: 132)
                 .help("Move the map to the camera without changing zoom")
             Button("Fit local") { session.maps.fitWorld() }.frame(width: 104)
-                .disabled(session.maps.frames[session.maps.projection] == nil).help("Show the current 32-chunk radius")
+                .disabled(session.maps.contents[session.maps.projection]?.frame == nil).help("Show the current 32-chunk radius")
         }.fixedSize()
     }
 

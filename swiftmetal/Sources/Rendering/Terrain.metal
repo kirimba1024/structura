@@ -16,6 +16,7 @@ struct RasterVertex {
     float4 tint;
     float fogDistance;
     float2 gridCoordinate;
+    float3 maskPoint;
     uint layer [[flat]];
     uint kind [[flat]];
 };
@@ -25,13 +26,14 @@ struct RasterFragment {
     float4 tint;
     float fogDistance;
     float2 gridCoordinate;
+    float3 maskPoint;
     uint layer [[flat]];
     uint kind [[flat]];
 };
 
 vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     const device Quad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]]) {
+    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]]) {
     uint instance = vertexID / 6;
     vertexID %= 6;
     constexpr uint triangle[6] = {0,1,2,0,2,3};
@@ -80,6 +82,12 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
+    float3 owner = block;
+    if ((quad.shape & 0x80000000) != 0 && (quad.shape & 0xc0000000) != 0x40000000) {
+        constexpr float3 inward[8] = {float3(0.001,0,0),float3(-0.001,0,0),float3(0,0.001,0),float3(0,-0.001,0),float3(0,0,0.001),float3(0,0,-0.001),float3(0),float3(0)};
+        owner += point+inward[face];
+    }
+    out.maskPoint = owner+maskOffset.xyz;
     out.gridCoordinate = relative.xz+float2(camera.up.w,camera.forward.w);
     out.uv = uv;
     out.layer = quad.surface & 65535;
@@ -91,7 +99,20 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     return out;
 }
 
-fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]]) {
+bool previewReplaces(float3 point,const device int4 *slots,uint size) {
+    if (size == 0) { return false; }
+    int3 key = int3(floor(point));
+    uint hash = (uint(key.x)*73856093u) ^ (uint(key.y)*19349663u) ^ (uint(key.z)*83492791u);
+    uint index = hash & (size-1);
+    while (slots[index].w != 0) {
+        if (all(slots[index].xyz == key)) { return true; }
+        index = (index+1) & (size-1);
+    }
+    return false;
+}
+
+fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<float> tiles [[texture(0)]],const device uint4 *animation [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+    if (all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     uint4 frames = animation[in.layer];
     float4 color = tiles.sample(pixelSampler,in.uv,frames.x);
@@ -115,7 +136,7 @@ struct ObjectQuad { ModelQuad geometry; uint4 material; };
 
 vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]]) {
+    constant float4 &origin [[buffer(2)]],constant float4 &maskOffset [[buffer(4)]]) {
     uint instance = vertexID / 6;
     vertexID %= 6;
     constexpr uint triangle[6] = {0,1,2,0,2,3};
@@ -130,6 +151,8 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
+    uint owner = quad.material.w;
+    out.maskPoint = quad.material.z == 1 ? float3(1e20) : float3(owner & 255,int((owner >> 8) & 65535)-2048,owner >> 24)+maskOffset.xyz;
     out.gridCoordinate = float2(0);
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1;
@@ -138,7 +161,8 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     return out;
 }
 
-fragment float4 objectFragment(RasterFragment in [[stage_in]], texture2d<float> atlas [[texture(0)]],constant CameraFrame &camera [[buffer(1)]]) {
+fragment float4 objectFragment(RasterFragment in [[stage_in]], texture2d<float> atlas [[texture(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+    if (all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
     float4 color = atlas.sample(pixelSampler,in.uv);
     if (color.a < 0.5) { discard_fragment(); }
@@ -236,7 +260,9 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]],texture2d_array<
     float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
     if (color.a < 0.1) { discard_fragment(); }
     color *= in.color;
-    color.rgb = mix(color.rgb,in.erase > 0 ? float3(1,0.05,0.02) : float3(0.75,1,0.8),in.erase > 0 ? 0.7 : 0.15);
-    color.a *= 0.55;
+    if (in.erase != 2) {
+        color.rgb = mix(color.rgb,in.erase == 1 ? float3(1,0.05,0.02) : float3(0.75,1,0.8),in.erase == 1 ? 0.7 : 0.1);
+        color.a *= in.erase == 1 ? 0.65 : 0.85;
+    }
     return color;
 }

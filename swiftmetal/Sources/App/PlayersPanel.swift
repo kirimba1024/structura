@@ -1,50 +1,5 @@
 import SwiftUI
 
-@MainActor final class PlayerSession: ObservableObject {
-    @Published private(set) var players: [PlayerData] = []
-    @Published var chosen: String?
-    @Published var text = ""
-    @Published var status = ""
-    @Published private(set) var busy = false
-    var world: URL?
-    var draft: (any HistoryStore)?
-    private let worker = WorkPool(name: "Players",count: 1)
-    var selected: PlayerData? { players.first { $0.id == chosen } }
-
-    func reset() { world = nil; draft = nil; players = []; chosen = nil; text = ""; status = "" }
-
-    func reload() async {
-        guard !busy,let world else { return }
-        busy = true
-        defer { busy = false }
-        do {
-            let rows = try await worker.runCancellable { check in try PlayerStorage.list(world,check: check) }
-            guard self.world == world else { return }
-            players = rows
-            choose(rows.first { $0.id == chosen }?.id ?? rows.first?.id)
-            status = "\(rows.count) saved players"
-        } catch { status = error.localizedDescription }
-    }
-
-    func choose(_ id: String?) {
-        chosen = id
-        text = selected.flatMap { try? SNBT.encode($0.player) } ?? ""
-    }
-
-    @discardableResult func save() async -> Bool {
-        guard !busy,let player = selected,let draft else { return false }
-        let source = text
-        busy = true
-        do {
-            try await worker.run { try PlayerStorage.save(player,SNBT.decode(source),draft: draft) }
-            busy = false
-            await reload()
-            status = "Player saved; a backup was kept"
-            return true
-        } catch { busy = false; status = error.localizedDescription; return false }
-    }
-}
-
 struct PlayersPanel: View {
     @Bindable var session: EditorSession
     @ObservedObject var players: PlayerSession
@@ -86,6 +41,7 @@ struct PlayersPanel: View {
                             PanelNote("Save player writes this player's data separately and keeps a backup.")
                         }
                     } else { PanelNote("No saved player data was found in this world.") }
+                    if !players.readIssues.isEmpty { PanelNote(players.readIssues.map(\.description).joined(separator: "\n")) }
                 }.frame(maxWidth: .infinity)
             }.frame(height: 450).disabled(players.busy)
             HStack {

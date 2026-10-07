@@ -64,12 +64,14 @@ struct ResourceGuide: Sendable {
         let language = try archive.read("assets/minecraft/lang/en_us.json").map {
             try JSONDecoder().decode([String: String].self,from: $0)
         } ?? [:]
-        var names: [String: String] = [:],kinds: [String: Set<String>] = [:]
+        var names: [String: String] = [:],kinds: [String: Set<String>] = [:],namePriority: [String: Int] = [:]
         for (key,name) in language {
             let parts = key.split(separator: ".")
             guard parts.count == 3,["block","item","entity"].contains(String(parts[0])) else { continue }
             let id = String(parts[1])+":"+String(parts[2])
-            kinds[id,default: []].insert(String(parts[0])); names[id] = name
+            let kind = String(parts[0]),priority = ["entity":1,"item":2,"block":3][kind]!
+            kinds[id,default: []].insert(kind)
+            if priority > (namePriority[id] ?? 0) { names[id] = name; namePriority[id] = priority }
         }
         for id in catalog.blocks.keys {
             kinds[id,default: []].insert("block")

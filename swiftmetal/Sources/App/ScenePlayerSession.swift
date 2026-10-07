@@ -8,9 +8,9 @@ import Observation
     private(set) var entity: WorldEntity?
     private let picking = LatestTask()
 
-    func show(_ player: PlayerData,entity: WorldEntity) {
+    func show(_ player: PlayerData,entity: WorldEntity,shape: EntityShape? = nil) {
         displayed = player; self.entity = entity
-        if selected?.id == player.id { selected = player }
+        if selected?.id == player.id { selected = player; selectedShape = shape }
     }
 
     func pick(_ ray: BlockRay,editing: EditingSession,extending: Bool) {

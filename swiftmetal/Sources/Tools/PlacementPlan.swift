@@ -12,6 +12,19 @@ struct PlacementPlan: Sendable {
     var creatures = true
 
     var selection: BlockSelection { clipboard.selection(at: origin) }
+    var position: SIMD3<Double> {
+        guard clipboard.isEntityOnly,let first = clipboard.entities?.first,let offset = try? EntityTree.position(first) else { return origin.vector }
+        return origin.vector+offset
+    }
+
+    func movingEntity(to point: SIMD3<Double>) throws -> Self {
+        var placed = self
+        let origin = BlockPosition(x: Int(floor(point.x)),y: Int(floor(point.y)),z: Int(floor(point.z)))
+        placed.clipboard.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector-(position-self.origin.vector))
+        placed.origin = origin
+        return placed
+    }
+
     var label: String { source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste" }
     var extent: BlockSelection {
         let offset = step &* SIMD3(repeating: max(0,repeatCount-1)),a = selection.lower,b = selection.upper
