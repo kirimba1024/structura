@@ -355,6 +355,8 @@ LatestTask владеет подготовкой preview, выбором, све
 PreviewPresentation публикует proposal, shape и неизменяемый RenderPreview одной заменой.
 DrawableFrame удерживает именно этот GPU-буфер; поздняя подготовка не подменяет кадр.
 Cancel инвалидирует доставку LatestTask и убирает presentation.
+Принятый статус и история обновляются до ожидания доставки сцены; presentation
+остаётся видимым до завершения доставки и затем сменяется принятым terrain.
 InputQueue в Execution обслуживает движения кисти, размещения, Stamp и drag сущности.
 Два AsyncStream хранят последнее ожидающее движение через bufferingNewest(1) и до 16
 упорядоченных событий через bufferingOldest(16); одна задача выполняет их последовательно.

@@ -108,7 +108,7 @@ import Synchronization
         XCTAssertTrue(operations.busy)
     }
 
-    func testAcceptedStatusIsVisibleWhileSceneDeliveryIsStillPending() async throws {
+    func testAcceptedStatusAndPreviewStayVisibleWhileSceneDeliveryIsPending() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
@@ -124,11 +124,15 @@ import Synchronization
         await fulfillment(of: [began],timeout: 3)
         XCTAssertTrue(editing.statusModel.isDirty)
         XCTAssertEqual(editing.documentRevision,1)
-        XCTAssertNil(editing.preview)
+        XCTAssertNotNil(editing.preview)
+        XCTAssertNotNil(editing.presentedPreview)
         XCTAssertEqual(editing.statusModel.history.cursor,1)
         XCTAssertTrue(editing.statusModel.message.contains("Unsaved changes"))
         await gate.release()
         await editing.waitForAction()
+        XCTAssertNil(editing.preview)
+        XCTAssertNil(editing.presentedPreview)
+        XCTAssertFalse(editing.busy)
         await editing.finish()
     }
 

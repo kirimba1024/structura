@@ -21,14 +21,16 @@ import XCTest
         XCTAssertNil(second.exportFormat(.model))
     }
 
-    func testInvalidStoredSettingsAreBoundedBeforeTheyReachTheViews() {
+    func testInvalidStoredSettingsAreNormalizedWithoutLimitingMapZoom() {
         let preferences = WorkspacePreferences()
         preferences.map = .init(radius: .nan,projection: .bottom,mode: .auto,creatures: .auto)
         XCTAssertEqual(preferences.map.radius,8)
         XCTAssertEqual(preferences.map.projection,.top)
         XCTAssertEqual(preferences.map.mode,.cave)
+        preferences.map = .init(radius: 1_000_000_000)
+        XCTAssertEqual(preferences.map.radius,1_000_000_000)
         preferences.map = .init(radius: .greatestFiniteMagnitude)
-        XCTAssertEqual(preferences.map.radius,1_875_000)
+        XCTAssertEqual(preferences.map.radius,8)
         preferences.preview = .init(layers: ProjectionLayers(rawValue: Int.max))
         XCTAssertEqual(preferences.preview.layers,[.envelope,.aura,.cavern,.ground])
     }

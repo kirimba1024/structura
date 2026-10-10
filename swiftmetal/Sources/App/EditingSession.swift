@@ -586,6 +586,8 @@ enum CopyIntent { case copy,move,duplicate,stamp }
             case .success(let change):
                 if let draft { objectModel.drafts.accept(draft) }
                 let shape = presentedPreview?.shape
+                await refreshStatus(searching: change.affected)
+                statusModel.message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
                 await changed(change)
                 preview = retained
                 if let entity,let point = try? EntityTree.block(entity.data) {
@@ -594,11 +596,9 @@ enum CopyIntent { case copy,move,duplicate,stamp }
                 }
                 else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
                 if retained != nil { placement.followsCursor = true }
-                await refreshStatus(searching: change.affected)
                 if let selection,selectedEntity == nil,change.affected.contains(selection.lower.column) {
                     selectionModel.updateInformation(document: document,shapes: entityShapes)
                 }
-                statusModel.message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
                 issues?.action(change.label,status: "Done",started: started,details: ["operation_id": operations.diagnosticID ?? "","blocks": String(change.changedBlocks),"revision": String(change.revision),"selection": region])
             case .failure(let error):
                 if error is CancellationError {

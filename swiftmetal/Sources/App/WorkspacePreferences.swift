@@ -43,7 +43,7 @@ import Foundation
     var map: MapSettings {
         get {
             var value = MapSettings()
-            if let radius = self.value("mapRadius") as? Double,radius.isFinite {
+            if let radius = self.value("mapRadius") as? Double,radius.isFinite,((radius*2+1)*16).isFinite {
                 value.radius = max(-0.375,radius)
             }
             value.mode = MapMode(rawValue: string("mapMode") ?? "") ?? .surface
