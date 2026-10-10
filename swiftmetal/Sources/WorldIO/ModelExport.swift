@@ -52,8 +52,9 @@ enum ModelExport {
         try manager.createDirectory(at: staging,withIntermediateDirectories: false)
         defer { try? manager.removeItem(at: staging) }
         let staged = staging.appendingPathComponent(file.lastPathComponent)
-        guard value.indices.contains(where: { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }) else {
-            throw WorldError.invalid("The selection has no blocks to export")
+        let hasBlocks = value.indices.contains { $0 != BlockClipboard.omitted && !value.palette[Int($0)].isAir }
+        guard hasBlocks || format != .vox && value.entities?.isEmpty == false else {
+            throw WorldError.invalid(format == .vox ? "The selection has no blocks to export" : "The selection has no blocks or creatures to export")
         }
         var simplified: [String] = []
         func surface() throws -> SurfaceMesh {

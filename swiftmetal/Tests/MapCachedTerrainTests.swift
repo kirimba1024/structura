@@ -240,11 +240,11 @@ private final class CachedTerrainMapFixture: Sendable {
         let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
         await started()
         let source = try XCTUnwrap(AnvilReader(world: world).source(address))
-        await history.offerCachedSource(source,at: address,view: DocumentView())
+        await history.offerCachedSource(MapSurfaceSource(address: address,source: source,view: DocumentView()))
         let point = BlockPosition(x: 1,y: 15,z: 1)
         let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         await history.invalidateSurfaceSources(in: [address])
-        await history.offerCachedSource(source,at: address,view: change.view)
+        await history.offerCachedSource(MapSurfaceSource(address: address,source: source,view: change.view))
         gate.signal()
         _ = try await busy.value
         await history.waitUntilIdle()
@@ -258,7 +258,7 @@ private final class CachedTerrainMapFixture: Sendable {
         let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
         await started()
         let source = ChunkSource(compression: 3,payload: Data(repeating: 0,count: 20 << 20))
-        for x in 0..<10 { await history.offerCachedSource(source,at: address.offset(x,0),view: DocumentView()) }
+        for x in 0..<10 { await history.offerCachedSource(MapSurfaceSource(address: address.offset(x,0),source: source,view: DocumentView())) }
         let stats = await history.cachedSurfaceStatistics()
         XCTAssertLessThanOrEqual(stats.pendingBytes,64 << 20)
         XCTAssertLessThanOrEqual(stats.peakPendingBytes,64 << 20)

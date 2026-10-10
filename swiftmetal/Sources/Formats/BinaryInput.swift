@@ -49,6 +49,19 @@ struct BinaryInput {
                 return standard
             }
         }
+        var index = 0
+        while index < units.count {
+            let unit = units[index]
+            if (0xd800...0xdbff).contains(unit) {
+                guard index+1 < units.count,(0xdc00...0xdfff).contains(units[index+1]) else {
+                    throw WorldError.invalid("NBT string contains an unpaired UTF-16 surrogate")
+                }
+                index += 2
+            } else {
+                guard !(0xdc00...0xdfff).contains(unit) else { throw WorldError.invalid("NBT string contains an unpaired UTF-16 surrogate") }
+                index += 1
+            }
+        }
         return String(decoding: units, as: UTF16.self)
     }
 }

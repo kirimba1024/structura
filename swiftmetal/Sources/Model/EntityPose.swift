@@ -7,7 +7,7 @@ struct EntityPose: Equatable, Sendable {
 
     init(_ entity: WorldEntity) {
         position = entity.position
-        yaw = Double(entity.yaw)
+        yaw = entity.data["Rotation"]?.items.first?.number ?? Double(entity.yaw)
         pitch = entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0
     }
 

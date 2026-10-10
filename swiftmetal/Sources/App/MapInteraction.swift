@@ -21,7 +21,8 @@ enum MapInteraction {
 
     static func radius(_ current: Double,magnification: Double) -> Double? {
         guard magnification.isFinite,magnification > 0 else { return nil }
-        return min(1_875_000,max(-0.375,(current+0.5)/magnification-0.5))
+        let next = (current+0.5)/magnification-0.5
+        return next.isFinite ? max(-0.375,next) : nil
     }
 
     static func valid(point: CGPoint,size: CGSize) -> Bool {

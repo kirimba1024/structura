@@ -9,8 +9,9 @@ struct RasterImage: Sendable {
 
 enum OrthographicRaster {
     static func selection(_ mesh: SurfaceMesh,materials: MaterialLibrary,geometry: MapGeometry,origin: BlockPosition,pixelsPerBlock: Int) throws -> RasterImage {
+        guard pixelsPerBlock > 0,geometry.width > 0,geometry.height > 0,
+              geometry.width <= 4096/pixelsPerBlock,geometry.height <= 4096/pixelsPerBlock else { throw WorldError.invalid("Selection image is too large") }
         let width = geometry.width*pixelsPerBlock,height = geometry.height*pixelsPerBlock
-        guard pixelsPerBlock > 0,width <= 4096,height <= 4096 else { throw WorldError.invalid("Selection image is too large") }
         let offset = SIMD3<Float>(origin.vector-geometry.bounds.lower.vector)
         return try raster(mesh,materials: materials,width: width,height: height) { point in
             let p = point+offset,projection = geometry.projection
@@ -56,18 +57,26 @@ enum OrthographicRaster {
         for (number,face) in ordered.enumerated() {
             if number%256 == 0 { try Task.checkCancellation() }
             let projected = face.points.map(project)
+            guard projected.allSatisfy({ point in (0..<3).allSatisfy { point[$0].isFinite } }),
+                  face.uv.allSatisfy({ $0.x.isFinite && $0.y.isFinite }),
+                  (0...1).contains(face.color.w),
+                  (0..<4).allSatisfy({ corner in (0..<4).allSatisfy { face.color(at: corner)[$0].isFinite } }) else {
+                throw WorldError.invalid("Invalid projection geometry or color")
+            }
             let texture: [UInt8],tw: Int,th: Int
             if face.texture == -1,let atlas = materials.objects?.atlas { texture = atlas.pixels; tw = atlas.width; th = atlas.height }
             else {
                 guard materials.textures.indices.contains(face.texture) else { throw WorldError.invalid("Projection texture is missing") }
                 texture = materials.textures[face.texture].rgba; tw = 16; th = 16
             }
+            guard tw > 0,th > 0,tw <= Int.max/4/th,texture.count == tw*th*4 else { throw WorldError.invalid("Invalid projection texture dimensions") }
             for triangle in [[0,1,2],[0,2,3]] {
                 let a = projected[triangle[0]],b = projected[triangle[1]],c = projected[triangle[2]]
                 let area = (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
-                if abs(area) < 0.00001 || cullBackfaces && face.texture >= 0 && face.color.w >= 1 && area >= 0 { continue }
-                let x0 = max(0,Int(floor(min(a.x,b.x,c.x)))),x1 = min(width-1,Int(ceil(max(a.x,b.x,c.x))))
-                let y0 = max(0,Int(floor(min(a.y,b.y,c.y)))),y1 = min(height-1,Int(ceil(max(a.y,b.y,c.y))))
+                guard area.isFinite else { throw WorldError.invalid("Projection geometry exceeds its numeric range") }
+                if abs(area) < 0.00001 || (face.singleSided || cullBackfaces && face.texture >= 0 && face.color.w >= 1) && area >= 0 { continue }
+                let x0 = Int(max(0,min(Float(width),floor(min(a.x,b.x,c.x))))),x1 = Int(min(Float(width-1),max(-1,ceil(max(a.x,b.x,c.x)))))
+                let y0 = Int(max(0,min(Float(height),floor(min(a.y,b.y,c.y))))),y1 = Int(min(Float(height-1),max(-1,ceil(max(a.y,b.y,c.y)))))
                 guard x0 <= x1,y0 <= y1 else { continue }
                 for y in y0...y1 { for x in x0...x1 {
                     let px = Float(x)+0.5,py = Float(y)+0.5
@@ -78,6 +87,7 @@ enum OrthographicRaster {
                     let z = u*a.z+v*b.z+w*c.z,index = x+y*width
                     guard z <= depth[index]+0.00001 else { continue }
                     let uv = face.uv[triangle[0]]*u+face.uv[triangle[1]]*v+face.uv[triangle[2]]*w
+                    guard uv.x.isFinite,uv.y.isFinite else { throw WorldError.invalid("Projection texture coordinates exceed their numeric range") }
                     let tx = min(tw-1,max(0,Int(floor((uv.x-floor(uv.x))*Float(tw))))),ty = min(th-1,max(0,Int(floor((uv.y-floor(uv.y))*Float(th)))))
                     let sample = (tx+ty*tw)*4
                     let tint = face.color(at: triangle[0])*u+face.color(at: triangle[1])*v+face.color(at: triangle[2])*w
@@ -88,7 +98,7 @@ enum OrthographicRaster {
                     for channel in 0..<3 {
                         let color = Float(texture[sample+channel])*pow(max(0,tint[channel]),1/2.2)
                         let blended = (color*opacity+Float(pixels[index*4+channel])*oldAlpha*(1-opacity))/max(newAlpha,0.0001)
-                        pixels[index*4+channel] = UInt8(clamping: Int(blended.rounded()))
+                        pixels[index*4+channel] = UInt8(min(255,max(0,blended.rounded())))
                     }
                     pixels[index*4+3] = UInt8(clamping: Int(newAlpha*255))
                     if face.color.w >= 1 { depth[index] = z }

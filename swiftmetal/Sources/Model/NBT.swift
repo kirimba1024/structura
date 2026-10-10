@@ -47,7 +47,17 @@ indirect enum NBT: Codable, Equatable, Sendable {
 }
 
 extension NBT {
-    var integer: Int? { number.flatMap { Int(exactly: $0) } }
+    var integer: Int? {
+        switch self {
+        case .byte(let value): Int(value)
+        case .short(let value): Int(value)
+        case .int(let value): Int(value)
+        case .long(let value): Int(exactly: value)
+        case .float(let value): Int(exactly: value)
+        case .double(let value): Int(exactly: value)
+        default: nil
+        }
+    }
     var byteCount: Int {
         switch self {
         case .compound(let fields): fields.reduce(64) { $0+$1.key.utf8.count+64+$1.value.byteCount }

@@ -9,13 +9,47 @@ import Observation
     private weak var parent: EditorSession?
     private let files = WorkPool(name: "Structure workspace",count: 1)
     private var choosing = false
+    private var creation: Task<Void,Never>?
 
     init(parent: EditorSession) { self.parent = parent }
     var activeEditor: EditorSession? { active ? editor : nil }
 
     func createEmpty() {
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(16,16,16),palette: [BlockState.air],indices: Array(repeating: 0,count: 4096),objects: [])
-        choose(value,name: "Structure")
+        guard let parent,!busy,!choosing else { return }
+        choosing = true
+        let document = parent.editing
+        let version = document?.structure?.clipboard.dataVersion,world = parent.players.world
+        let directory = parent.options.draftDirectory.appendingPathComponent("Structures").appendingPathComponent(UUID().uuidString)
+        creation = Task {
+            defer { choosing = false; creation = nil }
+            do {
+                let version = try await files.run {
+                    let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? 3955 } ?? 3955
+                    try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+                    return version
+                }
+                guard parent.editing === document,!parent.closing else { return }
+                let value = BlockClipboard(dataVersion: version,size: SIMD3(16,16,16),palette: [BlockState.air],indices: Array(repeating: 0,count: 4096),objects: [])
+                try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
+            } catch { parent.issues.report("Unable to create the structure: "+error.localizedDescription) }
+        }
+    }
+
+    func waitUntilReady() async { await creation?.value; await editor?.waitForOpening() }
+
+    func openFile() {
+        guard let parent,!busy,!choosing else { return }
+        parent.releaseInput()
+        let panel = NSOpenPanel()
+        panel.title = "Open structure"
+        panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
+        choosing = true
+        Task {
+            defer { choosing = false }
+            guard let file = await parent.chooseFile(panel) else { return }
+            do { try await replace(with: file) }
+            catch { parent.issues.report("Unable to open the structure: "+error.localizedDescription) }
+        }
     }
 
     func editSelected() {
@@ -45,26 +79,33 @@ import Observation
         }
     }
 
-    func create(_ value: BlockClipboard,to file: URL) async throws {
-        guard !busy,let parent,!parent.closing else { return }
+    func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false) async throws {
+        try await replace(with: file,newStructure: newStructure) { try StructureFormat.write(value,to: file) }
+    }
+
+    private func replace(with file: URL,newStructure: Bool = false,write: (@Sendable () throws -> Void)? = nil) async throws {
+        guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
         let previous = editor,document = parent.editing
         if let previous,!(await previous.confirmClose()) { return }
-        guard !parent.closing,editor === previous,parent.editing === document,!Task.isCancelled else { return }
-        try await files.run { try StructureFormat.write(value,to: file) }
+        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
+        if let write { try await files.run(write) }
+        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
         await previous?.shutdown()
-        guard !parent.closing,editor === previous,parent.editing === document,!Task.isCancelled else { return }
+        guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
         let child = EditorSession(options: parent.options,issues: parent.issues,isWorkshop: true)
         child.applicationSession = parent.applicationRoot
         child.dialogs.window = parent.dialogs.window
         editor = child
+        parent.individual.cancel()
         parent.releaseInput()
         active = true
-        child.open(file,preparedMaterials: parent.editing?.exportMaterials)
+        child.open(file,preparedMaterials: parent.editing?.exportMaterials,newStructure: newStructure)
     }
 
     func returnToDocument() {
+        parent?.individual.cancel()
         editor?.releaseInput()
         active = false
         parent?.focusScene?()
@@ -84,7 +125,10 @@ import Observation
     }
 
     func close() async {
-        guard !busy,let editor,await editor.confirmClose() else { return }
+        guard !busy,let parent,!parent.closing,!parent.exit.busy,let editor else { return }
+        busy = true
+        defer { busy = false }
+        guard await editor.confirmClose(),self.editor === editor,!parent.closing,!parent.exit.busy else { return }
         returnToDocument()
         await editor.shutdown()
         self.editor = nil
@@ -101,7 +145,7 @@ struct WorkshopContainer: View {
         VStack(spacing: 0) {
             if let editor = workshop.editor {
                 HStack(spacing: 8) {
-                    Text(workshop.active ? "Structure workspace" : "Structure workspace available").font(Appearance.note)
+                    Text(workshop.active ? "Structure" : "Structure available").font(Appearance.note)
                     Spacer(minLength: 0)
                     if workshop.active {
                         Button("Back to document") { workshop.returnToDocument() }

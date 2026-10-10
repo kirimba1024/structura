@@ -35,8 +35,13 @@ struct MapTextureState: Sendable {
     init(tileLimit: Int = 16384) { self.tileLimit = min(16384,max(1,tileLimit)) }
 
     mutating func update(_ frame: MapFrame,check: @Sendable () throws -> Void = {}) throws -> MapTextureUpdate {
-        let imageSize = SIMD2(frame.imageWidth,frame.imageHeight),gridSize = SIMD2(frame.width,frame.height)
-        guard imageSize.x > 0,imageSize.y > 0,frame.pixels.count == imageSize.x*imageSize.y*4,
+        let gridSize = SIMD2(frame.width,frame.height),scale = frame.pixelScale
+        guard gridSize.x > 0,gridSize.y > 0,scale > 0,
+              gridSize.x <= Int.max/scale,gridSize.y <= Int.max/scale,scale <= Int.max/16 else {
+            throw WorldError.invalid("Invalid map image dimensions")
+        }
+        let imageSize = gridSize &* scale
+        guard imageSize.x <= Int.max/4/imageSize.y,frame.pixels.count == imageSize.x*imageSize.y*4,
               frame.textures == nil || frame.textures?.indices.count == gridSize.x*gridSize.y else {
             throw WorldError.invalid("Map image dimensions do not match its data")
         }
@@ -47,7 +52,7 @@ struct MapTextureState: Sendable {
             }
             return Data(tile.pixels)
         }
-        var resetAtlas = atlasRows == 0
+        var tileIDs = self.tileIDs,tiles = self.tiles,resetAtlas = atlasRows == 0
         if tiles.count+Set(images.filter { tileIDs[$0] == nil }).count > tileLimit {
             tileIDs.removeAll(keepingCapacity: true); tiles.removeAll(keepingCapacity: true)
             resetAtlas = true
@@ -94,7 +99,9 @@ struct MapTextureState: Sendable {
         let update = MapTextureUpdate(previousID: renderID,renderID: frame.renderID,imageSize: imageSize,gridSize: gridSize,
             atlasRows: rows,replaceColors: replaceColors,replaceIndices: replaceIndices,replaceAtlas: resetAtlas,
             colors: colorPatches,indices: indexPatches,atlas: atlasPatches)
+        try check()
         self.imageSize = imageSize; self.gridSize = gridSize; colors = frame.pixels; indices = nextIndices
+        self.tileIDs = tileIDs; self.tiles = tiles
         atlasRows = rows; renderID = frame.renderID
         return update
     }
@@ -111,6 +118,12 @@ struct MapTextureState: Sendable {
 enum MapRasterChanges {
     static func patches(_ pixels: Data,previous: Data?,size: SIMD2<Int>,bytesPerPixel: Int,tileSize: Int,tileOffset: SIMD2<Int>,
                         check: @Sendable () throws -> Void) throws -> [MapImagePatch] {
+        guard size.x > 0,size.y > 0,bytesPerPixel > 0,size.x <= Int.max/bytesPerPixel/size.y,
+              pixels.count == size.x*size.y*bytesPerPixel,tileSize > 0,tileSize <= Int.max-max(size.x,size.y),
+              tileOffset.x >= 0,tileOffset.x < tileSize,tileOffset.y >= 0,tileOffset.y < tileSize else {
+            throw WorldError.invalid("Invalid map raster dimensions or tile bounds")
+        }
+        try check()
         guard let previous,previous.count == pixels.count else {
             return [MapImagePatch(rect: MapPixelRect(x: 0,y: 0,width: size.x,height: size.y),pixels: pixels)]
         }

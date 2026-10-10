@@ -38,11 +38,8 @@ enum ClipMode: String, CaseIterable, Sendable {
     var lookMode: Bool { input.looking }
     var cursorMode: Bool { input.cursorMode && !maps.shown && dataEditor == nil && toolWorkspace == nil }
     @ObservationIgnored var focusScene: (() -> Void)?
-    @ObservationIgnored var exitConfirmed = false
-    var terminateApplication: () -> Void = { Darwin._exit(0) }
-    private(set) var exitBusy = false
-    private(set) var exitError = ""
-    @ObservationIgnored private(set) var closing = false
+    @ObservationIgnored private var stopped = false
+    var closing: Bool { stopped || exit.closed }
     var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
     private(set) var terrainErrors = 0
     var showsBounds = true
@@ -62,7 +59,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     var sheet: WorkspaceSheet?
     var clipMode = ClipMode.off
     private(set) var heightRange = -64...319
-    let maps: MapSession
+    private(set) var maps: MapSession
     @ObservationIgnored var camera = FlightCamera()
     @ObservationIgnored private var workspace: DocumentWorkspace?
     var renderer: MetalRenderer? { workspace?.renderer }
@@ -73,16 +70,17 @@ enum ClipMode: String, CaseIterable, Sendable {
     let isWorkshop: Bool
     @ObservationIgnored weak var applicationSession: EditorSession?
     var applicationRoot: EditorSession { applicationSession ?? self }
-    var hasUnsavedDocuments: Bool {
-        let root = applicationRoot
-        return root.editing?.statusModel.isDirty == true || root.workshop.editor?.editing?.statusModel.isDirty == true
-    }
+    @ObservationIgnored private lazy var applicationExit = ApplicationExit(session: self)
+    var exit: ApplicationExit { applicationRoot.applicationExit }
     @ObservationIgnored lazy var workshop = StructureWorkshop(parent: self)
+    @ObservationIgnored private lazy var individualState = IndividualSession()
+    var individual: IndividualSession { applicationRoot.individualState }
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
     private let recoveryWork = LatestTask()
     private let diagnostics: PerformanceDiagnostics
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var documentGeneration: Int?
     @ObservationIgnored private var opening: Task<Void,Never>?
     @ObservationIgnored private var retirement: Task<Void,Never>?
     @ObservationIgnored private var startCamera = FlightCamera()
@@ -94,7 +92,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     @ObservationIgnored private var clipboard: BlockClipboard?
     @ObservationIgnored private var editingCheck: Task<[String: Bool],Error>?
 
-    init(options: LaunchOptions,preferences: WorkspacePreferences = WorkspacePreferences(),issues: IssueLog? = nil,isWorkshop: Bool = false,dialogs: WindowDialogs = WindowDialogs()) {
+    init(options: LaunchOptions,preferences: WorkspacePreferences = WorkspacePreferences(),issues: IssueLog? = nil,isWorkshop: Bool = false,dialogs: WindowDialogs = WindowDialogs(),players: PlayerSession? = nil) {
         self.options = options
         self.isWorkshop = isWorkshop
         self.dialogs = dialogs
@@ -102,7 +100,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         maps = MapSession(preferences: preferences)
         let issues = issues ?? IssueLog(directory: nil,mode: options.diagnostics)
         self.issues = issues
-        players = PlayerSession(issues: issues)
+        self.players = players ?? PlayerSession(issues: issues)
         catalog = DocumentCatalog(preferences: preferences,issues: issues)
         diagnostics = PerformanceDiagnostics(issues: issues)
         resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
@@ -139,19 +137,16 @@ enum ClipMode: String, CaseIterable, Sendable {
         Task { if await confirmClose() { open(url) } }
     }
 
-    func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil) {
-        guard !closing,!exitBusy else { return }
-        dataEditor = nil
-        toolWorkspace = nil
+    func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil,newStructure: Bool = false) {
+        guard !closing,!exit.busy else { return }
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
-        currentInput = input
         clipboard = editing?.clipboard ?? clipboard
         opening?.cancel()
+        individual.cancel()
         recoveryWork.cancel()
-        catalog.refreshPreserved(for: nil)
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
         generation += 1
-        let ticket = generation,retirement = retireDocument()
+        let ticket = generation,retirement = retirement
         terrainLoading = nil
         status = "Reading world and textures…"; details = ""; progress = 0
         openingName = world.lastPathComponent
@@ -159,11 +154,9 @@ enum ClipMode: String, CaseIterable, Sendable {
         let loading = LoadingProgress(name: openingName,step: LoadingStep(title: "Reading world"))
         self.loading = loading
         terrainErrors = 0
-        editingCheck?.cancel(); editingCheck = nil
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
         releaseInput()
-        self.input.prefersLook = true
-        maps.shown = false
+        let maps = MapSession(preferences: preferences)
         let packs = resourcePacks
         let assets = client, device = device, timestamp = openedAt
         if options.smoke {
@@ -175,26 +168,46 @@ enum ClipMode: String, CaseIterable, Sendable {
         }
         opening = Task { [self] in
             defer { if generation == ticket { openingStage = nil } }
-            await retirement.value
+            var prepared: DocumentWorkspace?
+            await retirement?.value
             guard ticket == generation,!Task.isCancelled else { return }
             do {
+                if let current = editing {
+                    await current.settleCurrentAction()
+                    guard ticket == generation,!Task.isCancelled,self.editing === current else { return }
+                    try await current.document.persistSelection(current.selection)
+                    guard ticket == generation,!Task.isCancelled else { return }
+                }
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 guard assets != nil || preparedMaterials != nil else { throw WorldError.invalid(MinecraftClient.missing) }
                 let workspace = try await DocumentWorkspace.open(input: world,draftDirectory: options.draftDirectory,region: region,paletteIndex: paletteIndex,
                     assets: assets,packs: packs,preparedMaterials: preparedMaterials,device: device,openedAt: timestamp,
                     setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,loading: loading,progress: { step in
+                        guard self.generation == ticket,!self.closing else { return }
                         self.openingStage = step.title+"…"
                         loading.update(step)
                     },publish: { [weak self] update in
-                        guard let self,self.generation == ticket,!self.closing else { return }
+                        guard let self,self.documentGeneration == ticket,!self.closing else { return }
                         self.show(update)
                     },changed: { [weak self] in
-                        guard let self,self.generation == ticket,!self.closing else { return }
+                        guard let self,self.documentGeneration == ticket,!self.closing else { return }
                         self.updateMap(force: true)
                         self.refreshPreserved()
                     })
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
+                prepared = workspace
+                try await workspace.connect(clipboard: clipboard)
+                guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
+                individual.cancel()
+                dataEditor = nil; toolWorkspace = nil
+                editingCheck?.cancel(); editingCheck = nil
+                _ = retireDocument()
+                self.maps = maps
                 self.workspace = workspace
+                documentGeneration = ticket
+                currentInput = input
+                self.input.prefersLook = true
+                prepared = nil
                 let source = workspace.source,structure = source.structure,materials = workspace.materials,location = source.location
                 camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
                 if options.smoke && !options.editSmoke { camera.position.y += options.heightOffset ?? 48; camera.pitch = options.cameraPitch ?? 40 }
@@ -206,10 +219,16 @@ enum ClipMode: String, CaseIterable, Sendable {
                 players.draft = JournalHistory(world: source.profileWorld ?? source.world,directory: options.draftDirectory)
                 let height = source.height
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
-                try await workspace.connect(clipboard: clipboard)
-                guard ticket == generation,!Task.isCancelled else { return }
                 let editing = workspace.editing,document = workspace.document,coordinator = workspace.coordinator
                 self.editing = editing
+                if newStructure { editing.newStructureDirectory = options.draftDirectory }
+                editing.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
+                editing.savedStructure = { [weak self,weak editing] source in
+                    guard let self,let editing,self.editing === editing,!self.closing else { return }
+                    self.currentInput = source.file
+                    self.title = source.file.lastPathComponent+" — Structura"
+                    self.refreshPreserved()
+                }
                 inspection.connect(document,materials: materials)
                 environment.connect(document,colors: materials.biomes)
                 openingStage = nil
@@ -217,6 +236,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                 refreshPreserved()
                 let notices = [source.recoveryNotice,await document.restoreNotice].compactMap { $0 }
                 guard ticket == generation,!Task.isCancelled else { return }
+                for issue in source.openingIssues { issues.report("Unable to read local player: "+issue.description) }
                 if !notices.isEmpty { editing.statusModel.fileMessage = notices.joined(separator: "\n"); details = notices.joined(separator: " ") }
                 for notice in notices { issues.report(notice) }
                 if structure == nil && !options.smoke {
@@ -237,12 +257,12 @@ enum ClipMode: String, CaseIterable, Sendable {
                     }
                 }
             } catch {
+                await prepared?.retire().value
                 guard ticket == generation,!closing else { return }
-                _ = retireDocument()
-                title = "Structura"
                 if loading.finish(.failed) { issues.loading(loading) }
                 status = "Unable to open world"; details = error.localizedDescription
                 issues.report("Unable to open \(world.lastPathComponent): \(error.localizedDescription)")
+                if let editing { editing.statusModel.fileMessage = "Unable to open \(world.lastPathComponent) · Still editing \(title.replacingOccurrences(of: " — Structura",with: ""))" }
                 if region == nil,world.pathExtension.lowercased() == "litematic",!options.smoke {
                     await chooseLitematicRegion(world,reason: error.localizedDescription,generation: ticket)
                 }
@@ -256,15 +276,13 @@ enum ClipMode: String, CaseIterable, Sendable {
         opening?.cancel(); generation += 1
         openingStage = nil
         if let loading,loading.finish(.cancelled) { issues.loading(loading) }
-        _ = retireDocument()
-        currentInput = nil
-        title = "Structura"
         status = "Opening cancelled"; details = ""; progress = 0
     }
 
     func waitForOpening() async { await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        documentGeneration = nil
         dialogs.cancel()
         releaseInput()
         maps.cancelPicking()
@@ -327,18 +345,28 @@ enum ClipMode: String, CaseIterable, Sendable {
         }
     }
 
-    func releaseInput() {
+    func freezePointerInput() {
+        scenePlayer.cancelPicking()
+        editing?.selectionModel.picking.cancel()
         entityDrag.cancel()
+        entityTransform.freeze(); editing?.blockTransform.freeze()
         clearHover()
-        camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
         editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping()
+    }
+
+    func releaseInput() {
+        freezePointerInput()
+        camera.keys.removeAll(); camera.inputAt = nil; input.suspend()
     }
 
     func toggleLook() {
         camera.keys.removeAll(); camera.inputAt = nil
         input.rightButtonHeld = false
         input.prefersLook.toggle()
-        if input.prefersLook { clearHover(); editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping(); editing?.selectionModel.pickingCorner = nil }
+        if input.prefersLook {
+            freezePointerInput()
+            editing?.selectionModel.pickingCorner = nil
+        }
         focusScene?()
     }
 
@@ -349,8 +377,9 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func startLooking() {
-        clearHover(); editing?.cancelStroke(); editing?.placement.freezePlacement(); editing?.placement.freezeStamping(); editing?.selectionModel.pickingCorner = nil
-        input.prefersLook = true
+        freezePointerInput()
+        editing?.selectionModel.pickingCorner = nil
+        input.prefersLook = true; input.rightButtonHeld = false
         focusScene?()
     }
 
@@ -417,11 +446,11 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func chooseFile(_ panel: NSSavePanel) async -> URL? {
-        guard !closing,!Task.isCancelled else { return nil }
+        guard !closing,!exit.busy,!Task.isCancelled else { return nil }
         let ticket = generation
         releaseInput()
         let response = await dialogs.response(to: panel)
-        guard ticket == generation,!closing,!Task.isCancelled,response == .OK else { return nil }
+        guard ticket == generation,!closing,!exit.busy,!Task.isCancelled,response == .OK else { return nil }
         return panel.url
     }
 
@@ -655,7 +684,9 @@ enum ClipMode: String, CaseIterable, Sendable {
             let shape = try? await entityShapes?.shape(entity)
             guard playerGeometry.accepts(ticket),!closing else { return }
             await renderer.setSceneObjects(built)
+            guard playerGeometry.accepts(ticket),!closing else { return }
             scenePlayer.show(player,entity: entity,shape: shape)
+            if scenePlayer.selected?.id == player.id { editing?.projections.showEntity(entity) }
         }
     }
 
@@ -667,7 +698,11 @@ enum ClipMode: String, CaseIterable, Sendable {
         else { scenePlayer.pick(ray,editing: editing,extending: extending) }
     }
 
-    func clearSelection() { entityTransform.cancel(in: self); scenePlayer.clear(); editing?.clear() }
+    func clearSelection() {
+        freezePointerInput()
+        entityTransform.cancel(in: self); editing?.blockTransform.cancel()
+        scenePlayer.clear(); editing?.clear()
+    }
 
     @discardableResult func cancelGhost() -> Bool {
         if entityTransform.hasPlayerPreview { entityTransform.cancel(in: self); input.lastEscape = nil; return true }
@@ -702,115 +737,75 @@ enum ClipMode: String, CaseIterable, Sendable {
         updateMap(force: true)
     }
 
-    func closeImmediately() {
-        closing = true
-        exitConfirmed = true
+    func stop() {
+        guard !stopped else { return }
+        stopped = true
+        generation += 1
+        individual.cancel()
         dialogs.cancel()
-        workshop.editor?.dialogs.cancel()
         releaseInput()
         opening?.cancel()
+        recoveryWork.cancel()
+        workspace?.stopAcceptingChanges()
+        playerGeometry.cancel()
         playerData.cancel()
         players.reset()
-        workspace?.stopAcceptingChanges()
+        maps.cancelPicking()
+        inspection.connect(nil)
+        environment.connect(nil)
         diagnostics.cancel()
-        terminateApplication()
-    }
-
-    func continueEditing() {
-        if let applicationSession { applicationSession.continueEditing(); return }
-        guard !exitBusy,!closing else { return }
-        sheet = nil
-        workshop.editor?.sheet = nil
-        exitError = ""
-        input.lastEscape = nil
-        let active = workshop.activeEditor ?? self
-        active.startLooking()
-        Task { @MainActor [weak self] in
-            await Task.yield()
-            guard let self else { return }
-            (self.workshop.activeEditor ?? self).focusScene?()
-        }
-    }
-
-    func requestExit() {
-        if let applicationSession { applicationSession.requestExit(); return }
-        guard !exitBusy,!closing else { return }
-        releaseInput(); editing?.cancelBackgroundWork()
-        let active = workshop.activeEditor ?? self
-        active.releaseInput(); active.editing?.cancelBackgroundWork(); active.sheet = .exit; exitError = ""
-    }
-
-    func quit(save: Bool) {
-        if let applicationSession { applicationSession.quit(save: save); return }
-        if !save {
-            closeImmediately()
-            return
-        }
-        guard !exitBusy,!closing else { return }
-        exitBusy = true; exitError = ""
-        Task {
-            guard !closing else { return }
-            do {
-                await editing?.finish(persistSelection: false)
-                await workshop.editor?.editing?.finish(persistSelection: false)
-                try await editing?.saveAccepted(refreshView: false)
-                try await workshop.editor?.editing?.saveAccepted(refreshView: false)
-                guard !closing else { return }
-                closeImmediately()
-            } catch {
-                guard !closing else { return }
-                exitError = error.localizedDescription; exitBusy = false
-            }
-        }
+        catalog.stop()
     }
 
     func confirmClose() async -> Bool {
-        guard !closing,!Task.isCancelled else { return false }
-        if exitConfirmed { return true }
+        guard !closing,!exit.busy,!Task.isCancelled else { return false }
         guard let editing else { return true }
         let ticket = generation
         await editing.settleCurrentAction()
         let state = await editing.document.status()
-        guard ticket == generation,!closing,!Task.isCancelled else { return false }
-        guard state.isDirty else { return true }
+        let playerRevision = players.revision
+        let nbtRevision = editing.objectModel.drafts.revision
+        guard ticket == generation,!closing,!exit.busy,!Task.isCancelled else { return false }
+        guard state.isDirty || editing.objectModel.drafts.isDirty || editing.newStructureDirectory != nil || players.hasUnsavedChanges else { return true }
         releaseInput()
         let alert = NSAlert()
         alert.messageText = "Save changes before closing?"
         alert.informativeText = "Save writes your edits. Don't Save discards unsaved changes."
         alert.addButton(withTitle: "Save"); alert.addButton(withTitle: "Don't Save"); alert.addButton(withTitle: "Cancel")
         let response = await dialogs.response(to: alert)
-        guard ticket == generation,!closing,!Task.isCancelled,self.editing === editing else { return false }
+        guard ticket == generation,!closing,!exit.busy,!Task.isCancelled,self.editing === editing else { return false }
         switch response {
         case .alertFirstButtonReturn:
-            do { try await editing.saveAccepted(); return ticket == generation && !closing }
+            do {
+                try await editing.validateUnsavedChanges()
+                try await players.saveAll()
+                try await editing.saveUnsavedChanges()
+                let unsaved = await editing.needsSaving()
+                return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !unsaved
+            }
             catch {
-                guard ticket == generation,!closing,!Task.isCancelled else { return false }
+                guard ticket == generation,!closing,!exit.busy,!Task.isCancelled else { return false }
                 issues.report(error.localizedDescription)
                 _ = await dialogs.response(to: NSAlert(error: error))
                 return false
             }
         case .alertSecondButtonReturn:
-            do { try await editing.document.discardUnsavedChanges(expectedRevision: state.revision); return ticket == generation && !closing }
+            do {
+                guard players.revision == playerRevision,!players.busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
+                guard editing.objectModel.drafts.revision == nbtRevision else { throw WorldError.invalid("NBT drafts changed while the confirmation was open") }
+                try await editing.document.discardUnsavedChanges(expectedRevision: state.revision)
+                try players.discardChanges(expectedRevision: playerRevision)
+                editing.objectModel.drafts.discard()
+                return ticket == generation && !closing && !exit.busy
+            }
             catch { issues.report(error.localizedDescription); return false }
         default: return false
         }
     }
 
     func shutdown(drainRendering: Bool = true) async {
-        closing = true
-        dialogs.cancel()
+        stop()
         await workshop.editor?.shutdown(drainRendering: drainRendering)
-        workspace?.stopAcceptingChanges()
-        inspection.connect(nil)
-        environment.connect(nil)
-        diagnostics.cancel()
-        playerData.cancel()
-        players.reset()
-        catalog.stop(); recoveryWork.cancel()
-        generation += 1
-        releaseInput()
-        opening?.cancel()
-        maps.cancelPicking()
         await coordinator?.stop()
         await maps.stop()
         if !drainRendering { await cache?.stop() }
@@ -840,6 +835,6 @@ enum ClipMode: String, CaseIterable, Sendable {
             failures.append(error.localizedDescription)
             FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8))
         }
-        exit(failures.isEmpty ? 0 : 1)
+        Darwin.exit(failures.isEmpty ? 0 : 1)
     }
 }

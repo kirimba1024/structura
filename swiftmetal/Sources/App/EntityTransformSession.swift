@@ -10,8 +10,10 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     private(set) var original: WorldEntity?
     private(set) var candidate: WorldEntity?
     private var player: PlayerData?
+    private weak var editing: EditingSession?
     private let updates = InputQueue<EntityPose>()
     private var finishing: Task<Void,Never>?
+    private var generation: UInt64 = 0
     var hasPlayerPreview: Bool { player != nil && candidate != original }
 
     func activate(_ mode: EntityTransformMode,in session: EditorSession,entity: WorldEntity? = nil) {
@@ -20,8 +22,9 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         guard editing.preview == nil else { return }
         let source = entity ?? session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? editing.selectedEntity
         guard let source else { return }
-        updates.cancel()
+        freeze()
         self.mode = mode; enabled = true
+        self.editing = editing
         original = source; candidate = source
         player = source == session.scenePlayer.entity ? session.scenePlayer.displayed : nil
         editing.placement.freezePlacement()
@@ -51,6 +54,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
             let changed = try EntityTransform.applying(pose,to: original)
             candidate = changed
             if let player {
+                editing.playerPreview = changed != original
                 updates.send(pose) { [weak self,weak session] pose,_,ticket in
                     guard let self,let session,updates.accepts(ticket),session.scenePlayer.selected?.id == player.id else { return }
                     let entity = try? EntityTransform.applying(pose,to: original)
@@ -69,13 +73,22 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         } catch { editing.statusModel.message = error.localizedDescription }
     }
 
-    func finishGesture(in session: EditorSession) {
-        guard finishing == nil,candidate != original,let editing = session.editing,editing.brushModel.applyImmediately else { return }
+    func referencePose(in session: EditorSession) -> EntityPose? {
+        if enabled,let original,
+           player != nil && player?.id == session.scenePlayer.selected?.id || player == nil && session.editing?.selectedEntity == original {
+            return EntityPose(original)
+        }
+        return pose(in: session)
+    }
+
+    func finishGesture(in session: EditorSession,immediately: Bool? = nil) {
+        guard finishing == nil,candidate != original,let editing = session.editing,immediately ?? editing.brushModel.applyImmediately else { return }
         if hasPlayerPreview {
+            let ticket = generation
             finishing = Task { [weak self,weak session] in
                 guard let self,let session else { return }
                 await applyPlayer(in: session)
-                finishing = nil
+                if generation == ticket { finishing = nil }
             }
         }
         else { editing.apply() }
@@ -89,18 +102,33 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func applyPlayer(in session: EditorSession) async {
+        let ticket = generation
         await updates.waitUntilIdle()
-        guard let player,let candidate,let editing = session.editing,session.scenePlayer.selected?.id == player.id else { return }
+        guard generation == ticket,!Task.isCancelled,let player,let candidate,let editing = session.editing,
+              session.scenePlayer.selected?.id == player.id else { return }
         if !session.players.players.contains(where: { $0.id == player.id }) { await session.players.reload() }
-        guard session.players.world == player.world,!session.closing else { return }
+        guard generation == ticket,!Task.isCancelled,session.editing === editing,self.candidate == candidate,
+              session.scenePlayer.selected?.id == player.id,session.scenePlayer.selected?.world == player.world,
+              session.players.world == player.world,!session.closing,
+              session.players.players.contains(where: { $0.id == player.id && $0.world == player.world }) else { return }
         if session.players.chosen != player.id { session.players.choose(player.id) }
         do {
-            guard case .compound(var fields) = try SNBT.decode(session.players.text) else { throw WorldError.invalid("Invalid player data") }
-            fields["Pos"] = candidate.data["Pos"]; fields["Rotation"] = candidate.data["Rotation"]
-            session.players.text = try SNBT.encode(.compound(fields))
-            session.showPlayer(player.replacing(.compound(fields)))
-            await session.waitForPlayerGeometry()
+            let source = session.players.text
+            let (updated,text) = try await session.players.worker.runCancellable { check in
+                guard case .compound(var fields) = try SNBT.decode(source,check: check) else { throw WorldError.invalid("Invalid player data") }
+                fields["Pos"] = candidate.data["Pos"]; fields["Rotation"] = candidate.data["Rotation"]
+                let updated = NBT.compound(fields)
+                return (updated,try SNBT.encode(updated))
+            }
+            guard generation == ticket,!Task.isCancelled,session.editing === editing,!session.closing,
+                  session.players.chosen == player.id,session.players.text == source,session.scenePlayer.selected?.id == player.id else { return }
+            session.players.text = text
+            session.recordPlayerChange(player: player,before: source,after: text,editing: editing)
+            editing.playerPreview = false
             self.player = nil; enabled = false; original = nil; self.candidate = nil
+            session.showPlayer(player.replacing(updated))
+            await session.waitForPlayerGeometry()
+            guard generation == ticket,!Task.isCancelled,session.editing === editing,!session.closing else { return }
             editing.statusModel.message = "Player position updated · Save player writes the profile"
         } catch { editing.statusModel.message = error.localizedDescription }
     }
@@ -112,20 +140,32 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func reset() {
+        freeze()
+        editing?.playerPreview = false; editing = nil
+        player = nil; original = nil; candidate = nil; enabled = false
+    }
+
+    func freeze() {
+        generation &+= 1
         finishing?.cancel(); finishing = nil
         updates.cancel()
-        player = nil; original = nil; candidate = nil; enabled = false
     }
 
     func waitUntilIdle() async { await updates.waitUntilIdle(); await finishing?.value }
 
     func savePlayer(in session: EditorSession) async {
+        let ticket = generation
+        guard let editing = session.editing,let selected = session.scenePlayer.selected else { return }
         if hasPlayerPreview { await applyPlayer(in: session) }
-        guard let selected = session.scenePlayer.selected else { return }
+        guard generation == ticket,!Task.isCancelled,session.editing === editing,!hasPlayerPreview,
+              session.scenePlayer.selected?.id == selected.id,session.scenePlayer.selected?.world == selected.world else { return }
         if !session.players.players.contains(where: { $0.id == selected.id }) { await session.players.reload() }
-        guard session.scenePlayer.selected?.id == selected.id,session.players.world == selected.world,!session.closing else { return }
+        guard generation == ticket,!Task.isCancelled,session.editing === editing,
+              session.scenePlayer.selected?.id == selected.id,session.scenePlayer.selected?.world == selected.world,
+              session.players.world == selected.world,!session.closing else { return }
         if session.players.chosen != selected.id { session.players.choose(selected.id) }
-        if await session.players.save(),let saved = session.players.selected { session.showPlayer(saved) }
-        session.editing?.statusModel.message = session.players.status
+        await session.savePlayerData()
+        guard generation == ticket,session.editing === editing,!session.closing else { return }
+        editing.statusModel.message = session.players.status
     }
 }

@@ -39,7 +39,7 @@ struct DocumentDraft: HistoryStore {
 
     func write(_ data: Data,replacing expected: Data?) throws -> Data {
         guard data.count <= Self.byteLimit else { throw WorldError.invalid("Undo history is full. This action was not applied") }
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
+        try DurableFile.createDirectory(file.deletingLastPathComponent())
         let descriptor = open(file.appendingPathExtension("lock").path,O_CREAT|O_RDWR,0o600)
         guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock the editing draft; no blocks were changed") }
         defer { close(descriptor) }

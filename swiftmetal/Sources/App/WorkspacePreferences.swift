@@ -44,7 +44,7 @@ import Foundation
         get {
             var value = MapSettings()
             if let radius = self.value("mapRadius") as? Double,radius.isFinite {
-                value.radius = max(-0.375,min(1_875_000,radius))
+                value.radius = max(-0.375,radius)
             }
             value.mode = MapMode(rawValue: string("mapMode") ?? "") ?? .surface
             if value.mode == .auto { value.mode = .cave }

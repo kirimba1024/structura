@@ -1684,5 +1684,2833 @@
       "Live mouse and trackpad gestures, native sheet focus and input-to-present remain in M3 acceptance",
       "Debug and ASan timings are correctness evidence, not performance comparisons"
     ]
+  },
+  "save_package_acceptance_2026_10_08": {
+    "date": "2026-10-08",
+    "scope": "M4 real ENOSPC and M5 relocated headless package; no application window or desktop automation",
+    "base_git_head": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "tested_source": {
+      "files": 557,
+      "sha256": "a0057df6f1c4e7353392282218429331631061933bfe88295828a34e8237b6e7",
+      "method": "Sorted relative paths, NUL, file contents, NUL; Swift and Metal files in swiftmetal/Sources and swiftmetal/Tests"
+    },
+    "disk_full": {
+      "apfs-debug": {
+        "filesystem": "apfs",
+        "image_size_mib": 64,
+        "configuration": "Debug",
+        "volume_bytes": 67067904,
+        "exit_code": 0,
+        "result": "Passed",
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0,
+        "seconds": 10.031999826431274,
+        "xcresult": "/tmp/structura-apfs-debug-20261008-final/tests.xcresult"
+      },
+      "apfs-release": {
+        "filesystem": "apfs",
+        "image_size_mib": 64,
+        "configuration": "Release",
+        "volume_bytes": 67067904,
+        "exit_code": 0,
+        "result": "Passed",
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0,
+        "seconds": 119.40000009536743,
+        "xcresult": "/tmp/structura-apfs-release-20261008/tests.xcresult"
+      },
+      "hfs-debug": {
+        "filesystem": "hfs",
+        "image_size_mib": 32,
+        "configuration": "Debug",
+        "volume_bytes": 33513472,
+        "exit_code": 0,
+        "result": "Passed",
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0,
+        "seconds": 2.385999917984009,
+        "xcresult": "/tmp/structura-hfs-debug-20261008/tests.xcresult"
+      },
+      "hfs-release": {
+        "filesystem": "hfs",
+        "image_size_mib": 32,
+        "configuration": "Release",
+        "volume_bytes": 33513472,
+        "exit_code": 0,
+        "result": "Passed",
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0,
+        "seconds": 2.199000120162964,
+        "xcresult": "/tmp/structura-hfs-release-20261008/tests.xcresult"
+      }
+    },
+    "full_suites": {
+      "debug": {
+        "result": "Passed",
+        "passed": 748,
+        "skipped": 27,
+        "failed": 0,
+        "seconds": 453.6210000514984,
+        "runtime_warnings": 2,
+        "xcresult": "/tmp/structura-save-package-debug-20261008.xcresult"
+      },
+      "release": {
+        "result": "Passed",
+        "passed": 748,
+        "skipped": 27,
+        "failed": 0,
+        "seconds": 120.91599988937378,
+        "runtime_warnings": 2,
+        "xcresult": "/tmp/structura-save-package-release-20261008.xcresult"
+      }
+    },
+    "package": {
+      "result": "Passed",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "archive_sha256": "78159951a4a9edea5161ae5b48300b369387c76d4126c4459f008ad2f813c1ec",
+      "binary_sha256": "7d47ef5438952a1eb60ff7f20b792987479e590e55604b78a4d3bba9a8b97630",
+      "dependencies": [
+        "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+        "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+        "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+        "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+        "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+        "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+        "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+        "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+        "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+        "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+        "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+        "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+        "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+        "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+        "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+        "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+        "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+        "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+        "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+        "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+        "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+        "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+        "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+        "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+        "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+        "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+        "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+        "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+        "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+        "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+        "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)"
+      ],
+      "application_directory": "/private/tmp/structura-package-check-20261008-final/Installed application/Structura.app",
+      "working_directory": "/private/tmp/structura-package-check-20261008-final",
+      "app_path_has_spaces": true,
+      "executable_search_path": "/private/tmp/structura-package-check-20261008-final/unavailable-tools",
+      "commands": [
+        {
+          "name": "read-typed-fixture",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "analyze",
+          "operation": "analyze",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "to-schem",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "from-schem",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [
+            "Sponge offset is normalized to zero"
+          ],
+          "refusal": null
+        },
+        {
+          "name": "to-litematic",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "from-litematic",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [
+            "Litematic region layout, signed origin, ticks and metadata are normalized"
+          ],
+          "refusal": null
+        },
+        {
+          "name": "replace",
+          "operation": "replace",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "reject-existing-output",
+          "operation": "convert",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "already exists"
+        },
+        {
+          "name": "reject-input-overwrite",
+          "operation": "replace",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "separate from the input"
+        },
+        {
+          "name": "reject-lossy-schema",
+          "operation": "convert",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "Strict conversion refused"
+        },
+        {
+          "name": "export",
+          "operation": "export",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        }
+      ],
+      "limitations": [
+        "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+      ],
+      "binary_dsym_uuid": "local-id-221cd8df674a",
+      "both_archive_crc_checks": "Passed"
+    },
+    "architecture": {
+      "swift_files": 395,
+      "reverse_references": 0,
+      "cycles": 0,
+      "independent_typecheck_files": {
+        "Model": 24,
+        "Formats": 55,
+        "Document": 192
+      },
+      "rule_tests_passed": 23
+    },
+    "initial_apfs_findings": [
+      "The first filler ENOSPC allowed a later small Save; F_FULLFSYNC and repeated exhaustion are needed for the test",
+      "A failed rename discarded errno; file synchronization and replacement now preserve POSIX reasons"
+    ],
+    "limitations": [
+      "Physical power loss and in-game reopen remain external M4 acceptance",
+      "Live gestures, input-to-present, installed GUI, macOS 15 and Developer ID/notarization remain open",
+      "ASan was not rerun for the synchronous POSIX error change; the earlier gesture snapshot retains its own evidence"
+    ],
+    "raw_archive": "save-package-acceptance-2026-10-08-raw.zip"
+  },
+  "world_format_acceptance_2026_10_08": {
+    "date": "2026-10-08",
+    "scope": "Dimension height selection, bounded profile reads and correctness; no live window, frame present, game reopen or performance speedup claim",
+    "base_git_head": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "source_digest": {
+      "files": 558,
+      "sha256": "47943fadc12f2d58541621609484ff4b943585376b540e89a40618b2bb2d6bf1",
+      "method": "sorted repository-relative Swift/Metal source and test paths, NUL, file bytes, NUL"
+    },
+    "fixtures": {
+      "height_zip": "Tests/Fixtures/HeightPack.zip",
+      "sha256": "92144c56a6b191edb4fa2fb3b6300d673e89b43fd3770f58daba23d5323b0168",
+      "scope": "Own synthetic pack metadata and two height fields; not a complete in-game dimension schema"
+    },
+    "before_fix": {
+      "passed": 0,
+      "skipped": 0,
+      "failed": 1,
+      "result": "Failed",
+      "runtime_warnings": 0,
+      "seconds": 24.882999897003174,
+      "xcresult": "/tmp/structura-height-before-20261008.xcresult"
+    },
+    "verification": {
+      "Debug_full": {
+        "passed": 759,
+        "skipped": 27,
+        "failed": 0,
+        "result": "Passed",
+        "runtime_warnings": 2,
+        "seconds": 457.8690001964569,
+        "xcresult": "/tmp/structura-formats-debug-full-final-20261008.xcresult"
+      },
+      "Release_full": {
+        "passed": 759,
+        "skipped": 27,
+        "failed": 0,
+        "result": "Passed",
+        "runtime_warnings": 2,
+        "seconds": 240.5130000114441,
+        "xcresult": "/tmp/structura-formats-release-full-final-20261008.xcresult"
+      },
+      "Debug_focused": {
+        "passed": 18,
+        "skipped": 0,
+        "failed": 0,
+        "result": "Passed",
+        "runtime_warnings": 0,
+        "seconds": 6.9079999923706055,
+        "xcresult": "/tmp/structura-formats-debug-focus-20261008.xcresult"
+      },
+      "Debug_ASan_focused": {
+        "passed": 38,
+        "skipped": 0,
+        "failed": 0,
+        "result": "Passed",
+        "runtime_warnings": 0,
+        "seconds": 110.26400017738342,
+        "xcresult": "/tmp/structura-formats-asan-focus-20261008.xcresult"
+      },
+      "A_readonly_Release": {
+        "passed": 2,
+        "skipped": 0,
+        "failed": 0,
+        "result": "Passed",
+        "runtime_warnings": 0,
+        "seconds": 1.9570000171661377,
+        "xcresult": "/tmp/structura-formats-A-release-20261008.xcresult"
+      }
+    },
+    "verified_contracts": [
+      "Enabled list only, last enabled matching definition wins, vanilla obeys the same priority; disabled and unlisted packs are not read",
+      "Directory and ZIP dimension JSON bounded to 1 MiB; malformed active definition names its pack; active overlays/filters explicitly refused",
+      "Opening publishes exact dimension height or propagates the error; historical vanilla height and explicit inline height remain distinct from writable-version admission",
+      "48-section tall Overworld, Y=500 create/fill/save/reopen/undo/redo; rejected Y=640 column absent; metadata and pack bytes unchanged",
+      "Two 64 MiB sparse local/standalone profiles rejected before payload read; healthy player available and all source files unchanged",
+      "Original A read through open/reopen and exact terrain return with an external temporary draft; no Save or window"
+    ],
+    "A_integrity": {
+      "checked_files": [
+        "level.dat",
+        "datapacks/structura-dev/pack.mcmeta"
+      ],
+      "unchanged": true,
+      "before": {
+        "level.dat": {
+          "bytes": 2411,
+          "sha256": "35bb899f3388aded08eeee58d695e16556aa5a2a797ab388c01849058e2f56be"
+        },
+        "datapacks/structura-dev/pack.mcmeta": {
+          "bytes": 93,
+          "sha256": "cfb74f4a62b1c402d2fa814b31242ae92d7b93d6f1bf70b053b9d255b1734870"
+        }
+      },
+      "after": {
+        "level.dat": {
+          "bytes": 2411,
+          "sha256": "35bb899f3388aded08eeee58d695e16556aa5a2a797ab388c01849058e2f56be"
+        },
+        "datapacks/structura-dev/pack.mcmeta": {
+          "bytes": 93,
+          "sha256": "cfb74f4a62b1c402d2fa814b31242ae92d7b93d6f1bf70b053b9d255b1734870"
+        }
+      },
+      "scope": "Two selected source files; tests read terrain without saving and use a separate temporary draft; not a hash of the whole world"
+    },
+    "architecture": {
+      "swift_sources": 395,
+      "known_reverse_references": 0,
+      "cycles": 0,
+      "isolated_typecheck": {
+        "Model": 24,
+        "Formats": 55,
+        "Document": 192
+      },
+      "rule_tests_passed": 23
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 11,
+      "binary_dsym_uuid": "local-id-6e849855eb7e",
+      "architecture": "arm64",
+      "archive_sha256": "ee63ddb47989b089c2001fcf8503ee0e94ba18e9364f733fbfb64f3d0668622f",
+      "binary_sha256": "fb06fd8a2dbcd6ff06025dbe92ac2ec8c7c6d79726c2905b3330492ed02a244c",
+      "archives": {
+        "Structura-macOS-arm64.zip": {
+          "bytes": 6378676,
+          "sha256": "ee63ddb47989b089c2001fcf8503ee0e94ba18e9364f733fbfb64f3d0668622f",
+          "crc": "Passed"
+        },
+        "Structura-symbols.zip": {
+          "bytes": 9516143,
+          "sha256": "707c7db2f0a37e404edfd0bb303b5f0b055ddfc58bb895aa6e609dd1e27dcce5",
+          "crc": "Passed"
+        }
+      },
+      "summary": "/tmp/structura-formats-package-check-20261008/summary.json"
+    },
+    "limitations": [
+      "No full 26.1+ compatibility, root dimension layout migration or newer-version writer; concrete mod built-in packs and overlays/filters remain open",
+      "No live GUI/input-to-present, physical power-loss, Minecraft reopen, macOS 15 or Developer ID/notarization acceptance",
+      "ASan verification is focused Debug; preexisting full Release+ASan async-context failures remain unresolved",
+      "A integrity compares two selected source files, not the entire world; packaged GLB excluded from raw evidence because it embeds game textures"
+    ],
+    "raw_archive": "world-formats-acceptance-2026-10-08-raw.zip",
+    "raw_archive_bytes": 18831,
+    "raw_archive_sha256": "b779b05fa3c12d9ff38fdfee7edb7d9c9ea06c56b9ac096b8b207384925cc676"
+  },
+  "modern_storage_acceptance_2026_10_08": {
+    "captured_at_utc": "2026-10-08T09:52:00.327205+00:00",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 561,
+      "sha256": "fc5eef637fbf0fbe222dfa4ca14914dbe2aa9d41fef36f87e235fa5bb14f35d5",
+      "package_driver_sha256": "4de5529c34dc5badb75bb4148620c84a31f5e75483a953f806f116edf599209c"
+    },
+    "acceptance": "Root/dimension opening, external world generation settings and local/standalone player discovery; damaged local profile keeps world open at spawn with Issue",
+    "synthetic_scenarios": 16,
+    "tests": {
+      "Debug": {
+        "passed": 775,
+        "skipped": 27,
+        "failed": 0,
+        "duration_seconds": 475.893,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-layout-debug-full-final-20261008.xcresult"
+      },
+      "Release": {
+        "passed": 775,
+        "skipped": 27,
+        "failed": 0,
+        "duration_seconds": 248.125,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-layout-release-full-final-20261008.xcresult"
+      },
+      "Debug_ASan_focused": {
+        "passed": 41,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 88.787,
+        "runtime_warnings": [],
+        "result_bundle": "/tmp/structura-layout-asan-focus-final-20261008.xcresult"
+      },
+      "A_Release_read_only": {
+        "passed": 2,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 2.009,
+        "runtime_warnings": [],
+        "result_bundle": "/tmp/structura-layout-A-release-final-20261008.xcresult"
+      },
+      "Debug_repair_focused": {
+        "passed": 31,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 38.284,
+        "runtime_warnings": [],
+        "result_bundle": "/tmp/structura-layout-repair-focus-20261008.xcresult"
+      }
+    },
+    "schema_reference": {
+      "release_notes": "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-1",
+      "metadata": "https://piston-meta.mojang.com/v1/packages/a52c7511e13957149b53a175364c7ea7c4149bb8/26.1.json",
+      "client": {
+        "sha1": "191771837687b766537a8c4607cb6fad79c533a1",
+        "size": 38113398,
+        "url": "https://piston-data.mojang.com/v1/objects/191771837687b766537a8c4607cb6fad79c533a1/client.jar"
+      },
+      "world_version": 4786,
+      "method": "javap -p -c, no Minecraft execution",
+      "confirmed": {
+        "WorldGenSettings.TYPE": "minecraft:world_gen_settings",
+        "WorldDimensions.CODEC": "dimensions",
+        "SavedDataStorage.encodeUnchecked": "root.data, root.DataVersion",
+        "PrimaryLevelData": "singleplayer_uuid, spawn",
+        "UUIDUtil.CODEC": "int stream of four integers",
+        "RespawnData.MAP_CODEC": "GlobalPos, yaw, pitch",
+        "GlobalPos.MAP_CODEC": "dimension, pos",
+        "BlockPos.CODEC": "int stream of three integers",
+        "ServerPlayer.addAdditionalSaveData": "Dimension",
+        "Entity.saveWithoutId": "Pos, Rotation, UUID"
+      },
+      "fixtures": "Synthetic minimal data; no game-created 26.1 world or runtime upgrade acceptance",
+      "builtin_heights": {
+        "overworld": {
+          "min_y": -64,
+          "height": 384
+        },
+        "the_nether": {
+          "min_y": 0,
+          "height": 256
+        },
+        "the_end": {
+          "min_y": 0,
+          "height": 256
+        }
+      }
+    },
+    "A_selected_source_integrity": {
+      "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+      "files": {
+        "level.dat": "35bb899f3388aded08eeee58d695e16556aa5a2a797ab388c01849058e2f56be",
+        "datapacks/structura-dev/pack.mcmeta": "cfb74f4a62b1c402d2fa814b31242ae92d7b93d6f1bf70b053b9d255b1734870"
+      },
+      "scope": "Only selected metadata and pack manifest, not a full-world hash",
+      "after": {
+        "level.dat": "35bb899f3388aded08eeee58d695e16556aa5a2a797ab388c01849058e2f56be",
+        "datapacks/structura-dev/pack.mcmeta": "cfb74f4a62b1c402d2fa814b31242ae92d7b93d6f1bf70b053b9d255b1734870"
+      },
+      "unchanged": true
+    },
+    "architecture": {
+      "swift_files": 397,
+      "reverse_references": 0,
+      "cyclic_groups": 0,
+      "isolated_compiler_sources": {
+        "Model": 24,
+        "Formats": 55,
+        "Document": 192
+      },
+      "rule_tests": 23
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 15,
+      "binary_dsym_uuid": "local-id-504606faaba2",
+      "architecture": "arm64",
+      "archive_sha256": "61d3b7f3c89289aa5afd5ccffb049d95bd05ba3c19e83a67d06b1482471332ff",
+      "binary_sha256": "c8f7d427718d9cc79b5411763b563808b65f8e88d58e5e383ce76746e4c6a8e1",
+      "archives": {
+        "Structura-macOS-arm64.zip": {
+          "bytes": 6388006,
+          "sha256": "61d3b7f3c89289aa5afd5ccffb049d95bd05ba3c19e83a67d06b1482471332ff",
+          "crc": "Passed"
+        },
+        "Structura-symbols.zip": {
+          "bytes": 9529752,
+          "sha256": "640df124d7fef2d122c0b9e77f4fd8f3562b1051ccd7faba5f30f7fba8d71323",
+          "crc": "Passed"
+        }
+      },
+      "summary": "/tmp/structura-layout-package-check-final-20261008/summary.json"
+    },
+    "limitations": [
+      "Synthetic 26.1 storage fixtures checked against official codecs; no Minecraft-created upgraded world acceptance",
+      "World and player writes for newer versions remain refused",
+      "No live GUI/input-to-present, power-loss, Minecraft reopen, macOS 15 or Developer ID/notarization acceptance",
+      "Focused Debug+ASan only; preexisting full Release+ASan async-context failures remain unresolved",
+      "A integrity compares selected metadata only; GLB excluded from raw archive because it embeds game textures"
+    ],
+    "raw_archive": "modern-storage-acceptance-2026-10-08-raw.zip",
+    "raw_archive_sha256": "28eb711a620f96a13698a74a8c12f95dd74029c6440f2fd713c04b0a1cb05af0",
+    "raw_archive_bytes": 24727,
+    "raw_archive_entries": 49
+  },
+  "save_crash_acceptance_2026_10_08": {
+    "os": "macOS-27.0.1-arm64-arm-64bit",
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "runner": "temporary XCTest bundle of existing persistence owners; full app/Metal excluded",
+    "process_interruption": "writer self SIGKILL; verifier is a new process; filesystem stays mounted",
+    "debug": {
+      "configuration": "Debug",
+      "runner": "isolated persistence XCTest bundle",
+      "interruption": "process SIGKILL; filesystem remains mounted",
+      "physical_power_loss": "not tested",
+      "cases": [
+        {
+          "scenario": "world",
+          "phase": "prepared",
+          "signal": "SIGKILL",
+          "pid": 54190,
+          "writer_exit_code": -9,
+          "checkpoint": "prepared",
+          "ready": {
+            "pid": 54190,
+            "phase": "prepared",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "partial",
+          "signal": "SIGKILL",
+          "pid": 54194,
+          "writer_exit_code": -9,
+          "checkpoint": "partial",
+          "ready": {
+            "pid": 54194,
+            "phase": "partial",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "installed",
+          "signal": "SIGKILL",
+          "pid": 54196,
+          "writer_exit_code": -9,
+          "checkpoint": "installed",
+          "ready": {
+            "phase": "installed",
+            "pid": 54196,
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "checkpoint",
+          "signal": "SIGKILL",
+          "pid": 54199,
+          "writer_exit_code": -9,
+          "checkpoint": "checkpoint",
+          "ready": {
+            "pid": 54199,
+            "phase": "checkpoint",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "committed",
+          "signal": "SIGKILL",
+          "pid": 54202,
+          "writer_exit_code": -9,
+          "checkpoint": "committed",
+          "ready": {
+            "signal": "SIGKILL",
+            "phase": "committed",
+            "pid": 54202
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "finished",
+          "signal": "SIGKILL",
+          "pid": 54205,
+          "writer_exit_code": -9,
+          "checkpoint": "finished",
+          "ready": {
+            "signal": "SIGKILL",
+            "pid": 54205,
+            "phase": "finished"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-local",
+          "phase": "prepared",
+          "signal": "SIGKILL",
+          "pid": 54208,
+          "writer_exit_code": -9,
+          "checkpoint": "prepared",
+          "ready": {
+            "phase": "prepared",
+            "signal": "SIGKILL",
+            "pid": 54208
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-local",
+          "phase": "installed",
+          "signal": "SIGKILL",
+          "pid": 54210,
+          "writer_exit_code": -9,
+          "checkpoint": "installed",
+          "ready": {
+            "signal": "SIGKILL",
+            "pid": 54210,
+            "phase": "installed"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-local",
+          "phase": "finished",
+          "signal": "SIGKILL",
+          "pid": 54212,
+          "writer_exit_code": -9,
+          "checkpoint": "finished",
+          "ready": {
+            "pid": 54212,
+            "phase": "finished",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-profile",
+          "phase": "prepared",
+          "signal": "SIGKILL",
+          "pid": 54214,
+          "writer_exit_code": -9,
+          "checkpoint": "prepared",
+          "ready": {
+            "pid": 54214,
+            "signal": "SIGKILL",
+            "phase": "prepared"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-profile",
+          "phase": "installed",
+          "signal": "SIGKILL",
+          "pid": 54216,
+          "writer_exit_code": -9,
+          "checkpoint": "installed",
+          "ready": {
+            "phase": "installed",
+            "signal": "SIGKILL",
+            "pid": 54216
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-profile",
+          "phase": "finished",
+          "signal": "SIGKILL",
+          "pid": 54218,
+          "writer_exit_code": -9,
+          "checkpoint": "finished",
+          "ready": {
+            "pid": 54218,
+            "phase": "finished",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "history",
+          "phase": "uncommitted",
+          "signal": "SIGKILL",
+          "pid": 54221,
+          "writer_exit_code": -9,
+          "checkpoint": "uncommitted",
+          "ready": {
+            "pid": 54221,
+            "phase": "uncommitted",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "history",
+          "phase": "committed",
+          "signal": "SIGKILL",
+          "pid": 54223,
+          "writer_exit_code": -9,
+          "checkpoint": "committed",
+          "ready": {
+            "phase": "committed",
+            "signal": "SIGKILL",
+            "pid": 54223
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "migration",
+          "phase": "uncommitted",
+          "signal": "SIGKILL",
+          "pid": 54226,
+          "writer_exit_code": -9,
+          "checkpoint": "uncommitted",
+          "ready": {
+            "signal": "SIGKILL",
+            "phase": "uncommitted",
+            "pid": 54226
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "migration",
+          "phase": "committed",
+          "signal": "SIGKILL",
+          "pid": 54230,
+          "writer_exit_code": -9,
+          "checkpoint": "committed",
+          "ready": {
+            "phase": "committed",
+            "pid": 54230,
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        }
+      ],
+      "status": "passed"
+    },
+    "release": {
+      "configuration": "Release",
+      "runner": "isolated persistence XCTest bundle",
+      "interruption": "process SIGKILL; filesystem remains mounted",
+      "physical_power_loss": "not tested",
+      "cases": [
+        {
+          "scenario": "world",
+          "phase": "prepared",
+          "signal": "SIGKILL",
+          "pid": 54407,
+          "writer_exit_code": -9,
+          "checkpoint": "prepared",
+          "ready": {
+            "pid": 54407,
+            "phase": "prepared",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "partial",
+          "signal": "SIGKILL",
+          "pid": 54409,
+          "writer_exit_code": -9,
+          "checkpoint": "partial",
+          "ready": {
+            "pid": 54409,
+            "signal": "SIGKILL",
+            "phase": "partial"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "installed",
+          "signal": "SIGKILL",
+          "pid": 54411,
+          "writer_exit_code": -9,
+          "checkpoint": "installed",
+          "ready": {
+            "signal": "SIGKILL",
+            "pid": 54411,
+            "phase": "installed"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "checkpoint",
+          "signal": "SIGKILL",
+          "pid": 54413,
+          "writer_exit_code": -9,
+          "checkpoint": "checkpoint",
+          "ready": {
+            "pid": 54413,
+            "phase": "checkpoint",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "committed",
+          "signal": "SIGKILL",
+          "pid": 54415,
+          "writer_exit_code": -9,
+          "checkpoint": "committed",
+          "ready": {
+            "phase": "committed",
+            "signal": "SIGKILL",
+            "pid": 54415
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "world",
+          "phase": "finished",
+          "signal": "SIGKILL",
+          "pid": 54417,
+          "writer_exit_code": -9,
+          "checkpoint": "finished",
+          "ready": {
+            "pid": 54417,
+            "signal": "SIGKILL",
+            "phase": "finished"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-local",
+          "phase": "prepared",
+          "signal": "SIGKILL",
+          "pid": 54419,
+          "writer_exit_code": -9,
+          "checkpoint": "prepared",
+          "ready": {
+            "phase": "prepared",
+            "pid": 54419,
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-local",
+          "phase": "installed",
+          "signal": "SIGKILL",
+          "pid": 54421,
+          "writer_exit_code": -9,
+          "checkpoint": "installed",
+          "ready": {
+            "phase": "installed",
+            "pid": 54421,
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-local",
+          "phase": "finished",
+          "signal": "SIGKILL",
+          "pid": 54423,
+          "writer_exit_code": -9,
+          "checkpoint": "finished",
+          "ready": {
+            "phase": "finished",
+            "pid": 54423,
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-profile",
+          "phase": "prepared",
+          "signal": "SIGKILL",
+          "pid": 54425,
+          "writer_exit_code": -9,
+          "checkpoint": "prepared",
+          "ready": {
+            "phase": "prepared",
+            "signal": "SIGKILL",
+            "pid": 54425
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-profile",
+          "phase": "installed",
+          "signal": "SIGKILL",
+          "pid": 54427,
+          "writer_exit_code": -9,
+          "checkpoint": "installed",
+          "ready": {
+            "pid": 54427,
+            "phase": "installed",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "player-profile",
+          "phase": "finished",
+          "signal": "SIGKILL",
+          "pid": 54429,
+          "writer_exit_code": -9,
+          "checkpoint": "finished",
+          "ready": {
+            "pid": 54429,
+            "phase": "finished",
+            "signal": "SIGKILL"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "history",
+          "phase": "uncommitted",
+          "signal": "SIGKILL",
+          "pid": 54431,
+          "writer_exit_code": -9,
+          "checkpoint": "uncommitted",
+          "ready": {
+            "phase": "uncommitted",
+            "signal": "SIGKILL",
+            "pid": 54431
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "history",
+          "phase": "committed",
+          "signal": "SIGKILL",
+          "pid": 54433,
+          "writer_exit_code": -9,
+          "checkpoint": "committed",
+          "ready": {
+            "phase": "committed",
+            "signal": "SIGKILL",
+            "pid": 54433
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "migration",
+          "phase": "uncommitted",
+          "signal": "SIGKILL",
+          "pid": 54435,
+          "writer_exit_code": -9,
+          "checkpoint": "uncommitted",
+          "ready": {
+            "signal": "SIGKILL",
+            "phase": "uncommitted",
+            "pid": 54435
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        },
+        {
+          "scenario": "migration",
+          "phase": "committed",
+          "signal": "SIGKILL",
+          "pid": 54437,
+          "writer_exit_code": -9,
+          "checkpoint": "committed",
+          "ready": {
+            "signal": "SIGKILL",
+            "pid": 54437,
+            "phase": "committed"
+          },
+          "recovery_exit_code": 0,
+          "status": "passed"
+        }
+      ],
+      "status": "passed"
+    },
+    "driver_unit_tests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "architecture": {
+      "passed": true,
+      "known_references": 0,
+      "cyclic_groups": 0,
+      "rule_tests_passed": 23
+    },
+    "worldio_typecheck": {
+      "source_files": 243,
+      "exit_code": 0
+    },
+    "source_sha256": {
+      "Sources/WorldIO/DurableFile.swift": "1b504e12140369639e233af63e51e9494589cae1c03fd60cc5913d8297b2c9b1",
+      "Sources/WorldIO/FileTransaction.swift": "19e9b333623f8207783971bfa0c14f2dfe2f979c9aee3d0a84c61b4c1bd8b348",
+      "Sources/WorldIO/DocumentDraft.swift": "98e38f51c5bf59a48725d41749349a0187383384704c1d9212d7620ac4a228ad",
+      "Sources/WorldIO/JournalHistory.swift": "6fc7c9b19f75e69615b59011a173f57e0bb799ee6df4ffb5c54deb46a48eca26",
+      "Sources/WorldIO/HistoryFiles.swift": "9b174c588ed8525e9c0076a77ea8d0b4d6a6f8196ee09b2b8c477a49aa160d4d",
+      "Tests/SaveCrashCheckpoint.swift": "c9d43815d88d36af0ea934e3126004601cc2833c9688af5ba93713e90b119b2c",
+      "Tests/SaveCrashTests.swift": "62b096c1dd153affe1a49934e006aecf2aa6f78e72b60f2b8f7cb14018d75d80",
+      "Tools/save-crash.py": "79a8ca13f3ac8aae153c28e0706a4b740e5cf8ff69e590ef0f8c33b7792356d7",
+      "Tools/test_save_crash.py": "2821ba718e0554ce15408998ae94ee74065bdf558383cf555d810d7f93956b8a"
+    },
+    "open_gates": [
+      "full app build/XCTest and updated package",
+      "physical power loss",
+      "in-game reopen",
+      "ENOSPC rerun after directory changes"
+    ],
+    "app_build_blocker": "Metal Toolchain discovery denied in sandbox; two expanded-launch permission reviews timed out",
+    "raw_archive": "save-crash-acceptance-2026-10-08-raw.zip"
+  },
+  "interaction_lifetime_acceptance_2026_10_08": {
+    "captured_at_utc": "2026-10-08T11:51:34.612392+00:00",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 565,
+      "sha256": "31d398546d2e14835573691894c7ed4c3227d370ddf36fdd0371768416e69e62"
+    },
+    "acceptance": "Focus, text escape, transform cancellation, player draft lifetime, Quit/Continue and failed Save and quit; no application window opened",
+    "new_scenarios": {
+      "InteractionLifetimeTests": 6,
+      "PlayerTransformLifetimeTests": 5
+    },
+    "tests": {
+      "Debug_focused": {
+        "passed": 39,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 60.724,
+        "runtime_warnings": [],
+        "result_bundle": "/tmp/structura-debug/Logs/Test/Test-Structura-2026.10.08_14-03-19-+0300.xcresult"
+      },
+      "Debug": {
+        "passed": 786,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 500.294,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-debug/Logs/Test/Test-Structura-2026.10.08_14-05-42-+0300.xcresult"
+      },
+      "Release": {
+        "passed": 786,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 255.016,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-release/Logs/Test/Test-Structura-2026.10.08_14-15-20-+0300.xcresult"
+      },
+      "Debug_ASan": {
+        "passed": 786,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 1790.06,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-interaction-asan/Logs/Test/Test-Structura-2026.10.08_14-20-38-+0300.xcresult"
+      }
+    },
+    "commands": {
+      "debug": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-debug CODE_SIGNING_ALLOWED=NO test",
+      "release": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES test",
+      "asan_build": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-interaction-asan CODE_SIGNING_ALLOWED=NO -enableAddressSanitizer YES build-for-testing",
+      "asan": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-interaction-asan CODE_SIGNING_ALLOWED=NO -enableAddressSanitizer YES test-without-building",
+      "package": "./swiftmetal/package.sh",
+      "package_check": "python3 swiftmetal/Tools/package-check.py --archive swiftmetal/build/package/Structura-macOS-arm64.zip --output /tmp/structura-interaction-lifetime-installed",
+      "architecture": "python3 swiftmetal/Tools/check-architecture.py",
+      "architecture_rules": "python3 swiftmetal/Tools/test_architecture.py",
+      "focused": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-debug CODE_SIGNING_ALLOWED=NO -only-testing:StructuraTests/InteractionLifetimeTests -only-testing:StructuraTests/PlayerTransformLifetimeTests -only-testing:StructuraTests/InteractionRegressionTests -only-testing:StructuraTests/NavigationRegressionTests -only-testing:StructuraTests/WorkbenchFeedbackTests test"
+    },
+    "skips": {
+      "performance_driver_scenarios": 23,
+      "disk_full_driver_scenarios": 4,
+      "save_crash_driver_cases": 2
+    },
+    "architecture": {
+      "swift_files": 397,
+      "reverse_references": 0,
+      "cyclic_groups": 0,
+      "rule_tests": 23
+    },
+    "package": {
+      "signature": "Valid strict ad-hoc signature",
+      "uuid": "local-id-083948e9831e",
+      "architecture": "arm64",
+      "checks": 14,
+      "summary": "/tmp/structura-interaction-lifetime-installed/summary.json",
+      "archives": {
+        "Structura-macOS-arm64.zip": {
+          "bytes": 6407725,
+          "sha256": "c6f8e05a1db108915bd10e1fb681ca5b6f63d01c3145e17685a76177dec74d31",
+          "crc": "Passed"
+        },
+        "Structura-symbols.zip": {
+          "bytes": 9559164,
+          "sha256": "5bae1ab3540036b3e78270d759d7bbb56df7baa14114db7169f32c52f7a99a99",
+          "crc": "Passed"
+        }
+      },
+      "archive_sha256": "c6f8e05a1db108915bd10e1fb681ca5b6f63d01c3145e17685a76177dec74d31",
+      "binary_sha256": "29e9cb466cd2efb93c4bd4be9b8c7a38e81a1c6acaec310e1cc6e4cef07bf441"
+    },
+    "scout": "Read-only audit before implementation and final review; no edits or test runs by the scout",
+    "limitations": [
+      "Focused Fields receive Escape in the local monitor test; native SwiftUI field delivery remains a live acceptance gate",
+      "Offscreen Metal pixels verify retained preview after Save failure; this is not real presentation or input-to-present",
+      "Live mouse/trackpad, native sheets, installed GUI, macOS 15 and notarization remain unverified",
+      "Correctness runs do not measure performance; two pre-existing QoS warnings remain in the full suites"
+    ],
+    "raw_archive": "measurements/interaction-lifetime-acceptance-2026-10-08-raw.zip",
+    "raw_archive_sha256": "f863dd0db7d93a33dc72c9c09e8e56bd1713737627d2ea5ede9471dd2afc64b3"
+  },
+  "pointer_lifetime_acceptance_2026_10_08": {
+    "captured_at_utc": "2026-10-08T13:00:49.806371+00:00",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 566,
+      "sha256": "24cadfe020edd877cc1275a38e5ed4b3c5a14c00b09df9007223ee3d274873e7"
+    },
+    "acceptance": "Late picking after focus loss/Look/Tab/Tools, Clear during drag capture, combined block Move/Rotate and map-mode cancellation; no application window opened",
+    "new_scenarios": {
+      "PointerLifetimeTests": 9,
+      "MapSessionTests": 1
+    },
+    "before_fix": {
+      "passed": 1,
+      "failed": 7,
+      "skipped": 0,
+      "result_bundle": "/tmp/structura-debug/Logs/Test/Test-Structura-2026.10.08_15-20-18-+0300.xcresult"
+    },
+    "tests": {
+      "Debug_focused": {
+        "passed": 43,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 123.974,
+        "runtime_warnings": [],
+        "result_bundle": "/tmp/structura-debug/Logs/Test/Test-Structura-2026.10.08_15-22-40-+0300.xcresult"
+      },
+      "Debug": {
+        "passed": 796,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 555.339,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-debug/Logs/Test/Test-Structura-2026.10.08_15-25-52-+0300.xcresult"
+      },
+      "Release": {
+        "passed": 796,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 264.47,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-release/Logs/Test/Test-Structura-2026.10.08_15-35-53-+0300.xcresult"
+      },
+      "Debug_ASan": {
+        "passed": 796,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 1990.935,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-interaction-asan/Logs/Test/Test-Structura-2026.10.08_15-26-36-+0300.xcresult"
+      }
+    },
+    "commands": {
+      "debug": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-debug CODE_SIGNING_ALLOWED=NO test",
+      "release": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES test",
+      "asan": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-interaction-asan CODE_SIGNING_ALLOWED=NO -enableAddressSanitizer YES test",
+      "package": "./swiftmetal/package.sh",
+      "package_check": "python3 swiftmetal/Tools/package-check.py --archive swiftmetal/build/package/Structura-macOS-arm64.zip --output /tmp/structura-pointer-installed --assets '<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar'",
+      "architecture": "python3 swiftmetal/Tools/check-architecture.py --typecheck",
+      "architecture_tests": "python3 swiftmetal/Tools/test_architecture.py"
+    },
+    "skips": {
+      "performance_driver_scenarios": 23,
+      "disk_full_driver_scenarios": 4,
+      "save_crash_driver_cases": 2
+    },
+    "architecture": {
+      "swift_files": 397,
+      "reverse_references": 0,
+      "cyclic_groups": 0,
+      "rule_tests": 23,
+      "compiler_boundaries": [
+        "Model",
+        "Formats",
+        "Document"
+      ]
+    },
+    "package": {
+      "checks": 15,
+      "archive_sha256": "bb9a808d9b5c90b30c1204b9ca09364eefa052ef2d8e2f9b7463d9717628f443",
+      "binary_sha256": "53c30d9c8c2cb09506562680e38a9f4c00eb0d5393b5203c9249178a8905e427",
+      "application_directory": "/private/tmp/structura-pointer-installed/Installed application/Structura.app",
+      "uuid": "local-id-f7fa82154d05",
+      "crc": {
+        "Structura-macOS-arm64.zip": {
+          "crc": "passed",
+          "bytes": 6407935,
+          "entries": 47
+        },
+        "Structura-symbols.zip": {
+          "crc": "passed",
+          "bytes": 9558741,
+          "entries": 29
+        }
+      }
+    },
+    "limitations": [
+      "Correctness runs do not measure performance; full configurations overlapped",
+      "Live mouse/trackpad, native focus and input-to-present remain unverified",
+      "Installed GUI, macOS 15 and notarization remain unverified",
+      "Two pre-existing QoS warnings remain in each full suite"
+    ],
+    "raw_archive": "measurements/pointer-lifetime-acceptance-2026-10-08-raw.zip",
+    "raw_archive_sha256": "412e3baf60d45e5dd0a0bf946bc974cc68edf0ed2dbf2215100ccd342cba1ce3"
+  },
+  "gesture_completion_acceptance_2026_10_08": {
+    "captured_at_utc": "2026-10-08T15:43:00.359734+00:00",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "branch": "main",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 567,
+      "sha256": "6afe231c4f8392501b4daa6a85991e1ef41f7072ea943908136443686ea081e3"
+    },
+    "environment": {
+      "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434",
+      "architecture": "arm64"
+    },
+    "new_scenarios": {
+      "GestureCompletionTests": 11
+    },
+    "limitations": [
+      "Headless NSEvent delivery and document correctness do not establish live mouse/trackpad or input-to-present acceptance",
+      "Correctness suites overlap and their timings are not performance measurements",
+      "The initial block regression fixture selected the whole structure; final acceptance explicitly selects the chest",
+      "The initial history regression expected cancellation; final acceptance enforces the existing preview/stroke exclusion rule"
+    ],
+    "completed_at_utc": "2026-10-08T16:18:10.290509+00:00",
+    "acceptance": "MouseUp final brush/block/entity targets, exact Paste click and cancellation, Duplicate Undo/Redo, shared history exclusion; no application window opened",
+    "tests": {
+      "Debug": {
+        "passed": 807,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 610.6159999370575,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-gesture-debug.xcresult"
+      },
+      "Release": {
+        "passed": 807,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 307.12800002098083,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-gesture-release.xcresult"
+      },
+      "Debug_ASan": {
+        "passed": 807,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2125.571000099182,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-gesture-asan.xcresult"
+      }
+    },
+    "before_fix": {
+      "initial_result_bundle": "/tmp/structura-gesture-before.xcresult",
+      "initial_raw_counts": {
+        "passed": 1,
+        "failed": 7,
+        "skipped": 0
+      },
+      "validated_initial_regressions": [
+        "mouse_up_paint_endpoint",
+        "mouse_up_fractional_entity_endpoint",
+        "paste_click_overwritten_by_motion",
+        "paste_miss_accepts_old_preview",
+        "paste_read_failure_accepts_old_preview"
+      ],
+      "history_result_bundle": "/tmp/structura-gesture-history-before.xcresult",
+      "history_counts": {
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0
+      }
+    },
+    "architecture": {
+      "swift_files": 397,
+      "reverse_references": 0,
+      "cyclic_groups": 0,
+      "rule_tests": 23,
+      "compiler_boundaries": [
+        "Model",
+        "Formats",
+        "Document"
+      ]
+    },
+    "skips": {
+      "performance_driver_scenarios": 23,
+      "disk_full_driver_scenarios": 4,
+      "save_crash_driver_cases": 2
+    },
+    "commands": {
+      "debug": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-debug CODE_SIGNING_ALLOWED=NO test",
+      "release": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES test",
+      "asan": "xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-interaction-asan CODE_SIGNING_ALLOWED=NO -enableAddressSanitizer YES test",
+      "targeted": "-only-testing:StructuraTests/GestureCompletionTests",
+      "package": "./swiftmetal/package.sh",
+      "package_check": "python3 swiftmetal/Tools/package-check.py --archive swiftmetal/build/package/Structura-macOS-arm64.zip --output /tmp/structura-gesture-installed --assets '<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar'",
+      "architecture": "python3 swiftmetal/Tools/check-architecture.py --typecheck",
+      "architecture_tests": "python3 swiftmetal/Tools/test_architecture.py"
+    },
+    "package": {
+      "result": "Passed",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "archive_sha256": "c48fdf3f7f0478c0eef093daa5baf0608fc38ef3a128eabad352d42248ff724b",
+      "binary_sha256": "a7f843efbe923850694d521eec8b654ad632254e643ef353031d1c3ad241e25e",
+      "dependencies": [
+        "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+        "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+        "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+        "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+        "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+        "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+        "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+        "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+        "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+        "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+        "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+        "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+        "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+        "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+        "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+        "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+        "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+        "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+        "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+        "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+        "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+        "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+        "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+        "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+        "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+        "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+        "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+        "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+        "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+        "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+        "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)"
+      ],
+      "application_directory": "/private/tmp/structura-gesture-installed/Installed application/Structura.app",
+      "working_directory": "/private/tmp/structura-gesture-installed",
+      "app_path_has_spaces": true,
+      "executable_search_path": "/private/tmp/structura-gesture-installed/unavailable-tools",
+      "commands": [
+        {
+          "name": "read-typed-fixture",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "analyze",
+          "operation": "analyze",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "to-schem",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "from-schem",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [
+            "Sponge offset is normalized to zero"
+          ],
+          "refusal": null
+        },
+        {
+          "name": "to-litematic",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "from-litematic",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [
+            "Litematic region layout, signed origin, ticks and metadata are normalized"
+          ],
+          "refusal": null
+        },
+        {
+          "name": "replace",
+          "operation": "replace",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "reject-existing-output",
+          "operation": "convert",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "already exists"
+        },
+        {
+          "name": "reject-input-overwrite",
+          "operation": "replace",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "separate from the input"
+        },
+        {
+          "name": "reject-lossy-schema",
+          "operation": "convert",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "Strict conversion refused"
+        },
+        {
+          "name": "analyze-modern-root",
+          "operation": "analyze",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "trim-modern-root",
+          "operation": "trim",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "trim-modern-dimension",
+          "operation": "trim",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "reject-ambiguous-world",
+          "operation": "trim",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "ambiguous"
+        },
+        {
+          "name": "export",
+          "operation": "export",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        }
+      ],
+      "limitations": [
+        "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+      ],
+      "checks": 15,
+      "app_and_dsym_uuids": [
+        "UUID: local-id-606da3e6e0d6 (arm64) <PROJECT>/swiftmetal/build/package/Structura.app/Contents/MacOS/Structura",
+        "UUID: local-id-606da3e6e0d6 (arm64) <PROJECT>/swiftmetal/build/package/symbols/Structura.app.dSYM/Contents/Resources/DWARF/Structura"
+      ],
+      "crc": {
+        "Structura-macOS-arm64.zip": {
+          "crc": "passed",
+          "bytes": 6408857,
+          "entries": 47,
+          "sha256": "c48fdf3f7f0478c0eef093daa5baf0608fc38ef3a128eabad352d42248ff724b"
+        },
+        "Structura-symbols.zip": {
+          "crc": "passed",
+          "bytes": 9562996,
+          "entries": 29,
+          "sha256": "7da7c7fee84eac55b14f1115a6a30c9b059ead0728571842dd925056b5a24ee4"
+        }
+      }
+    },
+    "raw_archive": "measurements/gesture-completion-acceptance-2026-10-08-raw.zip",
+    "raw_archive_sha256": "92eb8d86ab1c730b5daaa6aa906d5ec899b12022ca30796a12509fb29965ef4e"
+  },
+  "bugfix_rotation_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-08T21:47:09.627053+00:00",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "branch": "main",
+    "acceptance": "Bambu-inspired rotation interaction; audited NBT, entity identity, structure preservation, player drafts, cancellation and file safety; no application window opened",
+    "reference": "https://github.com/bambulab/BambuStudio/blob/master/src/slic3r/GUI/Gizmos/GLGizmoRotate.cpp",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 588,
+      "sha256": "cc7b90da0b0cab889d87478c290e7149876323771ce9167d51aab54c1cfb583b"
+    },
+    "new_scenarios": {
+      "BackupTests": 1,
+      "CompletionTests": 1,
+      "EntityPreservationTests": 5,
+      "NBTFieldSessionTests": 1,
+      "NBTPreservationTests": 3,
+      "NativeOperationsTests": 1,
+      "ObjectSearchTests": 2,
+      "PlayerCloseTests": 5,
+      "PlayerDraftTests": 6,
+      "ResourceSearchTests": 1,
+      "RotationGestureTests": 5,
+      "RotationGizmoTests": 8,
+      "StructurePreservationTests": 4
+    },
+    "new_scenario_count": 43,
+    "tests": {
+      "Debug": {
+        "passed": 850,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 638.5060000419617,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-fixes-20261008/debug-final-2.xcresult"
+      },
+      "Release": {
+        "passed": 850,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 344.6390001773834,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-fixes-20261008/release-final-2.xcresult"
+      },
+      "Debug_ASan": {
+        "passed": 850,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2173.8650000095367,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "result_bundle": "/tmp/structura-fixes-20261008/asan-final-2.xcresult"
+      }
+    },
+    "architecture": {
+      "swift_sources": 410,
+      "known_references": 0,
+      "cyclic_groups": 0,
+      "isolated_typecheck_sources": {
+        "Model": 24,
+        "Formats": 58,
+        "Document": 197
+      },
+      "rule_tests_passed": 23
+    },
+    "package": {
+      "result": "Passed",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "archive_sha256": "5e49d17db725898affaef08105dd5114d6388e42b04edacae250bdeb5d4b7b74",
+      "binary_sha256": "96910b0a656d246797a0c51898bbff74b744fc39677e245b24e18384704a2368",
+      "dependencies": [
+        "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+        "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+        "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+        "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+        "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+        "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+        "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+        "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+        "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+        "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+        "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+        "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+        "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+        "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+        "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+        "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+        "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+        "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+        "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+        "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+        "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+        "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+        "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+        "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+        "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+        "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+        "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+        "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+        "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+        "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+        "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+        "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+        "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+        "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)"
+      ],
+      "application_directory": "/private/tmp/structura-fixes-20261008/package-check-assets/Installed application/Structura.app",
+      "working_directory": "/private/tmp/structura-fixes-20261008/package-check-assets",
+      "app_path_has_spaces": true,
+      "executable_search_path": "/private/tmp/structura-fixes-20261008/package-check-assets/unavailable-tools",
+      "commands": [
+        {
+          "name": "read-typed-fixture",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "analyze",
+          "operation": "analyze",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "to-schem",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "from-schem",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [
+            "Sponge offset is normalized to zero"
+          ],
+          "refusal": null
+        },
+        {
+          "name": "to-litematic",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "from-litematic",
+          "operation": "convert",
+          "exit_code": 0,
+          "warnings": [
+            "Litematic region layout, signed origin, ticks and metadata are normalized"
+          ],
+          "refusal": null
+        },
+        {
+          "name": "replace",
+          "operation": "replace",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "reject-existing-output",
+          "operation": "convert",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "already exists"
+        },
+        {
+          "name": "reject-input-overwrite",
+          "operation": "replace",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "separate from the input"
+        },
+        {
+          "name": "reject-lossy-schema",
+          "operation": "convert",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "Strict conversion refused"
+        },
+        {
+          "name": "analyze-modern-root",
+          "operation": "analyze",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "trim-modern-root",
+          "operation": "trim",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "trim-modern-dimension",
+          "operation": "trim",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        },
+        {
+          "name": "reject-ambiguous-world",
+          "operation": "trim",
+          "exit_code": 1,
+          "warnings": [],
+          "refusal": "ambiguous"
+        },
+        {
+          "name": "export",
+          "operation": "export",
+          "exit_code": 0,
+          "warnings": [],
+          "refusal": null
+        }
+      ],
+      "limitations": [
+        "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+      ],
+      "checks": 15,
+      "app_and_dsym_uuids": [
+        "UUID: local-id-604c73539572 (arm64) <PROJECT>/swiftmetal/build/package/Structura.app/Contents/MacOS/Structura",
+        "UUID: local-id-604c73539572 (arm64) <PROJECT>/swiftmetal/build/package/symbols/Structura.app.dSYM/Contents/Resources/DWARF/Structura"
+      ],
+      "crc": {
+        "Structura-macOS-arm64.zip": {
+          "crc": "passed",
+          "entries": 47,
+          "bytes": 6548084,
+          "sha256": "5e49d17db725898affaef08105dd5114d6388e42b04edacae250bdeb5d4b7b74"
+        },
+        "Structura-symbols.zip": {
+          "crc": "passed",
+          "entries": 29,
+          "bytes": 9798286,
+          "sha256": "84287530a7db2e5d80a69c994ba6e3d11984be3ddd5f07c6abff909ab33170f8"
+        }
+      }
+    },
+    "visual_verification": {
+      "method": "Offscreen NSView drawing exported from the final Debug XCTest result bundle; visually inspected",
+      "states": [
+        "idle",
+        "hover",
+        "active",
+        "blocks"
+      ],
+      "live_mouse_trackpad": false,
+      "input_to_present_measured": false
+    },
+    "limitations": [
+      "Headless event delivery and offscreen drawings do not establish live mouse/trackpad or input-to-present acceptance",
+      "Correctness suites overlap and their timings are not performance measurements",
+      "Two pre-existing QoS priority-inversion diagnostics remain in each full suite",
+      "Pre-existing Release+ASan async-context failures are outside this Debug+ASan matrix",
+      "Unpaired Java UTF-16 surrogates and ambiguous entity identities receive explicit refusal rather than lossy conversion"
+    ],
+    "raw_archive": "measurements/bugfix-rotation-acceptance-2026-10-09-raw.zip",
+    "raw_archive_sha256": "d49cc66d97d347ea83e81b89dd66f4dcb22625f8333e9434e2b819b40350651e",
+    "raw_archive_bytes": 298808
+  },
+  "user_scenario_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-09T00:10:20.547725+00:00",
+    "branch": "main",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "acceptance": "Eight user scenario repairs: NBT drafts, player Undo, safe Reload, inventory owners, Save player scene refresh, empty structure Paint, entity coordinates, honest Save copy",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 597,
+      "sha256": "ed0463870257a69658e7ff001a289e981b1a3dc3572a688a731d73b63074606c"
+    },
+    "new_scenarios": {
+      "UserScenarioRepairTests": 12,
+      "InterfaceTests": 1
+    },
+    "tests": {
+      "Debug": {
+        "passed": 863,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 650.2290000915527,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Release": {
+        "passed": 863,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 296.4850001335144,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Debug_ASan": {
+        "passed": 863,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2229.8339998722076,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Focused_ASan": {
+        "passed": 35,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 153.2850000858307,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      }
+    },
+    "architecture": {
+      "swift_files": 418,
+      "self_tests_passed": 23,
+      "boundaries": "Passed",
+      "cycles": []
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 15,
+      "archive_sha256": "72c38bfa2928920059b58e5a8e31ff663f31123bc5ec5be472837cc8f902450a",
+      "binary_sha256": "76e33aee6d7880291c66cf8f76d930d3f237758ab1ee2449b429e5d406b77c39",
+      "uuid": "local-id-4c8207d05261",
+      "signature_verified": true,
+      "zip_crc": "Passed",
+      "symbols_match": true
+    },
+    "limitations": [
+      "No application window opened; offscreen panels and Metal fixtures only",
+      "Correctness suites partly ran concurrently; elapsed times are not performance measurements",
+      "Save copy keeps the original active document; Set remains Preview NBT then Apply",
+      "Player move history is scoped to the editing session; world history remains durable"
+    ]
+  },
+  "individual_structure_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-09T08:16:40.662184+00:00",
+    "branch": "main",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "acceptance": "Individual/Structure workflow, catalog and provenance, portable typed templates, contextual NBT sections and inventory, placement and Undo, shared world/workshop state and late result rejection",
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 610,
+      "sha256": "ed2aecc217e068f4feb399294733b3cb38f3b95e51b68bbc809e175f78985ce1"
+    },
+    "new_scenarios": {
+      "IndividualWorkflowTests": 11,
+      "NBTSectionTests": 4,
+      "InterfaceTests": 1
+    },
+    "tests": {
+      "Debug": {
+        "passed": 879,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 700.0840001106262,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Release": {
+        "passed": 879,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 303.51200008392334,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Debug_ASan": {
+        "passed": 879,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2464.952000141144,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Debug": {
+        "passed": 16,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 58.414000034332275,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Release": {
+        "passed": 16,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 149.1489999294281,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_ASan": {
+        "passed": 16,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 133.63899993896484,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      }
+    },
+    "verification_sequence": "Full suites preceded the final catalog exclusions and playerID binding guard; all 16 focused scenarios were rerun in Debug, Release and ASan on the final fingerprint.",
+    "architecture": {
+      "swift_files": 429,
+      "self_tests_passed": 23,
+      "boundaries": "Passed",
+      "cycles": []
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 14,
+      "archive_sha256": "8755c510f832ce21acc71ef9b49066ab224e5870c69a4241ed59009afa0c7fc5",
+      "binary_sha256": "2cbca37885c3748261659e52da6bc426c9a34e72e5046813c41c1a67b8808457",
+      "uuid": "local-id-822e24b8602e",
+      "signature_verified": true,
+      "zip_crc": "Passed",
+      "symbols_match": true
+    },
+    "raw_archive": "individual-structure-acceptance-2026-10-09-raw.zip",
+    "limitations": [
+      "No application window opened; three offscreen layouts, including Individual at 1040x480, were reviewed.",
+      "Live mouse, trackpad and native focus remain an interactive M3 gate.",
+      "Contextual NBT sections use the common typed fields editor; inventory uses the slot grid. Adding and removing fields uses Raw NBT.",
+      "The catalog follows installed assets; custom IDs are supported, but no new exact Display or Mannequin renderers were added.",
+      "Correctness suites partly ran concurrently; elapsed times are not performance measurements."
+    ]
+  },
+  "individual_quality_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-09T09:40:31.684328+00:00",
+    "branch": "main",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "acceptance": "Consistent catalog selection, fresh previews and rejection of stale edits/placement, player draft preview without Save, named legacy equipment and native modern equipment, selected hotbar rendering and contextual legacy item fields",
+    "full_suite_source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 610,
+      "sha256": "88d194cb7cdee71c3bcb0d20b948b36c6a334090e88a5ff0db8739c07c131211"
+    },
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 610,
+      "sha256": "8b245f968dcd141bdf4b3bdf22ab943abbb5723231ed437b87ee531c64df564b"
+    },
+    "new_scenarios": {
+      "IndividualWorkflowTests": 3,
+      "NBTSectionTests": 1,
+      "NBTEditingTests": 3,
+      "InterfaceTests": 1
+    },
+    "focused_scenarios": {
+      "IndividualWorkflowTests": 14,
+      "NBTSectionTests": 5,
+      "NBTEditingTests": 7,
+      "InterfaceTests": 2
+    },
+    "tests": {
+      "Debug": {
+        "passed": 886,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 715.2000000476837,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Release": {
+        "passed": 886,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 311.9849998950958,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Debug_ASan": {
+        "passed": 886,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2527.315999984741,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Debug": {
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 81.78199982643127,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Release": {
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 157.6340000629425,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_ASan": {
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 194.6859998703003,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      }
+    },
+    "verification_sequence": "Full Debug/Release/ASan include all asynchronous lifetime changes. Final synchronous changes preserve the catalog category during delivery and distinguish native equipment from legacy Inventory, including selected main hand. All 28 focused scenarios were rerun in all three configurations on the final fingerprint. The initial Release build lacked ENABLE_TESTABILITY=YES; corrected build and tests passed.",
+    "architecture": {
+      "swift_files": 429,
+      "self_tests_passed": 23,
+      "boundaries": "Passed",
+      "cycles": []
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 14,
+      "archive_sha256": "fb23292498b20c1737b3077b5f79658cb094af2ff0eb4ec647d7be54754926cd",
+      "binary_sha256": "d8d3a0fb8edbf060577805c7eeb1c68c24ee2f546630c761b4153a59bcc6cd8a",
+      "uuid": "local-id-48581b460072",
+      "signature_verified": true,
+      "zip_crc": "Passed",
+      "symbols_match": true
+    },
+    "raw_archive": "individual-quality-acceptance-2026-10-09-raw.zip",
+    "sources": [
+      "https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-5"
+    ],
+    "limitations": [
+      "No application window opened; seven offscreen layouts, including 1040x480 Individual and legacy/modern player inventory at 476x386, were reviewed.",
+      "Live mouse, trackpad and native focus remain an interactive M3 gate.",
+      "Modern Equipment uses the common typed fields editor; Inventory retains its slot grid and unfamiliar stored slots. Adding and removing fields uses Raw NBT.",
+      "Correctness suites partly ran concurrently; elapsed times are not performance measurements.",
+      "Two existing QoS warnings in full suites are preserved in the summaries."
+    ]
+  },
+  "individual_usability_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-09T10:59:39.274898+00:00",
+    "branch": "main",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "acceptance": "Accepted inventory writes retain their slot while subsequent input stays editable; late copy/count reads preserve newer edits; direct world/workshop placement shares one template and keeps separate document Undo",
+    "full_suite_source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 612,
+      "sha256": "589bb6bcf8277f17204c9c0984eba241672df381d7ef02eed4d81c10d2ed4ee2"
+    },
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 613,
+      "sha256": "3f40aed0268b6268dc434427c363254b6659b02d9de2c5500a269a8ab20ca16d"
+    },
+    "new_scenarios": {
+      "InventorySlotSessionTests": 6,
+      "IndividualCountInputTests": 3,
+      "IndividualWorkflowTests": 2,
+      "InterfaceTests": 1
+    },
+    "focused_scenarios": {
+      "InventorySlotSessionTests": 6,
+      "IndividualCountInputTests": 3,
+      "IndividualWorkflowTests": 16,
+      "InterfaceTests": 3
+    },
+    "tests": {
+      "Debug": {
+        "passed": 896,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 712.5220000743866,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Release": {
+        "passed": 896,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 310.1970000267029,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Debug_ASan": {
+        "passed": 896,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2561.864000082016,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Debug": {
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 91.23600006103516,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Release": {
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 162.25100016593933,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_ASan": {
+        "passed": 28,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 228.6449999809265,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      }
+    },
+    "verification_sequence": "Full Debug/Release/Debug ASan include all asynchronous delivery, source-conflict and placement changes. Final synchronous form corrections advance the accepted slot baseline for re-entered original values and guard Item count by input revision/focus. All 28 focused scenarios were rerun in all three configurations on the final shipping fingerprint. Source fingerprints differ intentionally; no full-suite claim is made for the final form snapshot.",
+    "architecture": {
+      "swift_files": 430,
+      "self_tests_passed": 23,
+      "boundaries": "Passed",
+      "known_references": 0,
+      "cycles": [],
+      "compiler_boundaries": {
+        "Model": 24,
+        "Formats": 58,
+        "Document": 199
+      }
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 15,
+      "archive_sha256": "2887d33fae0586aef9c3d14cb5095d66b91af19d27812d5a0cc34e8cbfbf43b8",
+      "binary_sha256": "5ee75e9feff0a0e38b7e451ae03d67ba77f4280cda7d8e0fb47cbab042bd5381",
+      "uuid": "local-id-4cd53087352a",
+      "signature_verified": true,
+      "zip_crc": "Passed",
+      "symbols_match": true,
+      "assets": "Installed official Java 1.21.1 JAR, used for the GLB package check"
+    },
+    "offscreen_snapshots": 11,
+    "raw_archive": "individual-usability-acceptance-2026-10-09-raw.zip",
+    "limitations": [
+      "No Structura window opened and no desktop automation used. The prior DEVELOPMENT restriction remains; a permission request for live acceptance has no answer.",
+      "Live mouse, trackpad, native text focus, actual present/input-to-present and cold/flight scene measurements remain open gates.",
+      "Power loss, in-game reopen, specific mod schemas and new-version writing remain unverified; existing protected refusals are retained.",
+      "macOS 15, installed package GUI and Developer ID/notarization need their own environment and acceptance.",
+      "Correctness suites partly ran concurrently; elapsed times are not performance measurements.",
+      "Two existing QoS runtime warnings in each full suite are preserved. Final focused suites contain none."
+    ],
+    "raw_archive_sha256": "4abd353e096ee616385ff1b36f1eb29c68d210dceec5ea4473ce4e8757269969"
+  },
+  "inventory_item_copy_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-09T13:06:40.602697+00:00",
+    "branch": "main",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "acceptance": "Inventory Edit item copy opens the stored stack as an Individual template, preserves schema and custom data, keeps the source inventory/profile unchanged, and uses ordinary placement with Undo. Late source edits, newer slot input and cancellation prevent navigation.",
+    "full_suite_source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 618,
+      "sha256": "b370729c9c82af45203ce7fa69be324764f87390af4d7387647b8e15c9fb0f5d"
+    },
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 618,
+      "sha256": "693df20038f227fd0df8aa444ddef00870ebc9a273a390b7f86787be728e5ecb"
+    },
+    "new_scenarios": {
+      "InventoryItemCopyTests": 4,
+      "InventoryItemCopySessionTests": 4,
+      "InventoryItemWorkflowTests": 2,
+      "InterfaceTests": 1
+    },
+    "focused_scenarios": {
+      "InventoryItemCopyTests": 4,
+      "InventoryItemCopySessionTests": 4,
+      "InventoryItemWorkflowTests": 2,
+      "IndividualWorkflowTests": 16,
+      "InventorySlotSessionTests": 6,
+      "IndividualCountInputTests": 3,
+      "InterfaceTests": 1
+    },
+    "tests": {
+      "Debug": {
+        "passed": 910,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 715.2789998054504,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Release": {
+        "passed": 910,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 321.46600008010864,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Debug_ASan": {
+        "passed": 910,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2558.0099999904633,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Debug": {
+        "passed": 36,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 77.875,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Release": {
+        "passed": 36,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 152.93699979782104,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_ASan": {
+        "passed": 36,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 213.2699999809265,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      }
+    },
+    "verification_sequence": "Full Debug/Release/Debug ASan include all asynchronous copy preparation, typed baseline restoration, source conflicts, cancellation and placement changes. The final synchronous source label adds owner coordinates or selection origin, plus a coordinate assertion. All 36 focused scenarios were rerun in all three configurations on the shipping fingerprint. No full-suite claim is made for the final label snapshot.",
+    "architecture": {
+      "swift_files": 432,
+      "self_tests_passed": 23,
+      "boundaries": "Passed",
+      "known_references": 0,
+      "cycles": [],
+      "compiler_boundaries": {
+        "Model": 24,
+        "Formats": 58,
+        "Document": 199
+      }
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 15,
+      "archive_sha256": "6ecd59de23b7b71dba1f11f8047b2bbf3d638a1fff7f84815368fce430ab873d",
+      "binary_sha256": "0e810a799ab544ade2e2f6bf4d31f62ecd9d72f35acbfa6d451ab1b85b5ee72c",
+      "uuid": "local-id-4a6dc647500d",
+      "signature_verified": true,
+      "zip_crc": "Passed",
+      "symbols_match": true,
+      "assets": "Installed official Java 1.21.1 JAR, used for the GLB package check"
+    },
+    "offscreen_snapshots": 5,
+    "raw_archive": "inventory-item-copy-acceptance-2026-10-09-raw.zip",
+    "limitations": [
+      "No Structura window opened and no desktop automation used; the existing DEVELOPMENT restriction remains.",
+      "Live text focus, mouse/trackpad, actual present and input-to-present remain unverified.",
+      "Minecraft reopen, power loss, specific mod schemas, macOS 15 and Developer ID/notarization remain open gates.",
+      "Correctness suites partly ran concurrently; elapsed times are not performance measurements.",
+      "Two existing QoS warnings remain in each full suite; all final focused suites contain none."
+    ],
+    "raw_archive_sha256": "a29c16be34188307d71b8864adc4d6834dc663982c60705818a5419da97a40fd"
+  },
+  "user_journey_acceptance_2026_10_09": {
+    "date": "2026-10-09",
+    "completed_at_utc": "2026-10-09T15:43:50.535101+00:00",
+    "branch": "main",
+    "base_commit": "9d706624d00ee364b80f38c0274846a9fbc81603",
+    "acceptance": "Inventory slot changes accept pending ID/Count or retain invalid input; Individual placement uses pending item count and rejects late results; first Save of a new structure chooses the working file and retains document identity and Undo/Redo; pending NBT drafts are listed and Review restores the original target; pointer tools enter scene and Cursor through one route.",
+    "before_source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 618,
+      "sha256": "693df20038f227fd0df8aa444ddef00870ebc9a273a390b7f86787be728e5ecb"
+    },
+    "full_suite_source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 622,
+      "sha256": "0b878e340fff458fb664dd7f817fc8c3dcec44762165c3e21911451c51b21456"
+    },
+    "source_fingerprint": {
+      "method": "sorted repository-relative Swift/Metal paths, NUL, file bytes, NUL",
+      "files": 622,
+      "sha256": "69915a23798c8e44f767599a5c14dfae2a15c1a6e9d689ba442ba3cbf848de81"
+    },
+    "changed_source_files": [
+      "swiftmetal/Sources/App/ActionBar.swift",
+      "swiftmetal/Sources/App/ApplicationMenu.swift",
+      "swiftmetal/Sources/App/EditingSaving.swift",
+      "swiftmetal/Sources/App/EditingSession.swift",
+      "swiftmetal/Sources/App/EditorSession.swift",
+      "swiftmetal/Sources/App/IndividualCountInput.swift",
+      "swiftmetal/Sources/App/IndividualSession.swift",
+      "swiftmetal/Sources/App/IndividualTemplatePanel.swift",
+      "swiftmetal/Sources/App/InventoryGridPanel.swift",
+      "swiftmetal/Sources/App/InventorySlotSession.swift",
+      "swiftmetal/Sources/App/NBTDraftSession.swift",
+      "swiftmetal/Sources/App/PendingNBTDraftsPanel.swift",
+      "swiftmetal/Sources/App/PointerTools.swift",
+      "swiftmetal/Sources/App/StructureWorkshop.swift",
+      "swiftmetal/Sources/App/WorkspaceInspector.swift",
+      "swiftmetal/Sources/App/WorkspaceNavigation.swift",
+      "swiftmetal/Sources/App/WorkspaceSheets.swift",
+      "swiftmetal/Sources/App/WorkspaceView.swift",
+      "swiftmetal/Sources/Document/DocumentSave.swift",
+      "swiftmetal/Sources/Document/DocumentState.swift",
+      "swiftmetal/Sources/Document/WorldDocument.swift",
+      "swiftmetal/Sources/WorldIO/DocumentPersistence.swift",
+      "swiftmetal/Tests/InterfaceTests.swift",
+      "swiftmetal/Tests/InventorySlotSessionTests.swift",
+      "swiftmetal/Tests/UserJourneyTests.swift"
+    ],
+    "new_scenarios": {
+      "UserJourneyTests": 9,
+      "InventorySlotSessionTests": 4,
+      "InterfaceTests": 1
+    },
+    "final_focused_scenarios": {
+      "UserJourneyTests": 9,
+      "InterfaceTests": 1
+    },
+    "tests": {
+      "Debug": {
+        "passed": 924,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 778.8880000114441,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Release": {
+        "passed": 924,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 331.8090000152588,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Sources/Execution/WorkPool.swift"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Debug_ASan": {
+        "passed": 924,
+        "skipped": 29,
+        "failed": 0,
+        "duration_seconds": 2783.6070001125336,
+        "runtime_warnings": [
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions"
+          },
+          {
+            "issueType": "Runtime Warning",
+            "message": "Thread running at User-initiated quality-of-service class waiting on a thread without a QoS class specified (base priority 0). Investigate ways to avoid priority inversions",
+            "sourceURL": "file://<PROJECT>/swiftmetal/Tests/WorkSchedulerTests.swift"
+          }
+        ],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Debug": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 68.54199981689453,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_Release": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 156.61100006103516,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      },
+      "Final_ASan": {
+        "passed": 10,
+        "skipped": 0,
+        "failed": 0,
+        "duration_seconds": 164.20300006866455,
+        "runtime_warnings": [],
+        "summary_source": "xcresulttool test-results summary"
+      }
+    },
+    "verification_sequence": "Full Debug/Release/Debug ASan cover all asynchronous save retargeting, count preparation, slot transitions and late-result protection. The final synchronous Review correction clears virtual inspection before restoring a real draft target and shares availability across menu, status and sheet. All 10 focused scenarios were rerun in all three configurations on the shipping fingerprint. No full-suite claim is made for the final synchronous snapshot.",
+    "final_synchronous_changes": [
+      "swiftmetal/Sources/App/ActionBar.swift",
+      "swiftmetal/Sources/App/ApplicationMenu.swift",
+      "swiftmetal/Sources/App/PendingNBTDraftsPanel.swift",
+      "swiftmetal/Tests/UserJourneyTests.swift"
+    ],
+    "architecture": {
+      "swift_files": 435,
+      "self_tests_passed": 23,
+      "boundaries": "Passed",
+      "known_references": 0,
+      "cycles": [],
+      "compiler_boundaries": {
+        "Model": 24,
+        "Formats": 58,
+        "Document": 199
+      }
+    },
+    "package": {
+      "result": "Passed",
+      "checks": 15,
+      "archive_sha256": "3d77917e6ab90d3feb45cb0232600563099bc6560c1f92abc69e4fd50309bc7e",
+      "symbols_archive_sha256": "f6a94c8632dbb9489994aee7cbd0504ea6c280baf927471c014175c5d97060e6",
+      "binary_sha256": "165bcf6fda04f4eb9e30e7c79a2cee9386b3a618667dc2fdcc51ca81831e7b16",
+      "uuid": "local-id-630b1bb1dc86",
+      "signature_verified": true,
+      "zip_crc": "Passed",
+      "symbols_match": true,
+      "assets": "Installed official Java 1.21.1 JAR, used for the GLB package check"
+    },
+    "offscreen_snapshots": 5,
+    "raw_archive": "user-journey-acceptance-2026-10-09-raw.zip",
+    "raw_archive_sha256": "b97bbb50100bab6bcdfba494185a7c7de79136cd1ba21d21cb9c366d9cc16ad1",
+    "limitations": [
+      "No Structura window opened and no desktop automation used; the existing DEVELOPMENT restriction remains.",
+      "Live focus, mouse/trackpad, native save/discard sheets, actual present and input-to-present remain unverified.",
+      "Inventory owner/tab navigation and item copy still use their existing explicit acceptance; this batch does not unify every input route.",
+      "Apply immediately semantics and early writable-format disclosure remain UX follow-ups.",
+      "Minecraft reopen, power loss, specific mod schemas, macOS 15 and Developer ID/notarization remain open gates.",
+      "Correctness suites partly ran concurrently; elapsed times are not performance measurements.",
+      "Two existing QoS warnings remain in each full suite; all final focused suites contain none."
+    ],
+    "initial_debug_failure": "The first full Debug run lacked the offscreen output directory; the snapshot cases were rerun after creating it and the complete Debug suite passed."
   }
 }

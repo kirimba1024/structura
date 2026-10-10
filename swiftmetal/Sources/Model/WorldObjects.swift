@@ -47,6 +47,15 @@ struct BlockPosition: Hashable, Codable, Sendable {
 
     static let zero = Self(x: 0,y: 0,z: 0)
 
+    static func containing(_ point: SIMD3<Double>) throws -> Self {
+        guard [point.x,point.y,point.z].allSatisfy({ $0.isFinite && abs($0) < 30_000_001 }) else {
+            throw WorldError.invalid("Keep coordinates inside the supported world range")
+        }
+        let position = Self(x: Int(floor(point.x)),y: Int(floor(point.y)),z: Int(floor(point.z)))
+        try BlockSelection(position,position).validateRange()
+        return position
+    }
+
     subscript(axis: BlockAxis) -> Int {
         switch axis {
         case .x: return x

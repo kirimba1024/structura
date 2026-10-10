@@ -4,15 +4,22 @@ import CryptoKit
 enum DocumentPersistence: DocumentBacking {
     case world(URL)
     case structure(StructureSource)
+    case newStructure(StructureSource,URL)
 
     var url: URL {
-        switch self { case .world(let url): url; case .structure(let source): source.file }
+        switch self {
+        case .world(let url): url
+        case .structure(let source): source.file
+        case .newStructure(_,let url): url
+        }
     }
     var isWorld: Bool { if case .world = self { return true }; return false }
 
     var structureVersion: Int? {
-        if case .structure(let source) = self { return source.clipboard.dataVersion }
-        return nil
+        switch self {
+        case .world: return nil
+        case .structure(let source),.newStructure(let source,_): return source.clipboard.dataVersion
+        }
     }
 
     func growthInfo() throws -> DocumentGrowthInfo {
@@ -57,13 +64,17 @@ enum DocumentPersistence: DocumentBacking {
     }
 
     func reloaded() throws -> Self {
-        switch self { case .world: return self; case .structure(let source): return try .structure(StructureSource(file: source.file,region: source.region,paletteIndex: source.paletteIndex)) }
+        switch self {
+        case .world: return self
+        case .structure(let source),.newStructure(let source,_):
+            return try .structure(StructureSource(file: url,region: source.region,paletteIndex: source.paletteIndex))
+        }
     }
 
     func source(_ address: ColumnAddress) throws -> DocumentSource? {
         switch self {
         case .world(let world): return try AnvilReader(world: world).documentSource(address)
-        case .structure(let source):
+        case .structure(let source),.newStructure(let source,_):
             guard let column = source.columns[address],let receipt = source.source(address) else { return .vacant(address,version: source.clipboard.dataVersion) }
             return DocumentSource(column: column,digest: Data(SHA256.hash(data: receipt.digest)))
         }
@@ -83,15 +94,15 @@ enum DocumentPersistence: DocumentBacking {
                 try plan.verify(at: staging)
                 try plan.checkSources(world)
             },progress: progress)
-        case .structure(let source):
+        case .structure(let source),.newStructure(let source,_):
             progress(LoadingStep(title: "Writing structure"))
             guard try DurableFile.digest(source.file) == source.digest else { throw WorldError.invalid("The structure changed outside Structura") }
             let extent = view.extent ?? view.initialExtent ?? source.bounds
             let bases = source.columns.merging(view.created) { existing,_ in existing }
             let columns = bases.filter { extent.columns.contains($0.key) }.mapValues { view.column($0) }
             let value = try ClipboardCapture.read(extent,columns: columns)
-            return try FileTransaction.prepare(document: source.file,isWorld: false,draft: draft,paths: [source.file.lastPathComponent],lease: lease,writing: { staging in
-                let file = staging.appendingPathComponent(source.file.lastPathComponent)
+            return try FileTransaction.prepare(document: url,isWorld: false,draft: draft,paths: [url.lastPathComponent],lease: lease,writing: { staging in
+                let file = staging.appendingPathComponent(url.lastPathComponent)
                 try source.saveCopy(value,to: file,extent: view.extent)
                 let saved = try StructureSource(file: file,region: source.region,paletteIndex: source.paletteIndex).clipboard
                 guard saved.size == value.size,saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }

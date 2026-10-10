@@ -45,12 +45,7 @@ enum EntityTree {
 
     static func translated(_ nodes: [NBT],by delta: SIMD3<Double>,copy: Bool = false) throws -> [NBT] {
         try WorldEntity.validateRoots(nodes)
-        var identifiers: [NBTIdentity: NBT] = [:]
-        func collect(_ node: NBT) {
-            if let identity = NBTIdentity(node["UUID"]) { identifiers[identity] = uuid() }
-            for child in node["Passengers"]?.items ?? [] { collect(child) }
-        }
-        if copy { for node in nodes { collect(node) } }
+        let copying = try copy ? EntityCopy(nodes) : nil
         func move(_ node: NBT) throws -> NBT {
             guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid entity compound") }
             let p = try position(node)+delta
@@ -61,21 +56,7 @@ enum EntityTree {
                 return BlockPosition(x: Int(values[0]),y: Int(values[1]),z: Int(values[2]))
             }
             if case .compound(let moved) = anchored { fields = moved }
-            if copy {
-                fields["UUID"] = NBTIdentity(fields["UUID"]).flatMap { identifiers[$0] } ?? uuid()
-                fields["UUIDMost"] = nil; fields["UUIDLeast"] = nil
-                for key in ["Owner","OwnerUUID","LoveCause","AngryAt"] {
-                    if let id = NBTIdentity(fields[key]),let replacement = identifiers[id] { fields[key] = replacement }
-                }
-                for key in ["Leash","leash"] {
-                    if case .compound(var leash)? = fields[key],let id = NBTIdentity(leash["UUID"]),let replacement = identifiers[id] {
-                        leash["UUID"] = replacement; fields[key] = .compound(leash)
-                    }
-                }
-                if case .list(let type,let trusted)? = fields["Trusted"] {
-                    fields["Trusted"] = .list(type: type,trusted.map { value in NBTIdentity(value).flatMap { identifiers[$0] } ?? value })
-                }
-            }
+            if let copying { fields = copying.fields(fields) }
             if let passengers = fields["Passengers"] { fields["Passengers"] = .list(type: 10,try passengers.compounds("Passengers").map(move)) }
             return .compound(fields)
         }
@@ -95,22 +76,4 @@ enum EntityTree {
     }
 
     static func digest(_ node: NBT) throws -> Data { Data(SHA256.hash(data: try NBTWriter.encode(node))) }
-    private static func uuid() -> NBT {
-        let bytes = withUnsafeBytes(of: UUID().uuid) { Array($0) }
-        var words: [Int32] = []
-        for i in stride(from: 0,to: 16,by: 4) {
-            var word: UInt32 = 0
-            for j in i..<(i+4) { word = word << 8 | UInt32(bytes[j]) }
-            words.append(Int32(bitPattern: word))
-        }
-        return .ints(words)
-    }
-}
-
-private struct NBTIdentity: Hashable {
-    let words: [Int32]
-    init?(_ value: NBT?) {
-        guard case .ints(let words)? = value,words.count == 4 else { return nil }
-        self.words = words
-    }
 }

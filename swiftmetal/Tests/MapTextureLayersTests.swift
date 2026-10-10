@@ -24,7 +24,7 @@ final class MapTextureLayersTests: XCTestCase {
     }
 
     func testDeepPartialModelsBuildOnlyTheCompletedComposite() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let stone = try BlockCatalog.resolve("stone"),fence = try BlockCatalog.resolve("oak_fence")
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,17,1),palette: [stone,fence],
             indices: [0]+Array(repeating: 1,count: 16),objects: [])
@@ -40,7 +40,7 @@ final class MapTextureLayersTests: XCTestCase {
     }
 
     func testAllDirectionsAndFiltersMatchPrefixCompositingAcrossChunksWithNBTAndUnknown() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let states = try ["stone","oak_fence","glass","water[level=0]","oak_leaves","white_banner[rotation=0]","red_banner[rotation=0]"].map(BlockCatalog.resolve)
         let size = SIMD3(20,20,20),origin = BlockPosition(x: -17,y: -2,z: -17)
         let indices = (0..<8000).map { i -> UInt32 in

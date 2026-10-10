@@ -97,6 +97,8 @@ enum PlacementAnalysis {
 
     static func replacing(_ value: BlockClipboard,states: [BlockState?],check: @Sendable () throws -> Void = {}) throws -> BlockClipboard {
         try check()
+        try value.validate()
+        guard states.count == value.indices.count else { throw WorldError.invalid("Replacement states do not match the structure dimensions") }
         var palette = value.palette,indices = value.indices,lookup = Dictionary(uniqueKeysWithValues: value.palette.enumerated().map { ($0.element,UInt32($0.offset)) })
         for (i,state) in states.enumerated() {
             if i & 4095 == 0 { try check() }

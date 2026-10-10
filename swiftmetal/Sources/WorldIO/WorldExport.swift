@@ -4,8 +4,9 @@ import Darwin
 
 enum WorldExport {
     static func saveCopy(world: URL,to destination: URL,view: DocumentView,sources: [ColumnAddress: Data]) throws {
-        let manager = FileManager.default, storage = world.resolvingSymlinksInPath().standardizedFileURL
-        let directory = try? WorldDirectory(storage),source = directory?.root ?? storage
+        let manager = FileManager.default,input = world.resolvingSymlinksInPath().standardizedFileURL
+        let directory = manager.fileExists(atPath: input.appendingPathComponent("level.dat").path) ? try WorldDirectory(input) : try? WorldDirectory(input)
+        let storage = directory?.dimension.storage ?? input,source = directory?.root ?? input
         let target = destination.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(destination.lastPathComponent)
         guard !manager.fileExists(atPath: target.path),target != source,!target.path.hasPrefix(source.path+"/") else {
             throw WorldError.invalid("Choose a new folder outside the source world")

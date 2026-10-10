@@ -71,7 +71,7 @@ struct MapCanvas: View {
 
     private func visibleRegion(_ size: CGSize,camera: FlightCamera) -> MapViewRegion {
         let base = session.maps.shown ? session.maps.region(projection) : session.maps.miniRegion(at: camera.position,projection: projection,size: size,frame: presentedFrame)
-        let zoomed = base.zoomed(by: magnification,at: SIMD2(anchor.x,anchor.y),maximumSpan: session.maps.maximumSpan)
+        let zoomed = base.zoomed(by: magnification,at: SIMD2(anchor.x,anchor.y))
         return MapViewRegion(center: zoomed.panned(SIMD2(translation.width/size.width,translation.height/size.height)),span: zoomed.span,projection: projection,verticalSpan: zoomed.verticalSpan)
     }
 
@@ -102,7 +102,7 @@ struct MapCanvas: View {
             return
         }
         let world = region.position(SIMD2(point.x/size.width,point.y/size.height))
-        var position = BlockPosition(x: Int(floor(world.x)),y: Int(floor(world.y)),z: Int(floor(world.z)))
+        guard var position = try? BlockPosition.containing(world) else { return }
         var exact = false
         if let frame,compatible(frame) {
             let unit = frame.coordinates(position)

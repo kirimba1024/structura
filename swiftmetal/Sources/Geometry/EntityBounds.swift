@@ -43,7 +43,10 @@ enum EntityBounds {
         if kind == "interaction",let width = data["width"]?.number,let height = data["height"]?.number,width.isFinite,height.isFinite {
             size = SIMD2(min(64,max(0.1,width)),min(64,max(0.1,height)))
         }
-        if kind == "slime" || kind == "magma_cube" { size = SIMD2(repeating: 0.52*Double(max(1,min(127,(data["Size"]?.integer ?? 0)+1)))) }
+        if kind == "slime" || kind == "magma_cube" {
+            let count = min(126,max(0,data["Size"]?.integer ?? 0))+1
+            size = SIMD2(repeating: 0.52*Double(count))
+        }
         if kind == "armor_stand",(data["Small"]?.integer ?? 0) != 0 { size *= 0.5 }
         let baby = (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
         if baby && ageable.contains(kind) { size *= 0.5 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 struct Crosshair: View {
     var body: some View {
@@ -16,13 +17,16 @@ struct WorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if let editing = session.editing,session.openingStage == nil,let message = editing.saveRestriction {
+                SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy)
+            }
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
                     WorkspaceOverlays(session: session,editing: editing)
                     if session.maps.shown { MapWorkspace(session: session) }
                     if let section = session.toolWorkspace { ToolWorkspace(session: session,editing: editing,section: section) }
                     if let context = session.dataEditor {
-                        DataWorkspace(session: session,editing: editing,players: session.players,context: context)
+                        DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
                     }
                 } else {
                     ViewportHost(session: session)
@@ -36,8 +40,9 @@ struct WorkspaceView: View {
             }
             LoadingStatusBar(session: session)
         }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle())
+            .onExitCommand { session.escapeWorkspace(at: NSApp.currentEvent?.timestamp ?? ProcessInfo.processInfo.systemUptime) }
             .sheet(item: Binding(get: { session.sheet },set: { value in
-                if session.sheet == .exit && value == nil { session.continueEditing() }
+                if session.sheet == .exit && value == nil { session.exit.continueEditing() }
                 else { session.sheet = value }
             })) { sheet in
                 switch sheet {
@@ -47,6 +52,8 @@ struct WorkspaceView: View {
                 case .issues: IssuesSheet(log: session.issues)
                 case .exit: ExitSheet(session: session.applicationRoot)
                 case .players: PlayersPanel(session: session,players: session.players)
+                case .drafts:
+                    if let editing = session.editing { PendingNBTDraftsPanel(session: session,drafts: editing.objectModel.drafts) }
                 case .nearby:
                     if let editing = session.editing { NearbyObjectsPanel(session: session,editing: editing,search: editing.search) }
                 case .reference:

@@ -49,7 +49,14 @@ import AppKit
                 pending = Pending(id: id,sheet: sheet,continuation: continuation)
                 let completion: Completion = { [self] response in finish(id,response: response) }
                 if let presenter { presenter(sheet,completion) }
-                else if let window { begin(window,completion) }
+                else if let window {
+                    if let screen = window.screen,!window.styleMask.contains(.fullScreen) {
+                        let frame = WindowPlacement.constrained(window.frame,to: screen.visibleFrame)
+                        if frame != window.frame { window.setFrame(frame,display: true) }
+                    }
+                    window.makeKeyAndOrderFront(nil)
+                    begin(window,completion)
+                }
             }
         } onCancel: {
             Task { @MainActor [weak self] in

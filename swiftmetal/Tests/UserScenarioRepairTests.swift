@@ -1,0 +1,285 @@
+import AppKit
+import XCTest
+@testable import Structura
+
+@MainActor final class UserScenarioRepairTests: XCTestCase {
+    private final class ReloadAnswer {
+        var value = NSApplication.ModalResponse.alertSecondButtonReturn
+        var presentations = 0
+    }
+    func testSetDraftSurvivesOtherTargetsAndSaveRefusesToHideIt() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let chest = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(chest,extending: false); editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        let fields = NBTFieldSession(worker: editing.files)
+        editing.objectModel.objectNBT = try await fields.replacing(editing.objectModel.objectNBT,at: [.key("CustomChest")],with: "101",player: false)
+        XCTAssertTrue(editing.hasUnsavedChanges); XCTAssertTrue(session.exit.hasUnsavedChanges)
+        editing.choose(.zero,extending: false); editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        XCTAssertTrue(editing.hasUnsavedChanges)
+        editing.preview = .edit(RegionEdit(selection: BlockSelection(.zero,.zero),state: BlockState(name: "minecraft:gold_block",properties: [:])),label: "Another block")
+        editing.apply(); await editing.waitForAction()
+        editing.choose(chest,extending: false); editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"],.long(101))
+        do { try await editing.saveAccepted(); XCTFail("An unapplied draft must not be reported as saved") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("NBT drafts")) }
+        XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"],.long(99))
+        let allowed = await session.confirmClose()
+        XCTAssertFalse(allowed)
+        editing.proposeNBT(); await editing.waitForAction()
+        editing.apply(); await editing.waitForAction()
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        try await editing.saveAccepted()
+        XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"],.long(101))
+        editing.undo(); await editing.waitForAction()
+        let undone = try await editing.document.column(chest.column)
+        XCTAssertEqual(undone?.blockEntities.first?.data["CustomChest"],.long(99))
+        await session.shutdown()
+    }
+
+    func testLateDiscardCannotEraseANewerNBTDraft() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let shown = expectation(description: "Close sheet")
+        var reply: WindowDialogs.Completion?
+        let dialogs = WindowDialogs { _,completion in reply = completion; shown.fulfill() }
+        let session = EditorSession(options: fixture.session.options,dialogs: dialogs)
+        session.open(fixture.file); await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing)
+        editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false); editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "99L",with: "101L")
+        let closing = Task { await session.confirmClose() }
+        await fulfillment(of: [shown],timeout: 5)
+        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "101L",with: "102L")
+        reply?(.alertSecondButtonReturn)
+        let accepted = await closing.value
+        XCTAssertFalse(accepted)
+        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"],.long(102))
+        await session.shutdown()
+    }
+
+    func testInventorySelectsTheActualListAndOwnerWithoutCreatingAnotherList() throws {
+        let item: NBT = .compound(["id":.string("minecraft:diamond"),"count":.int(4),"Slot":.byte(0),"Custom":.long(99)])
+        let first: NBT = .compound(["id":.string("minecraft:cow")])
+        let second: NBT = .compound(["id":.string("minecraft:donkey"),"Inventory":.list(type: 10,[item])])
+        let root: NBT = .compound(["Entities":.list(type: 10,[first,second])])
+        let targets = try InventoryTargets.read(root,entities: true)
+        XCTAssertEqual(targets.count,1)
+        let target = try XCTUnwrap(targets.first)
+        XCTAssertEqual(target.key,"Inventory"); XCTAssertEqual(target.path,[.key("Entities"),.index(1)])
+        let path = NBTPath(components: target.path),owner = try XCTUnwrap(path.value(in: root))
+        XCTAssertEqual(try InventoryEditing.items(owner,key: target.key).count,1)
+        let edited = try InventoryEditing.update(owner,slot: 0,item: "minecraft:stone",count: 7,dataVersion: 3955,key: target.key)
+        let updated = try path.replacing(in: root,with: edited)
+        XCTAssertNil(edited["Items"])
+        XCTAssertEqual(edited["Inventory"]?.items.first?["Custom"],.long(99))
+        XCTAssertEqual(updated["Entities"]?.items.first,first)
+        let both: NBT = .compound(["id":.string("minecraft:donkey"),"Inventory":.list(type: 10,[item]),"Items":.list(type: 10,[])])
+        XCTAssertEqual(try InventoryTargets.read(both,entities: false).map(\.key),["Items","Inventory"])
+    }
+
+    func testSelectedEntityFieldsUseDocumentCoordinatesAndCanCrossColumns() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[fixture.value.entities![0]])).first)
+        editing.select(entity); editing.inspectEntities(reload: false)
+        await editing.settleCurrentAction()
+        let root = try SNBT.decode(editing.objectModel.entitiesNBT)
+        XCTAssertEqual(try EntityTree.position(root["Entities"]!.items[0]),entity.position)
+        let path = NBTPath(components: [.key("Entities"),.index(0),.key("Pos"),.index(0)])
+        editing.objectModel.entitiesNBT = try SNBT.encode(path.replacing(in: root,with: .double(20.25)))
+        editing.proposeEntities(); await editing.settleCurrentAction()
+        XCTAssertNotNil(editing.preview,editing.statusModel.fileMessage)
+        editing.apply(); await editing.waitForAction()
+        let moved = try await editing.document.column(ColumnAddress(x: 1,z: 0))
+        XCTAssertEqual(moved?.entities.first?.position.x,20.25)
+        XCTAssertEqual(editing.selectedEntity?.position.x,20.25)
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        editing.undo(); await editing.waitForAction()
+        let original = try await editing.document.column(ColumnAddress(x: 0,z: 0))
+        XCTAssertEqual(original?.entities.count,2)
+        await fixture.session.shutdown()
+    }
+
+    func testEmptyStructurePaintUsesAnExplicitPlaneWithPreviewUndoAndSave() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
+        try StructureFormat.write(value,to: fixture.file)
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.choosePointerTool(.paint); editing.materialModel.blockIdentifier = "minecraft:stone"
+        let ray = BlockRay(origin: SIMD3(8.5,30,8.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray); editing.releaseStroke(ray)
+        await editing.waitForStroke(); await editing.waitForAction()
+        XCTAssertNotNil(editing.preview,editing.statusModel.message)
+        editing.apply(); await editing.waitForAction()
+        let region = BlockSelection(BlockPosition(x: 8,y: 0,z: 8),BlockPosition(x: 8,y: 0,z: 8))
+        let painted = try await editing.document.readSelection(region)
+        XCTAssertEqual(painted.state(.zero)?.name,"minecraft:stone")
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let undone = try await editing.document.readSelection(region)
+        XCTAssertEqual(undone.state(.zero),.air)
+        editing.redo(); await editing.waitForAction(); try await editing.saveAccepted()
+        XCTAssertEqual(try StructureFormat.read(fixture.file).state(region.lower)?.name,"minecraft:stone")
+        await fixture.session.shutdown()
+    }
+
+    func testSaveCopyIsNamedHonestlyAndLaterSaveKeepsItsOriginalTarget() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),menu = ApplicationMenu(session: fixture.session)
+        let fileMenu = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu)
+        XCTAssertNotNil(fileMenu.item(withTitle: "Save copy…")); XCTAssertNil(fileMenu.item(withTitle: "Save as…"))
+        let destination = fixture.root.appendingPathComponent("copy.nbt")
+        let source = try XCTUnwrap(editing.structure)
+        try source.saveCopy(fixture.value,to: destination)
+        let point = BlockPosition.zero
+        editing.preview = .edit(RegionEdit(selection: BlockSelection(point,point),state: BlockState(name: "minecraft:gold_block",properties: [:])),label: "Change original")
+        editing.apply(); await editing.waitForAction(); try await editing.saveAccepted()
+        XCTAssertEqual(try StructureFormat.read(fixture.file).state(point)?.name,"minecraft:gold_block")
+        XCTAssertEqual(try StructureFormat.read(destination).state(point)?.name,"minecraft:stone")
+        await fixture.session.shutdown()
+    }
+
+    private func playerSession(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
+        _ = try XCTUnwrap(session.editing,session.details)
+        await session.players.reload(); session.players.choose(scenario.player.id)
+        session.showPlayer(scenario.player); await session.waitForPlayerGeometry()
+        return session
+    }
+
+    private func movePlayer(_ session: EditorSession,by distance: Double) async throws {
+        let editing = try XCTUnwrap(session.editing)
+        session.scenePlayer.selectDisplayed(editing: editing); session.entityTransform.activate(.move,in: session)
+        var pose = try XCTUnwrap(session.entityTransform.pose(in: session)); pose.position.x += distance
+        session.entityTransform.update(pose,in: session); await session.entityTransform.waitUntilIdle()
+        await session.entityTransform.applyPlayer(in: session)
+    }
+
+    func testPlayerApplyHasUndoWithoutAnyWorldEditsAndSaveUpdatesTheScene() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
+        try await movePlayer(session,by: 1)
+        XCTAssertTrue(EditorCommand.undo.enabled(in: session))
+        EditorCommand.undo.perform(in: session); await editing.waitForAction()
+        XCTAssertEqual(session.scenePlayer.entity?.position,scenario.player.position)
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        EditorCommand.redo.perform(in: session); await editing.waitForAction()
+        guard case .compound(var fields) = try SNBT.decode(session.players.text) else { return XCTFail("Player compound") }
+        fields["Pos"] = .list(type: 6,[.double(10.25),.double(70.5),.double(-9.75)])
+        session.players.text = try SNBT.encode(.compound(fields))
+        await session.savePlayerData()
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.position?.x,10.25)
+        XCTAssertEqual(session.scenePlayer.entity?.position.x,10.25)
+        await session.shutdown()
+    }
+
+    func testUndoRedoAndHistoryFollowTheOrderOfBlockAndPlayerActions() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 1,y: 1,z: 1),region = BlockSelection(point,point)
+        editing.preview = .edit(RegionEdit(selection: region,state: .air),label: "Erase block")
+        editing.apply(); await editing.waitForAction()
+        try await movePlayer(session,by: 1)
+        XCTAssertEqual(editing.statusModel.history.entries.count,2)
+        EditorCommand.undo.perform(in: session); await editing.waitForAction()
+        var column = try await editing.document.column(point.column)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),.air)
+        XCTAssertEqual(session.scenePlayer.entity?.position,scenario.player.position)
+        editing.undo(); await editing.waitForAction()
+        column = try await editing.document.column(point.column)
+        XCTAssertNotEqual(column?.sections[0]?.state(1,1,1),.air)
+        editing.restoreHistory(to: 2); await editing.waitForAction()
+        XCTAssertEqual(session.scenePlayer.entity?.position.x,scenario.player.position!.x+1)
+        column = try await editing.document.column(point.column)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),.air)
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        editing.undo(); await editing.waitForAction()
+        editing.undo(); await editing.waitForAction()
+        editing.preview = .edit(RegionEdit(selection: region,state: BlockState(name: "minecraft:gold_block",properties: [:])),label: "New branch")
+        editing.apply(); await editing.waitForAction()
+        XCTAssertFalse(EditorCommand.redo.enabled(in: session))
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        await session.shutdown()
+    }
+
+    func testPlayerReloadPreservesAllDraftsAndExplicitDiscardCanBeCancelled() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let secondFile = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
+        try scenario.original.write(to: secondFile)
+        let answer = ReloadAnswer()
+        let dialogs = WindowDialogs { _,reply in answer.presentations += 1; reply(answer.value) }
+        let session = try await playerSession(scenario,dialogs: dialogs)
+        let players = session.players,second = try XCTUnwrap(players.players.first { $0.id != scenario.player.id })
+        players.text = try SNBT.encode(scenario.updated)
+        players.choose(second.id); players.text = players.text.replacingOccurrences(of: "42L",with: "43L")
+        let secondDraft = players.text
+        await players.reload()
+        XCTAssertEqual(players.dirtyCount,2); XCTAssertEqual(players.text,secondDraft)
+        await session.reloadPlayersDiscardingDrafts()
+        XCTAssertEqual(answer.presentations,1); XCTAssertEqual(players.dirtyCount,2)
+        answer.value = .alertFirstButtonReturn
+        await session.reloadPlayersDiscardingDrafts()
+        XCTAssertEqual(answer.presentations,2); XCTAssertFalse(players.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        await session.shutdown()
+    }
+
+    func testHistoryChecksPlayerDraftBeforeUndoingALaterBlock() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
+        try await movePlayer(session,by: 1)
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        editing.preview = .edit(RegionEdit(selection: BlockSelection(point,point),state: .air),label: "Later block edit")
+        editing.apply(); await editing.waitForAction()
+        session.players.text = session.players.text.replacingOccurrences(of: "42L",with: "43L")
+        let draft = session.players.text,revision = editing.documentRevision
+        editing.restoreHistory(to: 0); await editing.waitForAction()
+        XCTAssertEqual(editing.documentRevision,revision)
+        XCTAssertEqual(session.players.text,draft)
+        XCTAssertEqual(editing.statusModel.history.cursor,2)
+        XCTAssertTrue(editing.statusModel.message.contains("History was kept unchanged"))
+        await session.savePlayerData()
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        await session.reloadPlayersDiscardingDrafts()
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertFalse(editing.statusModel.canUndo)
+        XCTAssertEqual(session.players.text,draft)
+        await session.shutdown()
+    }
+
+    func testDiscardReloadKeepsADraftWhoseProfileCannotBeRead() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let players = PlayerSession()
+        players.world = scenario.world; players.draft = scenario.draft
+        await players.reload(); players.text = try SNBT.encode(scenario.updated)
+        let draft = players.text
+        try Data([0]).write(to: scenario.file)
+        await players.reload(discardingDrafts: true)
+        XCTAssertEqual(players.text,draft); XCTAssertTrue(players.hasUnsavedChanges)
+        XCTAssertEqual(players.readIssues.count,1)
+        XCTAssertTrue(players.status.contains("drafts kept"))
+    }
+
+    func testQueuedUndoCanBeCancelledWithoutChangingPlayerOrHistory() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
+        try await movePlayer(session,by: 1)
+        let draft = session.players.text
+        editing.undo(); editing.cancel(); await editing.waitForAction()
+        XCTAssertEqual(session.players.text,draft)
+        XCTAssertEqual(editing.statusModel.history.cursor,1)
+        XCTAssertTrue(EditorCommand.undo.enabled(in: session))
+        await session.shutdown()
+    }
+}

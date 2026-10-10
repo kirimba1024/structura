@@ -28,6 +28,7 @@ struct SurfaceFace: Sendable {
     let color: SIMD4<Float>
     let ambient: SIMD4<Float>?
     var overlay = false
+    var singleSided = false
 
     init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil) {
         self.points = Corners(points); self.uv = Corners(uv); self.texture = texture; self.color = color
@@ -76,9 +77,7 @@ struct SurfaceMesh: Sendable {
                 faces.append(face)
             }
             for object in packet.objects {
-                let g = object.geometry
-                let points = object.points.map { SIMD3($0.x,$0.y,$0.z)+offset }
-                faces.append(SurfaceFace(points: points,uv: [g.uv0,g.uv1,g.uv2,g.uv3],texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1)))
+                faces.append(unpack(object,offset: offset))
             }
             guard faces.count <= faceLimit else { throw WorldError.invalid("Export exceeds \(faceLimit.formatted()) faces; select a smaller region") }
         }
@@ -96,9 +95,7 @@ struct SurfaceMesh: Sendable {
         let offset = SIMD3<Float>(Float(address.x*16-origin.x),-Float(origin.y),Float(address.z*16-origin.z))
         let faces = try packet.objects.map { object in
             try check()
-            let g = object.geometry
-            return SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
-                texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
+            return unpack(object,offset: offset)
         }
         return Self(faces: faces,limitations: packet.approximateStates.sorted())
     }
@@ -135,8 +132,10 @@ struct SurfaceMesh: Sendable {
 
     static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>) -> SurfaceFace {
         let g = object.geometry
-        return SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
-                           texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
+        var face = SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
+            texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
+        face.singleSided = object.singleSided
+        return face
     }
 
     private static func color(_ tint: UInt32,shade: Float,alpha: Float) -> SIMD4<Float> {

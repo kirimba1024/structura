@@ -14,7 +14,7 @@ struct PreviewGeometry: Sendable {
     var replacedBlocks: [BlockPosition] = []
     var replacedEntities: Set<Data> = []
     var destinationOnly: Self {
-        Self(vertices: vertices.filter { $0.texture.w != 1 },origin: origin,changedCells: changedCells,
+        Self(vertices: vertices.filter { Int($0.texture.w) & 3 != 1 },origin: origin,changedCells: changedCells,
              replacedBlocks: replacedBlocks,replacedEntities: replacedEntities)
     }
     private static let vertexLimit = 786_432
@@ -49,6 +49,8 @@ struct PreviewGeometry: Sendable {
 
     static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,context: [ColumnAddress:ChunkColumn]? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
+        try before.validate(); try after.validate()
+        guard before.size == after.size else { throw WorldError.invalid("Preview structures must have matching dimensions") }
         var addedIndices = after.indices,removedIndices = before.indices,count = 0,replaced: [BlockPosition] = []
         let oldObjects = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.position,$0) })
         let newObjects = Dictionary(uniqueKeysWithValues: after.objects.map { ($0.position,$0) })
@@ -80,7 +82,7 @@ struct PreviewGeometry: Sendable {
             for face in mesh.faces {
                 try check()
                 for i in [0,1,2,0,2,3] {
-                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),erase ? 1 : 0),color: face.color(at: i)))
+                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? 2 : 1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),(erase ? 1 : 0)+(face.overlay ? 4 : 0)),color: face.color(at: i)))
                 }
             }
         }

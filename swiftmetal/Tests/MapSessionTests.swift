@@ -2,6 +2,35 @@ import XCTest
 @testable import Structura
 
 @MainActor final class MapSessionTests: XCTestCase {
+    func testQueuedRequestKeepsItsProjectionAndPlaneUntilAnotherRequestStarts() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+            try await store.documentSource($0)
+        }
+        try await document.restore()
+        let maps = MapSession()
+        await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
+        maps.update(position: SIMD3(8,90,8),sideVisible: false)
+        maps.shown = true
+        maps.chooseMode(.slice)
+        maps.setPlane(1)
+        maps.projection = .east
+        maps.slice = 9
+        await maps.waitUntilIdle()
+        let original = try XCTUnwrap(maps.contents[.north]?.frame.geometry)
+        XCTAssertEqual(original.projection,.north)
+        XCTAssertEqual(original.plane,1)
+        XCTAssertNil(maps.contents[.east])
+        maps.setPlane(2)
+        await maps.waitUntilIdle()
+        let updated = try XCTUnwrap(maps.contents[.east]?.frame.geometry)
+        XCTAssertEqual(updated.projection,.east)
+        XCTAssertEqual(updated.plane,2)
+        await maps.stop(); await maps.finish()
+    }
+
     func testSliceStartsWithTheSidePlaneAndChangingDirectionPreservesItsModeAndZoom() {
         let maps = MapSession(),camera = SIMD3<Double>(66.3,175.4,94.1)
         maps.update(position: camera,sideVisible: false)
@@ -90,6 +119,27 @@ import XCTest
 
     func testRetiredPointPickingCannotPublishIntoTheNextDocument() async throws {
         try await closePicking(retiring: true)
+    }
+
+    func testChangingMapModeRejectsThePendingPointRead() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let began = expectation(description: "Point read began"),source = DelayedMapPointSource(began: began)
+        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { await source.read($0) }
+        try await document.restore()
+        let maps = MapSession()
+        await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
+        maps.shown = true
+        var published = false
+        XCTAssertTrue(maps.resolvePoint(.init(x: 1,y: 3,z: 1),projection: .top) { _ in published = true })
+        await fulfillment(of: [began],timeout: 3)
+        maps.chooseMode(.slice)
+        await source.release()
+        await maps.waitForPicking()
+        await Task.yield()
+        XCTAssertFalse(published)
+        XCTAssertEqual(maps.mode,.slice)
+        await maps.retire().value
     }
 
     private func closePicking(retiring: Bool) async throws {
@@ -191,7 +241,7 @@ import XCTest
         await maps.retire().value
     }
 
-    func testCavesAndSlicesStayLocalWhenZoomingOutFromAWorldOverview() {
+    func testCavesAndSlicesKeepTheChosenZoomBeyondLocalDataCoverage() {
         let maps = MapSession()
         let camera = SIMD3<Double>(-100,70,200)
         maps.update(position: camera,sideVisible: false)
@@ -200,9 +250,12 @@ import XCTest
             maps.radius = 100_000
             maps.chooseMode(mode)
             XCTAssertEqual(maps.region(.top).center,camera)
-            XCTAssertLessThanOrEqual(maps.region(.top).span,Double(TerrainRange.blocks*2+16))
+            XCTAssertGreaterThanOrEqual(maps.region(.top).span,16)
             maps.zoom(0.00001)
-            XCTAssertLessThanOrEqual(maps.region(.top).span,Double(TerrainRange.blocks*2+16))
+            XCTAssertGreaterThan(maps.region(.top).span,Double(TerrainRange.blocks*2+16))
+            let zoomed = maps.region(.top)
+            maps.update(position: camera,sideVisible: false,force: true)
+            XCTAssertEqual(maps.region(.top),zoomed)
             let region = maps.region(.top)
             maps.fitWorld()
             XCTAssertEqual(maps.region(.top).span,region.span)
@@ -214,9 +267,9 @@ import XCTest
         let maps = MapSession()
         maps.update(position: SIMD3(-320,70,546),sideVisible: false)
         maps.shown = true
-        let anchor = SIMD2(0.2,0.8),before = maps.region(.top).position(anchor)
+        let anchor = SIMD2(0.2,0.8),before = maps.region(.top).position(anchor),span = maps.region(.top).span
         maps.zoom(0.125,anchor: anchor)
-        XCTAssertEqual(maps.region(.top).span,1024)
+        XCTAssertEqual(maps.region(.top).span,span*8)
         for axis in 0..<3 { XCTAssertEqual(maps.region(.top).position(anchor)[axis],before[axis],accuracy: 0.00001) }
         maps.centerOnCamera()
         XCTAssertEqual(maps.region(.top).center,SIMD3(-320,70,546))

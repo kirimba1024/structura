@@ -4,19 +4,23 @@ struct PointerTools: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     var includesWholeStructure: Bool
+    var session: EditorSession?
 
-    init(editing: EditingSession,includesWholeStructure: Bool = true) { self.editing = editing; placing = editing.placement; self.includesWholeStructure = includesWholeStructure }
+    init(editing: EditingSession,includesWholeStructure: Bool = true,session: EditorSession? = nil) { self.editing = editing; placing = editing.placement; self.includesWholeStructure = includesWholeStructure; self.session = session }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 ForEach(PointerTool.allCases,id: \.self) { tool in
-                    Button { editing.choosePointerTool(tool) } label: {
+                    Button {
+                        if let session { session.choosePointerTool(tool) }
+                        else { editing.choosePointerTool(tool) }
+                    } label: {
                         ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
                     }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.pointerTool == tool && !editing.isStamping))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
-            Toggle("Apply immediately",isOn: $editing[dynamicMember: \.brushModel.applyImmediately]).disabled(editing.brushModel.strokeActive || editing.busy)
+            ApplyModeToggle(editing: editing)
             Group {
                 if editing.brushModel.pointerTool != .select {
                     if editing.brushModel.pointerTool == .paint {
@@ -56,6 +60,11 @@ struct PointerTools: View {
                         }
                         if editing.brushModel.pointerTool == .paint {
                             ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                            if let bounds = editing.documentBounds {
+                                Stepper("Empty space plane Y: \(editing.brushModel.planeY ?? bounds.lower.y)",value: Binding(get: { editing.brushModel.planeY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),in: bounds.lower.y...bounds.upper.y)
+                                    .disabled(editing.brushModel.strokeActive)
+                                PanelNote("When no block is under the brush, Paint uses this plane inside the structure.")
+                            }
                         }
                     }
                     PanelNote(editing.brushModel.applyImmediately ? "Click again to repeat, or drag and release. One Undo reverses each stroke." : "Click or drag to preview, then Apply. Apply immediately lets you repeat clicks. Esc or Cancel discards the preview.")

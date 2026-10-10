@@ -21,9 +21,12 @@ import CoreText
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
         window.title = "Structura"; window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth,height: 480)
         session.dialogs.window = window
-        window.contentView = NSHostingView(rootView: WorkshopContainer(session: session)); window.delegate = self
+        let host = NSHostingView(rootView: WorkshopContainer(session: session))
+        host.sizingOptions = []
+        window.contentView = host; window.delegate = self
         if let screen = NSScreen.main {
             window.minSize.width = min(window.minSize.width,screen.visibleFrame.width-24)
+            window.maxSize = screen.visibleFrame.insetBy(dx: 8,dy: 8).size
             window.setFrame(WindowPlacement.initialFrame(visibleFrame: screen.visibleFrame),display: false)
         }
         window.makeKeyAndOrderFront(nil); self.window = window
@@ -43,16 +46,17 @@ import CoreText
         launchesInterface
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard session.exitConfirmed else { session.requestExit(); return .terminateCancel }
+        guard session.exit.closed else { session.exit.request(); return .terminateCancel }
         return .terminateNow
     }
     func windowDidResignKey(_ notification: Notification) { Task { session.releaseInput() } }
     func windowDidChangeScreen(_ notification: Notification) {
         guard let window,let screen = window.screen,!window.styleMask.contains(.fullScreen) else { return }
         window.minSize = NSSize(width: min(Appearance.minimumWorkspaceWidth,screen.visibleFrame.width-16),height: min(480,screen.visibleFrame.height-16))
+        window.maxSize = screen.visibleFrame.insetBy(dx: 8,dy: 8).size
         window.setFrame(WindowPlacement.constrained(window.frame,to: screen.visibleFrame),display: true)
     }
-    func windowShouldClose(_ sender: NSWindow) -> Bool { session.closeImmediately(); return false }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { session.exit.quit(save: false); return false }
 
 }
 

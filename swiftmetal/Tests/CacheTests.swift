@@ -3,6 +3,61 @@ import CryptoKit
 @testable import Structura
 
 final class CacheTests: XCTestCase {
+    func testEmptyCompressedRecordThrowsBeforeDecompression() {
+        var record = Data("STQ5".utf8)
+        record.append(1); record.appendLittleEndian(UInt32(4))
+        record.append(contentsOf: SHA256.hash(data: record))
+        XCTAssertThrowsError(try TerrainPacketCodec.decode(record,address: address,layerCount: 1))
+    }
+
+    func testConcurrentDiskReloadsAndMemoryEvictionPreserveEveryPacket() async throws {
+        let path = directory()
+        defer { try? FileManager.default.removeItem(at: path) }
+        let disk = TerrainDiskCache(directory: path,byteLimit: 2 << 20)
+        let value = packet(),record = try XCTUnwrap(TerrainPacketCodec.encode(value))
+        let keys = (0..<64).map { key("flight-\($0)") }
+        for id in keys { XCTAssertTrue(try disk.write(record,key: id)) }
+        let cache = TerrainCache(directory: path,memoryLimit: 1536,diskLimit: 2 << 20)
+        let address = address
+        for _ in 0..<3 {
+            try await withThrowingTaskGroup(of: TerrainPacket.self) { group in
+                for id in keys {
+                    group.addTask {
+                        let restored = try await cache.read(id,address: address,layerCount: 1)
+                        return try XCTUnwrap(restored)
+                    }
+                }
+                for try await restored in group { same(value,restored) }
+            }
+        }
+        let stats = await cache.statistics()
+        XCTAssertEqual(stats.diskHits+stats.memoryHits,192)
+        XCTAssertGreaterThan(stats.diskHits,150)
+        XCTAssertGreaterThan(stats.memoryBytes,0)
+        XCTAssertLessThanOrEqual(stats.memoryBytes,1536)
+        XCTAssertNil(stats.warning)
+        await cache.stop()
+    }
+
+    func testOverlayHeavySceneStaysWithinMemoryBudgetAndCanBeLoadedAgain() async throws {
+        let path = directory()
+        defer { try? FileManager.default.removeItem(at: path) }
+        let cache = TerrainCache(directory: path,memoryLimit: 1024)
+        var value = packet()
+        value.overlays = Array(repeating: try XCTUnwrap(value.opaque.first),count: 256)
+        let id = key("overlay-heavy")
+        await cache.offer(value,key: id)
+        await cache.flush()
+        let before = await cache.statistics()
+        XCTAssertEqual(before.memoryBytes,0)
+        XCTAssertNil(before.warning)
+        let restored = try await cache.read(id,address: address,layerCount: 1)
+        XCTAssertEqual(restored?.overlays.count,256)
+        let after = await cache.statistics()
+        XCTAssertEqual(after.memoryBytes,0)
+        XCTAssertEqual(after.diskHits,1)
+    }
+
     private let address = ColumnAddress(x: 0,z: 0)
     private var materials: MaterialLibrary {
         MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0,"glass":0])

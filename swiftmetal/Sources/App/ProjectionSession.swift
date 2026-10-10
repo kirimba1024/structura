@@ -110,6 +110,8 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         virtualValue = value
         request = Request(selection: value.selection(at: BlockPosition.zero))
         modelKey = nil; captured = nil; sheets = []
+        sheet = nil; images = []
+        if model != nil { publish(model: nil) }
         shown = true
         refresh()
     }

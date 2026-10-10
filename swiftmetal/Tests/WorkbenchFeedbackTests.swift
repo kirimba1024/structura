@@ -10,13 +10,13 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let delegate = ApplicationDelegate(options: try LaunchOptions([]),launchesInterface: false)
         let session = delegate.session
         var terminations = 0
-        session.terminateApplication = { terminations += 1 }
+        session.exit.terminate = { terminations += 1 }
         session.sheet = .exit
         session.input.active = true
         session.camera.keys = [13]
         XCTAssertFalse(delegate.windowShouldClose(NSWindow()))
         XCTAssertEqual(terminations,1)
-        XCTAssertTrue(session.exitConfirmed)
+        XCTAssertTrue(session.exit.closed)
         XCTAssertTrue(session.closing)
         XCTAssertTrue(session.camera.keys.isEmpty)
     }
@@ -79,12 +79,12 @@ final class WorkbenchFeedbackTests: XCTestCase {
     @MainActor func testCleanQuitDoesNotWaitForRendering() async throws {
         let session = EditorSession(options: try LaunchOptions([]))
         let terminated = expectation(description: "Quit")
-        session.terminateApplication = { terminated.fulfill() }
-        session.closeImmediately()
-        XCTAssertTrue(session.exitConfirmed)
-        XCTAssertFalse(session.exitBusy)
+        session.exit.terminate = { terminated.fulfill() }
+        session.exit.quit(save: false)
+        XCTAssertTrue(session.exit.closed)
+        XCTAssertFalse(session.exit.busy)
         await fulfillment(of: [terminated],timeout: 2)
-        XCTAssertTrue(session.exitConfirmed)
+        XCTAssertTrue(session.exit.closed)
     }
 
     @MainActor func testFinishAndSaveForQuitDoNotWaitForPreviewRendering() async throws {
@@ -95,7 +95,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
             try await store.documentSource($0)
         }
         try await document.restore()
-        let editing = EditingSession(document: document,showPreview: { _,_ in await gate.wait() }) { _ in
+        let editing = EditingSession(document: document,showPreview: { _,_ in await gate.wait(); return nil }) { _ in
             XCTFail("Save before Quit must not rebuild terrain")
         }
         let point = BlockPosition(x: 1,y: 1,z: 1)

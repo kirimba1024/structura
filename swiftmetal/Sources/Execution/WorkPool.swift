@@ -2,6 +2,7 @@ import Foundation
 import Synchronization
 
 final class WorkPool: Sendable {
+    static let inventory = WorkPool(name: "Inventory",count: 1,priority: .interactive)
     private let scheduler: WorkScheduler
     private let client: UUID
     var outstanding: Int { scheduler.outstanding(client) }

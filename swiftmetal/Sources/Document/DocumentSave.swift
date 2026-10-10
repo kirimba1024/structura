@@ -14,21 +14,24 @@ extension WorldDocument {
         archive = next
     }
 
-    func save(progress: @escaping @Sendable (LoadingStep) -> Void = { _ in }) async throws -> DocumentChange {
-        let result = try await saveChanges(progress: progress)
+    func save(destination: (backing: any DocumentBacking,history: any HistoryStore)? = nil,progress: @escaping @Sendable (LoadingStep) -> Void = { _ in }) async throws -> DocumentChange {
+        let result = try await saveChanges(destination: destination,progress: progress)
         if result.label == "Saved",let persistence {
             persistence.schedulePrune(draft: draft)
         }
         return result
     }
 
-    private func saveChanges(progress: @escaping @Sendable (LoadingStep) -> Void) async throws -> DocumentChange {
-        guard restored,operation == nil,!saving,let persistence else { throw WorldError.invalid("Wait for the current operation before saving") }
-        guard status().isDirty else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No unsaved changes") }
+    private func saveChanges(destination: (backing: any DocumentBacking,history: any HistoryStore)?,progress: @escaping @Sendable (LoadingStep) -> Void) async throws -> DocumentChange {
+        guard restored,operation == nil,!saving,let persistence = destination?.backing ?? persistence else { throw WorldError.invalid("Wait for the current operation before saving") }
+        guard destination != nil || status().isDirty else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No unsaved changes") }
         saving = true
         defer { saving = false; saveBarrier = false; savingCursor = nil }
         savingCursor = archive.cursor
-        let savedView = view,savedSources = archive.sources,draft = draft,files = files
+        let savedView = view,savedSources = archive.sources,draft = destination?.history ?? draft,files = files
+        if destination != nil {
+            guard try await files.run({ try draft.read() }) == nil else { throw WorldError.invalid("The chosen file already has an editing history. Choose a new file to keep both documents safe.") }
+        }
         progress(LoadingStep(title: "Reading changed columns",completed: 0,total: savedSources.count))
         var originals = view.baselines
         for (index,address) in savedSources.keys.sorted().enumerated() {
@@ -52,12 +55,13 @@ extension WorldDocument {
             try persistence.install(prepared,sources: currentSources,absentVersions: savedView.originallyAbsent)
         } }.value
         var next = archive
+        if destination != nil { next.world = persistence.url.standardizedFileURL.path }
         next.baselines = (next.baselines ?? [:]).merging(originals) { existing,_ in existing }
         next.sources.merge(installation.sources) { _,new in new }
         next.savedDigest = savedView.stateDigest
         next.savedCursor = savingCursor
         next.saveTransaction = installation.transaction.directory.lastPathComponent
-        let nextArchive = next,expected = draftDigest
+        let nextArchive = next,expected = destination == nil ? draftDigest : nil
         progress(LoadingStep(title: "Recording saved changes"))
         var checkpointed = false
         do {
@@ -71,6 +75,7 @@ extension WorldDocument {
             } }.value
             draftDigest = try await Task.detached { try await files.run { try draft.write(encoded,replacing: expected) } }.value
             checkpointed = true
+            self.draft = draft
             archive = next; view = replacement
             self.persistence = installation.backing
             let transaction = installation.transaction

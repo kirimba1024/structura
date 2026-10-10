@@ -14,7 +14,7 @@ enum DurableFile {
 
     static func synchronize(_ file: URL,directory: Bool = false) throws {
         let descriptor = open(file.path,O_RDONLY)
-        guard descriptor >= 0 else { throw WorldError.invalid("Unable to synchronize \(file.lastPathComponent)") }
+        guard descriptor >= 0 else { throw syncError(file,code: errno) }
         defer { close(descriptor) }
         while fsync(descriptor) != 0 {
             let code = errno
@@ -28,24 +28,42 @@ enum DurableFile {
         }
     }
 
-    private static func syncError(_ file: URL,code: Int32) -> WorldError {
-        .invalid("Unable to synchronize \(file.lastPathComponent): \(String(cString: strerror(code)))")
+    private static func syncError(_ file: URL,code: Int32) -> NSError {
+        NSError(domain: NSPOSIXErrorDomain,code: Int(code),userInfo: [NSLocalizedDescriptionKey:
+            "Unable to synchronize \(file.lastPathComponent): \(String(cString: strerror(code)))"])
+    }
+
+    static func createDirectory(_ directory: URL) throws {
+        let manager = FileManager.default
+        var missing: [URL] = [],parent = directory.standardizedFileURL
+        while !manager.fileExists(atPath: parent.path) {
+            missing.append(parent)
+            parent = parent.deletingLastPathComponent()
+        }
+        guard !missing.isEmpty else { return }
+        try manager.createDirectory(at: directory,withIntermediateDirectories: true)
+        for created in missing { try synchronize(created,directory: true) }
+        try synchronize(parent,directory: true)
     }
 
     static func write(_ data: Data,to file: URL) throws {
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
+        try createDirectory(file.deletingLastPathComponent())
         try data.write(to: file,options: .atomic)
         try synchronize(file); try synchronize(file.deletingLastPathComponent(),directory: true)
     }
 
     static func install(_ source: URL,to target: URL) throws {
         let manager = FileManager.default,parent = target.deletingLastPathComponent()
-        try manager.createDirectory(at: parent,withIntermediateDirectories: true)
+        try createDirectory(parent)
         let temporary = parent.appendingPathComponent(".structura-install-"+UUID().uuidString)
         defer { try? manager.removeItem(at: temporary) }
         try manager.copyItem(at: source,to: temporary)
         try synchronize(temporary)
-        guard rename(temporary.path,target.path) == 0 else { throw WorldError.invalid("Unable to replace \(target.lastPathComponent)") }
+        guard rename(temporary.path,target.path) == 0 else {
+            let code = errno
+            throw NSError(domain: NSPOSIXErrorDomain,code: Int(code),userInfo: [NSLocalizedDescriptionKey:
+                "Unable to replace \(target.lastPathComponent): \(String(cString: strerror(code)))"])
+        }
         try synchronize(parent,directory: true)
     }
 }

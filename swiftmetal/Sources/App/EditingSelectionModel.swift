@@ -3,10 +3,11 @@ import Observation
 
 @Observable @MainActor final class EditingSelectionModel {
     var selected = EditingSelectionState() {
-        didSet { if oldValue != selected { changed() } }
+        didSet { if oldValue != selected { targetVersion &+= 1; changed() } }
     }
-    var shape: SelectionShape = .box { didSet { changed() } }
-    var thickness = 1 { didSet { changed() } }
+    var shape: SelectionShape = .box { didSet { targetVersion &+= 1; changed() } }
+    var thickness = 1 { didSet { targetVersion &+= 1; changed() } }
+    private(set) var targetVersion: UInt64 = 0
     var pickingCorner: Bool?
     var selectedShape: EntityShape?
     var selectionState: BlockState?

@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WorkspaceSheet: String, Identifiable {
-    case goTo, controls, backups, issues, exit, players, reference, nearby
+    case goTo, controls, backups, issues, exit, players, reference, nearby, drafts
     var id: String { rawValue }
 }
 
@@ -67,7 +67,8 @@ struct ControlsSheet: View {
         ("Click / Shift-click","Select one block / extend from the selection anchor"),
         ("1 / 2","Set corner A / B at the camera position"),
         ("Click a creature","Select it and show its data; the outline shows what the pointer is on"),
-        ("I or the middle button","Use the block under the pointer as the material"),
+        ("I / U","Open Individual / Structure"),
+        ("Middle button","Use the block under the pointer as the material"),
         ("Return","Apply the ready preview"),
         ("Escape / Escape twice","Return to look / show save and quit options"),
         ("⌘Z / ⇧⌘Z","Undo / Redo; Cancel while a preview is open"),

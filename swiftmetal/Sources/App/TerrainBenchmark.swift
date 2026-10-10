@@ -3,8 +3,9 @@ import QuartzCore
 
 struct TerrainBenchmark {
     static func run(_ options: LaunchOptions) async throws {
-        guard let world = options.world else { throw WorldError.invalid("--benchmark requires --world") }
+        guard let input = options.world else { throw WorldError.invalid("--benchmark requires --world") }
         let start = CACurrentMediaTime(), worker = WorkPool(name: "Benchmark",count: 2)
+        let world = try await worker.run { try WorldDirectory(input).dimension.storage }
         let (location,materials) = try await worker.run { (try AnvilReader(world: world).location(),try MaterialLibrary.load(from: options.assetURL())) }
         let setup = CACurrentMediaTime()-start, products = TerrainProducts(world: world,materials: materials,cache: options.cacheDirectory.map { TerrainCache(directory: $0) })
         let addresses = Array(TerrainCoordinator.addresses(around: location.position,radius: TerrainRange.blocks).prefix(options.columns))

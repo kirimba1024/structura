@@ -60,7 +60,7 @@ enum WorldBackups {
     static func list(document: URL,isWorld: Bool,draft: any HistoryStore) -> [WorldBackup] {
         let drafts = draft.file.deletingLastPathComponent()
         let native = drafts.appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent)
-        var result = directories(native).compactMap { nativeBackup($0,drafts: drafts) }
+        var result = directories(native).compactMap { nativeBackup($0,document: document,isWorld: isWorld,drafts: drafts) }
         if isWorld {
             let root = (try? WorldDirectory(document).root) ?? document.standardizedFileURL
             result += directories(root.appendingPathComponent(".structura/backups")).compactMap { legacyBackup($0,world: root,drafts: drafts) }
@@ -120,9 +120,11 @@ enum WorldBackups {
             .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
     }
 
-    private static func nativeBackup(_ directory: URL,drafts: URL) -> WorldBackup? {
+    private static func nativeBackup(_ directory: URL,document: URL,isWorld: Bool,drafts: URL) -> WorldBackup? {
         let manifest = directory.appendingPathComponent("manifest.json")
-        guard let data = try? Data(contentsOf: manifest),data.count <= 4 << 20,let journal = try? JSONDecoder().decode(SaveJournal.self,from: data),journal.finished,
+        guard let size = try? manifest.resourceValues(forKeys: [.fileSizeKey]).fileSize,size <= 4 << 20,
+              let data = try? Data(contentsOf: manifest),data.count <= 4 << 20,let journal = try? JSONDecoder().decode(SaveJournal.self,from: data),journal.finished,
+              (try? journal.validate(document: document,isWorld: isWorld,backups: drafts.appendingPathComponent("Backups"),directory: directory)) != nil,
               let date = try? manifest.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return nil }
         let key = directory.deletingLastPathComponent().lastPathComponent
         let name = journal.draftFile ?? key+".json"

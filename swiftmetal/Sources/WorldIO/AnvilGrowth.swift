@@ -2,11 +2,17 @@ import Foundation
 
 extension AnvilReader {
     func growthVersion() throws -> (version: Int,dimension: String,height: WorldHeight) {
+        let info = try dimensionInfo()
+        guard JavaWriteSupport.worldVersions.contains(info.version) else { throw WorldError.invalid("New empty columns support Java 1.18–1.21.1 dimensions") }
+        return info
+    }
+
+    func dimensionInfo() throws -> (version: Int,dimension: String,height: WorldHeight) {
         let directory = try WorldDirectory(world)
-        var reader = NBTReader(try Inflater.decode(Data(contentsOf: directory.root.appendingPathComponent("level.dat"))))
-        let root = try reader.read()
-        guard let version = root["Data"]?["DataVersion"]?.integer,(2860...3955).contains(version) else { throw WorldError.invalid("New empty columns support Java 1.18–1.21.1 dimensions") }
-        return (version,directory.dimension.id,try WorldHeight.read(directory,level: root))
+        let root = try WorldMetadata.read(directory.root.appendingPathComponent("level.dat"))
+        guard let version = root["Data"]?["DataVersion"]?.integer,version > 0 else { throw WorldError.invalid("level.dat has no valid DataVersion") }
+        let height = try WorldHeight.read(directory,level: root)
+        return (version,directory.dimension.id,height)
     }
 }
 

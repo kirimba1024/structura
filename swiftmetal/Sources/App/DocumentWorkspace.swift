@@ -22,8 +22,8 @@ import Metal
     var editing: EditingSession {
         if let editingSession { return editingSession }
         let renderer = renderer
-        let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,height: source.height,dialogs: dialogs,
-            showPreview: { geometry,revision in await renderer.setPreview(geometry,revision: revision) }) { [weak self] change in
+        let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,height: source.height,worldDataVersion: source.worldDataVersion,dialogs: dialogs,
+            showPreview: { geometry,_ in try await renderer.preparePreview(geometry) }) { [weak self] change in
                 await self?.deliver(change)
             }
         editing.issues = issues
@@ -37,6 +37,7 @@ import Metal
                      device: any MTLDevice,openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
                      loading: LoadingProgress,progress: @MainActor (LoadingStep) -> Void,
                      publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
+        let input = try await setup.run { try DocumentOpening.storage(input) }
         let draft = JournalHistory(world: input,directory: draftDirectory,view: DocumentDraft.view(region: region,paletteIndex: paletteIndex))
         let source = try await setup.run { try DocumentOpening(input,draft: draft,region: region,paletteIndex: paletteIndex) }
         try Task.checkCancellation()
@@ -99,6 +100,9 @@ import Metal
 
     private func deliver(_ change: DocumentChange) async {
         guard active else { return }
+        if let preview = editingSession?.presentedPreview?.render {
+            await renderer.commitPreview(preview,revision: change.revision,addresses: change.affected)
+        }
         await coordinator.invalidate(change)
         guard active else { return }
         await maps.documentChanged(change)

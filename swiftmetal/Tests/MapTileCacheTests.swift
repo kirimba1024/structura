@@ -3,7 +3,7 @@ import XCTest
 
 final class MapTileCacheTests: XCTestCase {
     func testCanonicalBiomesKeepExactPixelsForModelsFluidsAndEverySide() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL()),cache = MapTileCache()
+        let materials = try TestResources.materials(),cache = MapTileCache()
         let states = [
             BlockState(name: "minecraft:stone",properties: [:]),
             BlockState(name: "minecraft:grass_block",properties: ["snowy":"false"]),

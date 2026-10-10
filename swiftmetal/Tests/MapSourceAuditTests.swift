@@ -6,7 +6,7 @@ final class MapSourceAuditTests: XCTestCase {
         let path = ProcessInfo.processInfo.environment["STRUCTURA_LOCAL_MAP_WORLD"]
         let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         defer { if path == nil { try? FileManager.default.removeItem(at: world) } }
-        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         let position = path == nil ? SIMD3<Double>(8,90,8) : SIMD3<Double>(-944.6,156.5,444.9)
         let center = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
         let store = WorldStore(world: world),overview = MapOverview(store: store,materials: materials)
@@ -26,7 +26,7 @@ final class MapSourceAuditTests: XCTestCase {
         var samples: [Data] = []
         let worker = WorkPool(name: "Initial map stages",count: 1)
         for direction in [MapProjection.north,.east] {
-            let geometry = await MapPlaneSession.geometry(at: position,height: .overworld,projection: direction,projects: true)
+            let geometry = LocalMapGeometry.plane(at: position,height: .overworld,projection: direction,projects: true)
             let start = ProcessInfo.processInfo.systemUptime
             let columns = try await store.cartographyColumns(geometry.columns)
             let restoreMS = (ProcessInfo.processInfo.systemUptime-start)*1000
@@ -74,7 +74,7 @@ final class MapSourceAuditTests: XCTestCase {
     func testMeasureSourceDecodeAndSurfaceSeparately() async throws {
         guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_STAGE_WORLD"] else { return }
         let reader = AnvilReader(world: URL(fileURLWithPath: path))
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let result = try await WorkPool(name: "Map stage measurement",count: 1).run {
             var samples: [[String: Any]] = [],ungenerated = 0
             let center = ColumnAddress(x: 52,z: 42)

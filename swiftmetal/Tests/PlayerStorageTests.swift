@@ -30,6 +30,24 @@ final class PlayerStorageTests: XCTestCase {
         }
     }
 
+    func testOversizedStandaloneAndLocalProfilesKeepHealthyPlayersAndSourceFiles() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let files = [scenario.world.appendingPathComponent("level.dat"),scenario.file.deletingLastPathComponent().appendingPathComponent("oversized.dat")]
+        for file in files {
+            try Data().write(to: file)
+            let handle = try FileHandle(forWritingTo: file)
+            try handle.truncate(atOffset: 64 << 20)
+            try handle.close()
+        }
+        let catalog = try PlayerStorage.catalog(scenario.world)
+        XCTAssertEqual(catalog.items.map(\.file),[scenario.player.file])
+        XCTAssertEqual(Set(catalog.issues.map { $0.file.resolvingSymlinksInPath().path }),Set(files.map { $0.resolvingSymlinksInPath().path }))
+        XCTAssertTrue(catalog.issues.allSatisfy { $0.message.contains("8 MiB") })
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        for file in files { XCTAssertEqual(try file.resourceValues(forKeys: [.fileSizeKey]).fileSize,64 << 20) }
+    }
+
     func testPlayerFileOutsideTheWorldIsRejectedWithoutChangingEitherWorld() throws {
         let scenario = try PlayerSaveScenario(nested: false),other = try makeTestWorld()
         defer { scenario.remove(); try? FileManager.default.removeItem(at: other) }

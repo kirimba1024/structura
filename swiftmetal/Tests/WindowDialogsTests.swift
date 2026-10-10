@@ -112,7 +112,7 @@ final class WindowDialogsTests: XCTestCase {
         let state = await editing.document.status()
         XCTAssertTrue(state.isDirty)
         await session.waitForOpening()
-        XCTAssertNil(session.editing)
+        XCTAssertTrue(session.editing === editing)
         await session.shutdown()
     }
 

@@ -15,8 +15,8 @@ struct RasterGlyph {
 
 enum FontRaster {
     static func resource(_ id: String,directory: String) -> String {
-        let parts = id.split(separator: ":",maxSplits: 1)
-        return "assets/\(parts.count == 2 ? String(parts[0]) : "minecraft")/\(directory.isEmpty ? "" : directory+"/")\(parts.last ?? "")"
+        let resource = ResourceIdentifier(id)
+        return "assets/\(resource.namespace)/\(directory.isEmpty ? "" : directory+"/")\(resource.path)"
     }
 
     static func unihex(_ data: Data,overrides: [[String: Any]]) throws -> [RasterGlyph] {
@@ -60,6 +60,7 @@ enum FontRaster {
         let font = CTFontCreateWithGraphicsFont(graphics,size*oversample,nil,nil)
         let skipped = Set((provider["skip"] as? String ?? "").unicodeScalars.map(\.value))
         let shift = (provider["shift"] as? [NSNumber])?.map(\.floatValue) ?? [0,0]
+        guard shift.allSatisfy(\.isFinite) else { throw WorldError.invalid("Invalid TrueType font shift") }
         var result: [RasterGlyph] = []
         for code in UInt32(0)...0xffff where !(0xd800...0xdfff).contains(code) && !skipped.contains(code) {
             var character = UniChar(code),glyph = CGGlyph()
@@ -67,8 +68,11 @@ enum FontRaster {
             var advance = CGSize.zero
             CTFontGetAdvancesForGlyphs(font,.horizontal,&glyph,&advance,1)
             let rect = CTFontGetBoundingRectsForGlyphs(font,.horizontal,&glyph,nil,1).integral
+            guard [rect.minX,rect.minY,rect.maxX,rect.maxY,advance.width].allSatisfy(\.isFinite),
+                  rect.width >= 0,rect.width <= 256,rect.height >= 0,rect.height <= 256 else {
+                throw WorldError.invalid("TrueType glyph exceeds its raster budget")
+            }
             let width = max(1,Int(rect.width)),height = max(1,Int(rect.height))
-            guard width <= 256,height <= 256 else { throw WorldError.invalid("TrueType glyph exceeds its raster budget") }
             var alpha = [UInt8](repeating: 0,count: width*height)
             let valid = alpha.withUnsafeMutableBytes { buffer in
                 guard let context = CGContext(data: buffer.baseAddress,width: width,height: height,bitsPerComponent: 8,bytesPerRow: width,space: CGColorSpaceCreateDeviceGray(),bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
@@ -85,15 +89,25 @@ enum FontRaster {
 
     static func append(_ glyphs: [RasterGlyph],to atlas: inout ObjectAtlas) throws -> [UInt32: BitmapGlyph] {
         guard !glyphs.isEmpty else { return [:] }
+        try atlas.validate()
+        guard atlas.width >= 3,glyphs.count <= 131072 else {
+            throw WorldError.invalid("Invalid font atlas dimensions")
+        }
         var tiles = atlas.tiles,result: [UInt32: BitmapGlyph] = [:],placements: [(RasterGlyph,Int,Int)] = []
         var x = 1,y = Int(atlas.tiles.values.map { $0.origin.y+$0.size.y }.max() ?? 0)+2,row = 0
         for glyph in glyphs {
+            guard (1...min(256,atlas.width-2)).contains(glyph.width),(1...256).contains(glyph.height),
+                  glyph.alpha.count == glyph.width*glyph.height,
+                  [glyph.ascent,glyph.advance,glyph.scale,glyph.offset,Float(glyph.width)*glyph.scale,
+                   Float(glyph.height)*glyph.scale].allSatisfy(\.isFinite),glyph.scale > 0 else {
+                throw WorldError.invalid("Invalid raster glyph")
+            }
             if x+glyph.width+1 > atlas.width { x = 1; y += row+2; row = 0 }
             placements.append((glyph,x,y)); x += glyph.width+2; row = max(row,glyph.height)
         }
         var height = atlas.height
         while height < y+row+1 { height *= 2 }
-        guard height <= 16384 else { throw WorldError.invalid("Fonts exceed the 128 MiB object atlas budget") }
+        guard height <= 16384,atlas.width*height*4 <= 128 << 20 else { throw WorldError.invalid("Fonts exceed the 128 MiB object atlas budget") }
         var pixels = atlas.pixels
         pixels += [UInt8](repeating: 0,count: (height-atlas.height)*atlas.width*4)
         for (glyph,x,y) in placements {

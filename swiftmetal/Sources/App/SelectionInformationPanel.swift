@@ -22,11 +22,11 @@ struct SelectionInformationPanel: View {
                     }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
                     if editing.objectModel.showsInventory,editing.objectModel.inspectedObject {
                         if InventoryEditing.containsInventory(object) {
-                            InventoryGridPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials)
+                            InventoryGridPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials,input: editing.blockInventoryInput)
                         }
                         Button("Preview changes") { editing.proposeNBT() }
                             .buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
-                        DisclosureGroup("Raw block data…") { NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true) }
+                        DisclosureGroup("Raw block data…") { NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true,worker: editing.files) }
                     }
                 }
             }

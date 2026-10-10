@@ -15,20 +15,34 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor static func primary(in editing: EditingSession) -> Self {
-        editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
+        editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
     }
 
     @MainActor func enabled(in editing: EditingSession?) -> Bool {
         guard let editing else { return false }
-        let temporary = editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive
+        let temporary = editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive
         switch self {
-        case .undo: return !temporary && !editing.busy && !editing.placement.reading && editing.statusModel.canUndo
-        case .redo: return !temporary && !editing.busy && !editing.placement.reading && editing.statusModel.canRedo
+        case .undo: return editing.canNavigateHistory && editing.statusModel.canUndo
+        case .redo: return editing.canNavigateHistory && editing.statusModel.canRedo
         case .apply: return editing.preview != nil && !editing.brushModel.strokeActive && !editing.busy
         case .cancel: return (temporary || editing.busy) && editing.canCancel
-        case .save: return !editing.busy && !editing.fileBusy
+        case .save: return !editing.busy && !editing.fileBusy && editing.canSaveToSource
         case .delete: return editing.selection != nil && !temporary && !editing.busy
         }
+    }
+
+    @MainActor func enabled(in session: EditorSession) -> Bool {
+        guard !session.closing,!session.exit.busy else { return false }
+        if self == .apply,session.entityTransform.hasPlayerPreview { return !session.players.busy && session.editing?.busy == false }
+        return enabled(in: session.editing)
+    }
+
+    @MainActor func perform(in session: EditorSession) {
+        guard enabled(in: session) else { return }
+        if self == .cancel,session.cancelGhost() { return }
+        if self == .apply,session.entityTransform.hasPlayerPreview {
+            Task { await session.entityTransform.applyPlayer(in: session) }
+        } else { perform(in: session.editing) }
     }
 
     @MainActor func perform(in editing: EditingSession?) {

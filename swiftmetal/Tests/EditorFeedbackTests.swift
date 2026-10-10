@@ -227,17 +227,17 @@ import XCTest
     let value: BlockClipboard
     let file: URL
 
-    init(mode: DiagnosticMode = .normal) throws {
+    init(mode: DiagnosticMode = .normal,entityID: String = "minecraft:cow",size: SIMD3<Int> = SIMD3(32,8,8)) throws {
         try FileManager.default.createDirectory(at: root,withIntermediateDirectories: true)
         file = root.appendingPathComponent("source.nbt")
-        var indices = [UInt32](repeating: 0,count: 32*8*8)
-        for i in 0..<256 { indices[i] = 1 }
+        var indices = [UInt32](repeating: 0,count: size.x*size.y*size.z)
+        for i in 0..<(size.x*size.z) { indices[i] = 1 }
         let entities = (0..<2).map { index in NBT.compound([
-            "id":.string("minecraft:cow"),"UUID":.ints([1,2,3,Int32(index)]),"CustomCow":.long(42),
+            "id":.string(entityID),"UUID":.ints([1,2,3,Int32(index)]),"CustomCow":.long(42),
             "Pos":.list(type: 6,[.double(2.1+Double(index)*0.7),.double(1),.double(2.5)])]) }
         let p = BlockPosition(x: 5,y: 1,z: 5)
-        indices[p.x+p.z*32+p.y*256] = 2
-        value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,8,8),palette: [BlockState.air,BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:chest",properties: [:])],indices: indices,
+        indices[p.x+p.z*size.x+p.y*size.x*size.z] = 2
+        value = BlockClipboard(dataVersion: 3955,size: size,palette: [BlockState.air,BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:chest",properties: [:])],indices: indices,
             objects: [BlockEntity(position: p,data: .compound(["id":.string("minecraft:chest"),"x":.int(5),"y":.int(1),"z":.int(5),"CustomChest":.long(99),"Items":.list(type: 10,[])]))],entities: entities)
         try StructureFormat.write(value,to: file)
         session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",root.appendingPathComponent("drafts").path,"--diagnostics",mode.rawValue]))

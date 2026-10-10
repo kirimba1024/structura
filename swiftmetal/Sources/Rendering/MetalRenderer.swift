@@ -8,6 +8,7 @@ struct DrawableFrame: @unchecked Sendable {
     var drawable: (any CAMetalDrawable)? = nil
     let camera: CameraSnapshot
     var selection: SelectionOverlay? = nil
+    var preview: RenderPreview? = nil
     var bounds: BlockSelection? = nil
     var hover: OutlineBox? = nil
     var brush: BrushCursor? = nil
@@ -69,9 +70,8 @@ actor MetalRenderer: TerrainDestination {
     private let brushWork = WorkPool(name: "Brush outline",count: 1,priority: .interactive)
     private var brushGeometry: (settings: BrushSettings,buffer: any MTLBuffer,count: Int)?
     private var requestedBrush: BrushSettings?
-    private var previewMask: (buffer: any MTLBuffer,count: UInt32,origin: BlockPosition)?
-    private var previewGeometry: (buffer: any MTLBuffer,count: Int,origin: BlockPosition,entities: Set<Data>)?
-    private var previewRevision: UInt64 = 0
+    private var maskedEntities = Set<Data>()
+    private var committedPreview: (preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>)?
     private var model: (opaque: (buffer: any MTLBuffer,count: Int)?,translucent: (buffer: any MTLBuffer,count: Int)?,overlays: (buffer: any MTLBuffer,count: Int)?)?
     private let allocateModelBuffer: @Sendable ([PreviewVertex]) -> (any MTLBuffer)?
     private var modelRevision: UInt64 = 0
@@ -244,13 +244,14 @@ actor MetalRenderer: TerrainDestination {
             }
             replacements[packet.address] = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
                 objects: buffer(packet.objects),entityRanges: packet.entityRanges,
-                previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: previewGeometry?.entities ?? []),
+                previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
                 margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
         }
         for (address,replacement) in replacements {
             bytes += replacement.bytes-(geometry[address]?.bytes ?? 0)
             geometry[address] = replacement; installedRevision[address] = documentRevision
         }
+        retireCommittedPreview()
         return demandRevision
     }
 
@@ -261,6 +262,7 @@ actor MetalRenderer: TerrainDestination {
             bytes -= geometry.removeValue(forKey: address)!.bytes
             installedRevision[address] = nil
         }
+        retireCommittedPreview()
         return Set(geometry.keys.filter { installedRevision[$0,default: 0] >= requiredRevision[$0,default: 0] })
     }
 
@@ -361,23 +363,42 @@ actor MetalRenderer: TerrainDestination {
         for waiter in waiters { waiter.resume() }
     }
 
-    func setPreview(_ geometry: PreviewGeometry?,revision: UInt64) {
-        guard revision >= previewRevision else { return }
-        previewRevision = revision; previewGeometry = nil; previewMask = nil
-        if let geometry,!geometry.vertices.isEmpty,geometry.vertices.count <= 786_432 {
-            let buffer = geometry.vertices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
-            if let buffer {
-                let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
-                let maskBuffer = mask.slots.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
-                if let maskBuffer {
-                    previewMask = (maskBuffer,UInt32(mask.slots.count),mask.origin)
-                    previewGeometry = (buffer,geometry.vertices.count,geometry.origin,geometry.replacedEntities)
-                }
+    func preparePreview(_ geometry: PreviewGeometry?) throws -> RenderPreview? {
+        guard let geometry,!geometry.vertices.isEmpty else { return nil }
+        guard geometry.vertices.count <= 786_432 else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces") }
+        let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
+        func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
+            guard !vertices.isEmpty else { return nil }
+            guard let buffer = vertices.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
+                throw WorldError.invalid("Metal preview allocation failed")
             }
+            return (buffer,vertices.count)
         }
+        let vertices = geometry.vertices.filter { Int($0.texture.w) & 4 == 0 }
+        let overlays = geometry.vertices.filter { Int($0.texture.w) & 4 != 0 }
+        guard let maskBuffer = mask.slots.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
+            throw WorldError.invalid("Metal preview mask allocation failed")
+        }
+        return try RenderPreview(geometry: buffer(vertices),overlays: buffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
+            mask: (maskBuffer,UInt32(mask.slots.count),mask.origin))
+    }
+
+    func commitPreview(_ preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>) {
+        committedPreview = (preview,revision,addresses.intersection(Set(geometry.keys)))
+        retireCommittedPreview()
+    }
+
+    private func retireCommittedPreview() {
+        guard let committedPreview,committedPreview.addresses.intersection(retained).allSatisfy({ installedRevision[$0,default: 0] >= committedPreview.revision }) else { return }
+        self.committedPreview = nil
+    }
+
+    private func maskEntities(_ entities: Set<Data>) {
+        guard entities != maskedEntities else { return }
+        maskedEntities = entities
         for address in self.geometry.keys {
             let part = self.geometry[address]!
-            self.geometry[address]?.previewObjectRanges = EntityMeshRange.visible(part.entityRanges,count: part.objects?.count ?? 0,excluding: previewGeometry?.entities ?? [])
+            self.geometry[address]?.previewObjectRanges = EntityMeshRange.visible(part.entityRanges,count: part.objects?.count ?? 0,excluding: entities)
         }
     }
 
@@ -428,7 +449,9 @@ actor MetalRenderer: TerrainDestination {
         encoder.setFragmentTexture(texture,index: 0)
         encoder.setFragmentBuffer(animationBuffers[slot],offset: 0,index: 0)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
-        let mask = submission.selection?.preview == true ? previewMask : nil
+        let preview = submission.preview ?? committedPreview?.preview
+        maskEntities(preview?.entities ?? [])
+        let mask = preview?.mask
         var maskSize = mask?.count ?? 0
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
         encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
@@ -455,7 +478,7 @@ actor MetalRenderer: TerrainDestination {
                 var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
                 encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
                 encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
-                if objects,submission.selection?.preview == true,let ranges = geometry[address]?.previewObjectRanges {
+                if objects,let ranges = geometry[address]?.previewObjectRanges {
                     for range in ranges { encoder.drawPrimitives(type: .triangle,vertexStart: range.lowerBound*6,vertexCount: range.count*6) }
                 } else {
                     encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count*6)
@@ -474,21 +497,27 @@ actor MetalRenderer: TerrainDestination {
             encoder.setVertexBuffer(objects.buffer,offset: 0,index: 0)
             encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: objects.count*6)
         }
-        if let previewGeometry,submission.selection?.preview == true {
+        if let previewGeometry = preview {
             encoder.setRenderPipelineState(previewPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
-            encoder.setVertexBuffer(previewGeometry.buffer,offset: 0,index: 0)
             var origin = SIMD4(SIMD3<Float>(previewGeometry.origin.vector-camera.position),0)
             encoder.setVertexBytes(&origin,length: 16,index: 2)
             encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
-            encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: previewGeometry.count)
+            for (part,overlay) in [(previewGeometry.geometry,false),(previewGeometry.overlays,true)] {
+                guard let part else { continue }
+                encoder.setDepthBias(overlay ? 4 : 0,slopeScale: 0,clamp: 0.000001)
+                encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count)
+            }
+            encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         }
+
         if let overlay = submission.selection,overlay.showsBounds,!(overlay.box != nil && submission.auras.contains(where: \.selected)) {
             encoder.setCullMode(.none)
             var box = SelectionUniforms(overlay,camera: camera.position)
             encoder.setRenderPipelineState(selectionPipeline)
             encoder.setDepthStencilState(depthRead)
             encoder.setDepthBias(1,slopeScale: 1,clamp: 0.0001)
-            if overlay.box != nil || overlay.preview && previewGeometry == nil {
+            if overlay.box != nil || overlay.preview && preview == nil {
                 if overlay.box != nil { box.color.w = 0.12 }
                 box.lower.w = 1
                 encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)

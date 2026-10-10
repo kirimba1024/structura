@@ -109,6 +109,28 @@ import XCTest
         await session.shutdown()
     }
 
+    func testMenuCommandsCannotChangeTheRetainedDocumentDuringOpening() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        _ = try await editing.document.fill(BlockSelection(.zero,.zero),with: .air,id: UUID())
+        await editing.refreshStatus()
+        let menus = ApplicationMenu(session: session)
+        let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        let edit = try XCTUnwrap(menus.root.item(withTitle: "Edit")?.submenu)
+        let save = try XCTUnwrap(file.item(withTitle: EditorCommand.save.title))
+        let undo = try XCTUnwrap(edit.item(withTitle: EditorCommand.undo.title))
+        XCTAssertTrue(try available(save)); XCTAssertTrue(try available(undo))
+        session.open(fixture.root.appendingPathComponent("missing.nbt"),preparedMaterials: editing.exportMaterials)
+        for item in [save,undo] { XCTAssertFalse(try available(item)); try invoke(item) }
+        let state = await editing.document.status()
+        XCTAssertEqual(state.revision,1); XCTAssertTrue(state.isDirty)
+        session.cancelOpening(); await session.waitForOpening()
+        XCTAssertTrue(session.editing === editing)
+        XCTAssertTrue(try available(save)); XCTAssertTrue(try available(undo))
+        await session.shutdown()
+    }
+
     func testOldMenuCannotActAfterReopeningTheDocument() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

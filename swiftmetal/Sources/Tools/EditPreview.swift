@@ -4,23 +4,23 @@ enum EditPreview {
     struct Group: Sendable { var edits: [RegionEdit]; var bounds: BlockSelection }
 
     static func groups(_ edits: [RegionEdit],check: @Sendable () throws -> Void = {}) throws -> [Group] {
-        var groups: [Group] = []
-        for edit in edits {
+        var groups: [(indices: [Int],bounds: BlockSelection)] = []
+        for (ordinal,edit) in edits.enumerated() {
             try check()
-            var group = Group(edits: [edit],bounds: edit.selection),index = 0
+            var group = (indices: [ordinal],bounds: edit.selection),index = 0
             while index < groups.count {
                 try check()
                 let other = groups[index].bounds,a = group.bounds
                 let touches = a.lower.x <= other.upper.x+1 && a.upper.x+1 >= other.lower.x && a.lower.y <= other.upper.y+1 && a.upper.y+1 >= other.lower.y && a.lower.z <= other.upper.z+1 && a.upper.z+1 >= other.lower.z
                 if touches {
-                    group.edits += groups.remove(at: index).edits
-                    group.bounds = try bounds(group.edits)
+                    group.indices += groups.remove(at: index).indices
+                    group.bounds = try bounds(group.indices.map { edits[$0] })
                     index = 0
                 } else { index += 1 }
             }
             groups.append(group)
         }
-        return groups
+        return groups.map { Group(edits: $0.indices.sorted().map { edits[$0] },bounds: $0.bounds) }
     }
 
     static func combined(_ groups: [Group],columns: [ColumnAddress: ChunkColumn],materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> PreviewGeometry {
@@ -68,8 +68,8 @@ enum EditPreview {
             try check()
             let old = columns[address]?.entities.map { EntityTree.renderNode($0.data) } ?? []
             let new = prepared[address]?.entities.map { EntityTree.renderNode($0.data) } ?? []
-            let removed = try EntityTree.difference(from: old,to: new).removed
-            geometry.replacedEntities.formUnion(try removed.map(EntityTree.digest))
+            let difference = try EntityTree.difference(from: old,to: new)
+            geometry.replacedEntities.formUnion(try (difference.removed+difference.added).map(EntityTree.digest))
         }
         return geometry
     }

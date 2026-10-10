@@ -6,12 +6,12 @@ final class FollowthroughTests: XCTestCase {
     @MainActor func testQuitButtonTerminatesSynchronouslyWithoutSettlement() throws {
         let session = EditorSession(options: try LaunchOptions([]))
         var terminated = false
-        session.terminateApplication = { terminated = true }
-        session.requestExit()
+        session.exit.terminate = { terminated = true }
+        session.exit.request()
         XCTAssertEqual(session.sheet,.exit)
-        XCTAssertFalse(session.exitBusy)
+        XCTAssertFalse(session.exit.busy)
         let start = ContinuousClock.now
-        session.quit(save: false)
+        session.exit.quit(save: false)
         XCTAssertTrue(terminated)
         XCTAssertTrue(session.closing)
         XCTAssertLessThan(start.duration(to: .now),.milliseconds(20))
@@ -129,7 +129,7 @@ final class FollowthroughTests: XCTestCase {
     }
 
     func testPlayerUsesTheExistingHumanoidModel() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let node: NBT = .compound(["id":.string("minecraft:player"),"Pos":.list(type: 6,[.double(0),.double(64),.double(0)])])
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
         let objects = try XCTUnwrap(SceneObjects.build([entity],materials: materials))
@@ -141,7 +141,7 @@ final class FollowthroughTests: XCTestCase {
     }
 
     func testItemSuggestionsRankNamesBeforeDescriptionMatches() throws {
-        let guide = try XCTUnwrap(MaterialLibrary.load(from: LaunchOptions([]).assetURL()).guide)
+        let guide = try XCTUnwrap(TestResources.materials().guide)
         XCTAssertEqual(guide.search("diamond sword",kind: "item").first?.id,"minecraft:diamond_sword")
         XCTAssertEqual(guide.search("stone",kind: "item").first?.id,"minecraft:stone")
         XCTAssertTrue(guide.search("sculk",kind: "block").contains { $0.id == "minecraft:sculk_sensor" })

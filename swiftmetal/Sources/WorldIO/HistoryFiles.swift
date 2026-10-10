@@ -5,7 +5,7 @@ final class HistoryFileLease {
     private var descriptor: Int32
 
     init(_ file: URL) throws {
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
+        try DurableFile.createDirectory(file.deletingLastPathComponent())
         descriptor = open(file.appendingPathExtension("lock").path,O_CREAT|O_RDWR,0o600)
         guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock undo history") }
         guard flock(descriptor,LOCK_EX|LOCK_NB) == 0 else {
@@ -30,7 +30,7 @@ enum HistoryFiles {
         let suffix = UUID().uuidString.prefix(8).lowercased()
         let name = file.deletingPathExtension().lastPathComponent+"-"+formatter.string(from: Date())+"-"+suffix+(kind.map { "."+$0 } ?? "")+"."+file.pathExtension
         let destination = file.deletingLastPathComponent().appendingPathComponent("Preserved").appendingPathComponent(name)
-        try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
+        try DurableFile.createDirectory(destination.deletingLastPathComponent())
         try FileManager.default.moveItem(at: file,to: destination)
         try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true)
         try DurableFile.synchronize(file.deletingLastPathComponent(),directory: true)

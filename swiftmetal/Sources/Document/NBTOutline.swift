@@ -23,32 +23,77 @@ enum NBTOutline {
     static let rowLimit = 5000
 
     static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>) -> [NBTRow] {
+        (try? rows(root,expanded: expanded,check: {})) ?? []
+    }
+
+    static func rows(_ root: NBT,expanded: Set<[NBTPath.Component]>,paths: [[NBTPath.Component]]? = nil,check: () throws -> Void) throws -> [NBTRow] {
         var result: [NBTRow] = []
-        func visit(_ node: NBT,path: [NBTPath.Component]) {
-            for (component,child) in children(node) where result.count < rowLimit {
+        func visit(_ node: NBT,path: [NBTPath.Component]) throws {
+            try eachChild(node,check: check) { component,child in
+                guard result.count < rowLimit else { return false }
                 let childPath = path+[component]
                 result.append(row(child,path: childPath))
-                if expanded.contains(childPath) { visit(child,path: childPath) }
+                if expanded.contains(childPath) { try visit(child,path: childPath) }
+                return result.count < rowLimit
             }
         }
-        visit(root,path: [])
+        if let paths {
+            for path in paths {
+                try check()
+                guard let node = NBTPath(components: path).value(in: root),result.count < rowLimit else { continue }
+                result.append(row(node,path: path))
+                if expanded.contains(path) { try visit(node,path: path) }
+            }
+        } else { try visit(root,path: []) }
         return result
     }
 
     static func matches(_ root: NBT,text: String,limit: Int = 200) -> [NBTRow] {
+        (try? matches(root,text: text,limit: limit,check: {})) ?? []
+    }
+
+    static func matches(_ root: NBT,text: String,limit: Int = 200,paths: [[NBTPath.Component]]? = nil,check: () throws -> Void) throws -> [NBTRow] {
         let words = text.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return [] }
         var result: [NBTRow] = []
-        func visit(_ node: NBT,path: [NBTPath.Component]) {
-            for (component,child) in children(node) where result.count < limit {
+        func visit(_ node: NBT,path: [NBTPath.Component]) throws {
+            try eachChild(node,check: check) { component,child in
+                guard result.count < limit else { return false }
                 let childPath = path+[component],candidate = row(child,path: childPath)
                 let haystack = (candidate.label+" "+(candidate.childCount == nil ? candidate.summary : "")).lowercased()
                 if words.allSatisfy({ haystack.contains($0) }) { result.append(candidate) }
-                visit(child,path: childPath)
+                try visit(child,path: childPath)
+                return result.count < limit
             }
         }
-        visit(root,path: [])
+        if let paths {
+            for path in paths {
+                try check()
+                guard let node = NBTPath(components: path).value(in: root),result.count < limit else { continue }
+                let candidate = row(node,path: path)
+                let haystack = (candidate.label+" "+(candidate.childCount == nil ? candidate.summary : "")).lowercased()
+                if words.allSatisfy({ haystack.contains($0) }) { result.append(candidate) }
+                try visit(node,path: path)
+            }
+        } else { try visit(root,path: []) }
         return result
+    }
+
+    private static func eachChild(_ node: NBT,check: () throws -> Void,visit: (NBTPath.Component,NBT) throws -> Bool) throws {
+        try check()
+        switch node {
+        case .compound(let fields):
+            for key in fields.keys.sorted() {
+                try check()
+                if try !visit(.key(key),fields[key]!) { break }
+            }
+        case .list(_,let values):
+            for index in values.indices {
+                try check()
+                if try !visit(.index(index),values[index]) { break }
+            }
+        default: break
+        }
     }
 
     static func children(_ node: NBT) -> [(NBTPath.Component,NBT)] {

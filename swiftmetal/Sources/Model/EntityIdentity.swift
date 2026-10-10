@@ -18,6 +18,13 @@ struct EntityIdentity: Hashable, Sendable {
         } else { return nil }
     }
 
+    init(uuid: UUID) {
+        let bytes = withUnsafeBytes(of: uuid.uuid) { Array($0) }
+        words = stride(from: 0,to: 16,by: 4).map { start in
+            bytes[start..<start+4].reduce(Int32(0)) { ($0 << 8) | Int32($1) }
+        }
+    }
+
     static func indexed(_ nodes: [NBT]) -> [Self: NBT]? {
         var roots: [Self: NBT] = [:],seen = Set<Self>()
         func visit(_ node: NBT) -> Bool {

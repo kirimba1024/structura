@@ -84,7 +84,7 @@ final class EditingCancellationTests: XCTestCase {
         }
         try await document.restore()
         let published = Mutex<[Bool]>([])
-        let editing = EditingSession(document: document,showPreview: { geometry,_ in published.withLock { $0.append(geometry != nil) } }) { _ in }
+        let editing = EditingSession(document: document,showPreview: { geometry,_ in published.withLock { $0.append(geometry != nil) }; return nil }) { _ in }
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
         editing.propose(erase: false)
         await editing.previewWork.task?.value
@@ -109,6 +109,7 @@ final class EditingCancellationTests: XCTestCase {
         defer { Task { await gate.release() } }
         let editing = EditingSession(document: document,showPreview: { geometry,_ in
             if geometry != nil { began.fulfill(); await gate.wait() }
+            return nil
         }) { _ in }
         editing.exportMaterials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)

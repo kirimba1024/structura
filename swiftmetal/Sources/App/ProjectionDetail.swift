@@ -64,7 +64,7 @@ struct ProjectionDetail: View {
         switch motion {
         case .pan(let delta): center = region.panned(SIMD2(delta.x/size.width,delta.y/size.height))
         case .zoom(let factor):
-            let next = region.zoomed(by: factor,at: anchor,maximumSpan: 4_194_304,minimumSpan: 0.25)
+            let next = region.zoomed(by: factor,at: anchor,minimumSpan: 0.25)
             span = next.span; center = next.center
         }
     }

@@ -10,7 +10,8 @@ enum ViewportKey {
     static let cornerB: UInt16 = 19
     static let faster: UInt16 = 24
     static let slower: UInt16 = 27
-    static let sample: UInt16 = 34
+    static let individual: UInt16 = 34
+    static let structure: UInt16 = 32
     static let enter: UInt16 = 36
     static let map: UInt16 = 46
     static let tab: UInt16 = 48

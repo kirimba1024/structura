@@ -6,7 +6,7 @@ enum ObjectAnchors {
         func coordinates(_ fields: inout [String: NBT],_ keys: [String]) throws {
             guard keys.contains(where: { fields[$0] != nil }) else { return }
             let values = keys.compactMap { fields[$0]?.integer }
-            guard values.count == 3 else { throw WorldError.invalid("Incomplete object anchor") }
+            guard values.count == 3,values.allSatisfy({ Int32(exactly: $0) != nil }) else { throw WorldError.invalid("Invalid or incomplete object anchor") }
             let p = try transform(BlockPosition(x: values[0],y: values[1],z: values[2]))
             for (key,value) in zip(keys,[p.x,p.y,p.z]) { fields[key] = try fields[key]!.replacingInteger(value) }
         }

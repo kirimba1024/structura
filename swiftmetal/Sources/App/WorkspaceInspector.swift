@@ -23,7 +23,7 @@ struct WorkspaceInspector: View {
             }.padding(4).frame(height: 36)
             ScrollView {
                 VStack(spacing: 0) {
-                    PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil).padding(8)
+                    PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session).padding(8)
                     if editing.brushModel.pointerTool == .select,let player = session.scenePlayer.selected {
                         ProjectionPanel(projections: editing.projections,session: session)
                         VStack(alignment: .leading,spacing: 8) {
@@ -45,6 +45,7 @@ struct WorkspaceInspector: View {
                             ProjectionPanel(projections: editing.projections,session: session)
                         }
                         if editing.selectedEntity != nil { EntityTransformPanel(session: session) }
+                        else if editing.virtualStructure == nil { BlockRotationPanel(editing: editing) }
                         SelectionActions(editing: editing,session: session).padding(8)
                         if editing.virtualStructure == nil { SelectionInformationPanel(editing: editing).padding(8) }
                         if editing.selectedEntity == nil,editing.virtualStructure == nil {

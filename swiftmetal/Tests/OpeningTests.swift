@@ -36,13 +36,13 @@ final class OpeningTests: XCTestCase {
         XCTAssertFalse(session.renderer === oldRenderer)
         XCTAssertTrue(session.preferences === preferences)
         XCTAssertEqual(preferences.recentWorlds,[world.path])
+        let retainedEditing = session.editing,retainedRenderer = session.renderer,retainedMaps = session.maps
         session.open(folder.appendingPathComponent("missing-world"))
         await session.waitForOpening()
-        XCTAssertNil(session.editing)
-        XCTAssertNil(session.renderer)
-        XCTAssertNil(session.coordinator)
-        XCTAssertNil(session.maps.frame)
-        XCTAssertNil(session.maps.crossSections[0].frame)
+        XCTAssertTrue(session.editing === retainedEditing)
+        XCTAssertTrue(session.renderer === retainedRenderer)
+        XCTAssertTrue(session.maps === retainedMaps)
+        XCTAssertNotNil(session.coordinator)
         XCTAssertEqual(session.status,"Unable to open world")
         await session.shutdown()
     }

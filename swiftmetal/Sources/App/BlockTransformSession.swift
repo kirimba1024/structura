@@ -1,26 +1,70 @@
 import Foundation
+import Observation
 
-@MainActor final class BlockTransformSession {
-    private enum Motion { case move(BlockPosition),rotate(Int) }
+@Observable @MainActor final class BlockTransformSession {
+    private struct Motion: Sendable {
+        var position: BlockPosition?
+        var positionRotation = GridRotation.identity
+        var positionAnchored = false
+        var rotation: GridRotation?
+        var turns: Int?
+        var anchored = false
+    }
     private let input = InputQueue<Motion>()
+    private var desired = Motion()
     private var original: PlacementPlan?
     private var candidate: PlacementPlan?
     private var revision: UInt64?
     private(set) var turns = 0
+    private(set) var rotation = GridRotation.identity
+    private var anchored = false
+    private var failed = false
     private var released = false
     private var finishing: Task<Void,Never>?
+    var isRunning: Bool { input.running || released }
 
-    func move(_ position: BlockPosition,in editing: EditingSession) { update(.move(position),in: editing) }
-    func rotate(_ turns: Int,in editing: EditingSession) { update(.rotate(turns),in: editing) }
+    var pivot: SIMD3<Double>? {
+        guard let original,let candidate else { return nil }
+        return candidate.origin.vector+rotation.pivot(size: original.clipboard.size)
+    }
 
-    private func update(_ motion: Motion,in editing: EditingSession) {
+    func relocate(_ placed: PlacementPlan) {
+        guard original != nil else { return }
+        candidate = placed
+        failed = false
+        freeze()
+    }
+
+    func move(_ position: BlockPosition,in editing: EditingSession) {
+        update(position: position,in: editing)
+    }
+    func rotate(_ turns: Int,in editing: EditingSession) {
+        update(rotation: .identity.rotated(around: .y,quarters: turns),turns: turns,anchored: false,in: editing)
+    }
+    func rotate(around axis: BlockAxis,quarters: Int,from baseline: GridRotation,in editing: EditingSession) {
+        update(rotation: baseline.rotated(around: axis,quarters: quarters),anchored: true,in: editing)
+    }
+    func rotate(to rotation: GridRotation,in editing: EditingSession) {
+        update(rotation: rotation,anchored: true,in: editing)
+    }
+
+    private func update(position: BlockPosition? = nil,rotation: GridRotation? = nil,turns: Int? = nil,anchored: Bool? = nil,in editing: EditingSession) {
         guard !editing.busy,!editing.retired,editing.selectedEntity == nil,!released,editing.preview == nil || editing.preview?.isPlacement == true else { return }
-        input.send(motion) { [self,weak editing] motion,_,ticket in
+        if editing.preview == nil,!input.running { cancel() }
+        if let position {
+            desired.position = position; desired.positionRotation = self.rotation; desired.positionAnchored = self.anchored
+        }
+        if let rotation { desired.rotation = rotation }
+        if let anchored { desired.anchored = anchored }
+        if let turns { desired.turns = turns }
+        input.send(desired) { [self,weak editing] motion,_,ticket in
             guard let editing,!editing.busy,!editing.retired else { return }
             do {
                 let currentRevision = await editing.document.status().revision
                 guard input.accepts(ticket) else { return }
-                if editing.preview == nil || currentRevision != revision { original = nil; candidate = nil; turns = 0 }
+                if editing.preview == nil || currentRevision != revision {
+                    original = nil; candidate = nil; self.turns = 0; self.rotation = .identity; self.anchored = false
+                }
                 if original == nil,let placed = editing.preview?.placement {
                     original = placed; candidate = placed; revision = currentRevision
                 }
@@ -33,51 +77,62 @@ import Foundation
                     candidate = original; revision = currentRevision
                 }
                 guard let original,var placed = candidate else { return }
-                switch motion {
-                case .move(let point): placed.origin = point
-                case .rotate(let value):
-                    let count = (value%4+4)%4
+                let nextRotation = motion.rotation ?? self.rotation
+                let nextTurns = motion.turns ?? self.turns
+                if nextRotation != self.rotation {
+                    let allowed = editing.allowedStates
                     let clipboard = try await editing.previewPool.runCancellable { check in
                         var clipboard = original.clipboard
-                        for _ in 0..<count {
+                        for axis in nextRotation.steps {
                             try check()
-                            clipboard = try clipboard.transformed(BlockTransform(axis: .y,mirror: false))
+                            clipboard = try clipboard.transformed(BlockTransform(axis: axis,mirror: false),allowed: allowed)
                         }
                         return clipboard
                     }
-                    placed.clipboard = clipboard; turns = value
+                    placed.clipboard = clipboard
                 }
+                let offset = motion.anchored ? nextRotation.originOffset(size: original.clipboard.size) : .zero
+                let reference = motion.positionAnchored ? motion.positionRotation.originOffset(size: original.clipboard.size) : .zero
+                placed.origin = (motion.position ?? original.origin)+(offset &- reference)
                 let proposal = EditProposal.placement(placed)
                 _ = try proposal.validatedEdits()
                 guard input.accepts(ticket),!editing.retired,!editing.busy else { return }
-                candidate = placed
+                candidate = placed; self.turns = nextTurns; self.rotation = nextRotation; self.anchored = motion.anchored; failed = false
                 editing.placement.freezePlacement()
                 editing.preview = proposal
                 editing.statusModel.message = "Move or rotate blocks · Release to finish"
             } catch {
-                if input.accepts(ticket),!(error is CancellationError) { editing.statusModel.message = error.localizedDescription }
+                if input.accepts(ticket),!(error is CancellationError) { failed = true; editing.statusModel.message = error.localizedDescription }
             }
         }
     }
 
-    func finish(in editing: EditingSession) {
-        if !input.running { accept(in: editing); return }
+    func finish(in editing: EditingSession,immediately: Bool? = nil) {
+        let immediate = immediately ?? editing.brushModel.applyImmediately
+        if !input.running { accept(in: editing,immediately: immediate); return }
         released = true
         finishing = Task { [weak editing] in
             await input.waitUntilIdle()
             guard !Task.isCancelled,let editing,!editing.retired else { cancel(); return }
-            accept(in: editing)
+            accept(in: editing,immediately: immediate)
             finishing = nil
         }
     }
 
-    private func accept(in editing: EditingSession) {
+    private func accept(in editing: EditingSession,immediately: Bool) {
         released = false
-        if original?.source != nil,candidate?.origin == original?.origin,turns%4 == 0 { editing.preview = nil; cancel(); return }
-        if editing.brushModel.applyImmediately,editing.preview?.isPlacement == true { editing.apply(); cancel() }
+        guard !failed else { return }
+        if original?.source != nil,candidate?.origin == original?.origin,rotation == .identity { editing.preview = nil; cancel(); return }
+        if immediately,editing.preview?.isPlacement == true { editing.apply(); cancel() }
     }
 
-    func freeze() { finishing?.cancel(); finishing = nil; input.cancel(); released = false }
-    func cancel() { finishing?.cancel(); finishing = nil; input.cancel(); original = nil; candidate = nil; revision = nil; turns = 0; released = false }
+    func freeze() {
+        finishing?.cancel(); finishing = nil; input.cancel(); released = false
+        desired = Motion(position: candidate?.origin,positionRotation: rotation,positionAnchored: anchored,rotation: rotation,turns: turns,anchored: anchored)
+    }
+    func cancel() {
+        freeze()
+        original = nil; candidate = nil; revision = nil; turns = 0; rotation = .identity; anchored = false; failed = false; desired = Motion()
+    }
     func waitUntilIdle() async { await input.waitUntilIdle(); await finishing?.value }
 }

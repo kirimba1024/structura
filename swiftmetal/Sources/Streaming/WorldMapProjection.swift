@@ -2,7 +2,8 @@ import Foundation
 import QuartzCore
 
 extension WorldMap {
-    func projected(_ geometry: MapGeometry, view: DocumentView, ticket: UInt64, includeMarkers: Bool) async {
+    func projected(_ request: MapProjectionRequest) async {
+        let geometry = request.geometry,view = request.view,ticket = request.ticket,includeMarkers = request.includeMarkers
         let started = ProcessInfo.processInfo.systemUptime,published = metrics.published
         requestStartedAt[ticket] = started
         metrics.requests += 1; metrics.active += 1
@@ -23,7 +24,7 @@ extension WorldMap {
             let revision = await overview.historyRevision
             historyRevision = revision
         }
-        let dependencies = view.dependencies(in: geometry.bounds)
+        let dependencies = request.dependencies
         let span = max(geometry.bounds.dimensions[geometry.projection.horizontalAxis],geometry.bounds.dimensions[geometry.projection.verticalAxis])
         let needsMarkers = includeMarkers && (localPresentation || span <= 528)
         if var frame = projections.frame(geometry,dependencies: dependencies,sourceRevision: storeRevision,historyRevision: historyRevision) {
@@ -94,7 +95,7 @@ extension WorldMap {
         var loaded = fingerprints.map { Set($0.keys).union(columns.keys).count } ?? columns.count
         var lastPublish = CACurrentMediaTime()
         if !columns.isEmpty,!missing.isEmpty {
-            await publishProjection(geometry,columns: columns,view: view,ticket: ticket,loaded: loaded,total: points.count,complete: false,includeMarkers: includeMarkers)
+            await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: false))
         }
         let store = store
         await withTaskGroup(of: (ColumnAddress, ChunkColumn?).self) { group in
@@ -119,17 +120,20 @@ extension WorldMap {
                 }
                 let now = CACurrentMediaTime()
                 if loaded < points.count,(now-lastPublish >= 0.05 || loaded == 1),!columns.isEmpty {
-                    await publishProjection(geometry,columns: columns,view: view,ticket: ticket,loaded: loaded,total: points.count,complete: false,includeMarkers: includeMarkers)
+                    await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: false))
                     lastPublish = CACurrentMediaTime()
                 }
             }
         }
         guard !Task.isCancelled, ticket == self.ticket else { return }
-        await publishProjection(geometry,columns: columns,view: view,ticket: ticket,loaded: loaded,total: points.count,complete: true,includeMarkers: includeMarkers,fingerprints: fingerprints,plan: plan)
+        await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: true,fingerprints: fingerprints,plan: plan))
     }
 
-    private func publishProjection(_ geometry: MapGeometry,columns: [ColumnAddress: ChunkColumn],view: DocumentView,
-                                   ticket: UInt64,loaded: Int,total: Int,complete: Bool,includeMarkers: Bool,fingerprints: [ColumnAddress: UInt32]? = nil,plan: MapRasterCache.Plan? = nil) async {
+    private func publishProjection(_ publication: MapProjectionPublication) async {
+        let request = publication.request
+        let geometry = request.geometry,view = request.view,ticket = request.ticket,includeMarkers = request.includeMarkers
+        let columns = publication.columns,loaded = publication.loaded,total = publication.total,complete = publication.complete
+        let fingerprints = publication.fingerprints,plan = publication.plan
         guard !Task.isCancelled,ticket == self.ticket else { return }
         let captured = columns
         let materials = materials
@@ -169,7 +173,7 @@ extension WorldMap {
             occupiedHeight: raster.occupiedHeight(in: geometry),
             heightProfile: profile,
             pixelScale: pixels.count == raster.pixels.count ? 1 : scale,
-            known: raster.known, coverage: MapCoverage.rectangles(raster.known, width: geometry.width, height: geometry.height), documentRevision: view.revision,dependencies: view.dependencies(in: geometry.bounds))
+            known: raster.known, coverage: MapCoverage.rectangles(raster.known, width: geometry.width, height: geometry.height), documentRevision: view.revision,dependencies: request.dependencies)
         if localPresentation,complete {
             frame.textures = result.textures
         }
@@ -182,7 +186,7 @@ extension WorldMap {
             frame.icons = images
         }
         guard !Task.isCancelled,ticket == self.ticket else { return }
-        if complete { remember(frame,geometry: geometry,dependencies: view.dependencies(in: geometry.bounds)) }
+        if complete { remember(frame,geometry: geometry,dependencies: request.dependencies) }
         await deliver(frame)
     }
 

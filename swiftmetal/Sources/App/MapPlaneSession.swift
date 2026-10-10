@@ -105,7 +105,8 @@ import CoreGraphics
 
     func zoom(_ factor: Double) {
         guard factor.isFinite,factor > 0 else { return }
-        span = min(Double(TerrainRange.blocks*2),max(16,span/factor))
+        let next = max(16,span/factor)
+        if next.isFinite { span = next }
     }
 
     func region(at position: SIMD3<Double>,height: WorldHeight,aspect: Double) -> MapViewRegion {
@@ -132,20 +133,4 @@ import CoreGraphics
         return MapViewRegion(center: center,span: horizontal,projection: projection,verticalSpan: vertical)
     }
 
-    static func geometry(at position: SIMD3<Double>,height: WorldHeight,projection: MapProjection,projects: Bool = false,span: Double = Double(TerrainRange.blocks*2),plane fixedPlane: Int? = nil) -> MapGeometry {
-        let axis = projection.horizontalAxis,depth = projection.depthAxis
-        let horizontal = floorDiv(Int(floor(position[axis])),16)*16+8
-        let plane = fixedPlane ?? Int(floor(position[depth]))
-        let centerDepth = floorDiv(Int(floor(position[depth])),16)*16+8
-        var lower = SIMD3<Int>.zero,upper = SIMD3<Int>.zero
-        let half = TerrainRange.blocks
-        lower[axis] = horizontal-half
-        upper[axis] = horizontal+half-1
-        lower.y = height.minimum; upper.y = height.maximum-1
-        lower[depth] = projects ? centerDepth-TerrainRange.blocks : plane
-        upper[depth] = projects ? centerDepth+TerrainRange.blocks-1 : plane
-        return MapGeometry(bounds: BlockSelection(
-            BlockPosition(x: lower.x,y: lower.y,z: lower.z),BlockPosition(x: upper.x,y: upper.y,z: upper.z)),
-            projection: projection,mode: projects ? .projection : .slice,plane: plane,step: max(1,(height.height*2+32+1023)/1024),startsAtPlane: projects)
-    }
 }

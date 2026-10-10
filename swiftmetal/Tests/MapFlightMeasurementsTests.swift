@@ -18,13 +18,15 @@ import XCTest
     let store: WorldStore
     let document: WorldDocument
     let maps = MapSession()
+    private var before = (reads: 0,hits: 0,bytes: 0,decodes: 0)
+    private var samples: [Double] = []
 
     init() throws {
         path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_LATENCY_WORLD"]
         world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         draft = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         start = path == nil ? SIMD3(8,60,8) : SIMD3(-371,128,-371)
-        materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         store = WorldStore(world: world)
         let store = store
         document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: draft)) { try await store.documentSource($0) }
@@ -35,21 +37,31 @@ import XCTest
         for z in -6...6 { for x in -6...6 { _ = try await store.read(center.offset(x,z)) } }
         try await document.restore()
         await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
-        let before = await store.statistics()
-        var samples: [Double] = []
-        for i in 0..<12 {
-            let position = start+SIMD3(Double(i),0,Double(i)),began = ProcessInfo.processInfo.systemUptime
-            maps.update(position: position,sideVisible: true)
-            await maps.waitUntilIdle()
-            samples.append((ProcessInfo.processInfo.systemUptime-began)*1000)
-            for plane in maps.crossSections {
-                XCTAssertEqual(plane.frame?.geometry?.plane,Int(floor(position[plane.projection.depthAxis])))
-                XCTAssertTrue(plane.frame?.geometry?.startsAtPlane == true)
-            }
-            let data = try await maps.diagnostics(),diagnostics = try JSONDecoder().decode(MapDiagnostics.self,from: data)
-            XCTAssertEqual(diagnostics.history?.missingKnownColumns,0)
-            XCTAssertEqual(diagnostics.history?.source.pending,0)
+        before = await store.statistics()
+        for i in 0..<12 { try await step(i) }
+        try await verifyAndReport()
+        await maps.retire().value
+    }
+
+    private func step(_ i: Int) async throws {
+        let position = start+SIMD3(Double(i),0,Double(i)),began = ProcessInfo.processInfo.systemUptime
+        maps.update(position: position,sideVisible: true)
+        await maps.waitUntilIdle()
+        samples.append((ProcessInfo.processInfo.systemUptime-began)*1000)
+        for plane in maps.crossSections {
+            XCTAssertEqual(plane.frame?.geometry?.plane,Int(floor(position[plane.projection.depthAxis])))
+            XCTAssertTrue(plane.frame?.geometry?.startsAtPlane == true)
         }
+        try await verifyCoverage()
+    }
+
+    private func verifyCoverage() async throws {
+        let data = try await maps.diagnostics(),diagnostics = try JSONDecoder().decode(MapDiagnostics.self,from: data)
+        XCTAssertEqual(diagnostics.history?.missingKnownColumns,0)
+        XCTAssertEqual(diagnostics.history?.source.pending,0)
+    }
+
+    private func verifyAndReport() async throws {
         let after = await store.statistics()
         XCTAssertEqual(after.reads,before.reads); XCTAssertEqual(after.decodes,before.decodes)
         let diagnostics = try JSONSerialization.jsonObject(with: await maps.diagnostics())
@@ -64,7 +76,6 @@ import XCTest
         let file = URL(fileURLWithPath: "/tmp/structura-map-flight-\(configuration).json")
         try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: file)
         print("MAP_FLIGHT_REPORT \(file.path)")
-        await maps.retire().value
     }
 
     func remove() {

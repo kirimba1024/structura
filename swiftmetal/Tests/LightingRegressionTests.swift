@@ -4,8 +4,7 @@ import Metal
 
 final class LightingRegressionTests: XCTestCase {
     func testSandDirtAndGrassKeepCornerOcclusionUnderWater() throws {
-        let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
-        let materials = try MaterialLibrary.load(from: jar)
+        let materials = try TestResources.java1211Materials()
         for name in ["sand","dirt","grass_block"] { for turn in 0..<4 { for offset in [0,14,-18] {
             let state = BlockState(name: "minecraft:"+name,properties: [:])
             let water = BlockState(name: "minecraft:water",properties: ["level":"0"])

@@ -1,0 +1,148 @@
+import SwiftUI
+
+struct IndividualCatalog: View {
+    let session: EditorSession
+    @Bindable var individual: IndividualSession
+    @ObservedObject var players: PlayerSession
+    @State private var entries: [ResourceGuide.Entry] = []
+    @State private var icons: [String: CGImage] = [:]
+    @State private var limit = 80
+    @State private var total = 0
+    @State private var loading = false
+    @State private var resultsQuery = ""
+    @State private var resultsKind = IndividualKind.block
+    @State private var resultsGroup = IndividualEntityGroup.all
+    @State private var submitted: String?
+    private struct Request: Hashable {
+        let kind: IndividualKind
+        let group: IndividualEntityGroup
+        let query: String
+        let limit: Int
+        let materials: Data?
+    }
+    private var matches: [ResourceGuide.Entry] { resultsQuery == individual.search && resultsKind == individual.catalogKind && (individual.catalogKind != .entity || resultsGroup == individual.entityGroup) ? entries : [] }
+    private var searchKey: String { individual.catalogKind.rawValue+":"+individual.entityGroup.rawValue+":"+individual.search }
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
+                ForEach(IndividualKind.allCases,id: \.self) { kind in
+                    Button(kind.rawValue) { individual.catalogKind = kind; limit = 80 }
+                        .buttonStyle(PixelButtonStyle(expands: true,selected: individual.catalogKind == kind))
+                }
+            }
+            if individual.catalogKind == .entity {
+                PixelPicker(title: "Group",selection: $individual.entityGroup,values: IndividualEntityGroup.allCases)
+                    .onChange(of: individual.entityGroup) { _,_ in limit = 80 }
+            }
+            HStack(spacing: 4) {
+                TextField("Name or ID",text: $individual.search).modifier(PixelTextFieldAppearance()).help("Search by name, ID, description or category")
+                .onChange(of: individual.search) { _,_ in limit = 80 }
+                .onSubmit {
+                    if individual.catalogKind == .player {
+                        if let player = matchingPlayers.first { individual.selectPlayer(player.id,in: session) }
+                    } else if let entry = matches.first { individual.choose(entry.id,kind: individual.catalogKind,in: session) }
+                    else { submitted = searchKey }
+                }
+                Button("Clear") { individual.search = ""; submitted = nil }.font(Appearance.note).disabled(individual.search.isEmpty).frame(width: 48)
+            }
+            if !individual.recent.isEmpty {
+                Menu("Recent individuals") {
+                    ForEach(individual.recent.prefix(20),id: \.id) { draft in
+                        Button(draft.name+" · "+draft.source) { individual.resume(draft,in: session) }
+                    }
+                }
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading,spacing: 4) {
+                    if individual.catalogKind == .player { playerRows }
+                    else {
+                        ForEach(matches) { entry in
+                            Button { individual.choose(entry.id,kind: individual.catalogKind,in: session) } label: {
+                                HStack(spacing: 8) {
+                                    Group {
+                                        if let icon = icons[entry.id] { Image(decorative: icon,scale: 1).resizable().interpolation(.none).scaledToFit() }
+                                        else { Text(String(entry.name.prefix(1))).foregroundStyle(Appearance.muted) }
+                                    }.frame(width: 28,height: 28)
+                                    VStack(alignment: .leading,spacing: 2) {
+                                        Text(entry.name).font(Appearance.note).lineLimit(2)
+                                        Text(entry.id).font(.system(size: 10)).lineLimit(1).foregroundStyle(Appearance.muted)
+                                    }
+                                    Spacer(minLength: 0)
+                                }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
+                                    .background(individual.identifier == entry.id && individual.context == nil && individual.draft?.value.kind == individual.catalogKind ? Appearance.highlight : Appearance.paper)
+                                    .contentShape(Rectangle())
+                            }.buttonStyle(.plain).help(entry.description)
+                        }
+                        if total > matches.count,!loading { Button("Show more · \(total.formatted()) results") { limit += 80 }.font(Appearance.note) }
+                        if matches.isEmpty,!loading { PanelNote("No matching resources. Enter a full ID to use custom data.") }
+                    }
+                }
+            }.frame(maxHeight: .infinity)
+            if individual.catalogKind != .player {
+                Button("Use custom ID") { individual.choose(individual.search,kind: individual.catalogKind,in: session) }
+                    .disabled(!individual.search.contains(":"))
+                    .help("Create a template for an ID absent from the catalog. Add required mod fields in NBT.")
+            }
+            Text(loading ? "Searching…" : individual.catalogKind == .player ? "Saved profiles in this world" : "\(total.formatted()) resources · offline catalog").font(Appearance.note)
+        }.padding(8).frame(width: 240).frame(maxHeight: .infinity)
+            .disabled(session.editing?.busy == true || session.editing?.fileBusy == true || session.editing?.preview != nil)
+            .task(id: Request(kind: individual.catalogKind,group: individual.entityGroup,query: individual.search,limit: limit,materials: session.editing?.exportMaterials?.fingerprint)) { await search() }
+    }
+
+    private var matchingPlayers: [PlayerData] {
+        players.players.filter { individual.search.isEmpty || ($0.name+" "+$0.id).localizedCaseInsensitiveContains(individual.search) }
+    }
+
+    private var playerRows: some View {
+        VStack(alignment: .leading,spacing: 4) {
+            if players.world == nil { PanelNote("Saved players are available in a world. Return to the world to edit a profile.") }
+            ForEach(matchingPlayers) { player in
+                Button { individual.selectPlayer(player.id,in: session) } label: {
+                    VStack(alignment: .leading,spacing: 2) {
+                        Text(player.name).font(Appearance.note)
+                        Text(player.id).font(.system(size: 10)).foregroundStyle(Appearance.muted).lineLimit(1)
+                    }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
+                        .background(individual.context?.playerID == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+            if players.world != nil,players.players.isEmpty { PanelNote(players.busy ? "Reading saved profiles…" : "No readable player profiles.") }
+            if players.world != nil,!players.players.isEmpty,matchingPlayers.isEmpty { PanelNote("No matching players. Clear the search to see saved profiles.") }
+            ForEach(Array(players.readIssues.enumerated()),id: \.offset) { _,issue in PanelNote(issue.description) }
+        }
+    }
+
+    private func search() async {
+        if individual.catalogKind == .player { await players.loadIfNeeded(); return }
+        guard let worker = session.editing?.files else { return }
+        let kind = individual.catalogKind,group = individual.entityGroup,query = individual.search,limit = limit,materials = session.editing?.exportMaterials
+        loading = true
+        defer { if !Task.isCancelled { loading = false } }
+        do {
+            try await Task.sleep(for: .milliseconds(60))
+            let result = try await worker.runCancellable { check in
+                let guide = try materials?.guide ?? ResourceGuide.catalog.get()
+                let matches = guide.search(query,kind: kind.resourceKind,limit: guide.entries.count)
+                    .filter { $0.id != "minecraft:player" && (kind != .entity || $0.id != "minecraft:item" && group.matches($0.id)) }
+                let entries = Array(matches.prefix(limit))
+                var icons: [String: RasterImage] = [:]
+                if let materials {
+                    for entry in entries {
+                        try check()
+                        if let image = try? InventoryItemIcon.image(entry.id,materials: materials) { icons[entry.id] = image }
+                    }
+                }
+                return (entries,matches.count,icons)
+            }
+            guard !Task.isCancelled,individual.catalogKind == kind,individual.search == query,individual.entityGroup == group else { return }
+            entries = result.0; total = result.1
+            resultsQuery = query; resultsKind = kind; resultsGroup = group
+            icons = result.2.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
+            if submitted == searchKey,let entry = entries.first {
+                submitted = nil
+                individual.choose(entry.id,kind: kind,in: session)
+            }
+        } catch is CancellationError {}
+        catch { if !Task.isCancelled { individual.message = error.localizedDescription } }
+    }
+}

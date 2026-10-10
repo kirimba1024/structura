@@ -2,7 +2,11 @@ import Foundation
 
 enum LitematicCoverage {
     static func additions(_ value: BlockClipboard,occupied: [(SIMD3<Int>,SIMD3<Int>)]) throws -> [(SIMD3<Int>,SIMD3<Int>)] {
+        try value.validate()
         let size = value.size
+        guard occupied.count <= 4096,occupied.allSatisfy({ low,span in
+            (0..<3).allSatisfy { low[$0] >= 0 && span[$0] > 0 && span[$0] <= size[$0] && low[$0] <= size[$0]-span[$0] }
+        }) else { throw WorldError.invalid("Litematic region is outside the structure") }
         var available = value.indices.map { $0 != BlockClipboard.omitted }
         func index(_ x: Int,_ y: Int,_ z: Int) -> Int { x+z*size.x+y*size.x*size.z }
         for (low,span) in occupied {

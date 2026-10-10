@@ -72,7 +72,7 @@ import Combine
 
     func testFlyingPastTheReadySliceKeepsItsEdgesCoveredUntilReplacement() {
         for projection in [MapProjection.north,.east] {
-            let geometry = MapPlaneSession.geometry(at: SIMD3(8,80,8),height: .overworld,projection: projection)
+            let geometry = LocalMapGeometry.plane(at: SIMD3(8,80,8),height: .overworld,projection: projection)
             for offset in [-1000.0,0,1000] {
                 var camera = SIMD3<Double>(8,500,8)
                 camera[projection.horizontalAxis] += offset
@@ -141,7 +141,7 @@ import Combine
         self.store = store
         document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         let texture = TexturePixels(name: "stone",rgba: (0..<256).flatMap { _ in [UInt8(40),160,80,255] })
-        materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : TestResources.materials()
     }
 
     func removeTemporaryWorld() {
@@ -160,9 +160,10 @@ import Combine
         await session.maps.waitUntilIdle()
         try await Task.sleep(for: .milliseconds(100))
         try verifyDeliveryAndZoom(radius: radius)
+        session.maps.radius = 1
         session.maps.centerOnCamera()
         await session.maps.waitUntilIdle()
-        XCTAssertGreaterThan(try terrainPixels(in: makeHost(session)),8,"The prepared map must render too")
+        XCTAssertGreaterThan(try terrainPixels(in: makeHost(session)),8,"Returning to a close view must keep the prepared map")
         await session.maps.retire().value
         host = nil
         self.session = nil
@@ -179,15 +180,18 @@ import Combine
 
     private func verifyDeliveryAndZoom(radius: Double) throws {
         let session = try XCTUnwrap(session)
-        XCTAssertGreaterThan(try terrainPixels(in: XCTUnwrap(host),name: "map-restored-\(Int(radius))"),8,"Already open M at radius \(radius) must display the delivered image")
+        XCTAssertEqual(session.maps.region(.top).span,(radius*2+1)*16)
+        if radius <= 32 {
+            XCTAssertGreaterThan(try terrainPixels(in: XCTUnwrap(host),name: "map-restored-\(Int(radius))"),8,"Already open M must display the delivered image")
+        } else {
+            XCTAssertFalse(try XCTUnwrap(session.maps.frame).coverage.isEmpty)
+        }
         let anchor = SIMD2(0.3,0.7),beforeZoom = session.maps.region(.top).position(anchor)
         session.maps.zoom(2,anchor: anchor)
         for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: 1e-7) }
         session.maps.zoom(0.00001,anchor: anchor)
-        XCTAssertLessThanOrEqual(session.maps.region(.top).span,session.maps.maximumSpan)
-        let center = try XCTUnwrap(session.maps.frame).region.center
-        XCTAssertEqual(session.maps.region(.top).center.x,center.x)
-        XCTAssertEqual(session.maps.region(.top).center.z,center.z)
+        XCTAssertGreaterThan(session.maps.region(.top).span,Double(LocalMapGeometry.span))
+        for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: max(1e-6,session.maps.region(.top).span*Double.ulpOfOne*4)) }
     }
 
     private func makeHost(_ session: EditorSession) -> NSHostingView<AnyView> {
@@ -220,7 +224,7 @@ import Combine
     }
 
     func start(x: Double,z: Double) {
-        plane.update(MapPlaneSession.geometry(at: SIMD3(x,80,z),height: .overworld,projection: .north),force: true)
+        plane.update(LocalMapGeometry.plane(at: SIMD3(x,80,z),height: .overworld,projection: .north),force: true)
     }
 
     func verifyPlane(_ z: Int) {

@@ -1,0 +1,166 @@
+import Foundation
+import Observation
+
+@Observable @MainActor final class InventorySlotSession {
+    struct Input: Equatable {
+        let slot: Int
+        let item: String
+        let count: String
+        let revision: UInt64
+    }
+    private(set) var selected = 0
+    var item = "minecraft:stone" { didSet { if !receiving,item != oldValue { revision &+= 1; message = ""; changed?() } } }
+    var countText = "1" { didSet { if !receiving,countText != oldValue { revision &+= 1; message = ""; changed?() } } }
+    private(set) var revision: UInt64 = 0
+    var changed: (@MainActor () -> Void)?
+    var input: Input { Input(slot: selected,item: item,count: countText,revision: revision) }
+    var count: Int {
+        get { Int(countText) ?? loadedCount }
+        set { countText = String(newValue) }
+    }
+    private(set) var busy = false
+    private(set) var message = ""
+    private var loadedItem = "minecraft:stone"
+    private var loadedCount = 1
+    private var receiving = false
+    private let work = LatestTask()
+    private let worker: WorkPool
+
+    init(worker: WorkPool) { self.worker = worker }
+    var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
+
+    func select(_ slot: Int?,entries: [Int: NBT],source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,
+                current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
+        guard !busy else { return }
+        guard let slot,(-128...127).contains(slot) else { message = "Enter a whole number for Slot (−128…127). Your input is kept."; return }
+        guard slot != selected else { return }
+        if !hasInputChanges { choose(slot,entries: entries); message = ""; return }
+        acceptInput(source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: slot,current: current,accept: accept)
+    }
+
+    func acceptInput(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
+                     current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
+        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)) else { message = "Enter a whole number for Count (0…127). Your input is kept."; return }
+        update(amount,source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: selecting,current: current,accept: accept)
+    }
+
+    func choose(_ slot: Int,entries: [Int: NBT]) {
+        receiving = true
+        defer { receiving = false }
+        let value = Self.value(entries[slot])
+        selected = slot
+        item = value.item
+        count = value.count
+        loadedItem = item; loadedCount = count
+    }
+
+    func reconcile(entries: [Int: NBT]) {
+        if !hasInputChanges { choose(selected,entries: entries) }
+    }
+
+    func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
+                current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
+        guard !busy else { return }
+        let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount
+        busy = true; message = ""
+        work.start { [self] ticket in
+            defer { if work.accepts(ticket) { busy = false } }
+            do {
+                let updated = try await worker.runCancellable { check in
+                    let root = try SNBT.decode(source,check: check)
+                    guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
+                    try Self.checkInput(container,slot: slot,key: key,item: item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
+                    let updated = try InventoryEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion,key: key)
+                    try check()
+                    let entries = try InventoryEditing.items(updated,key: key)
+                    return (try SNBT.encode(path.replacing(in: root,with: updated)),Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
+                }
+                guard work.accepts(ticket) else { return }
+                guard current() == source else {
+                    message = "The NBT draft changed. Review this slot and use Set slot again."
+                    return
+                }
+                accept(updated.0)
+                guard current() == updated.0 else {
+                    message = "This source is no longer active. Open its inventory and try again."
+                    return
+                }
+                if selected == slot {
+                    let value = Self.value(updated.1[slot])
+                    self.loadedItem = value.item; self.loadedCount = value.count
+                }
+                if self.input == input {
+                    if let selecting { choose(selecting,entries: updated.1) }
+                    else { choose(slot,entries: updated.1) }
+                }
+                message = "Slot \(slot) updated in the NBT draft. \(acceptance) Other item fields are preserved."
+            } catch is CancellationError {}
+            catch { if work.accepts(ticket) { message = error.localizedDescription } }
+        }
+    }
+
+    func cancel() { work.cancel(); busy = false }
+    func waitUntilIdle() async { await work.wait() }
+
+    nonisolated private static func value(_ stack: NBT?) -> (item: String,count: Int) {
+        (stack?["id"]?.text ?? "minecraft:stone",(stack?["count"] ?? stack?["Count"])?.integer ?? 1)
+    }
+
+    nonisolated private static func checkInput(_ container: NBT,slot: Int,key: String,item: String,count: Int,loadedItem: String,loadedCount: Int) throws {
+        let stack = try InventoryEditing.items(container,key: key).first { $0["Slot"]?.integer == slot }
+        let value = Self.value(stack)
+        let identifier = item.trimmingCharacters(in: .whitespacesAndNewlines)
+        let desiredItem = identifier.contains(":") ? identifier : "minecraft:"+identifier
+        guard value.item == loadedItem && value.count == loadedCount || value.item == desiredItem && value.count == count else {
+            throw WorldError.invalid("This slot also changed in NBT. Review its current ID and Count before accepting your input.")
+        }
+    }
+
+    func copyItem(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,
+                  baseline: @escaping @MainActor () async throws -> NBT? = { nil },current: @escaping @MainActor () -> String,updateSource: (@MainActor (String) -> Void)? = nil,
+                  accept: @escaping @MainActor (InventoryItemCopy) -> Bool) {
+        guard !busy else { return }
+        guard !hasInputChanges || updateSource != nil else {
+            message = "Use Set slot to accept the new ID or Count before copying this item."
+            return
+        }
+        let slot = selected,input = input,pending = hasInputChanges,loadedItem = loadedItem,loadedCount = loadedCount
+        busy = true; message = "Preparing item copy…"
+        work.start { [self] ticket in
+            defer { if work.accepts(ticket) { busy = false } }
+            do {
+                let original = try await baseline()
+                try Task.checkCancellation()
+                let copy = try await worker.runCancellable { check in
+                    let document = try SNBT.decode(source,check: check),containerPath = NBTPath(components: path)
+                    guard var container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
+                    if pending {
+                        guard let amount = Int(input.count.trimmingCharacters(in: .whitespacesAndNewlines)) else { throw WorldError.invalid("Enter a whole number for Count (0…127). Your input is kept.") }
+                        try Self.checkInput(container,slot: slot,key: key,item: input.item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
+                        container = try InventoryEditing.update(container,slot: slot,item: input.item,count: amount,dataVersion: dataVersion,key: key)
+                    }
+                    let text = pending ? try SNBT.encode(containerPath.replacing(in: document,with: container)) : source
+                    let copied = try InventoryItemCopy.read(text,slot: slot,key: key,path: path,dataVersion: dataVersion,baseline: original,check: check)
+                    let entries = try InventoryEditing.items(container,key: key)
+                    return (copied,text,Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
+                }
+                guard work.accepts(ticket) else { return }
+                guard current() == source else {
+                    message = "The NBT draft changed. Review this slot and use Edit item copy again."
+                    return
+                }
+                guard pending ? self.input == input : !hasInputChanges else {
+                    message = "New slot input is waiting. Use Edit item copy again to include it."
+                    return
+                }
+                if pending {
+                    updateSource?(copy.1)
+                    guard current() == copy.1 else { message = "This source is no longer active. Open its inventory and try again."; return }
+                    choose(slot,entries: copy.2)
+                }
+                message = accept(copy.0) ? "Item copy opened in Individual. The source file is unchanged." : "This source is no longer active. Open its inventory and try again."
+            } catch is CancellationError {}
+            catch { if work.accepts(ticket) { message = error.localizedDescription } }
+        }
+    }
+}

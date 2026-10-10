@@ -1,13 +1,17 @@
 import Foundation
 
 enum SNBT {
-    static func decode(_ text: String) throws -> NBT {
+    static func decode(_ text: String,check: () throws -> Void = {}) throws -> NBT {
+        try check()
         guard text.utf8.count <= 64 << 20 else { throw WorldError.invalid("SNBT exceeds 64 MiB") }
-        var reader = Parser(text: Array(text))
-        let value = try reader.value(depth: 0)
-        reader.spaces()
-        guard reader.index == reader.text.count,case .compound = value else { throw WorldError.invalid("SNBT must contain one root compound") }
-        return value
+        return try withoutActuallyEscaping(check) { check in
+            var reader = Parser(text: Array(text),check: check)
+            try check()
+            let value = try reader.value(depth: 0)
+            reader.spaces()
+            guard reader.index == reader.text.count,case .compound = value else { throw WorldError.invalid("SNBT must contain one root compound") }
+            return value
+        }
     }
 
     static func encode(_ value: NBT) throws -> String {
@@ -45,6 +49,7 @@ enum SNBT {
 
     private struct Parser {
         let text: [Character]
+        let check: () throws -> Void
         var index = 0
         var nodes = 0
         mutating func spaces() { while index < text.count && text[index].isWhitespace { index += 1 } }
@@ -58,6 +63,7 @@ enum SNBT {
         }
         mutating func value(depth: Int) throws -> NBT {
             nodes += 1
+            if nodes & 255 == 1 { try check() }
             guard depth < 64,nodes <= 1_000_000 else { throw WorldError.invalid("SNBT nesting or node limit exceeded") }
             spaces()
             guard index < text.count else { throw WorldError.invalid("Truncated SNBT") }
@@ -127,7 +133,10 @@ enum SNBT {
             guard index < text.count else { throw WorldError.invalid("Truncated SNBT") }
             if text[index] == "\"" || text[index] == "'" { return try quoted() }
             let start = index
-            while index < text.count,!text[index].isWhitespace,![",","{","}","[","]",";"].contains(text[index]),(!key || text[index] != ":") { index += 1 }
+            while index < text.count,!text[index].isWhitespace,![",","{","}","[","]",";"].contains(text[index]),(!key || text[index] != ":") {
+                if index & 4095 == 0 { try check() }
+                index += 1
+            }
             guard index > start else { throw WorldError.invalid("Expected SNBT value at character \(index+1)") }
             return String(text[start..<index])
         }
@@ -135,6 +144,7 @@ enum SNBT {
             let quote = text[index]; index += 1
             var output = ""
             while index < text.count {
+                if index & 4095 == 0 { try check() }
                 let c = text[index]; index += 1
                 if c == quote { return output }
                 if c != "\\" { output.append(c); continue }

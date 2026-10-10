@@ -42,7 +42,7 @@ struct StructureSource: Sendable {
     }
 
     func saveCopy(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil) throws {
-        guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else { throw WorldError.invalid("Choose a new file for Save as; the original structure and its draft stay separate") }
+        guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else { throw WorldError.invalid("Choose a new file for Save copy; the original structure and its draft stay separate") }
         guard extent?.dimensions == value.size || value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
         guard Data(SHA256.hash(data: try Data(contentsOf: file))) == digest else { throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving") }
         if root["format_version"] != nil {
@@ -69,11 +69,11 @@ struct StructureSource: Sendable {
             return
         }
         if root["Materials"] != nil {
-            guard ["nbt","snbt","schem","litematic","schematic"].contains(destination.pathExtension.lowercased()) else { throw WorldError.invalid("Legacy structures require Save as .nbt, .schem or .litematic") }
+            guard ["nbt","snbt","schem","litematic","schematic"].contains(destination.pathExtension.lowercased()) else { throw WorldError.invalid("Legacy structure copies require .nbt, .schem or .litematic") }
             try StructureFormat.write(value,to: destination); return
         }
         if root["Regions"] != nil {
-            guard destination.pathExtension.lowercased() == "litematic" else { throw WorldError.invalid("Save as preserves Litematic regions and metadata; choose .litematic") }
+            guard destination.pathExtension.lowercased() == "litematic" else { throw WorldError.invalid("Save copy preserves Litematic regions and metadata; choose .litematic") }
             var output = try LitematicFormat.updating(root,with: value,region: region,offset: SIMD3((extent?.lower.x ?? bounds.lower.x)-bounds.lower.x,(extent?.lower.y ?? bounds.lower.y)-bounds.lower.y,(extent?.lower.z ?? bounds.lower.z)-bounds.lower.z))
             if let extent,case .compound(var fields) = output { fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]); output = .compound(fields) }
             try StructureFormat.writeRoot(output,to: destination)
@@ -81,7 +81,7 @@ struct StructureSource: Sendable {
         }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
         guard destination.pathExtension.lowercased() == "snbt" || originalSponge == (destination.pathExtension.lowercased() == "schem") else {
-            throw WorldError.invalid("Save as preserves the original format. Use Copy and Export to convert selected blocks")
+            throw WorldError.invalid("Save copy preserves the original format. Use Copy and Export to convert selected blocks")
         }
         let generated = try StructureFormat.root(value,spongeVersion: originalSponge ? (root["Schematic"] ?? root)["Version"]?.integer : nil)
         func merge(_ old: NBT,_ new: NBT) -> NBT {
@@ -122,6 +122,8 @@ struct StructureSource: Sendable {
                 }); output = .compound(fields)
             }
             output = try JavaPaletteWrite.preservingVariants(output,original: root,originalBlocks: originalBlocks,paletteIndex: paletteIndex)
+            let low = extent?.lower ?? bounds.lower
+            output = try JavaEntityRecords.preserving(output,from: root,offset: bounds.lower.vector-low.vector)
         }
         if let extent,case .compound(var fields) = output {
             fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]); output = .compound(fields)

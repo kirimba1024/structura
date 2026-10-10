@@ -2,7 +2,7 @@ import Foundation
 
 enum AnvilWriter {
     static func patch(_ root: NBT,column: ChunkColumn,patches: [Int: PagePatch]) throws -> NBT {
-        guard case .compound(var fields) = root,(2860...3955).contains(column.dataVersion),fields["Level"] == nil else {
+        guard case .compound(var fields) = root,JavaWriteSupport.worldVersions.contains(column.dataVersion),fields["Level"] == nil else {
             throw WorldError.invalid("World export currently supports Java 1.18–1.21.1 chunks")
         }
         let original = try AnvilReader.column(root,address: column.address,sourceBytes: 0,fingerprint: 0)

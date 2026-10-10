@@ -19,6 +19,7 @@ struct RasterVertex {
     float3 maskPoint;
     uint layer [[flat]];
     uint kind [[flat]];
+    uint singleSided [[flat]];
 };
 struct RasterFragment {
     float4 position [[position]];
@@ -29,6 +30,7 @@ struct RasterFragment {
     float3 maskPoint;
     uint layer [[flat]];
     uint kind [[flat]];
+    uint singleSided [[flat]];
 };
 
 vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
@@ -78,6 +80,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     float3 block = float3(quad.position & 255, int((quad.position >> 8) & 65535)-2048, quad.position >> 24);
     float3 relative = block + point + origin.xyz;
     RasterVertex out;
+    out.singleSided = 0;
     out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
@@ -155,13 +158,14 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     out.maskPoint = quad.material.z == 1 ? float3(1e20) : float3(owner & 255,int((owner >> 8) & 65535)-2048,owner >> 24)+maskOffset.xyz;
     out.gridCoordinate = float2(0);
     out.uv = quad.geometry.uvs[index];
-    out.layer = 0; out.kind = 1;
+    out.layer = 0; out.kind = 1; out.singleSided = quad.material.y & 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
     out.tint.rgb *= (shading & 2) != 0 ? 1.0 : point.w;
     return out;
 }
 
-fragment float4 objectFragment(RasterFragment in [[stage_in]], texture2d<float> atlas [[texture(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+fragment float4 objectFragment(RasterFragment in [[stage_in]],bool frontFacing [[front_facing]], texture2d<float> atlas [[texture(0)]],constant CameraFrame &camera [[buffer(1)]],const device int4 *mask [[buffer(2)]],constant uint &maskSize [[buffer(3)]]) {
+    if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
     if (all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint,mask,maskSize)) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
     float4 color = atlas.sample(pixelSampler,in.uv);
@@ -200,6 +204,7 @@ struct PreviewOutput {
     float4 color;
     int layer [[flat]];
     uint erase [[flat]];
+    uint singleSided [[flat]];
 };
 struct PreviewFragment {
     float4 position [[position]];
@@ -207,6 +212,7 @@ struct PreviewFragment {
     float4 color;
     int layer [[flat]];
     uint erase [[flat]];
+    uint singleSided [[flat]];
 };
 
 vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInput *vertices [[buffer(0)]],
@@ -217,12 +223,13 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
-    out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w); out.color = input.color;
+    out.singleSided = input.position.w > 1 ? 1 : 0;
+    out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & 3; out.color = input.color;
     return out;
 }
 
 fragment float4 modelFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
-    if (in.layer >= 0 && in.color.a >= 1.0 && !frontFacing) { discard_fragment(); }
+    if ((in.singleSided != 0 || in.layer >= 0 && in.color.a >= 1.0) && !frontFacing) { discard_fragment(); }
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
     float4 color;
     if (in.layer < 0) { color = objects.sample(pixelSampler,in.uv); }
@@ -254,9 +261,10 @@ vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *poi
     return out;
 }
 
-fragment float4 previewFragment(PreviewFragment in [[stage_in]],texture2d_array<float> tiles [[texture(0)]],
+fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],
     texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
+    if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
     float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
     if (color.a < 0.1) { discard_fragment(); }
     color *= in.color;

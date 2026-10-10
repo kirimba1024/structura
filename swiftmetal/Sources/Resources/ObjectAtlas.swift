@@ -13,6 +13,20 @@ struct ObjectAtlas: Sendable {
     let pixels: [UInt8]
     let tiles: [String:AtlasTile]
 
+    func validate() throws {
+        guard (1...2048).contains(width),(1...16384).contains(height),pixels.count == width*height*4 else {
+            throw WorldError.invalid("Invalid object atlas dimensions")
+        }
+        for tile in tiles.values {
+            let values = [tile.origin.x,tile.origin.y,tile.size.x,tile.size.y]
+            guard values.allSatisfy({ $0.isFinite && $0.rounded() == $0 }),
+                  tile.origin.x >= 0,tile.origin.y >= 0,tile.size.x > 0,tile.size.y > 0,
+                  tile.origin.x+tile.size.x <= Float(width),tile.origin.y+tile.size.y <= Float(height) else {
+                throw WorldError.invalid("Invalid object atlas tile")
+            }
+        }
+    }
+
     func uv(_ point: SIMD2<Float>, texture: String, normalized: Bool = false) -> SIMD2<Float> {
         guard let tile = tiles[texture] else { return .zero }
         return (tile.origin + (normalized ? point*tile.size : point)) / SIMD2(Float(width),Float(height))
@@ -35,12 +49,19 @@ struct ObjectAtlas: Sendable {
             }
             let key = String(name.dropFirst(prefix.count).dropLast(4))
             let animated = try archive.read(name+".mcmeta") != nil
-            let frame = animated && image.height > image.width ? image.cropping(to: CGRect(x: 0,y: 0,width: image.width,height: image.width))! : image
+            let frame: CGImage
+            if animated && image.height > image.width {
+                guard let cropped = image.cropping(to: CGRect(x: 0,y: 0,width: image.width,height: image.width)) else {
+                    throw WorldError.invalid("Invalid object animation frame: \(name)")
+                }
+                frame = cropped
+            } else { frame = image }
             images.append(Image(name: key,image: frame))
         }
         try progress(LoadingStep(title: "Object textures",completed: names.count,total: names.count))
         try progress(LoadingStep(title: "Texture palettes"))
         images += try PaletteTextures.images(archive).map { Image(name: $0.0,image: $0.1) }
+        guard Set(images.map(\.name)).count == images.count else { throw WorldError.invalid("Duplicate object atlas texture name") }
         images.sort { $0.image.height == $1.image.height ? $0.name < $1.name : $0.image.height > $1.image.height }
         let width = 2048
         var x = 1, y = 1, row = 0, tiles: [String:AtlasTile] = [:]

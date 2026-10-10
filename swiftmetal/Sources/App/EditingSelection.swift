@@ -141,7 +141,7 @@ extension EditingSession {
             statusModel.message = "Selection coordinates exceed the supported world range"
             return false
         }
-        selectionModel.picking.cancel(); placement.stopStamping(); placement.freezePlacement(); preview = nil; resetBlockInspection()
+        selectionModel.picking.cancel(); blockTransform.cancel(); placement.stopStamping(); placement.freezePlacement(); preview = nil; resetBlockInspection()
         assignSelection(a: a,b: b,entity: entity)
         return true
     }
@@ -149,6 +149,7 @@ extension EditingSession {
     func clear() {
         guard !busy else { return }
         selectionModel.picking.cancel()
+        blockTransform.cancel()
         placement.stopStamping(); placement.freezePlacement()
         if selectionRequest == nil { projections.update(nil) }
         virtualStructure = nil

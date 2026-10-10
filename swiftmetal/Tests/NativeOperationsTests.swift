@@ -3,6 +3,27 @@ import ModelIO
 @testable import Structura
 
 final class NativeOperationsTests: XCTestCase {
+    func testEntityOnlySelectionsExportTexturedModelsAndRejectVOX() throws {
+        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
+        let face: [[Float]] = [[0,0,0,0,0],[1,0,0,1,0],[1,1,0,1,1],[0,1,0,0,1]]
+        let atlas = ObjectAtlas(width: 1,height: 1,pixels: [255,255,255,255],tiles: ["pig":AtlasTile(origin: .zero,size: SIMD2(repeating: 1))])
+        let objects = ObjectModels(glyphs: [:],atlas: atlas,fingerprint: Data(),version: "1.21.1",creatures: ["pig":CreatureModel(layer: "PIG",texture: "pig")],
+            models: ["PIG":[face]],blocks: [:],bakedBlocks: [:],properties: [:])
+        let materials = MaterialLibrary(textures: [],layers: [:],objects: objects)
+        let pig: NBT = .compound(["id":.string("minecraft:pig"),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)])])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [.air],indices: [.max,.max],objects: [],entities: [pig])
+        for format in ["glb","obj","usdz","stl"] {
+            let output = folder.appendingPathComponent("Pig."+format)
+            let result = try ModelExport.write(value,materials: materials,to: output,strict: false,replacing: false)
+            XCTAssertTrue(result.files.contains(output))
+            XCTAssertGreaterThan(try Data(contentsOf: output).count,84)
+            if ["obj","usdz"].contains(format) { XCTAssertGreaterThan(MDLAsset(url: output).count,0) }
+        }
+        let output = folder.appendingPathComponent("Pig.vox")
+        XCTAssertThrowsError(try ModelExport.write(value,materials: materials,to: output,strict: false,replacing: false))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
+    }
+
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

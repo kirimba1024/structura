@@ -44,9 +44,11 @@ enum ObjectSearch {
     }
 
     static func search(_ columns: [ChunkColumn],text: String,kind: ObjectSearchKind,region: BlockSelection? = nil,
-                       cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil) throws -> ObjectSearchResult {
+                       cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil,
+                       check: () throws -> Void = { try Task.checkCancellation() }) throws -> ObjectSearchResult {
+        try check()
         guard text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
-        if kind == .inventory { return try InventorySearch.search(columns,text: text,region: region,cells: cells,limit: limit,center: center) }
+        if kind == .inventory { return try InventorySearch.search(columns,text: text,region: region,cells: cells,limit: limit,center: center,check: check) }
         let words = words(text), ordered = columns.sorted { ($0.address.z,$0.address.x) < ($1.address.z,$1.address.x) }
         var result = ObjectSearchResult(searchedColumns: columns.count)
         func nearer(_ a: ObjectMatch,_ b: ObjectMatch) -> Bool {
@@ -69,9 +71,10 @@ enum ObjectSearch {
         }
         if kind == .all || kind == .creatures || kind == .items {
             for column in ordered {
-                try Task.checkCancellation()
+                try check()
                 for entity in column.entities {
-                    guard kind != .items || entity.id == "minecraft:item",
+                    try check()
+                    guard kind != .items || entity.id == "minecraft:item",kind != .creatures || entity.id != "minecraft:item",
                           matches(entity.id+" "+ObjectNames.label(entity)+" "+(entity.data["Item"]?["id"]?.text ?? ""),words: words) else { continue }
                     let block = BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
                     if included(block) { record(creature: true,identity: entity.id,block: block,position: entity.position,label: ObjectNames.label(entity),entity: entity) }
@@ -80,7 +83,7 @@ enum ObjectSearch {
         }
         if kind == .blockData {
             for column in ordered {
-                try Task.checkCancellation()
+                try check()
                 for object in column.blockEntities.sorted(by: { ($0.position.y,$0.position.z,$0.position.x) < ($1.position.y,$1.position.z,$1.position.x) }) {
                     let p = object.position
                     guard included(p),let page = column.sections[p.section] else { continue }
@@ -93,8 +96,9 @@ enum ObjectSearch {
         }
         if kind == .all || kind == .blocks {
             for column in ordered {
-                try Task.checkCancellation()
+                try check()
                 for y in column.sections.keys.sorted() {
+                    try check()
                     let page = column.sections[y]!
                     let identities = page.palette.map(\.identifier)
                     let accepted = page.palette.indices.map { i in
@@ -103,6 +107,7 @@ enum ObjectSearch {
                     guard accepted.contains(true) else { continue }
                     let x = column.address.x*16, z = column.address.z*16
                     for index in page.indices.indices where accepted[Int(page.indices[index])] {
+                        if index & 255 == 0 { try check() }
                         let p = BlockPosition(x: x+(index & 15),y: y*16+(index >> 8),z: z+((index >> 4) & 15))
                         if included(p) { record(creature: false,identity: identities[Int(page.indices[index])],block: p,position: p.vector+0.5) }
                     }

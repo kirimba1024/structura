@@ -12,8 +12,8 @@ extension EditingSession {
 
     func refreshFragments() {
         fileAction("Reading fragments…") {
-            self.fragments = try await self.files.run { try FragmentLibrary.list() }
-            self.statusModel.fileMessage = "\(self.fragments.count) saved fragments, including compatible legacy fragments"
+            let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
+            self.installFragments(catalog,message: "\(catalog.items.count) saved fragments, including compatible legacy fragments")
         }
     }
 
@@ -22,8 +22,8 @@ extension EditingSession {
         let record = FragmentRecord(name: fragmentName,tags: fragmentTags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },anchor: clipboardAnchor,clipboard: clipboard)
         fileAction("Saving fragment…") {
             _ = try await self.files.run { try FragmentLibrary.save(record) }
-            self.fragments = try await self.files.run { try FragmentLibrary.list() }
-            self.statusModel.fileMessage = "Fragment saved with its entities, inventory and anchor"
+            let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
+            self.installFragments(catalog,message: "Fragment saved with its entities, inventory and anchor")
         }
     }
 
@@ -33,5 +33,12 @@ extension EditingSession {
             self.retainClipboard(record.clipboard); self.clipboardAnchor = record.anchor
             self.statusModel.fileMessage = "Fragment loaded; select its anchor destination, then Paste"
         }
+    }
+
+    private func installFragments(_ catalog: FileCatalog<FragmentItem>,message: String) {
+        fragments = catalog.items
+        statusModel.fileMessage = message
+        if !catalog.issues.isEmpty { statusModel.fileMessage += " · \(catalog.issues.count) unreadable files" }
+        for issue in catalog.issues { issues?.report("Unable to read fragment: "+issue.description) }
     }
 }

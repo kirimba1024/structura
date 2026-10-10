@@ -1,0 +1,122 @@
+import Foundation
+import Observation
+import Darwin
+
+@Observable @MainActor final class ApplicationExit {
+    private enum Phase { case editing,saving,closed }
+    private struct SaveTarget {
+        let session: EditorSession
+        let editing: EditingSession?
+    }
+
+    private var phase = Phase.editing
+    private(set) var error = ""
+    @ObservationIgnored var terminate: () -> Void = { Darwin._exit(0) }
+    @ObservationIgnored private weak var session: EditorSession?
+    @ObservationIgnored private var saving: Task<Void,Never>?
+
+    init(session: EditorSession) { self.session = session }
+
+    var busy: Bool { phase == .saving }
+    var closed: Bool { phase == .closed }
+    var hasUnsavedChanges: Bool {
+        documents.contains { $0.editing?.hasUnsavedChanges == true || $0.players.hasUnsavedChanges }
+    }
+
+    private var documents: [EditorSession] {
+        guard let session else { return [] }
+        return [session,session.workshop.editor].compactMap { $0 }
+    }
+
+    func request() {
+        guard let session,!busy,!session.closing else { return }
+        session.individual.cancel()
+        for document in documents {
+            document.releaseInput()
+            document.editing?.pauseBackgroundWork()
+        }
+        (session.workshop.activeEditor ?? session).sheet = .exit
+        error = ""
+    }
+
+    func continueEditing() {
+        guard let session,!busy,!session.closing else { return }
+        for document in documents { document.sheet = nil }
+        error = ""
+        session.input.lastEscape = nil
+        let active = session.workshop.activeEditor ?? session
+        active.editing?.updatePreviewGeometry()
+        active.startLooking()
+        Task { @MainActor [weak session] in
+            await Task.yield()
+            guard let session,!session.closing,!self.busy else { return }
+            (session.workshop.activeEditor ?? session).focusScene?()
+        }
+    }
+
+    func quit(save: Bool) {
+        guard let session,!closed,!session.closing else { return }
+        if !save {
+            phase = .closed
+            for document in documents { document.stop() }
+            terminate()
+            return
+        }
+        guard !busy else { return }
+        guard !session.workshop.busy else {
+            error = "Wait for the structure workspace to finish before saving and quitting."
+            return
+        }
+        let targets = documents.map { SaveTarget(session: $0,editing: $0.editing) }
+        for target in targets {
+            target.session.cancelOpening()
+            target.session.releaseInput()
+            target.editing?.pauseBackgroundWork()
+        }
+        phase = .saving
+        error = ""
+        saving = Task {
+            defer { saving = nil }
+            do {
+                try await self.save(targets)
+                quit(save: false)
+            } catch {
+                guard !closed else { return }
+                phase = .editing
+                if !session.closing { self.error = error.localizedDescription }
+            }
+        }
+    }
+
+    func waitForSaving() async { await saving?.value }
+
+    private func requireCurrent(_ targets: [SaveTarget]) throws {
+        let current = documents
+        guard busy,current.count == targets.count,
+              zip(current,targets).allSatisfy({ pair in
+                  pair.0 === pair.1.session && !pair.0.closing && pair.0.editing === pair.1.editing
+              }) else { throw CancellationError() }
+    }
+
+    private func save(_ targets: [SaveTarget]) async throws {
+        try requireCurrent(targets)
+        for target in targets { await target.editing?.settleAcceptedChanges() }
+        try requireCurrent(targets)
+        for target in targets { try await target.editing?.validateUnsavedChanges() }
+        for target in targets {
+            try requireCurrent(targets)
+            try await target.session.players.saveAll()
+        }
+        for target in targets {
+            try requireCurrent(targets)
+            try await target.editing?.saveUnsavedChanges(refreshView: false)
+        }
+        var unsaved = false
+        for target in targets {
+            let dirty = await target.editing?.needsSaving() == true
+            unsaved = unsaved || dirty
+        }
+        try requireCurrent(targets)
+        guard !unsaved,!hasUnsavedChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }
+    }
+}

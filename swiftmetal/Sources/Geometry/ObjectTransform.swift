@@ -18,7 +18,8 @@ extension BlockTransform {
             guard angles.count == 2,angles.allSatisfy(\.isFinite) else { throw WorldError.invalid("Invalid entity rotation") }
             let yaw = angles[0] * .pi/180,pitch = angles[1] * .pi/180
             let v = vector(SIMD3(-sin(yaw)*cos(pitch),-sin(pitch),cos(yaw)*cos(pitch)))
-            fields["Rotation"] = .list(type: 5,[.float(Float(atan2(-v.x,v.z)*180 / .pi)),.float(Float(asin(max(-1,min(1,-v.y)))*180 / .pi))])
+            let rotated = EntityTransform.rotation(.compound(fields),yaw: atan2(-v.x,v.z)*180 / .pi,pitch: asin(max(-1,min(1,-v.y)))*180 / .pi)
+            fields["Rotation"] = rotated["Rotation"]
         }
         if let motion = fields["Motion"] {
             let numbers = motion.items.compactMap(\.number)

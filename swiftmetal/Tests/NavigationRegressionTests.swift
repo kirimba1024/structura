@@ -79,7 +79,7 @@ final class NavigationRegressionTests: XCTestCase {
         func press(_ code: UInt16) throws {
             viewport.keyDown(with: try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [.shift],timestamp: 1,windowNumber: 0,context: nil,characters: "1",charactersIgnoringModifiers: "1",isARepeat: false,keyCode: code)))
         }
-        for code: UInt16 in [18,19,34,36] { try press(code) }
+        for code: UInt16 in [18,19,36] { try press(code) }
         XCTAssertEqual(editing.selection,selected)
         editing.selectionModel.pickingCorner = true
         session.startSelecting()
@@ -95,7 +95,7 @@ final class NavigationRegressionTests: XCTestCase {
 
     @MainActor func testViewportEscapeReturnsToLookThenOffersExit() throws {
         let session = EditorSession(options: try LaunchOptions([]))
-        session.terminateApplication = {}
+        session.exit.terminate = {}
         let viewport = MetalViewport(session: session)
         session.input.prefersLook = false
         func escape(_ time: TimeInterval,repeat repeated: Bool = false) throws -> NSEvent {
@@ -170,7 +170,7 @@ final class NavigationRegressionTests: XCTestCase {
         for scale in [0,-1,Double.nan,Double.infinity,-Double.infinity] {
             XCTAssertNil(MapInteraction.radius(8,magnification: scale))
         }
-        XCTAssertEqual(MapInteraction.radius(8,magnification: .leastNonzeroMagnitude),1_875_000)
+        XCTAssertNil(MapInteraction.radius(8,magnification: .leastNonzeroMagnitude))
         XCTAssertEqual(MapInteraction.radius(8,magnification: .greatestFiniteMagnitude),-0.375)
         XCTAssertEqual(MapInteraction.radius(8,magnification: 2),3.75)
         XCTAssertEqual(MapInteraction.radius(8,magnification: 0.5),16.5)

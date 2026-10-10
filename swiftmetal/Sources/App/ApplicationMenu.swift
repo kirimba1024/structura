@@ -61,7 +61,7 @@ import AppKit
     @discardableResult private func add(_ title: String,to menu: NSMenu,key: String = "",enabled: @autoclosure @escaping () -> Bool = true,checked: Bool? = nil,action: @escaping () -> Void) -> NSMenuItem {
         let origin = session,editing = origin.editing
         let item = CommandMenuItem(title: title,key: key,available: { [weak self,weak origin,weak editing] in
-            guard let self,let origin,!origin.closing,self.session === origin,origin.editing === editing else { return false }
+            guard let self,let origin,!origin.closing,origin.openingStage == nil,self.session === origin,origin.editing === editing else { return false }
             return enabled()
         },action: action)
         if let checked { item.state = checked ? .on : .off }
@@ -87,7 +87,8 @@ import AppKit
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         add(EditorCommand.save.title,to: menu,key: "s",enabled: EditorCommand.save.enabled(in: editing)) { EditorCommand.save.perform(in: editing) }
-        add(editing?.structure == nil ? "Save copy…" : "Save as…",to: menu,enabled: ready()) { editing?.saveCopy() }
+        add("Save copy…",to: menu,enabled: ready() && editing?.newStructureDirectory == nil && editing?.canSaveToSource == true) { editing?.saveCopy() }
+        add("Review NBT drafts…",to: menu,enabled: self.session.canReviewNBTDrafts && editing?.objectModel.drafts.isDirty == true) { self.session.reviewNBTDrafts() }
         add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
         add("Import structure…",to: menu,enabled: ready()) { editing?.importStructure() }
@@ -119,14 +120,15 @@ import AppKit
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false }
         let primary = editing.map { EditorCommand.primary(in: $0) } ?? .undo
-        add(primary == .cancel ? "Cancel preview" : primary.title,to: menu,key: "z",enabled: primary.enabled(in: editing)) { primary.perform(in: editing) }
+        let origin = session
+        add(primary == .cancel ? "Cancel preview" : primary.title,to: menu,key: "z",enabled: primary.enabled(in: origin)) { primary.perform(in: origin) }
         add(EditorCommand.redo.title,to: menu,key: "Z",enabled: EditorCommand.redo.enabled(in: editing)) { EditorCommand.redo.perform(in: editing) }
         menu.addItem(.separator())
         add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
         add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(.move) }
         add("Paste",to: menu,key: "v",enabled: ready()) { editing?.paste() }
         add(EditorCommand.delete.title,to: menu,key: "\u{8}",enabled: EditorCommand.delete.enabled(in: editing)) { EditorCommand.delete.perform(in: editing) }
-        add("Clear selection",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.clear() }
+        add("Clear selection",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil || origin.scenePlayer.selected != nil)) { origin.clearSelection() }
     }
 
     private func world(_ menu: NSMenu) {
@@ -161,13 +163,16 @@ import AppKit
         let editing = session.editing
         for tool in PointerTool.allCases {
             add(tool.rawValue,to: menu,enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-                checked: editing?.brushModel.pointerTool == tool) { editing?.choosePointerTool(tool); self.session.closeTools(); self.session.startSelecting() }
+                checked: editing?.brushModel.pointerTool == tool) { self.session.choosePointerTool(tool) }
         }
         add("Fill, replace and selection options…",to: menu,enabled: editing != nil) { self.session.openTools(.blocks) }
-        add("Apply immediately",to: menu,enabled: editing != nil && editing?.busy == false,checked: editing?.brushModel.applyImmediately ?? false) { editing?.brushModel.applyImmediately.toggle() }
+        add("Apply immediately",to: menu,enabled: editing?.canChangeApplyMode == true,checked: editing?.brushModel.applyImmediately ?? false) { editing?.setApplyImmediately(!(editing?.brushModel.applyImmediately ?? false)) }
     }
 
     private func objects(_ menu: NSMenu) {
+        command(.individual,to: menu)
+        command(.structure,to: menu)
+        menu.addItem(.separator())
         for value in [WorkspaceCommand.findObjects,.editData,.editEntities,.players] { command(value,to: menu) }
     }
 

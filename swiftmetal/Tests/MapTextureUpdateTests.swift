@@ -1,8 +1,126 @@
 import XCTest
 import Metal
+import Synchronization
 @testable import Structura
 
 final class MapTextureUpdateTests: XCTestCase {
+    @MainActor func testViewCanRetryTheSameFrameAfterPreparationFails() async {
+        let view = MapMetalView()
+        let valid = frame(width: 16,height: 16)
+        var malformed = valid; malformed.pixels = Data()
+        var published: [UUID] = []
+        view.update(malformed,region: malformed.region) { published.append($0.renderID) }
+        await view.waitUntilIdle()
+        XCTAssertTrue(published.isEmpty)
+        view.update(valid,region: valid.region) { published.append($0.renderID) }
+        await view.waitUntilIdle()
+        XCTAssertEqual(published,[valid.renderID])
+    }
+
+    func testFailedPreparationLeavesAtlasAndRevisionAvailableForRetry() throws {
+        for reset in [false,true] {
+            var state = MapTextureState(tileLimit: reset ? 1 : 2)
+            let first = frame(width: 16,height: 16)
+            _ = try state.update(first)
+            var invalid = first
+            invalid.renderID = UUID()
+            invalid.textures = MapTextureGrid(indices: Array(repeating: 2,count: 256),tiles: [tile(180)])
+            XCTAssertThrowsError(try state.update(invalid))
+            XCTAssertEqual(state.renderID,first.renderID)
+            invalid.textures = MapTextureGrid(indices: Array(repeating: 1,count: 256),tiles: [tile(180)])
+            let retried = try state.update(invalid)
+            XCTAssertEqual(retried.previousID,first.renderID)
+            XCTAssertEqual(retried.atlas.count,1)
+            XCTAssertEqual(retried.atlas[0].pixels,Data(tile(180).pixels))
+            XCTAssertEqual(retried.replaceAtlas,reset)
+        }
+    }
+
+    func testCancellationDoesNotReserveUnuploadedAtlasSlots() throws {
+        var state = MapTextureState()
+        let first = frame(width: 16,height: 16)
+        _ = try state.update(first)
+        var next = first
+        next.renderID = UUID()
+        next.textures = MapTextureGrid(indices: Array(repeating: 2,count: 256),tiles: [tile(180),tile(200)])
+        let checks = Mutex(0)
+        XCTAssertThrowsError(try state.update(next) {
+            let cancelled = checks.withLock { $0 += 1; return $0 == 3 }
+            if cancelled { throw CancellationError() }
+        })
+        XCTAssertEqual(state.renderID,first.renderID)
+        XCTAssertEqual(try state.update(next).atlas.count,2)
+    }
+
+    func testCancellationBeforeCommitPreservesThePreviousAtlas() throws {
+        for reset in [false,true] {
+            var state = MapTextureState(tileLimit: reset ? 1 : 2)
+            let first = frame(width: 16,height: 16)
+            _ = try state.update(first)
+            var next = first
+            next.renderID = UUID()
+            next.textures = MapTextureGrid(indices: Array(repeating: 1,count: 256),tiles: [tile(180)])
+            var probe = state
+            let checks = Mutex(0)
+            let expected = try probe.update(next) { checks.withLock { $0 += 1 } }
+            let total = checks.withLock { $0 }
+            checks.withLock { $0 = 0 }
+            XCTAssertThrowsError(try state.update(next) {
+                if checks.withLock({ $0 += 1; return $0 == total }) { throw CancellationError() }
+            })
+            XCTAssertEqual(state.renderID,first.renderID)
+            let retry = try state.update(next)
+            XCTAssertEqual(retry.previousID,first.renderID)
+            XCTAssertEqual(retry.replaceAtlas,expected.replaceAtlas)
+            XCTAssertEqual(retry.atlas.map(\.pixels),expected.atlas.map(\.pixels))
+        }
+    }
+
+    func testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry() throws {
+        let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
+        let first = frame(width: 16,height: 16)
+        let before = try renderer.snapshot(frame: first,region: first.region,width: 32,height: 32)
+        var next = first
+        next.renderID = UUID(); next.pixels[0] = 180
+        next.textures = MapTextureGrid(indices: Array(repeating: 1,count: 256),tiles: [tile(180)])
+        var state = renderer.textureState
+        let update = try state.update(next)
+        let invalid = [
+            MapImagePatch(rect: MapPixelRect(x: 0,y: 0,width: 16,height: 16),pixels: Data([255])),
+            MapImagePatch(rect: MapPixelRect(x: Int.min,y: 0,width: 1,height: 1),pixels: Data(count: 4)),
+            MapImagePatch(rect: MapPixelRect(x: 0,y: 0,width: Int.max,height: 1),pixels: Data()),
+            MapImagePatch(rect: MapPixelRect(x: 16,y: 0,width: 1,height: 1),pixels: Data(count: 4))
+        ]
+        for patch in invalid {
+            let malformed = MapTextureUpdate(previousID: update.previousID,renderID: update.renderID,
+                imageSize: update.imageSize,gridSize: update.gridSize,atlasRows: update.atlasRows,
+                replaceColors: update.replaceColors,replaceIndices: update.replaceIndices,replaceAtlas: update.replaceAtlas,
+                colors: [patch],indices: update.indices,atlas: update.atlas)
+            XCTAssertThrowsError(try renderer.prepare(malformed,state: state))
+            XCTAssertEqual(renderer.textureState.renderID,first.renderID)
+            XCTAssertEqual(try renderer.snapshot(frame: first,region: first.region,width: 32,height: 32).pixels,before.pixels)
+        }
+        try renderer.prepare(update,state: state)
+        let actual = try renderer.snapshot(frame: next,region: next.region,width: 32,height: 32)
+        let fresh = try MapMetalRenderer(device: renderer.device).snapshot(frame: next,region: next.region,width: 32,height: 32)
+        XCTAssertEqual(actual.pixels,fresh.pixels)
+        XCTAssertNotEqual(actual.pixels,before.pixels)
+    }
+
+    func testInvalidImageSizesAndRasterTileBoundsThrowBeforeBufferAccess() throws {
+        var state = MapTextureState()
+        for (width,scale) in [(Int.max,2),(Int.max,1),(1,Int.max),(0,1),(1,0)] {
+            let invalid = MapFrame(origin: .init(x: 0,z: 0),width: width,pixels: Data(),loaded: 0,total: 0,pixelScale: scale)
+            XCTAssertThrowsError(try state.update(invalid))
+        }
+        for (size,bytes,tile,offset) in [(SIMD2(Int.max,2),4,16,SIMD2<Int>.zero),
+                                        (SIMD2(1,1),4,0,SIMD2<Int>.zero),
+                                        (SIMD2(1,1),4,16,SIMD2(Int.min,0))] {
+            let pixels = size == SIMD2(1,1) ? Data(repeating: 0,count: bytes) : Data()
+            XCTAssertThrowsError(try MapRasterChanges.patches(pixels,previous: pixels,size: size,bytesPerPixel: bytes,tileSize: tile,tileOffset: offset,check: {}))
+        }
+    }
+
     func testOneChangedChunkUploadsOnlyItsColorsAndIndices() throws {
         var state = MapTextureState()
         let first = frame(width: 32,height: 32)

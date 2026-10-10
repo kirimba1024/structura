@@ -72,7 +72,7 @@ struct ObjectMesher {
                         let x = -vertex[0]/16*scale, z = vertex[2]/16*scale
                         return SIMD3(c*x-s*z,(baseline-vertex[1])/16*scale,s*x+c*z)
                     }
-                    return ObjectQuad(points: points,uv: face.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint)
+                    return ObjectQuad(points: points,uv: face.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: true)
                 }
             }
             let equipment = EntityEquipment(entity.data),visible = (entity.data["Invisible"]?.integer ?? entity.data["invisible"]?.integer ?? 0) == 0

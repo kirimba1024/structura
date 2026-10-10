@@ -14,7 +14,7 @@ import XCTest
         session.world = scenario.world
         XCTAssertFalse(session.busy)
         await gate.finish(.success(FileCatalog(items: [scenario.player])))
-        await old.value
+        _ = await old.value
         XCTAssertTrue(session.players.isEmpty)
         XCTAssertNil(session.selected)
         XCTAssertTrue(session.status.isEmpty)
@@ -35,7 +35,7 @@ import XCTest
         await session.reload()
         let status = session.status
         await gate.finish(.failure(WorldError.invalid("Old world failed")))
-        await old.value
+        _ = await old.value
         XCTAssertEqual(session.players.map(\.file),[second.player.file])
         XCTAssertEqual(session.status,status)
         XCTAssertFalse(session.busy)

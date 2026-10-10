@@ -106,7 +106,7 @@ final class WorkbenchParityTests: XCTestCase {
     @MainActor func testMobHeadIconsKeepTheirSilhouetteAndStayMarkerSized() throws {
         let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
         guard FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Minecraft 1.21.1 resources are not installed") }
-        let models = try XCTUnwrap(MaterialLibrary.load(from: jar).objects)
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         for id in ["zombie","pig","creeper","horse","squid","bat","player","sheep"] {
             let entity = try WorldEntity.read(.list(type: 10,[creature(id,at: .zero)]))[0]
             let icon = try XCTUnwrap(EntityIcons.icon(entity,models: models),id)
@@ -130,7 +130,7 @@ final class WorkbenchParityTests: XCTestCase {
     func testSelectionModelRendersOffscreenWithTextures() async throws {
         let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
         guard FileManager.default.fileExists(atPath: jar.path),let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal or Minecraft 1.21.1 resources are unavailable") }
-        let materials = try MaterialLibrary.load(from: jar)
+        let materials = try TestResources.java1211Materials()
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(3,3,3),palette: [stone,glass],indices: (0..<27).map { $0 == 13 ? 1 : 0 },objects: [])
         let model = try SelectionModel.build(clipboard,materials: materials)
         XCTAssertGreaterThan(model.faces,0)

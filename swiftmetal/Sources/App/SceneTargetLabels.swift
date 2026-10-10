@@ -18,10 +18,10 @@ struct SceneTargetLabels: View {
                         label(String(format: "%@ · HP %.0f · XYZ %.1f %.1f %.1f",title,health,p.x,p.y,p.z),box: box,color: .cyan,size: geometry.size,offset: 22)
                     }
                 }
-                if session.cursorMode,let entity = editing.selectedEntity,let box = editing.selectedEntityBox {
+                if session.cursorMode,let entity = editing.sceneEntity,let box = editing.sceneEntityBox {
                     label(ObjectNames.label(entity),box: box,color: .yellow,size: geometry.size)
                 }
-                if session.cursorMode,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
+                if session.cursorMode,!session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
                     label(session.inspection.name,box: box,color: .white,size: geometry.size)
                 }
             }

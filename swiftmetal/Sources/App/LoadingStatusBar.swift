@@ -17,7 +17,7 @@ struct LoadingStatusBar: View {
                     LoadingProgressCell(
                         title: saving ? "Saving · \(progress?.step.title ?? "Preparing")" : session.openingStage == nil ? session.status : "Opening · \(progress?.step.title ?? "Preparing")",
                         value: session.openingStage != nil || saving ? progress?.step.fraction : session.progress,
-                        active: active,clock: now,
+                        active: active,
                         elapsed: active ? progress.map { OperationTime.format($0.elapsed(at: now)) } ?? "" : "",
                         remaining: active ? progress?.remaining.map { OperationTime.format($0,roundUp: true) } : nil,
                         visible: active)
@@ -51,7 +51,7 @@ struct LoadingProgressCell: View {
     let title: String
     let value: Double?
     var active = false
-    var clock = 0.0
+    var clock: Double?
     var elapsed = ""
     var remaining: String?
     var visible = true
@@ -60,7 +60,7 @@ struct LoadingProgressCell: View {
         HStack(spacing: 8) {
             Text(title).lineLimit(1).truncationMode(.middle).textRenderer(PixelTextRenderer()).layoutPriority(1)
             Spacer(minLength: 4)
-            Text(visible ? value.map { "\(Int(min(1,max(0,$0))*100))%" } ?? "—" : "")
+            Text(visible ? value.map { "\(Int(min(1,max(0,$0))*100))%" } ?? "" : "")
                 .font(Appearance.note).monospacedDigit().fixedSize().frame(width: 40)
             if visible {
                 VStack(alignment: .leading,spacing: 0) {
@@ -76,17 +76,23 @@ struct LoadingProgressCell: View {
 struct PixelProgressBar: View {
     let value: Double?
     var active = false
-    var clock = 0.0
+    var clock: Double?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Canvas { context,size in
-            let count = max(1,Int(size.width/16)),stride = size.width/Double(count)
-            let filled = value.map { Int((Double(count)*min(1,max(0,$0))).rounded(.down)) } ?? 0
-            let moving = Int(clock*6)%count
-            for index in 0..<count {
-                let rect = CGRect(x: Double(index)*stride,y: 0,width: stride-2,height: size.height)
-                let lit = value != nil ? index < filled : active && (index == moving || index == (moving+1)%count)
-                context.fill(Path(rect),with: .color(lit ? Appearance.accent.opacity(0.28) : Appearance.pressed.opacity(0.5)))
+        TimelineView(.animation(minimumInterval: 1.0/30,paused: !active || value != nil || reduceMotion || clock != nil)) { timeline in
+            Canvas { context,size in
+                context.fill(Path(CGRect(origin: .zero,size: size)),with: .color(Appearance.pressed.opacity(0.5)))
+                let fill: CGRect
+                if let value {
+                    fill = CGRect(x: 0,y: 0,width: size.width*min(1,max(0,value)),height: size.height)
+                } else if active {
+                    let time = clock ?? timeline.date.timeIntervalSinceReferenceDate
+                    let position = reduceMotion ? 0.5 : (1-cos(time * .pi/1.2))/2
+                    let width = size.width/3
+                    fill = CGRect(x: (size.width-width)*position,y: 0,width: width,height: size.height)
+                } else { return }
+                context.fill(Path(fill),with: .color(Appearance.accent.opacity(0.28)))
             }
         }.frame(height: Appearance.controlHeight).border(Appearance.muted,width: 1).accessibilityLabel("Loading progress")
             .accessibilityValue(value.map { "\(Int($0*100)) percent" } ?? "In progress")

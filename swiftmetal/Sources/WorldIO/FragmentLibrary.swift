@@ -21,20 +21,33 @@ enum FragmentLibrary {
     static var legacyDirectory: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/share/structura-edit/fragments") }
 
     static func list(at directory: URL = directory,legacy: URL = legacyDirectory) throws -> [FragmentItem] {
-        let manager = FileManager.default
-        var result: [FragmentItem] = []
-        for file in (try? manager.contentsOfDirectory(at: directory,includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
-            let record = try load(file)
-            result.append(FragmentItem(file: file,name: record.name,legacy: false))
+        try catalog(at: directory,legacy: legacy).items
+    }
+
+    static func catalog(at directory: URL = directory,legacy: URL = legacyDirectory,check: () throws -> Void = {}) throws -> FileCatalog<FragmentItem> {
+        var result = FileCatalog<FragmentItem>()
+        let native = FileCatalog<URL>.directory(directory,keys: [.isRegularFileKey])
+        result.issues += native.issues
+        for file in native.items where file.pathExtension == "json" {
+            try check()
+            do {
+                let record = try load(file)
+                result.items.append(FragmentItem(file: file,name: record.name,legacy: false))
+            } catch { result.issues.append(FileReadIssue(file: file,message: error.localizedDescription)) }
         }
-        for folder in (try? manager.contentsOfDirectory(at: legacy,includingPropertiesForKeys: nil)) ?? [] {
+        let previous = FileCatalog<URL>.directory(legacy,keys: [.isDirectoryKey])
+        result.issues += previous.issues
+        for folder in previous.items {
+            try check()
             guard let pointer = try? json(folder.appendingPathComponent("current.json")),let current = pointer["current"] as? String,
                   current.count == 32,current.allSatisfy({ $0.isHexDigit }) else { continue }
             let bundle = folder.appendingPathComponent(current)
             guard let metadata = try? json(bundle.appendingPathComponent("record.json")),let name = metadata["name"] as? String else { continue }
-            result.append(FragmentItem(file: bundle,name: name,legacy: true))
+            result.items.append(FragmentItem(file: bundle,name: name,legacy: true))
         }
-        return result.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        try check()
+        result.items.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return result
     }
 
     static func save(_ record: FragmentRecord,to directory: URL = directory) throws -> URL {

@@ -3,6 +3,27 @@ import CryptoKit
 @testable import Structura
 
 final class BackupTests: XCTestCase {
+    func testForeignNativeManifestCannotRedirectRestorationToAnotherWorld() async throws {
+        let first = try makeTestWorld(),second = try makeTestWorld(block: "minecraft:dirt")
+        defer { try? FileManager.default.removeItem(at: first); try? FileManager.default.removeItem(at: second) }
+        let (document,draft) = try await document(first),point = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(point,point),with: glass,id: UUID())
+        _ = try await document.save()
+        await WorldBackups.maintenance.waitUntilIdle()
+        let backup = try XCTUnwrap(WorldBackups.list(document: first,isWorld: true,draft: draft).first)
+        let manifest = backup.copies.deletingLastPathComponent().appendingPathComponent("manifest.json")
+        let original = try Data(contentsOf: manifest),otherRegion = second.appendingPathComponent("region/r.0.0.mca")
+        let otherBytes = try Data(contentsOf: otherRegion)
+        var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: original) as? [String: Any])
+        fields["document"] = second.resolvingSymlinksInPath().path
+        fields["root"] = second.resolvingSymlinksInPath().path
+        try JSONSerialization.data(withJSONObject: fields).write(to: manifest)
+        XCTAssertTrue(WorldBackups.list(document: first,isWorld: true,draft: draft).isEmpty)
+        XCTAssertEqual(try Data(contentsOf: otherRegion),otherBytes)
+        try original.write(to: manifest)
+        XCTAssertEqual(WorldBackups.list(document: first,isWorld: true,draft: draft).count,1)
+    }
+
     func testPythonPagedBackupRestoresSharedPagesPermissionsAndRemovesCreatedFiles() throws {
         let world = try makeTestWorld(),other = try makeTestWorld(block: "minecraft:dirt")
         defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: other) }

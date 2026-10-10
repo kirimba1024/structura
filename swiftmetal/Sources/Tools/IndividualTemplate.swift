@@ -1,0 +1,86 @@
+import Foundation
+
+enum IndividualKind: String,CaseIterable,Sendable {
+    case block = "Blocks",entity = "Entities",item = "Items",player = "Players"
+    var resourceKind: String {
+        switch self {
+        case .block: "block"
+        case .entity: "entity"
+        case .item: "item"
+        case .player: "player"
+        }
+    }
+}
+
+struct IndividualTemplate: Sendable {
+    let kind: IndividualKind
+    var state: BlockState
+    var text: String
+    let dataVersion: Int
+    var baseline: NBT? = nil
+
+    static func create(kind: IndividualKind,identifier: String,dataVersion: Int) throws -> Self {
+        guard kind != .player else { throw WorldError.invalid("Choose a saved player profile") }
+        if kind == .block {
+            let state = try (try? BlockCatalog.resolve(identifier)) ?? BlockState(identifier: identifier)
+            let id = BlockEntityType.id(for: state)
+            let root = InventoryEditing.containsInventory(.compound(["id":.string(id)])) ? NBT.compound(["id":.string(id),"Items":.list(type: 10,[])]) : .compound(["id":.string(id)])
+            let text = root["Items"] == nil ? "" : try SNBT.encode(root)
+            return Self(kind: kind,state: state,text: text,dataVersion: dataVersion,baseline: root)
+        }
+        let entity = try EntityCreation(kind: kind == .item ? .item : .entity,identifier: identifier).build(at: .zero,dataVersion: dataVersion)
+        return Self(kind: kind,state: .air,text: try SNBT.encode(entity),dataVersion: dataVersion,baseline: entity)
+    }
+
+    static func copy(_ value: BlockClipboard,kind: IndividualKind) throws -> Self {
+        if kind == .block {
+            guard value.size == SIMD3(1,1,1),let state = value.state(.zero) else { throw WorldError.invalid("Choose one block") }
+            return Self(kind: kind,state: state,text: try value.objects.first.map { try SNBT.encode($0.data) } ?? "",dataVersion: value.dataVersion,baseline: value.objects.first?.data)
+        }
+        guard kind != .player,value.entities?.count == 1,let root = value.entities?.first else { throw WorldError.invalid("Choose one entity or dropped item") }
+        return Self(kind: kind,state: .air,text: try SNBT.encode(root),dataVersion: value.dataVersion,baseline: root)
+    }
+
+    func clipboard() throws -> BlockClipboard {
+        let value: BlockClipboard
+        if kind == .block {
+            guard !state.isOmitted else { throw WorldError.invalid("Choose a block state") }
+            if let definition = try? BlockCatalog.shared.get().blocks[state.name] {
+                guard state.properties.allSatisfy({ definition.properties[$0.key]?.contains($0.value) == true }) else { throw WorldError.invalid("Invalid block state property") }
+            }
+            var objects: [BlockEntity] = []
+            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let decoded = try SNBT.decode(text)
+                let root = baseline.map { decoded.preservingEmptyListTypes(from: $0) } ?? decoded
+                guard case .compound = root else { throw WorldError.invalid("Block data must be a compound") }
+                objects = [BlockEntity(position: .zero,data: BlockEntityType.completing(root,for: state)).moved(to: .zero)]
+            }
+            value = BlockClipboard(dataVersion: dataVersion,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: objects)
+        } else {
+            let decoded = try SNBT.decode(text)
+            let root = baseline.map { decoded.preservingEmptyListTypes(from: $0) } ?? decoded
+            if kind == .item {
+                let stack = root["Item"] ?? root["item"]
+                guard root["id"]?.text == "minecraft:item",let id = stack?["id"]?.text,
+                      let count = (stack?["count"] ?? stack?["Count"])?.integer,(1...127).contains(count) else { throw WorldError.invalid("Dropped item data needs an item ID and count 1…127") }
+                guard try BlockState(identifier: id).properties.isEmpty else { throw WorldError.invalid("Use an item ID without block properties") }
+            }
+            let position = try EntityTree.position(root)
+            let entities = try EntityTree.translated([root],by: -position)
+            value = BlockClipboard(dataVersion: dataVersion,size: SIMD3(1,1,1),palette: [.air],indices: [BlockClipboard.omitted],objects: [],entities: entities)
+        }
+        try value.validate()
+        return value
+    }
+
+    func settingCount(_ count: Int) throws -> Self {
+        let decoded = try SNBT.decode(text)
+        guard kind == .item,(1...127).contains(count),case .compound(var root) = baseline.map({ decoded.preservingEmptyListTypes(from: $0) }) ?? decoded else { throw WorldError.invalid("Item count must be 1…127") }
+        let key = root["Item"] != nil ? "Item" : "item"
+        guard case .compound(var stack)? = root[key] else { throw WorldError.invalid("Item stack is missing") }
+        let countKey = stack["count"] != nil ? "count" : "Count"
+        stack[countKey] = try (stack[countKey] ?? .int(1)).replacingInteger(count)
+        root[key] = .compound(stack)
+        var copy = self; copy.text = try SNBT.encode(.compound(root)); return copy
+    }
+}

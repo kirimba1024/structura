@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum ToolSection: String,CaseIterable { case blocks = "Blocks",objects = "Objects",history = "History",files = "Files",structure = "Structure",diagnostics = "World diagnostics" }
+enum ToolSection: String,CaseIterable { case blocks = "Blocks",objects = "Objects",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics" }
 
 extension EditorSession {
     func openTools(_ section: ToolSection) {
@@ -16,12 +16,18 @@ struct ToolWorkspace: View {
     let section: ToolSection
 
     var body: some View {
+        if section == .individual { IndividualWorkspace(session: session,editing: editing,individual: session.individual) }
+        else if section == .structures { StructureHome(session: session) }
+        else { tools }
+    }
+
+    private var tools: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button("Back") { session.closeTools() }.frame(width: 80)
                 Text(section.rawValue).font(Appearance.title)
                 Spacer()
-                Toggle("Apply immediately",isOn: $editing[dynamicMember: \.brushModel.applyImmediately]).disabled(editing.busy || editing.brushModel.strokeActive)
+                if section == .blocks || section == .objects { ApplyModeToggle(editing: editing) }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if section == .structure {

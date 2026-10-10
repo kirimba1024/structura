@@ -2,6 +2,23 @@ import XCTest
 @testable import Structura
 
 final class ObjectSearchTests: XCTestCase {
+    func testCreaturesAndDroppedItemsHaveSeparateSearchKinds() throws {
+        let value = try column(ColumnAddress(x: 0,z: 0),chests: [],creatures: [
+            ("minecraft:item",SIMD3(1.5,1,1.5)),("minecraft:pig",SIMD3(2.5,1,1.5))])
+        XCTAssertEqual(try ObjectSearch.search([value],text: "",kind: .creatures).matches.map(\.identity),["minecraft:pig"])
+        XCTAssertEqual(try ObjectSearch.search([value],text: "",kind: .items).matches.map(\.identity),["minecraft:item"])
+    }
+
+    func testSearchUsesTheWorkersCancellationCheckpointDuringTraversal() throws {
+        let value = try column(ColumnAddress(x: 0,z: 0),chests: [])
+        var checks = 0
+        XCTAssertThrowsError(try ObjectSearch.search([value],text: "stone",kind: .blocks,check: {
+            checks += 1
+            if checks == 5 { throw CancellationError() }
+        })) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertEqual(checks,5)
+    }
+
     private let chest = BlockState(name: "minecraft:chest",properties: ["facing":"north","type":"single","waterlogged":"false"])
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let air = BlockState(name: "minecraft:air",properties: [:])

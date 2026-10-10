@@ -32,7 +32,7 @@ enum StructureConversion {
             return ConversionResult(warnings: [],output: output.path)
         }
         var value = try StructureFormat.read(root,blocks: blocks,sourceDataVersion: sourceDataVersion,region: region,paletteIndex: paletteIndex)
-        var warnings: [String] = []
+        var warnings = StructureConversionLoss.recordWarnings(root,blocks: blocks)
         if targetDataVersion != nil || output.pathExtension.lowercased() == "mcstructure",value.dataVersion != 3955 {
             let upgraded = try JavaTranslation.upgrade(value,strict: strict)
             value = upgraded.value; warnings += upgraded.warnings

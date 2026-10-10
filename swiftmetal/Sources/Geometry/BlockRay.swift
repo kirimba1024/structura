@@ -10,6 +10,19 @@ struct BlockRay: Sendable {
     var entityShape: (@Sendable (WorldEntity) async throws -> EntityShape?)? = nil
     var visible: (@Sendable (BlockPosition) -> Bool)? = nil
     var additionalEntities: [WorldEntity] = []
+    var bounds: BlockSelection?
+
+    func planePoint(y: Int,inside bounds: BlockSelection) -> BlockPosition? {
+        guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
+              abs(direction.y) > 1e-12 else { return nil }
+        let distance = (Double(y)+0.5-origin.y)/direction.y
+        guard distance >= 0,distance*simd_length(direction) <= 512 else { return nil }
+        let value = origin+direction*distance
+        guard value.x >= Double(bounds.lower.x),value.x < Double(bounds.upper.x)+1,
+              value.z >= Double(bounds.lower.z),value.z < Double(bounds.upper.z)+1 else { return nil }
+        let point = BlockPosition(x: Int(floor(value.x)),y: y,z: Int(floor(value.z)))
+        return bounds.contains(point) ? point : nil
+    }
 
     func pick(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {
         try await hit(read: read)?.position
@@ -87,6 +100,8 @@ struct BlockRay: Sendable {
     }
 
     func distance(to lower: SIMD3<Double>,_ upper: SIMD3<Double>) -> Double? {
+        guard (0..<3).allSatisfy({ origin[$0].isFinite && direction[$0].isFinite && lower[$0].isFinite && upper[$0].isFinite }),
+              simd_length_squared(direction).isFinite,simd_length_squared(direction) > 0 else { return nil }
         let d = simd_normalize(direction)
         var near = -Double.infinity,far = Double.infinity
         for axis in 0..<3 {
@@ -111,8 +126,9 @@ struct BlockRay: Sendable {
     }
 
     private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?,stopAtUnknown: Bool = false) async throws -> Trace {
+        let lengthSquared = simd_length_squared(direction)
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
-              simd_length_squared(direction) > 0,abs(origin.x) < 30_000_001,abs(origin.z) < 30_000_001,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
+              lengthSquared.isFinite,lengthSquared > 0,abs(origin.x) < 30_000_001,abs(origin.z) < 30_000_001,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
         let d = simd_normalize(direction)
         var cell = SIMD3<Int>(Int(floor(origin.x)),Int(floor(origin.y)),Int(floor(origin.z)))
         let step = SIMD3<Int>(d.x < 0 ? -1 : 1,d.y < 0 ? -1 : 1,d.z < 0 ? -1 : 1)
@@ -122,18 +138,22 @@ struct BlockRay: Sendable {
             next[axis] = d[axis] == 0 ? .infinity : (Double(cell[axis]+(step[axis] > 0 ? 1 : 0))-origin[axis])/d[axis]
         }
         var fluid: Hit?
+        var enteredBounds = false
         var columns: [ColumnAddress: ChunkColumn] = [:],normal = SIMD3<Int>.zero,entered = 0.0
         for _ in 0..<1536 {
             try Task.checkCancellation()
             let p = BlockPosition(x: cell.x,y: cell.y,z: cell.z)
-            if columns[p.column] == nil {
+            let inside = bounds?.contains(p) ?? true
+            if !inside,enteredBounds { return Trace(fluid,columns,entered) }
+            if inside { enteredBounds = true }
+            if inside,columns[p.column] == nil {
                 guard let column = try await read(p.column) else {
                     if stopAtUnknown { return Trace(fluid,columns,entered) }
                     throw WorldError.invalid("The selected ray reaches an unavailable column")
                 }
                 columns[p.column] = column
             }
-            if let page = columns[p.column]?.sections[p.section],visible?(p) ?? true {
+            if inside,let page = columns[p.column]?.sections[p.section],visible?(p) ?? true {
                 let state = page.palette[Int(page.indices[p.index])]
                 if !state.isAir && !state.isOmitted {
                     let hit = Hit(position: p,normal: normal)

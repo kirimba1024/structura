@@ -44,7 +44,8 @@ import Observation
         editing.projections.showEntity(entity)
     }
 
-    func clear() { picking.cancel(); selected = nil; selectedShape = nil }
+    func cancelPicking() { picking.cancel() }
+    func clear() { cancelPicking(); selected = nil; selectedShape = nil }
     func reset() { clear(); displayed = nil; entity = nil }
     func waitUntilIdle() async { await picking.wait() }
 }

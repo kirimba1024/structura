@@ -70,7 +70,7 @@ final class StreamingTests: XCTestCase {
         await fulfillment(of: [installed],timeout: 5)
         await coordinator.stop()
         await scene.firstInstall.open()
-        let status = try await settled(coordinator)
+        let status = try await waitForTerrain(coordinator)
         XCTAssertEqual(status.loaded,0)
         XCTAssertEqual(status.meshMilliseconds,0)
         XCTAssertTrue(status.errors.isEmpty)
@@ -88,7 +88,7 @@ final class StreamingTests: XCTestCase {
         await scene.retainReply.open()
         await coordinator.update(position: SIMD3(1024,80,8))
         await scene.firstInstall.open()
-        let status = try await settled(coordinator)
+        let status = try await waitForTerrain(coordinator)
         XCTAssertTrue(status.errors.isEmpty)
         XCTAssertEqual(status.loaded,0)
         XCTAssertEqual(status.missing,status.requested)
@@ -102,10 +102,10 @@ final class StreamingTests: XCTestCase {
         defer { Task { await coordinator.stop(); await scene.releaseAll() } }
         await scene.releaseAll()
         await coordinator.update(position: SIMD3(8,80,8))
-        let failed = try await settled(coordinator)
+        let failed = try await waitForTerrain(coordinator)
         XCTAssertEqual(failed.errors.count,1)
         await coordinator.update(position: SIMD3(1024,80,8))
-        let moved = try await settled(coordinator)
+        let moved = try await waitForTerrain(coordinator)
         XCTAssertTrue(moved.errors.isEmpty)
     }
 
@@ -181,7 +181,7 @@ final class StreamingTests: XCTestCase {
         try await document.restore()
         let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 16,store: store) { _ in }
         await coordinator.update(position: SIMD3(8,30,8))
-        let loaded = try await settled(coordinator)
+        let loaded = try await waitForTerrain(coordinator)
         XCTAssertTrue(loaded.errors.isEmpty)
         let beforePacket = await scene.packet(.init(x: 0,z: 0))
         let before = try XCTUnwrap(beforePacket)
@@ -199,7 +199,7 @@ final class StreamingTests: XCTestCase {
         let plan = PlacementPlan(clipboard: capture,origin: .init(x: 6,y: 20,z: 6),source: .init(selection: selected))
         let moved = try await document.edit(plan.edits(),label: "Move",id: UUID())
         await coordinator.invalidate(moved)
-        let refreshed = try await settled(coordinator)
+        let refreshed = try await waitForTerrain(coordinator)
         XCTAssertTrue(refreshed.errors.isEmpty)
         let changedPacket = await scene.packet(.init(x: 0,z: 0))
         let packet = try XCTUnwrap(changedPacket)
@@ -212,7 +212,7 @@ final class StreamingTests: XCTestCase {
         XCTAssertEqual(updated.sections[1]?.state(6,4,6).name,"minecraft:stone")
         let undone = try await document.undo(id: UUID())
         await coordinator.invalidate(undone)
-        _ = try await settled(coordinator)
+        _ = try await waitForTerrain(coordinator)
         let restoredPacket = await scene.packet(.init(x: 0,z: 0))
         let restored = try XCTUnwrap(restoredPacket)
         XCTAssertEqual(restored.revision,2); XCTAssertEqual(restored.opaque,before.opaque)
@@ -220,58 +220,15 @@ final class StreamingTests: XCTestCase {
         await coordinator.finish()
     }
 
-    func testReportedNineteenByFourByThirteenMoveRefreshesAllWorldMeshesThroughUndoRedo() async throws {
-        let world = try makeTestWorld()
-        defer { try? FileManager.default.removeItem(at: world) }
-        let origin = BlockPosition(x: -2608,y: 96,z: 1952)
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,16,32),palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],
-            indices: (0..<16384).map { $0/(32*32) < 8 ? 1 : 0 },objects: [])
-        let columns = try ClipboardColumns.build(value,at: origin)
-        let changes = try columns.mapValues { column in
-            try NBTWriter.encode(.compound(["DataVersion":.int(3955),"Status":.string("minecraft:full"),"xPos":.int(Int32(column.address.x)),"zPos":.int(Int32(column.address.z)),
-                "sections":.list(type: 10,column.sections.values.sorted { $0.y < $1.y }.map { .compound(["Y":.byte(Int8($0.y)),"block_states":AnvilWriter.blockStates($0)]) })]))
-        }
-        try AnvilWriter.write(changes,to: world.appendingPathComponent("region"))
-        let store = WorldStore(world: world),scene = RecordingTerrainDestination(),materials = MaterialLibrary(textures: [],layers: ["stone":1])
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
-        let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 48,store: store) { _ in }
-        await coordinator.update(position: SIMD3(-2596,112,1968)); _ = try await settled(coordinator)
-        let selection = BlockSelection(.init(x: -2605,y: 101,z: 1961),.init(x: -2587,y: 104,z: 1973))
-        XCTAssertEqual(selection.dimensions,SIMD3(19,4,13))
-        let captured = try await document.readSelection(selection)
-        let plan = PlacementPlan(clipboard: captured,origin: selection.lower+SIMD3(4,2,5),source: .init(selection: selection))
-        let moved = try await document.edit(plan.edits(),label: "Move",id: UUID())
-        await coordinator.invalidate(moved); _ = try await settled(coordinator)
-        let destination = try await document.readSelection(plan.clipboard.selection(at: plan.origin))
-        XCTAssertEqual(destination.indices,captured.indices)
-        XCTAssertEqual(destination.palette,captured.palette)
-        for action in 0..<2 {
-            let change = action == 0 ? try await document.undo(id: UUID()) : try await document.redo(id: UUID())
-            await coordinator.invalidate(change)
-            let state = try await settled(coordinator)
-            XCTAssertTrue(state.errors.isEmpty)
-            var current: [ColumnAddress:ChunkColumn] = [:]
-            for address in columns.keys { current[address] = try await document.column(address) }
-            for (address,column) in current {
-                let installed = await scene.packet(address)
-                let expected = TerrainMesher.build(column,neighbors: current,materials: materials)
-                XCTAssertEqual(installed?.revision,change.revision)
-                XCTAssertEqual(installed?.opaque,expected.opaque.map(\.position),"\(address)")
-            }
-        }
-        await coordinator.finish()
+    @MainActor func testReportedNineteenByFourByThirteenMoveRefreshesAllWorldMeshesThroughUndoRedo() async throws {
+        let scenario = try StreamingMoveScenario()
+        defer { scenario.remove() }
+        try await scenario.prepare()
+        try await scenario.move()
+        try await scenario.undoAndRedo()
+        await scenario.coordinator.finish()
     }
 
-    private func settled(_ coordinator: TerrainCoordinator) async throws -> StreamingStatus {
-        for _ in 0..<1000 {
-            let status = await coordinator.statistics()
-            if status.active == 0 { return status }
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        XCTFail("Streaming did not settle")
-        return await coordinator.statistics()
-    }
 
 
 }
@@ -338,25 +295,25 @@ extension StreamingTests {
         let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1,"glass":2]),
             renderer: scene,radius: 16,store: store) { _ in }
         await coordinator.update(position: SIMD3(8,30,8))
-        _ = try await settled(coordinator)
+        _ = try await waitForTerrain(coordinator)
         let selection = BlockSelection(BlockPosition(x: 0,y: 15,z: 0),BlockPosition(x: 3,y: 17,z: 3))
         let changed = try await document.fill(selection,with: BlockState(name: "minecraft:glass",properties: [:]),id: UUID())
         await coordinator.update(position: SIMD3(1024,30,8))
-        _ = try await settled(coordinator)
+        _ = try await waitForTerrain(coordinator)
         await coordinator.update(position: SIMD3(8,30,8))
-        _ = try await settled(coordinator)
+        _ = try await waitForTerrain(coordinator)
         let unpublished = await scene.packet(address)
         XCTAssertEqual(unpublished?.revision,0)
         XCTAssertEqual(unpublished?.translucent,0)
         await coordinator.invalidate(changed)
-        _ = try await settled(coordinator)
+        _ = try await waitForTerrain(coordinator)
         let visible = await scene.packet(address)
         XCTAssertEqual(visible?.revision,1)
         XCTAssertGreaterThan(visible?.translucent ?? 0,0)
         let undone = try await document.undo(id: UUID())
         await coordinator.invalidate(undone)
         await coordinator.invalidate(changed)
-        _ = try await settled(coordinator)
+        _ = try await waitForTerrain(coordinator)
         let final = await scene.packet(address), status = await coordinator.statistics()
         XCTAssertEqual(final?.revision,2)
         XCTAssertEqual(final?.translucent,0)
@@ -365,7 +322,7 @@ extension StreamingTests {
     }
 }
 
-private actor RecordingTerrainDestination: TerrainDestination {
+actor RecordingTerrainDestination: TerrainDestination {
     private var retained = Set<ColumnAddress>(), demand: UInt64 = 0
     private var required: [ColumnAddress: UInt64] = [:]
     private var installed: [ColumnAddress: (revision: UInt64,translucent: Int,opaque: [UInt32])] = [:]
@@ -394,15 +351,15 @@ extension StreamingTests {
         let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene) { _ in }
         let position = SIMD3<Double>(8,80,8)
         await coordinator.update(position: position)
-        let first = try await settled(coordinator)
+        let first = try await waitForTerrain(coordinator)
         XCTAssertEqual(first.requested,TerrainCoordinator.addresses(around: position,radius: 512).count)
         XCTAssertEqual(first.loaded,1)
         await coordinator.update(position: position+SIMD3(16,0,0))
-        let moved = try await settled(coordinator)
+        let moved = try await waitForTerrain(coordinator)
         XCTAssertEqual(moved.requested,first.requested)
         XCTAssertEqual(moved.loaded,1)
         await coordinator.update(position: position)
-        let returned = try await settled(coordinator)
+        let returned = try await waitForTerrain(coordinator)
         XCTAssertEqual(returned.products.meshBuilds,first.products.meshBuilds)
         XCTAssertEqual(returned.readCount,moved.readCount)
         await coordinator.finish()

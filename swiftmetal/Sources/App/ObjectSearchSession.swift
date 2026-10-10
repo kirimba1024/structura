@@ -56,9 +56,9 @@ import Combine
                 let (matches,playerIssues) = try await pool.runCancellable { check -> (ObjectSearchResult,[FileReadIssue]) in
                     if kind == .inventory {
                         let catalog = try playersWorld.map { try PlayerStorage.catalog($0,check: check) } ?? FileCatalog<PlayerData>()
-                        return (try InventorySearch.search(captured,text: text,region: region,cells: region == nil ? nil : cells,players: catalog.items,center: center),catalog.issues)
+                        return (try InventorySearch.search(captured,text: text,region: region,cells: region == nil ? nil : cells,players: catalog.items,center: center,check: check),catalog.issues)
                     }
-                    return (try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center),[])
+                    return (try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center,check: check),[])
                 }
                 var found = matches
                 found.unavailableColumns = missing

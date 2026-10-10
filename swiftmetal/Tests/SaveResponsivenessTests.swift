@@ -50,12 +50,12 @@ final class SaveResponsivenessTests: XCTestCase {
     @MainActor func testQuitBypassesPendingSaveAndQuitImmediately() async throws {
         let session = EditorSession(options: try LaunchOptions([]))
         var calls = 0
-        session.terminateApplication = { calls += 1 }
-        session.quit(save: true)
-        XCTAssertTrue(session.exitBusy)
-        session.quit(save: false)
+        session.exit.terminate = { calls += 1 }
+        session.exit.quit(save: true)
+        XCTAssertTrue(session.exit.busy)
+        session.exit.quit(save: false)
         XCTAssertEqual(calls,1)
-        XCTAssertTrue(session.closing); XCTAssertTrue(session.exitConfirmed)
+        XCTAssertTrue(session.closing); XCTAssertTrue(session.exit.closed)
         await Task.yield()
         XCTAssertEqual(calls,1)
     }

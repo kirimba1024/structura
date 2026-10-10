@@ -6,7 +6,7 @@ final class FluidRenderingTests: XCTestCase {
     func testFluidCostOnTheFullWorldRadiusWithoutAWindow() async throws {
         guard let path = ProcessInfo.processInfo.environment["STRUCTURA_FLUID_WORLD"] else { return }
         let world = URL(fileURLWithPath: path),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
         let products = TerrainProducts(world: world,materials: materials)
         let position = SIMD3<Double>(-1307.7,58.1,501.1)

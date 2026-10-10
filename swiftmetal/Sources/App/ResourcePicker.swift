@@ -1,28 +1,42 @@
 import SwiftUI
 
 struct ResourcePicker: View {
+    private struct Query: Equatable {
+        let identifier: String
+        let kind: String?
+        let materials: Data?
+    }
     @Binding var identifier: String
     let materials: MaterialLibrary?
     var kind: String? = "item"
     @FocusState private var focused: Bool
-    @State private var suggestions: [ResourceGuide.Entry] = []
+    @State private var suggestions = ResourceSuggestions()
     @State private var images: [String: CGImage] = [:]
+    @State private var browser: ResourceBrowserSession?
+    @State private var suggestionKind: String?
     private static let worker = WorkPool(name: "Resource suggestions",count: 1,priority: .maintenance)
 
     var body: some View {
         VStack(alignment: .leading,spacing: 2) {
             HStack(spacing: 6) {
-                icon(identifier)
+                Button {
+                    focused = false
+                    browser = ResourceBrowserSession(materials: materials,kind: kind)
+                } label: { icon(identifier).background(Appearance.input).border(Appearance.muted,width: 1) }
+                    .buttonStyle(.plain).help("Browse resources").accessibilityLabel("Browse resources")
+                    .popover(isPresented: Binding(get: { browser != nil },set: { if !$0 { browser = nil } }),arrowEdge: .leading) {
+                        if let browser { ResourceBrowser(browser: browser,selected: ResourceIdentifier(identifier).identifier,choose: choose) }
+                    }
                 TextField("Name or ID",text: $identifier).modifier(PixelTextFieldAppearance())
                     .focused($focused).onSubmit {
                         if kind == "block",identifier.contains("[") { focused = false }
                         else {
-                            if let first = suggestions.first { choose(first) }
+                            if let first = suggestions.submit(identifier) { choose(first) }
                         }
                     }
             }
-            if focused {
-                ForEach(suggestions) { entry in
+            if focused,suggestionKind == kind {
+                ForEach(suggestions.matching(identifier)) { entry in
                     Button { choose(entry) } label: {
                         HStack(spacing: 6) {
                             icon(entry.id)
@@ -35,7 +49,7 @@ struct ResourcePicker: View {
                     }.buttonStyle(.plain).help(entry.description)
                 }
             }
-        }.font(Appearance.note).task(id: identifier) { await update() }
+        }.font(Appearance.note).task(id: Query(identifier: identifier,kind: kind,materials: materials?.fingerprint)) { await update() }
     }
 
     private func icon(_ id: String) -> some View {
@@ -67,8 +81,9 @@ struct ResourcePicker: View {
                 }
                 return (entries,pixels)
             }
-            guard !Task.isCancelled,identifier == query else { return }
-            suggestions = ready.0
+            guard !Task.isCancelled,identifier == query,self.kind == kind else { return }
+            suggestionKind = kind
+            if let first = suggestions.receive(ready.0,for: query,current: identifier) { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
         } catch {}
     }

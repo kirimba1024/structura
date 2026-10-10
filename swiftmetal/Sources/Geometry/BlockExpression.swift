@@ -2,12 +2,18 @@ import Foundation
 
 enum BlockExpression {
     static func predicate(_ text: String) throws -> BlockPredicate {
+        guard text.utf8.count <= 65536 else { throw WorldError.invalid("Block condition exceeds 64 KiB") }
+        return try predicate(text,depth: 0)
+    }
+
+    private static func predicate(_ text: String,depth: Int) throws -> BlockPredicate {
+        guard depth < 64 else { throw WorldError.invalid("Block condition nesting exceeds 64 levels") }
         let alternatives = try split(text,separator: "|")
-        if alternatives.count > 1 { return try .oneOf(alternatives.map(predicate)) }
+        if alternatives.count > 1 { return try .oneOf(alternatives.map { try predicate($0,depth: depth+1) }) }
         let terms = try split(text,separator: "&")
-        if terms.count > 1 { return try .all(terms.map(predicate)) }
+        if terms.count > 1 { return try .all(terms.map { try predicate($0,depth: depth+1) }) }
         let token = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if token.hasPrefix("!") { return try .not(predicate(String(token.dropFirst()))) }
+        if token.hasPrefix("!") { return try .not(predicate(String(token.dropFirst()),depth: depth+1)) }
         switch token {
         case "", "*": return .any
         case "air": return .air

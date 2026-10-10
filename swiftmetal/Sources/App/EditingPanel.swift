@@ -31,7 +31,7 @@ struct EditingPanel: View {
                     Button("Import…") { editing.importStructure() }
                     Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                     Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    Button("Save copy…") { editing.saveCopy() }
+                    Button("Save copy…") { editing.saveCopy() }.disabled(!editing.canSaveToSource || editing.newStructureDirectory != nil)
                     Button("Backups…") { session.sheet = .backups }
                     fragments
                 }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
@@ -57,7 +57,7 @@ struct EditingPanel: View {
                     .buttonStyle(PixelButtonStyle()).frame(width: 128)
             }.disabled(editing.busy || editing.preview != nil)
             DisclosureGroup("Block state…") {
-                Button("Pick selected block") { editing.sampleBlock() }.help("Use the block at corner A; I or the middle button picks the block under the pointer")
+                Button("Pick selected block") { editing.sampleBlock() }.help("Use the block at corner A; the middle button picks the block under the pointer")
                 HStack {
                     if !editing.materialModel.recentMaterials.isEmpty {
                         Menu("Recent") {
@@ -123,8 +123,8 @@ struct EditingPanel: View {
                 Button { editing.inspectBlock() } label: { ToolLabel("Inspect corner A",.inspect) }
                 if !editing.objectModel.inspectedState.isEmpty { Text(editing.objectModel.inspectedState).textSelection(.enabled).fixedSize(horizontal: false,vertical: true) }
                 if editing.objectModel.inspectedObject {
-                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true)
-                    InventoryPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials)
+                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.objectNBT],expanded: true,worker: editing.files)
+                    InventoryPanel(text: $editing[dynamicMember: \.objectModel.objectNBT],dataVersion: editing.objectModel.inspectedDataVersion,materials: editing.exportMaterials,input: editing.blockInventoryInput)
                     TextEditor(text: $editing[dynamicMember: \.objectModel.objectNBT]).font(.system(size: 11,design: .monospaced)).frame(height: 180)
                     HStack {
                         Button("Preview NBT") { editing.proposeNBT() }
@@ -142,7 +142,7 @@ struct EditingPanel: View {
                 Button("Find in selection") { editing.inspectEntities() }
                 if !editing.objectModel.entitySummary.isEmpty {
                     Text(editing.objectModel.entitySummary).fixedSize(horizontal: false,vertical: true)
-                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.entitiesNBT],expanded: true)
+                    NBTTreePanel(text: $editing[dynamicMember: \.objectModel.entitiesNBT],expanded: true,worker: editing.files)
                     TextEditor(text: $editing[dynamicMember: \.objectModel.entitiesNBT]).font(.system(size: 11,design: .monospaced)).frame(height: 180)
                     HStack {
                         Button("Preview NBT") { editing.proposeEntities() }

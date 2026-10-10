@@ -7,6 +7,7 @@ enum PointerTool: String, CaseIterable {
 struct BrushStroke {
     let settings: BrushSettings
     let height: WorldHeight
+    var limit: BlockSelection?
     var radius: Int { settings.radius }
     var round: Bool { settings.shape == .sphere }
     private(set) var cells = Set<BlockPosition>()
@@ -34,6 +35,7 @@ struct BrushStroke {
             for offset in offsets {
                 let p = BlockPosition(x: center.x+offset.x,y: center.y+offset.y,z: center.z+offset.z)
                 guard (height.minimum..<height.maximum).contains(p.y) else { continue }
+                guard limit?.contains(p) ?? true else { continue }
                 additions.insert(p)
             }
         }

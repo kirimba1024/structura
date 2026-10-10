@@ -59,6 +59,7 @@ enum TerrainPacketCodec {
             guard body.count == size else { throw invalid() }
             raw = body
         case 1:
+            guard !body.isEmpty else { throw invalid() }
             var decoded = Data(count: size)
             let count = decoded.withUnsafeMutableBytes { output in
                 body.withUnsafeBytes { input in

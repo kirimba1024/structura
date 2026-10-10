@@ -42,17 +42,21 @@ final class MapMetalView: MTKView,MTKViewDelegate {
         requestedID = frame.renderID
         let previous = mapRenderer.textureState,compute = compute,preparation = preparation
         preparation.start { [weak self] ticket in
-            guard let result = try? await compute.runCancellable({ check in
-                var state = previous
-                let update = try state.update(frame,check: check)
-                return (state,update)
-            }),preparation.accepts(ticket),let self else { return }
             do {
+                let result = try await compute.runCancellable { check in
+                    var state = previous
+                    let update = try state.update(frame,check: check)
+                    return (state,update)
+                }
+                guard preparation.accepts(ticket),let self else { return }
                 try mapRenderer.prepare(result.1,state: result.0)
                 self.frameData = frame
                 self.publish(frame)
                 self.setNeedsDisplay(self.bounds)
-            } catch { self.requestedID = nil }
+            } catch {
+                guard preparation.accepts(ticket) else { return }
+                self?.requestedID = nil
+            }
         }
     }
 

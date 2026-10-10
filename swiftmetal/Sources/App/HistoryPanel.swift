@@ -29,7 +29,7 @@ struct HistoryPanel: View {
             }
             if let chosen,chosen != history.cursor {
                 Button(title(target: chosen,cursor: history.cursor)) { editing.restoreHistory(to: chosen) }
-                    .disabled(editing.busy || editing.preview != nil)
+                    .disabled(!(chosen < history.cursor ? EditorCommand.undo : .redo).enabled(in: editing))
             } else {
                 PanelNote("Choose a row to return to that state as one action. Later rows stay available until the next edit.")
             }

@@ -163,7 +163,8 @@ final class TerrainMovingTests: XCTestCase {
         editing.choosePointerTool(.paint)
         editing.brushModel.brushOperation = .raise
         editing.brushModel.brushRadius = 2; editing.brushModel.moveWithTerrain = true
-        XCTAssertTrue(editing.brushModel.applyImmediately)
+        XCTAssertFalse(editing.brushModel.applyImmediately)
+        editing.setApplyImmediately(true)
         try await stroke()
         try await verify(top: 4)
         try await stroke()

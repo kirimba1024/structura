@@ -18,7 +18,7 @@ enum PreviewBlocks {
             guard vertices.count+6 <= 786_432 else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown") }
             let mode: Float = changed.contains(owner) ? 0 : 2
             for i in [0,1,2,0,2,3] {
-                vertices.append(PreviewVertex(position: SIMD4(face.points[i],1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),mode),color: face.color(at: i)))
+                vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? 2 : 1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),mode+(face.overlay ? 4 : 0)),color: face.color(at: i)))
             }
         }
         for address in Set(cells.map(\.column)).sorted() {

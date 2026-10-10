@@ -77,6 +77,10 @@ enum LitematicFormat {
     }
 
     static func updating(_ original: NBT,with clipboard: BlockClipboard,region named: String? = nil,offset: SIMD3<Int> = .zero) throws -> NBT {
+        try clipboard.validate()
+        guard (0..<3).allSatisfy({ offset[$0] <= 0 && offset[$0] >= -clipboard.size[$0] }) else {
+            throw WorldError.invalid("Growth must contain all existing regions")
+        }
         let regions = try regions(original,named: named),origin = minimum(regions)
         guard case .compound(var root) = original,case .compound(var fields)? = root["Regions"] else { throw WorldError.invalid("Invalid Litematic root") }
         let oldHigh = regions.reduce(SIMD3<Int>.zero) { a,r in
@@ -107,7 +111,13 @@ enum LitematicFormat {
                         value[key] = .list(type: 10,try ticks.compounds(key).map { node in
                             guard case .compound(var fields) = node else { return node }
                             for (axis,key) in ["x","y","z"].enumerated() {
-                                if let number = fields[key]?.integer { fields[key] = .int(Int32(number-offset[axis])) }
+                                if let number = fields[key]?.integer {
+                                    let translated = number.subtractingReportingOverflow(offset[axis])
+                                    guard !translated.overflow,let coordinate = Int32(exactly: translated.partialValue) else {
+                                        throw WorldError.invalid("Litematic tick coordinate is out of range")
+                                    }
+                                    fields[key] = .int(coordinate)
+                                }
                             }
                             return .compound(fields)
                         })

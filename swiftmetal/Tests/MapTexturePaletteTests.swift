@@ -3,7 +3,7 @@ import XCTest
 
 final class MapTexturePaletteTests: XCTestCase {
     func testProjectionCompositesPartialOpaqueShapesOverGroundBeyondEightLayers() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL()),cache = MapTileCache()
+        let materials = try TestResources.materials(),cache = MapTileCache()
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         for name in ["oak_fence","cobblestone_wall","glass_pane","torch","lantern","oak_stairs"] {
             let shape = try BlockCatalog.resolve("minecraft:"+name)
@@ -20,7 +20,7 @@ final class MapTexturePaletteTests: XCTestCase {
     }
 
     func testNumericTextureIDsMatchTexturedFacesAcrossAxesAndBiomes() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let palette = ["stone","grass_block","oak_leaves","water"].map { BlockState(name: "minecraft:"+$0,properties: [:]) }
         let page = SectionPage(y: 0,palette: palette,indices: (0..<4096).map { UInt16($0%4) })
         let biomes = BiomePage(palette: ["minecraft:plains","minecraft:swamp"],indices: (0..<64).map { UInt16($0%2) })

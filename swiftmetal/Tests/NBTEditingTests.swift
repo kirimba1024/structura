@@ -2,6 +2,53 @@ import XCTest
 @testable import Structura
 
 final class NBTEditingTests: XCTestCase {
+    func testModernPlayerEquipmentKeepsItsMapAndUsesTheSelectedInventoryHand() throws {
+        let root = try SNBT.decode(#"{id:"minecraft:player",SelectedItemSlot:3,Inventory:[{Slot:3b,id:"minecraft:stone",count:7}],equipment:{head:{id:"minecraft:diamond_helmet"},offhand:{id:"minecraft:shield",components:{"mod:custom":99L}}}}"#)
+        let equipment = EntityEquipment(root)
+        XCTAssertEqual(equipment.armor.last?["id"],.string("minecraft:diamond_helmet"))
+        XCTAssertEqual(equipment.hands.compactMap { $0["id"]?.text },["minecraft:stone","minecraft:shield"])
+        XCTAssertEqual(equipment.hands.last?["components"]?["mod:custom"],.long(99))
+        XCTAssertEqual(try InventoryEditing.visibleSlots(root,key: "Inventory",player: true),Array(0..<36))
+        let legacy = try InventoryEditing.update(root,slot: 103,item: "minecraft:iron_helmet",count: 1,dataVersion: 4325,key: "Inventory")
+        XCTAssertEqual(EntityEquipment(legacy).armor.last?["id"],.string("minecraft:iron_helmet"))
+        XCTAssertEqual(legacy["equipment"],root["equipment"])
+    }
+
+    func testSavedPlayerModelReadsWornArmorAndSelectedHandsFromInventory() throws {
+        let source = #"{id:"minecraft:player",SelectedItemSlot:3,Inventory:[{Slot:103b,id:"minecraft:iron_helmet",count:1,components:{"mod:custom":99L}},{Slot:101b,id:"minecraft:diamond_leggings",count:1},{Slot:3b,id:"minecraft:stone",count:7},{Slot:0b,id:"minecraft:torch",count:2},{Slot:-106b,id:"minecraft:shield",count:1}]}"#
+        let root = try SNBT.decode(source),equipment = EntityEquipment(root)
+        XCTAssertEqual(equipment.armor.compactMap { $0["id"]?.text },["minecraft:diamond_leggings","minecraft:iron_helmet"])
+        XCTAssertEqual(equipment.hands.compactMap { $0["id"]?.text },["minecraft:stone","minecraft:shield"])
+        XCTAssertEqual(equipment.armor.last?["components"]?["mod:custom"],.long(99))
+        let changed = try InventoryEditing.update(root,slot: 103,item: "minecraft:diamond_helmet",count: 1,dataVersion: 3955,key: "Inventory")
+        XCTAssertEqual(EntityEquipment(changed).armor.last?["id"],.string("minecraft:diamond_helmet"))
+        XCTAssertEqual(try SNBT.decode(source),root)
+        let villager = try NBTPath(components: [.key("id")]).replacing(in: root,with: .string("minecraft:villager"))
+        XCTAssertTrue(EntityEquipment(villager).armor.isEmpty)
+    }
+
+    func testPlayerEquipmentAndUnusualStoredSlotsRemainVisibleAndTyped() throws {
+        let helmet: NBT = .compound(["Slot":.byte(103),"id":.string("minecraft:leather_helmet"),"Count":.byte(1),"tag":.compound(["Unknown":.long(99)])])
+        let offhand: NBT = .compound(["Slot":.byte(-106),"id":.string("minecraft:diamond"),"Count":.byte(3)])
+        let unusual: NBT = .compound(["Slot":.byte(125),"id":.string("mod:item"),"Count":.short(7)])
+        let root: NBT = .compound(["Inventory":.list(type: 10,[helmet,offhand,unusual]),"Keep":.long(73)])
+        let slots = try InventoryEditing.visibleSlots(root,key: "Inventory",player: true)
+        XCTAssertEqual(slots.count,42); XCTAssertEqual(Set(slots).count,42)
+        XCTAssertTrue(slots.contains(103)); XCTAssertTrue(slots.contains(-106)); XCTAssertTrue(slots.contains(125))
+        let updated = try InventoryEditing.update(root,slot: 103,item: "minecraft:leather_helmet",count: 2,dataVersion: 3700,key: "Inventory")
+        let entries = try InventoryEditing.items(updated,key: "Inventory")
+        XCTAssertEqual(entries.first { $0["Slot"]?.integer == 103 }?["Count"],.byte(2))
+        XCTAssertEqual(entries.first { $0["Slot"]?.integer == 103 }?["tag"],helmet["tag"])
+        XCTAssertEqual(entries.first { $0["Slot"]?.integer == -106 },offhand)
+        XCTAssertEqual(entries.first { $0["Slot"]?.integer == 125 },unusual)
+        XCTAssertEqual(updated["Keep"],.long(73))
+        let empty: NBT = .compound(["Inventory":.list(type: 10,[])])
+        XCTAssertEqual(try InventoryEditing.visibleSlots(empty,key: "Inventory"),Array(0..<36))
+        XCTAssertEqual(try InventoryEditing.visibleSlots(.compound(["EnderItems":.list(type: 10,[])]),key: "EnderItems",player: true),Array(0..<27))
+        let custom: NBT = .compound(["Items":.list(type: 10,[unusual])])
+        XCTAssertEqual(try InventoryEditing.visibleSlots(custom).last,125)
+    }
+
     func testSNBTPreservesAllNumericAndArrayTypesAndUnicode() throws {
         let value: NBT = .compound([
             "byte":.byte(-128),"short":.short(32767),"int":.int(-42),"long":.long(Int64.min),

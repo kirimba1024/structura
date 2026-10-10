@@ -48,7 +48,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     private var documentRevision: UInt64 = 0
     private var document: WorldDocument?
     private var structureBounds: BlockSelection?
-    private var requestTask: Task<Void,Never>?
+    private let requests = LatestTask()
     private let picking = LatestTask()
     private let pointPool = WorkPool(name: "Map point",count: 1,priority: .interactive)
     private var worldHeight = WorldHeight.overworld
@@ -140,7 +140,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         epoch &+= 1
         imageRenderer.reset()
         picking.cancel()
-        requestTask?.cancel()
+        requests.cancel()
         let local = local.retire()
         let map = worldMap,overview = overview
         worldMap = nil
@@ -172,7 +172,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         epoch &+= 1
         imageRenderer.reset()
         picking.cancel()
-        requestTask?.cancel()
+        requests.cancel()
         await local.finish()
         await worldMap?.stop()
 
@@ -257,48 +257,30 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
 
     private func request(force: Bool = false) {
         guard shown,let document else { return }
-        let restored = restoreVisibleScale()
         let structureCenter = structureBounds.map { ($0.lower.vector+$0.upper.vector)/2 }
         let surface = mode == .surface || mode == .isometric
         let position = surface ? structureCenter ?? cameraPosition : cameraPosition
         let center = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
         let height = surface ? 0 : effectivePlane
-        guard force || restored || mapCenter != center || mapHeight != height,let worldMap else { return }
+        guard force || mapCenter != center || mapHeight != height,let worldMap else { return }
         mapCenter = center; mapHeight = height; mapTicket += 1
         let ticket = mapTicket
-        let radius = radius, slice = mode != .surface ? effectivePlane : nil
+        let radius = min(radius,mode == .surface ? 1_875_000 : (LocalMapGeometry.span/16-1)/2), slice = mode != .surface ? effectivePlane : nil
         let fixedPlane = self.slice
         let projection = projection,mode = surface ? .surface : mode
         storeSettings()
-        requestTask?.cancel()
-        let epoch = epoch
-        let filter = blockFilter
-        requestTask = Task {
+        let epoch = epoch,filter = blockFilter
+        let worldHeight = mapHeightRange,bounds = structureBounds,resolution = detailResolution
+        requests.start { [self] request in
             let view = await document.snapshot()
-            guard ticket == mapTicket,self.epoch == epoch,!Task.isCancelled else { return }
+            guard requests.accepts(request),self.epoch == epoch else { return }
             documentRevision = max(documentRevision,view.revision)
-            guard ticket == mapTicket,self.epoch == epoch,!Task.isCancelled else { return }
-            if let geometry = requestGeometry(at: position,view: view,mode: mode,plane: slice,fixedPlane: fixedPlane,filter: filter) {
+            if let geometry = LocalMapGeometry.expanded(at: position,height: worldHeight,bounds: view.extent ?? view.initialExtent ?? bounds,projection: projection,mode: mode,plane: slice,fixedPlane: fixedPlane,filter: filter) {
                 await worldMap.update(geometry: geometry,view: view,revision: ticket,includeMarkers: true)
             } else {
-                await worldMap.update(center: center,radius: radius,slice: slice,view: view,revision: ticket,projection: projection,mode: mode,verticalCenter: Int(position.y),documentBounds: view.extent ?? view.initialExtent ?? structureBounds,position: position,detailed: true,resolution: detailResolution)
+                await worldMap.update(center: center,radius: radius,slice: slice,view: view,revision: ticket,projection: projection,mode: mode,verticalCenter: Int(position.y),documentBounds: view.extent ?? view.initialExtent ?? bounds,position: position,detailed: true,resolution: resolution)
             }
-
         }
-    }
-
-    private func requestGeometry(at position: SIMD3<Double>,view: DocumentView,mode: MapMode,plane: Int?,fixedPlane: Int?,filter: MapBlockFilter) -> MapGeometry? {
-        var geometry: MapGeometry
-        if projection.depthAxis != 1,mode == .slice || mode == .projection {
-            geometry = MapPlaneSession.geometry(at: position,height: mapHeightRange,projection: projection,projects: mode == .projection,plane: fixedPlane)
-        } else if mode == .surface || filter.isActive {
-            geometry = LocalMapGeometry.surface(at: position,height: mapHeightRange,bounds: view.extent ?? view.initialExtent ?? structureBounds)
-            if filter.isActive {
-                geometry = MapGeometry(bounds: geometry.bounds,projection: projection,mode: mode,plane: plane ?? Int(floor(position[projection.depthAxis])))
-            }
-        } else { return nil }
-        geometry.filter = filter
-        return geometry
     }
 
     var mapHeightRange: WorldHeight {
@@ -310,14 +292,16 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     func projectCrossSection(_ projection: MapProjection,enabled: Bool) {
         guard let plane = crossSections.first(where: { $0.projection == projection }) else { return }
         plane.projects = enabled
-        plane.update(MapPlaneSession.geometry(at: cameraPosition,height: mapHeightRange,projection: projection,projects: enabled,span: plane.span),force: true)
+        plane.update(LocalMapGeometry.plane(at: cameraPosition,height: mapHeightRange,projection: projection,projects: enabled),force: true)
     }
 
     func zoomCrossSection(_ projection: MapProjection,factor: Double) {
         guard let plane = crossSections.first(where: { $0.projection == projection }) else { return }
         guard factor.isFinite,factor > 0 else { return }
         let span = miniSpans[projection] ?? plane.span
-        miniSpans[projection] = min(maximumSpan,max(16,span/factor))
+        let next = span/factor
+        guard next.isFinite else { return }
+        miniSpans[projection] = max(16,next)
         plane.zoom(factor)
     }
 
@@ -337,24 +321,13 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
                 occupiedHeight: pinnedCenter == nil ? ready?.occupiedHeight(around: cameraPosition,span: span) : nil,span: span)
         }
         var center = pinnedCenter ?? cameraPosition
-        if mode == .surface,let bounds = contents[projection]?.frame.geometry?.bounds {
+        if pinnedCenter == nil,mode == .surface,let bounds = contents[projection]?.frame.geometry?.bounds {
             for axis in [projection.horizontalAxis,projection.verticalAxis] {
                 let lower = bounds.lower.vector[axis],upper = bounds.upper.vector[axis]+1
                 center[axis] = span >= upper-lower ? (lower+upper)/2 : min(upper-span/2,max(lower+span/2,center[axis]))
             }
         }
         return MapViewRegion(center: center,span: span,projection: projection)
-    }
-
-    var maximumSpan: Double {
-        LocalMapGeometry.span
-    }
-
-    private func restoreVisibleScale() -> Bool {
-        guard shown,region(projection).span > maximumSpan else { return false }
-        radius = (maximumSpan/16-1)/2
-        pinnedCenter = cameraPosition
-        return true
     }
 
     func scroll(_ motion: MapScrollMotion,size: CGSize,projection: MapProjection,anchor: SIMD2<Double>,frame: MapFrame? = nil) {
@@ -376,7 +349,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
                 radius = (next.span/16-1)/2
                 pinnedCenter = next.center
             }
-            if let pinnedCenter { self.pinnedCenter = simd_clamp(pinnedCenter,SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000)) }
             return
         }
         let region = self.region(projection)
@@ -387,9 +359,9 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
                 SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000))
         case .zoom(let scale):
             guard scale.isFinite,scale > 0 else { return }
-            let next = region.zoomed(by: scale,at: anchor,maximumSpan: maximumSpan)
+            let next = region.zoomed(by: scale,at: anchor)
             radius = (next.span/16-1)/2
-            pinnedCenter = simd_clamp(next.center,SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000))
+            pinnedCenter = next.center
         }
     }
 
@@ -437,14 +409,14 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     func fitWorld() {
         guard let frame = contents[projection]?.frame,let bounds = frame.geometry?.bounds else { return }
         pinnedCenter = frame.region.center
-        let span = min(maximumSpan,Double(max(bounds.dimensions[projection.horizontalAxis],bounds.dimensions[projection.verticalAxis])))
+        let span = Double(max(bounds.dimensions[projection.horizontalAxis],bounds.dimensions[projection.verticalAxis]))
         radius = (span/16-1)/2
     }
 
     func zoom(_ magnification: Double,projection: MapProjection? = nil,anchor: SIMD2<Double> = SIMD2(repeating: 0.5)) {
         guard shown,magnification.isFinite,magnification > 0 else { return }
         let direction = projection ?? self.projection
-        let region = self.region(direction).zoomed(by: magnification,at: anchor,maximumSpan: maximumSpan)
+        let region = self.region(direction).zoomed(by: magnification,at: anchor)
         radius = (region.span/16-1)/2
         pinnedCenter = region.center
     }
@@ -478,10 +450,11 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     }
 
     func chooseMode(_ mode: MapMode) {
+        picking.cancel()
         if blockFilter.isActive,mode == .surface || mode == .isometric { blockFilter = MapBlockFilter() }
         let previous = self.mode
         self.mode = mode
-        if mode != .surface { pinnedCenter = cameraPosition; radius = min(radius,(maximumSpan/16-1)/2) }
+        if mode != .surface { pinnedCenter = cameraPosition }
         if mode == .slice || mode == .projection {
             if previous != .slice && previous != .projection {
                 projection = .north
@@ -530,7 +503,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         await overview?.waitForHistoryNotice()
         for _ in 0..<8 {
             let ticket = mapTicket
-            await requestTask?.value
+            await requests.wait()
             await worldMap?.waitUntilIdle()
             await local.waitUntilIdle()
             await imageRenderer.waitUntilIdle()

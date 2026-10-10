@@ -26,6 +26,15 @@ enum InventoryEditing {
         }
     }
 
+    static func visibleSlots(_ root: NBT,key: String = "Items",player: Bool = false) throws -> [Int] {
+        let stored = try items(root,key: key).compactMap { $0["Slot"]?.integer }
+        let largest = stored.filter { $0 >= 0 && $0 < 100 }.max() ?? 0
+        var slots = Array(0..<max(capacity(root,key: key),largest+1))
+        if player,key == "Inventory",root["equipment"] == nil { slots += PlayerEquipmentSlot.allCases.map(\.rawValue) }
+        slots += stored.filter { !slots.contains($0) }.sorted()
+        return slots
+    }
+
     static func update(_ root: NBT,slot: Int,item: String,count: Int,dataVersion: Int,key: String = "Items") throws -> NBT {
         guard (-128...127).contains(slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Slot must be −128…127; count must be 0…127") }
         let name = try BlockState(identifier: item)

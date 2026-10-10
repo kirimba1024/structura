@@ -6,14 +6,14 @@ import XCTest
         let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_LATENCY_WORLD"]
         let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         defer { if path == nil { try? FileManager.default.removeItem(at: world) } }
-        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         let start = path == nil ? SIMD3<Double>(8,60,8) : SIMD3<Double>(-371,128,-371)
         let positions = (0..<24).map { start+SIMD3(Double($0),Double($0),Double($0)) }
         let store = WorldStore(world: world)
         var addresses = Set<ColumnAddress>()
         for position in positions {
             for direction in [MapProjection.north,.east] {
-                addresses.formUnion(MapPlaneSession.geometry(at: position,height: .overworld,projection: direction).columns)
+                addresses.formUnion(LocalMapGeometry.plane(at: position,height: .overworld,projection: direction).columns)
             }
             let center = ColumnAddress(x: floorDiv(Int(position.x.rounded(.down)),16),z: floorDiv(Int(position.z.rounded(.down)),16))
             for z in -6...6 { for x in -6...6 { addresses.insert(center.offset(x,z)) } }

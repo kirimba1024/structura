@@ -5,7 +5,7 @@ import Synchronization
 @testable import Structura
 
 final class ModelInspectionTests: XCTestCase {
-    private static let resources = Result { try MaterialLibrary.load(from: LaunchOptions([]).assetURL()) }
+    private static let resources = Result { try TestResources.materials() }
 
     func testFailedModelUploadKeepsTheWholePreviousModelAndAllowsRetry() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal is unavailable") }
@@ -75,7 +75,7 @@ final class ModelInspectionTests: XCTestCase {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 320,height: 240,mipmapped: false)
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        for (index,kind) in ["player","donkey"].enumerated() {
+        for (index,kind) in ["player","donkey","bat"].enumerated() {
             let node: NBT = .compound(["id":.string("minecraft:"+kind),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),"Rotation":.list(type: 5,[.float(0),.float(0)])])
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
             let model = try SelectionModel.build(SurfaceMesh.build(entity: entity,materials: materials),materials: materials)
@@ -92,6 +92,28 @@ final class ModelInspectionTests: XCTestCase {
             }
         }
         await renderer.finish()
+    }
+
+    func testNativeFlatCreaturePartsKeepTheirTexturesWhenFacesAreReordered() throws {
+        let materials = try Self.resources.get()
+        for kind in ["bat","chicken","cod","salmon"] {
+            let node: NBT = .compound(["id":.string("minecraft:"+kind),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)])])
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
+            let mesh = try SurfaceMesh.build(entity: entity,materials: materials)
+            XCTAssertFalse(mesh.faces.isEmpty)
+            XCTAssertTrue(mesh.faces.allSatisfy(\.singleSided),kind)
+            let reversed = SurfaceMesh(faces: Array(mesh.faces.reversed()),limitations: mesh.limitations)
+            let original = try OrthographicRaster.thumbnail(mesh,materials: materials)
+            let shuffled = try OrthographicRaster.thumbnail(reversed,materials: materials)
+            XCTAssertEqual(original.pixels,shuffled.pixels,kind)
+            XCTAssertGreaterThan(original.pixels.filter { $0 != 0 }.count,100)
+        }
+    }
+
+    @MainActor func testBatPreviewFromBothSidesDoesNotDependOnCoplanarFaceOrder() async throws {
+        let fixture = try CreaturePlaneScenario(materials: Self.resources.get())
+        try await fixture.verify()
+        await fixture.renderer.finish()
     }
 
     func testReferenceCoversEveryBlockAndLoadsItemAndEntityDescriptionsOffline() throws {

@@ -5,7 +5,7 @@ import CoreText
 
 final class MapIconCoverageTests: XCTestCase {
     func testPortraitGalleryKeepsReadableFrontFaces() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL()),models = try XCTUnwrap(materials.objects)
+        let materials = try TestResources.materials(),models = try XCTUnwrap(materials.objects)
         let names = ["villager","cat","iron_golem","donkey","sheep","player","cow","pig","chicken","zombie"]
         let width = names.count*64,height = 96
         var pixels = Array(repeating: [UInt8(230),UInt8(234),UInt8(218),UInt8(255)],count: width*height).flatMap { $0 }
@@ -32,7 +32,7 @@ final class MapIconCoverageTests: XCTestCase {
     func testKnownCreaturesHaveIconsIncludingTheirBabyVariants() throws {
         let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
         guard FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Minecraft resources are not installed") }
-        let materials = try MaterialLibrary.load(from: jar),models = try XCTUnwrap(materials.objects)
+        let materials = try TestResources.java1211Materials(),models = try XCTUnwrap(materials.objects)
         var gallery: [(String,EntityIcon)] = []
         for kind in models.creatures.keys.sorted() { for baby in [false,true] {
             let node: NBT = .compound(["id":.string("minecraft:"+kind),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)]),"Age":.int(baby ? -24000 : 0)])

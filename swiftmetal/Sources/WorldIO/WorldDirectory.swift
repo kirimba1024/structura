@@ -13,11 +13,24 @@ struct WorldDirectory: Sendable {
     let dimension: WorldDimension
     let relativePath: String
 
+    var usesDimensionFolders: Bool {
+        ["overworld","the_nether","the_end"].contains { Self.isDirectory(root.appendingPathComponent("dimensions/minecraft/"+$0)) }
+    }
+
     init(_ input: URL) throws {
-        let storage = input.standardizedFileURL
+        var storage = input.standardizedFileURL
         var candidate = storage
         for _ in 0..<10 {
             if FileManager.default.fileExists(atPath: candidate.appendingPathComponent("level.dat").path) {
+                if storage == candidate {
+                    let modern = candidate.appendingPathComponent("dimensions/minecraft/overworld")
+                    if Self.isDirectory(modern) {
+                        guard !Self.isDirectory(candidate.appendingPathComponent("region")) else {
+                            throw WorldError.invalid("Both world layouts contain the Overworld; opening is ambiguous")
+                        }
+                        storage = modern
+                    }
+                }
                 let relative = storage.path == candidate.path ? "" : String(storage.path.dropFirst(candidate.path.count+1))
                 let id: String
                 switch relative {
@@ -40,14 +53,29 @@ struct WorldDirectory: Sendable {
     func dimensions() throws -> [WorldDimension] {
         let manager = FileManager.default
         var values = [WorldDimension(id: "minecraft:overworld",storage: root),WorldDimension(id: "minecraft:the_nether",storage: root.appendingPathComponent("DIM-1")),WorldDimension(id: "minecraft:the_end",storage: root.appendingPathComponent("DIM1"))]
-        let custom = root.appendingPathComponent("dimensions")
+        let custom = root.appendingPathComponent("dimensions").resolvingSymlinksInPath()
         if let enumerator = manager.enumerator(at: custom,includingPropertiesForKeys: [.isDirectoryKey],options: .skipsHiddenFiles) {
-            for case let file as URL in enumerator where file.lastPathComponent == "region" {
-                let storage = file.deletingLastPathComponent(),parts = storage.path.dropFirst(custom.path.count+1).split(separator: "/")
-                if parts.count >= 2 { values.append(WorldDimension(id: String(parts[0])+":"+parts.dropFirst().joined(separator: "/"),storage: storage)) }
+            for case let storage as URL in enumerator where Self.isDirectory(storage.appendingPathComponent("region")) {
+                let parts = storage.resolvingSymlinksInPath().path.dropFirst(custom.path.count+1).split(separator: "/")
+                if parts.count >= 2 {
+                    let folder = root.appendingPathComponent("dimensions/"+parts.joined(separator: "/"))
+                    values.append(WorldDimension(id: String(parts[0])+":"+parts.dropFirst().joined(separator: "/"),storage: folder))
+                }
                 enumerator.skipDescendants()
             }
         }
-        return values.filter { manager.fileExists(atPath: $0.storage.appendingPathComponent("region").path) }.sorted { $0.name < $1.name }
+        values = values.filter { Self.isDirectory($0.storage.appendingPathComponent("region")) }
+        var identities = Set<String>()
+        for value in values {
+            guard identities.insert(value.id).inserted else {
+                throw WorldError.invalid("Both world layouts contain \(value.name); opening is ambiguous")
+            }
+        }
+        return values.sorted { $0.name < $1.name }
+    }
+
+    private static func isDirectory(_ file: URL) -> Bool {
+        var directory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: file.path,isDirectory: &directory) && directory.boolValue
     }
 }

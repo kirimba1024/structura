@@ -1,6 +1,34 @@
 import Foundation
 
 extension EditingSession {
+    func previewIndividualState(_ state: BlockState,expected: BlockState,at point: BlockPosition) {
+        guard !busy,!fileBusy,preview == nil,!objectModel.drafts.isDirty,selectedEntity == nil,selection?.volume == 1,cornerA == point else { return }
+        let files = files
+        prepareAction("Preview block state") { document,_ in
+            let raw = try await document.readSelection(BlockSelection(point,point)).withoutEntities
+            guard raw.state(.zero) == expected else { throw WorldError.invalid("The block changed; inspect it again before changing its state") }
+            guard state.name == expected.name || raw.objects.isEmpty else { throw WorldError.invalid("Use Edit a copy to change the type of a block with stored data") }
+            let template = IndividualTemplate(kind: .block,state: state,text: try await files.run { try raw.objects.first.map { try SNBT.encode($0.data) } ?? "" },dataVersion: raw.dataVersion,baseline: raw.objects.first?.data)
+            let value = try await files.run { try template.clipboard() }
+            return EditProposal.edit(RegionEdit(selection: BlockSelection(point,point),state: .air,clipboard: value),label: "Change block state")
+        } receive: { proposal in
+            guard self.cornerA == point,self.selectedEntity == nil else { return }
+            self.acceptProposal(proposal)
+        }
+    }
+
+    func placeIndividual(_ value: BlockClipboard) throws {
+        guard !retired,!busy,!fileBusy,preview == nil,!brushModel.strokeActive else { throw WorldError.invalid("Apply or cancel the current action before placing an individual") }
+        let origin = cornerA ?? documentBounds?.lower ?? .zero
+        let proposal = EditProposal.placement(PlacementPlan(clipboard: value,origin: origin,blocks: !value.isEntityOnly,creatures: value.isEntityOnly))
+        _ = try proposal.validatedEdits()
+        retainClipboard(value)
+        blockTransform.cancel()
+        preview = proposal; placement.followsCursor = true
+        brushModel.pointerTool = .select
+        statusModel.message = "Move the copy, click to choose its position, then Apply"
+    }
+
     func createEntity(_ creation: EntityCreation,at position: SIMD3<Double>) {
         guard !busy,!fileBusy,preview == nil else { return }
         do {

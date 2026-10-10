@@ -9,7 +9,13 @@ struct MapTextureUpload {
 
     static func encode(_ requests: [Self],device: any MTLDevice,command: any MTLCommandBuffer,
                        mipmaps: [any MTLTexture]) throws {
-        let size = requests.reduce(0) { $0+$1.byteCount }
+        var size = 0
+        for request in requests {
+            try request.validate()
+            let total = size.addingReportingOverflow(request.byteCount)
+            guard !total.overflow else { throw WorldError.invalid("Map upload exceeds its numeric range") }
+            size = total.partialValue
+        }
         guard let buffer = device.makeBuffer(length: size,options: .storageModeShared),
               let blit = command.makeBlitCommandEncoder() else { throw WorldError.invalid("Map upload is unavailable") }
         var offset = 0
@@ -28,5 +34,22 @@ struct MapTextureUpload {
         }
         for texture in mipmaps { blit.generateMipmaps(for: texture) }
         blit.endEncoding()
+    }
+
+    private func validate() throws {
+        let rect = patch.rect
+        let expectedBytes: Int
+        switch texture.pixelFormat {
+        case .rgba8Unorm_srgb: expectedBytes = 4
+        case .r16Uint: expectedBytes = 2
+        default: throw WorldError.invalid("Invalid map upload texture format")
+        }
+        guard bytesPerPixel == expectedBytes,rect.x >= 0,rect.y >= 0,rect.width > 0,rect.height > 0,
+              rect.x <= texture.width,rect.width <= texture.width-rect.x,
+              rect.y <= texture.height,rect.height <= texture.height-rect.y,
+              rect.width <= (Int.max-255)/bytesPerPixel,rect.height <= Int.max/rowBytes,
+              patch.pixels.count == rect.width*rect.height*bytesPerPixel else {
+            throw WorldError.invalid("Map upload dimensions do not match its data")
+        }
     }
 }

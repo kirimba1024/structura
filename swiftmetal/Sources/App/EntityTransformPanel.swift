@@ -14,19 +14,16 @@ struct EntityTransformPanel: View {
                             .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
                     }
                 }
+                RotationValuesPanel(labels: ["X · Pitch","Y · Yaw"],axes: transform.supportsPitch(in: session) ? [1,0] : [1],
+                    relative: { angle($0,relative: true) },absolute: { angle($0,relative: false) },
+                    resetRelative: { reset(relative: true) },resetAbsolute: { reset(relative: false) },finish: { transform.finishGesture(in: session) })
                 HStack {
-                    Text("Yaw")
-                    TextField("Yaw",value: angle(0),format: .number.precision(.fractionLength(0...2)))
-                        .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
-                    if transform.supportsPitch(in: session) {
-                        Text("Pitch")
-                        TextField("Pitch",value: angle(1),format: .number.precision(.fractionLength(0...2)))
-                            .modifier(PixelTextFieldAppearance()).onSubmit { transform.finishGesture(in: session) }
-                    }
                     Toggle("Snap",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
                         .help("Move: 1 block · Rotate: 15°")
+                    Spacer(minLength: 0)
+                    Text("Shift: 5°").font(Appearance.note)
                 }
-                PanelNote("Drag the object to place it, an axis to move, or a ring to rotate.")
+                PanelNote(transform.supportsPitch(in: session) ? "Yaw: world Y · Pitch: local X. Drag a ring or its square handle." : "Yaw: world Y. This model has no supported pitch control.")
             }
         }.padding(8).disabled(session.editing?.busy == true)
     }
@@ -38,11 +35,26 @@ struct EntityTransformPanel: View {
         })
     }
 
-    private func angle(_ axis: Int) -> Binding<Double> {
-        Binding(get: { let pose = session.entityTransform.pose(in: session); return axis == 0 ? pose?.yaw ?? 0 : pose?.pitch ?? 0 },set: { value in
+    private func angle(_ axis: Int,relative: Bool) -> Binding<Double> {
+        Binding(get: {
+            let pose = session.entityTransform.pose(in: session),baseline = session.entityTransform.referencePose(in: session)
+            let value = axis == 1 ? pose?.yaw ?? 0 : pose?.pitch ?? 0
+            guard relative else { return value }
+            let offset = value-(axis == 1 ? baseline?.yaw ?? 0 : baseline?.pitch ?? 0)
+            return axis == 1 ? atan2(sin(offset*Double.pi/180),cos(offset*Double.pi/180))*180/Double.pi : offset
+        },set: { value in
             guard var pose = session.entityTransform.pose(in: session) else { return }
-            if axis == 0 { pose.yaw = value } else { pose.pitch = value }
+            let baseline = session.entityTransform.referencePose(in: session)
+            let absolute = value+(relative ? axis == 1 ? baseline?.yaw ?? 0 : baseline?.pitch ?? 0 : 0)
+            if axis == 1 { pose.yaw = absolute } else { pose.pitch = absolute }
             session.entityTransform.update(pose,in: session)
         })
+    }
+
+    private func reset(relative: Bool) {
+        guard var pose = session.entityTransform.pose(in: session) else { return }
+        let baseline = relative ? session.entityTransform.referencePose(in: session) : nil
+        pose.yaw = baseline?.yaw ?? 0; pose.pitch = baseline?.pitch ?? 0
+        session.entityTransform.update(pose,in: session); session.entityTransform.finishGesture(in: session)
     }
 }

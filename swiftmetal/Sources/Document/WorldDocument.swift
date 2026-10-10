@@ -5,7 +5,7 @@ actor WorldDocument {
     var initialBounds: BlockSelection?
     var bounds: BlockSelection? { view.extent ?? initialBounds }
     let read: Reader
-    let draft: any HistoryStore
+    var draft: any HistoryStore
     let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
     let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
     var draftDigest: Data?

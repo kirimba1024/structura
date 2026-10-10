@@ -1,20 +1,29 @@
 import Foundation
 import simd
 
-struct EntityShape: Sendable {
+final class EntityShape: Sendable {
     let origin: SIMD3<Double>
     let lower: SIMD3<Double>
     let upper: SIMD3<Double>
     let faces: [[SIMD3<Float>]]
     let lines: [SIMD4<Float>]
 
+    init(origin: SIMD3<Double>,lower: SIMD3<Double>,upper: SIMD3<Double>,faces: [[SIMD3<Float>]],lines: [SIMD4<Float>]) {
+        self.origin = origin; self.lower = lower; self.upper = upper
+        self.faces = faces; self.lines = lines
+    }
+
     static func build(_ entity: WorldEntity,materials: MaterialLibrary) throws -> Self? {
-        guard let library = materials.objects,let point = try? EntityTree.block(entity.data) else { return nil }
-        let column = ChunkColumn(address: point.column,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
-        let packet = try ObjectMesher(library: library,materials: materials).attach(to: TerrainPacket(address: point.column,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: []),column: column)
-        guard !packet.approximateStates.contains("Entity: "+entity.id),!packet.objects.isEmpty,packet.objects.count <= 4096 else { return nil }
-        let origin = SIMD3(Double(point.column.x*16),0,Double(point.column.z*16))
-        let faces = packet.objects.map { $0.points.map { SIMD3($0.x,$0.y,$0.z) } }
+        guard materials.objects != nil else { return nil }
+        let point = try EntityTree.block(entity.data)
+        let mesh = try SurfaceMesh.build(entity: entity,materials: materials)
+        guard !mesh.limitations.contains("Entity: "+entity.id) else { return nil }
+        return build(mesh,origin: point.vector)
+    }
+
+    static func build(_ mesh: SurfaceMesh,origin: SIMD3<Double>) -> Self? {
+        guard !mesh.faces.isEmpty,mesh.faces.count <= 4096 else { return nil }
+        let faces = mesh.faces.map { Array($0.points) }
         var lower = SIMD3<Float>(repeating: .infinity),upper = SIMD3<Float>(repeating: -.infinity)
         var unique = Set<[Int]>(),lines: [SIMD4<Float>] = []
         for face in faces {

@@ -31,26 +31,28 @@ struct PlayersPanel: View {
                                 Button("Go to player") { session.goToPlayer(player) }
                             }
                             DisclosureGroup("Inventory…") {
-                                InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",materials: session.editing?.exportMaterials,acceptance: "Save player to accept.")
+                                InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",player: true,materials: session.editing?.exportMaterials,acceptance: "Save player to accept.",input: players.inventoryInput(for: player.id))
                             }
-                            NBTTreePanel(text: $players.text,expanded: true,player: true)
+                            NBTTreePanel(text: $players.text,expanded: true,player: true,worker: players.worker)
                             DisclosureGroup("Raw NBT…") {
                                 TextEditor(text: $players.text).font(.system(size: 11,design: .monospaced)).frame(height: 160)
                             }
-                            Button("Save player") { Task { await players.save() } }
+                            if let message = playerSaveRestriction(for: player) { PanelNote(message) }
+                            Button("Save player") { Task { await session.savePlayerData() } }.disabled(!player.canSave)
                             PanelNote("Save player writes this player's data separately and keeps a backup.")
-                        }
+                        }.id(player.id)
                     } else { PanelNote("No saved player data was found in this world.") }
                     if !players.readIssues.isEmpty { PanelNote(players.readIssues.map(\.description).joined(separator: "\n")) }
                 }.frame(maxWidth: .infinity)
-            }.frame(height: 450).disabled(players.busy)
+            }.frame(height: 450).disabled(players.busy || session.editing?.busy == true)
             HStack {
                 Text(players.status).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                 Spacer()
-                Button("Reload") { Task { await players.reload() } }.disabled(players.busy)
+                Button("Reload") { Task { await players.reload() } }.disabled(players.busy || session.editing?.busy == true)
+                Button("Discard drafts and reload…") { Task { await session.reloadPlayersDiscardingDrafts() } }.disabled(players.busy || session.editing?.busy == true)
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }.padding(16).frame(width: 600).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
-            .disclosureGroupStyle(PixelDisclosureStyle()).task { await players.reload() }
+            .disclosureGroupStyle(PixelDisclosureStyle()).task { await players.loadIfNeeded() }
     }
 }

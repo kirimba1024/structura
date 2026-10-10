@@ -20,6 +20,8 @@ final class WorkbenchRegressionTests: XCTestCase {
             XCTAssertTrue(visible.contains(frame))
             XCTAssertEqual(frame.midX,visible.midX,accuracy: 0.01)
             XCTAssertEqual(frame.midY,visible.midY,accuracy: 0.01)
+            let oversized = NSRect(x: visible.minX-500,y: visible.minY-1500,width: 2400,height: 3000)
+            XCTAssertTrue(visible.contains(WindowPlacement.constrained(oversized,to: visible)))
         }
     }
 

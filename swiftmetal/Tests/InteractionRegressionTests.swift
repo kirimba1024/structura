@@ -4,7 +4,7 @@ import simd
 @testable import Structura
 
 @MainActor final class InteractionRegressionTests: XCTestCase {
-    private static let resources = Result { try MaterialLibrary.load(from: LaunchOptions([]).assetURL()) }
+    private static let resources = Result { try TestResources.materials() }
 
     func testContinuousEntityAndItemTransformPreservesTypesAndUndoAcrossColumns() async throws {
         let fixture = try EditorFeedbackFixture()

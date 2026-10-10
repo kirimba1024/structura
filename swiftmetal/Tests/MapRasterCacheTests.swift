@@ -128,7 +128,7 @@ final class MapRasterCacheTests: XCTestCase {
     }
 
     @MainActor func testFullRadiusPreparationReusesUnchangedBandsWithBoundedSources() throws {
-        let geometry = MapPlaneSession.geometry(at: SIMD3(8,128,8),height: .overworld,projection: .north,projects: true)
+        let geometry = LocalMapGeometry.plane(at: SIMD3(8,128,8),height: .overworld,projection: .north,projects: true)
         let page = SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in geometry.columns {

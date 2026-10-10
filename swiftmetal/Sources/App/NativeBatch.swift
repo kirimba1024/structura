@@ -25,8 +25,9 @@ struct NativeBatch {
             throw WorldError.invalid("Source-version options apply to convert; convert the source before editing or exporting")
         }
         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid("World batch operations require --selection x,y,z:x,y,z") }
-        let store = WorldStore(world: request.input,structure: source)
-        let document = WorldDocument(world: request.input,draft: DocumentDraft(world: request.input,directory: temporary),bounds: source?.bounds) { try await store.documentSource($0) }
+        let input = try await pool.run { try DocumentOpening.storage(request.input) }
+        let store = WorldStore(world: input,structure: source)
+        let document = WorldDocument(world: input,draft: DocumentDraft(world: input,directory: temporary),bounds: source?.bounds) { try await store.documentSource($0) }
         try await document.restore()
         let value = if let source,request.selection == nil { source.clipboard } else { try await document.readSelection(selection) }
         switch request.command {

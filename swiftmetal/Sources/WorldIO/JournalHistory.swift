@@ -97,7 +97,7 @@ final class JournalHistory: HistoryStore {
               update.prefix+update.commands.count <= 4096,update.head.commands.isEmpty,update.head.baselines == nil else {
             throw WorldError.invalid("Invalid undo history update")
         }
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),withIntermediateDirectories: true)
+        try DurableFile.createDirectory(file.deletingLastPathComponent())
         let lease = try HistoryFileLease(file)
         defer { lease.release() }
         let legacyLease = try legacy.map { try HistoryFileLease($0.file) }

@@ -2,8 +2,9 @@ import SwiftUI
 
 struct NBTTreePanel: View {
     @Binding var text: String
-    @State private var root: NBT?
-    @State private var problem = ""
+    @State private var fields: NBTFieldSession
+    @State private var writing: Task<Void,Never>?
+    @State private var writeID = UUID()
     @State private var expanded = Set<[NBTPath.Component]>()
     @State private var search = ""
     @State private var chosen: NBTRow?
@@ -16,35 +17,54 @@ struct NBTTreePanel: View {
     @State private var inlinePath: [NBTPath.Component]?
     @FocusState private var valueFocused: Bool
     let player: Bool
+    let paths: [[NBTPath.Component]]?
+    private struct Request: Hashable {
+        let text: String
+        let expanded: Set<[NBTPath.Component]>
+        let search: String
+        let paths: [[NBTPath.Component]]?
+    }
+    private var root: NBT? { fields.root }
 
-    init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,focusPath: [NBTPath.Component]? = nil,player: Bool = false) {
+    init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool) {
         _text = text
+        _fields = State(initialValue: NBTFieldSession(worker: worker))
         _expandedPanel = State(initialValue: expanded)
         self.fillsSpace = fillsSpace
         self.focusPath = focusPath
         self.player = player
+        self.paths = paths
+        _expanded = State(initialValue: Set(paths ?? []))
     }
 
     var body: some View {
-        DisclosureGroup("Fields…",isExpanded: $expandedPanel) {
+        DisclosureGroup(paths == nil ? "All fields…" : "Section fields…",isExpanded: $expandedPanel) {
             VStack(alignment: .leading,spacing: 6) {
+                if let paths {
+                    Text("NBT › "+paths.map { NBTOutline.row(.compound([:]),path: $0).pathText }.joined(separator: " · "))
+                        .font(Appearance.note).lineLimit(2).textSelection(.enabled)
+                }
                 TextField("Find a field or value",text: $search).modifier(PixelTextFieldAppearance())
-                if let root {
-                    let rows = search.isEmpty ? NBTOutline.rows(root,expanded: expanded) : NBTOutline.matches(root,text: search)
+                if root != nil {
                     ScrollView {
                         LazyVStack(alignment: .leading,spacing: 0) {
-                            ForEach(rows) { row in line(row,flat: !search.isEmpty) }
+                            ForEach(fields.rows) { row in line(row,flat: !search.isEmpty) }
                         }
                     }.frame(height: fillsSpace ? nil : 200).frame(maxHeight: fillsSpace ? .infinity : nil)
-                    if rows.count >= NBTOutline.rowLimit { PanelNote("Showing the first \(NBTOutline.rowLimit.formatted()) fields; use Find or the NBT text for the rest.") }
+                    if fields.rows.count >= NBTOutline.rowLimit { PanelNote("Showing the first \(NBTOutline.rowLimit.formatted()) fields; use Find or the NBT text for the rest.") }
                     if let chosen,inlinePath == nil { editor(chosen) }
                 } else {
-                    PanelNote(problem)
+                    PanelNote(fields.problem)
                 }
             }
         }
-        .onAppear(perform: parse)
-        .onChange(of: text) { _,_ in parse() }
+        .task(id: Request(text: text,expanded: expanded,search: search,paths: paths)) {
+            await fields.refresh(text,expanded: expanded,search: search,paths: paths)
+            guard !Task.isCancelled else { return }
+            updateSelection()
+        }
+        .onDisappear(perform: cancelWriting)
+        .onChange(of: text) { _,_ in cancelWriting() }
     }
 
     @ViewBuilder private func line(_ row: NBTRow,flat: Bool) -> some View {
@@ -58,7 +78,7 @@ struct NBTTreePanel: View {
                 Text(feedback.isEmpty ? hint(row)+" · Enter to accept · Esc to cancel" : feedback).font(Appearance.note)
             }.padding(4).background(Appearance.highlight)
                 .onAppear { valueFocused = true }
-                .onExitCommand { inlinePath = nil; chosen = nil; feedback = "" }
+                .onExitCommand { valueFocused = false; inlinePath = nil; chosen = nil; feedback = "" }
         } else { Button {
             if row.childCount != nil && !flat {
                 if expanded.contains(row.path) { expanded.remove(row.path) } else { expanded.insert(row.path) }
@@ -73,7 +93,7 @@ struct NBTTreePanel: View {
                 Spacer(minLength: 4)
                 Text(row.summary).font(Appearance.note).lineLimit(1).truncationMode(.tail)
             }
-            .padding(.leading,flat ? 0 : CGFloat(row.depth-1)*12).padding(.vertical,2).padding(.trailing,4)
+            .padding(.leading,flat ? 0 : CGFloat(row.depth-(paths?.filter { row.path.starts(with: $0) }.map(\.count).min() ?? 1))*12).padding(.vertical,2).padding(.trailing,4)
             .background(chosen?.path == row.path ? Appearance.highlight : .clear)
             .contentShape(Rectangle())
         }
@@ -89,7 +109,7 @@ struct NBTTreePanel: View {
         if row.editable {
             HStack {
                 valueEditor(row)
-                Button("Set") { set() }
+                Button("Set") { set() }.disabled(writing != nil)
             }
             PanelNote(feedback.isEmpty ? hint(row) : feedback)
         } else {
@@ -118,34 +138,33 @@ struct NBTTreePanel: View {
     }
 
     private func set() {
-        guard let root,let chosen,chosen.editable else { return }
-        do {
-            if player,let rule = NBTFieldRule.player(chosen.path),let value = NBTPath(components: chosen.path).value(in: root) {
-                try rule.validate(NBTOutline.value(draft,like: value))
-            }
-            let updated = try NBTOutline.replacing(root,at: chosen.path,text: draft)
-            text = try SNBT.encode(updated)
-            feedback = player ? "Updated \(chosen.pathText); Save player accepts it" : "Updated \(chosen.pathText); Preview NBT shows it"
-            inlinePath = nil
-            valueFocused = false
-        } catch {
-            feedback = error.localizedDescription
+        guard root != nil,let chosen,chosen.editable,writing == nil else { return }
+        let source = text,value = draft,id = UUID()
+        writeID = id
+        writing = Task {
+            defer { if writeID == id { writing = nil } }
+            do {
+                let updated = try await fields.replacing(source,at: chosen.path,with: value,player: player)
+                guard !Task.isCancelled,text == source,self.chosen?.path == chosen.path else { return }
+                text = updated
+                feedback = player ? "Updated \(chosen.pathText); Save player accepts it" : "Updated \(chosen.pathText); Preview NBT shows it"
+                inlinePath = nil; valueFocused = false
+            } catch is CancellationError {}
+            catch { if !Task.isCancelled { feedback = error.localizedDescription } }
         }
     }
 
-    private func parse() {
-        do {
-            root = try SNBT.decode(text)
-            if !focused,let focusPath,let root,let value = NBTPath(components: focusPath).value(in: root) {
+    private func cancelWriting() { writeID = UUID(); writing?.cancel(); writing = nil }
+
+    private func updateSelection() {
+        if let root {
+            if !focused,let focusPath,let value = NBTPath(components: focusPath).value(in: root) {
                 choose(NBTOutline.row(value,path: focusPath)); focused = true
             }
-            if let chosen,let root,let value = NBTPath(components: chosen.path).value(in: root) {
+            if let chosen,let value = NBTPath(components: chosen.path).value(in: root) {
                 self.chosen = NBTOutline.row(value,path: chosen.path)
                 draft = NBTOutline.editingText(value)
             } else { chosen = nil }
-        } catch {
-            root = nil; chosen = nil
-            problem = text.isEmpty ? "Inspect a block or find creatures to see their fields." : "The NBT text has an error: \(error.localizedDescription)"
-        }
+        } else { chosen = nil }
     }
 }

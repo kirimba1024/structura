@@ -2,16 +2,29 @@ import Foundation
 
 extension EditingSession {
     func updatePreviewGeometry() {
+        guard !retired else { previewWork.cancel(); return }
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
+        let pivot = blockTransform.pivot
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
-        previewShape = nil
+        if proposal == nil { presentedPreview = nil }
+        else if materials == nil,let proposal { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot) }
         previewWork.start { [self] request in
             let ticket = request.generation
-            guard let proposal,let materials else { await show(nil,ticket); return }
+            guard let proposal,let materials else { _ = try? await show(nil,ticket); return }
             do {
                 try Task.checkCancellation()
                 let edits = try proposal.validatedEdits()
+                if case .entity(let plan) = proposal {
+                    let prepared = try await previewPool.runCancellable { check in try EntityPreview.build(before: plan.before,after: plan.after,materials: materials,check: check) }
+                    guard previewWork.accepts(request) else { return }
+                    let render = try await show(prepared.geometry,ticket)
+                    guard previewWork.accepts(request) else { return }
+                    presentedPreview = PreviewPresentation(proposal: proposal,shape: prepared.shape,render: render)
+                    previewDetail = "Entity preview · destination only"
+                    return
+                }
                 if let growth = proposal.recoveryGrowth,edits.isEmpty {
+                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot)
                     previewDetail = "\(growth.created.count) new chunks\(growth.extent == nil ? "" : " · expanded structure bounds") · bounds preview"
                     return
                 }
@@ -41,12 +54,17 @@ extension EditingSession {
                 guard previewWork.accepts(request),currentRevision == revision else { return }
                 let shape = if let entity = proposal.displayedEntity { try await entityShapes?.shape(entity) } else { nil as EntityShape? }
                 guard previewWork.accepts(request) else { return }
-                previewShape = shape
-                await show(geometry,ticket)
+                let render = try await show(geometry,ticket)
                 guard previewWork.accepts(request) else { return }
+                presentedPreview = PreviewPresentation(proposal: proposal,shape: shape,render: render,pivot: pivot)
                 previewDetail = "\(geometry.changedCells.formatted()) changed cells"+(proposal.showsRemovals ? " · red marks removal" : " · destination preview")
             } catch is CancellationError {
-            } catch { if previewWork.accepts(request) { await show(nil,ticket); previewDetail = error.localizedDescription } }
+            } catch {
+                if previewWork.accepts(request) {
+                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot)
+                    previewDetail = error.localizedDescription
+                }
+            }
         }
     }
 }

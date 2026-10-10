@@ -74,7 +74,7 @@ struct EntityChange: Codable, Sendable {
 
 struct DocumentArchive: Codable, Sendable {
     var format = 1
-    let world: String
+    var world: String
     var sources: [ColumnAddress: Data] = [:]
     var commands: [DocumentCommand] = []
     var cursor = 0

@@ -36,7 +36,9 @@ enum InventorySearch {
     }
 
     static func search(_ columns: [ChunkColumn],text: String,region: BlockSelection? = nil,cells: Set<BlockPosition>? = nil,
-                       players: [PlayerData] = [],limit: Int = ObjectSearch.limit,center: SIMD3<Double>? = nil) throws -> ObjectSearchResult {
+                       players: [PlayerData] = [],limit: Int = ObjectSearch.limit,center: SIMD3<Double>? = nil,
+                       check: () throws -> Void = { try Task.checkCancellation() }) throws -> ObjectSearchResult {
+        try check()
         var result = ObjectSearchResult(searchedColumns: columns.count)
         let limit = max(0,min(ObjectSearch.limit,limit))
         func distance(_ match: ObjectMatch) -> Double {
@@ -52,7 +54,7 @@ enum InventorySearch {
         func owner(_ root: NBT,identity: String,position: SIMD3<Double>,entity: WorldEntity? = nil,player: PlayerData? = nil) throws {
             let point = BlockPosition(x: Int(floor(position.x)),y: Int(floor(position.y)),z: Int(floor(position.z)))
             guard player != nil || included(point) else { return }
-            try visit(root,text: text,check: { try Task.checkCancellation() }) { item in
+            try visit(root,text: text,check: check) { item in
                 if limit > 0 {
                     let label = "\(ObjectNames.display(item.identity)) ×\(item.count) · \(player?.name ?? ObjectNames.display(identity))"
                     result.matches.append(ObjectMatch(id: result.total,isCreature: entity != nil,identity: identity,block: point,
@@ -63,7 +65,7 @@ enum InventorySearch {
             }
         }
         for column in columns.sorted(by: { $0.address < $1.address }) {
-            try Task.checkCancellation()
+            try check()
             for object in column.blockEntities.sorted(by: { ($0.position.y,$0.position.z,$0.position.x) < ($1.position.y,$1.position.z,$1.position.x) }) {
                 try owner(object.data,identity: object.data["id"]?.text ?? "Block data",position: object.position.vector+0.5)
             }
@@ -73,7 +75,7 @@ enum InventorySearch {
             }
         }
         for player in players {
-            try Task.checkCancellation()
+            try check()
             try owner(player.player,identity: "minecraft:player",position: player.position ?? .zero,player: player)
         }
         result.matches.sort(by: nearer)

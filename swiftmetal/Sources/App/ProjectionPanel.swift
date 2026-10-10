@@ -7,6 +7,7 @@ struct ProjectionPanel: View {
     let session: EditorSession
     var panelWidth: CGFloat = Self.width
     var previewHeight: CGFloat = 200
+    var allowsExpansion = true
     @Environment(\.displayScale) private var displayScale
     @State private var focused: Int?
 
@@ -21,11 +22,17 @@ struct ProjectionPanel: View {
                     }
                 }.buttonStyle(PixelButtonStyle(expands: true)).frame(width: 124)
                 Spacer(minLength: 0)
-                if panelWidth == Self.width {
-                    Button { session.openTools(.structure) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .frame(width: 24).help("Study the structure in the full workspace")
+                if panelWidth == Self.width,allowsExpansion {
+                    Button {
+                        if session.hasIndividualSelection { session.openIndividual() }
+                        else { WorkspaceCommand.studySelection.perform(in: session) }
+                    } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                        .frame(width: 24).help(session.hasIndividualSelection ? "Open Individual (I)" : "Study the selection in the full workspace")
+                        .accessibilityLabel(session.hasIndividualSelection ? "Open Individual" : "Expand selection")
                 }
                 if projections.mode == .model {
+                    Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
+                        .frame(width: 24).help("Reset view").accessibilityLabel("Reset view")
                     Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
                         .frame(width: 24).help(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
                         .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")

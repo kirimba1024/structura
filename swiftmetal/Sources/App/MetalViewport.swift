@@ -10,7 +10,8 @@ import SwiftUI
     private var lastFrame = 0.0
     private var submitting = false
     private var tracking: NSTrackingArea?
-    private let gizmo = PlacementGizmo()
+    let gizmo = PlacementGizmo()
+    private var gizmoRotation = GridRotation.identity
     private var hoverKey: [Double] = []
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
@@ -19,7 +20,10 @@ import SwiftUI
     private var eventMonitor: Any?
     private var notifications: [NSObjectProtocol] = []
     private var menuActive = false
-    private var selectionPress: (point: CGPoint,ray: BlockRay,extending: Bool)?
+    private var selectionPress: (point: CGPoint,ray: BlockRay,extending: Bool,placement: Bool)?
+    private var gizmoTarget: PlacementGizmo.Target? {
+        session.editing.map { PlacementGizmo.Target(document: ObjectIdentifier($0),selection: $0.selectionModel.targetVersion,player: session.scenePlayer.selected?.id) }
+    }
     private var aiming: Bool { session.lookMode }
     override var acceptsFirstResponder: Bool { true }
 
@@ -32,8 +36,16 @@ import SwiftUI
         metalLayer.framebufferOnly = false; metalLayer.displaySyncEnabled = true
         metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
         gizmo.wantsLayer = true; addSubview(gizmo)
+        gizmo.acceptsTarget = { [weak self] target in
+            guard let self,let current = gizmoTarget else { return false }
+            return target == current
+        }
+        gizmo.started = { [weak self,weak session] in
+            self?.gizmoRotation = session?.editing?.blockTransform.rotation ?? .identity
+            session?.startSelecting()
+        }
         gizmo.move = { [weak session] position in
-            guard let session else { return }
+            guard let session,session.input.canSelect,session.sheet == nil else { return }
             if var pose = session.entityTransform.pose(in: session) {
                 pose.position = position; session.entityTransform.update(pose,in: session)
             } else {
@@ -42,15 +54,19 @@ import SwiftUI
             }
         }
         gizmo.finished = { [weak session] in
-            guard let session else { return }
+            guard let session,session.input.canSelect,session.sheet == nil else { return }
             if session.entityTransform.pose(in: session) != nil { session.entityTransform.finishGesture(in: session) }
             else if let editing = session.editing { editing.blockTransform.finish(in: editing) }
         }
         gizmo.rotate = { [weak session] rotation in
-            guard let session else { return }
+            guard let session,session.input.canSelect,session.sheet == nil else { return }
             if var pose = session.entityTransform.pose(in: session) {
                 pose.yaw = rotation.x; pose.pitch = rotation.y; session.entityTransform.update(pose,in: session)
-            } else if let editing = session.editing { editing.blockTransform.rotate(Int((rotation.x/90).rounded()),in: editing) }
+            }
+        }
+        gizmo.rotateBlocks = { [weak self,weak session] axis,quarters in
+            guard let self,let session,session.input.canSelect,session.sheet == nil,let editing = session.editing else { return }
+            editing.blockTransform.rotate(around: axis,quarters: quarters,from: gizmoRotation,in: editing)
         }
     }
     required init?(coder: NSCoder) { fatalError("Use init(session:)") }
@@ -73,7 +89,7 @@ import SwiftUI
         }
         for name in [NSWindow.didResignKeyNotification,NSApplication.willResignActiveNotification,NSApplication.willTerminateNotification] {
             notifications.append(NotificationCenter.default.addObserver(forName: name,object: nil,queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.session.releaseInput(); self?.capturePointer(false) }
+                Task { @MainActor in self?.session.releaseInput(); self?.gizmo.cancelGesture(); self?.capturePointer(false) }
             })
         }
         for name in [NSMenu.didBeginTrackingNotification,NSMenu.didEndTrackingNotification] {
@@ -121,10 +137,7 @@ import SwiftUI
         submitting = true
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
-        let pose = session.cursorMode && session.editing?.brushModel.pointerTool == .select && session.editing?.isStamping == false ? session.entityTransform.pose(in: session) : nil
-        let blocks = session.cursorMode && session.editing?.brushModel.pointerTool == .select && session.editing?.isStamping == false && session.editing?.selectedEntity == nil
-        gizmo.update(camera: camera,selection: blocks ? session.editing?.preview?.placement?.selection ?? session.editing?.selection : nil,
-            pose: pose,pitch: session.entityTransform.supportsPitch(in: session),blockYaw: Double(session.editing?.blockTransform.turns ?? 0)*90,snap: pose == nil || session.entityTransform.snap)
+        updateGizmo(camera: camera)
         updateHover()
         let brush = brushCursor
         if preparedRenderer != ObjectIdentifier(renderer) { preparedRenderer = ObjectIdentifier(renderer); preparedBrush = nil }
@@ -132,12 +145,29 @@ import SwiftUI
             preparedBrush = brush.settings
             Task { await renderer.prepareBrush(brush.settings) }
         }
-        let planes = session.clipPlanes,options = session.viewOptions
-        let guides = options.chunkColumns || options.sectionGrid ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange) : nil
-        let submission = DrawableFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
-                                       hover: brush == nil && session.cursorMode && session.inspection.shape == nil && session.editing?.overlay?.showsBounds != false ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
-                                       fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
+        let submission = sceneFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera)
         Task { await renderer.draw(submission); submitting = false }
+    }
+
+    func updateGizmo(camera: CameraSnapshot) {
+        let editing = session.editing
+        let enabled = session.cursorMode && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
+        let pose = enabled ? session.scenePlayer.entity.flatMap { EntityPose($0) } ?? editing?.sceneEntity.flatMap { EntityPose($0) } : nil
+        let blocks = enabled && editing?.selectedEntity == nil && pose == nil
+        let box = session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
+        gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
+            pose: pose,pitch: session.entityTransform.supportsPitch(in: session),snap: pose == nil || session.entityTransform.snap,
+            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget)
+    }
+
+    private var transforming: Bool { session.entityDrag.isDragging || gizmo.isDragging || session.editing?.preview != nil || session.editing?.busy == true }
+
+    func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame {
+        let brush = brushCursor,planes = session.clipPlanes,options = session.viewOptions
+        let guides = options.chunkColumns || options.sectionGrid ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange) : nil
+        return DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
+            hover: !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
+            fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
     }
 
     private var pendingSelection: BlockSelection? {
@@ -148,7 +178,7 @@ import SwiftUI
     }
 
     private func updateHover() {
-        guard session.cursorMode else { hoverKey = []; session.clearHover(); return }
+        guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true else { hoverKey = []; session.clearHover(); return }
         let pointer = window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
         let p = session.camera.position
         let key = [p.x,p.y,p.z,session.camera.yaw,session.camera.pitch,pointer.map { Double($0.x) } ?? .nan,pointer.map { Double($0.y) } ?? .nan,Double(session.editing?.documentRevision ?? 0),session.editing?.brushModel.pointerTool == .select ? 0 : 1]
@@ -159,7 +189,8 @@ import SwiftUI
             session.clearHover(); return
         }
         let ray = ray(at: window.mouseLocationOutsideOfEventStream)
-        session.hover(ray)
+        if transforming { session.clearHover() }
+        else { session.hover(ray) }
         if let ray { session.editing?.trackPlacement(ray) }
     }
 
@@ -183,21 +214,26 @@ import SwiftUI
         }
     }
 
-    private func updateInput() {
-        let active = window?.isKeyWindow == true && window?.firstResponder === self && session.editing != nil && session.openingStage == nil && !session.maps.shown && session.dataEditor == nil && session.sheet == nil && !menuActive
+    func updateInput() {
+        let active = window?.isKeyWindow == true && window?.firstResponder === self && session.acceptsSceneInput && !menuActive
         if !active,session.input.active { session.releaseInput(); selectionPress = nil }
         var input = session.input
         input.active = active
         input.optionHeld = NSEvent.modifierFlags.contains(.option)
         input.shiftHeld = NSEvent.modifierFlags.contains(.shift)
         if !input.looking { session.camera.keys.removeAll(); session.camera.inputAt = nil }
-        if !input.canSelect { session.entityDrag.cancel(); session.editing?.blockTransform.freeze(); selectionPress = nil; session.editing?.cancelStroke(); session.editing?.placement.freezePlacement() }
+        if !input.canSelect {
+            gizmo.cancelGesture()
+            if session.input.canSelect { session.freezePointerInput() }
+            selectionPress = nil; session.editing?.cancelStroke(); session.editing?.placement.freezePlacement()
+        }
         if input != session.input { session.input = input }
         capturePointer(input.looking)
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow !== window {
+            gizmo.cancelGesture()
             capturePointer(false); session.focusScene = nil
             scheduleInputUpdate()
             if let eventMonitor { NSEvent.removeMonitor(eventMonitor); self.eventMonitor = nil }
@@ -226,11 +262,12 @@ import SwiftUI
         selectionPress = nil
         if session.editing?.isStamping == true { session.editing?.stamp(ray); return }
         if session.editing?.preview?.isPlacement == true {
-            session.editing?.confirmPlacement(ray)
+            selectionPress = (event.locationInWindow,ray,false,true)
+            if let editing = session.editing { session.entityDrag.begin(ray,editing: editing,session: session) }
             return
         }
         if session.editing?.brushModel.pointerTool == .select {
-            selectionPress = (event.locationInWindow,ray,session.input.extending)
+            selectionPress = (event.locationInWindow,ray,session.input.extending,false)
             if !session.input.extending,let editing = session.editing { session.entityDrag.begin(ray,editing: editing,session: session) }
         }
         else { session.entityDrag.cancel(); session.scenePlayer.clear(); session.editing?.beginStroke(ray) }
@@ -245,11 +282,15 @@ import SwiftUI
         }
     }
     override func mouseUp(with event: NSEvent) {
-        if let press = selectionPress,session.input.canSelect { session.pickTarget(press.ray,extending: press.extending) }
+        if let press = selectionPress,session.input.canSelect {
+            if press.placement { session.editing?.confirmPlacement(ray(at: event.locationInWindow)) }
+            else { session.pickTarget(press.ray,extending: press.extending) }
+        }
         selectionPress = nil
-        session.entityDrag.release()
-        if session.input.canSelect { session.editing?.releaseStroke() }
-        else { session.editing?.cancelStroke() }
+        guard session.input.canSelect else { session.entityDrag.cancel(); session.editing?.cancelStroke(); return }
+        let ray = ray(at: event.locationInWindow)
+        session.entityDrag.release(ray)
+        session.editing?.releaseStroke(ray)
     }
     override func otherMouseDown(with event: NSEvent) {
         guard session.input.canSelect,event.buttonNumber == 2,let ray = ray(at: event.locationInWindow) else { return }
@@ -257,10 +298,9 @@ import SwiftUI
     }
     private var entityAuras: [EntityAura] {
         var result: [EntityAura] = []
-        let proposal = session.editing?.preview ?? session.editing?.placement.hint
-        if let shape = proposal == nil ? session.editing?.selectionModel.selectedShape : session.editing?.previewShape { result.append(EntityAura(shape: shape,selected: true)) }
+        if let shape = session.editing?.sceneEntityShape { result.append(EntityAura(shape: shape,selected: true)) }
         if let shape = session.scenePlayer.selectedShape { result.append(EntityAura(shape: shape,selected: true)) }
-        if proposal == nil,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
+        if !transforming,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
             result.append(EntityAura(shape: shape,selected: false))
         }
         return result
@@ -287,8 +327,8 @@ import SwiftUI
         return ray
     }
     override func rightMouseDown(with event: NSEvent) {
-        session.entityDrag.cancel()
-        selectionPress = nil; session.clearHover(); session.editing?.cancelStroke(); session.editing?.placement.freezePlacement()
+        session.freezePointerInput()
+        selectionPress = nil
         window?.makeFirstResponder(self); session.input.rightButtonHeld = true; updateInput()
     }
     override func rightMouseUp(with event: NSEvent) { session.input.rightButtonHeld = false; updateInput() }
@@ -311,7 +351,6 @@ import SwiftUI
         case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session.editing) }
         case ViewportKey.backspace,ViewportKey.delete: if session.input.canSelect,!event.isARepeat { EditorCommand.delete.perform(in: session.editing) }
         case ViewportKey.f: if !event.isARepeat { session.frameSelection() }
-        case ViewportKey.sample: if session.input.canSelect,!event.isARepeat,let ray = ray(at: window?.mouseLocationOutsideOfEventStream) { session.editing?.pickMaterial(ray) }
         case ViewportKey.cornerA,ViewportKey.cornerB:
             if session.input.canSelect,!event.isARepeat {
                 let p = session.camera.position
@@ -329,19 +368,18 @@ import SwiftUI
         switch event.keyCode {
         case ViewportKey.escape:
             guard !event.isARepeat else { return true }
+            guard !editingText else { return false }
             selectionPress = nil
-            if session.cancelGhost() { return true }
-            if session.dataEditor != nil { session.closeDataEditor() }
-            else if session.toolWorkspace != nil { session.closeTools() }
-            else if session.maps.shown { session.toggleMap() }
-            else {
-                session.entityDrag.cancel()
-                if session.input.escape(at: event.timestamp) { session.requestExit() }
-                else { session.startLooking() }
-            }
+            session.escapeWorkspace(at: event.timestamp)
         case ViewportKey.map:
             guard !editingText,session.editing != nil else { return false }
             if !event.isARepeat { session.toggleMap() }
+        case ViewportKey.individual,ViewportKey.structure:
+            guard !editingText,session.editing != nil else { return false }
+            if !event.isARepeat {
+                let command: WorkspaceCommand = event.keyCode == ViewportKey.individual ? .individual : .structure
+                command.perform(in: session)
+            }
         case ViewportKey.f:
             guard session.maps.shown,!editingText else { return false }
             if !event.isARepeat { session.maps.centerOnCamera() }

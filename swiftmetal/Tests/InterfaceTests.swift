@@ -4,13 +4,155 @@ import CoreText
 @testable import Structura
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testVisualResourceBrowserFitsAndLoadsItsIconGrid() async throws {
+        let materials = try TestResources.materials()
+        let browser = ResourceBrowserSession(materials: materials,kind: "block")
+        browser.search = "wool"
+        await browser.update()
+        XCTAssertFalse(browser.images.isEmpty)
+        let size = CGSize(width: 416,height: 496)
+        let actual = try await loadedLayout(ResourceBrowser(browser: browser,selected: "minecraft:white_wool",choose: { _ in }),size: size,name: "visual-resource-browser")
+        XCTAssertEqual(actual,size)
+    }
+
+    func testSaveRestrictionsFitTheMinimumWindowWithoutHidingTheirAction() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let document = WorldDocument(world: fixture.file,draft: DocumentDraft(world: fixture.file,directory: fixture.root.appendingPathComponent("draft"))) { _ in nil }
+        let editing = EditingSession(document: document,worldDataVersion: 4786) { _ in }
+        let message = try XCTUnwrap(editing.saveRestriction),size = CGSize(width: 1040,height: 48)
+        let actual = try await loadedLayout(SaveRestrictionNotice(message: message,export: {},canExport: true).frame(width: size.width),size: size,name: "world-save-restriction-minimum")
+        XCTAssertEqual(actual,size)
+        let profile = try PlayerSaveScenario(nested: false); defer { profile.remove() }
+        let source = profile.player
+        let future = PlayerData(id: source.id,name: source.name,file: source.file,world: source.world,nested: source.nested,root: source.root,player: source.player,digest: source.digest,dataVersion: 4786)
+        let profileSize = CGSize(width: 476,height: 48)
+        let profileActual = try await loadedLayout(SaveRestrictionNotice(message: try XCTUnwrap(playerSaveRestriction(for: future))).frame(width: profileSize.width),size: profileSize,name: "profile-save-restriction-minimum")
+        XCTAssertEqual(profileActual,profileSize)
+        await editing.finish()
+    }
+
+    func testPendingDraftsAndTheirStatusActionFitTheFixedPanels() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),drafts = editing.objectModel.drafts
+        _ = drafts.install(.block(BlockPosition(x: -30_000_000,y: -2048,z: 30_000_000)),revision: 0,text: "{}",reload: false)
+        drafts.blockText = "{Changed: 1}"
+        _ = drafts.install(.entities(SelectionRequest(selection: BlockSelection(.zero,BlockPosition(x: 16,y: 255,z: 16)))),revision: 0,text: "{}",reload: false)
+        drafts.entityText = "{Entities: []}"
+        let size = CGSize(width: 560,height: 320)
+        let panel = try await loadedLayout(PendingNBTDraftsPanel(session: session,drafts: drafts),size: size,name: "pending-nbt-drafts")
+        XCTAssertEqual(panel,size)
+        let statusSize = CGSize(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
+        let status = try await loadedLayout(ActionBar(editing: editing,session: session),size: statusSize,name: "pending-drafts-status")
+        XCTAssertEqual(status,statusSize)
+        await session.shutdown()
+    }
+
+    func testInventoryItemCopyFitsTheMinimumIndividualDataPanel() async throws {
+        let root: NBT = .compound(["Items":.list(type: 10,[.compound(["Slot":.byte(0),"id":.string("minecraft:diamond_sword"),"count":.int(1)])])])
+        let size = CGSize(width: 476,height: 386)
+        let grid = InventoryGridPanel(text: .constant(try SNBT.encode(root)),dataVersion: 3955,copyItem: { _ in true })
+        let actual = try await loadedLayout(ScrollView { grid.padding(12) }.frame(width: size.width,height: size.height),size: size,name: "inventory-item-copy-minimum")
+        XCTAssertEqual(actual,size)
+    }
+
+    func testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel() async throws {
+        let root: NBT = .compound(["id":.string("minecraft:hopper"),"Items":.list(type: 10,[.compound(["Slot":.byte(-128),"id":.string("minecraft:diamond"),"Count":.byte(4)])])])
+        let text = try SNBT.encode(root),input = InventoryInputSession()
+        let editor = input.editor(key: "Items",path: [],dataVersion: 3700)
+        editor.choose(-128,entries: [-128:root["Items"]!.items[0]])
+        editor.countText = "bad"
+        editor.acceptInput(source: text,key: "Items",path: [],dataVersion: 3700,acceptance: "Apply to accept.",current: { text },accept: { _ in XCTFail("Invalid input must not reach the draft") })
+        let size = CGSize(width: Appearance.panelWidth-16,height: 386)
+        let grid = InventoryGridPanel(text: .constant(text),dataVersion: 3700,input: input)
+        let actual = try await loadedLayout(ScrollView { grid.padding(8) }.frame(width: size.width,height: size.height),size: size,name: "inventory-numbered-slot-invalid-count")
+        XCTAssertEqual(actual,size)
+        XCTAssertEqual(editor.selected,-128); XCTAssertEqual(editor.countText,"bad")
+        XCTAssertTrue(editor.hasInputChanges); XCTAssertTrue(editor.message.contains("Count"))
+    }
+
+    func testIndividualWorldAndStructureDestinationsFitTheMinimumWindow() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]))
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details),individual = session.individual
+        session.openIndividual(useSelection: false)
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let size = CGSize(width: 1040,height: 480)
+        let worldSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-world-destinations-minimum")
+        XCTAssertEqual(worldSize,size)
+        session.workshop.createEmpty(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.editor),structure = try XCTUnwrap(child.editing,child.details)
+        child.openIndividual(useSelection: false); await individual.waitUntilIdle()
+        let structureSize = try await loadedLayout(IndividualWorkspace(session: child,editing: structure,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-structure-destinations-minimum")
+        XCTAssertEqual(structureSize,size)
+        await session.shutdown()
+    }
+
+    func testIndividualPendingEditsAndNamedPlayerEquipmentFitTheMinimumWindow() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
+        session.openIndividual(useSelection: false)
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let draft = try XCTUnwrap(individual.draft)
+        draft.value = try draft.value.settingCount(64)
+        let size = CGSize(width: 1040,height: 480)
+        let pendingSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-pending-minimum")
+        XCTAssertEqual(pendingSize,size)
+        XCTAssertFalse(draft.previewIsCurrent)
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        session.players.world = scenario.world; session.players.draft = scenario.draft
+        await session.players.loadIfNeeded()
+        session.players.choose(scenario.player.id)
+        let helmet = try InventoryEditing.update(try SNBT.decode(session.players.text),slot: 103,item: "minecraft:leather_helmet",count: 1,dataVersion: 3955,key: "Inventory")
+        session.players.text = try SNBT.encode(InventoryEditing.update(helmet,slot: -106,item: "minecraft:diamond",count: 2,dataVersion: 3955,key: "Inventory"))
+        individual.selectPlayer(scenario.player.id,in: session); await individual.waitUntilIdle()
+        var context = try XCTUnwrap(individual.context)
+        context.tab = .inventory
+        let panelSize = CGSize(width: 476,height: 386)
+        let equipmentSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-equipment-minimum")
+        XCTAssertEqual(equipmentSize,panelSize)
+        let expandedSize = CGSize(width: 476,height: 600)
+        let expandedEquipment = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: expandedSize.width,height: expandedSize.height),size: expandedSize,name: "individual-player-equipment-expanded")
+        XCTAssertEqual(expandedEquipment,expandedSize)
+        guard case .compound(var modern) = try SNBT.decode(session.players.text) else { return XCTFail("Player compound") }
+        modern["Inventory"] = .list(type: 10,(modern["Inventory"]?.items ?? []).filter { PlayerEquipmentSlot(rawValue: $0["Slot"]?.integer ?? 0) == nil })
+        modern["equipment"] = .compound(["head":.compound(["id":.string("minecraft:diamond_helmet")]),"offhand":.compound(["id":.string("minecraft:shield")])])
+        session.players.text = try SNBT.encode(.compound(modern))
+        let modernSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: panelSize.width,height: panelSize.height),size: panelSize,name: "individual-player-modern-equipment-minimum")
+        XCTAssertEqual(modernSize,panelSize)
+        await session.shutdown()
+    }
+
+    func testIndividualCatalogTemplateAndLiveInventoryFitTheMinimumWindow() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
+        session.openIndividual(useSelection: false)
+        individual.choose("minecraft:diamond",kind: .item,in: session); await individual.waitUntilIdle()
+        let size = CGSize(width: 1040,height: 480)
+        let itemSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-item-minimum")
+        XCTAssertEqual(itemSize,size)
+        session.closeTools(); editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false)
+        session.openIndividual(); await individual.waitUntilIdle()
+        let chestSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-chest-minimum")
+        XCTAssertEqual(chestSize,size)
+        let inventorySize = CGSize(width: 476,height: 386)
+        let inventory = DataWorkspace(session: session,editing: editing,players: session.players,context: DataEditorContext(target: .block,title: "Chest",tab: .inventory),embedded: true)
+        let inventoryResult = try await loadedLayout(inventory.frame(width: inventorySize.width,height: inventorySize.height),size: inventorySize,name: "individual-inventory-minimum")
+        XCTAssertEqual(inventoryResult,inventorySize)
+        await session.shutdown()
+    }
+
     func testWorldMapRendersAfterOpeningAboveTheTerrain() async throws {
         let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_LATENCY_WORLD"]
         let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         defer { if path == nil { try? FileManager.default.removeItem(at: world) } }
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("test-draft"))) { try await store.documentSource($0) }
-        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         let session = EditorSession(options: try LaunchOptions([]))
         session.maps.mode = .slice
         await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
@@ -76,7 +218,7 @@ import CoreText
         editing.brushModel.pointerTool = .select
         let dock = try layout(ActionBar(editing: editing,session: session),name: "player-actions")
         XCTAssertEqual(dock.width,Appearance.panelWidth-16)
-        _ = try layout(NBTTreePanel(text: .constant(try SNBT.encode(data)),expanded: true,fillsSpace: true,focusPath: [.key("SelectedItemSlot")],player: true).frame(width: 680,height: 452),name: "player-fields")
+        _ = try layout(NBTTreePanel(text: .constant(try SNBT.encode(data)),expanded: true,fillsSpace: true,focusPath: [.key("SelectedItemSlot")],player: true,worker: editing.files).frame(width: 680,height: 452),name: "player-fields")
         await session.shutdown()
     }
 
@@ -98,8 +240,64 @@ import CoreText
         return size
     }
 
-    func testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT() throws {
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+    func testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[fixture.value.entities![0]])).first)
+        editing.select(entity); editing.inspectEntities(reload: false)
+        await editing.settleCurrentAction()
+        let fields = DataEditorContext(target: .entities,title: "Cow",focusPath: [.key("Entities"),.index(0),.key("Pos"),.index(0)])
+        let fieldSize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: fields).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "entity-data-fields-document-position") {
+            let root = try SNBT.decode(editing.objectModel.entitiesNBT)
+            let path = NBTPath(components: [.key("Entities"),.index(0),.key("Pos"),.index(0)])
+            editing.objectModel.entitiesNBT = try SNBT.encode(path.replacing(in: root,with: .double(20.25)))
+            editing.proposeEntities(); await editing.settleCurrentAction()
+            XCTAssertNotNil(editing.preview,editing.statusModel.fileMessage)
+            editing.apply(); await editing.waitForAction()
+            for _ in 0..<100 where editing.objectModel.entitiesNBT.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            await editing.settleCurrentAction()
+            XCTAssertFalse(editing.objectModel.entitiesNBT.isEmpty,"Fields must refresh after Apply moves their owner")
+            XCTAssertFalse(editing.objectModel.drafts.isDirty)
+            XCTAssertEqual(editing.selectedEntity?.position.x,20.25)
+        }
+        XCTAssertEqual(fieldSize,CGSize(width: 1040,height: 480))
+        let item: NBT = .compound(["id":.string("minecraft:diamond"),"count":.int(7),"Slot":.byte(0)])
+        let root = try SNBT.decode(editing.objectModel.entitiesNBT)
+        var nodes = root["Entities"]!.items
+        guard case .compound(var owner) = nodes[0] else { return XCTFail("Inventory owner") }
+        owner["Inventory"] = .list(type: 10,[item]); nodes[0] = .compound(owner)
+        editing.objectModel.entitiesNBT = try SNBT.encode(.compound(["Entities":.list(type: 10,nodes)]))
+        var inventory = fields; inventory.tab = .inventory
+        let inventorySize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: inventory).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "entity-data-inventory-owner")
+        XCTAssertEqual(inventorySize,CGSize(width: 1040,height: 480))
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        session.players.world = scenario.world; session.players.draft = scenario.draft
+        await session.players.reload(); session.players.text = try SNBT.encode(scenario.updated)
+        let playerSize = try await loadedLayout(PlayersPanel(session: session,players: session.players),size: CGSize(width: 600,height: 540),name: "players-drafts-reload")
+        XCTAssertEqual(playerSize.width,600)
+        await session.shutdown()
+    }
+
+    private func loadedLayout<V: View>(_ view: V,size: CGSize,name: String,afterLayout: @MainActor () async throws -> Void = {}) async throws -> CGSize {
+        if let font = Bundle.main.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
+        host.appearance = NSAppearance(named: .aqua)
+        host.frame = NSRect(origin: .zero,size: size); host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(400))
+        try await afterLayout()
+        try await Task.sleep(for: .milliseconds(100))
+        host.layoutSubtreeIfNeeded()
+        if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds,to: bitmap)
+            try XCTUnwrap(bitmap.representation(using: .png,properties: [:])).write(to: URL(fileURLWithPath: directory).appendingPathComponent(name+".png"))
+        }
+        return host.fittingSize
+    }
+
+    func testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT() async throws {
+        let materials = try TestResources.materials()
         let guide = try XCTUnwrap(materials.guide)
         let reference = try layout(ResourceGuidePanel(guide: guide,selected: "minecraft:sculk_sensor"),name: "reference-sculk")
         XCTAssertEqual(reference,CGSize(width: 650,height: 520))
@@ -115,14 +313,17 @@ import CoreText
         let host = NSHostingView(rootView: NBTFocusView(values: values))
         host.frame = NSRect(x: 0,y: 0,width: 640,height: 420)
         host.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
         func fields(_ view: NSView) -> [String] {
             (view as? NSTextField).map { [$0.stringValue] } ?? view.subviews.flatMap(fields)
         }
+        for _ in 0..<100 where !fields(host).contains("7") {
+            try await Task.sleep(for: .milliseconds(10)); host.layoutSubtreeIfNeeded()
+        }
         XCTAssertTrue(fields(host).contains("7"))
         values.text = #"{Items:[{id:"minecraft:diamond",Count:64b}]}"#
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        host.layoutSubtreeIfNeeded()
+        for _ in 0..<100 where !fields(host).contains("64") || fields(host).contains("7") {
+            try await Task.sleep(for: .milliseconds(10)); host.layoutSubtreeIfNeeded()
+        }
         XCTAssertTrue(fields(host).contains("64"))
         XCTAssertFalse(fields(host).contains("7"))
     }
@@ -185,6 +386,10 @@ import CoreText
             XCTAssertGreaterThan(try layout(ExitSheet(session: session).frame(width: width),name: "exit-\(Int(width))").height,100)
             _ = try layout(LoadingProgressCell(title: "Loading terrain 1900 / 3357",value: 0.56,elapsed: "1m 11s",remaining: "56s")
                 .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-progress-\(Int(width))")
+            for clock in [0.0,0.6,1.2,1.8,2.4] {
+                _ = try layout(LoadingProgressCell(title: "Opening · Restoring saved edits",value: nil,active: true,clock: clock,elapsed: "2s")
+                    .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-start-\(Int(width))-\(clock)")
+            }
         }
 
         for (name,size) in [
@@ -222,7 +427,7 @@ import CoreText
         XCTAssertEqual(try layout(IssuesSheet(log: session.issues),name: "issues").width,560)
         editing.projections.mode = .model
         XCTAssertEqual(try layout(ProjectionPanel(projections: editing.projections,session: session),name: "selection-3d").width,ProjectionPanel.width)
-        let tree = try layout(NBTTreePanel(text: .constant(#"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64}],CustomName:"Loot"}"#),expanded: true)
+        let tree = try layout(NBTTreePanel(text: .constant(#"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64}],CustomName:"Loot"}"#),expanded: true,worker: editing.files)
             .frame(width: Appearance.panelWidth-16),name: "nbt-tree")
         XCTAssertLessThanOrEqual(tree.width,Appearance.panelWidth)
         let goTo = try layout(GoToSheet(session: session),name: "go-to"),controls = try layout(ControlsSheet(),name: "controls")
@@ -234,11 +439,12 @@ import CoreText
 
 @MainActor private final class NBTFocusValues: ObservableObject {
     @Published var text = #"{Items:[{id:"minecraft:diamond",Count:7b}]}"#
+    let worker = WorkPool(name: "Fields focus fixture",count: 1)
 }
 
 private struct NBTFocusView: View {
     @ObservedObject var values: NBTFocusValues
     var body: some View {
-        NBTTreePanel(text: $values.text,expanded: true,fillsSpace: true,focusPath: [.key("Items"),.index(0),.key("Count")])
+        NBTTreePanel(text: $values.text,expanded: true,fillsSpace: true,focusPath: [.key("Items"),.index(0),.key("Count")],worker: values.worker)
     }
 }

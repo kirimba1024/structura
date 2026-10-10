@@ -5,8 +5,7 @@ import simd
 
 @MainActor final class EntityPreviewTests: XCTestCase {
     private static let materials = Result { () throws -> MaterialLibrary in
-        let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
-        return try MaterialLibrary.load(from: jar)
+        return try TestResources.java1211Materials()
     }
 
     private func entity(_ id: String,_ uuid: Int32,at x: Double,passengers: [NBT] = []) throws -> WorldEntity {
@@ -27,7 +26,7 @@ import simd
         let edit = RegionEdit(selection: bounds,state: .air,changesBlocks: false,entityPatch: patch)
         let preview = try EditPreview.build([edit],columns: [address: column],materials: materials)
         let sourceKey = try EntityTree.digest(EntityTree.renderNode(sheep.data))
-        XCTAssertEqual(preview.replacedEntities,[sourceKey])
+        XCTAssertEqual(preview.replacedEntities,try Set([sourceKey,EntityTree.digest(EntityTree.renderNode(moved[0]))]))
         XCTAssertEqual(column.entities,[sheep,neighbor])
         let empty = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [])
         let packet = try ObjectMesher(library: XCTUnwrap(materials.objects),materials: materials).attach(to: empty,column: column)
@@ -43,19 +42,17 @@ import simd
         expected.objects = Array(packet.objects[packet.entityRanges[1].quads]); expected.entityRanges = []
         _ = try await reference.install([expected],documentRevision: 0)
         let baseline = try await pixels(renderer,device: device,bounds: bounds)
-        await renderer.setPreview(preview,revision: 2)
-        await reference.setPreview(preview,revision: 2)
-        let replaced = try await pixels(renderer,device: device,bounds: bounds)
-        let expectedPixels = try await pixels(reference,device: device,bounds: bounds)
+        let prepared = try await renderer.preparePreview(preview)
+        let referencePreview = try await reference.preparePreview(preview)
+        let replaced = try await pixels(renderer,device: device,bounds: bounds,preview: prepared)
+        let expectedPixels = try await pixels(reference,device: device,bounds: bounds,preview: referencePreview)
         XCTAssertEqual(replaced,expectedPixels)
         XCTAssertNotEqual(replaced,baseline)
         _ = try await renderer.install([cached],documentRevision: 1)
-        let installed = try await pixels(renderer,device: device,bounds: bounds)
+        let installed = try await pixels(renderer,device: device,bounds: bounds,preview: prepared)
         XCTAssertEqual(replaced,installed)
-        await renderer.setPreview(nil,revision: 1)
-        let stale = try await pixels(renderer,device: device,bounds: bounds)
+        let stale = try await pixels(renderer,device: device,bounds: bounds,preview: prepared)
         XCTAssertEqual(replaced,stale)
-        await renderer.setPreview(nil,revision: 3)
         let cancelled = try await pixels(renderer,device: device,bounds: bounds)
         XCTAssertEqual(baseline,cancelled)
         await renderer.finish(); await reference.finish()
@@ -80,6 +77,89 @@ import simd
         XCTAssertThrowsError(try TerrainPacketCodec.decode(XCTUnwrap(TerrainPacketCodec.encode(packet)),address: column.address,layerCount: materials.textures.count))
     }
 
+    func testCommittedMoveKeepsOneModelUntilBothColumnsAreInstalled() async throws {
+        let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let source = try entity("sheep",1,at: 4.5)
+        let moved = try XCTUnwrap(WorldEntity.read(.list(type: 10,EntityTree.translated([source.data],by: SIMD3(16,0,0)))).first)
+        let plan = EntityTransformPlan(before: source,after: moved,label: "Move sheep")
+        let preview = try EntityPreview.build(before: plan.before,after: plan.after,materials: materials)
+        let addresses: Set<ColumnAddress> = [.init(x: 0,z: 0),.init(x: 1,z: 0)]
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let mesher = try ObjectMesher(library: XCTUnwrap(materials.objects),materials: materials)
+        func packet(_ address: ColumnAddress,_ entities: [WorldEntity]) throws -> TerrainPacket {
+            let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: entities)
+            return try mesher.attach(to: TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: []),column: column)
+        }
+        _ = await renderer.retain(addresses,revision: 1)
+        _ = try await renderer.install([packet(.init(x: 0,z: 0),[source]),packet(.init(x: 1,z: 0),[])],documentRevision: 0)
+        let prepared = try await renderer.preparePreview(preview.geometry)
+        let render = try XCTUnwrap(prepared)
+        let shown = try await pixels(renderer,device: device,bounds: plan.selection,showsBounds: false,eye: SIMD3(12,10,-12),preview: render)
+        await renderer.commitPreview(render,revision: 1,addresses: addresses)
+        let committed = try await pixels(renderer,device: device,bounds: plan.selection,showsBounds: false,eye: SIMD3(12,10,-12))
+        XCTAssertEqual(committed,shown)
+        _ = try await renderer.install([packet(.init(x: 1,z: 0),[moved])],documentRevision: 1)
+        let partial = try await pixels(renderer,device: device,bounds: plan.selection,showsBounds: false,eye: SIMD3(12,10,-12))
+        XCTAssertEqual(partial,shown)
+        _ = try await renderer.install([packet(.init(x: 0,z: 0),[])],documentRevision: 1)
+        let installed = try await pixels(renderer,device: device,bounds: plan.selection,showsBounds: false,eye: SIMD3(12,10,-12))
+        let expected = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        _ = await expected.retain(addresses,revision: 1)
+        _ = try await expected.install([packet(.init(x: 0,z: 0),[]),packet(.init(x: 1,z: 0),[moved])],documentRevision: 1)
+        let reference = try await pixels(expected,device: device,bounds: plan.selection,showsBounds: false,eye: SIMD3(12,10,-12))
+        XCTAssertTrue(installed == reference)
+        await expected.finish()
+        await renderer.finish()
+    }
+
+    func testEntityPreviewMatchesTheGeneralPreviewAndMeasuresPreparation() throws {
+        let materials = try Self.materials.get(),source = try entity("sheep",1,at: 4.5)
+        var oldSeconds = 0.0,newSeconds = 0.0
+        for distance in [1,8,32,128] {
+            let moved = try XCTUnwrap(WorldEntity.read(.list(type: 10,EntityTree.translated([source.data],by: SIMD3(Double(distance),0,0)))).first)
+            let plan = EntityTransformPlan(before: source,after: moved,label: "Move sheep")
+            let columns = Dictionary(uniqueKeysWithValues: plan.selection.columns.map { address in
+                (address,ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: address == (try? EntityTree.block(source.data).column) ? [source] : []))
+            })
+            let expected = try EditPreview.build(plan.edits(),columns: columns,materials: materials).destinationOnly
+            let actual = try EntityPreview.build(before: plan.before,after: plan.after,materials: materials)
+            XCTAssertEqual(actual.geometry.vertices.count,expected.vertices.count)
+            for (a,b) in zip(actual.geometry.vertices,expected.vertices) {
+                XCTAssertLessThan(simd_length(SIMD3(a.position.x,a.position.y,a.position.z)+SIMD3<Float>(actual.geometry.origin.vector)-SIMD3(b.position.x,b.position.y,b.position.z)-SIMD3<Float>(expected.origin.vector)),0.0001)
+                XCTAssertEqual(a.texture,b.texture)
+                XCTAssertEqual(a.color,b.color)
+            }
+            for _ in 0..<10 {
+                let start = ProcessInfo.processInfo.systemUptime
+                _ = try EditPreview.build(plan.edits(),columns: columns,materials: materials).destinationOnly
+                _ = try EntityShape.build(moved,materials: materials)
+                let middle = ProcessInfo.processInfo.systemUptime
+                _ = try EntityPreview.build(before: plan.before,after: plan.after,materials: materials)
+                let end = ProcessInfo.processInfo.systemUptime
+                oldSeconds += middle-start; newSeconds += end-middle
+            }
+        }
+        print("ENTITY_PREVIEW 40 moves: general \(oldSeconds*1000) ms, entity \(newSeconds*1000) ms, ratio \(oldSeconds/newSeconds)")
+        #if DEBUG
+        let configuration = "debug"
+        #else
+        let configuration = "release"
+        #endif
+        let result: [String:Any] = ["configuration":configuration,"moves":40,"general_ms":oldSeconds*1000,"entity_ms":newSeconds*1000,"ratio":oldSeconds/newSeconds]
+        try JSONSerialization.data(withJSONObject: result,options: [.sortedKeys]).write(to: URL(fileURLWithPath: "/tmp/structura-entity-preview-\(configuration).json"))
+    }
+
+    func testEntityPreviewSuppressesBothTreesWhenMovingPassengers() throws {
+        let materials = try Self.materials.get(),passenger = try entity("sheep",1,at: 4.5)
+        let boat = try entity("boat",2,at: 4.5,passengers: [passenger.data])
+        let moved = try XCTUnwrap(WorldEntity.read(.list(type: 10,EntityTree.translated([boat.data],by: SIMD3(16,0,0)))).first)
+        let preview = try EntityPreview.build(before: boat,after: moved,materials: materials)
+        let before = try EntityTree.renderNodes([boat.data]),after = try EntityTree.renderNodes([moved.data])
+        XCTAssertEqual(preview.geometry.replacedEntities,try Set((before+after).map(EntityTree.digest)))
+        XCTAssertEqual(preview.geometry.replacedEntities.count,4)
+        XCTAssertNotNil(preview.shape)
+    }
+
     func testRemovalPreviewSuppressesOriginalPlantAndCancelRestoresIt() async throws {
         let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let palette = [BlockState.air,BlockState(name: "minecraft:short_grass",properties: [:])]
@@ -96,13 +176,12 @@ import simd
         _ = await renderer.retain([address],revision: 1)
         _ = try await renderer.install([packet],documentRevision: 0)
         let before = try await pixels(renderer,device: device,bounds: bounds)
-        await renderer.setPreview(geometry,revision: 1)
-        await reference.setPreview(geometry,revision: 1)
-        let preview = try await pixels(renderer,device: device,bounds: bounds)
-        let expected = try await pixels(reference,device: device,bounds: bounds)
+        let prepared = try await renderer.preparePreview(geometry)
+        let referencePreview = try await reference.preparePreview(geometry)
+        let preview = try await pixels(renderer,device: device,bounds: bounds,preview: prepared)
+        let expected = try await pixels(reference,device: device,bounds: bounds,preview: referencePreview)
         XCTAssertEqual(preview,expected)
         XCTAssertNotEqual(preview,before)
-        await renderer.setPreview(nil,revision: 2)
         let cancelled = try await pixels(renderer,device: device,bounds: bounds)
         XCTAssertEqual(cancelled,before)
         await renderer.finish(); await reference.finish()
@@ -164,10 +243,10 @@ import simd
         for (target,quads) in [(renderer,merged),(reference,kept)] {
             _ = await target.retain([address],revision: 1)
             _ = try await target.install([TerrainPacket(address: address,opaque: quads,translucent: [],minimumY: 2,maximumY: 4,sourceFingerprint: 0,approximateStates: [])],documentRevision: 0)
-            await target.setPreview(geometry,revision: 1)
         }
-        let actual = try await pixels(renderer,device: device,bounds: edit.selection)
-        let expected = try await pixels(reference,device: device,bounds: edit.selection)
+        let prepared = try await renderer.preparePreview(geometry)
+        let actual = try await pixels(renderer,device: device,bounds: edit.selection,preview: prepared)
+        let expected = try await pixels(reference,device: device,bounds: edit.selection,preview: prepared)
         XCTAssertEqual(actual,expected)
         await renderer.finish(); await reference.finish()
     }
@@ -210,21 +289,21 @@ import simd
             _ = await target.retain([address],revision: 1)
             _ = try await target.install([TerrainMesher.build(column,neighbors: [:],materials: materials)],documentRevision: 0)
         }
-        await renderer.setPreview(geometry,revision: 1)
-        let actual = try await pixels(renderer,device: device,bounds: edit.selection,showsBounds: false)
+        let prepared = try await renderer.preparePreview(geometry)
+        let actual = try await pixels(renderer,device: device,bounds: edit.selection,showsBounds: false,preview: prepared)
         let expected = try await pixels(reference,device: device,bounds: edit.selection,showsBounds: false)
         let difference = zip(actual,expected).filter { abs(Int($0)-Int($1)) > 3 }.count
         XCTAssertLessThan(difference,actual.count/100)
         await renderer.finish(); await reference.finish()
     }
 
-    private func pixels(_ renderer: MetalRenderer,device: any MTLDevice,bounds: BlockSelection,showsBounds: Bool = true) async throws -> [UInt8] {
+    private func pixels(_ renderer: MetalRenderer,device: any MTLDevice,bounds: BlockSelection,showsBounds: Bool = true,eye: SIMD3<Double> = SIMD3(6,5,-3),preview: RenderPreview? = nil) async throws -> [UInt8] {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 256,height: 160,mipmapped: false)
         descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let eye = SIMD3<Double>(6,5,-3),forward = simd_normalize(SIMD3<Float>(6,2.7,4.5)-SIMD3<Float>(eye))
+        let forward = simd_normalize(SIMD3<Float>(Float(eye.x),2.7,4.5)-SIMD3<Float>(eye))
         let camera = CameraSnapshot(position: eye,forward: forward,aspect: 1.6,inputAt: nil)
-        let frame = DrawableFrame(texture: texture,camera: camera,selection: SelectionOverlay(selection: bounds,preview: true,erase: false,showsBounds: showsBounds))
+        let frame = DrawableFrame(texture: texture,camera: camera,selection: SelectionOverlay(selection: bounds,preview: true,erase: false,showsBounds: showsBounds),preview: preview)
         await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
             Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } }
         }

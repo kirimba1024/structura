@@ -1,0 +1,41 @@
+import SwiftUI
+
+struct BlockRotationPanel: View {
+    @Bindable var editing: EditingSession
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 4) {
+            Text("Rotation from selection · World axes · 90°").font(Appearance.note)
+            HStack(spacing: 4) {
+                ForEach(BlockAxis.allCases,id: \.self) { axis in
+                    VStack(spacing: 4) {
+                        Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index])
+                        TextField(axis.rawValue,value: angle(axis),format: .number.precision(.fractionLength(0)))
+                            .modifier(PixelTextFieldAppearance()).onSubmit { editing.blockTransform.finish(in: editing) }
+                        HStack(spacing: 2) {
+                            Button("−90°") { turn(axis,-1) }
+                            Button("+90°") { turn(axis,1) }
+                        }.buttonStyle(PixelButtonStyle(expands: true))
+                    }
+                }
+            }
+            Button("Reset rotation") {
+                editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing)
+            }.buttonStyle(PixelButtonStyle(expands: true))
+            PanelNote("Drag a ring or its square handle. Unsupported block orientations keep the current preview.")
+        }.padding(8).disabled(editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.preview != nil && editing.preview?.isPlacement != true)
+    }
+
+    private func turn(_ axis: BlockAxis,_ quarters: Int) {
+        editing.blockTransform.rotate(around: axis,quarters: quarters,from: editing.blockTransform.rotation,in: editing)
+        editing.blockTransform.finish(in: editing)
+    }
+    private func angle(_ axis: BlockAxis) -> Binding<Double> {
+        Binding(get: { Double(editing.blockTransform.rotation.angles[axis.index]) },set: { degrees in
+            guard degrees.isFinite,abs(degrees) < 1_000_000 else { return }
+            var angles = editing.blockTransform.rotation.angles/90
+            angles[axis.index] = Int((degrees/90).rounded())
+            editing.blockTransform.rotate(to: .euler(angles),in: editing)
+        })
+    }
+}

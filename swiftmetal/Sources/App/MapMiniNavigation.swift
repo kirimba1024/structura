@@ -26,8 +26,7 @@ extension MapSession {
                 SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000))
         case .zoom(let scale):
             guard scale.isFinite,scale > 0 else { return }
-            let factor = region.span/max(16,min(maximumSpan,region.span/scale))
-            let next = region.zoomed(by: factor,at: anchor,maximumSpan: maximumSpan)
+            let next = region.zoomed(by: scale,at: anchor,minimumSpan: 16)
             miniSpans[projection] = next.span
             miniCenters[projection] = next.center
         }

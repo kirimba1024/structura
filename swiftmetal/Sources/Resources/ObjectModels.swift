@@ -50,7 +50,7 @@ struct ObjectModels: Sendable {
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
         let icons = try ObjectIcons.load(archive,progress: progress)
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("articulated-head-and-block-preview-1".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("articulated-head-and-single-sided-models-2".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))

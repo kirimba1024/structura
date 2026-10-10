@@ -16,6 +16,7 @@ extension EditingSession {
             strokeTerrain = usesTerrainBrush ? try terrainSettings() : nil
         } catch { fail(error); return }
         stroke = BrushStroke(settings: brushSettings,height: height)
+        if structure != nil { stroke?.limit = documentBounds }
         strokeTool = brushModel.pointerTool; strokeReleased = false
         brushModel.strokeActive = true
         enqueueStroke(ray,ordered: true)
@@ -30,6 +31,9 @@ extension EditingSession {
         strokeInput.send(ray,ordered: ordered) { [self] ray,_,ticket in
             do {
                 let document = document
+                var ray = ray
+                let bounds = await document.bounds
+                ray.bounds = bounds
                 let point: BlockPosition?
                 if strokeTool == .erase,brushModel.eraseCreatures || brushModel.eraseItems {
                     let target = try await ray.target { try await document.column($0) }
@@ -38,11 +42,15 @@ extension EditingSession {
                     case .entity(let entity): point = entity.id == "minecraft:player" ? nil : try EntityTree.block(entity.data)
                     case nil: point = nil
                     }
-                } else { point = try await ray.pick { try await document.column($0) } }
+                } else {
+                    let hit = try await ray.pick { try await document.column($0) }
+                    if let hit { point = hit }
+                    else if strokeTool == .paint,strokeTerrain == nil,let bounds {
+                        point = ray.planePoint(y: brushModel.planeY ?? bounds.lower.y,inside: bounds)
+                    } else { point = nil }
+                }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
                 let sampled = try await previewPool.runCancellable { check in var next = current; try next.append(point,check: check); return next }
-                guard strokeInput.accepts(ticket) else { return }
-                let bounds = await document.bounds
                 guard strokeInput.accepts(ticket) else { return }
                 if let bounds,let painted = sampled.bounds,
                    !bounds.contains(painted.lower) || !bounds.contains(painted.upper) {
@@ -60,8 +68,9 @@ extension EditingSession {
         }
     }
 
-    func releaseStroke() {
-        guard brushModel.strokeActive else { return }
+    func releaseStroke(_ ray: BlockRay? = nil) {
+        guard brushModel.strokeActive,!strokeReleased else { return }
+        if let ray { sampleStroke(ray) }
         strokeReleased = true
         if !strokeInput.running { finishStrokePreview() }
     }

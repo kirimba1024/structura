@@ -41,7 +41,7 @@ struct FileTransaction: DocumentSaveTransaction {
         let backup = draft.file.deletingLastPathComponent().appendingPathComponent("Backups").appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent).appendingPathComponent(UUID().uuidString).resolvingSymlinksInPath().standardizedFileURL
         journal = SaveJournal(format: 1,document: document.path,root: root.path,isWorld: isWorld,backup: backup.path,entries: [],checkpoint: nil,finished: false,draftFile: draft.file.lastPathComponent)
         do {
-            try FileManager.default.createDirectory(at: staging,withIntermediateDirectories: true)
+            try DurableFile.createDirectory(staging)
             for path in Set(paths).sorted() { try add(path) }
         } catch {
             try? FileManager.default.removeItem(at: directory)
@@ -77,9 +77,10 @@ struct FileTransaction: DocumentSaveTransaction {
         let source = try target(path),hash = try DurableFile.digest(source)
         if hash != nil {
             for destination in [old.appendingPathComponent(path),staging.appendingPathComponent(path)] {
-                try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
+                try DurableFile.createDirectory(destination.deletingLastPathComponent())
                 if !FileManager.default.fileExists(atPath: destination.path) { try FileManager.default.copyItem(at: source,to: destination) }
                 try DurableFile.synchronize(destination)
+                try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true)
             }
         }
         journal.entries.append(SaveJournal.Entry(path: path,before: hash,after: nil))
@@ -100,6 +101,7 @@ struct FileTransaction: DocumentSaveTransaction {
             guard path.hasPrefix(prefix) else { throw WorldError.invalid("Staged file escaped the save directory") }
             try add(String(path.dropFirst(prefix.count)))
         }
+        var directories: Set<URL> = [staging]
         for i in journal.entries.indices {
             let entry = journal.entries[i]
             guard try DurableFile.digest(target(entry.path)) == entry.before else { throw WorldError.invalid("The source changed during save preparation") }
@@ -110,6 +112,14 @@ struct FileTransaction: DocumentSaveTransaction {
             }
             guard journal.entries[i].after != nil else { throw WorldError.invalid("A staged file is missing") }
             try DurableFile.synchronize(staging.appendingPathComponent(entry.path))
+            var parent = staging.appendingPathComponent(entry.path).deletingLastPathComponent()
+            while parent.path.hasPrefix(staging.path+"/") {
+                directories.insert(parent)
+                parent = parent.deletingLastPathComponent()
+            }
+        }
+        for directory in directories.sorted(by: { $0.path.count > $1.path.count }) {
+            try DurableFile.synchronize(directory,directory: true)
         }
         try persist()
     }
@@ -161,7 +171,10 @@ struct FileTransaction: DocumentSaveTransaction {
             }
             else { try FileManager.default.removeItem(at: destination); try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true) }
         }
-        if FileManager.default.fileExists(atPath: journalFile.path) { try FileManager.default.removeItem(at: journalFile) }
+        if FileManager.default.fileExists(atPath: journalFile.path) {
+            try FileManager.default.removeItem(at: journalFile)
+            try DurableFile.synchronize(journalFile.deletingLastPathComponent(),directory: true)
+        }
         try? FileManager.default.removeItem(at: directory)
     }
 
@@ -178,10 +191,8 @@ struct FileTransaction: DocumentSaveTransaction {
         guard data.count <= 4 << 20 else { throw WorldError.invalid("Invalid recovery journal") }
         let journal = try JSONDecoder().decode(SaveJournal.self,from: data)
         let document = document.resolvingSymlinksInPath().standardizedFileURL
-        let root = isWorld ? document : document.deletingLastPathComponent()
-        let backups = draft.file.deletingLastPathComponent().appendingPathComponent("Backups").resolvingSymlinksInPath().path+"/"
-        guard journal.format == 1,journal.document == document.path,journal.root == root.path,journal.isWorld == isWorld,
-              URL(fileURLWithPath: journal.backup).resolvingSymlinksInPath().path.hasPrefix(backups),journal.entries.count <= 4096 else { throw WorldError.invalid("Recovery journal does not belong to this document") }
+        let backups = draft.file.deletingLastPathComponent().appendingPathComponent("Backups")
+        try journal.validate(document: document,isWorld: isWorld,backups: backups)
         let lease = try SaveLease(document: document,isWorld: isWorld)
         defer { lease.release() }
         var transaction = Self(draft: draft,lease: lease,journal: journal)
@@ -204,8 +215,10 @@ struct FileTransaction: DocumentSaveTransaction {
             let journal = draft.file.appendingPathExtension("save.json")
             let destination = draft.file.deletingLastPathComponent().appendingPathComponent("Preserved")
                 .appendingPathComponent(draft.file.deletingPathExtension().lastPathComponent+"-"+UUID().uuidString.prefix(8).lowercased()+".save.json")
-            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(),withIntermediateDirectories: true)
+            try DurableFile.createDirectory(destination.deletingLastPathComponent())
             try FileManager.default.moveItem(at: journal,to: destination)
+            try DurableFile.synchronize(destination.deletingLastPathComponent(),directory: true)
+            try DurableFile.synchronize(journal.deletingLastPathComponent(),directory: true)
             return "An interrupted save could not be finished because the files changed afterwards (\(conflict.reason)). The document opened as it is now; the journal was kept in Preserved/\(destination.lastPathComponent)."
         }
     }

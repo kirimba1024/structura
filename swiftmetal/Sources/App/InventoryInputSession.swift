@@ -1,0 +1,51 @@
+import Foundation
+import Observation
+
+@Observable @MainActor final class InventoryInputSession {
+    struct Target: Hashable {
+        let key: String
+        let path: [NBTPath.Component]
+        let dataVersion: Int
+        var name: String { NBTOutline.row(.compound([:]),path: path+[.key(key)]).pathText }
+    }
+    static let worker = WorkPool.inventory
+    var changed: (@MainActor () -> Void)?
+    private var editors: [Target: InventorySlotSession] = [:]
+    var hasChanges: Bool { editors.values.contains(where: \.hasInputChanges) }
+    var snapshot: [Target: InventorySlotSession.Input] {
+        editors.filter { $0.value.hasInputChanges }.mapValues(\.input)
+    }
+
+    func editor(key: String,path: [NBTPath.Component],dataVersion: Int) -> InventorySlotSession {
+        let target = Target(key: key,path: path,dataVersion: dataVersion)
+        if let editor = editors[target] { return editor }
+        let editor = InventorySlotSession(worker: Self.worker)
+        editor.changed = { [weak self] in self?.changed?() }
+        editors[target] = editor
+        return editor
+    }
+
+    func acceptAll(current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) async throws {
+        var expected = current()
+        for target in editors.keys.sorted(by: { $0.name < $1.name }) {
+            guard let editor = editors[target],editor.hasInputChanges else { continue }
+            try Task.checkCancellation()
+            guard current() == expected else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
+            editor.acceptInput(source: expected,key: target.key,path: target.path,dataVersion: target.dataVersion,acceptance: "",current: current,accept: { value in
+                guard current() == expected else { return }
+                accept(value)
+                expected = value
+            })
+            await editor.waitUntilIdle()
+            try Task.checkCancellation()
+            guard current() == expected else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
+            guard !editor.hasInputChanges else {
+                throw WorldError.invalid(target.name+" · "+(editor.message.isEmpty ? "New input is waiting; review this slot and try again." : editor.message))
+            }
+        }
+        guard !hasChanges else { throw WorldError.invalid("New inventory input is waiting; review it and try again.") }
+    }
+
+    func cancel() { for editor in editors.values { editor.cancel() } }
+    func discard() { cancel(); editors = [:]; changed?() }
+}

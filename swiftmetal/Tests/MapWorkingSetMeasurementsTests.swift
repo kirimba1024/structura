@@ -11,7 +11,7 @@ import XCTest
 
     func testReadOnlyFullRadiusSurfaceWorkingSet() async throws {
         guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_WORKING_SET_WORLD"] else { return }
-        let materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        let materials = try TestResources.materials()
         let store = WorldStore(world: URL(fileURLWithPath: path))
         let overview = MapOverview(store: store,materials: materials)
         let position = SIMD3<Double>(-944.6,156.5,444.9)
@@ -76,7 +76,7 @@ import XCTest
         let world = URL(fileURLWithPath: path),store = WorldStore(world: world)
         self.store = store
         document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: draft)) { try await store.documentSource($0) }
-        materials = try MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        materials = try TestResources.materials()
     }
 
     func measure() async throws {

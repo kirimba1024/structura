@@ -11,9 +11,11 @@ struct ActionBar: View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
-                    Button("Cancel") { session.entityTransform.cancel(in: session) }.disabled(!session.entityTransform.hasPlayerPreview)
-                    Button("Apply") { Task { await session.entityTransform.applyPlayer(in: session) } }.disabled(!session.entityTransform.hasPlayerPreview)
-                    Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy).frame(width: 120)
+                    let primary: EditorCommand = session.entityTransform.hasPlayerPreview ? .cancel : .undo
+                    let secondary: EditorCommand = session.entityTransform.hasPlayerPreview ? .apply : .redo
+                    Button(primary.title) { primary.perform(in: session) }.disabled(!primary.enabled(in: session)).frame(maxWidth: .infinity)
+                    Button(secondary.title) { secondary.perform(in: session) }.disabled(!secondary.enabled(in: session)).frame(maxWidth: .infinity)
+                    Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile")
                 } else {
                 let primary = EditorCommand.primary(in: editing)
                 Button(primary.title) { primary.perform(in: editing) }
@@ -21,13 +23,19 @@ struct ActionBar: View {
                     .frame(maxWidth: .infinity)
                 ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
                     Button(command.title) { command.perform(in: editing) }
-                        .disabled(!command.enabled(in: editing)).frame(maxWidth: .infinity)
+                        .disabled(!command.enabled(in: editing)).frame(maxWidth: .infinity).help(command == .save ? editing.saveRestriction ?? "Save accepted edits to the document" : command.title)
                 }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
-            Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
+            HStack(alignment: .top,spacing: 4) {
+                Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
                 .fixedSize(horizontal: false,vertical: true)
-                .frame(maxWidth: .infinity,minHeight: 28,maxHeight: 28,alignment: .topLeading).help(status)
+                .frame(maxWidth: .infinity,alignment: .topLeading).help(status)
+                if let session,editing.objectModel.drafts.isDirty {
+                    Button("Drafts \(editing.objectModel.drafts.dirtyCount)") { session.reviewNBTDrafts() }
+                        .buttonStyle(PixelButtonStyle()).disabled(!session.canReviewNBTDrafts)
+                }
+            }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
     }
 
@@ -36,7 +44,8 @@ struct ActionBar: View {
         if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
             return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")
         }
-        return [editing.statusModel.isDirty ? "Unsaved changes" : "Saved",editing.previewDetail,editing.statusModel.fileMessage,editing.statusModel.message]
+        let unsaved = editing.hasUnsavedChanges || session?.players.hasUnsavedChanges == true
+        return [unsaved ? "Unsaved changes" : "Saved",editing.previewDetail,editing.statusModel.fileMessage,editing.statusModel.message]
             .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
@@ -48,7 +57,7 @@ struct ActionBar: View {
 
     var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
-            Toggle("Apply immediately",isOn: $editing[dynamicMember: \.brushModel.applyImmediately]).disabled(editing.busy || editing.brushModel.strokeActive)
+            ApplyModeToggle(editing: editing)
             if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {
                     Text("Place")
@@ -73,9 +82,9 @@ struct ActionBar: View {
                     Text("To")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         if editing.preview?.placement?.clipboard.isEntityOnly == true {
-                            TextField(axis.rawValue,value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance())
+                            TextField(axis.rawValue,value: entityDestination(axis),format: .number.precision(.fractionLength(0...3))).modifier(PixelTextFieldAppearance()).onSubmit { editing.confirmPlacement() }
                         } else {
-                            TextField(axis.rawValue,value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance())
+                            TextField(axis.rawValue,value: destination(axis),formatter: Formatter.blockCoordinate).modifier(PixelTextFieldAppearance()).onSubmit { editing.confirmPlacement() }
                         }
                     }
                 }.disabled(editing.busy)
@@ -85,9 +94,7 @@ struct ActionBar: View {
 
     private func entityDestination(_ axis: BlockAxis) -> Binding<Double> {
         Binding { editing.preview?.placement?.position[axis.index] ?? 0 } set: { value in
-            guard var point = editing.preview?.placement?.position else { return }
-            point[axis.index] = value
-            editing.moveEntityPreview(to: point)
+            editing.setPlacementCoordinate(axis,to: value)
         }
     }
 
@@ -96,8 +103,7 @@ struct ActionBar: View {
             let p = editing.preview?.selection.lower ?? BlockPosition.zero
             return p[axis]
         } set: { value in
-            guard let p = editing.preview?.selection.lower else { return }
-            editing.movePreview(to: p.replacing(axis,with: value))
+            editing.setPlacementCoordinate(axis,to: Double(value))
         }
     }
 }

@@ -8,6 +8,7 @@ enum PlayerStorage {
 
     static func catalog(_ input: URL,check: () throws -> Void = {}) throws -> FileCatalog<PlayerData> {
         let world = try WorldDirectory(input).root.resolvingSymlinksInPath().standardizedFileURL
+        let worldDirectory = try WorldDirectory(world)
         let parent = world.deletingLastPathComponent()
         let caches = (parent.lastPathComponent == "saves" ? [parent.deletingLastPathComponent().appendingPathComponent("usercache.json")] : [])+[world.appendingPathComponent("usercache.json")]
         var names: [String:String] = [:]
@@ -17,33 +18,50 @@ enum PlayerStorage {
                   let bytes = try? Data(contentsOf: cache),let values = try? JSONDecoder().decode([CachedName].self,from: bytes) else { continue }
             for value in values where UUID(uuidString: value.uuid) != nil { names[value.uuid.lowercased()] = value.name }
         }
-        let directory = world.appendingPathComponent("playerdata")
+        let levelFile = world.appendingPathComponent("level.dat")
+        var catalog = FileCatalog<PlayerData>()
+        var level: NBT?,levelBytes: Data?,localID: String?
+        do {
+            let bytes = try WorldMetadata.bytes(levelFile)
+            var reader = NBTReader(try Inflater.decode(bytes,limit: WorldMetadata.limit))
+            let root = try reader.read()
+            localID = try WorldMetadata.singleplayerID(root)
+            level = root; levelBytes = bytes
+        } catch { catalog.issues.append(FileReadIssue(file: levelFile,message: error.localizedDescription)) }
+        let directory = WorldMetadata.playerDirectory(worldDirectory,level: level)
         let listing = FileCatalog<URL>.directory(directory,keys: [.isRegularFileKey])
+        catalog.issues += listing.issues
+        let legacy = world.appendingPathComponent("playerdata")
+        if directory != legacy,FileManager.default.fileExists(atPath: legacy.path) {
+            catalog.issues.append(FileReadIssue(file: legacy,message: "Both player directories exist; profiles were read from players/data"))
+        }
         let files = listing.items.filter { $0.pathExtension == "dat" }
         guard files.count <= 4096 else { throw WorldError.invalid("This world has more than 4,096 player files") }
-        var catalog = FileCatalog<PlayerData>(issues: listing.issues)
+        if let localID,!files.contains(where: { $0.lastPathComponent == localID+".dat" }) {
+            catalog.issues.append(FileReadIssue(file: directory.appendingPathComponent(localID+".dat"),message: "The local player profile is missing"))
+        }
         var identities = Set<String>()
-        for file in [world.appendingPathComponent("level.dat")]+files.sorted(by: { $0.path < $1.path }) {
+        for file in [levelFile]+files.sorted(by: { $0.path < $1.path }) {
             try check()
             do {
-                let nested = file.lastPathComponent == "level.dat"
-                let compressed = try Data(contentsOf: file)
-                var reader = NBTReader(try Inflater.decode(compressed,limit: 8 << 20))
-                let root = try reader.read()
+                let nested = file == levelFile
+                let compressed: Data,root: NBT
+                if nested {
+                    guard let level,let levelBytes else { continue }
+                    compressed = levelBytes; root = level
+                } else {
+                    compressed = try WorldMetadata.bytes(file)
+                    var reader = NBTReader(try Inflater.decode(compressed,limit: WorldMetadata.limit))
+                    root = try reader.read()
+                }
                 guard let node = nested ? root["Data"]?["Player"] : root else { continue }
                 guard case .compound = node else { throw WorldError.invalid("Invalid player data in \(file.lastPathComponent)") }
-                let uuid = EntityIdentity(node).map { identity -> String in
-                    let compact = identity.words.map { String(format: "%08x",UInt32(bitPattern: $0)) }.joined()
-                    let parts = [8,4,4,4,12]
-                    var offset = compact.startIndex
-                    return parts.map { length in
-                        let end = compact.index(offset,offsetBy: length)
-                        defer { offset = end }
-                        return String(compact[offset..<end])
-                    }.joined(separator: "-")
-                } ?? (nested ? "local" : file.deletingPathExtension().lastPathComponent.lowercased())
+                let uuid = EntityIdentity(node)?.uuid.uuidString.lowercased() ?? (nested ? "local" : file.deletingPathExtension().lastPathComponent.lowercased())
+                if file.lastPathComponent == localID.map({ $0+".dat" }),EntityIdentity(node)?.uuid.uuidString.lowercased() != localID {
+                    throw WorldError.invalid("The local player UUID does not match its profile")
+                }
                 guard identities.insert(uuid).inserted else { continue }
-                let name = names[uuid] ?? node["Name"]?.text ?? (nested ? "Local player" : uuid)
+                let name = names[uuid] ?? node["Name"]?.text ?? (nested || uuid == localID ? "Local player" : uuid)
                 catalog.items.append(PlayerData(id: uuid,name: name,file: file,world: world,nested: nested,root: root,player: node,
                     digest: Data(SHA256.hash(data: compressed)),dataVersion: root["DataVersion"]?.integer ?? root["Data"]?["DataVersion"]?.integer ?? 0))
             } catch is CancellationError { throw CancellationError() }
@@ -57,6 +75,7 @@ enum PlayerStorage {
     private struct CachedName: Decodable { let uuid: String; let name: String }
 
     static func save(_ value: PlayerData,_ updated: NBT,draft: any HistoryStore) throws {
+        guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else { throw WorldError.invalid("Player saving supports confirmed Java versions through 1.21.1; an unknown or newer profile is read-only") }
         guard case .compound = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
         let candidate = PlayerData(id: value.id,name: value.name,file: value.file,world: value.world,nested: value.nested,root: value.root,player: updated,digest: value.digest,dataVersion: value.dataVersion)
         guard candidate.position != nil else { throw WorldError.invalid("Keep a valid player Pos list of three numbers") }
@@ -83,6 +102,7 @@ enum PlayerStorage {
             try transaction.seal()
             try transaction.install()
             try transaction.finish()
+            WorldBackups.schedulePrune(document: value.world,isWorld: true,draft: draft)
         } catch {
             try transaction.rollback()
             throw error

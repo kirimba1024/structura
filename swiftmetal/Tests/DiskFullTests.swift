@@ -4,6 +4,47 @@ import Synchronization
 @testable import Structura
 
 final class DiskFullTests: XCTestCase {
+    func testFullSharedWorldAndHistoryVolumeKeepsUndoAndRecoversBeforeRetry() async throws {
+        let volume = try FullTestVolume(),source = try makeTestWorld()
+        defer { volume.remove(); try? FileManager.default.removeItem(at: source) }
+        let world = volume.directory.appendingPathComponent("world")
+        try FileManager.default.copyItem(at: source,to: world)
+        let draft = DocumentDraft(world: world,directory: volume.directory.appendingPathComponent("draft"))
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world)) {
+            try await store.documentSource($0)
+        }
+        try await document.restore()
+        let point = BlockPosition(x: 1,y: 1,z: 1),glass = BlockState(name: "minecraft:glass",properties: [:])
+        _ = try await document.fill(BlockSelection(point,point),with: glass,id: UUID())
+        let region = world.appendingPathComponent("region/r.0.0.mca"),original = try Data(contentsOf: region)
+        let history = try draft.read(),exhausted = Mutex(false)
+        do {
+            _ = try await document.save { step in
+                if step.title == "Recording saved changes" {
+                    do { try volume.fill(); exhausted.withLock { $0 = true } }
+                    catch { XCTFail(error.localizedDescription) }
+                }
+            }
+            XCTFail("A full shared volume must reject the save checkpoint")
+        } catch { XCTAssertTrue(FullTestVolume.isFull(error),error.localizedDescription) }
+        XCTAssertTrue(exhausted.withLock { $0 })
+        let status = await document.status()
+        XCTAssertTrue(status.isDirty); XCTAssertTrue(status.canUndo)
+        XCTAssertEqual(try draft.read()?.digest,history?.digest)
+        if try Data(contentsOf: region) != original {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: draft.file.appendingPathExtension("save.json").path))
+        }
+        try volume.releaseSpace()
+        try FileTransaction.recover(document: world,isWorld: true,draft: draft)
+        XCTAssertEqual(try Data(contentsOf: region),original)
+        _ = try await document.save()
+        XCTAssertEqual(try AnvilReader(world: world).read(point.column)?.sections[0]?.state(1,1,1),glass)
+        _ = try await document.undo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try AnvilReader(world: world).read(point.column)?.sections[0]?.state(1,1,1),BlockState(name: "minecraft:stone",properties: [:]))
+    }
+
     func testFullHistoryVolumeAfterInstallationRollsBackWithoutMarkingEditsSaved() async throws {
         let volume = try FullTestVolume(),world = try makeTestWorld()
         defer { volume.remove(); try? FileManager.default.removeItem(at: world) }
@@ -132,13 +173,20 @@ private final class FullTestVolume: Sendable {
         guard descriptor >= 0 else { throw NSError(domain: NSPOSIXErrorDomain,code: Int(errno)) }
         defer { close(descriptor) }
         let bytes = [UInt8](repeating: 0xa5,count: 4096)
-        var written = 0
+        var written = 0,exhaustions = 0
         while written <= 64 << 20 {
             let count = bytes.withUnsafeBytes { Darwin.write(descriptor,$0.baseAddress,$0.count) }
-            if count > 0 { written += count; continue }
+            if count > 0 { written += count; exhaustions = 0; continue }
             if count == -1,errno == EINTR { continue }
             guard count == -1,errno == ENOSPC else { throw NSError(domain: NSPOSIXErrorDomain,code: Int(errno)) }
-            return
+            while fcntl(descriptor,F_FULLFSYNC) == -1 {
+                let code = errno
+                if code == EINTR { continue }
+                if code == ENOSPC { break }
+                throw NSError(domain: NSPOSIXErrorDomain,code: Int(code))
+            }
+            exhaustions += 1
+            if exhaustions == 4 { return }
         }
         throw WorldError.invalid("The disposable volume did not reach ENOSPC within 64 MiB")
     }

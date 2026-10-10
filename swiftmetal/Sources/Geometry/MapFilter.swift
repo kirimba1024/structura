@@ -39,6 +39,10 @@ enum MapCreatureFamily: String, CaseIterable, Sendable {
     case all = "All entities", hostile = "Hostile creatures", passive = "Passive creatures"
     case neutral = "Neutral creatures", items = "Dropped items", specific = "Specific entity"
 
+    static func isCreature(_ identifier: String) -> Bool {
+        identifier.hasPrefix("minecraft:") && (hostileTypes.contains(identifier.minecraftPath) || passiveTypes.contains(identifier.minecraftPath) || neutralTypes.contains(identifier.minecraftPath))
+    }
+
     func matches(_ entity: MapEntity,value: String) -> Bool {
         guard self != .all else { return true }
         guard let id = entity.entity?.id else { return false }

@@ -1,0 +1,156 @@
+import AppKit
+import Metal
+import simd
+import XCTest
+@testable import Structura
+
+@MainActor final class InteractionLifetimeTests: XCTestCase {
+    func testEscapeReachesTheFocusedFieldBeforeTheWorkspace() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false)
+        session.openDataEditor()
+        await editing.waitForAction()
+        let viewport = MetalViewport(session: session)
+        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 10,windowNumber: 0,context: nil,characters: "\u{1b}",charactersIgnoringModifiers: "\u{1b}",isARepeat: false,keyCode: ViewportKey.escape))
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: event,editingText: true))
+        XCTAssertNotNil(session.dataEditor)
+        XCTAssertNil(session.input.lastEscape)
+        session.escapeWorkspace(at: event.timestamp)
+        XCTAssertNil(session.dataEditor)
+        XCTAssertNil(session.sheet)
+        await session.shutdown()
+    }
+
+    func testFocusLossFreezesTheShownBlockPreviewAndRejectsQueuedImmediateMotion() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let source = BlockPosition(x: 5,y: 1,z: 5),shown = BlockPosition(x: 8,y: 1,z: 5)
+        editing.choose(source,extending: false)
+        editing.blockTransform.move(shown,in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        editing.brushModel.applyImmediately = true
+        editing.blockTransform.move(.init(x: 20,y: 1,z: 5),in: editing)
+        editing.blockTransform.finish(in: editing)
+        session.releaseInput()
+        await editing.blockTransform.waitUntilIdle(); await editing.waitForAction()
+        XCTAssertEqual(editing.preview?.placement?.origin,shown)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        editing.apply(); await editing.waitForAction()
+        XCTAssertEqual(editing.selection?.lower,shown)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.column(source.column)
+        XCTAssertEqual(restored?.blockEntities.first?.position,source)
+        await session.shutdown()
+    }
+
+    func testCancelledGizmoCannotMoveOrAcceptOnALateMouseUp() throws {
+        let gizmo = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 200,height: 200))
+        let camera = CameraSnapshot(position: SIMD3(0,0,-10),forward: SIMD3(0,0,1),aspect: 1,inputAt: nil)
+        gizmo.update(camera: camera,selection: BlockSelection(.zero,.zero))
+        var moves = 0,finishes = 0,starts = 0
+        gizmo.move = { _ in moves += 1 }; gizmo.finished = { finishes += 1 }; gizmo.started = { starts += 1 }
+        func event(_ type: NSEvent.EventType,_ x: Double) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.mouseEvent(with: type,location: CGPoint(x: x,y: 100),modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+        }
+        gizmo.mouseDown(with: try event(.leftMouseDown,50))
+        gizmo.mouseDragged(with: try event(.leftMouseDragged,30))
+        XCTAssertEqual(moves,1)
+        gizmo.cancelGesture()
+        gizmo.mouseUp(with: try event(.leftMouseUp,20))
+        XCTAssertEqual(moves,1); XCTAssertEqual(finishes,0)
+        gizmo.mouseDown(with: try event(.leftMouseDown,50))
+        gizmo.mouseUp(with: try event(.leftMouseUp,30))
+        XCTAssertEqual(moves,2); XCTAssertEqual(finishes,1); XCTAssertEqual(starts,2)
+    }
+
+    func testQuitAndContinueKeepDuplicateAndItsShownGhost() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false)
+        editing.copy(.stamp); await editing.waitForAction()
+        let ray = BlockRay(origin: SIMD3(8.5,7,5.5),direction: SIMD3(0,-1,0))
+        editing.trackPlacement(ray); await editing.placement.waitForTracking(); await editing.previewWork.wait()
+        let shown = try XCTUnwrap(editing.placement.hint)
+        session.exit.request()
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertEqual(editing.placement.hint?.extent,shown.extent)
+        session.exit.continueEditing()
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertEqual(editing.placement.hint?.extent,shown.extent)
+        editing.brushModel.applyImmediately = true
+        editing.stamp(ray); await editing.placement.waitForStamping(); await editing.waitForAction()
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let column = try await editing.document.column(.init(x: 0,z: 0))
+        XCTAssertEqual(column?.blockEntities.count,1)
+        await session.shutdown()
+    }
+
+    func testFailedSaveAndQuitKeepsTheGPUPreviewAndUndoAfterContinue() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        var terminations = 0
+        session.exit.terminate = { terminations += 1 }
+        for _ in 0..<400 where session.progress < 1 { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(session.progress,1)
+        await session.coordinator?.finish()
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await editing.document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:gold_block",properties: [:]),id: UUID())
+        await editing.refreshStatus()
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false)
+        editing.blockTransform.move(.init(x: 8,y: 1,z: 5),in: editing)
+        await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+        let before = try await pixels(session)
+        XCTAssertGreaterThan(Set(before).count,4)
+        let lease = try SaveLease(document: fixture.file,isWorld: false)
+        session.exit.request(); session.exit.quit(save: true)
+        for _ in 0..<400 where session.exit.busy { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertFalse(session.exit.busy)
+        XCTAssertFalse(session.exit.error.isEmpty)
+        XCTAssertEqual(terminations,0)
+        XCTAssertNotNil(editing.preview)
+        let after = try await pixels(session)
+        XCTAssertTrue(after == before,"Failed Save must preserve the shown preview pixels")
+        lease.release()
+        session.exit.continueEditing(); await editing.previewWork.wait()
+        editing.cancel(); await editing.previewWork.wait()
+        let cancelled = try await pixels(session)
+        XCTAssertTrue(cancelled != before,"Cancel must change the preview pixels")
+        editing.undo(); await editing.waitForAction()
+        let status = await editing.document.status()
+        XCTAssertFalse(status.isDirty)
+        await session.shutdown()
+    }
+
+    func testToolsCannotReactivateSceneInputAndRetirementStopsPreviewWork() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        XCTAssertTrue(session.acceptsSceneInput)
+        session.openTools(.blocks)
+        XCTAssertFalse(session.acceptsSceneInput)
+        session.closeTools()
+        XCTAssertTrue(session.acceptsSceneInput)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false)
+        editing.blockTransform.move(.init(x: 8,y: 1,z: 5),in: editing)
+        await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+        editing.retire()
+        XCTAssertFalse(editing.previewWork.running)
+        await session.shutdown()
+    }
+
+    private func pixels(_ session: EditorSession) async throws -> [UInt8] {
+        let texture = try SceneCapture.texture(in: session)
+        let eye = SIMD3<Double>(6,5,-3),forward = simd_normalize(SIMD3<Float>(6,2,5)-SIMD3<Float>(eye))
+        var view = ViewOptions(); view.animatedTextures = false
+        let frame = DrawableFrame(texture: texture,camera: CameraSnapshot(position: eye,forward: forward,aspect: 1.6,inputAt: nil),selection: session.editing?.overlay,view: view)
+        return try await SceneCapture.pixels(frame,in: session)
+    }
+}

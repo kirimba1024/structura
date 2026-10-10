@@ -7,9 +7,8 @@ import Observation
     var brushShape = BrushShape.sphere
     var brushAxis = BlockAxis.y
     var brushHeight = 1
-    var brushOperation = BrushOperation.paint {
-        didSet { if oldValue == .paint,brushOperation != .paint { applyImmediately = true } }
-    }
+    var planeY: Int?
+    var brushOperation = BrushOperation.paint
     var terrainShape = BrushShape.disk
     var terrainAmount = 1
     var terrainTargetY = 64

@@ -95,7 +95,7 @@ import XCTest
         temporary = path == nil
         world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         store = WorldStore(world: world)
-        materials = try temporary ? MaterialLibrary(textures: [],layers: [:]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        materials = try temporary ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         overview = MapOverview(store: store,materials: materials)
         let frames = SurfaceNavigationFrames()
         self.frames = frames

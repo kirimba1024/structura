@@ -29,9 +29,12 @@ struct IsometricMapRegion: Equatable, Sendable {
     func panned(_ fraction: SIMD2<Double>) -> SIMD3<Double> { position(SIMD2(repeating: 0.5)-fraction) }
 
     func zoomed(by factor: Double,at anchor: SIMD2<Double>) -> Self {
-        let next = min(LocalMapGeometry.span,max(16,span/factor))
+        guard factor.isFinite,factor > 0 else { return self }
+        let next = max(16,span/factor)
+        guard next.isFinite else { return self }
         var result = Self(center: center,span: next,turn: turn,aspect: aspect)
         result = Self(center: center+position(anchor)-result.position(anchor),span: next,turn: turn,aspect: aspect)
+        guard result.center.x.isFinite,result.center.y.isFinite,result.center.z.isFinite else { return self }
         return result
     }
 }

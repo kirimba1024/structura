@@ -5,16 +5,17 @@ struct ObjectQuad: Sendable {
     let geometry: ModelQuad
     let material: SIMD4<UInt32>
 
-    init(points: [SIMD3<Float>],uv: [SIMD2<Float>],tint: UInt32 = 0xffffffff) {
+    init(points: [SIMD3<Float>],uv: [SIMD2<Float>],tint: UInt32 = 0xffffffff,singleSided: Bool = false) {
         let cross = simd_cross(points[1]-points[0],points[2]-points[0])
         let normal = simd_length_squared(cross) > 1e-12 ? simd_normalize(cross) : SIMD3<Float>(0,1,0)
         let shade = 0.75*normal.x*normal.x+0.86*normal.z*normal.z+(normal.y >= 0 ? 1 : 0.55)*normal.y*normal.y
         geometry = ModelQuad(p0: SIMD4(points[0],shade),p1: SIMD4(points[1],shade),p2: SIMD4(points[2],shade),p3: SIMD4(points[3],shade),
                              uv0: uv[0],uv1: uv[1],uv2: uv[2],uv3: uv[3])
-        material = SIMD4(tint,0,0,0)
+        material = SIMD4(tint,singleSided ? 1 : 0,0,0)
     }
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
+    var singleSided: Bool { material.y & 1 != 0 }
     var isCreature: Bool { material.z == 1 }
     func block(at point: SIMD3<Int>) -> Self {
         var values = material

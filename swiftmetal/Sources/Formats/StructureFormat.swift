@@ -103,10 +103,15 @@ enum StructureFormat {
     static func root(_ clipboard: BlockClipboard,spongeVersion: Int?) throws -> NBT {
         try clipboard.validate()
         let root: NBT
-        guard clipboard.size.x <= 65535,clipboard.size.z <= 65535 else { throw WorldError.invalid("Structure dimensions exceed the format limit") }
         if let spongeVersion {
+            guard clipboard.size.x <= 65535,clipboard.size.z <= 65535 else { throw WorldError.invalid("Structure dimensions exceed the format limit") }
             guard !clipboard.indices.contains(BlockClipboard.omitted) else { throw WorldError.invalid("This sparse structure contains omitted blocks; export it as .nbt to preserve them") }
-            let palette = Dictionary(uniqueKeysWithValues: clipboard.palette.enumerated().map { ($0.element.identifier,NBT.int(Int32($0.offset))) })
+            var palette: [String: NBT] = [:]
+            for (index,state) in clipboard.palette.enumerated() {
+                guard palette.updateValue(.int(Int32(index)),forKey: state.identifier) == nil else {
+                    throw WorldError.invalid("Duplicate schematic palette identifier: \(state.identifier)")
+                }
+            }
             var bytes = Data()
             for index in clipboard.indices {
                 var value = index

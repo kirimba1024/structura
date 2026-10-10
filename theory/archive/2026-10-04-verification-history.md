@@ -1,4 +1,4 @@
-# История проверок до локальных GPU-карт 04.10.2026
+# История проверок Structura 04–09.10.2026
 
 Это сохранённая прежняя часть README. Описанные здесь режимы M, мировой обзор,
 кэши и числа относятся к датированным проходам; они не задают текущее поведение.
@@ -409,3 +409,395 @@ failures/skips/runtime warnings. Итоги — `/tmp/structura-remaining-{debug
 [architecture.json](../../swiftmetal/measurements/architecture.json).
 App/ZIP собран без окна, локальная ad-hoc подпись и целостность ZIP проверены,
 XCTest/ASan runtime в пакет не входят.
+
+## Завершённые проверки взаимодействия и пользовательского пути 08–09.10
+
+Снимок 9d70662 от 08.10 после исправлений взаимодействия и аудита кода: полные Debug, Release и
+Debug+ASan — по 748 passed, 26 skipped, 0 failures. Две прежние QoS-диагностики
+WorkPool/WorkSchedulerTests сохранены в каждом наборе; ошибки ASan отсутствуют.
+
+Итоговые xcresult: Debug — `/tmp/structura-interaction-debug/Logs/Test/Test-Structura-2026.10.08_01-02-21-+0300.xcresult`,
+Release — `/tmp/structura-interaction-release/Logs/Test/Test-Structura-2026.10.08_01-10-06-+0300.xcresult`,
+ASan — `/tmp/structura-interaction-asan/Logs/Test/Test-Structura-2026.10.08_01-14-22-+0300.xcresult`.
+App и оба ZIP пересобраны; строгая проверка подписи, CRC архивов и совпадение
+UUID бинарника/dSYM пройдены: `182B06F2-C065-3B0D-BCBF-B78F1D02F22A`, arm64.
+XCTest и sanitizer runtimes в поставку не входят.
+
+Продолжение M4/M5 08.10: полные Debug и Release — по 748 passed / 27 skipped /
+0 failures, две прежние QoS-диагностики. Новый opt-in shared-volume тест отдельно
+прошёл вместе с остальными ENOSPC-сценариями на HFS+/APFS в обоих режимах: 16 passed.
+ASan выше относится к снимку жестов 9d70662; для этого изменения синхронной файловой
+диагностики не повторялся. Новые xcresult — `/tmp/structura-save-package-debug-20261008.xcresult`
+и `/tmp/structura-save-package-release-20261008.xcresult`. Упаковка и 11 проверок
+вынесенного ZIP сохранены в `save_package_acceptance_2026_10_08` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); компактные сырые журналы и summaries —
+[архив](../../swiftmetal/measurements/save-package-acceptance-2026-10-08-raw.zip). App/ZIP/dSYM пересобраны;
+UUID бинарника и символов `7E876D27-4C2A-362F-9AD8-4A2440F5A5F1`, arm64 совпадает,
+строгая ad-hoc подпись и CRC обоих ZIP пройдены.
+
+Продолжение M4 с высотами datapacks и ограниченным чтением playerdata 08.10:
+полные Debug/Release — по 759 passed / 27 skipped / 0 failures; целевой Debug+ASan
+(WorldHeight/PlayerStorage/PlayerLifetime/MigrationCompletion/Opening) — 38 passed,
+без ошибок памяти. Две прежние QoS-диагностики остаются в полных наборах.
+Десять WorldHeightTests покрывают порядок Enabled, vanilla override, папку/ZIP,
+ошибочные/отключённые определения, границы и отказ overlays/filters. Высокая колонка
+с 48 секциями и блоком Y=500 проходит Save/reopen/Undo/Redo; level.dat и пакет не меняются.
+Oversized local/standalone профили по 64 MiB проверяют ранний отказ 8 MiB и доступность
+исправного игрока. Настоящий A прошёл два Release OpeningTests без окна/Save и с отдельным
+draft; хеши level.dat и manifest пакета не изменились. Это чтение/terrain upload,
+не реальный present или проверка в Minecraft. Итоги и сырые результаты —
+`world_format_acceptance_2026_10_08` в существующем
+[замере](../../swiftmetal/measurements/observability-2026-10-07.json).
+
+Сырые логи/summaries и собственные batch-fixtures —
+[архив](../../swiftmetal/measurements/world-formats-acceptance-2026-10-08-raw.zip).
+App/ZIP/dSYM пересобраны; UUID `1D6EAF2B-615A-3904-BDF4-91EA424FD0D1`, arm64,
+совпадает у бинарника и символов. Обновлённый вынесенный ZIP повторно прошёл
+11 batch-проверок, строгую ad-hoc подпись и CRC обоих архивов.
+
+Продолжение M4 с новой раскладкой хранения 08.10: итоговые Debug/Release —
+по 775 passed / 27 skipped / 0 failures; целевой Debug+ASan — 41 passed,
+без ошибок памяти. 16 ModernWorldTests проверяют корень/измерения, внешнюю высоту,
+точный UUID, новую spawn, ошибки файлов, readonly-версии, batch и копию мира.
+EditorSession открывает мир с повреждённым локальным профилем у spawn, показывает
+Issue и оставляет здоровых игроков доступными. Полные наборы сохраняют две прежние
+QoS-диагностики. Два read-only OpeningTests окончательного Release на A пройдены;
+хеши выбранных level.dat/pack.mcmeta не изменились, полный мир не хешировался.
+Пакет вне проекта прошёл 15 проверок; arm64 UUID app/dSYM
+`45E5709B-B099-330E-B914-013414116854` совпадает, подпись и CRC ZIP пройдены.
+Точные codec/ключи и высоты сверены с SHA-1-проверенным официальным JAR 26.1;
+fixtures остаются синтетическими. Запись 26.1+, игровой upgrade/reopen и внешние
+gates не закрыты. Итоги — `modern_storage_acceptance_2026_10_08` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); сырые summaries/журналы и
+собственные batch-fixtures — [архив](../../swiftmetal/measurements/modern-storage-acceptance-2026-10-08-raw.zip).
+
+Продолжение M3 с фокусом и выходом 08.10: полные Debug/Release —
+по 786 passed / 29 skipped / 0 failures; полный Debug+ASan — тот же результат,
+без ошибок памяти.
+Шесть InteractionLifetimeTests и пять PlayerTransformLifetimeTests проверяют
+передачу Esc текстовому полю, остановку очередей transform/gizmo при потере фокуса,
+работу нового Apply из панели, отмену поздних Apply/Save player после Cancel/reopen,
+Duplicate после Quit → Continue и сохранение GPU-preview/Undo после отказа Save and quit.
+Offscreen Metal сравнивает пиксели до/после отказа; Cancel меняет картинку.
+Tools не возвращает ввод сцены, retired editor не запускает подготовку preview.
+Скаут участвовал только в чтении и повторном аудите, без правок и запуска тестов.
+Пропущены 23 сценария отдельных performance-драйверов, 4 disk-full и 2 кейса
+save-crash; новые 11 тестов проходят. Две прежние QoS-диагностики сохраняются.
+Полные наборы включают предшествующие изменения WorldIO и синхронизации Save;
+живой Fields/фокус/нативные листы и input-to-present остаются открытыми.
+Пакет заново собран: 14 batch-проверок вынесенного ZIP, строгая ad-hoc подпись,
+CRC обоих ZIP и UUID app/dSYM `DEC0CB90-CFA7-3184-920D-BFA49823D0CC` пройдены.
+Итоги, команды и fingerprint 565 Swift/Metal-исходников —
+`interaction_lifetime_acceptance_2026_10_08` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); сырые summaries/журналы и
+собственные batch-fixtures — [архив](../../swiftmetal/measurements/interaction-lifetime-acceptance-2026-10-08-raw.zip).
+
+Продолжение M3 с поздним выбором и смешанными жестами 08.10: полные Debug/Release —
+по 796 passed / 29 skipped / 0 failures; связанные Debug-проверки — 43 passed.
+Девять PointerLifetimeTests и один новый MapSessionTests проверяют поздний выбор
+через обычный/player-aware луч после focus loss, Look/Tab/Tools, Clear во время
+захвата drag, совместные Move/Rotate в обоих порядках, один Undo с сохранением NBT
+и независимость новой цели. Смена вида карты отклоняет ответ прежнего выбора точки.
+До исправления семь из восьми исходных сценариев падали; дополнительный порядок
+Move/Rotate и новая цель доводят новую матрицу до десяти сценариев.
+Полный Debug+ASan — 796 passed / 29 skipped / 0 failures, ошибок памяти нет.
+Две прежние QoS-диагностики сохраняются;
+штатные 29 skips относятся к отдельным performance/disk-full/save-crash драйверам.
+Пакет заново собран и прошёл 15 проверок после распаковки вне проекта,
+строгую ad-hoc подпись и CRC обоих ZIP. UUID app/dSYM совпадает:
+`9B0F08F5-CEE7-3CBC-A6B4-7A88141C1F11`. Живая мышь/тачпад, native sheets и
+input-to-present остаются открытыми; эти проверки не измеряют производительность.
+Контрольная сумма исходников и точные результаты —
+`pointer_lifetime_acceptance_2026_10_08` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); сырые summaries/журналы и
+batch-fixtures — [архив](../../swiftmetal/measurements/pointer-lifetime-acceptance-2026-10-08-raw.zip).
+
+08.10 завершение жеста теперь включает луч самого mouseUp в прежнюю очередь
+кисти и block/entity drag: нет потерянного конца мазка, дробная позиция и typed NBT
+принимаются одним Undo. Подтверждение Paste читает отдельный target клика,
+отменяет прежнее tracking и отклоняет дальнейшее движение до завершения.
+Промах, нечитаемая колонка и невалидное назначение сохраняют preview и допускают
+новый клик; Cancel отвергает поздний ответ. Общая доступность истории разрешает
+Undo/Redo между принятыми Duplicate-копиями и блокирует активный мазок/preview
+также в HistoryPanel. 11 новых GestureCompletionTests используют NSEvent без окна,
+управляемые задержки и независимую проверку клеток, NBT и истории.
+Полные Debug/Release/Debug+ASan — по 807 passed / 29 skipped / 0 failures;
+ошибок памяти нет. Две прежние QoS-диагностики сохраняются. Наборы корректности
+частично выполнялись одновременно, их времена не служат замером скорости.
+Пакет прошёл 15 проверок вне проекта, строгую ad-hoc подпись и CRC обоих ZIP;
+UUID app/dSYM — `493FBB46-EE50-3644-B887-E2D1937B9518`.
+Итоги, fingerprint исходников и ограничения — `gesture_completion_acceptance_2026_10_08`
+существующего [замера](../../swiftmetal/measurements/observability-2026-10-07.json);
+сырые сводки, журналы и batch-fixtures —
+[архив](../../swiftmetal/measurements/gesture-completion-acceptance-2026-10-08-raw.zip).
+Живые мышь/тачпад, native focus и input-to-present этим не закрываются.
+
+09.10 аудит данных и переработка поворота добавили 43 регрессии: плоскость/касательная
+жеста, переход через 360°, последний mouseUp и смена цели до кадра, точная сетка/pivot,
+один Undo, сохранность NBT/UUID/полей записей, черновики игроков и фоновые операции.
+Полные Debug/Release/Debug+ASan — по 850 passed / 29 skipped / 0 failures;
+ошибок памяти нет, две прежние QoS-диагностики сохранены. Проверены offscreen-снимки
+idle/hover/active/block gizmo; живой ввод и input-to-present остаются открытыми.
+Пакет вне проекта прошёл 15 проверок с GLB и ресурсами Minecraft, строгую ad-hoc
+подпись и CRC обоих ZIP; UUID app/dSYM — `A8B16CA2-C578-39FE-8F52-E2121CD6349A`.
+Контрольная сумма 588 Swift/Metal исходников и тестов, сводки и ограничения —
+`bugfix_rotation_acceptance_2026_10_09` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); сырые результаты и изображения —
+[архив](../../swiftmetal/measurements/bugfix-rotation-acceptance-2026-10-09-raw.zip).
+Наборы корректности выполнялись частично одновременно; их времена не являются замером скорости.
+
+09.10 исправлены восемь разрывов сценария данных. NBT-черновики переживают смену
+цели; Save и close учитывают непринятый текст. Undo следует порядку блоков и
+принятых переносов игроков. Обычный Reload сохраняет черновики всех профилей,
+явное отбрасывание требует подтверждения и защищает более новую правку.
+Inventory выбирает существующий Items/Inventory и владельца. Save player обновляет
+показанного игрока. Paint начинает пустую структуру на выбранной плоскости.
+Fields выбранной сущности показывает мировые координаты, разрешает перенос между
+колонками и перечитывает принятые данные после Apply/Undo; координаты группы
+явно относительные. Save copy сохраняет копию, следующий Save остаётся у исходника.
+12 UserScenarioRepairTests и один offscreen InterfaceTests проверяют эти переходы,
+включая Preview → Apply при открытом offscreen Fields и повторное отображение X=20.25.
+Полные Debug/Release/Debug+ASan — по 863 passed / 29 skipped / 0 failures;
+ошибок памяти нет, две прежние QoS-диагностики сохранены. Связный ASan-набор —
+35 passed / 0 failures. Границы 418 Swift-исходников и 23 self-tests проходят.
+Пакет прошёл 15 проверок, строгую ad-hoc подпись и CRC обоих ZIP;
+UUID app/dSYM — `617DFBEE-E390-3417-98A7-894C4DF5443F`.
+Контрольная сумма 597 Swift/Metal исходников и тестов, итоговые сводки и ограничения —
+`user_scenario_acceptance_2026_10_09` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); журналы, сводки и три снимка панелей —
+[архив](../../swiftmetal/measurements/user-scenario-acceptance-2026-10-09-raw.zip).
+Панели проверены вне окна; живые мышь/тачпад и native focus остаются открытыми.
+Наборы выполнялись частично одновременно; их времена не являются замером скорости.
+
+09.10 добавлены Individual (I) и вход в Structure (U): каталог без выделения,
+источник World/Structure/Catalog, сохранённые шаблоны и Edit a copy, cursor placement
+с Apply/Cancel/Undo и пустая мастерская без предварительного файлового диалога.
+NBT data объединяет Editor/Raw NBT; Inventory и присутствующие контекстные разделы
+показывают исходные пути. Block states находятся рядом с моделью отдельно.
+11 IndividualWorkflowTests, четыре NBTSectionTests и один offscreen InterfaceTests
+проверяют эти сценарии, сохранность типов/компонентов/UUID, DataVersion, player Save,
+отмену поздних ответов и размер 1040×480. Полные Debug/Release/Debug+ASan —
+по 879 passed / 29 skipped / 0 failures; ошибок памяти нет, две прежние
+QoS-диагностики сохранены. После последних правок каталога и привязки редактора
+к playerID связный набор окончательных исходников прошёл по 16 тестов в Debug,
+Release и Debug+ASan. Границы 429 Swift-исходников и 23 self-tests проходят.
+Пакет прошёл 14 проверок, строгую ad-hoc подпись и CRC обоих ZIP;
+UUID app/dSYM — `25714BA4-01D7-3019-97BB-D603FB3A27FE`.
+Контрольная сумма 610 Swift/Metal исходников и тестов, итоговые сводки и ограничения —
+`individual_structure_acceptance_2026_10_09` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); журналы, сводки и три снимка —
+[архив](../../swiftmetal/measurements/individual-structure-acceptance-2026-10-09-raw.zip).
+Добавление/удаление полей остаётся в Raw NBT; контекстные разделы используют общий
+typed editor, Inventory — сетку слотов. Новые точные модели Display/Mannequin не
+добавлены; каталог следует установленным assets. Панели проверены вне окна,
+живые мышь/тачпад и native focus остаются открытыми. Наборы выполнялись частично
+одновременно; их времена не являются замером скорости.
+
+09.10 улучшено качество Individual: ошибка нового выбора сохраняет прежний объект
+и источник; следующий выбор отменяет подготовку предыдущего, Clear очищает поиск.
+Preview needs updating обозначает устаревшую модель, поздний результат не заменяет
+новый текст и не размещает старую копию. Игрок получает Update preview без записи;
+Save player обновляет модель, сохраняя NBT-раздел. Legacy-экипировка подписана в
+Inventory, современная открывается по пути equipment; модель читает выбранную
+основную руку. Необычные сохранённые слоты остаются доступны, legacy Name/Lore/color
+разделены по назначению. Добавлены восемь сценариев, включая задержанный worker.
+Полные Debug/Release/Debug+ASan, охватывающие все изменения асинхронной доставки, —
+по 886 passed / 29 skipped / 0 failures; ошибок памяти нет. После последних
+синхронных правок категории каталога и современной экипировки окончательный снимок
+прошёл по 28 focused tests в трёх конфигурациях. Две прежние QoS-диагностики
+сохранены в полных сводках, в focused-наборах их нет. Границы 429 Swift-исходников
+и 23 self-tests проходят. Пакет прошёл 14 проверок, строгую ad-hoc подпись и CRC
+обоих ZIP; UUID app/dSYM — `82BAD803-0CBA-351B-8AFD-0ACDE2E02E9D`.
+Два снимка исходников и последовательность проверок —
+`individual_quality_acceptance_2026_10_09` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json); журналы, сводки и семь offscreen-снимков —
+[архив](../../swiftmetal/measurements/individual-quality-acceptance-2026-10-09-raw.zip).
+Живые мышь/тачпад и native focus остаются открытыми. Современная Equipment использует
+общий typed editor, Inventory — сетку; добавление/удаление полей доступно в Raw NBT.
+Наборы выполнялись частично одновременно; их времена не являются замером скорости.
+
+09.10 убраны разрывы повторного редактирования. Set slot завершает запись
+нажатого слота после выбора следующего; новый ID/Count остаётся в форме при
+обновлении сетки. Конфликт с новым Raw NBT сообщает, как повторить правку.
+Возврат Count к прежнему числу во время записи также сохраняется как новый ввод.
+Edit a copy сверяет исходный NBT после чтения и сохраняет более новую правку.
+Из мастерской Individual размещается прямо в мир, из мира — в мастерскую;
+доступность относится к выбранному документу, каждый имеет отдельный Undo.
+New structure доступен рядом с размещением, без предварительного файлового диалога.
+InventorySlotSession выделяет ввод и запись из сетки. Item count шаблона также
+защищён от позднего чтения во время ввода и удержания фокуса. Двенадцать новых
+сценариев — шесть InventorySlotSessionTests, три IndividualCountInputTests,
+два IndividualWorkflowTests и один InterfaceTests.
+Окончательная раскладка проверяется вне окна в 1040×480; интерактивная приёмка
+и остальные внешние gates остаются в PLAN.
+
+Полные Debug/Release/Debug+ASan после асинхронных правок — по 896 passed /
+29 skipped / 0 failures. После последних синхронных правок формы все 28 целевых
+сценариев повторены в трёх конфигурациях без ошибок и runtime warnings.
+Две прежние QoS warnings сохранены в каждом полном наборе. Границы 430 Swift-файлов,
+23 проверки правил и независимый typecheck Model/Formats/Document (24/58/199)
+проходят. Финальный пакет прошёл 15 проверок, строгую ad-hoc подпись и CRC обоих ZIP;
+UUID app/dSYM — `09F70E7A-936F-32A8-909B-23559C6D46FE`.
+Два снимка исходников и последовательность проверки —
+`individual_usability_acceptance_2026_10_09` в
+[существующем замере](../../swiftmetal/measurements/observability-2026-10-07.json);
+сводки, журналы и offscreen-снимки —
+[архив приёмки](../../swiftmetal/measurements/individual-usability-acceptance-2026-10-09-raw.zip).
+Времена параллельных correctness-наборов не являются замером скорости.
+
+09.10 добавлен Edit item copy у занятого слота полного Inventory. Предмет открывается
+в Individual со своим Count/count, зачарованиями, components и неизвестными полями;
+Slot остаётся в исходном инвентаре. Typed empty lists восстанавливаются из бинарного
+baseline по номеру слота, включая переставленный Raw NBT. Источник содержит
+документ/профиль, координаты владельца либо начало группы и точный NBT path.
+Edit item copy проверяет текущий ID/Count перед копией; более свежий NBT, ввод
+и Cancel останавливают поздний переход. Два полных сценария проверяют сундук → копия → размещение → Undo и
+EnderItems → копия без записи профиля. Всего добавлены 11 сценариев и offscreen-проверка
+кнопки в панели 476×386. Полные Debug/Release/Debug+ASan после асинхронных изменений —
+по 910 passed / 29 skipped / 0 failures, две прежние QoS warnings остаются.
+Последняя синхронная подпись координат проверена 36 целевыми сценариями в каждой
+конфигурации без ошибок и warnings; полный набор относится к предыдущему снимку.
+Границы 432 Swift-файлов, 23 self-tests и typecheck Model/Formats/Document проходят.
+Финальный ZIP прошёл 15 проверок, строгую ad-hoc подпись, совпадение app/dSYM и CRC.
+Два снимка и сводки — `inventory_item_copy_acceptance_2026_10_09` в
+[существующем замере](../../swiftmetal/measurements/observability-2026-10-07.json); исходные доказательства —
+[архив](../../swiftmetal/measurements/inventory-item-copy-acceptance-2026-10-09-raw.zip).
+Живая приёмка и внешние gates остаются в PLAN; времена этих проверок не являются
+замером скорости.
+
+09.10 первый блок упрощения пользовательского пути: Enter в Count и смена слота
+принимают ID/Count в NBT draft; неверное число сохраняет форму. Individual хранит
+Item count в шаблоне, Place учитывает его без обязательного Set count и отклоняет
+поздний результат после нового ввода. Первый Save новой пустой Structure выбирает
+рабочий файл и сохраняет identity документа, Undo/Redo и историю после reopen;
+отмена, чужая история и отказ записи оставляют исходник доступным. Save с pending
+NBT открывает список всех целей; Review возвращает исходный текст, Discard проверяет
+снимок. Select/Paint/Erase в панели и меню одинаково возвращают сцену и Cursor.
+Добавлены 14 сценариев: 9 UserJourneyTests, 4 InventorySlotSessionTests и 1 InterfaceTests.
+Review NBT drafts и ActionBar с Drafts помещаются в 560×320 и 304×68; живой фокус
+и нативные листы остаются отдельной приёмкой.
+Полные Debug/Release/Debug+ASan после асинхронных изменений — по
+924 passed / 29 skipped / 0 failures, две прежние QoS warnings остаются;
+ошибок AddressSanitizer нет. Последний синхронный возврат Review из virtual inspection
+проверен 10 целевыми сценариями в каждой конфигурации без ошибок и warnings;
+полный набор относится к предыдущему снимку. Границы 435 Swift-файлов,
+23 self-tests и typecheck Model/Formats/Document проходят. Финальный пакет прошёл
+15 проверок, строгую ad-hoc подпись, совпадение app/dSYM и CRC обоих ZIP.
+Сводки — `user_journey_acceptance_2026_10_09` в
+[существующем замере](../../swiftmetal/measurements/observability-2026-10-07.json); снимки исходников,
+журналы и пять offscreen-снимков —
+[архив](../../swiftmetal/measurements/user-journey-acceptance-2026-10-09-raw.zip).
+Времена этих correctness-проверок не являются замером скорости; живые и внешние
+gates остаются в PLAN. Последующее доведение Apply immediately, Inventory,
+ограничений записи и отказов Open описано в EXPERIENCE и блоке M3 текущего PLAN.
+
+Серии из 50 движений игрока и 100 движений блока проверяют отсутствие команд
+до release: профиль остаётся на диске прежним до Save player, перенос блока
+создаёт один Undo. Сущности и предметы не рисуют рамку клеток. Offscreen Metal
+сравнивает открывшиеся соседние грани preview с принятым и перестроенным миром.
+Поворот Paste сохраняет clipboard, клик фиксирует собственную точку, выбор и
+координаты следуют принятому блоку. История читает смешанные gzip/JSON записи
+и сохраняет baselines, чьё прежнее текстовое представление превышало 32 MiB.
+Полный набор также включает семь регрессий чтения профилей/черновиков, смены
+документа, принятого Save player и отказа GPU-буфера.
+
+Один тёплый Release-образец подготовленной Isometric-карты: 20 выборов за
+1,998 ms суммарно. Это проверка готового CPU-маршрута без живого показа,
+не A/B-замер или input-to-present. Условия и итоговая сверка сохранены в
+`interaction_fixes_2026_10_08` существующего
+[замера](../../swiftmetal/measurements/observability-2026-10-07.json).
+
+Пять WorkspaceNavigationTests проверяют одинаковые действия World/Objects,
+доступность меню при смене состояния, отказ старых пунктов после reopen и смены
+документа мастерской, переходы Scene/Map/Tools/Data с сохранением выбора,
+NBT-черновика и preview, Apply/Undo и отмену позднего открытия игрока.
+Обычный набор также проверяет точный picking, drag Cancel/Apply/immediate,
+все шесть проекций, открытие/отмену/retirement, Save/recovery и offscreen Metal.
+Живые жесты, фокус нативных листов и input-to-present остаются в приёмке M3.
+
+Границы 410 Swift-файлов: 0 обратных ссылок и 0 циклов. Model/Formats/Document
+проходят независимый Swift 6 typecheck (24/58/197 файлов с поддержкой),
+23 самопроверки правил проходят. Контракты и бюджеты —
+[ARCHITECTURE](../../swiftmetal/ARCHITECTURE.md), владельцы и остаток — [PLAN](../../swiftmetal/PLAN.md).
+Предыдущие async lifetime сбои, сохранённые проверки и принятые обходы —
+[архив проверок](2026-10-04-verification-history.md).
+Старые числа тестов не задают текущую готовность.
+
+07.10 проверка до последующего доведения async-сценариев:
+
+Дополнительный полный Release+ASan на 07.10 завершился отказом: 676 passed, 20 crashes,
+15 skipped. Первый crash воспроизводится в чистой сборке и временной копии с
+сохранёнными исходниками до этой доработки: WRITE 8 сразу за 2096-байтовым
+сгенерированным async-контекстом существующего ClipboardVersionTests.
+Точная причина compiler/runtime не установлена; этот gate не объявляется пройденным.
+Итоги, ограничения и обе трассы — [замер](../../swiftmetal/measurements/observability-2026-10-07.json),
+воспроизводимые сырые JSON — [архив](../../swiftmetal/measurements/observability-2026-10-07-raw.zip).
+
+Проверки этого блока: полный Debug и Release — по 714 passed, 26 skipped,
+0 failures; связанные Debug+ASan — 21 passed. Две прежние QoS-диагностики
+исполнителя/тестовых semaphore fixtures сохранены в итогах каждого полного набора.
+После усиления входа двумя противоположными метками повторены все четыре новых
+Debug-сценария, проекции под ASan и 40 Release-процессов замера: без failures/skips.
+Границы 384 Swift, независимый typecheck Model/Formats/Document, 23 проверки правил
+и 10 проверок сравнения проходят. На том снимке прежний Release+ASan и внешние gates оставались открытыми.
+
+## 10.10 — проверка границ перед упрощением Inventory
+
+10.10 после дополнительной проверки границ полные Debug, Release и Debug+ASan приложения: по 982 passed,
+29 skipped, 0 failures. ASan не обнаружил ошибок памяти. Пропуски относятся
+к отдельным performance-профилям, ENOSPC на малом томе и прерыванию Save.
+Результаты — `/tmp/structura-boundary-followup-{debug,release,asan}.xcresult`,
+журналы — те же имена с окончанием `.log`. Предыдущие результаты,
+снимки исходников и разбор async XCTest —
+[архив проверок](../theory/archive/2026-10-04-verification-history.md).
+В ASan отмечены два предупреждения о приоритете ожидающего потока;
+одно привязано к WorkSchedulerTests.
+
+К ранее добавленным 20 проверкам отказов на границах форматов, NBT, условий,
+шрифтов, текстур и растра добавлены восемь регрессий. Они проверяют крайние
+координаты Bedrock-import, Size slime/magma cube, переполнение длины луча
+и метрик глифа, неверные границы атласа и откат всей загрузки шрифтов после
+отказа позднего provider. Для карты проверены отмена перед сохранением
+CPU-состояния и повреждённые GPU-патчи: прежние пиксели и renderID сохраняются,
+повтор с исправленными данными совпадает с новой загрузкой.
+Целевой Debug-набор InputBoundaryTests, ResourceInputTests и MapTextureUpdateTests:
+46 passed, 0 skipped, 0 failures. Результат и журнал —
+`/tmp/structura-boundary-followup-targeted-authorized.{xcresult,log}`.
+Все 16 MapTextureUpdateTests входят в каждый полный прогон выше.
+
+## 10.10 — упрощение Inventory перед разделением выхода и карты
+
+Полные Debug, Release и Debug+ASan: по 988 passed, 29 skipped, 0 failures;
+ASan не обнаружил ошибок памяти. Результаты и журналы —
+`/tmp/structura-simplify-final-{debug,release,asan}.{xcresult,log}`.
+Часть конфигураций выполнялась одновременно в разных каталогах; это проверка
+корректности. В каждом наборе два прежних QoS-предупреждения; обычный сеанс
+и производительность по ним не оценивались.
+
+Целевой Debug: InventorySlotSessionTests, InventoryItemCopySessionTests,
+WorkflowQualityTests и InterfaceTests — 45 passed, 0 skipped, 0 failures.
+Результат и журнал — `/tmp/structura-simplify-final-targeted.{xcresult,log}`;
+offscreen-снимки — `/tmp/structura-simplify-final-snapshots`.
+Шесть регрессий проверяли −128/127 и неверный номер, пустой нестандартный слот,
+отказ доставки и повтор, новый Count при Empty/нормализации ID, повтор прежнего
+числа перед поздним переходом и компактную форму с видимой ошибкой.
+Границы: 445 Swift files, 0 known references/cyclic groups; 23 проверки правил
+и независимый typecheck Model/Formats/Document прошли.
+
+## 10.10 — промежуточные проверки выхода и карты
+
+Первый целевой Debug выхода: 76 passed, 0 skipped/failures,
+`/tmp/structura-exit-targeted.{xcresult,log}`. Целевой Debug карты и выхода:
+70 passed, 0 skipped/failures, `/tmp/structura-exit-map-targeted.{xcresult,log}`.
+Это снимки до последней проверки пересечения Save and quit с заменой мастерской.
+Предварительные полные Debug/ASan — `/tmp/structura-exit-{debug,asan}.{xcresult,log}` —
+прерваны после обнаружения недостающей проверки перед retirement. Они не являются
+успешными полными прогонами; актуальный результат хранится в README приложения.
+
+До последней проверки после renderer полные Debug и Release дали по 996 passed,
+29 skipped, 0 failures; по два прежних QoS-предупреждения. Результаты —
+`/tmp/structura-exit-final-{debug,release}.{xcresult,log}`, снимок —
+`/tmp/structura-exit-before-player-sha256.json`. ASan с тем же префиксом был прерван
+после обнаружения недостающей проверки ticket/closing после ожидания renderer.
+Он не подтверждает весь набор; окончательные проверки используют префикс
+`/tmp/structura-exit-verified-` и текущий снимок `structura-exit-source-sha256.json`.

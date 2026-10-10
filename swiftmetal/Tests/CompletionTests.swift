@@ -4,6 +4,20 @@ import CoreGraphics
 @testable import Structura
 
 final class CompletionTests: XCTestCase {
+    func testDamagedFragmentIsReportedWithoutHidingValidRecords() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [0],objects: [])
+        let record = FragmentRecord(name: "Good",tags: [],anchor: .zero,clipboard: value)
+        let good = try FragmentLibrary.save(record,to: folder),bad = folder.appendingPathComponent("broken.json")
+        let bytes = Data("{broken".utf8); try bytes.write(to: bad)
+        let catalog = try FragmentLibrary.catalog(at: folder,legacy: folder.appendingPathComponent("absent"))
+        XCTAssertEqual(catalog.items.map { $0.file.resolvingSymlinksInPath() },[good.resolvingSymlinksInPath()])
+        XCTAssertEqual(catalog.issues.map { $0.file.resolvingSymlinksInPath() },[bad.resolvingSymlinksInPath()])
+        XCTAssertEqual(try FragmentLibrary.list(at: folder,legacy: folder.appendingPathComponent("absent")).map(\.name),["Good"])
+        XCTAssertEqual(try Data(contentsOf: bad),bytes)
+    }
+
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private func folder() throws -> URL {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

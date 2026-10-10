@@ -47,7 +47,7 @@ import Combine
         _ = try await store.read(.init(x: 0,z: 0))
         var frames: [MapFrame] = []
         let map = WorldMap(store: store,materials: MaterialLibrary(textures: [],layers: [:]),localPresentation: true) { frames.append($0) }
-        let geometry = MapPlaneSession.geometry(at: SIMD3(8,90,8),height: .overworld,projection: .north)
+        let geometry = LocalMapGeometry.plane(at: SIMD3(8,90,8),height: .overworld,projection: .north)
         await map.update(geometry: geometry,view: DocumentView(),revision: 1,includeMarkers: false)
         await map.invalidate(revision: 2)
         await map.update(geometry: geometry,view: DocumentView(),revision: 3,includeMarkers: false)
@@ -58,7 +58,7 @@ import Combine
     }
 
     func testDistantHighTerrainDoesNotPushTheVisibleSliceBelowTheWindow() {
-        let geometry = MapPlaneSession.geometry(at: SIMD3(8,175,8),height: .overworld,projection: .north)
+        let geometry = LocalMapGeometry.plane(at: SIMD3(8,175,8),height: .overworld,projection: .north)
         var depths = [Int32](repeating: -1,count: geometry.width*geometry.height)
         for x in 0..<geometry.width {
             let top = abs(x-512) < 100 ? 70 : 250
@@ -97,7 +97,7 @@ import Combine
         self.store = store
         document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: root.appendingPathComponent("draft"))) { try await store.documentSource($0) }
         let texture = TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(90),120,150,255],count: 256).flatMap { $0 })
-        materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : MaterialLibrary.load(from: LaunchOptions([]).assetURL())
+        materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : TestResources.materials()
         position = temporary ? SIMD3(8,90,8) : SIMD3(-944.6,156.5,444.9)
     }
 

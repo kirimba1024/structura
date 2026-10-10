@@ -35,12 +35,12 @@ final class MapPlaneRegressionTests: XCTestCase {
 
     @MainActor func testNumericPlaneDoesNotShiftTheVolumeAndTracksNegativeCoordinatesExactly() {
         let position = SIMD3<Double>(-770.2,114.3,511.4)
-        let first = MapPlaneSession.geometry(at: position,height: .overworld,projection: .north,projects: true)
-        let next = MapPlaneSession.geometry(at: position,height: .overworld,projection: .north,projects: true,plane: 512)
+        let first = LocalMapGeometry.plane(at: position,height: .overworld,projection: .north,projects: true)
+        let next = LocalMapGeometry.plane(at: position,height: .overworld,projection: .north,projects: true,plane: 512)
         XCTAssertEqual(first.plane,511); XCTAssertEqual(first.bounds,next.bounds)
         XCTAssertEqual(first.depthRange(isCave: false).lowerBound+1,next.depthRange(isCave: false).lowerBound)
         XCTAssertTrue(first.startsAtPlane)
-        let negative = MapPlaneSession.geometry(at: SIMD3(-897.8,19.7,636),height: .overworld,projection: .east,projects: true)
+        let negative = LocalMapGeometry.plane(at: SIMD3(-897.8,19.7,636),height: .overworld,projection: .east,projects: true)
         XCTAssertEqual(negative.plane,-898)
     }
 

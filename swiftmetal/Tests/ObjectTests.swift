@@ -6,7 +6,7 @@ final class ObjectTests: XCTestCase {
     private static let resources = Result { () throws -> MaterialLibrary in
         let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
         guard FileManager.default.fileExists(atPath: jar.path) else { throw XCTSkip("Minecraft 1.21.1 resources are not installed") }
-        return try MaterialLibrary.load(from: jar)
+        return try TestResources.java1211Materials()
     }
 
     private func entity(_ id: String = "pig",x: Double = 3,extra: [String:NBT] = [:]) -> NBT {

@@ -11,16 +11,16 @@ import Observation
     private(set) var blocks = true
     private(set) var creatures = true
     var isStamping: Bool { stamp != nil }
+    var confirming: Bool { confirmation.running }
 
     private let document: WorldDocument
     private let operations: EditingOperations
     private let tracking = InputQueue<BlockRay>()
     private let stamping = InputQueue<BlockRay>()
+    private let confirmation = LatestTask()
     private var lastOrigin: SIMD3<Double>?
     private var hintPoint: SIMD3<Double>?
     private var gestureView: DocumentView?
-    private var confirming = false
-    private var confirmationGeneration: UInt64 = 0
 
     init(document: WorldDocument,operations: EditingOperations) {
         self.document = document; self.operations = operations
@@ -34,7 +34,7 @@ import Observation
     }
 
     func track(_ ray: BlockRay,anchor: BlockPosition,entityOnly: Bool,move: @escaping @MainActor (SIMD3<Double>) -> Void,failed: @escaping @MainActor (Error) -> Void) {
-        guard followsCursor,!operations.busy else { return }
+        guard followsCursor,!confirmation.running,!operations.busy else { return }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
                 let hit = try await ray.hit { try await self.document.column($0) }
@@ -60,20 +60,22 @@ import Observation
         }
     }
 
-    func waitForTracking() async { await tracking.waitUntilIdle() }
+    func waitForTracking() async { await tracking.waitUntilIdle(); await confirmation.wait() }
 
-    func confirm(_ ray: BlockRay?,track: @MainActor (BlockRay) -> Void,accept: @escaping @MainActor () -> Void) {
-        guard !confirming,!operations.busy else { return }
-        if ray == nil,!tracking.running { accept(); return }
-        confirming = true
-        let generation = confirmationGeneration
-        if let ray { track(ray) }
-        Task { [self] in
-            await tracking.waitUntilIdle()
-            guard generation == confirmationGeneration else { return }
-            confirming = false
-            guard !operations.retired,!operations.busy else { return }
-            accept()
+    func confirm(_ ray: BlockRay?,anchor: BlockPosition,entityOnly: Bool,move: @escaping @MainActor (SIMD3<Double>) -> Bool,
+                 accept: @escaping @MainActor () -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard !confirmation.running,!operations.busy else { return }
+        tracking.cancel()
+        guard followsCursor,let ray else { accept(); return }
+        confirmation.start { [self] ticket in
+            do {
+                let hit = try await ray.hit { try await document.column($0) }
+                guard confirmation.accepts(ticket),!operations.busy,followsCursor else { return }
+                guard let hit else { failed(WorldError.invalid("Point at a block to place the preview")); return }
+                let point = entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector
+                if move(point) { accept() }
+            } catch is CancellationError {
+            } catch { if confirmation.accepts(ticket) { failed(error) } }
         }
     }
 
@@ -124,14 +126,14 @@ import Observation
     func waitForStamping() async { await stamping.waitUntilIdle() }
 
     func freezePlacement() {
-        confirmationGeneration &+= 1; confirming = false
+        confirmation.cancel()
         followsCursor = false
         tracking.cancel()
     }
 
     func freezeStamping() {
         stamping.cancel()
-        tracking.cancel(); hint = nil; hintPoint = nil
+        tracking.cancel(); hintPoint = nil
         lastOrigin = nil; gestureView = nil
         if reading { reading = false }
     }

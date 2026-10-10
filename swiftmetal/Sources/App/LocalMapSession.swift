@@ -47,7 +47,7 @@ import CoreGraphics
     func update(position: SIMD3<Double>,height: WorldHeight,bounds: BlockSelection?,visible: Bool,force: Bool) {
         self.position = position; self.height = height; self.bounds = bounds; self.visible = visible
         for plane in planes {
-            if visible { plane.update(MapPlaneSession.geometry(at: position,height: height,projection: plane.projection,projects: plane.projects),force: force) }
+            if visible { plane.update(LocalMapGeometry.plane(at: position,height: height,projection: plane.projection,projects: plane.projects),force: force) }
             else { plane.suspend() }
         }
         let center = bounds.map { ($0.lower.vector+$0.upper.vector)/2 } ?? position

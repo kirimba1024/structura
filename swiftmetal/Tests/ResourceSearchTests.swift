@@ -2,6 +2,19 @@ import XCTest
 @testable import Structura
 
 final class ResourceSearchTests: XCTestCase {
+    func testEnterWaitsForTheCurrentQueryAndRejectsStaleSuggestions() {
+        var suggestions = ResourceSuggestions()
+        let oak = guide.search("oak planks"),leaves = guide.search("leaves")
+        XCTAssertNil(suggestions.receive(oak,for: "oak",current: "oak"))
+        XCTAssertNil(suggestions.submit("leaves"))
+        XCTAssertTrue(suggestions.matching("leaves").isEmpty)
+        XCTAssertNil(suggestions.receive(oak,for: "oak",current: "leaves"))
+        XCTAssertEqual(suggestions.receive(leaves,for: "leaves",current: "leaves")?.id,"minecraft:oak_leaves")
+        XCTAssertEqual(suggestions.submit("leaves")?.id,"minecraft:oak_leaves")
+        XCTAssertNil(suggestions.submit("unknown"))
+        XCTAssertNil(suggestions.receive([],for: "unknown",current: "unknown"))
+    }
+
     private let guide = ResourceGuide(entries: [
         .init(id: "minecraft:oak_planks",name: "Oak Planks",kinds: ["block","item"],description: "Wood for building",tags: ["minecraft:planks"],properties: [:]),
         .init(id: "minecraft:oak_leaves",name: "Oak Leaves",kinds: ["block"],description: "Tree foliage",tags: ["minecraft:leaves"],properties: [:]),

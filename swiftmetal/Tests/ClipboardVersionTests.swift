@@ -60,16 +60,24 @@ final class ClipboardVersionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let document = Self.versionedDocument(world)
         try await document.restore()
+        try await rejectCrossVersionMove(document)
+        try await verifyProtectedSource(document)
+    }
+
+    @MainActor private func rejectCrossVersionMove(_ document: WorldDocument) async throws {
         let source = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 1,y: 1,z: 1))
-        let copied = try await document.copy(source,id: UUID())
+        let copied = try await document.readSelection(SelectionRequest(selection: source))
         let destination = BlockPosition(x: 17,y: 1,z: 1)
         let edits = [RegionEdit(selection: source,state: BlockState.air),
-                     RegionEdit(selection: copied.selection(at: destination),state: BlockState.air,clipboard: copied)]
+                     RegionEdit(selection: copied.value.selection(at: destination),state: BlockState.air,clipboard: copied.value)]
         let result = await Task { try await document.edit(edits,label: "Move",id: UUID()) }.result
         switch result {
         case .success: XCTFail("Cross-version move accepted")
         case .failure(let error): XCTAssertTrue(error.localizedDescription.contains("DataVersion"))
         }
+    }
+
+    @MainActor private func verifyProtectedSource(_ document: WorldDocument) async throws {
         let state = await document.status()
         XCTAssertEqual(state.revision,0); XCTAssertFalse(state.canUndo)
         let view = await document.snapshot()

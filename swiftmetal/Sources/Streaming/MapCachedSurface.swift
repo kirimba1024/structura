@@ -1,6 +1,6 @@
 import Foundation
 
-struct MapSurfaceSource: Sendable {
+final class MapSurfaceSource: Sendable {
     struct Signature: Equatable,Sendable {
         let digest: Data
         let entities: Data?
@@ -10,7 +10,11 @@ struct MapSurfaceSource: Sendable {
     let source: ChunkSource
     let entities: ChunkSource?
     let view: DocumentView
-    var volume: MapColumnVolume? = nil
+    let volume: MapColumnVolume?
+    init(address: ColumnAddress,source: ChunkSource,entities: ChunkSource? = nil,view: DocumentView,volume: MapColumnVolume? = nil) {
+        self.address = address; self.source = source; self.entities = entities
+        self.view = view; self.volume = volume
+    }
     var signature: Signature { Signature(digest: source.digest,entities: entities?.digest,version: view.version(at: address,entities: false)) }
     var byteCount: Int { source.payload.count+(entities?.payload.count ?? 0)+(volume?.byteCount ?? 0)+128 }
 }
@@ -30,10 +34,10 @@ struct MapSurfaceSourceMetrics: Codable,Sendable {
 }
 
 extension MapOverview {
-    func offerCachedSource(_ source: ChunkSource,at address: ColumnAddress,view: DocumentView,entities: ChunkSource? = nil,volume: MapColumnVolume? = nil,onlyMissing: Bool = false) async {
+    func offerCachedSource(_ request: MapSurfaceSource,onlyMissing: Bool = false) async {
+        let address = request.address
         guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(address) else { return }
         guard !onlyMissing || !surfaceTiles.contains(address) else { return }
-        let request = MapSurfaceSource(address: address,source: source,entities: entities,view: view,volume: volume)
         let signature = request.signature
         guard surfaceSourceSignatures[address] != signature else { return }
         surfaceSourceSignatures[address] = signature
@@ -41,7 +45,7 @@ extension MapOverview {
             surfaceSourceBytes -= surfaceSources.removeValue(forKey: address)?.byteCount ?? 0
             surfaceQueuedAt[address] = nil
             await store.acceptCartographyEntities(retained.entities,at: address,terrain: signature.digest,entities: signature.entities)
-            if let volume { await store.acceptCartographyVolume(volume,terrain: signature.digest) }
+            if let volume = request.volume { await store.acceptCartographyVolume(volume,terrain: signature.digest) }
             guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(address),surfaceSourceSignatures[address] == signature else {
                 if surfaceSourceSignatures[address] == signature { surfaceSourceSignatures[address] = nil }
                 return

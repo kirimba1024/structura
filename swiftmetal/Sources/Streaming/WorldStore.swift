@@ -84,7 +84,7 @@ actor WorldStore {
     }
 
     func cachedColumns(_ addresses: [ColumnAddress]) -> [ColumnAddress: ChunkColumn] {
-        Dictionary(uniqueKeysWithValues: addresses.compactMap { address in entries[address]?.column.map { (address,$0) } })
+        addresses.reduce(into: [:]) { columns,address in columns[address] = entries[address]?.column }
     }
 
     func read(_ address: ColumnAddress) async throws -> ChunkColumn? {
@@ -213,8 +213,10 @@ actor WorldStore {
     }
 
     func prepareCachedCartography(_ inputs: TerrainInputs) async {
-        await cartography?.offerCachedSource(inputs.source,at: inputs.address,view: mapView,entities: inputs.entities,
+        guard let cartography else { return }
+        let request = MapSurfaceSource(address: inputs.address,source: inputs.source,entities: inputs.entities,view: mapView,
             volume: mapVolumes.volume(at: inputs.address,digest: inputs.source.digest))
+        await cartography.offerCachedSource(request)
     }
 
     func acceptCartographyEntities(_ values: [WorldEntity],at address: ColumnAddress,terrain: Data,entities: Data?) {
@@ -270,7 +272,8 @@ actor WorldStore {
             guard !Task.isCancelled,generation == epoch,view.revision == mapView.revision else { return }
             guard let source = cartographySources[address],!source.unavailable else { continue }
             let volume = mapVolumes.volume(at: address,digest: source.terrain.digest) ?? entries[address]?.terrain.map(MapColumnVolume.init)
-            await cartography.offerCachedSource(source.terrain,at: address,view: view,entities: source.entities,volume: volume,onlyMissing: true)
+            let request = MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view,volume: volume)
+            await cartography.offerCachedSource(request,onlyMissing: true)
         }
     }
 
@@ -298,7 +301,7 @@ actor WorldStore {
         let ready = Set(columns.map(\.address))
         for address in affected.subtracting(ready) {
             if let source = cartographySources[address],!source.unavailable {
-                await cartography.offerCachedSource(source.terrain,at: address,view: view,entities: source.entities)
+                await cartography.offerCachedSource(MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view))
             }
         }
         let generation = epoch

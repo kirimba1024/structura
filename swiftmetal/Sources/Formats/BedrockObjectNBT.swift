@@ -3,6 +3,9 @@ import Foundation
 enum BedrockObjectNBT {
     static func java(_ node: NBT,at point: BlockPosition,state: BlockState) throws -> BlockEntity {
         guard case .compound(let source) = node else { throw WorldError.invalid("Invalid Bedrock block entity") }
+        guard [point.x,point.y,point.z].allSatisfy({ Int32(exactly: $0) != nil }) else {
+            throw WorldError.invalid("Bedrock block entity coordinate is out of range")
+        }
         var fields = source
         fields["StructuraBedrockNBT"] = node
         fields["id"] = .string(identifier(source["id"]?.text ?? "",state: state))
@@ -10,7 +13,10 @@ enum BedrockObjectNBT {
             fields["Items"] = .list(type: 10,try items.compounds("Items").map { item in
                 guard case .compound(var fields) = item else { throw WorldError.invalid("Invalid Bedrock inventory item") }
                 if let name = fields["Name"]?.text { fields["id"] = .string(name) }
-                if let count = fields["Count"]?.integer { fields["count"] = .int(Int32(count)) }
+                if let count = fields["Count"]?.integer {
+                    guard let value = Int32(exactly: count) else { throw WorldError.invalid("Bedrock item count exceeds a signed integer") }
+                    fields["count"] = .int(value)
+                }
                 return .compound(fields)
             })
         }
@@ -70,7 +76,10 @@ enum BedrockObjectNBT {
                 fields[to] = .compound(text)
             }
         }
-        for (key,value) in zip(["x","y","z"],[object.position.x,object.position.y,object.position.z]) { fields[key] = .int(Int32(value)) }
+        for (key,value) in zip(["x","y","z"],[object.position.x,object.position.y,object.position.z]) {
+            guard let coordinate = Int32(exactly: value) else { throw WorldError.invalid("Bedrock block entity coordinate is out of range") }
+            fields[key] = .int(coordinate)
+        }
         return .compound(fields)
     }
 

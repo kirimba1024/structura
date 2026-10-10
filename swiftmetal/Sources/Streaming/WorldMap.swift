@@ -12,7 +12,7 @@ actor WorldMap {
     let publish: @MainActor @Sendable (MapFrame) -> Void
     private var icons: [String: EntityIcon?] = [:]
     private var task: Task<Void, Never>?
-    private var pending: (MapGeometry,DocumentView,UInt64,Bool)?
+    private var pending: MapProjectionRequest?
     private var generation: UInt64 = 0
     var overview: MapOverview?
     let projections: MapProjectionCache
@@ -70,17 +70,18 @@ actor WorldMap {
     }
 
     func update(geometry: MapGeometry,view: DocumentView,revision: UInt64,includeMarkers: Bool = true) {
-        guard revision > ticket else { return }
+        guard revision > max(ticket,pending?.ticket ?? 0) else { return }
+        let request = MapProjectionRequest(geometry: geometry,view: view,ticket: revision,includeMarkers: includeMarkers)
         if localPresentation {
-            pending = (geometry,view,revision,includeMarkers)
+            pending = request
             guard task == nil else { return }
             let generation = generation
             task = Task {
                 defer { if self.generation == generation { task = nil } }
                 while self.generation == generation,let request = pending,!Task.isCancelled {
                     pending = nil
-                    ticket = request.2
-                    await projected(request.0,view: request.1,ticket: request.2,includeMarkers: request.3)
+                    ticket = request.ticket
+                    await projected(request)
                 }
             }
             return
@@ -89,7 +90,7 @@ actor WorldMap {
         ticket = revision
         task = Task {
             guard !Task.isCancelled,ticket == revision else { return }
-            await projected(geometry,view: view,ticket: revision,includeMarkers: includeMarkers)
+            await projected(request)
         }
     }
 

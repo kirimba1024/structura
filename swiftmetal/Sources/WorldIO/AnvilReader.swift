@@ -4,28 +4,7 @@ struct AnvilReader: Sendable {
     let world: URL
     var regions: URL { world.appendingPathComponent("region") }
 
-    func location() throws -> WorldLocation {
-        let directoryInfo = try WorldDirectory(world)
-        var directory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: regions.path,isDirectory: &directory), directory.boolValue else {
-            throw WorldError.invalid("Choose a generated Java dimension with a region folder")
-        }
-        let file = directoryInfo.root.appendingPathComponent("level.dat")
-        var reader = NBTReader(try Inflater.decode(Data(contentsOf: file)))
-        let root = try reader.read()
-        guard let data = root["Data"], case .compound = data else { throw WorldError.invalid("level.dat has no Data compound") }
-        let player = data["Player"]
-        let position = player?["Pos"]?.items.compactMap(\.number) ?? []
-        let rotation = player?["Rotation"]?.items.compactMap(\.number) ?? []
-        let spawn = SIMD3<Double>(data["SpawnX"]?.number ?? 0, data["SpawnY"]?.number ?? 96, data["SpawnZ"]?.number ?? 0)
-        let playerDimension = player?["Dimension"]?.text ?? [0:"minecraft:overworld",-1:"minecraft:the_nether",1:"minecraft:the_end"][player?["Dimension"]?.integer ?? 0]
-        let overworld = playerDimension == directoryInfo.dimension.id
-        let point = overworld && position.count == 3 ? SIMD3<Double>(position[0], position[1] + 1.62, position[2]) : (directoryInfo.relativePath.isEmpty ? spawn + SIMD3(0,8,0) : SIMD3(0,80,0))
-        guard point.x.isFinite, point.y.isFinite, point.z.isFinite, abs(point.x) < 30_000_001, abs(point.z) < 30_000_001, abs(point.y) < 2048, rotation.allSatisfy(\.isFinite) else {
-            throw WorldError.invalid("Invalid player or spawn coordinates")
-        }
-        return WorldLocation(position: point, yaw: rotation.first ?? 135, pitch: rotation.count == 2 ? min(89,max(-89,rotation[1])) : 20, name: (data["LevelName"]?.text ?? directoryInfo.root.lastPathComponent)+(directoryInfo.relativePath.isEmpty ? "" : " / "+directoryInfo.dimension.name))
-    }
+    func location() throws -> WorldLocation { try WorldStart(world: world).location }
 
     func read(_ address: ColumnAddress) throws -> ChunkColumn? {
         try source(address).map { try Self.decode($0,address: address) }

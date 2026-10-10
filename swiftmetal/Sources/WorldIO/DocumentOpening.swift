@@ -8,9 +8,16 @@ struct DocumentOpening: Sendable {
     let dimensions: [WorldDimension]
     let dimensionID: String
     let height: WorldHeight
+    let worldDataVersion: Int?
     let recoveryNotice: String?
+    let openingIssues: [FileReadIssue]
+
+    static func storage(_ input: URL) throws -> URL {
+        StructureFormat.extensions.contains(input.pathExtension.lowercased()) ? input : try WorldDirectory(input).dimension.storage
+    }
 
     init(_ file: URL,draft: any HistoryStore,region: String?,paletteIndex: Int) throws {
+        let file = try Self.storage(file)
         world = file
         let isStructure = StructureFormat.extensions.contains(file.pathExtension.lowercased())
         let legacy = try (draft as? JournalHistory)?.recoverLegacySave(document: file,isWorld: !isStructure)
@@ -19,17 +26,23 @@ struct DocumentOpening: Sendable {
         structure = isStructure ? try StructureSource(file: file,region: region,paletteIndex: paletteIndex) : nil
         if let structure {
             profileWorld = nil
+            openingIssues = []
             location = structure.location
             dimensions = []
             dimensionID = ""
             height = WorldHeight(minimum: structure.bounds.lower.y,height: structure.bounds.dimensions.y)
+            worldDataVersion = nil
         } else {
             let directory = try WorldDirectory(file),reader = AnvilReader(world: file)
             profileWorld = directory.root
-            location = try reader.location()
+            let start = try WorldStart(world: file)
+            location = start.location
+            openingIssues = start.issues
             dimensions = try directory.dimensions()
             dimensionID = directory.dimension.id
-            height = (try? reader.growthVersion().height) ?? .overworld
+            let info = try reader.dimensionInfo()
+            height = info.height
+            worldDataVersion = info.version
         }
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import simd
 
 @MainActor final class EntityDragSession {
     private let work = LatestTask()
@@ -7,15 +8,39 @@ import Foundation
     private var blockSource: BlockPosition?
     private var blockAnchor = BlockPosition.zero
     private var entitySource = false
+    private var previewSource = false
     private var moving = false
     private var released = false
+    var isDragging: Bool { moving || released }
+    private var immediate = false
     private weak var session: EditorSession?
     private weak var editing: EditingSession?
 
     func begin(_ ray: BlockRay,editing: EditingSession,session: EditorSession? = nil) {
         cancel()
-        guard editing.brushModel.pointerTool == .select,editing.preview == nil,!editing.busy else { return }
+        guard editing.brushModel.pointerTool == .select,!editing.busy else { return }
         self.editing = editing; self.session = session
+        if let placed = editing.preview?.placement {
+            let bounds = placed.selection
+            let box = previewBox(editing) ?? OutlineBox(bounds)
+            guard let distance = ray.distance(to: box.lower,box.upper) else { cancel(); return }
+            plan = placed; previewSource = true
+            if !placed.clipboard.isEntityOnly {
+                let point = ray.origin+simd_normalize(ray.direction)*(distance+0.00001)
+                let cell = BlockPosition(x: min(bounds.upper.x,max(bounds.lower.x,Int(floor(point.x)))),
+                    y: min(bounds.upper.y,max(bounds.lower.y,Int(floor(point.y)))),z: min(bounds.upper.z,max(bounds.lower.z,Int(floor(point.z)))))
+                blockAnchor = cell-bounds.lower
+            }
+            editing.placement.freezePlacement()
+            return
+        }
+        if case .entity? = editing.preview,let session,session.entityTransform.pose(in: session) != nil {
+            guard let box = previewBox(editing),ray.distance(to: box.lower,box.upper) != nil else { cancel(); return }
+            entitySource = true
+            session.entityTransform.freeze()
+            return
+        }
+        guard editing.preview == nil else { cancel(); return }
         work.start { [self] ticket in
             do {
                 let target = try await ray.target { try await editing.document.column($0) }
@@ -37,6 +62,12 @@ import Foundation
         }
     }
 
+    private func previewBox(_ editing: EditingSession) -> OutlineBox? {
+        if let shape = editing.previewShape { return OutlineBox(lower: shape.lower,upper: shape.upper) }
+        guard let entity = editing.preview?.displayedEntity,let bounds = EntityBounds.box(entity) else { return nil }
+        return OutlineBox(lower: bounds.lower,upper: bounds.upper)
+    }
+
     func move(_ ray: BlockRay) {
         guard let editing,editing.brushModel.pointerTool == .select,!editing.busy,!released else { return }
         moving = true
@@ -49,7 +80,10 @@ import Foundation
         }
     }
 
-    func release() {
+    func release(_ ray: BlockRay? = nil) {
+        guard !released else { return }
+        immediate = editing?.brushModel.applyImmediately ?? false
+        if moving,let ray { move(ray) }
         released = true
         if !moving { cancel(); return }
         if !input.running,!work.running { finish() }
@@ -60,6 +94,12 @@ import Foundation
         do {
             let hit = try await ray.hit { try await editing.document.column($0) }
             guard input.accepts(ticket),editing.brushModel.pointerTool == .select,!editing.busy,let hit else { return }
+            if previewSource,let plan {
+                if plan.clipboard.isEntityOnly { _ = editing.moveEntityPreview(to: ray.surfacePoint(hit)) }
+                else { _ = editing.movePreview(to: hit.position+hit.normal-blockAnchor) }
+                await editing.previewWork.wait()
+                return
+            }
             if entitySource,let session,let current = session.entityTransform.pose(in: session) {
                 var pose = current
                 let point = ray.surfacePoint(hit)
@@ -94,25 +134,31 @@ import Foundation
     }
 
     private func finish() {
+        if moving,previewSource,let editing {
+            editing.statusModel.message = "Move preview · Apply or Cancel"
+            if let preview = editing.preview { editing.submit(preview,immediately: immediate) }
+            cancel()
+            return
+        }
         if moving,entitySource,let session,let editing,session.entityTransform.pose(in: session) != nil {
             editing.statusModel.message = "Move preview · Apply or Cancel"
-            session.entityTransform.finishGesture(in: session)
+            session.entityTransform.finishGesture(in: session,immediately: immediate)
             cancel()
             return
         }
         if moving,blockSource != nil,let editing {
-            editing.blockTransform.finish(in: editing)
+            editing.blockTransform.finish(in: editing,immediately: immediate)
             cancel()
             return
         }
         guard moving,let editing,editing.brushModel.pointerTool == .select,editing.preview?.placement?.source?.entity != nil else { cancel(); return }
         editing.statusModel.message = "Move entity preview · Apply or Cancel"
-        if let preview = editing.preview { editing.submit(preview,immediately: editing.brushModel.applyImmediately) }
+        if let preview = editing.preview { editing.submit(preview,immediately: immediate) }
         cancel()
     }
 
     func cancel() {
-        work.cancel(); input.cancel(); plan = nil; blockSource = nil; entitySource = false; blockAnchor = .zero; moving = false; released = false; editing = nil; session = nil
+        work.cancel(); input.cancel(); plan = nil; blockSource = nil; entitySource = false; previewSource = false; blockAnchor = .zero; moving = false; released = false; immediate = false; editing = nil; session = nil
     }
 
     func waitUntilIdle() async { await work.wait(); await input.waitUntilIdle() }
