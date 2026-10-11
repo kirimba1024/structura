@@ -4,7 +4,7 @@ from amulet_nbt import StringTag
 from structura_core.bedrock_translation import _Bridge
 from amulet.api.block import Block
 root=Path(__file__).resolve().parents[2]
-catalog=json.loads((root/'swiftmetal/Sources/Resources/BlockStates.json').read_text())['blocks']
+catalog=json.loads((root/'Modules/Engine/Formats/Sources/BlockStates.json').read_text())['blocks']
 bridge=_Bridge('java',(1,21,0));bed=bridge.manager.get_version('bedrock',(1,21,0))
 entries={}; unsupported=0; contextual=0
 for name in bed.block.base_names('minecraft',force_blockstate=True):
@@ -26,5 +26,5 @@ for name in bed.block.base_names('minecraft',force_blockstate=True):
    entries[key]={'state':state,'warnings':losses}
   except (ValueError,KeyError,NotImplementedError):unsupported+=1
 out={'bedrockVersion':bed.data_version,'javaVersion':3955,'states':entries}
-(root/'swiftmetal/Sources/Resources/BedrockStates.json.gz').write_bytes(gzip.compress(json.dumps(out,sort_keys=True,separators=(',',':')).encode(),mtime=0))
+(root/'Modules/Engine/Formats/Sources/BedrockStates.json.gz').write_bytes(gzip.compress(json.dumps(out,sort_keys=True,separators=(',',':')).encode(),mtime=0))
 print(len(entries),contextual,unsupported,flush=True)

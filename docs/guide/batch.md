@@ -62,7 +62,7 @@ ground markers и сглаженному height field. Маски, уровен�
 View → Study selection раскрывает полную область изучения активной структуры.
 
 ```sh
-APP=swiftmetal/build/package/Structura.app/Contents/MacOS/Structura
+APP=build/package/Structura.app/Contents/MacOS/Structura
 "$APP" --batch analyze --input structure.nbt --output analysis.json
 "$APP" --batch export --input structure.nbt --output house.usdz --allow-loss
 "$APP" --batch export --input world --selection 0,60,0:31,90,31 --output house.obj

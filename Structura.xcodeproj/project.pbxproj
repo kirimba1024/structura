@@ -29,7 +29,7 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A00000000000000000000007 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>"; };
-		A00000000000000000000008 /* ../Modules/Shell/Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ../Modules/Shell/Tests; sourceTree = "<group>"; };
+		A00000000000000000000008 /* Modules/Shell/Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Modules/Shell/Tests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -57,7 +57,7 @@
 			isa = PBXGroup;
 			children = (
 				A00000000000000000000007 /* App */,
-				A00000000000000000000008 /* ../Modules/Shell/Tests */,
+				A00000000000000000000008 /* Modules/Shell/Tests */,
 				A00000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -111,7 +111,7 @@
 				A00000000000000000000028 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A00000000000000000000008 /* ../Modules/Shell/Tests */,
+				A00000000000000000000008 /* Modules/Shell/Tests */,
 			);
 			name = StructuraTests;
 			packageProductDependencies = (
@@ -151,7 +151,7 @@
 			);
 			mainGroup = A00000000000000000000003;
 			packageReferences = (
-				B00000000000000000000001 /* XCLocalSwiftPackageReference "../Modules" */,
+				B00000000000000000000001 /* XCLocalSwiftPackageReference "Modules" */,
 			);
 			productRefGroup = A00000000000000000000004 /* Products */;
 			projectDirPath = "";
@@ -344,9 +344,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		B00000000000000000000001 /* XCLocalSwiftPackageReference "../Modules" */ = {
+		B00000000000000000000001 /* XCLocalSwiftPackageReference "Modules" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../Modules;
+			relativePath = Modules;
 		};
 /* End XCLocalSwiftPackageReference section */
 

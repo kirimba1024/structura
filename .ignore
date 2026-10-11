@@ -1,8 +1,8 @@
 docs/archive/
 docs/research/
-swiftmetal/measurements/
-canonical/
+measurements/
+fixtures/
 libs/
 build/
-swiftmetal/build/
+build/legacy-swiftmetal/
 Modules/.build/

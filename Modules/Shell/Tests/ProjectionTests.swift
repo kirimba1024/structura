@@ -49,7 +49,7 @@ final class ProjectionTests: XCTestCase {
     func testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures() throws {
         let root = try TestResources.repositoryURL("")
         for (name,expected) in [("Water/[AManofKent]Fishingboat.nbt",[36,23,47,7,11,4241,172,1954]),("Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt",[38,33,36,7,2,5120,1562,6129])] {
-            let file = root.appendingPathComponent("canonical/schematics-structpro/"+name)
+            let file = root.appendingPathComponent("fixtures/schematics-structpro/"+name)
             guard FileManager.default.fileExists(atPath: file.path) else { throw XCTSkip("Canonical structures are not checked out") }
             let result = try XCTUnwrap(StructureEnvelope.compute(StructureFormat.read(file)))
             XCTAssertEqual([result.size.x,result.size.y,result.size.z,result.offset.x,result.groundY]+[result.envelope,result.aura,result.cavern].map { $0.filter { $0 }.count },expected,name)

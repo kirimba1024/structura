@@ -35,12 +35,12 @@ coverage и параллельных тестов. Небольшой драйв
 Для воспроизводимой базы и A/B запускать отдельно от остальных проверок:
 
 ```sh
-python3 swiftmetal/Tools/performance.py run --output /tmp/structura-performance-reference --derived /tmp/structura-performance-build --pairs 20
-python3 swiftmetal/Tools/performance.py run --output /tmp/structura-performance-candidate --derived /tmp/structura-performance-build --pairs 20 --baseline /tmp/structura-performance-reference
-python3 swiftmetal/Tools/performance.py run --suite interaction --output /tmp/structura-interaction-reference --derived /tmp/structura-performance-build --pairs 20
-python3 swiftmetal/Tools/performance.py compare /tmp/structura-performance-reference /tmp/structura-performance-candidate
-python3 swiftmetal/Tools/performance.py compare /tmp/structura-performance-candidate /tmp/structura-performance-candidate --overhead
-python3 -m unittest discover -s swiftmetal/Tools -p test_performance.py
+python3 tools/performance.py run --output /tmp/structura-performance-reference --derived /tmp/structura-performance-build --pairs 20
+python3 tools/performance.py run --output /tmp/structura-performance-candidate --derived /tmp/structura-performance-build --pairs 20 --baseline /tmp/structura-performance-reference
+python3 tools/performance.py run --suite interaction --output /tmp/structura-interaction-reference --derived /tmp/structura-performance-build --pairs 20
+python3 tools/performance.py compare /tmp/structura-performance-reference /tmp/structura-performance-candidate
+python3 tools/performance.py compare /tmp/structura-performance-candidate /tmp/structura-performance-candidate --overhead
+python3 -m unittest discover -s tools -p test_performance.py
 ```
 
 Первый запуск сохраняет кандидат базы, сам не объявляет относительную скорость
@@ -283,8 +283,8 @@ I/O и показа; существующий Release-редактор оста�
 xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-debug CODE_SIGNING_ALLOWED=NO test
 xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Release -derivedDataPath /tmp/structura-release CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES test
 xcodebuild -quiet -destination 'platform=macOS,arch=arm64' -project swiftmetal/Structura.xcodeproj -scheme Structura -configuration Debug -derivedDataPath /tmp/structura-asan CODE_SIGNING_ALLOWED=NO -enableAddressSanitizer YES test
-python3 swiftmetal/Tools/check-architecture.py
-python3 swiftmetal/Tools/test_architecture.py
+python3 tools/check-architecture.py
+python3 tools/test_architecture.py
 ```
 
 Драйверы прежнего Save recovery/SQLite history удалены вместе с этим механизмом
@@ -325,7 +325,7 @@ ResourceBrowserWorkflowTests и NBTSectionTests ожидают следующе�
 Проверка готового ZIP вне проекта, без рабочего окна:
 
 ```sh
-python3 swiftmetal/Tools/package-check.py --archive swiftmetal/build/package/Structura-macOS-arm64.zip --output /tmp/structura-package-check --assets "$HOME/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar"
+python3 tools/package-check.py --archive build/package/Structura-macOS-arm64.zip --output /tmp/structura-package-check --assets "$HOME/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar"
 ```
 
 Нужен новый либо пустой output. ZIP распаковывается в путь с пробелами, подпись и

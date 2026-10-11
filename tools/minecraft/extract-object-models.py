@@ -128,6 +128,6 @@ for (kind, (family, stems, scale)) in (MOB_SPECS | _COMMON_MOBS).items():
 creatures['armor_stand'] = {'layer': 'ARMOR_STAND', 'texture': 'entity/armorstand/wood'}
 creatures['player'] = {'layer': 'PLAYER', 'texture': 'entity/player/wide/steve'}
 result = {'version': '1.21.1', 'models': models, 'parts': layers, 'creatures': creatures, 'blocks': blocks}
-out = root / 'swiftmetal/Sources/Resources/ObjectModels.json'
+out = root / 'Modules/Engine/Assets/Sources/ObjectModels.json'
 out.write_text(json.dumps(result, separators=(',', ':'), sort_keys=True) + '\n')
 print(len(models), 'models', len(creatures), 'creatures', len(blocks), 'special block types', out.stat().st_size, 'bytes')

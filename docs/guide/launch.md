@@ -1,8 +1,8 @@
 ## Запуск
 
 ```sh
-./swiftmetal/run.sh --world "$HOME/Library/Application Support/minecraft/saves/A"
-./swiftmetal/package.sh
+./dev run --world "$HOME/Library/Application Support/minecraft/saves/A"
+./dev package
 ```
 
 Двойной щелчок по `Structura.command` в корне запускает готовую версию.

@@ -4,7 +4,7 @@ from amulet.api.block import Block
 from structura_core.bedrock_translation import _Bridge
 
 root=Path(__file__).resolve().parents[2]
-catalog=json.loads((root/'swiftmetal/Sources/Resources/BlockStates.json').read_text())['blocks']
+catalog=json.loads((root/'Modules/Engine/Formats/Sources/BlockStates.json').read_text())['blocks']
 manager=_Bridge('java',(1,21,0)).manager
 versions={};tables={}
 for version in manager.version_numbers('java'):
@@ -35,4 +35,4 @@ for version in manager.version_numbers('java'):
  tables[digest]=table;versions[str(schema.data_version)]=digest
  print(version,schema.data_version,len(blocks),len(translations),digest,flush=True)
  del bridge;gc.collect()
-(root/'swiftmetal/Sources/Resources/JavaHistorical.json.gz').write_bytes(gzip.compress(json.dumps({'versions':versions,'tables':tables},sort_keys=True,separators=(',',':')).encode(),mtime=0))
+(root/'Modules/Engine/Formats/Sources/JavaHistorical.json.gz').write_bytes(gzip.compress(json.dumps({'versions':versions,'tables':tables},sort_keys=True,separators=(',',':')).encode(),mtime=0))

@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 
-SOURCE = Path(__file__).resolve().parents[2] / "Modules/Shell/Sources"
+SOURCE = Path(__file__).resolve().parents[1] / "Modules/Shell/Sources"
 ENGINE = SOURCE.parents[1] / "Engine"
 MOVED = {"Minecraft": "Minecraft", "Model": "WorldModel", "FileIO": "FileIO", "Execution": "Concurrency", "Diagnostics": "Diagnostics", "Formats": "Formats",
          "Resources": "Assets", "Geometry": "Voxel", "Document": "Document", "WorldIO": "WorldFiles",

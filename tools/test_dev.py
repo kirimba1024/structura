@@ -18,7 +18,7 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.source = self.root / "swiftmetal/Sources/Model/Value.swift"
+        self.source = self.root / "Modules/Engine/WorldModel/Sources/Value.swift"
         self.source.parent.mkdir(parents=True)
         self.source.write_text("struct Value {}\n")
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
@@ -43,11 +43,11 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(report["steps"][0]["exit_code"], 7)
 
     def test_source_change_invalidates_a_successful_process(self):
-        code = "from pathlib import Path; Path('swiftmetal/Sources/Model/Value.swift').write_text('struct Changed {}')"
+        code = "from pathlib import Path; Path('Modules/Engine/WorldModel/Sources/Value.swift').write_text('struct Changed {}')"
         result, report = self.run_step(code)
         self.assertEqual(result, 1)
         self.assertEqual(report["status"], "changed")
-        self.assertEqual(report["changed_sources"], ["swiftmetal/Sources/Model/Value.swift"])
+        self.assertEqual(report["changed_sources"], ["Modules/Engine/WorldModel/Sources/Value.swift"])
 
     def test_package_sources_are_tracked_and_generated_files_are_excluded(self):
         module = self.root / "Modules/Core/Sources/Value.swift"

@@ -53,7 +53,7 @@
 | 5.6 | Развязка: `Editing` (2–3 сессии) | [x] |
 | 5.7 | `AppSession` + `DocumentSession`; модели Editing вне оболочки | [x] |
 | 5.8 | Smoke и бенчмарк — вон из продукта (J1, J2) | [x] |
-| 6.1 | Из `swiftmetal/` в корень (Р2) | [ ] |
+| 6.1 | Проект/вход/tools/measurements в корне; fixtures; dev run/package | [x] |
 | 6.2 | Явные импорты вместо временного `MigrationImports.swift` | [ ] |
 | 6.3 | Карточки модулей, `./dev map`, `docs/architecture.md` | [ ] |
 | 7.1 | `./dev check` окончательно, pre-commit | [ ] |
@@ -113,7 +113,7 @@ load/store, и порядок для эффективного hidden surface rem
   Debug: 993 passed / 23 skipped / 0 failed; инструменты: 43 passed.
 - 0.1: Release-база 55 сценариев (6bbb1c5), по три образца в одном процессе/режим.
   22 passed / 1 skipped / 0 failed; сравнение inconclusive, ускорение не заявляется.
-  [Медианы](../swiftmetal/measurements/restructure-baseline.json).
+  [Медианы](../measurements/restructure-baseline.json).
 - Пилот: два XCTest проверили оба настоящих Metal-шейдера, C-заголовок, JSON/gzip/font
   ресурсы и app host; без рабочего окна. Xcode требует доступ к установленному
   Metal Toolchain вне ограниченной среды. Компоненты не скачивались.
@@ -291,3 +291,9 @@ load/store, и порядок для эффективного hidden surface rem
   композиционные fixtures остаются в Xcode; CurrentPlacement возвращён туда по
   реальной зависимости EditorFeedbackFixture. dev маршрутизирует группы и классы
   между наборами; отсутствующие необязательные env-fixtures теперь XCTSkip.
+
+- 6.1: Xcode/App/tools/measurements перенесены в корень, canonical → fixtures.
+  Генераторы пишут в bundle владельца, dev run/package заменили три старых скрипта;
+  прежние build-артефакты сохранены в build/legacy-swiftmetal. Быстрые проверки
+  проходят; Projection/StructureAnalysis/MapNativeTexture проходят после переноса:
+  run 20261011T121912.387734Z-3bf9d3. Окно не запускалось.

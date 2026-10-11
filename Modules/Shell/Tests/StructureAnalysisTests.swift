@@ -20,17 +20,17 @@ final class StructureAnalysisTests: XCTestCase {
     }
 
     func testCanonicalGeometryAndRevisedMaterialFamilies() throws {
-        let boat = try report("canonical/schematics-structpro/Water/[AManofKent]Fishingboat.nbt")
+        let boat = try report("fixtures/schematics-structpro/Water/[AManofKent]Fishingboat.nbt")
         XCTAssertEqual(boat.summary,"22x16x33 | 1 floor(s) | 0 enclosed air space(s) | other 82.4%, wood 14.4% | grid-aligned | 4 door(s) | light proximity 100%")
         XCTAssertEqual([boat.blockCount,boat.paletteSize,boat.components,boat.roomCount,boat.floorCount],[3413,97,1,0,1])
         XCTAssertEqual(boat.roomSizes,[])
         XCTAssertEqual([boat.paletteEntropyBits,boat.compressionRatio,boat.mirrorSymmetryX,boat.footprintElongation,boat.footprintAxisDeg],[2.197,0.148,0.561,1.51,2.3])
         XCTAssertEqual(boat.verticalProfile,"██▇▆▂▂▁▁▁       ")
-        let inn = try report("canonical/schematics-structpro/Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt")
+        let inn = try report("fixtures/schematics-structpro/Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt")
         XCTAssertEqual(inn.summary,"24x26x22 | 2 floor(s) | 0 enclosed air space(s) | nature 42.2%, stone 25.5% | rotated 5.6 deg | 6 door(s) | light proximity 100% | 1 warning(s)")
         XCTAssertEqual(inn.roomSizes,[])
         XCTAssertEqual(inn.materialFamilies.entries.map(\.name),["nature","stone","wood","other","functional","glass","metal"])
-        let dome = try report("canonical/schematics-structpro/Underground/[Mattkpc]UndergroundMirrorDome.nbt")
+        let dome = try report("fixtures/schematics-structpro/Underground/[Mattkpc]UndergroundMirrorDome.nbt")
         XCTAssertEqual(dome.summary,"33x56x27 | 1 floor(s) | 1 enclosed air space(s) | nature 55.1%, stone 32.6% | grid-aligned | 0 door(s) | light proximity 72% | 1 warning(s)")
         XCTAssertEqual(dome.footprintAxisDeg,0); XCTAssertEqual(dome.lightCoverage,0.7157); XCTAssertEqual(dome.roomSizes,[826])
         XCTAssertEqual(dome.verticalProfile,"█▄█▄▄█▄█▄▄▇▄▇▄▄█▄▇▃▂▄▂▄▂▂▄▂▄▂▂▄▂▄▂▂▅▃▇▄▄")

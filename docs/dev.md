@@ -7,6 +7,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 
 | Задача | Команда из корня |
 |---|---|
+| Запуск / упаковка | `./dev run` / `./dev package` |
 | Debug / Release | `./dev build` / `./dev release` |
 | Конкретный сценарий | `./dev test opening` / `./dev test ClassName` |
 | Карты / запись / правка | `./dev test maps` / `./dev test save` / `./dev test editing` |
@@ -38,17 +39,16 @@ Debug/Release обязательны для открытия/карт/отмен
 
 ## Запуск, профиль, поставка
 
-`Structura.command` открывает упакованное приложение. `./swiftmetal/run.sh` собирает
-и открывает исходники, поэтому требует разрешения на окно. Обычный Run — Release.
-[Подробные команды](guide/launch.md), [замеры](../swiftmetal/measurements/README.md).
+`Structura.command` открывает упакованное приложение. `./dev run` открывает готовый пакет либо собирает и открывает приложение, поэтому требует разрешения на окно. Обычный Run — Release.
+[Подробные команды](guide/launch.md), [замеры](../measurements/README.md).
 Time Profiler: открытие cold/warm и правка; Metal System Trace: готовый кадр R512.
 CPU/GPU, время первого/точного кадра и память измерять на одном сценарии и машине.
 Сравнение скорости использует независимые процессы, одинаковые fixtures и состояние
 кэша; один процесс с тремя образцами даёт описательные медианы, не доказательство.
 
-`swiftmetal/Tools/package-check.py` проверяет распакованный выпуск без установленного
+`tools/package-check.py` проверяет распакованный выпуск без установленного
 Python/Xcode через batch. Подпись Developer ID, macOS 15 и Minecraft требуют
-отдельного окружения. Инструменты извлечения — [Tools](../swiftmetal/Tools/README.md).
+отдельного окружения. Инструменты извлечения — [Tools](../tools/README.md).
 
 libs/structura-core и libs/structura-render — отдельные Python-репозитории сообщества.
 Приложение от них не зависит. requirements-dev.txt нужен для повторного извлечения;

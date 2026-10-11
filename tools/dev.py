@@ -8,8 +8,8 @@ import sys
 from dev_runs import latest_run, run_steps
 
 
-ROOT = Path(__file__).resolve().parents[2]
-TOOLS = ROOT / "swiftmetal/Tools"
+ROOT = Path(__file__).resolve().parents[1]
+TOOLS = ROOT / "tools"
 PACKAGE_TESTS = {path.parent.name for path in (ROOT / "Modules/Engine").glob("*/Tests")}
 GROUPS = {
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
@@ -21,7 +21,7 @@ GROUPS = {
 
 def xcode_command(action, configuration, run_dir, selectors=(), asan=False):
     variant = configuration.lower() + ("-asan" if asan else "")
-    command = ["xcodebuild", "-quiet", "-project", str(ROOT / "swiftmetal/Structura.xcodeproj"),
+    command = ["xcodebuild", "-quiet", "-project", str(ROOT / "Structura.xcodeproj"),
                "-scheme", "Structura", "-destination", "platform=macOS,arch=arm64", "-configuration", configuration,
                "-derivedDataPath", str(ROOT / "build/dev/derived" / variant), "CODE_SIGNING_ALLOWED=NO"]
     if configuration == "Release" and action == "test":
@@ -63,6 +63,14 @@ def test_selectors(names):
 
 
 def steps_for(args, run_dir):
+    if args.command == "run":
+        packaged = ROOT / "build/package/Structura.app"
+        app = packaged if packaged.exists() else ROOT / "build/dev/derived/release/Build/Products/Release/Structura.app"
+        steps = [] if packaged.exists() else [("release", xcode_command("build", "Release", run_dir), [])]
+        return steps + [("launch", ["open", str(app), "--args", *args.arguments], [])]
+    if args.command == "package":
+        return [("release", xcode_command("build", "Release", run_dir), []),
+                ("package", [sys.executable, str(TOOLS / "package_app.py")], [])]
     if args.command in {"build", "release"}:
         configuration = "Release" if args.command == "release" else "Debug"
         return [(args.command, xcode_command("build", configuration, run_dir), [])]
@@ -128,6 +136,21 @@ def health():
     print(json.dumps(value, indent=2, ensure_ascii=False))
 
 
+def parse_arguments(parser, arguments):
+    arguments = list(arguments)
+    if arguments and arguments[0] == "run":
+        prefix = [arguments.pop(0)]
+        if arguments and arguments[0] == "--dry-run":
+            prefix.append(arguments.pop(0))
+        if arguments and arguments[0] == "--":
+            arguments.pop(0)
+        arguments = prefix + ["--"] + arguments
+    args = parser.parse_args(arguments)
+    if args.command == "run" and args.arguments[:1] == ["--"]:
+        args.arguments = args.arguments[1:]
+    return args
+
+
 def main():
     parser = argparse.ArgumentParser(description="Structura development commands; reports are stored in build/dev/runs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -136,6 +159,11 @@ def main():
         command.add_argument("--dry-run", action="store_true")
         if name == "check":
             command.add_argument("--quick", action="store_true")
+    run = sub.add_parser("run")
+    run.add_argument("--dry-run", action="store_true")
+    run.add_argument("arguments", nargs=argparse.REMAINDER)
+    package = sub.add_parser("package")
+    package.add_argument("--dry-run", action="store_true")
     test = sub.add_parser("test")
     test.add_argument("groups", nargs="*", default=["all"], help="all, opening, maps, save, editing, or a test class/method")
     test.add_argument("--configuration", choices=["Debug", "Release"], default="Debug")
@@ -145,7 +173,7 @@ def main():
     sub.add_parser("status")
     perf = sub.add_parser("perf")
     perf.add_argument("arguments", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
+    args = parse_arguments(parser, sys.argv[1:])
     try:
         if args.command == "health":
             health()

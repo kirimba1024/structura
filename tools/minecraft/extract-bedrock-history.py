@@ -4,8 +4,8 @@ from amulet.api.block import Block
 from structura_core.bedrock_translation import _Bridge
 
 root=Path(__file__).resolve().parents[2]
-catalog=json.loads((root/'swiftmetal/Sources/Resources/BlockStates.json').read_text())['blocks']
-latest=json.loads(gzip.decompress((root/'swiftmetal/Sources/Resources/BedrockStates.json.gz').read_bytes()))['states']
+catalog=json.loads((root/'Modules/Engine/Formats/Sources/BlockStates.json').read_text())['blocks']
+latest=json.loads(gzip.decompress((root/'Modules/Engine/Formats/Sources/BedrockStates.json.gz').read_bytes()))['states']
 manager=_Bridge('java',(1,21,0)).manager
 versions={}
 for version in manager.version_numbers('bedrock'):
@@ -35,4 +35,4 @@ for number,version in sorted(versions.items()):
  output[str(number)]={'overrides':overrides,'absent':sorted(set(latest)-set(entries))}
  print(number,version,len(entries),len(overrides),flush=True)
  del bridge;gc.collect()
-(root/'swiftmetal/Sources/Resources/BedrockHistorical.json.gz').write_bytes(gzip.compress(json.dumps(output,sort_keys=True,separators=(',',':')).encode(),mtime=0))
+(root/'Modules/Engine/Formats/Sources/BedrockHistorical.json.gz').write_bytes(gzip.compress(json.dumps(output,sort_keys=True,separators=(',',':')).encode(),mtime=0))

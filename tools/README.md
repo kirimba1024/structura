@@ -18,15 +18,15 @@
 отклоняется до завершения первого. Исполнители и отчёты — `dev_runs.py`, команды — `dev.py`.
 Используется только стандартный Python и уже установленный Xcode.
 
-`python3 swiftmetal/Tools/check-architecture.py` проверяет границы одного app target:
+`python3 tools/check-architecture.py` проверяет границы одного app target:
 данные, вычисления, доставка, кэш, форматы и ресурсы не импортируют UI/Metal и
 не используют типы из App. Скрипт требует только стандартный Python; генераторы
-ниже имеют собственные зависимости. [Карта владельцев](../../docs/plan.md).
+ниже имеют собственные зависимости. [Карта владельцев](../docs/plan.md).
 
 `performance.py` запускает отдельные headless Release-процессы, сохраняет сырые
 сценарные замеры и сравнивает совместимую базу/цену Normal парным bootstrap.
 Требует только стандартный Python и Xcode; приложение от него не зависит.
-Команды, коды выхода и ограничения — [README](../../docs/guide/README.md).
+Команды, коды выхода и ограничения — [README](../docs/guide/README.md).
 
 Прежние `disk-full.py` и `save-crash.py` удалены 11.10 вместе с восстановлением Save
 и дисковым Undo. Новый контракт — запись без backup и отката, история только в памяти.
@@ -36,7 +36,7 @@
 `package-check.py` распаковывает готовый ZIP вне проекта и запускает встроенные batch
 команды без окна и утилит в PATH приложения. Драйверы требуют только стандартный
 Python и инструменты macOS/Xcode; воспроизводимые команды и границы проверки —
-[README: проверки](../../docs/guide/README.md).
+[README: проверки](../docs/guide/README.md).
 Пакетный драйвер также создаёт собственную минимальную Anvil-fixture новой раскладки:
 корень/Overworld читают одинаковые блоки, неоднозначный корень получает отказ,
 исходные файлы не меняются. Это проверка хранения, не мир, сгенерированный Minecraft.
@@ -48,7 +48,7 @@ Python zipfile, фиксированное время entries 08.10.2026; тек
 
 ## Object model provenance
 
-`Sources/Resources/ObjectModels.json` содержит числовые модели Minecraft 1.21.1:
+`Modules/Engine/Assets/Sources/ObjectModels.json` содержит числовые модели Minecraft 1.21.1:
 213 слоёв `LayerDefinitions`, 48 дополнительных young layers, 84 сопоставления существ и 134 типа особых блоков.
 PNG не включены: приложение читает текстуры из установленного client JAR.
 
@@ -74,8 +74,8 @@ Geometry не использует Document даже при записи так�
 и `.venv` из `requirements-dev.txt` (библиотеки core и render):
 
 ```sh
-.venv/bin/python swiftmetal/Tools/extract-object-models.py --mappings /path/to/client.txt
-python3 swiftmetal/Tools/extract-young-models.py --mappings /path/to/client.txt
+.venv/bin/python tools/minecraft/extract-object-models.py --mappings /path/to/client.txt
+python3 tools/minecraft/extract-young-models.py --mappings /path/to/client.txt
 ```
 
 Инструмент проверяет SHA-1 JAR и mapping по установленному version metadata,
@@ -90,8 +90,8 @@ Young generator перехватывает вершины реального `re
 Синтетическая галерея (только новый каталог, существующий мир отклоняется):
 
 ```sh
-python3 swiftmetal/Tools/object-gallery.py --output /tmp/structura-object-gallery-new
-./swiftmetal/run.sh --world /tmp/structura-object-gallery-new --no-cache --smoke --duration 3 --screenshot /tmp/structura-objects.png
+python3 tools/minecraft/object-gallery.py --output /tmp/structura-object-gallery-new
+./dev run --world /tmp/structura-object-gallery-new --no-cache
 ```
 
 ## Block states и новые ресурсы
@@ -102,7 +102,7 @@ python3 swiftmetal/Tools/object-gallery.py --output /tmp/structura-object-galler
 только разработчику:
 
 ```sh
-python3 swiftmetal/Tools/extract-block-states.py
+python3 tools/minecraft/extract-block-states.py
 ```
 
 Biome JSON/colormaps и bitmap font providers читаются из установленного JAR и
