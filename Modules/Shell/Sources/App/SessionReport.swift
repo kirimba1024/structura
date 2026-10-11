@@ -1,5 +1,6 @@
+import WorldModel
+import Meshing
 import Diagnostics
-import Geometry
 import Document
 import WorldFiles
 import Streaming

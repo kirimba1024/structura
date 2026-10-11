@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
-import Geometry
 import Document
 import WorldFiles
 import Streaming

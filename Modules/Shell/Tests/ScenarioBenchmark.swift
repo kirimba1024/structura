@@ -1,9 +1,11 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Concurrency
 import Diagnostics
 import Formats
 import Assets
-import Geometry
 import Document
 import WorldFiles
 import Streaming

@@ -1,4 +1,7 @@
-import Geometry
+import Voxel
+import Meshing
+import MapsCore
+import Assets
 import WorldModel
 import SwiftUI
 
@@ -68,7 +71,7 @@ struct MapCanvas: View {
     }
 
     private func compatible(_ frame: MapFrame) -> Bool {
-        !session.maps.shown || (frame.geometry?.mode ?? .surface) == session.maps.mode && (frame.geometry?.filter ?? MapBlockFilter()) == session.maps.blockFilter
+        !session.maps.shown || (frame.geometry?.mode ?? .surface) == session.maps.mode && (frame.geometry?.filter ?? BlockFilter()) == session.maps.blockFilter
     }
 
     private func visibleRegion(_ size: CGSize,camera: FlightCamera) -> MapViewRegion {

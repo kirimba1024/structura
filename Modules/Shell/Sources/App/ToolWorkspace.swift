@@ -1,3 +1,4 @@
+import Meshing
 import SwiftUI
 
 enum ToolSection: String,CaseIterable { case blocks = "Blocks",objects = "Objects",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics" }

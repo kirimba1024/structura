@@ -1,4 +1,5 @@
-import Geometry
+import Meshing
+import MapsCore
 import SwiftUI
 
 struct MapPanel: View {

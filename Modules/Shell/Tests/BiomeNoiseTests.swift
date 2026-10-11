@@ -1,3 +1,4 @@
+import Voxel
 import WorldModel
 import Assets
 @testable import WorldModel

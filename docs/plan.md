@@ -33,12 +33,12 @@
 | 3.1 | Цель `ArchitectureTests`, форматирование изменённых файлов | [ ] |
 | 3.2 | `Minecraft`: общая версия, границы, ResourceIdentifier; замок копий | [x] |
 | 3.3 | Одна ContainerSchema и различие блоков/сущностей; генератор пока не нужен | [x] |
-| 3.4 | Теги и списки игры в `Minecraft` (E2, E3, E5) | [ ] |
+| 3.4 | Общие категории существ и фильтр блоков; клиентские теги — в Assets | [x] |
 | 3.5 | `ItemStackSchema`: Count/count и сохранение NBT-типа; ChunkLayout только при общем контракте | [x] |
 | 3.6 | `Concurrency`: `Debouncer`, `CancellationProbe`, один `Ticket`, `OperationOwner` | [ ] |
 | 3.7 | `Streaming`: `BoundedCache` и `MemoryBudget` | [ ] |
 | 3.8 | `FileIO`: BoundedFile/IOLimits, общий statement/bind, существующий DurableFile | [x] |
-| 4.1 | `Geometry` → `Voxel`, `Meshing`, `MapsCore` | [ ] |
+| 4.1 | `Geometry` → `Voxel`, `Meshing`, `MapsCore` | [x] |
 | 4.2 | Мелкие переезды внутри движка | [ ] |
 | 4.3 | UI-модули `PixelUI` и `DataUI` | [ ] |
 | 4.4 | Возможности: `Maps`, `Inspection`, `Batch` (свободные файлы) | [ ] |
@@ -185,3 +185,14 @@ load/store, и порядок для эффективного hidden surface rem
   импортера передаются параметрами. Универсальный SQLiteConnection не понадобился.
   4 FileIOTests, 33 hosted-проверки чтения/Save/clipboard, проверки кэша/миграции и
   отдельный SaveTests прошли. Полные наборы остаются финальной проверкой структуры.
+
+- 3.4 / 4.1: вычисления разделены: Voxel 33, Meshing 45, MapsCore 10 файлов.
+  ObjectTransform и SpatialReportText принадлежат типам Voxel, а не соседнему
+  модулю из черновой таблицы. Общий BlockFilter находится в Assets, категории
+  существ — в Minecraft; это убирает обратную связь очистки растительности с картами.
+  Vanilla-теги уже загружаются из клиента ResourceGuide; BlockTraits зависит от
+  них и остаётся в Assets. Категории для выбора текстур и поиска имеют разные
+  контракты: их объединение не является устранением дубля. Строковые эвристики
+  MaterialCategories — подписи интерфейса, не физические свойства блоков.
+  4 GameDataTests и целевые проверки фильтров/поворота/карт/освещения проходят;
+  run 20261011T110834.632843Z-1bf426, снимок во время проверки не менялся.

@@ -1,0 +1,113 @@
+import Voxel
+import Formats
+import Assets
+import WorldModel
+import Foundation
+import simd
+
+package struct PreviewVertex: Sendable {
+    package let position: SIMD4<Float>
+    package let texture: SIMD4<Float>
+    package let color: SIMD4<Float>
+    package init(position: SIMD4<Float>, texture: SIMD4<Float>, color: SIMD4<Float>) {
+        self.position = position
+        self.texture = texture
+        self.color = color
+    }
+}
+
+package struct PreviewGeometry: Sendable {
+    package let vertices: [PreviewVertex]
+    package let origin: BlockPosition
+    package let changedCells: Int
+    package var replacedBlocks: [BlockPosition] = []
+    package var replacedEntities: Set<Data> = []
+    package var destinationOnly: Self {
+        Self(vertices: vertices.filter { Int($0.texture.w) & 3 != 1 },origin: origin,changedCells: changedCells,
+             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities)
+    }
+    package static let faceLimit = 131_072
+    package static let vertexLimit = faceLimit*6
+
+    package struct Builder {
+        package let origin: BlockPosition
+        private var vertices: [PreviewVertex] = []
+        private var changedCells = 0
+        private var replacedBlocks: [BlockPosition] = []
+        private var replacedEntities = Set<Data>()
+
+        package init(origin: BlockPosition) { self.origin = origin }
+
+        package mutating func append(_ part: PreviewGeometry) throws {
+            let offset = SIMD3<Float>(part.origin.vector-origin.vector)
+            guard vertices.count+part.vertices.count <= PreviewGeometry.vertexLimit else {
+                throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
+            }
+            vertices += part.vertices.map {
+                PreviewVertex(position: $0.position+SIMD4(offset,0),texture: $0.texture,color: $0.color)
+            }
+            replacedBlocks += part.replacedBlocks
+            changedCells += part.changedCells
+            replacedEntities.formUnion(part.replacedEntities)
+        }
+
+        package var geometry: PreviewGeometry {
+            PreviewGeometry(vertices: vertices,origin: origin,changedCells: changedCells,
+                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities)
+        }
+    }
+
+    package static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,context: [ColumnAddress:ChunkColumn]? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
+        try before.validate(); try after.validate()
+        guard before.size == after.size else { throw WorldError.invalid("Preview structures must have matching dimensions") }
+        var addedIndices = after.indices,removedIndices = before.indices,count = 0,replaced: [BlockPosition] = []
+        let oldObjects = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.position,$0) })
+        let newObjects = Dictionary(uniqueKeysWithValues: after.objects.map { ($0.position,$0) })
+        for i in before.indices.indices {
+            if i & 4095 == 0 { try check() }
+            let p = BlockPosition(x: i%before.size.x,y: i/(before.size.x*before.size.z),z: i/before.size.x%before.size.z)
+            let old = before.state(p),new = after.state(p)
+            if old == new,oldObjects[p] == newObjects[p] {
+                addedIndices[i] = BlockClipboard.omitted; removedIndices[i] = BlockClipboard.omitted; continue
+            }
+            count += 1
+            replaced.append(p+SIMD3(origin.x,origin.y,origin.z))
+            if new?.isAir != false { addedIndices[i] = BlockClipboard.omitted }
+            else { removedIndices[i] = BlockClipboard.omitted }
+        }
+        func index(_ p: BlockPosition) -> Int { p.x+p.z*before.size.x+p.y*before.size.x*before.size.z }
+        let difference = try EntityTree.difference(from: EntityTree.renderNodes(before.entities ?? []),to: EntityTree.renderNodes(after.entities ?? []))
+        let additions = BlockClipboard(dataVersion: after.dataVersion,size: after.size,palette: after.palette,indices: addedIndices,
+            objects: after.objects.filter { addedIndices[index($0.position)] != BlockClipboard.omitted },entities: difference.added)
+        count += difference.added.count+difference.removed.count
+        let removals = BlockClipboard(dataVersion: before.dataVersion,size: before.size,palette: before.palette,indices: removedIndices,
+            objects: before.objects.filter { removedIndices[index($0.position)] != BlockClipboard.omitted },entities: difference.removed)
+        var vertices: [PreviewVertex] = []
+        for (value,erase) in [(additions,false),(removals,true)] {
+            let displayed = context != nil && !erase ? BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [.air],
+                indices: [UInt32](repeating: BlockClipboard.omitted,count: value.indices.count),objects: [],entities: value.entities) : value
+            let mesh = try SurfaceMesh.build(displayed,materials: materials,check: check)
+            guard vertices.count+mesh.faces.count*6 <= vertexLimit else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown") }
+            for face in mesh.faces {
+                try check()
+                for i in [0,1,2,0,2,3] {
+                    vertices.append(PreviewVertex(position: SIMD4(face.points[i],face.singleSided ? 2 : 1),texture: SIMD4(face.uv[i].x,face.uv[i].y,Float(face.texture),(erase ? 1 : 0)+(face.overlay ? 4 : 0)),color: face.color(at: i)))
+                }
+            }
+        }
+        let geometry = Self(vertices: vertices,origin: origin,changedCells: count,replacedBlocks: replaced)
+        guard let context,!replaced.isEmpty else { return geometry }
+        var builder = Builder(origin: origin)
+        try builder.append(geometry)
+        try builder.append(PreviewBlocks.build(changed: replaced,columns: context,origin: origin,materials: materials,check: check))
+        return builder.geometry
+    }
+    package init(vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = []) {
+        self.vertices = vertices
+        self.origin = origin
+        self.changedCells = changedCells
+        self.replacedBlocks = replacedBlocks
+        self.replacedEntities = replacedEntities
+    }
+}

@@ -1,6 +1,7 @@
+import Meshing
+import MapsCore
 import WorldModel
 import Assets
-import Geometry
 import Document
 import Streaming
 @testable import WorldModel

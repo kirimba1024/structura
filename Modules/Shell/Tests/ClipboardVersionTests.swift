@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Formats
-import Geometry
 import Document
 @testable import WorldModel
 import XCTest

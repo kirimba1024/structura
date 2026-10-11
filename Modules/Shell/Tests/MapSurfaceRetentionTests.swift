@@ -1,5 +1,6 @@
+import Meshing
+import MapsCore
 import WorldModel
-import Geometry
 import Streaming
 @testable import WorldModel
 import XCTest

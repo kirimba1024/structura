@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Assets
-import Geometry
 import Document
 import Streaming
 @testable import WorldModel
@@ -86,7 +88,7 @@ final class MapSlidingProjectionTests: XCTestCase {
         geometry = self.geometry(.north,plane: 2)
         product = try cache.build(geometry,columns: columns,view: view,materials: materials,tiles: tiles,check: {})
         try equivalent(product,geometry,columns,materials)
-        geometry.filter = MapBlockFilter(family: .foliage)
+        geometry.filter = BlockFilter(family: .foliage)
         product = try cache.build(geometry,columns: columns,view: view,materials: materials,tiles: tiles,check: {})
         try equivalent(product,geometry,columns,materials)
         let textured = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: UInt8(120),count: 1024))],layers: ["stone":0])

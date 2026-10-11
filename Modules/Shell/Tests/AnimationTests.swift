@@ -1,3 +1,5 @@
+import Meshing
+import MapsCore
 import Assets
 import WorldFiles
 import XCTest

@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Concurrency
-import Geometry
 import Document
 @testable import Concurrency
 @testable import WorldModel

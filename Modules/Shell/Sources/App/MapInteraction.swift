@@ -1,4 +1,5 @@
-import Geometry
+import Voxel
+import Meshing
 import Foundation
 
 enum MapScrollMotion: Sendable {

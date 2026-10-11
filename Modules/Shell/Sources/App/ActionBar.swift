@@ -1,3 +1,5 @@
+import Meshing
+import MapsCore
 import Minecraft
 import WorldModel
 import SwiftUI

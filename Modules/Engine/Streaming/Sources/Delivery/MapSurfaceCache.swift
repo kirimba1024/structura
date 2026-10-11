@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import Assets
-import Geometry
 import Document
 import WorldModel
 import Foundation
@@ -12,7 +14,7 @@ package final class MapSurfaceCache: Sendable {
         let maximum: Int
         let projection: MapProjection
         let mode: MapMode
-        let filter: MapBlockFilter
+        let filter: BlockFilter
         let plane: Int
         let startsAtPlane: Bool
         let source: UInt32

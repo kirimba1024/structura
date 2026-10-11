@@ -1,4 +1,6 @@
-import Geometry
+import Meshing
+import Minecraft
+import Assets
 import SwiftUI
 
 struct MapSearchPanel: View {
@@ -46,12 +48,12 @@ struct MapSearchPanel: View {
         HStack(spacing: 6) {
             PixelPicker(title: "Find",selection: Binding(get: { maps.blockFilter.family },set: {
                 maps.setBlockFilter(.init(family: $0,value: $0 == .specific ? block : $0 == .tag ? tag : ""))
-            }),values: MapBlockFamily.allCases).frame(width: 174)
+            }),values: BlockFamily.allCases).frame(width: 174)
             PixelPicker(title: "Entities",selection: Binding(get: { maps.creatureFamily },set: {
                 maps.creatureFamily = $0
                 if $0 == .specific { maps.creatureIdentifier = entity }
                 if $0 != .all { maps.creatures = .icons }
-            }),values: MapCreatureFamily.allCases).frame(width: 240)
+            }),values: CreatureFamily.allCases).frame(width: 240)
             Button("Clear") { maps.clearFilters() }
                 .disabled(!maps.blockFilter.isActive && maps.creatureFamily == .all)
         }

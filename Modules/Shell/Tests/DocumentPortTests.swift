@@ -1,3 +1,5 @@
+import Voxel
+import MapsCore
 import WorldModel
 import Document
 @testable import WorldModel

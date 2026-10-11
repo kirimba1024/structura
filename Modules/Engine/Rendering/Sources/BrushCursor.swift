@@ -1,4 +1,4 @@
-import Geometry
+import Voxel
 import WorldModel
 package struct BrushCursor: Sendable {
     package let center: BlockPosition

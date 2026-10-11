@@ -21,13 +21,15 @@ let package = Package(
         .testTarget(name: "FormatsTests", dependencies: ["Formats", "WorldModel"], path: "Engine/Formats/Tests"),
         .target(name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
             resources: [.process("ObjectModels.json"), .process("ResourceNotes.json")]),
-        .target(name: "Geometry", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "RenderStyle"], path: "Engine/Geometry/Sources"),
-        .target(name: "Document", dependencies: ["Minecraft", "WorldModel", "Formats", "Geometry", "Concurrency"], path: "Engine/Document/Sources"),
-        .target(name: "WorldFiles", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Geometry", "Document", "Concurrency"], path: "Engine/WorldFiles/Sources"),
-        .target(name: "Streaming", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Geometry", "Document", "WorldFiles", "Concurrency"], path: "Engine/Streaming/Sources", linkerSettings: [.linkedLibrary("sqlite3")]),
-        .target(name: "Rendering", dependencies: ["Minecraft", "WorldModel", "Assets", "Geometry", "Diagnostics", "Concurrency", "RenderStyle"], path: "Engine/Rendering/Sources",
+        .target(name: "Voxel", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets"], path: "Engine/Voxel/Sources"),
+        .target(name: "Meshing", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "RenderStyle"], path: "Engine/Meshing/Sources"),
+        .target(name: "MapsCore", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing"], path: "Engine/MapsCore/Sources"),
+        .target(name: "Document", dependencies: ["Minecraft", "WorldModel", "Formats", "Voxel", "Meshing", "MapsCore", "Concurrency"], path: "Engine/Document/Sources"),
+        .target(name: "WorldFiles", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency"], path: "Engine/WorldFiles/Sources"),
+        .target(name: "Streaming", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Concurrency"], path: "Engine/Streaming/Sources", linkerSettings: [.linkedLibrary("sqlite3")]),
+        .target(name: "Rendering", dependencies: ["Minecraft", "WorldModel", "Assets", "Voxel", "Meshing", "MapsCore", "Diagnostics", "Concurrency", "RenderStyle"], path: "Engine/Rendering/Sources",
             resources: [.process("Terrain.metal"), .process("Map.metal")]),
-        .target(name: "Shell", dependencies: ["FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Geometry", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources",
+        .target(name: "Shell", dependencies: ["FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources",
             resources: [.process("Resources/Monocraft.ttf"), .process("Resources/OFL.txt")])
     ]
 )

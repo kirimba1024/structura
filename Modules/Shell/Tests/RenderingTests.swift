@@ -1,6 +1,6 @@
+import Meshing
 import WorldModel
 import Assets
-import Geometry
 import Rendering
 @testable import WorldModel
 import XCTest

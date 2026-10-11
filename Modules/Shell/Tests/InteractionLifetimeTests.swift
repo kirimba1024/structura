@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
-import Geometry
 import WorldFiles
 import Rendering
 @testable import WorldModel

@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import Formats
 import Assets
-import Geometry
 import Document
 import Rendering
 import Concurrency

@@ -9,7 +9,9 @@
 | Modules/Engine/Formats/Sources | NBT/SNBT, ZIP/LZ4, форматы самостоятельных файлов, версии Java/Bedrock, поставляемые схемы block data и typed-NBT преобразования | Не читает мир, не ведёт Save-транзакции, не зависит от Document/Resources/GUI; блокирующее исполнение задаёт вызывающий владелец. |
 | Modules/Engine/WorldFiles/Sources | Anvil и файловые источники, реализации портов Document, история, транзакционная запись и профили игроков | Не определяет LOD и порядок показа; байтовые кодеки и схемы — в Formats. |
 | Modules/Engine/Assets/Sources | Загрузка ресурсов, неизменяемые модели/квады, текстуры, материалы и их версия | Не хранит копию атласа у каждого меша. |
-| Modules/Engine/Geometry/Sources | Чистые числовые decode/reduce/mesh, планы и лимиты правок, изменения секций, преобразования clipboard и пространственный анализ | Не ссылается на Document, не меняет документ/сцену, не запускает вложенный пул. |
+| Modules/Engine/Voxel/Sources | Чистые операции над клетками, выделениями, NBT и пространственный анализ | Не зависит от Document/GUI, не планирует работу. |
+| Modules/Engine/Meshing/Sources | Геометрия блоков/сущностей, растрирование и построение мешей | Не меняет документ и не загружает мир. |
+| Modules/Engine/MapsCore/Sources | Колонки, проекции, сетки и кэш тайлов карты | Не знает окно и состояние редактирования. |
 | Modules/Engine/Streaming/Sources | Store, Products и Coordinator: спрос, reuse, задания, receipts, квоты | Не владеет точными правками и GPU-показом. |
 | Modules/Engine/Streaming/Sources/Cache | Ограниченные RAM/SQLite, сериализация готовых packets, проверка целостности | Не определяет спрос, не читает мир и не строит меши. |
 | Modules/Engine/Concurrency/Sources | Ограниченные CPU/I/O-исполнители, отмена, владение последним запросом, общий прогресс и оценка оставшейся работы | Не знает данные документа, продукты, GPU и UI. |
@@ -23,12 +25,12 @@ WorldIO реализует порты Document и использует Formats; 
 
 Направление: общие значения → форматы/ресурсы → вычисления → документ/файлы →
 доставка → рендер/оболочка. WorldIO реализует порты Document; Document не знает
-WorldIO и GPU. Geometry не зависит от Document. Model и Execution независимы.
+WorldIO и GPU. Voxel/Meshing/MapsCore не зависят от Document. WorldModel зависит только от Minecraft; Concurrency независим.
 App собирает приложение; GUI и batch используют готовые операции.
 
 Карточки по задачам — [Minecraft](modules/Minecraft.md), [FileIO](modules/FileIO.md), [WorldModel](modules/WorldModel.md), [Concurrency](modules/Concurrency.md),
 [Diagnostics](modules/Diagnostics.md), [Formats](modules/Formats.md), [Assets](modules/Assets.md),
-[Geometry](modules/Geometry.md), [Document](modules/Document.md), [WorldFiles](modules/WorldFiles.md),
+[Voxel](modules/Voxel.md), [Meshing](modules/Meshing.md), [MapsCore](modules/MapsCore.md), [Document](modules/Document.md), [WorldFiles](modules/WorldFiles.md),
 [Streaming](modules/Streaming.md), [Rendering](modules/Rendering.md).
 
 Это текущие владельцы. Фактические пути обновляются при переносе, граф — `./dev map`.

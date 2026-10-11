@@ -1,8 +1,10 @@
+import Voxel
+import Meshing
+import MapsCore
 import Minecraft
 import WorldModel
 import Formats
 import Assets
-import Geometry
 import WorldFiles
 import Streaming
 import Rendering

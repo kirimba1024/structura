@@ -1,3 +1,5 @@
+import Meshing
+import MapsCore
 import XCTest
 @testable import Shell
 

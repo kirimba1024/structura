@@ -1,4 +1,5 @@
-import Geometry
+import Voxel
+import Meshing
 import SwiftUI
 
 struct ProjectionPanel: View {

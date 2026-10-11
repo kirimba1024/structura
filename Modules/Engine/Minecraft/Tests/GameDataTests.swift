@@ -29,4 +29,12 @@ final class GameDataTests: XCTestCase {
         XCTAssertFalse(ContainerSchema.isBlock(identifier: "minecraft:hopper_minecart"))
         XCTAssertNil(ContainerSchema.capacity(for: "mod:unknown"))
     }
+    func testCreatureFamiliesRetainNamespaceAndUnknownMarkerRules() {
+        XCTAssertTrue(CreatureFamily.all.matches(nil,value: ""))
+        XCTAssertTrue(CreatureFamily.hostile.matches("minecraft:zombie",value: ""))
+        XCTAssertFalse(CreatureFamily.hostile.matches("mod:zombie",value: ""))
+        XCTAssertTrue(CreatureFamily.specific.matches("mod:zombie",value: "mod:zombie"))
+        XCTAssertTrue(CreatureFamily.neutral.matches("minecraft:bee",value: ""))
+    }
+
 }

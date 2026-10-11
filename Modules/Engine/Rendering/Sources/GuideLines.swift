@@ -1,3 +1,5 @@
+import Voxel
+import Meshing
 import Foundation
 
 package struct GuideLines: Equatable, Sendable {

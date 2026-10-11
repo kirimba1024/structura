@@ -1,7 +1,9 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Formats
 import Assets
-import Geometry
 @testable import WorldModel
 import XCTest
 @testable import Shell
@@ -66,7 +68,7 @@ final class MapTextureLayersTests: XCTestCase {
         columns[ColumnAddress(x: -2,z: -2)] = nil
         for direction in MapProjection.allCases {
             for mode in [MapMode.projection,.slice] {
-                for filter in [MapBlockFilter(),MapBlockFilter(family: .fluids)] {
+                for filter in [BlockFilter(),BlockFilter(family: .fluids)] {
                     let geometry = MapGeometry(bounds: value.selection(at: origin),projection: direction,mode: mode,
                         plane: Int(origin.vector[direction.depthAxis])+10,filter: filter,startsAtPlane: direction.depthAxis != 1)
                     let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)

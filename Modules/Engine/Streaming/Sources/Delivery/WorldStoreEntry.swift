@@ -1,3 +1,4 @@
+import MapsCore
 import WorldFiles
 import WorldModel
 import Foundation

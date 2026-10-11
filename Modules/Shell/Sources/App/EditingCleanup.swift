@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import Formats
-import Geometry
 import Foundation
 
 extension EditingSession {

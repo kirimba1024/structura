@@ -1,3 +1,5 @@
+import Voxel
+import Meshing
 import AppKit
 
 @MainActor final class WindowDialogs {

@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import Minecraft
 import Assets
-import Geometry
 import Concurrency
 import WorldModel
 import SwiftUI

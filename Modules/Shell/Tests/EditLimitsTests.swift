@@ -1,5 +1,6 @@
+import Voxel
+import Meshing
 import WorldModel
-import Geometry
 @testable import WorldModel
 import XCTest
 @testable import Shell

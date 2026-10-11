@@ -1,7 +1,9 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Formats
 import Assets
-import Geometry
 @testable import WorldModel
 import XCTest
 @testable import Shell
@@ -29,7 +31,7 @@ final class BlockTraitsTests: XCTestCase {
         let rock = BlockState(name: "mod:rock",properties: [:]),plant = BlockState(name: "mod:plant",properties: [:])
         XCTAssertTrue(TerrainBrush.isGround(rock,guide: guide))
         XCTAssertFalse(TerrainBrush.isGround(.init(name: "minecraft:bedrock",properties: [:]),guide: guide))
-        XCTAssertTrue(MapBlockFilter(family: .foliage).matches(plant,guide: guide))
+        XCTAssertTrue(BlockFilter(family: .foliage).matches(plant,guide: guide))
         let source = BlockClipboard(dataVersion: 3955,size: .init(1,1,1),palette: [plant],indices: [0],objects: [])
         let protected = try FoliageCleanup.build(source,guide: guide)
         XCTAssertEqual(protected.removed,0)

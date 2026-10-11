@@ -1,6 +1,9 @@
+import Voxel
+import Meshing
+import MapsCore
+import Minecraft
 import WorldModel
 import Assets
-import Geometry
 import Document
 import Streaming
 @testable import WorldModel
@@ -9,7 +12,7 @@ import XCTest
 
 final class MapFilterTests: XCTestCase {
     func testContainerFilterUsesBlockSchemasAndKeepsNamespacesDistinct() throws {
-        let filter = MapBlockFilter(family: .containers)
+        let filter = BlockFilter(family: .containers)
         for id in ["minecraft:crafter","minecraft:hopper","minecraft:trapped_chest","minecraft:red_shulker_box"] {
             XCTAssertTrue(filter.matches(BlockState(name: id,properties: [:]),guide: nil),id)
         }
@@ -46,13 +49,13 @@ final class MapFilterTests: XCTestCase {
         let guide = ResourceGuide(entries: [.init(id: "mod:cluster",name: "Cluster",kinds: ["block"],description: "",
             tags: ["c:ores/custom","minecraft:logs"],properties: [:])])
         let cluster = BlockState(name: "mod:cluster",properties: [:])
-        XCTAssertTrue(MapBlockFilter(family: .ores).matches(cluster,guide: guide))
-        XCTAssertTrue(MapBlockFilter(family: .tag,value: "#minecraft:logs").matches(cluster,guide: guide))
-        XCTAssertFalse(MapBlockFilter(family: .foliage).matches(.init(name: "minecraft:grass_block",properties: [:]),guide: guide))
-        XCTAssertTrue(MapBlockFilter(family: .foliage).matches(.init(name: "minecraft:oak_leaves",properties: [:]),guide: guide))
+        XCTAssertTrue(BlockFilter(family: .ores).matches(cluster,guide: guide))
+        XCTAssertTrue(BlockFilter(family: .tag,value: "#minecraft:logs").matches(cluster,guide: guide))
+        XCTAssertFalse(BlockFilter(family: .foliage).matches(.init(name: "minecraft:grass_block",properties: [:]),guide: guide))
+        XCTAssertTrue(BlockFilter(family: .foliage).matches(.init(name: "minecraft:oak_leaves",properties: [:]),guide: guide))
         let axis = BlockState(name: "mod:cluster",properties: ["axis":"x"])
-        XCTAssertTrue(MapBlockFilter(family: .specific,value: "mod:cluster[axis=x]").matches(axis,guide: guide))
-        XCTAssertFalse(MapBlockFilter(family: .specific,value: "mod:cluster[axis=y]").matches(axis,guide: guide))
+        XCTAssertTrue(BlockFilter(family: .specific,value: "mod:cluster[axis=x]").matches(axis,guide: guide))
+        XCTAssertFalse(BlockFilter(family: .specific,value: "mod:cluster[axis=y]").matches(axis,guide: guide))
     }
 
     @MainActor func testFilteringReusesLoadedDataAndKeepsMiniMapIndependent() async throws {
@@ -99,10 +102,10 @@ final class MapFilterTests: XCTestCase {
             return MapEntity(name: id,position: .init(x: 1,y: 2,z: 3),entity: try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first))
         }
         let zombie = try marker("minecraft:zombie"),bee = try marker("minecraft:bee"),mod = try marker("mod:zombie")
-        XCTAssertTrue(MapCreatureFamily.hostile.matches(zombie,value: ""))
-        XCTAssertFalse(MapCreatureFamily.hostile.matches(bee,value: ""))
-        XCTAssertTrue(MapCreatureFamily.neutral.matches(bee,value: ""))
-        XCTAssertFalse(MapCreatureFamily.hostile.matches(mod,value: ""))
-        XCTAssertTrue(MapCreatureFamily.specific.matches(mod,value: "mod:zombie"))
+        XCTAssertTrue(CreatureFamily.hostile.matches(zombie.entity?.id,value: ""))
+        XCTAssertFalse(CreatureFamily.hostile.matches(bee.entity?.id,value: ""))
+        XCTAssertTrue(CreatureFamily.neutral.matches(bee.entity?.id,value: ""))
+        XCTAssertFalse(CreatureFamily.hostile.matches(mod.entity?.id,value: ""))
+        XCTAssertTrue(CreatureFamily.specific.matches(mod.entity?.id,value: "mod:zombie"))
     }
 }

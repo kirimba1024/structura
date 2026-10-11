@@ -1,7 +1,9 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Diagnostics
 import Assets
-import Geometry
 import WorldFiles
 @testable import WorldModel
 import XCTest

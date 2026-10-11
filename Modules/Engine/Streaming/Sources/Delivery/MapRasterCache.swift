@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import Assets
-import Geometry
 import Document
 import WorldModel
 import Foundation
@@ -28,7 +30,7 @@ package final class MapRasterCache: Sendable {
         let mode: MapMode
         let plane: Int
         let startsAtPlane: Bool
-        let filter: MapBlockFilter
+        let filter: BlockFilter
         let sources: [Source]
         let textured: Bool
         let materials: Data
@@ -48,7 +50,7 @@ package final class MapRasterCache: Sendable {
         let lower: SIMD3<Int>
         let upper: SIMD3<Int>
         let projection: MapProjection
-        let filter: MapBlockFilter
+        let filter: BlockFilter
         let textured: Bool
         let materials: Data
     }

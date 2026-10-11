@@ -1,6 +1,6 @@
+import Voxel
 import Minecraft
 import Formats
-import Geometry
 import WorldModel
 import SwiftUI
 

@@ -1,3 +1,5 @@
+import Voxel
+import Meshing
 import Assets
 import XCTest
 @testable import Shell

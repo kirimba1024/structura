@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
-import Geometry
 @testable import WorldModel
 import XCTest
 import Metal

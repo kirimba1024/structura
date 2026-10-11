@@ -1,3 +1,6 @@
+import Voxel
+import Meshing
+import MapsCore
 import Assets
 import Document
 import WorldFiles

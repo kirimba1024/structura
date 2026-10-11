@@ -10,9 +10,10 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[2] / "Modules/Shell/Sources"
 ENGINE = SOURCE.parents[1] / "Engine"
 MOVED = {"Minecraft": "Minecraft", "Model": "WorldModel", "FileIO": "FileIO", "Execution": "Concurrency", "Diagnostics": "Diagnostics", "Formats": "Formats",
-         "Resources": "Assets", "Geometry": "Geometry", "Document": "Document", "WorldIO": "WorldFiles",
+         "Resources": "Assets", "Geometry": "Voxel", "Document": "Document", "WorldIO": "WorldFiles",
          "Cache": "Streaming", "Streaming": "Streaming", "Rendering": "Rendering"}
 SUBDIRECTORIES = {"Cache": "Cache", "Streaming": "Delivery"}
+GEOMETRY_MODULES = ["Voxel", "Meshing", "MapsCore"]
 BASELINE = Path(__file__).with_name("architecture-baseline.json")
 HEADLESS = {"FileIO", "Minecraft", "Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
 PURE = {"FileIO", "Minecraft", "Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
@@ -114,14 +115,15 @@ def analyze(sources):
     cleaned = {path: code_only(text) for path, text in sources.items()}
     declarations = {}
     for path, code in cleaned.items():
-        owner = path.relative_to(SOURCE).parts[0]
+        relative = path.relative_to(SOURCE)
+        owner = "App" if relative.parts[0] == "Features" else relative.parts[0]
         for name in DECLARATION.findall(code):
             declarations.setdefault(name, set()).add(owner)
     symbols = {name: next(iter(owners)) for name, owners in declarations.items() if len(owners) == 1}
     files = {}
     for path, code in cleaned.items():
         relative = path.relative_to(SOURCE)
-        owner = relative.parts[0]
+        owner = "App" if relative.parts[0] == "Features" else relative.parts[0]
         references = {}
         for token in set(re.findall(r"\b\w+\b", code)):
             target = symbols.get(token)
@@ -255,7 +257,7 @@ def typecheck():
         modules.mkdir()
         resource_interface = Path(temporary) / "PackageResourceInterface.swift"
         resource_interface.write_text("import Foundation\nextension Bundle { static var module: Bundle { .main } }\n")
-        for module in dict.fromkeys(MOVED.values()):
+        for module in [item for value in dict.fromkeys(MOVED.values()) for item in (GEOMETRY_MODULES if value == "Voxel" else [value])]:
             directory = ENGINE / module / "Sources"
             sources = sorted(directory.rglob("*.swift"))
             if not sources:
@@ -284,9 +286,10 @@ def main():
     arguments = parser.parse_args()
     sources = {path: path.read_text() for path in SOURCE.rglob("*.swift")}
     for owner, module in MOVED.items():
-        directory = ENGINE / module / "Sources" / SUBDIRECTORIES.get(owner, "")
-        sources.update({SOURCE / owner / path.relative_to(directory): path.read_text()
-                        for path in directory.rglob("*.swift")})
+        directories = [ENGINE / name / "Sources" for name in GEOMETRY_MODULES] if owner == "Geometry" else [ENGINE / module / "Sources" / SUBDIRECTORIES.get(owner, "")]
+        for directory in directories:
+            sources.update({SOURCE / owner / path.relative_to(directory): path.read_text()
+                            for path in directory.rglob("*.swift")})
     baseline = json.loads(BASELINE.read_text())
     if baseline.get("schema") != 1:
         raise ValueError("Unsupported architecture baseline")

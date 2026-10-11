@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import WorldModel
 import Assets
-import Geometry
 @testable import WorldModel
 import XCTest
 import SwiftUI

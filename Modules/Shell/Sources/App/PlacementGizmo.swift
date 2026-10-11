@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import Minecraft
-import Geometry
 import Rendering
 import WorldModel
 import AppKit

@@ -1,5 +1,7 @@
+import Voxel
+import Meshing
+import MapsCore
 import Assets
-import Geometry
 import Document
 import Concurrency
 import Foundation

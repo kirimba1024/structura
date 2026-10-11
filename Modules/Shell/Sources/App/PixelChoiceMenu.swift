@@ -1,3 +1,5 @@
+import Voxel
+import Meshing
 import SwiftUI
 
 struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable where Value.RawValue == String {

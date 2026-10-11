@@ -1,3 +1,5 @@
+import Meshing
+import MapsCore
 import WorldModel
 import Formats
 import Document

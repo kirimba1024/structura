@@ -1,6 +1,8 @@
+import Voxel
+import Meshing
+import MapsCore
 import Minecraft
 import Assets
-import Geometry
 import Document
 import Streaming
 import Concurrency
@@ -27,8 +29,8 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     var miniCenters: [MapProjection: SIMD3<Double>] = [:]
     var miniSpans: [MapProjection: Double] = [:]
     var isometricTurn = 0
-    private(set) var blockFilter = MapBlockFilter()
-    var creatureFamily = MapCreatureFamily.all
+    private(set) var blockFilter = BlockFilter()
+    var creatureFamily = CreatureFamily.all
     var creatureIdentifier = ""
     var colorStyle = MapColorStyle() {
         didSet {
@@ -89,7 +91,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
-        blockFilter = MapBlockFilter(); creatureFamily = .all; creatureIdentifier = ""
+        blockFilter = BlockFilter(); creatureFamily = .all; creatureIdentifier = ""
         worldHeight = height
         structureBounds = bounds
         pinnedCenter = bounds.map { ($0.lower.vector+$0.upper.vector)/2 }
@@ -439,7 +441,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
 
     func chooseMode(_ mode: MapMode) {
         picking.cancel()
-        if blockFilter.isActive,mode == .surface || mode == .isometric { blockFilter = MapBlockFilter() }
+        if blockFilter.isActive,mode == .surface || mode == .isometric { blockFilter = BlockFilter() }
         let previous = self.mode
         self.mode = mode
         if mode != .surface { pinnedCenter = cameraPosition }
@@ -456,7 +458,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         request(force: true)
     }
 
-    func setBlockFilter(_ filter: MapBlockFilter) {
+    func setBlockFilter(_ filter: BlockFilter) {
         guard filter != blockFilter else { return }
         blockFilter = filter
         picking.cancel()
@@ -471,13 +473,13 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
 
     func visibleEntities(_ frame: MapFrame) -> [MapEntity] {
         guard shown,creatureFamily != .all else { return frame.entities }
-        return frame.entities.filter { creatureFamily.matches($0,value: creatureIdentifier) }
+        return frame.entities.filter { creatureFamily.matches($0.entity?.id,value: creatureIdentifier) }
     }
 
     func clearFilters() {
         creatureFamily = .all
         creatureIdentifier = ""
-        setBlockFilter(MapBlockFilter())
+        setBlockFilter(BlockFilter())
     }
 
     func setDetailResolution(_ value: Int) {
