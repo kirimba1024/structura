@@ -2,7 +2,7 @@ import DataUI
 import Foundation
 
 extension PlayerSession {
-    func inventoryInput(for id: String?) -> InventoryInputSession {
+    package func inventoryInput(for id: String?) -> InventoryInputSession {
         guard let id else { return InventoryInputSession() }
         if let input = inventoryInputs[id] { return input }
         let input = InventoryInputSession()
@@ -13,7 +13,7 @@ extension PlayerSession {
         return input
     }
 
-    func acceptInventoryInput(for id: String) async throws {
+    package func acceptInventoryInput(for id: String) async throws {
         guard let world,draftSource(for: id) != nil else { throw CancellationError() }
         let input = inventoryInput(for: id)
         try await input.acceptAll(current: { [weak self] in

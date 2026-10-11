@@ -1,3 +1,7 @@
+import Analysis
+import PixelUI
+import DataUI
+import Diagnostics
 import DataEditing
 import Voxel
 import Meshing
@@ -7,7 +11,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func proposeNBTBatch() {
+    package func proposeNBTBatch() {
         guard let selection else { return }
         let path = objectModel.nbtPath,value = objectModel.nbtValue
         prepareProposal("Editing selected NBT values") { source,check in
@@ -16,7 +20,7 @@ extension EditingSession {
         }
     }
 
-    func inspectEntities(reload: Bool = true) {
+    package func inspectEntities(reload: Bool = true) {
         guard let request = selectionRequest else { return }
         if !reload,entityInspection?.request == request,entityInspection?.revision == documentRevision { return }
         fileAction("Finding creatures in the selection…",kind: .preparation) {
@@ -38,7 +42,7 @@ extension EditingSession {
         }
     }
 
-    func proposeEntities(remove: Bool = false) {
+    package func proposeEntities(remove: Bool = false) {
         guard let inspection = entityInspection else { return }
         fileAction("Preparing creature changes…",kind: .preparation) {
             guard self.selectionRequest == inspection.request else {

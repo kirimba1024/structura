@@ -1,3 +1,4 @@
+import Editing
 import Formats
 import WorldModel
 import Foundation

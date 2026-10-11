@@ -1,3 +1,6 @@
+import Analysis
+import PixelUI
+import Diagnostics
 import DataEditing
 import DataUI
 import Voxel
@@ -5,9 +8,9 @@ import Meshing
 import Foundation
 
 extension EditingSession {
-    var blockInventoryInput: InventoryInputSession? { cornerA.flatMap { objectModel.drafts.current(.block($0))?.inventory } }
+    package var blockInventoryInput: InventoryInputSession? { cornerA.flatMap { objectModel.drafts.current(.block($0))?.inventory } }
 
-    func acceptInventoryInput(for target: NBTDraftSession.Target) async throws -> (text: String,baseline: String,draft: NBTDraftSession.Draft) {
+    package func acceptInventoryInput(for target: NBTDraftSession.Target) async throws -> (text: String,baseline: String,draft: NBTDraftSession.Draft) {
         guard let draft = objectModel.drafts.current(target) else { throw CancellationError() }
         let current: @MainActor () -> String = { [weak self] in
             guard let self,!retired,objectModel.drafts.current(target)?.id == draft.id else { return "" }

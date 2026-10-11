@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -6,14 +11,14 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func choosePointerTool(_ tool: PointerTool) {
+    package func choosePointerTool(_ tool: PointerTool) {
         guard !busy,preview == nil else { return }
         selectionModel.picking.cancel(); cancelStroke(); placement.stopStamping()
         if tool != .select,selectedEntity != nil { clear() }
         brushModel.pointerTool = tool
     }
 
-    func beginStroke(_ ray: BlockRay) {
+    package func beginStroke(_ ray: BlockRay) {
         guard !busy,brushModel.pointerTool != .select,preview == nil else { return }
         selectionModel.picking.cancel()
         cancelStroke()
@@ -27,7 +32,7 @@ extension EditingSession {
         enqueueStroke(ray,ordered: true)
     }
 
-    func sampleStroke(_ ray: BlockRay) {
+    package func sampleStroke(_ ray: BlockRay) {
         guard brushModel.strokeActive,!strokeReleased else { return }
         enqueueStroke(ray)
     }
@@ -73,21 +78,21 @@ extension EditingSession {
         }
     }
 
-    func releaseStroke(_ ray: BlockRay? = nil) {
+    package func releaseStroke(_ ray: BlockRay? = nil) {
         guard brushModel.strokeActive,!strokeReleased else { return }
         if let ray { sampleStroke(ray) }
         strokeReleased = true
         if !strokeInput.running { finishStrokePreview() }
     }
 
-    func cancelStroke() {
+    package func cancelStroke() {
         guard brushModel.strokeActive || strokeInput.running else { return }
         strokeInput.cancel()
         stroke = nil; strokeTerrain = nil; brushModel.strokeActive = false; preview = nil
         statusModel.message = "Stroke cancelled"
     }
 
-    func waitForStroke() async { await strokeInput.waitUntilIdle() }
+    package func waitForStroke() async { await strokeInput.waitUntilIdle() }
 
     private func updateStrokePreview() {
         guard let stroke,let selection = stroke.bounds else { return }
@@ -116,7 +121,7 @@ extension EditingSession {
         if let preview { submit(preview,immediately: brushModel.applyImmediately) }
     }
 
-    func proposeExtrude() {
+    package func proposeExtrude() {
         guard !busy,let selection else { return }
         let axis = transformAxis,distance = brushModel.extrudeDistance,shape = selectionModel.shape,cells = selectedCells,thickness = selectionModel.thickness
         prepareProposal("Extrude") { value,check in
@@ -130,7 +135,7 @@ extension EditingSession {
         }
     }
 
-    func selectSurface(above: Bool = false) {
+    package func selectSurface(above: Bool = false) {
         guard !busy,let selection else { return }
         prepareClipboard(above ? "Above surface" : "Surface") { value,check in
             let cells = try value.surfaceCells(in: selection,above: above,check: check)
@@ -143,7 +148,7 @@ extension EditingSession {
         }
     }
 
-    func selectExposed() {
+    package func selectExposed() {
         guard !busy,let selection else { return }
         let low = selection.lower,high = selection.upper
         let grown = BlockSelection(BlockPosition(x: low.x-1,y: low.y-1,z: low.z-1),BlockPosition(x: high.x+1,y: high.y+1,z: high.z+1))

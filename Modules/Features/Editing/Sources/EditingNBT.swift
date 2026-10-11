@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -7,7 +12,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func inspectBlock(reload: Bool = true) {
+    package func inspectBlock(reload: Bool = true) {
         guard !busy,let p = cornerA else { return }
         if !reload,blockInspection?.point == p,blockInspection?.revision == documentRevision { return }
         let files = files
@@ -31,7 +36,7 @@ extension EditingSession {
     }
 
 
-    func proposeNBT(remove: Bool = false) {
+    package func proposeNBT(remove: Bool = false) {
         guard !busy,let inspected = blockInspection,objectModel.inspectedObject else { return }
         let files = files
         prepareAction("Preview NBT") { document,_ in

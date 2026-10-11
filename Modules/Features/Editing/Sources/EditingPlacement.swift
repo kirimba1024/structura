@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Document
 import Voxel
 import Meshing
@@ -7,7 +12,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func setPlacementCoordinate(_ axis: BlockAxis,to value: Double) {
+    package func setPlacementCoordinate(_ axis: BlockAxis,to value: Double) {
         guard let plan = preview?.placement,value.isFinite,abs(value) <= Double(WorldLimits.horizontal.upperBound) else { return }
         let changed: Bool
         if plan.clipboard.isEntityOnly {
@@ -20,7 +25,7 @@ extension EditingSession {
         if changed { placement.freezePlacement() }
     }
 
-    func trackPlacement(_ ray: BlockRay) {
+    package func trackPlacement(_ ray: BlockRay) {
         if isStamping,preview == nil {
             placement.trackStamp(ray) { [self] error in statusModel.message = error.localizedDescription }
             return
@@ -36,7 +41,7 @@ extension EditingSession {
         } failed: { [self] error in statusModel.message = error.localizedDescription }
     }
 
-    @discardableResult func moveEntityPreview(to point: SIMD3<Double>) -> Bool {
+    @discardableResult  package func moveEntityPreview(to point: SIMD3<Double>) -> Bool {
         guard !busy,let plan = preview?.placement,plan.clipboard.isEntityOnly else { return false }
         do {
             let moved = EditProposal.placement(try plan.movingEntity(to: point))
@@ -46,7 +51,7 @@ extension EditingSession {
         } catch { fail(error); return false }
     }
 
-    func stamp(_ ray: BlockRay,spaced: Bool = false) {
+    package func stamp(_ ray: BlockRay,spaced: Bool = false) {
         let immediate = brushModel.applyImmediately
         placement.sampleStamp(ray,spaced: spaced) { [self] edit in
             do { try acceptStamp(edit,immediately: immediate) } catch { fail(error) }
@@ -54,7 +59,7 @@ extension EditingSession {
         } failed: { [self] error in fail(error) }
     }
 
-    func stamp(at point: BlockPosition,spaced: Bool = false) throws {
+    package func stamp(at point: BlockPosition,spaced: Bool = false) throws {
         guard let edit = try placement.stampEdit(at: point,spaced: spaced) else { return }
         try acceptStamp(edit,immediately: brushModel.applyImmediately)
     }
@@ -67,7 +72,7 @@ extension EditingSession {
         submit(.edit(edit,label: "Duplicate"),immediately: immediately)
     }
 
-    func confirmPlacement(_ ray: BlockRay? = nil) {
+    package func confirmPlacement(_ ray: BlockRay? = nil) {
         guard let plan = preview?.placement else { return }
         let immediate = brushModel.applyImmediately
         placement.confirm(ray,anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly) { [weak self] point in

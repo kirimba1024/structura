@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -10,7 +15,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 extension EditingSession {
-    func save() {
+    package func save() {
         guard canSaveToSource else { statusModel.fileMessage = saveRestriction ?? "World saving is unavailable"; return }
         guard !objectModel.drafts.isDirty else {
             statusModel.fileMessage = "Review \(objectModel.drafts.dirtyCount) NBT drafts before saving. Apply or discard each draft."
@@ -20,7 +25,7 @@ extension EditingSession {
         fileAction("Saving…") { try await self.saveAccepted() }
     }
 
-    func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {
+    package func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {
         try validateSave()
         let target = try await firstSaveDestination(destination)
         let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
@@ -45,21 +50,21 @@ extension EditingSession {
         }
     }
 
-    func validateSave() throws {
+    package func validateSave() throws {
         guard canSaveToSource else { throw WorldError.invalid(saveRestriction ?? "World saving is unavailable") }
         guard !objectModel.drafts.isDirty else { throw WorldError.invalid("Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.") }
     }
 
-    func needsSaving() async -> Bool {
+    package func needsSaving() async -> Bool {
         let state = await document.status()
         return state.isDirty || objectModel.drafts.isDirty || isNewStructure
     }
 
-    func validateUnsavedChanges() async throws {
+    package func validateUnsavedChanges() async throws {
         if await needsSaving() { try validateSave() }
     }
 
-    func saveUnsavedChanges(refreshView: Bool = true) async throws {
+    package func saveUnsavedChanges(refreshView: Bool = true) async throws {
         guard await needsSaving() else { return }
         try await saveAccepted(refreshView: refreshView)
     }
@@ -78,7 +83,7 @@ extension EditingSession {
             panel.allowedContentTypes = [UTType(filenameExtension: "nbt") ?? .data]
             panel.nameFieldStringValue = "Untitled structure.nbt"
             panel.message = "Choose the file for this structure. Future Save actions will update it. Undo history stays in this session."
-            guard await dialogs.response(to: panel) == .OK,let chosen = panel.url else { throw CancellationError() }
+            guard await dialogs?.response(to: panel) == .OK,let chosen = panel.url else { throw CancellationError() }
             file = chosen
         }
         try Task.checkCancellation()

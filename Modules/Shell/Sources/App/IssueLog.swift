@@ -13,7 +13,7 @@ struct Issue: Identifiable, Sendable {
     let text: String
 }
 
-@MainActor final class IssueLog: ObservableObject {
+@MainActor final class IssueLog: ObservableObject, IssueSink {
     static let capacity = 32
     @Published private(set) var issues: [Issue] = []
     let journal: ActionJournal?

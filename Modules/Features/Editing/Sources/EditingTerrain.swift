@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Document
 import Voxel
 import Meshing
@@ -8,13 +13,13 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func terrainSettings() throws -> TerrainBrushSettings {
+    package func terrainSettings() throws -> TerrainBrushSettings {
         let identifier = brushModel.terrainFill.trimmingCharacters(in: .whitespacesAndNewlines)
         return TerrainBrushSettings(operation: brushModel.brushOperation,amount: brushModel.terrainAmount,targetY: brushModel.terrainTargetY,levelMode: brushModel.terrainLevelMode,
             fill: identifier.isEmpty ? nil : try BlockCatalog.resolve(identifier),moveWithTerrain: brushModel.moveWithTerrain)
     }
 
-    func prepareTerrainStroke(_ stroke: BrushStroke,settings: TerrainBrushSettings) {
+    package func prepareTerrainStroke(_ stroke: BrushStroke,settings: TerrainBrushSettings) {
         guard let footprintBounds = stroke.bounds else { return }
         let minimum = documentBounds?.lower.y ?? height.minimum,maximum = documentBounds?.upper.y ?? height.maximum-1
         let margin = settings.moveWithTerrain ? 16 : settings.operation == .smooth ? 1 : 0

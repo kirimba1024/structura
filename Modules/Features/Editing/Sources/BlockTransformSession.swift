@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Document
 import Voxel
 import Meshing
@@ -7,7 +12,9 @@ import WorldModel
 import Foundation
 import Observation
 
-@Observable @MainActor final class BlockTransformSession {
+@Observable @MainActor  package final class BlockTransformSession {
+    package init() {}
+
     private struct Motion: Sendable {
         var position: BlockPosition?
         var positionRotation = GridRotation.identity
@@ -21,36 +28,36 @@ import Observation
     private var original: PlacementPlan?
     private var candidate: PlacementPlan?
     private var revision: UInt64?
-    private(set) var turns = 0
-    private(set) var rotation = GridRotation.identity
+    package private(set) var turns = 0
+    package private(set) var rotation = GridRotation.identity
     private var anchored = false
     private var failed = false
     private var released = false
     private var finishing: Task<Void,Never>?
-    var isRunning: Bool { input.running || released }
+    package var isRunning: Bool { input.running || released }
 
-    var pivot: SIMD3<Double>? {
+    package var pivot: SIMD3<Double>? {
         guard let original,let candidate else { return nil }
         return candidate.origin.vector+rotation.pivot(size: original.clipboard.size)
     }
 
-    func relocate(_ placed: PlacementPlan) {
+    package func relocate(_ placed: PlacementPlan) {
         guard original != nil else { return }
         candidate = placed
         failed = false
         freeze()
     }
 
-    func move(_ position: BlockPosition,in editing: EditingSession) {
+    package func move(_ position: BlockPosition,in editing: EditingSession) {
         update(position: position,in: editing)
     }
-    func rotate(_ turns: Int,in editing: EditingSession) {
+    package func rotate(_ turns: Int,in editing: EditingSession) {
         update(rotation: .identity.rotated(around: .y,quarters: turns),turns: turns,anchored: false,in: editing)
     }
-    func rotate(around axis: BlockAxis,quarters: Int,from baseline: GridRotation,in editing: EditingSession) {
+    package func rotate(around axis: BlockAxis,quarters: Int,from baseline: GridRotation,in editing: EditingSession) {
         update(rotation: baseline.rotated(around: axis,quarters: quarters),anchored: true,in: editing)
     }
-    func rotate(to rotation: GridRotation,in editing: EditingSession) {
+    package func rotate(to rotation: GridRotation,in editing: EditingSession) {
         update(rotation: rotation,anchored: true,in: editing)
     }
 
@@ -113,7 +120,7 @@ import Observation
         }
     }
 
-    func finish(in editing: EditingSession,immediately: Bool? = nil) {
+    package func finish(in editing: EditingSession,immediately: Bool? = nil) {
         let immediate = immediately ?? editing.brushModel.applyImmediately
         if !input.running { accept(in: editing,immediately: immediate); return }
         released = true
@@ -132,13 +139,13 @@ import Observation
         if immediately,editing.preview?.isPlacement == true { editing.apply(); cancel() }
     }
 
-    func freeze() {
+    package func freeze() {
         finishing?.cancel(); finishing = nil; input.cancel(); released = false
         desired = Motion(position: candidate?.origin,positionRotation: rotation,positionAnchored: anchored,rotation: rotation,turns: turns,anchored: anchored)
     }
-    func cancel() {
+    package func cancel() {
         freeze()
         original = nil; candidate = nil; revision = nil; turns = 0; rotation = .identity; anchored = false; failed = false; desired = Motion()
     }
-    func waitUntilIdle() async { await input.waitUntilIdle(); await finishing?.value }
+    package func waitUntilIdle() async { await input.waitUntilIdle(); await finishing?.value }
 }

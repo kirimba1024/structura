@@ -1,3 +1,4 @@
+import Editing
 import Analysis
 import Meshing
 import MapsCore

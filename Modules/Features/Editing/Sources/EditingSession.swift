@@ -1,6 +1,8 @@
+import PixelUI
+import DataUI
+import Diagnostics
 import Analysis
 import DataEditing
-import Editing
 import Inspection
 import Voxel
 import Meshing
@@ -18,127 +20,127 @@ import Observation
 import AppKit
 import UniformTypeIdentifiers
 
-enum CopyIntent { case copy,move,duplicate,stamp }
+package enum CopyIntent { case copy,move,duplicate,stamp }
 
-@Observable @MainActor final class EditingSession {
-    let selectionModel = EditingSelectionModel()
-    let brushModel = EditingBrushModel()
-    let groundModel = EditingGroundModel()
-    let materialModel = EditingMaterialModel()
-    let objectModel = EditingObjectModel()
-    let statusModel = EditingStatusModel()
-    let editHistory = EditingHistory()
+@Observable @MainActor  package final class EditingSession {
+    package let selectionModel = EditingSelectionModel()
+    package let brushModel = EditingBrushModel()
+    package let groundModel = EditingGroundModel()
+    package let materialModel = EditingMaterialModel()
+    package let objectModel = EditingObjectModel()
+    package let statusModel = EditingStatusModel()
+    package let editHistory = EditingHistory()
     @ObservationIgnored private var historyTask: Task<Void,Never>?
     @ObservationIgnored private var historyOperation: UUID?
-    var cornerA: BlockPosition? { selectionModel.selected.a }
-    var cornerB: BlockPosition? { selectionModel.selected.b }
-    var selectedEntity: WorldEntity? { selectionModel.selected.entity }
-    var preview: EditProposal? { didSet { updatePreviewGeometry() } }
-    var virtualStructure: VirtualStructure?
-    var entityShapes: EntityShapeCache?
-    let blockTransform = BlockTransformSession()
-    let placement: PlacementSession
-    var isStamping: Bool { placement.isStamping }
-    var previewDetail = ""
-    var presentedPreview: PreviewPresentation?
-    var previewShape: EntityShape? { presentedPreview?.shape }
-    var sceneEntity: WorldEntity? { presentedPreview?.proposal.displayedEntity ?? selectedEntity }
-    var sceneEntityShape: EntityShape? { presentedPreview?.shape ?? (presentedPreview == nil ? selectionModel.selectedShape : nil) }
-    var sceneEntityBox: OutlineBox? {
+    package var cornerA: BlockPosition? { selectionModel.selected.a }
+    package var cornerB: BlockPosition? { selectionModel.selected.b }
+    package var selectedEntity: WorldEntity? { selectionModel.selected.entity }
+    package var preview: EditProposal? { didSet { updatePreviewGeometry() } }
+    package var virtualStructure: VirtualStructure?
+    package var entityShapes: EntityShapeCache?
+    package let blockTransform = BlockTransformSession()
+    package let placement: PlacementSession
+    package var isStamping: Bool { placement.isStamping }
+    package var previewDetail = ""
+    package var presentedPreview: PreviewPresentation?
+    package var previewShape: EntityShape? { presentedPreview?.shape }
+    package var sceneEntity: WorldEntity? { presentedPreview?.proposal.displayedEntity ?? selectedEntity }
+    package var sceneEntityShape: EntityShape? { presentedPreview?.shape ?? (presentedPreview == nil ? selectionModel.selectedShape : nil) }
+    package var sceneEntityBox: OutlineBox? {
         if let shape = sceneEntityShape { return OutlineBox(lower: shape.lower,upper: shape.upper) }
         return sceneEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
     }
-    let previewWork = LatestTask()
-    var previewTicket: UInt64 { previewWork.generation }
-    let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
-    let showPreview: @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview?
-    var busy: Bool { operations.busy || historyTask != nil }
-    var fileBusy: Bool { operations.fileBusy }
-    var retired: Bool { operations.retired }
-    func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name }
-    var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
-    var fragments: [FragmentItem] = []
-    var fragmentName = "Selection"
-    var fragmentTags = ""
-    var clipboardAnchor = BlockPosition.zero
-    @ObservationIgnored var entityInspection: (request: SelectionRequest,revision: UInt64)?
-    @ObservationIgnored var blockInspection: (point: BlockPosition,revision: UInt64)?
-    @ObservationIgnored var pendingNBTDraft: NBTDraftSession.Draft?
-    var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
-    private(set) var documentRevision: UInt64 = 0
-    @ObservationIgnored private(set) var documentBounds: BlockSelection?
-    let height: WorldHeight
-    let worldDataVersion: Int?
-    var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
-    var brushSettings: BrushSettings {
+    package let previewWork = LatestTask()
+    package var previewTicket: UInt64 { previewWork.generation }
+    package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
+    package let showPreview: @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview?
+    package var busy: Bool { operations.busy || historyTask != nil }
+    package var fileBusy: Bool { operations.fileBusy }
+    package var retired: Bool { operations.retired }
+    package func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name }
+    package var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
+    package var fragments: [FragmentItem] = []
+    package var fragmentName = "Selection"
+    package var fragmentTags = ""
+    package var clipboardAnchor = BlockPosition.zero
+    @ObservationIgnored  package var entityInspection: (request: SelectionRequest,revision: UInt64)?
+    @ObservationIgnored  package var blockInspection: (point: BlockPosition,revision: UInt64)?
+    @ObservationIgnored  package var pendingNBTDraft: NBTDraftSession.Draft?
+    package var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
+    package private(set) var documentRevision: UInt64 = 0
+    @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
+    package let height: WorldHeight
+    package let worldDataVersion: Int?
+    package var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
+    package var brushSettings: BrushSettings {
         usesTerrainBrush ? BrushSettings(radius: brushModel.brushRadius,shape: brushModel.terrainShape,axis: .y,height: 1)
             : BrushSettings(radius: brushModel.brushRadius,shape: brushModel.brushShape,axis: brushModel.brushAxis,height: brushModel.brushHeight)
     }
-    @ObservationIgnored var stroke: BrushStroke?
-    @ObservationIgnored var strokeTool: PointerTool = .paint
-    @ObservationIgnored var strokeTerrain: TerrainBrushSettings?
-    @ObservationIgnored var strokeReleased = false
-    @ObservationIgnored let strokeInput = InputQueue<BlockRay>()
-    @ObservationIgnored var issues: IssueLog?
-    private(set) var clipboard: BlockClipboard? {
+    @ObservationIgnored  package var stroke: BrushStroke?
+    @ObservationIgnored  package var strokeTool: PointerTool = .paint
+    @ObservationIgnored  package var strokeTerrain: TerrainBrushSettings?
+    @ObservationIgnored  package var strokeReleased = false
+    @ObservationIgnored  package let strokeInput = InputQueue<BlockRay>()
+    @ObservationIgnored  package var issues: (any IssueSink)?
+    package private(set) var clipboard: BlockClipboard? {
         didSet { clipboardTicket &+= 1 }
     }
-    private(set) var copiedSelection: SelectionRequest?
-    var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil && !isStamping }
-    var selectedCells: Set<BlockPosition>? {
+    package private(set) var copiedSelection: SelectionRequest?
+    package var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil && !isStamping }
+    package var selectedCells: Set<BlockPosition>? {
         get { selectionModel.selected.cells }
         set { selectionModel.selected.cells = newValue }
     }
-    var keepPlacing = false
-    var transformAxis: BlockAxis = .y
-    var repeatCount = 1
-    var stepX = 0
-    var stepY = 0
-    var stepZ = 0
-    var structure: StructureSource?
-    var isNewStructure = false
-    @ObservationIgnored var savedStructure: (@MainActor (StructureSource) -> Void)?
-    @ObservationIgnored var reviewDrafts: @MainActor () -> Void = {}
-    let allowedStates: [String: [String: Set<String>]]
-    let preferences: WorkspacePreferences
-    @ObservationIgnored let dialogs: WindowDialogs
-    let files = WorkPool(name: "Editor files",count: 1)
-    let document: WorldDocument
-    let search: ObjectSearchSession
-    let projections: ProjectionSession
-    let changed: @Sendable (DocumentChange) async -> Void
+    package var keepPlacing = false
+    package var transformAxis: BlockAxis = .y
+    package var repeatCount = 1
+    package var stepX = 0
+    package var stepY = 0
+    package var stepZ = 0
+    package var structure: StructureSource?
+    package var isNewStructure = false
+    @ObservationIgnored  package var savedStructure: (@MainActor (StructureSource) -> Void)?
+    @ObservationIgnored  package var reviewDrafts: @MainActor () -> Void = {}
+    package let allowedStates: [String: [String: Set<String>]]
+    package let preferences: (any ToolPreferences)?
+    @ObservationIgnored  package let dialogs: (any DialogPresenter)?
+    package let files = WorkPool(name: "Editor files",count: 1)
+    package let document: WorldDocument
+    package let search: ObjectSearchSession
+    package let projections: ProjectionSession
+    package let changed: @Sendable (DocumentChange) async -> Void
     private let operations: EditingOperations
-    @ObservationIgnored private(set) var clipboardTicket: UInt64 = 0
+    @ObservationIgnored  package private(set) var clipboardTicket: UInt64 = 0
     private var operation: UUID? { operations.active?.id }
-    var preparing: Bool { operations.preparing }
+    package var preparing: Bool { operations.preparing }
 
-    init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: WorkspacePreferences = WorkspacePreferences(),height: WorldHeight = .overworld,worldDataVersion: Int? = nil,dialogs: WindowDialogs = WindowDialogs(),showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
+    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,dialogs: (any DialogPresenter)? = nil,showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         self.height = height
         self.worldDataVersion = worldDataVersion
         self.dialogs = dialogs
-        self.preferences = preferences; materialModel.recentMaterials = preferences.recentMaterials
+        self.preferences = preferences; materialModel.recentMaterials = preferences?.recentMaterials ?? []
         let operations = EditingOperations(document: document)
         self.operations = operations
         placement = PlacementSession(document: document,operations: operations)
         search = ObjectSearchSession(document: document)
-        projections = preferences.makeProjectionSession(document: document)
+        projections = ProjectionSession(document: document, settings: preferences?.preview ?? PreviewSettings(), persist: { [weak preferences] in preferences?.preview = $0 })
         placement.hintChanged = { [weak self] in self?.updatePreviewGeometry() }
         selectionModel.changed = { [weak self] in self?.selectionChanged() }
     }
-    var canCancel: Bool { !busy || operation != nil || historyTask != nil }
-    var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
-    var selectionRequest: SelectionRequest? { selectionModel.request }
-    var selectedEntityBox: OutlineBox? { selectedEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) } }
-    var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
-    var overlay: SelectionOverlay? {
+    package var canCancel: Bool { !busy || operation != nil || historyTask != nil }
+    package var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
+    package var selectionRequest: SelectionRequest? { selectionModel.request }
+    package var selectedEntityBox: OutlineBox? { selectedEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) } }
+    package var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
+    package var overlay: SelectionOverlay? {
         let proposal = presentedPreview?.proposal
         guard let selection = proposal?.extent ?? selection else { return nil }
         return SelectionOverlay(selection: selection,preview: proposal != nil,erase: proposal?.erase == true,
                                 brush: proposal?.brush == true,showsBounds: proposal?.showsBlockBounds ?? (selectedEntity == nil),box: proposal == nil ? selectedEntityBox : nil)
     }
 
-    func refreshStatus(searching addresses: Set<ColumnAddress> = []) async {
+    package func refreshStatus(searching addresses: Set<ColumnAddress> = []) async {
         let presentation = await document.presentation()
         guard let revision = acceptPresentation(presentation) else { return }
         if let selectedEntity,let identity = EntityIdentity(selectedEntity.data),
@@ -184,25 +186,25 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         selectionModel.updateInformation(document: document,shapes: entityShapes)
     }
 
-    func setPlacement(blocks: Bool? = nil,creatures: Bool? = nil) {
+    package func setPlacement(blocks: Bool? = nil,creatures: Bool? = nil) {
         guard placement.setContents(blocks: blocks,creatures: creatures) else { return }
         if var plan = preview?.placement {
             plan.blocks = placement.blocks; plan.creatures = placement.creatures; preview = .placement(plan)
         }
     }
 
-    func assignSelection(a: BlockPosition?,b: BlockPosition?,entity: WorldEntity? = nil) {
+    package func assignSelection(a: BlockPosition?,b: BlockPosition?,entity: WorldEntity? = nil) {
         selectionModel.selected = EditingSelectionState(a: a,b: b,entity: entity)
     }
 
-    func resetBlockInspection() {
+    package func resetBlockInspection() {
         objectModel.showsInventory = false
         blockInspection = nil; entityInspection = nil; pendingNBTDraft = nil
         objectModel.inspectedState = ""; objectModel.inspectedObject = false
         objectModel.drafts.deactivate()
     }
 
-    func propose(erase: Bool,replace: Bool = false) {
+    package func propose(erase: Bool,replace: Bool = false) {
         guard selectedEntity == nil else { statusModel.message = "Select blocks to fill, replace or erase; open Objects to edit entity data"; return }
         guard !busy, let selection else { return }
         do {
@@ -212,7 +214,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
             let state = erase ? BlockState.air : try BlockCatalog.resolve(chosen)
             if !erase {
                 materialModel.recentMaterials = Array(([state.identifier]+materialModel.recentMaterials.filter { $0 != state.identifier }).prefix(12))
-                preferences.recentMaterials = materialModel.recentMaterials
+                preferences?.recentMaterials = materialModel.recentMaterials
             }
             let proposal = try EditProposal.edit(RegionEdit(selection: selection,state: state,matching: replace ? try BlockCatalog.resolve(materialModel.replaceIdentifier) : nil,shape: selectionModel.shape,
                 predicate: BlockExpression.predicate(materialModel.filterExpression),pattern: erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: selectedCells,thickness: selectionModel.thickness))
@@ -223,7 +225,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         } catch { fail(error) }
     }
 
-    func apply() {
+    package func apply() {
         guard let preview, !busy,!brushModel.strokeActive else { return }
         guard submit(preview,immediately: true) else { return }
         let retainedStamp = placement.stamp
@@ -232,7 +234,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         if let retainedStamp { placement.stamp = retainedStamp }
     }
 
-    @discardableResult func submit(_ proposal: EditProposal,immediately: Bool) -> Bool {
+    @discardableResult  package func submit(_ proposal: EditProposal,immediately: Bool) -> Bool {
         guard !busy,!brushModel.strokeActive else { return false }
         do {
             let edits = try proposal.validatedEdits()
@@ -266,13 +268,13 @@ enum CopyIntent { case copy,move,duplicate,stamp }
             perform(label: proposal.label,accepting: draft) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
         }
     }
-    var playerPreview = false
-    var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading }
+    package var playerPreview = false
+    package var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading }
 
-    func undo() { navigateHistory(offset: -1) }
-    func redo() { navigateHistory(offset: 1) }
+    package func undo() { navigateHistory(offset: -1) }
+    package func redo() { navigateHistory(offset: 1) }
 
-    func restoreHistory(to index: Int) {
+    package func restoreHistory(to index: Int) {
         navigateHistory(target: index)
     }
 
@@ -299,12 +301,12 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func updateHistoryStatus() {
+    package func updateHistoryStatus() {
         statusModel.canUndo = editHistory.canUndo; statusModel.canRedo = editHistory.canRedo
         statusModel.history = editHistory.presentation
     }
 
-    func cancel() {
+    package func cancel() {
         pendingNBTDraft = nil
         if let historyTask,let historyOperation {
             historyTask.cancel()
@@ -332,7 +334,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         else { placement.freezePlacement(); preview = nil; selectionModel.picking.cancel(); statusModel.message = wasStamping ? "Duplication stopped" : "Preview cancelled" }
     }
 
-    func copy(_ intent: CopyIntent = .copy) {
+    package func copy(_ intent: CopyIntent = .copy) {
         let move = intent == .move,place = intent == .duplicate || intent == .stamp,stamping = intent == .stamp
         if let virtualStructure {
             retainClipboard(virtualStructure.value)
@@ -366,7 +368,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func paste(stamping: Bool = false,followCursor: Bool = true) {
+    package func paste(stamping: Bool = false,followCursor: Bool = true) {
         guard !busy,clipboard != nil else { return }
         do { try preparePlacement(stamping: stamping,followCursor: followCursor) }
         catch { fail(error) }
@@ -398,7 +400,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         brushModel.pointerTool = .select
     }
 
-    @discardableResult func movePreview(to point: BlockPosition) -> Bool {
+    @discardableResult  package func movePreview(to point: BlockPosition) -> Bool {
         guard !busy,var plan = preview?.placement else { return false }
         do {
             plan.origin = point
@@ -410,7 +412,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         } catch { fail(error); return false }
     }
 
-    func transform(mirror: Bool) {
+    package func transform(mirror: Bool) {
         guard !busy,let value = placement.stamp?.clipboard ?? preview?.placement?.clipboard ?? clipboard else { return }
         placement.freezeStamping()
         let transform = BlockTransform(axis: transformAxis,mirror: mirror),allowed = allowedStates,files = files
@@ -440,7 +442,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func selectConnected(planar: Bool) {
+    package func selectConnected(planar: Bool) {
         guard !busy,let selection,let start = cornerA else { return }
         let plane = planar ? transformAxis : nil,files = files
         prepareAction("Select connected") { document,id in
@@ -453,7 +455,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func sampleBlock() {
+    package func sampleBlock() {
         guard !busy,let p = cornerA else { return }
         prepareAction("Sample material") { document,id in
             try await Self.material(at: p,document: document,id: id)
@@ -462,7 +464,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func pickMaterial(_ ray: BlockRay) {
+    package func pickMaterial(_ ray: BlockRay) {
         prepareAction("Pick material") { document,id in
             guard let point = try await ray.pick(read: { try await document.column($0) }) else { throw WorldError.invalid("No block within 512 blocks; move closer") }
             return try await Self.material(at: point,document: document,id: id)
@@ -482,7 +484,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.message = "Material: \(state.identifier)"
     }
 
-    func nudge(_ axis: BlockAxis,amount: Int) {
+    package func nudge(_ axis: BlockAxis,amount: Int) {
         guard !busy else { return }
         let p = preview?.selection.lower ?? selection?.lower
         guard let p else { return }
@@ -497,13 +499,13 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         } catch { fail(error) }
     }
 
-    func importStructure() {
+    package func importStructure() {
         guard !busy else { return }
         let panel = NSOpenPanel(); panel.allowsMultipleSelection = false
         panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
         Task {
             guard !operations.retired else { return }
-            guard await dialogs.response(to: panel) == .OK,let file = panel.url,!operations.retired,!Task.isCancelled else { return }
+            guard await dialogs?.response(to: panel) == .OK,let file = panel.url,!operations.retired,!Task.isCancelled else { return }
             clipboardTicket &+= 1; let ticket = clipboardTicket
             fileAction("Reading structure…",kind: .preparation) {
                 let value = try await self.files.runCancellable { check in try check(); return try StructureFormat.read(file) }
@@ -515,7 +517,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func exportStructure() {
+    package func exportStructure() {
         guard !busy, let clipboard else { return }
         chooseStructureFile(virtualStructure?.name ?? "Clipboard",sparse: clipboard.indices.contains(BlockClipboard.omitted)) { file in
             try await self.files.run { try StructureFormat.write(clipboard,to: file) }
@@ -523,7 +525,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func exportSelection() {
+    package func exportSelection() {
         if virtualStructure != nil { exportStructure(); return }
         guard !busy,let request = selectionRequest else { return }
         Task {
@@ -545,17 +547,17 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func selectDocument() {
+    package func selectDocument() {
         guard !busy,let bounds = documentBounds else { return }
         select(bounds)
         statusModel.message = "Selected the whole structure"
     }
 
-    func retainClipboard(_ value: BlockClipboard?) {
+    package func retainClipboard(_ value: BlockClipboard?) {
         placement.stopStamping(); clipboard = value; clipboardAnchor = BlockPosition.zero; copiedSelection = nil
     }
 
-    func restoreCopiedSelection() {
+    package func restoreCopiedSelection() {
         guard canRestoreCopiedSelection,let request = copiedSelection else { return }
         placement.freezePlacement(); selectionModel.picking.cancel()
         brushModel.pointerTool = .select
@@ -564,12 +566,12 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.message = "Selection restored at the copied source · no blocks changed"
     }
 
-    func fail(_ error: Error,_ context: String? = nil) {
+    package func fail(_ error: Error,_ context: String? = nil) {
         let text = context.map { "\($0): \(error.localizedDescription)" } ?? error.localizedDescription
         statusModel.message = text; issues?.report(text,code: error is WorldError ? "operation.rejected" : "operation.failed",operation: operations.diagnosticID)
     }
 
-    func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,work: @escaping @MainActor () async throws -> Void) {
+    package func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,work: @escaping @MainActor () async throws -> Void) {
         guard !busy,!fileBusy else { return }
         statusModel.fileMessage = text
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
@@ -585,7 +587,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func perform(label: String? = nil,retaining retained: EditProposal? = nil,selecting entity: WorldEntity? = nil,selectingBlocks blocks: BlockSelection? = nil,accepting draft: NBTDraftSession.Draft? = nil,_ work: @escaping @Sendable (WorldDocument,UUID) async throws -> DocumentChange) {
+    package func perform(label: String? = nil,retaining retained: EditProposal? = nil,selecting entity: WorldEntity? = nil,selectingBlocks blocks: BlockSelection? = nil,accepting draft: NBTDraftSession.Draft? = nil,_ work: @escaping @Sendable (WorldDocument,UUID) async throws -> DocumentChange) {
         guard !busy else { return }
         selectionModel.picking.cancel()
         statusModel.message = "Reading the required blocks…"
@@ -631,7 +633,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func finish(drainRendering: Bool = true) async {
+    package func finish(drainRendering: Bool = true) async {
         placement.stop()
         cancelStroke()
         selectionModel.picking.cancel()
@@ -647,9 +649,9 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func waitForAction() async { await operations.waitForAction(); await historyTask?.value }
+    package func waitForAction() async { await operations.waitForAction(); await historyTask?.value }
 
-    func pauseBackgroundWork() {
+    package func pauseBackgroundWork() {
         blockTransform.freeze()
         placement.freezePlacement(); placement.freezeStamping()
         selectionModel.information.cancel()
@@ -660,32 +662,32 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         operations.cancelPreparation()
     }
 
-    func cancelBackgroundWork() {
+    package func cancelBackgroundWork() {
         blockTransform.cancel(); placement.stop()
         pauseBackgroundWork()
     }
 
-    func settleAcceptedChanges() async {
+    package func settleAcceptedChanges() async {
         await historyTask?.value
         await operations.settleAcceptedChanges(waitForSave: statusModel.saveProgress != nil && statusModel.saveProgress?.snapshot.outcome == nil)
     }
 
-    func settleCurrentAction() async {
+    package func settleCurrentAction() async {
         await historyTask?.value
         await operations.settle()
     }
 
-    func retire() { objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); dialogs.cancel(); cancelBackgroundWork() }
+    package func retire() { objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); dialogs?.cancel(); cancelBackgroundWork() }
 
-    func acceptProposal(_ proposal: EditProposal) {
+    package func acceptProposal(_ proposal: EditProposal) {
         if submit(proposal,immediately: false) { placement.stopStamping() }
     }
 
-    func prepareProposal(_ label: String,work: @escaping @Sendable (BlockClipboard,@Sendable () throws -> Void) throws -> EditProposal) {
+    package func prepareProposal(_ label: String,work: @escaping @Sendable (BlockClipboard,@Sendable () throws -> Void) throws -> EditProposal) {
         prepareClipboard(label,work: work,receive: acceptProposal)
     }
 
-    func prepareClipboard<Value: Sendable>(_ label: String,region: BlockSelection? = nil,work: @escaping @Sendable (BlockClipboard,@Sendable () throws -> Void) throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
+    package func prepareClipboard<Value: Sendable>(_ label: String,region: BlockSelection? = nil,work: @escaping @Sendable (BlockClipboard,@Sendable () throws -> Void) throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
         guard !busy,let area = region ?? selection else { return }
         let files = files
         prepareAction(label,work: { document,id in
@@ -694,7 +696,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         },receive: receive)
     }
 
-    func prepareAction<Value: Sendable>(_ label: String,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
+    package func prepareAction<Value: Sendable>(_ label: String,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
         guard !busy else { return }
         selectionModel.picking.cancel()
         statusModel.message = "\(label)…"

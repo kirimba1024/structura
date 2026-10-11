@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -8,7 +13,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func previewIndividualState(_ state: BlockState,expected: BlockState,at point: BlockPosition) {
+    package func previewIndividualState(_ state: BlockState,expected: BlockState,at point: BlockPosition) {
         guard !busy,!fileBusy,preview == nil,!objectModel.drafts.isDirty,selectedEntity == nil,selection?.volume == 1,cornerA == point else { return }
         let files = files
         prepareAction("Preview block state") { document,_ in
@@ -24,7 +29,7 @@ extension EditingSession {
         }
     }
 
-    func placeIndividual(_ value: BlockClipboard) throws {
+    package func placeIndividual(_ value: BlockClipboard) throws {
         guard !retired,!busy,!fileBusy,preview == nil,!brushModel.strokeActive else { throw WorldError.invalid("Apply or cancel the current action before placing an individual") }
         let origin = cornerA ?? documentBounds?.lower ?? .zero
         let proposal = EditProposal.placement(PlacementPlan(clipboard: value,origin: origin,blocks: !value.isEntityOnly,creatures: value.isEntityOnly))
@@ -36,7 +41,7 @@ extension EditingSession {
         statusModel.message = "Move the copy, click to choose its position, then Apply"
     }
 
-    func createEntity(_ creation: EntityCreation,at position: SIMD3<Double>) {
+    package func createEntity(_ creation: EntityCreation,at position: SIMD3<Double>) {
         guard !busy,!fileBusy,preview == nil else { return }
         do {
             guard position.x.isFinite,position.y.isFinite,position.z.isFinite,

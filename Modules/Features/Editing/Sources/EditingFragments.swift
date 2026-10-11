@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Minecraft
 import Formats
 import WorldFiles
@@ -5,7 +10,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func upgradeClipboard() {
+    package func upgradeClipboard() {
         guard let clipboard else { return }
         if let restriction = JavaTranslation.upgradeRestriction(clipboard) {
             statusModel.fileMessage = restriction
@@ -21,7 +26,7 @@ extension EditingSession {
         }
     }
 
-    func refreshFragments() {
+    package func refreshFragments() {
         fileAction("Reading fragments…",kind: .preparation) {
             let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
@@ -29,7 +34,7 @@ extension EditingSession {
         }
     }
 
-    func saveFragment() {
+    package func saveFragment() {
         guard let clipboard else { return }
         let record = FragmentRecord(name: fragmentName,tags: fragmentTags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },anchor: clipboardAnchor,clipboard: clipboard)
         fileAction("Saving fragment…") {
@@ -41,7 +46,7 @@ extension EditingSession {
         }
     }
 
-    func loadFragment(_ item: FragmentItem) {
+    package func loadFragment(_ item: FragmentItem) {
         let ticket = clipboardTicket
         fileAction("Loading fragment…",kind: .preparation) {
             let record = try await self.files.runCancellable { check in try check(); return try FragmentLibrary.load(item) }

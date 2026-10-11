@@ -1,21 +1,26 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import Document
 import WorldModel
 import Foundation
 
-enum EditingTarget: Sendable {
+package enum EditingTarget: Sendable {
     case virtual(VirtualStructure)
     case selection(SelectionRequest)
 
-    var origin: BlockPosition? {
+    package var origin: BlockPosition? {
         switch self {
         case .virtual(let structure): return structure.origin
         case .selection(let request): return request.selection.lower
         }
     }
 
-    var name: String {
+    package var name: String {
         switch self {
         case .virtual(let structure): return structure.name
         case .selection: return "Building"
@@ -24,7 +29,7 @@ enum EditingTarget: Sendable {
 }
 
 extension EditingSession {
-    func prepareTarget<Value: Sendable>(_ label: String,
+    package func prepareTarget<Value: Sendable>(_ label: String,
         work: @escaping @Sendable (BlockClipboard,BlockPosition,@Sendable () throws -> Void) throws -> Value,
         receive: @escaping @MainActor (Value,EditingTarget) throws -> Void)
     {
@@ -64,7 +69,7 @@ extension EditingSession {
         }
     }
 
-    func acceptTarget(_ value: BlockClipboard,target: EditingTarget,label: String) {
+    package func acceptTarget(_ value: BlockClipboard,target: EditingTarget,label: String) {
         switch target {
         case .virtual:
             showVirtual(value,name: target.name,origin: target.origin)

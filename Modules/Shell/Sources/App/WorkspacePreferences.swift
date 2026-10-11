@@ -1,3 +1,4 @@
+import DataUI
 import Document
 import Maps
 import Analysis
@@ -6,7 +7,7 @@ import MapsCore
 import Rendering
 import Foundation
 
-@MainActor final class WorkspacePreferences {
+@MainActor final class WorkspacePreferences: ToolPreferences {
 
 
 
@@ -19,7 +20,6 @@ import Foundation
         ProjectionSession(document: document, settings: preview, persist: { [weak self] in self?.preview = $0 })
     }
 
-    enum ExportKind { case structure,model }
 
     var view = ViewOptions()
     var resourcePacks: [URL] = []

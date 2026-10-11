@@ -1,8 +1,9 @@
+import PixelUI
 import Voxel
 import Meshing
 import AppKit
 
-@MainActor final class WindowDialogs {
+@MainActor final class WindowDialogs: DialogPresenter {
     typealias Completion = @MainActor (NSApplication.ModalResponse) -> Void
     typealias Presenter = @MainActor (NSWindow,@escaping Completion) -> Void
 

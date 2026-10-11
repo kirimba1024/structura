@@ -1,3 +1,7 @@
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Analysis
 import Document
 import Voxel
@@ -11,7 +15,7 @@ import AppKit
 import Foundation
 
 extension EditingSession {
-    func preparePlacementClipboard(trimOnly: Bool) {
+    package func preparePlacementClipboard(trimOnly: Bool) {
         prepareClipboard(trimOnly ? "Trimming" : "Preparing placement") { value,check in
             let result = try trimOnly ? PlacementCleanup.trim(value,check: check) : PlacementCleanup.cleanup(value,check: check)
             return result.value
@@ -23,17 +27,17 @@ extension EditingSession {
         }
     }
 
-    func growStructure() {
+    package func growStructure() {
         guard let selection else { return }
         acceptProposal(.growStructure(selection))
     }
 
-    func createColumns() {
+    package func createColumns() {
         guard let selection else { return }
         acceptProposal(.createColumns(selection))
     }
 
-    func proposePreparation(largest: Bool) {
+    package func proposePreparation(largest: Bool) {
         guard let selection else { return }
         prepareProposal(largest ? "Keeping largest part" : "Preparing placement") { source,check in
             var result = try largest ? PlacementAnalysis.largestComponent(source,check: check) : PlacementAnalysis.prepare(source,check: check)
@@ -42,7 +46,7 @@ extension EditingSession {
         }
     }
 
-    func filterSmallParts() {
+    package func filterSmallParts() {
         guard let selection else { return }
         prepareProposal("Removing small parts") { value,check in
             var result = try ComponentFilter.keeping(value,minimum: 8,check: check)
@@ -51,7 +55,7 @@ extension EditingSession {
         }
     }
 
-    func analyzeSelection() {
+    package func analyzeSelection() {
         guard let request = selectionRequest else { return }
         let materials = exportMaterials
         fileAction("Analyzing selection…",kind: .preparation) {
@@ -80,7 +84,7 @@ extension EditingSession {
         }
     }
 
-    func proposeMorphology(dilate: Bool) {
+    package func proposeMorphology(dilate: Bool) {
         guard let selection else { return }
         let radius = materialModel.morphologyRadius,chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
         prepareClipboard("Preparing shape") { value,check in
@@ -93,7 +97,7 @@ extension EditingSession {
         }
     }
 
-    func exportModel() {
+    package func exportModel() {
         guard !busy,!retired else { return }
         if let virtual = virtualStructure,let materials = exportMaterials {
             FormatSavePanel.begin(dialogs: dialogs,name: selectionFileName,formats: SaveFormat.models,memory: .model,preferences: preferences,message: "Saves the virtual structure as a 3D model.") { [weak self] file in

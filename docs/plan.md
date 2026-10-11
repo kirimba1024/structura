@@ -235,3 +235,10 @@ load/store, и порядок для эффективного hidden surface rem
   ModelOrbit выделен из view; метод карты переехал вместе со своим типом.
   Preferences/MapSession/MapLocal/Projection/PreviewReuse прошли, run
   20261011T113553.834617Z-49ce95. UI-композиция остаётся следующим подшагом.
+
+- 5.0/5.5/5.6 модели: EditingSession и 18 его предметных расширений находятся
+  в Editing; PlayerSession и ввод инвентаря игрока — в DataEditing. IssueSink,
+  DialogPresenter и ToolPreferences описывают фактические зависимости.
+  Форматный SavePanel находится в DataUI. Defaults прежних диалогов без окна
+  (Cancel) сохранены. 47 проверок отмены/Save/черновиков/настроек прошли, run
+  20261011T114153.842163Z-69fd6f. Никаких EditorSession в этих модулях нет.

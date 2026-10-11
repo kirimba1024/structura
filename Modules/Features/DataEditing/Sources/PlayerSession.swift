@@ -1,4 +1,4 @@
-import DataEditing
+import Diagnostics
 import DataUI
 import Voxel
 import Meshing
@@ -9,36 +9,36 @@ import WorldModel
 import Foundation
 import Combine
 
-@MainActor final class PlayerSession: ObservableObject {
-    @Published private(set) var players: [PlayerData] = []
-    @Published private(set) var readIssues: [FileReadIssue] = []
-    @Published private(set) var chosen: String?
-    @Published var text = "" {
+@MainActor  package final class PlayerSession: ObservableObject {
+    @Published  package private(set) var players: [PlayerData] = []
+    @Published  package private(set) var readIssues: [FileReadIssue] = []
+    @Published  package private(set) var chosen: String?
+    @Published  package var text = "" {
         didSet {
             guard let chosen,var value = drafts[chosen],value.text != text else { return }
             value.text = text; drafts[chosen] = value
             revision &+= 1
         }
     }
-    @Published var status = ""
-    @Published private(set) var busy = false
-    var world: URL? { didSet { invalidate() } }
-    let worker: WorkPool
+    @Published  package var status = ""
+    @Published  package private(set) var busy = false
+    package var world: URL? { didSet { invalidate() } }
+    package let worker: WorkPool
     private var generation: UInt64 = 0
     private var lifetime = UUID()
-    private(set) var revision: UInt64 = 0
+    package private(set) var revision: UInt64 = 0
     private var drafts: [String: PlayerDraft] = [:]
-    var inventoryInputs: [String: InventoryInputSession] = [:]
+    package var inventoryInputs: [String: InventoryInputSession] = [:]
     private var loaded = false
     private var reading: Task<PlayerCatalog,Error>?
     private var saving: Task<Bool,Never>?
     private var savingPlayerID: String?
     private var saveID = UUID()
-    private let issues: IssueLog?
+    private let issues: (any IssueSink)?
     private let load: @Sendable (URL) async throws -> PlayerCatalog
     private let write: @Sendable (PlayerData,String) async throws -> PlayerData
 
-    init(issues: IssueLog? = nil,worker: WorkPool = WorkPool(name: "Players",count: 1),
+    package init(issues: (any IssueSink)? = nil,worker: WorkPool = WorkPool(name: "Players",count: 1),
          load: (@Sendable (URL) async throws -> FileCatalog<PlayerData>)? = nil,
          write: (@Sendable (PlayerData,String) async throws -> PlayerData)? = nil) {
         self.issues = issues
@@ -56,21 +56,21 @@ import Combine
         }
     }
 
-    var selected: PlayerData? { chosen.flatMap { draftSource(for: $0) } }
-    var hasUnsavedChanges: Bool { dirtyCount > 0 }
-    var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.count }
-    func draftText(for id: String) -> String? { drafts[id]?.text }
-    func draftSource(for id: String) -> PlayerData? { drafts[id]?.source }
-    func inventoryInputChanged() { objectWillChange.send(); revision &+= 1 }
+    package var selected: PlayerData? { chosen.flatMap { draftSource(for: $0) } }
+    package var hasUnsavedChanges: Bool { dirtyCount > 0 }
+    package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.count }
+    package func draftText(for id: String) -> String? { drafts[id]?.text }
+    package func draftSource(for id: String) -> PlayerData? { drafts[id]?.source }
+    package func inventoryInputChanged() { objectWillChange.send(); revision &+= 1 }
 
-    func replaceDraft(_ id: String,expected: String,text: String) -> Bool {
+    package func replaceDraft(_ id: String,expected: String,text: String) -> Bool {
         guard !busy,var value = drafts[id],value.text == expected else { return false }
         value.text = text; drafts[id] = value; revision &+= 1
         if chosen == id { self.text = text }
         return true
     }
 
-    func reset() { world = nil }
+    package func reset() { world = nil }
 
     private func invalidate() {
         for input in inventoryInputs.values { input.cancel() }
@@ -84,9 +84,9 @@ import Combine
         players = []; readIssues = []; chosen = nil; text = ""; status = ""
     }
 
-    func loadIfNeeded() async { if !loaded { await reload() } }
+    package func loadIfNeeded() async { if !loaded { await reload() } }
 
-    @discardableResult func reload(discardingDrafts: Bool = false) async -> Bool {
+    @discardableResult  package func reload(discardingDrafts: Bool = false) async -> Bool {
         guard !busy,let world else { return false }
         generation &+= 1
         let ticket = generation
@@ -142,12 +142,12 @@ import Combine
         revision &+= 1
     }
 
-    func choose(_ id: String?) {
+    package func choose(_ id: String?) {
         chosen = id
         text = id.flatMap { drafts[$0]?.text } ?? ""
     }
 
-    func discardChanges(expectedRevision: UInt64) throws {
+    package func discardChanges(expectedRevision: UInt64) throws {
         guard revision == expectedRevision,!busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
         for (id,var value) in drafts { value.text = value.baseline; drafts[id] = value }
         for input in inventoryInputs.values { input.discard() }
@@ -155,7 +155,7 @@ import Combine
         choose(chosen)
     }
 
-    func saveAll() async throws {
+    package func saveAll() async throws {
         let scope = lifetime
         if let saving {
             let id = saveID
@@ -176,7 +176,7 @@ import Combine
         guard !hasUnsavedChanges else { throw WorldError.invalid("Player data changed while saving") }
     }
 
-    @discardableResult func save() async -> Bool {
+    @discardableResult  package func save() async -> Bool {
         guard let chosen else { return false }
         return await save(chosen)
     }

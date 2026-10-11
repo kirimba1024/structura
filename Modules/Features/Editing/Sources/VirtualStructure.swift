@@ -1,24 +1,34 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import WorldModel
 import Foundation
 
-struct VirtualStructure: Sendable {
-    let id = UUID()
-    let value: BlockClipboard
-    let name: String
-    let origin: BlockPosition?
+package struct VirtualStructure: Sendable {
+    package let id = UUID()
+    package let value: BlockClipboard
+    package let name: String
+    package let origin: BlockPosition?
+    package init(value: BlockClipboard, name: String, origin: BlockPosition?) {
+        self.value = value
+        self.name = name
+        self.origin = origin
+    }
 }
 
 extension EditingSession {
-    func showVirtual(_ value: BlockClipboard,name: String,origin: BlockPosition? = nil) {
+    package func showVirtual(_ value: BlockClipboard,name: String,origin: BlockPosition? = nil) {
         preview = nil
         retainClipboard(value)
         virtualStructure = VirtualStructure(value: value,name: name,origin: origin)
         projections.showVirtual(value)
     }
 
-    func removeGround() {
+    package func removeGround() {
         guard !busy,preview == nil else { return }
         let thickness = groundModel.groundWallThickness,guide = exportMaterials?.guide
         let keep = groundModel.groundKeep,remove = groundModel.groundRemove

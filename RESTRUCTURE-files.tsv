@@ -6,7 +6,7 @@ Modules/Shell/Sources/App/ApplicationMenu.swift	219	Shell	Shell	—: остаё�
 Modules/Shell/Sources/App/ApplyModeToggle.swift	10	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/AxisCompass.swift	80	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/BlockRotationPanel.swift	43	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
-Modules/Shell/Sources/App/BlockTransformSession.swift	143	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+Modules/Features/Editing/Sources/BlockTransformSession.swift	143	Editing	Editing	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/CameraEnvironment.swift	60	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ClipboardPanel.swift	58	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/CrashReportPanel.swift	113	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
@@ -15,33 +15,33 @@ Modules/Features/Inspection/Sources/CursorPreview.swift	72	Inspection	Inspection
 Modules/Shell/Sources/App/DataWorkspace.swift	191	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditingSession, EditorCommand, EditorSession, NBTDataNavigation…
 Modules/Shell/Sources/App/DocumentCatalog.swift	30	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/DocumentWorkspace.swift	137	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/EditingAvailability.swift	23	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingBounds.swift	17	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingBrush.swift	160	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingAvailability.swift	23	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingBounds.swift	17	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingBrush.swift	160	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingBrushModel.swift	31	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/EditingCleanup.swift	45	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingCreation.swift	59	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingEntities.swift	64	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingExports.swift	122	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingFragments.swift	61	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingCleanup.swift	45	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingCreation.swift	59	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingEntities.swift	64	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingExports.swift	122	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingFragments.swift	61	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingGroundModel.swift	13	Editing	Editing	4: перенос	—
 Modules/Features/Editing/Sources/EditingHistory.swift	114	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/EditingInventoryInput.swift	28	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingInventoryInput.swift	28	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingMaterialModel.swift	17	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/EditingNBT.swift	50	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingObjectModel.swift	23	Shell	Shell	5: после развязки → Editing	мешают:
+Modules/Features/Editing/Sources/EditingNBT.swift	50	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingObjectModel.swift	23	Editing	Editing	5: после развязки → Editing	мешают:
 Modules/Features/Editing/Sources/EditingOperations.swift	103	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/EditingPanel.swift	187	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, EntityCreationPanel, GroundSeparationPanel, HistoryPanel…
-Modules/Shell/Sources/App/EditingPlacement.swift	85	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingPreview.swift	68	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingSaving.swift	92	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingSelection.swift	166	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingSelectionModel.swift	66	Shell	Shell	5: после развязки → Editing	мешают: EditingSelection
-Modules/Shell/Sources/App/EditingSession.swift	703	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingPlacement.swift	85	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingPreview.swift	68	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingSaving.swift	92	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingSelection.swift	166	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingSelectionModel.swift	66	Editing	Editing	5: после развязки → Editing	мешают: EditingSelection
+Modules/Features/Editing/Sources/EditingSession.swift	703	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingSmoke.swift	59	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
 Modules/Features/Editing/Sources/EditingStatusModel.swift	14	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/EditingTarget.swift	75	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingTerrain.swift	35	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingTarget.swift	75	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/EditingTerrain.swift	35	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditorCommand.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/EditorSession.swift	803	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/EntityCreationPanel.swift	57	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
@@ -50,7 +50,7 @@ Modules/Shell/Sources/App/EntityTransformPanel.swift	62	Shell	Shell	5: посл�
 Modules/Shell/Sources/App/EntityTransformSession.swift	177	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/ExitSheet.swift	26	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/FlightCamera.swift	37	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/FormatSavePanel.swift	75	Shell	Shell	5: после развязки → Analysis	мешают: WindowDialogs, WorkspacePreferences
+Modules/UI/DataUI/Sources/FormatSavePanel.swift	75	DataUI	DataUI	5: после развязки → Analysis	мешают: WindowDialogs, WorkspacePreferences
 Modules/Features/Editing/Sources/GizmoProjection.swift	69	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/GroundLayerPanel.swift	28	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/GroundSeparationPanel.swift	23	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, GroundLayerPanel
@@ -106,8 +106,8 @@ Modules/Features/Editing/Sources/PlacementGizmoDrawing.swift	134	Editing	Editing
 Modules/Features/Editing/Sources/PlacementSession.swift	149	Editing	Editing	4: перенос	—
 Modules/Features/DataEditing/Sources/PlayerDraft.swift	39	DataEditing	DataEditing	4: перенос	—
 Modules/Shell/Sources/App/PlayerEditing.swift	57	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/PlayerInventoryInput.swift	27	Shell	Shell	5: после развязки → Data	мешают: PlayerSession
-Modules/Shell/Sources/App/PlayerSession.swift	239	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, IssueLog
+Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift	27	DataEditing	DataEditing	5: после развязки → Data	мешают: PlayerSession
+Modules/Features/DataEditing/Sources/PlayerSession.swift	239	DataEditing	DataEditing	5: после развязки → Data	мешают: EditingAvailability, IssueLog
 Modules/Shell/Sources/App/PlayersPanel.swift	62	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditorSession, PlayerSession
 Modules/Shell/Sources/App/PointerTools.swift	83	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingSession, EditorSession
 Modules/UI/DataUI/Sources/PositionCoordinates.swift	20	DataUI	DataUI	4: перенос	—
@@ -127,7 +127,7 @@ Modules/Shell/Sources/App/ScenePlayerSession.swift	55	Shell	Shell	5: после 
 Modules/Shell/Sources/App/SceneTargetLabels.swift	53	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, MapCanvas
 Modules/Shell/Sources/App/SelectionBoundsPanel.swift	50	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/SelectionEditor.swift	54	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, SelectionBoundsPanel
-Modules/Shell/Sources/App/SelectionInformation.swift	18	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/SelectionInformation.swift	18	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/SelectionInformationPanel.swift	53	Shell	Shell	5: после развязки → Analysis	мешают: EditingSession
 Modules/Shell/Sources/App/SelectionModelView.swift	160	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionSession
 Modules/Shell/Sources/App/SessionReport.swift	62	Shell	Shell	—: остаётся в Shell	—
@@ -140,7 +140,7 @@ Modules/UI/PixelUI/Sources/ToolIcon.swift	58	PixelUI	PixelUI	4: перенос	�
 Modules/Shell/Sources/App/ToolWorkspace.swift	56	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ViewportInput.swift	44	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ViewportKey.swift	28	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/VirtualStructure.swift	32	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+Modules/Features/Editing/Sources/VirtualStructure.swift	32	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/WindowDialogs.swift	76	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WindowPlacement.swift	15	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WorkspaceInspector.swift	122	Shell	Shell	—: остаётся в Shell	—
@@ -664,3 +664,7 @@ Modules/Engine/Minecraft/Sources/CreatureFamily.swift	32	Minecraft	Minecraft	3: 
 Modules/Features/Maps/Sources/MapSettings.swift	0	Maps	Maps	5: развязка	Выделено из оболочки; собственный контракт возможности.
 Modules/Features/Analysis/Sources/PreviewSettings.swift	0	Analysis	Analysis	5: развязка	Выделено из оболочки; собственный контракт возможности.
 Modules/Features/Analysis/Sources/ModelOrbit.swift	0	Analysis	Analysis	5: развязка	Выделено из оболочки; собственный контракт возможности.
+Modules/Engine/Diagnostics/Sources/IssueSink.swift	0	Diagnostics	Diagnostics	5: развязка	Узкий контракт существующей зависимости.
+Modules/UI/PixelUI/Sources/DialogPresenter.swift	0	PixelUI	PixelUI	5: развязка	Узкий контракт существующей зависимости.
+Modules/UI/DataUI/Sources/ToolPreferences.swift	0	DataUI	DataUI	5: развязка	Узкий контракт существующей зависимости.
+Modules/Features/DataEditing/Sources/PlayerSaveRestriction.swift	0	DataEditing	DataEditing	5: развязка	Правило профиля игрока; не зависит от EditingSession.

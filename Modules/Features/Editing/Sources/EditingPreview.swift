@@ -1,4 +1,8 @@
-import Editing
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -6,7 +10,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    func updatePreviewGeometry() {
+    package func updatePreviewGeometry() {
         guard !retired else { previewWork.cancel(); return }
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
         let pivot = blockTransform.pivot

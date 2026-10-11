@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -5,7 +10,7 @@ import Formats
 import Foundation
 
 extension EditingSession {
-    func removeFoliage() {
+    package func removeFoliage() {
         guard !busy,preview == nil,selectedEntity == nil else { return }
         let guide = exportMaterials?.guide,keepCrops = groundModel.keepCrops
         prepareTarget("Removing foliage") { source,_,check in
@@ -23,7 +28,7 @@ extension EditingSession {
         }
     }
 
-    func changeGroundLayer(erase: Bool) {
+    package func changeGroundLayer(erase: Bool) {
         guard !busy,preview == nil,selectedEntity == nil else { return }
         let minimum = groundModel.layerMinimum,maximum = groundModel.layerMaximum,filter = groundModel.layerFilter,replacement = groundModel.layerReplacement
         let label = erase ? "Erase material layer" : "Replace material layer"

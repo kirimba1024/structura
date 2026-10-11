@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -6,24 +11,24 @@ import Document
 import WorldModel
 import Foundation
 
-struct EditingSelectionState: Equatable {
-    var a: BlockPosition?
-    var b: BlockPosition?
+package struct EditingSelectionState: Equatable {
+    package var a: BlockPosition?
+    package var b: BlockPosition?
     private var target: SelectionEntity?
-    var cells: Set<BlockPosition>?
-    var entity: WorldEntity? {
+    package var cells: Set<BlockPosition>?
+    package var entity: WorldEntity? {
         get { target?.value }
         set { target = newValue.map(SelectionEntity.init) }
     }
 
-    init(a: BlockPosition? = nil,b: BlockPosition? = nil,entity: WorldEntity? = nil,cells: Set<BlockPosition>? = nil) {
+    package init(a: BlockPosition? = nil,b: BlockPosition? = nil,entity: WorldEntity? = nil,cells: Set<BlockPosition>? = nil) {
         self.a = a; self.b = b; self.cells = cells
         target = entity.map(SelectionEntity.init)
     }
 }
 
 extension EditingSession {
-    func deleteSelection() {
+    package func deleteSelection() {
         if virtualStructure != nil { clear(); return }
         guard !busy,preview == nil,let request = selectionRequest else { return }
         placement.freezePlacement()
@@ -34,7 +39,7 @@ extension EditingSession {
         perform { document,id in try await document.edit([edit],label: entity == nil ? "Delete selection" : "Delete entity",id: id) }
     }
 
-    func selectCreature(at point: BlockPosition) {
+    package func selectCreature(at point: BlockPosition) {
         guard !busy,preview == nil,!brushModel.strokeActive else { return }
         let document = document
         selectionModel.picking.start { [self] ticket in
@@ -50,7 +55,7 @@ extension EditingSession {
         }
     }
 
-    func selectCreature(_ expected: WorldEntity) {
+    package func selectCreature(_ expected: WorldEntity) {
         guard !busy,preview == nil,!brushModel.strokeActive else { return }
         selectionModel.picking.start { [self] ticket in
             do {
@@ -68,13 +73,13 @@ extension EditingSession {
         }
     }
 
-    func setCorner(_ point: BlockPosition,second: Bool) {
+    package func setCorner(_ point: BlockPosition,second: Bool) {
         if setSelection(a: second ? cornerA : point,b: second ? point : cornerB) {
             statusModel.message = "Selection stays in world coordinates while you fly"
         }
     }
 
-    func pick(_ ray: BlockRay,extending: Bool) {
+    package func pick(_ ray: BlockRay,extending: Bool) {
         guard !busy,brushModel.pointerTool == .select,preview == nil,!brushModel.strokeActive else { return }
         let document = document
         statusModel.message = "Reading the selected target…"
@@ -95,7 +100,7 @@ extension EditingSession {
         }
     }
 
-    func selectMapPoint(_ point: BlockPosition,exact: Bool,extending: Bool) {
+    package func selectMapPoint(_ point: BlockPosition,exact: Bool,extending: Bool) {
         guard !busy else { return }
         guard !exact else { choose(point,extending: extending); return }
         let document = document
@@ -113,21 +118,21 @@ extension EditingSession {
         }
     }
 
-    func waitForSelection() async { await selectionModel.picking.wait() }
+    package func waitForSelection() async { await selectionModel.picking.wait() }
 
-    func select(_ entity: WorldEntity) {
+    package func select(_ entity: WorldEntity) {
         guard let point = try? EntityTree.block(entity.data),setSelection(a: point,b: point,entity: entity) else { return }
         selectionModel.pickingCorner = nil
         statusModel.message = "Selected \(ObjectNames.label(entity)) · Tab opens the cursor"
     }
 
-    func select(_ bounds: BlockSelection) {
+    package func select(_ bounds: BlockSelection) {
         if setSelection(a: bounds.lower,b: bounds.upper) {
             statusModel.message = "Selection stays in world coordinates while you fly"
         }
     }
 
-    func choose(_ point: BlockPosition,extending: Bool) {
+    package func choose(_ point: BlockPosition,extending: Bool) {
         guard !busy else { return }
         if let second = selectionModel.pickingCorner {
             selectionModel.pickingCorner = nil
@@ -152,7 +157,7 @@ extension EditingSession {
         return true
     }
 
-    func clear() {
+    package func clear() {
         guard !busy else { return }
         selectionModel.picking.cancel()
         blockTransform.cancel()

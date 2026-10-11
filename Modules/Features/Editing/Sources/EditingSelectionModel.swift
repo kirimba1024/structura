@@ -1,3 +1,8 @@
+import Analysis
+import PixelUI
+import DataEditing
+import DataUI
+import Diagnostics
 import Voxel
 import Meshing
 import MapsCore
@@ -8,27 +13,29 @@ import WorldModel
 import Foundation
 import Observation
 
-@Observable @MainActor final class EditingSelectionModel {
-    var selected = EditingSelectionState() {
+@Observable @MainActor  package final class EditingSelectionModel {
+    package init() {}
+
+    package var selected = EditingSelectionState() {
         didSet { if oldValue != selected { targetVersion &+= 1; changed() } }
     }
-    var shape: SelectionShape = .box { didSet { targetVersion &+= 1; changed() } }
-    var thickness = 1 { didSet { targetVersion &+= 1; changed() } }
-    private(set) var targetVersion: UInt64 = 0
-    var pickingCorner: Bool?
-    var selectedShape: EntityShape?
-    var selectionState: BlockState?
-    var selectionObject: NBT?
-    @ObservationIgnored var changed: @MainActor () -> Void = {}
-    @ObservationIgnored let picking = LatestTask()
-    @ObservationIgnored let information = LatestTask()
+    package var shape: SelectionShape = .box { didSet { targetVersion &+= 1; changed() } }
+    package var thickness = 1 { didSet { targetVersion &+= 1; changed() } }
+    package private(set) var targetVersion: UInt64 = 0
+    package var pickingCorner: Bool?
+    package var selectedShape: EntityShape?
+    package var selectionState: BlockState?
+    package var selectionObject: NBT?
+    @ObservationIgnored  package var changed: @MainActor () -> Void = {}
+    @ObservationIgnored  package let picking = LatestTask()
+    @ObservationIgnored  package let information = LatestTask()
 
-    var request: SelectionRequest? {
+    package var request: SelectionRequest? {
         selected.a.map { SelectionRequest(selection: BlockSelection($0,selected.b ?? $0),shape: shape,
             cells: selected.cells,thickness: thickness,entity: selected.entity) }
     }
 
-    func updateInformation(document: WorldDocument,shapes: EntityShapeCache?) {
+    package func updateInformation(document: WorldDocument,shapes: EntityShapeCache?) {
         information.cancel()
         selectionState = nil; selectionObject = nil; selectedShape = nil
         guard let request = request else { return }
@@ -52,12 +59,12 @@ import Observation
         }
     }
 
-    func stop() {
+    package func stop() {
         picking.cancel()
         information.cancel()
     }
 
-    func showInformation(_ column: ChunkColumn,at point: BlockPosition) {
+    package func showInformation(_ column: ChunkColumn,at point: BlockPosition) {
         guard let request,request.entity == nil,request.selection.volume == 1,request.selection.lower == point else { return }
         information.cancel()
         selectionObject = column.blockEntities.first { $0.position == point }?.data
