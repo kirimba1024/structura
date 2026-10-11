@@ -1,0 +1,116 @@
+import TestSupport
+import Voxel
+import Meshing
+import MapsCore
+import WorldModel
+import Document
+@testable import WorldModel
+import XCTest
+
+final class BlockEditKernelTests: XCTestCase {
+    private let stone = BlockState(name: "minecraft:stone",properties: [:])
+    private let chest = BlockState(name: "minecraft:chest",properties: [:])
+
+    private func object(_ p: BlockPosition,_ value: Int8) -> BlockEntity {
+        BlockEntity(position: p,data: .compound(["id":.string("example:container"),"x":.int(Int32(p.x)),
+            "y":.int(Int32(p.y)),"z":.int(Int32(p.z)),"Unknown":.byte(value),"Payload":.bytes(Data([0,255,128]))]))
+    }
+
+    private func column(_ address: ColumnAddress = ColumnAddress(x: 0,z: 0),y: Int = 0,objects: [BlockEntity] = []) -> ChunkColumn {
+        ChunkColumn(address: address,dataVersion: 3955,
+            sections: [y:SectionPage(y: y,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))],
+            sourceBytes: 0,fingerprint: 0,blockEntities: objects)
+    }
+
+    func testNegativeSectionEditReportsExactCellsAndOnlyTouchedNBT() throws {
+        let p = BlockPosition(x: -2,y: -2,z: -2),outside = BlockPosition(x: -3,y: -3,z: -3)
+        let source = column(ColumnAddress(x: -1,z: -1),y: -1,objects: [object(p,1),object(outside,2)])
+        let bounds = BlockSelection(p,BlockPosition(x: -1,y: -1,z: -1))
+        let result = try XCTUnwrap(BlockFill.changes(in: source,edit: RegionEdit(selection: bounds,state: BlockState.air)).first)
+        XCTAssertEqual(result.page.y,-1)
+        XCTAssertEqual(result.changedCells.count,8)
+        XCTAssertTrue(result.changedCells.contains(p.index))
+        XCTAssertEqual(result.removedObjects,[p])
+        XCTAssertTrue(result.addedObjects.isEmpty)
+        XCTAssertEqual(result.page.state(14,14,14),BlockState.air)
+        XCTAssertEqual(result.page.state(13,13,13),stone)
+        XCTAssertEqual(source.sections[-1]?.state(14,14,14),stone)
+        XCTAssertEqual(source.blockEntities,[object(p,1),object(outside,2)])
+    }
+
+    func testAnUnrelatedColumnProducesNoChanges() throws {
+        let p = BlockPosition(x: 32,y: 0,z: 32)
+        let result = try BlockFill.changes(in: column(),edit: RegionEdit(selection: BlockSelection(p,p),state: BlockState.air))
+        XCTAssertTrue(result.isEmpty)
+    }
+
+    func testPasteSkipsOmittedVoidAndAirWhileMovingTypedNBT() throws {
+        let local = BlockPosition(x: 3,y: 0,z: 0),origin = BlockPosition(x: 1,y: 1,z: 1)
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(4,1,1),
+            palette: [BlockState.air,BlockState(name: "minecraft:structure_void",properties: [:]),chest],
+            indices: [BlockClipboard.omitted,0,1,2],objects: [object(local,7)])
+        let result = try XCTUnwrap(BlockFill.changes(in: column(),edit: RegionEdit(selection: value.selection(at: origin),
+            state: BlockState.air,clipboard: value,includeAir: false)).first)
+        let target = BlockPosition(x: 4,y: 1,z: 1)
+        XCTAssertEqual(result.changedCells,[target.index])
+        XCTAssertEqual(result.addedObjects,[object(target,7)])
+        XCTAssertEqual(result.page.state(1,1,1),stone)
+        XCTAssertEqual(result.page.state(2,1,1),stone)
+        XCTAssertEqual(result.page.state(3,1,1),stone)
+        XCTAssertEqual(result.page.state(4,1,1),chest)
+    }
+
+    func testMetadataOnlyPasteKeepsPriorChangesAndUndoRestoresTheSnapshot() throws {
+        let a = ColumnAddress(x: 0,z: 0),p = BlockPosition(x: 1,y: 1,z: 1),other = BlockPosition(x: 2,y: 1,z: 1)
+        let base = column(objects: [object(p,1)])
+        let page = SectionPage(y: 0,palette: [chest],indices: [UInt16](repeating: 0,count: 4096))
+        let prior = PagePatch(page: page,removedObjects: [p],addedObjects: [object(p,2),object(other,3)])
+        var snapshot = DocumentView()
+        try snapshot.apply([PageChange(address: PageAddress(column: a,y: 0),before: nil,after: prior)],forward: true)
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [chest],indices: [0],
+            objects: [object(BlockPosition.zero,4)])
+        let result = try EditPreparation.column(base,view: snapshot,
+            edits: [RegionEdit(selection: BlockSelection(p,p),state: chest,clipboard: value)],placements: [[]])
+        XCTAssertEqual(result.count,1)
+        XCTAssertEqual(result.pages.count,1)
+        XCTAssertEqual(result.pages.first?.before,prior)
+        var view = snapshot
+        try view.apply(result.pages,forward: true)
+        let objects = view.column(base).blockEntities
+        XCTAssertTrue(objects.contains(object(p,4)))
+        XCTAssertTrue(objects.contains(object(other,3)))
+        XCTAssertEqual(objects.count,2)
+        try view.apply(result.pages,forward: false)
+        XCTAssertEqual(view.column(base).blockEntities,snapshot.column(base).blockEntities)
+        XCTAssertEqual(view.pages[a]?[0],prior)
+    }
+
+    func testRepeatedEditsWithinOneCommandAccumulateRemovalsAndRetainUntouchedAdditions() throws {
+        let p = BlockPosition(x: 1,y: 1,z: 1),q = BlockPosition(x: 2,y: 1,z: 1),r = BlockPosition(x: 3,y: 1,z: 1)
+        let source = column(objects: [object(p,1),object(q,2),object(r,3)])
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [chest],indices: [0],
+            objects: [object(BlockPosition.zero,4)])
+        let edits = [RegionEdit(selection: BlockSelection(p,p),state: chest,clipboard: value),
+            RegionEdit(selection: BlockSelection(q,q),state: BlockState.air)]
+        let result = try EditPreparation.column(source,view: DocumentView(),edits: edits,placements: [[],[]])
+        XCTAssertEqual(result.count,2)
+        let patch = try XCTUnwrap(result.pages.first?.after)
+        XCTAssertEqual(Set(patch.removedObjects),[p,q])
+        XCTAssertEqual(patch.addedObjects,[object(p,4)])
+        var view = DocumentView()
+        try view.apply(result.pages,forward: true)
+        XCTAssertEqual(Set(view.column(source).blockEntities.map(\.position)),[p,r])
+        XCTAssertTrue(view.column(source).blockEntities.contains(object(r,3)))
+        try view.apply(result.pages,forward: false)
+        XCTAssertEqual(view.column(source).blockEntities,source.blockEntities)
+    }
+
+    func testEntityOnlyEditsDoNotGenerateSectionsAndStillRejectVersionMismatch() throws {
+        let p = BlockPosition.zero
+        let edit = RegionEdit(selection: BlockSelection(p,p),state: BlockState.air,changesBlocks: false)
+        XCTAssertTrue(try BlockFill.changes(in: column(),edit: edit).isEmpty)
+        let value = BlockClipboard(dataVersion: 3954,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: [])
+        XCTAssertThrowsError(try BlockFill.changes(in: column(),
+            edit: RegionEdit(selection: BlockSelection(p,p),state: stone,clipboard: value,changesBlocks: false)))
+    }
+}

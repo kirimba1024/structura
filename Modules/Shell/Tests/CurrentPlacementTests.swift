@@ -1,3 +1,5 @@
+@testable import Shell
+import TestSupport
 import Voxel
 import Meshing
 import MapsCore
@@ -5,7 +7,6 @@ import WorldModel
 @testable import WorldModel
 import XCTest
 import Metal
-@testable import Shell
 
 @MainActor final class CurrentPlacementTests: XCTestCase {
     func testRotatingPastedClipboardKeepsItsContentsAndNeverRemovesTheOldSelection() async throws {

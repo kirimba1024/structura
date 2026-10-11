@@ -1,3 +1,4 @@
+import TestSupport
 import Voxel
 import Meshing
 import MapsCore
@@ -83,7 +84,7 @@ final class MapSourceAuditTests: XCTestCase {
     }
 
     func testMeasureSourceDecodeAndSurfaceSeparately() async throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_STAGE_WORLD"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_STAGE_WORLD"] else { throw XCTSkip("Set STRUCTURA_MAP_STAGE_WORLD to run this optional fixture scenario") }
         let reader = AnvilReader(world: URL(fileURLWithPath: path))
         let materials = try TestResources.materials()
         let result = try await WorkPool(name: "Map stage measurement",count: 1).run {
@@ -113,7 +114,7 @@ final class MapSourceAuditTests: XCTestCase {
     }
 
     func testSourceErrorsRemainVisibleAndTerrainReadsDoNotRequireEntityFiles() async throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_AUDIT_WORLD"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_AUDIT_WORLD"] else { throw XCTSkip("Set STRUCTURA_MAP_AUDIT_WORLD to run this optional fixture scenario") }
         let store = WorldStore(world: URL(fileURLWithPath: path))
         let catalog = try await store.mapCatalog()
         var errors: [String: Int] = [:],complete = 0,ungenerated = 0

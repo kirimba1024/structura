@@ -8,7 +8,7 @@ import XCTest
 
 final class AlgorithmMeasurementsTests: XCTestCase {
     func testEvictionAndDenseLightCoveragePairedMeasurements() throws {
-        guard ProcessInfo.processInfo.environment["STRUCTURA_ALGORITHM_MEASUREMENTS"] == "1" else { return }
+        guard ProcessInfo.processInfo.environment["STRUCTURA_ALGORITHM_MEASUREMENTS"] == "1" else { throw XCTSkip("Enable optional algorithm measurements") }
         var eviction: [[String: Any]] = []
         for count in [3209,32768] {
             let steps = 1000

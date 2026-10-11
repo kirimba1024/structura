@@ -1,3 +1,4 @@
+import TestSupport
 import Voxel
 import Meshing
 import MapsCore
@@ -13,7 +14,7 @@ import Metal
 
 final class FluidRenderingTests: XCTestCase {
     func testFluidCostOnTheFullWorldRadiusWithoutAWindow() async throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_FLUID_WORLD"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_FLUID_WORLD"] else { throw XCTSkip("Set STRUCTURA_FLUID_WORLD to run this optional fixture scenario") }
         let world = URL(fileURLWithPath: path),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = try TestResources.materials()
         let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)

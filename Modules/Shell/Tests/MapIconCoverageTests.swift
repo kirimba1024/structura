@@ -1,3 +1,4 @@
+import TestSupport
 import Analysis
 import Voxel
 import Meshing
@@ -55,7 +56,7 @@ final class MapIconCoverageTests: XCTestCase {
     }
 
     private func saveGallery(_ icons: [(String,EntityIcon)]) throws {
-        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { return }
+        guard let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] else { throw XCTSkip("Set STRUCTURA_INTERFACE_SNAPSHOTS to run this optional fixture scenario") }
         let columns = 8,cellWidth = 128,cellHeight = 96
         let width = columns*cellWidth,height = (icons.count+columns-1)/columns*cellHeight
         var pixels = Array(repeating: [UInt8(230),UInt8(234),UInt8(218),UInt8(255)],count: width*height).flatMap { $0 }

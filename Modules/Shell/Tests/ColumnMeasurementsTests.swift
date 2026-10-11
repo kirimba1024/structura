@@ -11,7 +11,7 @@ import XCTest
 
 final class ColumnMeasurementsTests: XCTestCase {
     func testReadOnlyColumnStorageAndReadyComputation() throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_COLUMN_WORLD"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_COLUMN_WORLD"] else { throw XCTSkip("Set STRUCTURA_COLUMN_WORLD to run this optional fixture scenario") }
         let world = URL(fileURLWithPath: path)
         let reader = AnvilReader(world: world)
         let materials = MaterialLibrary(textures: [],layers: [:])

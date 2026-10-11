@@ -106,6 +106,15 @@ class DevelopmentCommandsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dev.test_selectors(["MissingTests"])
 
+    def test_group_routes_pure_and_xcode_scenarios_without_dropping_either(self):
+        package, hosted, all_tests = dev.route_tests(["maps"])
+        self.assertIn("MapsCoreTests.MapTileCacheTests", package)
+        self.assertIn("StructuraTests/MapSessionTests", hosted)
+        self.assertFalse(all_tests)
+        package, hosted, _ = dev.route_tests(["NBTPreservationTests/testUnknownNBTTypesRoundTrip"])
+        self.assertEqual(package, ["FormatsTests.NBTPreservationTests/testUnknownNBTTypesRoundTrip"])
+        self.assertEqual(hosted, [])
+
     def test_result_bundle_is_checked_for_executed_tests(self):
         value = {"result": "Passed", "totalTestCount": 0, "passedTests": 0, "failedTests": 0,
                  "skippedTests": 0, "testFailures": []}

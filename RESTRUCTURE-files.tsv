@@ -443,64 +443,64 @@ Modules/Engine/WorldFiles/Sources/WorldMetadata.swift	63	WorldFiles	WorldFiles	2
 Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift	117	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/WorldSaveReceipts.swift	64	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/WorldStart.swift	69	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Shell/Tests/AlgorithmAuditTests.swift	111	ShellTests	Voxel	4.6: раскладка тестов	Formats,Voxel,WorldModel
+Modules/Engine/Voxel/Tests/AlgorithmAuditTests.swift	111	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/AlgorithmCancellationTests.swift	75	ShellTests	Meshing	4.6: раскладка тестов	Concurrency,Meshing,Voxel,WorldModel
 Modules/Shell/Tests/AlgorithmMeasurementsTests.swift	64	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Diagnostics,Meshing,Voxel,WorldModel
 Modules/Shell/Tests/AnimationTests.swift	29	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets
 Modules/Shell/Tests/ApplicationExitTests.swift	247	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Shell,WorldFiles,WorldModel
-Modules/Shell/Tests/BiomeNoiseTests.swift	48	ShellTests	Assets	4.6: раскладка тестов	Assets,WorldModel
-Modules/Shell/Tests/BlockEditKernelTests.swift	116	ShellTests	Document	4.6: раскладка тестов	Document,Voxel,WorldModel
-Modules/Shell/Tests/BlockEntityTypeTests.swift	45	ShellTests	Formats	4.6: раскладка тестов	Formats,WorldModel
+Modules/Engine/Assets/Tests/BiomeNoiseTests.swift	48	AssetsTests	AssetsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/Document/Tests/BlockEditKernelTests.swift	116	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/Formats/Tests/BlockEntityTypeTests.swift	45	FormatsTests	FormatsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/BlockRotationWorkflowTests.swift	330	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Formats,Meshing,Rendering,Shell,WorldModel
 Modules/Shell/Tests/BlockTraitsTests.swift	71	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats,Meshing,Voxel,WorldModel
 Modules/Shell/Tests/BrushFootprintTests.swift	61	ShellTests	Analysis	4.6: раскладка тестов	Analysis,MapsCore,Voxel,WorldModel
 Modules/Shell/Tests/CacheTests.swift	212	ShellTests	Streaming	4.6: раскладка тестов	Assets,Meshing,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/CatalogRotationTests.swift	209	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Meshing,Rendering,Voxel,WorldModel
 Modules/Shell/Tests/ClipboardLifetimeTests.swift	105	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Shell,WorldFiles,WorldModel
-Modules/Shell/Tests/ClipboardVersionTests.swift	140	ShellTests	Document	4.6: раскладка тестов	Document,Formats,Voxel,WorldModel
+Modules/Engine/Document/Tests/ClipboardVersionTests.swift	140	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ColumnMeasurementsTests.swift	61	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Meshing,WorldFiles,WorldModel
 Modules/Shell/Tests/CompassLayoutTests.swift	68	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell
 Modules/Shell/Tests/CompletionTests.swift	265	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,MapsCore,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/ComputationPerformanceTests.swift	237	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Batch,Concurrency,Diagnostics,Formats,Inspection,Meshing,Shell,Voxel,WorldModel
-Modules/Shell/Tests/CoordinateBoundaryTests.swift	56	ShellTests	MapsCore	4.6: раскладка тестов	MapsCore,Meshing,Voxel,WorldModel
-Modules/Shell/Tests/CrashReportHintsTests.swift	58	ShellTests	Diagnostics	4.6: раскладка тестов	Diagnostics,WorldModel
+Modules/Engine/Voxel/Tests/CoordinateBoundaryTests.swift	56	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/Diagnostics/Tests/CrashReportHintsTests.swift	58	DiagnosticsTests	DiagnosticsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/CreaturePlaneScenario.swift	53	ShellTests	Rendering	4.6: раскладка тестов	Assets,Meshing,Rendering,WorldModel
 Modules/Shell/Tests/CurrentEraseTests.swift	41	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/CurrentInteractionTests.swift	261	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Formats,Maps,MapsCore,Meshing,Shell,Voxel,WorldModel
-Modules/Shell/Tests/CurrentPlacementTests.swift	87	ShellTests	Meshing	4.6: раскладка тестов	Meshing,WorldModel
-Modules/Shell/Tests/CurrentTerrainTests.swift	69	ShellTests	Meshing	4.6: раскладка тестов	Meshing,WorldModel
+Modules/Shell/Tests/CurrentPlacementTests.swift	87	ShellTests	ShellTests	4.6: тесты владельца	EditorFeedbackFixture использует композицию DocumentSession; остаётся Xcode-тестом.
+Modules/Engine/Meshing/Tests/CurrentTerrainTests.swift	69	MeshingTests	MeshingTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/DiagnosticsTests.swift	102	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Diagnostics,Maps,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/DocumentHistoryTests.swift	91	ShellTests	Streaming	4.6: раскладка тестов	Document,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/DocumentPortTests.swift	30	ShellTests	Document	4.6: раскладка тестов	Document,WorldModel
+Modules/Engine/Document/Tests/DocumentPortTests.swift	30	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/DocumentReadTests.swift	108	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Shell,Streaming,WorldModel
 Modules/Shell/Tests/DocumentTests.swift	186	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Shell,Streaming,WorldModel
-Modules/Shell/Tests/EditLimitsTests.swift	29	ShellTests	Document	4.6: раскладка тестов	Document,Voxel,WorldModel
+Modules/Engine/Document/Tests/EditLimitsTests.swift	29	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/EditProposalTests.swift	141	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/EditingCancellationTests.swift	151	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Shell,Streaming,WorldModel
 Modules/Shell/Tests/EditingRefinementTests.swift	110	ShellTests	Editing	4.6: раскладка тестов	Editing,Voxel,WorldModel
 Modules/Shell/Tests/EditingTargetTests.swift	309	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/EditorFeedbackTests.swift	258	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Meshing,Shell,Voxel,WorldModel
 Modules/Shell/Tests/EditorToolsTests.swift	182	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,Voxel,WorldFiles,WorldModel
-Modules/Shell/Tests/EntityCreationTests.swift	45	ShellTests	Document	4.6: раскладка тестов	Document,Formats,WorldModel
+Modules/Engine/Document/Tests/EntityCreationTests.swift	45	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/EntityEditingTests.swift	79	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/EntityMoveScenario.swift	77	ShellTests	Document	4.6: раскладка тестов	Document,Formats,Voxel,WorldModel
 Modules/Shell/Tests/EntityPreservationTests.swift	85	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Formats,Shell,Voxel,WorldModel
 Modules/Shell/Tests/EntityPreviewScenario.swift	67	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Concurrency,Formats,Shell,WorldModel
 Modules/Shell/Tests/EntityPreviewTests.swift	323	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Document,Editing,Formats,Meshing,Rendering,Streaming,Voxel,WorldModel
 Modules/Shell/Tests/EntitySelectionTests.swift	281	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Inspection,Meshing,PixelUI,Rendering,Shell,Streaming,WorldModel
-Modules/Shell/Tests/ExactTerrainTopologyTests.swift	94	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+Modules/Engine/Meshing/Tests/ExactTerrainTopologyTests.swift	94	MeshingTests	MeshingTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ExecutionTests.swift	80	Shell	Concurrency	4.6: раскладка тестов	Общий ExecutionGate с OperationLifecycleTests; остаётся hosted
 Modules/Shell/Tests/ExportPublicationTests.swift	78	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,WorldFiles,WorldModel
 Modules/Shell/Tests/Fixtures/Fonts.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
 Modules/Shell/Tests/Fixtures/HeightPack.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
 Modules/Shell/Tests/Fixtures/LegacyProject.sqlite	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
 Modules/Shell/Tests/FluidRenderingTests.swift	132	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Meshing,Rendering,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/FoliageCleanupTests.swift	28	ShellTests	Voxel	4.6: раскладка тестов	Voxel,WorldModel
+Modules/Engine/Voxel/Tests/FoliageCleanupTests.swift	28	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/FollowthroughTests.swift	156	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Inspection,MapsCore,Meshing,Shell,Voxel,WorldModel
-Modules/Shell/Tests/FrameMetricsTests.swift	57	ShellTests	Diagnostics	4.6: раскладка тестов	Diagnostics
+Modules/Engine/Diagnostics/Tests/FrameMetricsTests.swift	57	DiagnosticsTests	DiagnosticsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/GestureCompletionTests.swift	396	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Rendering,Shell,WorldModel
 Modules/Shell/Tests/GrassLayerTests.swift	111	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Rendering,WorldFiles,WorldModel
-Modules/Shell/Tests/GroundLayerTests.swift	44	ShellTests	Voxel	4.6: раскладка тестов	Voxel,WorldModel
+Modules/Engine/Voxel/Tests/GroundLayerTests.swift	44	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/IndividualCountInputTests.swift	31	ShellTests	Data	4.6: раскладка тестов	Data
 Modules/Shell/Tests/IndividualWorkflowTests.swift	488	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/InputBoundaryTests.swift	251	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Batch,Document,Formats,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
@@ -514,7 +514,7 @@ Modules/Shell/Tests/InteractionWorkflowScenario.swift	153	ShellTests	ShellTests 
 Modules/Shell/Tests/InteractionWorkflowTests.swift	43	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
 Modules/Shell/Tests/InterfaceTests.swift	470	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Concurrency,DataUI,Document,Formats,MapsCore,PixelUI,Shell,Streaming,Voxel,WorldModel
 Modules/Shell/Tests/InventoryItemCopySessionTests.swift	88	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
-Modules/Shell/Tests/InventoryItemCopyTests.swift	60	ShellTests	Document	4.6: раскладка тестов	Document,Formats,WorldModel
+Modules/Engine/Document/Tests/InventoryItemCopyTests.swift	60	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/InventoryItemWorkflowTests.swift	111	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,DataUI,Formats,Shell,WorldModel
 Modules/Shell/Tests/InventorySearchTests.swift	74	ShellTests	Inspection	4.6: раскладка тестов	Inspection,WorldModel
 Modules/Shell/Tests/InventorySlotSessionTests.swift	358	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
@@ -546,30 +546,30 @@ Modules/Shell/Tests/MapReuseTests.swift	155	ShellTests	Maps	4.6: расклад�
 Modules/Shell/Tests/MapScrollTests.swift	101	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Shell,Streaming
 Modules/Shell/Tests/MapSessionTests.swift	345	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Maps,Meshing,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/MapSlicePresentationTests.swift	96	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Shell,Streaming,WorldModel
-Modules/Shell/Tests/MapSliceRasterTests.swift	74	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+Modules/Engine/MapsCore/Tests/MapSliceRasterTests.swift	74	MapsCoreTests	MapsCoreTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/MapSlidingProjectionTests.swift	117	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Meshing,Streaming,WorldModel
 Modules/Shell/Tests/MapSourceAuditTests.swift	129	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Document,MapsCore,Meshing,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/MapSurfaceRasterTests.swift	82	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+Modules/Engine/MapsCore/Tests/MapSurfaceRasterTests.swift	82	MapsCoreTests	MapsCoreTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/MapSurfaceRetentionTests.swift	69	ShellTests	Streaming	4.6: раскладка тестов	MapsCore,Streaming,WorldModel
 Modules/Shell/Tests/MapSurfaceWorkingSetTests.swift	100	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Streaming,WorldModel
-Modules/Shell/Tests/MapTextureLayersTests.swift	110	ShellTests	Meshing	4.6: раскладка тестов	Assets,Formats,Meshing,Voxel,WorldModel
-Modules/Shell/Tests/MapTexturePaletteTests.swift	55	ShellTests	Meshing	4.6: раскладка тестов	Formats,Meshing,Voxel,WorldModel
+Modules/Engine/MapsCore/Tests/MapTextureLayersTests.swift	110	MapsCoreTests	MapsCoreTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/MapsCore/Tests/MapTexturePaletteTests.swift	55	MapsCoreTests	MapsCoreTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/MapTextureUpdateTests.swift	332	ShellTests	Maps	4.6: раскладка тестов	Maps,MapsCore,Meshing,WorldModel
-Modules/Shell/Tests/MapTileCacheTests.swift	138	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+Modules/Engine/MapsCore/Tests/MapTileCacheTests.swift	138	MapsCoreTests	MapsCoreTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/MapWorkflowScenario.swift	131	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/MapWorkflowTests.swift	20	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
 Modules/Shell/Tests/MapWorkingSetMeasurementsTests.swift	156	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Document,MapsCore,Shell,Streaming,WorldModel
 Modules/Shell/Tests/MigrationCompletionTests.swift	199	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/MigrationParityTests.swift	262	ShellTests	Editing	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/MigrationTests.swift	222	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
-Modules/Shell/Tests/MinecraftClientTests.swift	76	ShellTests	Assets	4.6: раскладка тестов	Assets,WorldModel
+Modules/Engine/Assets/Tests/MinecraftClientTests.swift	76	AssetsTests	AssetsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ModelInspectionTests.swift	264	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Formats,Meshing,Minecraft,Rendering,Shell,Streaming,Voxel,WorldModel
 Modules/Shell/Tests/ModelTests.swift	225	ShellTests	Streaming	4.6: раскладка тестов	Assets,Meshing,Streaming,WorldModel
 Modules/Shell/Tests/ModernWorldTests.swift	345	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Batch,Document,Formats,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/NBTEditingTests.swift	144	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/NBTFieldSessionTests.swift	33	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
-Modules/Shell/Tests/NBTOutlineTests.swift	53	ShellTests	Document	4.6: раскладка тестов	Document,Formats,WorldModel
-Modules/Shell/Tests/NBTPreservationTests.swift	41	ShellTests	Formats	4.6: раскладка тестов	Formats,WorldModel
+Modules/Engine/Document/Tests/NBTOutlineTests.swift	53	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/Formats/Tests/NBTPreservationTests.swift	41	FormatsTests	FormatsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/NBTSectionTests.swift	94	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Concurrency,DataUI,Document,Formats,PixelUI,Shell,WorldModel
 Modules/Shell/Tests/NativeOperationsTests.swift	167	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Batch,Formats,Shell,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/NavigationRegressionTests.swift	221	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Formats,Maps,Shell,WorldModel
@@ -580,14 +580,14 @@ Modules/Shell/Tests/ObservabilityTests.swift	179	ShellTests	ShellTests (инте
 Modules/Shell/Tests/ObservationBoundaryTests.swift	60	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,MapsCore,Shell,Voxel,WorldModel
 Modules/Shell/Tests/OpeningTests.swift	159	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Document,Formats,Rendering,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/OperationLifecycleTests.swift	210	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Editing,Shell,Streaming,WorldModel
-Modules/Shell/Tests/PlacementPreparationTests.swift	49	ShellTests	Voxel	4.6: раскладка тестов	Voxel,WorldModel
+Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift	49	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/PlayerCloseTests.swift	128	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerDisplayTests.swift	51	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
 Modules/Shell/Tests/PlayerDraftTests.swift	164	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerLifetimeTests.swift	100	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerSaveRecoveryTests.swift	114	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,WorldFiles,WorldModel
-Modules/Shell/Tests/PlayerSaveScenario.swift	58	ShellTests	WorldFiles	4.6: раскладка тестов	Document,Formats,WorldFiles,WorldModel
-Modules/Shell/Tests/PlayerStorageTests.swift	89	ShellTests	WorldFiles	4.6: раскладка тестов	WorldFiles,WorldModel
+Modules/TestSupport/PlayerSaveScenario.swift	58	TestSupport	TestSupport	4.6: общий fixture	Общий сценарий typed player save без Shell.
+Modules/Engine/WorldFiles/Tests/PlayerStorageTests.swift	89	WorldFilesTests	WorldFilesTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/PlayerTransformLifetimeTests.swift	175	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PointerLifetimeTests.swift	141	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell,Voxel,WorldModel
 Modules/Shell/Tests/PreferencesTests.swift	54	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Document,MapsCore,Shell
@@ -595,11 +595,11 @@ Modules/Shell/Tests/PreviewReuseTests.swift	111	ShellTests	ShellTests (инте�
 Modules/Shell/Tests/PreviewWorkflowScenario.swift	72	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Formats,Shell,WorldModel
 Modules/Shell/Tests/ProcessMemoryTests.swift	28	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Diagnostics,Shell
 Modules/Shell/Tests/ProjectionTests.swift	108	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats,Voxel,WorldModel
-Modules/Shell/Tests/QuadMergeTests.swift	63	ShellTests	Meshing	4.6: раскладка тестов	Meshing
+Modules/Engine/Meshing/Tests/QuadMergeTests.swift	63	MeshingTests	MeshingTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/RenderingTests.swift	57	ShellTests	Rendering	4.6: раскладка тестов	Assets,Meshing,Rendering,WorldModel
 Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift	133	ShellTests	DataUI	4.6: раскладка тестов	Assets,Concurrency,DataUI
 Modules/Shell/Tests/ResourceInputTests.swift	119	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats
-Modules/Shell/Tests/ResourceMeaningTests.swift	46	ShellTests	Assets	4.6: раскладка тестов	Assets,WorldModel
+Modules/Engine/Assets/Tests/ResourceMeaningTests.swift	46	AssetsTests	AssetsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ResourceSearchTests.swift	51	ShellTests	DataUI	4.6: раскладка тестов	Assets,DataUI
 Modules/Shell/Tests/ReviewRegressionTests.swift	110	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Rendering,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/RotationGestureTests.swift	98	ShellTests	Editing	4.6: раскладка тестов	Editing,Meshing,Rendering,Voxel,WorldModel
@@ -617,12 +617,12 @@ Modules/Shell/Tests/StampPlacementTests.swift	254	ShellTests	ShellTests (инт�
 Modules/Shell/Tests/StreamingMoveScenario.swift	93	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/StreamingTests.swift	377	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Document,Formats,MapsCore,Meshing,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/StructureAnalysisTests.swift	186	ShellTests	Meshing	4.6: раскладка тестов	Assets,Formats,Meshing,Voxel,WorldModel
-Modules/Shell/Tests/StructureMetadataTests.swift	38	ShellTests	WorldFiles	4.6: раскладка тестов	Formats,WorldFiles,WorldModel
-Modules/Shell/Tests/StructurePreservationTests.swift	95	ShellTests	WorldFiles	4.6: раскладка тестов	Formats,WorldFiles,WorldModel
-Modules/Shell/Tests/TerrainBrushTests.swift	87	ShellTests	Meshing	4.6: раскладка тестов	Meshing,WorldModel
+Modules/Engine/WorldFiles/Tests/StructureMetadataTests.swift	38	WorldFilesTests	WorldFilesTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/WorldFiles/Tests/StructurePreservationTests.swift	95	WorldFilesTests	WorldFilesTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/Engine/Meshing/Tests/TerrainBrushTests.swift	87	MeshingTests	MeshingTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/TerrainMovingTests.swift	211	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
-Modules/Shell/Tests/TestResources.swift	52	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell
-Modules/Shell/Tests/TestWorld.swift	22	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
+Modules/TestSupport/TestResources.swift	52	TestSupport	TestSupport	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
+Modules/TestSupport/TestWorld.swift	22	TestSupport	TestSupport	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ToolCoverageTests.swift	104	ShellTests	Editing	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/UserJourneyTests.swift	195	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Data,Formats,Shell,WorldModel
 Modules/Shell/Tests/UserScenarioRepairTests.swift	293	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,DataUI,Document,Formats,Meshing,Shell,Voxel,WorldFiles,WorldModel

@@ -10,7 +10,7 @@ from dev_runs import latest_run, run_steps
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "swiftmetal/Tools"
-PACKAGE_TESTS = {"Minecraft", "WorldModel", "Concurrency", "Formats", "FileIO"}
+PACKAGE_TESTS = {path.parent.name for path in (ROOT / "Modules/Engine").glob("*/Tests")}
 GROUPS = {
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
@@ -34,20 +34,32 @@ def xcode_command(action, configuration, run_dir, selectors=(), asan=False):
     return command + [action]
 
 
-def test_selectors(names):
-    if "all" in names and len(names) != 1:
-        raise ValueError("Use all on its own, or name specific test groups/classes.")
-    selectors = []
+def route_tests(names):
+    if "all" in names:
+        if len(names) != 1:
+            raise ValueError("Use all on its own, or name specific test groups/classes.")
+        return [], [], True
+    classes = {path.stem: path.parent.parent.name + "Tests" for path in (ROOT / "Modules/Engine").glob("*/Tests/*.swift")}
+    package, hosted = [], []
     for name in names:
-        if name == "all":
-            continue
         for selected in GROUPS.get(name, [name]):
-            selector = selected if selected.startswith("StructuraTests/") else "StructuraTests/" + selected
-            test_class = selector.split("/")[1]
-            if not (ROOT / "Modules/Shell/Tests" / f"{test_class}.swift").exists():
+            if selected in PACKAGE_TESTS:
+                package.append(selected + "Tests")
+                continue
+            parts = selected.split("/")
+            test_class = parts[1] if parts[0] == "StructuraTests" else parts[0]
+            if test_class in classes:
+                method = parts[2:] if parts[0] == "StructuraTests" else parts[1:]
+                package.append(classes[test_class] + "." + test_class + ("/" + "/".join(method) if method else ""))
+            elif (ROOT / "Modules/Shell/Tests" / f"{test_class}.swift").exists():
+                hosted.append(selected if selected.startswith("StructuraTests/") else "StructuraTests/" + selected)
+            else:
                 raise ValueError(f"Unknown test group or class: {name}")
-            selectors.append(selector)
-    return sorted(set(selectors))
+    return sorted(set(package)), sorted(set(hosted)), False
+
+
+def test_selectors(names):
+    return route_tests(names)[1]
 
 
 def steps_for(args, run_dir):
@@ -55,13 +67,12 @@ def steps_for(args, run_dir):
         configuration = "Release" if args.command == "release" else "Debug"
         return [(args.command, xcode_command("build", configuration, run_dir), [])]
     if args.command == "test":
-        modules = [name for name in args.groups if name in PACKAGE_TESTS]
-        hosted = [name for name in args.groups if name not in PACKAGE_TESTS]
+        package, hosted, all_tests = route_tests(args.groups)
         steps = []
-        if modules or "all" in hosted:
-            steps.append(("package-tests", package_test_command(args.configuration, modules, args.asan), []))
-        if hosted:
-            steps.append(("tests", xcode_command("test", args.configuration, run_dir, test_selectors(hosted), args.asan), []))
+        if package or all_tests:
+            steps.append(("package-tests", package_test_command(args.configuration, package, args.asan), []))
+        if hosted or all_tests:
+            steps.append(("tests", xcode_command("test", args.configuration, run_dir, hosted, args.asan), []))
         return steps
     if args.command == "full":
         return [step for name, config, asan in [("debug", "Debug", False), ("release", "Release", False), ("asan", "Debug", True)]
@@ -87,7 +98,7 @@ def package_test_command(configuration, modules=(), asan=False):
     command = ["swift", "test", "--package-path", str(ROOT / "Modules"), "--scratch-path",
                str(ROOT / "build/dev/derived" / variant), "--configuration", configuration.lower()]
     if modules:
-        command.extend(["--filter", "|".join(name + "Tests" for name in sorted(set(modules)))])
+        command.extend(["--filter", "|".join(re.escape(name) for name in sorted(set(modules)))])
     if asan:
         command.extend(["--sanitize", "address"])
     return command

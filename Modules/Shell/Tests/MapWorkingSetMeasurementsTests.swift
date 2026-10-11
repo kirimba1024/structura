@@ -1,3 +1,4 @@
+import TestSupport
 import Maps
 import Voxel
 import Meshing
@@ -13,14 +14,14 @@ import XCTest
 
 @MainActor final class MapWorkingSetMeasurementsTests: XCTestCase {
     func testReadOnlyFullRadiusContinuousDepthFlight() async throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_WORKING_SET_WORLD"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_WORKING_SET_WORLD"] else { throw XCTSkip("Set STRUCTURA_MAP_WORKING_SET_WORLD to run this optional fixture scenario") }
         let fixture = try FullRadiusFlightFixture(path: path)
         defer { fixture.remove() }
         try await fixture.measure()
     }
 
     func testReadOnlyFullRadiusSurfaceWorkingSet() async throws {
-        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_WORKING_SET_WORLD"] else { return }
+        guard let path = ProcessInfo.processInfo.environment["STRUCTURA_MAP_WORKING_SET_WORLD"] else { throw XCTSkip("Set STRUCTURA_MAP_WORKING_SET_WORLD to run this optional fixture scenario") }
         let materials = try TestResources.materials()
         let store = WorldStore(world: URL(fileURLWithPath: path))
         let overview = MapOverview(store: store,materials: materials)

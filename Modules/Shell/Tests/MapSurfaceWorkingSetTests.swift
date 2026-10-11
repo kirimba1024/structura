@@ -1,3 +1,4 @@
+import TestSupport
 import Meshing
 import MapsCore
 import WorldModel

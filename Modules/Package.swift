@@ -4,8 +4,16 @@ import PackageDescription
 let package = Package(
     name: "Structura",
     platforms: [.macOS(.v15)],
-    products: [.library(name: "StructuraModules", targets: ["Shell"])],
+    products: [.library(name: "StructuraModules", targets: ["Shell"]), .library(name: "StructuraTestSupport", targets: ["TestSupport"])],
     targets: [
+        .testTarget(name: "MapsCoreTests", dependencies: ["Assets", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/MapsCore/Tests"),
+        .testTarget(name: "WorldFilesTests", dependencies: ["Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel"], path: "Engine/WorldFiles/Tests"),
+        .testTarget(name: "DocumentTests", dependencies: ["Document", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Document/Tests"),
+        .testTarget(name: "DiagnosticsTests", dependencies: ["Diagnostics", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Diagnostics/Tests"),
+        .testTarget(name: "AssetsTests", dependencies: ["Assets", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Assets/Tests"),
+        .testTarget(name: "MeshingTests", dependencies: ["Assets", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Meshing/Tests"),
+        .testTarget(name: "VoxelTests", dependencies: ["Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Voxel/Tests"),
+        .target(name: "TestSupport", dependencies: ["FileIO", "WorldModel", "Formats", "Assets", "WorldFiles", "Document"], path: "TestSupport"),
         .target(name: "RenderStyle", path: "Engine/RenderStyle", publicHeadersPath: "include"),
         .target(name: "Minecraft", path: "Engine/Minecraft/Sources"),
         .testTarget(name: "MinecraftTests", dependencies: ["Minecraft"], path: "Engine/Minecraft/Tests"),
@@ -18,7 +26,7 @@ let package = Package(
         .target(name: "Diagnostics", dependencies: ["Minecraft", "WorldModel", "Concurrency"], path: "Engine/Diagnostics/Sources"),
         .target(name: "Formats", dependencies: ["FileIO", "Minecraft", "WorldModel"], path: "Engine/Formats/Sources",
             resources: [.process("BlockStates.json"), .process("LegacyStates.json"), .process("LegacyEntityNames.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"), .process("JavaHistorical.json.gz"), .copy("Licenses")], linkerSettings: [.linkedLibrary("z")]),
-        .testTarget(name: "FormatsTests", dependencies: ["Formats", "WorldModel"], path: "Engine/Formats/Tests"),
+        .testTarget(name: "FormatsTests", dependencies: ["Formats", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Formats/Tests"),
         .target(name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
             resources: [.process("ObjectModels.json"), .process("ResourceNotes.json")]),
         .target(name: "Voxel", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets"], path: "Engine/Voxel/Sources"),
@@ -37,6 +45,6 @@ let package = Package(
         .target(name: "Editing", dependencies: ["Inspection", "DataUI", "DataEditing", "Analysis", "Diagnostics", "WorldFiles", "Streaming", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency", "Rendering", "PixelUI"], path: "Features/Editing/Sources"),
         .target(name: "DataEditing", dependencies: ["Diagnostics", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Concurrency", "PixelUI", "DataUI"], path: "Features/DataEditing/Sources"),
         .target(name: "Batch", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Concurrency", "Analysis"], path: "Features/Batch/Sources"),
-        .target(name: "Shell", dependencies: ["Maps", "Inspection", "Analysis", "Editing", "DataEditing", "Batch", "PixelUI", "DataUI", "FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: ".", exclude: ["Engine", "UI", "Shell/Tests", "Features/Batch", "Features/Maps/Sources", "Features/Inspection/Sources", "Features/Analysis/Sources", "Features/Editing/Sources", "Features/DataEditing/Sources"], sources: ["Shell/Sources", "Features/Maps/Composition", "Features/Inspection/Composition", "Features/Analysis/Composition", "Features/Editing/Composition", "Features/DataEditing/Composition", "Features/Workshop/Composition"])
+        .target(name: "Shell", dependencies: ["Maps", "Inspection", "Analysis", "Editing", "DataEditing", "Batch", "PixelUI", "DataUI", "FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: ".", exclude: ["TestSupport", "Engine", "UI", "Shell/Tests", "Features/Batch", "Features/Maps/Sources", "Features/Inspection/Sources", "Features/Analysis/Sources", "Features/Editing/Sources", "Features/DataEditing/Sources"], sources: ["Shell/Sources", "Features/Maps/Composition", "Features/Inspection/Composition", "Features/Analysis/Composition", "Features/Editing/Composition", "Features/DataEditing/Composition", "Features/Workshop/Composition"])
     ]
 )
