@@ -1,6 +1,4 @@
 import Analysis
-import PixelUI
-import Diagnostics
 import DataEditing
 import DataUI
 import Voxel

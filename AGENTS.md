@@ -30,4 +30,36 @@
 `./dev status`, `./dev health`, `./dev map` описаны в docs/dev.md.
 
 Python-библиотеки libs/structura-core и libs/structura-render независимы от приложения;
-тестовые структуры — canonical. Прежний Python-редактор и geo — только в истории Git.
+тестовые структуры — fixtures. Прежний Python-редактор и geo — только в истории Git.
+
+Карточка читается только для затронутого владельца. Источник карты — Package.swift.
+
+<!-- generated -->
+| Владелец | Карточка |
+|---|---|
+| Concurrency | [Modules/Engine/Concurrency](Modules/Engine/Concurrency/AGENTS.md) |
+| Minecraft | [Modules/Engine/Minecraft](Modules/Engine/Minecraft/AGENTS.md) |
+| PixelUI | [Modules/UI/PixelUI](Modules/UI/PixelUI/AGENTS.md) |
+| RenderStyle | [Modules/Engine/RenderStyle](Modules/Engine/RenderStyle/AGENTS.md) |
+| WorldModel | [Modules/Engine/WorldModel](Modules/Engine/WorldModel/AGENTS.md) |
+| Diagnostics | [Modules/Engine/Diagnostics](Modules/Engine/Diagnostics/AGENTS.md) |
+| FileIO | [Modules/Engine/FileIO](Modules/Engine/FileIO/AGENTS.md) |
+| Formats | [Modules/Engine/Formats](Modules/Engine/Formats/AGENTS.md) |
+| Assets | [Modules/Engine/Assets](Modules/Engine/Assets/AGENTS.md) |
+| Voxel | [Modules/Engine/Voxel](Modules/Engine/Voxel/AGENTS.md) |
+| Meshing | [Modules/Engine/Meshing](Modules/Engine/Meshing/AGENTS.md) |
+| MapsCore | [Modules/Engine/MapsCore](Modules/Engine/MapsCore/AGENTS.md) |
+| Document | [Modules/Engine/Document](Modules/Engine/Document/AGENTS.md) |
+| Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
+| Analysis | [Modules/Features/Analysis](Modules/Features/Analysis/AGENTS.md) |
+| WorldFiles | [Modules/Engine/WorldFiles](Modules/Engine/WorldFiles/AGENTS.md) |
+| DataUI | [Modules/UI/DataUI](Modules/UI/DataUI/AGENTS.md) |
+| Inspection | [Modules/Features/Inspection](Modules/Features/Inspection/AGENTS.md) |
+| Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
+| TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
+| Batch | [Modules/Features/Batch](Modules/Features/Batch/AGENTS.md) |
+| DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
+| Maps | [Modules/Features/Maps](Modules/Features/Maps/AGENTS.md) |
+| Editing | [Modules/Features/Editing](Modules/Features/Editing/AGENTS.md) |
+| Shell | [Modules/Shell](Modules/Shell/AGENTS.md) |
+<!-- /generated -->

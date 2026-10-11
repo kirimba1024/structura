@@ -1,7 +1,4 @@
-import Analysis
-import PixelUI
 import DataUI
-import Diagnostics
 import DataEditing
 import Foundation
 import Observation

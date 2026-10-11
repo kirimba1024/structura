@@ -6,11 +6,12 @@ import re
 import sys
 
 from dev_runs import latest_run, run_steps
+from package_targets import read_targets
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
-PACKAGE_TESTS = {path.parent.name for path in (ROOT / "Modules/Engine").glob("*/Tests")}
+PACKAGE_TESTS = {target["name"].removesuffix("Tests") for target in read_targets().values() if target["test"]}
 GROUPS = {
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
@@ -94,6 +95,7 @@ def steps_for(args, run_dir):
     if not args.quick:
         architecture.append("--typecheck")
     steps = [("architecture", architecture, []),
+             ("module-map", [sys.executable, str(TOOLS / "agent-map.py"), "--check"], []),
              ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
     if not args.quick:
         steps.append(("package-tests", package_test_command("Debug"), []))
@@ -113,12 +115,19 @@ def package_test_command(configuration, modules=(), asan=False):
 
 
 def health():
-    sources = {str(path.relative_to(ROOT)): path.read_text() for path in (ROOT / "Modules").rglob("*.swift")
-               if {"Sources", "Composition"}.intersection(path.parts) and not {".build", ".swiftpm"}.intersection(path.parts)}
+    from health_metrics import duplicate_candidates, ownership_metrics, test_only_candidates
+    owners, owned = ownership_metrics()
+    sources = {str(path.relative_to(ROOT)): text for path, text in owned.items()}
     value = {"swift_files": len(sources), "swift_lines": sum(len(text.splitlines()) for text in sources.values()),
              "agents_characters": len((ROOT / "AGENTS.md").read_text()),
              "startup_characters": sum(len((ROOT / name).read_text()) for name in
                                        ("AGENTS.md", "docs/product/README.md", "docs/dev.md"))}
+    value["owners"] = owners
+    duplicates = duplicate_candidates(owned)
+    value["duplicate_candidates"] = {"count": len(duplicates), "examples": duplicates[:5], "window_lines": 6}
+    tests = [path for path in (ROOT / "Modules").rglob("*.swift") if "Tests" in path.parts or "TestSupport" in path.parts]
+    value["test_only_type_candidates"] = test_only_candidates(owned, tests)
+    value["candidate_limit"] = "Text matches require review; they do not prove code is dead or duplication should be merged."
     patterns = {"data_version_literal": r"\b3955\b", "horizontal_limit_literal": r"\b30_000_00[01]\b",
                 "try_optional": r"try\?", "wait_helpers": r"func\s+(?:waitFor\w*|waitUntilIdle)\b"}
     value["text_matches"] = {name: sum(len(re.findall(pattern, text)) for text in sources.values())
@@ -130,10 +139,12 @@ def health():
         paths = [row["path"] for row in rows]
         tracked = {str(path.relative_to(ROOT)) for path in (ROOT / "Modules").rglob("*")
                    if path.is_file() and not {".build", ".swiftpm"}.intersection(path.parts)
-                   and path.name not in {"Package.swift", "README.md", "MODULE.md"} and not path.name.startswith(".")}
+                   and path.name not in {"Package.swift", "README.md", "MODULE.md", "AGENTS.md"} and not path.name.startswith(".")}
         value["migration_table"] = {"entries": len(rows), "missing_files": sorted(path for path in paths if not (ROOT / path).exists()),
                                     "unmapped_files": sorted(tracked - set(paths)), "duplicate_paths": sorted(path for path in set(paths) if paths.count(path) > 1)}
     print(json.dumps(value, indent=2, ensure_ascii=False))
+    return int(bool(value.get("migration_table") and any(value["migration_table"][key]
+                    for key in ("missing_files", "unmapped_files", "duplicate_paths"))))
 
 
 def parse_arguments(parser, arguments):
@@ -159,6 +170,8 @@ def main():
         command.add_argument("--dry-run", action="store_true")
         if name == "check":
             command.add_argument("--quick", action="store_true")
+        if name == "map":
+            command.add_argument("module", nargs="?")
     run = sub.add_parser("run")
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("arguments", nargs=argparse.REMAINDER)
@@ -176,7 +189,13 @@ def main():
     args = parse_arguments(parser, sys.argv[1:])
     try:
         if args.command == "health":
-            health()
+            return health()
+        if args.command == "map":
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("agent_map", TOOLS / "agent-map.py")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            module.show_map(args.module)
             return 0
         if args.command == "status":
             value = latest_run(ROOT)

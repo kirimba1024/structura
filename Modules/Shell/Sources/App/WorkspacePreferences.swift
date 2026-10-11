@@ -3,7 +3,6 @@ import Document
 import Maps
 import Analysis
 import Meshing
-import MapsCore
 import Rendering
 import Foundation
 

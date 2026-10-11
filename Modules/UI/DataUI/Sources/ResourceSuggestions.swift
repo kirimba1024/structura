@@ -1,4 +1,3 @@
-import PixelUI
 import Assets
 package struct ResourceSuggestions {
     package init() {}

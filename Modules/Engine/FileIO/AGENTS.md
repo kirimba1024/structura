@@ -12,4 +12,8 @@ SQLiteStatement владеет prepare/bind/finalize. Соединения, mute
 PRAGMA max_page_count не является пользовательскими данными и не подменяется bind.
 
 `./dev test FileIO` — размер/рост/отмена и параметры/освобождение statement.
-Исходники — [Sources](../../Modules/Engine/FileIO/Sources).
+Исходники — [Sources](Sources).
+
+Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
+Из корня: `./dev map FileIO`; тесты — `./dev test FileIO`.
+Подробности и открытые находки: [долг](../../../docs/debt.md).

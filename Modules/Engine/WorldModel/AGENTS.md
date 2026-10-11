@@ -7,8 +7,11 @@ clipboard, сущности/игроки и версии. Вход — знач�
 Доступ package ограничен локальным приложением. Explicit init повторяют прежние
 memberwise-конструкторы и их defaults; алгоритмы и Codable-схемы не менялись.
 Подробности — Sources/WorldData.swift, WorldObjects.swift, NBT.swift,
-CoordinateLimits.swift, SectionIndices.swift. История/Save принадлежат Document/WorldIO.
+CoordinateLimits.swift, SectionIndices.swift. История/Save принадлежат Document/WorldFiles.
 
-`./dev test WorldModel` — четыре прежних SectionIndicesTests без app host;
+`./dev test WorldModel` — четыре прежних SectionIndicesTests без Launcher;
 распаковка/сохранение и геометрия дополнительно покрываются интеграционными тестами.
-`./dev map` сохраняет семантическое имя Model для сверки с прежним графом.
+
+Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
+Из корня: `./dev map WorldModel`; тесты — `./dev test WorldModel`.
+Подробности и открытые находки: [долг](../../../docs/debt.md).

@@ -2,9 +2,9 @@
 
 Спрос, доставка, reuse, receipts и ограниченные производные кэши. Sources/Delivery содержит доставку, Sources/Cache — хранение результатов. Не владеет точными правками и GPU.
 
-Исходники — [Modules/Engine/Streaming/Sources](../../Modules/Engine/Streaming/Sources).
+Исходники — [Modules/Engine/Streaming/Sources](Sources).
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.
-Контракты — [архитектура](../architecture.md), проверки — [разработка](../dev.md).
+Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
 
 Бюджеты владельцев (MiB): WorldStore 256, MapSurfaceRetention 256,
 WorldCartographySources и поверхностные источники по 64, MapRasterCache 48/8192
@@ -17,3 +17,7 @@ RecencyOrder общий; политика active/inactive и pin остаётс�
 Универсальные BoundedCache/MemoryBudget пока не вводятся: единого контракта нет.
 Изменение бюджетов, clear-all в Materials и суммарная память требуют замера
 из очереди PERFORMANCE; перенос каталогов сам по себе их не оптимизирует.
+
+Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
+Из корня: `./dev map Streaming`; тесты — `./dev test maps`.
+Подробности и открытые находки: [долг](../../../docs/debt.md).

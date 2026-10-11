@@ -117,7 +117,7 @@ package struct ResourceGuide: Sendable {
                 for id in members(tag,seen: []) { memberships[id,default: []].insert(tag) }
             }
         }
-        let notes = try Bundle.module.url(forResource: "ResourceNotes",withExtension: "json").map {
+        let notes = try AssetsResources.bundle.url(forResource: "ResourceNotes",withExtension: "json").map {
             try JSONDecoder().decode([String: String].self,from: Data(contentsOf: $0))
         } ?? [:]
         return Self(entries: kinds.map { id,types in

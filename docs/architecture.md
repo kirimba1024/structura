@@ -28,10 +28,10 @@
 WorldIO и GPU. Voxel/Meshing/MapsCore не зависят от Document. WorldModel зависит только от Minecraft; Concurrency независим.
 App собирает приложение; GUI и batch используют готовые операции.
 
-Карточки по задачам — [Minecraft](modules/Minecraft.md), [FileIO](modules/FileIO.md), [WorldModel](modules/WorldModel.md), [Concurrency](modules/Concurrency.md),
-[Diagnostics](modules/Diagnostics.md), [Formats](modules/Formats.md), [Assets](modules/Assets.md),
-[Voxel](modules/Voxel.md), [Meshing](modules/Meshing.md), [MapsCore](modules/MapsCore.md), [Document](modules/Document.md), [WorldFiles](modules/WorldFiles.md),
-[Streaming](modules/Streaming.md), [Rendering](modules/Rendering.md).
+Карточки по задачам — [Minecraft](../Modules/Engine/Minecraft/AGENTS.md), [FileIO](../Modules/Engine/FileIO/AGENTS.md), [WorldModel](../Modules/Engine/WorldModel/AGENTS.md), [Concurrency](../Modules/Engine/Concurrency/AGENTS.md),
+[Diagnostics](../Modules/Engine/Diagnostics/AGENTS.md), [Formats](../Modules/Engine/Formats/AGENTS.md), [Assets](../Modules/Engine/Assets/AGENTS.md),
+[Voxel](../Modules/Engine/Voxel/AGENTS.md), [Meshing](../Modules/Engine/Meshing/AGENTS.md), [MapsCore](../Modules/Engine/MapsCore/AGENTS.md), [Document](../Modules/Engine/Document/AGENTS.md), [WorldFiles](../Modules/Engine/WorldFiles/AGENTS.md),
+[Streaming](../Modules/Engine/Streaming/AGENTS.md), [Rendering](../Modules/Engine/Rendering/AGENTS.md).
 
 Это текущие владельцы. Фактические пути обновляются при переносе, граф — `./dev map`.
 Один локальный пакет и минимальный внешний вход — [решение 0001](decisions/0001-local-swift-package.md).

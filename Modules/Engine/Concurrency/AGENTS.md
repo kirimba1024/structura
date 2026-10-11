@@ -8,9 +8,12 @@ WorkScheduler/WorkPool ограничивают CPU/I/O и удержание в
 очередь: он задаёт квоту общему scheduler. Отмена не означает успешное завершение.
 
 `./dev test Concurrency` — 10 прежних InputQueueTests/WorkSchedulerTests
-без app host. Связанные ExecutionTests/OperationLifecycleTests остаются в общем
+без Launcher. Связанные ExecutionTests/OperationLifecycleTests остаются в общем
 наборе: их общий actor ExecutionGate не требует отдельной инфраструктуры.
-`./dev map` сохраняет семантическое имя Execution для прежних контрактов.
 
 RequestTiming.resourceSearch — 60 ms для трёх каталогов ресурсов. Это задержка
 поискового ввода; не таймер кадра, сохранения или проверки отмены.
+
+Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
+Из корня: `./dev map Concurrency`; тесты — `./dev test Concurrency`.
+Подробности и открытые находки: [долг](../../../docs/debt.md).

@@ -18,7 +18,7 @@ Frame p99 отсутствует при менее 1000 интервалах; п
 Автоматический отчёт содержит имя источника, явный Copy performance report — полный
 путь. Локальные actions.jsonl ограничены 4 MiB + одна предыдущая часть, snapshot
 64 KiB, вход writer 256 записей / 256 KiB с резервом терминальным действиям и ошибкам.
-Quit не ждёт журнал. package.sh сохраняет symbols.zip с dSYM и UUID отдельно от app.
+Quit не ждёт журнал. dev package сохраняет symbols.zip с dSYM и UUID отдельно от app.
 SessionReport кодируется компактно, чтобы все 64 категории помещались в ограниченный
 snapshot; отказ автоматического сбора становится `diagnostics.snapshot_failed` в Issues/журнале.
 Ошибки рабочих операций видны без crash. Замедления оцениваются по временам и
@@ -59,7 +59,7 @@ python3 -m unittest discover -s tools -p test_performance.py
 `--pairs 1 --repetitions 1`, но её статистический результат — inconclusive.
 Настоящие present/input-to-present, installed app, macOS15 и Minecraft проверяются
 отдельно; offscreen completion не называется показом. Варианты, которым ещё нужны
-отдельные performance gates, перечислены в [OBSERVABILITY](../../docs/plan.md).
+отдельные performance gates, перечислены в [OBSERVABILITY](../docs/plan.md).
 
 `--suite interaction` запускает отдельный связный блок из 13 обязательных вариантов;
 без этого параметра они входят в общий профиль. Отсутствующий вариант делает
@@ -111,7 +111,7 @@ Normal и Profile: ещё 99 отчётов, включая 512 000 блоков
 
 Замеры 07.10 сохранены в [замере](observability-2026-10-07.json) и
 [архиве](observability-2026-10-07-raw.zip). Прежний отказ полного
-Release+ASan и его разбор перенесены в [историю проверок](../theory/archive/2026-10-04-verification-history.md).
+Release+ASan и его разбор перенесены в [историю проверок](../docs/archive/evidence-2026-10-04/2026-10-04-verification-history.md).
 После распаковки каталог `standard` пригоден как явная база для `performance.py compare`.
 Дополнительный разрез — 40 независимых процессов / 20 пар / семь новых сценариев,
 280 отчётов и 840 измеренных результатов с правильным oracle. Медианы Normal:
@@ -144,8 +144,8 @@ CPU ≤1% остаётся inconclusive во всех 13 окончательн�
 объекту, списку или профилю и принимается общей операцией. Ошибка или отмена Open
 сохраняет активный документ, карту и историю. Ограничение записи показывается при
 открытии неподдерживаемой версии; Save при закрытии читает фактическое состояние
-документа. Контракты — [EXPERIENCE](../../docs/product/README.md) и
-[ARCHITECTURE](../../docs/architecture.md), очередь и открытая приёмка — [PLAN](../../docs/plan.md).
+документа. Контракты — [EXPERIENCE](../docs/product/README.md) и
+[ARCHITECTURE](../docs/architecture.md), очередь и открытая приёмка — [PLAN](../docs/plan.md).
 
 Блок 10.10 связывает геометрию preview, обводку и gizmo одной публикацией.
 Принятая модель удерживается на новом месте до установки затронутых колонок;
@@ -228,7 +228,7 @@ GrassLayerTests проверяет terrain и preview на 16 близких/к�
 нужны верхние кадры debugger stack, строка app.run() не определяет причину.
 Живая видимость native file sheet и оставшееся мелькание мира требуют отдельной
 приёмки. Предыдущие результаты и снимки —
-[архив проверок](../theory/archive/2026-10-04-verification-history.md).
+[архив проверок](../docs/archive/evidence-2026-10-04/2026-10-04-verification-history.md).
 
 Обычный набор проверяет поздние результаты и Cancel, переходы Scene/Map/Tools/Data,
 выбор и манипуляторы, Preview/Apply/Undo, typed NBT, Save и offscreen Metal.

@@ -16,7 +16,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Весь Debug, Release, ASan последовательно | `./dev full` |
 | План команды без исполнения | `--dry-run` для build/test/check/full |
 | Текущий или последний прогон | `./dev status` |
-| Карта / показатели контекста | `./dev map` / `./dev health` |
+| Карта / один владелец / показатели | `./dev map` / `./dev map Maps` / `./dev health` |
 | Release-измерения | `./dev perf run --output <новая-папка> --derived build/dev/derived/performance` |
 
 Тестовый bundle Xcode линкует тот же пакет самостоятельно; Launcher не запускается.
@@ -54,3 +54,9 @@ libs/structura-core и libs/structura-render — отдельные Python-ре�
 Приложение от них не зависит. requirements-dev.txt нужен для повторного извлечения;
 их проверки выполняются отдельно в своих репозиториях, версии — в pyproject.toml.
 canonical остаётся набором тестовых структур, архивы — только исторические сведения.
+
+Git pre-commit выполняет только быстрые проверки (~4 s); полный набор запускается
+по конечному блоку. Список владельцев строится из Package.swift. После его изменения
+выполнить `python3 tools/agent-map.py --write`. Карточки не длиннее 40 строк.
+`health` даёт кандидаты, требующие чтения кода, а не приказ удалить или объединить.
+Для нового кода настроен swift-format (160/4); массового переоформления нет.

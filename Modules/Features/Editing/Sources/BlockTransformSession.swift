@@ -2,7 +2,6 @@ import Analysis
 import PixelUI
 import DataEditing
 import DataUI
-import Diagnostics
 import Document
 import Voxel
 import Meshing

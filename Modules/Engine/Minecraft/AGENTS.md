@@ -10,4 +10,8 @@ WorldLimits различает допустимые координаты мир�
 сохраняют фиксированные версии, независимо от текущей MinecraftTarget.
 
 `./dev test Minecraft` проверяет края/overflow/NaN, namespaces и контейнеры.
-Источники — [Sources](../../Modules/Engine/Minecraft/Sources).
+Источники — [Sources](Sources).
+
+Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
+Из корня: `./dev map Minecraft`; тесты — `./dev test Minecraft`.
+Подробности и открытые находки: [долг](../../../docs/debt.md).

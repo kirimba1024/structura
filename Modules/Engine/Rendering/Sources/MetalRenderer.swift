@@ -150,7 +150,7 @@ package actor MetalRenderer: TerrainDestination {
         allocateModelBuffer = modelAllocator ?? { vertices in
             vertices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
         }
-        guard let queue = device.makeCommandQueue(), let library = try? device.makeDefaultLibrary(bundle: .module) else { throw WorldError.invalid("Metal library is unavailable") }
+        guard let queue = device.makeCommandQueue(), let library = try? device.makeDefaultLibrary(bundle: RenderingResources.bundle) else { throw WorldError.invalid("Metal library is unavailable") }
         self.queue = queue
         func pipeline(blend: Bool,objects: Bool = false) throws -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()

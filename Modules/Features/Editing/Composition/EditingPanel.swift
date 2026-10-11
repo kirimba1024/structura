@@ -3,7 +3,6 @@ import DataEditing
 import DataUI
 import PixelUI
 import Meshing
-import Minecraft
 import WorldModel
 import SwiftUI
 

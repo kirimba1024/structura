@@ -1,9 +1,4 @@
-import Analysis
-import PixelUI
-import DataEditing
 import DataUI
-import Diagnostics
-import Meshing
 import Document
 import Foundation
 

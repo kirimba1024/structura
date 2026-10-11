@@ -51,7 +51,7 @@ package struct ObjectModels: Sendable {
 
     package static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Creature models"))
-        guard let path = Bundle.module.url(forResource: "ObjectModels",withExtension: "json") else {
+        guard let path = AssetsResources.bundle.url(forResource: "ObjectModels",withExtension: "json") else {
             throw WorldError.invalid("Object model catalog is missing")
         }
         let data = try Data(contentsOf: path), catalog = try JSONDecoder().decode(Catalog.self,from: data)

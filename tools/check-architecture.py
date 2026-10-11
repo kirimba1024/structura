@@ -5,6 +5,7 @@ import sys
 import subprocess
 import tempfile
 from pathlib import Path
+from package_targets import read_targets, source_files, topological_targets
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "Modules/Shell/Sources"
@@ -257,9 +258,12 @@ def typecheck():
         modules.mkdir()
         resource_interface = Path(temporary) / "PackageResourceInterface.swift"
         resource_interface.write_text("import Foundation\nextension Bundle { static var module: Bundle { .main } }\n")
-        for module in [item for value in dict.fromkeys(MOVED.values()) for item in (GEOMETRY_MODULES if value == "Voxel" else [value])]:
-            directory = ENGINE / module / "Sources"
-            sources = sorted(directory.rglob("*.swift"))
+        targets = read_targets()
+        for module in topological_targets(targets):
+            target = targets[module]
+            if target["test"] or module in {"RenderStyle", "TestSupport"}:
+                continue
+            sources = source_files(target)
             if not sources:
                 print(f"Missing sources for {module}", file=sys.stderr)
                 return 1
@@ -276,6 +280,31 @@ def typecheck():
                 return result.returncode
             print(f"{module} standalone compiler boundary passed ({len(sources)} source files)")
     return 0
+
+
+def package_violations(targets, root=None):
+    problems = []
+    for target in targets.values():
+        if target["test"] or target["name"] in {"RenderStyle", "TestSupport"}:
+            continue
+        inputs = source_files(target) if root is None else source_files(target, root)
+        for path in inputs:
+            text = path.read_text()
+            imports = set(IMPORT.findall(code_only(text)))
+            undeclared = imports.intersection(targets) - set(target["dependencies"]) - {target["name"]}
+            if undeclared:
+                problems.append(f"{path.name}: declare direct dependencies of {target['name']}: {', '.join(sorted(undeclared))}")
+            if "XCTestConfigurationFilePath" in text or "XCTest" in imports:
+                problems.append(f"{path.name}: test execution belongs outside production targets")
+            if target["path"].startswith("Engine/"):
+                forbidden = imports.intersection({"SwiftUI", "AppKit", "UIKit"})
+                forbidden.update(name for name in imports.intersection(targets)
+                                 if targets[name]["path"].startswith(("UI/", "Features/")) or name == "Shell")
+                if forbidden:
+                    problems.append(f"{path.name}: Engine cannot import {', '.join(sorted(forbidden))}")
+            elif target["name"] != "Shell" and "Shell" in imports:
+                problems.append(f"{path.name}: feature models cannot depend on Shell")
+    return problems
 
 
 def main():
@@ -304,7 +333,7 @@ def main():
     if arguments.prune_baseline:
         baseline = prune(baseline, exceptions(files))
         BASELINE.write_text(json.dumps(baseline, ensure_ascii=False, indent=2) + "\n")
-    problems = violations(sources, baseline)
+    problems = violations(sources, baseline) + package_violations(read_targets())
     stale = baseline != prune(baseline, exceptions(files))
     if stale:
         problems.append("Architecture baseline has resolved entries; run --prune-baseline")
