@@ -1,0 +1,352 @@
+{
+  "date": "2026-10-11",
+  "status": "baseline latency passed in normal and off; diagnostics CPU overhead inconclusive",
+  "scope": "Local WorldStore invalidation after Save; synthetic readiness and durable Save, no live present or saturated-world claim",
+  "source_sha256": "68f6754e56da575a258b81e86b90caf811a69da8fa59547401864752a3faad02",
+  "runs": {
+    "debug": "build/dev/runs/20261011T204245.843617Z-59d340/run.json",
+    "baseline": "build/dev/runs/20261011T202400.966493Z-194f70/run.json",
+    "candidate": "build/dev/runs/20261011T204318.630384Z-ad8e07/run.json",
+    "release_tsan": "build/dev/runs/20261011T204617.494436Z-a5d277/run.json",
+    "rejected": "build/dev/runs/20261011T203901.108628Z-1c088a/run.json",
+    "quick": "build/dev/runs/20261011T205402.715806Z-cc8bf9/run.json",
+    "package": "build/dev/runs/20261011T205511.665719Z-3f29c7/run.json",
+    "package_acceptance": "build/dev/runs/20261011T205946.384445Z-88c45a/run.json"
+  },
+  "method": {
+    "processes_per_mode": 20,
+    "samples_per_process": 3,
+    "modes": [
+      "off",
+      "normal"
+    ],
+    "page_cache": "uncontrolled",
+    "latency_cpu_gate": "5% + 0.2 ms; memory assessment 5% + 2 MiB, absolute RSS after operation, not peak",
+    "radius": 512,
+    "fixtures": "16 uniform stone sections for store; one populated column for map/terrain; same inputs before/after",
+    "source_snapshots_unchanged": true
+  },
+  "builds": {
+    "before": {
+      "xcode": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-36b13d1aa820 (arm64) <PROJECT>/build/dev/derived/performance-streaming/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "symbol_uuid": "UUID: local-id-36b13d1aa820 (arm64) <PROJECT>/build/dev/derived/performance-streaming/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+      "process_runs_per_mode": 20,
+      "samples_per_run": 3,
+      "extended": true,
+      "suite": "streaming",
+      "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+    },
+    "after": {
+      "xcode": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-3d4c928932c5 (arm64) <PROJECT>/build/dev/derived/performance-streaming/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "symbol_uuid": "UUID: local-id-3d4c928932c5 (arm64) <PROJECT>/build/dev/derived/performance-streaming/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+      "process_runs_per_mode": 20,
+      "samples_per_run": 3,
+      "extended": true,
+      "suite": "streaming",
+      "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+    }
+  },
+  "normal_latency_status": "passed",
+  "off_latency_status": "passed",
+  "scenarios": {
+    "map-cold-column": {
+      "latency_ms": {
+        "status": "passed",
+        "before": 222.429271,
+        "after": 223.164458,
+        "change_95": [
+          -0.0017655522048179995,
+          0.00856106313058902
+        ]
+      },
+      "cpu_ms": {
+        "status": "passed",
+        "before": 86.5415,
+        "after": 86.761,
+        "change_95": [
+          -0.022785637051721097,
+          0.01471798793837209
+        ]
+      },
+      "resident_mb": {
+        "status": "passed",
+        "before": 97.8944,
+        "after": 98.041856,
+        "change_95": [
+          -0.0004181301220940181,
+          0.0030178556459048433
+        ]
+      },
+      "footprint_mb": {
+        "status": "passed",
+        "before": 67.167024,
+        "after": 67.23256,
+        "change_95": [
+          -0.0012183088017814203,
+          0.003176115762166365
+        ]
+      }
+    },
+    "save-recover": {
+      "latency_ms": {
+        "status": "passed",
+        "before": 5.688562,
+        "after": 5.677854,
+        "change_95": [
+          -0.015315012661451077,
+          0.03149468834444136
+        ]
+      },
+      "cpu_ms": {
+        "status": "passed",
+        "before": 1.4525,
+        "after": 1.442,
+        "change_95": [
+          -0.022245037645390764,
+          0.00828443217125141
+        ]
+      },
+      "resident_mb": {
+        "status": "passed",
+        "before": 105.562112,
+        "after": 105.14432,
+        "change_95": [
+          -0.00974176588835629,
+          0.005450864351347118
+        ]
+      },
+      "footprint_mb": {
+        "status": "passed",
+        "before": 71.918432,
+        "after": 71.377736,
+        "change_95": [
+          -0.015297763023963018,
+          0.006638778631961495
+        ]
+      }
+    },
+    "store-cold-16": {
+      "latency_ms": {
+        "status": "passed",
+        "before": 0.862854,
+        "after": 0.818229,
+        "change_95": [
+          -0.10027279248760868,
+          -0.000555326118501176
+        ]
+      },
+      "cpu_ms": {
+        "status": "passed",
+        "before": 2.6175,
+        "after": 2.4615,
+        "change_95": [
+          -0.12602535421326,
+          0.017832097775985156
+        ]
+      },
+      "resident_mb": {
+        "status": "passed",
+        "before": 104.923136,
+        "after": 104.464384,
+        "change_95": [
+          -0.010042818217205096,
+          0.005949585094723764
+        ]
+      },
+      "footprint_mb": {
+        "status": "passed",
+        "before": 71.7464,
+        "after": 71.205704,
+        "change_95": [
+          -0.015444163162720459,
+          0.007925876843912105
+        ]
+      }
+    },
+    "store-refresh-pending": {
+      "latency_ms": {
+        "status": "passed",
+        "before": 0.484021,
+        "after": 0.332104,
+        "change_95": [
+          -0.369164279876405,
+          -0.2811951778345205
+        ]
+      },
+      "cpu_ms": {
+        "status": "passed",
+        "before": 0.8315,
+        "after": 0.6405,
+        "change_95": [
+          -0.26561587857561,
+          -0.19902617163724434
+        ]
+      },
+      "resident_mb": {
+        "status": "passed",
+        "before": 100.958208,
+        "after": 100.892672,
+        "change_95": [
+          -0.0030784186649384093,
+          0.001137286758732703
+        ]
+      },
+      "footprint_mb": {
+        "status": "passed",
+        "before": 68.412244,
+        "after": 68.297544,
+        "change_95": [
+          -0.005610531777644923,
+          0.0007194123692195742
+        ]
+      }
+    },
+    "store-warm-16": {
+      "latency_ms": {
+        "status": "passed",
+        "before": 0.059896,
+        "after": 0.059521,
+        "change_95": [
+          -0.03652082308877924,
+          0.032034344817925
+        ]
+      },
+      "cpu_ms": {
+        "status": "passed",
+        "before": 0.165,
+        "after": 0.171,
+        "change_95": [
+          -0.05277777777903747,
+          0.12121212121341562
+        ]
+      },
+      "resident_mb": {
+        "status": "passed",
+        "before": 104.972288,
+        "after": 104.480768,
+        "change_95": [
+          -0.0101834577114428,
+          0.00587636135704761
+        ]
+      },
+      "footprint_mb": {
+        "status": "passed",
+        "before": 71.803744,
+        "after": 71.222088,
+        "change_95": [
+          -0.015545527311034646,
+          0.007823923764539886
+        ]
+      }
+    },
+    "terrain-flight-r512": {
+      "latency_ms": {
+        "status": "passed",
+        "before": 26.563417,
+        "after": 26.487417,
+        "change_95": [
+          -0.007702944476448037,
+          0.006590149161737946
+        ]
+      },
+      "cpu_ms": {
+        "status": "passed",
+        "before": 36.9365,
+        "after": 36.907,
+        "change_95": [
+          -0.007424344317413345,
+          0.012288786482340663
+        ]
+      },
+      "resident_mb": {
+        "status": "passed",
+        "before": 104.275968,
+        "after": 103.800832,
+        "change_95": [
+          -0.010172143974960912,
+          0.006171862636493053
+        ]
+      },
+      "footprint_mb": {
+        "status": "passed",
+        "before": 71.181152,
+        "after": 70.61588,
+        "change_95": [
+          -0.015891306007924988,
+          0.008324050797558602
+        ]
+      }
+    }
+  },
+  "pending_reads": {
+    "before": {
+      "reads": [
+        8
+      ],
+      "cancelled_columns": [
+        4
+      ]
+    },
+    "after": {
+      "reads": [
+        5
+      ],
+      "cancelled_columns": [
+        1
+      ]
+    }
+  },
+  "rejected_iteration": {
+    "r512_change_percent": 2.400858200133804,
+    "fix": "Do not allocate a scope for a ready empty source; correctness and performance rerun",
+    "comparison": "build/dev/streaming-save-20261011/final/comparison.json"
+  },
+  "diagnostics_overhead": {
+    "status": "inconclusive",
+    "reason": "Existing separate 1% normal/off CPU gate overlaps noise; no diagnostics-price claim"
+  },
+  "verification": {
+    "debug": {
+      "result": "Passed",
+      "totalTestCount": 70,
+      "passedTests": 70,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "release": {
+      "result": "Passed",
+      "totalTestCount": 70,
+      "passedTests": 70,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "thread_sanitizer": {
+      "result": "Passed",
+      "totalTestCount": 70,
+      "passedTests": 70,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "sanitizer_reports": 0,
+    "package": {
+      "result": "Passed",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "archive_sha256": "1e459e4f0b58b8a5cb08cfbdf72fbb1ccb4d6bb9eeac95873871022896e13e8d",
+      "binary_sha256": "d4b76d59a8519e769fbab3f2cf3f1c6485bde06311847a922a45aad115143953",
+      "checks": 14
+    }
+  },
+  "raw_archive": "measurements/streaming-save-2026-10-11-raw.zip",
+  "limits": [
+    "Synthetic fixtures; real Minecraft worlds and saturated R512 cold/warm remain open",
+    "RSS/footprint after operation; peak memory and GPU/input-to-present not measured",
+    "TSan scope is hosted store/streaming/map/save tests; Metal lifetime and macOS 15 remain separate",
+    "3D still awaits cartography; removing that dependency is the next block"
+  ],
+  "finished_date_local": "2026-10-12"
+}

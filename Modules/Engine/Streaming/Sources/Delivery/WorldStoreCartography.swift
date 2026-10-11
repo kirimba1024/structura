@@ -73,6 +73,8 @@ extension WorldStore {
             }
         }
         guard !missing.isEmpty else { return result }
+        let scopes = missing.map { beginRead(at: $0.address) }
+        defer { for (request,scope) in zip(missing,scopes) { endRead(scope,at: request.address) } }
         volumeDecodes += missing.filter { $0.cached.terrain == nil && $0.volume == nil }.count
         let structure = structure,generation = epoch
         let decoded = try await mapIO.runCancellable { [missing] check in
@@ -99,7 +101,9 @@ extension WorldStore {
         }
         try Task.checkCancellation()
         guard generation == epoch else { throw CancellationError() }
-        guard missing.allSatisfy({ cartographySources.contains($0.address) }) else { throw CancellationError() }
+        guard zip(missing,scopes).allSatisfy({ request,scope in
+            scope.valid && cartographySources.contains(request.address) && cartographySources[request.address]?.revision == request.source.revision
+        }) else { throw CancellationError() }
         var retained: [ColumnAddress: Entry] = [:]
         for request in missing {
             if decoded.unavailable.contains(request.address) {

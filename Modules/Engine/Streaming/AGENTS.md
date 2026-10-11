@@ -19,5 +19,7 @@ RecencyOrder общий; политика active/inactive и pin остаётс�
 из очереди PERFORMANCE; перенос каталогов сам по себе их не оптимизирует.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
-Из корня: `./dev map Streaming`; тесты — `./dev test maps`.
+Вход: WorldStore доставляет колонки; TerrainCoordinator принимает спрос и правки.
+Из корня: `./dev map Streaming`; локальный Save и late results —
+`./dev test WorldStoreInvalidationTests WorldStoreReuseTests StreamingTests SaveResponsivenessTests MapCachedTerrainTests`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).

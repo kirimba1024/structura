@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from performance import EDITING, INTERACTION, assess, compare, interval, required_scenarios
+from performance import EDITING, INTERACTION, STREAMING, assess, compare, interval, required_scenarios
 
 
 def report(milliseconds=100, cpu=80):
@@ -15,6 +15,10 @@ def report(milliseconds=100, cpu=80):
 
 
 class PerformanceComparisonTests(unittest.TestCase):
+    def test_streaming_suite_requires_reads_map_save_and_exact_radius(self):
+        self.assertEqual(required_scenarios({"suite": "streaming", "extended": False}), STREAMING | {"terrain-flight-r16"})
+        self.assertEqual(required_scenarios({"suite": "streaming", "extended": True}), STREAMING | {"terrain-flight-r512"})
+
     def test_editing_suite_requires_the_complete_route_and_optional_history(self):
         self.assertEqual(required_scenarios({"suite": "editing", "extended": False}), EDITING)
         self.assertEqual(required_scenarios({"suite": "editing", "extended": True}), EDITING | {"large-history"})

@@ -12,6 +12,10 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]
 CLASSES = ["WorkflowPerformanceTests", "ComputationPerformanceTests", "ScenePerformanceTests", "InteractionPerformanceTests"]
 EDITING_TESTS = ["EditingPerformanceTests", "WorkflowPerformanceTests/testFillUndoRedoAcrossScales", "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
+STREAMING_TESTS = ["ScenePerformanceTests/testWorldStoreColdAndWarmReads", "ScenePerformanceTests/testRefreshDuringPendingReads",
+    "ScenePerformanceTests/testTerrainFlightTeleportAndReturnReachExactCoverage", "ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication",
+    "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
+STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "map-cold-column", "save-recover"}
 EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
     "edit-16384", "edit-32768", "edit-65536", "save-recover"}
 INTERACTION = {"picking-32", "picking-64", "picking-128", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
@@ -28,6 +32,8 @@ ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "vi
 def required_scenarios(build):
     if build.get("suite") == "interaction":
         return INTERACTION
+    if build.get("suite") == "streaming":
+        return STREAMING | {"terrain-flight-r512" if build["extended"] else "terrain-flight-r16"}
     if build.get("suite") == "editing":
         return EDITING | ({"large-history"} if build["extended"] else set())
     return REQUIRED | INTERACTION | ({"large-history", "terrain-flight-r512"} if build["extended"] else {"terrain-flight-r16"})
@@ -156,6 +162,8 @@ def run(args):
             environment.update({"TEST_RUNNER_" + key: value for key, value in values.items()})
             print(f"Process {index + 1}/{args.pairs}: {mode}", flush=True)
             selectors = ["InteractionPerformanceTests"] if args.suite == "interaction" else CLASSES
+            if args.suite == "streaming":
+                selectors = STREAMING_TESTS
             if args.suite == "editing":
                 selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
             with (folder / "test.log").open("w") as log:
@@ -186,7 +194,7 @@ def main():
     execute.add_argument("--repetitions", type=int, default=3)
     execute.add_argument("--extended", action="store_true")
     execute.add_argument("--profile", action="store_true")
-    execute.add_argument("--suite", choices=["all", "interaction", "editing"], default="all")
+    execute.add_argument("--suite", choices=["all", "interaction", "editing", "streaming"], default="all")
     inspect = sub.add_parser("compare")
     inspect.add_argument("reference", type=Path)
     inspect.add_argument("candidate", type=Path)

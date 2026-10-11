@@ -1,4 +1,6 @@
 import TestSupport
+import Concurrency
+import Formats
 import Maps
 import Voxel
 import Meshing
@@ -94,6 +96,88 @@ import simd
             XCTAssertGreaterThan(diagnostics.surface?.knownPixels ?? 0,0)
         })
         await maps.retire().value
+    }
+
+    func testWorldStoreColdAndWarmReads() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try worldStoreFixture()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let addresses = (0..<16).map { ColumnAddress(x: $0,z: 0) }
+        var store = WorldStore(world: world)
+        for warm in [false,true] {
+            try await benchmark.measure(warm ? "store-warm-16" : "store-cold-16",fixture: Data("16 stone Anvil3955 sections".utf8),units: 16,
+                cache: warm ? "retained-store" : "fresh-store-os-cache-uncontrolled",budget: 1000,prepare: {
+                    store = WorldStore(world: world)
+                    if warm { for address in addresses { _ = try await store.read(address) } }
+                },operation: {
+                    try await withThrowingTaskGroup(of: ChunkColumn?.self) { group in
+                        let reader = store
+                        for address in addresses { group.addTask { try await reader.read(address) } }
+                        var columns: [ChunkColumn] = []
+                        for try await column in group { if let column { columns.append(column) } }
+                        return columns
+                    }
+                },verify: { columns in
+                    XCTAssertEqual(Set(columns.map(\.address)),Set(addresses))
+                    for column in columns { XCTAssertEqual(column.sections[0]?.state(1,1,1).name,"minecraft:stone") }
+                    let statistics = await store.statistics()
+                    XCTAssertEqual(statistics.reads,16); XCTAssertEqual(statistics.decodes,16)
+                },counters: {
+                    let statistics = await store.statistics()
+                    return ["reads":statistics.reads,"decodes":statistics.decodes,"retained_bytes":statistics.bytes]
+                })
+        }
+    }
+
+    func testRefreshDuringPendingReads() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try worldStoreFixture()
+        defer { try? FileManager.default.removeItem(at: world) }
+        var store: WorldStore?,pool: WorkPool?
+        var cancellations = 0
+        try await benchmark.measure("store-refresh-pending",fixture: Data("four queued Anvil3955 sources; refresh x0".utf8),units: 4,
+            cache: "fresh-store-one-read-slot",budget: 1000,prepare: {
+                let worker = WorkPool(name: "Refresh measurement",count: 1)
+                pool = worker; store = WorldStore(world: world,io: worker); cancellations = 0
+            },operation: {
+                let store = try XCTUnwrap(store),pool = try XCTUnwrap(pool)
+                let gate = DispatchSemaphore(value: 0)
+                defer { gate.signal() }
+                let busy = Task { try await pool.run { gate.wait() } }
+                try await waitForQueuedWork(pool,1)
+                let tasks = (0..<4).map { x in Task { try await store.source(.init(x: x,z: 0)) } }
+                try await waitForQueuedWork(pool,5)
+                await store.refresh(DocumentPersistence.world(world),affected: [.init(x: 0,z: 0)])
+                gate.signal()
+                try await busy.value
+                var ready = 0
+                for (x,task) in tasks.enumerated() {
+                    let source: ChunkSource?
+                    do { source = try await task.value }
+                    catch is CancellationError { cancellations += 1; source = try await store.source(.init(x: x,z: 0)) }
+                    if source != nil { ready += 1 }
+                }
+                return ready
+            },verify: { ready in XCTAssertEqual(ready,4) },counters: {
+                let statistics = await store?.statistics()
+                return ["reads":statistics?.reads ?? 0,"decodes":statistics?.decodes ?? 0,"cancelled_columns":cancellations]
+            })
+    }
+
+    private func worldStoreFixture() throws -> URL {
+        let world = try makeTestWorld()
+        do {
+            let source = try XCTUnwrap(AnvilReader(world: world).source(.init(x: 0,z: 0)))
+            var reader = NBTReader(try AnvilReader.payload(source))
+            guard case .compound(let original) = try reader.read() else { throw WorldError.invalid("Expected fixture compound") }
+            let columns = try Dictionary(uniqueKeysWithValues: (1..<16).map { x in
+                var fields = original; fields["xPos"] = .int(Int32(x))
+                return (ColumnAddress(x: x,z: 0),try NBTWriter.encode(.compound(fields)))
+            })
+            try AnvilWriter.write(columns,to: world.appendingPathComponent("region"))
+            return world
+        } catch {
+            try? FileManager.default.removeItem(at: world)
+            throw error
+        }
     }
 
     func testTerrainFlightTeleportAndReturnReachExactCoverage() async throws {
