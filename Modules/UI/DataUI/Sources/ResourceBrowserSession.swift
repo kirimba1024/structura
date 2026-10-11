@@ -96,7 +96,7 @@ package struct ResourceCatalogPage: Sendable {
         loading = true; error = ""
         defer { if updateID == id { loading = false } }
         do {
-            try await Task.sleep(for: .milliseconds(60))
+            try await Task.sleep(for: RequestTiming.resourceSearch)
             let ready = try await worker.runCancellable { check in
                 let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
                 let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested)

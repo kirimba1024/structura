@@ -1,13 +1,7 @@
 import Foundation
 
 @MainActor package final class InputQueue<Element: Sendable> {
-    package struct Ticket: Equatable, Sendable {
-        fileprivate let id = UUID()
-        package let generation: UInt64
-        package init(generation: UInt64) {
-            self.generation = generation
-        }
-    }
+    package typealias Ticket = OperationTicket
 
     private struct Motion: Sendable {
         let value: Element

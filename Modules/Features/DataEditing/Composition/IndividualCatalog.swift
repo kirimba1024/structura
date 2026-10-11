@@ -1,3 +1,4 @@
+import Concurrency
 import DataEditing
 import DataUI
 import PixelUI
@@ -128,7 +129,7 @@ struct IndividualCatalog: View {
         loading = true
         defer { if !Task.isCancelled { loading = false } }
         do {
-            try await Task.sleep(for: .milliseconds(60))
+            try await Task.sleep(for: RequestTiming.resourceSearch)
             let result = try await worker.runCancellable { check in
                 let guide = try materials?.guide ?? ResourceGuide.catalog.get()
                 let matches = guide.search(query,kind: kind.resourceKind,limit: guide.entries.count)

@@ -35,8 +35,8 @@
 | 3.3 | Одна ContainerSchema и различие блоков/сущностей; генератор пока не нужен | [x] |
 | 3.4 | Общие категории существ и фильтр блоков; клиентские теги — в Assets | [x] |
 | 3.5 | `ItemStackSchema`: Count/count и сохранение NBT-типа; ChunkLayout только при общем контракте | [x] |
-| 3.6 | `Concurrency`: `Debouncer`, `CancellationProbe`, один `Ticket`, `OperationOwner` | [ ] |
-| 3.7 | `Streaming`: `BoundedCache` и `MemoryBudget` | [ ] |
+| 3.6 | `Concurrency`: один Ticket и задержка resourceSearch; остальные обёртки не нужны | [x] |
+| 3.7 | Универсальные BoundedCache/MemoryBudget: аудит не подтвердил общий контракт | [−] |
 | 3.8 | `FileIO`: BoundedFile/IOLimits, общий statement/bind, существующий DurableFile | [x] |
 | 4.1 | `Geometry` → `Voxel`, `Meshing`, `MapsCore` | [x] |
 | 4.2 | Мелкие переезды внутри движка | [x] |
@@ -270,3 +270,17 @@ load/store, и порядок для эффективного hidden surface rem
   Interface/ObservationBoundary/ToolCoverage/WorkbenchRegression проходят: run
   20261011T120118.489488Z-060553; быстрые проверки и полный инвентарь проходят.
   [Граница сборки форм](decisions/0004-feature-composition.md).
+
+- 3.6: OperationTicket сохраняет UUID владельца и generation; вложенные Ticket
+  остаются typealias, старый ответ не становится текущим. RequestTiming.resourceSearch
+  объединяет три одинаковых задержки 60 ms. LatestTask уже владеет отменой/свежестью;
+  OperationOwner дублировал бы его. InputQueue удерживает обработчик одного batch,
+  освобождает его на idle; polling и частота проверок в алгоритмах имеют другие
+  контракты. Debouncer/CancellationProbe не введены. Concurrency и lifecycle/search
+  проходят после исправления прямого импорта: run 20261011T120426.515603Z-4b0211.
+
+- 3.7: общий порядок вытеснения уже задаёт RecencyOrder. Кэши ограничены, но
+  различаются pin/active/pending, ревизиями и временем публикации; единый адаптер
+  усложнил бы эти инварианты. Бюджеты зафиксированы в карточке Streaming.
+  Агрегатный лимит всех владельцев и очистка под давлением памяти требуют отдельного
+  измерения сценария; новый MemoryBudget сейчас не реализован.

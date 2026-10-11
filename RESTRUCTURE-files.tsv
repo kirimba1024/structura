@@ -667,3 +667,5 @@ Modules/UI/DataUI/Sources/ToolPreferences.swift	0	DataUI	DataUI	5: развяз�
 Modules/Features/DataEditing/Sources/PlayerSaveRestriction.swift	0	DataEditing	DataEditing	5: развязка	Правило профиля игрока; не зависит от EditingSession.
 Modules/Shell/Sources/App/AppSession.swift	0	Shell	Shell	5: развязка	Общее состояние приложения; ссылки на документы слабые.
 Modules/Shell/Tests/SessionOwnershipTests.swift	0	Shell	Shell	5: развязка	Владение документами и освобождение мастерской.
+Modules/Engine/Concurrency/Sources/OperationTicket.swift	0	Concurrency	Concurrency	3.6: общий контракт	Общий билет свежести или задержка поиска ресурсов.
+Modules/Engine/Concurrency/Sources/RequestTiming.swift	0	Concurrency	Concurrency	3.6: общий контракт	Общий билет свежести или задержка поиска ресурсов.

@@ -76,7 +76,7 @@ package struct ResourcePicker: View {
     private func update() async {
         let query = identifier,kind = kind,materials = materials
         do {
-            try await Task.sleep(for: .milliseconds(60))
+            try await Task.sleep(for: RequestTiming.resourceSearch)
             let ready = try await Self.worker.runCancellable { check in
                 let guide = try materials?.guide ?? ResourceGuide.catalog.get()
                 let term = kind == "block" ? query.split(separator: "[",maxSplits: 1).first.map(String.init) ?? "" : query
