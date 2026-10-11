@@ -80,31 +80,37 @@ import XCTest
         await editing.finish()
     }
 
-    private func fragment(_ clipboard: BlockClipboard, anchor: BlockPosition, in root: URL) throws -> FragmentItem {
-        let record = FragmentRecord(name: "Building",tags: [],anchor: anchor,clipboard: clipboard)
+    private func fragment(anchor: BlockPosition, in root: URL) throws -> FragmentItem {
+        let record = FragmentRecord(name: "Building",tags: [],anchor: anchor,clipboard: value("minecraft:stone"))
         let file = try FragmentLibrary.save(record,to: root)
         return FragmentItem(file: file,name: "Building",legacy: false)
+    }
+
+    private func retainClipboard(_ name: String, in editing: EditingSession) {
+        editing.retainClipboard(value(name))
     }
 
     func testDelayedFragmentDoesNotReplaceNewCopyAndCanBeLoadedAgain() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let original = value("minecraft:stone"),newer = value("minecraft:gold_block"),anchor = BlockPosition(x: 1,y: 0,z: 0)
-        let item = try fragment(original,anchor: anchor,in: root),editing = editor()
+        let original = [BlockState(name: "minecraft:stone",properties: [:])]
+        let newer = [BlockState(name: "minecraft:gold_block",properties: [:])]
+        let anchor = BlockPosition(x: 1,y: 0,z: 0)
+        let item = try fragment(anchor: anchor,in: root),editing = editor()
         let release = DispatchSemaphore(value: 0),started = expectation(description: "Fragment worker held")
         defer { release.signal() }
         let holding = Task { try await editing.files.run { started.fulfill(); release.wait() } }
         await fulfillment(of: [started],timeout: 5)
         editing.loadFragment(item)
-        editing.retainClipboard(newer)
+        retainClipboard("minecraft:gold_block",in: editing)
         release.signal()
         try await holding.value
         await editing.settleCurrentAction()
-        XCTAssertEqual(editing.clipboard?.palette,newer.palette)
+        XCTAssertEqual(editing.clipboard?.palette,newer)
         XCTAssertEqual(editing.clipboardAnchor,.zero)
         editing.loadFragment(item)
         await editing.settleCurrentAction()
-        XCTAssertEqual(editing.clipboard?.palette,original.palette)
+        XCTAssertEqual(editing.clipboard?.palette,original)
         XCTAssertEqual(editing.clipboardAnchor,anchor)
         await editing.finish()
     }
