@@ -577,5 +577,42 @@
         "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
       ]
     }
+  },
+  "test_improvement_block": {
+    "commit": "db90be2f6236a53d9bcd7a518c23678666b8711d",
+    "source_sha256": "7f1ffb65aade35b058f76ce152a059273d4a0be9c9f06c8dff9796f77e4dc8e0",
+    "debug_reports": [
+      "build/dev/runs/20261011T153012.729507Z-62dcba",
+      "build/dev/runs/20261011T153707.503606Z-0ed16d"
+    ],
+    "release": {
+      "report": "build/dev/runs/20261011T154230.868187Z-37b952",
+      "package_passed": 12,
+      "xcode_passed": 31,
+      "skipped": 0
+    },
+    "asan": {
+      "report": "build/dev/runs/20261011T153846.921957Z-48d394",
+      "package_passed": 12,
+      "xcode_passed": 31,
+      "skipped": 0
+    },
+    "regression_before_fix": "build/dev/runs/20261011T152803.817438Z-43374a",
+    "intentional_error_experiment": "build/dev/test-strength-20261011.json",
+    "package": {
+      "report": "build/dev/runs/20261011T155048.808969Z-745846",
+      "summary": "build/dev/package-test-improvements-20261011/summary.json",
+      "passed": 15,
+      "archive_sha256": "828b6856b5f3e868209d5174fa904c085190995d608297ad29ec274f70ff2405",
+      "binary_uuid": "local-id-d5d5502b7a42"
+    },
+    "terrain_readiness": {
+      "report": "build/dev/runs/20261011T151914.229845Z-dd9e72",
+      "raw": "build/dev/terrain-signal-20261011/terrain-flight-r16.json",
+      "method": "retained-store-signal-readiness-v1",
+      "samples": 3,
+      "comparison_to_polling": "not comparable; readiness method changed"
+    },
+    "scope": "Targeted follow-up after structural full verification; manual GUI/macOS 15/notarization remain open."
   }
 }

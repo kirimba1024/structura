@@ -1,4 +1,6 @@
-Исследование. Выводы требуют сверки с текущим кодом и замерами; действующее — [продукт](../product/README.md).
+Исследование от 02.10.2026. Локальные ссылки обновлены после переноса; выводы и числа
+относятся к прежнему снимку. Решения о дисковой истории заменены [0002](../decisions/0002-session-storage.md).
+Действующее — [продукт](../product/README.md), [очередь](../plan.md).
 
 # Алгоритмы и качество Structura при фиксированной дальности
 
@@ -10,7 +12,7 @@ GPU-конвейер оправданы только после профиля �
 
 Здесь основания алгоритмов и альтернативы; статусы реализации хранятся в плане.
 Единственная очередь — [M0–M5](../plan.md);
-единственная карта владельцев — [OWNERS](../plan.md).
+единственная карта владельцев — [OWNERS](../architecture.md).
 [EXPERIENCE](../product/README.md) хранит согласованный опыт, [UI](../ui.md) — оформление,
 [F0–F7](flow-contract.txt) — контракты потока. Действующие контракты находятся в [ARCHITECTURE](../architecture.md);
 устаревшие LOD-мандаты и обзоры платформ удалены из рабочего контекста.
@@ -34,7 +36,7 @@ GPU-конвейер оправданы только после профиля �
 **Решение пользователя:** точная 3D-окрестность радиусом 32 чанка, то есть 512 блоков
 по XZ; полная высота сохранённых колонок. Никаких геометрических LOD, дальней зоны
 и скрытого уменьшения дальности под FPS. Значение уже задано в
-[TerrainRange.swift](../../swiftmetal/Sources/Geometry/TerrainRange.swift).
+[TerrainRange.swift](../../Modules/Engine/WorldModel/Sources/TerrainRange.swift).
 Размер чанка 16×16 по горизонтали подтверждает официальная
 [документация Minecraft](https://learn.microsoft.com/en-us/minecraft/creator/documents/simulationrenderdistanceguide?view=minecraft-bedrock-stable).
 Она описывает Bedrock и зависимость настроек от устройства/сервера; это **не**
@@ -230,7 +232,7 @@ CPU-подготовка 4,734 → 3,222 с (одна пара Release, пуст
 не очищен). Это не показ кадров. Отдельно выявлен -Onone в Xcode Run: на 169 колонках
 Debug 4,748 с против Release 0,236 с; запуск для обычного полёта переведён на Release.
 Это выигрыш конфигурации, отдельно от ускорения самого алгоритма. Подробности и
-сверка геометрии — [M2 measurements](../../swiftmetal/measurements/m2-throughput.json).
+сверка геометрии — [M2 measurements](../../measurements/m2-throughput.json).
 
 ## [IMAGE] Качество без света
 
@@ -866,8 +868,8 @@ nearest sample может потерять тонкий мост. Точный �
 | Fit world | Каталог покрытия и совместимый обзор | Dimension, overview recipe/resources, версии частей | Изменённые части и их 2D-родители |
 | Рамка, курсор, entities | Мировые координаты + transform viewport | Отдельное состояние overlay | Собственное изменение; не фон карты |
 
-Текущая семантика Caves в [MapSurfaceRaster](../../swiftmetal/Sources/Geometry/MapSurfaceRaster.swift)
-и [MapProjectionRaster](../../swiftmetal/Sources/Geometry/MapProjection.swift) связана с
+Текущая семантика Caves в [MapSurfaceRaster](../../Modules/Engine/Meshing/Sources/MapSurfaceRaster.swift)
+и [MapProjectionRaster](../../Modules/Engine/Meshing/Sources/MapProjection.swift) связана с
 плоскостью и поиском воздуха перед поверхностью. Это **не** граф всех пещер мира
 и не connected component вокруг игрока. Сохранять эту семантику при ускорении;
 другой способ выбирать этаж/полость — отдельное предложение по опыту.
@@ -969,7 +971,7 @@ Release, M4 Pro, мир A, заранее прочитанная R32 окрес�
 GPU-readback 640×640: median 1,386 мс, p95 1,610 мс. Пересборок 0, upload 1,
 новых чтений и декодирований 0. Это измеряет показ готовой карты, не холодную
 подготовку радиуса, физический экран или совместный полёт с 3D.
-Сырые данные — [map-reuse.json](../../swiftmetal/measurements/map-reuse.json),
+Сырые данные — [map-reuse.json](../../measurements/map-reuse.json),
 `local_gpu_2026_10_04`; текущая проверка — [README](../guide/README.md).
 
 ## [SELECTION] Выделение и preview
@@ -1063,14 +1065,14 @@ RAM тоже не исправит кэш, который забывает вс�
 | Undo к прежнему содержимому | Новая доставочная ревизия, локальная проверка | Совместимый результат по content key, если ещё в кэше |
 | Внешняя запись мира | Проверка затронутых источников, конфликт при несовпадении | Данные с доказанной совместимостью |
 
-[MapCatalog](../../swiftmetal/Sources/WorldIO/MapCatalog.swift) сейчас добавляет size/mtime
+[MapCatalog](../../Modules/Engine/WorldFiles/Sources/MapCatalog.swift) сейчас добавляет size/mtime
 region-файла к stamps всех его колонок. Это консервативная инвалидация: изменение
 одной колонки может затронуть кэш всего региона. **Кандидат:** metadata использовать
 для обнаружения изменений, точный digest — для подтверждения содержимого нужной
 колонки. Нельзя просто убрать stamp и получить быстрые, но устаревшие карты.
 Checksum кэш-записи проверяет целостность записи, а не актуальность внешнего мира.
 
-[TerrainDiskCache](../../swiftmetal/Sources/Cache/TerrainDiskCache.swift) сейчас использует
+[TerrainDiskCache](../../Modules/Engine/Streaming/Sources/Cache/TerrainDiskCache.swift) сейчас использует
 SQLite `journal_mode=DELETE`, `synchronous=NORMAL` и обновляет `used` при disk hit.
 **Кандидаты для измерения:** группировка touch/записи; перенос записи summaries
 после публикации; чтение готового packet без повторного полного разбора источников
@@ -1154,8 +1156,8 @@ immutable snapshot заранее, вне UI. Не запускать полны
 сохраняемой ревизии и текущему внешнему источнику. Не доверять только mtime.
 
 Фактическая гранулярность дискового commit — затронутые файлы региона, хотя правка
-может касаться одного блока. [FileTransaction.add](../swiftmetal/Sources/WorldIO/FileTransaction.swift)
-готовит `old` и `staging`, проверяет и синхронизирует файлы; [WorldSavePlan](../../swiftmetal/Sources/WorldIO/WorldSavePlan.swift)
+может касаться одного блока. `FileTransaction.add` (исторический файл, удалён из текущей реализации)
+готовит `old` и `staging`, проверяет и синхронизирует файлы; [WorldSavePlan](../../Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift)
 проверяет записанные данные. Считать время и байты каждой стадии до попытки удалить
 проверки. Один изменённый блок в двадцати регионах может быть дороже большой правки
 в одном регионе: benchmark должен различать эти случаи.
@@ -1254,7 +1256,7 @@ fsync исправлено 02.10: EINTR повторяется, остальны
 дочитывание выбранного этажа. DeferredWork удалён 11.10 как неиспользуемая очередь;
 его тест с отдельной заблокированной очередью не проверял запись кэша приложения.
 `MapReuseMeasurementsTests` сравнивает 20 пар одинаковых
-сдвигов с прямым растеризатором; [сырые числа](../../swiftmetal/measurements/map-reuse.json)
+сдвигов с прямым растеризатором; [сырые числа](../../measurements/map-reuse.json)
 относятся к CPU на синтетической сцене, не к времени показа всей карты мира.
 
 | Сценарий | Варианты входа | Что измерять | Проверка корректности |
@@ -1380,15 +1382,15 @@ fsync исправлено 02.10: EINTR повторяется, остальны
 а для DDA — первичный abstract. Не приписываем этим недоступным файлам новые факты.
 Перечитывать все источники перед обычной правкой не нужно.
 
-Точки возврата к реализации: [MapLatencyTests](../../swiftmetal/Tests/MapLatencyTests.swift),
-[MapCoverageTests](../../swiftmetal/Tests/MapCoverageTests.swift),
-[MapContinuityTests](../../swiftmetal/Tests/MapContinuityTests.swift),
-[PreviewReuseTests](../../swiftmetal/Tests/PreviewReuseTests.swift),
-[ExactTerrainTopologyTests](../../swiftmetal/Tests/ExactTerrainTopologyTests.swift),
-[LightingRegressionTests](../../swiftmetal/Tests/LightingRegressionTests.swift),
-[SaveTests](../../swiftmetal/Tests/SaveTests.swift),
-[RecoveryConflictTests](../swiftmetal/Tests/RecoveryConflictTests.swift).
-[FluidRenderingTests](../../swiftmetal/Tests/FluidRenderingTests.swift) проверяет основной
+Точки возврата к реализации: [MapLatencyTests](../../Modules/Shell/Tests/MapLatencyTests.swift),
+[MapCoverageTests](../../Modules/Shell/Tests/MapCoverageTests.swift),
+[MapContinuityTests](../../Modules/Shell/Tests/MapContinuityTests.swift),
+[PreviewReuseTests](../../Modules/Shell/Tests/PreviewReuseTests.swift),
+[ExactTerrainTopologyTests](../../Modules/Engine/Meshing/Tests/ExactTerrainTopologyTests.swift),
+[LightingRegressionTests](../../Modules/Shell/Tests/LightingRegressionTests.swift),
+[SaveTests](../../Modules/Shell/Tests/SaveTests.swift),
+`RecoveryConflictTests` (исторический файл, удалён из текущей реализации).
+[FluidRenderingTests](../../Modules/Shell/Tests/FluidRenderingTests.swift) проверяет основной
 проход без окна, воду/лаву, возврат исходных пикселей после отключения и опционально A.
 Эти тесты — места развития проверок; их наличие не означает, что вся предложенная
 матрица и пользовательская приёмка уже пройдены.
