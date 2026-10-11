@@ -29,8 +29,8 @@ struct SmokeReport {
             }
         }
         if let cache { report["terrain_cache"] = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(await cache.statistics())) }
-        report["scope"] = "Native editor: exact terrain, map, draft tools, structures and world-copy export"
-        report["route"] = options.editSmoke ? "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; durable draft only" : "spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40); strafe 64 blocks/s at 4–7s; turn at 8–9s"
+        report["scope"] = "Native editor: exact terrain, map, draft tools, structures and selection export"
+        report["route"] = options.editSmoke ? "selection → preview/cancel → Fill → Undo → Redo → Copy/Move → Undo → Redo; session edits only" : "spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40); strafe 64 blocks/s at 4–7s; turn at 8–9s"
         if options.stationary && !options.editSmoke { report["route"] = "stationary; spawn +\(options.heightOffset ?? 48)Y; pitch \(options.cameraPitch ?? 40)" }
         report["radius"] = TerrainRange.blocks; report["duration_seconds"] = options.duration
         report["initial_camera"] = ["position": [startCamera.position.x,startCamera.position.y,startCamera.position.z],"yaw": startCamera.yaw,"pitch": startCamera.pitch]

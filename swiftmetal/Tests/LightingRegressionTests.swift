@@ -115,6 +115,7 @@ final class LightingRegressionTests: XCTestCase {
         var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: 0)
         var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero]
         var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)
+        var maskOffset = SIMD4<Float>.zero,mask = SIMD4<Int32>.zero,maskSize: UInt32 = 0
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
         pass.colorAttachments[0].clearColor = MTLClearColorMake(0.2,0.4,0.7,1)
@@ -126,6 +127,9 @@ final class LightingRegressionTests: XCTestCase {
         encoder.setFragmentBytes(&camera,length: 112,index: 1)
         encoder.setVertexBytes(&origin,length: 16,index: 2)
         encoder.setVertexBytes(&model,length: 96,index: 3)
+        encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
+        encoder.setFragmentBytes(&mask,length: 16,index: 2)
+        encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
         encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentBytes(&animation,length: 16,index: 0)
         encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6); encoder.endEncoding()
         command.commit(); command.waitUntilCompleted()

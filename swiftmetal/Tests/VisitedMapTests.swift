@@ -78,8 +78,7 @@ final class VisitedMapTests: XCTestCase {
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
         let source = try await store.documentSource(address)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in source }
-        try await document.restore()
+        let document = WorldDocument(world: world) { _ in source }
         let point = BlockPosition(x: 1,y: 15,z: 1)
         let geometry = MapGeometry(bounds: BlockSelection(BlockPosition.zero,BlockPosition(x: 15,y: 31,z: 15)),projection: .top,mode: .surface,plane: 0)
         let before = await history.project(geometry,view: DocumentView(),revision: 1)

@@ -19,10 +19,9 @@ import XCTest
         let source = try StructureSource(file: fixture.file)
         store = WorldStore(world: fixture.file,structure: source)
         let store = store
-        document = WorldDocument(world: fixture.file,draft: DocumentDraft(world: fixture.file,directory: fixture.directory.appendingPathComponent("draft")),
+        document = WorldDocument(world: fixture.file,
             bounds: source.bounds) { try await store.documentSource($0) }
-        try await document.restore()
-        _ = try await document.fill(BlockSelection(point,point),with: ore,id: UUID())
+                _ = try await document.fill(BlockSelection(point,point),with: ore,id: UUID())
         await maps.connect(store: store,materials: ScenarioFixture.materials,height: .overworld,document: document,bounds: source.bounds)
         maps.update(position: SIMD3(8,8,8),sideVisible: true)
         await maps.waitUntilIdle()

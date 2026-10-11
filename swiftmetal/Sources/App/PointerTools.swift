@@ -34,7 +34,8 @@ struct PointerTools: View {
                         }.toggleStyle(.checkbox).disabled(editing.brushModel.strokeActive)
                         PanelNote("Players are kept. One Undo restores the entire stroke.")
                     }
-                    Stepper("Brush radius: \(editing.brushModel.brushRadius)",value: $editing[dynamicMember: \.brushModel.brushRadius],in: 0...16).disabled(editing.brushModel.strokeActive)
+                    Stepper("Brush size: \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17)
+                        .help("1 affects one block. Each step adds one layer around the center.").disabled(editing.brushModel.strokeActive)
                     if editing.usesTerrainBrush {
                         PixelPicker(title: "Footprint",selection: $editing[dynamicMember: \.brushModel.terrainShape],values: [.disk,.square]).disabled(editing.brushModel.strokeActive)
                         if editing.brushModel.brushOperation == .level {

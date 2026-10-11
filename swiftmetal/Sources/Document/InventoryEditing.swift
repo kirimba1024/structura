@@ -3,7 +3,7 @@ import Foundation
 enum InventoryEditing {
     static func containsInventory(_ root: NBT) -> Bool {
         if root["Items"] != nil || root["Inventory"] != nil { return true }
-        return Set(["minecraft:chest","minecraft:trapped_chest","minecraft:barrel","minecraft:shulker_box","minecraft:hopper","minecraft:furnace","minecraft:blast_furnace","minecraft:smoker","minecraft:dispenser","minecraft:dropper","minecraft:brewing_stand","minecraft:chest_minecart","minecraft:hopper_minecart"]).contains(root["id"]?.text ?? "")
+        return ContainerSchema.capacity(for: root["id"]?.text ?? "") != nil
     }
     static func items(_ root: NBT,key: String = "Items") throws -> [NBT] {
         let items = try root[key]?.compounds(key) ?? []
@@ -17,13 +17,7 @@ enum InventoryEditing {
 
     static func capacity(_ root: NBT,key: String = "Items") -> Int {
         if key == "Inventory" { return 36 }
-        switch root["id"]?.text {
-        case "minecraft:hopper": return 5
-        case "minecraft:furnace","minecraft:blast_furnace","minecraft:smoker": return 3
-        case "minecraft:dispenser","minecraft:dropper": return 9
-        case "minecraft:brewing_stand": return 5
-        default: return 27
-        }
+        return ContainerSchema.capacity(for: root["id"]?.text ?? "") ?? 27
     }
 
     static func visibleSlots(_ root: NBT,key: String = "Items",player: Bool = false) throws -> [Int] {

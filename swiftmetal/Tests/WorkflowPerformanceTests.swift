@@ -34,7 +34,7 @@ import CryptoKit
                     let value = try XCTUnwrap(scenario)
                     var reader = NBTReader(try Inflater.decode(Data(contentsOf: value.file)))
                     XCTAssertEqual(try reader.read(),value.expectedRoot)
-                    XCTAssertFalse(FileManager.default.fileExists(atPath: value.draft.file.appendingPathExtension("save.json").path))
+                    XCTAssertFalse(FileManager.default.fileExists(atPath: value.draft.appendingPathExtension("save.json").path))
                 },cleanup: { scenario?.remove(); scenario = nil },counters: { ["protected_files":1] })
         }
     }
@@ -110,11 +110,10 @@ import CryptoKit
             cache: "fresh-document",budget: 1000,prepare: {
                 let source = try makeTestWorld(),reader = WorldStore(world: source)
                 world = source; store = reader
-                let value = WorldDocument(world: source,draft: DocumentDraft(world: source,directory: source.appendingPathComponent("draft")),
+        let value = WorldDocument(world: source,
                     persistence: DocumentPersistence.world(source),sourcesChanged: { await reader.refresh($0,affected: $1) }) { try await reader.documentSource($0) }
                 document = value
-                try await value.restore()
-                _ = try await value.fill(BlockSelection(point,point),with: glass,id: UUID())
+                                _ = try await value.fill(BlockSelection(point,point),with: glass,id: UUID())
             },operation: { try await XCTUnwrap(document).save() },verify: { change in
                 XCTAssertTrue(change.affected.contains(point.column))
                 let source = try XCTUnwrap(world)
@@ -122,9 +121,8 @@ import CryptoKit
                 let saved = await document!.status()
                 XCTAssertFalse(saved.isDirty)
                 let reader = try XCTUnwrap(store)
-                let recovered = WorldDocument(world: source,draft: DocumentDraft(world: source,directory: source.appendingPathComponent("draft")),persistence: DocumentPersistence.world(source)) { try await reader.documentSource($0) }
-                try await recovered.restore()
-                let status = await recovered.status()
+        let recovered = WorldDocument(world: source,persistence: DocumentPersistence.world(source)) { try await reader.documentSource($0) }
+                                let status = await recovered.status()
                 XCTAssertFalse(status.isDirty)
                 let restored = try await recovered.column(point.column)
                 XCTAssertEqual(restored?.sections[0]?.state(1,1,1),glass)
@@ -148,7 +146,7 @@ import CryptoKit
         let assetData = Data(SHA256.hash(data: try Data(contentsOf: assets)))
         try await benchmark.measure("open-reopen",fixture: assetData+Data("Anvil3955 spawn8,30,8 stone".utf8),units: 4096,cache: "fresh-session-os-cache-uncontrolled",budget: 15_000,
             prepare: {
-                let options = try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent(UUID().uuidString).path,"--assets",assets.path,"--diagnostics",benchmark.mode.rawValue])
+        let options = try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent(UUID().uuidString).path,"--assets",assets.path,"--diagnostics",benchmark.mode.rawValue])
                 session = EditorSession(options: options,issues: IssueLog(directory: nil,mode: benchmark.mode))
                 session?.resourcePacks = []
             },operation: {

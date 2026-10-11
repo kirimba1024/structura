@@ -34,19 +34,13 @@ enum DocumentPersistence: DocumentBacking {
         return try growthInfo().height
     }
 
-    func importedHistory() throws -> DraftSnapshot? {
-        guard case .structure(let source) = self,case .bytes(let bytes)? = source.root["StructuraImportedHistory"] else { return nil }
-        guard bytes.count <= HistoryLimits.bytes else { throw WorldError.invalid("Imported history exceeds 32 MiB") }
-        let decoded = try JSONDecoder().decode(DocumentArchive.self,from: bytes)
-        var archive = DocumentArchive(world: source.file.standardizedFileURL.path,sources: decoded.sources,commands: decoded.commands,cursor: decoded.cursor,
-            baselines: decoded.baselines,savedDigest: decoded.savedDigest,selection: decoded.selection,
-            initialBounds: decoded.initialBounds,savedCursor: decoded.savedCursor)
-        for address in archive.sources.keys { archive.sources[address] = try self.source(address)?.digest }
-        return DraftSnapshot(archive: archive,digest: Data())
-    }
-
     func checkSources(_ expected: [ColumnAddress: Data]) throws {
-        let current = try reloaded()
+        let current: Self
+        switch self {
+        case .newStructure(let source,_): current = .structure(source)
+        case .structure(let source) where !source.isStored: current = self
+        default: current = try reloaded()
+        }
         let worldVersion = current.isWorld && expected.values.contains(where: { DocumentSource.vacantVersion($0) != nil })
             ? try current.growthInfo().version : nil
         for (address,digest) in expected {
@@ -54,13 +48,9 @@ enum DocumentPersistence: DocumentBacking {
             let absentVersion = DocumentSource.vacantVersion(digest)
             let matches = source?.digest == digest || source == nil && absentVersion != nil && absentVersion == worldVersion
             guard matches else {
-                throw WorldError.invalid("Chunk \(address.x), \(address.z) changed on disk after this document was opened. Nothing was recovered; reopen the document before using Recover")
+                throw WorldError.invalid("Chunk \(address.x), \(address.z) changed on disk after this document was opened. Reopen the document before saving")
             }
         }
-    }
-
-    func schedulePrune(draft: any HistoryStore) {
-        WorldBackups.schedulePrune(document: url,isWorld: isWorld,draft: draft)
     }
 
     func reloaded() throws -> Self {
@@ -80,61 +70,36 @@ enum DocumentPersistence: DocumentBacking {
         }
     }
 
-    func prepare(view: DocumentView,sources: [ColumnAddress: Data],draft: any HistoryStore,progress: @Sendable (LoadingStep) -> Void = { _ in }) throws -> any DocumentSaveTransaction {
-        progress(LoadingStep(title: "Checking previous save"))
-        try FileTransaction.recover(document: url,isWorld: isWorld,draft: draft)
+    func prepare(view: DocumentView,sources: [ColumnAddress: Data],progress: @Sendable (LoadingStep) -> Void = { _ in }) throws -> any PreparedDocumentSave {
         let lease = try SaveLease(document: url,isWorld: isWorld)
         switch self {
         case .world(let world):
             let plan = try WorldSavePlan(world: world,view: view,sources: sources,progress: progress)
             progress(LoadingStep(title: "Preparing changed files"))
-            return try FileTransaction.prepare(document: world,isWorld: true,draft: draft,paths: plan.paths,lease: lease,writing: { staging in
-                try plan.write(to: staging)
-                progress(LoadingStep(title: "Verifying changed files"))
-                try plan.verify(at: staging)
-                try plan.checkSources(world)
-            },progress: progress)
+            let writes = try AnvilWriter.prepare(plan.changes,to: world.appendingPathComponent("region"),removing: plan.removed)
+                + AnvilWriter.prepare(plan.poiChanges,to: world.appendingPathComponent("poi"),removing: plan.removed)
+                + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed)
+            try plan.checkSources(world)
+            return DocumentWrite(backing: self,writes: writes,lease: lease,plan: plan)
         case .structure(let source),.newStructure(let source,_):
-            progress(LoadingStep(title: "Writing structure"))
-            guard try DurableFile.digest(source.file) == source.digest else { throw WorldError.invalid("The structure changed outside Structura") }
+            progress(LoadingStep(title: "Preparing structure"))
             let extent = view.extent ?? view.initialExtent ?? source.bounds
             let bases = source.columns.merging(view.created) { existing,_ in existing }
             let columns = bases.filter { extent.columns.contains($0.key) }.mapValues { view.column($0) }
             let value = try ClipboardCapture.read(extent,columns: columns)
-            return try FileTransaction.prepare(document: url,isWorld: false,draft: draft,paths: [url.lastPathComponent],lease: lease,writing: { staging in
-                let file = staging.appendingPathComponent(url.lastPathComponent)
-                try source.saveCopy(value,to: file,extent: view.extent)
-                let saved = try StructureSource(file: file,region: source.region,paletteIndex: source.paletteIndex).clipboard
-                guard saved.size == value.size,saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }
-                for i in value.indices.indices {
-                    let p = BlockPosition(x: i%value.size.x,y: i/(value.size.x*value.size.z),z: i/value.size.x%value.size.z)
-                    guard saved.state(p) == value.state(p) else { throw WorldError.invalid("Saved structure blocks differ from the accepted edit") }
-                }
-                guard saved.objects == value.objects else { throw WorldError.invalid("Saved structure block entities differ from the accepted edit") }
-                guard (saved.entities ?? []) == (value.entities ?? []) else { throw WorldError.invalid("Saved structure entities differ from the accepted edit") }
-            },progress: progress)
+            let data = try source.encoded(value,to: url,extent: view.extent)
+            let loaded = try StructureFormat.load(data,text: url.pathExtension.lowercased() == "snbt",bedrock: url.pathExtension.lowercased() == "mcstructure")
+            let saved = try StructureFormat.read(loaded.root,blocks: loaded.blocks,region: source.region,paletteIndex: source.paletteIndex)
+            guard saved.size == value.size,saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }
+            for i in value.indices.indices {
+                let p = BlockPosition(x: i%value.size.x,y: i/(value.size.x*value.size.z),z: i/value.size.x%value.size.z)
+                guard saved.state(p) == value.state(p) else { throw WorldError.invalid("Saved structure blocks differ from the accepted edit") }
+            }
+            guard saved.objects == value.objects,(saved.entities ?? []) == (value.entities ?? []) else { throw WorldError.invalid("Saved structure NBT differs from the accepted edit") }
+            return DocumentWrite(backing: self,writes: [FileWrite(file: url,data: data,expected: try DurableFile.digest(url))],lease: lease)
         }
     }
 
-    func install(_ prepared: any DocumentSaveTransaction,sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int] = [:]) throws -> SaveInstallation {
-        guard let transaction = prepared as? FileTransaction else { throw WorldError.invalid("Unsupported save transaction") }
-        do {
-            try transaction.install()
-            let backing = try reloaded()
-            var updated: [ColumnAddress: Data] = [:]
-            for address in sources.keys {
-                if let source = try backing.source(address) { updated[address] = source.digest }
-                else if let version = absentVersions[address] { updated[address] = DocumentSource.vacant(address,version: version).digest }
-                else if let digest = sources[address],DocumentSource.vacantVersion(digest) != nil { updated[address] = digest }
-                else { throw WorldError.invalid("A saved column disappeared") }
-            }
-            return SaveInstallation(transaction: transaction,backing: backing,sources: updated)
-        } catch {
-            do { try transaction.rollback() }
-            catch { throw WorldError.invalid("Save requires recovery: \(error.localizedDescription)") }
-            throw error
-        }
-    }
 }
 
 extension AnvilReader {

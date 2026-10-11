@@ -12,8 +12,17 @@ struct JavaTranslation: Decodable,Sendable {
         return try JSONDecoder().decode(Self.self,from: Inflater.decode(Data(contentsOf: url)))
     }
 
+    static func upgradeRestriction(_ value: BlockClipboard) -> String? {
+        if value.dataVersion > 3955 { return "This source is newer than the Java 1.21.1 target" }
+        if value.dataVersion < 3955,(!value.objects.isEmpty || value.entities?.isEmpty == false) {
+            return "This clipboard contains block entities or creatures. Their NBT cannot be upgraded safely; use a clipboard containing blocks only."
+        }
+        return nil
+    }
+
     static func upgrade(_ value: BlockClipboard,strict: Bool = true) throws -> (value: BlockClipboard,warnings: [String]) {
         try value.validate()
+        if strict,let restriction = upgradeRestriction(value) { throw WorldError.invalid(restriction) }
         guard value.dataVersion < 3955 else {
             guard value.dataVersion == 3955 else { throw WorldError.invalid("This source is newer than the Java 1.21.1 target") }
             return (value,[])

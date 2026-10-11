@@ -33,6 +33,7 @@ struct ObjectModels: Sendable {
     let bakedBlocks: [String:[String:[ObjectQuad]]]
     let properties: [String:Set<String>]
     var icons: [String:ObjectIcon] = [:]
+    var iconIssues: [String] = []
 
     static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Creature models"))
@@ -48,7 +49,8 @@ struct ObjectModels: Sendable {
         var atlas = try ObjectAtlas.load(archive,progress: progress)
         try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
-        let icons = try ObjectIcons.load(archive,progress: progress)
+        let loadedIcons = try ObjectIcons.load(archive,progress: progress)
+        let icons = loadedIcons.icons
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256(); hash.update(data: Data("articulated-head-and-single-sided-models-2".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         for key in atlas.tiles.keys.sorted() {
@@ -70,7 +72,7 @@ struct ObjectModels: Sendable {
             } }
         }
         return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
-                    models: catalog.models,parts: (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead),blocks: catalog.blocks,bakedBlocks: baked,properties: properties,icons: icons)
+                    models: catalog.models,parts: (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead),blocks: catalog.blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues)
     }
 
     static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {

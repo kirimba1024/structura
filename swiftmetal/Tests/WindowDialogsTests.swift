@@ -63,7 +63,7 @@ final class WindowDialogsTests: XCTestCase {
         let original = try Data(contentsOf: region)
         let answer = Answer()
         let dialogs = WindowDialogs { _,completion in completion(answer.response) }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -97,7 +97,7 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Save confirmation requested")
         var completion: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,callback in completion = callback; shown.fulfill() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -122,7 +122,7 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Save confirmation requested")
         var completion: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,callback in completion = callback; shown.fulfill() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -152,7 +152,7 @@ final class WindowDialogsTests: XCTestCase {
             answer.presentations += 1
             completion(answer.response)
         }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -179,7 +179,7 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Save confirmation requested")
         var completion: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,callback in completion = callback; shown.fulfill() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -213,8 +213,7 @@ final class WindowDialogsTests: XCTestCase {
         shown.isInverted = true
         let dialogs = WindowDialogs { _,completion in shown.fulfill(); completion(.cancel) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let editing = EditingSession(document: document,dialogs: dialogs) { _ in }
         editing.exportMaterials = MaterialLibrary(textures: [],layers: [:])
         let point = BlockPosition(x: 1,y: 1,z: 1)

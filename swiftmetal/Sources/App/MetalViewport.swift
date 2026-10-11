@@ -345,7 +345,6 @@ import SwiftUI
         if handleWorkspaceKey(with: event) { return }
         guard !session.maps.shown,session.dataEditor == nil,session.toolWorkspace == nil else { return }
         switch event.keyCode {
-        case ViewportKey.tab: if !event.isARepeat { session.toggleLook(); updateInput() }
         case ViewportKey.faster: session.camera.speed = min(1024,session.camera.speed*2)
         case ViewportKey.slower: session.camera.speed = max(4,session.camera.speed/2)
         case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session.editing) }
@@ -366,6 +365,10 @@ import SwiftUI
         guard session.sheet == nil,!menuActive else { return false }
         if event.keyCode != ViewportKey.escape { session.input.lastEscape = nil }
         switch event.keyCode {
+        case ViewportKey.tab:
+            guard session.editing != nil else { return false }
+            if !event.isARepeat { session.toggleLook(); updateInput() }
+            return true
         case ViewportKey.escape:
             guard !event.isARepeat else { return true }
             guard !editingText else { return false }

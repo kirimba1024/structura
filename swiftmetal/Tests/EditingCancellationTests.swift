@@ -79,10 +79,9 @@ final class EditingCancellationTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let published = Mutex<[Bool]>([])
         let editing = EditingSession(document: document,showPreview: { geometry,_ in published.withLock { $0.append(geometry != nil) }; return nil }) { _ in }
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
@@ -93,7 +92,7 @@ final class EditingCancellationTests: XCTestCase {
         XCTAssertNotNil(editing.preview)
         XCTAssertEqual(published.withLock { $0 },before)
         editing.placement.followsCursor = true
-        await editing.finish(persistSelection: false)
+        await editing.finish(drainRendering: false)
         XCTAssertFalse(editing.placement.followsCursor)
     }
 
@@ -101,10 +100,9 @@ final class EditingCancellationTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let began = expectation(description: "Preview reached the renderer"),gate = DelayedPreview()
         defer { Task { await gate.release() } }
         let editing = EditingSession(document: document,showPreview: { geometry,_ in
@@ -127,10 +125,9 @@ final class EditingCancellationTests: XCTestCase {
 
     @MainActor private func editor(_ world: URL) async throws -> EditingSession {
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         return EditingSession(document: document) { _ in }
     }
 }

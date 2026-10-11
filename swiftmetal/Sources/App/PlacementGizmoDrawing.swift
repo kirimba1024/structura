@@ -23,7 +23,7 @@ extension PlacementGizmo {
         else {
             drawHandles()
             if let ring = projection.rings.first(where: { $0.axis == hoveredAxis }) {
-                let value = ring.label.contains("·") ? ring.label+"  "+String(format: "%.1f°",ring.grabberAngle*180/Double.pi) : ring.label+" · 90° snap"
+                let value = ring.continuous ? ring.label+"  "+String(format: "%.1f°",ring.grabberAngle*180/Double.pi) : ring.label+" · 90° snap"
                 let point = CGPoint(x: ring.grabber.x,y: (ring.points.map(\.y).max() ?? ring.grabber.y)+8)
                 drawReadout(value,at: point,color: NSColor(Appearance.sceneAxes[ring.axis]))
             }
@@ -88,7 +88,7 @@ extension PlacementGizmo {
         let point = projection.project(ring.plane.point(at: drag.startAngle+angle,radius: 1.2)) ?? ring.grabber
         let delta = String(format: "%+.1f°",drag.amount)
         let value: String
-        if ring.label.contains("·") {
+        if ring.continuous {
             var absolute = drag.rotation[ring.axis == 1 ? 0 : 1]+drag.amount
             if ring.axis == 1 { absolute = atan2(sin(absolute*Double.pi/180),cos(absolute*Double.pi/180))*180/Double.pi }
             value = ring.label+"  "+String(format: "%.1f°",absolute)+"  Δ "+delta

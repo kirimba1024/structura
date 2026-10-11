@@ -13,15 +13,15 @@ extension PlayerSession {
     }
 
     func acceptInventoryInput(for id: String) async throws {
-        guard chosen == id,let source = selected else { throw CancellationError() }
+        guard let world,draftSource(for: id) != nil else { throw CancellationError() }
         let input = inventoryInput(for: id)
         try await input.acceptAll(current: { [weak self] in
-            guard let self,chosen == id,selected?.world == source.world else { return "" }
-            return text
+            guard let self,self.world == world,inventoryInputs[id] === input else { return "" }
+            return draftText(for: id) ?? ""
         },accept: { [weak self] value in
-            guard let self,chosen == id,selected?.world == source.world else { return }
-            text = value
+            guard let self,self.world == world,inventoryInputs[id] === input,let expected = draftText(for: id) else { return }
+            _ = replaceDraft(id,expected: expected,text: value)
         })
-        guard chosen == id,selected?.world == source.world else { throw CancellationError() }
+        guard self.world == world,inventoryInputs[id] === input,draftSource(for: id) != nil else { throw CancellationError() }
     }
 }

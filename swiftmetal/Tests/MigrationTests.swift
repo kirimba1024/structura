@@ -82,9 +82,8 @@ final class MigrationTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),address = ColumnAddress(x: 0,z: 0)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
-        try await moveOverlappingBlocks(in: document,at: address)
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
+                try await moveOverlappingBlocks(in: document,at: address)
         _ = try await document.undo(id: UUID())
         let undone = try await document.column(address)
         XCTAssertEqual(undone?.sections[0]?.state(1,1,1),glass)
@@ -100,21 +99,6 @@ final class MigrationTests: XCTestCase {
         let column = try await document.column(address)
         XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockState.air)
         for x in 2...4 { XCTAssertEqual(column?.sections[0]?.state(x,1,1),glass) }
-    }
-
-    func testWorldCopyPreservesOriginalAndCanBeOpenedWithoutDraft() async throws {
-        let world = try makeTestWorld(),target = world.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: target) }
-        let source = world.appendingPathComponent("region/r.0.0.mca"), original = try Data(contentsOf: source),store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
-        _ = try await document.fill(BlockSelection(BlockPosition(x: 1,y: 15,z: 1),BlockPosition(x: 3,y: 18,z: 3)),with: glass,id: UUID())
-        let state = try await document.exportState()
-        try WorldExport.saveCopy(world: world,to: target,view: state.view,sources: state.sources)
-        let copied = try XCTUnwrap(AnvilReader(world: target).read(ColumnAddress(x: 0,z: 0)))
-        XCTAssertEqual(copied.sections[0]?.state(1,15,1),glass); XCTAssertEqual(copied.sections[1]?.state(3,2,3),glass)
-        XCTAssertEqual(try Data(contentsOf: source),original)
-        XCTAssertThrowsError(try WorldExport.saveCopy(world: world,to: target,view: state.view,sources: state.sources))
     }
 
     func testUnpaddedRegionTailIsValidButMissingPayloadIsNot() throws {
@@ -150,8 +134,7 @@ final class MigrationTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let clip = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,1),palette: [BlockState.air,glass],indices: [0,BlockClipboard.omitted,1],objects: [])
         let file = world.appendingPathComponent("sparse.nbt")
         try StructureFormat.write(clip,to: file)
@@ -165,12 +148,11 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(column?.sections[0]?.state(3,1,1),glass)
     }
 
-    func testPastedBlockEntitySurvivesUndoRedoAndExport() async throws {
-        let world = try makeTestWorld(), target = world.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: target) }
+    func testPastedBlockEntitySurvivesUndoRedoAndSave() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world,persistence: DocumentPersistence.world(world)) { try await store.documentSource($0) }
         let chest = BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"single","waterlogged":"false"])
         let object = BlockEntity(position: BlockPosition.zero,data: .compound(["id":.string("minecraft:chest"),"CustomName":.string("Keep me"),"Items":.list(type: 10,[])]))
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [chest],indices: [0],objects: [object])
@@ -182,33 +164,8 @@ final class MigrationTests: XCTestCase {
         let undone = try await document.column(address)
         XCTAssertEqual(undone?.blockEntities,[])
         _ = try await document.redo(id: UUID())
-        let state = try await document.exportState()
-        try WorldExport.saveCopy(world: world,to: target,view: state.view,sources: state.sources)
-        XCTAssertEqual(try AnvilReader(world: target).read(address)?.blockEntities,[object.moved(to: point)])
-    }
-
-    func testSavedSnapshotDoesNotIncludeLaterEditsAndRejectsExternalChanges() async throws {
-        let world = try makeTestWorld(), target = world.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: world); try? FileManager.default.removeItem(at: target) }
-        let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
-        let one = BlockPosition(x: 1,y: 1,z: 1), two = BlockPosition(x: 2,y: 1,z: 1)
-        _ = try await document.fill(BlockSelection(one,one),with: glass,id: UUID())
-        let state = try await document.exportState()
-        _ = try await document.fill(BlockSelection(two,two),with: glass,id: UUID())
-        try WorldExport.saveCopy(world: world,to: target,view: state.view,sources: state.sources)
-        let exported = try XCTUnwrap(AnvilReader(world: target).read(address))
-        XCTAssertEqual(exported.sections[0]?.state(1,1,1),glass)
-        XCTAssertEqual(exported.sections[0]?.state(2,1,1),stone)
-        let source = try XCTUnwrap(AnvilReader(world: world).source(address))
-        var reader = NBTReader(try AnvilReader.payload(source))
-        guard case .compound(var fields) = try reader.read() else { return XCTFail() }
-        fields["Outside"] = .string("Changed")
-        try AnvilWriter.write([address: NBTWriter.encode(.compound(fields))],to: world.appendingPathComponent("region"))
-        let rejected = world.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
-        XCTAssertThrowsError(try WorldExport.saveCopy(world: world,to: rejected,view: state.view,sources: state.sources))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: rejected.path))
+        _ = try await document.save()
+        XCTAssertEqual(try AnvilReader(world: world).read(address)?.blockEntities,[object.moved(to: point)])
     }
 
     func testExportPreservesUnknownFieldsAndUnchangedScheduledTicks() throws {

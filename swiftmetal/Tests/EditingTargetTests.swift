@@ -198,7 +198,7 @@ import XCTest
             XCTAssertFalse(delivered)
             XCTAssertEqual(editing.virtualStructure?.name,"Second")
         }
-        await editing.finish(persistSelection: false)
+        await editing.finish(drainRendering: false)
     }
 
     func testCalculationRejectsChangedSelectionOrSourceButAllowsUnrelatedEdit() async throws {
@@ -259,9 +259,8 @@ import XCTest
     func editor() async throws -> EditingSession {
         let structure = try StructureSource(file: file)
         let backing = DocumentPersistence.structure(structure)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: directory.appendingPathComponent("draft")),
+        let document = WorldDocument(world: file,
             bounds: structure.bounds,persistence: backing,read: { try backing.source($0) })
-        try await document.restore()
         return EditingSession(document: document,structure: structure) { _ in }
     }
 

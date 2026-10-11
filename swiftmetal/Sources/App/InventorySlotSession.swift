@@ -159,7 +159,9 @@ import Observation
                     choose(slot,entries: copy.2)
                 }
                 message = accept(copy.0) ? "Item copy opened in Individual. The source file is unchanged." : "This source is no longer active. Open its inventory and try again."
-            } catch is CancellationError {}
+            } catch is CancellationError {
+                if work.accepts(ticket) { message = "Item copy cancelled. Use Edit item copy to try again." }
+            }
             catch { if work.accepts(ticket) { message = error.localizedDescription } }
         }
     }

@@ -31,6 +31,9 @@ struct BlockTransform: Sendable {
             let directionKey = BlockDirection(rawValue: key)
             let target = directionKey?.transformed(by: self).rawValue ?? key
             let value = try transformedValue(original,property: property,horizontal: horizontal,state: state)
+            if property == .axis,let values = allowed[target],!values.contains(value) {
+                throw WorldError.invalid("No supported orientation for \(state.name): \(target)=\(value)")
+            }
             if !horizontal && (property != nil || directionKey != nil) && property != .axis {
                 guard allowed[target]?.contains(value) == true else {
                     throw WorldError.invalid("No supported orientation for \(state.name): \(target)=\(value)")
@@ -62,6 +65,7 @@ struct BlockTransform: Sendable {
             guard horizontal,let rotation = BlockRotation(value) else { throw WorldError.invalid("This block rotation cannot be represented after the transform") }
             return String(rotation.transformed(by: self))
         case .shape:
+            if mirror,axis == .y,StairShape(rawValue: value) != nil { return value }
             guard horizontal else { throw WorldError.invalid("This block shape cannot be tilted: \(state.name)") }
             if let stair = StairShape(rawValue: value) { return mirror ? stair.mirrored.rawValue : value }
             if let rail = RailShape(rawValue: value) { return rail.transformed(by: self).rawValue }

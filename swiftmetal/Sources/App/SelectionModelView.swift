@@ -48,6 +48,9 @@ struct ModelOrbit: Equatable, Sendable {
     private var installed = -1
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
     private var submitting = false
+    var allowsRotation = true {
+        didSet { toolTip = allowsRotation ? "Pinch or scroll to zoom · drag to turn · release to resume rotation" : "Pinch or scroll to zoom · Reset view restores the camera" }
+    }
 
     init(session: EditorSession,projections: ProjectionSession) {
         self.session = session; self.projections = projections
@@ -94,7 +97,7 @@ struct ModelOrbit: Equatable, Sendable {
     func metalDisplayLink(_ link: CAMetalDisplayLink,needsUpdate update: CAMetalDisplayLink.Update) {
         let time = CACurrentMediaTime(),delta = lastFrame == 0 ? 0 : time-lastFrame
         lastFrame = time
-        if !dragging,!projections.rotationPaused,projections.mode == .model { orbit.advance(delta) }
+        if allowsRotation,!dragging,!projections.rotationPaused,projections.mode == .model { orbit.advance(delta) }
         guard let renderer = session.renderer,!submitting else { return }
         let revision = projections.modelRevision,install = revision != installed
         guard revision != failedRevision else { return }
@@ -127,9 +130,9 @@ struct ModelOrbit: Equatable, Sendable {
         }
     }
 
-    override func mouseDown(with event: NSEvent) { dragging = true; NSCursor.closedHand.push() }
-    override func mouseDragged(with event: NSEvent) { if projections.mode == .model { orbit.drag(dx: event.deltaX,dy: event.deltaY) } }
-    override func mouseUp(with event: NSEvent) { dragging = false; NSCursor.pop() }
+    override func mouseDown(with event: NSEvent) { if allowsRotation { dragging = true; NSCursor.closedHand.push() } }
+    override func mouseDragged(with event: NSEvent) { if allowsRotation,projections.mode == .model { orbit.drag(dx: event.deltaX,dy: event.deltaY) } }
+    override func mouseUp(with event: NSEvent) { if dragging { dragging = false; NSCursor.pop() } }
     override func magnify(with event: NSEvent) { orbit.magnify(event.magnification) }
     override func scrollWheel(with event: NSEvent) {
         orbit.zoom(event.scrollingDeltaY*(event.hasPreciseScrollingDeltas ? 1 : 8))
@@ -147,6 +150,7 @@ struct ModelOrbit: Equatable, Sendable {
 struct SelectionModelView: NSViewRepresentable {
     let session: EditorSession
     let projections: ProjectionSession
+    var allowsRotation = true
     func makeNSView(context: Context) -> SelectionModelCanvas { SelectionModelCanvas(session: session,projections: projections) }
-    func updateNSView(_ nsView: SelectionModelCanvas,context: Context) {}
+    func updateNSView(_ nsView: SelectionModelCanvas,context: Context) { nsView.allowsRotation = allowsRotation }
 }

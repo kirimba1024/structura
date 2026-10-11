@@ -8,7 +8,7 @@ struct LaunchOptions: Sendable {
     var output: URL?
     var screenshot: URL?
     var cacheDirectory: URL? = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/Structura/NativeTerrain")
-    var draftDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Drafts")
+    var diagnosticsDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Logs")
     var cameraPitch: Double?
     var heightOffset: Double?
     var columns = 32
@@ -36,7 +36,7 @@ struct LaunchOptions: Sendable {
             case "--diagnostics":
                 guard let mode = DiagnosticMode(rawValue: value) else { throw WorldError.invalid("Diagnostics must be off, normal or profile") }
                 diagnostics = mode
-            case "--drafts": draftDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
+            case "--logs": diagnosticsDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--cache": cacheDirectory = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--world": world = URL(fileURLWithPath: NSString(string: value).expandingTildeInPath)
             case "--pack": packs.append(URL(fileURLWithPath: NSString(string: value).expandingTildeInPath))

@@ -2,6 +2,32 @@ import XCTest
 @testable import Structura
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
+    func testCreativeTabsCoverEveryBlockAndKeepTechnicalAirOutOfTheOrdinaryPalette() throws {
+        let guide = try ResourceGuide.catalog.get()
+        let blocks = guide.entries.filter { $0.kinds.contains("block") }
+        XCTAssertGreaterThan(blocks.count,1000)
+        var covered = Set<String>()
+        for group in CreativeResourceGroup.allCases {
+            let page = ResourceCatalogPage(guide: guide,kind: "block",request: .init(search: "",category: group.rawValue,page: 0))
+            XCTAssertTrue(page.entries.allSatisfy { CreativeResourceGroup.groups($0).contains(group) })
+            covered.formUnion(blocks.filter { CreativeResourceGroup.groups($0).contains(group) }.map(\.id))
+        }
+        XCTAssertEqual(covered,Set(blocks.map(\.id)))
+        let ordinary = ResourceCatalogPage(guide: guide,kind: "block",request: .init(search: "",category: nil,page: 0))
+        XCTAssertTrue(ordinary.categories.allSatisfy { CreativeResourceGroup(rawValue: $0.id) != nil })
+        XCTAssertEqual(ordinary.total,blocks.filter { !CreativeResourceGroup.groups($0).contains(.technical) }.count)
+        for id in ["minecraft:air","minecraft:cave_air","minecraft:void_air"] {
+            let air = try XCTUnwrap(guide.entry(id))
+            XCTAssertEqual(CreativeResourceGroup.groups(air),[.technical])
+            XCTAssertFalse(air.name.isEmpty)
+            let found = ResourceCatalogPage(guide: guide,kind: "block",request: .init(search: id,category: nil,page: 0))
+            XCTAssertTrue(found.entries.contains { $0.id == id })
+        }
+        XCTAssertTrue(CreativeResourceGroup.groups(try XCTUnwrap(guide.entry("minecraft:cactus"))).contains(.natural))
+        XCTAssertFalse(CreativeResourceGroup.groups(try XCTUnwrap(guide.entry("minecraft:red_sand"))).contains(.colored))
+        XCTAssertTrue(CreativeResourceGroup.groups(try XCTUnwrap(guide.entry("minecraft:white_bed"))).isSuperset(of: [.colored,.functional]))
+    }
+
     func testBrowsePagesSearchAndCategoriesStayWithinTheFieldsResourceKind() async {
         let entries = (0..<80).map { index in
             ResourceGuide.Entry(id: "example:block_\(index)",name: String(format: "Block %02d",index),kinds: ["block","item"],description: "Building material",tags: [index < 40 ? "minecraft:logs" : "minecraft:wool"],properties: [:])
@@ -30,10 +56,10 @@ import XCTest
             XCTAssertEqual(browser.page,0)
             XCTAssertEqual(browser.content?.entries.map(\.id),kind == "entity" ? [] : ["example:block_79"])
             browser.search = ""
-            browser.category = "minecraft:logs"
+            browser.category = CreativeResourceGroup.other.rawValue
             await browser.update()
-            XCTAssertEqual(browser.content?.total,kind == "entity" ? 0 : 40)
-            XCTAssertTrue(browser.content?.entries.allSatisfy { $0.tags.contains("minecraft:logs") } == true)
+            XCTAssertEqual(browser.content?.total,entries.filter { $0.kinds.contains(kind) }.count)
+            XCTAssertTrue(browser.content?.entries.allSatisfy { CreativeResourceGroup.groups($0).contains(.other) } == true)
             browser.category = nil
             browser.search = "no-such-resource"
             await browser.update()

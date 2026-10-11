@@ -13,8 +13,8 @@ struct BlockRotationPanel: View {
                         TextField(axis.rawValue,value: angle(axis),format: .number.precision(.fractionLength(0)))
                             .modifier(PixelTextFieldAppearance()).onSubmit { editing.blockTransform.finish(in: editing) }
                         HStack(spacing: 2) {
-                            Button("−90°") { turn(axis,-1) }
-                            Button("+90°") { turn(axis,1) }
+                            Button(axis.rawValue+"−") { turn(axis,-1) }.help("Rotate −90° around the world "+axis.rawValue+" axis")
+                            Button(axis.rawValue+"+") { turn(axis,1) }.help("Rotate +90° around the world "+axis.rawValue+" axis")
                         }.buttonStyle(PixelButtonStyle(expands: true))
                     }
                 }

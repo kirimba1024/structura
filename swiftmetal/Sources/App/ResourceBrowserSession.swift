@@ -12,7 +12,8 @@ struct ResourceCatalogPage: Sendable {
     struct Category: Identifiable,Sendable {
         let id: String
         let count: Int
-        var name: String { id.minecraftPath.replacingOccurrences(of: "_",with: " ").capitalized }
+        var name: String { id }
+        var icon: String { CreativeResourceGroup(rawValue: id)?.icon ?? "minecraft:chest" }
     }
     static let size = 36
     let entries: [ResourceGuide.Entry]
@@ -24,12 +25,14 @@ struct ResourceCatalogPage: Sendable {
     init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest) {
         let available = guide.entries.filter { kind == nil || $0.kinds.contains(kind!) }
         var counts: [String: Int] = [:]
-        for entry in available {
-            for tag in entry.tags where !tag.minecraftPath.contains("/") { counts[tag,default: 0] += 1 }
-        }
-        categories = counts.map { Category(id: $0.key,count: $0.value) }.sorted { ($0.name,$0.id) < ($1.name,$1.id) }
+        for entry in available { for group in CreativeResourceGroup.groups(entry) { counts[group.rawValue,default: 0] += 1 } }
+        categories = CreativeResourceGroup.allCases.compactMap { group in counts[group.rawValue].map { Category(id: group.rawValue,count: $0) } }
         let matches = guide.search(request.search,kind: kind,limit: guide.entries.count)
-            .filter { request.category == nil || $0.tags.contains(request.category!) }
+            .filter { entry in
+                let groups = CreativeResourceGroup.groups(entry)
+                if let category = request.category { return groups.contains { $0.rawValue == category } }
+                return !groups.contains(.technical) || !request.search.isEmpty
+            }
         total = matches.count
         index = min(max(0,request.page),max(0,(total-1)/Self.size))
         entries = Array(matches.dropFirst(index*Self.size).prefix(Self.size))
@@ -42,6 +45,7 @@ struct ResourceCatalogPage: Sendable {
     private(set) var page = 0
     private(set) var content: ResourceCatalogPage?
     private(set) var images: [String: CGImage] = [:]
+    private(set) var groupImages: [String: CGImage] = [:]
     private(set) var loading = false
     private(set) var error = ""
     private(set) var shownRequest: ResourceBrowserRequest?
@@ -78,15 +82,20 @@ struct ResourceCatalogPage: Sendable {
                 let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
                 let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested)
                 var pixels: [String: RasterImage] = [:]
+                var groups: [String: RasterImage] = [:]
+                for category in content.categories {
+                    if let materials,let image = try? InventoryItemIcon.image(category.icon,materials: materials) { groups[category.id] = image }
+                }
                 for entry in content.entries {
                     try check()
                     if let materials,let image = try? InventoryItemIcon.image(entry.id,materials: materials) { pixels[entry.id] = image }
                 }
-                return (guide,content,pixels)
+                return (guide,content,pixels,groups)
             }
             guard !Task.isCancelled,request == requested else { return }
             self.guide = ready.0; content = ready.1
             images = ready.2.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
+            groupImages = ready.3.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
             shownRequest = requested; loading = false
         } catch {
             guard !Task.isCancelled,request == requested else { return }

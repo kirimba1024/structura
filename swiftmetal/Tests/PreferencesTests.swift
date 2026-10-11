@@ -21,7 +21,7 @@ import XCTest
         XCTAssertNil(second.exportFormat(.model))
     }
 
-    func testInvalidStoredSettingsAreNormalizedWithoutLimitingMapZoom() {
+    func testInvalidSessionValuesAreNormalizedWithoutLimitingMapZoom() {
         let preferences = WorkspacePreferences()
         preferences.map = .init(radius: .nan,projection: .bottom,mode: .auto,creatures: .auto)
         XCTAssertEqual(preferences.map.radius,8)
@@ -38,7 +38,7 @@ import XCTest
     func testEditingPanelsShareOnePreferenceStore() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in nil }
+        let document = WorldDocument(world: world) { _ in nil }
         let preferences = WorkspacePreferences()
         let first = EditingSession(document: document,preferences: preferences) { _ in }
         first.projections.shown = false

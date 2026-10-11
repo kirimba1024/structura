@@ -8,7 +8,7 @@ struct EntityPatch: Sendable {
 
     func applying(to roots: [NBT]) throws -> [NBT] {
         if selected { return try replacingSelected(in: roots) }
-        let reason = "Creatures changed after the recovery preview. Nothing was recovered; reopen Recover before applying"
+        let reason = "Creatures changed after the preview. Nothing was applied; prepare the edit again"
         guard scoped else {
             guard roots == before else { throw WorldError.invalid(reason) }
             return after

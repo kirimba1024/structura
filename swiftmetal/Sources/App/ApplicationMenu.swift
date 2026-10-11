@@ -87,7 +87,6 @@ import AppKit
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         add(EditorCommand.save.title,to: menu,key: "s",enabled: EditorCommand.save.enabled(in: editing)) { EditorCommand.save.perform(in: editing) }
-        add("Save copy…",to: menu,enabled: ready() && editing?.newStructureDirectory == nil && editing?.canSaveToSource == true) { editing?.saveCopy() }
         add("Review NBT drafts…",to: menu,enabled: self.session.canReviewNBTDrafts && editing?.objectModel.drafts.isDirty == true) { self.session.reviewNBTDrafts() }
         add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
@@ -95,19 +94,7 @@ import AppKit
         add("Export structure…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportSelection() }
         add("Export 3D model…",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.exportModel() }
         menu.addItem(.separator())
-        add("Backups…",to: menu,enabled: ready()) { self.session.sheet = .backups }
-        if !session.catalog.legacyDrafts.isEmpty || !session.catalog.preservedDrafts.isEmpty {
-            submenu("Recover edits",in: menu) { child in
-                for item in session.catalog.preservedDrafts {
-                    submenu("Reapply \(item.actions) edits kept \(item.date.formatted(date: .abbreviated,time: .shortened))",in: child) { choices in
-                        for choice in RecoveryChoice.allCases {
-                            add(choice.rawValue,to: choices,enabled: ready()) { editing?.recoverPreserved(item,choice: choice) }
-                        }
-                    }
-                }
-                for item in session.catalog.legacyDrafts { add(item.name,to: child) { self.session.recoverDraft(item) } }
-            }
-        }
+
     }
 
     private func edit(_ menu: NSMenu) {
@@ -128,7 +115,8 @@ import AppKit
         add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(.move) }
         add("Paste",to: menu,key: "v",enabled: ready()) { editing?.paste() }
         add(EditorCommand.delete.title,to: menu,key: "\u{8}",enabled: EditorCommand.delete.enabled(in: editing)) { EditorCommand.delete.perform(in: editing) }
-        add("Clear selection",to: menu,enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil || origin.scenePlayer.selected != nil)) { origin.clearSelection() }
+        let deselect = add("Deselect",to: menu,key: "a",enabled: ready() && origin.hasSelection) { origin.clearSelection() }
+        deselect.keyEquivalentModifierMask = [.command,.shift]
     }
 
     private func world(_ menu: NSMenu) {

@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum AnvilWriter {
     static func patch(_ root: NBT,column: ChunkColumn,patches: [Int: PagePatch]) throws -> NBT {
@@ -49,11 +50,17 @@ enum AnvilWriter {
     }
 
     static func write(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws {
+        for write in try prepare(changes,to: regions,removing: removing) { try write.install() }
+    }
+
+    static func prepare(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws -> [FileWrite] {
+        var writes: [FileWrite] = []
         let groups = Dictionary(grouping: Set(changes.keys).union(removing)) { ColumnAddress(x: floorDiv($0.x,32),z: floorDiv($0.z,32)) }
-        for (region,addresses) in groups {
+        for region in groups.keys.sorted() {
+            let addresses = groups[region]!
             let file = regions.appendingPathComponent("r.\(region.x).\(region.z).mca")
-            try FileManager.default.createDirectory(at: regions,withIntermediateDirectories: true)
             var data = try FileManager.default.fileExists(atPath: file.path) ? Data(contentsOf: file) : Data(repeating: 0,count: 8192)
+            let expected = FileManager.default.fileExists(atPath: file.path) ? Data(SHA256.hash(data: data)) : nil
             guard data.count >= 8192,data.count <= 512 << 20 else { throw WorldError.invalid("Invalid region export size") }
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
             var sectors = try RegionSectors(data)
@@ -70,7 +77,10 @@ enum AnvilWriter {
                 let payload = external ? Data() : compressed,count = external ? 1 : (compressed.count+5+4095)/4096
                 let sector = sectors.allocate(count,for: index(address))
                 guard sector <= 0xffffff,sector+count <= (512 << 20)/4096 else { throw WorldError.invalid("The edited region exceeds its sector limit") }
-                if external { try DurableFile.write(compressed,to: regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")) }
+                if external {
+                    let externalFile = regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")
+                    writes.append(FileWrite(file: externalFile,data: compressed,expected: try DurableFile.digest(externalFile)))
+                }
                 var record = Data()
                 var length = UInt32(payload.count+1).bigEndian
                 withUnsafeBytes(of: &length) { record.append(contentsOf: $0) }
@@ -85,7 +95,8 @@ enum AnvilWriter {
                 withUnsafeBytes(of: &timestamp) { data.replaceSubrange(4096+index*4..<(4100+index*4),with: $0) }
             }
             data.count = sectors.byteCount
-            try data.write(to: file,options: .atomic)
+            writes.append(FileWrite(file: file,data: data,expected: expected))
         }
+        return writes
     }
 }

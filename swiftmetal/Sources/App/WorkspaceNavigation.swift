@@ -70,6 +70,10 @@ extension EditorSession {
         if dataEditor != nil { closeDataEditor() }
         else if toolWorkspace != nil { closeTools() }
         else if maps.shown { toggleMap() }
+        else if hasSelection {
+            clearSelection()
+            input.lastEscape = nil
+        }
         else {
             entityDrag.cancel()
             if input.escape(at: time) { exit.request() }

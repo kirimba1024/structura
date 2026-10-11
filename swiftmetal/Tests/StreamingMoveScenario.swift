@@ -34,13 +34,12 @@ func waitForTerrain(_ coordinator: TerrainCoordinator) async throws -> Streaming
         }
         try AnvilWriter.write(changes,to: world.appendingPathComponent("region"))
         let store = WorldStore(world: world)
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 48,store: store) { _ in }
     }
 
     func prepare() async throws {
-        try await document.restore()
-        await coordinator.update(position: SIMD3(-2596,112,1968))
+                await coordinator.update(position: SIMD3(-2596,112,1968))
         _ = try await waitForTerrain(coordinator)
         XCTAssertEqual(selection.dimensions,SIMD3(19,4,13))
         source = try await document.readSelection(SelectionRequest(selection: selection))

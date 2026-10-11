@@ -6,7 +6,7 @@ import Synchronization
     func testWaitingForPreparationAlsoWaitsForTheChangeItSubmits() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in nil }
+        let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document),gate = ExecutionGate()
         let changing = expectation(description: "Prepared change started")
         var received = false,finished = false
@@ -36,7 +36,7 @@ import Synchronization
     func testCancellingPreparationPreventsItsSubmittedChange() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in nil }
+        let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document),gate = ExecutionGate()
         let preparing = expectation(description: "Preparation started")
         let changed = Mutex(false)
@@ -63,8 +63,7 @@ import Synchronization
     func testCancelBeforeTheChangeStartsCannotAcceptItLater() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in nil }
-        try await document.restore()
+        let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document),started = Mutex(false)
         var cancelled = false
         operations.start(kind: .change,work: { _,_ in started.withLock { $0 = true }; return true }) { result in
@@ -80,8 +79,7 @@ import Synchronization
     func testRetirementStopsAChangeThatHasNotStarted() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in nil }
-        try await document.restore()
+        let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document),started = Mutex(false)
         operations.start(kind: .change,work: { _,_ in started.withLock { $0 = true }; return true }) { _ in XCTFail("A retired change was delivered") }
         operations.retire()
@@ -92,8 +90,7 @@ import Synchronization
     func testRetiredPreparationCannotReturnAPreviewOrStartAnotherOperation() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in nil }
-        try await document.restore()
+        let document = WorldDocument(world: world) { _ in nil }
         let operations = EditingOperations(document: document),gate = ExecutionGate()
         var received = false
         let started = Mutex(false)
@@ -112,8 +109,7 @@ import Synchronization
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let began = expectation(description: "Delivering accepted change"),gate = ExecutionGate()
         let editing = EditingSession(document: document) { _ in began.fulfill(); await gate.wait() }
         let point = BlockPosition(x: 1,y: 1,z: 1)
@@ -141,9 +137,8 @@ import Synchronization
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
         let point = BlockPosition(x: 1,y: 1,z: 1),bounds = BlockSelection(point,point)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),bounds: bounds) { try await store.documentSource($0) }
-        try await document.restore()
-        _ = try await document.fill(bounds,with: BlockState.air,id: UUID())
+        let document = WorldDocument(world: world,bounds: bounds) { try await store.documentSource($0) }
+                _ = try await document.fill(bounds,with: BlockState.air,id: UUID())
         let changed = await document.presentation()
         XCTAssertEqual(changed.status.revision,1)
         XCTAssertTrue(changed.status.isDirty)

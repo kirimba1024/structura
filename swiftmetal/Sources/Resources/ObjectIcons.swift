@@ -10,29 +10,43 @@ struct ObjectIcon: Equatable, Sendable {
 }
 
 enum ObjectIcons {
+    struct LoadResult: Sendable {
+        var icons: [String:ObjectIcon] = [:]
+        var issues: [String] = []
+    }
+
     private static let prefix = "assets/journeymap/icon/entity/"
 
-    static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> [String:ObjectIcon] {
+    static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> LoadResult {
         var paths: [String:String] = [:]
         for path in archive.entries.keys.sorted() {
             guard let identifier = identifier(path) else { continue }
             if paths[identifier] == nil || path.hasSuffix("_outline.png") { paths[identifier] = path }
         }
-        guard paths.count <= 512 else { throw WorldError.invalid("Use at most 512 custom entity icons") }
-        var icons: [String:ObjectIcon] = [:],bytes = 0
-        for (index,identifier) in paths.keys.sorted().enumerated() {
-            try progress(LoadingStep(title: "Entity icons",completed: index,total: paths.count))
-            let path = paths[identifier]!
-            guard let entry = archive.entries[path],entry.expanded <= 256 << 10,entry.compressed <= 256 << 10,
-                  let data = try archive.read(path,limit: 256 << 10) else {
-                throw WorldError.invalid("Entity icon exceeds 256 KiB: \(path)")
-            }
-            let icon = try decode(data,outlined: path.hasSuffix("_outline.png"))
-            bytes += icon.pixels.count
-            guard bytes <= 8 << 20 else { throw WorldError.invalid("Entity icons exceed 8 MiB") }
-            icons[identifier] = icon
+        var result = LoadResult(),bytes = 0
+        let identifiers = paths.keys.sorted().prefix(512)
+        if paths.count > identifiers.count {
+            result.issues.append("Skipped \(paths.count-identifiers.count) entity icons beyond the 512-icon limit")
         }
-        return icons
+        for (index,identifier) in identifiers.enumerated() {
+            try progress(LoadingStep(title: "Entity icons",completed: index,total: identifiers.count))
+            let path = paths[identifier]!
+            do {
+                guard let entry = archive.entries[path],entry.expanded <= 256 << 10,entry.compressed <= 256 << 10,
+                      let data = try archive.read(path,limit: 256 << 10) else {
+                    throw WorldError.invalid("Entity icon exceeds 256 KiB")
+                }
+                let icon = try decode(data,outlined: path.hasSuffix("_outline.png"))
+                guard bytes+icon.pixels.count <= 8 << 20 else { throw WorldError.invalid("Entity icons exceed 8 MiB") }
+                bytes += icon.pixels.count
+                result.icons[identifier] = icon
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                result.issues.append("Skipped entity icon \(path): \(error.localizedDescription)")
+            }
+        }
+        return result
     }
 
     private static func identifier(_ path: String) -> String? {

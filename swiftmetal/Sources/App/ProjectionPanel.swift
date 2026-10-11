@@ -8,6 +8,7 @@ struct ProjectionPanel: View {
     var panelWidth: CGFloat = Self.width
     var previewHeight: CGFloat = 200
     var allowsExpansion = true
+    var allowsRotation = true
     @Environment(\.displayScale) private var displayScale
     @State private var focused: Int?
 
@@ -33,9 +34,10 @@ struct ProjectionPanel: View {
                 if projections.mode == .model {
                     Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
                         .frame(width: 24).help("Reset view").accessibilityLabel("Reset view")
-                    Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
+                    if allowsRotation { Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
                         .frame(width: 24).help(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
                         .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
+                    }
                 }
                 if projections.mode == .sides,panelWidth > Self.width {
                     PixelPicker(title: "",selection: $projections.coloring,values: ProjectionColoring.allCases).frame(width: 108).disabled(projections.isEntity || projections.isSingleBlock)
@@ -49,7 +51,7 @@ struct ProjectionPanel: View {
             }.frame(height: Appearance.controlHeight)
             ZStack {
                 if projections.mode != .sides {
-                    if projections.model != nil { SelectionModelView(session: session,projections: projections) }
+                    if projections.model != nil { SelectionModelView(session: session,projections: projections,allowsRotation: allowsRotation) }
                 } else if let sheet = projections.sheet,sheet.views.count == projections.images.count {
                     if let focused,sheet.views.indices.contains(focused) {
                         ProjectionDetail(view: sheet.views[focused],image: projections.images[focused],groundY: sheet.groundY,session: session) { self.focused = nil }
@@ -66,7 +68,7 @@ struct ProjectionPanel: View {
                     layer("Ground",.ground,color: .black.opacity(0.45))
                 }.disabled(projections.isEntity || projections.isSingleBlock)
             } }.frame(height: projections.isEntity ? 0 : Appearance.controlHeight)
-            ScrollView { PanelNote([projections.status,projections.mode == .sides ? "Click to expand · double-click to look from a side." : ""].filter { !$0.isEmpty }.joined(separator: "\n")) }
+            ScrollView { PanelNote([!allowsRotation && projections.mode == .model ? "Scroll or pinch to zoom · Reset view restores the camera" : projections.status,projections.mode == .sides ? "Click to expand · double-click to look from a side." : ""].filter { !$0.isEmpty }.joined(separator: "\n")) }
                 .frame(height: 36)
         }.font(Appearance.body).padding(8).frame(width: panelWidth,height: Self.height-200+previewHeight-(projections.isEntity ? Appearance.controlHeight : 0),alignment: .leading)
             .background(Appearance.paper)

@@ -80,7 +80,7 @@ import Combine
         self.store = store
         let materials = MaterialLibrary(textures: [],layers: [:])
         overview = MapOverview(store: store,materials: materials)
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         plane.connect(store: store,materials: materials,height: .overworld,document: document)
         observation = plane.$content.compactMap { $0?.frame }.sink { [weak self] in self?.received.append($0) }
     }

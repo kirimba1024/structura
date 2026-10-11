@@ -15,7 +15,6 @@ import Combine
     @Published var status = ""
     @Published private(set) var busy = false
     var world: URL? { didSet { invalidate() } }
-    var draft: (any HistoryStore)?
     let worker: WorkPool
     private var generation: UInt64 = 0
     private var lifetime = UUID()
@@ -28,11 +27,11 @@ import Combine
     private var saveID = UUID()
     private let issues: IssueLog?
     private let load: @Sendable (URL) async throws -> PlayerCatalog
-    private let write: @Sendable (PlayerData,String,any HistoryStore) async throws -> Void
+    private let write: @Sendable (PlayerData,String) async throws -> Void
 
     init(issues: IssueLog? = nil,worker: WorkPool = WorkPool(name: "Players",count: 1),
          load: (@Sendable (URL) async throws -> FileCatalog<PlayerData>)? = nil,
-         write: (@Sendable (PlayerData,String,any HistoryStore) async throws -> Void)? = nil) {
+         write: (@Sendable (PlayerData,String) async throws -> Void)? = nil) {
         self.issues = issues
         self.worker = worker
         let read = load ?? { world in try await worker.runCancellable { check in try PlayerStorage.catalog(world,check: check) } }
@@ -40,18 +39,19 @@ import Combine
             let files = try await read(world)
             return try await worker.run { try PlayerCatalog(files) }
         }
-        self.write = write ?? { player,text,draft in
+        self.write = write ?? { player,text in
             try await worker.run {
                 let updated = try SNBT.decode(text).preservingEmptyListTypes(from: player.player)
-                try PlayerStorage.save(player,updated,draft: draft)
+                try PlayerStorage.save(player,updated)
             }
         }
     }
 
-    var selected: PlayerData? { chosen.flatMap { drafts[$0]?.source } }
+    var selected: PlayerData? { chosen.flatMap { draftSource(for: $0) } }
     var hasUnsavedChanges: Bool { dirtyCount > 0 }
     var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.count }
     func draftText(for id: String) -> String? { drafts[id]?.text }
+    func draftSource(for id: String) -> PlayerData? { drafts[id]?.source }
     func inventoryInputChanged() { objectWillChange.send(); revision &+= 1 }
 
     func replaceDraft(_ id: String,expected: String,text: String) -> Bool {
@@ -61,7 +61,7 @@ import Combine
         return true
     }
 
-    func reset() { world = nil; draft = nil }
+    func reset() { world = nil }
 
     private func invalidate() {
         for input in inventoryInputs.values { input.cancel() }
@@ -123,7 +123,7 @@ import Combine
             players.append(value.source)
         }
         choose(chosen.flatMap { drafts[$0] == nil ? nil : $0 } ?? players.first?.id)
-        status = saved != nil ? "Player saved; a backup was kept" : "\(players.count) saved players"
+        status = saved != nil ? "Player saved" : "\(players.count) saved players"
         if discardingDrafts,hasUnsavedChanges { status += " · \(dirtyCount) drafts kept because their profiles could not be read" }
         if !readIssues.isEmpty { status += " · \(readIssues.count) unreadable files" }
         for issue in readIssues { issues?.report("Unable to read player data: "+issue.description) }
@@ -143,7 +143,7 @@ import Combine
     }
 
     func saveAll() async throws {
-        let scope = lifetime,selection = chosen
+        let scope = lifetime
         if let saving {
             let id = saveID
             _ = await saving.value
@@ -151,43 +151,53 @@ import Combine
         }
         guard scope == lifetime,!Task.isCancelled else { throw CancellationError() }
         guard !busy else { throw WorldError.invalid("Player data is busy; wait for it to finish") }
-        defer { if scope == lifetime { choose(selection) } }
         let ids = drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.sorted()
         for id in ids {
             guard let player = drafts[id]?.source,player.canSave else { throw WorldError.invalid(playerSaveRestriction(for: drafts[id]?.source) ?? "Player saving is unavailable") }
         }
         for id in ids {
-            choose(id)
-            guard await save() else { throw WorldError.invalid(status.isEmpty ? "Unable to save player data" : status) }
+            let saved = await save(id)
             guard scope == lifetime,!Task.isCancelled else { throw CancellationError() }
+            guard saved else { throw WorldError.invalid(status.isEmpty ? "Unable to save player data" : status) }
         }
         guard !hasUnsavedChanges else { throw WorldError.invalid("Player data changed while saving") }
     }
 
     @discardableResult func save() async -> Bool {
+        guard let chosen else { return false }
+        return await save(chosen)
+    }
+
+    private func save(_ playerID: String) async -> Bool {
         if let saving { return await saving.value }
-        let id = UUID()
+        let id = UUID(),scope = lifetime
         saveID = id
-        let task = Task { await saveCurrent() }
+        let task = Task {
+            guard lifetime == scope else { return false }
+            return await saveDraft(for: playerID)
+        }
         saving = task
         let result = await task.value
         if saveID == id { saving = nil }
         return result
     }
 
-    private func saveCurrent() async -> Bool {
-        guard !busy,let player = selected,let draft,let world else { return false }
+    private func saveDraft(for playerID: String) async -> Bool {
+        guard !busy,let player = draftSource(for: playerID),let world else { return false }
+        let scope = lifetime
         guard player.canSave else { status = playerSaveRestriction(for: player) ?? "Player saving is unavailable"; return false }
         do { try await acceptInventoryInput(for: player.id) }
-        catch { status = error.localizedDescription; return false }
-        guard selected?.id == player.id,self.world == world,!busy,!Task.isCancelled else { return false }
-        let source = text
+        catch {
+            if lifetime == scope { status = error.localizedDescription }
+            return false
+        }
+        guard lifetime == scope,self.world == world,!busy,!Task.isCancelled,let source = draftText(for: playerID) else { return false }
         generation &+= 1
         let ticket = generation
         busy = true
         defer { if generation == ticket { busy = false } }
         do {
-            try await write(player,source,draft)
+            try await write(player,source)
             guard generation == ticket,!Task.isCancelled else { return false }
             do { install(try await read(world,ticket: ticket),saved: (player.id,source)); return true }
             catch {

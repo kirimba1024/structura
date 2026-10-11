@@ -101,8 +101,6 @@ enum LegacyDraftImport {
             let checked = try LegacySection.translated(origin,by: [0,0,0])
             outputRoot["StructuraSourceOrigin"] = .ints(checked.map(Int32.init))
         }
-        outputRoot["StructuraRecoveryNotice"] = .string("Recovered legacy checkpoint. Earlier Undo history was not stored. Original world and legacy draft remain unchanged.")
-        if let source = record["source"] as? String { outputRoot["StructuraSource"] = .string(source) }
         return .compound(outputRoot)
     }
 

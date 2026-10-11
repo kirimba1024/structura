@@ -21,10 +21,9 @@ import simd
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let page = SectionPage(y: 0,palette: [BlockState.air,stone],indices: (0..<4096).map { UInt16(($0 & 15) == 8 ? 1 : 0) })
         let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0: page],sourceBytes: 0,fingerprint: 0,entities: entities)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: root) {
             $0 == column.address ? DocumentSource(column: column,digest: Data()) : nil
         }
-        try await document.restore()
         return document
     }
 

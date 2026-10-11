@@ -95,7 +95,7 @@ import Combine
         world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         let store = WorldStore(world: world)
         self.store = store
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: root.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         let texture = TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(90),120,150,255],count: 256).flatMap { $0 })
         materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : TestResources.materials()
         position = temporary ? SIMD3(8,90,8) : SIMD3(-944.6,156.5,444.9)

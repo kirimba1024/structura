@@ -57,12 +57,11 @@ final class FollowthroughTests: XCTestCase {
 
     @MainActor func testVirtualPreviewNeverReadsOrChangesTheWorld() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let document = WorldDocument(world: directory,draft: DocumentDraft(world: directory,directory: directory.appendingPathComponent("draft"))) { _ in
+        let document = WorldDocument(world: directory) { _ in
             XCTFail("Virtual preview must not read the world")
             return nil
         }
-        try await document.restore()
-        let editing = EditingSession(document: document,preferences: WorkspacePreferences(defaults: UserDefaults(suiteName: UUID().uuidString))) { _ in }
+        let editing = EditingSession(document: document,preferences: WorkspacePreferences()) { _ in }
         editing.exportMaterials = MaterialLibrary(textures: [],layers: [:])
         editing.projections.mode = .model
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: [0,0],objects: [])

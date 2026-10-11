@@ -75,13 +75,12 @@ import XCTest
     init(path: String) throws {
         let world = URL(fileURLWithPath: path),store = WorldStore(world: world)
         self.store = store
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: draft)) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         materials = try TestResources.materials()
     }
 
     func measure() async throws {
-        try await document.restore()
-        await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
+                await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         maps.update(position: position,sideVisible: false)
         await maps.waitUntilIdle()
         let center = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))

@@ -13,12 +13,12 @@ extension DataWorkspace {
             guard players.chosen == context.playerID else { throw CancellationError() }
             return players.selected?.player
         }
-        guard let selection = editing.selectionRequest else { throw CancellationError() }
+        guard let selection = editing.selectionRequest else { throw WorldError.invalid("Select the inventory owner again, then use Edit item copy.") }
         let point = editing.cornerA
         let request: SelectionRequest
         if context.target == .entities { request = selection }
         else {
-            guard let point else { throw CancellationError() }
+            guard let point else { throw WorldError.invalid("Select the inventory owner again, then use Edit item copy.") }
             request = SelectionRequest(selection: BlockSelection(point,point))
         }
         let captured = try await editing.document.readSelection(request)
@@ -35,7 +35,7 @@ extension DataWorkspace {
             guard players.chosen == context.playerID,let player = players.selected else { return false }
             source = "World · "+player.world.lastPathComponent+" · "+player.file.lastPathComponent
         } else {
-            source = (editing.structure == nil ? "World" : "Structure")+" · "+session.title.replacingOccurrences(of: " — Structura",with: "")+" · "+context.title
+            source = (editing.structure == nil ? "World" : "Structure")+" · "+(session.documentName ?? "Structura")+" · "+context.title
             if context.target == .entities,let entity = editing.selectedEntity {
                 let point = entity.position
                 source += " · \(point.x), \(point.y), \(point.z)"

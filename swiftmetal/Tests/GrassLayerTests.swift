@@ -36,9 +36,11 @@ import simd
             let pixels = await render(DrawableFrame(texture: texture,camera: camera),renderer: renderer)
             let redPixels = stride(from: 0,to: pixels.count,by: 4).filter { pixels[$0+2] > 180 && pixels[$0+1] < 50 }.count
             XCTAssertEqual(redPixels,0,"Grass layer exposed its base at distance \(distance), offset \(sideways)")
+            XCTAssertGreaterThan(stride(from: 0,to: pixels.count,by: 4).filter { pixels[$0+1] > 180 && pixels[$0+2] < 50 }.count,0,"The terrain layer must actually be visible")
             let prepared = await render(DrawableFrame(texture: texture,camera: camera,preview: preview),renderer: renderer)
             let exposed = stride(from: 0,to: prepared.count,by: 4).filter { prepared[$0+2] > 180 && prepared[$0+1] < 50 }.count
             XCTAssertEqual(exposed,0,"Preview layer exposed its base at distance \(distance), offset \(sideways)")
+            XCTAssertGreaterThan(stride(from: 0,to: prepared.count,by: 4).filter { prepared[$0+1] > 180 && prepared[$0+2] < 50 }.count,0,"The preview layer must actually be visible")
         } }
         await renderer.finish()
     }
@@ -50,11 +52,7 @@ import simd
         let points = [BlockPosition(x: -59,y: 87,z: 897),BlockPosition(x: -56,y: 87,z: 898)]
         let address = points[0].column
         let source = try XCTUnwrap(reader.read(address))
-        let drafts = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Drafts")
-        var view = DocumentView()
-        if var archive = try JournalHistory(world: world,directory: drafts).read()?.archive {
-            view = try WorldDocument.rebuild(&archive,world: world.standardizedFileURL.path,initialBounds: nil)
-        }
+        let view = DocumentView()
         let column = view.column(source)
         for point in points {
             let before = source.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15)

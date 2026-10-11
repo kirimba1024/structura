@@ -27,7 +27,6 @@ enum EditPreparation {
         var local = snapshot,touched = Set<PageAddress>()
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
-            if edit.recoveryExpected != nil { try RecoveryValidation.check(edit,in: local.column(source)) }
             let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],check: check)
             let pages = changes.map { change in
                 let key = PageAddress(column: address,y: change.page.y)
@@ -58,8 +57,7 @@ enum EditPreparation {
             let metadataChanged = (before?.addedObjects ?? []) != (after.addedObjects ?? []) || (before?.removedObjects ?? []) != after.removedObjects
             guard changed > 0 || metadataChanged else { continue }
             count += max(changed,metadataChanged ? 1 : 0)
-            pages.append(PageChange(address: key,before: before,after: after,
-                original: before == nil ? RecoveryPage(column: baseline,y: key.y) : nil))
+            pages.append(PageChange(address: key,before: before,after: after))
         }
         var roots = try EntityTree.roots(originalColumn.entities)
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
@@ -87,8 +85,7 @@ enum EditPreparation {
         var entityChange: EntityChange?
         if originalColumn.entities != afterEntities {
             count += max(1,abs(originalColumn.entities.count-afterEntities.count))
-            entityChange = EntityChange(column: address,before: snapshot.entities[address],after: afterEntities,
-                original: snapshot.entities[address] == nil ? baseline.entities : nil)
+            entityChange = EntityChange(column: address,before: snapshot.entities[address],after: afterEntities)
         }
         return PreparedColumnEdit(pages: pages,entities: entityChange,count: count)
     }

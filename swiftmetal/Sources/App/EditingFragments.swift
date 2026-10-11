@@ -3,6 +3,10 @@ import Foundation
 extension EditingSession {
     func upgradeClipboard() {
         guard let clipboard else { return }
+        if let restriction = JavaTranslation.upgradeRestriction(clipboard) {
+            statusModel.fileMessage = restriction
+            return
+        }
         fileAction("Upgrading clipboard to Java 1.21.1…") {
             let upgraded = try await self.files.run { try JavaTranslation.upgrade(clipboard) }
             self.retainClipboard(upgraded.value)

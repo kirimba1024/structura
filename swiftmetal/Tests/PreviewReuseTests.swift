@@ -7,8 +7,7 @@ import simd
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let projections = ProjectionSession(document: document)
         XCTAssertEqual(projections.mode,.sides)
         XCTAssertEqual(projections.coloring,.families)
@@ -62,8 +61,7 @@ import simd
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let projections = ProjectionSession(document: document)
         projections.shown = true
         projections.materials = MaterialLibrary(textures: [],layers: [:])

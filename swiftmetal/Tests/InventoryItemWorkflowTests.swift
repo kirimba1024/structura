@@ -3,6 +3,29 @@ import XCTest
 @testable import Structura
 
 @MainActor final class InventoryItemWorkflowTests: XCTestCase {
+    func testItemCopyWithoutTheOwnerSelectionExplainsHowToRetry() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false)
+        await editing.settleCurrentAction()
+        session.openDataEditor()
+        await editing.waitForAction()
+        let context = try XCTUnwrap(session.dataEditor)
+        let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)
+        editing.clear()
+        XCTAssertNil(editing.selectionRequest)
+        do {
+            _ = try await data.itemCopyBaseline()
+            XCTFail("Item copy accepted a missing owner selection")
+        } catch is CancellationError {
+            XCTFail("Missing selection was treated as cancellation")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("Select the inventory owner again"))
+        }
+        await session.shutdown()
+    }
+
     func testChestItemCopyUsesTheUnappliedDraftPlacesAndUndoesWithoutChangingTheChest() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let stored: NBT = .compound(["Slot":.byte(0),"id":.string("minecraft:diamond_sword"),"count":.int(2),
@@ -12,11 +35,16 @@ import XCTest
         try StructureFormat.write(BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: value.palette,indices: value.indices,
             objects: [BlockEntity(position: value.objects[0].position,data: chest)],entities: value.entities),to: fixture.file)
         let originalFile = try Data(contentsOf: fixture.file)
-        await fixture.open()
+        let namedFile = fixture.root.appendingPathComponent("source — Structura.nbt")
+        try originalFile.write(to: namedFile)
+        fixture.session.open(namedFile); await fixture.session.waitForOpening()
         let session = fixture.session,editing = try XCTUnwrap(session.editing),individual = session.individual
         let point = BlockPosition(x: 5,y: 1,z: 5)
         editing.choose(point,extending: false); session.openIndividual(); await individual.waitUntilIdle(); await editing.settleCurrentAction()
         let context = try XCTUnwrap(individual.context)
+        XCTAssertEqual(session.documentName,namedFile.lastPathComponent)
+        XCTAssertEqual(session.title,namedFile.lastPathComponent+" — Structura")
+        XCTAssertEqual(individual.source,"Structure · "+namedFile.lastPathComponent)
         let stack = try NBTPath(components: [.key("count")]).replacing(in: stored,with: .int(1))
         let root = try NBTPath(components: [.key("Items")]).replacing(in: SNBT.decode(editing.objectModel.objectNBT),with: .list(type: 10,[stack]))
         editing.objectModel.objectNBT = try SNBT.encode(root)
@@ -27,7 +55,7 @@ import XCTest
         slot.copyItem(source: source,key: "Items",path: [],dataVersion: 3955,baseline: data.itemCopyBaseline,current: { editing.objectModel.objectNBT },accept: data.copyItem)
         await slot.waitUntilIdle(); await individual.waitUntilIdle()
         let draft = try XCTUnwrap(individual.draft,slot.message)
-        XCTAssertTrue(draft.source.contains("source.nbt")); XCTAssertTrue(draft.source.hasSuffix("Items[0]"))
+        XCTAssertTrue(draft.source.contains(namedFile.lastPathComponent)); XCTAssertTrue(draft.source.hasSuffix("Items[0]"))
         XCTAssertTrue(draft.source.contains("5, 1, 5"))
         XCTAssertEqual(editing.objectModel.objectNBT,source); XCTAssertTrue(editing.objectModel.drafts.isDirty)
         XCTAssertNil(individual.context)
@@ -45,12 +73,13 @@ import XCTest
         XCTAssertFalse(undone?.entities.contains { $0.id == "minecraft:item" } == true)
         XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text,source)
         XCTAssertEqual(try Data(contentsOf: fixture.file),originalFile)
+        XCTAssertEqual(try Data(contentsOf: namedFile),originalFile)
         await session.shutdown()
     }
 
     func testPlayerEnderItemCopyOpensIndividualWithoutSavingTheProfile() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)

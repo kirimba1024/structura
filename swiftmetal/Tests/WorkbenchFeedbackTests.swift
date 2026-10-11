@@ -23,7 +23,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
 
     @MainActor func testIdleFlightDoesNotPublishUnchangedPlacementOrCursorPreview() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root)) { _ in nil }
+        let document = WorldDocument(world: root) { _ in nil }
         let editing = EditingSession(document: document) { _ in }
         let inspection = SceneInspection()
         let notifications = Mutex(0)
@@ -91,10 +91,9 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),gate = PreviewExitGate()
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world)) {
+        let document = WorldDocument(world: world,persistence: DocumentPersistence.world(world)) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let editing = EditingSession(document: document,showPreview: { _,_ in await gate.wait(); return nil }) { _ in
             XCTFail("Save before Quit must not rebuild terrain")
         }
@@ -102,7 +101,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         _ = try await document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:glass",properties: [:]),id: UUID())
         let finished = expectation(description: "Finish without renderer")
         let saving = Task {
-            await editing.finish(persistSelection: false)
+            await editing.finish(drainRendering: false)
             try await editing.saveAccepted(refreshView: false)
             finished.fulfill()
         }
@@ -128,15 +127,14 @@ final class WorkbenchFeedbackTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world),gate = PreviewExitGate()
         let accepted = expectation(description: "Accepted edit"),finished = expectation(description: "Finish before rendering")
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world)) {
+        let document = WorldDocument(world: world,persistence: DocumentPersistence.world(world)) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let editing = EditingSession(document: document) { _ in accepted.fulfill(); await gate.wait() }
         let point = BlockPosition(x: 1,y: 1,z: 1)
         editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: BlockState.air,id: id) }
         await fulfillment(of: [accepted],timeout: 2)
-        Task { await editing.finish(persistSelection: false); finished.fulfill() }
+        Task { await editing.finish(drainRendering: false); finished.fulfill() }
         await fulfillment(of: [finished],timeout: 1)
         let state = await document.status()
         XCTAssertTrue(state.isDirty)

@@ -130,15 +130,15 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testSaveCopyIsNamedHonestlyAndLaterSaveKeepsItsOriginalTarget() async throws {
+    func testExportAndLaterSaveKeepTheOriginalTargetWithoutSaveCopy() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing),menu = ApplicationMenu(session: fixture.session)
         let fileMenu = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu)
-        XCTAssertNotNil(fileMenu.item(withTitle: "Save copy…")); XCTAssertNil(fileMenu.item(withTitle: "Save as…"))
+        XCTAssertNil(fileMenu.item(withTitle: "Save copy…")); XCTAssertNil(fileMenu.item(withTitle: "Save as…"))
         let destination = fixture.root.appendingPathComponent("copy.nbt")
         let source = try XCTUnwrap(editing.structure)
-        try source.saveCopy(fixture.value,to: destination)
+        try source.export(fixture.value,to: destination)
         let point = BlockPosition.zero
         editing.preview = .edit(RegionEdit(selection: BlockSelection(point,point),state: BlockState(name: "minecraft:gold_block",properties: [:])),label: "Change original")
         editing.apply(); await editing.waitForAction(); try await editing.saveAccepted()
@@ -148,7 +148,7 @@ import XCTest
     }
 
     private func playerSession(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)
@@ -261,7 +261,7 @@ import XCTest
     func testDiscardReloadKeepsADraftWhoseProfileCannotBeRead() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let players = PlayerSession()
-        players.world = scenario.world; players.draft = scenario.draft
+        players.world = scenario.world
         await players.reload(); players.text = try SNBT.encode(scenario.updated)
         let draft = players.text
         try Data([0]).write(to: scenario.file)

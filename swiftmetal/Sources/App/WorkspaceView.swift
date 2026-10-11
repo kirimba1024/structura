@@ -48,7 +48,6 @@ struct WorkspaceView: View {
                 switch sheet {
                 case .goTo: GoToSheet(session: session)
                 case .controls: ControlsSheet()
-                case .backups: BackupSheet(session: session)
                 case .issues: IssuesSheet(log: session.issues)
                 case .exit: ExitSheet(session: session.applicationRoot)
                 case .players: PlayersPanel(session: session,players: session.players)

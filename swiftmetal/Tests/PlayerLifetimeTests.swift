@@ -45,16 +45,16 @@ import XCTest
         let first = try PlayerSaveScenario(nested: false),second = try PlayerSaveScenario(nested: true)
         defer { first.remove(); second.remove() }
         let gate = PlayerReadGate(),writer = WorkPool(name: "Player save fixture",count: 1)
-        let session = PlayerSession(load: { world in FileCatalog(items: [world == first.world ? first.player : second.player]) },write: { player,text,draft in
+        let session = PlayerSession(load: { world in FileCatalog(items: [world == first.world ? first.player : second.player]) },write: { player,text in
             _ = try await gate.read()
-            try await writer.run { try PlayerStorage.save(player,SNBT.decode(text),draft: draft) }
+            try await writer.run { try PlayerStorage.save(player,SNBT.decode(text)) }
         })
-        session.world = first.world; session.draft = first.draft
+        session.world = first.world
         await session.reload()
         session.text = try SNBT.encode(first.updated)
         let old = Task { await session.save() }
         await gate.waitUntilStarted()
-        session.reset(); session.world = second.world; session.draft = second.draft
+        session.reset(); session.world = second.world
         await session.reload()
         let status = session.status
         await gate.finish(.success(FileCatalog()))

@@ -26,27 +26,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testFirstSaveRollsBackNewFileWhenDestinationHistoryCannotBeWritten() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
-        await fixture.open()
-        let editing = try XCTUnwrap(fixture.session.editing),source = try XCTUnwrap(editing.structure)
-        let destination = fixture.root.appendingPathComponent("Rejected.nbt"),original = try Data(contentsOf: fixture.file)
-        _ = try await editing.document.fill(BlockSelection(.zero,.zero),with: BlockState(name: "minecraft:gold_block",properties: [:]),id: UUID())
-        let history = RejectedFirstSaveHistory(file: fixture.root.appendingPathComponent("rejected-history.json"))
-        do {
-            _ = try await editing.document.save(destination: (DocumentPersistence.newStructure(source,destination),history))
-            XCTFail("A failed history write must reject Save")
-        } catch { XCTAssertTrue(error.localizedDescription.contains("History write rejected")) }
-        XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
-        XCTAssertEqual(try Data(contentsOf: fixture.file),original)
-        let status = await editing.document.status(),location = await editing.document.persistence?.url
-        XCTAssertTrue(status.isDirty); XCTAssertTrue(status.canUndo); XCTAssertEqual(location,fixture.file)
-        try await editing.saveAccepted(refreshView: false)
-        XCTAssertEqual(try StructureFormat.read(fixture.file).state(.zero)?.name,"minecraft:gold_block")
-        await fixture.session.shutdown()
-    }
-
-    func testEmptyNewStructureCanBeSavedAndExistingHistoryIsProtected() async throws {
+    func testEmptyNewStructureStaysInMemoryUntilItsFirstSave() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         fixture.session.workshop.createEmpty(); await fixture.session.workshop.waitUntilReady()
@@ -54,12 +34,8 @@ import XCTest
         let canCloseWithoutDecision = await session.confirmClose()
         XCTAssertFalse(canCloseWithoutDecision)
         let destination = fixture.root.appendingPathComponent("Empty.nbt")
-        let history = JournalHistory(world: destination,directory: session.options.draftDirectory)
-        _ = try history.write(DocumentArchive(world: destination.path),replacing: nil)
-        do { try await editing.saveAccepted(destination: destination); XCTFail("Must preserve another document's history") }
-        catch { XCTAssertTrue(error.localizedDescription.contains("already has an editing history")) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
-        XCTAssertNotNil(editing.newStructureDirectory); XCTAssertTrue(editing.hasUnsavedChanges)
+        XCTAssertTrue(editing.isNewStructure); XCTAssertTrue(editing.hasUnsavedChanges)
         let chosen = fixture.root.appendingPathComponent("New empty.nbt")
         try await editing.saveAccepted(refreshView: false,destination: chosen)
         XCTAssertFalse(editing.hasUnsavedChanges)
@@ -128,14 +104,14 @@ import XCTest
         let history = editing.statusModel.history
         try await editing.saveAccepted(refreshView: false,destination: destination)
         XCTAssertTrue(session.editing === editing); XCTAssertTrue(editing.document === document)
-        XCTAssertNil(editing.newStructureDirectory); XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertFalse(editing.isNewStructure); XCTAssertFalse(editing.hasUnsavedChanges)
         let savedLocation = await document.persistence?.url
         XCTAssertEqual(editing.structure?.file,destination); XCTAssertEqual(savedLocation,destination)
         XCTAssertTrue(session.title.contains("My structure.nbt"))
         XCTAssertEqual(editing.statusModel.history.entries.count,history.entries.count)
         XCTAssertTrue(editing.statusModel.canRedo)
         XCTAssertEqual(try StructureFormat.read(destination).state(.zero)?.name,"minecraft:gold_block")
-        XCTAssertTrue(try StructureFormat.read(internalFile).state(.zero)?.isAir == true)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: internalFile.path))
         editing.redo(); await editing.waitForAction()
         try await editing.saveAccepted(refreshView: false)
         XCTAssertEqual(try StructureFormat.read(destination).state(next)?.name,"minecraft:diamond_block")
@@ -143,11 +119,11 @@ import XCTest
         let reopened = EditorSession(options: root.options)
         reopened.open(destination); await reopened.waitForOpening()
         let restored = try XCTUnwrap(reopened.editing,reopened.details)
-        XCTAssertEqual(restored.statusModel.history.entries.count,2)
-        restored.undo(); await restored.waitForAction()
-        XCTAssertTrue(restored.statusModel.isDirty)
+        XCTAssertTrue(restored.statusModel.history.entries.isEmpty)
+        XCTAssertFalse(restored.statusModel.canUndo); XCTAssertFalse(restored.statusModel.canRedo)
+        XCTAssertFalse(restored.statusModel.isDirty)
         let column = try await restored.document.column(.init(x: 0,z: 0))
-        XCTAssertTrue(column?.sections[0]?.state(1,0,0).isAir == true)
+        XCTAssertEqual(column?.sections[0]?.state(1,0,0).name,"minecraft:diamond_block")
         await reopened.shutdown()
     }
 
@@ -164,7 +140,7 @@ import XCTest
         let badFile = fixture.file.appendingPathComponent("destination.nbt")
         do { try await editing.saveAccepted(destination: badFile); XCTFail("Cannot save below a file") }
         catch {}
-        XCTAssertEqual(editing.structure?.file,original); XCTAssertNotNil(editing.newStructureDirectory)
+        XCTAssertEqual(editing.structure?.file,original); XCTAssertTrue(editing.isNewStructure)
         XCTAssertTrue(editing.hasUnsavedChanges); XCTAssertTrue(editing.statusModel.canUndo)
         XCTAssertEqual(editing.statusModel.history.entries.count,1)
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"],.long(99))
@@ -210,13 +186,4 @@ import XCTest
         XCTAssertEqual(editing.brushModel.pointerTool,.erase); XCTAssertFalse(session.input.prefersLook)
         await session.shutdown()
     }
-}
-
-private struct RejectedFirstSaveHistory: HistoryStore {
-    let file: URL
-    func read() throws -> DraftSnapshot? { nil }
-    func encode(_ archive: DocumentArchive) throws -> Data { try JSONEncoder().encode(archive) }
-    func write(_ archive: DocumentArchive,replacing expected: Data?) throws -> Data { throw WorldError.invalid("History write rejected") }
-    func write(_ data: Data,replacing expected: Data?) throws -> Data { throw WorldError.invalid("History write rejected") }
-    func preserve() throws -> String? { nil }
 }

@@ -121,22 +121,7 @@ enum LegacyProjectImport {
         }
         guard let entityBytes = documents.first(where: { $0.0 as? [String] == ["entities"] })?.1 else { throw WorldError.invalid("Legacy project entity record is missing") }
         let entities = try LegacyProjectReader.json(entityBytes)
-        var recovered = try LegacyDraftImport.recovered(.compound(root),record: record,patch: ["cells":cells,"entities":entities["entities"] ?? [:]])
-        if case .compound(var fields) = recovered {
-            fields["StructuraLegacyProject"] = .string(file.path)
-            fields["StructuraLegacyRevision"] = .long(Int64(reader.revision))
-            do {
-                if let archive = try LegacyHistoryImport.archive(reader,current: recovered,base: .compound(root),entities: entities["entities"] as? [String: Any] ?? [:]) {
-                    let data = try JSONEncoder().encode(archive)
-                    guard data.count <= DocumentDraft.byteLimit else { throw WorldError.invalid("Recovered Undo history exceeds 32 MiB") }
-                    fields["StructuraImportedHistory"] = .bytes(data)
-                    fields["StructuraRecoveryNotice"] = .string("Recovered the project view and Undo/Redo history. The original project remains unchanged.")
-                }
-            } catch {
-                fields["StructuraRecoveryNotice"] = .string("Recovered the project view. History remains in the original project: "+error.localizedDescription)
-            }
-            recovered = .compound(fields)
-        }
+        let recovered = try LegacyDraftImport.recovered(.compound(root),record: record,patch: ["cells":cells,"entities":entities["entities"] ?? [:]])
         try StructureFormat.writeRoot(recovered,to: output)
     }
 }

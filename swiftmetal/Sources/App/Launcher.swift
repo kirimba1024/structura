@@ -10,8 +10,8 @@ import CoreText
     init(options: LaunchOptions,launchesInterface: Bool) {
         self.launchesInterface = launchesInterface
         let persistent = launchesInterface && !options.smoke
-        let preferences = WorkspacePreferences(defaults: persistent ? .standard : nil)
-        let directory = persistent ? options.draftDirectory.deletingLastPathComponent().appendingPathComponent("Logs") : nil
+        let preferences = WorkspacePreferences()
+        let directory = persistent ? options.diagnosticsDirectory : nil
         session = EditorSession(options: options,preferences: preferences,issues: IssueLog(directory: directory,mode: options.diagnostics))
     }
 

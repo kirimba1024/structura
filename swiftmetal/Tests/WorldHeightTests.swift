@@ -103,11 +103,11 @@ final class WorldHeightTests: XCTestCase {
         try world.pack("height",minimum: -128,height: 768)
         let level = world.level(type: .string("minecraft:overworld"),enabled: ["vanilla","file/height"])
         try Deflater.encode(NBTWriter.encode(level),gzip: true).write(to: world.root.appendingPathComponent("level.dat"))
-        let draft = DocumentDraft(world: world.root,directory: world.root.appendingPathComponent("drafts"))
-        let opening = try DocumentOpening(world.root,draft: draft,region: nil,paletteIndex: 0)
+
+        let opening = try DocumentOpening(world.root,region: nil,paletteIndex: 0)
         XCTAssertEqual(opening.height,WorldHeight(minimum: -128,height: 768))
         try Data("invalid JSON".utf8).write(to: world.packFile("height",id: "minecraft:overworld"))
-        XCTAssertThrowsError(try DocumentOpening(world.root,draft: draft,region: nil,paletteIndex: 0)) { error in
+        XCTAssertThrowsError(try DocumentOpening(world.root,region: nil,paletteIndex: 0)) { error in
             XCTAssertTrue(error.localizedDescription.contains("file/height"))
         }
     }
@@ -128,7 +128,7 @@ final class WorldHeightTests: XCTestCase {
         XCTAssertThrowsError(try AnvilReader(world: world.root).growthVersion())
     }
 
-    func testTallOverworldCreationSaveReopenUndoAndRedoKeepHeightAndPackBytes() async throws {
+    func testTallOverworldCreationSaveAndSessionUndoRedoKeepHeightAndPackBytes() async throws {
         let world = try HeightWorld()
         defer { world.remove() }
         try world.pack("height",minimum: -128,height: 768)
@@ -150,10 +150,11 @@ final class WorldHeightTests: XCTestCase {
         XCTAssertEqual(column.sections[31]?.state(1,4,1),stone)
         XCTAssertNil(try AnvilReader(world: world.root).read(outside.column))
         let reopened = try await world.document()
-        _ = try await reopened.undo(id: UUID()); _ = try await reopened.undo(id: UUID()); _ = try await reopened.save()
+        let fresh = await reopened.status()
+        XCTAssertFalse(fresh.canUndo); XCTAssertFalse(fresh.canRedo)
+        _ = try await document.undo(id: UUID()); _ = try await document.undo(id: UUID()); _ = try await document.save()
         XCTAssertNil(try AnvilReader(world: world.root).read(point.column))
-        let restored = try await world.document()
-        _ = try await restored.redo(id: UUID()); _ = try await restored.redo(id: UUID()); _ = try await restored.save()
+        _ = try await document.redo(id: UUID()); _ = try await document.redo(id: UUID()); _ = try await document.save()
         XCTAssertEqual(try AnvilReader(world: world.root).read(point.column)?.sections[31]?.state(1,4,1),stone)
         XCTAssertEqual(try Data(contentsOf: world.root.appendingPathComponent("level.dat")),metadata)
         XCTAssertEqual(try Data(contentsOf: packFile),packBytes)
@@ -193,9 +194,8 @@ private struct HeightWorld {
 
     func document() async throws -> WorldDocument {
         let root = root,store = WorldStore(world: root)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root.appendingPathComponent("drafts")),
+        let document = WorldDocument(world: root,
             persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await document.restore()
         return document
     }
 }

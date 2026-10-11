@@ -132,21 +132,21 @@ extension CompletionTests {
         }
         XCTAssertThrowsError(try catalog.state("oak_stairs[facing=up]"))
     }
-    func testNewColumnsDraftSaveAndUndoAfterReopen() async throws {
+    func testNewColumnsStayInMemoryUntilSaveAndUndoInTheSameSession() async throws {
         let root = try folder(); defer { try? FileManager.default.removeItem(at: root) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Growth test")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
-        let store = WorldStore(world: root),draft = DocumentDraft(world: root,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await document.restore()
+        let store = WorldStore(world: root)
+        let document = WorldDocument(world: root,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         let p = BlockPosition(x: -1,y: 70,z: 33),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID())
         XCTAssertNil(try AnvilReader(world: root).read(p.column))
         _ = try await document.fill(selection,with: stone,id: UUID())
-        let restored = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root)) { try await store.documentSource($0) }
-        try await restored.restore()
+        let restored = WorldDocument(world: root,persistence: DocumentPersistence.world(root)) { try await store.documentSource($0) }
         let pending = try await restored.column(p.column)
-        XCTAssertEqual(pending?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15),stone)
+        XCTAssertNil(pending)
+        let fresh = await restored.status()
+        XCTAssertFalse(fresh.canUndo); XCTAssertFalse(fresh.canRedo)
         _ = try await document.save()
         XCTAssertEqual(try AnvilReader(world: root).read(p.column)?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15),stone)
         _ = try await document.undo(id: UUID())
@@ -175,7 +175,7 @@ extension CompletionTests {
         fields["palette"] = nil; fields["palettes"] = .list(type: 9,[.list(type: 10,[stone.nbt,stone.nbt]),.list(type: 10,[dirt.nbt,gold.nbt])])
         try StructureFormat.writeRoot(.compound(fields),to: input)
         let source = try StructureSource(file: input)
-        try source.saveCopy(source.clipboard,to: output)
+        try source.export(source.clipboard,to: output)
         let written = try StructureFormat.decode(Data(contentsOf: output),text: false)
         let alternate = try StructureFormat.read(written,paletteIndex: 1)
         XCTAssertEqual(alternate.state(BlockPosition.zero),dirt)
@@ -223,9 +223,8 @@ extension CompletionTests {
         let file = root.appendingPathComponent("structure.nbt")
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [stone],indices: [UInt32](repeating: 0,count: 8),objects: [])
         try StructureFormat.write(value,to: file)
-        let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source),draft = DocumentDraft(world: file,directory: root.appendingPathComponent("draft"))
-        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: DocumentPersistence.structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await document.restore()
+        let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source),draft = (root.appendingPathComponent("draft")).appendingPathComponent("unused-draft.json")
+        let document = WorldDocument(world: file,bounds: source.bounds,persistence: DocumentPersistence.structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         let extent = BlockSelection(BlockPosition(x: -2,y: -1,z: -2),BlockPosition(x: 2,y: 2,z: 2))
         _ = try await document.growStructure(to: extent,id: UUID())
         _ = try await document.save()
@@ -238,10 +237,11 @@ extension CompletionTests {
         _ = try await document.save()
         XCTAssertEqual(try StructureSource(file: file).bounds,source.bounds)
         let reopenedSource = try StructureSource(file: file),reopenedStore = WorldStore(world: file,structure: reopenedSource)
-        let reopened = WorldDocument(world: file,draft: draft,bounds: reopenedSource.bounds,persistence: DocumentPersistence.structure(reopenedSource)) { try await reopenedStore.documentSource($0) }
-        try await reopened.restore()
-        _ = try await reopened.redo(id: UUID())
-        let redone = await reopened.bounds
+        let reopened = WorldDocument(world: file,bounds: reopenedSource.bounds,persistence: DocumentPersistence.structure(reopenedSource)) { try await reopenedStore.documentSource($0) }
+        let fresh = await reopened.status()
+        XCTAssertFalse(fresh.canUndo); XCTAssertFalse(fresh.canRedo)
+        _ = try await document.redo(id: UUID())
+        let redone = await document.bounds
         XCTAssertEqual(redone,extent)
     }
     func testOmittedPocketsAndPlacementPreparationAreExplicit() throws {

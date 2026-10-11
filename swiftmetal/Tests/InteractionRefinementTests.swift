@@ -36,7 +36,7 @@ final class InteractionRefinementTests: XCTestCase {
 
     @MainActor func testEachCornerMovesIndependentlyAcrossTheOtherCorner() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root)) { _ in nil }
+        let document = WorldDocument(world: root) { _ in nil }
         let editing = EditingSession(document: document) { _ in }
         let a = BlockPosition(x: -2,y: 4,z: 6),b = BlockPosition(x: 8,y: 9,z: 12)
         editing.setCorner(a,second: false)
@@ -70,7 +70,7 @@ final class InteractionRefinementTests: XCTestCase {
         let water = BlockState(name: "minecraft:water",properties: ["level":"0"])
         let column = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,
             sections: [0: SectionPage(y: 0,palette: [water],indices: Array(repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root)) { address in
+        let document = WorldDocument(world: root) { address in
             address == column.address ? DocumentSource(column: column,digest: Data()) : nil
         }
         let environment = CameraEnvironment(),eye = SIMD3<Double>(1.5,15.5,1.5)

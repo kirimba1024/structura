@@ -18,7 +18,7 @@ import XCTest
         world = try makeTestWorld()
         store = WorldStore(world: world)
         let store = store
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         overview = MapOverview(store: store,materials: materials)
         products = TerrainProducts(world: world,materials: materials,cache: TerrainCache(directory: world.appendingPathComponent("terrain-cache")),store: store)
         let frames = frames
@@ -26,7 +26,6 @@ import XCTest
     }
 
     func prepare() async throws {
-        try await document.restore()
         let cold = try await products.prepare(address)
         XCTAssertFalse(try XCTUnwrap(cold).reused)
         await products.finish()

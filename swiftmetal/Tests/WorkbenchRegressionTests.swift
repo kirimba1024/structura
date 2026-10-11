@@ -73,7 +73,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)

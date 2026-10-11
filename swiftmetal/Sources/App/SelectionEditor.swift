@@ -38,6 +38,7 @@ struct SelectionEditor: View {
             Button("Prepare placement…") { editing.proposePreparation(largest: false) }
             Button("Copy placement-ready") { editing.preparePlacementClipboard(trimOnly: false) }
             Button("Copy trimmed") { editing.preparePlacementClipboard(trimOnly: true) }
+            PanelNote("Placement preparation replaces bedrock with cobblestone and includes air at door approaches. Copy trimmed only removes empty outer margins. Review the clipboard with Paste before Apply.")
             if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
             Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
             HStack {

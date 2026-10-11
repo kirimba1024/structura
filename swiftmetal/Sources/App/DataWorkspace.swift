@@ -40,15 +40,18 @@ struct DataWorkspace: View {
     @ObservedObject var players: PlayerSession
     let context: DataEditorContext
     var embedded = false
-    @State private var tab: DataEditorTab
+    @State private var localTab: DataEditorTab
+    private var sharedTab: Binding<DataEditorTab>?
+    private var tab: Binding<DataEditorTab> { sharedTab ?? $localTab }
     @State private var sections = NBTSectionSession()
     @State private var section = ""
     @State private var inventoryKey = InventoryTab.inventory
     private enum InventoryTab: String,CaseIterable { case inventory = "Inventory",ender = "EnderItems" }
-    init(session: EditorSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,embedded: Bool = false) {
+    init(session: EditorSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,embedded: Bool = false,tab: Binding<DataEditorTab>? = nil) {
         self.session = session; self.editing = editing; self.players = players; self.context = context
         self.embedded = embedded
-        _tab = State(initialValue: context.tab)
+        _localTab = State(initialValue: context.tab)
+        sharedTab = tab
         _inventoryKey = State(initialValue: context.inventoryKey == "EnderItems" ? .ender : .inventory)
     }
 
@@ -61,14 +64,14 @@ struct DataWorkspace: View {
                     Spacer(minLength: 0)
                 }.padding(8).frame(height: 48)
             }
-            NBTDataNavigation(tab: $tab,section: $section,sections: sections.sections)
+            NBTDataNavigation(tab: tab,section: $section,sections: sections.sections)
             if context.target == .player,let message = playerSaveRestriction(for: players.selected) { SaveRestrictionNotice(message: message) }
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if context.target == .entities {
                 Text(coordinateNote).font(Appearance.note).textSelection(.enabled).padding(.horizontal,12).frame(height: 28,alignment: .leading).frame(maxWidth: .infinity,alignment: .leading)
             }
             Group {
-                switch tab {
+                switch tab.wrappedValue {
                 case .fields:
                     NBTTreePanel(text: text,expanded: true,fillsSpace: true,focusPath: context.focusPath,player: context.target == .player,paths: sections.sections.first { $0.id == section }?.paths,worker: context.target == .player ? players.worker : editing.files).id(section)
                 case .inventory:
@@ -79,7 +82,7 @@ struct DataWorkspace: View {
                                 Text("NBT › "+inventoryKey.rawValue).font(Appearance.note).textSelection(.enabled)
                                 if inventoryKey == .inventory,let equipment = sections.sections.first(where: { $0.title == "Equipment" && $0.paths.contains([.key("equipment")]) }) {
                                     HStack(spacing: 8) {
-                                        Button("Edit equipment") { section = equipment.id; tab = .fields }
+                                        Button("Edit equipment") { section = equipment.id; tab.wrappedValue = .fields }
                                         PanelNote("Armor and offhand are stored in NBT › equipment.")
                                     }
                                 }

@@ -54,7 +54,7 @@ final class PlayerStorageTests: XCTestCase {
         let original = scenario.player
         let foreign = PlayerData(id: original.id,name: original.name,file: original.file,world: other,
             nested: original.nested,root: original.root,player: original.player,digest: original.digest,dataVersion: original.dataVersion)
-        XCTAssertThrowsError(try PlayerStorage.save(foreign,scenario.updated,draft: scenario.draft))
+        XCTAssertThrowsError(try PlayerStorage.save(foreign,scenario.updated))
         XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
         XCTAssertFalse(FileManager.default.fileExists(atPath: other.appendingPathComponent(".structura").path))
     }
@@ -65,11 +65,11 @@ final class PlayerStorageTests: XCTestCase {
         let original = scenario.player
         let aliased = PlayerData(id: original.id,name: original.name,file: original.file,world: scenario.world,
             nested: original.nested,root: original.root,player: original.player,digest: original.digest,dataVersion: original.dataVersion)
-        try PlayerStorage.save(aliased,scenario.updated,draft: scenario.draft)
+        try PlayerStorage.save(aliased,scenario.updated)
         try scenario.verify()
     }
 
-    func testBothPlayerContainersSaveTypedUnknownFieldsAndKeepOriginalBackup() throws {
+    func testBothPlayerContainersSaveTypedUnknownFieldsWithoutBackups() throws {
         for nested in [true,false] {
             let scenario = try PlayerSaveScenario(nested: nested)
             defer { scenario.remove() }
@@ -81,39 +81,4 @@ final class PlayerStorageTests: XCTestCase {
         }
     }
 
-    func testInterruptedPlayerSaveRecoversBeforeANewTransactionAndRequiresReload() throws {
-        for nested in [true,false] {
-            let scenario = try PlayerSaveScenario(nested: nested)
-            defer { scenario.remove() }
-            let path = String(scenario.player.file.standardizedFileURL.path.dropFirst(scenario.player.world.standardizedFileURL.path.count+1))
-            var transaction = try FileTransaction(document: scenario.world,isWorld: true,draft: scenario.draft,
-                paths: [path],lease: SaveLease(document: scenario.world,isWorld: true))
-            try Deflater.encode(NBTWriter.encode(scenario.expectedRoot),gzip: true).write(to: transaction.staging.appendingPathComponent(path))
-            try transaction.seal(); try transaction.install(); transaction.release()
-            let partial = try XCTUnwrap(PlayerStorage.list(scenario.world).first)
-            XCTAssertThrowsError(try PlayerStorage.save(partial,partial.player,draft: scenario.draft))
-            XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
-            XCTAssertFalse(FileManager.default.fileExists(atPath: transaction.journalFile.path))
-            try scenario.save()
-            try scenario.verify()
-        }
-    }
-
-    func testInterruptedPlayerSavePreservesExternalChangeAndRecoveryJournal() throws {
-        let scenario = try PlayerSaveScenario(nested: false)
-        defer { scenario.remove() }
-        let path = String(scenario.player.file.standardizedFileURL.path.dropFirst(scenario.player.world.standardizedFileURL.path.count+1))
-        var transaction = try FileTransaction(document: scenario.world,isWorld: true,draft: scenario.draft,
-            paths: [path],lease: SaveLease(document: scenario.world,isWorld: true))
-        try Deflater.encode(NBTWriter.encode(scenario.expectedRoot),gzip: true).write(to: transaction.staging.appendingPathComponent(path))
-        try transaction.seal(); try transaction.install(); transaction.release()
-        let external = try NBTPath(components: [.key("CustomPlayer")]).replacing(in: scenario.expectedRoot,with: .long(101))
-        let bytes = try Deflater.encode(NBTWriter.encode(external),gzip: true)
-        try bytes.write(to: scenario.file)
-        let current = try XCTUnwrap(PlayerStorage.list(scenario.world).first)
-        XCTAssertThrowsError(try PlayerStorage.save(current,current.player,draft: scenario.draft))
-        XCTAssertEqual(try Data(contentsOf: scenario.file),bytes)
-        XCTAssertEqual(try Data(contentsOf: transaction.old.appendingPathComponent(path)),scenario.original)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: transaction.journalFile.path))
-    }
 }

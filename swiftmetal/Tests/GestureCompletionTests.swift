@@ -50,8 +50,7 @@ import XCTest
         for immediate in [false,true] {
             let began = expectation(description: "Placement mode held"),gate = GestureReadGate(began: began)
             let fixture = try GestureInputFixture(gate: gate); defer { fixture.remove() }
-            try await fixture.document.restore()
-            fixture.paste(); fixture.editing.setApplyImmediately(immediate)
+                        fixture.paste(); fixture.editing.setApplyImmediately(immediate)
             fixture.editing.confirmPlacement(fixture.ray(18))
             await fulfillment(of: [began],timeout: 3)
             XCTAssertFalse(fixture.editing.canChangeApplyMode)
@@ -172,8 +171,7 @@ import XCTest
 
     func testPasteConfirmationUsesItsClickDespiteFollowingPointerMotion() async throws {
         let fixture = try GestureInputFixture(); defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.paste()
+                fixture.paste()
         fixture.editing.confirmPlacement(fixture.ray(8))
         fixture.editing.trackPlacement(fixture.ray(12))
         await fixture.settle()
@@ -187,8 +185,7 @@ import XCTest
 
     func testPasteMissKeepsThePreviewWithoutAcceptingTheOldTarget() async throws {
         let fixture = try GestureInputFixture(); defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.paste()
+                fixture.paste()
         let shown = fixture.editing.preview?.extent
         fixture.editing.confirmPlacement(BlockRay(origin: SIMD3(8.5,30,2.5),direction: SIMD3(0,1,0)))
         await fixture.settle()
@@ -201,8 +198,7 @@ import XCTest
 
     func testPasteReadFailureKeepsThePreviewAndAllowsANewClick() async throws {
         let fixture = try GestureInputFixture(failing: .init(x: 1,z: 0)); defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.paste()
+                fixture.paste()
         fixture.editing.trackPlacement(fixture.ray(8))
         await fixture.editing.placement.waitForTracking()
         let shown = fixture.editing.preview?.extent
@@ -224,8 +220,7 @@ import XCTest
     func testCancelRejectsALatePasteClickWhileANewClickCanFinish() async throws {
         let began = expectation(description: "Paste read started"),gate = GestureReadGate(began: began)
         let fixture = try GestureInputFixture(gate: gate); defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.paste()
+                fixture.paste()
         fixture.editing.confirmPlacement(fixture.ray(18))
         await fulfillment(of: [began],timeout: 3)
         fixture.editing.cancel()
@@ -244,8 +239,7 @@ import XCTest
     func testEarlierTrackingCannotReplaceAConfirmedClickWhenItFinishesLate() async throws {
         let began = expectation(description: "Earlier motion read started"),gate = GestureReadGate(began: began)
         let fixture = try GestureInputFixture(gate: gate); defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.paste()
+                fixture.paste()
         fixture.editing.trackPlacement(fixture.ray(18))
         let pending = Task { await fixture.editing.placement.waitForTracking() }
         await fulfillment(of: [began],timeout: 3)
@@ -263,7 +257,6 @@ import XCTest
 
     func testInvalidPasteTargetKeepsTheValidPreviewWithoutAcceptingIt() async throws {
         let fixture = try GestureInputFixture(); defer { fixture.remove() }
-        try await fixture.document.restore()
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,2048,1),palette: [BlockState(name: "minecraft:glass",properties: [:])],indices: [UInt32](repeating: 0,count: 2048),objects: [])
         fixture.editing.retainClipboard(value)
         fixture.editing.brushModel.applyImmediately = true
@@ -281,7 +274,6 @@ import XCTest
     func testHistoryCannotChangeWhileABrushTargetIsPending() async throws {
         let began = expectation(description: "Brush read started"),gate = GestureReadGate(began: began)
         let fixture = try GestureInputFixture(gate: gate); defer { fixture.remove() }
-        try await fixture.document.restore()
         let point = BlockPosition(x: 1,y: 1,z: 1)
         _ = try await fixture.document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:gold_block",properties: [:]),id: UUID())
         let editing = fixture.editing
@@ -309,8 +301,7 @@ import XCTest
 
     func testDuplicateAllowsUndoAndRedoThroughTheSharedCommands() async throws {
         let fixture = try GestureInputFixture(); defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.paste(stamping: true)
+                fixture.paste(stamping: true)
         fixture.editing.stamp(fixture.ray(8))
         await fixture.editing.placement.waitForStamping(); await fixture.editing.waitForAction()
         XCTAssertTrue(EditorCommand.undo.enabled(in: fixture.editing))
@@ -347,7 +338,7 @@ import XCTest
 
     init(gate: GestureReadGate? = nil,failing: ColumnAddress? = nil) throws {
         world = try makeTestWorld()
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { address in
+        document = WorldDocument(world: world) { address in
             if address == failing { throw WorldError.invalid("Fixture column is unreadable") }
             if address == ColumnAddress(x: 1,z: 0) { await gate?.wait() }
             guard address.z == 0,(0...1).contains(address.x) else { return nil }

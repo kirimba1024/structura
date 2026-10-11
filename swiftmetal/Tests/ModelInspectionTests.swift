@@ -55,6 +55,11 @@ final class ModelInspectionTests: XCTestCase {
         XCTAssertEqual(words(cached.opaque),words(packet.opaque)); XCTAssertEqual(words(cached.overlays),words(packet.overlays))
         let mesh = try SurfaceMesh.build(value,materials: materials),model = try SelectionModel.build(mesh,materials: materials)
         XCTAssertEqual(mesh.faces.count,10); XCTAssertEqual(model.opaque.count,36); XCTAssertEqual(model.overlays.count,24)
+        let preview = try PreviewBlocks.build(changed: [.zero],columns: [column.address:column],origin: .zero,materials: materials,check: {})
+        XCTAssertEqual(preview.vertices.filter { Int($0.texture.w) & 4 != 0 }.count,24)
+        XCTAssertEqual(preview.vertices.filter { Int($0.texture.w) & 4 == 0 }.count,36)
+        let neighborPreview = try PreviewBlocks.build(changed: [.init(x: 1,y: 0,z: 0)],columns: [column.address:column],origin: .zero,materials: materials,check: {})
+        XCTAssertEqual(neighborPreview.vertices.filter { $0.texture.w == 6 }.count,24)
         let reordered = SurfaceMesh(faces: Array(mesh.faces.reversed()),limitations: mesh.limitations)
         for projection in MapProjection.allCases {
             let geometry = MapGeometry(bounds: value.selection(at: .zero),projection: projection,mode: .surface,plane: 0)

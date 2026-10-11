@@ -49,7 +49,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored var entityInspection: (request: SelectionRequest,revision: UInt64)?
     @ObservationIgnored var blockInspection: (point: BlockPosition,revision: UInt64)?
     @ObservationIgnored var pendingNBTDraft: NBTDraftSession.Draft?
-    var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || newStructureDirectory != nil }
+    var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
     private(set) var documentRevision: UInt64 = 0
     @ObservationIgnored private(set) var documentBounds: BlockSelection?
     let height: WorldHeight
@@ -66,6 +66,8 @@ enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored let strokeInput = InputQueue<BlockRay>()
     @ObservationIgnored var issues: IssueLog?
     private(set) var clipboard: BlockClipboard?
+    private(set) var copiedSelection: SelectionRequest?
+    var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil && !isStamping }
     var selectedCells: Set<BlockPosition>? {
         get { selectionModel.selected.cells }
         set { selectionModel.selected.cells = newValue }
@@ -77,7 +79,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
     var stepY = 0
     var stepZ = 0
     var structure: StructureSource?
-    var newStructureDirectory: URL?
+    var isNewStructure = false
     @ObservationIgnored var savedStructure: (@MainActor (StructureSource) -> Void)?
     @ObservationIgnored var reviewDrafts: @MainActor () -> Void = {}
     let allowedStates: [String: [String: Set<String>]]
@@ -233,14 +235,6 @@ enum CopyIntent { case copy,move,duplicate,stamp }
             perform(label: proposal.label) { document,id in try await document.growStructure(to: selection,id: id) }
         case .createColumns(let selection):
             perform(label: proposal.label) { document,id in try await document.createColumns(selection,id: id) }
-        case .recovery(let recovery,let file):
-            let files = files
-            perform(label: proposal.label) { document,id in
-                let change = try await document.recover(recovery,id: id)
-                let archived = (try? await files.run { try PreservedDrafts.markRecovered(file); return true }) ?? false
-                if !archived { return DocumentChange(view: change.view,affected: change.affected,changedBlocks: change.changedBlocks,label: "Recovered; preserved draft could not be archived") }
-                return change
-            }
         case .entity(let plan):
             let draft = pendingNBTDraft
             pendingNBTDraft = nil
@@ -333,11 +327,12 @@ enum CopyIntent { case copy,move,duplicate,stamp }
             let raw = request.entity == nil ? try await document.copy(selection,id: id) : try await document.readSelection(request).value
             return try await files.run {
                 let value = request.entity == nil ? try raw.filtered(in: selection,shape: shape,cells: cells,thickness: thickness) : raw
-                return (value,move ? value.positions(at: selection.lower) : nil)
+                return (value,move ? value.sparsePositions(at: selection.lower) : nil)
             }
         } receive: { value,sourceCells in
             guard ticket == self.clipboardTicket else { return }
             self.clipboard = value
+            self.copiedSelection = request
             self.clipboardAnchor = BlockPosition.zero
             self.preview = nil
             self.placement.followsCursor = move || place
@@ -528,25 +523,24 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func recoverPreserved(_ item: PreservedDraft,choice: RecoveryChoice = .requireAgreement) {
-        guard !busy else { return }
-        fileAction("Reading preserved edits…") {
-            let archive = try await self.files.run { try PreservedDrafts.load(item.file) }
-            let recovery = try await self.document.recoveryPlan(from: archive,choice: choice)
-            self.acceptProposal(.recovery(recovery,file: item.file))
-            let conflict = recovery.conflicts.total == 0 ? "No conflicts." : "\(recovery.conflicts.blocks) block conflicts, \(recovery.conflicts.creatures) creature conflicts · \(choice.rawValue)."
-            let growth = recovery.growth.map { " \($0.created.count) new chunks\($0.extent == nil ? "" : " and expanded structure bounds")." } ?? ""
-            self.statusModel.fileMessage = "Edits kept \(item.date.formatted(date: .abbreviated,time: .shortened)) are ready. \(conflict)\(growth) Apply rechecks changed values; Undo reverses the whole recovery."
-        }
-    }
-
     func selectDocument() {
         guard !busy,let bounds = documentBounds else { return }
         select(bounds)
         statusModel.message = "Selected the whole structure"
     }
 
-    func retainClipboard(_ value: BlockClipboard?) { placement.stopStamping(); clipboard = value; clipboardAnchor = BlockPosition.zero }
+    func retainClipboard(_ value: BlockClipboard?) {
+        placement.stopStamping(); clipboard = value; clipboardAnchor = BlockPosition.zero; copiedSelection = nil
+    }
+
+    func restoreCopiedSelection() {
+        guard canRestoreCopiedSelection,let request = copiedSelection else { return }
+        placement.freezePlacement(); selectionModel.picking.cancel()
+        brushModel.pointerTool = .select
+        selectionModel.shape = request.shape; selectionModel.thickness = request.thickness
+        selectionModel.selected = EditingSelectionState(a: request.selection.lower,b: request.selection.upper,entity: request.entity,cells: request.cells)
+        statusModel.message = "Selection restored at the copied source · no blocks changed"
+    }
 
     func fail(_ error: Error,_ context: String? = nil) {
         let text = context.map { "\($0): \(error.localizedDescription)" } ?? error.localizedDescription
@@ -577,8 +571,10 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
         let region = issues?.enabled == true ? selection.map { "\($0.lower.x),\($0.lower.y),\($0.lower.z):\($0.upper.x),\($0.upper.y),\($0.upper.z)" } ?? "" : ""
         let previewWork = previewWork
+        let needsPreview = preview != nil
+        if !needsPreview { previewWork.cancel() }
         operations.start(kind: .change,work: { document,id in
-            await previewWork.wait()
+            if needsPreview { await previewWork.wait() }
             try Task.checkCancellation()
             return try await work(document,id)
         }) { [self] result in
@@ -613,23 +609,20 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
 
-    func finish(persistSelection: Bool = true) async {
+    func finish(drainRendering: Bool = true) async {
         placement.stop()
         cancelStroke()
         selectionModel.picking.cancel()
-        if persistSelection { await settleCurrentAction() }
+        if drainRendering { await settleCurrentAction() }
         else { await settleAcceptedChanges() }
         search.cancel()
         projections.cancel()
         previewWork.cancel()
-        if persistSelection { _ = try? await showPreview(nil,previewTicket) }
+        if drainRendering { _ = try? await showPreview(nil,previewTicket) }
         else {
             let showPreview = showPreview,ticket = previewTicket
             Task { _ = try? await showPreview(nil,ticket) }
         }
-        guard persistSelection else { return }
-        do { try await document.persistSelection(selection) }
-        catch { statusModel.fileMessage = "Selection recovery was not saved: \(error.localizedDescription)" }
     }
 
     func waitForAction() async { await operations.waitForAction(); await historyTask?.value }

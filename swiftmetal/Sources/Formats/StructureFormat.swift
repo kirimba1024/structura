@@ -32,14 +32,18 @@ enum StructureFormat {
         return try reader.read()
     }
 
-    static func writeRoot(_ root: NBT,to file: URL) throws {
-        if file.pathExtension.lowercased() == "schematic" { _ = try LegacySchematic.read(root) }
-        if file.pathExtension.lowercased() == "mcstructure" {
+    static func encodedRoot(_ root: NBT,extension format: String) throws -> Data {
+        let format = format.lowercased()
+        if format == "schematic" { _ = try LegacySchematic.read(root) }
+        if format == "mcstructure" {
             _ = try BedrockDocument(root)
-            try NBTWriter.encode(root,littleEndian: true).write(to: file,options: .atomic); return
+            return try NBTWriter.encode(root,littleEndian: true)
         }
-        let data = try file.pathExtension.lowercased() == "snbt" ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root),gzip: true)
-        try data.write(to: file,options: .atomic)
+        return try format == "snbt" ? Data(SNBT.encode(root).utf8) : Deflater.encode(NBTWriter.encode(root),gzip: true)
+    }
+
+    static func writeRoot(_ root: NBT,to file: URL) throws {
+        try encodedRoot(root,extension: file.pathExtension).write(to: file,options: .atomic)
     }
 
     static func read(_ root: NBT,blocks: StructureBlocks? = nil,sourceDataVersion: Int? = nil,region: String? = nil,paletteIndex: Int = 0) throws -> BlockClipboard {

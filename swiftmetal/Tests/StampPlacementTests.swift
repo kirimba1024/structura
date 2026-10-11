@@ -5,8 +5,7 @@ final class StampPlacementTests: XCTestCase {
     @MainActor func testRayStampUsesTheHitFaceAndDragSpacingWithoutApply() async throws {
         let fixture = try StampInputFixture()
         defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.prepare()
+                fixture.prepare()
         fixture.editing.stamp(fixture.ray(2))
         await fixture.editing.placement.waitForStamping()
         let first = await fixture.document.status()
@@ -40,8 +39,7 @@ final class StampPlacementTests: XCTestCase {
         let gate = StampReadGate(began: began)
         let fixture = try StampInputFixture(gate: gate)
         defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.prepare()
+                fixture.prepare()
         fixture.editing.stamp(fixture.ray(2))
         await fulfillment(of: [began],timeout: 2)
         fixture.editing.stamp(fixture.ray(6))
@@ -66,8 +64,7 @@ final class StampPlacementTests: XCTestCase {
         let gate = StampReadGate(began: began)
         let fixture = try StampInputFixture(gate: gate)
         defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.prepare()
+                fixture.prepare()
         fixture.editing.stamp(fixture.ray(2))
         let pending = Task { await fixture.editing.placement.waitForStamping() }
         await fulfillment(of: [began],timeout: 2)
@@ -87,8 +84,7 @@ final class StampPlacementTests: XCTestCase {
         let began = expectation(description: "First stamp read began")
         let gate = StampReadGate(began: began),fixture = try StampInputFixture(gate: gate)
         defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.prepare()
+                fixture.prepare()
         let ray = BlockRay(origin: SIMD3(2.5,64,2.5),direction: SIMD3(0,-1,0))
         fixture.editing.stamp(ray)
         await fulfillment(of: [began],timeout: 2)
@@ -107,8 +103,7 @@ final class StampPlacementTests: XCTestCase {
         let began = expectation(description: "Next column read began")
         let gate = StampReadGate(began: began,released: true),fixture = try StampInputFixture(gate: gate)
         defer { fixture.remove() }
-        try await fixture.document.restore()
-        fixture.prepare()
+                fixture.prepare()
         fixture.editing.stamp(fixture.ray(2))
         await fixture.editing.placement.waitForStamping()
         await gate.arm()
@@ -136,7 +131,6 @@ final class StampPlacementTests: XCTestCase {
     func testBurstPreservesStrokeStartAndLastPointWithOneUndo() async throws {
         let fixture = try StampInputFixture()
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let editing = fixture.editing
         editing.brushModel.pointerTool = .paint; editing.brushModel.brushRadius = 0
         editing.materialModel.blockIdentifier = "minecraft:glass"
@@ -163,7 +157,6 @@ final class StampPlacementTests: XCTestCase {
         let began = expectation(description: "Old brush read began")
         let gate = StampReadGate(began: began),fixture = try StampInputFixture(gate: gate)
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let editing = fixture.editing
         editing.brushModel.pointerTool = .paint; editing.brushModel.brushRadius = 0
         editing.beginStroke(fixture.ray(2))
@@ -186,7 +179,6 @@ final class StampPlacementTests: XCTestCase {
         let moved = expectation(description: "Restarted placement moved")
         let gate = StampReadGate(began: began),fixture = try StampInputFixture(gate: gate)
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let placement = fixture.editing.placement
         placement.followsCursor = true
         placement.track(fixture.ray(2),anchor: .zero,entityOnly: false) { _ in XCTFail("Cancelled placement moved") } failed: { XCTFail($0.localizedDescription) }
@@ -212,7 +204,7 @@ final class StampPlacementTests: XCTestCase {
     init(gate: StampReadGate? = nil) throws {
         world = try makeTestWorld()
         let store = WorldStore(world: world)
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { address in
+        document = WorldDocument(world: world) { address in
             await gate?.wait()
             return try await store.documentSource(address)
         }

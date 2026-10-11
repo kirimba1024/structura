@@ -42,7 +42,6 @@ struct PageChange: Codable, Sendable {
     let address: PageAddress
     let before: PagePatch?
     let after: PagePatch
-    var original: RecoveryPage? = nil
 }
 
 struct DocumentCommand: Codable, Sendable {
@@ -69,25 +68,17 @@ struct EntityChange: Codable, Sendable {
     let column: ColumnAddress
     let before: [WorldEntity]?
     let after: [WorldEntity]
-    var original: [WorldEntity]? = nil
 }
 
-struct DocumentArchive: Codable, Sendable {
-    var format = 1
+struct DocumentState: Sendable {
     var world: String
     var sources: [ColumnAddress: Data] = [:]
     var commands: [DocumentCommand] = []
     var cursor = 0
     var baselines: [ColumnAddress: ChunkColumn]? = nil
     var savedDigest: Data? = nil
-    var saveTransaction: String? = nil
-    var selection: BlockSelection? = nil
     var initialBounds: BlockSelection? = nil
     var savedCursor: Int? = nil
-
-    mutating func ensureCommandIdentifiers() {
-        for index in commands.indices where commands[index].identifier == nil { commands[index].identifier = UUID() }
-    }
 
     mutating func append(_ command: DocumentCommand) {
         if let savedCursor,savedCursor > cursor { self.savedCursor = nil }

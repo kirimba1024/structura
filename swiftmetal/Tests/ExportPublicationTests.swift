@@ -3,7 +3,7 @@ import ImageIO
 @testable import Structura
 
 final class ExportPublicationTests: XCTestCase {
-    func testFailureAtEveryInstallationStepRestoresAllPreviousFiles() throws {
+    func testFailureAtEachInstallationStepLeavesPublishedResultsWithoutBackups() throws {
         for failingStep in 0..<3 {
             let root = try folder()
             defer { try? FileManager.default.removeItem(at: root) }
@@ -17,12 +17,14 @@ final class ExportPublicationTests: XCTestCase {
             XCTAssertThrowsError(try ExportPublication.install(published,from: staging,replacing: true) { index in
                 if index == failingStep { throw WorldError.invalid("Injected install failure") }
             })
-            for target in targets { XCTAssertEqual(try Data(contentsOf: target),Data("old".utf8)) }
+            for (index,target) in targets.enumerated() {
+                XCTAssertEqual(try Data(contentsOf: target),Data((index <= failingStep ? "new" : "old").utf8))
+            }
             XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: root.path).contains { $0.hasPrefix(".structura-export-backup-") })
         }
     }
 
-    func testNewDestinationAppearingDuringExportIsKeptAndEarlierFilesAreRolledBack() throws {
+    func testExistingDestinationRejectsExportBeforePublishingAnyFiles() throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }
         let staging = root.appendingPathComponent("staging"),first = root.appendingPathComponent("first.obj"),second = root.appendingPathComponent("second.mtl")
@@ -31,21 +33,6 @@ final class ExportPublicationTests: XCTestCase {
         XCTAssertThrowsError(try ExportPublication.install([first,second],from: staging,replacing: false))
         XCTAssertFalse(FileManager.default.fileExists(atPath: first.path))
         XCTAssertEqual(try Data(contentsOf: second),Data("external".utf8))
-    }
-
-    func testRollbackFailureKeepsOriginalFilesOutsideDisposableStaging() throws {
-        let root = try folder()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let staging = root.appendingPathComponent("staging"),target = root.appendingPathComponent("model.obj")
-        try DurableFile.write(Data("old".utf8),to: target)
-        try DurableFile.write(Data("new".utf8),to: staging.appendingPathComponent(target.lastPathComponent))
-        XCTAssertThrowsError(try ExportPublication.install([target],from: staging,replacing: true) { _ in
-            try DurableFile.write(Data("occupied".utf8),to: staging.appendingPathComponent(target.lastPathComponent))
-            throw WorldError.invalid("Injected install failure")
-        }) { error in XCTAssertTrue(error.localizedDescription.contains("Previous files are kept")) }
-        try FileManager.default.removeItem(at: staging)
-        let backup = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: root,includingPropertiesForKeys: nil).first { $0.lastPathComponent.hasPrefix(".structura-export-backup-") })
-        XCTAssertEqual(try Data(contentsOf: backup.appendingPathComponent("model.obj")),Data("old".utf8))
     }
 
     func testOBJOpacityUsesAlphaInsteadOfTextureBrightness() throws {

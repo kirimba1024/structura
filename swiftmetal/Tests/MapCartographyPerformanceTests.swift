@@ -21,7 +21,7 @@ import XCTest
         for address in addresses.sorted() { _ = try await store.read(address) }
         let draft = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: draft) }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: draft)) { try await store.documentSource($0) }
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let maps = MapSession()
         for plane in maps.crossSections { plane.projects = false }
         await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)

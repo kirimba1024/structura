@@ -32,7 +32,7 @@ struct MapTextureUpload {
                 destinationSlice: 0,destinationLevel: 0,destinationOrigin: MTLOrigin(x: rect.x,y: rect.y,z: 0))
             offset += request.byteCount
         }
-        for texture in mipmaps { blit.generateMipmaps(for: texture) }
+        for texture in mipmaps where texture.mipmapLevelCount > 1 { blit.generateMipmaps(for: texture) }
         blit.endEncoding()
     }
 

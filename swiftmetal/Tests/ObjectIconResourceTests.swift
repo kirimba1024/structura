@@ -6,9 +6,11 @@ final class ObjectIconResourceTests: XCTestCase {
 
     func testOutlinedPNGAndNamespacesReplaceModelIcons() throws {
         let plain = try png([200,60,20,255]),outline = try png([20,60,200,255])
-        let icons = try ObjectIcons.load(TestResources.archive([
+        let loaded = try ObjectIcons.load(TestResources.archive([
             (prefix+"minecraft/donkey.png",plain),(prefix+"minecraft/donkey_outline.png",outline),
             (prefix+"example/animals/test.png",plain)]))
+        let icons = loaded.icons
+        XCTAssertTrue(loaded.issues.isEmpty)
         XCTAssertEqual(icons.count,2)
         XCTAssertEqual(icons["minecraft:donkey"]?.pixels,[20,60,200,255])
         XCTAssertEqual(icons["minecraft:donkey"]?.outlined,true)
@@ -29,12 +31,18 @@ final class ObjectIconResourceTests: XCTestCase {
             ("setup.command",data),(prefix+"minecraft/../donkey.png",data),
             (prefix+"minecraft//donkey.png",data),(prefix+"minecraft/donkey.png.exe",data),
             (prefix+"minecraft/DONKEY.png",data),(prefix+"minecraft/_outline.png",data)]))
-        XCTAssertTrue(icons.isEmpty)
+        XCTAssertTrue(icons.icons.isEmpty)
+        XCTAssertTrue(icons.issues.isEmpty)
     }
 
-    func testInvalidPNGDimensionsAndEmptyIconsAreRejected() throws {
+    func testInvalidPNGDimensionsAndEmptyIconsKeepOtherIconsAndReportTheirPaths() throws {
         for data in [Data([1,2,3]),try png([0,0,0,0]),try png([200,100,50,255],width: 129)] {
-            XCTAssertThrowsError(try ObjectIcons.load(TestResources.archive([(prefix+"minecraft/donkey.png",data)])))
+            let loaded = try ObjectIcons.load(TestResources.archive([
+                (prefix+"minecraft/donkey.png",data),(prefix+"minecraft/pig.png",try png([200,60,20,255]))]))
+            XCTAssertNil(loaded.icons["minecraft:donkey"])
+            XCTAssertEqual(loaded.icons["minecraft:pig"]?.pixels,[200,60,20,255])
+            XCTAssertEqual(loaded.issues.count,1)
+            XCTAssertTrue(loaded.issues[0].contains(prefix+"minecraft/donkey.png"))
         }
     }
 
@@ -43,11 +51,28 @@ final class ObjectIconResourceTests: XCTestCase {
         let valid = try TestResources.archive([(path,png)])
         XCTAssertEqual(try valid.read(path,limit: png.count),png)
         XCTAssertThrowsError(try valid.read(path,limit: png.count-1))
-        XCTAssertThrowsError(try ObjectIcons.load(TestResources.archive([(prefix+"minecraft/donkey.png",Data(repeating: 0,count: (256 << 10)+1))])))
-        let tooMany = (0..<513).map { (prefix+"example/mob_\($0).png",Data()) }
-        XCTAssertThrowsError(try ObjectIcons.load(TestResources.archive(tooMany)))
+        let oversized = try ObjectIcons.load(TestResources.archive([(path,Data(repeating: 0,count: (256 << 10)+1))]))
+        XCTAssertTrue(oversized.icons.isEmpty)
+        XCTAssertEqual(oversized.issues.count,1)
+        XCTAssertTrue(oversized.issues[0].contains("256 KiB"))
+        let tooMany = (0..<513).map { (prefix+"example/mob_\($0).png",png) }
+        let bounded = try ObjectIcons.load(TestResources.archive(tooMany))
+        XCTAssertEqual(bounded.icons.count,512)
+        XCTAssertEqual(bounded.issues.count,1)
+        XCTAssertTrue(bounded.issues[0].contains("512-icon limit"))
         let large = try self.png([200,100,50,255],width: 128,height: 128)
-        XCTAssertThrowsError(try ObjectIcons.load(TestResources.archive((0..<129).map { (prefix+"example/mob_\($0).png",large) })))
+        let memoryBounded = try ObjectIcons.load(TestResources.archive((0..<129).map { (prefix+"example/mob_\($0).png",large) }))
+        XCTAssertEqual(memoryBounded.icons.count,128)
+        XCTAssertEqual(memoryBounded.icons.values.reduce(0) { $0+$1.pixels.count },8 << 20)
+        XCTAssertEqual(memoryBounded.issues.count,1)
+        XCTAssertTrue(memoryBounded.issues[0].contains("8 MiB"))
+    }
+
+    func testCancellationStillStopsIconLoading() throws {
+        let archive = try TestResources.archive([(prefix+"minecraft/donkey.png",try png([200,60,20,255]))])
+        XCTAssertThrowsError(try ObjectIcons.load(archive) { _ in throw CancellationError() }) {
+            XCTAssertTrue($0 is CancellationError)
+        }
     }
 
     func testPackPriorityUpdatesIconsAndResourceFingerprint() throws {

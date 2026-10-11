@@ -1,4 +1,5 @@
 import XCTest
+import Combine
 @testable import Structura
 
 @MainActor final class WorkflowQualityTests: XCTestCase {
@@ -169,7 +170,7 @@ import XCTest
         let otherFile = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
         try scenario.original.write(to: otherFile)
         let players = PlayerSession()
-        players.world = scenario.world; players.draft = scenario.draft
+        players.world = scenario.world
         await players.reload(); players.choose(scenario.player.id)
         let first = players.inventoryInput(for: scenario.player.id)
         let inventory = first.editor(key: "Inventory",path: [],dataVersion: 3955),ender = first.editor(key: "EnderItems",path: [],dataVersion: 3955)
@@ -184,7 +185,11 @@ import XCTest
         await players.reload()
         XCTAssertTrue(players.inventoryInput(for: scenario.player.id) === first)
         XCTAssertEqual(inventory.countText,"9"); XCTAssertEqual(second.countText,"6")
+        var choices: [String?] = []
+        let observation = players.$chosen.sink { choices.append($0) }
+        defer { observation.cancel() }
         try await players.saveAll()
+        XCTAssertTrue(choices.allSatisfy { $0 == other.id },"Save all changed the selected player while accepting inventory input")
         XCTAssertFalse(players.hasUnsavedChanges); XCTAssertEqual(players.chosen,other.id)
         let records = try PlayerStorage.list(scenario.world)
         let saved = try XCTUnwrap(records.first { $0.id == scenario.player.id })
@@ -199,8 +204,8 @@ import XCTest
         let source = scenario.player
         let future = PlayerData(id: source.id,name: source.name,file: source.file,world: source.world,nested: source.nested,root: source.root,player: source.player,digest: source.digest,dataVersion: 4786)
         let writes = QualityWriteCounter()
-        let players = PlayerSession(load: { _ in FileCatalog(items: [future],issues: []) },write: { _,_,_ in await writes.record() })
-        players.world = scenario.world; players.draft = scenario.draft
+        let players = PlayerSession(load: { _ in FileCatalog(items: [future],issues: []) },write: { _,_ in await writes.record() })
+        players.world = scenario.world
         await players.reload(); players.choose(future.id)
         XCTAssertFalse(future.canSave); XCTAssertTrue(playerSaveRestriction(for: future)?.contains("4786") == true)
         let saved = await players.save(),count = await writes.count
@@ -209,7 +214,7 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
     }
 
-    func testReopeningTheSameDocumentKeepsLatestSelectionAndWritableHistory() async throws {
+    func testReopeningTheSameDocumentStartsFreshAndAllowsSaving() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,original = try XCTUnwrap(session.editing)
@@ -219,14 +224,14 @@ import XCTest
         session.open(fixture.file,preparedMaterials: original.exportMaterials); await session.waitForOpening()
         let reopened = try XCTUnwrap(session.editing,session.details)
         XCTAssertFalse(reopened === original); XCTAssertTrue(original.retired)
-        XCTAssertEqual(reopened.selection,selection)
+        XCTAssertEqual(reopened.selection,fixture.value.selection(at: .zero))
         let point = BlockPosition(x: 1,y: 0,z: 0)
         _ = try await reopened.document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:diamond_block",properties: [:]),id: UUID())
         try await reopened.saveAccepted()
         let saved = try StructureFormat.read(fixture.file)
-        XCTAssertEqual(saved.state(.zero)?.name,"minecraft:gold_block")
+        XCTAssertEqual(saved.state(.zero)?.name,"minecraft:stone")
         XCTAssertEqual(saved.state(point)?.name,"minecraft:diamond_block")
-        XCTAssertEqual(reopened.statusModel.history.entries.count,2)
+        XCTAssertEqual(reopened.statusModel.history.entries.count,1)
         await session.shutdown()
     }
 
@@ -254,9 +259,9 @@ import XCTest
         XCTAssertTrue(editing.retired); XCTAssertTrue(session.title.contains("Other.nbt"))
         session.open(fixture.file,preparedMaterials: session.editing?.exportMaterials); await session.waitForOpening()
         let restored = try XCTUnwrap(session.editing,session.details)
-        XCTAssertTrue(restored.statusModel.isDirty); XCTAssertTrue(restored.statusModel.canUndo)
+        XCTAssertFalse(restored.statusModel.isDirty); XCTAssertFalse(restored.statusModel.canUndo)
         let column = try await restored.document.column(.init(x: 0,z: 0))
-        XCTAssertEqual(column?.sections[0]?.state(0,0,0).name,"minecraft:gold_block")
+        XCTAssertEqual(column?.sections[0]?.state(0,0,0).name,"minecraft:stone")
         await session.shutdown()
     }
 }

@@ -6,8 +6,7 @@ final class DocumentReadTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let box = BlockSelection(BlockPosition(x: 1,y: 1,z: 1),BlockPosition(x: 3,y: 3,z: 3))
         let request = SelectionRequest(selection: box,shape: .shell)
         let captured = try await document.readSelection(request)
@@ -35,10 +34,9 @@ final class DocumentReadTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let began = expectation(description: "Background read")
         let source = DelayedSelectionSource(began: began)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             await source.read($0)
         }
-        try await document.restore()
         let point = BlockPosition(x: 1,y: 1,z: 1)
         let reading = Task { try await document.readSelection(SelectionRequest(selection: BlockSelection(point,point))) }
         await fulfillment(of: [began],timeout: 3)
@@ -65,10 +63,9 @@ final class DocumentReadTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let began = expectation(description: "Surface read")
         let source = DelayedSelectionSource(began: began)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             await source.read($0)
         }
-        try await document.restore()
         let editing = EditingSession(document: document) { _ in }
         editing.selectMapPoint(BlockPosition(x: 1,y: 0,z: 1),exact: false,extending: false)
         await fulfillment(of: [began],timeout: 3)

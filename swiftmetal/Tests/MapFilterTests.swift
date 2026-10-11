@@ -2,6 +2,16 @@ import XCTest
 @testable import Structura
 
 final class MapFilterTests: XCTestCase {
+    func testContainerFilterUsesBlockSchemasAndKeepsNamespacesDistinct() throws {
+        let filter = MapBlockFilter(family: .containers)
+        for id in ["minecraft:crafter","minecraft:hopper","minecraft:trapped_chest","minecraft:red_shulker_box"] {
+            XCTAssertTrue(filter.matches(BlockState(name: id,properties: [:]),guide: nil),id)
+        }
+        for id in ["minecraft:stone","minecraft:chest_minecart","mod:chest","mod:red_shulker_box"] {
+            XCTAssertFalse(filter.matches(BlockState(name: id,properties: [:]),guide: nil),id)
+        }
+    }
+
     func testBuriedOreIsVisibleAndPickableInAllSixProjectionsAndSlices() throws {
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let ore = BlockState(name: "minecraft:deepslate_diamond_ore",properties: [:])
@@ -44,8 +54,7 @@ final class MapFilterTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
         _ = try await store.read(.init(x: 0,z: 0))
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let point = BlockPosition(x: 8,y: 5,z: 8)
         _ = try await document.fill(BlockSelection(point,point),with: .init(name: "minecraft:diamond_ore",properties: [:]),id: UUID())
         let maps = MapSession()

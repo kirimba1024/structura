@@ -74,7 +74,7 @@ enum PlayerStorage {
 
     private struct CachedName: Decodable { let uuid: String; let name: String }
 
-    static func save(_ value: PlayerData,_ updated: NBT,draft: any HistoryStore) throws {
+    static func save(_ value: PlayerData,_ updated: NBT) throws {
         guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else { throw WorldError.invalid("Player saving supports confirmed Java versions through 1.21.1; an unknown or newer profile is read-only") }
         guard case .compound = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
         let candidate = PlayerData(id: value.id,name: value.name,file: value.file,world: value.world,nested: value.nested,root: value.root,player: updated,digest: value.digest,dataVersion: value.dataVersion)
@@ -82,11 +82,9 @@ enum PlayerStorage {
         let root = value.world.resolvingSymlinksInPath().standardizedFileURL
         let file = value.file.standardizedFileURL
         let prefixes = [value.world.standardizedFileURL.path+"/",root.path+"/"]
-        guard let prefix = prefixes.first(where: { file.path.hasPrefix($0) }) else {
+        guard prefixes.contains(where: { file.path.hasPrefix($0) }) else {
             throw WorldError.invalid("Player file does not belong to this world")
         }
-        let path = String(file.path.dropFirst(prefix.count))
-        try FileTransaction.recover(document: value.world,isWorld: true,draft: draft)
         let lease = try SaveLease(document: value.world,isWorld: true)
         defer { lease.release() }
         guard try DurableFile.digest(value.file) == value.digest else { throw WorldError.invalid("Player data changed outside Structura. Reload before saving.") }
@@ -95,17 +93,8 @@ enum PlayerStorage {
             guard case .compound(var fields) = value.root,case .compound(var data)? = fields["Data"] else { throw WorldError.invalid("Invalid level.dat player") }
             data["Player"] = updated; fields["Data"] = .compound(data); saved = .compound(fields)
         }
-        var transaction = try FileTransaction(document: value.world,isWorld: true,draft: draft,paths: [path],lease: lease)
-        do {
-            let bytes = try Deflater.encode(NBTWriter.encode(saved),gzip: true)
-            try DurableFile.write(bytes,to: transaction.staging.appendingPathComponent(path))
-            try transaction.seal()
-            try transaction.install()
-            try transaction.finish()
-            WorldBackups.schedulePrune(document: value.world,isWorld: true,draft: draft)
-        } catch {
-            try transaction.rollback()
-            throw error
-        }
+        let bytes = try Deflater.encode(NBTWriter.encode(saved),gzip: true)
+        guard try DurableFile.digest(value.file) == value.digest else { throw WorldError.invalid("Player data changed outside Structura. Reload before saving.") }
+        try DurableFile.write(bytes,to: value.file)
     }
 }

@@ -9,7 +9,7 @@ import AppKit
     }
     private func open(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
         session.open(scenario.world,preparedMaterials: materials)
         await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)

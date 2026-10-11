@@ -28,7 +28,7 @@ final class MigrationCompletionTests: XCTestCase {
         try StructureFormat.writeRoot(.compound(root),to: input)
         let source = try StructureSource(file: input,paletteIndex: 1)
         let edited = BlockClipboard(dataVersion: 3955,size: value.size,palette: [dirt],indices: [0,0],objects: [])
-        try source.saveCopy(edited,to: output)
+        try source.export(edited,to: output)
         let primary = try StructureSource(file: output),secondary = try StructureSource(file: output,paletteIndex: 1)
         XCTAssertEqual(primary.clipboard.state(BlockPosition(x: 1,y: 0,z: 0)),dirt)
         XCTAssertEqual(secondary.clipboard.state(BlockPosition(x: 1,y: 0,z: 0)),dirt)
@@ -45,7 +45,7 @@ final class MigrationCompletionTests: XCTestCase {
         let source = try StructureSource(file: input,region: "Selection")
         let grown = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,1),palette: [stone,dirt],indices: [1,0,1],objects: [])
         let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition(x: 1,y: 0,z: 0))
-        try source.saveCopy(grown,to: output,extent: extent)
+        try source.export(grown,to: output,extent: extent)
         let saved = try StructureSource(file: output,region: "Selection")
         XCTAssertEqual(saved.bounds,extent)
         for x in 0..<3 { XCTAssertEqual(saved.clipboard.state(BlockPosition(x: x,y: 0,z: 0)),grown.state(BlockPosition(x: x,y: 0,z: 0))) }
@@ -84,7 +84,7 @@ final class MigrationCompletionTests: XCTestCase {
         let source = try StructureSource(file: input)
         let grown = BlockClipboard(dataVersion: 3953,size: SIMD3(2,1,1),palette: [stone,dirt],indices: [1,0],objects: [])
         let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition.zero)
-        try source.saveCopy(grown,to: output,extent: extent)
+        try source.export(grown,to: output,extent: extent)
         let saved = try StructureSource(file: output)
         XCTAssertEqual(saved.bounds,extent); XCTAssertEqual(saved.root["Marker"],.string("keep"))
         XCTAssertEqual(saved.clipboard.state(BlockPosition.zero),dirt)
@@ -157,17 +157,18 @@ extension MigrationCompletionTests {
         let root = try folder(); defer { try? FileManager.default.removeItem(at: root) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
-        let store = WorldStore(world: root),draft = DocumentDraft(world: root,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await document.restore()
+        let store = WorldStore(world: root),draft = (root.appendingPathComponent("drafts")).appendingPathComponent("unused-draft.json")
+        let document = WorldDocument(world: root,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         let p = BlockPosition(x: 0,y: 64,z: 0)
         _ = try await document.createColumns(BlockSelection(p,p),id: UUID())
         _ = try await document.save()
         XCTAssertNotNil(try AnvilReader(world: root).read(p.column))
         _ = try await document.undo(id: UUID()); _ = try await document.save()
         XCTAssertNil(try AnvilReader(world: root).read(p.column))
-        let reopened = WorldDocument(world: root,draft: draft,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await reopened.restore(); _ = try await reopened.redo(id: UUID()); _ = try await reopened.save()
+        let reopened = WorldDocument(world: root,persistence: DocumentPersistence.world(root),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let fresh = await reopened.status()
+        XCTAssertFalse(fresh.canUndo); XCTAssertFalse(fresh.canRedo)
+        _ = try await document.redo(id: UUID()); _ = try await document.save()
         XCTAssertNotNil(try AnvilReader(world: root).read(p.column))
     }
     func testCustomDimensionHeightCreatesAllSections() async throws {
@@ -179,9 +180,8 @@ extension MigrationCompletionTests {
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         let info = try AnvilReader(world: dimension).growthVersion()
         XCTAssertEqual(info.height,WorldHeight(minimum: -128,height: 768))
-        let store = WorldStore(world: dimension),draft = DocumentDraft(world: dimension,directory: root.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: dimension,draft: draft,persistence: DocumentPersistence.world(dimension),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await document.restore()
+        let store = WorldStore(world: dimension),draft = (root.appendingPathComponent("drafts")).appendingPathComponent("unused-draft.json")
+        let document = WorldDocument(world: dimension,persistence: DocumentPersistence.world(dimension),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         let p = BlockPosition(x: 1,y: 500,z: 1),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID()); _ = try await document.fill(selection,with: stone,id: UUID()); _ = try await document.save()
         XCTAssertEqual(try AnvilReader(world: dimension).read(p.column)?.sections[p.section]?.state(1,4,1),stone)

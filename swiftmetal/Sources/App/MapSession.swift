@@ -387,25 +387,6 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         IsometricMapRegion(center: pinnedCenter ?? cameraPosition,span: (radius*2+1)*16,turn: isometricTurn,aspect: size.width/max(1,size.height))
     }
 
-    func resolveIsometric(_ ray: BlockRay,completion: @escaping @MainActor (BlockPosition?) -> Void) {
-        guard let document,let store,let bounds = contents[.top]?.frame.geometry?.bounds,
-              let distance = ray.distance(to: bounds.lower.vector,bounds.upper.vector+1) else { completion(nil); return }
-        let clipped = BlockRay(origin: ray.origin+ray.direction*(distance+0.001),direction: ray.direction,includesFluids: true)
-        let epoch = epoch
-        let addresses = Set(bounds.columns)
-        picking.start { [weak self] ticket in
-            let view = await document.snapshot()
-            let point = try? await clipped.pick { address in
-                guard addresses.contains(address) else { return nil }
-                let columns = try await store.cartographyColumns([address])
-                return columns[address].map { view.column($0) }
-            }
-            let current = await document.snapshot()
-            guard let self,self.epoch == epoch,picking.accepts(ticket),current.revision == view.revision else { return }
-            completion(point)
-        }
-    }
-
     func fitWorld() {
         guard let frame = contents[projection]?.frame,let bounds = frame.geometry?.bounds else { return }
         pinnedCenter = frame.region.center

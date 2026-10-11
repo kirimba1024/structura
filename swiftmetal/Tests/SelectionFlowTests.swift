@@ -6,8 +6,7 @@ final class SelectionFlowTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let editing = EditingSession(document: document) { _ in }
         editing.selectionModel.shape = .shell; editing.selectionModel.thickness = 3
         var values: [EditingSelectionState] = []
@@ -43,11 +42,10 @@ final class SelectionFlowTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let began = expectation(description: "Selection read began"),gate = SelectionReadGate(began: began)
         let column = try XCTUnwrap(AnvilReader(world: world).read(ColumnAddress(x: 0,z: 0)))
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in
+        let document = WorldDocument(world: world) { _ in
             await gate.wait()
             return DocumentSource(column: column,digest: Data([1]))
         }
-        try await document.restore()
         let editing = EditingSession(document: document) { _ in }
         editing.pick(BlockRay(origin: SIMD3(1.5,20,1.5),direction: SIMD3(0,-1,0)),extending: false)
         let old = editing.selectionModel.picking.task
@@ -76,8 +74,7 @@ final class SelectionFlowTests: XCTestCase {
     @MainActor func testClickSelectsOneBlockAndShiftExtendsFromAnchor() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let editing = EditingSession(document: document) { _ in }
         func p(_ x: Int) -> BlockPosition { BlockPosition(x: x,y: 1,z: 1) }
         editing.choose(p(1),extending: false)

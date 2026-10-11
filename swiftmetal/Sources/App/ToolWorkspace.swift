@@ -27,12 +27,17 @@ struct ToolWorkspace: View {
                 Button("Back") { session.closeTools() }.frame(width: 80)
                 Text(section.rawValue).font(Appearance.title)
                 Spacer()
+                if section == .structure,!session.isWorkshop {
+                    Button("Edit structure") { session.applicationRoot.workshop.editSelected() }
+                        .disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.selectionRequest == nil && editing.virtualStructure == nil)
+                        .help("Open a copy in the structure editor. Select, Paint, Erase and Undo work as they do in the world.")
+                }
                 if section == .blocks || section == .objects { ApplyModeToggle(editing: editing) }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if section == .structure {
                 GeometryReader { geometry in
-                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)))
+                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)),allowsRotation: false)
                 }
             } else if section == .diagnostics { ScrollView { CrashReportPanel(session: session,editing: editing) } }
             else { ScrollView {

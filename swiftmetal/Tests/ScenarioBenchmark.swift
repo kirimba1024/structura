@@ -122,9 +122,8 @@ struct ScenarioFixture {
 
     func document() async throws -> WorldDocument {
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: directory.appendingPathComponent(UUID().uuidString)),
+        let document = WorldDocument(world: file,
             bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
-        try await document.restore()
         return document
     }
 }

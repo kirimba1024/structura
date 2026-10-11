@@ -31,8 +31,6 @@ struct EditingPanel: View {
                     Button("Import…") { editing.importStructure() }
                     Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
                     Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    Button("Save copy…") { editing.saveCopy() }.disabled(!editing.canSaveToSource || editing.newStructureDirectory != nil)
-                    Button("Backups…") { session.sheet = .backups }
                     fragments
                 }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
             }

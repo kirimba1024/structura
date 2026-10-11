@@ -3,6 +3,39 @@ import XCTest
 @testable import Structura
 
 @MainActor final class IndividualWorkflowTests: XCTestCase {
+    func testSelectionOpensAnIsolatedCopyInTheSharedEditorWithoutChoosingASaveLocation() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,parent = try XCTUnwrap(session.editing)
+        let selection = BlockSelection(.init(x: 4,y: 0,z: 4),.init(x: 6,y: 2,z: 6))
+        parent.select(selection)
+        let original = try await parent.document.readSelection(SelectionRequest(selection: selection))
+        let disk = try Data(contentsOf: fixture.file)
+        session.openTools(.structure)
+        session.workshop.editSelected()
+        await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor),editing = try XCTUnwrap(child.editing,child.details)
+        XCTAssertTrue(editing.isNewStructure)
+        child.choosePointerTool(.select)
+        let point = BlockPosition.zero
+        editing.choose(point,extending: false)
+        XCTAssertEqual(editing.selection,BlockSelection(point,point))
+        let changed = try await editing.document.fill(BlockSelection(point,point),with: .init(name: "minecraft:glass",properties: [:]),id: UUID())
+        await editing.changed(changed)
+        let changedColumn = try await editing.document.column(point.column)
+        XCTAssertEqual(changedColumn?.sections[0]?.state(0,0,0).name,"minecraft:glass")
+        editing.undo(); await editing.waitForAction()
+        let copy = try await editing.document.readSelection(SelectionRequest(selection: original.value.selection(at: .zero)))
+        XCTAssertEqual(copy.value.indices.map { copy.value.palette[Int($0)] },original.value.indices.map { original.value.palette[Int($0)] })
+        XCTAssertEqual(copy.value.objects,original.value.objects)
+        let unchanged = try await parent.document.readSelection(SelectionRequest(selection: selection))
+        XCTAssertEqual(unchanged.value.indices.map { unchanged.value.palette[Int($0)] },original.value.indices.map { original.value.palette[Int($0)] })
+        XCTAssertEqual(unchanged.value.objects,original.value.objects)
+        XCTAssertEqual(unchanged.value.entities,original.value.entities)
+        XCTAssertEqual(try Data(contentsOf: fixture.file),disk)
+        await session.shutdown()
+    }
     func testLateEditCopyKeepsNewerSourceNBTInsteadOfCreatingAnOldTemplate() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -31,7 +64,7 @@ import XCTest
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Placement world")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(world,preparedMaterials: materials); await session.waitForOpening()
         let parent = try XCTUnwrap(session.editing,session.details),individual = session.individual
@@ -276,7 +309,7 @@ import XCTest
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Individual world")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
         var dialogs = 0
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]),dialogs: WindowDialogs { _,complete in dialogs += 1; complete(.cancel) })
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]),dialogs: WindowDialogs { _,complete in dialogs += 1; complete(.cancel) })
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(world,preparedMaterials: materials); await session.waitForOpening()
         let parent = try XCTUnwrap(session.editing,session.details),individual = session.individual
@@ -326,7 +359,7 @@ import XCTest
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3700),"LevelName":.string("Legacy items")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: scenario.world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
@@ -350,7 +383,7 @@ import XCTest
 
     func testSavedPlayerUsesItsOwnInventoryDraftAndSaveWithoutBecomingAPlaceableEntity() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details),individual = session.individual

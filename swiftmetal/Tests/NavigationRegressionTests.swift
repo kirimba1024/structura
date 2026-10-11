@@ -3,6 +3,40 @@ import XCTest
 @testable import Structura
 
 final class NavigationRegressionTests: XCTestCase {
+    @MainActor func testEscapeCancelsPreviewThenSelectionBeforeLookAndExitAndTabConsumesTextFocus() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),viewport = MetalViewport(session: session)
+        session.exit.terminate = {}
+        session.input.prefersLook = false
+        editing.select(BlockSelection(.zero,.init(x: 8,y: 0,z: 7)))
+        editing.blockTransform.rotate(around: .y,quarters: 1,from: .identity,in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        XCTAssertNotNil(editing.preview)
+        func event(_ key: UInt16,_ time: Double,repeated: Bool = false) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "",charactersIgnoringModifiers: "",isARepeat: repeated,keyCode: key))
+        }
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,1)))
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(session.hasSelection)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,1.1)))
+        XCTAssertFalse(session.hasSelection)
+        XCTAssertNil(session.input.lastEscape)
+        XCTAssertNil(session.sheet)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.2),editingText: true))
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.3,repeated: true),editingText: true))
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.4),editingText: true))
+        XCTAssertFalse(session.input.prefersLook)
+        viewport.keyDown(with: try event(ViewportKey.escape,1.5))
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try event(ViewportKey.escape,1.6))
+        XCTAssertEqual(session.sheet,.exit)
+        await session.shutdown()
+    }
     func testFreeLookSurvivesTemporaryPointerAndFocusLoss() {
         var input = ViewportInput()
         XCTAssertTrue(input.prefersLook)
@@ -67,7 +101,7 @@ final class NavigationRegressionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("draft").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -127,7 +161,7 @@ final class NavigationRegressionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)

@@ -178,13 +178,12 @@ final class ModernWorldTests: XCTestCase {
         defer { world.remove() }
         try world.writePlayer()
         let profile = try XCTUnwrap(PlayerStorage.list(world.root).first)
-        let draft = DocumentDraft(world: world.overworld,directory: world.root.appendingPathComponent("drafts"))
+
         let before = try Data(contentsOf: world.playerFile),level = try Data(contentsOf: world.levelFile)
-        XCTAssertThrowsError(try PlayerStorage.save(profile,profile.player,draft: draft)) { XCTAssertTrue($0.localizedDescription.contains("read-only")) }
+        XCTAssertThrowsError(try PlayerStorage.save(profile,profile.player)) { XCTAssertTrue($0.localizedDescription.contains("read-only")) }
         XCTAssertThrowsError(try AnvilReader(world: world.overworld).growthVersion())
         let store = WorldStore(world: world.overworld)
-        let document = WorldDocument(world: world.overworld,draft: draft,persistence: DocumentPersistence.world(world.overworld)) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world.overworld,persistence: DocumentPersistence.world(world.overworld)) { try await store.documentSource($0) }
         let point = BlockPosition(x: 0,y: 0,z: 0),box = BlockSelection(point,point)
         do { _ = try await document.fill(box,with: BlockState.air,id: UUID()); _ = try await document.save(); XCTFail("Saved an unsupported chunk version") }
         catch { XCTAssertTrue(error.localizedDescription.contains("1.21.1"),error.localizedDescription) }
@@ -199,18 +198,12 @@ final class ModernWorldTests: XCTestCase {
         try world.writePlayer(version: 3955)
         let value = try XCTUnwrap(PlayerStorage.list(world.root).first)
         let bytes = try Data(contentsOf: world.playerFile),metadata = try Data(contentsOf: world.levelFile)
-        let draft = DocumentDraft(world: world.overworld,directory: world.root.appendingPathComponent("drafts"))
+
         let updated = try NBTPath("ModField").replacing(in: value.player,with: .long(43))
-        try PlayerStorage.save(value,updated,draft: draft)
+        try PlayerStorage.save(value,updated)
         XCTAssertEqual(try WorldMetadata.read(world.playerFile),updated)
         XCTAssertEqual(try Data(contentsOf: world.levelFile),metadata)
-        let backups = draft.file.deletingLastPathComponent().appendingPathComponent("Backups")
-        let files = try XCTUnwrap(FileManager.default.enumerator(at: backups,includingPropertiesForKeys: nil))
-        var originals = 0
-        for case let file as URL in files where file.path.contains("/old/players/data/") && file.lastPathComponent == world.playerFile.lastPathComponent {
-            XCTAssertEqual(try Data(contentsOf: file),bytes); originals += 1
-        }
-        XCTAssertEqual(originals,1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: world.root.appendingPathComponent("drafts").path))
     }
 
     func testBatchWorldRootAndExplicitOverworldReadTheSameBlocksWithoutWritingSource() async throws {
@@ -229,28 +222,13 @@ final class ModernWorldTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: world.overworld.appendingPathComponent("region/r.0.0.mca")),before)
     }
 
-    func testWorldCopyFromTheRootKeepsTheModernDimensionLayoutAndMetadata() throws {
-        let world = try ModernWorld()
-        let copy = world.root.deletingLastPathComponent().appendingPathComponent("structura-modern-copy-"+UUID().uuidString)
-        defer { world.remove(); try? FileManager.default.removeItem(at: copy) }
-        let region = "dimensions/minecraft/overworld/region/r.0.0.mca"
-        let bytes = try Data(contentsOf: world.root.appendingPathComponent(region))
-        try WorldExport.saveCopy(world: world.root,to: copy,view: DocumentView(),sources: [:])
-        XCTAssertEqual(try Data(contentsOf: copy.appendingPathComponent(region)),bytes)
-        XCTAssertEqual(try Data(contentsOf: copy.appendingPathComponent("level.dat")),try Data(contentsOf: world.levelFile))
-        XCTAssertEqual(try Data(contentsOf: copy.appendingPathComponent("data/minecraft/world_gen_settings.dat")),try Data(contentsOf: world.generationFile))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: copy.appendingPathComponent("region").path))
-        XCTAssertEqual(try WorldDirectory(copy).dimension.id,"minecraft:overworld")
-        XCTAssertEqual(try Data(contentsOf: world.root.appendingPathComponent(region)),bytes)
-    }
-
     @MainActor func testEditorSessionOpensRootAndExplicitDimensionWithTheSameDraftIdentityWithoutAWindow() async throws {
         let world = try ModernWorld()
         let drafts = world.root.deletingLastPathComponent().appendingPathComponent("structura-modern-drafts-"+UUID().uuidString)
         defer { world.remove(); try? FileManager.default.removeItem(at: drafts) }
         let metadata = try Data(contentsOf: world.levelFile)
         let assets = try LaunchOptions([]).assetURL()
-        let options = try LaunchOptions(["--no-cache","--drafts",drafts.path,"--assets",assets.path])
+        let options = try LaunchOptions(["--no-cache","--logs",drafts.path,"--assets",assets.path])
         let session = EditorSession(options: options)
         session.resourcePacks = []
         session.open(world.root)
@@ -293,7 +271,7 @@ final class ModernWorldTests: XCTestCase {
             "dimension":.string("minecraft:overworld"),"pos":.ints([12,70,99]),"yaw":.float(25),"pitch":.float(0)])])
         let metadata = try Data(contentsOf: world.levelFile)
         let assets = try LaunchOptions([]).assetURL()
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",drafts.path,"--assets",assets.path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",drafts.path,"--assets",assets.path]))
         session.resourcePacks = []
         session.open(world.root)
         await session.waitForOpening()
@@ -351,7 +329,7 @@ private struct ModernWorld {
     }
 
     func open() throws -> DocumentOpening {
-        try DocumentOpening(root,draft: DocumentDraft(world: overworld,directory: root.appendingPathComponent("drafts")),region: nil,paletteIndex: 0)
+        try DocumentOpening(root,region: nil,paletteIndex: 0)
     }
 
     func remove() { try? FileManager.default.removeItem(at: root) }

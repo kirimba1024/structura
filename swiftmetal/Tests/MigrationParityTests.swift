@@ -9,47 +9,16 @@ final class MigrationParityTests: XCTestCase {
         try FileManager.default.createDirectory(at: url,withIntermediateDirectories: true)
         return url
     }
-    func testSQLiteHistoryRestoresUndoRedoAndPersistsAfterSave() async throws {
-        let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
-        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/LegacyProject.sqlite")
-        let file = folder.appendingPathComponent("Recovered.nbt")
-        try LegacyProjectImport.recover(fixture,to: file)
-        let source = try StructureSource(file: file)
-        XCTAssertNotNil(source.root["StructuraImportedHistory"],source.root["StructuraRecoveryNotice"]?.text ?? "")
-        let store = WorldStore(world: file,structure: source),draft = DocumentDraft(world: file,directory: folder.appendingPathComponent("draft"))
-        let document = WorldDocument(world: file,draft: draft,bounds: source.bounds,persistence: DocumentPersistence.structure(source),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await document.restore()
-        let status = await document.status()
-        XCTAssertTrue(status.canUndo); XCTAssertFalse(status.canRedo); XCTAssertFalse(status.isDirty)
-        try await verifyImportedUndo(document,bounds: source.bounds)
-        _ = try await document.save()
-        let saved = try StructureSource(file: file)
-        XCTAssertNil(saved.root["StructuraImportedHistory"])
-        let reopened = WorldDocument(world: file,draft: draft,bounds: saved.bounds,persistence: DocumentPersistence.structure(saved),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await reopened.restore()
-        try await verifyImportedRedo(reopened,source: source,bounds: saved.bounds)
+    func testLegacyProjectImportsOnlyItsCurrentContent() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let scenario = try ImportedLegacyProjectScenario(folder: folder)
+        scenario.verifyStatus(await scenario.document.status())
+        let value = try await scenario.document.copy(scenario.source.bounds,id: UUID())
+        scenario.verifyContent(value)
     }
 
-    private func verifyImportedUndo(_ document: WorldDocument,bounds: BlockSelection) async throws {
-        _ = try await document.undo(id: UUID())
-        let first = try await document.copy(bounds,id: UUID())
-        XCTAssertEqual(first.state(zero)?.name,"minecraft:gold_block")
-        XCTAssertNotEqual(first.state(BlockPosition(x: 19,y: 1,z: 2))?.name,"minecraft:glass")
-        _ = try await document.undo(id: UUID())
-        let initial = try await document.copy(bounds,id: UUID())
-        XCTAssertEqual(initial.state(zero),stone)
-        XCTAssertEqual(initial.objects.first?.data["Items"]?.items.first?["count"],.int(3))
-    }
-
-    private func verifyImportedRedo(_ reopened: WorldDocument,source: StructureSource,bounds: BlockSelection) async throws {
-        _ = try await reopened.redo(id: UUID()); _ = try await reopened.redo(id: UUID())
-        let final = try await reopened.copy(bounds,id: UUID())
-        for i in final.indices.indices {
-            let p = PlacementAnalysis.position(i,size: final.size)
-            XCTAssertEqual(final.state(p),source.clipboard.state(p))
-        }
-        XCTAssertEqual(final.objects,source.clipboard.objects)
-    }
     func testLegacySignsAndHangingEntitiesRetainTypedData() throws {
         let root: NBT = .compound(["Materials":.string("Alpha"),"Width":.short(1),"Height":.short(1),"Length":.short(1),"Blocks":.bytes(Data([63])),"Data":.bytes(Data([0])),
             "TileEntities":.list(type: 10,[.compound(["id":.string("Sign"),"x":.int(0),"y":.int(0),"z":.int(0),"Text1":.string("Hello Мир"),"Custom":.short(7)])]),
@@ -162,10 +131,9 @@ final class MigrationParityTests: XCTestCase {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 96),palette: [BlockState.air],indices: [UInt32](repeating: 0,count: 96*96*96),objects: [])
         let columns = try ClipboardColumns.build(value),bounds = value.selection(at: zero)
-        let document = WorldDocument(world: folder,draft: DocumentDraft(world: folder,directory: folder.appendingPathComponent("drafts")),bounds: bounds) { address in
+        let document = WorldDocument(world: folder,bounds: bounds) { address in
             columns[address].map { DocumentSource(column: $0,digest: Data([1])) }
         }
-        try await document.restore()
         let change = try await document.fill(bounds,with: stone,id: UUID())
         XCTAssertEqual(change.changedBlocks,884736)
         _ = try await document.undo(id: UUID())
@@ -179,11 +147,10 @@ final class MigrationParityTests: XCTestCase {
         let folder = try folder(); defer { try? FileManager.default.removeItem(at: folder) }
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 16),palette: [BlockState.air],indices: [UInt32](repeating: 0,count: 4096),objects: [])
         let column = try XCTUnwrap(ClipboardColumns.build(value)[ColumnAddress(x: 0,z: 0)]),gate = HistoryReadGate()
-        let draft = DocumentDraft(world: folder,directory: folder.appendingPathComponent("drafts"))
-        let document = WorldDocument(world: folder,draft: draft) { _ in
+
+        let document = WorldDocument(world: folder) { _ in
             await gate.read(); return DocumentSource(column: column,digest: Data([1]))
         }
-        try await document.restore()
         let id = UUID(),selection = value.selection(at: zero),block = stone
         let pending = Task { try await document.fill(selection,with: block,id: id) }
         await gate.started()
@@ -191,7 +158,7 @@ final class MigrationParityTests: XCTestCase {
         await gate.release()
         do { _ = try await pending.value; XCTFail("Cancelled edit was committed") } catch is CancellationError {} catch { XCTFail("Unexpected cancellation error: \(error)") }
         let status = await document.status()
-        XCTAssertFalse(status.canUndo); XCTAssertEqual(status.editedPages,0); XCTAssertFalse(FileManager.default.fileExists(atPath: draft.file.path))
+        XCTAssertFalse(status.canUndo); XCTAssertEqual(status.editedPages,0)
     }
 
     func testEntityDeletionHasRedGhostAndCountsTheChange() throws {
@@ -236,6 +203,36 @@ final class MigrationParityTests: XCTestCase {
         let head = ArticulatedModel.faces(zombie,data: .compound([:]),only: ["head","hat"])
         XCTAssertFalse(head.isEmpty)
         XCTAssertLessThan(head.count,ArticulatedModel.faces(zombie,data: .compound([:])).count)
+    }
+}
+
+private final class ImportedLegacyProjectScenario {
+    let source: StructureSource
+    let document: WorldDocument
+
+    init(folder: URL) throws {
+        let file = folder.appendingPathComponent("recovered.nbt")
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/LegacyProject.sqlite")
+        try LegacyProjectImport.recover(fixture,to: file)
+        source = try StructureSource(file: file)
+        let store = WorldStore(world: file,structure: source)
+        document = WorldDocument(world: file,bounds: source.bounds) { try await store.documentSource($0) }
+    }
+
+    func verifyStatus(_ status: DocumentStatus) {
+        XCTAssertNil(source.root["StructuraImportedHistory"])
+        XCTAssertFalse(status.canUndo)
+        XCTAssertFalse(status.canRedo)
+        XCTAssertFalse(status.isDirty)
+    }
+
+    func verifyContent(_ value: BlockClipboard) {
+        XCTAssertEqual(value.objects,source.clipboard.objects)
+        XCTAssertEqual(value.size,source.clipboard.size)
+        for index in value.indices.indices {
+            let point = PlacementAnalysis.position(index,size: value.size)
+            XCTAssertEqual(value.state(point),source.clipboard.state(point))
+        }
     }
 }
 

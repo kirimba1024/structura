@@ -51,7 +51,6 @@ struct LoadingProgressCell: View {
     let title: String
     let value: Double?
     var active = false
-    var clock: Double?
     var elapsed = ""
     var remaining: String?
     var visible = true
@@ -60,8 +59,9 @@ struct LoadingProgressCell: View {
         HStack(spacing: 8) {
             Text(title).lineLimit(1).truncationMode(.middle).textRenderer(PixelTextRenderer()).layoutPriority(1)
             Spacer(minLength: 4)
-            Text(visible ? value.map { "\(Int(min(1,max(0,$0))*100))%" } ?? "" : "")
-                .font(Appearance.note).monospacedDigit().fixedSize().frame(width: 40)
+            if visible,active,value == nil { ProgressView().controlSize(.mini).frame(width: 12) }
+            Text(visible ? value.map { "\(Int(min(1,max(0,$0))*100))%" } ?? (active ? "Working" : "") : "")
+                .font(Appearance.note).monospacedDigit().fixedSize().frame(width: 56)
             if visible {
                 VStack(alignment: .leading,spacing: 0) {
                     Text("Elapsed \(elapsed.isEmpty ? "—" : elapsed)")
@@ -69,31 +69,18 @@ struct LoadingProgressCell: View {
                 }.font(.system(size: 10)).monospacedDigit().lineLimit(1).frame(width: 104,alignment: .leading)
             }
         }.padding(.horizontal,8).frame(maxWidth: .infinity).frame(height: Appearance.controlHeight)
-            .background { PixelProgressBar(value: value,active: active,clock: clock).opacity(visible ? 1 : 0) }
+            .background { PixelProgressBar(value: value).opacity(visible ? 1 : 0) }
     }
 }
 
 struct PixelProgressBar: View {
     let value: Double?
-    var active = false
-    var clock: Double?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0/30,paused: !active || value != nil || reduceMotion || clock != nil)) { timeline in
-            Canvas { context,size in
-                context.fill(Path(CGRect(origin: .zero,size: size)),with: .color(Appearance.pressed.opacity(0.5)))
-                let fill: CGRect
-                if let value {
-                    fill = CGRect(x: 0,y: 0,width: size.width*min(1,max(0,value)),height: size.height)
-                } else if active {
-                    let time = clock ?? timeline.date.timeIntervalSinceReferenceDate
-                    let position = reduceMotion ? 0.5 : (1-cos(time * .pi/1.2))/2
-                    let width = size.width/3
-                    fill = CGRect(x: (size.width-width)*position,y: 0,width: width,height: size.height)
-                } else { return }
-                context.fill(Path(fill),with: .color(Appearance.accent.opacity(0.28)))
-            }
+        Canvas { context,size in
+            context.fill(Path(CGRect(origin: .zero,size: size)),with: .color(Appearance.pressed.opacity(0.5)))
+            guard let value else { return }
+            let fill = CGRect(x: 0,y: 0,width: size.width*min(1,max(0,value)),height: size.height)
+            context.fill(Path(fill),with: .color(Appearance.accent.opacity(0.28)))
         }.frame(height: Appearance.controlHeight).border(Appearance.muted,width: 1).accessibilityLabel("Loading progress")
             .accessibilityValue(value.map { "\(Int($0*100)) percent" } ?? "In progress")
     }

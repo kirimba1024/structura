@@ -13,7 +13,7 @@ import SwiftUI
             if path == nil { try? FileManager.default.removeItem(at: world) }
         }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: root.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
         let texture = TexturePixels(name: "stone",rgba: (0..<256).flatMap { _ in [UInt8(40),160,80,255] })

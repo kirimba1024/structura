@@ -32,9 +32,13 @@ enum PreviewBlocks {
             func owner(_ packed: UInt32) -> BlockPosition {
                 BlockPosition(x: address.x*16+Int(packed & 255),y: Int(packed >> 8 & 65535)-2048,z: address.z*16+Int(packed >> 24))
             }
-            for quad in packet.opaque+packet.translucent+packet.overlays {
-                try check()
-                try append(SurfaceMesh.unpack(quad,offset: offset,models: materials.models?.quads ?? []),owner: owner(quad.position))
+            for (quads,overlay) in [(packet.opaque+packet.translucent,false),(packet.overlays,true)] {
+                for quad in quads {
+                    try check()
+                    var face = try SurfaceMesh.unpack(quad,offset: offset,models: materials.models?.quads ?? [])
+                    face.overlay = overlay
+                    try append(face,owner: owner(quad.position))
+                }
             }
             for object in packet.objects {
                 try check()

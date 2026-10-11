@@ -25,9 +25,8 @@ import simd
         try await benchmark.measure("map-cold-column",fixture: data,units: 4096,cache: "fresh-store-os-cache-uncontrolled",budget: 1000,
             prepare: {
                 let reader = WorldStore(world: world),session = MapSession()
-                let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await reader.documentSource($0) }
-                try await document.restore()
-                await session.connect(store: reader,materials: ScenarioFixture.materials,height: .overworld,document: document,bounds: nil)
+        let document = WorldDocument(world: world) { try await reader.documentSource($0) }
+                                await session.connect(store: reader,materials: ScenarioFixture.materials,height: .overworld,document: document,bounds: nil)
                 store = reader; maps = session
             },operation: {
                 let store = try XCTUnwrap(store),maps = try XCTUnwrap(maps)
@@ -55,8 +54,7 @@ import simd
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
         for z in -6...6 { for x in -6...6 { _ = try await store.read(ColumnAddress(x: x,z: z)) } }
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let maps = MapSession()
         await maps.connect(store: store,materials: ScenarioFixture.materials,height: .overworld,document: document,bounds: nil)
         let before = await store.statistics()

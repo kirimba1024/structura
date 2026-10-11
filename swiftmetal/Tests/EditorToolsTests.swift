@@ -5,6 +5,34 @@ final class EditorToolsTests: XCTestCase {
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let dirt = BlockState(name: "minecraft:dirt",properties: [:])
 
+    func testVerticalMirrorFlipsStairHalfAndHeightWithoutChangingFacingOrShape() throws {
+        let catalog = try BlockCatalog.shared.get()
+        let definition = try XCTUnwrap(catalog.blocks["minecraft:oak_stairs"])
+        let allowed = definition.properties.mapValues(Set.init)
+        let mirror = BlockTransform(axis: .y,mirror: true)
+        for facing in ["north","south","east","west"] {
+            for (half,expectedHalf) in [("bottom","top"),("top","bottom")] {
+                for shape in ["straight","inner_left","inner_right","outer_left","outer_right"] {
+                    let source = try catalog.state("oak_stairs[facing=\(facing),half=\(half),shape=\(shape),waterlogged=true]")
+                    let result = try mirror.state(source,allowed: allowed)
+                    var expected = source.properties
+                    expected["half"] = expectedHalf
+                    XCTAssertEqual(result,BlockState(name: source.name,properties: expected))
+                }
+            }
+        }
+        let stair = try catalog.state("oak_stairs[facing=east,half=bottom,shape=inner_left]")
+        let source = BlockClipboard(dataVersion: catalog.dataVersion,size: SIMD3(1,3,1),palette: [stair,.air],indices: [0,1,1],objects: [])
+        let result = try source.transformed(mirror,allowed: [stair.name:allowed])
+        XCTAssertEqual(result.state(BlockPosition(x: 0,y: 0,z: 0)),BlockState.air)
+        XCTAssertEqual(result.state(BlockPosition(x: 0,y: 2,z: 0))?.properties["half"],"top")
+        XCTAssertEqual(result.state(BlockPosition(x: 0,y: 2,z: 0))?.properties["facing"],"east")
+        XCTAssertEqual(result.state(BlockPosition(x: 0,y: 2,z: 0))?.properties["shape"],"inner_left")
+        XCTAssertThrowsError(try BlockTransform(axis: .x,mirror: false).state(stair,allowed: allowed))
+        let rail = try catalog.state("rail[shape=ascending_east]")
+        XCTAssertThrowsError(try mirror.state(rail,allowed: catalog.blocks[rail.name]!.properties.mapValues(Set.init)))
+    }
+
     func testTransformsRoundTripCellsPropertiesAndBlockEntities() throws {
         let stair = BlockState(name: "minecraft:oak_stairs",properties: ["facing":"north","half":"bottom","shape":"inner_left"])
         let chest = BlockState(name: "minecraft:chest",properties: ["facing":"west","type":"left"])
@@ -68,8 +96,7 @@ final class EditorToolsTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [dirt,BlockState.air],indices: [0,1],objects: [])
         let start = BlockPosition(x: 1,y: 1,z: 1)
         var placement = PlacementPlan(clipboard: value,origin: start,predicate: .name("minecraft:stone"),includeAir: false,repeatCount: 4,step: SIMD3(3,0,0))
@@ -101,8 +128,7 @@ final class EditorToolsTests: XCTestCase {
         try Deflater.encode(NBTWriter.encode(.compound(root)),gzip: true).write(to: file)
         let original = try Data(contentsOf: file), source = try StructureSource(file: file)
         let store = WorldStore(world: file,structure: source)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: folder.appendingPathComponent("draft")),bounds: source.bounds) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: file,bounds: source.bounds) { try await store.documentSource($0) }
         let omitted = BlockPosition(x: 1,y: 0,z: 0),region = BlockSelection(omitted,omitted)
         let first = try await document.copy(source.bounds,id: UUID())
         XCTAssertNil(first.state(omitted)); XCTAssertTrue(first.state(BlockPosition(x: 2,y: 0,z: 0))!.isAir)
@@ -111,17 +137,16 @@ final class EditorToolsTests: XCTestCase {
         let restored = try await document.copy(source.bounds,id: UUID()); XCTAssertNil(restored.state(omitted))
         _ = try await document.redo(id: UUID())
         let accepted = try await document.copy(source.bounds,id: UUID())
-        try source.saveCopy(accepted,to: output)
+        try source.export(accepted,to: output)
         let reopened = try StructureSource(file: output)
         XCTAssertEqual(reopened.clipboard.dataVersion,3105); XCTAssertEqual(reopened.root["Custom"],.long(42))
         XCTAssertEqual(reopened.clipboard.state(omitted),dirt)
         XCTAssertEqual(try Data(contentsOf: file),original)
-        let reopenedDocument = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: folder.appendingPathComponent("draft")),bounds: source.bounds) { try await store.documentSource($0) }
-        try await reopenedDocument.restore()
-        let recovered = try await reopenedDocument.copy(source.bounds,id: UUID()); XCTAssertEqual(recovered.state(omitted),dirt)
+        let reopenedDocument = WorldDocument(world: file,bounds: source.bounds) { try await store.documentSource($0) }
+        let recovered = try await reopenedDocument.copy(source.bounds,id: UUID()); XCTAssertNil(recovered.state(omitted))
         do { _ = try await document.fill(BlockSelection(BlockPosition(x: 5,y: 0,z: 0),BlockPosition(x: 5,y: 0,z: 0)),with: dirt,id: UUID()); XCTFail("Bounds ignored") } catch {}
         try Data([0]).write(to: file)
-        XCTAssertThrowsError(try source.saveCopy(accepted,to: output))
+        XCTAssertThrowsError(try source.export(accepted,to: output))
         XCTAssertEqual(try StructureSource(file: output).clipboard.state(omitted),dirt)
     }
 
@@ -138,7 +163,7 @@ final class EditorToolsTests: XCTestCase {
             let root: NBT = version == 3 ? .compound(["Schematic":.compound(fields)]) : .compound(fields)
             try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: input)
             let source = try StructureSource(file: input)
-            try source.saveCopy(source.clipboard,to: output)
+            try source.export(source.clipboard,to: output)
             let saved = try StructureSource(file: output),body = saved.root["Schematic"] ?? saved.root
             XCTAssertEqual(body["Version"]?.integer,version)
             XCTAssertEqual(body["Offset"],.ints([-2,5,6]))

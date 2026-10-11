@@ -29,6 +29,7 @@ import simd
         XCTAssertEqual(pitch.plane.normal.z,sin(yaw),accuracy: 1e-12)
         XCTAssertEqual(pitch.plane.point(at: Double.pi/2).y,pitch.plane.center.y-pitch.plane.radius,accuracy: 1e-12)
         XCTAssertEqual(projection.rings.map(\.axis),[1,0])
+        XCTAssertTrue(projection.rings.allSatisfy(\.continuous))
         view.update(camera: projection.camera,selection: nil,pose: pose,pitch: false)
         XCTAssertEqual(view.projection?.rings.map(\.axis),[1])
     }
@@ -150,6 +151,7 @@ import simd
         view.cancelGesture()
         let blockView = gizmo()
         XCTAssertEqual(blockView.projection?.rings.map(\.axis),[0,1,2])
+        XCTAssertTrue(try XCTUnwrap(blockView.projection).rings.allSatisfy { !$0.continuous })
         try snapshot(blockView,name: "rotation-blocks")
     }
 

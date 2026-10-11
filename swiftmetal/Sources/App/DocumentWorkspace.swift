@@ -14,7 +14,7 @@ import Metal
     private let dialogs: WindowDialogs
     private let changed: @MainActor () -> Void
     private var connected = false
-    private var selectionReady = false
+    private var ready = false
     private var active = true
     private var retirement: Task<Void,Never>?
 
@@ -33,13 +33,12 @@ import Metal
         return editing
     }
 
-    static func open(input: URL,draftDirectory: URL,region: String?,paletteIndex: Int,assets: URL?,packs: [URL],preparedMaterials: MaterialLibrary?,
+    static func open(input: URL,structure: StructureSource? = nil,region: String?,paletteIndex: Int,assets: URL?,packs: [URL],preparedMaterials: MaterialLibrary?,
                      device: any MTLDevice,openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
                      loading: LoadingProgress,progress: @MainActor (LoadingStep) -> Void,
                      publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
         let input = try await setup.run { try DocumentOpening.storage(input) }
-        let draft = JournalHistory(world: input,directory: draftDirectory,view: DocumentDraft.view(region: region,paletteIndex: paletteIndex))
-        let source = try await setup.run { try DocumentOpening(input,draft: draft,region: region,paletteIndex: paletteIndex) }
+        let source = try await setup.run { try DocumentOpening(input,region: region,paletteIndex: paletteIndex,structure: structure) }
         try Task.checkCancellation()
         progress(LoadingStep(title: "Loading textures and models"))
         let materials: MaterialLibrary
@@ -58,10 +57,8 @@ import Metal
             let world = source.world
             let store = WorldStore(world: world,structure: source.structure)
             let persistence = source.structure.map(DocumentPersistence.structure) ?? .world(world)
-            let document = WorldDocument(world: world,draft: draft,bounds: source.structure?.bounds,persistence: persistence,
+            let document = WorldDocument(world: world,bounds: source.structure?.bounds,persistence: persistence,
                 sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-            progress(LoadingStep(title: "Restoring saved edits"))
-            try await document.restore()
             try Task.checkCancellation()
             let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,cache: cache,store: store,documentView: await document.snapshot(),publish: publish)
             return DocumentWorkspace(source: source,materials: materials,renderer: renderer,coordinator: coordinator,document: document,
@@ -89,12 +86,8 @@ import Metal
         try Task.checkCancellation()
         guard active else { throw CancellationError() }
         editing.retainClipboard(clipboard)
-        let selection = await document.restoredSelection() ?? source.structure?.bounds
-        guard active else { throw CancellationError() }
-        if let selection {
-            editing.select(selection)
-        }
-        selectionReady = true
+        if let bounds = source.structure?.bounds { editing.select(bounds) }
+        ready = true
         await editing.refreshStatus()
     }
 
@@ -124,7 +117,7 @@ import Metal
         let task = Task {
             await coordinator.stop()
             await mapRetirement?.value
-            await editingSession?.finish(persistSelection: selectionReady)
+            await editingSession?.finish(drainRendering: ready)
             await coordinator.finish(flushCache: false)
             await renderer.finish()
         }

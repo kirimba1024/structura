@@ -5,6 +5,7 @@ struct GizmoProjection {
     struct Ring {
         let axis: Int
         let label: String
+        let continuous: Bool
         let plane: RotationPlane
         let points: [CGPoint]
         let rear: [Bool]
@@ -43,7 +44,7 @@ struct GizmoProjection {
             let points = vertices.compactMap { Self.project($0,camera: camera,bounds: bounds) }
             guard points.count == vertices.count,let grabber = Self.project(plane.point(at: angle,radius: 1.1),camera: camera,bounds: bounds) else { return nil }
             let rear = vertices.map { simd_dot($0-center,SIMD3<Double>(camera.forward)) > 0 }
-            return Ring(axis: axis,label: label,plane: plane,points: points,rear: rear,grabberAngle: angle,grabber: grabber)
+            return Ring(axis: axis,label: label,continuous: pose != nil,plane: plane,points: points,rear: rear,grabberAngle: angle,grabber: grabber)
         }
     }
 

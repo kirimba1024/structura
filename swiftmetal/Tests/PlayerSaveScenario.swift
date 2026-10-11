@@ -4,7 +4,7 @@ import XCTest
 struct PlayerSaveScenario: Sendable {
     let world: URL
     let file: URL
-    let draft: DocumentDraft
+    let draft: URL
     let player: PlayerData
     let original: Data
     let updated: NBT
@@ -12,7 +12,7 @@ struct PlayerSaveScenario: Sendable {
 
     init(nested: Bool) throws {
         world = try makeTestWorld()
-        draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
+        draft = (world.appendingPathComponent("draft")).appendingPathComponent("unused-draft.json")
         let identity = "12345678-1234-1234-1234-123456789abc"
         let inventory: NBT = .compound(["id":.string("minecraft:stone"),"count":.int(7),"Slot":.byte(3),
             "components":.compound(["mod:custom":.long(123)])])
@@ -37,20 +37,12 @@ struct PlayerSaveScenario: Sendable {
         expectedRoot = nested ? try NBTPath(components: [.key("Data"),.key("Player")]).replacing(in: root,with: updated) : updated
     }
 
-    func save() throws { try PlayerStorage.save(player,updated,draft: draft) }
+    func save() throws { try PlayerStorage.save(player,updated) }
 
     func verify() throws {
         var reader = NBTReader(try Inflater.decode(Data(contentsOf: file)))
         XCTAssertEqual(try reader.read(),expectedRoot)
-        let backups = draft.file.deletingLastPathComponent().appendingPathComponent("Backups")
-        let files = try XCTUnwrap(FileManager.default.enumerator(at: backups,includingPropertiesForKeys: nil))
-        var originals = 0
-        for case let candidate as URL in files where candidate.path.contains("/old/") && candidate.lastPathComponent == file.lastPathComponent {
-            XCTAssertEqual(try Data(contentsOf: candidate),original)
-            originals += 1
-        }
-        XCTAssertEqual(originals,1)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: draft.file.appendingPathExtension("save.json").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: world.appendingPathComponent("draft").path))
         let lease = try SaveLease(document: world,isWorld: true)
         lease.release()
     }

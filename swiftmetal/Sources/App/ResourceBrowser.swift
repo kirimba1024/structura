@@ -18,15 +18,20 @@ struct ResourceBrowser: View {
             }
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
-            HStack {
-                Text("Category")
-                Picker("Category",selection: $browser.category) {
-                    Text("All").tag(String?.none)
+            ScrollView(.horizontal) {
+                HStack(spacing: 4) {
+                    Button("All") { browser.category = nil }.buttonStyle(PixelButtonStyle(selected: browser.category == nil))
                     ForEach(browser.content?.categories ?? []) { category in
-                        Text(category.name+" · \(category.count)").tag(Optional(category.id))
+                        Button { browser.category = category.id } label: {
+                            if let image = browser.groupImages[category.id] {
+                                Image(decorative: image,scale: 1).resizable().interpolation(.none).frame(width: 24,height: 24)
+                            } else { Text(category.name).font(.system(size: 9)) }
+                        }.buttonStyle(PixelButtonStyle(selected: browser.category == category.id))
+                            .help(category.name+" · \(category.count)").accessibilityLabel(category.name)
                     }
-                }.labelsHidden().frame(maxWidth: .infinity)
-            }.frame(height: Appearance.controlHeight)
+                }
+            }.scrollIndicators(.hidden).frame(height: 36)
+            Text(browser.category ?? "All blocks and resources").lineLimit(1)
             ScrollView {
                 LazyVGrid(columns: columns,spacing: 4) {
                     ForEach(browser.content?.entries ?? []) { entry in
@@ -35,7 +40,7 @@ struct ResourceBrowser: View {
                             choose(entry); dismiss()
                         } label: {
                             Group {
-                                if let image = browser.images[entry.id] {
+                                if let image = browser.images[entry.id],!["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) {
                                     Image(decorative: image,scale: 1).resizable().interpolation(.none).scaledToFit()
                                 } else {
                                     Text(entry.name).font(.system(size: 9)).lineLimit(2).multilineTextAlignment(.center)

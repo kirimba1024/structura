@@ -47,23 +47,25 @@ enum DurableFile {
     }
 
     static func write(_ data: Data,to file: URL) throws {
-        try createDirectory(file.deletingLastPathComponent())
-        try data.write(to: file,options: .atomic)
-        try synchronize(file); try synchronize(file.deletingLastPathComponent(),directory: true)
+        let parent = file.deletingLastPathComponent()
+        try createDirectory(parent)
+        let temporary = parent.appendingPathComponent(".structura-write-"+UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        try data.write(to: temporary,options: .withoutOverwriting)
+        if FileManager.default.fileExists(atPath: file.path),
+           let mode = try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] {
+            try FileManager.default.setAttributes([.posixPermissions:mode],ofItemAtPath: temporary.path)
+        }
+        try publish(temporary,to: file)
     }
 
-    static func install(_ source: URL,to target: URL) throws {
-        let manager = FileManager.default,parent = target.deletingLastPathComponent()
-        try createDirectory(parent)
-        let temporary = parent.appendingPathComponent(".structura-install-"+UUID().uuidString)
-        defer { try? manager.removeItem(at: temporary) }
-        try manager.copyItem(at: source,to: temporary)
+    private static func publish(_ temporary: URL,to target: URL) throws {
         try synchronize(temporary)
         guard rename(temporary.path,target.path) == 0 else {
             let code = errno
             throw NSError(domain: NSPOSIXErrorDomain,code: Int(code),userInfo: [NSLocalizedDescriptionKey:
                 "Unable to replace \(target.lastPathComponent): \(String(cString: strerror(code)))"])
         }
-        try synchronize(parent,directory: true)
+        try synchronize(target.deletingLastPathComponent(),directory: true)
     }
 }

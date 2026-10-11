@@ -1,6 +1,7 @@
 import Foundation
 import Darwin
 import Synchronization
+import CryptoKit
 
 final class SaveLease: Sendable {
     private let descriptors: Mutex<[Int32]>
@@ -8,7 +9,8 @@ final class SaveLease: Sendable {
     init(document: URL,isWorld: Bool) throws {
         let manager = FileManager.default
         let worldRoot = isWorld ? (try? WorldDirectory(document).root) ?? document : document
-        let lock = isWorld ? worldRoot.appendingPathComponent(".structura/write.lock") : document.appendingPathExtension("structura-lock")
+        let key = SHA256.hash(data: Data(worldRoot.resolvingSymlinksInPath().standardizedFileURL.path.utf8)).map { String(format: "%02x",$0) }.joined()
+        let lock = manager.temporaryDirectory.appendingPathComponent("Structura-save-locks").appendingPathComponent(key+".lock")
         try manager.createDirectory(at: lock.deletingLastPathComponent(),withIntermediateDirectories: true)
         let descriptor = open(lock.path,O_CREAT|O_RDWR,0o600)
         guard descriptor >= 0 else { throw WorldError.invalid("Unable to lock this document for saving") }

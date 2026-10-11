@@ -8,11 +8,9 @@ final class DocumentHistoryTests: XCTestCase {
     private let dirt = BlockState(name: "minecraft:dirt",properties: [:])
 
     private func document(_ world: URL) async throws -> WorldDocument {
-        let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
-        try FileTransaction.recover(document: world,isWorld: true,draft: draft)
+
         let store = WorldStore(world: world)
-        let value = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-        try await value.restore()
+        let value = WorldDocument(world: world,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
         return value
     }
 
@@ -26,7 +24,7 @@ final class DocumentHistoryTests: XCTestCase {
         return (1...3).map { column?.sections[0]?.state($0,1,1) }
     }
 
-    func testTravelToAnyStateIsOneDurableAction() async throws {
+    func testTravelToAnyStateIsOneSessionAction() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let document = try await document(world)
         try await fill(document,1,glass); try await fill(document,2,glass); try await fill(document,3,dirt)
@@ -46,18 +44,18 @@ final class DocumentHistoryTests: XCTestCase {
 
         let reopened = try await self.document(world)
         let restored = await reopened.history()
-        XCTAssertEqual(restored.cursor,1)
-        let forward = try await reopened.travel(to: 3,id: UUID())
+        XCTAssertEqual(restored.cursor,0); XCTAssertTrue(restored.entries.isEmpty)
+        let forward = try await document.travel(to: 3,id: UUID())
         XCTAssertEqual(forward.label,"Redo 2 actions")
-        let redone = try await states(reopened)
+        let redone = try await states(document)
         XCTAssertEqual(redone,[glass,glass,dirt])
-        let unchanged = try await reopened.travel(to: 3,id: UUID())
+        let unchanged = try await document.travel(to: 3,id: UUID())
         XCTAssertEqual(unchanged.changedBlocks,0)
-        do { _ = try await reopened.travel(to: 7,id: UUID()); XCTFail("Missing history state accepted") }
+        do { _ = try await document.travel(to: 7,id: UUID()); XCTFail("Missing history state accepted") }
         catch { XCTAssertTrue(error.localizedDescription.contains("no longer exists")) }
-        let single = try await reopened.undo(id: UUID())
+        let single = try await document.undo(id: UUID())
         XCTAssertEqual(single.label,"Undo Fill")
-        let again = try await reopened.redo(id: UUID())
+        let again = try await document.redo(id: UUID())
         XCTAssertEqual(again.label,"Redo Fill")
     }
 
@@ -73,11 +71,13 @@ final class DocumentHistoryTests: XCTestCase {
         XCTAssertEqual(history.savedCursor,2); XCTAssertEqual(history.cursor,1)
         let reopened = try await self.document(world)
         history = await reopened.history()
-        XCTAssertEqual(history.savedCursor,2)
-        try await fill(reopened,3,dirt)
-        history = await reopened.history()
+        XCTAssertEqual(history.savedCursor,0); XCTAssertTrue(history.entries.isEmpty)
+        try await fill(document,3,dirt)
+        history = await document.history()
         XCTAssertNil(history.savedCursor); XCTAssertEqual(history.entries.count,2)
-        let status = await reopened.status()
+        let status = await document.status()
         XCTAssertTrue(status.isDirty)
+        let fresh = await reopened.status()
+        XCTAssertFalse(fresh.isDirty)
     }
 }

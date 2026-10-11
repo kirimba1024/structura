@@ -11,6 +11,12 @@ struct IndividualWorkspace: View {
                 Button("Back") { session.closeTools() }.frame(width: 80)
                 Text("Individual").font(Appearance.title)
                 Spacer(minLength: 8)
+                Button("Editor") { individual.editorTab = .fields; individual.editorShown = true }.disabled(!individual.hasContent)
+                Button("Raw NBT") { individual.editorTab = .nbt; individual.editorShown = true }.disabled(!individual.hasContent)
+                if individual.editorShown {
+                    Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
+                        .help("Close editor").accessibilityLabel("Close editor")
+                }
                 Button("Structure (U)") { session.openStructure() }
                 if session.hasIndividualSelection {
                     Button("Inspect selection") { individual.inspect(in: session) }
@@ -21,15 +27,23 @@ struct IndividualWorkspace: View {
             HStack(spacing: 0) {
                 IndividualCatalog(session: session,individual: individual,players: session.players)
                 Rectangle().fill(Appearance.muted).frame(width: 1)
-                individualDetail
-                Rectangle().fill(Appearance.muted).frame(width: 1)
-                if let context = individual.context,individual.isLive(in: session) {
-                    DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id).disabled(individual.busy)
-                } else if let draft = individual.draft {
-                    IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing).id(draft.id)
+                if individual.editorShown {
+                    individualDetail
+                    Rectangle().fill(Appearance.muted).frame(width: 1)
+                    if let context = individual.context,individual.isLive(in: session) {
+                        DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id).disabled(individual.busy)
+                    } else if let draft = individual.draft {
+                        IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing,tab: $individual.editorTab).id(draft.id)
+                    }
                 } else {
-                    PanelNote("Choose a block, entity or item from the catalog, or inspect an individual selected in the scene.")
-                        .padding(16).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
+                    GeometryReader { geometry in
+                        VStack(spacing: 0) {
+                            ScrollView { identity.padding(8) }.frame(height: 92)
+                            ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,
+                                            previewHeight: max(1,geometry.size.height-92-76-(ProjectionPanel.height-200)),allowsExpansion: false)
+                            individualActions
+                        }
+                    }
                 }
             }.frame(maxWidth: .infinity,maxHeight: .infinity)
             Rectangle().fill(Appearance.muted).frame(height: 1)
@@ -62,6 +76,11 @@ struct IndividualWorkspace: View {
                 }
             }.frame(maxHeight: .infinity)
             Rectangle().fill(Appearance.muted).frame(height: 1)
+            individualActions
+        }.frame(width: Appearance.panelWidth)
+    }
+
+    private var individualActions: some View {
             VStack(spacing: 4) {
                 if individual.isLive(in: session),individual.kind != .player {
                     Button("Edit a copy") { individual.editCopy(in: session) }
@@ -83,7 +102,6 @@ struct IndividualWorkspace: View {
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).padding(8).frame(height: 76,alignment: .top)
                 .disabled(individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)
-        }.frame(width: Appearance.panelWidth)
     }
 
     private var identity: some View {

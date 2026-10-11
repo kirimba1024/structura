@@ -10,8 +10,7 @@ final class ToolCoverageTests: XCTestCase {
         XCTAssertEqual(stroke.cells.count,12)
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let bounds = try XCTUnwrap(stroke.bounds),request = SelectionRequest(selection: bounds)
         let before = try await document.readSelection(request)
         let paintedState = BlockState(name: "minecraft:glass",properties: [:])

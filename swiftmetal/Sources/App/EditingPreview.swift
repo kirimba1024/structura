@@ -23,11 +23,6 @@ extension EditingSession {
                     previewDetail = "Entity preview · destination only"
                     return
                 }
-                if let growth = proposal.recoveryGrowth,edits.isEmpty {
-                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot)
-                    previewDetail = "\(growth.created.count) new chunks\(growth.extent == nil ? "" : " · expanded structure bounds") · bounds preview"
-                    return
-                }
                 let groups = try await previewPool.runCancellable { check in try EditPreview.groups(edits,check: check) }
                 let revision = await document.status().revision
                 var columns: [ColumnAddress: ChunkColumn] = [:]
@@ -38,8 +33,7 @@ extension EditingSession {
                 for address in surroundings {
                     try Task.checkCancellation()
                     let current = try await document.column(address)
-                    let vacant = proposal.recoveryGrowth?.created[address].map { DocumentSource.vacant(address,version: $0).column }
-                    guard let column = current ?? vacant else {
+                    guard let column = current else {
                         if required.contains(address) { throw WorldError.invalid("Detailed preview needs all source columns") }
                         continue
                     }

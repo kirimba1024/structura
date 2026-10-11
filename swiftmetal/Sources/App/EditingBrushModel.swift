@@ -3,7 +3,11 @@ import Observation
 
 @Observable @MainActor final class EditingBrushModel {
     var pointerTool: PointerTool = .select
-    var brushRadius = 1
+    var brushRadius = 0
+    var brushSize: Int {
+        get { brushRadius+1 }
+        set { brushRadius = min(16,max(0,newValue-1)) }
+    }
     var brushShape = BrushShape.sphere
     var brushAxis = BlockAxis.y
     var brushHeight = 1

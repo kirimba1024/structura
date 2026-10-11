@@ -16,9 +16,8 @@ import Combine
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let editing = EditingSession(document: document) { _ in }
-        try await document.restore()
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 160,count: 1024))],layers: ["stone":0])
         editing.exportMaterials = materials
         editing.projections.mode = .model
@@ -139,7 +138,7 @@ import Combine
         world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         let store = WorldStore(world: world)
         self.store = store
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         let texture = TexturePixels(name: "stone",rgba: (0..<256).flatMap { _ in [UInt8(40),160,80,255] })
         materials = try temporary ? MaterialLibrary(textures: [texture],layers: ["stone":0]) : TestResources.materials()
     }
@@ -214,7 +213,7 @@ import Combine
         world = try makeTestWorld()
         let store = WorldStore(world: world)
         self.store = store
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         plane.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document)
         observation = plane.$content.compactMap { $0?.frame }.sink { [weak self] in self?.received.append($0) }
     }

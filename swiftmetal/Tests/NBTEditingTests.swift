@@ -2,6 +2,22 @@ import XCTest
 @testable import Structura
 
 final class NBTEditingTests: XCTestCase {
+    func testKnownContainerInventoriesUseTheirCapacityWithoutHidingCustomSlots() throws {
+        for (identifier,count) in [("hopper_minecart",5),("crafter",9),("chest_minecart",27),("hopper",5),("furnace",3)] {
+            let root: NBT = .compound(["id":.string("minecraft:"+identifier)])
+            XCTAssertTrue(InventoryEditing.containsInventory(root),identifier)
+            XCTAssertEqual(try InventoryEditing.visibleSlots(root),Array(0..<count),identifier)
+            XCTAssertEqual(try InventoryTargets.read(root,entities: false).map(\.key),["Items"],identifier)
+        }
+        let custom: NBT = .compound(["id":.string("mod:hopper_minecart"),"Items":.list(type: 10,[
+            .compound(["Slot":.byte(30),"id":.string("mod:item"),"Count":.short(7)])])])
+        XCTAssertTrue(InventoryEditing.containsInventory(custom))
+        XCTAssertEqual(try InventoryEditing.visibleSlots(custom),Array(0...30))
+        XCTAssertFalse(InventoryEditing.containsInventory(.compound(["id":.string("mod:hopper_minecart")])))
+        let crafter = try IndividualTemplate.create(kind: .block,identifier: "minecraft:crafter",dataVersion: 3955)
+        XCTAssertEqual(try crafter.clipboard().objects.first?.data["Items"],.list(type: 10,[]))
+    }
+
     func testModernPlayerEquipmentKeepsItsMapAndUsesTheSelectedInventoryHand() throws {
         let root = try SNBT.decode(#"{id:"minecraft:player",SelectedItemSlot:3,Inventory:[{Slot:3b,id:"minecraft:stone",count:7}],equipment:{head:{id:"minecraft:diamond_helmet"},offhand:{id:"minecraft:shield",components:{"mod:custom":99L}}}}"#)
         let equipment = EntityEquipment(root)
@@ -81,8 +97,8 @@ final class NBTEditingTests: XCTestCase {
         let source = try StructureSource(file: file)
         let alias = directory.appendingPathComponent("alias")
         try FileManager.default.createSymbolicLink(at: alias,withDestinationURL: directory)
-        XCTAssertThrowsError(try source.saveCopy(source.clipboard,to: alias.appendingPathComponent("source.snbt")))
-        try source.saveCopy(source.clipboard,to: copy)
+        XCTAssertThrowsError(try source.export(source.clipboard,to: alias.appendingPathComponent("source.snbt")))
+        try source.export(source.clipboard,to: copy)
         let result = try StructureFormat.read(copy)
         XCTAssertEqual(result.indices,value.indices); XCTAssertEqual(result.dataVersion,value.dataVersion)
     }
@@ -94,8 +110,7 @@ final class NBTEditingTests: XCTestCase {
         let chest = BlockState(name: "minecraft:chest",properties: ["facing":"north","type":"single"])
         let object = BlockEntity(position: position,data: .compound(["id":.string("minecraft:chest"),"Items":.list(type: 10,[]),"CustomName":.string("Original")])).moved(to: position)
         let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [chest],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0,blockEntities: [object])
-        let document = WorldDocument(world: directory,draft: DocumentDraft(world: directory,directory: directory)) { target in target == address ? DocumentSource(column: column,digest: Data([1])) : nil }
-        try await document.restore()
+        let document = WorldDocument(world: directory) { target in target == address ? DocumentSource(column: column,digest: Data([1])) : nil }
         let editing = EditingSession(document: document) { _ in }
         editing.setCorner(position,second: false)
         editing.inspectBlock(); await editing.waitForAction()

@@ -22,7 +22,7 @@ extension EditingSession {
             let change = try await document.save(destination: target) { progress.update($0) }
             if case .structure(let source)? = await document.persistence as? DocumentPersistence {
                 structure = source
-                newStructureDirectory = nil
+                isNewStructure = false
                 savedStructure?(source)
             }
             await refreshStatus()
@@ -45,7 +45,7 @@ extension EditingSession {
 
     func needsSaving() async -> Bool {
         let state = await document.status()
-        return state.isDirty || objectModel.drafts.isDirty || newStructureDirectory != nil
+        return state.isDirty || objectModel.drafts.isDirty || isNewStructure
     }
 
     func validateUnsavedChanges() async throws {
@@ -57,35 +57,9 @@ extension EditingSession {
         try await saveAccepted(refreshView: refreshView)
     }
 
-    func saveCopy() {
-        guard !busy,!fileBusy else { return }
-        guard canSaveToSource else { statusModel.fileMessage = saveRestriction ?? "World saving is unavailable"; return }
-        guard newStructureDirectory == nil else { statusModel.fileMessage = "Save this new structure before making a separate copy."; return }
-        guard !objectModel.drafts.isDirty,preview == nil else { statusModel.fileMessage = "Apply or cancel your previews and apply or reload NBT drafts before saving a copy"; return }
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = structure.map { "Edited-"+$0.file.lastPathComponent } ?? "Edited world"
-        panel.message = structure == nil ? "Save the accepted edits as a new Minecraft world folder." : "Save the edited structure as a new file, preserving its format and metadata."
-        Task {
-            guard !retired else { return }
-            guard await dialogs.response(to: panel) == .OK,let destination = panel.url,!retired,!Task.isCancelled else { return }
-            fileAction("Saving a Minecraft world copy…") {
-                if let structure = self.structure {
-                    let extent = await self.document.bounds ?? structure.bounds
-                    let value = try await self.document.readSelection(extent)
-                    try await self.files.run { try structure.saveCopy(value,to: destination,extent: extent) }
-                    self.statusModel.fileMessage = "Copy saved · \(destination.lastPathComponent) · Still editing \(structure.file.lastPathComponent)"
-                } else {
-                    let state = try await self.document.exportState()
-                    try await self.files.run { try WorldExport.saveCopy(world: state.world,to: destination,view: state.view,sources: state.sources) }
-                    self.statusModel.fileMessage = "World copy saved · revision \(state.view.revision)"
-                }
-            }
-        }
-    }
-
-    private func firstSaveDestination(_ destination: URL?) async throws -> (backing: any DocumentBacking,history: any HistoryStore)? {
-        guard let directory = newStructureDirectory,let source = structure else {
-            guard destination == nil else { throw WorldError.invalid("This document already has a save location. Use Save copy for a separate file.") }
+    private func firstSaveDestination(_ destination: URL?) async throws -> (any DocumentBacking)? {
+        guard isNewStructure,let source = structure else {
+            guard destination == nil else { throw WorldError.invalid("This document already has a save location. Use Export for a separate file.") }
             return nil
         }
         guard preview == nil else { throw WorldError.invalid("Apply or cancel the preview before saving this new structure.") }
@@ -96,7 +70,7 @@ extension EditingSession {
             panel.title = "Save new structure"
             panel.allowedContentTypes = [UTType(filenameExtension: "nbt") ?? .data]
             panel.nameFieldStringValue = "Untitled structure.nbt"
-            panel.message = "Choose the file for this structure. Future Save actions will update it; Undo history is kept."
+            panel.message = "Choose the file for this structure. Future Save actions will update it. Undo history stays in this session."
             guard await dialogs.response(to: panel) == .OK,let chosen = panel.url else { throw CancellationError() }
             file = chosen
         }
@@ -105,7 +79,7 @@ extension EditingSession {
         guard file.pathExtension.lowercased() == "nbt",file.standardizedFileURL.resolvingSymlinksInPath() != source.file.standardizedFileURL.resolvingSymlinksInPath() else {
             throw WorldError.invalid("Choose a new .nbt file for this structure.")
         }
-        let history = JournalHistory(world: file,directory: directory)
-        return (DocumentPersistence.newStructure(source,file),history)
+        guard !FileManager.default.fileExists(atPath: file.path) else { throw WorldError.invalid("Choose a new file for this structure") }
+        return DocumentPersistence.newStructure(source,file)
     }
 }

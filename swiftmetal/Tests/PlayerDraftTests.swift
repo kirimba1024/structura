@@ -1,4 +1,5 @@
 import XCTest
+import Combine
 @testable import Structura
 
 @MainActor final class PlayerDraftTests: XCTestCase {
@@ -10,7 +11,7 @@ import XCTest
 
     private func session(_ scenario: PlayerSaveScenario) async -> PlayerSession {
         let session = PlayerSession()
-        session.world = scenario.world; session.draft = scenario.draft
+        session.world = scenario.world
         await session.reload()
         session.choose(scenario.player.id)
         return session
@@ -58,7 +59,12 @@ import XCTest
         session.text = try SNBT.encode(scenario.updated)
         session.choose(second.id)
         session.text = session.text.replacingOccurrences(of: "42L",with: "43L")
+        var choices: [String?] = []
+        let observation = session.$chosen.sink { choices.append($0) }
+        defer { observation.cancel() }
         try await session.saveAll()
+        XCTAssertFalse(choices.isEmpty)
+        XCTAssertTrue(choices.allSatisfy { $0 == second.id },"Save all changed the selected player: \(choices)")
         XCTAssertEqual(session.chosen,second.id); XCTAssertFalse(session.hasUnsavedChanges)
         let players = try PlayerStorage.list(scenario.world)
         XCTAssertEqual(players.first { $0.id == scenario.player.id }?.player,scenario.updated)
@@ -88,12 +94,11 @@ import XCTest
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let source = scenario.player
         let unknown = PlayerData(id: source.id,name: source.name,file: source.file,world: source.world,nested: source.nested,root: source.root,player: source.player,digest: source.digest,dataVersion: 0)
-        XCTAssertThrowsError(try PlayerStorage.save(unknown,scenario.updated,draft: scenario.draft))
+        XCTAssertThrowsError(try PlayerStorage.save(unknown,scenario.updated))
         XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
-        XCTAssertTrue(WorldBackups.list(document: scenario.world,isWorld: true,draft: scenario.draft).isEmpty)
     }
 
-    func testPlayerSavesPruneRecentBackupsAndKeepTheOriginalProfile() async throws {
+    func testRepeatedPlayerSavesKeepOnlyTheCurrentProfile() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let session = await session(scenario)
         for index in 0..<12 {
@@ -101,12 +106,8 @@ import XCTest
             let saved = await session.save()
             XCTAssertTrue(saved,session.status)
         }
-        await WorldBackups.maintenance.waitUntilIdle()
-        let backups = WorldBackups.list(document: scenario.world,isWorld: true,draft: scenario.draft)
-        XCTAssertEqual(backups.count,WorldBackups.recentKept+1)
-        let original = try XCTUnwrap(backups.last)
-        let path = "playerdata/"+scenario.file.lastPathComponent
-        XCTAssertEqual(try Data(contentsOf: original.copy(of: path)),scenario.original)
-        for backup in backups { XCTAssertFalse(FileManager.default.fileExists(atPath: backup.copies.deletingLastPathComponent().appendingPathComponent("new").path)) }
+        let saved = try XCTUnwrap(PlayerStorage.list(scenario.world).first).player
+        XCTAssertEqual(saved["CustomPlayer"],.long(54))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: scenario.world.appendingPathComponent(".structura").path))
     }
 }

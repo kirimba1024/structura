@@ -35,11 +35,11 @@ final class EntityEditingTests: XCTestCase {
 
     func testPasteMoveUndoSaveAndReopenEntities() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
-        let draft = DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))
+
         func open() async throws -> WorldDocument {
             let store = WorldStore(world: world)
-            let doc = WorldDocument(world: world,draft: draft,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-            try await doc.restore(); return doc
+            let doc = WorldDocument(world: world,persistence: DocumentPersistence.world(world),sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+            return doc
         }
         let doc = try await open(),address = ColumnAddress(x: 0,z: 0),start = BlockPosition(x: 2,y: 2,z: 2)
         let region = clipboard.selection(at: start)
@@ -56,13 +56,15 @@ final class EntityEditingTests: XCTestCase {
         }
         _ = try await doc.save()
         let reopened = try await open()
-        _ = try await reopened.undo(id: UUID()); _ = try await reopened.save()
+        let fresh = await reopened.status()
+        XCTAssertFalse(fresh.canUndo); XCTAssertFalse(fresh.canRedo)
+        _ = try await doc.undo(id: UUID()); _ = try await doc.save()
         do {
             let disk = try XCTUnwrap(AnvilReader(world: world).documentSource(address))
             XCTAssertEqual(disk.column.entities.count,2)
             XCTAssertEqual(disk.column.entities.first?.position,SIMD3(2.5,2.25,2.5))
         }
-        _ = try await reopened.undo(id: UUID()); _ = try await reopened.save()
+        _ = try await doc.undo(id: UUID()); _ = try await doc.save()
         XCTAssertEqual(try AnvilReader(world: world).documentSource(address)?.column.entities,[])
     }
 }

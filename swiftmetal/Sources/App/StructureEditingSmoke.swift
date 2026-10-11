@@ -24,7 +24,7 @@ import Foundation
         if let output {
             let file = output.deletingPathExtension().appendingPathExtension(source.file.pathExtension)
             try await Task.detached {
-                try source.saveCopy(value,to: file)
+                try source.export(value,to: file)
                 let reopened = try StructureFormat.read(file)
                 guard reopened.dataVersion == value.dataVersion,reopened.size == value.size,
                       reopened.indices == value.indices,reopened.palette == value.palette else { throw WorldError.invalid("Saved structure did not reopen identically") }

@@ -2,6 +2,24 @@ import XCTest
 @testable import Structura
 
 @MainActor final class InventorySlotSessionTests: XCTestCase {
+    func testCancelledItemCopyClearsTheProgressMessageAndAllowsRetry() async throws {
+        let text = try inventory(),editor = InventorySlotSession(worker: WorkPool(name: "Cancelled item copy",count: 1))
+        editor.choose(0,entries: try entries(text))
+        editor.copyItem(source: text,key: "Items",path: [],dataVersion: 3700,baseline: { throw CancellationError() },current: { text },accept: { _ in
+            XCTFail("Cancelled copy was delivered")
+            return false
+        })
+        await editor.waitUntilIdle()
+        XCTAssertFalse(editor.busy)
+        XCTAssertTrue(editor.message.contains("cancelled"))
+        var copied: InventoryItemCopy?
+        editor.copyItem(source: text,key: "Items",path: [],dataVersion: 3700,current: { text },accept: { copied = $0; return true })
+        await editor.waitUntilIdle()
+        XCTAssertFalse(editor.busy)
+        XCTAssertNotNil(copied,editor.message)
+        XCTAssertTrue(editor.message.contains("opened"))
+    }
+
     func testNewInputCanRetryAfterEmptyOrCanonicalItemAcceptance() async throws {
         for clearing in [false,true] {
             var text = try inventory()

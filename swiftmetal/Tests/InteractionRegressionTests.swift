@@ -114,8 +114,7 @@ import simd
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let projections = ProjectionSession(document: document)
         projections.materials = try Self.resources.get()
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string("minecraft:player"),
@@ -187,7 +186,7 @@ import simd
         let file = world.appendingPathComponent("level.dat")
         try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
         let originalBytes = try Data(contentsOf: file)
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         session.open(world); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
         await session.players.reload()
@@ -231,7 +230,7 @@ import simd
         XCTAssertEqual(try SNBT.decode(session.players.text)["CustomPlayer"],.long(42))
         XCTAssertEqual(try Data(contentsOf: file),originalBytes)
         await transform.savePlayer(in: session); await session.waitForPlayerGeometry()
-        XCTAssertEqual(session.players.status,"Player saved; a backup was kept")
+        XCTAssertEqual(session.players.status,"Player saved")
         let reopened = try XCTUnwrap(PlayerStorage.list(world).first)
         XCTAssertEqual(reopened.position,pose.position)
         XCTAssertEqual(reopened.player["UUID"],player["UUID"])

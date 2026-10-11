@@ -35,6 +35,8 @@ enum IndividualPlacementTarget { case current,world,structure }
     var catalogKind = IndividualKind.block
     var entityGroup = IndividualEntityGroup.all
     var search = ""
+    var editorShown = false
+    var editorTab = DataEditorTab.fields
     private(set) var draft: IndividualDraft?
     private(set) var context: DataEditorContext?
     private(set) var source = "Catalog"
@@ -87,6 +89,7 @@ enum IndividualPlacementTarget { case current,world,structure }
     }
 
     func browse(in session: EditorSession) {
+        editorShown = false
         cancel(); context = nil; owner = nil
         if let draft { show(draft,in: session) }
         else { source = "Catalog"; identifier = ""; name = "Choose an individual"; session.editing?.projections.update(nil) }
@@ -95,9 +98,10 @@ enum IndividualPlacementTarget { case current,world,structure }
     func inspect(in session: EditorSession) {
         guard let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         cancel()
+        editorShown = false
         owner = editing; draft = nil
         message = "Editing source NBT · Preview NBT, then Apply."
-        source = (editing.structure == nil ? "World" : "Structure")+" · "+session.title.replacingOccurrences(of: " — Structura",with: "")
+        source = (editing.structure == nil ? "World" : "Structure")+" · "+(session.documentName ?? "Structura")
         if let player = session.scenePlayer.selected {
             selectPlayer(player.id,in: session)
         } else if let entity = editing.selectedEntity {

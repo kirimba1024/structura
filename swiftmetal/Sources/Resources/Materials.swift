@@ -31,9 +31,12 @@ struct MaterialLibrary: Sendable {
     let models: BlockModels?
     let objects: ObjectModels?
     let guide: ResourceGuide?
+    let resourceIssues: [String]
 
-    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil) {
+    init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,
+         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = []) {
         self.guide = guide
+        self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])
         self.biomes = biomes
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
@@ -63,14 +66,22 @@ struct MaterialLibrary: Sendable {
         var textures = [TexturePixels(name: "missing", rgba: missing)], layers: [String: UInt16] = [:]
         guard names.count < 2048 else { throw WorldError.invalid("Resource pack exceeds the initial texture-array capacity") }
         var animations: [TextureAnimation] = []
+        var resourceIssues: [String] = []
         for (index,name) in names.enumerated() {
             try progress(LoadingStep(title: "Block textures",completed: index,total: names.count))
-            guard let png = try archive.read(name) else { throw WorldError.invalid("Block texture is missing") }
             let key = String(name.dropFirst(prefix.count).dropLast(4))
-            let decoded = try BlockTextureLoader.load(png,metadata: archive.read(name+".mcmeta"),name: key,base: textures.count)
-            layers[key] = UInt16(textures.count)
-            textures += decoded.textures
-            if let animation = decoded.animation { animations.append(animation) }
+            do {
+                guard let png = try archive.read(name) else { throw WorldError.invalid("Block texture is missing") }
+                let decoded = try BlockTextureLoader.load(png,metadata: archive.read(name+".mcmeta"),name: key,base: textures.count)
+                layers[key] = UInt16(textures.count)
+                textures += decoded.textures
+                if let animation = decoded.animation { animations.append(animation) }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                layers[key] = 0
+                resourceIssues.append("Replaced block texture \(name) with the missing-texture pattern: \(error.localizedDescription)")
+            }
             guard textures.count <= 2048 else { throw WorldError.invalid("Animated textures exceed the Metal texture-array capacity") }
         }
         try progress(LoadingStep(title: "Block textures",completed: names.count,total: names.count))
@@ -81,7 +92,7 @@ struct MaterialLibrary: Sendable {
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive))
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive),resourceIssues: resourceIssues)
     }
 
     func averageColor(for state: BlockState, face: Int = 3,tint override: UInt32? = nil) -> SIMD4<UInt8> {

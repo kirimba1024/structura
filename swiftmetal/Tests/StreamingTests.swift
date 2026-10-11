@@ -177,8 +177,7 @@ final class StreamingTests: XCTestCase {
         try AnvilWriter.write(changes,to: world.appendingPathComponent("region"))
         let store = WorldStore(world: world),scene = RecordingTerrainDestination()
         let materials = MaterialLibrary(textures: [],layers: ["stone":1])
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: scene,radius: 16,store: store) { _ in }
         await coordinator.update(position: SIMD3(8,30,8))
         let loaded = try await waitForTerrain(coordinator)
@@ -287,10 +286,9 @@ extension StreamingTests {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world), address = ColumnAddress(x: 0,z: 0)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let scene = RecordingTerrainDestination()
         let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1,"glass":2]),
             renderer: scene,radius: 16,store: store) { _ in }

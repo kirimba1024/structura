@@ -65,7 +65,7 @@ final class StructurePreservationTests: XCTestCase {
         var moved = source.clipboard
         moved.entities = try EntityTree.translated(moved.entities ?? [],by: SIMD3(2,0,0))
         let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition(x: 6,y: 1,z: 0))
-        try source.saveCopy(moved,to: output,extent: extent)
+        try source.export(moved,to: output,extent: extent)
         let restored = try StructureFormat.decode(Data(contentsOf: output),text: false)
         XCTAssertEqual(restored["entities"]?.items.first?["CustomEntity"],.long(9_007_199_254_740_993))
         XCTAssertEqual(try StructureFormat.read(output).entities?.first?["UUID"],.ints([1,2,3,4]))
@@ -82,7 +82,7 @@ final class StructurePreservationTests: XCTestCase {
         let source = try StructureSource(file: input)
         var changed = source.clipboard
         changed.entities = [pig(5.5),pig(6.5)]
-        XCTAssertThrowsError(try source.saveCopy(changed,to: output)) { XCTAssertTrue($0.localizedDescription.contains("ambiguous")) }
+        XCTAssertThrowsError(try source.export(changed,to: output)) { XCTAssertTrue($0.localizedDescription.contains("ambiguous")) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
     }
 }

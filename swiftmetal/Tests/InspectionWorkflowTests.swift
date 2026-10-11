@@ -108,7 +108,7 @@ final class InspectionWorkflowTests: XCTestCase {
         let file = world.appendingPathComponent("level.dat")
         try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
         let saved = try XCTUnwrap(PlayerStorage.list(world).first)
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",world.appendingPathComponent("editor-draft").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("editor-draft").path]))
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
@@ -123,13 +123,13 @@ final class InspectionWorkflowTests: XCTestCase {
         XCTAssertTrue(session.input.prefersLook)
         await session.shutdown()
         let updated = try InventoryEditing.update(saved.player,slot: 0,item: "minecraft:diamond",count: 12,dataVersion: 3955,key: "Inventory")
-        try PlayerStorage.save(saved,updated,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")))
+        try PlayerStorage.save(saved,updated)
         let reopened = try XCTUnwrap(PlayerStorage.list(world).first)
         XCTAssertEqual(reopened.root["CustomRoot"],.long(99))
         XCTAssertEqual(reopened.root["Data"]?["LevelName"],.string("Keep me"))
         XCTAssertEqual(reopened.player["CustomPlayer"],.long(42))
         XCTAssertEqual(try InventoryEditing.items(reopened.player,key: "Inventory").first?["count"],.int(12))
-        XCTAssertThrowsError(try PlayerStorage.save(saved,updated,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))))
+        XCTAssertThrowsError(try PlayerStorage.save(saved,updated))
     }
 }
 
@@ -144,15 +144,14 @@ final class InspectionWorkflowTests: XCTestCase {
     init() throws {
         world = try makeTestWorld()
         let store = WorldStore(world: world)
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
         editing = EditingSession(document: document) { _ in }
     }
 
     static func verify() async throws {
         let fixture = try StampFixture()
         defer { try? FileManager.default.removeItem(at: fixture.world) }
-        try await fixture.document.restore()
-        fixture.editing.brushModel.applyImmediately = true
+                fixture.editing.brushModel.applyImmediately = true
         fixture.prepare()
         XCTAssertTrue(fixture.editing.isStamping)
         XCTAssertNil(fixture.editing.preview)
@@ -183,8 +182,7 @@ final class InspectionWorkflowTests: XCTestCase {
     static func verifyPreview() async throws {
         let fixture = try StampFixture()
         defer { try? FileManager.default.removeItem(at: fixture.world) }
-        try await fixture.document.restore()
-        fixture.prepare()
+                fixture.prepare()
         let original = await fixture.identifiers()
         try fixture.editing.stamp(at: fixture.first)
         XCTAssertNotNil(fixture.editing.preview)

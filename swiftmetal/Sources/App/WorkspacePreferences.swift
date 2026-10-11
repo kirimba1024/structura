@@ -17,99 +17,47 @@ import Foundation
         var coloring = ProjectionColoring.families
     }
 
-    enum ExportKind: String { case structure = "structureFormat",model = "modelFormat" }
+    enum ExportKind { case structure,model }
 
-    private let defaults: UserDefaults?
-    private var memory: [String: Any] = [:]
-    init(defaults: UserDefaults? = nil) { self.defaults = defaults }
-
-    var view: ViewOptions {
-        get {
-            ViewOptions(faceShading: bool("faceShading",fallback: true),ambientOcclusion: bool("ambientOcclusion",fallback: true),
-                        animatedTextures: bool("animatedTextures",fallback: true),fluidFog: bool("fluidFog",fallback: true),showsCreatures: bool("showsCreatures",fallback: true),
-                        chunkColumns: bool("chunkColumns",fallback: false),sectionGrid: bool("sectionGrid",fallback: false))
-        }
-        set {
-            store(newValue.faceShading,forKey: "faceShading")
-            store(newValue.ambientOcclusion,forKey: "ambientOcclusion")
-            store(newValue.animatedTextures,forKey: "animatedTextures")
-            store(newValue.fluidFog,forKey: "fluidFog")
-            store(newValue.showsCreatures,forKey: "showsCreatures")
-            store(newValue.chunkColumns,forKey: "chunkColumns")
-            store(newValue.sectionGrid,forKey: "sectionGrid")
-        }
-    }
+    var view = ViewOptions()
+    var resourcePacks: [URL] = []
+    var client: URL?
+    private var mapValue = MapSettings()
+    private var previewValue = PreviewSettings()
+    private var worlds: [String] = []
+    private var materials: [String] = []
+    private var exportFormats: [ExportKind: String] = [:]
 
     var map: MapSettings {
-        get {
-            var value = MapSettings()
-            if let radius = self.value("mapRadius") as? Double,radius.isFinite,((radius*2+1)*16).isFinite {
-                value.radius = max(-0.375,radius)
-            }
-            value.mode = MapMode(rawValue: string("mapMode") ?? "") ?? .surface
-            if value.mode == .auto { value.mode = .cave }
-            value.projection = MapProjection(rawValue: string("mapProjection") ?? "") ?? .top
-            if value.projection == .bottom || value.mode != .slice && value.mode != .projection { value.projection = .top }
-            value.creatures = CreatureMarkers(rawValue: string("mapCreatures") ?? "") ?? .auto
-            value.colors = MapColorStyle(coloring: MapColoring(rawValue: string("mapColoring") ?? "") ?? .material,
-                                        contours: bool("mapContours",fallback: false))
-            value.grid = bool("mapGrid",fallback: false)
-            return value
-        }
+        get { mapValue }
         set {
-            store(newValue.radius,forKey: "mapRadius")
-            store(newValue.projection.rawValue,forKey: "mapProjection")
-            store(newValue.mode.rawValue,forKey: "mapMode")
-            store(newValue.creatures.rawValue,forKey: "mapCreatures")
-            store(newValue.colors.coloring.rawValue,forKey: "mapColoring")
-            store(newValue.colors.contours,forKey: "mapContours")
-            store(newValue.grid,forKey: "mapGrid")
+            var value = newValue
+            if !value.radius.isFinite || !((value.radius*2+1)*16).isFinite { value.radius = 8 }
+            value.radius = max(-0.375,value.radius)
+            if value.mode == .auto { value.mode = .cave }
+            if value.projection == .bottom || value.mode != .slice && value.mode != .projection { value.projection = .top }
+            mapValue = value
         }
     }
 
     var preview: PreviewSettings {
-        get {
-            let layers = value("selectionPreviewLayers") as? Int ?? ProjectionLayers.ground.rawValue
-            return PreviewSettings(shown: bool("projectionsShown",fallback: true),
-                mode: SelectionViewMode(rawValue: string("selectionPreviewMode") ?? "") ?? .sides,
-                layers: ProjectionLayers(rawValue: layers).intersection([.envelope,.aura,.cavern,.ground]),
-                coloring: ProjectionColoring(rawValue: string("selectionPreviewColoring") ?? "") ?? .families)
-        }
+        get { previewValue }
         set {
-            store(newValue.shown,forKey: "projectionsShown")
-            store(newValue.mode.rawValue,forKey: "selectionPreviewMode")
-            store(newValue.layers.rawValue,forKey: "selectionPreviewLayers")
-            store(newValue.coloring.rawValue,forKey: "selectionPreviewColoring")
+            previewValue = newValue
+            previewValue.layers.formIntersection([.envelope,.aura,.cavern,.ground])
         }
-    }
-
-    var resourcePacks: [URL] {
-        get { strings("resourcePacks").map { URL(fileURLWithPath: $0) } }
-        set { store(newValue.map(\.path),forKey: "resourcePacks") }
-    }
-
-    var client: URL? {
-        get { (value("minecraftClient") as? String).map { URL(fileURLWithPath: $0) } }
-        set { store(newValue?.path,forKey: "minecraftClient") }
     }
 
     var recentWorlds: [String] {
-        get { strings("recentWorlds") }
-        set { store(Array(newValue.prefix(8)),forKey: "recentWorlds") }
+        get { worlds }
+        set { worlds = Array(newValue.prefix(8)) }
     }
 
     var recentMaterials: [String] {
-        get { strings("recentMaterials") }
-        set { store(Array(newValue.prefix(12)),forKey: "recentMaterials") }
+        get { materials }
+        set { materials = Array(newValue.prefix(12)) }
     }
 
-    func exportFormat(_ kind: ExportKind) -> String? { string(kind.rawValue) }
-    func rememberExport(_ format: String,kind: ExportKind) { store(format,forKey: kind.rawValue) }
-
-    private func value(_ key: String) -> Any? { memory[key] ?? defaults?.object(forKey: key) }
-    private func string(_ key: String) -> String? { value(key) as? String }
-    private func store(_ value: Any?,forKey key: String) { memory[key] = value; defaults?.set(value,forKey: key) }
-
-    private func bool(_ key: String,fallback: Bool) -> Bool { value(key) as? Bool ?? fallback }
-    private func strings(_ key: String) -> [String] { value(key) as? [String] ?? [] }
+    func exportFormat(_ kind: ExportKind) -> String? { exportFormats[kind] }
+    func rememberExport(_ format: String,kind: ExportKind) { exportFormats[kind] = format }
 }

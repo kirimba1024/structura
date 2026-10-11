@@ -39,7 +39,7 @@ struct PlayersPanel: View {
                             }
                             if let message = playerSaveRestriction(for: player) { PanelNote(message) }
                             Button("Save player") { Task { await session.savePlayerData() } }.disabled(!player.canSave)
-                            PanelNote("Save player writes this player's data separately and keeps a backup.")
+                            PanelNote("Save player writes this player's data separately.")
                         }.id(player.id)
                     } else { PanelNote("No saved player data was found in this world.") }
                     if !players.readIssues.isEmpty { PanelNote(players.readIssues.map(\.description).joined(separator: "\n")) }

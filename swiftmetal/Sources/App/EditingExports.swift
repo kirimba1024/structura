@@ -8,7 +8,9 @@ extension EditingSession {
             return result.value
         } receive: { clipboard in
             self.retainClipboard(clipboard)
-            self.statusModel.message = "Prepared clipboard; choose a destination and Paste, or export it"
+            self.statusModel.message = trimOnly
+                ? "Trimmed clipboard; choose a destination and Paste, or export it"
+                : "Placement-ready clipboard: bedrock replaced with cobblestone, air included at door approaches. Paste to review before Apply, or export it."
         }
     }
 
@@ -60,7 +62,7 @@ extension EditingSession {
             self.materialModel.usedMaterials = ranked.prefix(24).map(\.key)
             let materials = ranked.prefix(6).map { "\($0.key.minecraftPath) \($0.value.formatted())" }
             let lines = [analysis.structure.summary,
-                "\(spatial.occupiedCells.formatted()) occupied blocks · \(spatial.connectedComponents.formatted()) connected parts · \(spatial.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(spatial.entityRoots) creatures · \(spatial.placement.enclosedOmittedVolumes.count) omitted pockets · \(spatial.placement.omittedDoorApproaches.count) missing door approaches"]
+                "\(spatial.occupiedCells.formatted()) occupied blocks · \(spatial.connectedComponents.formatted()) parts joined by faces · \(spatial.enclosedAirVolumes.count.formatted()) enclosed air spaces · \(spatial.entityRoots) creatures · \(spatial.placement.enclosedOmittedVolumes.count) omitted pockets · \(spatial.placement.omittedDoorApproaches.count) missing door approaches"]
                 + (materials.isEmpty ? [] : ["Most used: "+materials.joined(separator: " · ")])
                 + analysis.structure.warnings.map { "Warning: "+$0 }
             self.materialModel.analysisSummary = lines.joined(separator: "\n")

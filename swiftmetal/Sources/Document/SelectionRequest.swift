@@ -36,7 +36,6 @@ final class CapturedSelection: Sendable {
 
 extension WorldDocument {
     func readSelection(_ request: SelectionRequest) async throws -> CapturedSelection {
-        guard restored else { throw WorldError.invalid("The editing draft is not ready") }
         let revision = view.revision
         let dependencies = view.dependencies(in: request.selection)
         let value: BlockClipboard

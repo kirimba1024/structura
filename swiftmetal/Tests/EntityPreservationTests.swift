@@ -60,8 +60,7 @@ final class EntityPreservationTests: XCTestCase {
         let entities = try WorldEntity.read(.list(type: 10,[original]))
         let address = ColumnAddress(x: 0,z: 0)
         let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: entities)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { target in target == address ? DocumentSource(column: column,digest: Data([1])) : nil }
-        try await document.restore()
+        let document = WorldDocument(world: world) { target in target == address ? DocumentSource(column: column,digest: Data([1])) : nil }
         let editing = EditingSession(document: document) { _ in }
         editing.select(entities[0]); editing.inspectEntities(); await editing.settleCurrentAction()
         editing.objectModel.entitiesNBT = editing.objectModel.entitiesNBT.replacingOccurrences(of: "13.0f",with: "14.0f")

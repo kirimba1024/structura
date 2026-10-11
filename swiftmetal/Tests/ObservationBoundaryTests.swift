@@ -6,7 +6,7 @@ import Synchronization
 final class ObservationBoundaryTests: XCTestCase {
     @MainActor func testSelectionDoesNotNotifyBrushOrMaterialReaders() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root)) { _ in nil }
+        let document = WorldDocument(world: root) { _ in nil }
         let editing = EditingSession(document: document) { _ in }
         let notifications = Mutex(0)
         withObservationTracking {
@@ -34,7 +34,7 @@ final class ObservationBoundaryTests: XCTestCase {
 
     @MainActor func testButtonsAndKeysUseTheSameCommandAvailability() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let document = WorldDocument(world: root,draft: DocumentDraft(world: root,directory: root)) { _ in nil }
+        let document = WorldDocument(world: root) { _ in nil }
         let editing = EditingSession(document: document) { _ in }
         XCTAssertFalse(EditorCommand.undo.enabled(in: editing))
         XCTAssertFalse(EditorCommand.redo.enabled(in: editing))

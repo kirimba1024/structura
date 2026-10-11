@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WorkspaceSheet: String, Identifiable {
-    case goTo, controls, backups, issues, exit, players, reference, nearby, drafts
+    case goTo, controls, issues, exit, players, reference, nearby, drafts
     var id: String { rawValue }
 }
 

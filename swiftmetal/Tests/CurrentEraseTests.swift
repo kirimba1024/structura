@@ -16,8 +16,7 @@ final class CurrentEraseTests: XCTestCase {
         let file = directory.appendingPathComponent("source.nbt")
         try StructureFormat.write(value,to: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: directory.appendingPathComponent("draft")),bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: file,bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
         let point = BlockPosition(x: 2,y: 1,z: 2)
         for (creatures,items,remaining) in [(false,true,Set(["cow"])),(true,false,Set(["item"])),(true,true,Set<String>())] {
             let edit = RegionEdit(selection: BlockSelection(point,point),state: .air,cells: [point],removeCreatures: creatures,removeItems: items,changesBlocks: false)

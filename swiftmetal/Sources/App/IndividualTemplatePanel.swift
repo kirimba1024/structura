@@ -5,7 +5,7 @@ struct IndividualTemplatePanel: View {
     @Bindable var individual: IndividualSession
     let session: EditorSession
     @Bindable var editing: EditingSession
-    @State private var tab = DataEditorTab.fields
+    @Binding var tab: DataEditorTab
     @State private var sections = NBTSectionSession()
     @State private var section = ""
     @FocusState private var countFocused: Bool

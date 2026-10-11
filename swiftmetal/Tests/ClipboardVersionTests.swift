@@ -8,6 +8,40 @@ final class ClipboardVersionTests: XCTestCase {
         BlockClipboard(dataVersion: version,size: SIMD3(1,1,1),palette: [stone],indices: [0],objects: [])
     }
 
+    func testUpgradeDisclosesUnconvertedObjectNBTAndPreservesTheSource() throws {
+        let object = BlockEntity(position: .zero,data: .compound(["id":.string("minecraft:chest"),"Custom":.long(99)]))
+        let chest = try BlockCatalog.resolve("minecraft:chest")
+        let value = BlockClipboard(dataVersion: 3953,size: SIMD3(1,1,1),palette: [chest],indices: [0],objects: [object])
+        let restriction = try XCTUnwrap(JavaTranslation.upgradeRestriction(value))
+        XCTAssertTrue(restriction.contains("NBT"))
+        XCTAssertThrowsError(try JavaTranslation.upgrade(value)) { error in
+            XCTAssertEqual(error.localizedDescription,restriction)
+        }
+        let allowed = try JavaTranslation.upgrade(value,strict: false)
+        XCTAssertEqual(allowed.value.dataVersion,3955)
+        XCTAssertEqual(allowed.value.objects,value.objects)
+        XCTAssertFalse(allowed.warnings.isEmpty)
+        XCTAssertEqual(value.dataVersion,3953)
+        let creature = NBT.compound(["id":.string("minecraft:pig"),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)])])
+        let creatures = BlockClipboard(dataVersion: 3953,size: value.size,palette: [stone],indices: [0],objects: [],entities: [creature])
+        XCTAssertEqual(JavaTranslation.upgradeRestriction(creatures),restriction)
+        XCTAssertThrowsError(try JavaTranslation.upgrade(creatures))
+    }
+
+    func testUpgradeAllowsBlocksOnlyAndCurrentVersionObjectNBT() throws {
+        let source = clipboard(version: 3953)
+        XCTAssertNil(JavaTranslation.upgradeRestriction(source))
+        let result = try JavaTranslation.upgrade(source)
+        XCTAssertEqual(result.value.dataVersion,3955)
+        XCTAssertEqual(result.value.palette,source.palette)
+        XCTAssertTrue(result.warnings.isEmpty)
+        let current = BlockClipboard(dataVersion: 3955,size: source.size,palette: [try BlockCatalog.resolve("minecraft:chest")],indices: source.indices,
+            objects: [BlockEntity(position: .zero,data: .compound(["id":.string("minecraft:chest")]))])
+        XCTAssertNil(JavaTranslation.upgradeRestriction(current))
+        XCTAssertEqual(try JavaTranslation.upgrade(current).value.objects,current.objects)
+        XCTAssertNotNil(JavaTranslation.upgradeRestriction(clipboard(version: 4000)))
+    }
+
     func testStructureAndSpongeRetainTheSourceVersionAcrossConversions() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder,withIntermediateDirectories: true)
@@ -59,7 +93,6 @@ final class ClipboardVersionTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let document = Self.versionedDocument(world)
-        try await document.restore()
         try await rejectCrossVersionMove(document)
         try await verifyProtectedSource(document)
     }
@@ -92,7 +125,7 @@ final class ClipboardVersionTests: XCTestCase {
         let page = SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))
         let first = ChunkColumn(address: a,dataVersion: 3105,sections: [0:page],sourceBytes: 0,fingerprint: 0)
         let second = ChunkColumn(address: b,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
-        return WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { address in
+        return WorldDocument(world: world) { address in
             address == a ? DocumentSource(column: first,digest: Data([1])) : address == b ? DocumentSource(column: second,digest: Data([2])) : nil
         }
     }

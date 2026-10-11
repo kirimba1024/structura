@@ -5,7 +5,6 @@ import XCTest
     func testReplaceUsesAnyCatalogBlockAndMatchesItsExactState() async throws {
         let fixture = try ProposalFixture()
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let first = BlockPosition(x: 1,y: 1,z: 1),second = BlockPosition(x: 2,y: 1,z: 1)
         let horizontal = try BlockCatalog.resolve("oak_log[axis=x]"),vertical = try BlockCatalog.resolve("oak_log[axis=y]")
         _ = try await fixture.document.fill(BlockSelection(first,first),with: horizontal,id: UUID())
@@ -27,13 +26,12 @@ import XCTest
         let undone = try await fixture.document.column(first.column)
         XCTAssertEqual(undone?.sections[0]?.state(1,1,1),horizontal)
         XCTAssertEqual(undone?.sections[0]?.state(2,1,1),vertical)
-        await fixture.editing.finish(persistSelection: false)
+        await fixture.editing.finish(drainRendering: false)
     }
 
     func testFailedApplyKeepsTheProposalAvailableForRetryOrCancel() async throws {
         let fixture = try ProposalFixture()
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let point = BlockPosition(x: 48,y: 1,z: 48),selection = BlockSelection(point,point)
         fixture.editing.acceptProposal(.edit(RegionEdit(selection: selection,state: try BlockCatalog.resolve("glass"))))
         fixture.editing.apply()
@@ -44,13 +42,12 @@ import XCTest
         XCTAssertFalse(fixture.editing.statusModel.message.isEmpty)
         fixture.editing.cancel()
         XCTAssertNil(fixture.editing.preview)
-        await fixture.editing.finish(persistSelection: false)
+        await fixture.editing.finish(drainRendering: false)
     }
 
     func testClipboardEditStaysAtItsTargetAndIsAcceptedOnceWithKeepPlacing() async throws {
         let fixture = try ProposalFixture()
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let point = BlockPosition(x: 2,y: 2,z: 2),selection = BlockSelection(point,point)
         let glass = BlockState(name: "minecraft:glass",properties: [:])
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [glass],indices: [0],objects: [])
@@ -72,13 +69,12 @@ import XCTest
         await fixture.editing.waitForAction()
         let undone = try await fixture.document.column(point.column)
         XCTAssertEqual(undone?.sections[0]?.state(2,2,2).name,"minecraft:stone")
-        await fixture.editing.finish(persistSelection: false)
+        await fixture.editing.finish(drainRendering: false)
     }
 
     func testStructureGrowthUsesDocumentLimitsAndOneUndo() async throws {
         let fixture = try ProposalFixture(structure: true)
         defer { fixture.remove() }
-        try await fixture.document.restore()
         let initial = try XCTUnwrap(fixture.source?.bounds)
         let extent = BlockSelection(BlockPosition(x: -1,y: -1,z: -1),BlockPosition(x: 1025,y: 2,z: 2))
         XCTAssertThrowsError(try extent.validateEdit())
@@ -93,51 +89,16 @@ import XCTest
         await fixture.editing.waitForAction()
         let undone = await fixture.document.bounds
         XCTAssertEqual(undone,initial)
-        await fixture.editing.finish(persistSelection: false)
+        await fixture.editing.finish(drainRendering: false)
     }
 
-    func testEmptyColumnRecoveryUsesCompletePlanAndArchivesOnlyAfterApply() async throws {
-        let fixture = try ProposalFixture()
-        defer { fixture.remove() }
-        try await fixture.document.restore()
-        let point = BlockPosition(x: 32,y: 64,z: 32)
-        fixture.editing.choose(point,extending: false)
-        fixture.editing.createColumns()
-        fixture.editing.apply()
-        await fixture.editing.waitForAction()
-        let created = try await fixture.document.column(point.column)
-        XCTAssertNotNil(created)
-        let kept = fixture.root.appendingPathComponent("kept.json")
-        try FileManager.default.copyItem(at: fixture.draft.file,to: kept)
-        let current = fixture.makeEditor(name: "current")
-        try await current.document.restore()
-        current.recoverPreserved(PreservedDraft(file: kept,date: Date(),actions: 1))
-        await current.settleCurrentAction()
-        XCTAssertNotNil(current.preview)
-        XCTAssertTrue(try XCTUnwrap(current.preview).validatedEdits().isEmpty)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.path))
-        current.apply()
-        await current.waitForAction()
-        let recovered = try await current.document.column(point.column)
-        XCTAssertNotNil(recovered)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: kept.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.deletingPathExtension().appendingPathExtension("recovered").path))
-        let history = await current.document.history()
-        XCTAssertEqual(history.entries.count,1)
-        current.undo()
-        await current.waitForAction()
-        let undone = try await current.document.column(point.column)
-        XCTAssertNil(undone)
-        await current.finish(persistSelection: false)
-        await fixture.editing.finish(persistSelection: false)
-    }
 }
 
 @MainActor private final class ProposalFixture {
     let root: URL
     let world: URL
     let source: StructureSource?
-    let draft: DocumentDraft
+    let draft: URL
     let document: WorldDocument
     let editing: EditingSession
 
@@ -155,15 +116,15 @@ import XCTest
             try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         }
         let store = WorldStore(world: world,structure: source)
-        draft = DocumentDraft(world: world,directory: root.appendingPathComponent("draft"))
-        document = WorldDocument(world: world,draft: draft,bounds: source?.bounds,persistence: source.map(DocumentPersistence.structure) ?? DocumentPersistence.world(world)) { try await store.documentSource($0) }
+        draft = (root.appendingPathComponent("draft")).appendingPathComponent("unused-draft.json")
+        document = WorldDocument(world: world,bounds: source?.bounds,persistence: source.map(DocumentPersistence.structure) ?? DocumentPersistence.world(world)) { try await store.documentSource($0) }
         editing = EditingSession(document: document,structure: source) { _ in }
     }
 
     func makeEditor(name: String) -> EditingSession {
         let store = WorldStore(world: world,structure: source)
-        let draft = DocumentDraft(world: world,directory: root.appendingPathComponent(name))
-        let document = WorldDocument(world: world,draft: draft,bounds: source?.bounds,persistence: source.map(DocumentPersistence.structure) ?? DocumentPersistence.world(world)) { try await store.documentSource($0) }
+
+        let document = WorldDocument(world: world,bounds: source?.bounds,persistence: source.map(DocumentPersistence.structure) ?? DocumentPersistence.world(world)) { try await store.documentSource($0) }
         return EditingSession(document: document,structure: source) { _ in }
     }
 

@@ -29,14 +29,13 @@ import XCTest
         materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         store = WorldStore(world: world)
         let store = store
-        document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: draft)) { try await store.documentSource($0) }
+        document = WorldDocument(world: world) { try await store.documentSource($0) }
     }
 
     func measure() async throws {
         let center = ColumnAddress(x: Int(floor(start.x/16)),z: Int(floor(start.z/16)))
         for z in -6...6 { for x in -6...6 { _ = try await store.read(center.offset(x,z)) } }
-        try await document.restore()
-        await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
+                await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         before = await store.statistics()
         for i in 0..<12 { try await step(i) }
         try await verifyAndReport()

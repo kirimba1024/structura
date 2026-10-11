@@ -7,8 +7,7 @@ struct NativeBatch {
         guard !FileManager.default.fileExists(atPath: request.output.path) else { throw WorldError.invalid("Batch output already exists; choose a new destination") }
         if request.command == .recoverDraft {
             try await pool.run { try LegacyDraftImport.recover(request.input,to: request.output) }
-            let recovered = try await pool.run { try StructureSource(file: request.output) }
-            let warnings = recovered.root["StructuraImportedHistory"] == nil ? [recovered.root["StructuraRecoveryNotice"]?.text ?? "Recovered view; original source remains unchanged"] : []
+            let warnings: [String] = []
             return try encode(ConversionResult(warnings: warnings,output: request.output.path))
         }
         if request.command == .convert {
@@ -27,9 +26,9 @@ struct NativeBatch {
         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid("World batch operations require --selection x,y,z:x,y,z") }
         let input = try await pool.run { try DocumentOpening.storage(request.input) }
         let store = WorldStore(world: input,structure: source)
-        let document = WorldDocument(world: input,draft: DocumentDraft(world: input,directory: temporary),bounds: source?.bounds) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: input,bounds: source?.bounds) { try await store.documentSource($0) }
         let value = if let source,request.selection == nil { source.clipboard } else { try await document.readSelection(selection) }
+        var warnings: [String] = []
         switch request.command {
         case .convert,.recoverDraft: break
         case .cleanup,.trim:
@@ -38,9 +37,11 @@ struct NativeBatch {
         case .analyze:
             let report = try await pool.runCancellable { check in
                 let materials = try request.assets.map { try MaterialLibrary.load(from: $0,packs: request.packs) }
-                return try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],path: request.input.lastPathComponent,guide: materials?.guide,check: check)
+                let report = try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],path: request.input.lastPathComponent,guide: materials?.guide,check: check)
+                return (value: report,issues: materials?.resourceIssues ?? [])
             }
-            try await pool.run { try DurableFile.write(Data(encode(report).utf8),to: request.output) }
+            warnings = report.issues
+            try await pool.run { try DurableFile.write(Data(encode(report.value).utf8),to: request.output) }
         case .distance:
             let distance = try await pool.runCancellable { check in try SpatialAnalysis.signedDistance(value,check: check) }
             let result = DistanceReport(size: [value.size.x,value.size.y,value.size.z],values: distance)
@@ -49,9 +50,10 @@ struct NativeBatch {
             let assets = try request.assets ?? LaunchOptions([]).assetURL()
             let result = try await pool.run {
                 let materials = try MaterialLibrary.load(from: assets,packs: request.packs)
-                return try ModelExport.write(value,materials: materials,to: request.output,strict: request.strict,replacing: false)
+                let exported = try ModelExport.write(value,materials: materials,to: request.output,strict: request.strict,replacing: false)
+                return materials.resourceIssues+exported.warnings
             }
-            return try encode(ConversionResult(warnings: result.warnings,output: request.output.path))
+            return try encode(ConversionResult(warnings: result,output: request.output.path))
         case .fill,.replace,.dilate,.erode,.setNBT,.prepare,.largest,.components:
             let edit: RegionEdit
             if request.command == .components {
@@ -75,13 +77,13 @@ struct NativeBatch {
             _ = try await document.edit([edit],label: request.command.rawValue.capitalized,id: UUID())
             if let source {
                 let result = try await document.copy(source.bounds,id: UUID())
-                try await pool.run { try source.saveCopy(result,to: request.output) }
+                try await pool.run { try source.export(result,to: request.output) }
             } else {
-                let snapshot = try await document.exportState()
-                try await pool.run { try WorldExport.saveCopy(world: request.input,to: request.output,view: snapshot.view,sources: snapshot.sources) }
+                let result = try await document.copy(selection,id: UUID())
+                try await pool.run { try StructureFormat.write(result,to: request.output) }
             }
         }
-        return try encode(ConversionResult(warnings: [],output: request.output.path))
+        return try encode(ConversionResult(warnings: warnings,output: request.output.path))
     }
 
     private static func encode<T: Encodable>(_ value: T) throws -> String {

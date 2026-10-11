@@ -203,7 +203,7 @@ import XCTest
     init() throws {
         player = try PlayerSaveScenario(nested: true)
         structure = player.world.appendingPathComponent("workshop.nbt")
-        session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",player.world.appendingPathComponent("drafts").path]))
+        session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",player.world.appendingPathComponent("drafts").path]))
     }
 
     func open() async throws {

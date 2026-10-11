@@ -6,10 +6,9 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let maps = MapSession()
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         maps.update(position: SIMD3(8,90,8),sideVisible: false)
@@ -71,10 +70,9 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) {
+        let document = WorldDocument(world: world) {
             try await store.documentSource($0)
         }
-        try await document.restore()
         let maps = MapSession()
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
@@ -99,8 +97,7 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let maps = MapSession()
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
@@ -125,8 +122,7 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let began = expectation(description: "Point read began"),source = DelayedMapPointSource(began: began)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { await source.read($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { await source.read($0) }
         let maps = MapSession()
         await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         maps.shown = true
@@ -147,8 +143,7 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: world) }
         let began = expectation(description: "Point read began")
         let source = DelayedMapPointSource(began: began)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { await source.read($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { await source.read($0) }
         let maps = MapSession()
         await maps.connect(store: WorldStore(world: world),materials: MaterialLibrary(textures: [],layers: [:]),height: WorldHeight(minimum: 0,height: 16),document: document,bounds: nil)
         let published = expectation(description: "Closed picking must not publish")
@@ -168,8 +163,7 @@ import XCTest
         let file = root.appendingPathComponent("structure.nbt"),stone = BlockState(name: "minecraft:stone",properties: [:])
         try StructureFormat.write(BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [stone],indices: Array(repeating: 0,count: 8),objects: []),to: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: root.appendingPathComponent("draft")),bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: file,bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
         let maps = MapSession()
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: source.bounds)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
@@ -197,8 +191,7 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let maps = MapSession(),position = SIMD3<Double>(1,2,1)
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: ["stone":1]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
@@ -222,8 +215,7 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let maps = MapSession()
         await maps.connect(store: store,materials: MaterialLibrary(textures: [],layers: [:]),height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
@@ -286,8 +278,7 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
         let maps = MapSession()
         await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
@@ -305,8 +296,7 @@ import XCTest
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
         let maps = MapSession(),position = SIMD3<Double>(1,2,1)
         for plane in maps.crossSections { plane.projects = false }

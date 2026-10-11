@@ -183,17 +183,6 @@ final class InputBoundaryTests: XCTestCase {
         XCTAssertNotNil(PixelImage.rgba(Data([255,0,0,255]),width: 1,height: 1))
     }
 
-    func testDraftRejectsInvalidBoundsAddressesAndBiomeIndicesBeforeRendering() throws {
-        let world = "/tmp/structura-invalid-draft",address = ColumnAddress(x: 0,z: 0)
-        var bounds = DocumentArchive(world: world,initialBounds: BlockSelection(BlockPosition(x: Int.min,y: 0,z: 0),BlockPosition.zero))
-        XCTAssertThrowsError(try WorldDocument.rebuild(&bounds,world: world,initialBounds: nil))
-        var addresses = DocumentArchive(world: world,sources: [ColumnAddress(x: Int.max,z: 0):Data()])
-        XCTAssertThrowsError(try WorldDocument.rebuild(&addresses,world: world,initialBounds: nil))
-        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,biomes: [0:BiomePage(palette: ["minecraft:plains"],indices: [1])])
-        var biome = DocumentArchive(world: world,sources: [address:Data()],baselines: [address:column])
-        XCTAssertThrowsError(try WorldDocument.rebuild(&biome,world: world,initialBounds: nil))
-    }
-
     func testLegacyAddressesAndOffsetsRejectIntegerExtremes() throws {
         for extreme in [Int.min,Int.max] {
             XCTAssertThrowsError(try LegacySection.point(0,address: [extreme,0,0]))
@@ -234,7 +223,7 @@ final class InputBoundaryTests: XCTestCase {
 
     @MainActor func testExtremeSelectionInputIsRejectedWithoutChangingSelection() throws {
         let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world)) { _ in nil }
+        let document = WorldDocument(world: world) { _ in nil }
         let editing = EditingSession(document: document) { _ in }
         editing.setCorner(BlockPosition(x: Int.min,y: 0,z: 0),second: false)
         XCTAssertNil(editing.selection)

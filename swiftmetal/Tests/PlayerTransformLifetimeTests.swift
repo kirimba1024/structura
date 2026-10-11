@@ -108,8 +108,8 @@ import AppKit
         scenario = try PlayerSaveScenario(nested: false)
         gate = PlayerTransformGate(player: scenario.player)
         let gate = gate
-        let players = PlayerSession(load: { _ in await gate.read() },write: { _,_,_ in await gate.recordWrite() })
-        session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]),players: players)
+        let players = PlayerSession(load: { _ in await gate.read() },write: { _,_ in await gate.recordWrite() })
+        session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),players: players)
     }
 
     func open() async throws {

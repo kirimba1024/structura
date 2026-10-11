@@ -89,8 +89,7 @@ final class TerrainMovingTests: XCTestCase {
         let file = directory.appendingPathComponent("building.nbt")
         try StructureFormat.write(source,to: file)
         let structure = try StructureSource(file: file),store = WorldStore(world: file,structure: structure)
-        let document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: directory.appendingPathComponent("draft")),bounds: structure.bounds,persistence: DocumentPersistence.structure(structure)) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: file,bounds: structure.bounds,persistence: DocumentPersistence.structure(structure)) { try await store.documentSource($0) }
         let edit = RegionEdit(selection: value.selection(at: origin),state: BlockState.air,clipboard: value,entityPatches: result.entityPatches)
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in edit.selection.columns { columns[address] = try await document.column(address) }
@@ -134,7 +133,7 @@ final class TerrainMovingTests: XCTestCase {
         file = directory.appendingPathComponent("terrain.nbt")
         try StructureFormat.write(Self.source(extras: true),to: file)
         let source = try StructureSource(file: file),store = WorldStore(world: file,structure: source)
-        document = WorldDocument(world: file,draft: DocumentDraft(world: file,directory: directory.appendingPathComponent("draft")),bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
+        document = WorldDocument(world: file,bounds: source.bounds,persistence: DocumentPersistence.structure(source)) { try await store.documentSource($0) }
         editing = EditingSession(document: document,structure: source,height: WorldHeight(minimum: 0,height: 12)) { _ in }
     }
 
@@ -158,8 +157,7 @@ final class TerrainMovingTests: XCTestCase {
     }
 
     func verifyWorkflow() async throws {
-        try await document.restore()
-        await editing.refreshStatus()
+                await editing.refreshStatus()
         editing.choosePointerTool(.paint)
         editing.brushModel.brushOperation = .raise
         editing.brushModel.brushRadius = 2; editing.brushModel.moveWithTerrain = true

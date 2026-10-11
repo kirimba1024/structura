@@ -17,7 +17,7 @@ import CoreText
 
     func testSaveRestrictionsFitTheMinimumWindowWithoutHidingTheirAction() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
-        let document = WorldDocument(world: fixture.file,draft: DocumentDraft(world: fixture.file,directory: fixture.root.appendingPathComponent("draft"))) { _ in nil }
+        let document = WorldDocument(world: fixture.file) { _ in nil }
         let editing = EditingSession(document: document,worldDataVersion: 4786) { _ in }
         let message = try XCTUnwrap(editing.saveRestriction),size = CGSize(width: 1040,height: 48)
         let actual = try await loadedLayout(SaveRestrictionNotice(message: message,export: {},canExport: true).frame(width: size.width),size: size,name: "world-save-restriction-minimum")
@@ -73,7 +73,7 @@ import CoreText
 
     func testIndividualWorldAndStructureDestinationsFitTheMinimumWindow() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--drafts",scenario.world.appendingPathComponent("drafts").path]))
+        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details),individual = session.individual
@@ -103,7 +103,7 @@ import CoreText
         XCTAssertEqual(pendingSize,size)
         XCTAssertFalse(draft.previewIsCurrent)
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        session.players.world = scenario.world; session.players.draft = scenario.draft
+        session.players.world = scenario.world
         await session.players.loadIfNeeded()
         session.players.choose(scenario.player.id)
         let helmet = try InventoryEditing.update(try SNBT.decode(session.players.text),slot: 103,item: "minecraft:leather_helmet",count: 1,dataVersion: 3955,key: "Inventory")
@@ -135,10 +135,23 @@ import CoreText
         let size = CGSize(width: 1040,height: 480)
         let itemSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-item-minimum")
         XCTAssertEqual(itemSize,size)
+        for tab in [DataEditorTab.fields,.nbt] {
+            individual.editorShown = true; individual.editorTab = tab
+            let editorSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-editor-\(tab)-minimum")
+            XCTAssertEqual(editorSize,size)
+        }
+        individual.editorShown = false
+        let closedSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-editor-closed-minimum")
+        XCTAssertEqual(closedSize,size)
         session.closeTools(); editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false)
         session.openIndividual(); await individual.waitUntilIdle()
         let chestSize = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: individual).frame(width: size.width,height: size.height),size: size,name: "individual-chest-minimum")
         XCTAssertEqual(chestSize,size)
+        editing.projections.mode = .model
+        let selectionSize = try await loadedLayout(ToolWorkspace(session: session,editing: editing,section: .structure).frame(width: size.width,height: size.height),size: size,name: "selection-without-rotation-minimum")
+        XCTAssertEqual(selectionSize,size)
+        let rotationSize = try await loadedLayout(BlockRotationPanel(editing: editing).frame(width: Appearance.panelWidth-16),size: CGSize(width: Appearance.panelWidth-16,height: 190),name: "rotation-axis-buttons-minimum")
+        XCTAssertEqual(rotationSize.width,Appearance.panelWidth-16)
         let inventorySize = CGSize(width: 476,height: 386)
         let inventory = DataWorkspace(session: session,editing: editing,players: session.players,context: DataEditorContext(target: .block,title: "Chest",tab: .inventory),embedded: true)
         let inventoryResult = try await loadedLayout(inventory.frame(width: inventorySize.width,height: inventorySize.height),size: inventorySize,name: "individual-inventory-minimum")
@@ -151,7 +164,7 @@ import CoreText
         let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         defer { if path == nil { try? FileManager.default.removeItem(at: world) } }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("test-draft"))) { try await store.documentSource($0) }
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
         let session = EditorSession(options: try LaunchOptions([]))
         session.maps.mode = .slice
@@ -272,7 +285,7 @@ import CoreText
         let inventorySize = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: inventory).frame(width: 1040,height: 480),size: CGSize(width: 1040,height: 480),name: "entity-data-inventory-owner")
         XCTAssertEqual(inventorySize,CGSize(width: 1040,height: 480))
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        session.players.world = scenario.world; session.players.draft = scenario.draft
+        session.players.world = scenario.world
         await session.players.reload(); session.players.text = try SNBT.encode(scenario.updated)
         let playerSize = try await loadedLayout(PlayersPanel(session: session,players: session.players),size: CGSize(width: 600,height: 540),name: "players-drafts-reload")
         XCTAssertEqual(playerSize.width,600)
@@ -332,8 +345,7 @@ import CoreText
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let editing = EditingSession(document: document) { _ in }
         let chosenView = editing.projections.mode
         defer { editing.projections.mode = chosenView }
@@ -386,10 +398,8 @@ import CoreText
             XCTAssertGreaterThan(try layout(ExitSheet(session: session).frame(width: width),name: "exit-\(Int(width))").height,100)
             _ = try layout(LoadingProgressCell(title: "Loading terrain 1900 / 3357",value: 0.56,elapsed: "1m 11s",remaining: "56s")
                 .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-progress-\(Int(width))")
-            for clock in [0.0,0.6,1.2,1.8,2.4] {
-                _ = try layout(LoadingProgressCell(title: "Opening · Restoring saved edits",value: nil,active: true,clock: clock,elapsed: "2s")
-                    .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-start-\(Int(width))-\(clock)")
-            }
+            _ = try layout(LoadingProgressCell(title: "Opening · Reading world",value: nil,active: true,elapsed: "2s")
+                .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-start-\(Int(width))")
         }
 
         for (name,size) in [
@@ -432,7 +442,6 @@ import CoreText
         XCTAssertLessThanOrEqual(tree.width,Appearance.panelWidth)
         let goTo = try layout(GoToSheet(session: session),name: "go-to"),controls = try layout(ControlsSheet(),name: "controls")
         XCTAssertEqual(goTo.width,400); XCTAssertEqual(controls.width,560)
-        XCTAssertEqual(try layout(BackupSheet(session: session),name: "backups").width,520)
         XCTAssertGreaterThan(controls.height,300)
     }
 }

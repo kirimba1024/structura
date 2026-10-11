@@ -134,9 +134,8 @@ private final class CachedTerrainMapFixture: Sendable {
         await store.configureCartography(materials: materials,history: overview,view: DocumentView())
         let source = try await store.documentSource(address)
         await overview.waitUntilIdle()
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { _ in source }
-        try await document.restore()
-        await store.setCartographyCenter(address.offset(80,80))
+        let document = WorldDocument(world: world) { _ in source }
+                await store.setCartographyCenter(address.offset(80,80))
         let point = BlockPosition(x: 1,y: 15,z: 1)
         let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         await store.updateCartography(view: change.view,affected: change.affected)
@@ -234,8 +233,7 @@ private final class CachedTerrainMapFixture: Sendable {
 
     func verifyLatestView(occupied: XCTestExpectation,gate: DispatchSemaphore,started: () async -> Void) async throws {
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft"))) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let history = MapOverview(store: store,materials: materials)
         let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
         await started()

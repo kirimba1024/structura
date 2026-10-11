@@ -5,18 +5,14 @@ actor WorldDocument {
     var initialBounds: BlockSelection?
     var bounds: BlockSelection? { view.extent ?? initialBounds }
     let read: Reader
-    var draft: any HistoryStore
     let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
     let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
-    var draftDigest: Data?
-    var archive: DocumentArchive
+    var archive: DocumentState
     var view = DocumentView()
     var operation: UUID?
     var committing = false
     var cancelled = false
-    var restored = false
     var worldHeight: WorldHeight?
-    var restoreNotice: String?
 
     var persistence: (any DocumentBacking)?
     let sourcesChanged: @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void
@@ -25,16 +21,15 @@ actor WorldDocument {
     var savingCursor: Int?
     var idleWaiters: [CheckedContinuation<Void,Never>] = []
 
-    init(world: URL,draft: any HistoryStore,bounds: BlockSelection? = nil,persistence: (any DocumentBacking)? = nil,
+    init(world: URL,bounds: BlockSelection? = nil,persistence: (any DocumentBacking)? = nil,
          sourcesChanged: @escaping @Sendable (any DocumentBacking,Set<ColumnAddress>) async -> Void = { _,_ in },read: @escaping Reader) {
         self.persistence = persistence; self.sourcesChanged = sourcesChanged
-        self.read = read; self.draft = draft; self.initialBounds = bounds
-        archive = DocumentArchive(world: world.standardizedFileURL.path,initialBounds: bounds)
+        self.read = read; self.initialBounds = bounds
+        archive = DocumentState(world: world.standardizedFileURL.path,initialBounds: bounds)
         view.initialExtent = bounds
     }
 
     func snapshot() -> DocumentView { view }
-    func restoredSelection() -> BlockSelection? { archive.selection }
     func status() -> DocumentStatus {
         DocumentStatus(revision: view.revision,canUndo: archive.cursor > 0,canRedo: archive.cursor < archive.commands.count,
                        editedPages: view.pageCount,busy: operation != nil,isDirty: view.stateDigest != (archive.savedDigest ?? DocumentView().stateDigest),saving: saving)
@@ -62,7 +57,6 @@ actor WorldDocument {
     }
 
     func readSelection(_ selection: BlockSelection) async throws -> BlockClipboard {
-        guard restored else { throw WorldError.invalid("The editing draft is not ready") }
         return try await capture(selection,operation: nil)
     }
 
@@ -111,7 +105,6 @@ actor WorldDocument {
 
     func begin(_ id: UUID) throws {
         try Task.checkCancellation()
-        guard restored else { throw WorldError.invalid("The editing draft is not ready") }
         guard operation == nil,!saveBarrier else { throw WorldError.invalid("Another edit or save checkpoint is still being accepted") }
         operation = id; cancelled = false
     }
@@ -121,16 +114,17 @@ actor WorldDocument {
         guard operation == id, !cancelled else { throw CancellationError() }
     }
 
-    func append(_ command: DocumentCommand,to next: inout DocumentArchive) {
+    func append(_ command: DocumentCommand,to next: inout DocumentState) {
         if let savingCursor,savingCursor > next.cursor { self.savingCursor = nil }
         next.append(command)
     }
 
-    func commit(_ next: DocumentArchive,command: DocumentCommand,id: UUID) async throws -> DocumentChange {
+    func commit(_ next: DocumentState,command: DocumentCommand,id: UUID) async throws -> DocumentChange {
         try await commit(next,commands: [command],forward: true,label: command.label,id: id)
     }
 
-    func commit(_ next: DocumentArchive,commands: [DocumentCommand],forward: Bool,label: String,id: UUID) async throws -> DocumentChange {
+    func commit(_ next: DocumentState,commands: [DocumentCommand],forward: Bool,label: String,id: UUID) async throws -> DocumentChange {
+        guard next.commands.count <= 4096 else { throw WorldError.invalid("Undo history is full. This action was not applied") }
         let previous = view
         let replacement = try await compute.run {
             var value = previous
@@ -140,8 +134,6 @@ actor WorldDocument {
         }
         try check(id)
         committing = true
-        let draft = draft, expected = draftDigest
-        draftDigest = try await Task.detached { try draft.write(next,replacing: expected) }.value
         archive = next; view = replacement
         let columns = commands.reduce(into: Set<ColumnAddress>()) { $0.formUnion($1.columns) }
         return DocumentChange(view: view,affected: columns.union(columns.flatMap(\.neighbors)),

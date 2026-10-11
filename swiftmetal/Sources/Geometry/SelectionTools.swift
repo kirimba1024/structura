@@ -7,13 +7,19 @@ extension BlockClipboard {
         })
     }
 
+    func sparsePositions(at origin: BlockPosition) -> Set<BlockPosition>? {
+        indices.contains(Self.omitted) ? positions(at: origin) : nil
+    }
+
     func filtered(in selection: BlockSelection,shape: SelectionShape,cells: Set<BlockPosition>?,thickness: Int = 1,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
         var output = indices
-        for i in output.indices {
-            if i & 4095 == 0 { try check() }
-            let p = BlockPosition(x: selection.lower.x+i%size.x,y: selection.lower.y+i/(size.x*size.z),z: selection.lower.z+i/size.x%size.z)
-            if !shape.contains(p,in: selection,thickness: thickness) || cells?.contains(p) == false { output[i] = Self.omitted }
+        if shape != .box || cells != nil {
+            for i in output.indices {
+                if i & 4095 == 0 { try check() }
+                let p = BlockPosition(x: selection.lower.x+i%size.x,y: selection.lower.y+i/(size.x*size.z),z: selection.lower.z+i/size.x%size.z)
+                if !shape.contains(p,in: selection,thickness: thickness) || cells?.contains(p) == false { output[i] = Self.omitted }
+            }
         }
         let retained = objects.filter { output[$0.position.x+$0.position.z*size.x+$0.position.y*size.x*size.z] != Self.omitted }
         let entities = try (entities ?? []).filter { node in

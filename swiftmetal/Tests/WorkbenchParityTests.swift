@@ -64,8 +64,7 @@ final class WorkbenchParityTests: XCTestCase {
     func testPlacementCanLeaveBlocksOrCreaturesBehind() async throws {
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
-        let document = WorldDocument(world: world,draft: DocumentDraft(world: world,directory: world.appendingPathComponent("draft")),persistence: DocumentPersistence.world(world)) { try await store.documentSource($0) }
-        try await document.restore()
+        let document = WorldDocument(world: world,persistence: DocumentPersistence.world(world)) { try await store.documentSource($0) }
         let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,2,1),palette: [glass],indices: [0,0],objects: [],entities: [creature("pig",at: SIMD3(0.5,0,0.5))])
         var placement = PlacementPlan(clipboard: clipboard,origin: BlockPosition(x: 2,y: 2,z: 2),creatures: false)
         XCTAssertTrue(EditProposal.placement(placement).isPlacement)
@@ -180,23 +179,4 @@ final class WorkbenchParityTests: XCTestCase {
         XCTAssertEqual((try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: String])?["label"],"Fill 4")
     }
 
-    func testOlderDraftWithABaselineRecoversOnlyItsChangedCells() throws {
-        let dirt = BlockState(name: "minecraft:dirt",properties: [:])
-        let draft = SectionPage(y: 0,palette: [stone,glass],indices: (0..<4096).map { $0 == 5 ? 1 : 0 })
-        let address = ColumnAddress(x: 1,z: 0),p = BlockPosition(x: 21,y: 0,z: 0)
-        let original = ChunkColumn(address: address,dataVersion: 3955,
-            sections: [0:SectionPage(y: 0,palette: [stone],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
-        let current = ChunkColumn(address: address,dataVersion: 3955,
-            sections: [0:SectionPage(y: 0,palette: [dirt,stone],indices: (0..<4096).map { $0 == 5 ? 1 : 0 })],sourceBytes: 0,fingerprint: 0)
-        let change = PageChange(address: PageAddress(column: address,y: 0),before: nil,after: PagePatch(page: draft,removedObjects: []))
-        let command = DocumentCommand(label: "Fill",selection: BlockSelection(p,p),changedBlocks: 1,pages: [change])
-        let archive = DocumentArchive(world: "/test",sources: [address:Data([1])],commands: [command],cursor: 1,baselines: [address:original])
-        let recovery = try DraftRecovery(archive,world: "/test",bounds: nil),edit = try XCTUnwrap(recovery.edit(over: current))
-        try RecoveryValidation.check(edit,in: current)
-        let changes = try EditPreparation.column(current,view: DocumentView(),edits: [edit],placements: [[]])
-        var view = DocumentView(); try view.apply(changes.pages,forward: true)
-        XCTAssertEqual(view.column(current).sections[0]?.state(5,0,0),glass)
-        XCTAssertEqual(view.column(current).sections[0]?.state(6,0,0),dirt)
-        XCTAssertEqual(changes.count,1)
-    }
 }

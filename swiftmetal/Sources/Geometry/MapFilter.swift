@@ -14,7 +14,6 @@ struct MapBlockFilter: Hashable, Sendable {
 
     func matches(_ state: BlockState,guide: ResourceGuide?) -> Bool {
         guard !state.isAir,!state.isOmitted else { return false }
-        let path = ResourceIdentifier(state.name).path
         let tags = guide?.entry(state.name)?.tags ?? []
         switch family {
         case .all: return true
@@ -27,12 +26,10 @@ struct MapBlockFilter: Hashable, Sendable {
         case .ores: return BlockTraits(state,guide: guide).ore
         case .foliage: return BlockTraits(state,guide: guide).foliage
         case .fluids: return state.name == "minecraft:water" || state.name == "minecraft:lava"
-        case .containers: return Self.containers.contains(path) || path.hasSuffix("_shulker_box")
+        case .containers: return ContainerSchema.isBlock(state)
         }
     }
 
-    private static let containers: Set<String> = ["chest","trapped_chest","barrel","hopper","dispenser","dropper","furnace","blast_furnace","smoker",
-        "brewing_stand","crafter","shulker_box"]
 }
 
 enum MapCreatureFamily: String, CaseIterable, Sendable {

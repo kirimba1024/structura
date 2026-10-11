@@ -6,7 +6,6 @@ enum EditProposal: Sendable {
     case entity(EntityTransformPlan)
     case growStructure(BlockSelection)
     case createColumns(BlockSelection)
-    case recovery(RecoveryPlan,file: URL)
 
     var placement: PlacementPlan? {
         if case .placement(let plan) = self { return plan }
@@ -37,7 +36,6 @@ enum EditProposal: Sendable {
         case .placement(let plan): return plan.selection
         case .entity(let plan): return plan.selection
         case .growStructure(let selection),.createColumns(let selection): return selection
-        case .recovery(let plan,_): return plan.selection
         }
     }
     var extent: BlockSelection { placement?.extent ?? selection }
@@ -56,10 +54,6 @@ enum EditProposal: Sendable {
         if case .edit(_,_,let brush) = self { return brush }
         return false
     }
-    var recoveryGrowth: RecoveryGrowth? {
-        if case .recovery(let plan,_) = self { return plan.growth }
-        return nil
-    }
     var label: String {
         switch self {
         case .edit(let edit,let label,_): return label ?? (edit.matching != nil ? "Replace" : edit.state.isAir ? "Erase" : "Fill")
@@ -67,7 +61,6 @@ enum EditProposal: Sendable {
         case .entity(let plan): return plan.label
         case .growStructure: return "Grow structure to selection"
         case .createColumns: return "Create empty columns"
-        case .recovery: return "Recover preserved edits"
         }
     }
 
@@ -77,7 +70,6 @@ enum EditProposal: Sendable {
         case .edit(let edit,_,_): edits = [edit]
         case .placement(let plan): edits = try plan.edits()
         case .entity(let plan): edits = try plan.edits()
-        case .recovery(let plan,_): edits = plan.edits
         case .growStructure(let selection):
             try selection.validateDocument()
             return []

@@ -19,13 +19,12 @@ import Observation
         choosing = true
         let document = parent.editing
         let version = document?.structure?.clipboard.dataVersion,world = parent.players.world
-        let directory = parent.options.draftDirectory.appendingPathComponent("Structures").appendingPathComponent(UUID().uuidString)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         creation = Task {
             defer { choosing = false; creation = nil }
             do {
                 let version = try await files.run {
                     let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? 3955 } ?? 3955
-                    try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
                     return version
                 }
                 guard parent.editing === document,!parent.closing else { return }
@@ -53,37 +52,35 @@ import Observation
     }
 
     func editSelected() {
-        guard let parent,let editing = parent.editing,!busy,!editing.busy,!editing.fileBusy else { return }
-        if let virtual = editing.virtualStructure { choose(virtual.value,name: virtual.name); return }
-        guard let request = editing.selectionRequest else { return }
-        editing.fileAction("Preparing the structure workspace…") {
-            let value = try await editing.document.readSelection(request)
-            guard parent.editing === editing else { throw CancellationError() }
-            self.choose(value.value,name: editing.selectionName)
-        }
-    }
-
-    private func choose(_ value: BlockClipboard,name: String) {
-        guard !busy,!choosing,let parent else { return }
+        guard let parent,let editing = parent.editing,!busy,!choosing,!editing.busy,!editing.fileBusy,
+              editing.preview == nil,editing.selectionRequest != nil || editing.virtualStructure != nil else { return }
+        let request = editing.selectionRequest,virtual = editing.virtualStructure?.value
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         parent.releaseInput()
-        let panel = NSSavePanel()
-        panel.title = "Create structure workspace"
-        panel.allowedContentTypes = [UTType(filenameExtension: "nbt") ?? .data]
-        panel.nameFieldStringValue = name+".nbt"
         choosing = true
-        Task {
-            defer { choosing = false }
-            guard let file = await parent.chooseFile(panel) else { return }
-            do { try await create(value,to: file) }
-            catch { parent.issues.report("Unable to create the structure workspace: \(error.localizedDescription)") }
+        creation = Task {
+            defer { choosing = false; creation = nil }
+            do {
+                let value: BlockClipboard
+                if let virtual { value = virtual }
+                else if let request { value = try await editing.document.readSelection(request).value }
+                else { return }
+                guard parent.editing === editing,!parent.closing,!Task.isCancelled else { return }
+                try await create(value,to: directory.appendingPathComponent("Untitled structure.nbt"),newStructure: true)
+            } catch { parent.issues.report("Unable to create the structure workspace: "+error.localizedDescription) }
         }
     }
 
     func create(_ value: BlockClipboard,to file: URL,newStructure: Bool = false) async throws {
-        try await replace(with: file,newStructure: newStructure) { try StructureFormat.write(value,to: file) }
+        if newStructure {
+            let source = try await files.run { try StructureSource(value: value,file: file) }
+            try await replace(with: file,newStructure: true,structure: source)
+        } else {
+            try await replace(with: file) { try StructureFormat.write(value,to: file) }
+        }
     }
 
-    private func replace(with file: URL,newStructure: Bool = false,write: (@Sendable () throws -> Void)? = nil) async throws {
+    private func replace(with file: URL,newStructure: Bool = false,structure: StructureSource? = nil,write: (@Sendable () throws -> Void)? = nil) async throws {
         guard !busy,let parent,!parent.closing,!parent.exit.busy else { return }
         busy = true
         defer { busy = false }
@@ -101,7 +98,7 @@ import Observation
         parent.individual.cancel()
         parent.releaseInput()
         active = true
-        child.open(file,preparedMaterials: parent.editing?.exportMaterials,newStructure: newStructure)
+        child.open(file,preparedMaterials: parent.editing?.exportMaterials,newStructure: newStructure,preparedStructure: structure)
     }
 
     func returnToDocument() {
