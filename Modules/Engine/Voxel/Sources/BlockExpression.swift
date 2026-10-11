@@ -65,15 +65,16 @@ package enum BlockExpression {
 
     package static func pattern(_ text: String,seed: UInt64,gradient: BlockAxis?) throws -> BlockPattern? {
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
-        let entries = try text.split(separator: ";").map { item -> BlockPattern.Entry in
-            let parts = item.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "*",maxSplits: 1)
+        let entries = try text.split(separator: ";",omittingEmptySubsequences: false).map { item -> BlockPattern.Entry in
+            let parts = item.split(separator: "*",maxSplits: 1,omittingEmptySubsequences: false)
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             let weight: UInt64
             if parts.count == 2 {
                 guard let n = UInt64(parts[0]),(1...1_000_000).contains(n) else { throw WorldError.invalid("Mixture weights must be 1…1,000,000") }
                 weight = n
             } else { weight = 1 }
-            guard let state = parts.last else { throw WorldError.invalid("Empty mixture") }
-            return try BlockPattern.Entry(state: BlockCatalog.resolve(String(state)),weight: weight)
+            guard let state = parts.last,!state.isEmpty else { throw WorldError.invalid("Empty mixture") }
+            return try BlockPattern.Entry(state: BlockCatalog.resolve(state),weight: weight)
         }
         guard !entries.isEmpty,entries.count <= 64 else { throw WorldError.invalid("Choose 1…64 mixture entries") }
         return BlockPattern(entries: entries,seed: seed,gradient: gradient)

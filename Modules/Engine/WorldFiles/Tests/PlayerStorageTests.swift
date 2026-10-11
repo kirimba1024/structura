@@ -7,6 +7,47 @@ import WorldFiles
 import XCTest
 
 final class PlayerStorageTests: XCTestCase {
+    func testDedicatedServerNamesComeFromTheServerRootAndLocalNamesTakePrecedence() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let server = scenario.world.appendingPathComponent("server")
+        let world = server.appendingPathComponent("world")
+        try FileManager.default.createDirectory(at: world,withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: world.appendingPathComponent("playerdata"),withIntermediateDirectories: true)
+        try scenario.original.write(to: world.appendingPathComponent("playerdata/"+scenario.player.id+".dat"))
+        try FileManager.default.copyItem(at: scenario.world.appendingPathComponent("level.dat"),to: world.appendingPathComponent("level.dat"))
+        let serverCache = server.appendingPathComponent("usercache.json")
+        let localCache = world.appendingPathComponent("usercache.json")
+        let serverBytes = try JSONSerialization.data(withJSONObject: [["uuid":scenario.player.id.uppercased(),"name":"ServerBuilder"]])
+        try serverBytes.write(to: serverCache)
+        XCTAssertEqual(try PlayerStorage.list(world).map(\.name),["ServerBuilder"])
+        try JSONSerialization.data(withJSONObject: [["uuid":scenario.player.id,"name":"WorldBuilder"]]).write(to: localCache)
+        XCTAssertEqual(try PlayerStorage.list(world).map(\.name),["WorldBuilder"])
+        try Data("broken cache".utf8).write(to: localCache)
+        XCTAssertEqual(try PlayerStorage.list(world).map(\.name),["ServerBuilder"])
+        XCTAssertEqual(try Data(contentsOf: serverCache),serverBytes)
+        XCTAssertEqual(try Data(contentsOf: world.appendingPathComponent("playerdata/"+scenario.player.id+".dat")),scenario.original)
+    }
+
+    func testSavingRemovesOnlyTemporaryWritesWhoseRecordedProcessIsGone() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let parent = scenario.file.deletingLastPathComponent()
+        let dead = parent.appendingPathComponent(".structura-write-2147483647-"+UUID().uuidString)
+        let active = parent.appendingPathComponent(".structura-write-\(ProcessInfo.processInfo.processIdentifier)-"+UUID().uuidString)
+        let legacy = parent.appendingPathComponent(".structura-write-"+UUID().uuidString)
+        let malformed = parent.appendingPathComponent(".structura-write-2147483647-keep-me")
+        let linked = parent.appendingPathComponent(".structura-write-2147483647-"+UUID().uuidString)
+        let original = Data("unfinished temporary write".utf8)
+        for file in [dead,active,legacy,malformed] { try original.write(to: file) }
+        try FileManager.default.createSymbolicLink(at: linked,withDestinationURL: scenario.file)
+        try scenario.save()
+        try scenario.verify()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dead.path))
+        for file in [active,legacy,malformed] { XCTAssertEqual(try Data(contentsOf: file),original) }
+        XCTAssertTrue(try linked.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == true)
+    }
+
     func testAnUnreadableProfileDoesNotHideHealthyPlayersOrDisappearSilently() throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }

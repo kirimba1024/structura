@@ -8,7 +8,7 @@ import CryptoKit
 
 package struct FileWrite: Sendable {
     package let file: URL
-    package let data: Data
+    package let data: Data?
     package let expected: Data?
     package var chunkDigests: [ColumnAddress: Data] = [:]
     package var removed: Set<ColumnAddress> = []
@@ -19,9 +19,13 @@ package struct FileWrite: Sendable {
 
     package func install() throws {
         try check()
-        try DurableFile.write(data,to: file)
+        if let data { try DurableFile.write(data,to: file) }
+        else { try DurableFile.remove(file) }
     }
-    package init(file: URL, data: Data, expected: Data?, chunkDigests: [ColumnAddress: Data] = [:], removed: Set<ColumnAddress> = []) {
+    package func wasInstalled() throws -> Bool {
+        try DurableFile.digest(file) == data.map { Data(SHA256.hash(data: $0)) }
+    }
+    package init(file: URL, data: Data?, expected: Data?, chunkDigests: [ColumnAddress: Data] = [:], removed: Set<ColumnAddress> = []) {
         self.file = file
         self.data = data
         self.expected = expected
@@ -49,6 +53,9 @@ package final class DocumentWrite: PreparedDocumentSave {
         try backing.checkSources(sources)
         for write in writes { try write.check() }
         let receipts = try backing.isWorld ? WorldSaveReceipts(world: backing.url,sources: sources,absentVersions: absentVersions) : nil
+        for directory in Set(writes.map { $0.file.deletingLastPathComponent() }).sorted(by: { $0.path < $1.path }) {
+            try DurableFile.removeAbandonedWrites(in: directory)
+        }
         var installed: [FileWrite] = []
         var attempted: FileWrite?
         do {
@@ -61,7 +68,7 @@ package final class DocumentWrite: PreparedDocumentSave {
             if let plan { try plan.verify(at: backing.url) }
             return try installation(sources: sources,absentVersions: absentVersions)
         } catch {
-            if let attempted,(try? DurableFile.digest(attempted.file)) == Data(SHA256.hash(data: attempted.data)) {
+            if let attempted,(try? attempted.wasInstalled()) == true {
                 installed.append(attempted)
             }
             if let receipts,!installed.isEmpty {

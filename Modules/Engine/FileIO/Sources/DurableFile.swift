@@ -49,7 +49,7 @@ package enum DurableFile {
     package static func write(_ data: Data,to file: URL) throws {
         let parent = file.deletingLastPathComponent()
         try createDirectory(parent)
-        let temporary = parent.appendingPathComponent(".structura-write-"+UUID().uuidString)
+        let temporary = parent.appendingPathComponent(".structura-write-\(getpid())-"+UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: temporary) }
         try data.write(to: temporary,options: .withoutOverwriting)
         if FileManager.default.fileExists(atPath: file.path),
@@ -57,6 +57,28 @@ package enum DurableFile {
             try FileManager.default.setAttributes([.posixPermissions:mode],ofItemAtPath: temporary.path)
         }
         try publish(temporary,to: file)
+    }
+
+    package static func remove(_ file: URL) throws {
+        guard unlink(file.path) == 0 else {
+            let code = errno
+            throw NSError(domain: NSPOSIXErrorDomain,code: Int(code),userInfo: [NSLocalizedDescriptionKey:
+                "Unable to remove \(file.lastPathComponent): \(String(cString: strerror(code)))"])
+        }
+        try synchronize(file.deletingLastPathComponent(),directory: true)
+    }
+
+    package static func removeAbandonedWrites(in directory: URL) throws {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        let files = try FileManager.default.contentsOfDirectory(at: directory,includingPropertiesForKeys: nil)
+        for file in files where file.lastPathComponent.hasPrefix(".structura-write-") {
+            let parts = file.lastPathComponent.dropFirst(".structura-write-".count).split(separator: "-",maxSplits: 1)
+            guard parts.count == 2,let process = Int32(parts[0]),process > 0,UUID(uuidString: String(parts[1])) != nil,
+                  kill(process,0) == -1,errno == ESRCH else { continue }
+            let values = try file.resourceValues(forKeys: [.isRegularFileKey,.isSymbolicLinkKey])
+            guard values.isRegularFile == true,values.isSymbolicLink != true else { continue }
+            try remove(file)
+        }
     }
 
     private static func publish(_ temporary: URL,to target: URL) throws {

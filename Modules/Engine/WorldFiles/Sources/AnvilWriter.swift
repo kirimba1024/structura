@@ -58,7 +58,9 @@ package enum AnvilWriter {
     }
 
     package static func write(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws {
-        for write in try prepare(changes,to: regions,removing: removing) { try write.install() }
+        let writes = try prepare(changes,to: regions,removing: removing)
+        for write in writes { try write.check() }
+        for write in writes { try write.install() }
     }
 
     package static func prepare(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws -> [FileWrite] {
@@ -73,10 +75,18 @@ package enum AnvilWriter {
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
             var sectors = try RegionSectors(data)
             var chunkDigests: [ColumnAddress: Data] = [:]
+            var cleanup: [FileWrite] = []
             func index(_ address: ColumnAddress) -> Int { (address.x-region.x*32)+(address.z-region.z*32)*32 }
+            func scheduleExternalRemoval(_ address: ColumnAddress) throws {
+                let external = regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")
+                if let digest = try DurableFile.digest(external) {
+                    cleanup.append(FileWrite(file: external,data: nil,expected: digest))
+                }
+            }
             for address in addresses { sectors.release(index(address)) }
             for address in addresses.sorted() {
                 if removing.contains(address) {
+                    try scheduleExternalRemoval(address)
                     let index = index(address)
                     data.replaceSubrange(index*4..<(index*4+4),with: [UInt8](repeating: 0,count: 4))
                     data.replaceSubrange(4096+index*4..<(4100+index*4),with: [UInt8](repeating: 0,count: 4))
@@ -90,7 +100,7 @@ package enum AnvilWriter {
                 if external {
                     let externalFile = regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")
                     writes.append(FileWrite(file: externalFile,data: compressed,expected: try DurableFile.digest(externalFile)))
-                }
+                } else { try scheduleExternalRemoval(address) }
                 var record = Data()
                 var length = UInt32(payload.count+1).bigEndian
                 withUnsafeBytes(of: &length) { record.append(contentsOf: $0) }
@@ -106,6 +116,7 @@ package enum AnvilWriter {
             }
             data.count = sectors.byteCount
             writes.append(FileWrite(file: file,data: data,expected: expected,chunkDigests: chunkDigests,removed: Set(addresses).intersection(removing)))
+            writes += cleanup
         }
         return writes
     }

@@ -676,3 +676,4 @@ Modules/Shell/Tests/PlayerProfileWorkflowTests.swift	77	ShellTests	ShellTests	П
 Modules/Shell/Tests/WorldEditGeometryTests.swift	142	ShellTests	ShellTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
 Modules/Features/Editing/Sources/EditingRotation.swift	37	Editing	Editing	после перестройки	Возможности вращения текущего выделения; добавлено после перестройки.
 Modules/Shell/Tests/EditingPerformanceTests.swift	129	ShellTests	ShellTests	после перестройки	Сценарные CPU-замеры правки; добавлено после перестройки.
+Modules/Engine/WorldFiles/Tests/AnvilWriterTests.swift	130	WorldFilesTests	WorldFilesTests	после перестройки	Внешние чанки: порядок удаления, конфликт и повтор частичного Save.

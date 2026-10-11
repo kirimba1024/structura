@@ -45,8 +45,8 @@ package struct WorldSaveReceipts {
         for write in writes {
             let folder = write.file.deletingLastPathComponent().lastPathComponent
             guard folder == "region" || folder == "entities" else { continue }
-            if let entry = external[write.file],var value = parts[entry.address] {
-                let digest = ChunkSource(compression: entry.compression,payload: write.data).digest
+            if let entry = external[write.file],let data = write.data,var value = parts[entry.address] {
+                let digest = ChunkSource(compression: entry.compression,payload: data).digest
                 if folder == "region" { value.terrain = digest }
                 else { value.entities = digest }
                 parts[entry.address] = value

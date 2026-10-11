@@ -17,7 +17,8 @@ package enum PlayerStorage {
         let world = try WorldDirectory(input).root.resolvingSymlinksInPath().standardizedFileURL
         let worldDirectory = try WorldDirectory(world)
         let parent = world.deletingLastPathComponent()
-        let caches = (parent.lastPathComponent == "saves" ? [parent.deletingLastPathComponent().appendingPathComponent("usercache.json")] : [])+[world.appendingPathComponent("usercache.json")]
+        let caches = (parent.lastPathComponent == "saves" ? [parent.deletingLastPathComponent().appendingPathComponent("usercache.json")] : []) +
+            [parent.appendingPathComponent("usercache.json"),world.appendingPathComponent("usercache.json")]
         var names: [String:String] = [:]
         for cache in caches {
             try check()
@@ -102,6 +103,7 @@ package enum PlayerStorage {
         }
         let bytes = try Deflater.encode(NBTWriter.encode(saved),gzip: true)
         guard try DurableFile.digest(value.file) == value.digest else { throw WorldError.invalid("Player data changed outside Structura. Reload before saving.") }
+        try DurableFile.removeAbandonedWrites(in: value.file.deletingLastPathComponent())
         try DurableFile.write(bytes,to: value.file)
         return PlayerData(id: value.id,name: value.name,file: value.file,world: value.world,nested: value.nested,
             root: saved,player: updated,digest: Data(SHA256.hash(data: bytes)),dataVersion: value.dataVersion)
