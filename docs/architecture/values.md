@@ -1,6 +1,6 @@
 ## Значения и вычисления
 
-IndividualSession принадлежит корневому EditorSession и разделяет шаблоны между
+IndividualSession принадлежит AppSession и разделяет шаблоны между
 миром и StructureWorkshop. Каталог и источник различаются: live context использует
 существующие NBTDraftSession/PlayerSession, IndividualDraft хранит самостоятельную
 копию. Все чтения и проверка шаблона выполняются через files текущего редактора;
@@ -18,7 +18,7 @@ ContainerSchema в Formats хранит общие вместимости block/
 InventoryEditing и MapBlockFilter используют её для сетки и фильтра Containers.
 BlockEntityType нормализует ID цветных shulker boxes; чужой namespace не становится
 ванильной схемой. Неизвестный Inventory/Items читается по сохранённым слотам.
-EditorSession хранит documentName отдельно от вычисляемого title; Individual и
+DocumentSession хранит documentName отдельно от вычисляемого title; Individual и
 Edit item copy используют имя, не вырезают текст из оконного заголовка.
 DataVersion нового шаблона берётся из структуры либо level.dat вне GUI-потока;
 кэш каталога различает версии. Пустая мастерская наследует ту же версию.
@@ -26,7 +26,7 @@ DataVersion нового шаблона берётся из структуры �
 IndividualTemplate нормализует переносимые координаты и сохраняет baseline typed NBT;
 общий PlacementPlan копирует UUID и принимает размещение обычной командой с Undo.
 IndividualPlacementTarget явно выбирает current/world/structure; доступность и доставка
-проверяют исходный и принимающий EditorSession. Edit a copy сверяет NBT после чтения.
+проверяют исходный и принимающий DocumentSession. Edit a copy сверяет NBT после чтения.
 InventoryInputSession принадлежит NBTDraftSession.Draft, IndividualDraft либо
 профилю PlayerSession; хранит InventorySlotSession по пути владельца, списку и версии.
 Смена представления отменяет исполнение, сохраняя формы. Последовательное принятие

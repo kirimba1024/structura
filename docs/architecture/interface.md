@@ -1,10 +1,9 @@
 ## Интерфейс
 
-DocumentWorkspace открывает исходник, загружает материалы, восстанавливает документ
+DocumentWorkspace открывает исходник, загружает материалы, создаёт документ
 и владеет его доставкой/retirement. Open готовит кандидата с отдельным MapSession;
-текущий DocumentWorkspace остаётся активным до успешного connect. Перед чтением
-истории кандидата текущая операция завершается, свежее выделение сохраняется через
-Document.persistSelection; последующий retirement не меняет digest истории кандидата.
+текущий DocumentWorkspace остаётся активным до успешного connect. Текущая операция
+завершается до подготовки кандидата; история и выделение принадлежат документу в памяти.
 Публикацию текущего
 документа ограничивает documentGeneration, подготовку — generation. Ошибка/Cancel
 удаляет кандидата, успешная установка заменяет документ без промежуточного await. DocumentCatalog владеет отдельными чтениями
@@ -23,7 +22,7 @@ NBTFieldSession использует переданный WorkPool: разбор
 CopyIntent допускает только Copy/Move/Duplicate/Stamp. MapSession хранит атомарные
 пары кадр/изображение для независимых видов. LatestTask владеет запуском и отменой
 раскрытого запроса; параметры проекции, плоскости, высоты, фильтра и разрешения
-захватываются до ожидания документа. LocalMapGeometry в Geometry рассчитывает
+захватываются до ожидания документа. LocalMapGeometry в MapsCore рассчитывает
 область раскрытой карты и боковых плоскостей без GUI. Epoch документа, ревизия
 изображения и выбор точки сохраняют отдельные сроки жизни.
 MetalRenderer устанавливает модель и её ревизию только после выделения всех буферов;
@@ -35,7 +34,7 @@ SelectionAnalysis один раз готовит VoxelGrid, признаки п�
 сохраняют прежние входы и смысл. Парный замер тёплого CPU-отчёта, исходники обеих
 версий и границы этого сравнения — [README](../guide/README.md).
 
-EditorSession, ApplicationExit, StructureWorkshop, EditingSession, PlacementSession, EditingOperations,
+AppSession, DocumentSession, ApplicationExit, StructureWorkshop, EditingSession, PlacementSession, EditingOperations,
 MapSession, SceneInspection и ScenePlayerSession используют Observation. Выбор,
 кисть/рельеф, грунт, материалы, данные объектов и статус имеют отдельные модели.
 Представления читают фактическую модель; forwarding objectWillChange удалён.
@@ -43,13 +42,14 @@ MapSession, SceneInspection и ScenePlayerSession используют Observati
 читателей радиуса кисти и материала. Revision документа наблюдаема для редактора данных.
 
 ApplicationExit принадлежит корню; мир и мастерская получают тот же экземпляр.
-Одна Phase задаёт editing/saving/closed. Save захватывает конкретные EditorSession
+Одна Phase задаёт editing/saving/finishing/closed. Save захватывает конкретные DocumentSession
 и EditingSession, отменяет ещё не опубликованный Open и проверяет идентичность
 перед записью. Все документы сначала проверяются, затем сохраняются профили и
 принятые изменения; фактические dirty и новый ввод проверяются перед выходом.
-Отказ возвращает editing с причиной; Continue сохраняет preview. Немедленный Quit
-синхронно останавливает оба документа и вызывает завершение один раз; уже принятая
-запись не отменяется, следующий Save не начинается. EditorSession.stop идемпотентно
+Отказ возвращает editing с причиной; Continue сохраняет preview. Quit без нового Save
+в фазе finishing ждёт уже принятые записи и журнал; следующий Save не начинается.
+Затем синхронно останавливает оба документа и вызывает завершение один раз.
+DocumentSession.stop идемпотентно
 отключает доставку и ввод своего документа; shutdown отдельно дожидается ресурсов.
 confirmClose защищает смену одного документа и не меняет состояние выхода приложения.
 Замена и закрытие мастерской удерживают busy до завершения; Save and quit сообщает
@@ -112,7 +112,7 @@ EditLimits и PreviewGeometry отвечают за отдельные бюдж�
 MapPointQuery для бокового вида расширяет depth axis в пределах известного чанка,
 сохраняя экранные координаты и высоту клика.
 SceneObjects.validate и MetalRenderer.setSceneObjects объясняют пустую геометрию,
-лимит 4,096 граней и отказ выделения памяти. EditorSession публикует ScenePlayerSession
+лимит 4,096 граней и отказ выделения памяти. DocumentSession публикует ScenePlayerSession
 только после установки; актуальный отказ очищает показ/выбор и сообщает причину.
 StructureMetadata применяет явный StructureOutput: document удерживает корневой
 StructuraOrigin, game удаляет только известные корневые служебные ключи. Вложенный
@@ -234,7 +234,7 @@ level 9 при ограниченных 64 KiB входе/выходе вмес�
 
 WorkspaceCommand задаёт одну доступность и действие для World/Objects и кнопок,
 включая выбранный сохранённый профиль игрока. Пункт меню сохраняет исходные
-EditorSession/EditingSession и повторно проверяет их при validation и выполнении.
+DocumentSession/EditingSession и повторно проверяет их при validation и выполнении.
 После reopen/перехода в мастерскую прежний пункт недействителен.
 WorkspaceDestination задаёт один переход Scene/Map/Tools/Data, сбрасывает прежнюю
 рабочую область и её picking, сохраняет готовый preview. Блоковые/сущностные

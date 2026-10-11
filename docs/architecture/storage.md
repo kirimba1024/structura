@@ -39,7 +39,7 @@ world_gen_settings.dat и ссылкой singleplayer_uuid. WorldHeightReader с
 проверяется в самом профиле; отсутствие/повреждение файла не подменяется соседом.
 WorldStart собирает положение камеры и ошибки локального профиля отдельно от читателя
 Anvil. При неисправном профиле выбирается spawn, а DocumentOpening передаёт Issue
-актуальной EditorSession после проверки generation/cancellation.
+актуальной DocumentSession после проверки generation/cancellation.
 Неподтверждённая версия Save player отклоняется до блокировки и записи.
 
 DurableFile сохраняет POSIX-причину отказа и имя файла. Новый результат записывается

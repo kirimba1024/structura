@@ -16,6 +16,8 @@ def check_map():
         problems.append("Root map differs from Package.swift; run python3 tools/agent-map.py --write")
     if len(agents.splitlines()) > 120:
         problems.append("Root AGENTS.md exceeds 120 lines")
+    if len((ROOT / "docs/plan.md").read_text().splitlines()) > 60:
+        problems.append("docs/plan.md exceeds 60 lines; keep results in commits and dev run reports")
     for target in targets.values():
         if target["test"]:
             continue

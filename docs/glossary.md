@@ -2,19 +2,19 @@
 
 | Термин | Код | Надпись | Владелец |
 |---|---|---|---|
-| Individual | IndividualSession / IndividualDraft | Individual | Data, оболочка |
-| Самостоятельная структура | StructureWorkshop / StructureDocument | Structure | Document, оболочка |
-| Фрагмент | FragmentLibrary | Fragments | WorldIO |
+| Individual | IndividualSession / IndividualDraft | Individual | Shell (DataEditing/Composition) |
+| Самостоятельная структура | StructureWorkshop / WorldDocument | Structure | Shell, Document |
+| Фрагмент | FragmentLibrary | Fragments | WorldFiles |
 | Копии | StampPlacement / PlacementSession | Duplicate | Editing |
-| Предпросмотр | EditProposal / PreviewPresentation | Preview, Apply, Cancel | Editing, Rendering |
+| Предпросмотр | EditProposal / PreviewPresentation | Preview, Apply, Cancel | Document, Editing |
 | Верхняя карта | MapSession | Surface | Maps |
-| Точный срез | MapGeometry | Slice | Maps |
-| Лучевая проекция | MapProjectionCache | Projection | Maps |
-| Наклонный вид | MapViewRegion | Isometric | Maps |
-| Типизированные данные | NBT / NBTDraftSession | Editor, Raw NBT | Model, Data |
-| Ошибки | IssueLog | Issues | Diagnostics, оболочка |
-| Приложение и окно | EditorSession / ApplicationExit | Structura | оболочка |
-| Правки документа | EditingSession / DocumentWorkspace | — | Document, Editing, оболочка |
+| Точный срез | MapGeometry | Slice | Meshing |
+| Лучевая проекция | MapProjectionCache | Projection | Streaming |
+| Наклонный вид | MapViewRegion | Isometric | Meshing |
+| Типизированные данные | NBT / NBTDraftSession | Editor, Raw NBT | WorldModel, DataEditing |
+| Ошибки | IssueLog | Issues | Shell (порт Diagnostics) |
+| Приложение и окно | AppSession / ApplicationExit | Structura | Shell |
+| Документ в интерфейсе | DocumentSession / DocumentWorkspace | — | Shell |
+| Правки документа | WorldDocument / EditingSession | — | Document, Editing |
 
-Имя типа отражает текущий код. Предложенные AppSession/DocumentSession не считаются
-готовыми интерфейсами и не требуют механического переименования.
+Имена и владельцы относятся к текущему коду; Composition собирается target Shell.
