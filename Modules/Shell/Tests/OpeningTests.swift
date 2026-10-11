@@ -28,7 +28,7 @@ final class OpeningTests: XCTestCase {
         let pack = world.appendingPathComponent("icons.zip")
         try TestResources.archive([(path,Data([1,2,3])),(texture,png),(texture+".mcmeta",Data("[]".utf8))]).data.write(to: pack)
         let assets = try LaunchOptions([]).assetURL()
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--assets",assets.path,"--pack",pack.path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--assets",assets.path,"--pack",pack.path]))
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
@@ -59,7 +59,7 @@ final class OpeningTests: XCTestCase {
         let options = try LaunchOptions(["--no-cache","--logs",folder.path,"--assets",assets.path])
         let preferences = WorkspacePreferences()
         preferences.view.ambientOcclusion = false
-        let session = EditorSession(options: options,preferences: preferences)
+        let session = DocumentSession(options: options,preferences: preferences)
         session.resourcePacks = []
         session.open(world)
         await session.waitForOpening()
@@ -90,7 +90,7 @@ final class OpeningTests: XCTestCase {
     @MainActor func testCancelledOpeningCannotInstallADocumentLater() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
         session.open(world)
         session.cancelOpening()
         await session.waitForOpening()
@@ -108,7 +108,7 @@ final class OpeningTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)

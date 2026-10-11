@@ -7,11 +7,11 @@ import AppKit
 
 @MainActor final class ApplicationMenu: NSObject, NSMenuDelegate {
     let root = NSMenu()
-    private let rootSession: EditorSession
-    private var session: EditorSession { rootSession.workshop.activeEditor ?? rootSession }
+    private let rootSession: DocumentSession
+    private var session: DocumentSession { rootSession.workshop.activeEditor ?? rootSession }
     private var contents: [String: (NSMenu) -> Void] = [:]
 
-    init(session: EditorSession) {
+    init(session: DocumentSession) {
         rootSession = session
         super.init()
         section("Structura") { menu in

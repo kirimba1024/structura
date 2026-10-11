@@ -88,7 +88,7 @@ import CoreText
 
     func testIndividualWorldAndStructureDestinationsFitTheMinimumWindow() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details),individual = session.individual
@@ -181,7 +181,7 @@ import CoreText
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.maps.mode = .slice
         await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
@@ -376,7 +376,7 @@ import CoreText
         await editing.search.waitUntilIdle()
         XCTAssertEqual(editing.search.result?.total,4)
         editing.search.chosen = editing.search.rows.first
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         editing.brushModel.pointerTool = .paint; editing.brushModel.brushOperation = .raise
         XCTAssertEqual(try layout(PointerTools(editing: editing).frame(width: Appearance.panelWidth-16),name: "terrain-brush" ).width,Appearance.panelWidth-16)
         editing.brushModel.brushOperation = .level

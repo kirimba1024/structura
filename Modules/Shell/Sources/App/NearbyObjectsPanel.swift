@@ -7,7 +7,7 @@ import MapsCore
 import SwiftUI
 
 struct NearbyObjectsPanel: View {
-    let session: EditorSession
+    let session: DocumentSession
     @Bindable var editing: EditingSession
     @ObservedObject var search: ObjectSearchSession
     @Environment(\.dismiss) private var dismiss

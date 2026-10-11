@@ -3,7 +3,7 @@ import Meshing
 import SwiftUI
 
 struct LoadingStatusBar: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @State private var detailsShown = false
 
     var body: some View {

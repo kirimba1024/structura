@@ -19,7 +19,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         }
     }
 
-    @MainActor func enabled(in session: EditorSession) -> Bool {
+    @MainActor func enabled(in session: DocumentSession) -> Bool {
         guard session.canNavigateWorkspace,let editing = session.editing else { return false }
         switch self {
         case .findObjects,.diagnostics,.structure: return true
@@ -35,7 +35,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         }
     }
 
-    @MainActor func perform(in session: EditorSession) {
+    @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
         switch self {
         case .findObjects: session.openTools(.objects)
@@ -56,7 +56,7 @@ enum WorkspaceDestination {
     case scene,map(MapProjection?),tools(ToolSection),data(DataEditorContext)
 }
 
-extension EditorSession {
+extension DocumentSession {
     func choosePointerTool(_ tool: PointerTool) {
         guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
         editing.choosePointerTool(tool)

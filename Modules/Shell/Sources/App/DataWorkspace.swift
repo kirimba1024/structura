@@ -21,7 +21,7 @@ struct DataEditorContext {
     var inventoryKey = "Inventory"
 }
 
-extension EditorSession {
+extension DocumentSession {
     func openDataEditor(entities: Bool = false,focusPath: [NBTPath.Component]? = nil) {
         guard WorkspaceCommand.editEntities.enabled(in: self),let editing else { return }
         let creatures = editing.selectedEntity != nil || entities
@@ -43,7 +43,7 @@ extension EditorSession {
 }
 
 struct DataWorkspace: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @ObservedObject var players: PlayerSession
     let context: DataEditorContext
@@ -55,7 +55,7 @@ struct DataWorkspace: View {
     @State private var section = ""
     @State private var inventoryKey = InventoryTab.inventory
     private enum InventoryTab: String,CaseIterable { case inventory = "Inventory",ender = "EnderItems" }
-    init(session: EditorSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,embedded: Bool = false,tab: Binding<DataEditorTab>? = nil) {
+    init(session: DocumentSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,embedded: Bool = false,tab: Binding<DataEditorTab>? = nil) {
         self.session = session; self.editing = editing; self.players = players; self.context = context
         self.embedded = embedded
         _localTab = State(initialValue: context.tab)

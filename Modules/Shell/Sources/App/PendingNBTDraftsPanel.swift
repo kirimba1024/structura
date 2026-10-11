@@ -5,7 +5,7 @@ import Meshing
 import Document
 import SwiftUI
 
-extension EditorSession {
+extension DocumentSession {
     var canReviewNBTDrafts: Bool {
         guard canNavigateWorkspace,let editing else { return false }
         return !editing.busy && !editing.fileBusy && editing.preview == nil && !editing.brushModel.strokeActive && !entityTransform.hasPlayerPreview
@@ -38,7 +38,7 @@ extension EditorSession {
 }
 
 struct PendingNBTDraftsPanel: View {
-    let session: EditorSession
+    let session: DocumentSession
     @Bindable var drafts: NBTDraftSession
     @Environment(\.dismiss) private var dismiss
     @State private var discarding: NBTDraftSession.Draft?

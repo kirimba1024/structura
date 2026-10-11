@@ -266,7 +266,7 @@ import XCTest
         }
     }
 
-    func testNavigationKeepsWorldAnchorAndCanBeUsedWithoutEditorSession() async {
+    func testNavigationKeepsWorldAnchorAndCanBeUsedWithoutDocumentSession() async {
         let maps = MapSession()
         maps.update(position: SIMD3(-320,70,546),sideVisible: false)
         maps.shown = true

@@ -26,10 +26,11 @@ enum ClipMode: String, CaseIterable, Sendable {
     case off = "All",cut = "Cut",layer = "Layer"
 }
 
-@Observable @MainActor final class EditorSession {
+@Observable @MainActor final class DocumentSession {
     private(set) var editing: EditingSession?
-    let issues: IssueLog
-    let catalog: DocumentCatalog
+    let application: AppSession
+    var issues: IssueLog { application.issues }
+    var catalog: DocumentCatalog { application.catalog }
     @ObservationIgnored let dialogs: WindowDialogs
     private(set) var documentName: String?
     var title: String { documentName.map { $0+" — Structura" } ?? "Structura" }
@@ -41,10 +42,15 @@ enum ClipMode: String, CaseIterable, Sendable {
     var dataEditor: DataEditorContext?
     var toolWorkspace: ToolSection?
     var details = ""
-    var resourcePacks: [URL] = []
-    private(set) var chosenClient: URL?
-    private let installedClient = MinecraftClient.automatic()
-    var client: URL? { options.assets ?? chosenClient ?? installedClient }
+    var resourcePacks: [URL] {
+        get { application.resourcePacks }
+        set { application.resourcePacks = newValue }
+    }
+    var chosenClient: URL? {
+        get { application.chosenClient }
+        set { application.chosenClient = newValue }
+    }
+    var client: URL? { application.client }
     @ObservationIgnored private var currentInput: URL?
     private(set) var dimensions: [WorldDimension] = []
     private(set) var dimensionID = ""
@@ -81,16 +87,14 @@ enum ClipMode: String, CaseIterable, Sendable {
     var renderer: MetalRenderer? { workspace?.renderer }
     var coordinator: TerrainCoordinator? { workspace?.coordinator }
     let device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()
-    let options: LaunchOptions
-    let preferences: WorkspacePreferences
-    let isWorkshop: Bool
-    @ObservationIgnored weak var applicationSession: EditorSession?
-    var applicationRoot: EditorSession { applicationSession ?? self }
-    @ObservationIgnored private lazy var applicationExit = ApplicationExit(session: self)
-    var exit: ApplicationExit { applicationRoot.applicationExit }
-    @ObservationIgnored lazy var workshop = StructureWorkshop(parent: self)
-    @ObservationIgnored private lazy var individualState = IndividualSession()
-    var individual: IndividualSession { applicationRoot.individualState }
+    var options: LaunchOptions { application.options }
+    var preferences: WorkspacePreferences { application.preferences }
+    var isWorkshop: Bool { application.document !== self }
+    var applicationRoot: DocumentSession { application.document ?? self }
+    var exit: ApplicationExit { application.exit }
+    var workshop: StructureWorkshop { application.workshop }
+    var individual: IndividualSession { application.individual }
+    var workshopDocument: DocumentSession?
     private let cache: TerrainCache?
     private let setup = WorkPool(name: "World setup",count: 1)
     private let diagnostics: PerformanceDiagnostics
@@ -107,24 +111,17 @@ enum ClipMode: String, CaseIterable, Sendable {
     @ObservationIgnored private var clipboard: BlockClipboard?
     @ObservationIgnored private var editingCheck: Task<[String: Bool],Error>?
 
-    init(options: LaunchOptions,preferences: WorkspacePreferences = WorkspacePreferences(),issues: IssueLog? = nil,isWorkshop: Bool = false,dialogs: WindowDialogs = WindowDialogs(),players: PlayerSession? = nil) {
-        self.options = options
-        self.isWorkshop = isWorkshop
+    init(options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
+         dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil) {
+        let application = application ?? AppSession(options: options, preferences: preferences, issues: issues)
+        self.application = application
         self.dialogs = dialogs
-        self.preferences = preferences
-        maps = preferences.makeMapSession()
-        let issues = issues ?? IssueLog(directory: nil,mode: options.diagnostics)
-        self.issues = issues
-        self.players = players ?? PlayerSession(issues: issues)
-        catalog = DocumentCatalog(preferences: preferences,issues: issues)
-        diagnostics = PerformanceDiagnostics(issues: issues)
-        resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
-        cache = options.cacheDirectory.map { TerrainCache(directory: $0) }
-        if let client = preferences.client,FileManager.default.fileExists(atPath: client.path) {
-            chosenClient = client
-        }
-        viewOptions = preferences.view
-
+        maps = application.preferences.makeMapSession()
+        self.players = players ?? PlayerSession(issues: application.issues)
+        diagnostics = PerformanceDiagnostics(issues: application.issues)
+        cache = application.options.cacheDirectory.map { TerrainCache(directory: $0) }
+        viewOptions = application.preferences.view
+        if application.document == nil { application.document = self }
     }
 
     func chooseShortcut(_ url: URL) {
@@ -772,7 +769,7 @@ enum ClipMode: String, CaseIterable, Sendable {
 
     func shutdown(drainRendering: Bool = true) async {
         stop()
-        await workshop.editor?.shutdown(drainRendering: drainRendering)
+        if !isWorkshop { await workshop.editor?.shutdown(drainRendering: drainRendering) }
         await coordinator?.stop()
         await maps.stop()
         if !drainRendering { await cache?.stop() }

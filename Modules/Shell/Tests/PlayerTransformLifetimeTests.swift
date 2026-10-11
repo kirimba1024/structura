@@ -108,7 +108,7 @@ import AppKit
 
 @MainActor private final class PlayerTransformFixture {
     let scenario: PlayerSaveScenario
-    let session: EditorSession
+    let session: DocumentSession
     let gate: PlayerTransformGate
     private let materials: MaterialLibrary
     private(set) var pose: EntityPose?
@@ -122,7 +122,7 @@ import AppKit
             await gate.recordWrite()
             return try player.replacing(SNBT.decode(text))
         })
-        session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),players: players)
+        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),players: players)
     }
 
     func open() async throws {

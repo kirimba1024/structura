@@ -206,14 +206,14 @@ import XCTest
 @MainActor private final class ExitScenario {
     static let gold = BlockState(name: "minecraft:gold_block",properties: [:])
     let player: PlayerSaveScenario
-    let session: EditorSession
+    let session: DocumentSession
     let structure: URL
     let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
 
     init() throws {
         player = try PlayerSaveScenario(nested: true)
         structure = player.world.appendingPathComponent("workshop.nbt")
-        session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",player.world.appendingPathComponent("drafts").path]))
+        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",player.world.appendingPathComponent("drafts").path]))
     }
 
     func open() async throws {

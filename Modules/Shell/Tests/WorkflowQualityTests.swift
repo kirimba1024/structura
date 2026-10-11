@@ -289,7 +289,7 @@ private actor QualityWriteCounter {
 
 @MainActor private final class QualityInventoryNavigation {
     let fixture: EditorFeedbackFixture
-    var session: EditorSession { fixture.session }
+    var session: DocumentSession { fixture.session }
     private let point = BlockPosition(x: 5,y: 1,z: 5)
     private var editing: EditingSession!
     private var draft: NBTDraftSession.Draft!

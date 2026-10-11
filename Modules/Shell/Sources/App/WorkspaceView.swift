@@ -16,7 +16,7 @@ struct Crosshair: View {
 }
 
 struct WorkspaceView: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
 
     var body: some View {
         VStack(spacing: 0) {

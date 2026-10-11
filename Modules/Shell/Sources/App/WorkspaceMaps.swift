@@ -14,7 +14,7 @@ import SwiftUI
 }
 
 struct WorkspaceMaps: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     let height: CGFloat
 
     var body: some View {

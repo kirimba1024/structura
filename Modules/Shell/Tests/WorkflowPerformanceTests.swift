@@ -153,12 +153,12 @@ import CryptoKit
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        var session: EditorSession?
+        var session: DocumentSession?
         let assetData = Data(SHA256.hash(data: try Data(contentsOf: assets)))
         try await benchmark.measure("open-reopen",fixture: assetData+Data("Anvil3955 spawn8,30,8 stone".utf8),units: 4096,cache: "fresh-session-os-cache-uncontrolled",budget: 15_000,
             prepare: {
         let options = try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent(UUID().uuidString).path,"--assets",assets.path,"--diagnostics",benchmark.mode.rawValue])
-                session = EditorSession(options: options,issues: IssueLog(directory: nil,mode: benchmark.mode))
+                session = DocumentSession(options: options,issues: IssueLog(directory: nil,mode: benchmark.mode))
                 session?.resourcePacks = []
             },operation: {
                 let session = try XCTUnwrap(session)

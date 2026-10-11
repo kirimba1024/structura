@@ -5,7 +5,7 @@ import MapsCore
 import SwiftUI
 
 struct MapPanel: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     var height = Appearance.mapWidth
 
     var body: some View {
@@ -22,7 +22,7 @@ struct MapPanel: View {
 }
 
 struct MapWorkspace: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     var usesMetal = true
 
     var body: some View {

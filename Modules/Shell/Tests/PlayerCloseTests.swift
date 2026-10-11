@@ -14,9 +14,9 @@ import AppKit
         var value = NSApplication.ModalResponse.alertThirdButtonReturn
         var presentations = 0
     }
-    private func open(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
+    private func open(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> DocumentSession {
         let materials = try TestResources.java1211Materials()
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
         session.open(scenario.world,preparedMaterials: materials)
         await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)

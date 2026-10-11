@@ -108,7 +108,7 @@ final class NavigationRegressionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -135,7 +135,7 @@ final class NavigationRegressionTests: XCTestCase {
     }
 
     @MainActor func testViewportEscapeReturnsToLookThenOffersExit() throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.exit.terminate = {}
         let viewport = MetalViewport(session: session)
         session.input.prefersLook = false
@@ -153,7 +153,7 @@ final class NavigationRegressionTests: XCTestCase {
     }
 
     @MainActor func testOpeningImmediatelyShowsAStageAndCanBeCancelled() throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.open(URL(fileURLWithPath: "/private/tmp/structura-opening-feedback-test"))
         XCTAssertEqual(session.openingStage,"Reading world…")
         XCTAssertEqual(session.openingName,"structura-opening-feedback-test")
@@ -168,7 +168,7 @@ final class NavigationRegressionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)

@@ -10,9 +10,9 @@ struct PointerTools: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     var includesWholeStructure: Bool
-    var session: EditorSession?
+    var session: DocumentSession?
 
-    init(editing: EditingSession,includesWholeStructure: Bool = true,session: EditorSession? = nil) { self.editing = editing; placing = editing.placement; self.includesWholeStructure = includesWholeStructure; self.session = session }
+    init(editing: EditingSession,includesWholeStructure: Bool = true,session: DocumentSession? = nil) { self.editing = editing; placing = editing.placement; self.includesWholeStructure = includesWholeStructure; self.session = session }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {

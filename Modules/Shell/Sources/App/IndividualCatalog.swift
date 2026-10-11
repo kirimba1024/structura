@@ -10,7 +10,7 @@ import WorldModel
 import SwiftUI
 
 struct IndividualCatalog: View {
-    let session: EditorSession
+    let session: DocumentSession
     @Bindable var individual: IndividualSession
     @ObservedObject var players: PlayerSession
     @State private var entries: [ResourceGuide.Entry] = []

@@ -13,7 +13,7 @@ import Metal
 
 final class FollowthroughTests: XCTestCase {
     @MainActor func testQuitButtonTerminatesSynchronouslyWithoutSettlement() throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         var terminated = false
         session.exit.terminate = { terminated = true }
         session.exit.request()

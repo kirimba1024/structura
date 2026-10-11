@@ -5,7 +5,7 @@ import SwiftUI
 
 enum ToolSection: String,CaseIterable { case blocks = "Blocks",objects = "Objects",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics" }
 
-extension EditorSession {
+extension DocumentSession {
     func openTools(_ section: ToolSection) {
         showWorkspace(.tools(section))
     }
@@ -14,7 +14,7 @@ extension EditorSession {
 }
 
 struct ToolWorkspace: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     let section: ToolSection
 

@@ -75,7 +75,7 @@ final class WindowDialogsTests: XCTestCase {
         let original = try Data(contentsOf: region)
         let answer = Answer()
         let dialogs = WindowDialogs { _,completion in completion(answer.response) }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -109,7 +109,7 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Save confirmation requested")
         var completion: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,callback in completion = callback; shown.fulfill() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -134,7 +134,7 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Save confirmation requested")
         var completion: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,callback in completion = callback; shown.fulfill() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -164,7 +164,7 @@ final class WindowDialogsTests: XCTestCase {
             answer.presentations += 1
             completion(answer.response)
         }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
@@ -191,7 +191,7 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Save confirmation requested")
         var completion: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,callback in completion = callback; shown.fulfill() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]),dialogs: dialogs)
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)

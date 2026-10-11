@@ -8,8 +8,8 @@ final class SessionBootstrapTests: XCTestCase {
         let preferences = WorkspacePreferences(),issues = IssueLog(directory: nil)
         preferences.view.ambientOcclusion = false
         preferences.map.radius = 12
-        let session = EditorSession(options: options,preferences: preferences,issues: issues)
-        let other = EditorSession(options: options)
+        let session = DocumentSession(options: options,preferences: preferences,issues: issues)
+        let other = DocumentSession(options: options)
         XCTAssertTrue(session.preferences === preferences)
         XCTAssertTrue(session.issues === issues)
         XCTAssertFalse(session.viewOptions.ambientOcclusion)

@@ -50,7 +50,7 @@ import XCTest
     func testTeleportCanGoToEmptyTerrainWithoutSelectingANonexistentBlock() async throws {
         let world = try makeNavigationWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)

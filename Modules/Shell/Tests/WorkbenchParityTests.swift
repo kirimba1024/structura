@@ -14,7 +14,7 @@ import Metal
 import AppKit
 @testable import Shell
 
-enum EditorSessionImages {
+enum DocumentSessionImages {
     @MainActor static func png(_ icon: EntityIcon) -> Data? {
         guard let image = PixelImage.rgba(Data(icon.pixels),width: icon.width,height: icon.height) else { return nil }
         let scaled = NSImage(size: NSSize(width: icon.width*8,height: icon.height*8))
@@ -131,7 +131,7 @@ final class WorkbenchParityTests: XCTestCase {
         if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             for id in ["zombie","pig","creeper","horse","squid","bat","player","sheep","cat","wolf","villager","chicken","cow","skeleton","spider","parrot"] {
                 let entity = try WorldEntity.read(.list(type: 10,[creature(id,at: .zero)]))[0]
-                guard let icon = EntityIcons.icon(entity,models: models),let image = EditorSessionImages.png(icon) else { continue }
+                guard let icon = EntityIcons.icon(entity,models: models),let image = DocumentSessionImages.png(icon) else { continue }
                 try image.write(to: URL(fileURLWithPath: directory).appendingPathComponent("icon-\(id).png"))
             }
         }

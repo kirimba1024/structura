@@ -232,7 +232,7 @@ import XCTest
 
 @MainActor final class EditorFeedbackFixture {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    let session: EditorSession
+    let session: DocumentSession
     let value: BlockClipboard
     let file: URL
 
@@ -249,7 +249,7 @@ import XCTest
         value = BlockClipboard(dataVersion: 3955,size: size,palette: [BlockState.air,BlockState(name: "minecraft:stone",properties: [:]),BlockState(name: "minecraft:chest",properties: [:])],indices: indices,
             objects: [BlockEntity(position: p,data: .compound(["id":.string("minecraft:chest"),"x":.int(5),"y":.int(1),"z":.int(5),"CustomChest":.long(99),"Items":.list(type: 10,[])]))],entities: entities)
         try StructureFormat.write(value,to: file)
-        session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",root.appendingPathComponent("drafts").path,"--diagnostics",mode.rawValue]))
+        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",root.appendingPathComponent("drafts").path,"--diagnostics",mode.rawValue]))
     }
 
     func open() async { session.open(file); await session.waitForOpening() }

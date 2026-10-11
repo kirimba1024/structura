@@ -12,16 +12,17 @@ import UniformTypeIdentifiers
 import Observation
 
 @Observable @MainActor final class StructureWorkshop {
-    private(set) var editor: EditorSession?
+    var editor: DocumentSession? { application?.document?.workshopDocument }
     var active = false
     private(set) var busy = false
-    private weak var parent: EditorSession?
+    private weak var application: AppSession?
+    private var parent: DocumentSession? { application?.document }
     private let files = WorkPool(name: "Structure workspace",count: 1)
     private var choosing = false
     private var creation: Task<Void,Never>?
 
-    init(parent: EditorSession) { self.parent = parent }
-    var activeEditor: EditorSession? { active ? editor : nil }
+    init(application: AppSession) { self.application = application }
+    var activeEditor: DocumentSession? { active ? editor : nil }
 
     func createEmpty() {
         guard let parent,!busy,!choosing else { return }
@@ -100,10 +101,9 @@ import Observation
         guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
         await previous?.shutdown()
         guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
-        let child = EditorSession(options: parent.options,issues: parent.issues,isWorkshop: true)
-        child.applicationSession = parent.applicationRoot
+        let child = DocumentSession(options: parent.options, application: parent.application)
         child.dialogs.window = parent.dialogs.window
-        editor = child
+        parent.workshopDocument = child
         parent.individual.cancel()
         parent.releaseInput()
         active = true
@@ -137,15 +137,15 @@ import Observation
         guard await editor.confirmClose(),self.editor === editor,!parent.closing,!parent.exit.busy else { return }
         returnToDocument()
         await editor.shutdown()
-        self.editor = nil
+        parent.workshopDocument = nil
     }
 }
 
 struct WorkshopContainer: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var workshop: StructureWorkshop
 
-    init(session: EditorSession) { self.session = session; workshop = session.workshop }
+    init(session: DocumentSession) { self.session = session; workshop = session.workshop }
 
     var body: some View {
         VStack(spacing: 0) {

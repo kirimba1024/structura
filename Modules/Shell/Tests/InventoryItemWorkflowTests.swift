@@ -87,7 +87,7 @@ import XCTest
 
     func testPlayerEnderItemCopyOpensIndividualWithoutSavingTheProfile() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)

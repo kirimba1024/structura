@@ -11,13 +11,13 @@ struct ProjectionDetail: View {
     let view: ProjectionView
     let image: CGImage
     let groundY: Int?
-    let session: EditorSession
+    let session: DocumentSession
     let back: () -> Void
     @State private var span: Double
     @State private var center: SIMD3<Double>
     @GestureState private var drag = CGSize.zero
 
-    init(view: ProjectionView,image: CGImage,groundY: Int?,session: EditorSession,back: @escaping () -> Void) {
+    init(view: ProjectionView,image: CGImage,groundY: Int?,session: DocumentSession,back: @escaping () -> Void) {
         self.view = view; self.image = image; self.groundY = groundY; self.session = session; self.back = back
         let lower = view.geometry.bounds.lower.vector,upper = view.geometry.bounds.upper.vector+1
         _center = State(initialValue: (lower+upper)/2)

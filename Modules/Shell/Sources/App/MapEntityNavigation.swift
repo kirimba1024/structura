@@ -3,7 +3,7 @@ import Meshing
 import MapsCore
 import Foundation
 
-extension EditorSession {
+extension DocumentSession {
     func teleportMapEntity(_ marker: MapEntity) {
         guard canNavigateWorkspace else { return }
         let point = marker.entity?.position ?? marker.position.vector

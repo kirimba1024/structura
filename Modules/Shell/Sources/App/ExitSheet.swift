@@ -3,10 +3,10 @@ import PixelUI
 import SwiftUI
 
 struct ExitSheet: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @ObservedObject private var players: PlayerSession
 
-    init(session: EditorSession) { self.session = session; players = session.applicationRoot.players }
+    init(session: DocumentSession) { self.session = session; players = session.applicationRoot.players }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 16) {

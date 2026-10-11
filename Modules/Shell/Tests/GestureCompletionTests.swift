@@ -328,7 +328,7 @@ import XCTest
         await fixture.editing.finish()
     }
 
-    private func releaseMouse(in session: EditorSession,at point: SIMD3<Double>) throws {
+    private func releaseMouse(in session: DocumentSession,at point: SIMD3<Double>) throws {
         let viewport = MetalViewport(session: session)
         viewport.frame = CGRect(x: 0,y: 0,width: 200,height: 200)
         session.camera.position = point+SIMD3(4*tan(.pi/180),4,0)

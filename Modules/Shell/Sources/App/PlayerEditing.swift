@@ -4,7 +4,7 @@ import WorldModel
 import Foundation
 import AppKit
 
-extension EditorSession {
+extension DocumentSession {
     func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession) {
         editing.editHistory.recordPlayer("Move player · \(player.name)",identity: player.id,before: before,after: after,snapshot: { [weak self,weak editing] in
             guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy else { return nil }

@@ -11,7 +11,7 @@ import XCTest
     func testTabRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.toggleLook() }) }
     func testToolsRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true,transition: { $0.openTools(.blocks) }) }
 
-    private func pendingPick(additional: Bool,transition: (EditorSession) -> Void) async throws {
+    private func pendingPick(additional: Bool,transition: (DocumentSession) -> Void) async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)

@@ -7,7 +7,7 @@ import Assets
 import SwiftUI
 
 struct MapSearchPanel: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @State private var block = "minecraft:diamond_ore"
     @State private var tag = "minecraft:logs"
     @State private var entity = "minecraft:zombie"

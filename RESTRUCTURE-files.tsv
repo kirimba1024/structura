@@ -43,7 +43,7 @@ Modules/Features/Editing/Sources/EditingStatusModel.swift	14	Editing	Editing	4: 
 Modules/Features/Editing/Sources/EditingTarget.swift	75	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingTerrain.swift	35	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditorCommand.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/EditorSession.swift	803	Shell	Shell	—: остаётся в Shell	—
+Modules/Shell/Sources/App/DocumentSession.swift	803	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/EntityCreationPanel.swift	57	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/EntityDragSession.swift	173	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/EntityTransformPanel.swift	62	Shell	Shell	5: после развязки → Editing	мешают: EditorSession
@@ -668,3 +668,5 @@ Modules/Engine/Diagnostics/Sources/IssueSink.swift	0	Diagnostics	Diagnostics	5: 
 Modules/UI/PixelUI/Sources/DialogPresenter.swift	0	PixelUI	PixelUI	5: развязка	Узкий контракт существующей зависимости.
 Modules/UI/DataUI/Sources/ToolPreferences.swift	0	DataUI	DataUI	5: развязка	Узкий контракт существующей зависимости.
 Modules/Features/DataEditing/Sources/PlayerSaveRestriction.swift	0	DataEditing	DataEditing	5: развязка	Правило профиля игрока; не зависит от EditingSession.
+Modules/Shell/Sources/App/AppSession.swift	0	Shell	Shell	5: развязка	Общее состояние приложения; ссылки на документы слабые.
+Modules/Shell/Tests/SessionOwnershipTests.swift	0	Shell	Shell	5: развязка	Владение документами и освобождение мастерской.

@@ -11,7 +11,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct CrashReportPanel: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @State private var text = ""
     @State private var hints: [CrashReportHint] = []

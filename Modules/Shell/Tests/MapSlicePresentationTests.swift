@@ -27,7 +27,7 @@ import SwiftUI
         let texture = TexturePixels(name: "stone",rgba: (0..<256).flatMap { _ in [UInt8(40),160,80,255] })
         let materials = try path == nil ? MaterialLibrary(textures: [texture],layers: ["stone":0])
             : TestResources.materials()
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.camera.position = path == nil ? SIMD3(8,175.4,8) : SIMD3(66.3,175.4,94.1)
         await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         session.maps.update(position: session.camera.position,sideVisible: false)
@@ -71,7 +71,7 @@ import SwiftUI
         await session.maps.retire().value
     }
 
-    private func render(_ session: EditorSession,projection: MapProjection,frame: MapFrame,image: CGImage?,size: CGSize,name: String) throws -> Int {
+    private func render(_ session: DocumentSession,projection: MapProjection,frame: MapFrame,image: CGImage?,size: CGSize,name: String) throws -> Int {
         let host = NSHostingView(rootView: MapCanvas(session: session,frame: frame,image: image,projection: projection,usesMetal: false)
             .frame(width: size.width,height: size.height))
         host.frame = CGRect(origin: .zero,size: size)

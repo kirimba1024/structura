@@ -70,7 +70,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
     }
 
     @MainActor func testCursorModeFreezesCameraAndClearsHeldMovement() throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.input.active = true
         session.camera.keys = [13]
         let position = session.camera.position,yaw = session.camera.yaw,pitch = session.camera.pitch
@@ -93,7 +93,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
     }
 
     @MainActor func testCleanQuitDoesNotWaitForRendering() async throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         let terminated = expectation(description: "Quit")
         session.exit.terminate = { terminated.fulfill() }
         session.exit.quit(save: false)

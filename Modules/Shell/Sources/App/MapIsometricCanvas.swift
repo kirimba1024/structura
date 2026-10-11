@@ -9,7 +9,7 @@ import SwiftUI
 import MetalKit
 
 struct MapIsometricCanvas: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @GestureState private var translation = CGSize.zero
     @GestureState private var magnification = 1.0
     @GestureState private var anchor = UnitPoint.center

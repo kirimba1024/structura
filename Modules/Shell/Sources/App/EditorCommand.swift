@@ -33,13 +33,13 @@ enum EditorCommand: CaseIterable, Hashable {
         }
     }
 
-    @MainActor func enabled(in session: EditorSession) -> Bool {
+    @MainActor func enabled(in session: DocumentSession) -> Bool {
         guard !session.closing,!session.exit.busy else { return false }
         if self == .apply,session.entityTransform.hasPlayerPreview { return !session.players.busy && session.editing?.busy == false }
         return enabled(in: session.editing)
     }
 
-    @MainActor func perform(in session: EditorSession) {
+    @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
         if self == .cancel,session.cancelGhost() { return }
         if self == .apply,session.entityTransform.hasPlayerPreview {

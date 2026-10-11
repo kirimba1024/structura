@@ -1,0 +1,30 @@
+import Assets
+import Foundation
+import Observation
+
+@Observable @MainActor final class AppSession {
+    let options: LaunchOptions
+    let preferences: WorkspacePreferences
+    let issues: IssueLog
+    let catalog: DocumentCatalog
+    var resourcePacks: [URL]
+    var chosenClient: URL?
+    private let installedClient = MinecraftClient.automatic()
+    var client: URL? { options.assets ?? chosenClient ?? installedClient }
+    @ObservationIgnored weak var document: DocumentSession?
+    @ObservationIgnored lazy var exit = ApplicationExit(application: self)
+    @ObservationIgnored lazy var workshop = StructureWorkshop(application: self)
+    @ObservationIgnored lazy var individual = IndividualSession()
+
+    init(options: LaunchOptions, preferences: WorkspacePreferences, issues: IssueLog?) {
+        self.options = options
+        self.preferences = preferences
+        let issues = issues ?? IssueLog(directory: nil, mode: options.diagnostics)
+        self.issues = issues
+        catalog = DocumentCatalog(preferences: preferences, issues: issues)
+        resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
+        if let client = preferences.client, FileManager.default.fileExists(atPath: client.path) {
+            chosenClient = client
+        }
+    }
+}

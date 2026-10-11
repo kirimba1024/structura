@@ -8,12 +8,12 @@ import SwiftUI
 
 struct EntityCreationPanel: View {
     @Bindable var editing: EditingSession
-    let session: EditorSession
+    let session: DocumentSession
     @State private var creation = EntityCreation()
     @State private var position = SIMD3<Double>.zero
     @State private var expanded = false
 
-    init(editing: EditingSession,session: EditorSession,creation: EntityCreation = EntityCreation(),expanded: Bool = false) {
+    init(editing: EditingSession,session: DocumentSession,creation: EntityCreation = EntityCreation(),expanded: Bool = false) {
         self.editing = editing; self.session = session
         _creation = State(initialValue: creation)
         _expanded = State(initialValue: expanded)

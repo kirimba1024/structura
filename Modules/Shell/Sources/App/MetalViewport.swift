@@ -10,7 +10,7 @@ import QuartzCore
 import SwiftUI
 
 @MainActor final class MetalViewport: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
-    let session: EditorSession
+    let session: DocumentSession
     private let metalLayer = CAMetalLayer()
     private var displayLink: CAMetalDisplayLink?
     private var lastFrame = 0.0
@@ -33,7 +33,7 @@ import SwiftUI
     private var aiming: Bool { session.lookMode }
     override var acceptsFirstResponder: Bool { true }
 
-    init(session: EditorSession) {
+    init(session: DocumentSession) {
         self.session = session
         super.init(frame: .zero)
         wantsLayer = true
@@ -413,7 +413,7 @@ import SwiftUI
 }
 
 struct ViewportHost: NSViewRepresentable {
-    let session: EditorSession
+    let session: DocumentSession
     func makeNSView(context: Context) -> MetalViewport { MetalViewport(session: session) }
     func updateNSView(_ nsView: MetalViewport, context: Context) {}
 }

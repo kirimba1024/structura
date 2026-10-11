@@ -56,7 +56,7 @@ import XCTest
         let shown = expectation(description: "Close sheet")
         var reply: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _,completion in reply = completion; shown.fulfill() }
-        let session = EditorSession(options: fixture.session.options,dialogs: dialogs)
+        let session = DocumentSession(options: fixture.session.options,dialogs: dialogs)
         session.open(fixture.file); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing)
         editing.choose(BlockPosition(x: 5,y: 1,z: 5),extending: false); editing.inspectBlock(reload: false)
@@ -157,8 +157,8 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    private func playerSession(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
+    private func playerSession(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> DocumentSession {
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
         let materials = try TestResources.java1211Materials()
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)
@@ -167,7 +167,7 @@ import XCTest
         return session
     }
 
-    private func movePlayer(_ session: EditorSession,by distance: Double) async throws {
+    private func movePlayer(_ session: DocumentSession,by distance: Double) async throws {
         let editing = try XCTUnwrap(session.editing)
         session.scenePlayer.selectDisplayed(editing: editing); session.entityTransform.activate(.move,in: session)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session)); pose.position.x += distance

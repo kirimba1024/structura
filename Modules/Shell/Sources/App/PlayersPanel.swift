@@ -9,7 +9,7 @@ import Document
 import SwiftUI
 
 struct PlayersPanel: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @ObservedObject var players: PlayerSession
     @Environment(\.dismiss) private var dismiss
 

@@ -24,7 +24,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     private var generation: UInt64 = 0
     var hasPlayerPreview: Bool { player != nil && candidate != original }
 
-    func activate(_ mode: EntityTransformMode,in session: EditorSession,entity: WorldEntity? = nil) {
+    func activate(_ mode: EntityTransformMode,in session: DocumentSession,entity: WorldEntity? = nil) {
         guard finishing == nil,let editing = session.editing,!editing.busy else { return }
         if enabled,pose(in: session) != nil,(player != nil || editing.selectedEntity == original) { self.mode = mode; return }
         guard editing.preview == nil else { return }
@@ -41,7 +41,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         editing.statusModel.message = "Drag the object, an axis or a rotation ring"
     }
 
-    func pose(in session: EditorSession) -> EntityPose? {
+    func pose(in session: DocumentSession) -> EntityPose? {
         guard let original,enabled else {
             guard let editing = session.editing,!editing.busy,editing.preview == nil else { return nil }
             return (session.scenePlayer.selected == nil ? editing.selectedEntity : session.scenePlayer.entity).map(EntityPose.init)
@@ -55,7 +55,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         return candidate.map(EntityPose.init)
     }
 
-    func update(_ pose: EntityPose,in session: EditorSession) {
+    func update(_ pose: EntityPose,in session: DocumentSession) {
         if !enabled || self.pose(in: session) == nil || (player == nil && session.editing?.selectedEntity != original) { activate(.move,in: session) }
         guard finishing == nil,enabled,let original,let editing = session.editing,!editing.busy else { return }
         do {
@@ -81,7 +81,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         } catch { editing.statusModel.message = error.localizedDescription }
     }
 
-    func referencePose(in session: EditorSession) -> EntityPose? {
+    func referencePose(in session: DocumentSession) -> EntityPose? {
         if enabled,let original,
            player != nil && player?.id == session.scenePlayer.selected?.id || player == nil && session.editing?.selectedEntity == original {
             return EntityPose(original)
@@ -89,7 +89,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         return pose(in: session)
     }
 
-    func finishGesture(in session: EditorSession,immediately: Bool? = nil) {
+    func finishGesture(in session: DocumentSession,immediately: Bool? = nil) {
         guard finishing == nil,candidate != original,let editing = session.editing,immediately ?? editing.brushModel.applyImmediately else { return }
         if hasPlayerPreview {
             let ticket = generation
@@ -102,14 +102,14 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         else { editing.apply() }
     }
 
-    func supportsPitch(in session: EditorSession) -> Bool {
+    func supportsPitch(in session: DocumentSession) -> Bool {
         let selected = session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? session.editing?.selectedEntity
         guard let entity = enabled && selected == original ? candidate ?? selected : selected,
               let objects = session.editing?.exportMaterials?.objects,let appearance = EntityAppearance(entity,models: objects),let root = objects.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")] else { return false }
         return ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) != nil
     }
 
-    func applyPlayer(in session: EditorSession) async {
+    func applyPlayer(in session: DocumentSession) async {
         let ticket = generation
         await updates.waitUntilIdle()
         guard generation == ticket,!Task.isCancelled,let player,let candidate,let editing = session.editing,
@@ -141,7 +141,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         } catch { editing.statusModel.message = error.localizedDescription }
     }
 
-    func cancel(in session: EditorSession) {
+    func cancel(in session: DocumentSession) {
         let restored = player
         reset()
         if let restored { session.showPlayer(restored) }
@@ -161,7 +161,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
 
     func waitUntilIdle() async { await updates.waitUntilIdle(); await finishing?.value }
 
-    func savePlayer(in session: EditorSession) async {
+    func savePlayer(in session: DocumentSession) async {
         let ticket = generation
         guard let editing = session.editing,let selected = session.scenePlayer.selected else { return }
         if hasPlayerPreview { await applyPlayer(in: session) }

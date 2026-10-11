@@ -6,7 +6,7 @@ import SwiftUI
 
 struct SelectionEditor: View {
     @Bindable var editing: EditingSession
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {

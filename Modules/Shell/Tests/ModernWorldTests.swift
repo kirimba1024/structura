@@ -232,14 +232,14 @@ final class ModernWorldTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: world.overworld.appendingPathComponent("region/r.0.0.mca")),before)
     }
 
-    @MainActor func testEditorSessionOpensRootAndExplicitDimensionWithTheSameDraftIdentityWithoutAWindow() async throws {
+    @MainActor func testDocumentSessionOpensRootAndExplicitDimensionWithTheSameDraftIdentityWithoutAWindow() async throws {
         let world = try ModernWorld()
         let drafts = world.root.deletingLastPathComponent().appendingPathComponent("structura-modern-drafts-"+UUID().uuidString)
         defer { world.remove(); try? FileManager.default.removeItem(at: drafts) }
         let metadata = try Data(contentsOf: world.levelFile)
         let assets = try LaunchOptions([]).assetURL()
         let options = try LaunchOptions(["--no-cache","--logs",drafts.path,"--assets",assets.path])
-        let session = EditorSession(options: options)
+        let session = DocumentSession(options: options)
         session.resourcePacks = []
         session.open(world.root)
         await session.waitForOpening()
@@ -281,7 +281,7 @@ final class ModernWorldTests: XCTestCase {
             "dimension":.string("minecraft:overworld"),"pos":.ints([12,70,99]),"yaw":.float(25),"pitch":.float(0)])])
         let metadata = try Data(contentsOf: world.levelFile)
         let assets = try LaunchOptions([]).assetURL()
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",drafts.path,"--assets",assets.path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",drafts.path,"--assets",assets.path]))
         session.resourcePacks = []
         session.open(world.root)
         await session.waitForOpening()

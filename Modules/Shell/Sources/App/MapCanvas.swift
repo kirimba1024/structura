@@ -8,7 +8,7 @@ import WorldModel
 import SwiftUI
 
 struct MapCanvas: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     let frame: MapFrame?
     let image: CGImage?
     let projection: MapProjection

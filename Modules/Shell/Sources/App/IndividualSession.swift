@@ -63,20 +63,20 @@ enum IndividualPlacementTarget { case current,world,structure }
     private var playerPreviewText: String?
 
     var hasContent: Bool { draft != nil || context != nil }
-    func isLive(in session: EditorSession) -> Bool { context != nil && owner === session.editing }
+    func isLive(in session: DocumentSession) -> Bool { context != nil && owner === session.editing }
     func waitUntilIdle() async { while let task = work.task { await task.value } }
     func cancel() { work.cancel(); draft?.inventory.cancel(); busy = false }
-    func playerPreviewStatus(in session: EditorSession) -> String {
+    func playerPreviewStatus(in session: DocumentSession) -> String {
         let current = context?.playerID.flatMap { session.players.draftText(for: $0) }
         if let current,current == playerPreviewText { return "Saved profile · Preview up to date" }
         return playerPreviewText == nil ? "Saved profile · No preview yet" : "Saved profile · Preview needs updating"
     }
 
-    func setCount(_ count: Int,in session: EditorSession) {
+    func setCount(_ count: Int,in session: DocumentSession) {
         mutate(in: session,count: count) { try $0.settingCount(count) }
     }
 
-    func addBlockData(in session: EditorSession) {
+    func addBlockData(in session: DocumentSession) {
         mutate(in: session) { value in
             var copy = value
             copy.text = try SNBT.encode(.compound(["id":.string(BlockEntityType.id(for: value.state))]))
@@ -84,7 +84,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    private func mutate(in session: EditorSession,count: Int? = nil,change: @escaping @Sendable (IndividualTemplate) throws -> IndividualTemplate) {
+    private func mutate(in session: DocumentSession,count: Int? = nil,change: @escaping @Sendable (IndividualTemplate) throws -> IndividualTemplate) {
         guard let draft,!busy,session.toolWorkspace == .individual,let editing = session.editing else { return }
         let value = draft.value,worker = editing.files,inputRevision = draft.count.revision
         busy = true
@@ -100,14 +100,14 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    func browse(in session: EditorSession) {
+    func browse(in session: DocumentSession) {
         editorShown = false
         cancel(); context = nil; owner = nil
         if let draft { show(draft,in: session) }
         else { source = "Catalog"; identifier = ""; name = "Choose an individual"; session.editing?.projections.update(nil) }
     }
 
-    func inspect(in session: EditorSession) {
+    func inspect(in session: DocumentSession) {
         guard let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         cancel()
         editorShown = false
@@ -139,7 +139,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         catalogKind = kind
     }
 
-    func choose(_ identifier: String,kind: IndividualKind,in session: EditorSession) {
+    func choose(_ identifier: String,kind: IndividualKind,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         cancel(); catalogKind = kind
         busy = true; message = "Preparing individual…"
@@ -165,7 +165,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    private func show(_ draft: IndividualDraft,in session: EditorSession) {
+    private func show(_ draft: IndividualDraft,in session: DocumentSession) {
         recent.removeAll { $0 === draft }
         recent.insert(draft,at: 0)
         while recent.count > 64,let index = recent.lastIndex(where: { !$0.isModified && $0 !== draft }) {
@@ -179,13 +179,13 @@ enum IndividualPlacementTarget { case current,world,structure }
         refresh(in: session)
     }
 
-    func resume(_ draft: IndividualDraft,in session: EditorSession) {
+    func resume(_ draft: IndividualDraft,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         catalogKind = draft.value.kind
         show(draft,in: session)
     }
 
-    func refresh(in session: EditorSession) {
+    func refresh(in session: DocumentSession) {
         guard let draft,let editing = session.editing else { return }
         let value = draft.value,worker = editing.files,count = draft.count
         busy = true
@@ -218,7 +218,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    func editCopy(in session: EditorSession) {
+    func editCopy(in session: DocumentSession) {
         guard isLive(in: session),kind != .player,let editing = session.editing,let request = editing.selectionRequest,
               !editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         cancel(); busy = true
@@ -252,7 +252,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    @discardableResult func editItemCopy(_ copy: InventoryItemCopy,source: String,in session: EditorSession) -> Bool {
+    @discardableResult func editItemCopy(_ copy: InventoryItemCopy,source: String,in session: DocumentSession) -> Bool {
         guard !busy,WorkspaceCommand.individual.enabled(in: session) else { return false }
         cancel()
         if session.toolWorkspace != .individual { session.showWorkspace(.tools(.individual)) }
@@ -262,7 +262,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         return true
     }
 
-    func selectPlayer(_ id: String,in session: EditorSession) {
+    func selectPlayer(_ id: String,in session: DocumentSession) {
         guard session.canNavigateWorkspace,session.toolWorkspace == .individual,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         cancel(); catalogKind = .player; busy = true
         message = "Reading saved profile…"
@@ -286,7 +286,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    func refreshPlayer(in session: EditorSession) {
+    func refreshPlayer(in session: DocumentSession) {
         guard session.toolWorkspace == .individual,isLive(in: session),let context,let id = context.playerID,
               session.players.chosen == id,let text = session.players.draftText(for: id),let editing = session.editing else { return }
         let worker = editing.files
@@ -311,7 +311,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    private func placementEditor(in session: EditorSession,target: IndividualPlacementTarget) -> EditorSession? {
+    private func placementEditor(in session: DocumentSession,target: IndividualPlacementTarget) -> DocumentSession? {
         switch target {
         case .current: return session
         case .world:
@@ -321,7 +321,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
-    func canPlace(in session: EditorSession,target: IndividualPlacementTarget = .current) -> Bool {
+    func canPlace(in session: DocumentSession,target: IndividualPlacementTarget = .current) -> Bool {
         guard draft != nil,!busy,session.canNavigateWorkspace,session.toolWorkspace == .individual,
               let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil,
               let target = placementEditor(in: session,target: target),target.canNavigateWorkspace,
@@ -330,7 +330,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         return true
     }
 
-    func place(in session: EditorSession,target placementTarget: IndividualPlacementTarget = .current) {
+    func place(in session: DocumentSession,target placementTarget: IndividualPlacementTarget = .current) {
         guard canPlace(in: session,target: placementTarget) else { return }
         guard let draft,!busy,let editing = session.editing,!editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         let root = session.applicationRoot

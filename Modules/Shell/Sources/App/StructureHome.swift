@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct StructureHome: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
 
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {

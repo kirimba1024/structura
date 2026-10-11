@@ -8,7 +8,7 @@ import MapsCore
 import SwiftUI
 
 struct WorkspaceOverlays: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
 
     var body: some View {
@@ -49,7 +49,7 @@ struct WorkspaceOverlays: View {
 }
 
 struct WorkspaceDock: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
 
     var body: some View {
@@ -79,7 +79,7 @@ struct MapCrossSection: View {
     static let headerHeight: CGFloat = 32
     static let imageHeight = Appearance.mapWidth/2
     static var height: CGFloat { headerHeight+imageHeight }
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @ObservedObject var plane: MapPlaneSession
     var imageHeight: CGFloat = Self.imageHeight
 

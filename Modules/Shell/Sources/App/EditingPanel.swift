@@ -9,7 +9,7 @@ import SwiftUI
 
 struct EditingPanel: View {
     @Bindable var editing: EditingSession
-    let session: EditorSession
+    let session: DocumentSession
 
     var section: ToolSection = .blocks
 

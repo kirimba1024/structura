@@ -11,7 +11,7 @@ import QuartzCore
 
 @MainActor final class MapInteractionPerformanceTests: XCTestCase {
     func testPanningDenseMap() throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         let markers = session.maps.creatures
         defer { session.maps.creatures = markers }
         session.maps.shown = true

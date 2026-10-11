@@ -32,7 +32,7 @@ import Combine
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 160,count: 1024))],layers: ["stone":0])
         editing.exportMaterials = materials
         editing.projections.mode = .model
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         XCTAssertTrue(session.maps.crossSections.allSatisfy(\.projects))
         await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         let host = NSHostingView(rootView: WorkspaceOverlays(session: session,editing: editing).frame(width: 1200,height: 704)
@@ -140,7 +140,7 @@ import Combine
     let document: WorldDocument
     let materials: MaterialLibrary
     let temporary: Bool
-    var session: EditorSession?
+    var session: DocumentSession?
     var host: NSHostingView<AnyView>?
 
     init() throws {
@@ -159,7 +159,7 @@ import Combine
     }
 
     func show(radius: Double) async throws {
-        session = EditorSession(options: try LaunchOptions([]))
+        session = DocumentSession(options: try LaunchOptions([]))
         let session = try XCTUnwrap(session)
         await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         try openBeforeDelivery(radius: radius)
@@ -204,7 +204,7 @@ import Combine
         for axis in 0..<3 { XCTAssertEqual(session.maps.region(.top).position(anchor)[axis],beforeZoom[axis],accuracy: max(1e-6,session.maps.region(.top).span*Double.ulpOfOne*4)) }
     }
 
-    private func makeHost(_ session: EditorSession) -> NSHostingView<AnyView> {
+    private func makeHost(_ session: DocumentSession) -> NSHostingView<AnyView> {
         let host = NSHostingView(rootView: AnyView(MapWorkspace(session: session,usesMetal: false).frame(width: 800,height: 640)
             .font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())))
         host.frame = CGRect(x: 0,y: 0,width: 800,height: 640)

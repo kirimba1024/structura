@@ -50,7 +50,7 @@ final class InspectionWorkflowTests: XCTestCase {
     }
 
     @MainActor func testRepeatedEscapeAlwaysOffersQuitAndContinueReturnsToFlight() throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.input.active = true; session.input.prefersLook = false
         XCTAssertFalse(session.input.escape(at: 10))
         session.startLooking()
@@ -118,7 +118,7 @@ final class InspectionWorkflowTests: XCTestCase {
         let file = world.appendingPathComponent("level.dat")
         try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
         let saved = try XCTUnwrap(PlayerStorage.list(world).first)
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("editor-draft").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("editor-draft").path]))
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)

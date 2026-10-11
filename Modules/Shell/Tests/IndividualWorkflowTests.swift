@@ -73,7 +73,7 @@ import XCTest
         let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Placement world")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(world,preparedMaterials: materials); await session.waitForOpening()
         let parent = try XCTUnwrap(session.editing,session.details),individual = session.individual
@@ -318,7 +318,7 @@ import XCTest
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Individual world")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
         var dialogs = 0
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]),dialogs: WindowDialogs { _,complete in dialogs += 1; complete(.cancel) })
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]),dialogs: WindowDialogs { _,complete in dialogs += 1; complete(.cancel) })
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(world,preparedMaterials: materials); await session.waitForOpening()
         let parent = try XCTUnwrap(session.editing,session.details),individual = session.individual
@@ -368,7 +368,7 @@ import XCTest
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3700),"LevelName":.string("Legacy items")])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: scenario.world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
@@ -392,7 +392,7 @@ import XCTest
 
     func testSavedPlayerUsesItsOwnInventoryDraftAndSaveWithoutBecomingAPlaceableEntity() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details),individual = session.individual

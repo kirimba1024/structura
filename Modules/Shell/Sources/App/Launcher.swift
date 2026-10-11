@@ -8,7 +8,7 @@ import AppKit
 import SwiftUI
 
 @MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let session: EditorSession
+    let session: DocumentSession
     private var window: NSWindow?
     private var menus: ApplicationMenu?
     private let launchesInterface: Bool
@@ -17,7 +17,7 @@ import SwiftUI
         let persistent = launchesInterface && !options.smoke
         let preferences = WorkspacePreferences()
         let directory = persistent ? options.diagnosticsDirectory : nil
-        session = EditorSession(options: options,preferences: preferences,issues: IssueLog(directory: directory,mode: options.diagnostics))
+        session = DocumentSession(options: options,preferences: preferences,issues: IssueLog(directory: directory,mode: options.diagnostics))
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

@@ -7,12 +7,12 @@ import MapsCore
 import SwiftUI
 
 struct WorkspaceInspector: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     let height: CGFloat
 
-    init(session: EditorSession,editing: EditingSession,height: CGFloat) {
+    init(session: DocumentSession,editing: EditingSession,height: CGFloat) {
         self.session = session; self.editing = editing; placing = editing.placement; self.height = height
     }
 
@@ -98,7 +98,7 @@ struct WorkspaceInspector: View {
 
 struct SelectionActions: View {
     @Bindable var editing: EditingSession
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
 
     var body: some View {
         VStack(spacing: 4) {

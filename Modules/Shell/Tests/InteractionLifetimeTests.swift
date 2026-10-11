@@ -154,7 +154,7 @@ import XCTest
         await session.shutdown()
     }
 
-    private func pixels(_ session: EditorSession) async throws -> [UInt8] {
+    private func pixels(_ session: DocumentSession) async throws -> [UInt8] {
         let texture = try SceneCapture.texture(in: session)
         let eye = SIMD3<Double>(6,5,-3),forward = simd_normalize(SIMD3<Float>(6,2,5)-SIMD3<Float>(eye))
         var view = ViewOptions(); view.animatedTextures = false

@@ -89,7 +89,7 @@ import simd
         await editing.projections.waitUntilIdle()
         XCTAssertEqual(editing.projections.images.count,6)
         XCTAssertTrue(editing.projections.sheet!.views.allSatisfy { view in stride(from: 3,to: view.pixels.count,by: 4).contains { view.pixels[$0] > 0 } })
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.camera = FlightCamera(position: ray.origin,yaw: -90,pitch: 0)
         try snapshot(WorkspaceOverlays(session: session,editing: editing),name: "selected-cow",size: CGSize(width: 1200,height: 680))
         editing.projections.mode = .model
@@ -197,7 +197,7 @@ import simd
             await inspection.waitUntilIdle()
             XCTAssertTrue(image === inspection.preview.image)
         }
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         session.input.prefersLook = false
         try snapshot(CursorInspectionPanel(session: session,inspection: inspection,preview: inspection.preview),name: "under-cursor-stone",size: CGSize(width: 320,height: CursorInspectionPanel.height))
         inspection.clear()

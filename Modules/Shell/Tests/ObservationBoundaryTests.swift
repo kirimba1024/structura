@@ -28,7 +28,7 @@ final class ObservationBoundaryTests: XCTestCase {
     }
 
     @MainActor func testMapUpdatesNotifyMapReadersWithoutPublishingTheWindow() throws {
-        let session = EditorSession(options: try LaunchOptions([])),mapChanges = Mutex(0)
+        let session = DocumentSession(options: try LaunchOptions([])),mapChanges = Mutex(0)
         let windowChanges = Mutex(0)
         withObservationTracking { _ = session.title } onChange: { windowChanges.withLock { $0 += 1 } }
         withObservationTracking { _ = session.maps.radius } onChange: { mapChanges.withLock { $0 += 1 } }

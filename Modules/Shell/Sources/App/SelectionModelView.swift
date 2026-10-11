@@ -10,7 +10,7 @@ import SwiftUI
 
 
 @MainActor final class SelectionModelCanvas: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
-    private let session: EditorSession
+    private let session: DocumentSession
     private let projections: ProjectionSession
     private let metalLayer = CAMetalLayer()
     private var link: CAMetalDisplayLink?
@@ -29,7 +29,7 @@ import SwiftUI
         didSet { toolTip = allowsRotation ? "Pinch or scroll to zoom · drag to turn · release to resume rotation" : "Pinch or scroll to zoom · Reset view restores the camera" }
     }
 
-    init(session: EditorSession,projections: ProjectionSession) {
+    init(session: DocumentSession,projections: ProjectionSession) {
         self.session = session; self.projections = projections
         super.init(frame: .zero)
         wantsLayer = true
@@ -125,7 +125,7 @@ import SwiftUI
 }
 
 struct SelectionModelView: NSViewRepresentable {
-    let session: EditorSession
+    let session: DocumentSession
     let projections: ProjectionSession
     var allowsRotation = true
     func makeNSView(context: Context) -> SelectionModelCanvas { SelectionModelCanvas(session: session,projections: projections) }

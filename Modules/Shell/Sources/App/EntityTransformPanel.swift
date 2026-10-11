@@ -5,7 +5,7 @@ import MapsCore
 import SwiftUI
 
 struct EntityTransformPanel: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
 
     var body: some View {
         let transform = session.entityTransform

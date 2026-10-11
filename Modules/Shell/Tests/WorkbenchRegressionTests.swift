@@ -16,7 +16,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertEqual(TerrainRange.blocks,512)
         XCTAssertThrowsError(try LaunchOptions(["--radius","256"]))
         XCTAssertThrowsError(try LaunchOptions(["--far-radius","1024"]))
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         let menus = ApplicationMenu(session: session)
         let view = try XCTUnwrap(menus.root.item(withTitle: "View")?.submenu)
         XCTAssertFalse(view.items.contains { $0.title.contains("distance") })
@@ -69,7 +69,7 @@ final class WorkbenchRegressionTests: XCTestCase {
     }
 
     @MainActor func testNativeMenuHasAllWorkspaceCommandsWithoutAnInnerFileMenu() throws {
-        let session = EditorSession(options: try LaunchOptions([])),menus = ApplicationMenu(session: session)
+        let session = DocumentSession(options: try LaunchOptions([])),menus = ApplicationMenu(session: session)
         XCTAssertEqual(menus.root.items.map(\.title),["Structura","File","Edit","Blocks","Objects","History","World","View","Resources","Window","Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
         XCTAssertTrue(file.items.contains { $0.title == "Open…" && $0.keyEquivalent == "o" })
@@ -81,7 +81,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         session.open(world)
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)

@@ -8,7 +8,7 @@ import Rendering
 import SwiftUI
 
 struct SceneTargetLabels: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
 
     var body: some View {

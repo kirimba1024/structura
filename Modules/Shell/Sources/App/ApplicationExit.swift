@@ -9,17 +9,18 @@ import Darwin
 @Observable @MainActor final class ApplicationExit {
     private enum Phase { case editing,saving,closed }
     private struct SaveTarget {
-        let session: EditorSession
+        let session: DocumentSession
         let editing: EditingSession?
     }
 
     private var phase = Phase.editing
     private(set) var error = ""
     @ObservationIgnored var terminate: () -> Void = { Darwin._exit(0) }
-    @ObservationIgnored private weak var session: EditorSession?
+    @ObservationIgnored private weak var application: AppSession?
+    private var session: DocumentSession? { application?.document ?? application?.workshop.editor }
     @ObservationIgnored private var saving: Task<Void,Never>?
 
-    init(session: EditorSession) { self.session = session }
+    init(application: AppSession) { self.application = application }
 
     var busy: Bool { phase == .saving }
     var closed: Bool { phase == .closed }
@@ -27,9 +28,9 @@ import Darwin
         documents.contains { $0.editing?.hasUnsavedChanges == true || $0.players.hasUnsavedChanges }
     }
 
-    private var documents: [EditorSession] {
-        guard let session else { return [] }
-        return [session,session.workshop.editor].compactMap { $0 }
+    private var documents: [DocumentSession] {
+        guard let application else { return [] }
+        return [application.document,application.workshop.editor].compactMap { $0 }
     }
 
     func request() {

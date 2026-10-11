@@ -22,10 +22,10 @@ import simd
     private var released = false
     var isDragging: Bool { moving || released }
     private var immediate = false
-    private weak var session: EditorSession?
+    private weak var session: DocumentSession?
     private weak var editing: EditingSession?
 
-    func begin(_ ray: BlockRay,editing: EditingSession,session: EditorSession? = nil) {
+    func begin(_ ray: BlockRay,editing: EditingSession,session: DocumentSession? = nil) {
         cancel()
         guard editing.brushModel.pointerTool == .select,!editing.busy else { return }
         self.editing = editing; self.session = session

@@ -55,7 +55,7 @@ final class SaveResponsivenessTests: XCTestCase {
     }
 
     @MainActor func testQuitBypassesPendingSaveAndQuitImmediately() async throws {
-        let session = EditorSession(options: try LaunchOptions([]))
+        let session = DocumentSession(options: try LaunchOptions([]))
         var calls = 0
         session.exit.terminate = { calls += 1 }
         session.exit.quit(save: true)

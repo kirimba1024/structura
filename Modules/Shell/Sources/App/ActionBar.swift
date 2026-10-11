@@ -10,9 +10,9 @@ import SwiftUI
 struct ActionBar: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
-    var session: EditorSession?
+    var session: DocumentSession?
 
-    init(editing: EditingSession,session: EditorSession? = nil) { self.editing = editing; placing = editing.placement; self.session = session }
+    init(editing: EditingSession,session: DocumentSession? = nil) { self.editing = editing; placing = editing.placement; self.session = session }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {

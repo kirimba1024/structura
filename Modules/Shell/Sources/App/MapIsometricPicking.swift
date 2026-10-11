@@ -9,7 +9,7 @@ import AppKit
 @MainActor final class MapIsometricPicking {
     private let work = LatestTask()
 
-    func pick(_ ray: BlockRay,in session: EditorSession,teleport: Bool,extending: Bool) {
+    func pick(_ ray: BlockRay,in session: DocumentSession,teleport: Bool,extending: Bool) {
         guard session.canNavigateWorkspace,let editing = session.editing,!editing.busy,editing.preview == nil,!editing.brushModel.strokeActive,
               let shapes = session.entityShapes,let bounds = session.maps.contents[.top]?.frame.geometry?.bounds,
               let distance = ray.distance(to: bounds.lower.vector,bounds.upper.vector+1) else { return }

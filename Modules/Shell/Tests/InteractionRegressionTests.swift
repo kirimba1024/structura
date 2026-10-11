@@ -197,7 +197,7 @@ import simd
         let file = world.appendingPathComponent("level.dat")
         try Deflater.encode(NBTWriter.encode(root),gzip: true).write(to: file)
         let originalBytes = try Data(contentsOf: file)
-        let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
         session.open(world); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
         await session.players.reload()

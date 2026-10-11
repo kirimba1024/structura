@@ -7,7 +7,7 @@ import MapsCore
 import SwiftUI
 
 struct IndividualWorkspace: View {
-    @Bindable var session: EditorSession
+    @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @Bindable var individual: IndividualSession
 

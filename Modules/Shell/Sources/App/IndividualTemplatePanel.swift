@@ -9,7 +9,7 @@ import SwiftUI
 struct IndividualTemplatePanel: View {
     @Bindable var draft: IndividualDraft
     @Bindable var individual: IndividualSession
-    let session: EditorSession
+    let session: DocumentSession
     @Bindable var editing: EditingSession
     @Binding var tab: DataEditorTab
     @State private var sections = NBTSectionSession()

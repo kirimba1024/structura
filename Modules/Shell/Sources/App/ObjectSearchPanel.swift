@@ -10,12 +10,12 @@ import SwiftUI
 struct ObjectSearchPanel: View {
     @ObservedObject var search: ObjectSearchSession
     @Bindable var editing: EditingSession
-    let session: EditorSession
+    let session: DocumentSession
     let usesPicker: Bool
     let fillsSpace: Bool
     @State private var expanded: Bool
 
-    init(search: ObjectSearchSession,editing: EditingSession,session: EditorSession,expanded: Bool = false,usesPicker: Bool = false,fillsSpace: Bool = false) {
+    init(search: ObjectSearchSession,editing: EditingSession,session: DocumentSession,expanded: Bool = false,usesPicker: Bool = false,fillsSpace: Bool = false) {
         self.search = search; self.editing = editing; self.session = session
         self.usesPicker = usesPicker
         self.fillsSpace = fillsSpace

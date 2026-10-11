@@ -8,7 +8,7 @@ struct ProjectionPanel: View {
     static let width = Appearance.panelWidth
     static let height = Appearance.controlHeight*2+200+36+12+16
     @ObservedObject var projections: ProjectionSession
-    let session: EditorSession
+    let session: DocumentSession
     var panelWidth: CGFloat = Self.width
     var previewHeight: CGFloat = 200
     var allowsExpansion = true

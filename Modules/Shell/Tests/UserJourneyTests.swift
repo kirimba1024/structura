@@ -123,7 +123,7 @@ import XCTest
         try await editing.saveAccepted(refreshView: false)
         XCTAssertEqual(try StructureFormat.read(destination).state(next)?.name,"minecraft:diamond_block")
         await root.shutdown()
-        let reopened = EditorSession(options: root.options)
+        let reopened = DocumentSession(options: root.options)
         reopened.open(destination); await reopened.waitForOpening()
         let restored = try XCTUnwrap(reopened.editing,reopened.details)
         XCTAssertTrue(restored.statusModel.history.entries.isEmpty)

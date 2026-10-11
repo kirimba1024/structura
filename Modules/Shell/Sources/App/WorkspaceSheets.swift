@@ -11,14 +11,14 @@ enum WorkspaceSheet: String, Identifiable {
 }
 
 struct GoToSheet: View {
-    let session: EditorSession
+    let session: DocumentSession
     @Environment(\.dismiss) private var dismiss
     @State private var x: String
     @State private var y: String
     @State private var z: String
     @State private var problem = ""
 
-    init(session: EditorSession) {
+    init(session: DocumentSession) {
         self.session = session
         let p = session.camera.position
         _x = State(initialValue: String(Int(floor(p.x))))

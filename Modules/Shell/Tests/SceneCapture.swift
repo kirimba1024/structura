@@ -6,14 +6,14 @@ import Metal
 @testable import Shell
 
 @MainActor enum SceneCapture {
-    static func texture(in session: EditorSession,width: Int = 256,height: Int = 160) throws -> any MTLTexture {
+    static func texture(in session: DocumentSession,width: Int = 256,height: Int = 160) throws -> any MTLTexture {
         let device = try XCTUnwrap(session.device)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: width,height: height,mipmapped: false)
         descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
         return try XCTUnwrap(device.makeTexture(descriptor: descriptor))
     }
 
-    static func pixels(_ frame: DrawableFrame,in session: EditorSession) async throws -> [UInt8] {
+    static func pixels(_ frame: DrawableFrame,in session: DocumentSession) async throws -> [UInt8] {
         let renderer = try XCTUnwrap(session.renderer)
         await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
             Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } }
