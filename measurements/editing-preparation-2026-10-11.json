@@ -214,12 +214,38 @@
     "final_source_sha256": "cceb2f499adf5a56234f9389b4182e0826e038196db570c916e948889b4db3c6",
     "chicken_offscreen": "build/dev/runs/20261011T171716.672665Z-ebcfd6",
     "debug": "build/dev/runs/20261011T171822.039993Z-ef115c",
-    "status": "Full Debug passed before model cache fingerprint update; final targeted Debug and full Release passed; package pending",
+    "status": "Full Debug passed before model cache fingerprint update; final targeted Debug and full Release passed. Later accepted-write lifetime fix passed targeted Debug/Release; final package passed.",
     "debug_cache_and_chicken": "build/dev/runs/20261011T173615.072599Z-8be43b",
-    "release": "build/dev/runs/20261011T173723.349817Z-d07dee"
+    "release": "build/dev/runs/20261011T173723.349817Z-d07dee",
+    "packaged_followup": {
+      "commit": "7a005c66",
+      "source_sha256": "8290bc98120e7095f70154d117a1d8e7b9e9e5ae00b44441a78770f3e4040aaa",
+      "debug": "build/dev/runs/20261011T175415.089307Z-6f2a6a",
+      "debug_tests": {
+        "passed": 49,
+        "skipped": 0
+      },
+      "release": "build/dev/runs/20261011T175554.751912Z-269428",
+      "release_tests": {
+        "package_passed": 11,
+        "xcode_passed": 49,
+        "skipped": 0
+      },
+      "package": "build/dev/runs/20261011T180050.390923Z-fdb26d",
+      "package_acceptance_command": "python3 tools/package-check.py --archive build/package/Structura-macOS-arm64.zip --output build/dev/package-acceptance-20261011-final",
+      "package_acceptance": "build/dev/package-acceptance-20261011-final/summary.json",
+      "package_acceptance_log": "build/dev/package-acceptance-20261011-final.log",
+      "package_checks": 14,
+      "archive_sha256": "46d4d149dbcaa952df4b4d4230cebeb52ee850993758d4191dd66e9d6ab54a61",
+      "binary_sha256": "c730e815143c9e1c3b2bc5a6d96440794948dd62e53c9c9a749ba65586bbb14d",
+      "limitations": [
+        "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+      ],
+      "scope": "Accepted-write lifetime changed after full suites; targeted lifetime and neighboring scenarios checked on final source. EditPreparation unchanged; performance not rerun."
+    }
   },
   "limits": [
-    "Source changed after performance run only for background cancellation and chicken rendering/tests; measured EditPreparation unchanged.",
+    "Changes after performance measurement include background cancellation, chicken rendering/tests and later accepted-write lifetime; measured EditPreparation unchanged.",
     "Growing stroke contains 2000 cells and 100 input updates; one accepted Apply, Undo restores original; source file unchanged until Save.",
     "Digest-only case was not optimized and is slightly slower within the absolute gate.",
     "Loading/distance, GPU throughput, live gestures, macOS 15 and Minecraft acceptance remain separate."
