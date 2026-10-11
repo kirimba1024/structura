@@ -1,3 +1,4 @@
+import WorldModel
 protocol TerrainDestination: Sendable {
     func install(_ packets: [TerrainPacket],documentRevision: UInt64) async throws -> UInt64?
     func invalidate(_ addresses: Set<ColumnAddress>,documentRevision: UInt64) async

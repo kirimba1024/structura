@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 struct MapSurfaceSamples: Codable,Equatable,Sendable,RandomAccessCollection {

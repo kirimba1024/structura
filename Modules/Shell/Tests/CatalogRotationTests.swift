@@ -1,3 +1,4 @@
+@testable import WorldModel
 import Metal
 import Synchronization
 import XCTest

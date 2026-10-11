@@ -1,3 +1,5 @@
+@testable import Concurrency
+@testable import WorldModel
 import XCTest
 import Metal
 import CryptoKit

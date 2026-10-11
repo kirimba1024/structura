@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 enum BrushOperation: String,CaseIterable,Sendable { case paint = "Paint",raise = "Raise",lower = "Lower",level = "Level",smooth = "Smooth" }

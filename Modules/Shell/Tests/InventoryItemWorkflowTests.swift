@@ -1,3 +1,4 @@
+@testable import WorldModel
 import SwiftUI
 import XCTest
 @testable import Shell

@@ -1,3 +1,4 @@
+import Concurrency
 import AppKit
 
 @MainActor final class PerformanceDiagnostics {

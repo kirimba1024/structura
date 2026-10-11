@@ -1,3 +1,4 @@
+@testable import WorldModel
 import XCTest
 import Metal
 import SwiftUI

@@ -1,5 +1,5 @@
+@testable import Concurrency
 import XCTest
-@testable import Shell
 
 final class ExecutionTests: XCTestCase {
     func testCancelledQueueReleasesItsInputBeforeTheBusyWorkerFinishes() async throws {

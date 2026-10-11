@@ -113,6 +113,29 @@ class DevelopmentCommandsTests(unittest.TestCase):
         with patch.object(dev_runs.subprocess, "check_output", return_value=json.dumps(value)):
             self.assertEqual(dev_runs.test_summary(command)["passedTests"], 0)
 
+    def test_swift_summaries_count_separate_bundles_and_failed_cases(self):
+        log = self.root / "tests.log"
+        log.write_text("Test Case 'First.one' passed (0.01 seconds).\n"
+                       "Test Case 'First.two' passed (0.01 seconds).\n"
+                       "Test Suite 'First.xctest' passed at now.\n"
+                       "Executed 2 tests, with 0 failures in 0.02 seconds.\n"
+                       "Test Case 'Second.one' failed (0.01 seconds).\n"
+                       "Test Suite 'Second.xctest' failed at now.\n"
+                       "Executed 1 test, with 2 failures in 0.01 seconds.\n"
+                       "Test run with 0 tests passed.\n")
+        summary = dev_runs.test_summary(["swift", "test"], log)
+        self.assertEqual(summary["totalTestCount"], 3)
+        self.assertEqual(summary["passedTests"], 2)
+        self.assertEqual(summary["failedTests"], 1)
+        self.assertEqual(summary["assertionFailures"], 2)
+        self.assertEqual(summary["result"], "Failed")
+
+    def test_swift_footer_cannot_replace_missing_xctest_results(self):
+        log = self.root / "tests.log"
+        log.write_text("Test run with 0 tests passed.\n")
+        with self.assertRaises(ValueError):
+            dev_runs.test_summary(["swift", "test"], log)
+
     def test_cancel_stops_the_owned_child_and_records_interruption(self):
         tools = str(Path(dev_runs.__file__).parent)
         code = (f"import sys; sys.path.insert(0, {tools!r}); from pathlib import Path; from dev_runs import run_steps; "

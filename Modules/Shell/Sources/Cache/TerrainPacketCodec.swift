@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 import CryptoKit
 import Compression

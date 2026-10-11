@@ -1,3 +1,4 @@
+import WorldModel
 import SwiftUI
 
 struct IndividualCatalog: View {

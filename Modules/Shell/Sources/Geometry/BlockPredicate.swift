@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 indirect enum BlockPredicate: Sendable {

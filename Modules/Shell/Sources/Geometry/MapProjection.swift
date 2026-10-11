@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 enum MapProjection: String, CaseIterable, Codable, Sendable {

@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 enum PointerTool: String, CaseIterable {

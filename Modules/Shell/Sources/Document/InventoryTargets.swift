@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 struct InventoryTarget: Identifiable, Equatable, Sendable {

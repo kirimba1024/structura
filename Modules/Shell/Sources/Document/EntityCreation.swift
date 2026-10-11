@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 enum EntityCreationKind: String,CaseIterable,Sendable { case entity = "Entity",item = "Dropped item" }

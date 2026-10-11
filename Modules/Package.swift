@@ -7,7 +7,11 @@ let package = Package(
     products: [.library(name: "StructuraModules", targets: ["Shell"])],
     targets: [
         .target(name: "RenderStyle", path: "Engine/RenderStyle", publicHeadersPath: "include"),
-        .target(name: "Shell", dependencies: ["RenderStyle"], path: "Shell/Sources",
+        .target(name: "WorldModel", path: "Engine/WorldModel/Sources"),
+        .testTarget(name: "WorldModelTests", dependencies: ["WorldModel"], path: "Engine/WorldModel/Tests"),
+        .target(name: "Concurrency", path: "Engine/Concurrency/Sources"),
+        .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"], path: "Engine/Concurrency/Tests"),
+        .target(name: "Shell", dependencies: ["RenderStyle", "WorldModel", "Concurrency"], path: "Shell/Sources",
             resources: [
                 .process("Resources/BedrockHistorical.json.gz"),
                 .process("Resources/BedrockStates.json.gz"),

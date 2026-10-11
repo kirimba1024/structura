@@ -1,3 +1,4 @@
+import Concurrency
 import Foundation
 
 struct SessionReport: Sendable {

@@ -8,6 +8,8 @@ from pathlib import Path
 
 
 SOURCE = Path(__file__).resolve().parents[2] / "Modules/Shell/Sources"
+ENGINE = SOURCE.parents[1] / "Engine"
+MOVED = {"Model": "WorldModel", "Execution": "Concurrency"}
 BASELINE = Path(__file__).with_name("architecture-baseline.json")
 HEADLESS = {"Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
 PURE = {"Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
@@ -236,13 +238,33 @@ def typecheck():
         ("Document", ["Model", "Execution", "Formats", "Resources", "Geometry", "Document"]),
     ]
     with tempfile.TemporaryDirectory(prefix="structura-boundaries-") as temporary:
+        modules = Path(temporary) / "modules"
+        modules.mkdir()
+        emitted = set()
+        for owner, module in MOVED.items():
+            directory = ENGINE / module / "Sources"
+            if not directory.exists():
+                continue
+            sources = sorted(str(path) for path in directory.rglob("*.swift"))
+            result = subprocess.run(["xcrun", "swiftc", "-emit-module", "-parse-as-library", "-swift-version", "6",
+                                     "-module-name", module, "-package-name", "modules", "-I", str(modules),
+                                     "-module-cache-path", temporary + "/cache", "-emit-module-path", str(modules / (module + ".swiftmodule")),
+                                     *sources], capture_output=True, text=True)
+            if result.returncode:
+                print(result.stderr, file=sys.stderr)
+                return result.returncode
+            emitted.add(owner)
+            print(f"{module} standalone compiler boundary passed ({len(sources)} source files)")
         resource_interface = Path(temporary) / "PackageResourceInterface.swift"
         resource_interface.write_text("import Foundation\nextension Bundle { static var module: Bundle { .main } }\n")
         for name, owners in groups:
-            sources = sorted(str(path) for owner in owners for path in (SOURCE / owner).rglob("*.swift"))
+            sources = sorted(str(path) for owner in owners if owner not in emitted for path in (SOURCE / owner).rglob("*.swift"))
+            if not sources:
+                continue
             command = [
                 "xcrun", "swiftc", "-typecheck", "-swift-version", "6", "-module-name", "StructuraBoundary", "-package-name", "modules",
                 "-module-cache-path", temporary + "/cache",
+                "-I", str(modules),
             ]
             header = SOURCE.parents[1] / "Engine/RenderStyle/include/RenderStyle.h"
             if header.exists():
@@ -262,6 +284,10 @@ def main():
     parser.add_argument("--prune-baseline", action="store_true")
     arguments = parser.parse_args()
     sources = {path: path.read_text() for path in SOURCE.rglob("*.swift")}
+    for owner, module in MOVED.items():
+        directory = ENGINE / module / "Sources"
+        sources.update({SOURCE / owner / path.relative_to(directory): path.read_text()
+                        for path in directory.rglob("*.swift")})
     baseline = json.loads(BASELINE.read_text())
     if baseline.get("schema") != 1:
         raise ValueError("Unsupported architecture baseline")

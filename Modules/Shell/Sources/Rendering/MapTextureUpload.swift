@@ -1,3 +1,4 @@
+import WorldModel
 import Metal
 
 struct MapTextureUpload {

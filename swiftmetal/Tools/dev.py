@@ -10,6 +10,7 @@ from dev_runs import latest_run, run_steps
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "swiftmetal/Tools"
+PACKAGE_TESTS = {"WorldModel", "Concurrency"}
 GROUPS = {
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
@@ -54,10 +55,18 @@ def steps_for(args, run_dir):
         configuration = "Release" if args.command == "release" else "Debug"
         return [(args.command, xcode_command("build", configuration, run_dir), [])]
     if args.command == "test":
-        return [("tests", xcode_command("test", args.configuration, run_dir, test_selectors(args.groups), args.asan), [])]
+        modules = [name for name in args.groups if name in PACKAGE_TESTS]
+        hosted = [name for name in args.groups if name not in PACKAGE_TESTS]
+        steps = []
+        if modules or "all" in hosted:
+            steps.append(("package-tests", package_test_command(args.configuration, modules, args.asan), []))
+        if hosted:
+            steps.append(("tests", xcode_command("test", args.configuration, run_dir, test_selectors(hosted), args.asan), []))
+        return steps
     if args.command == "full":
-        return [(name, xcode_command("test", config, run_dir, asan=asan), [])
-                for name, config, asan in [("debug", "Debug", False), ("release", "Release", False), ("asan", "Debug", True)]]
+        return [step for name, config, asan in [("debug", "Debug", False), ("release", "Release", False), ("asan", "Debug", True)]
+                for step in [(name + "-package", package_test_command(config, asan=asan), []),
+                             (name, xcode_command("test", config, run_dir, asan=asan), [])]]
     if args.command == "perf":
         return [("performance", [sys.executable, str(TOOLS / "performance.py"), *args.arguments], [2])]
     if args.command == "map":
@@ -68,8 +77,20 @@ def steps_for(args, run_dir):
     steps = [("architecture", architecture, []),
              ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
     if not args.quick:
+        steps.append(("package-tests", package_test_command("Debug"), []))
         steps.append(("tests", xcode_command("test", "Debug", run_dir), []))
     return steps
+
+
+def package_test_command(configuration, modules=(), asan=False):
+    variant = "swift-" + configuration.lower() + ("-asan" if asan else "")
+    command = ["swift", "test", "--package-path", str(ROOT / "Modules"), "--scratch-path",
+               str(ROOT / "build/dev/derived" / variant), "--configuration", configuration.lower()]
+    if modules:
+        command.extend(["--filter", "|".join(name + "Tests" for name in sorted(set(modules)))])
+    if asan:
+        command.extend(["--sanitize", "address"])
+    return command
 
 
 def health():

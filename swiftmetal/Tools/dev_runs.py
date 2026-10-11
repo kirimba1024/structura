@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -73,7 +74,20 @@ def interrupt(signum, frame):
     raise KeyboardInterrupt
 
 
-def test_summary(command):
+def test_summary(command, log=None):
+    if command[:2] == ["swift", "test"]:
+        output = Path(log).read_text()
+        matches = re.findall(r"Test Suite '[^'\n]+\.xctest' (?:passed|failed)[^\n]*\n\s*Executed (\d+) tests?, with (\d+) failures?", output)
+        cases = re.findall(r"^Test Case '[^\n]+' (passed|failed|skipped) \(", output, re.MULTILINE)
+        if not matches:
+            raise ValueError("Swift XCTest summary is missing.")
+        total = sum(int(count) for count, _ in matches)
+        failures = sum(int(count) for _, count in matches)
+        if len(cases) != total:
+            raise ValueError("Swift XCTest case count differs from its suite summaries.")
+        return {"result": "Passed" if failures == 0 else "Failed", "totalTestCount": total,
+                "passedTests": cases.count("passed"), "failedTests": cases.count("failed"),
+                "skippedTests": cases.count("skipped"), "assertionFailures": failures}
     if not command or command[0] != "xcodebuild" or command[-1] != "test":
         return None
     bundle = command[command.index("-resultBundlePath") + 1]
@@ -125,7 +139,7 @@ def execute(root, folder, label, make_steps):
             step["seconds"] = round(time.monotonic() - step_started, 3)
             step["exit_code"] = exit_code
             try:
-                step["tests"] = test_summary(command)
+                step["tests"] = test_summary(command, step["log"])
             except (OSError, ValueError, subprocess.CalledProcessError) as error:
                 if exit_code == 0:
                     raise
@@ -140,7 +154,8 @@ def execute(root, folder, label, make_steps):
             if exit_code:
                 metadata["status"] = step["status"]
                 with Path(step["log"]).open() as log:
-                    print("".join(collections.deque(log, maxlen=30)), file=sys.stderr)
+                    print("".join(line if len(line) <= 600 else line[:600] + "… [full line in log]\n"
+                                  for line in collections.deque(log, maxlen=30)), file=sys.stderr)
                 break
         else:
             metadata["status"] = "passed"

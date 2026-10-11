@@ -1,3 +1,5 @@
+import Concurrency
+import WorldModel
 import Foundation
 
 @MainActor final class CameraEnvironment {

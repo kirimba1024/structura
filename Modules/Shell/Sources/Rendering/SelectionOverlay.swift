@@ -1,3 +1,4 @@
+import WorldModel
 import simd
 
 struct SelectionOverlay: Sendable {

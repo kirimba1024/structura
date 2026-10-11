@@ -1,3 +1,4 @@
+@testable import WorldModel
 import AppKit
 import XCTest
 @testable import Shell

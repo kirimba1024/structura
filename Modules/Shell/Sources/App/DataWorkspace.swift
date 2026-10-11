@@ -1,3 +1,4 @@
+import WorldModel
 import SwiftUI
 
 enum DataEditorTab: String,CaseIterable { case fields = "Fields",inventory = "Inventory",nbt = "NBT" }

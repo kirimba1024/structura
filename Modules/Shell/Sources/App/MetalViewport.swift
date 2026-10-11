@@ -1,3 +1,4 @@
+import WorldModel
 import AppKit
 import Metal
 import QuartzCore

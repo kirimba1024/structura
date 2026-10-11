@@ -1,3 +1,4 @@
+@testable import WorldModel
 import RenderStyle
 import XCTest
 import simd

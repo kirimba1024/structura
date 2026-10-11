@@ -1,3 +1,4 @@
+import WorldModel
 import Foundation
 
 enum BrushShape: String,CaseIterable,Sendable { case sphere = "Sphere",box = "Box",cylinder = "Cylinder",disk = "Disk",square = "Square" }

@@ -1,3 +1,4 @@
+@testable import WorldModel
 import AppKit
 import Metal
 import simd
