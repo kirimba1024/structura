@@ -1,18 +1,14 @@
+import Foundation
+import XCTest
 import TestSupport
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
 import Concurrency
 import Formats
 import Assets
+import Meshing
 import Document
 import WorldFiles
 import Streaming
-@testable import Concurrency
-@testable import WorldModel
-import XCTest
-@testable import Shell
+import WorldModel
 
 final class WorldStoreInvalidationTests: XCTestCase {
     private enum Invalidation { case refresh, cancel, move }
@@ -28,7 +24,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         await fulfillment(of: [began],timeout: 3)
         let address = ColumnAddress(x: 0,z: 0)
         let terrain = Task { try await store.source(address) }
-        for _ in 0..<300 where pool.outstanding < 2 { try await Task.sleep(for: .milliseconds(1)) }
+        try await waitForQueuedWork(pool,2)
         XCTAssertEqual(pool.outstanding,2)
         let readers = (0..<16).map { _ in Task { try await store.read(address) } }
         gate.signal()
@@ -58,10 +54,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         try await waitForQueuedWork(pool,1)
         let tasks = (0..<4).map { x in Task { try await store.source(.init(x: x,z: 0)) } }
         try await waitForQueuedWork(pool,4)
-        let generation = await store.epoch
         _ = try await document.save()
-        let after = await store.epoch
-        XCTAssertEqual(after,generation)
         gate.signal()
         try await busy.value
         let original = try await tasks[0].value
@@ -125,10 +118,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
                 return try await store.source(.init(x: x,z: 0)).map { _ in ColumnAddress(x: x,z: 0) }
             } }
             try await waitForQueuedWork(pool,5)
-            let generation = await store.epoch
             await store.refresh(DocumentPersistence.world(world))
-            let after = await store.epoch
-            XCTAssertEqual(after,generation+1)
             gate.signal()
             try await busy.value
             for task in tasks {
@@ -222,11 +212,12 @@ final class WorldStoreInvalidationTests: XCTestCase {
     func testLocalRefreshRejectsChangedTilesThroughoutQueuedMapUpdate() async throws {
         let world = try fourColumnWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let pool = WorkPool(name: "Queued map update",count: 1),store = WorldStore(world: world,io: pool)
+        let pool = WorkPool(name: "Queued map update",count: 1),store = WorldStore(world: world,mapIO: pool)
         let materials = MaterialLibrary(textures: [],layers: [:]),history = MapOverview(store: store,materials: MaterialLibrary(textures: [],layers: [:]))
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let addresses = (0..<4).map { ColumnAddress(x: $0,z: 0) }
         for address in addresses { _ = try await store.readTerrain(address) }
+        await history.waitUntilIdle()
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let change = try await document.fill(BlockSelection(.init(x: 0,y: 15,z: 0),.init(x: 63,y: 15,z: 15)),with: .air,id: UUID())
         let gate = DispatchSemaphore(value: 0)
@@ -239,6 +230,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         gate.signal()
         try await busy.value
         await pending.value
+        await history.waitUntilIdle()
         let tiles = await history.historyTiles
         XCTAssertEqual(tiles[addresses[0]]?.tile.heights?[17],14)
         for address in addresses.dropFirst() { XCTAssertEqual(tiles[address]?.tile.heights?[17],15) }
@@ -352,7 +344,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         let busy = Task { try await pool.run { began.fulfill(); gate.wait() } }
         await fulfillment(of: [began],timeout: 3)
         let pending = Task { try await store.cartographyColumns([address]) }
-        for _ in 0..<300 where pool.outstanding < 2 { try await Task.sleep(for: .milliseconds(1)) }
+        try await waitForQueuedWork(pool,2)
         XCTAssertEqual(pool.outstanding,2)
         switch invalidation {
         case .refresh: await store.refresh(DocumentPersistence.world(world),affected: [address])
@@ -368,14 +360,5 @@ final class WorldStoreInvalidationTests: XCTestCase {
         let sources = await store.cartographyStatistics()
         XCTAssertEqual(sources.sources,invalidation == .cancel ? 1 : 0)
         await history.stop()
-    }
-}
-
-func waitForQueuedWork(_ pool: WorkPool,_ count: Int) async throws {
-    let clock = ContinuousClock(),deadline = ContinuousClock.now + .seconds(5)
-    while pool.outstanding < count {
-        try Task.checkCancellation()
-        guard clock.now < deadline else { throw WorldError.invalid("Work did not reach the expected queue") }
-        await Task.yield()
     }
 }

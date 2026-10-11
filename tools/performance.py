@@ -13,9 +13,10 @@ PROJECT = Path(__file__).resolve().parents[1]
 CLASSES = ["WorkflowPerformanceTests", "ComputationPerformanceTests", "ScenePerformanceTests", "InteractionPerformanceTests"]
 EDITING_TESTS = ["EditingPerformanceTests", "WorkflowPerformanceTests/testFillUndoRedoAcrossScales", "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
 STREAMING_TESTS = ["ScenePerformanceTests/testWorldStoreColdAndWarmReads", "ScenePerformanceTests/testRefreshDuringPendingReads",
+    "ScenePerformanceTests/testColdColumnsWithCartographyAndCompleteSurface",
     "ScenePerformanceTests/testTerrainFlightTeleportAndReturnReachExactCoverage", "ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication",
     "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
-STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "map-cold-column", "save-recover"}
+STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "store-map-ready-16", "store-map-drained-16", "map-cold-column", "save-recover"}
 EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
     "edit-16384", "edit-32768", "edit-65536", "save-recover"}
 INTERACTION = {"picking-32", "picking-64", "picking-128", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",

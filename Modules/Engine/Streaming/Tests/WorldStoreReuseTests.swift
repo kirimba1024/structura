@@ -1,16 +1,12 @@
+import Foundation
+import XCTest
 import TestSupport
-import Voxel
-import Meshing
-import MapsCore
-import WorldModel
 import Formats
 import Assets
 import Document
 import WorldFiles
 import Streaming
-@testable import WorldModel
-import XCTest
-@testable import Shell
+import WorldModel
 
 final class WorldStoreReuseTests: XCTestCase {
     func testTerrainReadsReuseTheColumnWithExternalEntities() async throws {

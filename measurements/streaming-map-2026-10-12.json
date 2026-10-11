@@ -1,0 +1,1349 @@
+{
+  "status": "rejected-for-current-release",
+  "reason": "Terrain readiness improves, but map CPU and process memory gates do not pass. Candidate is retained in Git history and rolled back.",
+  "fixture": "Synthetic 16 flat stone columns, cartography; synthetic R512; no GPU present or saturated world.",
+  "baseline_head": "2a3efb8a",
+  "comparisons": {
+    "off": {
+      "map-cold-column": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 220.35856248112395,
+          "after_median": 222.5711874780245,
+          "change_interval_95": [
+            -0.004768494932556044,
+            0.033466527406144086
+          ],
+          "allowed_change": 0.05090761165687461
+        },
+        "cpuMilliseconds": {
+          "status": "regression",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 83.0995,
+          "after_median": 90.43400000000003,
+          "change_interval_95": [
+            0.07340938408403197,
+            0.12963125054705915
+          ],
+          "allowed_change": 0.052406753349899825,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 110067712.0,
+          "after_median": 119177216.0,
+          "change_interval_95": [
+            0.05876714348916079,
+            0.1204690831556503
+          ],
+          "allowed_change": 0.06905328966954451,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 77464404.0,
+          "after_median": 86664044.0,
+          "change_interval_95": [
+            0.08387139100659602,
+            0.1712846866951392
+          ],
+          "allowed_change": 0.07707246027478634,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      },
+      "save-recover": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 6.214458378963172,
+          "after_median": 5.549437482841313,
+          "change_interval_95": [
+            -0.14851911486336777,
+            -0.03747991902231862
+          ],
+          "allowed_change": 0.08218301383705917
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.9855000000001155,
+          "after_median": 1.5370000000000346,
+          "change_interval_95": [
+            -0.27990430622020235,
+            -0.1791083462933194
+          ],
+          "allowed_change": 0.15073029463610596
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 116252672.0,
+          "after_median": 124985344.0,
+          "change_interval_95": [
+            0.05561414610138504,
+            0.11170019609267201
+          ],
+          "allowed_change": 0.06803960256500599,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 82125676.0,
+          "after_median": 91349868.0,
+          "change_interval_95": [
+            0.08217152437799946,
+            0.16147693952202102
+          ],
+          "allowed_change": 0.07553588721753718,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      },
+      "store-cold-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.9762708214111626,
+          "after_median": 0.7316250121220946,
+          "change_interval_95": [
+            -0.3136594795859461,
+            -0.1687636942014049
+          ],
+          "allowed_change": 0.25486118770906985
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 2.789500000000089,
+          "after_median": 2.2334999999999354,
+          "change_interval_95": [
+            -0.24353982300888166,
+            -0.13015873015872104
+          ],
+          "allowed_change": 0.12169743681663152
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 115531776.0,
+          "after_median": 124313600.0,
+          "change_interval_95": [
+            0.05609393789347106,
+            0.11228994588436336
+          ],
+          "allowed_change": 0.06815216620577183,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 81994604.0,
+          "after_median": 91226988.0,
+          "change_interval_95": [
+            0.08170468450103274,
+            0.16140273898128243
+          ],
+          "allowed_change": 0.07557670746235935,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      },
+      "store-map-drained-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 1.8218125333078206,
+          "after_median": 1.8422499997541308,
+          "change_interval_95": [
+            -0.08462094029276501,
+            0.04806520475208109
+          ],
+          "allowed_change": 0.15978077949483907
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 5.136499999999998,
+          "after_median": 3.840500000000006,
+          "change_interval_95": [
+            -0.3007135575942894,
+            -0.19403594771241595
+          ],
+          "allowed_change": 0.08893701937116716
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 44785664.0,
+          "after_median": 44441600.0,
+          "change_interval_95": [
+            -0.009140767824497242,
+            -0.005315249266862221
+          ],
+          "allowed_change": 0.09682641302359613
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 13558552.0,
+          "after_median": 13198116.0,
+          "change_interval_95": [
+            -0.03654665045595551,
+            -0.021816903483993344
+          ],
+          "allowed_change": 0.20467374392191734
+        }
+      },
+      "store-map-ready-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 1.9341250299476087,
+          "after_median": 0.8774792077019811,
+          "change_interval_95": [
+            -0.577484697722966,
+            -0.47936000306456716
+          ],
+          "allowed_change": 0.15340593131428404
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 5.145499999999998,
+          "after_median": 3.0065000000000026,
+          "change_interval_95": [
+            -0.4486632008911977,
+            -0.39289239881539895
+          ],
+          "allowed_change": 0.08886891458556022
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 42303488.0,
+          "after_median": 41934848.0,
+          "change_interval_95": [
+            -0.01177606177606183,
+            -0.006599378881987583
+          ],
+          "allowed_change": 0.0995739736638265
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 12583680.0,
+          "after_median": 12124928.0,
+          "change_interval_95": [
+            -0.043954285548364114,
+            -0.02570892825072557
+          ],
+          "allowed_change": 0.2166564947614688
+        }
+      },
+      "store-refresh-pending": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.35066663986071944,
+          "after_median": 0.3618541522882879,
+          "change_interval_95": [
+            -0.09042284161744052,
+            0.11284905950301027
+          ],
+          "allowed_change": 0.6203422489217612
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.7044999999999959,
+          "after_median": 0.6999999999999886,
+          "change_interval_95": [
+            -0.09312499999999924,
+            0.09037037037024542
+          ],
+          "allowed_change": 0.3338892831795616
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 112615424.0,
+          "after_median": 121274368.0,
+          "change_interval_95": [
+            0.05748122472559225,
+            0.11904937633773716
+          ],
+          "allowed_change": 0.06862224485342257,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 80020308.0,
+          "after_median": 88761196.0,
+          "change_interval_95": [
+            0.08038906862226902,
+            0.16978251489239304
+          ],
+          "allowed_change": 0.07620774716338258,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      },
+      "store-warm-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.08516659727320075,
+          "after_median": 0.05970831261947751,
+          "change_interval_95": [
+            -0.3582623840825103,
+            -0.20870068918406426
+          ],
+          "allowed_change": 2.398338508328942
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.23050000000000637,
+          "after_median": 0.17199999999991178,
+          "change_interval_95": [
+            -0.29918032786933746,
+            -0.17840375586862478
+          ],
+          "allowed_change": 0.9176789587852255
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 115539968.0,
+          "after_median": 124338176.0,
+          "change_interval_95": [
+            0.05615275813295617,
+            0.11234515164459635
+          ],
+          "allowed_change": 0.06815087918321044,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 82002796.0,
+          "after_median": 91243372.0,
+          "change_interval_95": [
+            0.08208688705142508,
+            0.16126959437248334
+          ],
+          "allowed_change": 0.07557415237402393,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      },
+      "terrain-flight-r512": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 30.546270892955363,
+          "after_median": 28.334458300378174,
+          "change_interval_95": [
+            -0.1264567554756455,
+            -0.06105697570870583
+          ],
+          "allowed_change": 0.05654744406284056
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 43.01350000000002,
+          "after_median": 39.6635,
+          "change_interval_95": [
+            -0.09938834391228923,
+            -0.0584215193615113
+          ],
+          "allowed_change": 0.05464970300022086
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 115441664.0,
+          "after_median": 124223488.0,
+          "change_interval_95": [
+            0.056058890147225426,
+            0.11194139194139185
+          ],
+          "allowed_change": 0.06816633550950894,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 81929068.0,
+          "after_median": 91186028.0,
+          "change_interval_95": [
+            0.08178617642317643,
+            0.16119833911431392
+          ],
+          "allowed_change": 0.0755971665636426,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      }
+    },
+    "normal": {
+      "map-cold-column": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 218.2154167094268,
+          "after_median": 227.74187504546717,
+          "change_interval_95": [
+            0.02143385444443968,
+            0.05106125704008413
+          ],
+          "allowed_change": 0.0509165255279205,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "regression",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 81.726,
+          "after_median": 90.74149999999997,
+          "change_interval_95": [
+            0.0638586956521745,
+            0.1783593734824298
+          ],
+          "allowed_change": 0.05244720162494188,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        },
+        "residentAfter": {
+          "status": "regression",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 107692032.0,
+          "after_median": 118161408.0,
+          "change_interval_95": [
+            0.07133182844243802,
+            0.1251135331516804
+          ],
+          "allowed_change": 0.06947360413814088,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        },
+        "footprintAfter": {
+          "status": "regression",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 75129672.0,
+          "after_median": 85631852.0,
+          "change_interval_95": [
+            0.10089225858918671,
+            0.17762565884944626
+          ],
+          "allowed_change": 0.07791376488373329,
+          "reason": "Confirmed slowdown exceeds the allowance"
+        }
+      },
+      "save-recover": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 6.09958334825933,
+          "after_median": 5.620520852971822,
+          "change_interval_95": [
+            -0.10391895800652373,
+            0.008394152115971165
+          ],
+          "allowed_change": 0.08278912485999147
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.9629999999999654,
+          "after_median": 1.5730000000000928,
+          "change_interval_95": [
+            -0.24898833611046034,
+            -0.15474919957320565
+          ],
+          "allowed_change": 0.1518848700967924
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 112320512.0,
+          "after_median": 122847232.0,
+          "change_interval_95": [
+            0.05535318905792441,
+            0.11298445368951171
+          ],
+          "allowed_change": 0.06867113996061557,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 79201108.0,
+          "after_median": 89228140.0,
+          "change_interval_95": [
+            0.0729876432398151,
+            0.1604193155616307
+          ],
+          "allowed_change": 0.076478821483154,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "store-cold-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 1.0151458554901183,
+          "after_median": 0.7815833087079227,
+          "change_interval_95": [
+            -0.28061916136703713,
+            -0.09383292909543639
+          ],
+          "allowed_change": 0.24701602377467113
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 2.929499999999962,
+          "after_median": 2.2935000000001082,
+          "change_interval_95": [
+            -0.25232249502324533,
+            -0.15880893300254673
+          ],
+          "allowed_change": 0.1182710360129724
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 111648768.0,
+          "after_median": 122150912.0,
+          "change_interval_95": [
+            0.055040597829992155,
+            0.11341946850682727
+          ],
+          "allowed_change": 0.06878347641059505,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 79086420.0,
+          "after_median": 89080684.0,
+          "change_interval_95": [
+            0.0719629428139803,
+            0.16023644328988507
+          ],
+          "allowed_change": 0.07651722002336178,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "store-map-drained-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 1.9852916593663394,
+          "after_median": 1.8760624807327986,
+          "change_interval_95": [
+            -0.09961800486295191,
+            0.02737644738279399
+          ],
+          "allowed_change": 0.1507408654826241
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 5.336999999999989,
+          "after_median": 3.951500000000003,
+          "change_interval_95": [
+            -0.29521370540444714,
+            -0.18572013931571274
+          ],
+          "allowed_change": 0.08747423646243216
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 44851200.0,
+          "after_median": 44466176.0,
+          "change_interval_95": [
+            -0.011125296370600002,
+            -0.0056776556776556575
+          ],
+          "allowed_change": 0.09675799086757991
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 13640484.0,
+          "after_median": 13206332.0,
+          "change_interval_95": [
+            -0.03712528841959506,
+            -0.021762373840990223
+          ],
+          "allowed_change": 0.20374469117078253
+        }
+      },
+      "store-map-ready-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 1.86481251148507,
+          "after_median": 0.8992708171717823,
+          "change_interval_95": [
+            -0.5539259118670372,
+            -0.46126412455918886
+          ],
+          "allowed_change": 0.15724938768280097
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 5.149500000000003,
+          "after_median": 2.9694999999999965,
+          "change_interval_95": [
+            -0.47326732673267613,
+            -0.37786495973570033
+          ],
+          "allowed_change": 0.0888387222060394
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 42336256.0,
+          "after_median": 41959424.0,
+          "change_interval_95": [
+            -0.014274691358024727,
+            -0.005818463925523654
+          ],
+          "allowed_change": 0.09953560371517028
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 12542732.0,
+          "after_median": 12157720.0,
+          "change_interval_95": [
+            -0.04404059058093612,
+            -0.022921227027134172
+          ],
+          "allowed_change": 0.21720057480300148
+        }
+      },
+      "store-refresh-pending": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.3850833745673299,
+          "after_median": 0.3524583298712969,
+          "change_interval_95": [
+            -0.18520669249756672,
+            -0.015592661108842054
+          ],
+          "allowed_change": 0.5693680465294433
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.7615000000000123,
+          "after_median": 0.6630000000000109,
+          "change_interval_95": [
+            -0.19390243902425663,
+            -0.036285362853540115
+          ],
+          "allowed_change": 0.3126395272488467
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 110018560.0,
+          "after_median": 119209984.0,
+          "change_interval_95": [
+            0.04271029390473435,
+            0.11149356480095785
+          ],
+          "allowed_change": 0.06906180193596426,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 78340948.0,
+          "after_median": 86713196.0,
+          "change_interval_95": [
+            0.05877512953614428,
+            0.15665301069275595
+          ],
+          "allowed_change": 0.07676955096330976,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "store-warm-16": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.08241669274866581,
+          "after_median": 0.05920836701989174,
+          "change_interval_95": [
+            -0.34433943878996065,
+            -0.22659514074031495
+          ],
+          "allowed_change": 2.4766928619656077
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.22149999999999181,
+          "after_median": 0.17499999999995453,
+          "change_interval_95": [
+            -0.32008368200851844,
+            -0.1516587677712351
+          ],
+          "allowed_change": 0.9529345372460831
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 111665152.0,
+          "after_median": 122175488.0,
+          "change_interval_95": [
+            0.05524425287356327,
+            0.11348454819055998
+          ],
+          "allowed_change": 0.06878072041669724,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 79094612.0,
+          "after_median": 89097068.0,
+          "change_interval_95": [
+            0.0723604729354439,
+            0.1602030401773713
+          ],
+          "allowed_change": 0.0765144735775428,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "terrain-flight-r512": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 30.70641664089635,
+          "after_median": 28.163958282675594,
+          "change_interval_95": [
+            -0.10621014906256576,
+            -0.05204573148769798
+          ],
+          "allowed_change": 0.056513296629136144
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 42.958999999999946,
+          "after_median": 39.48400000000004,
+          "change_interval_95": [
+            -0.10085138783138325,
+            -0.049304103697508594
+          ],
+          "allowed_change": 0.054655601852929545
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 111542272.0,
+          "after_median": 122077184.0,
+          "change_interval_95": [
+            0.055084136344024204,
+            0.11342932706435493
+          ],
+          "allowed_change": 0.06880141010575794,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 79029076.0,
+          "after_median": 89064300.0,
+          "change_interval_95": [
+            0.07234923763201273,
+            0.16033292473770455
+          ],
+          "allowed_change": 0.07653646108680304,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      }
+    }
+  },
+  "runs": {
+    "20261011T211945.259354Z-eadff8": {
+      "command": "perf run --suite streaming --extended --pairs 20 --repetitions 3 --output build/dev/streaming-map-20261012/before --derived build/dev/derived/performance-streaming",
+      "status": "inconclusive",
+      "pid": 94139,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "streaming",
+            "--extended",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/streaming-map-20261012/before",
+            "--derived",
+            "build/dev/derived/performance-streaming"
+          ],
+          "status": "inconclusive",
+          "log": "<PROJECT>/build/dev/runs/20261011T211945.259354Z-eadff8/performance.log",
+          "pid": 94148,
+          "seconds": 177.365,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T211945.259354Z",
+      "source_sha256": "2958885b2532f7448319044397655d4034a164a8a045d98aa69e9b86c9fffee3",
+      "directory": "<PROJECT>/build/dev/runs/20261011T211945.259354Z-eadff8",
+      "head": "2a3efb8ae44e993d21d2636028bebf6bef64d54f",
+      "git_status": " M Modules/Shell/Tests/ScenePerformanceTests.swift\n M tools/performance.py\n",
+      "sources_unchanged": true,
+      "seconds": 177.547,
+      "exit_code": 2
+    },
+    "20261011T212757.480832Z-0f29bd": {
+      "command": "perf run --suite streaming --extended --pairs 20 --repetitions 3 --output build/dev/streaming-map-20261012/after --derived build/dev/derived/performance-streaming --baseline build/dev/streaming-map-20261012/before",
+      "status": "inconclusive",
+      "pid": 97363,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "streaming",
+            "--extended",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/streaming-map-20261012/after",
+            "--derived",
+            "build/dev/derived/performance-streaming",
+            "--baseline",
+            "build/dev/streaming-map-20261012/before"
+          ],
+          "status": "inconclusive",
+          "log": "<PROJECT>/build/dev/runs/20261011T212757.480832Z-0f29bd/performance.log",
+          "pid": 97372,
+          "seconds": 231.417,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T212757.480832Z",
+      "source_sha256": "18570885d410b61a2422291467f61657a14fbf4804f3e4c1bccef02767655233",
+      "directory": "<PROJECT>/build/dev/runs/20261011T212757.480832Z-0f29bd",
+      "head": "2a3efb8ae44e993d21d2636028bebf6bef64d54f",
+      "git_status": " M Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift\n M Modules/Package.swift\n D Modules/Shell/Tests/MapCachedTerrainTests.swift\n M Modules/Shell/Tests/ScenePerformanceTests.swift\n D Modules/Shell/Tests/WorldCartographySourcesTests.swift\n D Modules/Shell/Tests/WorldStoreInvalidationTests.swift\n D Modules/Shell/Tests/WorldStoreReuseTests.swift\n M tools/performance.py\n?? Modules/Engine/Streaming/Sources/Delivery/MapSurfaceQueue.swift\n?? Modules/Engine/Streaming/Tests/\n?? Modules/TestSupport/WorkQueueGate.swift\n",
+      "sources_unchanged": true,
+      "seconds": 231.613,
+      "exit_code": 2
+    },
+    "20261011T215215.134606Z-e08f70": {
+      "command": "perf run --suite streaming --extended --pairs 20 --repetitions 3 --output build/dev/streaming-map-20261012/final --derived build/dev/derived/performance-streaming --baseline build/dev/streaming-map-20261012/before",
+      "status": "inconclusive",
+      "pid": 99575,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "streaming",
+            "--extended",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/streaming-map-20261012/final",
+            "--derived",
+            "build/dev/derived/performance-streaming",
+            "--baseline",
+            "build/dev/streaming-map-20261012/before"
+          ],
+          "status": "inconclusive",
+          "log": "<PROJECT>/build/dev/runs/20261011T215215.134606Z-e08f70/performance.log",
+          "pid": 99584,
+          "seconds": 165.314,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T215215.134606Z",
+      "source_sha256": "b8197540b199e55bc195631e7a907e880f92b2e23c750a7574d65d939e5dd7c6",
+      "directory": "<PROJECT>/build/dev/runs/20261011T215215.134606Z-e08f70",
+      "head": "2a3efb8ae44e993d21d2636028bebf6bef64d54f",
+      "git_status": " M Modules/Engine/Streaming/AGENTS.md\n M Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift\n M Modules/Package.swift\n D Modules/Shell/Tests/MapCachedTerrainTests.swift\n M Modules/Shell/Tests/ScenePerformanceTests.swift\n D Modules/Shell/Tests/WorldCartographySourcesTests.swift\n D Modules/Shell/Tests/WorldStoreInvalidationTests.swift\n D Modules/Shell/Tests/WorldStoreReuseTests.swift\n M docs/codex-plan-2026-10-11.md\n M docs/debt.md\n M docs/plan.md\n M docs/product/maps.md\n M tools/performance.py\n?? Modules/Engine/Streaming/Sources/Delivery/MapSurfaceQueue.swift\n?? Modules/Engine/Streaming/Tests/\n?? Modules/TestSupport/WorkQueueGate.swift\n?? docs/decisions/0010-independent-map-delivery.md\n",
+      "sources_unchanged": true,
+      "seconds": 165.452,
+      "exit_code": 2
+    },
+    "20261011T215710.448653Z-d36d76": {
+      "command": [
+        "R7 independent map delivery: Debug Release ASan TSan"
+      ],
+      "status": "passed",
+      "pid": 979,
+      "steps": [
+        {
+          "name": "debug-streaming",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "StreamingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/debug-streaming.log",
+          "pid": 986,
+          "seconds": 5.105,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "debug-scenes",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/debug.xcresult",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/StreamingTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/debug-scenes.log",
+          "pid": 1135,
+          "seconds": 7.847,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "release-streaming",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "StreamingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/release-streaming.log",
+          "pid": 1245,
+          "seconds": 31.277,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "release-scenes",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/release.xcresult",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/StreamingTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/release-scenes.log",
+          "pid": 1656,
+          "seconds": 219.543,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "streaming-asan",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "StreamingTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/streaming-asan.log",
+          "pid": 2307,
+          "seconds": 17.819,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "streaming-tsan",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-tsan",
+            "--configuration",
+            "debug",
+            "--sanitize",
+            "thread",
+            "--filter",
+            "StreamingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/streaming-tsan.log",
+          "pid": 2816,
+          "seconds": 114.154,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "scenes-tsan",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-tsan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/debug-tsan.xcresult",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/StreamingTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-enableThreadSanitizer",
+            "YES",
+            "-parallel-testing-enabled",
+            "NO",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76/scenes-tsan.log",
+          "pid": 3754,
+          "seconds": 24.458,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261011T215710.448653Z",
+      "source_sha256": "b8197540b199e55bc195631e7a907e880f92b2e23c750a7574d65d939e5dd7c6",
+      "directory": "<PROJECT>/build/dev/runs/20261011T215710.448653Z-d36d76",
+      "head": "2a3efb8ae44e993d21d2636028bebf6bef64d54f",
+      "git_status": " M Modules/Engine/Streaming/AGENTS.md\n M Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift\n M Modules/Package.swift\n D Modules/Shell/Tests/MapCachedTerrainTests.swift\n M Modules/Shell/Tests/ScenePerformanceTests.swift\n D Modules/Shell/Tests/WorldCartographySourcesTests.swift\n D Modules/Shell/Tests/WorldStoreInvalidationTests.swift\n D Modules/Shell/Tests/WorldStoreReuseTests.swift\n M docs/codex-plan-2026-10-11.md\n M docs/debt.md\n M docs/plan.md\n M docs/product/maps.md\n M tools/performance.py\n?? Modules/Engine/Streaming/Sources/Delivery/MapSurfaceQueue.swift\n?? Modules/Engine/Streaming/Tests/\n?? Modules/TestSupport/WorkQueueGate.swift\n?? docs/decisions/0010-independent-map-delivery.md\n",
+      "sources_unchanged": true,
+      "seconds": 420.527,
+      "exit_code": 0
+    },
+    "20261011T220617.649137Z-e8e182": {
+      "command": "test Streaming StreamingTests MapCartographyTests MapReuseTests SaveResponsivenessTests SaveTests SaveRetryTests",
+      "status": "passed",
+      "pid": 4024,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "StreamingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T220617.649137Z-e8e182/package-tests.log",
+          "pid": 4033,
+          "seconds": 5.03,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261011T220617.649137Z-e8e182/debug.xcresult",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/StreamingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261011T220617.649137Z-e8e182/tests.log",
+          "pid": 4140,
+          "seconds": 5.903,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261011T220617.649137Z",
+      "source_sha256": "c6e1fddec6b9cfe433f85ae9709e68000447f5fae82f7103a5dbe8844677e25c",
+      "directory": "<PROJECT>/build/dev/runs/20261011T220617.649137Z-e8e182",
+      "head": "2a3efb8ae44e993d21d2636028bebf6bef64d54f",
+      "git_status": " M Modules/Engine/Streaming/AGENTS.md\n M Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapSurfaceHistory.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift\n M Modules/Package.swift\n D Modules/Shell/Tests/MapCachedTerrainTests.swift\n M Modules/Shell/Tests/ScenePerformanceTests.swift\n D Modules/Shell/Tests/WorldCartographySourcesTests.swift\n D Modules/Shell/Tests/WorldStoreInvalidationTests.swift\n D Modules/Shell/Tests/WorldStoreReuseTests.swift\n M docs/codex-plan-2026-10-11.md\n M docs/debt.md\n M docs/plan.md\n M docs/product/maps.md\n M tools/performance.py\n?? Modules/Engine/Streaming/Sources/Delivery/MapSurfaceQueue.swift\n?? Modules/Engine/Streaming/Tests/\n?? Modules/TestSupport/WorkQueueGate.swift\n?? docs/decisions/0010-independent-map-delivery.md\n",
+      "sources_unchanged": true,
+      "seconds": 11.088,
+      "exit_code": 0
+    },
+    "20261011T220759.259539Z-a977bc": {
+      "command": "perf run --suite streaming --extended --pairs 20 --repetitions 3 --output build/dev/streaming-map-20261012/map-ready --derived build/dev/derived/performance-streaming --baseline build/dev/streaming-map-20261012/before",
+      "status": "inconclusive",
+      "pid": 4220,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "streaming",
+            "--extended",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/streaming-map-20261012/map-ready",
+            "--derived",
+            "build/dev/derived/performance-streaming",
+            "--baseline",
+            "build/dev/streaming-map-20261012/before"
+          ],
+          "status": "inconclusive",
+          "log": "<PROJECT>/build/dev/runs/20261011T220759.259539Z-a977bc/performance.log",
+          "pid": 4229,
+          "seconds": 144.77,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T220759.259539Z",
+      "source_sha256": "c6e1fddec6b9cfe433f85ae9709e68000447f5fae82f7103a5dbe8844677e25c",
+      "directory": "<PROJECT>/build/dev/runs/20261011T220759.259539Z-a977bc",
+      "head": "2a3efb8ae44e993d21d2636028bebf6bef64d54f",
+      "git_status": " M Modules/Engine/Streaming/AGENTS.md\n M Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift\n M Modules/Engine/Streaming/Sources/Delivery/MapSurfaceHistory.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift\n M Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift\n M Modules/Package.swift\n D Modules/Shell/Tests/MapCachedTerrainTests.swift\n M Modules/Shell/Tests/ScenePerformanceTests.swift\n D Modules/Shell/Tests/WorldCartographySourcesTests.swift\n D Modules/Shell/Tests/WorldStoreInvalidationTests.swift\n D Modules/Shell/Tests/WorldStoreReuseTests.swift\n M docs/codex-plan-2026-10-11.md\n M docs/debt.md\n M docs/plan.md\n M docs/product/maps.md\n M tools/performance.py\n?? Modules/Engine/Streaming/Sources/Delivery/MapSurfaceQueue.swift\n?? Modules/Engine/Streaming/Tests/\n?? Modules/TestSupport/WorkQueueGate.swift\n?? docs/decisions/0010-independent-map-delivery.md\n",
+      "sources_unchanged": true,
+      "seconds": 144.874,
+      "exit_code": 2
+    }
+  },
+  "counter_note": "Initial benchmark exported counters after cleanup as zero. Assertions still verified 16 reads/decodes. Final counter capture is outside the timed operation."
+}

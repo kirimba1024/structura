@@ -1,17 +1,15 @@
+import Foundation
+import XCTest
+import Synchronization
 import TestSupport
-import Voxel
-import Meshing
 import MapsCore
+import Meshing
 import WorldModel
 import Formats
 import Assets
 import Document
 import WorldFiles
 import Streaming
-@testable import WorldModel
-import XCTest
-import Synchronization
-@testable import Shell
 
 final class MapCachedTerrainTests: XCTestCase {
     func testRepeatedTeleportRestoresExactSurfaceAndEntityMarkersWithoutPreparingOrReadingAgain() async throws {

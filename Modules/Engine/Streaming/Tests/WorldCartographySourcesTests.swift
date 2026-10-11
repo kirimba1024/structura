@@ -1,11 +1,8 @@
-import Meshing
-import MapsCore
+import Foundation
+import XCTest
 import WorldModel
 import WorldFiles
 import Streaming
-@testable import WorldModel
-import XCTest
-@testable import Shell
 
 final class WorldCartographySourcesTests: XCTestCase {
     private let address = ColumnAddress(x: 0,z: 0)

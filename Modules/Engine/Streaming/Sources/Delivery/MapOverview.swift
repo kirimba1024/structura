@@ -19,14 +19,7 @@ package actor MapOverview {
     package var historyRevision: UInt64 = 0
     package var noticeTask: Task<Void,Never>?
     package var readIssues: [ColumnAddress: String] = [:]
-    package var surfaceSources: [ColumnAddress: MapSurfaceSource] = [:]
-    package var surfaceQueuedAt: [ColumnAddress: Double] = [:]
-    package var surfaceSourceOrder: [ColumnAddress] = []
-    package var surfaceSourceHead = 0
-    package var surfaceSourceBytes = 0
-    package var surfaceSourceActiveBytes = 0
-    package var surfaceSourceSignatures: [ColumnAddress: MapSurfaceSource.Signature] = [:]
-    package var surfaceSourceTask: Task<Void,Never>?
+    nonisolated let surfaceQueue = MapSurfaceQueue()
     package var surfaceSourceMetrics = MapSurfaceSourceMetrics()
     package var lastMissingColumns = 0
     package var lastMissingSources = 0
@@ -46,20 +39,18 @@ package actor MapOverview {
         guard localCenter != center else { return }
         localCenter = center
         if surfaceTiles.restrict(to: containsLocally) { historyRevision &+= 1 }
-        discardSurfaceRequests(in: Set(surfaceSourceSignatures.keys.filter { !containsLocally($0) }))
+        surfaceQueue.setCenter(center)
     }
 
     package func containsLocally(_ address: ColumnAddress) -> Bool {
         abs(address.x-localCenter.x) <= TerrainRange.chunks+2 && abs(address.z-localCenter.z) <= TerrainRange.chunks+2
     }
 
-    package func distanceFromCenter(_ address: ColumnAddress) -> Int { abs(address.x-localCenter.x)+abs(address.z-localCenter.z) }
-
-    package func waitUntilIdle() async { await surfaceSourceTask?.value }
+    package func waitUntilIdle() async { while let task = surfaceQueue.task { await task.value } }
 
     package func stop() {
         stopped = true
-        surfaceSourceTask?.cancel()
+        surfaceQueue.stop()
         invalidateSurfaceSources(in: nil)
         surfaceTiles.clear()
         noticeTask?.cancel()

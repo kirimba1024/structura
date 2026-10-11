@@ -162,6 +162,42 @@ import simd
             })
     }
 
+    func testColdColumnsWithCartographyAndCompleteSurface() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try worldStoreFixture()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let addresses = (0..<16).map { ColumnAddress(x: $0,z: 0) }
+        var store: WorldStore?,history: MapOverview?,work: [String:Int] = [:]
+        for drained in [false,true] {
+            try await benchmark.measure(drained ? "store-map-drained-16" : "store-map-ready-16",
+                fixture: Data("16 stone Anvil3955 sections; cartography enabled".utf8),units: 16,
+                cache: "fresh-store-os-cache-uncontrolled",budget: 1000,prepare: {
+                    let reader = WorldStore(world: world),overview = MapOverview(store: reader,materials: ScenarioFixture.materials)
+                    await reader.configureCartography(materials: ScenarioFixture.materials,history: overview,view: DocumentView())
+                    store = reader; history = overview
+                },operation: {
+                    let reader = try XCTUnwrap(store)
+                    let columns = try await withThrowingTaskGroup(of: ChunkColumn?.self) { group in
+                        for address in addresses { group.addTask { try await reader.read(address) } }
+                        var columns: [ChunkColumn] = []
+                        for try await column in group { if let column { columns.append(column) } }
+                        return columns
+                    }
+                    if drained { await history?.waitUntilIdle() }
+                    return columns
+                },verify: { columns in
+                    XCTAssertEqual(Set(columns.map(\.address)),Set(addresses))
+                    for column in columns { XCTAssertEqual(column.sections[0]?.state(1,1,1).name,"minecraft:stone") }
+                    await history?.waitUntilIdle()
+                    let tiles = await history?.historyTiles
+                    XCTAssertEqual(Set(tiles?.keys.map { $0 } ?? []),Set(addresses))
+                    for tile in tiles?.values.map({ $0 }) ?? [] { XCTAssertTrue(tile.tile.heights?.allSatisfy { $0 == 15 } == true) }
+                    let statistics = await store?.statistics()
+                    XCTAssertEqual(statistics?.reads,16); XCTAssertEqual(statistics?.decodes,16)
+                    work = ["reads":statistics?.reads ?? 0,"decodes":statistics?.decodes ?? 0]
+                },cleanup: { await history?.stop(); history = nil; store = nil },counters: { work })
+        }
+    }
+
     private func worldStoreFixture() throws -> URL {
         let world = try makeTestWorld()
         do {
