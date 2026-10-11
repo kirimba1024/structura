@@ -160,8 +160,10 @@ import CryptoKit
                 XCTAssertFalse(editing === previous)
                 let column = try await editing.document.column(ColumnAddress(x: 0,z: 0))
                 XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockState(name: "minecraft:stone",properties: [:]))
+                let retainedRenderer = session?.renderer
                 session?.open(world); session?.cancelOpening(); await session?.waitForOpening()
-                XCTAssertNil(session?.editing); XCTAssertNil(session?.renderer)
+                XCTAssertTrue(session?.editing === editing)
+                XCTAssertTrue(session?.renderer === retainedRenderer)
             },cleanup: { await session?.shutdown(); session = nil })
     }
 }

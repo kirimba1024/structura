@@ -1,0 +1,525 @@
+{
+  "date": "2026-10-11",
+  "status": "descriptive baseline; statistical comparison inconclusive",
+  "source_sha256": "e876b589ee9d6cdeb069fdc41f06fa9791ed650ffe6bac399db0af2d8051d5b8",
+  "sources_unchanged": true,
+  "report": "build/dev/runs/20261011T090238.223874Z-71e4c8",
+  "environment": {
+    "configuration": "Release",
+    "cpu": "Apple M4 Pro",
+    "gpu": "Apple M4 Pro",
+    "machine": "<DEVICE>",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "page_cache": "uncontrolled",
+    "processors": "12",
+    "thermal_state": "0",
+    "viewport": "256x160 offscreen"
+  },
+  "build": {
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "binary_uuid": "UUID: local-id-9fe0162c4d6c (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+    "symbol_uuid": "UUID: local-id-9fe0162c4d6c (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+    "process_runs_per_mode": 1,
+    "samples_per_run": 3,
+    "extended": false,
+    "suite": "all",
+    "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+  },
+  "scenarios": [
+    {
+      "scenario": "analysis-preview-16384",
+      "units": 16384,
+      "cache": "warm",
+      "fixture_sha256": "0cc6c25935ba7a2e3b474e6f94c8ddb64210fafd3f77e7938205649f0bc496dc",
+      "median_ms": 4.6051,
+      "cpu_median_ms": 4.705,
+      "samples": 3
+    },
+    {
+      "scenario": "analysis-preview-4096",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 1.211,
+      "cpu_median_ms": 1.272,
+      "samples": 3
+    },
+    {
+      "scenario": "analysis-preview-8192",
+      "units": 8192,
+      "cache": "warm",
+      "fixture_sha256": "5b4c65e7f4f1914cb7bda2c82a453daf7bb5c8ee6d00ad6f22cdc4ad0c10b779",
+      "median_ms": 2.3718,
+      "cpu_median_ms": 2.435,
+      "samples": 3
+    },
+    {
+      "scenario": "batch-fill",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 10.8454,
+      "cpu_median_ms": 7.595,
+      "samples": 3
+    },
+    {
+      "scenario": "brush-128",
+      "units": 128,
+      "cache": "warm",
+      "fixture_sha256": "e13f08a79cb8c802a95fb92c3ce43c475f925c650da59155a509af78f10e526b",
+      "median_ms": 0.2278,
+      "cpu_median_ms": 0.228,
+      "samples": 3
+    },
+    {
+      "scenario": "brush-256",
+      "units": 256,
+      "cache": "warm",
+      "fixture_sha256": "ad1630f6f83cc34545e17a0985f4b2efc87e9bf2bbded7118c7521b444799e4c",
+      "median_ms": 0.4444,
+      "cpu_median_ms": 0.448,
+      "samples": 3
+    },
+    {
+      "scenario": "brush-64",
+      "units": 64,
+      "cache": "warm",
+      "fixture_sha256": "63df8e5130b547288cb1c92636f1332dbf2f3e5a4a135b356ff96cbf1a88e28b",
+      "median_ms": 0.1204,
+      "cpu_median_ms": 0.121,
+      "samples": 3
+    },
+    {
+      "scenario": "cleanup-search-1024",
+      "units": 1024,
+      "cache": "warm",
+      "fixture_sha256": "42b937a9162697563873db13042e996e7c182742257f1e0d924563450178cb8f",
+      "median_ms": 1.5185,
+      "cpu_median_ms": 1.54,
+      "samples": 3
+    },
+    {
+      "scenario": "cleanup-search-2048",
+      "units": 2048,
+      "cache": "warm",
+      "fixture_sha256": "ef68873c919eaf5a9ac11a37b7f942d236dda06bb0134ec3275bd63b6c7446ee",
+      "median_ms": 2.969,
+      "cpu_median_ms": 2.988,
+      "samples": 3
+    },
+    {
+      "scenario": "cleanup-search-4096",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "29c9a3847db5651bd821308b1099234366e01738fd3e8a559475a7bb342206f9",
+      "median_ms": 6.3189,
+      "cpu_median_ms": 6.358,
+      "samples": 3
+    },
+    {
+      "scenario": "edit-16384",
+      "units": 16384,
+      "cache": "warm",
+      "fixture_sha256": "507295763229e065671bf406dc2744befe4195f6bc0e1d0a58793beb8f8afba2",
+      "median_ms": 5.546,
+      "cpu_median_ms": 5.632,
+      "samples": 3
+    },
+    {
+      "scenario": "edit-32768",
+      "units": 32768,
+      "cache": "warm",
+      "fixture_sha256": "1c51e5c9b1a500def5ef587e8c136d39b80e3c8707a2268b398f0ecb0e1a8224",
+      "median_ms": 10.703,
+      "cpu_median_ms": 10.781,
+      "samples": 3
+    },
+    {
+      "scenario": "edit-65536",
+      "units": 65536,
+      "cache": "warm",
+      "fixture_sha256": "f41bffa6858f563420b446e49a21a6a237f2b189870fdcbb8e3bfb69aee1a56f",
+      "median_ms": 21.0059,
+      "cpu_median_ms": 21.174,
+      "samples": 3
+    },
+    {
+      "scenario": "entity-drag-apply",
+      "units": 65,
+      "cache": "warm-session-through-action-completion",
+      "fixture_sha256": "d1ecd21f4bdcb1e1fcbc87a099654687ff9da112a3274736d2cd12b1eecfa815",
+      "median_ms": 1.7935,
+      "cpu_median_ms": 7.081,
+      "samples": 3
+    },
+    {
+      "scenario": "entity-drag-cancel",
+      "units": 65,
+      "cache": "warm-session-through-action-completion",
+      "fixture_sha256": "7d3fea655130b679f65382fe863181348096a10e0f1868b98b2a948d2e74a207",
+      "median_ms": 0.2897,
+      "cpu_median_ms": 0.966,
+      "samples": 3
+    },
+    {
+      "scenario": "entity-drag-immediate",
+      "units": 65,
+      "cache": "warm-session-through-action-completion",
+      "fixture_sha256": "5dbd3f24234e90fb6f946ea3bb012079d012c08959f61d3b9a5ff2fa88d8433e",
+      "median_ms": 1.6972,
+      "cpu_median_ms": 6.464,
+      "samples": 3
+    },
+    {
+      "scenario": "entity-move",
+      "units": 128,
+      "cache": "warm",
+      "fixture_sha256": "9f2b071daa7c088729785ff2449f883e4f0fa6a8cbe5a105810237378655c88f",
+      "median_ms": 7.6677,
+      "cpu_median_ms": 7.748,
+      "samples": 3
+    },
+    {
+      "scenario": "format-litematic",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 0.3553,
+      "cpu_median_ms": 0.377,
+      "samples": 3
+    },
+    {
+      "scenario": "format-mcstructure",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 1.0142,
+      "cpu_median_ms": 1.024,
+      "samples": 3
+    },
+    {
+      "scenario": "format-nbt",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 5.2716,
+      "cpu_median_ms": 5.299,
+      "samples": 3
+    },
+    {
+      "scenario": "format-schem",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 0.314,
+      "cpu_median_ms": 0.319,
+      "samples": 3
+    },
+    {
+      "scenario": "format-schematic",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 1.4031,
+      "cpu_median_ms": 1.412,
+      "samples": 3
+    },
+    {
+      "scenario": "format-snbt",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 23.4635,
+      "cpu_median_ms": 23.466,
+      "samples": 3
+    },
+    {
+      "scenario": "geometry-16384",
+      "units": 16384,
+      "cache": "warm",
+      "fixture_sha256": "582181b06a5bed790622c30bfefdd702528e4d9dd407baeb3cdc604fd698452c",
+      "median_ms": 6.2858,
+      "cpu_median_ms": 6.332,
+      "samples": 3
+    },
+    {
+      "scenario": "geometry-4096",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "6845f2ceb5186fb7771721af7438f782e255b16b6d9e4fcc4476728c96e53a69",
+      "median_ms": 2.0828,
+      "cpu_median_ms": 2.14,
+      "samples": 3
+    },
+    {
+      "scenario": "geometry-8192",
+      "units": 8192,
+      "cache": "warm",
+      "fixture_sha256": "4fdc2bd9e612ba70c8fd5458e3dea605f6d5652537e6cc0bae956f860bc9418a",
+      "median_ms": 3.1886,
+      "cpu_median_ms": 3.245,
+      "samples": 3
+    },
+    {
+      "scenario": "map-cold-column",
+      "units": 4096,
+      "cache": "fresh-store-os-cache-uncontrolled",
+      "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "median_ms": 225.6984,
+      "cpu_median_ms": 90.986,
+      "samples": 3
+    },
+    {
+      "scenario": "map-filter-edit",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "e3b5473e8bf9d524b37fa4c98c04711555e3b80483b31e8f6d02a98ccdd78584",
+      "median_ms": 8.0728,
+      "cpu_median_ms": 13.832,
+      "samples": 3
+    },
+    {
+      "scenario": "map-flight",
+      "units": 12,
+      "cache": "warm",
+      "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "median_ms": 60.1932,
+      "cpu_median_ms": 122.34,
+      "samples": 3
+    },
+    {
+      "scenario": "map-modes",
+      "units": 4096,
+      "cache": "warm",
+      "fixture_sha256": "e3b5473e8bf9d524b37fa4c98c04711555e3b80483b31e8f6d02a98ccdd78584",
+      "median_ms": 2.0735,
+      "cpu_median_ms": 3.428,
+      "samples": 3
+    },
+    {
+      "scenario": "model-glb",
+      "units": 512,
+      "cache": "warm",
+      "fixture_sha256": "2c8f36d13678f8b0a0671183721ee0163aeaa0ad3be6f1176e2654c039d5aa11",
+      "median_ms": 8.0624,
+      "cpu_median_ms": 1.239,
+      "samples": 3
+    },
+    {
+      "scenario": "model-stl",
+      "units": 512,
+      "cache": "warm",
+      "fixture_sha256": "2c8f36d13678f8b0a0671183721ee0163aeaa0ad3be6f1176e2654c039d5aa11",
+      "median_ms": 3.9777,
+      "cpu_median_ms": 0.66,
+      "samples": 3
+    },
+    {
+      "scenario": "model-vox",
+      "units": 512,
+      "cache": "warm",
+      "fixture_sha256": "2c8f36d13678f8b0a0671183721ee0163aeaa0ad3be6f1176e2654c039d5aa11",
+      "median_ms": 8.194,
+      "cpu_median_ms": 1.765,
+      "samples": 3
+    },
+    {
+      "scenario": "open-reopen",
+      "units": 4096,
+      "cache": "fresh-session-os-cache-uncontrolled",
+      "fixture_sha256": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+      "median_ms": 1388.3444,
+      "cpu_median_ms": 2084.39,
+      "samples": 3
+    },
+    {
+      "scenario": "picking-128",
+      "units": 128,
+      "cache": "warm",
+      "fixture_sha256": "20d4d6a4dff2bb6450f7c23c307b8cfbb3ea0a7aed37315f03290eee17464abe",
+      "median_ms": 10.7215,
+      "cpu_median_ms": 37.834,
+      "samples": 3
+    },
+    {
+      "scenario": "picking-32",
+      "units": 32,
+      "cache": "warm",
+      "fixture_sha256": "20d4d6a4dff2bb6450f7c23c307b8cfbb3ea0a7aed37315f03290eee17464abe",
+      "median_ms": 3.0429,
+      "cpu_median_ms": 11.637,
+      "samples": 3
+    },
+    {
+      "scenario": "picking-64",
+      "units": 64,
+      "cache": "warm",
+      "fixture_sha256": "20d4d6a4dff2bb6450f7c23c307b8cfbb3ea0a7aed37315f03290eee17464abe",
+      "median_ms": 5.5979,
+      "cpu_median_ms": 20.796,
+      "samples": 3
+    },
+    {
+      "scenario": "player-conflict-local",
+      "units": 2,
+      "cache": "fresh-files",
+      "fixture_sha256": "0b75b709ab77b966da71b9501a134608bafadaebe6f9435b4d5d07bf68c83095",
+      "median_ms": 0.332,
+      "cpu_median_ms": 0.327,
+      "samples": 3
+    },
+    {
+      "scenario": "player-conflict-profile",
+      "units": 2,
+      "cache": "fresh-files",
+      "fixture_sha256": "134481e3055e366a95cdc3b584483ef54f36c45f602824d540f774f51584deef",
+      "median_ms": 0.4605,
+      "cpu_median_ms": 0.341,
+      "samples": 3
+    },
+    {
+      "scenario": "player-save-local",
+      "units": 2,
+      "cache": "fresh-files",
+      "fixture_sha256": "0395f25faba270829e7489564a732df4f352b87eb8613feb9c37b54afa2345aa",
+      "median_ms": 4.9029,
+      "cpu_median_ms": 0.842,
+      "samples": 3
+    },
+    {
+      "scenario": "player-save-profile",
+      "units": 2,
+      "cache": "fresh-files",
+      "fixture_sha256": "e1281cd7794a3deb31151ca7425b8952535aedf3b62ac1872bebca7aceaa84fe",
+      "median_ms": 5.5,
+      "cpu_median_ms": 0.85,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-entity-sides",
+      "units": 2,
+      "cache": "fresh-preview-ready-input",
+      "fixture_sha256": "72f1c8230273164d99fe5a500b5a6dd8fb20d0ae4d8bab064a1e2db74383fd5c",
+      "median_ms": 1.8251,
+      "cpu_median_ms": 6.047,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-sides-16384",
+      "units": 16384,
+      "cache": "fresh-preview-ready-input",
+      "fixture_sha256": "e323d486503b8bc2f97812bef5311a1b1d969b61250466ee5fa17542d6e49a55",
+      "median_ms": 0.2671,
+      "cpu_median_ms": 0.304,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-sides-4096",
+      "units": 4096,
+      "cache": "fresh-preview-ready-input",
+      "fixture_sha256": "f7eac3104c7549c4a701745e92e8ccfa6d3c90fc872019ed7bd60da88be39a75",
+      "median_ms": 0.144,
+      "cpu_median_ms": 0.18,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-sides-8192",
+      "units": 8192,
+      "cache": "fresh-preview-ready-input",
+      "fixture_sha256": "54421fa520562bac4ed073517f9b2033597e0c492a0d509a5229b745f507fc7e",
+      "median_ms": 0.1813,
+      "cpu_median_ms": 0.216,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-switch-16384",
+      "units": 16,
+      "cache": "warm",
+      "fixture_sha256": "e323d486503b8bc2f97812bef5311a1b1d969b61250466ee5fa17542d6e49a55",
+      "median_ms": 0.1329,
+      "cpu_median_ms": 0.133,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-switch-4096",
+      "units": 16,
+      "cache": "warm",
+      "fixture_sha256": "f7eac3104c7549c4a701745e92e8ccfa6d3c90fc872019ed7bd60da88be39a75",
+      "median_ms": 0.1434,
+      "cpu_median_ms": 0.145,
+      "samples": 3
+    },
+    {
+      "scenario": "preview-switch-8192",
+      "units": 16,
+      "cache": "warm",
+      "fixture_sha256": "54421fa520562bac4ed073517f9b2033597e0c492a0d509a5229b745f507fc7e",
+      "median_ms": 0.1394,
+      "cpu_median_ms": 0.14,
+      "samples": 3
+    },
+    {
+      "scenario": "render-32",
+      "units": 32,
+      "cache": "warm",
+      "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "median_ms": 6.6699,
+      "cpu_median_ms": 4.467,
+      "samples": 3
+    },
+    {
+      "scenario": "save-recover",
+      "units": 4096,
+      "cache": "fresh-document",
+      "fixture_sha256": "6230b624e80d002374007a4038f2c0eb9465012cfec8b513cb9e71209aa8e945",
+      "median_ms": 5.3286,
+      "cpu_median_ms": 1.634,
+      "samples": 3
+    },
+    {
+      "scenario": "scheduler-batch",
+      "units": 256,
+      "cache": "warm",
+      "fixture_sha256": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+      "median_ms": 205.6457,
+      "cpu_median_ms": 209.936,
+      "samples": 3
+    },
+    {
+      "scenario": "tagged-analysis-10976",
+      "units": 10976,
+      "cache": "warm",
+      "fixture_sha256": "ed15fe080bb9f373030c3f3f75ea5cb6bbdf0d6f8a21dcfd1e009ece3f3e6b67",
+      "median_ms": 21.391,
+      "cpu_median_ms": 21.452,
+      "samples": 3
+    },
+    {
+      "scenario": "tagged-analysis-21952",
+      "units": 21952,
+      "cache": "warm",
+      "fixture_sha256": "102b6ec3040a62fbcb659c2f8e141134a7369107ef58c689419907f1a31ad86c",
+      "median_ms": 47.3651,
+      "cpu_median_ms": 47.424,
+      "samples": 3
+    },
+    {
+      "scenario": "tagged-analysis-43904",
+      "units": 43904,
+      "cache": "warm",
+      "fixture_sha256": "2be6ff21153a94e1b257ac7b85b0a8b810c169a0d088206e6f570a9a67c7b31e",
+      "median_ms": 101.6114,
+      "cpu_median_ms": 101.682,
+      "samples": 3
+    },
+    {
+      "scenario": "terrain-flight-r16",
+      "units": 16,
+      "cache": "warm",
+      "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "median_ms": 12.3757,
+      "cpu_median_ms": 0.929,
+      "samples": 3
+    }
+  ]
+}
