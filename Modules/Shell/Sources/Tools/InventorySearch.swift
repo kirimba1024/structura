@@ -23,8 +23,8 @@ enum InventorySearch {
             guard path.count <= 64,visited <= 1_000_000 else { throw WorldError.invalid("Inventory data exceeds the search limit; inspect typed NBT") }
             switch node {
             case .compound(let fields):
-                let key = fields["count"] != nil ? "count" : "Count"
-                if let id = fields["id"]?.text,id.contains(":"),let value = fields[key],(1...4).contains(value.tag),let amount = value.integer,amount > 0,
+                let key = ItemStackSchema.storedCountKey(in: node)
+                if let key,let id = fields["id"]?.text,id.contains(":"),let value = fields[key],(1...4).contains(value.tag),let amount = value.integer,amount > 0,
                    ObjectSearch.matches(id,words: words) {
                     try record(InventoryMatch(identity: id,count: amount,path: path,countKey: key,slot: fields["Slot"]?.integer))
                 }

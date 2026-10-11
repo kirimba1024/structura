@@ -40,6 +40,6 @@ struct IndividualCountInput: Sendable {
 
     private static func amount(in template: IndividualTemplate) throws -> Int? {
         let root = try SNBT.decode(template.text),stack = root["Item"] ?? root["item"]
-        return (stack?["count"] ?? stack?["Count"])?.integer
+        return ItemStackSchema.countTag(in: stack)?.integer
     }
 }

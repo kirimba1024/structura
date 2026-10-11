@@ -168,7 +168,7 @@ Modules/Engine/Document/Sources/DocumentSave.swift	75	Document	Document	2: пе�
 Modules/Engine/Document/Sources/DocumentState.swift	281	Document	Document	2: перенос 1:1	—
 Modules/Engine/Document/Sources/EditPreparation.swift	100	Document	Document	2: перенос 1:1	—
 Modules/Engine/Document/Sources/EntityCreation.swift	39	Document	Document	2: перенос 1:1	—
-Modules/Engine/Document/Sources/InventoryEditing.swift	54	Document	Document	2: перенос 1:1	—
+Modules/Engine/Document/Sources/InventoryEditing.swift	53	Document	Document	2: перенос 1:1	—
 Modules/Engine/Document/Sources/InventoryTargets.swift	39	Document	Document	2: перенос 1:1	—
 Modules/Engine/Document/Sources/NBTEditing.swift	26	Document	Document	2: перенос 1:1	—
 Modules/Engine/Document/Sources/NBTFieldRule.swift	66	Document	Document	2: перенос 1:1	—
@@ -406,7 +406,7 @@ Modules/Shell/Sources/Tools/EditProposal.swift	86	Shell	Document	4: перено
 Modules/Shell/Sources/Tools/EntityNBTEdit.swift	44	Shell	Document	4: перенос	—
 Modules/Shell/Sources/Tools/EntityTransformPlan.swift	28	Shell	Document	4: перенос	—
 Modules/Shell/Sources/Tools/IndividualEntityGroup.swift	22	Shell	Document	4: перенос	берёт списки из MapFilter → после E5 берёт их из Minecraft
-Modules/Shell/Sources/Tools/IndividualTemplate.swift	89	Shell	Document	4: перенос	—
+Modules/Shell/Sources/Tools/IndividualTemplate.swift	88	Shell	Document	4: перенос	—
 Modules/Shell/Sources/Tools/InventoryItemCopy.swift	32	Shell	Document	4: перенос	—
 Modules/Shell/Sources/Tools/InventorySearch.swift	88	Shell	Inspection	4: перенос	—
 Modules/Shell/Sources/Tools/LaunchOptions.swift	64	Shell	Shell	—: остаётся в Shell	—
@@ -654,3 +654,5 @@ Modules/Engine/Minecraft/Sources/MinecraftTarget.swift	4	Minecraft	Minecraft	3: 
 Modules/Engine/Minecraft/Sources/WorldLimits.swift	16	Minecraft	Minecraft	3: единый владелец	Общие данные игры без зависимости от модели/GUI
 Modules/Engine/Minecraft/Sources/ContainerSchema.swift	15	Minecraft	Minecraft	3: единый владелец	Общие данные игры без зависимости от модели/GUI
 Modules/Engine/Minecraft/Tests/GameDataTests.swift	32	Minecraft	Minecraft	3: границы	Граничные значения, namespace, контейнеры блоков/сущностей
+Modules/Engine/Formats/Sources/ItemStackSchema.swift	23	Formats	Formats	3: единая схема	Count/count: version defaults и сохранение исходного NBT-типа
+Modules/Engine/Formats/Tests/ItemStackSchemaTests.swift	33	Formats	Formats	3: версия схемы	Сохранение NBT-типа, неизвестных полей, отказ переполнения

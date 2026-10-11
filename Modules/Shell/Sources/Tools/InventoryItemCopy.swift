@@ -17,7 +17,7 @@ struct InventoryItemCopy: Sendable {
         let original = baseline.flatMap { containerPath.value(in: $0) }?[key]?.items.first { $0["Slot"]?.integer == slot }
         let stored = original.map { entries[index].preservingEmptyListTypes(from: $0) } ?? entries[index]
         guard case .compound(var stack) = stored,let identifier = stack["id"]?.text,
-              let count = (stack["count"] ?? stack["Count"])?.integer else { throw WorldError.invalid("This item stack uses an unsupported schema; use typed NBT") }
+              let count = ItemStackSchema.countTag(in: stored)?.integer else { throw WorldError.invalid("This item stack uses an unsupported schema; use typed NBT") }
         stack["Slot"] = nil
         try check()
         let entity = try EntityCreation(kind: .item,identifier: identifier,count: count).build(at: .zero,dataVersion: dataVersion)

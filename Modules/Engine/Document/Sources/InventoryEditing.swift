@@ -13,7 +13,7 @@ package enum InventoryEditing {
         var slots = Set<Int>()
         for item in items {
             guard let slot = item["Slot"]?.integer,(-128...127).contains(slot),slots.insert(slot).inserted,
-                  item["id"]?.text != nil,(item["count"] ?? item["Count"])?.integer != nil else { throw WorldError.invalid("This inventory uses an unsupported slot or item schema; use typed NBT") }
+                  item["id"]?.text != nil,ItemStackSchema.countTag(in: item)?.integer != nil else { throw WorldError.invalid("This inventory uses an unsupported slot or item schema; use typed NBT") }
         }
         return items
     }
@@ -44,8 +44,7 @@ package enum InventoryEditing {
             if let index,case .compound(let original) = entries[index] { entry = original }
             entry["Slot"] = try (entry["Slot"] ?? .byte(0)).replacingInteger(slot)
             entry["id"] = .string(name.name)
-            let key = entry["count"] != nil ? "count" : entry["Count"] != nil ? "Count" : dataVersion >= 3837 ? "count" : "Count"
-            entry[key] = try (entry[key] ?? (key == "count" ? .int(0) : .byte(0))).replacingInteger(count)
+            try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &entry)
             if let index { entries[index] = .compound(entry) } else { entries.append(.compound(entry)) }
         }
         fields[key] = .list(type: 10,entries.sorted { $0["Slot"]!.integer! < $1["Slot"]!.integer! })

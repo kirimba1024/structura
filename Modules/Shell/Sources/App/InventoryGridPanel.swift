@@ -115,7 +115,7 @@ struct InventoryGridPanel: View {
                     } else {
                         Text(String(ObjectNames.display(name).prefix(2))).font(Appearance.note).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .center)
                     }
-                    if let amount = (entries[slot]?["count"] ?? entries[slot]?["Count"])?.integer {
+                    if let amount = ItemStackSchema.countTag(in: entries[slot])?.integer {
                         Text(String(amount)).font(.system(size: 10,weight: .bold,design: .monospaced)).padding(1).background(Appearance.paper.opacity(0.85))
                     }
                 } else {

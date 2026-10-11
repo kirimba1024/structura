@@ -114,7 +114,7 @@ import Observation
     func waitUntilIdle() async { await work.wait() }
 
     nonisolated private static func value(_ stack: NBT?) -> (item: String,count: Int) {
-        (stack?["id"]?.text ?? "minecraft:stone",(stack?["count"] ?? stack?["Count"])?.integer ?? 1)
+        (stack?["id"]?.text ?? "minecraft:stone",ItemStackSchema.countTag(in: stack)?.integer ?? 1)
     }
 
     nonisolated private static func checkInput(_ container: NBT,slot: Int,key: String,item: String,count: Int,loadedItem: String,loadedCount: Int) throws {

@@ -16,6 +16,7 @@ let package = Package(
         .target(name: "Diagnostics", dependencies: ["Minecraft", "WorldModel", "Concurrency"], path: "Engine/Diagnostics/Sources"),
         .target(name: "Formats", dependencies: ["Minecraft", "WorldModel"], path: "Engine/Formats/Sources",
             resources: [.process("BlockStates.json"), .process("LegacyStates.json"), .process("LegacyEntityNames.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"), .process("JavaHistorical.json.gz"), .copy("Licenses")], linkerSettings: [.linkedLibrary("z")]),
+        .testTarget(name: "FormatsTests", dependencies: ["Formats", "WorldModel"], path: "Engine/Formats/Tests"),
         .target(name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
             resources: [.process("ObjectModels.json"), .process("ResourceNotes.json")]),
         .target(name: "Geometry", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "RenderStyle"], path: "Engine/Geometry/Sources"),

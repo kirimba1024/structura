@@ -55,7 +55,7 @@ struct IndividualTemplatePanel: View {
             guard draft.value.kind == .item else { return }
             let amount = try? await editing.files.run {
                 let root = try SNBT.decode(text),stack = root["Item"] ?? root["item"]
-                return (stack?["count"] ?? stack?["Count"])?.integer
+                return ItemStackSchema.countTag(in: stack)?.integer
             }
             if !Task.isCancelled,draft.value.text == text,let amount { draft.count.receive(amount,revision: revision,editing: countFocused) }
         }

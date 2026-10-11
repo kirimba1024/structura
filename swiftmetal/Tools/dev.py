@@ -10,7 +10,7 @@ from dev_runs import latest_run, run_steps
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "swiftmetal/Tools"
-PACKAGE_TESTS = {"Minecraft", "WorldModel", "Concurrency"}
+PACKAGE_TESTS = {"Minecraft", "WorldModel", "Concurrency", "Formats"}
 GROUPS = {
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],

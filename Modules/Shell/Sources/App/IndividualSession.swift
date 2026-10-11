@@ -32,7 +32,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         self.value = value; self.source = source; self.name = name; self.identifier = identifier
         initialText = value.text; initialState = value.state
         let stack = value.baseline?["Item"] ?? value.baseline?["item"]
-        count = IndividualCountInput((stack?["count"] ?? stack?["Count"])?.integer ?? 1)
+        count = IndividualCountInput(ItemStackSchema.countTag(in: stack)?.integer ?? 1)
     }
 }
 
