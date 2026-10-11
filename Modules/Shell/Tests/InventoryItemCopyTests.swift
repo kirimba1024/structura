@@ -1,3 +1,4 @@
+import Document
 import Meshing
 import WorldModel
 import Formats

@@ -5,10 +5,10 @@ import Formats
 import WorldModel
 import Foundation
 
-final class BlockNBTEdit: Sendable {
-    let proposal: EditProposal
+package final class BlockNBTEdit: Sendable {
+    package let proposal: EditProposal
 
-    init(original: BlockClipboard,point: BlockPosition,text: String,baseline: String?,remove: Bool,check: () throws -> Void = {}) throws {
+    package init(original: BlockClipboard,point: BlockPosition,text: String,baseline: String?,remove: Bool,check: () throws -> Void = {}) throws {
         guard let object = original.objects.first else { throw WorldError.invalid("The block entity is no longer present") }
         if let baseline {
             let current = object.moved(to: point).data

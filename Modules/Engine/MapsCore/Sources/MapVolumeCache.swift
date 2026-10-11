@@ -1,5 +1,4 @@
 import Voxel
-import MapsCore
 import WorldModel
 import Foundation
 import Synchronization

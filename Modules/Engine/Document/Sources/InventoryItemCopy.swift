@@ -1,17 +1,16 @@
 import Voxel
 import Meshing
 import Formats
-import Document
 import WorldModel
 import Foundation
 
-struct InventoryItemCopy: Sendable {
-    let template: IndividualTemplate
-    let identifier: String
-    let path: [NBTPath.Component]
-    var pathText: String { NBTOutline.row(.compound([:]),path: path).pathText }
+package struct InventoryItemCopy: Sendable {
+    package let template: IndividualTemplate
+    package let identifier: String
+    package let path: [NBTPath.Component]
+    package var pathText: String { NBTOutline.row(.compound([:]),path: path).pathText }
 
-    static func read(_ text: String,slot: Int,key: String,path: [NBTPath.Component],dataVersion: Int,baseline: NBT? = nil,check: () throws -> Void = {}) throws -> Self {
+    package static func read(_ text: String,slot: Int,key: String,path: [NBTPath.Component],dataVersion: Int,baseline: NBT? = nil,check: () throws -> Void = {}) throws -> Self {
         let document = try SNBT.decode(text,check: check),containerPath = NBTPath(components: path)
         guard let container = containerPath.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
         let entries = try InventoryEditing.items(container,key: key)
@@ -30,5 +29,10 @@ struct InventoryItemCopy: Sendable {
         _ = try template.clipboard()
         try check()
         return Self(template: template,identifier: identifier,path: path+[.key(key),.index(index)])
+    }
+    package init(template: IndividualTemplate, identifier: String, path: [NBTPath.Component]) {
+        self.template = template
+        self.identifier = identifier
+        self.path = path
     }
 }

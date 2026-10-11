@@ -39,7 +39,7 @@
 | 3.7 | `Streaming`: `BoundedCache` и `MemoryBudget` | [ ] |
 | 3.8 | `FileIO`: BoundedFile/IOLimits, общий statement/bind, существующий DurableFile | [x] |
 | 4.1 | `Geometry` → `Voxel`, `Meshing`, `MapsCore` | [x] |
-| 4.2 | Мелкие переезды внутри движка | [ ] |
+| 4.2 | Мелкие переезды внутри движка | [x] |
 | 4.3 | UI-модули `PixelUI` и `DataUI` | [ ] |
 | 4.4 | Возможности: `Maps`, `Inspection`, `Batch` (свободные файлы) | [ ] |
 | 4.5 | Возможности: `Editing`, `Data`, `Analysis` (свободные файлы) | [ ] |
@@ -196,3 +196,7 @@ load/store, и порядок для эффективного hidden surface rem
   MaterialCategories — подписи интерфейса, не физические свойства блоков.
   4 GameDataTests и целевые проверки фильтров/поворота/карт/освещения проходят;
   run 20261011T110834.632843Z-1bf426, снимок во время проверки не менялся.
+
+- 4.2: восемь планов/операций из Shell/Tools перенесены в Document;
+  MapVolumeCache — в MapsCore. 30 проверок размещения, инвентаря, Individual
+  и объёмов карт прошли (run 20261011T111158.943925Z-a2ec72).

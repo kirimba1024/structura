@@ -4,19 +4,19 @@ import Formats
 import WorldModel
 import Foundation
 
-enum EditProposal: Sendable {
+package enum EditProposal: Sendable {
     case edit(RegionEdit,label: String? = nil,brush: Bool = false)
     case placement(PlacementPlan)
     case entity(EntityTransformPlan)
     case growStructure(BlockSelection)
     case createColumns(BlockSelection)
 
-    var placement: PlacementPlan? {
+    package var placement: PlacementPlan? {
         if case .placement(let plan) = self { return plan }
         return nil
     }
-    var isPlacement: Bool { placement != nil }
-    var showsBlockBounds: Bool {
+    package var isPlacement: Bool { placement != nil }
+    package var showsBlockBounds: Bool {
         switch self {
         case .entity: return false
         case .placement(let plan): return !plan.clipboard.isEntityOnly
@@ -24,7 +24,7 @@ enum EditProposal: Sendable {
         default: return true
         }
     }
-    var displayedEntity: WorldEntity? {
+    package var displayedEntity: WorldEntity? {
         switch self {
         case .entity(let plan): return plan.after
         case .placement(let plan) where plan.clipboard.isEntityOnly:
@@ -34,7 +34,7 @@ enum EditProposal: Sendable {
         default: return nil
         }
     }
-    var selection: BlockSelection {
+    package var selection: BlockSelection {
         switch self {
         case .edit(let edit,_,_): return edit.selection
         case .placement(let plan): return plan.selection
@@ -42,23 +42,23 @@ enum EditProposal: Sendable {
         case .growStructure(let selection),.createColumns(let selection): return selection
         }
     }
-    var extent: BlockSelection { placement?.extent ?? selection }
-    var erase: Bool {
+    package var extent: BlockSelection { placement?.extent ?? selection }
+    package var erase: Bool {
         if case .edit(let edit,_,_) = self { return edit.clipboard == nil && edit.state.isAir }
         return false
     }
-    var showsRemovals: Bool {
+    package var showsRemovals: Bool {
         switch self {
         case .placement,.entity: return false
         case .edit(let edit,_,_): return edit.clipboard == nil
         default: return true
         }
     }
-    var brush: Bool {
+    package var brush: Bool {
         if case .edit(_,_,let brush) = self { return brush }
         return false
     }
-    var label: String {
+    package var label: String {
         switch self {
         case .edit(let edit,let label,_): return label ?? (edit.matching != nil ? "Replace" : edit.state.isAir ? "Erase" : "Fill")
         case .placement(let plan): return plan.label
@@ -68,7 +68,7 @@ enum EditProposal: Sendable {
         }
     }
 
-    func validatedEdits() throws -> [RegionEdit] {
+    package func validatedEdits() throws -> [RegionEdit] {
         let edits: [RegionEdit]
         switch self {
         case .edit(let edit,_,_): edits = [edit]

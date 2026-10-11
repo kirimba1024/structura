@@ -2,28 +2,27 @@ import Voxel
 import Meshing
 import MapsCore
 import Formats
-import Document
 import WorldModel
 import Foundation
 
-struct PlacementPlan: Sendable {
-    var clipboard: BlockClipboard
-    var origin: BlockPosition
-    var source: SelectionRequest? = nil
-    var predicate: BlockPredicate = .any
-    var includeAir = true
-    var repeatCount = 1
-    var step = SIMD3<Int>.zero
-    var blocks = true
-    var creatures = true
+package struct PlacementPlan: Sendable {
+    package var clipboard: BlockClipboard
+    package var origin: BlockPosition
+    package var source: SelectionRequest? = nil
+    package var predicate: BlockPredicate = .any
+    package var includeAir = true
+    package var repeatCount = 1
+    package var step: SIMD3<Int> = .zero
+    package var blocks = true
+    package var creatures = true
 
-    var selection: BlockSelection { clipboard.selection(at: origin) }
-    var position: SIMD3<Double> {
+    package var selection: BlockSelection { clipboard.selection(at: origin) }
+    package var position: SIMD3<Double> {
         guard clipboard.isEntityOnly,let first = clipboard.entities?.first,let offset = try? EntityTree.position(first) else { return origin.vector }
         return origin.vector+offset
     }
 
-    func movingEntity(to point: SIMD3<Double>) throws -> Self {
+    package func movingEntity(to point: SIMD3<Double>) throws -> Self {
         var placed = self
         let origin = try BlockPosition.containing(point)
         placed.clipboard.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector-(position-self.origin.vector))
@@ -31,14 +30,14 @@ struct PlacementPlan: Sendable {
         return placed
     }
 
-    var label: String { source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste" }
-    var extent: BlockSelection {
+    package var label: String { source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste" }
+    package var extent: BlockSelection {
         let offset = step &* SIMD3(repeating: max(0,repeatCount-1)),a = selection.lower,b = selection.upper
         return BlockSelection(BlockPosition(x: min(a.x,a.x+offset.x),y: min(a.y,a.y+offset.y),z: min(a.z,a.z+offset.z)),
             BlockPosition(x: max(b.x,b.x+offset.x),y: max(b.y,b.y+offset.y),z: max(b.z,b.z+offset.z)))
     }
 
-    func edits() throws -> [RegionEdit] {
+    package func edits() throws -> [RegionEdit] {
         guard (1...EditLimits.copies).contains(repeatCount) else {
             throw WorldError.invalid("One placement supports 1–\(EditLimits.copies) copies")
         }
@@ -56,5 +55,16 @@ struct PlacementPlan: Sendable {
                 predicate: predicate,includeAir: includeAir,preserveEntityIDs: source != nil && i == 0,changesBlocks: blocks))
         }
         return result
+    }
+    package init(clipboard: BlockClipboard, origin: BlockPosition, source: SelectionRequest? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true, repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true) {
+        self.clipboard = clipboard
+        self.origin = origin
+        self.source = source
+        self.predicate = predicate
+        self.includeAir = includeAir
+        self.repeatCount = repeatCount
+        self.step = step
+        self.blocks = blocks
+        self.creatures = creatures
     }
 }

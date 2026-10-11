@@ -150,7 +150,7 @@ Modules/Shell/Sources/App/WorkspaceOverlays.swift	103	Shell	Shell	—: оста�
 Modules/Shell/Sources/App/WorkspacePreferences.swift	66	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WorkspaceSheets.swift	105	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WorkspaceView.swift	80	Shell	Shell	—: остаётся в Shell	—
-Modules/Engine/Streaming/Sources/Cache/MapVolumeCache.swift	69	Streaming	MapsCore	4: перенос	—
+Modules/Engine/MapsCore/Sources/MapVolumeCache.swift	69	MapsCore	MapsCore	4: перенос	—
 Modules/Engine/Streaming/Sources/Cache/TerrainCache.swift	132	Streaming	Streaming	2: перенос 1:1	—
 Modules/Engine/Streaming/Sources/Cache/TerrainDiskCache.swift	123	Streaming	Streaming	2: перенос 1:1	—
 Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift	139	Streaming	Streaming	2: перенос 1:1	—
@@ -399,18 +399,18 @@ Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift	381	Streaming	Streami
 Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift	153	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
 Modules/Engine/Streaming/Sources/Delivery/WorldStoreEntry.swift	44	Streaming	Streaming	2: перенос 1:1	—
 Modules/Shell/Sources/Tools/BatchRequest.swift	88	Shell	Batch	4: перенос	—
-Modules/Shell/Sources/Tools/BlockNBTEdit.swift	27	Shell	Document	4: перенос	—
+Modules/Engine/Document/Sources/BlockNBTEdit.swift	27	Document	Document	4: перенос	—
 Modules/Shell/Sources/Tools/EditPreview.swift	83	Shell	Editing	4: перенос	—
-Modules/Shell/Sources/Tools/EditProposal.swift	87	Shell	Document	4: перенос	—
-Modules/Shell/Sources/Tools/EntityNBTEdit.swift	45	Shell	Document	4: перенос	—
-Modules/Shell/Sources/Tools/EntityTransformPlan.swift	30	Shell	Document	4: перенос	—
-Modules/Shell/Sources/Tools/IndividualEntityGroup.swift	23	Shell	Document	4: перенос	берёт списки из MapFilter → после E5 берёт их из Minecraft
-Modules/Shell/Sources/Tools/IndividualTemplate.swift	91	Shell	Document	4: перенос	—
-Modules/Shell/Sources/Tools/InventoryItemCopy.swift	34	Shell	Document	4: перенос	—
+Modules/Engine/Document/Sources/EditProposal.swift	87	Document	Document	4: перенос	—
+Modules/Engine/Document/Sources/EntityNBTEdit.swift	45	Document	Document	4: перенос	—
+Modules/Engine/Document/Sources/EntityTransformPlan.swift	30	Document	Document	4: перенос	—
+Modules/Engine/Document/Sources/IndividualEntityGroup.swift	23	Document	Document	4: перенос	—
+Modules/Engine/Document/Sources/IndividualTemplate.swift	91	Document	Document	4: перенос	—
+Modules/Engine/Document/Sources/InventoryItemCopy.swift	34	Document	Document	4: перенос	—
 Modules/Shell/Sources/Tools/InventorySearch.swift	91	Shell	Inspection	4: перенос	—
 Modules/Shell/Sources/Tools/LaunchOptions.swift	66	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/Tools/ObjectSearch.swift	125	Shell	Inspection	4: перенос	—
-Modules/Shell/Sources/Tools/PlacementPlan.swift	60	Shell	Document	4: перенос	—
+Modules/Engine/Document/Sources/PlacementPlan.swift	60	Document	Document	4: перенос	—
 Modules/Shell/Sources/Tools/StampPlacement.swift	38	Shell	Editing	4: перенос	—
 Modules/Engine/WorldFiles/Sources/ActionJournal.swift	166	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/AnvilGrowth.swift	38	WorldFiles	WorldFiles	2: перенос 1:1	—

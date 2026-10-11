@@ -3,13 +3,13 @@ import Meshing
 import Minecraft
 import Foundation
 
-enum IndividualEntityGroup: String,CaseIterable,Sendable {
+package enum IndividualEntityGroup: String,CaseIterable,Sendable {
     case all = "All entities",creatures = "Creatures",vehicles = "Vehicles",decorations = "Decorations"
     case projectiles = "Projectiles",displays = "Displays",technical = "Technical & effects",other = "Other"
 
-    func matches(_ identifier: String) -> Bool { self == .all || self == Self.group(identifier) }
+    package func matches(_ identifier: String) -> Bool { self == .all || self == Self.group(identifier) }
 
-    static func group(_ identifier: String) -> Self {
+    package static func group(_ identifier: String) -> Self {
         guard identifier.hasPrefix("minecraft:") else { return .other }
         let path = identifier.minecraftPath
         if path == "boat" || path == "chest_boat" || path.hasSuffix("_boat") || path.hasSuffix("_raft") || path.hasSuffix("minecart") { return .vehicles }

@@ -1,14 +1,13 @@
 import Voxel
 import Meshing
 import Formats
-import Document
 import WorldModel
 import Foundation
 
-final class EntityNBTEdit: Sendable {
-    let proposal: EditProposal
+package final class EntityNBTEdit: Sendable {
+    package let proposal: EditProposal
 
-    init(original: BlockClipboard,request: SelectionRequest,text: String,baseline: String?,remove: Bool,check: () throws -> Void = {}) throws {
+    package init(original: BlockClipboard,request: SelectionRequest,text: String,baseline: String?,remove: Bool,check: () throws -> Void = {}) throws {
         let selection = request.selection
         let existing = request.entity == nil ? original.entities ?? [] : try EntityTree.translated(original.entities ?? [],by: selection.lower.vector)
         let previous = NBT.compound(["Entities":.list(type: 10,existing)])

@@ -2,13 +2,12 @@ import Voxel
 import Meshing
 import MapsCore
 import Formats
-import Document
 import WorldModel
 import Foundation
 
-enum IndividualKind: String,CaseIterable,Sendable {
+package enum IndividualKind: String,CaseIterable,Sendable {
     case block = "Blocks",entity = "Entities",item = "Items",player = "Players"
-    var resourceKind: String {
+    package var resourceKind: String {
         switch self {
         case .block: "block"
         case .entity: "entity"
@@ -18,14 +17,14 @@ enum IndividualKind: String,CaseIterable,Sendable {
     }
 }
 
-struct IndividualTemplate: Sendable {
-    let kind: IndividualKind
-    var state: BlockState
-    var text: String
-    let dataVersion: Int
-    var baseline: NBT? = nil
+package struct IndividualTemplate: Sendable {
+    package let kind: IndividualKind
+    package var state: BlockState
+    package var text: String
+    package let dataVersion: Int
+    package var baseline: NBT? = nil
 
-    static func create(kind: IndividualKind,identifier: String,dataVersion: Int) throws -> Self {
+    package static func create(kind: IndividualKind,identifier: String,dataVersion: Int) throws -> Self {
         guard kind != .player else { throw WorldError.invalid("Choose a saved player profile") }
         if kind == .block {
             let state = try (try? BlockCatalog.resolve(identifier)) ?? BlockState(identifier: identifier)
@@ -38,7 +37,7 @@ struct IndividualTemplate: Sendable {
         return Self(kind: kind,state: .air,text: try SNBT.encode(entity),dataVersion: dataVersion,baseline: entity)
     }
 
-    static func copy(_ value: BlockClipboard,kind: IndividualKind) throws -> Self {
+    package static func copy(_ value: BlockClipboard,kind: IndividualKind) throws -> Self {
         if kind == .block {
             guard value.size == SIMD3(1,1,1),let state = value.state(.zero) else { throw WorldError.invalid("Choose one block") }
             return Self(kind: kind,state: state,text: try value.objects.first.map { try SNBT.encode($0.data) } ?? "",dataVersion: value.dataVersion,baseline: value.objects.first?.data)
@@ -47,7 +46,7 @@ struct IndividualTemplate: Sendable {
         return Self(kind: kind,state: .air,text: try SNBT.encode(root),dataVersion: value.dataVersion,baseline: root)
     }
 
-    func clipboard() throws -> BlockClipboard {
+    package func clipboard() throws -> BlockClipboard {
         let value: BlockClipboard
         if kind == .block {
             guard !state.isOmitted else { throw WorldError.invalid("Choose a block state") }
@@ -79,7 +78,7 @@ struct IndividualTemplate: Sendable {
         return value
     }
 
-    func settingCount(_ count: Int) throws -> Self {
+    package func settingCount(_ count: Int) throws -> Self {
         let decoded = try SNBT.decode(text)
         guard kind == .item,(1...127).contains(count),case .compound(var root) = baseline.map({ decoded.preservingEmptyListTypes(from: $0) }) ?? decoded else { throw WorldError.invalid("Item count must be 1…127") }
         let key = root["Item"] != nil ? "Item" : "item"
@@ -87,5 +86,12 @@ struct IndividualTemplate: Sendable {
         try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &stack)
         root[key] = .compound(stack)
         var copy = self; copy.text = try SNBT.encode(.compound(root)); return copy
+    }
+    package init(kind: IndividualKind, state: BlockState, text: String, dataVersion: Int, baseline: NBT? = nil) {
+        self.kind = kind
+        self.state = state
+        self.text = text
+        self.dataVersion = dataVersion
+        self.baseline = baseline
     }
 }
