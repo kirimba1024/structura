@@ -1,8 +1,8 @@
 # Structura: карта работы
 
 Приложение Swift + Metal; очередь — [docs/plan.md](docs/plan.md), владельцы —
-[docs/architecture.md](docs/architecture.md). Идёт согласованная перестройка
-по [RESTRUCTURE.md](RESTRUCTURE.md); фактические пути уточняются по коду.
+[docs/architecture.md](docs/architecture.md). Перестройка завершена;
+[RESTRUCTURE.md](RESTRUCTURE.md) ведёт к результатам и фактическим путям.
 
 Сначала открыть [продуктовый индекс](docs/product/README.md), затем только нужный
 сценарий. Перед работой прочитать [разработку](docs/dev.md); перед UI-правкой —

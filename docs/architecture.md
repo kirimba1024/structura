@@ -4,8 +4,8 @@
 |---|---|---|
 | Modules/Engine/Minecraft/Sources | Версия, идентификаторы, границы и vanilla-контейнеры | Не зависит от модели, I/O, UI. |
 | Modules/Engine/FileIO/Sources | Ограниченное чтение, надёжная запись, lifetime SQLite statement | Не владеет соединениями, транзакциями документа и отменой операций. |
-| Modules/Engine/WorldModel/Sources | Общие значения: координаты, состояния блоков и воздух, компактные immutable-страницы 16³ и колонки, NBT/Codable и пути, биомы, сущности/UUID, профили игроков, clipboard, версии колонок, оси, высота и рамка выделения | Не зависит от других владельцев, не читает файлы и не планирует работу. |
-| Modules/Engine/Document/Sources | Ревизии и наложение точных правок, накопленные изменения страниц и NBT, selection, атомарные команды; порты DocumentBacking и PreparedDocumentSave; история только в памяти | Не читает файлы, не зависит от WorldIO/Streaming, не вычисляет клетки Fill, не знает GPU residency, камеры и виджетов. |
+| Modules/Engine/WorldModel/Sources | Общие значения: координаты, состояния блоков и воздух, компактные immutable-страницы 16³ и колонки, NBT/Codable и пути, биомы, сущности/UUID, профили игроков, clipboard, версии колонок, оси, высота и рамка выделения | Зависит только от Minecraft, не читает файлы и не планирует работу. |
+| Modules/Engine/Document/Sources | Ревизии и наложение точных правок, накопленные изменения страниц и NBT, selection, атомарные команды; порты DocumentBacking и PreparedDocumentSave; история только в памяти | Не читает файлы, не зависит от WorldFiles/Streaming, не вычисляет клетки Fill, не знает GPU residency, камеры и виджетов. |
 | Modules/Engine/Formats/Sources | NBT/SNBT, ZIP/LZ4, форматы самостоятельных файлов, версии Java/Bedrock, поставляемые схемы block data и typed-NBT преобразования | Не читает мир, не ведёт Save-транзакции, не зависит от Document/Resources/GUI; блокирующее исполнение задаёт вызывающий владелец. |
 | Modules/Engine/WorldFiles/Sources | Anvil и файловые источники, реализации портов Document, история, транзакционная запись и профили игроков | Не определяет LOD и порядок показа; байтовые кодеки и схемы — в Formats. |
 | Modules/Engine/Assets/Sources | Загрузка ресурсов, неизменяемые модели/квады, текстуры, материалы и их версия | Не хранит копию атласа у каждого меша. |
@@ -15,7 +15,7 @@
 | Modules/Engine/Streaming/Sources | Store, Products и Coordinator: спрос, reuse, задания, receipts, квоты | Не владеет точными правками и GPU-показом. |
 | Modules/Engine/Streaming/Sources/Cache | Ограниченные RAM/SQLite, сериализация готовых packets, проверка целостности | Не определяет спрос, не читает мир и не строит меши. |
 | Modules/Engine/Concurrency/Sources | Ограниченные CPU/I/O-исполнители, отмена, владение последним запросом, общий прогресс и оценка оставшейся работы | Не знает данные документа, продукты, GPU и UI. |
-| Modules/Engine/Diagnostics/Sources | Ограниченные измерения кадра, снимки и кодирование отчётов | Не меняет документ, спрос и сцену; файловая запись остаётся в WorldIO. |
+| Modules/Engine/Diagnostics/Sources | Ограниченные измерения кадра, снимки и кодирование отчётов | Не меняет документ, спрос и сцену; файловая запись остаётся в WorldFiles. |
 | Modules/Engine/Rendering/Sources | Metal-ресурсы, покрытие сцены, кадр, upload/replace/retire | Не читает Minecraft и не вычисляет изменение документа. |
 | Modules/UI/PixelUI/Sources | Общие контролы, палитра, шрифт и пиксельный текст | Не знает документ и возможности. |
 | Modules/UI/DataUI/Sources | Формы инвентаря, NBT, координат и выбора ресурсов | Получает данные/действия явно; не знает DocumentSession. |
@@ -24,8 +24,8 @@
 | Modules/Shell/Sources/App | AppSession, DocumentSession, окно, ввод, меню и связывание | Не содержит decoder/mesher и циклы по блокам. |
 
 Направление: общие значения → форматы/ресурсы → вычисления → документ/файлы →
-доставка → рендер/оболочка. WorldIO реализует порты Document; Document не знает
-WorldIO и GPU. Voxel/Meshing/MapsCore не зависят от Document. WorldModel зависит только от Minecraft; Concurrency независим.
+доставка → рендер/оболочка. WorldFiles реализует порты Document; Document не знает
+WorldFiles и GPU. Voxel/Meshing/MapsCore не зависят от Document. WorldModel зависит только от Minecraft; Concurrency независим.
 App собирает приложение; GUI и batch используют готовые операции.
 
 Карточки по задачам — [Minecraft](../Modules/Engine/Minecraft/AGENTS.md), [FileIO](../Modules/Engine/FileIO/AGENTS.md), [WorldModel](../Modules/Engine/WorldModel/AGENTS.md), [Concurrency](../Modules/Engine/Concurrency/AGENTS.md),
@@ -33,7 +33,7 @@ App собирает приложение; GUI и batch используют г�
 [Voxel](../Modules/Engine/Voxel/AGENTS.md), [Meshing](../Modules/Engine/Meshing/AGENTS.md), [MapsCore](../Modules/Engine/MapsCore/AGENTS.md), [Document](../Modules/Engine/Document/AGENTS.md), [WorldFiles](../Modules/Engine/WorldFiles/AGENTS.md),
 [Streaming](../Modules/Engine/Streaming/AGENTS.md), [Rendering](../Modules/Engine/Rendering/AGENTS.md).
 
-Это текущие владельцы. Фактические пути обновляются при переносе, граф — `./dev map`.
+Это текущие владельцы. Фактические пути соответствуют коду, граф — `./dev map`.
 Один локальный пакет и минимальный внешний вход — [решение 0001](decisions/0001-local-swift-package.md).
 
 Инварианты: неизвестное не равно пустому; ошибки сохраняют исправные данные;

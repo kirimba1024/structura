@@ -9,8 +9,8 @@ Structura редактирует мир Minecraft и самостоятельн�
 | Surface, Slice, Projection, Isometric | [Карты](maps.md) | есть; ручная проверка / Maps |
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | есть / Inspection, Rendering |
 | Move, Rotate, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | есть; ручная приёмка / Editing, Document |
-| Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / Data, Formats |
-| Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldIO, Formats |
+| Individual, Structure, NBT, инвентари, игроки | [Данные](data-and-individual.md) | есть в проверенных схемах / DataEditing, DataUI, Formats |
+| Save, конфликты, Export, batch | [Запись](save-and-export.md) | проверенные версии / WorldFiles, Formats |
 | Числа и способ проверки | [Сценарии](scenarios.md) | headless ≠ живой ввод |
 
 Правки и Undo/Redo только в памяти; дисковых бэкапов, восстановления истории и

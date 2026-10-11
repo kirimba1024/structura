@@ -521,5 +521,61 @@
       "cpu_median_ms": 0.929,
       "samples": 3
     }
-  ]
+  ],
+  "after_restructure": {
+    "head": "01f702b5fd563697e7a886ad91948eca61d8a774",
+    "source_sha256": "a530a4e8d62fbf116846eba278c225dd907376bd808554eed72330828e109385",
+    "report": "build/dev/runs/20261011T144111.621355Z-3726e9",
+    "scenario_count": 55,
+    "condition_mismatches": [],
+    "absolute_budget_exceeded": [],
+    "status": "descriptive; statistical comparison inconclusive",
+    "representative_scenarios": [
+      {
+        "scenario": "analysis-preview-16384",
+        "before_ms": 4.605083377100527,
+        "after_ms": 4.499458358623087,
+        "change_percent": -2.2936613700128894
+      },
+      {
+        "scenario": "map-flight",
+        "before_ms": 60.19320827908814,
+        "after_ms": 64.69816667959094,
+        "change_percent": 7.484163960185319
+      },
+      {
+        "scenario": "open-reopen",
+        "before_ms": 1388.3444167440757,
+        "after_ms": 1333.8123749708757,
+        "change_percent": -3.927846801954793
+      },
+      {
+        "scenario": "terrain-flight-r16",
+        "before_ms": 12.3756667599082,
+        "after_ms": 15.49804164096713,
+        "change_percent": 25.229952790697908
+      }
+    ],
+    "terrain_timing_limit": "R16 polls every 5 ms; elapsed difference is smaller than one polling interval; CPU medians remain near 1 ms. Use completion events before fine latency comparison.",
+    "asan_coverage": {
+      "expected": 905,
+      "passed": 869,
+      "skipped": 36,
+      "missing_or_failed": [],
+      "scope": "Combined ASan reports; product sources unchanged since d3e104c2; test-only fixes and explicit benchmark skips in 01f702b5",
+      "reports": [
+        "20261011T131839.279052Z-37f879",
+        "20261011T143129.660187Z-14030d",
+        "20261011T143332.937761Z-4cc92f"
+      ]
+    },
+    "installed_package": {
+      "checks": 15,
+      "archive_sha256": "ab7f9c06f4d5c8e6b8accbbe0855500d09b7b3465f7e0cda5989dd9a11065b75",
+      "report": "build/dev/package-restructure-20261011/summary.json",
+      "limitations": [
+        "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+      ]
+    }
+  }
 }
