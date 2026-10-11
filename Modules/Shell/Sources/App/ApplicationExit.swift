@@ -7,7 +7,7 @@ import Observation
 import Darwin
 
 @Observable @MainActor final class ApplicationExit {
-    private enum Phase { case editing,saving,closed }
+    private enum Phase { case editing,saving,finishing,closed }
     private struct SaveTarget {
         let session: DocumentSession
         let editing: EditingSession?
@@ -19,10 +19,12 @@ import Darwin
     @ObservationIgnored private weak var application: AppSession?
     private var session: DocumentSession? { application?.document ?? application?.workshop.editor }
     @ObservationIgnored private var saving: Task<Void,Never>?
+    @ObservationIgnored private var finishing: Task<Void,Never>?
 
     init(application: AppSession) { self.application = application }
 
-    var busy: Bool { phase == .saving }
+    var busy: Bool { phase == .saving || phase == .finishing }
+    var progress: String { phase == .finishing ? "Finishing save…" : "Saving changes…" }
     var closed: Bool { phase == .closed }
     var hasUnsavedChanges: Bool {
         documents.contains { $0.editing?.hasUnsavedChanges == true || $0.players.hasUnsavedChanges }
@@ -60,11 +62,34 @@ import Darwin
     }
 
     func quit(save: Bool) {
-        guard let session,!closed,!session.closing else { return }
+        guard let session,!closed,phase != .finishing,!session.closing else { return }
         if !save {
-            phase = .closed
-            for document in documents { document.stop() }
-            terminate()
+            let targets = documents.map { SaveTarget(session: $0,editing: $0.editing) }
+            let journal = application?.issues.journal
+            guard targets.contains(where: { $0.editing?.hasAcceptedWrites == true || $0.session.players.isSaving }) || journal?.hasPendingRecords == true else {
+                complete()
+                return
+            }
+            phase = .finishing
+            for target in targets {
+                target.session.cancelOpening()
+                target.session.releaseInput()
+                target.session.dialogs.cancel()
+                target.session.players.stopAcceptingSaves()
+                target.editing?.pauseBackgroundWork()
+            }
+            (session.workshop.activeEditor ?? session).sheet = .exit
+            let accepted = saving
+            finishing = Task {
+                defer { finishing = nil }
+                await accepted?.value
+                for target in targets {
+                    await target.editing?.waitForAcceptedWrites()
+                    await target.session.players.waitForSaving()
+                }
+                await journal?.waitUntilIdle()
+                complete()
+            }
             return
         }
         guard !busy else { return }
@@ -84,20 +109,27 @@ import Darwin
             defer { saving = nil }
             do {
                 try await self.save(targets)
-                quit(save: false)
+                if phase == .saving { quit(save: false) }
             } catch {
-                guard !closed else { return }
+                guard phase == .saving else { return }
                 phase = .editing
                 if !session.closing { self.error = error.localizedDescription }
             }
         }
     }
 
-    func waitForSaving() async { await saving?.value }
+    func waitForSaving() async { await saving?.value; await finishing?.value }
+
+    private func complete() {
+        guard !closed else { return }
+        phase = .closed
+        for document in documents { document.stop() }
+        terminate()
+    }
 
     private func requireCurrent(_ targets: [SaveTarget]) throws {
         let current = documents
-        guard busy,current.count == targets.count,
+        guard phase == .saving,current.count == targets.count,
               zip(current,targets).allSatisfy({ pair in
                   pair.0 === pair.1.session && !pair.0.closing && pair.0.editing === pair.1.editing
               }) else { throw CancellationError() }

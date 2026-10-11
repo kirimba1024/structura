@@ -23,6 +23,8 @@ import Observation
     private var fileID: UUID?
     private var file: Task<Void,Never>?
     private var fileKind: FileKind?
+    private var saves = 0
+    private var saveWaiters: [CheckedContinuation<Void,Never>] = []
 
     package init(document: WorldDocument) { self.document = document }
 
@@ -31,6 +33,22 @@ import Observation
     package var busy: Bool { active != nil || retired }
     package var preparing: Bool { active?.kind == .preparation }
     package var preparingFile: Bool { fileBusy && fileKind == .preparation }
+    package var hasAcceptedWrites: Bool { fileBusy && fileKind == .write || saves > 0 }
+
+    package func beginSave() { saves += 1 }
+
+    package func finishSave() {
+        saves -= 1
+        guard saves == 0 else { return }
+        let waiters = saveWaiters
+        saveWaiters = []
+        for waiter in waiters { waiter.resume() }
+    }
+
+    package func waitForAcceptedWrites() async {
+        if fileKind == .write { await file?.value }
+        if saves > 0 { await withCheckedContinuation { saveWaiters.append($0) } }
+    }
 
     package func start<Value: Sendable>(kind: Kind,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
                                completed: @escaping @MainActor (Result<Value,Error>) async -> Void) {

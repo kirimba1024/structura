@@ -58,6 +58,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let showPreview: @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview?
     package var busy: Bool { operations.busy || historyTask != nil }
     package var fileBusy: Bool { operations.fileBusy }
+    package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
+    package func waitForAcceptedWrites() async { await operations.waitForAcceptedWrites() }
     package var retired: Bool { operations.retired }
     package func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name }
     package var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
@@ -111,7 +113,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let search: ObjectSearchSession
     package let projections: ProjectionSession
     package let changed: @Sendable (DocumentChange) async -> Void
-    private let operations: EditingOperations
+    let operations: EditingOperations
     @ObservationIgnored  package private(set) var clipboardTicket: UInt64 = 0
     private var operation: UUID? { operations.active?.id }
     package var preparing: Bool { operations.preparing }

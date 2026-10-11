@@ -53,6 +53,7 @@ package final class ActionJournal: Sendable {
     private let beforeWrite: @Sendable () throws -> Void
     private let logger = Logger(subsystem: "Structura",category: "Journal")
     package var statistics: JournalStatistics { state.withLock { $0.statistics } }
+    package var hasPendingRecords: Bool { state.withLock { $0.active } }
 
     package init(directory: URL,countLimit: Int = 256,byteLimit: Int = 256 << 10,beforeWrite: @escaping @Sendable () throws -> Void = {}) {
         file = directory.appendingPathComponent("actions.jsonl")

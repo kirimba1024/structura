@@ -1,5 +1,6 @@
 import TestSupport
 import Editing
+import DataEditing
 import Voxel
 import Meshing
 import MapsCore
@@ -8,6 +9,7 @@ import Formats
 import Assets
 import Document
 import WorldFiles
+import Concurrency
 @testable import WorldModel
 import XCTest
 @testable import Shell
@@ -151,11 +153,11 @@ import XCTest
         await root.shutdown()
     }
 
-    func testImmediateWorkshopQuitStopsBothDocumentsAndSkipsFurtherSaves() async throws {
+    func testWorkshopQuitFinishesTheAcceptedSaveAndSkipsFurtherSaves() async throws {
         let scenario = try ExitScenario(); defer { scenario.remove() }
         try await scenario.open(); try await scenario.editDocuments()
         let root = scenario.session,child = try XCTUnwrap(root.workshop.editor)
-        let editing = try XCTUnwrap(root.editing),structure = try XCTUnwrap(child.editing)
+        let editing = try XCTUnwrap(root.editing)
         let original = try Data(contentsOf: scenario.structure)
         let gate = DispatchSemaphore(value: 0); defer { gate.signal() }
         let holding = try await hold(editing.document,with: gate)
@@ -164,15 +166,99 @@ import XCTest
         child.exit.quit(save: true)
         try await waitForSave(editing)
         child.exit.quit(save: false); root.exit.quit(save: false)
-        XCTAssertEqual(terminations,1)
-        XCTAssertTrue(root.closing); XCTAssertTrue(child.closing)
-        XCTAssertTrue(editing.busy); XCTAssertTrue(structure.busy)
-        XCTAssertFalse(root.exit.busy)
+        XCTAssertEqual(terminations,0)
+        XCTAssertFalse(root.closing); XCTAssertFalse(child.closing)
+        XCTAssertTrue(root.exit.busy)
         root.open(scenario.structure,preparedMaterials: scenario.materials)
         gate.signal(); _ = try await holding.value; await root.exit.waitForSaving()
         XCTAssertEqual(terminations,1)
+        XCTAssertTrue(root.closing); XCTAssertTrue(child.closing)
         XCTAssertEqual(try Data(contentsOf: scenario.structure),original)
         XCTAssertEqual(try scenario.readWorld(.init(x: 1,y: 1,z: 1)),.air)
+        await root.shutdown()
+    }
+
+    func testWindowCloseFinishesCommandSaveAndItsJournalBeforeTermination() async throws {
+        let scenario = try ExitScenario(log: true); defer { scenario.remove() }
+        try await scenario.open(); try await scenario.editDocuments()
+        let root = scenario.session,editing = try XCTUnwrap(root.editing)
+        let journal = try XCTUnwrap(root.issues.journal)
+        let original = try Data(contentsOf: scenario.structure)
+        let gate = DispatchSemaphore(value: 0); defer { gate.signal() }
+        let holding = try await hold(editing.document,with: gate)
+        var terminations = 0,records: [[String:Any]] = []
+        root.exit.terminate = {
+            terminations += 1
+            records = (try? String(contentsOf: journal.file,encoding: .utf8))?.split(separator: "\n").compactMap {
+                try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String:Any]
+            } ?? []
+        }
+        editing.save()
+        XCTAssertNil(editing.statusModel.saveProgress)
+        XCTAssertEqual(try scenario.readWorld(.init(x: 1,y: 1,z: 1))?.name,"minecraft:stone")
+        let delegate = ApplicationDelegate(session: root)
+        XCTAssertFalse(delegate.windowShouldClose(NSWindow()))
+        XCTAssertEqual(terminations,0); XCTAssertFalse(root.closing)
+        XCTAssertTrue(root.exit.busy)
+        try await waitForSave(editing)
+        gate.signal(); _ = try await holding.value
+        await root.exit.waitForSaving(); await editing.settleCurrentAction()
+        XCTAssertEqual(terminations,1); XCTAssertTrue(root.closing)
+        XCTAssertEqual(try scenario.readWorld(.init(x: 1,y: 1,z: 1)),.air)
+        XCTAssertEqual(try Data(contentsOf: scenario.structure),original)
+        XCTAssertTrue(records.contains { $0["name"] as? String == "Save" && $0["outcome"] as? String == LoadingProgress.Outcome.completed.rawValue })
+        await root.shutdown()
+    }
+
+    func testQuitWaitsForADirectAcceptedSave() async throws {
+        let scenario = try ExitScenario(); defer { scenario.remove() }
+        try await scenario.open(); try await scenario.editDocuments()
+        let root = scenario.session,editing = try XCTUnwrap(root.editing)
+        let gate = DispatchSemaphore(value: 0); defer { gate.signal() }
+        let holding = try await hold(editing.document,with: gate)
+        var terminations = 0
+        root.exit.terminate = { terminations += 1 }
+        let saving = Task { try await editing.saveAccepted(refreshView: false) }
+        try await waitForSave(editing)
+        root.exit.quit(save: false)
+        XCTAssertEqual(terminations,0); XCTAssertTrue(root.exit.busy)
+        gate.signal(); _ = try await holding.value
+        await root.exit.waitForSaving(); try await saving.value
+        XCTAssertEqual(terminations,1)
+        XCTAssertEqual(try scenario.readWorld(.init(x: 1,y: 1,z: 1)),.air)
+        await root.shutdown()
+    }
+
+    func testQuitFinishesAnAcceptedPlayerSaveAfterChangingWorlds() async throws {
+        let scenario = try PlayerSaveScenario(nested: false),next = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove(); next.remove() }
+        let gate = DispatchSemaphore(value: 0); defer { gate.signal() }
+        let started = expectation(description: "Player writer held")
+        let worker = WorkPool(name: "Exit player save fixture",count: 1)
+        let players = PlayerSession(write: { player,text in
+            try await worker.run {
+                started.fulfill(); gate.wait()
+                return try PlayerStorage.save(player,SNBT.decode(text))
+            }
+        })
+        let root = DocumentSession(options: try LaunchOptions(["--no-cache"]),players: players)
+        players.world = scenario.world; await players.reload()
+        players.text = try SNBT.encode(scenario.updated)
+        var terminations = 0
+        root.exit.terminate = { terminations += 1 }
+        let saving = Task { await players.save() }
+        await fulfillment(of: [started],timeout: 5)
+        players.world = next.world; await players.reload()
+        root.exit.quit(save: false)
+        XCTAssertEqual(terminations,0); XCTAssertTrue(root.exit.busy)
+        XCTAssertFalse(root.closing)
+        let additional = await players.save()
+        XCTAssertFalse(additional)
+        gate.signal(); await root.exit.waitForSaving()
+        let saved = await saving.value
+        XCTAssertFalse(saved); XCTAssertEqual(terminations,1)
+        try scenario.verify()
+        XCTAssertEqual(try Data(contentsOf: next.file),next.original)
         await root.shutdown()
     }
 
@@ -211,10 +297,11 @@ import XCTest
     let structure: URL
     let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
 
-    init() throws {
+    init(log: Bool = false) throws {
         player = try PlayerSaveScenario(nested: true)
         structure = player.world.appendingPathComponent("workshop.nbt")
-        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",player.world.appendingPathComponent("drafts").path]))
+        let logs = player.world.appendingPathComponent("drafts")
+        session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",logs.path]),issues: log ? IssueLog(directory: logs) : nil)
     }
 
     func open() async throws {

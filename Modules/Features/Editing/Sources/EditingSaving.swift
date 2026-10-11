@@ -28,6 +28,8 @@ extension EditingSession {
     package func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {
         try validateSave()
         let target = try await firstSaveDestination(destination)
+        operations.beginSave()
+        defer { operations.finishSave() }
         let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
         statusModel.saveProgress = progress
         do {

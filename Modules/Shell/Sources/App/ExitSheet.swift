@@ -13,7 +13,7 @@ struct ExitSheet: View {
             Text("Quit Structura?").font(Appearance.title)
             Text(session.exit.hasUnsavedChanges ? "Save your changes before quitting?" : "The documents have no unsaved changes.")
                 .fixedSize(horizontal: false,vertical: true)
-            if session.exit.busy { ProgressView("Saving changes…").font(Appearance.note) }
+            if session.exit.busy { ProgressView(session.exit.progress).font(Appearance.note) }
             if !session.exit.error.isEmpty { Text(session.exit.error).foregroundStyle(.red).fixedSize(horizontal: false,vertical: true) }
             HStack(spacing: 8) {
                 Button("Continue") { session.exit.continueEditing() }.keyboardShortcut(.cancelAction).disabled(session.exit.busy)

@@ -32,8 +32,10 @@ import Combine
     private var loaded = false
     private var reading: Task<PlayerCatalog,Error>?
     private var saving: Task<Bool,Never>?
+    private var acceptedSaves: [UUID:Task<Bool,Never>] = [:]
     private var savingPlayerID: String?
     private var saveID = UUID()
+    private var acceptsSaves = true
     private let issues: (any IssueSink)?
     private let load: @Sendable (URL) async throws -> PlayerCatalog
     private let write: @Sendable (PlayerData,String) async throws -> PlayerData
@@ -58,6 +60,11 @@ import Combine
 
     package var selected: PlayerData? { chosen.flatMap { draftSource(for: $0) } }
     package var hasUnsavedChanges: Bool { dirtyCount > 0 }
+    package var isSaving: Bool { !acceptedSaves.isEmpty }
+    package func stopAcceptingSaves() { acceptsSaves = false }
+    package func waitForSaving() async {
+        for task in Array(acceptedSaves.values) { _ = await task.value }
+    }
     package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.count }
     package func draftText(for id: String) -> String? { drafts[id]?.text }
     package func draftSource(for id: String) -> PlayerData? { drafts[id]?.source }
@@ -79,6 +86,7 @@ import Combine
         lifetime = UUID(); revision &+= 1
         reading?.cancel(); reading = nil
         saving = nil; savingPlayerID = nil; saveID = UUID()
+        acceptsSaves = true
         busy = false
         drafts = [:]; loaded = false
         players = []; readIssues = []; chosen = nil; text = ""; status = ""
@@ -182,6 +190,7 @@ import Combine
     }
 
     private func save(_ playerID: String) async -> Bool {
+        guard acceptsSaves else { return false }
         let scope = lifetime
         while let saving {
             let id = saveID,samePlayer = savingPlayerID == playerID
@@ -190,7 +199,7 @@ import Combine
             guard lifetime == scope,!Task.isCancelled else { return false }
             if samePlayer { return result }
         }
-        guard lifetime == scope,!Task.isCancelled else { return false }
+        guard acceptsSaves,lifetime == scope,!Task.isCancelled else { return false }
         let id = UUID()
         saveID = id
         savingPlayerID = playerID
@@ -199,7 +208,9 @@ import Combine
             return await saveDraft(for: playerID)
         }
         saving = task
+        acceptedSaves[id] = task
         let result = await task.value
+        acceptedSaves[id] = nil
         if saveID == id { saving = nil; savingPlayerID = nil }
         return result
     }

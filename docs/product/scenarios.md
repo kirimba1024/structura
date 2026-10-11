@@ -11,7 +11,7 @@
 | S-RESOURCE-01 | namespace, клиент, текстуры/модели, ошибки | MinecraftClientTests, ModelInspectionTests | новые версии |
 | S-IMAGE-01 | AO, затенение, overlay, late GPU frames; ноги курицы с четырёх сторон при наклоне головы | LightingRegressionTests, GrassLayerTests, EntityPreviewTests, ModelInspectionTests | живой кадр; скины/эффекты/небо — план F10–F12 |
 | S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory | Release performance profile | R512 и input-to-present |
-| S-EXIT-01 | Quit/Save and quit, новое изменение после записи | ApplicationExitTests, WindowDialogsTests | native sheets |
+| S-EXIT-01 | Quit ждёт принятую запись и журнал; Save and quit, новое изменение, старый профиль после смены мира | ApplicationExitTests, SaveResponsivenessTests, WindowDialogsTests | native sheets |
 
 Числа, границы и подробные отказы сохранены в [контрактах 1](scenarios/contracts-1.md)
 и [контрактах 2](scenarios/contracts-2.md). Они не означают выполненную ручную приёмку.
