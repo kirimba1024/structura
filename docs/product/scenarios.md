@@ -1,0 +1,19 @@
+# Проверка опыта
+
+| ID | Сценарий | Автоматическая проверка | Остаток |
+|---|---|---|---|
+| S-OPEN-01 | Open, reopen, error, Cancel сохраняют прежний документ | OpeningTests, ModernWorldTests | живое окно |
+| S-MAP-01 | Смена вида, глубина, точный клик, сохранение zoom | MapSessionTests, MapLocalTests, MapSurfaceRasterTests | движение и ввод |
+| S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo | InteractionWorkflowTests, GestureCompletionTests | мышь/тачпад |
+| S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы | NBTEditingTests, InventorySlotSessionTests | фокус в окне |
+| S-PLAYER-01 | Два профиля, отмена, Save player/Save all | PlayerLifetimeTests, PlayerSaveRecoveryTests | игра |
+| S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen | SaveTests, SaveRetryTests, DocumentPortTests | Minecraft |
+| S-RESOURCE-01 | namespace, клиент, текстуры/модели, ошибки | MinecraftClientTests, ModelInspectionTests | новые версии |
+| S-IMAGE-01 | AO, затенение, overlay, late GPU frames | LightingRegressionTests, GrassLayerTests | живой кадр |
+| S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory | Release performance profile | R512 и input-to-present |
+| S-EXIT-01 | Quit/Save and quit, новое изменение после записи | ApplicationExitTests, WindowDialogsTests | native sheets |
+
+Числа, границы и подробные отказы сохранены в [контрактах 1](scenarios/contracts-1.md)
+и [контрактах 2](scenarios/contracts-2.md). Они не означают выполненную ручную приёмку.
+Точные отчёты прогонов и исходники — в журнале dev; результаты другого снимка не
+подтверждают текущий код. Отдельно остаются macOS 15, подпись и проверка в Minecraft.

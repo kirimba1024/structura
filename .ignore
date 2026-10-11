@@ -1,0 +1,8 @@
+docs/archive/
+docs/research/
+swiftmetal/measurements/
+canonical/
+libs/
+build/
+swiftmetal/build/
+Modules/.build/
