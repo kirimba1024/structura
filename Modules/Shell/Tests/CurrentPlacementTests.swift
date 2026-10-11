@@ -1,0 +1,82 @@
+import XCTest
+import Metal
+@testable import Shell
+
+@MainActor final class CurrentPlacementTests: XCTestCase {
+    func testRotatingPastedClipboardKeepsItsContentsAndNeverRemovesTheOldSelection() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let source = BlockPosition(x: 5,y: 1,z: 5),target = BlockPosition(x: 9,y: 1,z: 5)
+        editing.choose(source,extending: false)
+        let clipboard = try await editing.document.readSelection(BlockSelection(source,source))
+        editing.retainClipboard(clipboard)
+        editing.paste()
+        XCTAssertTrue(editing.placement.followsCursor)
+        editing.movePreview(to: target)
+        editing.blockTransform.rotate(1,in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        let plan = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertNil(plan.source)
+        XCTAssertEqual(plan.origin,target)
+        XCTAssertEqual(plan.clipboard.objects.first?.data["CustomChest"],.long(99))
+        editing.brushModel.applyImmediately = false
+        editing.blockTransform.finish(in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        let before = await editing.document.history()
+        XCTAssertEqual(before.entries.count,0)
+        editing.apply(); await editing.waitForAction()
+        let column = try await editing.document.column(source.column)
+        XCTAssertEqual(column?.blockEntities.count,2)
+        XCTAssertEqual(editing.selection,BlockSelection(target,target))
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.column(source.column)
+        XCTAssertEqual(restored?.blockEntities.count,1)
+        await session.shutdown()
+    }
+
+    func testPasteClickWaitsForItsCursorTargetAndHasOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.clear()
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [stone],indices: [0],objects: []))
+        editing.paste()
+        XCTAssertNotNil(editing.preview)
+        editing.brushModel.applyImmediately = true
+        let ray = BlockRay(origin: SIMD3(10.375,12,6.625),direction: SIMD3(0,-1,0))
+        editing.confirmPlacement(ray)
+        await editing.placement.waitForTracking()
+        for _ in 0..<10 { await Task.yield() }
+        await editing.waitForAction()
+        let column = try await editing.document.column(.init(x: 0,z: 0))
+        XCTAssertEqual(column?.sections[0]?.state(10,1,6),stone)
+        XCTAssertEqual(editing.selection?.lower,BlockPosition(x: 10,y: 1,z: 6))
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        await session.shutdown()
+    }
+
+    func testManyBlockMotionsOnlyPreviewUntilReleaseAndCommitTheLastTargetOnce() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let source = BlockPosition(x: 5,y: 1,z: 5),target = BlockPosition(x: 12,y: 3,z: 6)
+        editing.choose(source,extending: false)
+        editing.brushModel.applyImmediately = true
+        for i in 0..<100 { editing.blockTransform.move(BlockPosition(x: 6+i%6,y: 2,z: 6),in: editing) }
+        editing.blockTransform.move(target,in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        let before = await editing.document.history()
+        XCTAssertEqual(before.entries.count,0)
+        editing.blockTransform.finish(in: editing)
+        await editing.blockTransform.waitUntilIdle(); await editing.waitForAction()
+        let after = await editing.document.history()
+        XCTAssertEqual(after.entries.count,1)
+        XCTAssertEqual(editing.selection?.lower,target)
+        await session.shutdown()
+    }
+}

@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "Sources"
+SOURCE = Path(__file__).resolve().parents[2] / "Modules/Shell/Sources"
 BASELINE = Path(__file__).with_name("architecture-baseline.json")
 HEADLESS = {"Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
 PURE = {"Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
@@ -236,16 +236,18 @@ def typecheck():
         ("Document", ["Model", "Execution", "Formats", "Resources", "Geometry", "Document"]),
     ]
     with tempfile.TemporaryDirectory(prefix="structura-boundaries-") as temporary:
+        resource_interface = Path(temporary) / "PackageResourceInterface.swift"
+        resource_interface.write_text("import Foundation\nextension Bundle { static var module: Bundle { .main } }\n")
         for name, owners in groups:
             sources = sorted(str(path) for owner in owners for path in (SOURCE / owner).rglob("*.swift"))
             command = [
-                "xcrun", "swiftc", "-typecheck", "-swift-version", "6", "-module-name", "StructuraBoundary",
+                "xcrun", "swiftc", "-typecheck", "-swift-version", "6", "-module-name", "StructuraBoundary", "-package-name", "modules",
                 "-module-cache-path", temporary + "/cache",
             ]
-            header = SOURCE / "Model/RenderStyle.h"
+            header = SOURCE.parents[1] / "Engine/RenderStyle/include/RenderStyle.h"
             if header.exists():
-                command.extend(["-import-objc-header", str(header)])
-            result = subprocess.run(command + sources, capture_output=True, text=True)
+                command.extend(["-import-objc-header", str(header), "-I", str(header.parent)])
+            result = subprocess.run(command + sources + [str(resource_interface)], capture_output=True, text=True)
             if result.returncode:
                 print(result.stderr, file=sys.stderr)
                 return result.returncode

@@ -1,0 +1,165 @@
+import XCTest
+import Metal
+import simd
+@testable import Shell
+
+@MainActor final class ScenePerformanceTests: XCTestCase {
+    func testFourMapModesFiltersAndLocalInvalidationWithoutWorldIO() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),scenario = try await MapWorkflowScenario()
+        let fixture = scenario.fixture.data+Data("diamond_ore at 8,5,8; stone elsewhere".utf8)
+        do {
+            try await benchmark.measure("map-modes",fixture: fixture,units: 4096,budget: 1000,
+                operation: { try await scenario.modes() },verify: { try await scenario.verifyModes($0) },counters: { await scenario.counters() })
+            try await benchmark.measure("map-filter-edit",fixture: fixture,units: 4096,budget: 1000,
+                operation: { try await scenario.filterAndEdit() },verify: { try await scenario.verifyFilterAndEdit($0) },counters: { await scenario.counters() })
+        } catch { await scenario.finish(); throw error }
+        await scenario.finish()
+    }
+
+    func testColdReadDecodeAndFirstLocalMapPublication() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let data = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
+        var store: WorldStore?,maps: MapSession?
+        var work: [String:Int] = [:]
+        try await benchmark.measure("map-cold-column",fixture: data,units: 4096,cache: "fresh-store-os-cache-uncontrolled",budget: 1000,
+            prepare: {
+                let reader = WorldStore(world: world),session = MapSession()
+        let document = WorldDocument(world: world) { try await reader.documentSource($0) }
+                                await session.connect(store: reader,materials: ScenarioFixture.materials,height: .overworld,document: document,bounds: nil)
+                store = reader; maps = session
+            },operation: {
+                let store = try XCTUnwrap(store),maps = try XCTUnwrap(maps)
+                _ = try await store.read(.init(x: 0,z: 0))
+                maps.update(position: SIMD3(8,8,8),sideVisible: true)
+                await maps.waitUntilIdle()
+                return try XCTUnwrap(maps.frame)
+            },verify: { frame in
+                XCTAssertTrue(frame.isComplete)
+                XCTAssertEqual(frame.depths?.filter { $0 >= 0 }.count,256)
+                let geometry = try XCTUnwrap(frame.geometry),point = BlockPosition(x: 8,y: 15,z: 8)
+                let coordinate = geometry.coordinate(point)
+                XCTAssertEqual(frame.exactPosition(x: (Double(coordinate.x)+0.5)/Double(geometry.width),
+                    z: (Double(coordinate.y)+0.5)/Double(geometry.height)),point)
+                let statistics = await store?.statistics()
+                XCTAssertEqual(statistics?.reads,1); XCTAssertEqual(statistics?.decodes,1)
+                XCTAssertEqual(maps?.crossSections.compactMap(\.frame).count,2)
+                work = ["reads":statistics?.reads ?? 0,"decodes":statistics?.decodes ?? 0,
+                    "known_surface_pixels":frame.depths?.filter { $0 >= 0 }.count ?? 0]
+            },cleanup: { await maps?.retire().value; maps = nil; store = nil },counters: { work })
+    }
+
+    func testMapPublicationMovementAndReuseWithoutWorldIO() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world)
+        for z in -6...6 { for x in -6...6 { _ = try await store.read(ColumnAddress(x: x,z: z)) } }
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
+        let maps = MapSession()
+        await maps.connect(store: store,materials: ScenarioFixture.materials,height: .overworld,document: document,bounds: nil)
+        let before = await store.statistics()
+        let data = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
+        try await benchmark.measure("map-flight",fixture: data,units: 12,budget: 12_000,operation: {
+            var planes: [(Int?,Bool)] = []
+            for index in 0..<12 {
+                maps.update(position: SIMD3(8+Double(index),60,8+Double(index)),sideVisible: true)
+                await maps.waitUntilIdle()
+                for plane in maps.crossSections {
+                    planes.append((plane.frame?.geometry?.plane,plane.frame?.geometry?.startsAtPlane == true))
+                }
+            }
+            return planes
+        },verify: { planes in
+            XCTAssertEqual(planes.count,24)
+            for (index,plane) in planes.enumerated() {
+                XCTAssertEqual(plane.0,8+index/2); XCTAssertTrue(plane.1)
+            }
+            let diagnostics = try JSONDecoder().decode(MapDiagnostics.self,from: await maps.diagnostics())
+            XCTAssertEqual(diagnostics.history?.missingKnownColumns,0)
+            XCTAssertEqual(diagnostics.history?.source.pending,0)
+            let after = await store.statistics()
+            XCTAssertEqual(after.reads,before.reads); XCTAssertEqual(after.decodes,before.decodes)
+            XCTAssertNotNil(maps.frame)
+            XCTAssertGreaterThan(diagnostics.surface?.knownPixels ?? 0,0)
+        })
+        await maps.retire().value
+    }
+
+    func testTerrainFlightTeleportAndReturnReachExactCoverage() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal device is unavailable") }
+        let radius = benchmark.extended ? 512 : 16
+        let store = WorldStore(world: world)
+        let renderer = try MetalRenderer(device: device,materials: ScenarioFixture.materials,openedAt: 0,diagnostics: benchmark.mode)
+        let coordinator = TerrainCoordinator(world: world,materials: ScenarioFixture.materials,renderer: renderer,radius: radius,store: store,publish: { _ in })
+        let data = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
+        try await benchmark.measure("terrain-flight-r\(radius)",fixture: data,units: radius,budget: 20_000,operation: {
+            var statuses: [StreamingStatus] = []
+            for position in [SIMD3<Double>(8,40,8),SIMD3(24,40,8),SIMD3(2048,40,2048),SIMD3(8,40,8)] {
+                await coordinator.update(position: position)
+                var status = await coordinator.statistics()
+                for _ in 0..<4000 where status.active != 0 || status.loaded+status.missing != status.requested {
+                    try await Task.sleep(for: .milliseconds(5)); status = await coordinator.statistics()
+                }
+                statuses.append(status)
+            }
+            return statuses
+        },verify: { statuses in
+            for status in statuses {
+                XCTAssertEqual(status.active,0); XCTAssertEqual(status.loaded+status.missing,status.requested)
+                XCTAssertTrue(status.errors.isEmpty)
+            }
+            XCTAssertEqual(statuses.first?.loaded,1); XCTAssertEqual(statuses.last?.loaded,1)
+            XCTAssertGreaterThan(statuses.last?.cpuBytes ?? 0,0)
+        })
+        await coordinator.finish(); await renderer.finish()
+    }
+
+    func testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode() async throws {
+        let benchmark = try ScenarioBenchmark(test: self),world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal device is unavailable") }
+        let column = try XCTUnwrap(AnvilReader(world: world).read(ColumnAddress(x: 0,z: 0)))
+        let packet = TerrainMesher.build(column,neighbors: [:],materials: ScenarioFixture.materials)
+        XCTAssertFalse(packet.opaque.isEmpty)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 256,height: 160,mipmapped: false)
+        descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let position = SIMD3<Double>(28,24,-20),forward = simd_normalize(SIMD3<Float>(8,8,8)-SIMD3<Float>(position))
+        let camera = CameraSnapshot(position: position,forward: forward,aspect: 1.6,inputAt: nil)
+        let frame = DrawableFrame(texture: texture,camera: camera,selection: nil)
+        let renderer = try MetalRenderer(device: device,materials: ScenarioFixture.materials,openedAt: 0,diagnostics: benchmark.mode)
+        _ = await renderer.retain([column.address],revision: 1); _ = try await renderer.install(packet)
+        let reference = try MetalRenderer(device: device,materials: ScenarioFixture.materials,openedAt: 0,diagnostics: .off)
+        _ = await reference.retain([column.address],revision: 1); _ = try await reference.install(packet)
+        try await draw(reference,frame: frame)
+        let expected = pixels(texture)
+        XCTAssertGreaterThan(Set(stride(from: 0,to: expected.count,by: 4).map { Array(expected[$0..<($0+4)]) }).count,1)
+        let data = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
+        try await benchmark.measure("render-32",fixture: data,units: 32,budget: 1000,operation: {
+            for _ in 0..<32 { try await self.draw(renderer,frame: frame) }
+        },verify: { _ in
+            XCTAssertEqual(self.pixels(texture),expected)
+            let encoded = await renderer.report()
+            let report = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String:Any])
+            XCTAssertEqual(report["gpu_in_flight"] as? Int,0)
+            XCTAssertEqual(report["presented_frames"] as? Int,0)
+            XCTAssertTrue(report["presented_fps"] is NSNull)
+        })
+        await renderer.finish(); await reference.finish()
+    }
+
+    private func draw(_ renderer: MetalRenderer,frame: DrawableFrame) async throws {
+        let error = await withCheckedContinuation { (done: CheckedContinuation<String?,Never>) in
+            Task { await renderer.draw(frame) { _,error in done.resume(returning: error) } }
+        }
+        if let error { throw WorldError.invalid(error) }
+    }
+
+    private func pixels(_ texture: any MTLTexture) -> [UInt8] {
+        var bytes = [UInt8](repeating: 0,count: texture.width*texture.height*4)
+        texture.getBytes(&bytes,bytesPerRow: texture.width*4,from: MTLRegionMake2D(0,0,texture.width,texture.height),mipmapLevel: 0)
+        return bytes
+    }
+}

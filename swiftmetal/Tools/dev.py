@@ -43,7 +43,7 @@ def test_selectors(names):
         for selected in GROUPS.get(name, [name]):
             selector = selected if selected.startswith("StructuraTests/") else "StructuraTests/" + selected
             test_class = selector.split("/")[1]
-            if not (ROOT / "swiftmetal/Tests" / f"{test_class}.swift").exists():
+            if not (ROOT / "Modules/Shell/Tests" / f"{test_class}.swift").exists():
                 raise ValueError(f"Unknown test group or class: {name}")
             selectors.append(selector)
     return sorted(set(selectors))
@@ -73,9 +73,12 @@ def steps_for(args, run_dir):
 
 
 def health():
-    sources = {str(path.relative_to(ROOT)): path.read_text() for path in (ROOT / "swiftmetal/Sources").rglob("*.swift")}
+    sources = {str(path.relative_to(ROOT)): path.read_text() for path in (ROOT / "Modules").rglob("*.swift")
+               if "Sources" in path.parts and not {".build", ".swiftpm"}.intersection(path.parts)}
     value = {"swift_files": len(sources), "swift_lines": sum(len(text.splitlines()) for text in sources.values()),
-             "agents_characters": len((ROOT / "AGENTS.md").read_text())}
+             "agents_characters": len((ROOT / "AGENTS.md").read_text()),
+             "startup_characters": sum(len((ROOT / name).read_text()) for name in
+                                       ("AGENTS.md", "docs/product/README.md", "docs/dev.md"))}
     patterns = {"data_version_literal": r"\b3955\b", "horizontal_limit_literal": r"\b30_000_00[01]\b",
                 "try_optional": r"try\?", "wait_helpers": r"func\s+(?:waitFor\w*|waitUntilIdle)\b"}
     value["text_matches"] = {name: sum(len(re.findall(pattern, text)) for text in sources.values())
@@ -85,8 +88,9 @@ def health():
         with table.open() as stream:
             rows = list(csv.DictReader(stream, delimiter="\t"))
         paths = [row["path"] for row in rows]
-        tracked = {str(path.relative_to(ROOT)) for name in ("Sources", "Tests")
-                   for path in (ROOT / "swiftmetal" / name).rglob("*") if path.is_file() and not path.name.startswith(".")}
+        tracked = {str(path.relative_to(ROOT)) for path in (ROOT / "Modules").rglob("*")
+                   if path.is_file() and not {".build", ".swiftpm"}.intersection(path.parts)
+                   and path.name not in {"Package.swift", "README.md", "MODULE.md"} and not path.name.startswith(".")}
         value["migration_table"] = {"entries": len(rows), "missing_files": sorted(path for path in paths if not (ROOT / path).exists()),
                                     "unmapped_files": sorted(tracked - set(paths)), "duplicate_paths": sorted(path for path in set(paths) if paths.count(path) > 1)}
     print(json.dumps(value, indent=2, ensure_ascii=False))

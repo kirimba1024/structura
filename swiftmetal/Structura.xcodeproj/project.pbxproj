@@ -5,6 +5,10 @@
 	};
 	objectVersion = 71;
 	objects = {
+        B00000000000000000000001 = {isa = XCLocalSwiftPackageReference; relativePath = ../Modules; };
+        B00000000000000000000002 = {isa = XCSwiftPackageProductDependency; productName = StructuraModules; };
+        B00000000000000000000003 = {isa = PBXBuildFile; productRef = B00000000000000000000002; };
+
 
 /* Begin PBXContainerItemProxy section */
 		A00000000000000000000029 /* PBXContainerItemProxy */ = {
@@ -22,8 +26,8 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A00000000000000000000007 /* Sources */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Sources; sourceTree = "<group>"; };
-		A00000000000000000000008 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
+		A00000000000000000000007 /* Sources */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>"; };
+		A00000000000000000000008 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = ../Modules/Shell/Tests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -31,6 +35,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                B00000000000000000000003,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,7 +85,8 @@
 			fileSystemSynchronizedGroups = (
 				A00000000000000000000007 /* Sources */,
 			);
-			name = Structura;
+			packageProductDependencies = (B00000000000000000000002);
+            name = Structura;
 			productName = Structura;
 			productReference = A00000000000000000000011 /* Structura.app */;
 			productType = "com.apple.product-type.application";
@@ -137,6 +143,7 @@
 			productRefGroup = A00000000000000000000004 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
+            packageReferences = (B00000000000000000000001);
 			targets = (
 				A00000000000000000000010 /* Structura */,
 				A00000000000000000000020 /* StructuraTests */,
@@ -241,7 +248,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.editor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = Sources/Model/RenderStyle.h;
 			};
 			name = Debug;
 		};
@@ -268,7 +274,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.editor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = Sources/Model/RenderStyle.h;
 			};
 			name = Release;
 		};
@@ -276,6 +281,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+                SWIFT_PACKAGE_NAME = modules;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.tests;
@@ -288,6 +294,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+                SWIFT_PACKAGE_NAME = modules;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.tests;

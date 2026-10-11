@@ -49,6 +49,18 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(report["status"], "changed")
         self.assertEqual(report["changed_sources"], ["swiftmetal/Sources/Model/Value.swift"])
 
+    def test_package_sources_are_tracked_and_generated_files_are_excluded(self):
+        module = self.root / "Modules/Core/Sources/Value.swift"
+        module.parent.mkdir(parents=True)
+        module.write_text("struct Value {}")
+        before = dev_runs.source_snapshot(self.root)
+        generated = self.root / "Modules/.build/generated.swift"
+        generated.parent.mkdir(parents=True)
+        generated.write_text("struct Generated {}")
+        self.assertEqual(before, dev_runs.source_snapshot(self.root))
+        module.write_text("struct Changed {}")
+        self.assertNotEqual(before["sha256"], dev_runs.source_snapshot(self.root)["sha256"])
+
     def test_failed_process_preserves_available_test_counts_and_exit_code(self):
         counts = {"passedTests": 2, "failedTests": 1}
         with patch.object(dev_runs, "test_summary", return_value=counts):

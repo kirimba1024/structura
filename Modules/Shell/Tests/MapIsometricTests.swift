@@ -1,0 +1,95 @@
+import XCTest
+import Metal
+import simd
+@testable import Shell
+
+@MainActor final class MapIsometricTests: XCTestCase {
+    func testSurfaceGridStaysOnTheWorldWhenTheEyeMovesAlongTheViewRay() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        var columns: [ColumnAddress:ChunkColumn] = [:]
+        for x in 0..<2 { for z in 0..<2 {
+            let address = ColumnAddress(x: x,z: z)
+            columns[address] = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [stone],indices: Array(repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
+        } }
+        _ = await renderer.retain(Set(columns.keys),revision: 1)
+        _ = try await renderer.install(columns.values.map { TerrainMesher.build($0,neighbors: columns,materials: materials) },documentRevision: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 320,height: 240,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = IsometricMetalView.camera(IsometricMapRegion(center: SIMD3(16,8,16),span: 48,aspect: 4/3))
+        func render(_ camera: CameraSnapshot,grid: Bool) async -> [UInt8] {
+            var frame = DrawableFrame(texture: texture,camera: camera)
+            frame.view.surfaceGrid = grid
+            await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } } }
+            var pixels = [UInt8](repeating: 0,count: 320*240*4)
+            texture.getBytes(&pixels,bytesPerRow: 320*4,from: MTLRegionMake2D(0,0,320,240),mipmapLevel: 0)
+            return pixels
+        }
+        let plain = await render(camera,grid: false),grid = await render(camera,grid: true)
+        XCTAssertGreaterThan(zip(plain,grid).filter { $0 != $1 }.count,100)
+        let moved = CameraSnapshot(position: camera.position-SIMD3<Double>(camera.forward)*128,forward: camera.forward,aspect: camera.aspect,inputAt: nil,orthographicSpan: camera.orthographicSpan)
+        let shifted = await render(moved,grid: true)
+        XCTAssertLessThanOrEqual(zip(grid,shifted).map { abs(Int($0)-Int($1)) }.max() ?? 0,2)
+        await renderer.finish()
+    }
+
+    func testZoomAnchorPanAndParallelRaysAgreeInEveryQuarterTurn() throws {
+        let maps = MapSession(),size = CGSize(width: 960,height: 600),anchor = SIMD2<Double>(0.2,0.8)
+        maps.update(position: SIMD3(-166,80,148),sideVisible: false)
+        maps.shown = true; maps.chooseMode(.isometric)
+        for turn in 0..<4 {
+            maps.isometricTurn = turn
+            let before = maps.isometricRegion(size: size)
+            maps.scroll(.zoom(1.2),size: size,projection: .top,anchor: anchor)
+            let zoomed = maps.isometricRegion(size: size)
+            XCTAssertLessThan(zoomed.span,before.span)
+            for axis in 0..<3 { XCTAssertEqual(zoomed.position(anchor)[axis],before.position(anchor)[axis],accuracy: 1e-9) }
+            maps.pan(CGSize(width: 96,height: 60),size: size)
+            let panned = maps.isometricRegion(size: size)
+            XCTAssertEqual(panned.center,zoomed.panned(SIMD2(0.1,0.1)))
+            let camera = IsometricMetalView.camera(panned)
+            let a = camera.ray(x: -0.6,y: -0.6),b = camera.ray(x: 0.8,y: 0.7)
+            XCTAssertEqual(a.direction,b.direction)
+            let projected = try XCTUnwrap(camera.project(panned.position(anchor)))
+            XCTAssertEqual(Double(projected.x),anchor.x*2-1,accuracy: 1e-5)
+            XCTAssertEqual(Double(projected.y),1-anchor.y*2,accuracy: 1e-5)
+        }
+        maps.shown = false; maps.shown = true
+        XCTAssertEqual(maps.mode,.isometric)
+    }
+
+    func testIsometricDrawUsesResidentTerrainWithoutPreparingAnotherMesh() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let address = ColumnAddress(x: 0,z: 0),stone = BlockState(name: "minecraft:stone",properties: [:])
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:SectionPage(y: 0,palette: [stone],indices: Array(repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
+        _ = await renderer.retain([address],revision: 1)
+        _ = try await renderer.install(TerrainMesher.build(column,neighbors: [:],materials: materials))
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 320,height: 240,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let region = IsometricMapRegion(center: SIMD3(8,8,8),span: 40,aspect: 4/3)
+        let frame = DrawableFrame(texture: texture,camera: IsometricMetalView.camera(region))
+        let rendered = expectation(description: "Isometric terrain rendered")
+        await renderer.draw(frame) { _,error in XCTAssertNil(error); rendered.fulfill() }
+        await fulfillment(of: [rendered],timeout: 5)
+        var pixels = [UInt8](repeating: 0,count: 320*240*4)
+        texture.getBytes(&pixels,bytesPerRow: 320*4,from: MTLRegionMake2D(0,0,320,240),mipmapLevel: 0)
+        let centerOffset = (160+120*320)*4
+        let center = Array(pixels[centerOffset..<centerOffset+4])
+        XCTAssertNotEqual(center,Array(pixels[0..<4]))
+        if let path = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            var rgba = pixels
+            for offset in stride(from: 0,to: pixels.count,by: 4) {
+                rgba[offset] = pixels[offset+2]
+                rgba[offset+2] = pixels[offset]
+            }
+            try ExportImages.png(rgba,width: 320,height: 240).write(to: URL(fileURLWithPath: path).appendingPathComponent("map-isometric.png"))
+        }
+        await renderer.finish()
+    }
+}
