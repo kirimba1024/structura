@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -105,6 +106,17 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertTrue(any(value.startswith("-only-testing:") for value in command))
         with self.assertRaises(ValueError):
             dev.test_selectors(["MissingTests"])
+
+    def test_run_builds_current_sources_even_when_a_packaged_copy_exists(self):
+        packaged = self.root / "build/package/Structura.app"
+        packaged.mkdir(parents=True)
+        args = SimpleNamespace(command="run", arguments=["--world", "/tmp/world with spaces"])
+        with patch.object(dev, "ROOT", self.root):
+            steps = dev.steps_for(args, self.root / "run")
+        self.assertEqual([step[0] for step in steps], ["release", "launch"])
+        self.assertEqual(steps[0][1][-1], "build")
+        self.assertEqual(steps[1][1], ["open", str(self.root / "build/dev/derived/release/Build/Products/Release/Structura.app"),
+                                     "--args", "--world", "/tmp/world with spaces"])
 
     def test_group_routes_pure_and_xcode_scenarios_without_dropping_either(self):
         package, hosted, all_tests = dev.route_tests(["maps"])

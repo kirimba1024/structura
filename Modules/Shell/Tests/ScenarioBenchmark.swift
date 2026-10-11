@@ -44,20 +44,25 @@ import simd
     let repetitions: Int
     let extended: Bool
 
-    init(test: XCTestCase) throws {
-        self.test = test
-        let environment = ProcessInfo.processInfo.environment
-        guard environment["STRUCTURA_PERFORMANCE"] == "1" else { throw XCTSkip("Run the Release performance profile to measure this scenario") }
+    nonisolated static func requireReleaseProfile() throws {
+        guard ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1" else {
+            throw XCTSkip("Run the Release performance profile to measure this scenario")
+        }
         #if DEBUG
         throw XCTSkip("Performance gates require Release without a debugger or sanitizers")
-        #else
+        #endif
+    }
+
+    init(test: XCTestCase) throws {
+        self.test = test
+        try Self.requireReleaseProfile()
+        let environment = ProcessInfo.processInfo.environment
         directory = URL(fileURLWithPath: environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-performance")
         mode = DiagnosticMode(rawValue: environment["STRUCTURA_DIAGNOSTICS"] ?? "normal") ?? .normal
         repetitions = min(100,max(1,Int(environment["STRUCTURA_PERFORMANCE_REPETITIONS"] ?? "3") ?? 3))
         extended = environment["STRUCTURA_PERFORMANCE_EXTENDED"] == "1"
         WorkScheduler.shared.configure(mode,profile: DiagnosticLogging.profile)
         try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
-        #endif
     }
 
     func measure<Value>(_ name: String,fixture: Data,units: Int,cache: String = "warm",budget: Double,viewport: String = "256x160 offscreen",

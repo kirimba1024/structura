@@ -65,10 +65,9 @@ def test_selectors(names):
 
 def steps_for(args, run_dir):
     if args.command == "run":
-        packaged = ROOT / "build/package/Structura.app"
-        app = packaged if packaged.exists() else ROOT / "build/dev/derived/release/Build/Products/Release/Structura.app"
-        steps = [] if packaged.exists() else [("release", xcode_command("build", "Release", run_dir), [])]
-        return steps + [("launch", ["open", str(app), "--args", *args.arguments], [])]
+        app = ROOT / "build/dev/derived/release/Build/Products/Release/Structura.app"
+        return [("release", xcode_command("build", "Release", run_dir), []),
+                ("launch", ["open", str(app), "--args", *args.arguments], [])]
     if args.command == "package":
         return [("release", xcode_command("build", "Release", run_dir), []),
                 ("package", [sys.executable, str(TOOLS / "package_app.py")], [])]

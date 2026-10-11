@@ -15,6 +15,7 @@ import XCTest
 
 final class MapSourceAuditTests: XCTestCase {
     func testMeasureInitialSideMapStages() async throws {
+        try ScenarioBenchmark.requireReleaseProfile()
         let path = ProcessInfo.processInfo.environment["STRUCTURA_LOCAL_MAP_WORLD"]
         let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         defer { if path == nil { try? FileManager.default.removeItem(at: world) } }

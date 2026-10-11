@@ -12,6 +12,7 @@ import XCTest
 
 final class MapReuseMeasurementsTests: XCTestCase {
     func testMovingSurfacePreparationAgainstDirectRaster() throws {
+        try ScenarioBenchmark.requireReleaseProfile()
         let stone = BlockState(name: "minecraft:stone", properties: [:])
         let page = SectionPage(y: 0, palette: [stone], indices: [UInt16](repeating: 0, count: 4096))
         var columns: [ColumnAddress: ChunkColumn] = [:]

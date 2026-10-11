@@ -9,6 +9,7 @@ import XCTest
 
 @MainActor final class MapProjectionPerformanceTests: XCTestCase {
     func testFullRadiusSideProjectionPreparation() throws {
+        try ScenarioBenchmark.requireReleaseProfile()
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let leaves = BlockState(name: "minecraft:oak_leaves",properties: [:])
         let solid = SectionPage(y: 0,palette: [stone],indices: Array(repeating: 0,count: 4096))

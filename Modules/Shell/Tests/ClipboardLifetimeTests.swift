@@ -80,12 +80,17 @@ import XCTest
         await editing.finish()
     }
 
+    private func fragment(_ clipboard: BlockClipboard, anchor: BlockPosition, in root: URL) throws -> FragmentItem {
+        let record = FragmentRecord(name: "Building",tags: [],anchor: anchor,clipboard: clipboard)
+        let file = try FragmentLibrary.save(record,to: root)
+        return FragmentItem(file: file,name: "Building",legacy: false)
+    }
+
     func testDelayedFragmentDoesNotReplaceNewCopyAndCanBeLoadedAgain() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let original = value("minecraft:stone"),newer = value("minecraft:gold_block"),anchor = BlockPosition(x: 1,y: 0,z: 0)
-        let file = try FragmentLibrary.save(FragmentRecord(name: "Building",tags: [],anchor: anchor,clipboard: original),to: root)
-        let item = FragmentItem(file: file,name: "Building",legacy: false),editing = editor()
+        let item = try fragment(original,anchor: anchor,in: root),editing = editor()
         let release = DispatchSemaphore(value: 0),started = expectation(description: "Fragment worker held")
         defer { release.signal() }
         let holding = Task { try await editing.files.run { started.fulfill(); release.wait() } }

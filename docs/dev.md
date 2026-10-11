@@ -39,7 +39,7 @@ Debug/Release обязательны для открытия/карт/отмен
 
 ## Запуск, профиль, поставка
 
-`Structura.command` открывает упакованное приложение. `./dev run` открывает готовый пакет либо собирает и открывает приложение, поэтому требует разрешения на окно. Обычный Run — Release.
+`Structura.command` открывает упакованное приложение. `./dev run` сначала собирает текущие исходники и открывает полученное приложение, поэтому требует разрешения на окно. Обычный Run — Release.
 [Подробные команды](guide/launch.md), [замеры](../measurements/README.md).
 Time Profiler: открытие cold/warm и правка; Metal System Trace: готовый кадр R512.
 CPU/GPU, время первого/точного кадра и память измерять на одном сценарии и машине.
@@ -60,3 +60,5 @@ Git pre-commit выполняет только быстрые проверки (
 выполнить `python3 tools/agent-map.py --write`. Карточки не длиннее 40 строк.
 `health` даёт кандидаты, требующие чтения кода, а не приказ удалить или объединить.
 Для нового кода настроен swift-format (160/4); массового переоформления нет.
+
+Большие замеры карт запускаются явно в Release: `STRUCTURA_PERFORMANCE=1 ./dev test MapReuseMeasurementsTests MapProjectionPerformanceTests MapInteractionPerformanceTests MapSourceAuditTests/testMeasureInitialSideMapStages MapTextureUpdateTests/testR32ChunkUpdatePreparationAndGPUReadbackMeasurement --configuration Release`. Это отдельные описательные замеры; короткие проверки корректности карт и текстур остаются в обычном наборе.

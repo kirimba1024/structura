@@ -269,6 +269,7 @@ final class MapTextureUpdateTests: XCTestCase {
     }
 
     func testR32ChunkUpdatePreparationAndGPUReadbackMeasurement() throws {
+        try ScenarioBenchmark.requireReleaseProfile()
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         var reports: [[String:Any]] = []
         for projection in [MapProjection.top,.north,.east] {

@@ -100,51 +100,32 @@ final class WorldStoreReuseTests: XCTestCase {
         XCTAssertEqual(statistics.decodes,1)
     }
 
-    func testMeasureWarmTerrainAndCartographyReuse() async throws {
+    func testWarmTerrainAndCartographyReusePreservesDataWithoutDecodingAgain() async throws {
         let world = try worldWithEntities()
         defer { try? FileManager.default.removeItem(at: world) }
-        let store = WorldStore(world: world)
-        let mapStore = WorldStore(world: world)
+        let store = WorldStore(world: world),mapStore = WorldStore(world: world)
         let materials = MaterialLibrary(textures: [],layers: [:])
         let history = MapOverview(store: mapStore,materials: materials)
         await mapStore.configureCartography(materials: materials,history: history,view: DocumentView())
         let address = ColumnAddress(x: 0,z: 0)
-        let original = try await store.read(address)
+        let loaded = try await store.read(address)
+        let original = try XCTUnwrap(loaded)
         _ = try await mapStore.inputs(address)
         _ = try await mapStore.cartographyColumns([address])
-        let before = await store.statistics()
-        let mapBefore = await mapStore.statistics()
+        let before = await store.statistics(),mapBefore = await mapStore.statistics()
         let decodedBefore = await mapStore.cartographyStatistics()
-        var terrainMS: [Double] = []
-        var cartographyMS: [Double] = []
-        for _ in 0..<200 {
-            var start = ProcessInfo.processInfo.systemUptime
+        for _ in 0..<2 {
             let terrain = try await store.readTerrain(address)
-            terrainMS.append((ProcessInfo.processInfo.systemUptime-start)*1000)
-            XCTAssertEqual(terrain?.sections,original?.sections)
-            start = ProcessInfo.processInfo.systemUptime
+            XCTAssertEqual(terrain?.sections,original.sections)
             let columns = try await mapStore.cartographyColumns([address])
-            cartographyMS.append((ProcessInfo.processInfo.systemUptime-start)*1000)
-            XCTAssertEqual(columns[address]?.entities,original?.entities)
+            XCTAssertEqual(columns[address]?.entities,original.entities)
         }
-        let after = await store.statistics()
-        let mapAfter = await mapStore.statistics()
+        let after = await store.statistics(),mapAfter = await mapStore.statistics()
         let cartography = await mapStore.cartographyStatistics()
-        #if DEBUG
-        let configuration = "Debug"
-        #else
-        let configuration = "Release"
-        #endif
-        let report: [String: Any] = [
-            "configuration":configuration,"terrain_ms":terrainMS,"cartography_ms":cartographyMS,
-            "additional_reads":after.reads-before.reads+mapAfter.reads-mapBefore.reads,
-            "additional_terrain_decodes":after.decodes-before.decodes,
-            "additional_cartography_decodes":cartography.decodes-decodedBefore.decodes,
-            "cache_bytes":after.bytes,"cartography_cache_bytes":mapAfter.bytes,
-            "os":ProcessInfo.processInfo.operatingSystemVersionString
-        ]
-        let output = FileManager.default.temporaryDirectory.appendingPathComponent("structura-world-store-reuse-\(configuration).json")
-        try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: output)
+        XCTAssertEqual(after.reads,before.reads)
+        XCTAssertEqual(after.decodes,before.decodes)
+        XCTAssertEqual(mapAfter.reads,mapBefore.reads)
+        XCTAssertEqual(cartography.decodes,decodedBefore.decodes)
         await history.stop()
     }
 
