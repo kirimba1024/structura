@@ -11,17 +11,15 @@ import SwiftUI
     let session: DocumentSession
     private var window: NSWindow?
     private var menus: ApplicationMenu?
-    private let launchesInterface: Bool
-    init(options: LaunchOptions,launchesInterface: Bool) {
-        self.launchesInterface = launchesInterface
-        let persistent = launchesInterface && !options.smoke
-        let preferences = WorkspacePreferences()
-        let directory = persistent ? options.diagnosticsDirectory : nil
-        session = DocumentSession(options: options,preferences: preferences,issues: IssueLog(directory: directory,mode: options.diagnostics))
+    init(session: DocumentSession) {
+        self.session = session
+    }
+
+    convenience init(options: LaunchOptions) {
+        self.init(session: DocumentSession(options: options,issues: IssueLog(directory: options.diagnosticsDirectory,mode: options.diagnostics)))
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        guard launchesInterface else { return }
         PixelUI.registerFonts()
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
         window.title = "Structura"; window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth,height: 480)
@@ -35,20 +33,14 @@ import SwiftUI
             window.setFrame(WindowPlacement.initialFrame(visibleFrame: screen.visibleFrame),display: false)
         }
         window.makeKeyAndOrderFront(nil); self.window = window
-        if let screenshot = session.options.screenshot {
-            session.captureInterface = { [weak window] in
-                guard let view = window?.contentView,let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
-                view.cacheDisplay(in: view.bounds,to: bitmap)
-                try? bitmap.representation(using: .png,properties: [:])?.write(to: screenshot.deletingPathExtension().appendingPathExtension("ui.png"))
-            }
-        }
+
         menus = ApplicationMenu(session: session)
         NSApplication.shared.mainMenu = menus?.root
         NSApplication.shared.activate(ignoringOtherApps: true)
         if let world = session.options.world { session.open(world) }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        launchesInterface
+        true
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard session.exit.closed else { session.exit.request(); return .terminateCancel }
@@ -68,9 +60,8 @@ import SwiftUI
 public enum Launcher {
     @MainActor public static func main() {
         do {
-            let launchesInterface = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
-            let options = try LaunchOptions(launchesInterface ? Array(CommandLine.arguments.dropFirst()) : [])
-            WorkScheduler.shared.configure(launchesInterface ? options.diagnostics : .off,profile: DiagnosticLogging.profile)
+            let options = try LaunchOptions()
+            WorkScheduler.shared.configure(options.diagnostics,profile: DiagnosticLogging.profile)
             if let batch = options.batch {
                 Task {
                     do { let report = try await NativeBatch.run(batch); FileHandle.standardOutput.write(Data((report+"\n").utf8)); exit(0) }
@@ -78,16 +69,10 @@ public enum Launcher {
                 }
                 dispatchMain()
             }
-            if options.benchmark {
-                Task {
-                    do { try await TerrainBenchmark.run(options); exit(0) }
-                    catch { FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1) }
-                }
-                dispatchMain()
-            }
+
             let app = NSApplication.shared
             app.setActivationPolicy(.regular)
-            let delegate = ApplicationDelegate(options: options,launchesInterface: launchesInterface); app.delegate = delegate
+            let delegate = ApplicationDelegate(options: options); app.delegate = delegate
             withExtendedLifetime(delegate) { app.run() }
         } catch {
             FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8)); exit(1)

@@ -190,7 +190,7 @@ final class WorldTests: XCTestCase {
     let position: SIMD3<Double>
 
     init() throws {
-        delegate = ApplicationDelegate(options: try LaunchOptions([]),launchesInterface: false)
+        delegate = ApplicationDelegate(session: DocumentSession(options: try LaunchOptions([])))
         position = delegate.session.camera.position
         delegate.session.camera.keys = [ViewportKey.w,ViewportKey.space]
         delegate.session.input.active = true

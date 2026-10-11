@@ -167,7 +167,7 @@ extension DocumentTests {
         defer { try? FileManager.default.removeItem(at: world) }
         let document = try await Self.makeDocument(world)
         let editing = EditingSession(document: document) { _ in }
-        let checks = try await EditingSmoke.run(editing,address: address)
+        let checks = try await EditingScenario.run(editing,address: address)
         XCTAssertTrue(checks.values.allSatisfy { $0 })
         XCTAssertTrue(editing.statusModel.canUndo)
         XCTAssertEqual(editing.selection?.volume,192)

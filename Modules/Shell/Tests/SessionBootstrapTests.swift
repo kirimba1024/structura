@@ -30,12 +30,11 @@ final class SessionBootstrapTests: XCTestCase {
         await other.shutdown()
     }
 
-    @MainActor func testHostedBootstrapDisablesWindowAndPersistentJournalExplicitly() async throws {
-        let delegate = ApplicationDelegate(options: try LaunchOptions(["--no-cache"]),launchesInterface: false)
-        delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
+    @MainActor func testDelegateUsesHeadlessSessionWithoutOpeningAWindow() async throws {
+        let delegate = ApplicationDelegate(session: DocumentSession(options: try LaunchOptions(["--no-cache"])))
         XCTAssertNil(delegate.session.dialogs.window)
         XCTAssertNil(delegate.session.issues.journal)
-        XCTAssertFalse(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApplication.shared))
+        XCTAssertTrue(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApplication.shared))
         await delegate.session.shutdown()
     }
 }

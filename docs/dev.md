@@ -18,9 +18,9 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Карта / показатели контекста | `./dev map` / `./dev health` |
 | Release-измерения | `./dev perf run --output <новая-папка> --derived build/dev/derived/performance` |
 
-Тесты приложения выполняются через Xcode app host без рабочего окна.
+Тестовый bundle Xcode линкует тот же пакет самостоятельно; Launcher не запускается.
 `./dev test Minecraft WorldModel Concurrency Formats` проверяет чистые модули без приложения;
-`test all`, `check` и `full` включают и пакетные, и hosted-тесты. В отчётах build/dev/runs:
+`test all`, `check` и `full` включают и пакетные, и Xcode-тесты. В отчётах build/dev/runs:
 команда, PID, HEAD, SHA-256 фактических файлов, лог, длительность, XCTest summary,
 .xcresult. Незавершённый или изменившийся во время прогона снимок не считается готовым.
 Одновременный dev-прогон блокируется. Отмена останавливает дочерний процесс.

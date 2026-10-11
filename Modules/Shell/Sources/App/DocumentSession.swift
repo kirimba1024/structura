@@ -102,14 +102,9 @@ enum ClipMode: String, CaseIterable, Sendable {
     @ObservationIgnored private var documentGeneration: Int?
     @ObservationIgnored private var opening: Task<Void,Never>?
     @ObservationIgnored private var retirement: Task<Void,Never>?
-    @ObservationIgnored private var startCamera = FlightCamera()
     @ObservationIgnored private var openedAt = 0.0
-    @ObservationIgnored private var captured = false
-    @ObservationIgnored private var finishing = false
     @ObservationIgnored private var lastHUD = 0.0
-    @ObservationIgnored var captureInterface: (() -> Void)?
     @ObservationIgnored private var clipboard: BlockClipboard?
-    @ObservationIgnored private var editingCheck: Task<[String: Bool],Error>?
 
     init(options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
          dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil) {
@@ -144,18 +139,12 @@ enum ClipMode: String, CaseIterable, Sendable {
         let loading = LoadingProgress(name: openingName,step: LoadingStep(title: "Reading world"))
         self.loading = loading
         terrainErrors = 0
-        openedAt = CACurrentMediaTime(); captured = false; finishing = false
+        openedAt = CACurrentMediaTime()
         releaseInput()
         let maps = preferences.makeMapSession()
         let packs = resourcePacks
         let assets = client, device = device, timestamp = openedAt
-        if options.smoke {
-            Task {
-                try? await Task.sleep(for: .seconds(options.duration))
-                guard ticket == generation, !finishing else { return }
-                await finishSmoke(error: nil)
-            }
-        }
+
         opening = Task { [self] in
             defer { if generation == ticket { openingStage = nil } }
             var prepared: DocumentWorkspace?
@@ -187,7 +176,6 @@ enum ClipMode: String, CaseIterable, Sendable {
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
                 individual.cancel()
                 dataEditor = nil; toolWorkspace = nil
-                editingCheck?.cancel(); editingCheck = nil
                 _ = retireDocument()
                 self.maps = maps
                 self.workspace = workspace
@@ -197,9 +185,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                 prepared = nil
                 let source = workspace.source,structure = source.structure,materials = workspace.materials,location = source.location
                 camera.position = location.position; camera.yaw = location.yaw; camera.pitch = location.pitch
-                if options.smoke && !options.editSmoke { camera.position.y += options.heightOffset ?? 48; camera.pitch = options.cameraPitch ?? 40 }
-                else { camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch }
-                startCamera = camera
+                camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch
                 documentName = location.name
                 dimensions = source.dimensions; dimensionID = source.dimensionID
                 players.world = source.profileWorld
@@ -221,7 +207,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                 guard ticket == generation,!Task.isCancelled else { return }
                 for issue in source.openingIssues { issues.report("Unable to read local player: "+issue.description) }
                 for issue in materials.resourceIssues { issues.report(issue) }
-                if structure == nil && !options.smoke {
+                if structure == nil {
                     let recent = preferences.recentWorlds
                     preferences.recentWorlds = [world.path]+recent.filter { $0 != world.path }
                     catalog.refreshWorlds()
@@ -231,13 +217,7 @@ enum ClipMode: String, CaseIterable, Sendable {
                 loading.update(LoadingStep(title: "Nearby terrain"))
                 await coordinator.update(position: camera.position)
                 guard ticket == generation,!Task.isCancelled else { return }
-                if options.editSmoke {
-                    let address = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
-                    editingCheck = Task {
-                        if structure != nil { return try await StructureEditingSmoke.run(editing,output: options.output) }
-                        return try await EditingSmoke.run(editing,address: address)
-                    }
-                }
+
             } catch {
                 await prepared?.retire().value
                 guard ticket == generation,!closing else { return }
@@ -245,10 +225,9 @@ enum ClipMode: String, CaseIterable, Sendable {
                 status = "Unable to open world"; details = error.localizedDescription
                 issues.report("Unable to open \(world.lastPathComponent): \(error.localizedDescription)")
                 if let editing { editing.statusModel.fileMessage = "Unable to open \(world.lastPathComponent) · Still editing \(title.replacingOccurrences(of: " — Structura",with: ""))" }
-                if region == nil,world.pathExtension.lowercased() == "litematic",!options.smoke {
+                if region == nil,world.pathExtension.lowercased() == "litematic" {
                     await chooseLitematicRegion(world,reason: error.localizedDescription,generation: ticket)
                 }
-                if options.smoke { Task { await finishSmoke(error: error.localizedDescription) } }
             }
         }
     }
@@ -458,16 +437,9 @@ enum ClipMode: String, CaseIterable, Sendable {
     }
 
     func tick(at time: Double, delta: Double, fast: Bool) {
-        if options.smoke && renderer != nil {
-            let elapsed = time-openedAt
-            camera.keys = !options.editSmoke && !options.stationary && elapsed > 4 && elapsed < 7 ? [2] : []
-            if !options.editSmoke && !options.stationary && elapsed > 8 && elapsed < 9 { camera.turn(dx: delta*160,dy: 0,time: time) }
-            if elapsed > options.duration*0.65 && !captured, let path = options.screenshot {
-                captured = true; Task { await renderer?.capture(to: path) }; captureInterface?()
-            }
-        }
-        if !lookMode && !options.smoke { camera.keys.removeAll(); camera.inputAt = nil }
-        let moved = (lookMode || options.smoke) && camera.advance(seconds: delta,time: time,fast: fast)
+
+        if !lookMode { camera.keys.removeAll(); camera.inputAt = nil }
+        let moved = lookMode && camera.advance(seconds: delta,time: time,fast: fast)
         if moved { maps.cancelPicking(); updateMap() }
         if moved, let coordinator { let position = camera.position; Task { await coordinator.update(position: position) } }
         if time-lastHUD > 0.2 {
@@ -775,9 +747,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         if !drainRendering { await cache?.stop() }
         await opening?.value
         await retirement?.value
-        editingCheck?.cancel()
         await editing?.finish(drainRendering: drainRendering)
-        _ = try? await editingCheck?.value
         guard drainRendering else { return }
         await coordinator?.finish()
         await maps.finish()
@@ -785,20 +755,5 @@ enum ClipMode: String, CaseIterable, Sendable {
         await cache?.flush()
     }
 
-    private func finishSmoke(error: String?) async {
-        guard !finishing else { return }
-        finishing = true
-        await shutdown()
-        let result = await SmokeReport.collect(options: options,renderer: renderer,coordinator: coordinator,editing: editing,editingCheck: editingCheck,cache: cache,startCamera: startCamera,camera: camera,error: error)
-        var failures = result.failures
-        do {
-            let data = try JSONSerialization.data(withJSONObject: result.report,options: [.prettyPrinted,.sortedKeys])
-            if let path = options.output { try data.write(to: path,options: .atomic) }
-            else { FileHandle.standardOutput.write(data) }
-        } catch {
-            failures.append(error.localizedDescription)
-            FileHandle.standardError.write(Data((error.localizedDescription+"\n").utf8))
-        }
-        Darwin.exit(failures.isEmpty ? 0 : 1)
-    }
+
 }

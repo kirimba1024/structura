@@ -6,7 +6,7 @@ import Formats
 import WorldModel
 import Foundation
 
-@MainActor enum EditingSmoke {
+@MainActor enum EditingScenario {
     static func run(_ editing: EditingSession,address: ColumnAddress) async throws -> [String: Bool] {
         let document = editing.document
         let fill = try BlockCatalog.resolve(editing.materialModel.blockIdentifier)

@@ -23,7 +23,7 @@ import Synchronization
 
 final class WorkbenchFeedbackTests: XCTestCase {
     @MainActor func testClosingTheWindowBypassesExitQuestionsAndRendering() throws {
-        let delegate = ApplicationDelegate(options: try LaunchOptions([]),launchesInterface: false)
+        let delegate = ApplicationDelegate(session: DocumentSession(options: try LaunchOptions([])))
         let session = delegate.session
         var terminations = 0
         session.exit.terminate = { terminations += 1 }

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		B00000000000000000000003 /* StructuraModules in Frameworks */ = {isa = PBXBuildFile; productRef = B00000000000000000000002 /* StructuraModules */; };
+		B00000000000000000000004 /* StructuraModules in Test Frameworks */ = {isa = PBXBuildFile; productRef = B00000000000000000000002 /* StructuraModules */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B00000000000000000000004 /* StructuraModules in Test Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -110,6 +112,7 @@
 				A00000000000000000000008 /* ../Modules/Shell/Tests */,
 			);
 			name = StructuraTests;
+			packageProductDependencies = (B00000000000000000000002 /* StructuraModules */);
 			productName = StructuraTests;
 			productReference = A00000000000000000000021 /* StructuraTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -284,26 +287,22 @@
 		A00000000000000000000023 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_PACKAGE_NAME = modules;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Structura.app/Contents/MacOS/Structura";
 			};
 			name = Debug;
 		};
 		A00000000000000000000024 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_PACKAGE_NAME = modules;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Structura.app/Contents/MacOS/Structura";
 			};
 			name = Release;
 		};

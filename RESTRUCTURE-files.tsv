@@ -38,7 +38,7 @@ Modules/Features/Editing/Sources/EditingSaving.swift	92	Editing	Editing	—: о�
 Modules/Features/Editing/Sources/EditingSelection.swift	166	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingSelectionModel.swift	66	Editing	Editing	5: после развязки → Editing	мешают: EditingSelection
 Modules/Features/Editing/Sources/EditingSession.swift	703	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingSmoke.swift	59	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
+Modules/Shell/Tests/EditingScenario.swift	59	ShellTests	ShellTests	5.8: тестовый сценарий	Сценарий DocumentTests; продукт его не запускает.
 Modules/Features/Editing/Sources/EditingStatusModel.swift	14	Editing	Editing	4: перенос	—
 Modules/Features/Editing/Sources/EditingTarget.swift	75	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingTerrain.swift	35	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
@@ -131,11 +131,8 @@ Modules/Features/Editing/Sources/SelectionInformation.swift	18	Editing	Editing	�
 Modules/Shell/Sources/App/SelectionInformationPanel.swift	53	Shell	Shell	5: после развязки → Analysis	мешают: EditingSession
 Modules/Shell/Sources/App/SelectionModelView.swift	160	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionSession
 Modules/Shell/Sources/App/SessionReport.swift	62	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/SmokeReport.swift	48	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
-Modules/Shell/Sources/App/StructureEditingSmoke.swift	40	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
 Modules/Shell/Sources/App/StructureHome.swift	25	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession
 Modules/Shell/Sources/App/StructureWorkshop.swift	176	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession, WorkspaceView
-Modules/Shell/Sources/App/TerrainBenchmark.swift	53	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
 Modules/UI/PixelUI/Sources/ToolIcon.swift	58	PixelUI	PixelUI	4: перенос	—
 Modules/Shell/Sources/App/ToolWorkspace.swift	56	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ViewportInput.swift	44	Shell	Shell	—: остаётся в Shell	—

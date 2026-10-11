@@ -28,7 +28,6 @@
     "App/CrashReportPanel.swift": 1,
     "App/CursorPreview.swift": 1,
     "App/EditingSession.swift": 2,
-    "App/EditorSession.swift": 2,
     "App/MapImageRenderer.swift": 1,
     "App/MapMetalLayer.swift": 1,
     "App/MapSession.swift": 1,
@@ -37,7 +36,6 @@
     "App/ProjectionSession.swift": 1,
     "App/ResourcePicker.swift": 1,
     "App/StructureWorkshop.swift": 1,
-    "App/TerrainBenchmark.swift": 1,
     "Cache/TerrainCache.swift": 2,
     "Document/WorldDocument.swift": 2,
     "Rendering/MetalRenderer.swift": 3,
@@ -48,7 +46,8 @@
     "Streaming/WorldStore.swift": 2,
     "App/NativeBatch.swift": 1,
     "App/DocumentCatalog.swift": 1,
-    "App/PlayerSession.swift": 1
+    "App/PlayerSession.swift": 1,
+    "App/DocumentSession.swift": 2
   },
   "observableObjects": {
     "App/CursorPreview.swift": [
