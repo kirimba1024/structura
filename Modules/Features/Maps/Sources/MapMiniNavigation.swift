@@ -1,4 +1,3 @@
-import Maps
 import Meshing
 import MapsCore
 import Minecraft
@@ -6,7 +5,7 @@ import Foundation
 import simd
 
 extension MapSession {
-    func miniRegion(at position: SIMD3<Double>,projection: MapProjection,size: CGSize,frame: MapFrame? = nil) -> MapViewRegion {
+    package func miniRegion(at position: SIMD3<Double>,projection: MapProjection,size: CGSize,frame: MapFrame? = nil) -> MapViewRegion {
         let aspect = Double(size.height/max(1,size.width))
         let plane = crossSections.first { $0.projection == projection }
         let initial = projection == .top && isStructureMap ? frame?.region : nil
@@ -21,7 +20,7 @@ extension MapSession {
         return MapViewRegion(center: initial?.center ?? position,span: span,projection: projection,verticalSpan: span*aspect)
     }
 
-    func navigateMini(_ motion: MapScrollMotion,at position: SIMD3<Double>,projection: MapProjection,size: CGSize,anchor: SIMD2<Double>,frame: MapFrame?) {
+    package func navigateMini(_ motion: MapScrollMotion,at position: SIMD3<Double>,projection: MapProjection,size: CGSize,anchor: SIMD2<Double>,frame: MapFrame?) {
         let region = miniRegion(at: position,projection: projection,size: size,frame: frame)
         switch motion {
         case .pan(let pixels):

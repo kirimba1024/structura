@@ -1,4 +1,3 @@
-import Analysis
 import Voxel
 import Meshing
 import MapsCore
@@ -10,12 +9,12 @@ import WorldModel
 import CoreGraphics
 import Foundation
 
-enum SelectionViewMode: String, CaseIterable, Sendable {
+package enum SelectionViewMode: String, CaseIterable, Sendable {
     case model = "3D"
     case sides = "Six sides"
 }
 
-@MainActor final class ProjectionSession: ObservableObject {
+@MainActor  package final class ProjectionSession: ObservableObject {
     private struct ContentKey: Equatable {
         let request: Request
         let dependencies: DocumentDependencies
@@ -30,49 +29,49 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         let images: [CGImage]
         var bytes: Int { sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 } }
     }
-    typealias Request = SelectionRequest
+    package typealias Request = SelectionRequest
 
-    @Published var shown: Bool {
+    @Published  package var shown: Bool {
         didSet {
             storeSettings()
             if shown != oldValue { refresh() }
         }
     }
-    @Published var mode: SelectionViewMode {
+    @Published  package var mode: SelectionViewMode {
         didSet {
             storeSettings()
             if mode != oldValue { refresh() }
         }
     }
-    @Published var layers: ProjectionLayers {
+    @Published  package var layers: ProjectionLayers {
         didSet {
             storeSettings()
             if layers != oldValue { refresh() }
         }
     }
-    @Published var coloring: ProjectionColoring {
+    @Published  package var coloring: ProjectionColoring {
         didSet {
             storeSettings()
             if coloring != oldValue { refresh() }
         }
     }
-    @Published private(set) var sheet: ProjectionSheet?
-    @Published private(set) var images: [CGImage] = []
-    @Published private(set) var model: SelectionModel?
-    @Published private(set) var modelRevision = 0
-    @Published private(set) var status = "Select an area to see it from six sides."
+    @Published  package private(set) var sheet: ProjectionSheet?
+    @Published  package private(set) var images: [CGImage] = []
+    @Published  package private(set) var model: SelectionModel?
+    @Published  package private(set) var modelRevision = 0
+    @Published  package private(set) var status = "Select an area to see it from six sides."
 
-    func modelFailed(_ error: Error,revision: Int) {
+    package func modelFailed(_ error: Error,revision: Int) {
         guard modelRevision == revision else { return }
         status = "Unable to display the selection model: "+error.localizedDescription
     }
 
-    @Published private(set) var running = false
-    var materials: MaterialLibrary? { didSet { refresh() } }
-    var orbit = ModelOrbit()
-    @Published var rotationPaused = false
+    @Published  package private(set) var running = false
+    package var materials: MaterialLibrary? { didSet { refresh() } }
+    package var orbit = ModelOrbit()
+    @Published  package var rotationPaused = false
     private let document: WorldDocument
-    private let preferences: WorkspacePreferences
+    private let persist: @MainActor (PreviewSettings) -> Void
     private let pool = WorkPool(name: "Selection projections", count: 1)
     private var request: Request?
     private var virtualValue: BlockClipboard?
@@ -83,13 +82,12 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
     private var modelKey: ContentKey?
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
-    var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
-    var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
+    package var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
+    package var isEntity: Bool { request?.entity != nil || virtualValue.map(\.isEntityOnly) == true }
 
-    init(document: WorldDocument, preferences: WorkspacePreferences = WorkspacePreferences()) {
+    package init(document: WorldDocument, settings: PreviewSettings = PreviewSettings(), persist: @escaping @MainActor (PreviewSettings) -> Void = { _ in }) {
         self.document = document
-        self.preferences = preferences
-        let settings = preferences.preview
+        self.persist = persist
         shown = settings.shown
         mode = settings.mode
         layers = settings.layers
@@ -97,10 +95,10 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
     }
 
     private func storeSettings() {
-        preferences.preview = .init(shown: shown, mode: mode, layers: layers, coloring: coloring)
+        persist(PreviewSettings(shown: shown, mode: mode, layers: layers, coloring: coloring))
     }
 
-    func update(_ request: Request?) {
+    package func update(_ request: Request?) {
         guard request != self.request || virtualValue != nil || standaloneEntity != nil else { return }
         virtualValue = nil
         standaloneEntity = nil
@@ -113,7 +111,7 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         refresh()
     }
 
-    func showVirtual(_ value: BlockClipboard) {
+    package func showVirtual(_ value: BlockClipboard) {
         standaloneEntity = nil
         virtualRevision += 1
         virtualValue = value
@@ -125,7 +123,7 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         refresh()
     }
 
-    func showEntity(_ entity: WorldEntity) {
+    package func showEntity(_ entity: WorldEntity) {
         guard standaloneEntity != entity,let point = try? EntityTree.block(entity.data) else { return }
         virtualRevision += 1
         standaloneEntity = entity; virtualValue = nil
@@ -136,7 +134,7 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         refresh()
     }
 
-    func documentChanged(_ view: DocumentView) {
+    package func documentChanged(_ view: DocumentView) {
         guard view.revision >= self.view.revision else { return }
         let changed =
             request.map { self.view.dependencies(in: $0.selection) != view.dependencies(in: $0.selection) } ?? false
@@ -144,9 +142,9 @@ enum SelectionViewMode: String, CaseIterable, Sendable {
         if changed,virtualValue == nil { refresh() }
     }
 
-    func waitUntilIdle() async { await work.wait() }
+    package func waitUntilIdle() async { await work.wait() }
 
-    func cancel() {
+    package func cancel() {
         work.cancel()
         running = false
     }

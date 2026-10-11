@@ -80,12 +80,12 @@ Modules/Features/Maps/Sources/MapInteraction.swift	39	Maps	Maps	4: перено�
 Modules/Shell/Sources/App/MapIsometricCanvas.swift	121	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapIsometricPicking
 Modules/Shell/Sources/App/MapIsometricPicking.swift	62	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas
 Modules/Features/Maps/Sources/MapMetalLayer.swift	79	Maps	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapMiniNavigation.swift	37	Shell	Shell	5: после развязки → Maps	мешают: MapSession
+Modules/Features/Maps/Sources/MapMiniNavigation.swift	37	Maps	Maps	5: после развязки → Maps	мешают: MapSession
 Modules/Shell/Sources/App/MapPanel.swift	129	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas, MapIsometricCanvas, MapSearchPanel, MapSession
 Modules/Features/Maps/Sources/MapPlaneSession.swift	143	Maps	Maps	4: перенос	—
 Modules/Features/Maps/Sources/MapScrollInput.swift	75	Maps	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapSearchPanel.swift	68	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapSession
-Modules/Shell/Sources/App/MapSession.swift	512	Shell	Shell	5: после развязки → Maps	мешают: WorkspacePreferences
+Modules/Features/Maps/Sources/MapSession.swift	512	Maps	Maps	5: после развязки → Maps	Настройки и сохранение переданы явно.
 Modules/UI/DataUI/Sources/MaterialChoices.swift	39	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/MetalViewport.swift	418	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/NBTDataNavigation.swift	45	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
@@ -114,7 +114,7 @@ Modules/UI/DataUI/Sources/PositionCoordinates.swift	20	DataUI	DataUI	4: пере
 Modules/Features/Editing/Sources/PreviewPresentation.swift	11	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/ProjectionDetail.swift	93	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession
 Modules/Shell/Sources/App/ProjectionPanel.swift	123	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionDetail, ProjectionSession, SelectionModelView, WorkspaceNavigation
-Modules/Shell/Sources/App/ProjectionSession.swift	316	Shell	Shell	5: после развязки → Analysis	мешают: SelectionModelView, WorkspacePreferences
+Modules/Features/Analysis/Sources/ProjectionSession.swift	316	Analysis	Analysis	5: после развязки → Analysis	Настройки и сохранение переданы явно.
 Modules/UI/DataUI/Sources/ResourceBrowser.swift	84	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/ResourceBrowserSession.swift	115	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/ResourceGuidePanel.swift	90	DataUI	DataUI	4: перенос	—
@@ -661,3 +661,6 @@ Modules/Engine/FileIO/Sources/SQLiteStatement.swift	38	FileIO	FileIO	3: common s
 Modules/Engine/FileIO/Tests/SQLiteStatementTests.swift	31	FileIO	FileIO	3: common statement/bind	Prepared statement lifetime and typed parameters
 Modules/Engine/Assets/Sources/BlockFilter.swift	41	Assets	Assets	3: классификация	Данные/предикат без зависимости от карт
 Modules/Engine/Minecraft/Sources/CreatureFamily.swift	32	Minecraft	Minecraft	3: классификация	Данные/предикат без зависимости от карт
+Modules/Features/Maps/Sources/MapSettings.swift	0	Maps	Maps	5: развязка	Выделено из оболочки; собственный контракт возможности.
+Modules/Features/Analysis/Sources/PreviewSettings.swift	0	Analysis	Analysis	5: развязка	Выделено из оболочки; собственный контракт возможности.
+Modules/Features/Analysis/Sources/ModelOrbit.swift	0	Analysis	Analysis	5: развязка	Выделено из оболочки; собственный контракт возможности.

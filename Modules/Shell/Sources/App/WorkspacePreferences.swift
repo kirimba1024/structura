@@ -1,3 +1,5 @@
+import Document
+import Maps
 import Analysis
 import Meshing
 import MapsCore
@@ -5,20 +7,16 @@ import Rendering
 import Foundation
 
 @MainActor final class WorkspacePreferences {
-    struct MapSettings {
-        var radius = 8.0
-        var projection = MapProjection.top
-        var mode = MapMode.surface
-        var creatures = CreatureMarkers.auto
-        var colors = MapColorStyle()
-        var grid = false
+
+
+
+
+    func makeMapSession() -> MapSession {
+        MapSession(settings: map, persist: { [weak self] in self?.map = $0 })
     }
 
-    struct PreviewSettings {
-        var shown = true
-        var mode = SelectionViewMode.sides
-        var layers = ProjectionLayers.ground
-        var coloring = ProjectionColoring.families
+    func makeProjectionSession(document: WorldDocument) -> ProjectionSession {
+        ProjectionSession(document: document, settings: preview, persist: { [weak self] in self?.preview = $0 })
     }
 
     enum ExportKind { case structure,model }

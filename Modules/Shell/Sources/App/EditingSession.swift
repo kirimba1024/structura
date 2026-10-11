@@ -1,3 +1,4 @@
+import Analysis
 import DataEditing
 import Editing
 import Inspection
@@ -121,7 +122,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         self.operations = operations
         placement = PlacementSession(document: document,operations: operations)
         search = ObjectSearchSession(document: document)
-        projections = ProjectionSession(document: document,preferences: preferences)
+        projections = preferences.makeProjectionSession(document: document)
         placement.hintChanged = { [weak self] in self?.updatePreviewGeometry() }
         selectionModel.changed = { [weak self] in self?.selectionChanged() }
     }

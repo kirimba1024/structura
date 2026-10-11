@@ -1,4 +1,3 @@
-import Maps
 import Voxel
 import Meshing
 import MapsCore
@@ -13,43 +12,47 @@ import Observation
 import CoreGraphics
 import simd
 
-enum CreatureMarkers: String, CaseIterable, Sendable {
+package enum CreatureMarkers: String, CaseIterable, Sendable {
     case auto = "Auto", icons = "Icons", dots = "Dots", off = "Off"
 }
 
-@Observable @MainActor final class MapSession {
-    struct Content {
-        let frame: MapFrame
-        let image: CGImage?
+@Observable @MainActor  package final class MapSession {
+    package struct Content {
+        package let frame: MapFrame
+        package let image: CGImage?
+        package init(frame: MapFrame, image: CGImage?) {
+            self.frame = frame
+            self.image = image
+        }
     }
-    var radius = 8.0
-    var projection: MapProjection = .top
-    var mode: MapMode = .surface
-    var pinnedCenter: SIMD3<Double>?
-    var slice: Int?
-    var miniCenters: [MapProjection: SIMD3<Double>] = [:]
-    var miniSpans: [MapProjection: Double] = [:]
-    var isometricTurn = 0
-    private(set) var blockFilter = BlockFilter()
-    var creatureFamily = CreatureFamily.all
-    var creatureIdentifier = ""
-    var colorStyle = MapColorStyle() {
+    package var radius = 8.0
+    package var projection: MapProjection = .top
+    package var mode: MapMode = .surface
+    package var pinnedCenter: SIMD3<Double>?
+    package var slice: Int?
+    package var miniCenters: [MapProjection: SIMD3<Double>] = [:]
+    package var miniSpans: [MapProjection: Double] = [:]
+    package var isometricTurn = 0
+    package private(set) var blockFilter = BlockFilter()
+    package var creatureFamily = CreatureFamily.all
+    package var creatureIdentifier = ""
+    package var colorStyle = MapColorStyle() {
         didSet {
             guard oldValue != colorStyle else { return }
             imageRenderer.update(colorStyle); local.updateStyle(colorStyle); storeSettings()
         }
     }
-    var chunkGrid = false { didSet { storeSettings() } }
+    package var chunkGrid = false { didSet { storeSettings() } }
     private let imageRenderer = MapImageRenderer()
-    var marker: BlockPosition?
-    var focused: MapProjection?
-    private(set) var contents: [MapProjection: Content] = [:]
+    package var marker: BlockPosition?
+    package var focused: MapProjection?
+    package private(set) var contents: [MapProjection: Content] = [:]
     private var displayedContent: Content?
-    var image: CGImage? { displayedContent?.image }
-    var frame: MapFrame? { displayedContent?.frame }
+    package var image: CGImage? { displayedContent?.image }
+    package var frame: MapFrame? { displayedContent?.frame }
     private let local = LocalMapSession()
-    var crossSections: [MapPlaneSession] { local.planes }
-    private(set) var icons: [String: CGImage] = [:]
+    package var crossSections: [MapPlaneSession] { local.planes }
+    package private(set) var icons: [String: CGImage] = [:]
     private var overview: MapOverview?
     private var worldMap: WorldMap?
     private var mapCenter: ColumnAddress?
@@ -65,30 +68,29 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     private var cameraPosition = SIMD3<Double>.zero
     private var store: WorldStore?
     private var sideVisible = false
-    private let preferences: WorkspacePreferences
+    private let persist: @MainActor (MapSettings) -> Void
     private var mapTicket: UInt64 = 0
     private var miniContent: Content?
     private var detailResolution = 1024
 
-    var shown = false {
+    package var shown = false {
         didSet {
             if shown,!oldValue { focused = projection }
         }
     }
-    var creatures: CreatureMarkers { didSet { storeSettings() } }
+    package var creatures: CreatureMarkers { didSet { storeSettings() } }
 
-    init(preferences: WorkspacePreferences = WorkspacePreferences()) {
-        self.preferences = preferences
-        let settings = preferences.map
+    package init(settings: MapSettings = MapSettings(), persist: @escaping @MainActor (MapSettings) -> Void = { _ in }) {
+        self.persist = persist
         radius = settings.radius; projection = settings.projection; mode = settings.mode; creatures = settings.creatures
         colorStyle = settings.colors; chunkGrid = settings.grid
         imageRenderer.update(colorStyle)
         local.updateStyle(colorStyle)
     }
 
-    private func storeSettings() { preferences.map = .init(radius: radius,projection: projection,mode: mode,creatures: creatures,colors: colorStyle,grid: chunkGrid) }
+    private func storeSettings() { persist(MapSettings(radius: radius,projection: projection,mode: mode,creatures: creatures,colors: colorStyle,grid: chunkGrid)) }
 
-    func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?) async {
+    package func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?) async {
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
@@ -134,19 +136,19 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
     }
 
-    func documentChanged(_ change: DocumentChange) async {
+    package func documentChanged(_ change: DocumentChange) async {
         guard change.revision >= documentRevision else { return }
         documentRevision = change.revision
         structureBounds = change.view.extent ?? change.view.initialExtent
         if let overview { await overview.store.updateCartography(view: change.view,affected: change.affected) }
     }
 
-    func returnToScene() {
+    package func returnToScene() {
         displayedContent = miniContent
         if let miniContent { contents[.top] = miniContent }
     }
 
-    func retire() -> Task<Void,Never> {
+    package func retire() -> Task<Void,Never> {
         epoch &+= 1
         imageRenderer.reset()
         picking.cancel()
@@ -178,7 +180,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
     }
 
-    func stop() async {
+    package func stop() async {
         epoch &+= 1
         imageRenderer.reset()
         picking.cancel()
@@ -189,16 +191,16 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         await overview?.stop()
     }
 
-    func finish() async {
+    package func finish() async {
         await worldMap?.finish()
         await local.finish()
     }
-    func isUpdating(_ projection: MapProjection) -> Bool {
+    package func isUpdating(_ projection: MapProjection) -> Bool {
         guard let frame = contents[projection]?.frame else { return true }
         return !frame.isComplete || frame.geometry?.filter != blockFilter || (mode != .surface && frame.revision != mapTicket)
     }
 
-    func status(_ projection: MapProjection) -> String {
+    package func status(_ projection: MapProjection) -> String {
         let plane = effectivePlane
         let view = mode == .surface ? "Surface" : "\(mode == .cave ? "Caves" : mode.rawValue) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
         let title = blockFilter.isActive ? "\(blockFilter.title) · \(view)" : view
@@ -217,22 +219,22 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         return title
     }
 
-    func exactPosition(in frame: MapFrame,x: Double,z: Double) -> BlockPosition? {
+    package func exactPosition(in frame: MapFrame,x: Double,z: Double) -> BlockPosition? {
         let plane = !shown ? crossSections.first { $0.projection == frame.geometry?.projection } : nil
         guard plane.map({ $0.accepts(frame) }) ?? (frame.revision <= mapTicket),frame.documentRevision == documentRevision else { return nil }
         return frame.exactPosition(x: x,z: z)
     }
 
-    func cachedColumn(_ address: ColumnAddress) async -> ChunkColumn? {
+    package func cachedColumn(_ address: ColumnAddress) async -> ChunkColumn? {
         let epoch = epoch
         let column = await store?.cachedCartographyColumn(address)
         return self.epoch == epoch ? column : nil
     }
 
-    func cancelPicking() { picking.cancel() }
-    func waitForPicking() async { await picking.wait() }
+    package func cancelPicking() { picking.cancel() }
+    package func waitForPicking() async { await picking.wait() }
 
-    @discardableResult
+    @discardableResult package 
     func resolvePoint(_ point: BlockPosition,projection: MapProjection,completion: @escaping @MainActor (BlockPosition?) -> Void) -> Bool {
         guard let document else { return false }
         let mode: MapMode = shown ? mode : projection == .top ? .surface : .slice
@@ -257,7 +259,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         return true
     }
 
-    func update(position: SIMD3<Double>,sideVisible: Bool,force: Bool = false) {
+    package func update(position: SIMD3<Double>,sideVisible: Bool,force: Bool = false) {
         if position != cameraPosition,!miniCenters.isEmpty { miniCenters = [:] }
         cameraPosition = position
         self.sideVisible = sideVisible
@@ -293,19 +295,19 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
     }
 
-    var mapHeightRange: WorldHeight {
+    package var mapHeightRange: WorldHeight {
         structureBounds.map { WorldHeight(minimum: $0.lower.y,height: $0.dimensions.y) } ?? worldHeight
     }
 
-    var isStructureMap: Bool { structureBounds != nil }
+    package var isStructureMap: Bool { structureBounds != nil }
 
-    func projectCrossSection(_ projection: MapProjection,enabled: Bool) {
+    package func projectCrossSection(_ projection: MapProjection,enabled: Bool) {
         guard let plane = crossSections.first(where: { $0.projection == projection }) else { return }
         plane.projects = enabled
         plane.update(LocalMapGeometry.plane(at: cameraPosition,height: mapHeightRange,projection: projection,projects: enabled),force: true)
     }
 
-    func zoomCrossSection(_ projection: MapProjection,factor: Double) {
+    package func zoomCrossSection(_ projection: MapProjection,factor: Double) {
         guard let plane = crossSections.first(where: { $0.projection == projection }) else { return }
         guard factor.isFinite,factor > 0 else { return }
         let span = miniSpans[projection] ?? plane.span
@@ -315,12 +317,12 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         plane.zoom(factor)
     }
 
-    func crossSectionRegion(at position: SIMD3<Double>,projection: MapProjection = .north,aspect: Double = 1) -> MapViewRegion {
+    package func crossSectionRegion(at position: SIMD3<Double>,projection: MapProjection = .north,aspect: Double = 1) -> MapViewRegion {
         crossSections.first { $0.projection == projection }?.region(at: position,height: mapHeightRange,aspect: aspect)
             ?? MapViewRegion(center: position,span: 192,projection: projection,verticalSpan: 192*aspect)
     }
 
-    func region(_ projection: MapProjection) -> MapViewRegion {
+    package func region(_ projection: MapProjection) -> MapViewRegion {
         let span = (radius*2+1)*16
         if mode == .isometric { return MapViewRegion(center: pinnedCenter ?? cameraPosition,span: span,projection: .top) }
         if projection.depthAxis != 1,mode == .slice || mode == .projection {
@@ -340,7 +342,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         return MapViewRegion(center: center,span: span,projection: projection)
     }
 
-    func scroll(_ motion: MapScrollMotion,size: CGSize,projection: MapProjection,anchor: SIMD2<Double>,frame: MapFrame? = nil) {
+    package func scroll(_ motion: MapScrollMotion,size: CGSize,projection: MapProjection,anchor: SIMD2<Double>,frame: MapFrame? = nil) {
         guard MapInteraction.valid(point: CGPoint(x: anchor.x,y: anchor.y),size: size),
               (0...1).contains(anchor.x),(0...1).contains(anchor.y) else { return }
         if !shown {
@@ -375,7 +377,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
     }
 
-    func pan(_ translation: CGSize,size: CGSize,frame: MapFrame? = nil,projection: MapProjection? = nil) {
+    package func pan(_ translation: CGSize,size: CGSize,frame: MapFrame? = nil,projection: MapProjection? = nil) {
         guard MapInteraction.valid(point: CGPoint(x: translation.width,y: translation.height),size: size) else { return }
         let direction = projection ?? frame?.geometry?.projection ?? self.projection
         if shown,mode == .isometric {
@@ -391,20 +393,20 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         pinnedCenter = simd_clamp(center,SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
     }
 
-    func centerOnCamera() { pinnedCenter = nil }
+    package func centerOnCamera() { pinnedCenter = nil }
 
-    func isometricRegion(size: CGSize) -> IsometricMapRegion {
+    package func isometricRegion(size: CGSize) -> IsometricMapRegion {
         IsometricMapRegion(center: pinnedCenter ?? cameraPosition,span: (radius*2+1)*16,turn: isometricTurn,aspect: size.width/max(1,size.height))
     }
 
-    func fitWorld() {
+    package func fitWorld() {
         guard let frame = contents[projection]?.frame,let bounds = frame.geometry?.bounds else { return }
         pinnedCenter = frame.region.center
         let span = Double(max(bounds.dimensions[projection.horizontalAxis],bounds.dimensions[projection.verticalAxis]))
         radius = (span/16-1)/2
     }
 
-    func zoom(_ magnification: Double,projection: MapProjection? = nil,anchor: SIMD2<Double> = SIMD2(repeating: 0.5)) {
+    package func zoom(_ magnification: Double,projection: MapProjection? = nil,anchor: SIMD2<Double> = SIMD2(repeating: 0.5)) {
         guard shown,magnification.isFinite,magnification > 0 else { return }
         let direction = projection ?? self.projection
         let region = self.region(direction).zoomed(by: magnification,at: anchor)
@@ -412,7 +414,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         pinnedCenter = region.center
     }
 
-    func focus(_ projection: MapProjection?) {
+    package func focus(_ projection: MapProjection?) {
         if let projection,projection != .top {
             mode = .projection
             self.projection = projection
@@ -422,7 +424,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         request(force: true)
     }
 
-    func selectProjection(_ direction: MapProjection) {
+    package func selectProjection(_ direction: MapProjection) {
         guard direction != .bottom,direction != projection,mode == .slice || mode == .projection else { return }
         if direction.depthAxis != projection.depthAxis { slice = nil }
         projection = direction
@@ -432,15 +434,15 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         request(force: true)
     }
 
-    var effectivePlane: Int { slice ?? Int(floor(cameraPosition[projection.depthAxis])) }
+    package var effectivePlane: Int { slice ?? Int(floor(cameraPosition[projection.depthAxis])) }
 
-    func setPlane(_ value: Int?) {
+    package func setPlane(_ value: Int?) {
         slice = value.map { max(WorldLimits.horizontal.lowerBound,min(WorldLimits.horizontal.upperBound,$0)) }
         picking.cancel()
         request(force: true)
     }
 
-    func chooseMode(_ mode: MapMode) {
+    package func chooseMode(_ mode: MapMode) {
         picking.cancel()
         if blockFilter.isActive,mode == .surface || mode == .isometric { blockFilter = BlockFilter() }
         let previous = self.mode
@@ -459,7 +461,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         request(force: true)
     }
 
-    func setBlockFilter(_ filter: BlockFilter) {
+    package func setBlockFilter(_ filter: BlockFilter) {
         guard filter != blockFilter else { return }
         blockFilter = filter
         picking.cancel()
@@ -472,24 +474,24 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         request(force: true)
     }
 
-    func visibleEntities(_ frame: MapFrame) -> [MapEntity] {
+    package func visibleEntities(_ frame: MapFrame) -> [MapEntity] {
         guard shown,creatureFamily != .all else { return frame.entities }
         return frame.entities.filter { creatureFamily.matches($0.entity?.id,value: creatureIdentifier) }
     }
 
-    func clearFilters() {
+    package func clearFilters() {
         creatureFamily = .all
         creatureIdentifier = ""
         setBlockFilter(BlockFilter())
     }
 
-    func setDetailResolution(_ value: Int) {
+    package func setDetailResolution(_ value: Int) {
         let value = min(1536,max(512,value))
         guard shown,value != detailResolution else { return }
         detailResolution = value
     }
 
-    func waitUntilIdle() async {
+    package func waitUntilIdle() async {
         await overview?.waitUntilIdle()
         await overview?.waitForHistoryNotice()
         for _ in 0..<8 {
@@ -502,9 +504,9 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
     }
 
-    func surfaceStatistics() async -> (builds: Int,hits: Int,entries: Int,bytes: Int)? { await worldMap?.surfaceStatistics }
+    package func surfaceStatistics() async -> (builds: Int,hits: Int,entries: Int,bytes: Int)? { await worldMap?.surfaceStatistics }
 
-    func diagnostics() async throws -> Data {
+    package func diagnostics() async throws -> Data {
         var value = await local.statistics()
         value.expanded = await worldMap?.statistics()
         return try JSONEncoder().encode(value)

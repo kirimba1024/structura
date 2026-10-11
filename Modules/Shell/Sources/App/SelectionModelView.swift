@@ -1,3 +1,4 @@
+import Analysis
 import Voxel
 import Meshing
 import MapsCore
@@ -7,34 +8,6 @@ import Metal
 import QuartzCore
 import SwiftUI
 
-struct ModelOrbit: Equatable, Sendable {
-    var azimuth = 35.0
-    var elevation = 29.0
-    private(set) var scale = 1.0
-
-    mutating func zoom(_ delta: Double) {
-        guard delta.isFinite else { return }
-        scale = min(16,max(0.25,scale*exp(min(4,max(-4,delta*0.01)))))
-    }
-
-    mutating func magnify(_ amount: Double) {
-        guard amount.isFinite,amount > -1 else { return }
-        scale = min(16,max(0.25,scale*(1+amount)))
-    }
-
-    mutating func advance(_ seconds: Double) { azimuth = (azimuth+30*min(0.05,max(0,seconds))).truncatingRemainder(dividingBy: 360) }
-
-    mutating func drag(dx: Double,dy: Double) {
-        azimuth = (azimuth-dx*0.5).truncatingRemainder(dividingBy: 360)
-        elevation = min(80,max(-80,elevation+dy*0.5))
-    }
-
-    func eye(center: SIMD3<Float>,radius: Float,aspect: Float) -> SIMD3<Float> {
-        let a = azimuth * .pi/180,e = elevation * .pi/180
-        let distance = max(0.25,radius/CameraSnapshot.tangent/min(1,max(0.1,aspect))*1.15)/Float(scale)
-        return center+SIMD3(Float(sin(a)*cos(e)),Float(sin(e)),Float(cos(a)*cos(e)))*distance
-    }
-}
 
 @MainActor final class SelectionModelCanvas: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
     private let session: EditorSession

@@ -110,7 +110,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         self.isWorkshop = isWorkshop
         self.dialogs = dialogs
         self.preferences = preferences
-        maps = MapSession(preferences: preferences)
+        maps = preferences.makeMapSession()
         let issues = issues ?? IssueLog(directory: nil,mode: options.diagnostics)
         self.issues = issues
         self.players = players ?? PlayerSession(issues: issues)
@@ -147,7 +147,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         terrainErrors = 0
         openedAt = CACurrentMediaTime(); captured = false; finishing = false
         releaseInput()
-        let maps = MapSession(preferences: preferences)
+        let maps = preferences.makeMapSession()
         let packs = resourcePacks
         let assets = client, device = device, timestamp = openedAt
         if options.smoke {
