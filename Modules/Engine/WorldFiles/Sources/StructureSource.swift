@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import Geometry
 import WorldModel
@@ -19,9 +20,7 @@ package struct StructureSource: Sendable {
 
     package init(file: URL,region: String? = nil,paletteIndex: Int = 0) throws {
         self.region = region; self.paletteIndex = paletteIndex; isStored = true
-        guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
-        let bytes = try Data(contentsOf: file)
-        guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
+        let bytes = try BoundedFile.read(file,limit: IOLimits.structureBytes,reason: "Structure file exceeds 64 MiB")
         self.file = file; digest = Data(SHA256.hash(data: bytes))
         (root,blocks) = try StructureFormat.load(bytes,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
         clipboard = try StructureFormat.read(root,blocks: blocks,region: region,paletteIndex: paletteIndex)

@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import WorldModel
 import Foundation
@@ -19,7 +20,7 @@ package final class LegacyProjectReader {
             guard let header = try Self.rows(db,"SELECT id,revision FROM project").first,header.count == 2,
                   let latest = Int(header[1]),latest > 0,projectID == nil || projectID == header[0] else { throw WorldError.invalid("Invalid legacy project identity") }
             let revision = requested ?? latest
-            guard revision > 0,revision <= latest,let digest = try Self.rows(db,"SELECT metadata_id FROM snapshots WHERE revision=\(revision)").first?.first else { throw WorldError.invalid("Legacy snapshot is missing") }
+            guard revision > 0,revision <= latest,let digest = try Self.rows(db,"SELECT metadata_id FROM snapshots WHERE revision=?",values: [.integer(Int64(revision))]).first?.first else { throw WorldError.invalid("Legacy snapshot is missing") }
             self.revision = revision
             metadata = try Self.json(Self.object(db,digest))
         } catch { sqlite3_close(db); db = nil; throw error }
@@ -27,8 +28,7 @@ package final class LegacyProjectReader {
     deinit { sqlite3_close(db) }
 
     package func records(_ namespace: String) throws -> [([Any],Data)] {
-        let namespace = namespace.replacingOccurrences(of: "'",with: "''")
-        let rows = try Self.rows(db,"SELECT address,object_id FROM versions v WHERE namespace='\(namespace)' AND revision=(SELECT max(revision) FROM versions WHERE namespace=v.namespace AND address=v.address AND revision<=\(revision)) AND object_id IS NOT NULL ORDER BY address LIMIT 262145")
+        let rows = try Self.rows(db,"SELECT address,object_id FROM versions v WHERE namespace=?1 AND revision=(SELECT max(revision) FROM versions WHERE namespace=v.namespace AND address=v.address AND revision<=?2) AND object_id IS NOT NULL ORDER BY address LIMIT 262145",values: [.text(namespace),.integer(Int64(revision))])
         guard rows.count <= 262144 else { throw WorldError.invalid("Legacy snapshot has too many records") }
         var bytes = 0
         return try rows.map { row in
@@ -42,29 +42,27 @@ package final class LegacyProjectReader {
     package static func json(_ data: Data) throws -> [String: Any] {
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw WorldError.invalid("Invalid project JSON") }; return object
     }
-    private static func rows(_ db: OpaquePointer?,_ sql: String) throws -> [[String]] {
-        var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(db,sql,-1,&statement,nil) == SQLITE_OK else { throw WorldError.invalid("Legacy project query failed") }
-        defer { sqlite3_finalize(statement) }
-        var result: [[String]] = []
-        while true {
-            let status = sqlite3_step(statement)
-            if status == SQLITE_DONE { return result }
-            guard status == SQLITE_ROW,result.count < 262146 else { throw WorldError.invalid("Invalid legacy project result") }
-            result.append((0..<sqlite3_column_count(statement)).map { sqlite3_column_text(statement,$0).map { String(cString: $0) } ?? "" })
+    private static func rows(_ db: OpaquePointer?,_ sql: String,values: [SQLiteValue] = []) throws -> [[String]] {
+        try SQLiteStatement.with(db,sql: sql,values: values,failure: { WorldError.invalid("Legacy project query failed") }) { statement in
+            var result: [[String]] = []
+            while true {
+                let status = sqlite3_step(statement)
+                if status == SQLITE_DONE { return result }
+                guard status == SQLITE_ROW,result.count < 262146 else { throw WorldError.invalid("Invalid legacy project result") }
+                result.append((0..<sqlite3_column_count(statement)).map { sqlite3_column_text(statement,$0).map { String(cString: $0) } ?? "" })
+            }
         }
     }
     private static func object(_ db: OpaquePointer?,_ digest: String) throws -> Data {
         guard digest.count == 64,digest.allSatisfy(\.isHexDigit) else { throw WorldError.invalid("Invalid project digest") }
-        var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(db,"SELECT raw_size,CASE WHEN length(body)<=33619968 THEN body END FROM objects WHERE id='\(digest)'",-1,&statement,nil) == SQLITE_OK else { throw WorldError.invalid("Unable to read project object") }
-        defer { sqlite3_finalize(statement) }
-        guard sqlite3_step(statement) == SQLITE_ROW else { throw WorldError.invalid("Missing project object") }
-        let size = sqlite3_column_int64(statement,0),count = Int(sqlite3_column_bytes(statement,1))
-        guard (0...Int64(32 << 20)).contains(size),count > 0,let pointer = sqlite3_column_blob(statement,1) else { throw WorldError.invalid("Oversized project object") }
-        let data = try Inflater.decode(Data(bytes: pointer,count: count),windowBits: 15,limit: 32 << 20)
-        guard data.count == size,SHA256.hash(data: data).map({ String(format: "%02x",$0) }).joined() == digest else { throw WorldError.invalid("Legacy project checksum mismatch") }
-        return data
+        return try SQLiteStatement.with(db,sql: "SELECT raw_size,CASE WHEN length(body)<=33619968 THEN body END FROM objects WHERE id=?",values: [.text(digest)],failure: { WorldError.invalid("Unable to read project object") }) { statement in
+            guard sqlite3_step(statement) == SQLITE_ROW else { throw WorldError.invalid("Missing project object") }
+            let size = sqlite3_column_int64(statement,0),count = Int(sqlite3_column_bytes(statement,1))
+            guard (0...Int64(32 << 20)).contains(size),count > 0,let pointer = sqlite3_column_blob(statement,1) else { throw WorldError.invalid("Oversized project object") }
+            let data = try Inflater.decode(Data(bytes: pointer,count: count),windowBits: 15,limit: 32 << 20)
+            guard data.count == size,SHA256.hash(data: data).map({ String(format: "%02x",$0) }).joined() == digest else { throw WorldError.invalid("Legacy project checksum mismatch") }
+            return data
+        }
     }
 }
 

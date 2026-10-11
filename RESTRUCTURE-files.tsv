@@ -43,7 +43,7 @@ Modules/Shell/Sources/App/EditingStatusModel.swift	14	Shell	Editing	4: пере�
 Modules/Shell/Sources/App/EditingTarget.swift	74	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingTerrain.swift	33	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditorCommand.swift	59	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/EditorSession.swift	802	Shell	Shell	—: остаётся в Shell	—
+Modules/Shell/Sources/App/EditorSession.swift	801	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/EntityCreationPanel.swift	55	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/EntityDragSession.swift	171	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/EntityTransformPanel.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditorSession
@@ -93,7 +93,7 @@ Modules/Shell/Sources/App/NBTDraftSession.swift	87	Shell	Data	4: перенос	
 Modules/Shell/Sources/App/NBTFieldSession.swift	49	Shell	DataUI	4: перенос	—
 Modules/Shell/Sources/App/NBTSectionSession.swift	22	Shell	Data	4: перенос	—
 Modules/Shell/Sources/App/NBTTreePanel.swift	173	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/NativeBatch.swift	107	Shell	Shell	5: после развязки → Batch	мешают: LaunchOptions
+Modules/Shell/Sources/App/NativeBatch.swift	108	Shell	Shell	5: после развязки → Batch	мешают: LaunchOptions
 Modules/Shell/Sources/App/NearbyObjectsPanel.swift	24	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, ObjectSearchPanel
 Modules/Shell/Sources/App/ObjectSearchPanel.swift	125	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/ObjectSearchSession.swift	125	Shell	Inspection	4: перенос	—
@@ -152,7 +152,7 @@ Modules/Shell/Sources/App/WorkspaceSheets.swift	102	Shell	Shell	—: остаё�
 Modules/Shell/Sources/App/WorkspaceView.swift	79	Shell	Shell	—: остаётся в Shell	—
 Modules/Engine/Streaming/Sources/Cache/MapVolumeCache.swift	68	Streaming	MapsCore	4: перенос	—
 Modules/Engine/Streaming/Sources/Cache/TerrainCache.swift	132	Streaming	Streaming	2: перенос 1:1	—
-Modules/Engine/Streaming/Sources/Cache/TerrainDiskCache.swift	127	Streaming	Streaming	2: перенос 1:1	—
+Modules/Engine/Streaming/Sources/Cache/TerrainDiskCache.swift	122	Streaming	Streaming	2: перенос 1:1	—
 Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift	137	Streaming	Streaming	2: перенос 1:1	—
 Modules/Engine/Diagnostics/Sources/CrashReportHints.swift	86	Diagnostics	Diagnostics	2: перенос 1:1	—
 Modules/Engine/Diagnostics/Sources/DiagnosticLogging.swift	19	Diagnostics	Diagnostics	2: перенос 1:1	—
@@ -416,29 +416,29 @@ Modules/Shell/Sources/Tools/StampPlacement.swift	36	Shell	Editing	4: перен�
 Modules/Engine/WorldFiles/Sources/ActionJournal.swift	164	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/AnvilGrowth.swift	35	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/AnvilReader.swift	160	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/AnvilWriter.swift	108	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/AnvilWriter.swift	109	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/ChunkSource.swift	17	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/DocumentOpening.swift	46	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift	119	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/DocumentWrite.swift	82	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/DurableFile.swift	71	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift	120	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/DocumentWrite.swift	83	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/FileIO/Sources/DurableFile.swift	71	FileIO	FileIO	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/ExportFile.swift	55	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/ExportImages.swift	34	WorldFiles	Analysis	4: перенос	—
-Modules/Engine/WorldFiles/Sources/ExportPublication.swift	29	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/WorldFiles/Sources/ExportPublication.swift	30	WorldFiles	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/FileCatalog.swift	28	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift	127	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift	120	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/LegacyProjectImport.swift	129	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift	121	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/LegacyProjectImport.swift	127	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/MapCatalog.swift	25	WorldFiles	Maps	4: перенос	—
-Modules/Engine/WorldFiles/Sources/ModelExport.swift	161	WorldFiles	Analysis	4: перенос	—
-Modules/Engine/WorldFiles/Sources/PlayerStorage.swift	105	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/ModelExport.swift	162	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/WorldFiles/Sources/PlayerStorage.swift	106	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/SaveLease.swift	39	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/SceneExport.swift	121	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/WorldFiles/Sources/SceneExport.swift	122	WorldFiles	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/StructureConversion.swift	71	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/StructureMetadata.swift	21	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/StructureSource.swift	165	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/USDConversion.swift	28	WorldFiles	Analysis	4: перенос	—
-Modules/Engine/WorldFiles/Sources/USDZArchive.swift	40	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/WorldFiles/Sources/StructureSource.swift	164	WorldFiles	WorldFiles	2: перенос 1:1	—
+Modules/Engine/WorldFiles/Sources/USDConversion.swift	29	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/WorldFiles/Sources/USDZArchive.swift	41	WorldFiles	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/VOXExport.swift	60	WorldFiles	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/WorldDirectory.swift	86	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift	93	WorldFiles	WorldFiles	2: перенос 1:1	—
@@ -494,7 +494,7 @@ Modules/Shell/Tests/EntityPreviewTests.swift	321	ShellTests	ShellTests (инте
 Modules/Shell/Tests/EntitySelectionTests.swift	279	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Inspection,Meshing,PixelUI,Rendering,Shell,Streaming,WorldModel
 Modules/Shell/Tests/ExactTerrainTopologyTests.swift	92	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
 Modules/Shell/Tests/ExecutionTests.swift	78	Shell	Concurrency	4.6: раскладка тестов	Общий ExecutionGate с OperationLifecycleTests; остаётся hosted
-Modules/Shell/Tests/ExportPublicationTests.swift	74	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,WorldFiles,WorldModel
+Modules/Shell/Tests/ExportPublicationTests.swift	75	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,WorldFiles,WorldModel
 Modules/Shell/Tests/Fixtures/Fonts.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
 Modules/Shell/Tests/Fixtures/HeightPack.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
 Modules/Shell/Tests/Fixtures/LegacyProject.sqlite	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
@@ -589,7 +589,7 @@ Modules/Shell/Tests/PlayerCloseTests.swift	125	ShellTests	ShellTests (интег
 Modules/Shell/Tests/PlayerDisplayTests.swift	50	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
 Modules/Shell/Tests/PlayerDraftTests.swift	162	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerLifetimeTests.swift	98	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
-Modules/Shell/Tests/PlayerSaveRecoveryTests.swift	110	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,WorldFiles,WorldModel
+Modules/Shell/Tests/PlayerSaveRecoveryTests.swift	111	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerSaveScenario.swift	56	ShellTests	WorldFiles	4.6: раскладка тестов	Document,Formats,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerStorageTests.swift	87	ShellTests	WorldFiles	4.6: раскладка тестов	WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerTransformLifetimeTests.swift	172	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
@@ -610,7 +610,7 @@ Modules/Shell/Tests/RotationGestureTests.swift	96	ShellTests	Editing	4.6: рас
 Modules/Shell/Tests/RotationGizmoTests.swift	223	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Rendering,Shell,Voxel,WorldModel
 Modules/Shell/Tests/SaveResponsivenessTests.swift	76	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/SaveRetryTests.swift	125	ShellTests	Streaming	4.6: раскладка тестов	Concurrency,Document,Formats,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/SaveTests.swift	259	ShellTests	Streaming	4.6: раскладка тестов	Concurrency,Document,Formats,Streaming,WorldFiles,WorldModel
+Modules/Shell/Tests/SaveTests.swift	260	ShellTests	Streaming	4.6: раскладка тестов	Concurrency,Document,Formats,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/ScenarioBenchmark.swift	140	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Diagnostics,Document,Formats,Meshing,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/SceneCapture.swift	24	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Rendering,Shell
 Modules/Shell/Tests/ScenePerformanceTests.swift	172	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Maps,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel
@@ -656,3 +656,7 @@ Modules/Engine/Minecraft/Sources/ContainerSchema.swift	15	Minecraft	Minecraft	3:
 Modules/Engine/Minecraft/Tests/GameDataTests.swift	32	Minecraft	Minecraft	3: границы	Граничные значения, namespace, контейнеры блоков/сущностей
 Modules/Engine/Formats/Sources/ItemStackSchema.swift	23	Formats	Formats	3: единая схема	Count/count: version defaults и сохранение исходного NBT-типа
 Modules/Engine/Formats/Tests/ItemStackSchemaTests.swift	33	Formats	Formats	3: версия схемы	Сохранение NBT-типа, неизвестных полей, отказ переполнения
+Modules/Engine/FileIO/Sources/BoundedFile.swift	27	FileIO	FileIO	3: ограниченное чтение	Байтовый предел во время чтения, в том числе при росте файла
+Modules/Engine/FileIO/Tests/BoundedFileTests.swift	45	FileIO	FileIO	3: bound/race/cancel	Limits and growth after metadata check
+Modules/Engine/FileIO/Sources/SQLiteStatement.swift	38	FileIO	FileIO	3: common statement/bind	Prepared statement lifetime and typed parameters
+Modules/Engine/FileIO/Tests/SQLiteStatementTests.swift	31	FileIO	FileIO	3: common statement/bind	Prepared statement lifetime and typed parameters

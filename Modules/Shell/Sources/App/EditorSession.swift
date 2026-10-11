@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import Assets
 import Geometry
@@ -286,9 +287,7 @@ enum ClipMode: String, CaseIterable, Sendable {
 
     private func chooseLitematicRegion(_ file: URL,reason: String,generation: Int) async {
         guard let names = try? await setup.run({
-            guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
-            let bytes = try Data(contentsOf: file)
-            guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
+            let bytes = try BoundedFile.read(file,limit: IOLimits.structureBytes,reason: "Structure file exceeds 64 MiB")
             return try LitematicFormat.regions(StructureFormat.decode(bytes,text: false)).map(\.name)
         }),names.count > 1,self.generation == generation,!closing,!Task.isCancelled else { return }
         let alert = NSAlert()

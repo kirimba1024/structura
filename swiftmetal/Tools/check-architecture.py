@@ -9,15 +9,16 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2] / "Modules/Shell/Sources"
 ENGINE = SOURCE.parents[1] / "Engine"
-MOVED = {"Minecraft": "Minecraft", "Model": "WorldModel", "Execution": "Concurrency", "Diagnostics": "Diagnostics", "Formats": "Formats",
+MOVED = {"Minecraft": "Minecraft", "Model": "WorldModel", "FileIO": "FileIO", "Execution": "Concurrency", "Diagnostics": "Diagnostics", "Formats": "Formats",
          "Resources": "Assets", "Geometry": "Geometry", "Document": "Document", "WorldIO": "WorldFiles",
          "Cache": "Streaming", "Streaming": "Streaming", "Rendering": "Rendering"}
 SUBDIRECTORIES = {"Cache": "Cache", "Streaming": "Delivery"}
 BASELINE = Path(__file__).with_name("architecture-baseline.json")
-HEADLESS = {"Minecraft", "Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
-PURE = {"Minecraft", "Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
+HEADLESS = {"FileIO", "Minecraft", "Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
+PURE = {"FileIO", "Minecraft", "Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
 UI_MODULES = {"AppKit", "SwiftUI", "UIKit", "Metal", "MetalKit"}
 ALLOWED = {
+    "FileIO": {"Model"},
     "Minecraft": set(),
     "Model": {"Minecraft"},
     "Execution": set(),
@@ -33,6 +34,9 @@ ALLOWED = {
     "Rendering": {"Model", "Resources", "Geometry", "Diagnostics", "Execution"},
     "App": HEADLESS | {"Rendering"},
 }
+for owner in ["Formats", "WorldIO", "Cache", "App"]:
+    ALLOWED[owner].add("FileIO")
+
 for owner in ALLOWED:
     if owner not in {"Minecraft", "Execution"}:
         ALLOWED[owner].add("Minecraft")

@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import WorldModel
 import Foundation
@@ -68,7 +69,7 @@ package enum FragmentLibrary {
         try validate(record)
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         let bytes = try encoder.encode(record)
-        guard bytes.count <= 64 << 20 else { throw WorldError.invalid("Fragment exceeds 64 MiB") }
+        guard bytes.count <= IOLimits.structureBytes else { throw WorldError.invalid("Fragment exceeds 64 MiB") }
         let file = directory.appendingPathComponent(UUID().uuidString+".json")
         try DurableFile.write(bytes,to: file); return file
     }
@@ -118,8 +119,7 @@ package enum FragmentLibrary {
               record.tags.count <= 32,record.tags.allSatisfy({ $0.count <= 80 }),record.clipboard.selection(at: BlockPosition.zero).contains(record.anchor) else { throw WorldError.invalid("Invalid fragment name, tags or anchor") }
     }
     private static func bounded(_ file: URL) throws -> Data {
-        guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Fragment record exceeds 64 MiB") }
-        return try Data(contentsOf: file)
+        try BoundedFile.read(file,limit: IOLimits.structureBytes,reason: "Fragment record exceeds 64 MiB")
     }
     private static func json(_ file: URL) throws -> [String: Any] {
         guard let value = try JSONSerialization.jsonObject(with: bounded(file)) as? [String: Any] else { throw WorldError.invalid("Invalid fragment metadata") }; return value

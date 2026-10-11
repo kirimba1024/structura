@@ -1,3 +1,4 @@
+import FileIO
 import WorldModel
 import Foundation
 import SQLite3
@@ -8,7 +9,6 @@ package final class TerrainDiskCache: Sendable {
     private let directory: URL
     private let pageLimit: Int
     private let payloadLimit: Int
-    private let transient = unsafeBitCast(-1,to: sqlite3_destructor_type.self)
 
     package init(directory: URL,byteLimit: Int,retainingEntries: Bool = false) {
         self.directory = directory
@@ -59,7 +59,7 @@ package final class TerrainDiskCache: Sendable {
                 }
                 try statement(db,"INSERT INTO entries(key,payload,used) VALUES(?,?,?)",key: key) { query in
                     try bind(data,to: query,index: 2,db: db)
-                    sqlite3_bind_int64(query,3,now())
+                    try SQLiteStatement.bind(.integer(now()),to: query,index: 3,failure: { self.failure(db) })
                     try done(db,query)
                 }
                 try execute(db,"COMMIT")
@@ -101,19 +101,14 @@ package final class TerrainDiskCache: Sendable {
     }
 
     private func statement<T>(_ db: OpaquePointer,_ sql: String,key: Data? = nil,_ body: (OpaquePointer) throws -> T) throws -> T {
-        var query: OpaquePointer?
-        guard sqlite3_prepare_v2(db,sql,-1,&query,nil) == SQLITE_OK, let query else { throw failure(db) }
-        defer { sqlite3_finalize(query) }
-        if let key { try bind(key,to: query,index: 1,db: db) }
-        return try body(query)
+        try SQLiteStatement.with(db,sql: sql,values: key.map { [.blob($0)] } ?? [],failure: { self.failure(db) },body: body)
     }
     private func bind(_ data: Data,to query: OpaquePointer,index: Int32,db: OpaquePointer) throws {
-        let status = data.withUnsafeBytes { sqlite3_bind_blob(query,index,$0.baseAddress,Int32($0.count),transient) }
-        guard status == SQLITE_OK else { throw failure(db) }
+        try SQLiteStatement.bind(.blob(data),to: query,index: index,failure: { self.failure(db) })
     }
     private func touch(_ db: OpaquePointer,key: Data) throws {
         try statement(db,"UPDATE entries SET used=?2 WHERE key=?1",key: key) { query in
-            sqlite3_bind_int64(query,2,now()); try done(db,query)
+            try SQLiteStatement.bind(.integer(now()),to: query,index: 2,failure: { self.failure(db) }); try done(db,query)
         }
     }
     private func done(_ db: OpaquePointer,_ query: OpaquePointer) throws {

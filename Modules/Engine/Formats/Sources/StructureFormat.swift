@@ -1,3 +1,4 @@
+import FileIO
 import WorldModel
 import Foundation
 
@@ -6,9 +7,8 @@ package enum StructureFormat {
     package static let decodedLimit = 512 << 20
 
     package static func read(_ file: URL) throws -> BlockClipboard {
-        let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        guard size <= 64 << 20 else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
-        let loaded = try load(Data(contentsOf: file),text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
+        let bytes = try BoundedFile.read(file,limit: IOLimits.structureBytes,reason: "Structure file exceeds 64 MiB")
+        let loaded = try load(bytes,text: file.pathExtension.lowercased() == "snbt",bedrock: file.pathExtension.lowercased() == "mcstructure")
         return try read(loaded.root,blocks: loaded.blocks)
     }
 

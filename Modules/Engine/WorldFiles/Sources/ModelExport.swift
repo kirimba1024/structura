@@ -1,3 +1,4 @@
+import FileIO
 import Assets
 import Geometry
 import WorldModel

@@ -37,7 +37,7 @@
 | 3.5 | `ItemStackSchema`: Count/count и сохранение NBT-типа; ChunkLayout только при общем контракте | [x] |
 | 3.6 | `Concurrency`: `Debouncer`, `CancellationProbe`, один `Ticket`, `OperationOwner` | [ ] |
 | 3.7 | `Streaming`: `BoundedCache` и `MemoryBudget` | [ ] |
-| 3.8 | `WorldFiles`: `SQLiteConnection`, `BoundedFile`, `IOLimits`, одна надёжная запись | [ ] |
+| 3.8 | `FileIO`: BoundedFile/IOLimits, общий statement/bind, существующий DurableFile | [x] |
 | 4.1 | `Geometry` → `Voxel`, `Meshing`, `MapsCore` | [ ] |
 | 4.2 | Мелкие переезды внутри движка | [ ] |
 | 4.3 | UI-модули `PixelUI` и `DataUI` | [ ] |
@@ -175,3 +175,13 @@ load/store, и порядок для эффективного hidden surface rem
   Новый отсутствующий count создаётся по версии. ChunkLayout не вводится по одному
   совпадению названия: чтение обнаруживает сохранённую форму, запись ограничена
   подтверждёнными версиями; эти контракты нельзя слить в один переключатель без проверки.
+
+- 3.8: FileIO — реальный общий нижний владелец для Formats и WorldFiles; помещение
+  BoundedFile только в WorldFiles создало бы обратную связь Formats → WorldFiles.
+  Чтение проверяет дескриптор (URL metadata может быть устаревшей) и не загружает
+  сверх limit+1 даже при росте файла. Пять повторов чтения сведены к одному механизму.
+  DurableFile уже обеспечивал sync/fullsync/rename и перенесён без смены поведения.
+  Общий SQLiteStatement заменил prepare/bind/finalize в двух пользователях; SQL-данные
+  импортера передаются параметрами. Универсальный SQLiteConnection не понадобился.
+  4 FileIOTests, 33 hosted-проверки чтения/Save/clipboard, проверки кэша/миграции и
+  отдельный SaveTests прошли. Полные наборы остаются финальной проверкой структуры.

@@ -1,3 +1,4 @@
+import FileIO
 import Minecraft
 import Formats
 import WorldModel
@@ -17,8 +18,7 @@ package enum StructureConversion {
         guard targetDataVersion == nil || targetDataVersion == MinecraftTarget.dataVersion else { throw WorldError.invalid("Version upgrade currently targets Java \(MinecraftTarget.name) (DataVersion \(MinecraftTarget.dataVersion))") }
         guard input.resolvingSymlinksInPath().standardizedFileURL != output.resolvingSymlinksInPath().standardizedFileURL else { throw WorldError.invalid("Conversion needs a separate destination") }
         guard StructureFormat.extensions.contains(output.pathExtension.lowercased()) else { throw WorldError.invalid("Unsupported structure destination") }
-        guard try input.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Structure exceeds 64 MiB") }
-        let bytes = try Data(contentsOf: input)
+        let bytes = try BoundedFile.read(input,limit: IOLimits.structureBytes,reason: "Structure exceeds 64 MiB")
         let (root,blocks) = try StructureFormat.load(bytes,text: input.pathExtension.lowercased() == "snbt",bedrock: input.pathExtension.lowercased() == "mcstructure")
         if root["format_version"] != nil {
             let source = try BedrockDocument(root)
