@@ -1,0 +1,132 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+import dev
+import dev_runs
+
+
+class DevelopmentCommandsTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root / "swiftmetal/Sources/Model/Value.swift"
+        self.source.parent.mkdir(parents=True)
+        self.source.write_text("struct Value {}\n")
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "--allow-empty", "-qm", "Fixture"], check=True)
+
+    def run_step(self, code, inconclusive=()):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            result = dev_runs.run_steps(self.root, "fixture", lambda folder: [
+                ("fixture", [sys.executable, "-c", code], inconclusive)])
+        return result, dev_runs.latest_run(self.root)
+
+    def test_failure_is_recorded_and_stops_following_steps(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            result = dev_runs.run_steps(self.root, "failure", lambda folder: [
+                ("failure", [sys.executable, "-c", "raise SystemExit(7)"], []),
+                ("unexpected", [sys.executable, "-c", "raise SystemExit(0)"], [])])
+        report = dev_runs.latest_run(self.root)
+        self.assertEqual(result, 7)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(len(report["steps"]), 1)
+        self.assertEqual(report["steps"][0]["exit_code"], 7)
+
+    def test_source_change_invalidates_a_successful_process(self):
+        code = "from pathlib import Path; Path('swiftmetal/Sources/Model/Value.swift').write_text('struct Changed {}')"
+        result, report = self.run_step(code)
+        self.assertEqual(result, 1)
+        self.assertEqual(report["status"], "changed")
+        self.assertEqual(report["changed_sources"], ["swiftmetal/Sources/Model/Value.swift"])
+
+    def test_failed_process_preserves_available_test_counts_and_exit_code(self):
+        counts = {"passedTests": 2, "failedTests": 1}
+        with patch.object(dev_runs, "test_summary", return_value=counts):
+            result, report = self.run_step("raise SystemExit(7)")
+        self.assertEqual(result, 7)
+        self.assertEqual(report["steps"][0]["tests"], counts)
+        self.assertEqual(report["status"], "failed")
+
+    def test_inconclusive_measurement_is_not_reported_as_passed(self):
+        result, report = self.run_step("raise SystemExit(2)", [2])
+        self.assertEqual(result, 2)
+        self.assertEqual(report["status"], "inconclusive")
+
+    def test_missing_executable_is_a_recorded_failure(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            result = dev_runs.run_steps(self.root, "missing", lambda folder: [("missing", ["/missing/command"], [])])
+        self.assertEqual(result, 1)
+        self.assertEqual(dev_runs.latest_run(self.root)["status"], "failed")
+
+    def test_unfinished_run_is_not_a_success(self):
+        path = self.root / "build/dev/runs/fixture/run.json"
+        path.parent.mkdir(parents=True)
+        dev_runs.write_json(path, {"status": "running", "pid": 123})
+        with patch.object(dev_runs, "process_alive", return_value=False):
+            self.assertEqual(dev_runs.latest_run(self.root)["status"], "interrupted")
+
+    def test_existing_runner_blocks_a_second_run(self):
+        folder = self.root / "build/dev"
+        folder.mkdir(parents=True)
+        with (folder / "runner.lock").open("a") as lock:
+            dev_runs.fcntl.flock(lock, dev_runs.fcntl.LOCK_EX | dev_runs.fcntl.LOCK_NB)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(dev_runs.run_steps(self.root, "blocked", lambda path: []), 1)
+        self.assertFalse((folder / "runs").exists())
+
+    def test_targeted_tests_include_existing_classes_and_keep_arguments_separate(self):
+        selectors = dev.test_selectors(["maps"])
+        self.assertIn("StructuraTests/MapSessionTests", selectors)
+        command = dev.xcode_command("test", "Release", Path("/tmp/path with spaces"), selectors)
+        self.assertIn("/tmp/path with spaces/release.xcresult", command)
+        self.assertIn("ENABLE_TESTABILITY=YES", command)
+        self.assertTrue(any(value.startswith("-only-testing:") for value in command))
+        with self.assertRaises(ValueError):
+            dev.test_selectors(["MissingTests"])
+
+    def test_result_bundle_is_checked_for_executed_tests(self):
+        value = {"result": "Passed", "totalTestCount": 0, "passedTests": 0, "failedTests": 0,
+                 "skippedTests": 0, "testFailures": []}
+        command = ["xcodebuild", "-resultBundlePath", "/tmp/tests.xcresult", "test"]
+        with patch.object(dev_runs.subprocess, "check_output", return_value=json.dumps(value)):
+            self.assertEqual(dev_runs.test_summary(command)["passedTests"], 0)
+
+    def test_cancel_stops_the_owned_child_and_records_interruption(self):
+        tools = str(Path(dev_runs.__file__).parent)
+        code = (f"import sys; sys.path.insert(0, {tools!r}); from pathlib import Path; from dev_runs import run_steps; "
+                "sys.exit(run_steps(Path.cwd(), 'cancel', lambda folder: "
+                "[('waiting', [sys.executable, '-c', 'import time; time.sleep(60)'], [])]))")
+        process = subprocess.Popen([sys.executable, "-c", code], cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 5
+            report = {"steps": []}
+            while time.monotonic() < deadline:
+                report = dev_runs.latest_run(self.root)
+                if report.get("steps") and "pid" in report["steps"][0]:
+                    break
+                time.sleep(0.01)
+            self.assertIn("pid", report["steps"][0])
+            child = report["steps"][0]["pid"]
+            process.terminate()
+            process.communicate(timeout=12)
+            self.assertEqual(process.returncode, 130)
+            self.assertEqual(dev_runs.latest_run(self.root)["status"], "interrupted")
+            self.assertFalse(dev_runs.process_alive(child))
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.communicate(timeout=12)
+
+
+if __name__ == "__main__":
+    unittest.main()

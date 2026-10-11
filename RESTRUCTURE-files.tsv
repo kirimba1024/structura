@@ -1,0 +1,648 @@
+path	lines	stage_B	target	when	note
+swiftmetal/Sources/App/ActionBar.swift	118	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingAvailability, EditingSession, EditorCommand, EditorSession
+swiftmetal/Sources/App/Appearance.swift	85	Shell	PixelUI	4: перенос	—
+swiftmetal/Sources/App/ApplicationExit.swift	122	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/ApplicationMenu.swift	214	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/ApplyModeToggle.swift	10	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+swiftmetal/Sources/App/AxisCompass.swift	78	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/BlockRotationPanel.swift	41	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+swiftmetal/Sources/App/BlockTransformSession.swift	138	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+swiftmetal/Sources/App/CameraEnvironment.swift	53	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/ClipboardPanel.swift	54	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+swiftmetal/Sources/App/CrashReportPanel.swift	106	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/CursorInspectionPanel.swift	32	Shell	Shell	5: после развязки → Inspection	мешают: EditorSession
+swiftmetal/Sources/App/CursorPreview.swift	66	Shell	Inspection	4: перенос	—
+swiftmetal/Sources/App/DataWorkspace.swift	187	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditingSession, EditorCommand, EditorSession, NBTDataNavigation…
+swiftmetal/Sources/App/DocumentCatalog.swift	28	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/DocumentWorkspace.swift	127	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/EditingAvailability.swift	19	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingBounds.swift	15	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingBrush.swift	155	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingBrushModel.swift	28	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/EditingCleanup.swift	41	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingCreation.swift	52	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingEntities.swift	59	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingExports.swift	115	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingFragments.swift	57	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingGroundModel.swift	13	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/EditingHistory.swift	110	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/EditingInventoryInput.swift	26	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingMaterialModel.swift	17	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/EditingNBT.swift	44	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingObjectModel.swift	23	Shell	Shell	5: после развязки → Editing	мешают:
+swiftmetal/Sources/App/EditingOperations.swift	102	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/EditingPanel.swift	184	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, EntityCreationPanel, GroundSeparationPanel, HistoryPanel…
+swiftmetal/Sources/App/EditingPlacement.swift	80	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingPreview.swift	64	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingSaving.swift	85	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingSelection.swift	160	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingSelectionModel.swift	59	Shell	Shell	5: после развязки → Editing	мешают: EditingSelection
+swiftmetal/Sources/App/EditingSession.swift	692	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingSmoke.swift	54	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
+swiftmetal/Sources/App/EditingStatusModel.swift	12	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/EditingTarget.swift	71	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditingTerrain.swift	29	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/EditorCommand.swift	59	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/EditorSession.swift	794	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/EntityCreationPanel.swift	54	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/EntityDragSession.swift	165	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/EntityTransformPanel.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditorSession
+swiftmetal/Sources/App/EntityTransformSession.swift	171	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/ExitSheet.swift	26	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/FlightCamera.swift	34	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/FormatSavePanel.swift	74	Shell	Shell	5: после развязки → Analysis	мешают: WindowDialogs, WorkspacePreferences
+swiftmetal/Sources/App/GizmoProjection.swift	64	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/GroundLayerPanel.swift	28	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+swiftmetal/Sources/App/GroundSeparationPanel.swift	23	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, GroundLayerPanel
+swiftmetal/Sources/App/HistoryPanel.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorCommand
+swiftmetal/Sources/App/IndividualBlockStateForm.swift	60	Shell	Shell	5: после развязки → Data	мешают: EditingSession
+swiftmetal/Sources/App/IndividualCatalog.swift	148	Shell	Shell	5: после развязки → Data	мешают: EditorSession, IndividualSession, PlayerSession
+swiftmetal/Sources/App/IndividualCountInput.swift	43	Shell	Data	4: перенос	—
+swiftmetal/Sources/App/IndividualSession.swift	357	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, WorkspaceNavigation
+swiftmetal/Sources/App/IndividualTemplatePanel.swift	64	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualSession, NBTDataNavigation
+swiftmetal/Sources/App/IndividualWorkspace.swift	121	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualBlockStateForm, IndividualCatalog…
+swiftmetal/Sources/App/InspectionTarget.swift	31	Shell	Inspection	4: перенос	—
+swiftmetal/Sources/App/InventoryDataCopy.swift	48	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
+swiftmetal/Sources/App/InventoryGridPanel.swift	179	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/InventoryInputSession.swift	51	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/InventoryPanel.swift	14	Shell	Data	4: перенос	—
+swiftmetal/Sources/App/InventorySlotSession.swift	175	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/InventoryWorkspace.swift	40	Shell	Data	4: перенос	—
+swiftmetal/Sources/App/IssueLog.swift	114	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/Launcher.swift	91	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/LoadingStatusBar.swift	97	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/LocalMapSession.swift	107	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapCanvas.swift	247	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, FlightCamera
+swiftmetal/Sources/App/MapDiagnostics.swift	15	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapEntityNavigation.swift	11	Shell	Shell	5: после развязки → Maps	мешают: EditorSession
+swiftmetal/Sources/App/MapImageRenderer.swift	56	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapInteraction.swift	37	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapIsometricCanvas.swift	116	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapIsometricPicking
+swiftmetal/Sources/App/MapIsometricPicking.swift	56	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas
+swiftmetal/Sources/App/MapMetalLayer.swift	74	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapMiniNavigation.swift	34	Shell	Shell	5: после развязки → Maps	мешают: MapSession
+swiftmetal/Sources/App/MapPanel.swift	127	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas, MapIsometricCanvas, MapSearchPanel, MapSession
+swiftmetal/Sources/App/MapPlaneSession.swift	136	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapScrollInput.swift	73	Shell	Maps	4: перенос	—
+swiftmetal/Sources/App/MapSearchPanel.swift	65	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapSession
+swiftmetal/Sources/App/MapSession.swift	503	Shell	Shell	5: после развязки → Maps	мешают: WorkspacePreferences
+swiftmetal/Sources/App/MaterialChoices.swift	33	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/MetalViewport.swift	413	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/NBTDataNavigation.swift	42	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
+swiftmetal/Sources/App/NBTDraftSession.swift	85	Shell	Data	4: перенос	—
+swiftmetal/Sources/App/NBTFieldSession.swift	45	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/NBTSectionSession.swift	19	Shell	Data	4: перенос	—
+swiftmetal/Sources/App/NBTTreePanel.swift	170	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/NativeBatch.swift	99	Shell	Shell	5: после развязки → Batch	мешают: LaunchOptions
+swiftmetal/Sources/App/NearbyObjectsPanel.swift	24	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, ObjectSearchPanel
+swiftmetal/Sources/App/ObjectSearchPanel.swift	125	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/ObjectSearchSession.swift	121	Shell	Inspection	4: перенос	—
+swiftmetal/Sources/App/PendingNBTDraftsPanel.swift	84	Shell	Shell	5: после развязки → Data	мешают: EditorSession
+swiftmetal/Sources/App/PerformanceDiagnostics.swift	60	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/PixelChoiceMenu.swift	61	Shell	PixelUI	4: перенос	—
+swiftmetal/Sources/App/PixelTextRenderer.swift	10	Shell	PixelUI	4: перенос	—
+swiftmetal/Sources/App/PlacementGizmo.swift	204	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/PlacementGizmoDrawing.swift	132	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/PlacementSession.swift	143	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/PlayerDraft.swift	34	Shell	Data	4: перенос	—
+swiftmetal/Sources/App/PlayerEditing.swift	55	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
+swiftmetal/Sources/App/PlayerInventoryInput.swift	27	Shell	Shell	5: после развязки → Data	мешают: PlayerSession
+swiftmetal/Sources/App/PlayerSession.swift	233	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, IssueLog
+swiftmetal/Sources/App/PlayersPanel.swift	58	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditorSession, PlayerSession
+swiftmetal/Sources/App/PointerTools.swift	80	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingSession, EditorSession
+swiftmetal/Sources/App/PositionCoordinates.swift	18	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/PreviewPresentation.swift	8	Shell	Editing	4: перенос	—
+swiftmetal/Sources/App/ProjectionDetail.swift	89	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession
+swiftmetal/Sources/App/ProjectionPanel.swift	121	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionDetail, ProjectionSession, SelectionModelView, WorkspaceNavigation
+swiftmetal/Sources/App/ProjectionSession.swift	308	Shell	Shell	5: после развязки → Analysis	мешают: SelectionModelView, WorkspacePreferences
+swiftmetal/Sources/App/ResourceBrowser.swift	80	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/ResourceBrowserSession.swift	110	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/ResourceGuidePanel.swift	87	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/ResourcePicker.swift	90	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/ResourceSuggestions.swift	20	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/RotationValuesPanel.swift	36	Shell	DataUI	4: перенос	—
+swiftmetal/Sources/App/SaveRestrictionNotice.swift	16	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/SceneInspection.swift	87	Shell	Inspection	4: перенос	—
+swiftmetal/Sources/App/ScenePlayerSession.swift	51	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession
+swiftmetal/Sources/App/SceneTargetLabels.swift	48	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, MapCanvas
+swiftmetal/Sources/App/SelectionBoundsPanel.swift	47	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+swiftmetal/Sources/App/SelectionEditor.swift	52	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, SelectionBoundsPanel
+swiftmetal/Sources/App/SelectionInformation.swift	16	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/SelectionInformationPanel.swift	48	Shell	Shell	5: после развязки → Analysis	мешают: EditingSession
+swiftmetal/Sources/App/SelectionModelView.swift	156	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionSession
+swiftmetal/Sources/App/SessionReport.swift	56	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/SmokeReport.swift	43	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
+swiftmetal/Sources/App/StructureEditingSmoke.swift	36	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
+swiftmetal/Sources/App/StructureHome.swift	25	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession
+swiftmetal/Sources/App/StructureWorkshop.swift	168	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession, WorkspaceView
+swiftmetal/Sources/App/TerrainBenchmark.swift	45	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
+swiftmetal/Sources/App/ToolIcon.swift	56	Shell	PixelUI	4: перенос	—
+swiftmetal/Sources/App/ToolWorkspace.swift	55	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/ViewportInput.swift	44	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/ViewportKey.swift	28	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/VirtualStructure.swift	29	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
+swiftmetal/Sources/App/WindowDialogs.swift	74	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WindowPlacement.swift	14	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WorkspaceInspector.swift	119	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WorkspaceMaps.swift	28	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapPanel, WorkspaceOverlays
+swiftmetal/Sources/App/WorkspaceNavigation.swift	135	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WorkspaceOverlays.swift	100	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WorkspacePreferences.swift	63	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WorkspaceSheets.swift	101	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/App/WorkspaceView.swift	79	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/Cache/MapVolumeCache.swift	66	Streaming	MapsCore	4: перенос	—
+swiftmetal/Sources/Cache/TerrainCache.swift	116	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Cache/TerrainDiskCache.swift	126	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Cache/TerrainPacketCodec.swift	134	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Diagnostics/CrashReportHints.swift	76	Diagnostics	Diagnostics	2: перенос 1:1	—
+swiftmetal/Sources/Diagnostics/DiagnosticLogging.swift	18	Diagnostics	Diagnostics	2: перенос 1:1	—
+swiftmetal/Sources/Diagnostics/FrameMetrics.swift	101	Diagnostics	Diagnostics	2: перенос 1:1	—
+swiftmetal/Sources/Diagnostics/ProcessMemory.swift	29	Diagnostics	Diagnostics	2: перенос 1:1	—
+swiftmetal/Sources/Diagnostics/RendererReport.swift	39	Diagnostics	Diagnostics	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentBacking.swift	36	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentDependencies.swift	44	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentEditing.swift	52	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentHistory.swift	39	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentPresentation.swift	14	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentSave.swift	73	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/DocumentState.swift	202	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/EditPreparation.swift	92	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/EntityCreation.swift	31	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/InventoryEditing.swift	51	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/InventoryTargets.swift	33	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/NBTEditing.swift	24	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/NBTFieldRule.swift	57	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/NBTOutline.swift	185	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/NBTSections.swift	80	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/ObjectNames.swift	21	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/SelectionRequest.swift	61	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/WorldDocument.swift	142	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Document/WorldGrowth.swift	61	Document	Document	2: перенос 1:1	—
+swiftmetal/Sources/Execution/InputQueue.swift	98	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Execution/LatestTask.swift	34	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Execution/LoadingProgress.swift	79	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Execution/LoadingStep.swift	8	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Execution/WorkMetrics.swift	59	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Execution/WorkPool.swift	99	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Execution/WorkScheduler.swift	218	Concurrency	Concurrency	2: перенос 1:1	—
+swiftmetal/Sources/Formats/BedrockFormat.swift	158	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/BedrockObjectNBT.swift	92	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/BedrockTranslation.swift	65	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/BinaryInput.swift	103	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/BlockCatalog.swift	27	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/BlockEntityType.swift	28	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/ContainerSchema.swift	14	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/EntityCopy.swift	54	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/EntityTransform.swift	36	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/EntityTree.swift	79	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/JavaEntityRecords.swift	63	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/JavaPaletteWrite.swift	34	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/JavaTranslation.swift	57	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/LZ4Chunk.swift	74	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/LegacyObjectNBT.swift	57	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/LegacySchematic.swift	68	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/LegacySection.swift	57	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/LitematicCoverage.swift	31	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/LitematicFormat.swift	210	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/NBTReader.swift	102	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/NBTWriter.swift	88	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/RegionSectors.swift	57	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/SNBT.swift	181	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/StructureBlocks.swift	19	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/StructureConversionLoss.swift	22	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/StructureFormat.swift	241	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Formats/ZipArchive.swift	72	Formats	Formats	2: перенос 1:1	—
+swiftmetal/Sources/Geometry/AestheticAnalysis.swift	114	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/AmbientOcclusion.swift	31	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/ArticulatedModel.swift	61	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BiomeBlend.swift	23	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockExpression.swift	80	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockFill.swift	78	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockObjectDetails.swift	44	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockOrientation.swift	107	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockPattern.swift	26	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockPredicate.swift	29	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockRay.swift	172	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BlockTransform.swift	109	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BrushFootprint.swift	47	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/BrushStroke.swift	109	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/ClipboardCapture.swift	30	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/ClipboardColumns.swift	37	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/ComponentFilter.swift	72	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EditLimits.swift	28	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityAppearance.swift	62	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityBounds.swift	56	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityIcons.swift	235	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityItems.swift	73	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityMeshRange.swift	18	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityModelParts.swift	20	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityPreview.swift	28	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityProjections.swift	30	Geometry	Analysis	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/EntityShape.swift	60	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/FluidImmersion.swift	23	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/FluidSurface.swift	45	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/FoliageCleanup.swift	31	Geometry	Voxel	4: раскладка Geometry	берёт списки из MapFilter → после E5 берёт их из Minecraft
+swiftmetal/Sources/Geometry/GridRotation.swift	70	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/GroundLayer.swift	34	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/GroundSeparation.swift	111	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/InventoryItemIcon.swift	27	Geometry	DataUI	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/IsometricMapRegion.swift	40	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/LightCoverage.swift	33	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/LocalMapGeometry.swift	47	Geometry	MapsCore	4: раскладка Geometry	берёт списки из MapFilter → после E5 берёт их из Minecraft
+swiftmetal/Sources/Geometry/MapColoring.swift	86	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapColumnVolume.swift	35	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapCoverage.swift	38	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapFilter.swift	64	Geometry	Meshing	4: раскладка Geometry	списки мобов и листвы → Minecraft (E5); фильтр остаётся у карт; временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapFrame.swift	78	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapGeometry.swift	102	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapHeightProfile.swift	34	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapHistoryRaster.swift	79	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapOverviewColumn.swift	72	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapPointQuery.swift	32	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapProjection.swift	129	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapSideProjectionRaster.swift	184	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapSliceRaster.swift	52	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapSurfaceRaster.swift	117	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapSurfaceSamples.swift	50	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapTextureBuilder.swift	77	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapTextureGrid.swift	110	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapTexturePalette.swift	24	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapTextureRaster.swift	63	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapTextureUpdate.swift	165	Geometry	MapsCore	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/MapTileCache.swift	197	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MapViewRegion.swift	38	Geometry	Meshing	4: раскладка Geometry	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Geometry/MaterialCategories.swift	58	Geometry	Voxel	4: раскладка Geometry	таблица категорий → Minecraft, функция над BlockState остаётся в Voxel
+swiftmetal/Sources/Geometry/ObjectMesher.swift	153	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/ObjectTransform.swift	68	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/OrthographicRaster.swift	110	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/PlacementAnalysis.swift	116	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/PlacementCleanup.swift	93	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/PreviewBlocks.swift	50	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/PreviewCellMask.swift	35	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/PreviewGeometry.swift	97	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/ProjectionPacking.swift	58	Geometry	Analysis	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/QuadMerge.swift	53	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/RegionEdit.swift	21	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/RotationGesture.swift	74	Geometry	Editing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SceneObjects.swift	29	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SelectionModel.swift	38	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SelectionProjections.swift	171	Geometry	Analysis	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SelectionShape.swift	38	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SelectionTools.swift	55	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SelectionValidation.swift	12	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SignText.swift	54	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SpatialAnalysis.swift	137	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SpatialReportText.swift	22	Geometry	Analysis	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/StructureAnalysis.swift	315	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/StructureCompression.swift	51	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/StructureEnvelope.swift	177	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/SurfaceMesh.swift	146	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainAttachments.swift	143	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainBrush.swift	156	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainCanopy.swift	41	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainDestination.swift	9	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainMesher.swift	225	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainProfile.swift	75	Geometry	Meshing	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/TerrainRange.swift	4	Geometry	WorldModel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/VoxelComponents.swift	36	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Geometry/VoxelMorphology.swift	98	Geometry	Voxel	4: раскладка Geometry	—
+swiftmetal/Sources/Model/BiomePage.swift	22	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/BlockAxis.swift	6	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/BlockClipboard.swift	53	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/BlockIdentifier.swift	30	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/BlockSelection.swift	58	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/BlockVolumeIndex.swift	8	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/CoordinateLimits.swift	22	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/DocumentVersion.swift	16	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/EntityEquipment.swift	40	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/EntityIdentity.swift	40	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/EntityPatch.swift	53	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/EntityPose.swift	25	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/FluidKind.swift	10	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/JavaWriteSupport.swift	6	WorldModel	Minecraft	4: перенос	—
+swiftmetal/Sources/Model/NBT.swift	89	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/NBTCoding.swift	61	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/NBTInteger.swift	14	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/NBTPath.swift	50	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/NBTPathEditing.swift	32	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/ObjectAnchors.swift	24	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/PlayerData.swift	33	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/RecencyOrder.swift	32	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/RenderStyle.h	28	Shell	Rendering	2.1: пилот общего C-заголовка	Swift bridging header и Metal include; схема общего C-target проверяется до переноса
+swiftmetal/Sources/Model/SectionIndices.swift	51	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/WorldData.swift	91	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/WorldHeight.swift	8	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Model/WorldObjects.swift	108	WorldModel	WorldModel	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/BrushCursor.swift	5	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/CameraSnapshot.swift	54	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/FrameCapture.swift	26	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/GuideLines.swift	33	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/Map.metal	36	Rendering	Maps	2: ресурс модуля	makeDefaultLibrary(bundle: .module)
+swiftmetal/Sources/Rendering/MapMetalRenderer.swift	112	Rendering	Maps	4: перенос	—
+swiftmetal/Sources/Rendering/MapTextureUpload.swift	55	Rendering	Maps	4: перенос	—
+swiftmetal/Sources/Rendering/MetalRenderer.swift	640	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/RenderPreview.swift	10	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/SelectionOverlay.swift	42	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Rendering/Terrain.metal	278	Rendering	Rendering	2: ресурс модуля	makeDefaultLibrary(bundle: .module)
+swiftmetal/Sources/Rendering/ViewOptions.swift	31	Rendering	Rendering	2: перенос 1:1	—
+swiftmetal/Sources/Resources/BedrockHistorical.json.gz		Formats	Formats	2: ресурс модуля	грузит BedrockTranslation
+swiftmetal/Sources/Resources/BedrockStates.json.gz		Formats	Formats	2: ресурс модуля	грузит BedrockTranslation
+swiftmetal/Sources/Resources/BiomeColors.swift	72	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/BitmapFont.swift	80	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/BlockModelDefinition.swift	101	Assets	Assets	2: перенос 1:1	Число строк обновляется по фактическому снимку перед переносом
+swiftmetal/Sources/Resources/BlockModelLoader.swift	216	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/BlockModels.swift	177	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/BlockStates.json		Formats	Minecraft	2: ресурс модуля	грузит BlockCatalog
+swiftmetal/Sources/Resources/BlockTraits.swift	74	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/CreativeResourceGroup.swift	42	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/FontRaster.swift	125	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/JavaHistorical.json.gz		Formats	Formats	2: ресурс модуля	грузит JavaTranslation
+swiftmetal/Sources/Resources/LegacyEntityNames.json		Formats	Formats	2: ресурс модуля	грузит LegacyObjectNBT
+swiftmetal/Sources/Resources/LegacyStates.json		Formats	Formats	2: ресурс модуля	грузит LegacySchematic
+swiftmetal/Sources/Resources/Licenses/Amulet.txt		Formats	Formats	2: ресурс модуля	лицензия таблиц Bedrock
+swiftmetal/Sources/Resources/Materials.swift	208	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/MinecraftClient.swift	32	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ModelGeometry.swift	75	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ModelPart.swift	24	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/Monocraft.ttf		Shell	PixelUI	2: ресурс модуля	регистрирует Launcher → PixelUI.registerFonts()
+swiftmetal/Sources/Resources/OFL.txt		Shell	PixelUI	2: ресурс модуля	лицензия шрифта
+swiftmetal/Sources/Resources/ObjectAtlas.swift	101	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ObjectIcons.swift	90	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ObjectModels.json		Assets	Assets	2: ресурс модуля	грузит ObjectModels
+swiftmetal/Sources/Resources/ObjectModels.swift	93	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ObjectQuad.swift	51	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/PaletteTextures.swift	43	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/PixelImage.swift	16	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/RenderBlockCache.swift	23	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ResourceGuide.swift	160	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/ResourceIdentifier.swift	18	Assets	Minecraft	4: перенос	—
+swiftmetal/Sources/Resources/ResourceNotes.json		Assets	Assets	2: ресурс модуля	грузит ResourceGuide
+swiftmetal/Sources/Resources/SimplexNoise.swift	68	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/TextureAnimation.swift	72	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Resources/TextureMipmaps.swift	37	Assets	Assets	2: перенос 1:1	—
+swiftmetal/Sources/Streaming/EntityShapeCache.swift	22	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Streaming/MapCachedSurface.swift	155	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/MapHistoryCache.swift	124	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/MapOverview.swift	63	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/MapPreparationMetrics.swift	55	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/MapProjectionCache.swift	37	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/MapProjectionRequest.swift	32	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/MapRasterCache.swift	243	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/MapSurfaceCache.swift	124	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/MapSurfaceHistory.swift	43	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/MapSurfaceRetention.swift	105	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/TerrainCoordinator.swift	241	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Streaming/TerrainInputs.swift	25	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Streaming/TerrainProducts.swift	88	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Streaming/WorldCartographySources.swift	94	Streaming	Streaming	2: перенос 1:1; удаляется при перестройке карт (map-module.md, шаги 3–4)	временно здесь: перестройка карт (map-module.md) перенесёт в Maps или удалит
+swiftmetal/Sources/Streaming/WorldMap.swift	167	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/WorldMapProjection.swift	197	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/WorldStore.swift	373	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Streaming/WorldStoreCartography.swift	146	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
+swiftmetal/Sources/Streaming/WorldStoreEntry.swift	41	Streaming	Streaming	2: перенос 1:1	—
+swiftmetal/Sources/Tools/BatchRequest.swift	82	Shell	Batch	4: перенос	—
+swiftmetal/Sources/Tools/BlockNBTEdit.swift	22	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/EditPreview.swift	76	Shell	Editing	4: перенос	—
+swiftmetal/Sources/Tools/EditProposal.swift	83	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/EntityNBTEdit.swift	40	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/EntityTransformPlan.swift	24	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/IndividualEntityGroup.swift	20	Shell	Document	4: перенос	берёт списки из MapFilter → после E5 берёт их из Minecraft
+swiftmetal/Sources/Tools/IndividualTemplate.swift	86	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/InventoryItemCopy.swift	29	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/InventorySearch.swift	85	Shell	Inspection	4: перенос	—
+swiftmetal/Sources/Tools/LaunchOptions.swift	61	Shell	Shell	—: остаётся в Shell	—
+swiftmetal/Sources/Tools/ObjectSearch.swift	120	Shell	Inspection	4: перенос	—
+swiftmetal/Sources/Tools/PlacementPlan.swift	54	Shell	Document	4: перенос	—
+swiftmetal/Sources/Tools/StampPlacement.swift	33	Shell	Editing	4: перенос	—
+swiftmetal/Sources/WorldIO/ActionJournal.swift	152	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/AnvilGrowth.swift	33	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/AnvilReader.swift	155	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/AnvilWriter.swift	104	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/ChunkSource.swift	17	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/DocumentOpening.swift	44	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/DocumentPersistence.swift	114	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/DocumentWrite.swift	73	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/DurableFile.swift	71	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/ExportFile.swift	50	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/ExportImages.swift	32	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/ExportPublication.swift	28	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/FileCatalog.swift	20	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/FragmentLibrary.swift	113	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/LegacyDraftImport.swift	114	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/LegacyProjectImport.swift	127	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/MapCatalog.swift	24	WorldFiles	Maps	4: перенос	—
+swiftmetal/Sources/WorldIO/ModelExport.swift	153	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/PlayerStorage.swift	102	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/SaveLease.swift	38	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/SceneExport.swift	119	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/StructureConversion.swift	64	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/StructureMetadata.swift	20	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/StructureSource.swift	162	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/USDConversion.swift	27	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/USDZArchive.swift	38	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/VOXExport.swift	58	WorldFiles	Analysis	4: перенос	—
+swiftmetal/Sources/WorldIO/WorldDirectory.swift	81	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/WorldHeightReader.swift	91	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/WorldLocations.swift	23	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/WorldMetadata.swift	61	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/WorldSavePlan.swift	109	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/WorldSaveReceipts.swift	61	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Sources/WorldIO/WorldStart.swift	64	WorldFiles	WorldFiles	2: перенос 1:1	—
+swiftmetal/Tests/AlgorithmAuditTests.swift	105	ShellTests	Voxel	4.6: раскладка тестов	Formats,Voxel,WorldModel
+swiftmetal/Tests/AlgorithmCancellationTests.swift	69	ShellTests	Meshing	4.6: раскладка тестов	Concurrency,Meshing,Voxel,WorldModel
+swiftmetal/Tests/AlgorithmMeasurementsTests.swift	59	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Diagnostics,Meshing,Voxel,WorldModel
+swiftmetal/Tests/AnimationTests.swift	25	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets
+swiftmetal/Tests/ApplicationExitTests.swift	238	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/BiomeNoiseTests.swift	44	ShellTests	Assets	4.6: раскладка тестов	Assets,WorldModel
+swiftmetal/Tests/BlockEditKernelTests.swift	110	ShellTests	Document	4.6: раскладка тестов	Document,Voxel,WorldModel
+swiftmetal/Tests/BlockEntityTypeTests.swift	41	ShellTests	Formats	4.6: раскладка тестов	Formats,WorldModel
+swiftmetal/Tests/BlockRotationWorkflowTests.swift	322	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Formats,Meshing,Rendering,Shell,WorldModel
+swiftmetal/Tests/BlockTraitsTests.swift	64	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats,Meshing,Voxel,WorldModel
+swiftmetal/Tests/BrushFootprintTests.swift	56	ShellTests	Analysis	4.6: раскладка тестов	Analysis,MapsCore,Voxel,WorldModel
+swiftmetal/Tests/CacheTests.swift	204	ShellTests	Streaming	4.6: раскладка тестов	Assets,Meshing,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/CatalogRotationTests.swift	201	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Meshing,Rendering,Voxel,WorldModel
+swiftmetal/Tests/ClipboardLifetimeTests.swift	99	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/ClipboardVersionTests.swift	133	ShellTests	Document	4.6: раскладка тестов	Document,Formats,Voxel,WorldModel
+swiftmetal/Tests/ColumnMeasurementsTests.swift	53	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Meshing,WorldFiles,WorldModel
+swiftmetal/Tests/CompassLayoutTests.swift	65	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell
+swiftmetal/Tests/CompletionTests.swift	255	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,MapsCore,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/ComputationPerformanceTests.swift	228	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Batch,Concurrency,Diagnostics,Formats,Inspection,Meshing,Shell,Voxel,WorldModel
+swiftmetal/Tests/CoordinateBoundaryTests.swift	51	ShellTests	MapsCore	4.6: раскладка тестов	MapsCore,Meshing,Voxel,WorldModel
+swiftmetal/Tests/CrashReportHintsTests.swift	52	ShellTests	Diagnostics	4.6: раскладка тестов	Diagnostics,WorldModel
+swiftmetal/Tests/CreaturePlaneScenario.swift	46	ShellTests	Rendering	4.6: раскладка тестов	Assets,Meshing,Rendering,WorldModel
+swiftmetal/Tests/CurrentEraseTests.swift	31	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/CurrentInteractionTests.swift	255	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Formats,Maps,MapsCore,Meshing,Shell,Voxel,WorldModel
+swiftmetal/Tests/CurrentPlacementTests.swift	82	ShellTests	Meshing	4.6: раскладка тестов	Meshing,WorldModel
+swiftmetal/Tests/CurrentTerrainTests.swift	64	ShellTests	Meshing	4.6: раскладка тестов	Meshing,WorldModel
+swiftmetal/Tests/DiagnosticsTests.swift	92	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Diagnostics,Maps,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/DocumentHistoryTests.swift	83	ShellTests	Streaming	4.6: раскладка тестов	Document,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/DocumentPortTests.swift	25	ShellTests	Document	4.6: раскладка тестов	Document,WorldModel
+swiftmetal/Tests/DocumentReadTests.swift	101	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Shell,Streaming,WorldModel
+swiftmetal/Tests/DocumentTests.swift	178	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Shell,Streaming,WorldModel
+swiftmetal/Tests/EditLimitsTests.swift	25	ShellTests	Document	4.6: раскладка тестов	Document,Voxel,WorldModel
+swiftmetal/Tests/EditProposalTests.swift	132	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/EditingCancellationTests.swift	144	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Shell,Streaming,WorldModel
+swiftmetal/Tests/EditingRefinementTests.swift	105	ShellTests	Editing	4.6: раскладка тестов	Editing,Voxel,WorldModel
+swiftmetal/Tests/EditingTargetTests.swift	301	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/EditorFeedbackTests.swift	249	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Meshing,Shell,Voxel,WorldModel
+swiftmetal/Tests/EditorToolsTests.swift	173	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/EntityCreationTests.swift	39	ShellTests	Document	4.6: раскладка тестов	Document,Formats,WorldModel
+swiftmetal/Tests/EntityEditingTests.swift	70	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/EntityMoveScenario.swift	70	ShellTests	Document	4.6: раскладка тестов	Document,Formats,Voxel,WorldModel
+swiftmetal/Tests/EntityPreservationTests.swift	78	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Formats,Shell,Voxel,WorldModel
+swiftmetal/Tests/EntityPreviewScenario.swift	59	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Concurrency,Formats,Shell,WorldModel
+swiftmetal/Tests/EntityPreviewTests.swift	314	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Document,Editing,Formats,Meshing,Rendering,Streaming,Voxel,WorldModel
+swiftmetal/Tests/EntitySelectionTests.swift	272	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Inspection,Meshing,PixelUI,Rendering,Shell,Streaming,WorldModel
+swiftmetal/Tests/ExactTerrainTopologyTests.swift	88	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+swiftmetal/Tests/ExecutionTests.swift	77	ShellTests	Concurrency	4.6: раскладка тестов	Concurrency
+swiftmetal/Tests/ExportPublicationTests.swift	70	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,WorldFiles,WorldModel
+swiftmetal/Tests/Fixtures/Fonts.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
+swiftmetal/Tests/Fixtures/HeightPack.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
+swiftmetal/Tests/Fixtures/LegacyProject.sqlite	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
+swiftmetal/Tests/FluidRenderingTests.swift	123	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Meshing,Rendering,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/FoliageCleanupTests.swift	23	ShellTests	Voxel	4.6: раскладка тестов	Voxel,WorldModel
+swiftmetal/Tests/FollowthroughTests.swift	149	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Inspection,MapsCore,Meshing,Shell,Voxel,WorldModel
+swiftmetal/Tests/FrameMetricsTests.swift	54	ShellTests	Diagnostics	4.6: раскладка тестов	Diagnostics
+swiftmetal/Tests/GestureCompletionTests.swift	389	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Rendering,Shell,WorldModel
+swiftmetal/Tests/GrassLayerTests.swift	102	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Rendering,WorldFiles,WorldModel
+swiftmetal/Tests/GroundLayerTests.swift	39	ShellTests	Voxel	4.6: раскладка тестов	Voxel,WorldModel
+swiftmetal/Tests/IndividualCountInputTests.swift	31	ShellTests	Data	4.6: раскладка тестов	Data
+swiftmetal/Tests/IndividualWorkflowTests.swift	479	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/InputBoundaryTests.swift	241	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Batch,Document,Formats,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/InputQueueTests.swift	146	ShellTests	Concurrency	4.6: раскладка тестов	Concurrency
+swiftmetal/Tests/InspectionWorkflowTests.swift	218	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/InteractionLifetimeTests.swift	156	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Editing,Meshing,Rendering,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/InteractionPerformanceTests.swift	61	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
+swiftmetal/Tests/InteractionRefinementTests.swift	109	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Meshing,Shell,WorldModel
+swiftmetal/Tests/InteractionRegressionTests.swift	244	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Document,Editing,Formats,Meshing,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/InteractionWorkflowScenario.swift	144	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Meshing,Shell,WorldModel
+swiftmetal/Tests/InteractionWorkflowTests.swift	41	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
+swiftmetal/Tests/InterfaceTests.swift	459	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Concurrency,DataUI,Document,Formats,MapsCore,PixelUI,Shell,Streaming,Voxel,WorldModel
+swiftmetal/Tests/InventoryItemCopySessionTests.swift	79	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
+swiftmetal/Tests/InventoryItemCopyTests.swift	56	ShellTests	Document	4.6: раскладка тестов	Document,Formats,WorldModel
+swiftmetal/Tests/InventoryItemWorkflowTests.swift	104	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,DataUI,Formats,Shell,WorldModel
+swiftmetal/Tests/InventorySearchTests.swift	69	ShellTests	Inspection	4.6: раскладка тестов	Inspection,WorldModel
+swiftmetal/Tests/InventorySlotSessionTests.swift	349	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
+swiftmetal/Tests/LightingRegressionTests.swift	163	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Meshing,Rendering,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/MapCachedTerrainTests.swift	275	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Formats,Maps,Meshing,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapCartographyPerformanceTests.swift	85	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapCartographyTests.swift	128	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Maps,MapsCore,Meshing,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapColumnVolumeTests.swift	95	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,MapsCore,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapContinuityTests.swift	128	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapCoverageTests.swift	77	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapFilterTests.swift	102	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapFlightMeasurementsTests.swift	84	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Maps,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapIconCoverageTests.swift	75	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Meshing,WorldModel
+swiftmetal/Tests/MapImageCacheTests.swift	38	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,MapsCore,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapInteractionPerformanceTests.swift	36	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Meshing,Shell,WorldModel
+swiftmetal/Tests/MapIsometricTests.swift	95	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,MapsCore,Meshing,Rendering,Shell,WorldModel
+swiftmetal/Tests/MapLatencyTests.swift	109	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapLocalTests.swift	202	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Document,Formats,Maps,MapsCore,Meshing,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapNativeTextureTests.swift	68	ShellTests	Maps	4.6: раскладка тестов	Assets,Maps,Meshing,Voxel,WorldModel
+swiftmetal/Tests/MapNavigationTests.swift	182	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Document,Formats,Maps,Meshing,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapOverviewTests.swift	100	ShellTests	Maps	4.6: раскладка тестов	Assets,Concurrency,Document,Maps,MapsCore,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapPlaneDeliveryTests.swift	118	ShellTests	Maps	4.6: раскладка тестов	Assets,Concurrency,Document,Maps,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapPlaneRegressionTests.swift	88	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,MapsCore,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapPresentationTests.swift	239	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Maps,MapsCore,Meshing,PixelUI,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapProjectionPerformanceTests.swift	24	ShellTests	MapsCore	4.6: раскладка тестов	Assets,MapsCore,Meshing,WorldModel
+swiftmetal/Tests/MapRasterCacheTests.swift	165	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapReuseMeasurementsTests.swift	85	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,WorldModel
+swiftmetal/Tests/MapReuseTests.swift	146	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,MapsCore,Meshing,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/MapScrollTests.swift	95	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Shell,Streaming
+swiftmetal/Tests/MapSessionTests.swift	335	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Maps,Meshing,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapSlicePresentationTests.swift	88	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Shell,Streaming,WorldModel
+swiftmetal/Tests/MapSliceRasterTests.swift	68	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+swiftmetal/Tests/MapSlidingProjectionTests.swift	109	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapSourceAuditTests.swift	118	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Document,MapsCore,Meshing,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapSurfaceRasterTests.swift	76	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+swiftmetal/Tests/MapSurfaceRetentionTests.swift	64	ShellTests	Streaming	4.6: раскладка тестов	MapsCore,Streaming,WorldModel
+swiftmetal/Tests/MapSurfaceWorkingSetTests.swift	93	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Streaming,WorldModel
+swiftmetal/Tests/MapTextureLayersTests.swift	103	ShellTests	Meshing	4.6: раскладка тестов	Assets,Formats,Meshing,Voxel,WorldModel
+swiftmetal/Tests/MapTexturePaletteTests.swift	49	ShellTests	Meshing	4.6: раскладка тестов	Formats,Meshing,Voxel,WorldModel
+swiftmetal/Tests/MapTextureUpdateTests.swift	326	ShellTests	Maps	4.6: раскладка тестов	Maps,MapsCore,Meshing,WorldModel
+swiftmetal/Tests/MapTileCacheTests.swift	132	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+swiftmetal/Tests/MapWorkflowScenario.swift	122	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/MapWorkflowTests.swift	20	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
+swiftmetal/Tests/MapWorkingSetMeasurementsTests.swift	147	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Document,MapsCore,Shell,Streaming,WorldModel
+swiftmetal/Tests/MigrationCompletionTests.swift	189	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/MigrationParityTests.swift	252	ShellTests	Editing	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/MigrationTests.swift	212	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/MinecraftClientTests.swift	71	ShellTests	Assets	4.6: раскладка тестов	Assets,WorldModel
+swiftmetal/Tests/ModelInspectionTests.swift	253	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Formats,Meshing,Minecraft,Rendering,Shell,Streaming,Voxel,WorldModel
+swiftmetal/Tests/ModelTests.swift	217	ShellTests	Streaming	4.6: раскладка тестов	Assets,Meshing,Streaming,WorldModel
+swiftmetal/Tests/ModernWorldTests.swift	336	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Batch,Document,Formats,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/NBTEditingTests.swift	136	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/NBTFieldSessionTests.swift	27	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
+swiftmetal/Tests/NBTOutlineTests.swift	47	ShellTests	Document	4.6: раскладка тестов	Document,Formats,WorldModel
+swiftmetal/Tests/NBTPreservationTests.swift	36	ShellTests	Formats	4.6: раскладка тестов	Formats,WorldModel
+swiftmetal/Tests/NBTSectionTests.swift	85	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Concurrency,DataUI,Document,Formats,PixelUI,Shell,WorldModel
+swiftmetal/Tests/NativeOperationsTests.swift	159	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Batch,Formats,Shell,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/NavigationRegressionTests.swift	215	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Formats,Maps,Shell,WorldModel
+swiftmetal/Tests/ObjectIconResourceTests.swift	97	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Formats,Meshing,Shell,WorldModel
+swiftmetal/Tests/ObjectSearchTests.swift	85	ShellTests	Inspection	4.6: раскладка тестов	Inspection,WorldModel
+swiftmetal/Tests/ObjectTests.swift	164	ShellTests	Streaming	4.6: раскладка тестов	Assets,Meshing,Streaming,WorldModel
+swiftmetal/Tests/ObservabilityTests.swift	171	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Diagnostics,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/ObservationBoundaryTests.swift	54	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,MapsCore,Shell,Voxel,WorldModel
+swiftmetal/Tests/OpeningTests.swift	148	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Document,Formats,Rendering,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/OperationLifecycleTests.swift	202	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Editing,Shell,Streaming,WorldModel
+swiftmetal/Tests/PlacementPreparationTests.swift	44	ShellTests	Voxel	4.6: раскладка тестов	Voxel,WorldModel
+swiftmetal/Tests/PlayerCloseTests.swift	121	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/PlayerDisplayTests.swift	46	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
+swiftmetal/Tests/PlayerDraftTests.swift	156	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/PlayerLifetimeTests.swift	92	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/PlayerSaveRecoveryTests.swift	103	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/PlayerSaveScenario.swift	51	ShellTests	WorldFiles	4.6: раскладка тестов	Document,Formats,WorldFiles,WorldModel
+swiftmetal/Tests/PlayerStorageTests.swift	84	ShellTests	WorldFiles	4.6: раскладка тестов	WorldFiles,WorldModel
+swiftmetal/Tests/PlayerTransformLifetimeTests.swift	167	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/PointerLifetimeTests.swift	137	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell,Voxel,WorldModel
+swiftmetal/Tests/PreferencesTests.swift	51	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Document,MapsCore,Shell
+swiftmetal/Tests/PreviewReuseTests.swift	103	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Shell,Streaming,WorldModel
+swiftmetal/Tests/PreviewWorkflowScenario.swift	65	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Analysis,Assets,Formats,Shell,WorldModel
+swiftmetal/Tests/ProcessMemoryTests.swift	26	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Diagnostics,Shell
+swiftmetal/Tests/ProjectionTests.swift	101	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats,Voxel,WorldModel
+swiftmetal/Tests/QuadMergeTests.swift	60	ShellTests	Meshing	4.6: раскладка тестов	Meshing
+swiftmetal/Tests/RenderingTests.swift	52	ShellTests	Rendering	4.6: раскладка тестов	Assets,Meshing,Rendering,WorldModel
+swiftmetal/Tests/ResourceBrowserWorkflowTests.swift	127	ShellTests	DataUI	4.6: раскладка тестов	Assets,Concurrency,DataUI
+swiftmetal/Tests/ResourceInputTests.swift	113	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats
+swiftmetal/Tests/ResourceMeaningTests.swift	41	ShellTests	Assets	4.6: раскладка тестов	Assets,WorldModel
+swiftmetal/Tests/ResourceSearchTests.swift	48	ShellTests	DataUI	4.6: раскладка тестов	Assets,DataUI
+swiftmetal/Tests/ReviewRegressionTests.swift	99	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Rendering,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/RotationGestureTests.swift	92	ShellTests	Editing	4.6: раскладка тестов	Editing,Meshing,Rendering,Voxel,WorldModel
+swiftmetal/Tests/RotationGizmoTests.swift	218	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Rendering,Shell,Voxel,WorldModel
+swiftmetal/Tests/SaveResponsivenessTests.swift	70	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/SaveRetryTests.swift	117	ShellTests	Streaming	4.6: раскладка тестов	Concurrency,Document,Formats,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/SaveTests.swift	251	ShellTests	Streaming	4.6: раскладка тестов	Concurrency,Document,Formats,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/ScenarioBenchmark.swift	129	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Diagnostics,Document,Formats,Meshing,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/SceneCapture.swift	23	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Rendering,Shell
+swiftmetal/Tests/ScenePerformanceTests.swift	165	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Maps,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/SectionIndicesTests.swift	49	ShellTests	WorldModel	4.6: раскладка тестов	WorldModel
+swiftmetal/Tests/SelectionFlowTests.swift	118	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/SessionBootstrapTests.swift	41	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell
+swiftmetal/Tests/StampPlacementTests.swift	247	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Shell,Streaming,WorldModel
+swiftmetal/Tests/StreamingMoveScenario.swift	83	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/StreamingTests.swift	365	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Document,Formats,MapsCore,Meshing,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/StructureAnalysisTests.swift	179	ShellTests	Meshing	4.6: раскладка тестов	Assets,Formats,Meshing,Voxel,WorldModel
+swiftmetal/Tests/StructureMetadataTests.swift	34	ShellTests	WorldFiles	4.6: раскладка тестов	Formats,WorldFiles,WorldModel
+swiftmetal/Tests/StructurePreservationTests.swift	88	ShellTests	WorldFiles	4.6: раскладка тестов	Formats,WorldFiles,WorldModel
+swiftmetal/Tests/TerrainBrushTests.swift	82	ShellTests	Meshing	4.6: раскладка тестов	Meshing,WorldModel
+swiftmetal/Tests/TerrainMovingTests.swift	201	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Shell,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/TestResources.swift	36	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell
+swiftmetal/Tests/TestWorld.swift	22	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	—
+swiftmetal/Tests/ToolCoverageTests.swift	94	ShellTests	Editing	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/UserJourneyTests.swift	189	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Data,Formats,Shell,WorldModel
+swiftmetal/Tests/UserScenarioRepairTests.swift	285	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,DataUI,Document,Formats,Meshing,Shell,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/VisitedMapTests.swift	125	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Streaming,WorldModel
+swiftmetal/Tests/WarmMapFlightScenario.swift	109	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Streaming,WorldModel
+swiftmetal/Tests/WindowDialogsTests.swift	226	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorkSchedulerTests.swift	44	ShellTests	Concurrency	4.6: раскладка тестов	Concurrency
+swiftmetal/Tests/WorkbenchFeedbackTests.swift	192	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Concurrency,Document,Inspection,MapsCore,Meshing,PixelUI,Rendering,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorkbenchParityTests.swift	182	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Meshing,Rendering,Shell,Streaming,Voxel,WorldFiles,WorldModel
+swiftmetal/Tests/WorkbenchRegressionTests.swift	113	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Maps,Meshing,Shell,Voxel,WorldModel
+swiftmetal/Tests/WorkflowPerformanceTests.swift	167	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorkflowQualityTests.swift	339	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Data,DataUI,Document,Formats,Meshing,Shell,WorldFiles,WorldModel
+swiftmetal/Tests/WorkspaceNavigationTests.swift	252	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Formats,Shell,Voxel,WorldModel
+swiftmetal/Tests/WorldCartographySourcesTests.swift	68	ShellTests	Streaming	4.6: раскладка тестов	Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorldHeightTests.swift	201	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorldStoreInvalidationTests.swift	138	ShellTests	Maps	4.6: раскладка тестов	Assets,Concurrency,Document,Formats,Maps,Meshing,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorldStoreReuseTests.swift	158	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Streaming,WorldFiles,WorldModel
+swiftmetal/Tests/WorldTests.swift	203	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Formats,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel

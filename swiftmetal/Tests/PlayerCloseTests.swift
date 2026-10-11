@@ -8,7 +8,7 @@ import AppKit
         var presentations = 0
     }
     private func open(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let materials = try TestResources.java1211Materials()
         let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
         session.open(scenario.world,preparedMaterials: materials)
         await session.waitForOpening()

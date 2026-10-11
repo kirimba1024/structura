@@ -1,0 +1,134 @@
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+import sys
+
+from dev_runs import latest_run, run_steps
+
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS = ROOT / "swiftmetal/Tools"
+GROUPS = {
+    "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
+    "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
+    "save": ["SaveTests", "SaveRetryTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
+    "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],
+}
+
+
+def xcode_command(action, configuration, run_dir, selectors=(), asan=False):
+    variant = configuration.lower() + ("-asan" if asan else "")
+    command = ["xcodebuild", "-quiet", "-project", str(ROOT / "swiftmetal/Structura.xcodeproj"),
+               "-scheme", "Structura", "-destination", "platform=macOS,arch=arm64", "-configuration", configuration,
+               "-derivedDataPath", str(ROOT / "build/dev/derived" / variant), "CODE_SIGNING_ALLOWED=NO"]
+    if configuration == "Release" and action == "test":
+        command.append("ENABLE_TESTABILITY=YES")
+    if asan:
+        command.extend(["-enableAddressSanitizer", "YES"])
+    if action == "test":
+        command.extend(["-resultBundlePath", str(run_dir / f"{variant}.xcresult")])
+        command.extend("-only-testing:" + selector for selector in selectors)
+    return command + [action]
+
+
+def test_selectors(names):
+    if "all" in names and len(names) != 1:
+        raise ValueError("Use all on its own, or name specific test groups/classes.")
+    selectors = []
+    for name in names:
+        if name == "all":
+            continue
+        for selected in GROUPS.get(name, [name]):
+            selector = selected if selected.startswith("StructuraTests/") else "StructuraTests/" + selected
+            test_class = selector.split("/")[1]
+            if not (ROOT / "swiftmetal/Tests" / f"{test_class}.swift").exists():
+                raise ValueError(f"Unknown test group or class: {name}")
+            selectors.append(selector)
+    return sorted(set(selectors))
+
+
+def steps_for(args, run_dir):
+    if args.command in {"build", "release"}:
+        configuration = "Release" if args.command == "release" else "Debug"
+        return [(args.command, xcode_command("build", configuration, run_dir), [])]
+    if args.command == "test":
+        return [("tests", xcode_command("test", args.configuration, run_dir, test_selectors(args.groups), args.asan), [])]
+    if args.command == "full":
+        return [(name, xcode_command("test", config, run_dir, asan=asan), [])
+                for name, config, asan in [("debug", "Debug", False), ("release", "Release", False), ("asan", "Debug", True)]]
+    if args.command == "perf":
+        return [("performance", [sys.executable, str(TOOLS / "performance.py"), *args.arguments], [2])]
+    if args.command == "map":
+        return [("architecture-map", [sys.executable, str(TOOLS / "check-architecture.py"), "--graph"], [])]
+    architecture = [sys.executable, str(TOOLS / "check-architecture.py")]
+    if not args.quick:
+        architecture.append("--typecheck")
+    steps = [("architecture", architecture, []),
+             ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
+    if not args.quick:
+        steps.append(("tests", xcode_command("test", "Debug", run_dir), []))
+    return steps
+
+
+def health():
+    sources = {str(path.relative_to(ROOT)): path.read_text() for path in (ROOT / "swiftmetal/Sources").rglob("*.swift")}
+    value = {"swift_files": len(sources), "swift_lines": sum(len(text.splitlines()) for text in sources.values()),
+             "agents_characters": len((ROOT / "AGENTS.md").read_text())}
+    patterns = {"data_version_literal": r"\b3955\b", "horizontal_limit_literal": r"\b30_000_00[01]\b",
+                "try_optional": r"try\?", "wait_helpers": r"func\s+(?:waitFor\w*|waitUntilIdle)\b"}
+    value["text_matches"] = {name: sum(len(re.findall(pattern, text)) for text in sources.values())
+                             for name, pattern in patterns.items()}
+    table = ROOT / "RESTRUCTURE-files.tsv"
+    if table.exists():
+        with table.open() as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        paths = [row["path"] for row in rows]
+        tracked = {str(path.relative_to(ROOT)) for name in ("Sources", "Tests")
+                   for path in (ROOT / "swiftmetal" / name).rglob("*") if path.is_file() and not path.name.startswith(".")}
+        value["migration_table"] = {"entries": len(rows), "missing_files": sorted(path for path in paths if not (ROOT / path).exists()),
+                                    "unmapped_files": sorted(tracked - set(paths)), "duplicate_paths": sorted(path for path in set(paths) if paths.count(path) > 1)}
+    print(json.dumps(value, indent=2, ensure_ascii=False))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Structura development commands; reports are stored in build/dev/runs.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("build", "release", "check", "full", "map"):
+        command = sub.add_parser(name)
+        command.add_argument("--dry-run", action="store_true")
+        if name == "check":
+            command.add_argument("--quick", action="store_true")
+    test = sub.add_parser("test")
+    test.add_argument("groups", nargs="*", default=["all"], help="all, opening, maps, save, editing, or a test class/method")
+    test.add_argument("--configuration", choices=["Debug", "Release"], default="Debug")
+    test.add_argument("--asan", action="store_true")
+    test.add_argument("--dry-run", action="store_true")
+    sub.add_parser("health")
+    sub.add_parser("status")
+    perf = sub.add_parser("perf")
+    perf.add_argument("arguments", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    try:
+        if args.command == "health":
+            health()
+            return 0
+        if args.command == "status":
+            value = latest_run(ROOT)
+            summary = {key: value[key] for key in ("status", "command", "pid", "source_sha256", "directory", "seconds", "reason") if key in value}
+            summary["steps"] = [{key: step[key] for key in ("name", "status", "pid", "seconds", "tests", "log") if key in step}
+                                for step in value.get("steps", [])]
+            print(json.dumps(summary, indent=2, ensure_ascii=False))
+            return 0
+        planned = steps_for(args, ROOT / "build/dev/planned-run")
+        if getattr(args, "dry_run", False):
+            print(json.dumps(planned, indent=2))
+            return 0
+        return run_steps(ROOT, " ".join(sys.argv[1:]), lambda run_dir: steps_for(args, run_dir))
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

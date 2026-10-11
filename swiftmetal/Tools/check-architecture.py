@@ -238,10 +238,14 @@ def typecheck():
     with tempfile.TemporaryDirectory(prefix="structura-boundaries-") as temporary:
         for name, owners in groups:
             sources = sorted(str(path) for owner in owners for path in (SOURCE / owner).rglob("*.swift"))
-            result = subprocess.run([
+            command = [
                 "xcrun", "swiftc", "-typecheck", "-swift-version", "6", "-module-name", "StructuraBoundary",
-                "-module-cache-path", temporary + "/cache", *sources,
-            ], capture_output=True, text=True)
+                "-module-cache-path", temporary + "/cache",
+            ]
+            header = SOURCE / "Model/RenderStyle.h"
+            if header.exists():
+                command.extend(["-import-objc-header", str(header)])
+            result = subprocess.run(command + sources, capture_output=True, text=True)
             if result.returncode:
                 print(result.stderr, file=sys.stderr)
                 return result.returncode

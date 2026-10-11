@@ -149,7 +149,7 @@ import XCTest
 
     private func playerSession(_ scenario: PlayerSaveScenario,dialogs: WindowDialogs = WindowDialogs()) async throws -> EditorSession {
         let session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),dialogs: dialogs)
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let materials = try TestResources.java1211Materials()
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)
         await session.players.reload(); session.players.choose(scenario.player.id)

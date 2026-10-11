@@ -1,0 +1,170 @@
+import collections
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+import uuid
+
+
+def source_snapshot(root):
+    paths = {root / "dev"}
+    for name in ("Sources", "Tests", "Tools", "Structura.xcodeproj"):
+        paths.update(path for path in (root / "swiftmetal" / name).rglob("*")
+                     if path.is_file() and "__pycache__" not in path.parts and "xcuserdata" not in path.parts)
+    files = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+             for path in sorted(paths) if path.exists()}
+    digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+    return {"sha256": digest, "files": files}
+
+
+def write_json(path, value):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+    temporary.replace(path)
+
+
+def process_alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return None
+
+
+def latest_run(root):
+    runs = root / "build/dev/runs"
+    paths = sorted(runs.glob("*/run.json"))
+    if not paths:
+        return {"status": "no_runs"}
+    value = json.loads(paths[-1].read_text())
+    if value["status"] == "running":
+        alive = process_alive(value["pid"])
+        if alive is False:
+            value["status"] = "interrupted"
+            value["reason"] = "Runner exited without recording completion."
+        elif alive is None:
+            value["reason"] = "Process status is unavailable; completion is unverified."
+    return value
+
+
+def stop_process(process):
+    if process is None or process.poll() is not None:
+        return
+    os.killpg(process.pid, signal.SIGTERM)
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+
+
+def interrupt(signum, frame):
+    raise KeyboardInterrupt
+
+
+def test_summary(command):
+    if not command or command[0] != "xcodebuild" or command[-1] != "test":
+        return None
+    bundle = command[command.index("-resultBundlePath") + 1]
+    value = json.loads(subprocess.check_output(
+        ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", bundle, "--compact"], text=True))
+    return {key: value[key] for key in ("result", "totalTestCount", "passedTests", "failedTests", "skippedTests", "testFailures")}
+
+
+def run_steps(root, label, make_steps):
+    folder = root / "build/dev"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "runner.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Another dev run is active. Use ./dev status to inspect it.", file=sys.stderr)
+            return 1
+        return execute(root, folder, label, make_steps)
+
+
+def execute(root, folder, label, make_steps):
+    started = time.monotonic()
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    run_dir = folder / "runs" / f"{stamp}-{uuid.uuid4().hex[:6]}"
+    run_dir.mkdir(parents=True)
+    before = source_snapshot(root)
+    write_json(run_dir / "sources.json", before)
+    metadata = {"command": label, "status": "running", "pid": os.getpid(), "steps": [],
+                "started_utc": stamp, "source_sha256": before["sha256"], "directory": str(run_dir),
+                "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
+                "git_status": subprocess.check_output(["git", "status", "--short"], cwd=root, text=True)}
+    report = run_dir / "run.json"
+    write_json(report, metadata)
+    process = None
+    exit_code = 0
+    previous_handler = signal.signal(signal.SIGTERM, interrupt)
+    try:
+        for name, command, inconclusive_codes in make_steps(run_dir):
+            step = {"name": name, "command": command, "status": "running", "log": str(run_dir / f"{name}.log")}
+            metadata["steps"].append(step)
+            write_json(report, metadata)
+            print(f"Running {name}. Log: {step['log']}", flush=True)
+            step_started = time.monotonic()
+            with Path(step["log"]).open("w") as log:
+                process = subprocess.Popen(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                step["pid"] = process.pid
+                write_json(report, metadata)
+                exit_code = process.wait()
+            step["seconds"] = round(time.monotonic() - step_started, 3)
+            step["exit_code"] = exit_code
+            try:
+                step["tests"] = test_summary(command)
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                if exit_code == 0:
+                    raise
+                step["summary_error"] = str(error)
+            if exit_code == 0:
+                if step["tests"] and (step["tests"]["passedTests"] == 0 or step["tests"]["failedTests"] > 0):
+                    step["reason"] = "No passing tests, or failures in the result bundle."
+                    exit_code = 1
+            step["status"] = "passed" if exit_code == 0 else "inconclusive" if exit_code in inconclusive_codes else "failed"
+            write_json(report, metadata)
+            print(f"{name}: {step['status']} ({step['seconds']} s)", flush=True)
+            if exit_code:
+                metadata["status"] = step["status"]
+                with Path(step["log"]).open() as log:
+                    print("".join(collections.deque(log, maxlen=30)), file=sys.stderr)
+                break
+        else:
+            metadata["status"] = "passed"
+    except KeyboardInterrupt:
+        stop_process(process)
+        metadata["status"] = "interrupted"
+        exit_code = 130
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        stop_process(process)
+        metadata["status"] = "failed"
+        metadata["reason"] = str(error)
+        exit_code = 1
+    finally:
+        signal.signal(signal.SIGTERM, previous_handler)
+        after = source_snapshot(root)
+        metadata["sources_unchanged"] = before["sha256"] == after["sha256"]
+        if not metadata["sources_unchanged"]:
+            metadata["changed_sources"] = sorted(path for path in before["files"].keys() | after["files"].keys()
+                                                 if before["files"].get(path) != after["files"].get(path))
+            if metadata["status"] == "passed":
+                metadata["status"] = "changed"
+                metadata["reason"] = "Sources changed during the run; results do not verify the current snapshot."
+                exit_code = 1
+        metadata["seconds"] = round(time.monotonic() - started, 3)
+        metadata["exit_code"] = exit_code
+        if metadata["steps"] and metadata["steps"][-1]["status"] == "running":
+            metadata["steps"][-1]["status"] = metadata["status"]
+        write_json(report, metadata)
+        print(f"Result: {metadata['status']}. Report: {report}", flush=True)
+    return exit_code
