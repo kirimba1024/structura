@@ -1,16 +1,17 @@
+import PixelUI
 import Meshing
 import SwiftUI
 
-struct RotationValuesPanel: View {
-    let labels: [String]
-    let axes: [Int]
-    let relative: (Int) -> Binding<Double>
-    let absolute: (Int) -> Binding<Double>
-    let resetRelative: () -> Void
-    let resetAbsolute: () -> Void
-    let finish: () -> Void
+package struct RotationValuesPanel: View {
+    package let labels: [String]
+    package let axes: [Int]
+    package let relative: (Int) -> Binding<Double>
+    package let absolute: (Int) -> Binding<Double>
+    package let resetRelative: () -> Void
+    package let resetAbsolute: () -> Void
+    package let finish: () -> Void
 
-    var body: some View {
+    package var body: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
                 Color.clear.frame(width: 58,height: 1)
@@ -33,5 +34,14 @@ struct RotationValuesPanel: View {
             Button(action: reset) { Image(systemName: "arrow.counterclockwise").frame(width: 16,height: 16) }
                 .buttonStyle(.plain).help("Reset "+label.lowercased()+" rotation").accessibilityLabel("Reset "+label.lowercased()+" rotation")
         }
+    }
+    package init(labels: [String], axes: [Int], relative: @escaping (Int) -> Binding<Double>, absolute: @escaping (Int) -> Binding<Double>, resetRelative: @escaping () -> Void, resetAbsolute: @escaping () -> Void, finish: @escaping () -> Void) {
+        self.labels = labels
+        self.axes = axes
+        self.relative = relative
+        self.absolute = absolute
+        self.resetRelative = resetRelative
+        self.resetAbsolute = resetAbsolute
+        self.finish = finish
     }
 }

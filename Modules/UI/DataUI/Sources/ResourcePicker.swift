@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -7,15 +8,15 @@ import Concurrency
 import WorldModel
 import SwiftUI
 
-struct ResourcePicker: View {
+package struct ResourcePicker: View {
     private struct Query: Equatable {
         let identifier: String
         let kind: String?
         let materials: Data?
     }
-    @Binding var identifier: String
-    let materials: MaterialLibrary?
-    var kind: String? = "item"
+    @Binding  package var identifier: String
+    package let materials: MaterialLibrary?
+    package var kind: String? = "item"
     @FocusState private var focused: Bool
     @State private var suggestions = ResourceSuggestions()
     @State private var images: [String: CGImage] = [:]
@@ -23,7 +24,7 @@ struct ResourcePicker: View {
     @State private var suggestionKind: String?
     private static let worker = WorkPool(name: "Resource suggestions",count: 1,priority: .maintenance)
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading,spacing: 2) {
             HStack(spacing: 6) {
                 Button {
@@ -93,5 +94,10 @@ struct ResourcePicker: View {
             if let first = suggestions.receive(ready.0,for: query,current: identifier) { choose(first) }
             images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
         } catch {}
+    }
+    package init(identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item") {
+        self._identifier = identifier
+        self.materials = materials
+        self.kind = kind
     }
 }

@@ -1,0 +1,98 @@
+import SwiftUI
+
+package enum Appearance {
+    package static let grid: CGFloat = 4
+    package static let panelWidth: CGFloat = 320
+    package static let minimumWorkspaceWidth: CGFloat = panelWidth*2+400
+    package static let controlHeight: CGFloat = 28
+    package static let mapWidth = panelWidth
+    package static let actionHeight: CGFloat = 60
+    package static let dockHeight: CGFloat = 68
+    package static let statusHeight: CGFloat = 32
+    package static let paper = Color(red: 241/255,green: 238/255,blue: 220/255)
+    package static let ink = Color(red: 38/255,green: 59/255,blue: 48/255)
+    package static let muted = Color(red: 125/255,green: 140/255,blue: 116/255)
+    package static let accent = Color(red: 25/255,green: 126/255,blue: 102/255)
+    package static let highlight = Color(red: 216/255,green: 230/255,blue: 204/255)
+    package static let input = Color(red: 255/255,green: 253/255,blue: 240/255)
+    package static let pressed = Color(red: 222/255,green: 223/255,blue: 197/255)
+    package static let hover = Color(red: 255/255,green: 249/255,blue: 223/255)
+    package static let axes = [Color(red: 0.75,green: 0.22,blue: 0.17),Color(red: 0.16,green: 0.48,blue: 0.25),Color(red: 0.15,green: 0.38,blue: 0.7)]
+    package static let sceneAxes = [Color(red: 1,green: 0.3,blue: 0.25),Color(red: 0.35,green: 0.95,blue: 0.4),Color(red: 0.3,green: 0.65,blue: 1)]
+    package static let body = Font.custom("Monocraft",size: 13.5)
+    package static let title = Font.custom("Monocraft",size: 18)
+    package static let note = Font.system(size: 12)
+
+    package static func font(_ size: CGFloat) -> Font { .custom("Monocraft",size: (size/4.5).rounded()*4.5) }
+}
+
+package struct PanelNote: View {
+    package let text: String
+    package init(_ text: String) { self.text = text }
+    package var body: some View { Text(text).font(Appearance.note).fixedSize(horizontal: false,vertical: true) }
+}
+
+package struct PixelButtonStyle: ButtonStyle {
+    package var expands = false
+    package var selected = false
+    @Environment(\.isEnabled) private var enabled
+
+    package func makeBody(configuration: Configuration) -> some View {
+        configuration.label.foregroundStyle(Appearance.ink).textRenderer(PixelTextRenderer())
+            .opacity(enabled ? 1 : 0.45).padding(.horizontal,8)
+            .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
+            .background(selected ? Appearance.highlight : configuration.isPressed ? Appearance.pressed : Appearance.paper)
+            .overlay(alignment: .top) { Rectangle().fill(.white.opacity(enabled ? 0.75 : 0.25)).frame(height: 1).padding(.horizontal,1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted.opacity(enabled ? 0.55 : 0.2)).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) }
+            .border(selected ? Appearance.accent : Appearance.muted.opacity(enabled ? 1 : 0.4),width: 1)
+    }
+    package init(expands: Bool = false, selected: Bool = false) {
+        self.expands = expands
+        self.selected = selected
+    }
+}
+
+package struct PixelTextFieldAppearance: ViewModifier {
+    package init() {}
+
+    package func body(content: Content) -> some View {
+        content.textFieldStyle(.plain).padding(.horizontal,4)
+            .frame(height: Appearance.controlHeight)
+            .background(Appearance.input).border(Appearance.muted,width: 1)
+    }
+}
+
+package struct PixelPicker<Value: Hashable & RawRepresentable>: View where Value.RawValue == String {
+    package let title: String
+    @Binding  package var selection: Value
+    package let values: [Value]
+
+    package var body: some View {
+        HStack(spacing: 4) {
+            if !title.isEmpty { Text(title).fixedSize() }
+            PixelChoiceMenu(selection: $selection,values: values).frame(height: Appearance.controlHeight)
+        }.frame(height: Appearance.controlHeight)
+    }
+    package init(title: String, selection: Binding<Value>, values: [Value]) {
+        self.title = title
+        self._selection = selection
+        self.values = values
+    }
+}
+
+package struct PixelDisclosureStyle: DisclosureGroupStyle {
+    package init() {}
+
+    package func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading,spacing: 4) {
+            Button { configuration.isExpanded.toggle() } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: configuration.isExpanded ? "chevron.down" : "chevron.right").font(.system(size: 10,weight: .bold)).frame(width: 12)
+                    configuration.label
+                    Spacer(minLength: 0)
+                }.frame(maxWidth: .infinity,minHeight: Appearance.controlHeight,alignment: .leading).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            if configuration.isExpanded { configuration.content.frame(maxWidth: .infinity,alignment: .leading) }
+        }
+    }
+}

@@ -290,6 +290,9 @@ def main():
         for directory in directories:
             sources.update({SOURCE / owner / path.relative_to(directory): path.read_text()
                             for path in directory.rglob("*.swift")})
+    for module in ["PixelUI", "DataUI"]:
+        directory = ENGINE.parent / "UI" / module / "Sources"
+        sources.update({SOURCE / "App" / path.name: path.read_text() for path in directory.rglob("*.swift")})
     baseline = json.loads(BASELINE.read_text())
     if baseline.get("schema") != 1:
         raise ValueError("Unsupported architecture baseline")

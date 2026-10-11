@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import Formats
@@ -7,17 +8,17 @@ import WorldModel
 import Foundation
 import Observation
 
-@Observable @MainActor final class NBTFieldSession {
-    private(set) var root: NBT?
-    private(set) var rows: [NBTRow] = []
-    private(set) var problem = ""
+@Observable @MainActor  package final class NBTFieldSession {
+    package private(set) var root: NBT?
+    package private(set) var rows: [NBTRow] = []
+    package private(set) var problem = ""
     private var source: String?
     private var generation: UInt64 = 0
     private let worker: WorkPool
 
-    init(worker: WorkPool) { self.worker = worker }
+    package init(worker: WorkPool) { self.worker = worker }
 
-    func refresh(_ text: String,expanded: Set<[NBTPath.Component]>,search: String,paths: [[NBTPath.Component]]? = nil) async {
+    package func refresh(_ text: String,expanded: Set<[NBTPath.Component]>,search: String,paths: [[NBTPath.Component]]? = nil) async {
         generation &+= 1
         let ticket = generation,cached = source == text ? root : nil
         do {
@@ -36,7 +37,7 @@ import Observation
         }
     }
 
-    func replacing(_ text: String,at path: [NBTPath.Component],with draft: String,player: Bool) async throws -> String {
+    package func replacing(_ text: String,at path: [NBTPath.Component],with draft: String,player: Bool) async throws -> String {
         let cached = source == text ? root : nil
         return try await worker.runCancellable { check in
             let root = try cached ?? SNBT.decode(text,check: check)

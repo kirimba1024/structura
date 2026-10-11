@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -7,17 +8,17 @@ import Document
 import WorldModel
 import SwiftUI
 
-struct InventoryGridPanel: View {
-    @Binding var text: String
-    let dataVersion: Int
-    var key = "Items"
-    var player = false
-    var materials: MaterialLibrary?
-    var acceptance = "Preview NBT, then Apply to accept."
-    var path: [NBTPath.Component] = []
-    var copyBaseline: @MainActor () async throws -> NBT? = { nil }
-    var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
-    var input: InventoryInputSession? = nil
+package struct InventoryGridPanel: View {
+    @Binding  package var text: String
+    package let dataVersion: Int
+    package var key = "Items"
+    package var player = false
+    package var materials: MaterialLibrary?
+    package var acceptance = "Preview NBT, then Apply to accept."
+    package var path: [NBTPath.Component] = []
+    package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
+    package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
+    package var input: InventoryInputSession? = nil
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
@@ -39,7 +40,7 @@ struct InventoryGridPanel: View {
     }
     private static let worker = InventoryInputSession.worker
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
             if !equipment.isEmpty {
@@ -182,5 +183,17 @@ struct InventoryGridPanel: View {
             editor.reconcile(entries: entries)
         } catch is CancellationError {}
         catch { if !Task.isCancelled,text == source { problem = error.localizedDescription } }
+    }
+    package init(text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil, acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [], copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil) {
+        self._text = text
+        self.dataVersion = dataVersion
+        self.key = key
+        self.player = player
+        self.materials = materials
+        self.acceptance = acceptance
+        self.path = path
+        self.copyBaseline = copyBaseline
+        self.copyItem = copyItem
+        self.input = input
     }
 }

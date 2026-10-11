@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -8,35 +9,41 @@ import WorldModel
 import Foundation
 import Observation
 
-@Observable @MainActor final class InventorySlotSession {
-    struct Input: Equatable {
-        let slot: Int
-        let item: String
-        let count: String
-        let revision: UInt64
+@Observable @MainActor  package final class InventorySlotSession {
+    package struct Input: Equatable {
+        package let slot: Int
+        package let item: String
+        package let count: String
+        package let revision: UInt64
+        package init(slot: Int, item: String, count: String, revision: UInt64) {
+            self.slot = slot
+            self.item = item
+            self.count = count
+            self.revision = revision
+        }
     }
-    private(set) var selected = 0
-    var item = "minecraft:stone" { didSet { if !receiving,item != oldValue { revision &+= 1; message = ""; changed?() } } }
-    var countText = "1" { didSet { if !receiving,countText != oldValue { revision &+= 1; message = ""; changed?() } } }
-    private(set) var revision: UInt64 = 0
-    var changed: (@MainActor () -> Void)?
-    var input: Input { Input(slot: selected,item: item,count: countText,revision: revision) }
-    var count: Int {
+    package private(set) var selected = 0
+    package var item = "minecraft:stone" { didSet { if !receiving,item != oldValue { revision &+= 1; message = ""; changed?() } } }
+    package var countText = "1" { didSet { if !receiving,countText != oldValue { revision &+= 1; message = ""; changed?() } } }
+    package private(set) var revision: UInt64 = 0
+    package var changed: (@MainActor () -> Void)?
+    package var input: Input { Input(slot: selected,item: item,count: countText,revision: revision) }
+    package var count: Int {
         get { Int(countText) ?? loadedCount }
         set { countText = String(newValue) }
     }
-    private(set) var busy = false
-    private(set) var message = ""
+    package private(set) var busy = false
+    package private(set) var message = ""
     private var loadedItem = "minecraft:stone"
     private var loadedCount = 1
     private var receiving = false
     private let work = LatestTask()
     private let worker: WorkPool
 
-    init(worker: WorkPool) { self.worker = worker }
-    var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
+    package init(worker: WorkPool) { self.worker = worker }
+    package var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
 
-    func select(_ slot: Int?,entries: [Int: NBT],source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,
+    package func select(_ slot: Int?,entries: [Int: NBT],source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,
                 current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
         guard !busy else { return }
         guard let slot,(-128...127).contains(slot) else { message = "Enter a whole number for Slot (−128…127). Your input is kept."; return }
@@ -45,13 +52,13 @@ import Observation
         acceptInput(source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: slot,current: current,accept: accept)
     }
 
-    func acceptInput(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
+    package func acceptInput(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
                      current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
         guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)) else { message = "Enter a whole number for Count (0…127). Your input is kept."; return }
         update(amount,source: source,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,selecting: selecting,current: current,accept: accept)
     }
 
-    func choose(_ slot: Int,entries: [Int: NBT]) {
+    package func choose(_ slot: Int,entries: [Int: NBT]) {
         receiving = true
         defer { receiving = false }
         let value = Self.value(entries[slot])
@@ -61,11 +68,11 @@ import Observation
         loadedItem = item; loadedCount = count
     }
 
-    func reconcile(entries: [Int: NBT]) {
+    package func reconcile(entries: [Int: NBT]) {
         if !hasInputChanges { choose(selected,entries: entries) }
     }
 
-    func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
+    package func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
                 current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
         guard !busy else { return }
         let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount
@@ -108,13 +115,13 @@ import Observation
         }
     }
 
-    func cancel() {
+    package func cancel() {
         let wasBusy = busy
         work.cancel()
         busy = false
         if wasBusy { message = "Inventory operation cancelled. Your input is kept; try again." }
     }
-    func waitUntilIdle() async { await work.wait() }
+    package func waitUntilIdle() async { await work.wait() }
 
     nonisolated private static func value(_ stack: NBT?) -> (item: String,count: Int) {
         (stack?["id"]?.text ?? "minecraft:stone",ItemStackSchema.countTag(in: stack)?.integer ?? 1)
@@ -130,7 +137,7 @@ import Observation
         }
     }
 
-    func copyItem(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,
+    package func copyItem(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,
                   baseline: @escaping @MainActor () async throws -> NBT? = { nil },current: @escaping @MainActor () -> String,updateSource: (@MainActor (String) -> Void)? = nil,
                   accept: @escaping @MainActor (InventoryItemCopy) -> Bool) {
         guard !busy else { return }

@@ -1,3 +1,5 @@
+import DataUI
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -247,7 +249,7 @@ import CoreText
     }
 
     private func layout<V: View>(_ view: V,name: String) throws -> NSSize {
-        if let font = ShellResources.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: host.fittingSize)
@@ -304,7 +306,7 @@ import CoreText
     }
 
     private func loadedLayout<V: View>(_ view: V,size: CGSize,name: String,afterLayout: @MainActor () async throws -> Void = {}) async throws -> CGSize {
-        if let font = ShellResources.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
         let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: size); host.layoutSubtreeIfNeeded()

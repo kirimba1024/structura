@@ -1,6 +1,6 @@
 path	lines	stage_B	target	when	note
 Modules/Shell/Sources/App/ActionBar.swift	122	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingAvailability, EditingSession, EditorCommand, EditorSession
-Modules/Shell/Sources/App/Appearance.swift	86	Shell	PixelUI	4: перенос	—
+Modules/UI/PixelUI/Sources/Appearance.swift	86	PixelUI	PixelUI	4: перенос	—
 Modules/Shell/Sources/App/ApplicationExit.swift	125	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ApplicationMenu.swift	219	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ApplyModeToggle.swift	10	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
@@ -63,10 +63,10 @@ Modules/Shell/Sources/App/IndividualTemplatePanel.swift	66	Shell	Shell	5: пос
 Modules/Shell/Sources/App/IndividualWorkspace.swift	124	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualBlockStateForm, IndividualCatalog…
 Modules/Shell/Sources/App/InspectionTarget.swift	35	Shell	Inspection	4: перенос	—
 Modules/Shell/Sources/App/InventoryDataCopy.swift	53	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
-Modules/Shell/Sources/App/InventoryGridPanel.swift	186	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/InventoryInputSession.swift	56	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/InventoryGridPanel.swift	186	DataUI	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/InventoryInputSession.swift	56	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/InventoryPanel.swift	15	Shell	Data	4: перенос	—
-Modules/Shell/Sources/App/InventorySlotSession.swift	182	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/InventorySlotSession.swift	182	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/InventoryWorkspace.swift	47	Shell	Data	4: перенос	—
 Modules/Shell/Sources/App/IssueLog.swift	119	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/Launcher.swift	95	Shell	Shell	—: остаётся в Shell	—
@@ -86,21 +86,21 @@ Modules/Shell/Sources/App/MapPlaneSession.swift	143	Shell	Maps	4: перенос
 Modules/Shell/Sources/App/MapScrollInput.swift	75	Shell	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapSearchPanel.swift	68	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapSession
 Modules/Shell/Sources/App/MapSession.swift	512	Shell	Shell	5: после развязки → Maps	мешают: WorkspacePreferences
-Modules/Shell/Sources/App/MaterialChoices.swift	39	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/MaterialChoices.swift	39	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/MetalViewport.swift	418	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/NBTDataNavigation.swift	45	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
 Modules/Shell/Sources/App/NBTDraftSession.swift	90	Shell	Data	4: перенос	—
-Modules/Shell/Sources/App/NBTFieldSession.swift	51	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/NBTFieldSession.swift	51	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/NBTSectionSession.swift	22	Shell	Data	4: перенос	—
-Modules/Shell/Sources/App/NBTTreePanel.swift	175	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/NBTTreePanel.swift	175	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/NativeBatch.swift	109	Shell	Shell	5: после развязки → Batch	мешают: LaunchOptions
 Modules/Shell/Sources/App/NearbyObjectsPanel.swift	27	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, ObjectSearchPanel
 Modules/Shell/Sources/App/ObjectSearchPanel.swift	128	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/ObjectSearchSession.swift	128	Shell	Inspection	4: перенос	—
 Modules/Shell/Sources/App/PendingNBTDraftsPanel.swift	87	Shell	Shell	5: после развязки → Data	мешают: EditorSession
 Modules/Shell/Sources/App/PerformanceDiagnostics.swift	63	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/PixelChoiceMenu.swift	63	Shell	PixelUI	4: перенос	—
-Modules/Shell/Sources/App/PixelTextRenderer.swift	11	Shell	PixelUI	4: перенос	—
+Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift	63	PixelUI	PixelUI	4: перенос	—
+Modules/UI/PixelUI/Sources/PixelTextRenderer.swift	11	PixelUI	PixelUI	4: перенос	—
 Modules/Shell/Sources/App/PlacementGizmo.swift	210	Shell	Editing	4: перенос	—
 Modules/Shell/Sources/App/PlacementGizmoDrawing.swift	134	Shell	Editing	4: перенос	—
 Modules/Shell/Sources/App/PlacementSession.swift	149	Shell	Editing	4: перенос	—
@@ -110,17 +110,17 @@ Modules/Shell/Sources/App/PlayerInventoryInput.swift	27	Shell	Shell	5: посл�
 Modules/Shell/Sources/App/PlayerSession.swift	239	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, IssueLog
 Modules/Shell/Sources/App/PlayersPanel.swift	62	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditorSession, PlayerSession
 Modules/Shell/Sources/App/PointerTools.swift	83	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingSession, EditorSession
-Modules/Shell/Sources/App/PositionCoordinates.swift	20	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/PositionCoordinates.swift	20	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/PreviewPresentation.swift	11	Shell	Editing	4: перенос	—
 Modules/Shell/Sources/App/ProjectionDetail.swift	93	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession
 Modules/Shell/Sources/App/ProjectionPanel.swift	123	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionDetail, ProjectionSession, SelectionModelView, WorkspaceNavigation
 Modules/Shell/Sources/App/ProjectionSession.swift	316	Shell	Shell	5: после развязки → Analysis	мешают: SelectionModelView, WorkspacePreferences
-Modules/Shell/Sources/App/ResourceBrowser.swift	84	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/ResourceBrowserSession.swift	115	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/ResourceGuidePanel.swift	90	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/ResourcePicker.swift	97	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/ResourceSuggestions.swift	21	Shell	DataUI	4: перенос	—
-Modules/Shell/Sources/App/RotationValuesPanel.swift	37	Shell	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/ResourceBrowser.swift	84	DataUI	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/ResourceBrowserSession.swift	115	DataUI	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/ResourceGuidePanel.swift	90	DataUI	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/ResourcePicker.swift	97	DataUI	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/ResourceSuggestions.swift	21	DataUI	DataUI	4: перенос	—
+Modules/UI/DataUI/Sources/RotationValuesPanel.swift	37	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/SaveRestrictionNotice.swift	17	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/SceneInspection.swift	96	Shell	Inspection	4: перенос	—
 Modules/Shell/Sources/App/ScenePlayerSession.swift	55	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession
@@ -136,7 +136,7 @@ Modules/Shell/Sources/App/StructureEditingSmoke.swift	40	Shell	Shell	—: ост
 Modules/Shell/Sources/App/StructureHome.swift	25	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession
 Modules/Shell/Sources/App/StructureWorkshop.swift	176	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession, WorkspaceView
 Modules/Shell/Sources/App/TerrainBenchmark.swift	53	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
-Modules/Shell/Sources/App/ToolIcon.swift	58	Shell	PixelUI	4: перенос	—
+Modules/UI/PixelUI/Sources/ToolIcon.swift	58	PixelUI	PixelUI	4: перенос	—
 Modules/Shell/Sources/App/ToolWorkspace.swift	56	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ViewportInput.swift	44	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ViewportKey.swift	28	Shell	Shell	—: остаётся в Shell	—
@@ -244,7 +244,7 @@ Modules/Engine/Voxel/Sources/FoliageCleanup.swift	38	Voxel	Voxel	4: раскла
 Modules/Engine/Voxel/Sources/GridRotation.swift	71	Voxel	Voxel	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/GroundLayer.swift	41	Voxel	Voxel	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/GroundSeparation.swift	118	Voxel	Voxel	4: раскладка Geometry	—
-Modules/Shell/Sources/Features/DataUI/InventoryItemIcon.swift	34	Shell	DataUI	4: раскладка Geometry	—
+Modules/UI/DataUI/Sources/InventoryItemIcon.swift	34	DataUI	DataUI	4: раскладка Geometry	—
 Modules/Engine/MapsCore/Sources/IsometricMapRegion.swift	48	MapsCore	MapsCore	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/LightCoverage.swift	33	Voxel	Voxel	4: раскладка Geometry	—
 Modules/Engine/MapsCore/Sources/LocalMapGeometry.swift	50	MapsCore	MapsCore	4: раскладка Geometry	берёт списки из MapFilter → после E5 берёт их из Minecraft
@@ -362,8 +362,8 @@ Modules/Engine/Assets/Sources/Materials.swift	221	Assets	Assets	2: перено�
 Modules/Engine/Assets/Sources/MinecraftClient.swift	35	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ModelGeometry.swift	75	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ModelPart.swift	33	Assets	Assets	2: перенос 1:1	—
-Modules/Shell/Sources/Resources/Monocraft.ttf		Shell	PixelUI	2: ресурс модуля	регистрирует Launcher → PixelUI.registerFonts()
-Modules/Shell/Sources/Resources/OFL.txt		Shell	PixelUI	2: ресурс модуля	лицензия шрифта
+Modules/UI/PixelUI/Sources/Monocraft.ttf		PixelUI	PixelUI	2: ресурс модуля	регистрирует Launcher → PixelUI.registerFonts()
+Modules/UI/PixelUI/Sources/OFL.txt		PixelUI	PixelUI	2: ресурс модуля	лицензия шрифта
 Modules/Engine/Assets/Sources/ObjectAtlas.swift	114	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ObjectIcons.swift	103	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ObjectModels.json		Assets	Assets	2: ресурс модуля	грузит ObjectModels
@@ -644,7 +644,7 @@ Modules/Shell/Tests/WorldHeightTests.swift	210	ShellTests	Streaming	4.6: рас�
 Modules/Shell/Tests/WorldStoreInvalidationTests.swift	150	ShellTests	Maps	4.6: раскладка тестов	Assets,Concurrency,Document,Formats,Maps,Meshing,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/WorldStoreReuseTests.swift	168	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/WorldTests.swift	214	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Formats,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel
-Modules/Shell/Sources/App/ShellResources.swift	5	Shell	Shell	2: перенос	Bundle принадлежащего пакету ресурса для app-host тестов
+Modules/UI/PixelUI/Sources/PixelUI.swift	5	PixelUI	PixelUI	2: перенос	Bundle принадлежащего пакету ресурса для app-host тестов
 Modules/Engine/RenderStyle/RenderStyle.c	1	RenderStyle	RenderStyle	2: перенос	Общий C target
 Modules/Engine/RenderStyle/include/module.modulemap	4	RenderStyle	RenderStyle	2: перенос	Один заголовок для Swift и Metal
 Modules/Engine/Assets/Sources/AssetsResources.swift	5	Assets	Assets	2: перенос	Bundle владельца для hosted-проверок

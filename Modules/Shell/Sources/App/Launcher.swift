@@ -1,10 +1,10 @@
+import PixelUI
 import Voxel
 import Meshing
 import Diagnostics
 import Concurrency
 import AppKit
 import SwiftUI
-import CoreText
 
 @MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let session: EditorSession
@@ -21,7 +21,7 @@ import CoreText
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard launchesInterface else { return }
-        if let font = Bundle.module.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
+        PixelUI.registerFonts()
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1200,height: 800),styleMask: [.titled,.closable,.miniaturizable,.resizable],backing: .buffered,defer: false)
         window.title = "Structura"; window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth,height: 480)
         session.dialogs.window = window

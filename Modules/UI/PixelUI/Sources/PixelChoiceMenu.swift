@@ -1,15 +1,13 @@
-import Voxel
-import Meshing
 import SwiftUI
 
-struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable where Value.RawValue == String {
-    @Binding var selection: Value
-    let values: [Value]
+package struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable where Value.RawValue == String {
+    @Binding  package var selection: Value
+    package let values: [Value]
     @Environment(\.isEnabled) private var enabled
 
-    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
+    package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
 
-    func makeNSView(context: Context) -> PixelPopUpButton {
+    package func makeNSView(context: Context) -> PixelPopUpButton {
         let button = PixelPopUpButton(frame: .zero,pullsDown: false)
         button.target = context.coordinator; button.action = #selector(Coordinator.choose(_:))
         button.setContentHuggingPriority(.defaultLow,for: .horizontal)
@@ -17,7 +15,7 @@ struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable 
         return button
     }
 
-    func updateNSView(_ button: PixelPopUpButton,context: Context) {
+    package func updateNSView(_ button: PixelPopUpButton,context: Context) {
         context.coordinator.selection = $selection
         context.coordinator.values = values
         let titles = values.map(\.rawValue)
@@ -28,20 +26,24 @@ struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable 
         button.needsDisplay = true
     }
 
-    @MainActor final class Coordinator: NSObject {
-        var selection: Binding<Value>
-        var values: [Value]
-        init(selection: Binding<Value>,values: [Value]) { self.selection = selection; self.values = values }
-        @objc func choose(_ sender: NSPopUpButton) {
+    @MainActor  package final class Coordinator: NSObject {
+        package var selection: Binding<Value>
+        package var values: [Value]
+        package init(selection: Binding<Value>,values: [Value]) { self.selection = selection; self.values = values }
+        @objc  package func choose(_ sender: NSPopUpButton) {
             guard values.indices.contains(sender.indexOfSelectedItem) else { return }
             selection.wrappedValue = values[sender.indexOfSelectedItem]
         }
     }
+    package init(selection: Binding<Value>, values: [Value]) {
+        self._selection = selection
+        self.values = values
+    }
 }
 
-final class PixelPopUpButton: NSPopUpButton {
-    override var intrinsicContentSize: NSSize { NSSize(width: 80,height: Appearance.controlHeight) }
-    override func draw(_ dirtyRect: NSRect) {
+package final class PixelPopUpButton: NSPopUpButton {
+    package override var intrinsicContentSize: NSSize { NSSize(width: 80,height: Appearance.controlHeight) }
+    package override func draw(_ dirtyRect: NSRect) {
         let context = NSGraphicsContext.current?.cgContext
         context?.saveGState()
         defer { context?.restoreGState() }

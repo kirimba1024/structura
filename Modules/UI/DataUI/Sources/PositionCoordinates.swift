@@ -1,13 +1,14 @@
+import PixelUI
 import Meshing
 import MapsCore
 import SwiftUI
 
-struct PositionCoordinates: View {
-    let position: SIMD3<Double>
-    var integral = false
-    var label: String? = nil
+package struct PositionCoordinates: View {
+    package let position: SIMD3<Double>
+    package var integral = false
+    package var label: String? = nil
 
-    var body: some View {
+    package var body: some View {
         HStack(spacing: 12) {
             if let label { Text(label) }
             ForEach(0..<3,id: \.self) { axis in
@@ -16,5 +17,10 @@ struct PositionCoordinates: View {
                     .foregroundStyle(Appearance.axes[axis])
             }
         }.font(Appearance.note.monospaced()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+    }
+    package init(position: SIMD3<Double>, integral: Bool = false, label: String? = nil) {
+        self.position = position
+        self.integral = integral
+        self.label = label
     }
 }

@@ -1,17 +1,19 @@
+import PixelUI
 import Assets
-struct ResourceSuggestions {
+package struct ResourceSuggestions {
+    package init() {}
     private var query: String?
     private var entries: [ResourceGuide.Entry] = []
     private var submitted: String?
 
-    func matching(_ query: String) -> [ResourceGuide.Entry] { self.query == query ? entries : [] }
+    package func matching(_ query: String) -> [ResourceGuide.Entry] { self.query == query ? entries : [] }
 
-    mutating func submit(_ query: String) -> ResourceGuide.Entry? {
+    package mutating func submit(_ query: String) -> ResourceGuide.Entry? {
         guard self.query == query else { submitted = query; return nil }
         return entries.first
     }
 
-    mutating func receive(_ entries: [ResourceGuide.Entry],for query: String,current: String) -> ResourceGuide.Entry? {
+    package mutating func receive(_ entries: [ResourceGuide.Entry],for query: String,current: String) -> ResourceGuide.Entry? {
         guard query == current else { return nil }
         self.query = query; self.entries = entries
         guard submitted == query else { submitted = nil; return nil }

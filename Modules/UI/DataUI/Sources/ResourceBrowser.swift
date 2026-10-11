@@ -1,19 +1,20 @@
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
 import Assets
 import SwiftUI
 
-struct ResourceBrowser: View {
-    @Bindable var browser: ResourceBrowserSession
-    let selected: String
-    let choose: (ResourceGuide.Entry) -> Void
+package struct ResourceBrowser: View {
+    @Bindable  package var browser: ResourceBrowserSession
+    package let selected: String
+    package let choose: (ResourceGuide.Entry) -> Void
     @State private var hovered: String?
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
     private let columns = Array(repeating: GridItem(.flexible(),spacing: 4),count: 6)
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             HStack {
                 Text(browser.title).font(Appearance.body)
@@ -80,5 +81,10 @@ struct ResourceBrowser: View {
             .foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
             .onAppear { searching = true }
+    }
+    package init(browser: ResourceBrowserSession, selected: String, choose: @escaping (ResourceGuide.Entry) -> Void) {
+        self.browser = browser
+        self.selected = selected
+        self.choose = choose
     }
 }

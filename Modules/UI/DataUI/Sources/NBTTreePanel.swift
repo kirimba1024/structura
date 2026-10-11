@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import Document
@@ -5,8 +6,8 @@ import Concurrency
 import WorldModel
 import SwiftUI
 
-struct NBTTreePanel: View {
-    @Binding var text: String
+package struct NBTTreePanel: View {
+    @Binding  package var text: String
     @State private var fields: NBTFieldSession
     @State private var writing: Task<Void,Never>?
     @State private var writeID = UUID()
@@ -16,13 +17,13 @@ struct NBTTreePanel: View {
     @State private var draft = ""
     @State private var feedback = ""
     @State private var expandedPanel: Bool
-    let fillsSpace: Bool
-    let focusPath: [NBTPath.Component]?
+    package let fillsSpace: Bool
+    package let focusPath: [NBTPath.Component]?
     @State private var focused = false
     @State private var inlinePath: [NBTPath.Component]?
     @FocusState private var valueFocused: Bool
-    let player: Bool
-    let paths: [[NBTPath.Component]]?
+    package let player: Bool
+    package let paths: [[NBTPath.Component]]?
     private struct Request: Hashable {
         let text: String
         let expanded: Set<[NBTPath.Component]>
@@ -31,7 +32,7 @@ struct NBTTreePanel: View {
     }
     private var root: NBT? { fields.root }
 
-    init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool) {
+    package init(text: Binding<String>,expanded: Bool = false,fillsSpace: Bool = false,focusPath: [NBTPath.Component]? = nil,player: Bool = false,paths: [[NBTPath.Component]]? = nil,worker: WorkPool) {
         _text = text
         _fields = State(initialValue: NBTFieldSession(worker: worker))
         _expandedPanel = State(initialValue: expanded)
@@ -42,7 +43,7 @@ struct NBTTreePanel: View {
         _expanded = State(initialValue: Set(paths ?? []))
     }
 
-    var body: some View {
+    package var body: some View {
         DisclosureGroup(paths == nil ? "All fields…" : "Section fields…",isExpanded: $expandedPanel) {
             VStack(alignment: .leading,spacing: 6) {
                 if let paths {

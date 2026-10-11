@@ -1,9 +1,7 @@
-import Voxel
-import Meshing
 import AppKit
 import SwiftUI
 
-enum ToolIcon {
+package enum ToolIcon {
     case select, move, copy, fill, replace, erase, paste, inspect, blocks, objects, history, files, stamp
 
     private var strokes: [[CGPoint]] {
@@ -27,7 +25,7 @@ enum ToolIcon {
 
     private var fills: [CGRect] { self == .replace ? [CGRect(x: 3,y: 7,width: 3,height: 2),CGRect(x: 10,y: 7,width: 3,height: 2)] : [] }
 
-    var image: NSImage {
+    package var image: NSImage {
         let strokes = strokes,fills = fills,circle = self == .inspect
         let image = NSImage(size: NSSize(width: 16,height: 16),flipped: true) { _ in
             NSColor.black.set()
@@ -48,11 +46,11 @@ enum ToolIcon {
     }
 }
 
-struct ToolLabel: View {
-    let title: String
-    let icon: ToolIcon
-    init(_ title: String,_ icon: ToolIcon) { self.title = title; self.icon = icon }
-    var body: some View {
+package struct ToolLabel: View {
+    package let title: String
+    package let icon: ToolIcon
+    package init(_ title: String,_ icon: ToolIcon) { self.title = title; self.icon = icon }
+    package var body: some View {
         Label { Text(title) } icon: { Image(nsImage: icon.image) }.labelStyle(.titleAndIcon)
     }
 }

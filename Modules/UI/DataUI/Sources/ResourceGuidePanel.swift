@@ -1,12 +1,13 @@
+import PixelUI
 import Voxel
 import Meshing
 import Assets
 import SwiftUI
 
-struct ResourceGuideCard: View {
-    let entry: ResourceGuide.Entry
+package struct ResourceGuideCard: View {
+    package let entry: ResourceGuide.Entry
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading,spacing: 6) {
             if entry.description.isEmpty {
                 Text("No individual description available").font(Appearance.note).foregroundStyle(Appearance.muted)
@@ -35,14 +36,17 @@ struct ResourceGuideCard: View {
             if let url = entry.wiki { Link("Read on Minecraft Wiki ↗",destination: url).font(Appearance.note) }
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
+    package init(entry: ResourceGuide.Entry) {
+        self.entry = entry
+    }
 }
 
-struct ResourceGuidePanel: View {
-    let guide: ResourceGuide
+package struct ResourceGuidePanel: View {
+    package let guide: ResourceGuide
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
     @State private var selected: String?
-    init(guide: ResourceGuide,selected: String? = nil) {
+    package init(guide: ResourceGuide,selected: String? = nil) {
         self.guide = guide
         _selected = State(initialValue: selected)
     }
@@ -50,7 +54,7 @@ struct ResourceGuidePanel: View {
         guide.search(search,limit: guide.entries.count)
     }
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
             HStack {
                 Text("Minecraft reference").font(Appearance.title)

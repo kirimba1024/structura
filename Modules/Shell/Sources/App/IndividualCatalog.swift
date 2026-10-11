@@ -1,3 +1,5 @@
+import DataUI
+import PixelUI
 import Document
 import Voxel
 import Meshing

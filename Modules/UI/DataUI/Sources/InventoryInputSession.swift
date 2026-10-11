@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import Document
@@ -6,22 +7,28 @@ import WorldModel
 import Foundation
 import Observation
 
-@Observable @MainActor final class InventoryInputSession {
-    struct Target: Hashable {
-        let key: String
-        let path: [NBTPath.Component]
-        let dataVersion: Int
-        var name: String { NBTOutline.row(.compound([:]),path: path+[.key(key)]).pathText }
+@Observable @MainActor  package final class InventoryInputSession {
+    package init() {}
+    package struct Target: Hashable {
+        package let key: String
+        package let path: [NBTPath.Component]
+        package let dataVersion: Int
+        package var name: String { NBTOutline.row(.compound([:]),path: path+[.key(key)]).pathText }
+        package init(key: String, path: [NBTPath.Component], dataVersion: Int) {
+            self.key = key
+            self.path = path
+            self.dataVersion = dataVersion
+        }
     }
-    static let worker = WorkPool.inventory
-    var changed: (@MainActor () -> Void)?
+    package static let worker = WorkPool.inventory
+    package var changed: (@MainActor () -> Void)?
     private var editors: [Target: InventorySlotSession] = [:]
-    var hasChanges: Bool { editors.values.contains(where: \.hasInputChanges) }
-    var snapshot: [Target: InventorySlotSession.Input] {
+    package var hasChanges: Bool { editors.values.contains(where: \.hasInputChanges) }
+    package var snapshot: [Target: InventorySlotSession.Input] {
         editors.filter { $0.value.hasInputChanges }.mapValues(\.input)
     }
 
-    func editor(key: String,path: [NBTPath.Component],dataVersion: Int) -> InventorySlotSession {
+    package func editor(key: String,path: [NBTPath.Component],dataVersion: Int) -> InventorySlotSession {
         let target = Target(key: key,path: path,dataVersion: dataVersion)
         if let editor = editors[target] { return editor }
         let editor = InventorySlotSession(worker: Self.worker)
@@ -30,7 +37,7 @@ import Observation
         return editor
     }
 
-    func acceptAll(current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) async throws {
+    package func acceptAll(current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) async throws {
         var expected = current()
         for target in editors.keys.sorted(by: { $0.name < $1.name }) {
             guard let editor = editors[target],editor.hasInputChanges else { continue }
@@ -51,6 +58,6 @@ import Observation
         guard !hasChanges else { throw WorldError.invalid("New inventory input is waiting; review it and try again.") }
     }
 
-    func cancel() { for editor in editors.values { editor.cancel() } }
-    func discard() { cancel(); editors = [:]; changed?() }
+    package func cancel() { for editor in editors.values { editor.cancel() } }
+    package func discard() { cancel(); editors = [:]; changed?() }
 }

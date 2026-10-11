@@ -29,7 +29,8 @@ let package = Package(
         .target(name: "Streaming", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Concurrency"], path: "Engine/Streaming/Sources", linkerSettings: [.linkedLibrary("sqlite3")]),
         .target(name: "Rendering", dependencies: ["Minecraft", "WorldModel", "Assets", "Voxel", "Meshing", "MapsCore", "Diagnostics", "Concurrency", "RenderStyle"], path: "Engine/Rendering/Sources",
             resources: [.process("Terrain.metal"), .process("Map.metal")]),
-        .target(name: "Shell", dependencies: ["FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources",
-            resources: [.process("Resources/Monocraft.ttf"), .process("Resources/OFL.txt")])
+        .target(name: "PixelUI", path: "UI/PixelUI/Sources", resources: [.process("Monocraft.ttf"), .process("OFL.txt")]),
+        .target(name: "DataUI", dependencies: ["PixelUI", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency"], path: "UI/DataUI/Sources"),
+        .target(name: "Shell", dependencies: ["PixelUI", "DataUI", "FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources")
     ]
 )

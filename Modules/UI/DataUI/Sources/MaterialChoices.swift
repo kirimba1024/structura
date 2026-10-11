@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -6,17 +7,17 @@ import Formats
 import Assets
 import SwiftUI
 
-struct MaterialChoices: View {
-    let title: String
-    @Binding var expression: String
-    let materials: MaterialLibrary?
+package struct MaterialChoices: View {
+    package let title: String
+    @Binding  package var expression: String
+    package let materials: MaterialLibrary?
     @State private var choice = "minecraft:stone"
 
     private var selected: [String] {
         expression.split(separator: "|").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             Text(title)
             ForEach(selected,id: \.self) { identifier in
@@ -35,5 +36,10 @@ struct MaterialChoices: View {
                 }.buttonStyle(PixelButtonStyle())
             }
         }
+    }
+    package init(title: String, expression: Binding<String>, materials: MaterialLibrary?) {
+        self.title = title
+        self._expression = expression
+        self.materials = materials
     }
 }

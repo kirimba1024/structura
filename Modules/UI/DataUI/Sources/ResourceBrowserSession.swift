@@ -1,3 +1,4 @@
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -7,27 +8,36 @@ import Foundation
 import CoreGraphics
 import Observation
 
-struct ResourceBrowserRequest: Equatable,Sendable {
-    let search: String
-    let category: String?
-    let page: Int
+package struct ResourceBrowserRequest: Equatable,Sendable {
+    package let search: String
+    package let category: String?
+    package let page: Int
+    package init(search: String, category: String?, page: Int) {
+        self.search = search
+        self.category = category
+        self.page = page
+    }
 }
 
-struct ResourceCatalogPage: Sendable {
-    struct Category: Identifiable,Sendable {
-        let id: String
-        let count: Int
-        var name: String { id }
-        var icon: String { CreativeResourceGroup(rawValue: id)?.icon ?? "minecraft:chest" }
+package struct ResourceCatalogPage: Sendable {
+    package struct Category: Identifiable,Sendable {
+        package let id: String
+        package let count: Int
+        package var name: String { id }
+        package var icon: String { CreativeResourceGroup(rawValue: id)?.icon ?? "minecraft:chest" }
+        package init(id: String, count: Int) {
+            self.id = id
+            self.count = count
+        }
     }
-    static let size = 36
-    let entries: [ResourceGuide.Entry]
-    let categories: [Category]
-    let total: Int
-    let index: Int
-    var count: Int { max(1,(total+Self.size-1)/Self.size) }
+    package static let size = 36
+    package let entries: [ResourceGuide.Entry]
+    package let categories: [Category]
+    package let total: Int
+    package let index: Int
+    package var count: Int { max(1,(total+Self.size-1)/Self.size) }
 
-    init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest) {
+    package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest) {
         let available = guide.entries.filter { kind == nil || $0.kinds.contains(kind!) }
         var counts: [String: Int] = [:]
         for entry in available { for group in CreativeResourceGroup.groups(entry) { counts[group.rawValue,default: 0] += 1 } }
@@ -44,24 +54,24 @@ struct ResourceCatalogPage: Sendable {
     }
 }
 
-@MainActor @Observable final class ResourceBrowserSession {
-    var search = "" { didSet { page = 0 } }
-    var category: String? { didSet { page = 0 } }
-    private(set) var page = 0
-    private(set) var content: ResourceCatalogPage?
-    private(set) var images: [String: CGImage] = [:]
-    private(set) var groupImages: [String: CGImage] = [:]
-    private(set) var loading = false
-    private(set) var error = ""
-    private(set) var shownRequest: ResourceBrowserRequest?
+@MainActor @Observable  package final class ResourceBrowserSession {
+    package var search = "" { didSet { page = 0 } }
+    package var category: String? { didSet { page = 0 } }
+    package private(set) var page = 0
+    package private(set) var content: ResourceCatalogPage?
+    package private(set) var images: [String: CGImage] = [:]
+    package private(set) var groupImages: [String: CGImage] = [:]
+    package private(set) var loading = false
+    package private(set) var error = ""
+    package private(set) var shownRequest: ResourceBrowserRequest?
     private var guide: ResourceGuide?
     private let materials: MaterialLibrary?
-    let kind: String?
+    package let kind: String?
     private let worker: WorkPool
     private var updateID = UUID()
-    var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
-    var isCurrent: Bool { shownRequest == request && !loading }
-    var title: String {
+    package var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
+    package var isCurrent: Bool { shownRequest == request && !loading }
+    package var title: String {
         switch kind {
         case "block": "Choose block"
         case "item": "Choose item"
@@ -70,17 +80,17 @@ struct ResourceCatalogPage: Sendable {
         }
     }
 
-    init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory) {
+    package init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory) {
         self.materials = materials; self.kind = kind; self.guide = guide
         self.worker = worker
     }
 
-    func turnPage(_ delta: Int) {
+    package func turnPage(_ delta: Int) {
         guard isCurrent,let content else { return }
         page = min(max(0,page+delta),content.count-1)
     }
 
-    func update() async {
+    package func update() async {
         let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,id = UUID()
         updateID = id
         loading = true; error = ""
