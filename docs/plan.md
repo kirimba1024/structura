@@ -12,7 +12,7 @@ perf:П24 — [исследование скорости](research/structura-per
    грани соседей при замене; отклик и цена длинного мазка до/после. X/Y/Z выравнивают камеру.
 2. Сущности: размещение сразу обновляет выбранную цель/preview; стабильные 6 sides,
    выделение на Isometric; аудит всего каталога (sprites, ноги/слои/UV, невидимые типы).
-3. admin:R7: независимая доставка карты — [0010](decisions/0010-independent-map-delivery.md).
+3. admin:R7: независимая доставка карты отклонена по CPU/памяти — [0010](decisions/0010-independent-map-delivery.md).
    Далее latest-only камера только по замеру input-to-present; отдельный конечный блок.
 4. admin:R7/M1: насыщенный мир R512 cold/warm, отклик, CPU/GPU, память и Save;
    Metal lifetime — отдельно. [Синтетические замеры локального Save](../measurements/streaming-save-2026-10-11.json).

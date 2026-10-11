@@ -300,7 +300,7 @@ BrushMaskTests: одинаковые веса/градиент, границы �
   всех Task/акторов. Локальная инвалидизация Save выполнена: [0009](decisions/0009-local-source-invalidation.md),
   [сравнение и проверки](../measurements/streaming-save-2026-10-11.json). Соседние чтения продолжаются;
   составное чтение, поздняя карта и замена каталога защищены, полное обновление сохранено.
-  3D отделён от подготовки карты: [0010](decisions/0010-independent-map-delivery.md).
+  Развязка 3D/карты откатана по CPU/памяти: [0010](decisions/0010-independent-map-delivery.md).
   MetalViewport.draw и позиция полёта проходят через отдельные Task. Далее
   latest-only камера и замер input-to-present/CPU encode. Тесты с gates: Save одной
   колонки при четырёх чтениях не отменяет три остальные; поздний ответ изменённой

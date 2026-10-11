@@ -31,10 +31,7 @@ extension MapOverview {
         let missing = geometry.columns.filter { !surfaceTiles.contains($0) }
         lastMissingColumns = missing.count
         lastMissingSources = await store.knownCartographySources(missing)
-        if !missing.isEmpty {
-            await store.prepareCartographySurface(missing)
-            if lastMissingSources > 0 { await waitUntilIdle() }
-        }
+        if !missing.isEmpty { await store.prepareCartographySurface(missing) }
         guard !Task.isCancelled,surfaceRequestsAllowed else { return nil }
         let tiles = historyTiles.values.filter { tile in
             let address = tile.tile.address

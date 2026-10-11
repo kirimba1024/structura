@@ -22,6 +22,6 @@ RecencyOrder общий; политика active/inactive и pin остаётс�
 Вход: WorldStore доставляет колонки; TerrainCoordinator принимает спрос и правки.
 Из корня: `./dev map Streaming`; локальный Save и late results —
 `./dev test Streaming StreamingTests SaveResponsivenessTests MapCartographyTests MapReuseTests SaveTests SaveRetryTests`.
-Streaming запускает локальный пакет: инвалидизация, reuse и независимая доставка
-3D/карт в MapDeliveryTests. StreamingTests — отдельный Xcode-класс сцен.
+Streaming запускает локальный пакет: инвалидизация и reuse.
+StreamingTests — отдельный Xcode-класс сцен.
 Подробности и открытые находки: [долг](../../../docs/debt.md).

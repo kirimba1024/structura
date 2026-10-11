@@ -166,7 +166,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
     func testLocalRefreshKeepsUnrelatedQueuedCartography() async throws {
         let world = try fourColumnWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let pool = WorkPool(name: "Unrelated map decoding",count: 1),store = WorldStore(world: world,mapIO: pool)
+        let pool = WorkPool(name: "Unrelated map decoding",count: 1),store = WorldStore(world: world,io: pool)
         let materials = MaterialLibrary(textures: [],layers: [:]),history = MapOverview(store: store,materials: MaterialLibrary(textures: [],layers: [:]))
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         for x in 0..<4 { _ = try await store.inputs(.init(x: x,z: 0)) }
@@ -212,7 +212,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
     func testLocalRefreshRejectsChangedTilesThroughoutQueuedMapUpdate() async throws {
         let world = try fourColumnWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let pool = WorkPool(name: "Queued map update",count: 1),store = WorldStore(world: world,mapIO: pool)
+        let pool = WorkPool(name: "Queued map update",count: 1),store = WorldStore(world: world,io: pool)
         let materials = MaterialLibrary(textures: [],layers: [:]),history = MapOverview(store: store,materials: MaterialLibrary(textures: [],layers: [:]))
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
         let addresses = (0..<4).map { ColumnAddress(x: $0,z: 0) }
@@ -332,7 +332,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let pool = WorkPool(name: "Cartography publication test",count: 1)
-        let store = WorldStore(world: world,mapIO: pool)
+        let store = WorldStore(world: world,io: pool)
         let materials = MaterialLibrary(textures: [],layers: [:])
         let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
