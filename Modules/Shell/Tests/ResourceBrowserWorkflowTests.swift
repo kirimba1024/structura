@@ -1,3 +1,5 @@
+import Concurrency
+import Assets
 @testable import Concurrency
 import XCTest
 @testable import Shell

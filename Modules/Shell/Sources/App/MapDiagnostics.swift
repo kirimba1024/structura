@@ -1,3 +1,4 @@
+import Streaming
 import Foundation
 
 struct MapDiagnostics: Codable,Sendable {

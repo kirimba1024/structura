@@ -1,3 +1,7 @@
+import Assets
+import Geometry
+import WorldFiles
+import Streaming
 import Concurrency
 import WorldModel
 import Foundation

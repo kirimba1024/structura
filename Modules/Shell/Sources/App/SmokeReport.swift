@@ -1,3 +1,6 @@
+import Geometry
+import Streaming
+import Rendering
 import Foundation
 
 struct SmokeReport {

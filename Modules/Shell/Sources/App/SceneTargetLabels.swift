@@ -1,3 +1,6 @@
+import Geometry
+import Document
+import Rendering
 import SwiftUI
 
 struct SceneTargetLabels: View {

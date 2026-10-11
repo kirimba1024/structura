@@ -1,3 +1,12 @@
+import WorldModel
+import Concurrency
+import Diagnostics
+import Formats
+import Assets
+import Geometry
+import Document
+import WorldFiles
+import Streaming
 @testable import Concurrency
 @testable import WorldModel
 import XCTest

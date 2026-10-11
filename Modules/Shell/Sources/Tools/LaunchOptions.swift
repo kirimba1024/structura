@@ -1,3 +1,4 @@
+import Assets
 import Concurrency
 import WorldModel
 import Foundation

@@ -9,6 +9,7 @@ package enum WorkOutcome: Sendable {
 }
 
 package struct WorkDuration: Codable, Sendable {
+    package init() {}
     package static let bounds: [Double] = [0.1,0.25,0.5,1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192]
     package private(set) var buckets = [Int](repeating: 0,count: bounds.count+1)
     package private(set) var count = 0
@@ -44,6 +45,22 @@ package struct WorkMetrics: Codable, Sendable {
     package var waitingPeak = 0
     package var queue = WorkDuration()
     package var execution = WorkDuration()
+    package init(name: String, accepted: Int = 0, started: Int = 0, completed: Int = 0, failed: Int = 0, cancelled: Int = 0, rejected: Int = 0, cancelledWhileWaiting: Int = 0, cancellationRequests: Int = 0, profileSamples: Int = 0, cancellationRelease: WorkDuration = WorkDuration(), waitingPeak: Int = 0, queue: WorkDuration = WorkDuration(), execution: WorkDuration = WorkDuration()) {
+        self.name = name
+        self.accepted = accepted
+        self.started = started
+        self.completed = completed
+        self.failed = failed
+        self.cancelled = cancelled
+        self.rejected = rejected
+        self.cancelledWhileWaiting = cancelledWhileWaiting
+        self.cancellationRequests = cancellationRequests
+        self.profileSamples = profileSamples
+        self.cancellationRelease = cancellationRelease
+        self.waitingPeak = waitingPeak
+        self.queue = queue
+        self.execution = execution
+    }
 }
 
 package struct WorkReport: Codable, Sendable {

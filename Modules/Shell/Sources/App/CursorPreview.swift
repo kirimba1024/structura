@@ -1,3 +1,6 @@
+import Assets
+import Geometry
+import Document
 import Concurrency
 import Foundation
 import Combine

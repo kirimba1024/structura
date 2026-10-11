@@ -1,3 +1,5 @@
+import Formats
+import Document
 import WorldModel
 import Foundation
 

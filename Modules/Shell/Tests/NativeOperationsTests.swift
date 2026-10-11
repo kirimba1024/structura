@@ -1,3 +1,8 @@
+import WorldModel
+import Formats
+import Assets
+import Geometry
+import WorldFiles
 @testable import WorldModel
 import XCTest
 import ModelIO

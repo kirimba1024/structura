@@ -1,3 +1,6 @@
+import WorldModel
+import Geometry
+import WorldFiles
 @testable import WorldModel
 import XCTest
 import CoreGraphics

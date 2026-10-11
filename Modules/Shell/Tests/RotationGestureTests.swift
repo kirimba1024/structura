@@ -1,3 +1,6 @@
+import WorldModel
+import Geometry
+import Rendering
 @testable import WorldModel
 import XCTest
 import simd

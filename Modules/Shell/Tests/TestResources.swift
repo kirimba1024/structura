@@ -1,3 +1,6 @@
+import WorldModel
+import Formats
+import Assets
 @testable import WorldModel
 import XCTest
 @testable import Shell

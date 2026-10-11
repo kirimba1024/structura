@@ -1,3 +1,7 @@
+import Formats
+import Assets
+import Geometry
+import Document
 import WorldModel
 import SwiftUI
 

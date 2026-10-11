@@ -1,3 +1,5 @@
+import Geometry
+import Rendering
 import WorldModel
 import SwiftUI
 import MetalKit

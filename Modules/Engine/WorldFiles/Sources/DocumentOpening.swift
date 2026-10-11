@@ -1,0 +1,46 @@
+import Formats
+import WorldModel
+import Foundation
+
+package struct DocumentOpening: Sendable {
+    package let world: URL
+    package let profileWorld: URL?
+    package let location: WorldLocation
+    package let structure: StructureSource?
+    package let dimensions: [WorldDimension]
+    package let dimensionID: String
+    package let height: WorldHeight
+    package let worldDataVersion: Int?
+    package let openingIssues: [FileReadIssue]
+
+    package static func storage(_ input: URL) throws -> URL {
+        StructureFormat.extensions.contains(input.pathExtension.lowercased()) ? input : try WorldDirectory(input).dimension.storage
+    }
+
+    package init(_ file: URL,region: String?,paletteIndex: Int,structure prepared: StructureSource? = nil) throws {
+        let file = try prepared == nil ? Self.storage(file) : file
+        world = file
+        let isStructure = prepared != nil || StructureFormat.extensions.contains(file.pathExtension.lowercased())
+        structure = try prepared ?? (isStructure ? StructureSource(file: file,region: region,paletteIndex: paletteIndex) : nil)
+        if let structure {
+            profileWorld = nil
+            openingIssues = []
+            location = structure.location
+            dimensions = []
+            dimensionID = ""
+            height = WorldHeight(minimum: structure.bounds.lower.y,height: structure.bounds.dimensions.y)
+            worldDataVersion = nil
+        } else {
+            let directory = try WorldDirectory(file),reader = AnvilReader(world: file)
+            profileWorld = directory.root
+            let start = try WorldStart(world: file)
+            location = start.location
+            openingIssues = start.issues
+            dimensions = try directory.dimensions()
+            dimensionID = directory.dimension.id
+            let info = try reader.dimensionInfo()
+            height = info.height
+            worldDataVersion = info.version
+        }
+    }
+}

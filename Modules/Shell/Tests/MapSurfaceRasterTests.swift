@@ -1,3 +1,6 @@
+import WorldModel
+import Assets
+import Geometry
 @testable import WorldModel
 import XCTest
 

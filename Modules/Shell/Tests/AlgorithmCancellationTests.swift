@@ -1,3 +1,6 @@
+import WorldModel
+import Concurrency
+import Geometry
 @testable import Concurrency
 @testable import WorldModel
 import XCTest

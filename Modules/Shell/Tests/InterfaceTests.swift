@@ -1,3 +1,10 @@
+import WorldModel
+import Concurrency
+import Formats
+import Assets
+import Geometry
+import Document
+import Streaming
 @testable import Concurrency
 @testable import WorldModel
 import XCTest

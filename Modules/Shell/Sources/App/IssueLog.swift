@@ -1,3 +1,5 @@
+import Diagnostics
+import WorldFiles
 import Concurrency
 import AppKit
 import SwiftUI

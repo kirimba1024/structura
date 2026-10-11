@@ -2,8 +2,8 @@
 import XCTest
 import Synchronization
 
-final class WorkSchedulerTests: XCTestCase {
-    func testIndependentClientsShareOneGlobalConcurrencyLimit() async throws {
+package final class WorkSchedulerTests: XCTestCase {
+    package func testIndependentClientsShareOneGlobalConcurrencyLimit() async throws {
         let clients = (0..<24).map { WorkPool(name: "Client \($0)",count: 2) }
         let gate = DispatchSemaphore(value: 0),running = Mutex((current: 0,peak: 0,started: 0))
         let began = expectation(description: "Foreground lane filled")
@@ -26,7 +26,7 @@ final class WorkSchedulerTests: XCTestCase {
         XCTAssertLessThanOrEqual(running.withLock { $0.peak },WorkPriority.foreground.limit)
     }
 
-    func testInteractiveWorkStartsWhileForegroundClientsAreOccupied() async throws {
+    package func testInteractiveWorkStartsWhileForegroundClientsAreOccupied() async throws {
         let clients = (0..<6).map { WorkPool(name: "Loading \($0)",count: 1) }
         let gate = DispatchSemaphore(value: 0)
         defer { for _ in clients { gate.signal() } }

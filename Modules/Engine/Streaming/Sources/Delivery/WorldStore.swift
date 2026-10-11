@@ -1,0 +1,379 @@
+import Assets
+import Geometry
+import Document
+import WorldFiles
+import Concurrency
+import WorldModel
+import Foundation
+import CryptoKit
+
+package actor WorldStore {
+    package typealias Entry = WorldStoreEntry
+    private struct Version: Hashable { let address: ColumnAddress; let digest: Data; let entities: Data? }
+    private let reader: AnvilReader
+    package var structure: StructureSource?
+    package var epoch: UInt64 = 0
+    private let io: WorkPool
+    package let mapIO: WorkPool
+    package var entries: [ColumnAddress: Entry] = [:]
+    package var order = RecencyOrder<ColumnAddress>()
+    private struct SourceRead { let id = UUID(); let task: Task<(ChunkSource?,ChunkSource?,Bool),Error> }
+    private var sources: [ColumnAddress: SourceRead] = [:]
+    private var decoded: [Version: Task<Decoded,Error>] = [:]
+    private var terrainDecoded: [Version: Task<TerrainDecoded,Error>] = [:]
+    package var clock: UInt64 = 0
+    private var bytes = 0
+    private let byteLimit: Int
+    private var reads = 0, hits = 0, decodes = 0
+    package var cachedRevision: UInt64 = 0
+    private var catalog: [ColumnAddress: Data]?
+    private weak var cartography: MapOverview?
+    package var mapMaterials: MaterialLibrary?
+    private var mapView = DocumentView()
+    package var cartographySources = WorldCartographySources()
+    package let mapVolumes = MapVolumeCache()
+    package var volumeDecodes = 0
+    private struct Decoded: Sendable { let column: ChunkColumn; let map: MapOverviewColumn? }
+    private struct TerrainDecoded: Sendable { let column: ChunkColumn; let volume: MapColumnVolume? }
+    private var catalogTask: Task<[ColumnAddress: Data],Error>?
+
+    package init(world: URL,byteLimit: Int = 256 << 20,structure: StructureSource? = nil,
+         mapIO: WorkPool = WorkPool(name: "Local map decoding",count: 1),
+         io: WorkPool = WorkPool(name: "World reading",count: 2)) {
+        reader = AnvilReader(world: world)
+        self.structure = structure
+        self.byteLimit = max(0,byteLimit)
+        self.mapIO = mapIO
+        self.io = io
+    }
+
+    package func source(_ address: ColumnAddress) async throws -> ChunkSource? { try await receipt(address,includeEntities: false).0 }
+
+    private func receipt(_ address: ColumnAddress,includeEntities: Bool = true) async throws -> (ChunkSource?,ChunkSource?) {
+        clock &+= 1
+        if var entry = entries[address],!includeEntities || entry.entitiesLoaded {
+            entry.touched = clock; entries[address] = entry; order.touch(address); hits += 1
+            if let source = entry.source { rememberVolume(source,entities: entry.entities,entitiesLoaded: entry.entitiesLoaded,at: address) }
+            return (entry.source,entry.entities)
+        }
+        let generation = epoch
+        let pending: SourceRead
+        if let existing = sources[address] {
+            hits += 1
+            pending = existing
+        } else {
+            let cached = entries[address],reader = reader,io = io,structure = structure
+            pending = SourceRead(task: Task { try await io.run {
+                if let structure { return (structure.source(address),nil,true) }
+                let source = try cached?.source ?? reader.source(address)
+                let entities = includeEntities ? try reader.source(address,folder: "entities") : nil
+                return (source,entities,includeEntities)
+            } })
+            sources[address] = pending
+            reads += 1
+        }
+        let value: (ChunkSource?,ChunkSource?,Bool)
+        do { value = try await pending.task.value }
+        catch {
+            if sources[address]?.id == pending.id { sources[address] = nil }
+            throw error
+        }
+        guard generation == epoch else { throw CancellationError() }
+        if sources[address]?.id == pending.id {
+            sources[address] = nil
+            let entry = Entry(source: value.0,entities: value.1,entitiesLoaded: value.2,touched: clock,reusing: entries[address])
+            retain(entry,at: address)
+            if let source = value.0 { rememberVolume(source,entities: value.1,entitiesLoaded: value.2,at: address) }
+        }
+        if includeEntities && !value.2 { return try await receipt(address) }
+        return (value.0,value.1)
+    }
+
+    package func cachedColumns(_ addresses: [ColumnAddress]) -> [ColumnAddress: ChunkColumn] {
+        addresses.reduce(into: [:]) { columns,address in columns[address] = entries[address]?.column }
+    }
+
+    package func read(_ address: ColumnAddress) async throws -> ChunkColumn? {
+        let (value,entities) = try await receipt(address)
+        guard let value else { return nil }
+        return try await decode(value,at: address,entities: entities)
+    }
+
+    package func readTerrain(_ address: ColumnAddress) async throws -> ChunkColumn? {
+        let (source,_) = try await receipt(address,includeEntities: false)
+        guard let source else { return nil }
+        return try await decode(source,at: address,entities: nil)
+    }
+
+    package func documentSource(_ address: ColumnAddress) async throws -> DocumentSource? {
+        let (terrain,entities) = try await receipt(address)
+        guard let terrain else { return nil }
+        let column = try await decode(terrain,at: address,entities: entities)
+        return DocumentSource(column: column,digest: Data(SHA256.hash(data: terrain.digest+(entities?.digest ?? Data()))))
+    }
+
+    private func decode(_ source: ChunkSource,at address: ColumnAddress,entities: ChunkSource?) async throws -> ChunkColumn {
+        if let entry = entries[address],entry.source?.digest == source.digest,
+           let column = entry.column(using: entities) { return column }
+        let version = Version(address: address,digest: source.digest,entities: entities?.digest)
+        if let task = decoded[version] {
+            let generation = epoch
+            let value = try await task.value
+            guard generation == epoch else { throw CancellationError() }
+            return value.column
+        }
+        let io = io,generation = epoch,materials = mapMaterials,view = mapView
+        let task = Task {
+            let terrain = try await decodeTerrain(source,at: address)
+            return try await io.run {
+                var column = terrain
+                if let entities { column.entities = try AnvilReader.entities(entities,address: address) }
+                var colors: [BlockState: UInt32] = [:]
+                let tile = materials.map { MapOverviewColumn.build(view.column(column),materials: $0,colors: &colors,includeVolume: false) }
+                return Decoded(column: column,map: tile)
+            }
+        }
+        decoded[version] = task
+        defer { if generation == epoch { decoded[version] = nil } }
+        let result = try await task.value
+        let column = result.column
+        guard generation == epoch else { throw CancellationError() }
+        if entities != nil {
+            acceptCartographyEntities(column.entities,at: address,terrain: source.digest,entities: entities?.digest)
+        }
+        if var entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == version.entities {
+            if entities != nil { entry.entityValues = column.entities }
+            retain(entry,at: address)
+            cachedRevision &+= 1
+        }
+        if mapView.revision == view.revision {
+            if let tile = result.map {
+                let signature = MapSurfaceSource.Signature(digest: source.digest,entities: entities?.digest,
+                    version: view.version(at: address,entities: false))
+                await cartography?.record(tile,signature: signature,entities: column.entities)
+            }
+        } else {
+            await updateCartography(view: mapView,affected: [address])
+        }
+        return column
+    }
+
+    private func decodeTerrain(_ source: ChunkSource,at address: ColumnAddress) async throws -> ChunkColumn {
+        if let entry = entries[address],entry.source?.digest == source.digest,let terrain = entry.terrain { return terrain }
+        let version = Version(address: address,digest: source.digest,entities: nil)
+        let generation = epoch
+        if let task = terrainDecoded[version] {
+            let result = try await task.value
+            guard generation == epoch else { throw CancellationError() }
+            return result.column
+        }
+        let io = io,structure = structure,prepareVolume = mapMaterials != nil
+        let task = Task { try await io.run {
+            let column = try structure?.columns[address] ?? AnvilReader.decode(source,address: address)
+            return TerrainDecoded(column: column,volume: prepareVolume ? MapColumnVolume(column) : nil)
+        } }
+        terrainDecoded[version] = task
+        decodes += 1
+        defer { if generation == epoch { terrainDecoded[version] = nil } }
+        let result = try await task.value,column = result.column
+        guard generation == epoch else { throw CancellationError() }
+        if let volume = result.volume { acceptCartographyVolume(volume,terrain: source.digest) }
+        if var entry = entries[address],entry.source?.digest == source.digest {
+            entry.terrain = column
+            retain(entry,at: address)
+            cachedRevision &+= 1
+        }
+        return column
+    }
+
+    package func inputs(_ address: ColumnAddress) async throws -> TerrainInputs? {
+        try Task.checkCancellation()
+        let (value,entities) = try await receipt(address)
+        guard let center = value else { return nil }
+        var neighbors: [ColumnAddress: ChunkSource] = [:]
+        for neighbor in address.neighbors {
+            try Task.checkCancellation()
+            neighbors[neighbor] = try await source(neighbor)
+        }
+        return TerrainInputs(address: address,source: center,neighbors: neighbors,entities: entities)
+    }
+
+    package func neighborhood(_ inputs: TerrainInputs) async throws -> (ChunkColumn,[ColumnAddress: ChunkColumn]) {
+        try Task.checkCancellation()
+        let column = try await decode(inputs.source,at: inputs.address,entities: inputs.entities)
+        var neighbors: [ColumnAddress: ChunkColumn] = [:]
+        for address in inputs.address.neighbors {
+            try Task.checkCancellation()
+            if let source = inputs.neighbors[address] {
+                do { neighbors[address] = try await decode(source,at: address,entities: nil) }
+                catch WorldError.notGenerated {}
+            }
+        }
+        return (column,neighbors)
+    }
+
+    package func neighborhood(_ address: ColumnAddress) async throws -> (ChunkColumn?,[ColumnAddress: ChunkColumn]) {
+        guard let inputs = try await inputs(address) else { return (nil,[:]) }
+        let (column,neighbors) = try await neighborhood(inputs)
+        return (column,neighbors)
+    }
+
+    package func prepareCachedCartography(_ inputs: TerrainInputs) async {
+        guard let cartography else { return }
+        let request = MapSurfaceSource(address: inputs.address,source: inputs.source,entities: inputs.entities,view: mapView,
+            volume: mapVolumes.volume(at: inputs.address,digest: inputs.source.digest))
+        await cartography.offerCachedSource(request)
+    }
+
+    package func acceptCartographyEntities(_ values: [WorldEntity],at address: ColumnAddress,terrain: Data,entities: Data?) {
+        cartographySources.acceptEntities(values,at: address,terrain: terrain,entities: entities)
+    }
+
+    package func refresh(_ persistence: any DocumentBacking,affected: Set<ColumnAddress>? = nil) async {
+        epoch &+= 1
+        cachedRevision &+= 1
+        for read in sources.values { read.task.cancel() }
+        for task in decoded.values { task.cancel() }
+        for task in terrainDecoded.values { task.cancel() }
+        sources.removeAll()
+        decoded.removeAll()
+        terrainDecoded.removeAll()
+        catalogTask?.cancel()
+        catalogTask = nil
+        catalog = nil
+        if persistence.isWorld,let affected {
+            for address in affected {
+                bytes -= entries.removeValue(forKey: address)?.bytes ?? 0
+                order.remove(address)
+            }
+            cartographySources.invalidate(affected)
+            mapVolumes.invalidate(affected)
+        } else {
+            entries.removeAll()
+            order.removeAll()
+            bytes = 0
+            cartographySources.invalidate(nil)
+            mapVolumes.invalidate(nil)
+            if case .structure(let source)? = persistence as? DocumentPersistence { structure = source }
+        }
+        await cartography?.invalidateSurfaceSources(in: affected)
+    }
+
+    package func setCartographyCenter(_ center: ColumnAddress) async {
+        guard cartographySources.setCenter(center) else { return }
+        mapVolumes.setCenter(center)
+        for (address,entry) in entries { if let source = entry.source { rememberVolume(source,entities: entry.entities,entitiesLoaded: entry.entitiesLoaded,at: address) } }
+        await cartography?.setLocalCenter(center)
+        let addresses = entries.keys.filter { cartographySources.contains($0) }.sorted {
+            let a = abs($0.x-center.x)+abs($0.z-center.z),b = abs($1.x-center.x)+abs($1.z-center.z)
+            return a == b ? $0 < $1 : a < b
+        }
+        await prepareCartographySurface(addresses)
+    }
+
+    package func prepareCartographySurface(_ addresses: [ColumnAddress]) async {
+        guard let cartography else { return }
+        let generation = epoch,view = mapView
+        for address in addresses {
+            guard !Task.isCancelled,generation == epoch,view.revision == mapView.revision else { return }
+            guard let source = cartographySources[address],!source.unavailable else { continue }
+            let volume = mapVolumes.volume(at: address,digest: source.terrain.digest) ?? entries[address]?.terrain.map(MapColumnVolume.init)
+            let request = MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view,volume: volume)
+            await cartography.offerCachedSource(request,onlyMissing: true)
+        }
+    }
+
+    private func rememberVolume(_ source: ChunkSource,entities: ChunkSource?,entitiesLoaded: Bool,at address: ColumnAddress) {
+        guard mapMaterials != nil else { return }
+        cartographySources.remember(source,entities: entities,entitiesLoaded: entitiesLoaded,at: address)
+    }
+
+    package var recordsCartography: Bool { cartography != nil }
+
+    package func configureCartography(materials: MaterialLibrary,history: MapOverview,view: DocumentView) async {
+        mapMaterials = materials; cartography = history
+        for (address,entry) in entries { if let source = entry.source { rememberVolume(source,entities: entry.entities,entitiesLoaded: entry.entitiesLoaded,at: address) } }
+        await updateCartography(view: view,affected: Set(entries.keys))
+    }
+
+    package func updateCartography(view: DocumentView,affected: Set<ColumnAddress>) async {
+        mapView = view
+        if !affected.isEmpty { cachedRevision &+= 1 }
+        guard let materials = mapMaterials,let cartography else { return }
+        await cartography.invalidateSurfaceSources(in: affected)
+        let columns = affected.compactMap { address in
+            entries[address]?.column ?? view.created[address] ?? cartographySources[address].flatMap { mapVolumes.volume(at: address,digest: $0.terrain.digest)?.column() }
+        }
+        let ready = Set(columns.map(\.address))
+        for address in affected.subtracting(ready) {
+            if let source = cartographySources[address],!source.unavailable {
+                await cartography.offerCachedSource(MapSurfaceSource(address: address,source: source.terrain,entities: source.entities,view: view))
+            }
+        }
+        let generation = epoch
+        for column in columns {
+            let digest = cartographySources[column.address]?.terrain.digest
+            let base = entries[column.address]?.terrain ?? column
+            let packsVolume = digest.map { mapVolumes.volume(at: column.address,digest: $0) == nil } ?? false
+            guard let result = try? await io.run({
+                var colors: [BlockState: UInt32] = [:]
+                return (tile: MapOverviewColumn.build(view.column(column),materials: materials,colors: &colors,includeVolume: false),
+                    volume: packsVolume ? MapColumnVolume(base) : nil)
+            }) else { continue }
+            guard generation == epoch,mapView.revision == view.revision else { return }
+            if let volume = result.volume,let digest { acceptCartographyVolume(volume,terrain: digest) }
+            let source = cartographySources[column.address]
+            let signature = source.map { MapSurfaceSource.Signature(digest: $0.terrain.digest,entities: $0.entities?.digest,
+                version: view.version(at: column.address,entities: false)) }
+            await cartography.record(result.tile,signature: signature,entities: source?.entityValues ?? column.entities)
+        }
+    }
+
+    package func statistics() -> (reads: Int,hits: Int,bytes: Int,decodes: Int) { (reads,hits,bytes,decodes) }
+
+    package func retain(_ entry: Entry,at address: ColumnAddress) {
+        bytes += entry.bytes-(entries[address]?.bytes ?? 0)
+        entries[address] = entry
+        order.touch(address)
+        trim()
+    }
+
+    package func retain(_ values: [ColumnAddress: Entry]) {
+        for (address,entry) in values.sorted(by: { a,b in
+            a.value.touched == b.value.touched ? a.key < b.key : a.value.touched < b.value.touched
+        }) {
+            bytes += entry.bytes-(entries[address]?.bytes ?? 0)
+            entries[address] = entry
+            order.touch(address)
+        }
+        trim()
+    }
+
+    private func trim() {
+        while bytes > byteLimit,let victim = order.oldest {
+            bytes -= entries.removeValue(forKey: victim)!.bytes
+            order.remove(victim)
+        }
+    }
+
+}
+
+extension WorldStore {
+    package func mapCatalog() async throws -> [ColumnAddress: Data] {
+        if let structure { return structure.columns.mapValues { Data("\($0.fingerprint)".utf8) } }
+        if let catalog { return catalog }
+        let generation = epoch
+        let task: Task<[ColumnAddress: Data],Error>
+        if let pending = catalogTask { task = pending }
+        else {
+            let reader = reader,io = io
+            task = Task { try await io.run { try reader.mapCatalog() } }
+            catalogTask = task
+        }
+        defer { if generation == epoch { catalogTask = nil } }
+        let result = try await task.value
+        guard generation == epoch else { throw CancellationError() }
+        catalog = result
+        return result
+    }
+}

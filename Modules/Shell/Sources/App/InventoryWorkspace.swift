@@ -1,3 +1,6 @@
+import Formats
+import Assets
+import Document
 import Concurrency
 import WorldModel
 import SwiftUI

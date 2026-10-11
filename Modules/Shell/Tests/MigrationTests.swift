@@ -1,3 +1,10 @@
+import WorldModel
+import Formats
+import Assets
+import Geometry
+import Document
+import WorldFiles
+import Streaming
 @testable import WorldModel
 import XCTest
 import CryptoKit

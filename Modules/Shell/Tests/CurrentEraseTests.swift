@@ -1,3 +1,9 @@
+import WorldModel
+import Formats
+import Geometry
+import Document
+import WorldFiles
+import Streaming
 @testable import WorldModel
 import XCTest
 @testable import Shell

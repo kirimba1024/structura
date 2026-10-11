@@ -1,3 +1,4 @@
+import Concurrency
 @testable import Concurrency
 import XCTest
 

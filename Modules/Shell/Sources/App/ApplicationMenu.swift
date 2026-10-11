@@ -1,3 +1,7 @@
+import Formats
+import Assets
+import Geometry
+import Rendering
 import AppKit
 
 @MainActor final class ApplicationMenu: NSObject, NSMenuDelegate {

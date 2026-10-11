@@ -1,3 +1,7 @@
+import WorldModel
+import Assets
+import Geometry
+import Document
 @testable import WorldModel
 import XCTest
 import Metal

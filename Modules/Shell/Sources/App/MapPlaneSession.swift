@@ -1,3 +1,7 @@
+import Assets
+import Geometry
+import Document
+import Streaming
 import WorldModel
 import Foundation
 import Combine

@@ -1,3 +1,6 @@
+import Formats
+import Document
+import WorldFiles
 import Concurrency
 import WorldModel
 import Foundation

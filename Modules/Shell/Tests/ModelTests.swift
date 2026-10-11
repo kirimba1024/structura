@@ -1,3 +1,7 @@
+import WorldModel
+import Assets
+import Geometry
+import Streaming
 @testable import WorldModel
 import RenderStyle
 import XCTest

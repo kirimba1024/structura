@@ -1,0 +1,150 @@
+import Geometry
+import Document
+import WorldFiles
+import WorldModel
+import Foundation
+
+extension WorldStore {
+    package func cachedCartographyColumn(_ address: ColumnAddress) -> ChunkColumn? {
+        guard let source = cartographySources[address] else {
+            return mapMaterials == nil || cartographySources.contains(address) ? entries[address]?.column : nil
+        }
+        guard !source.unavailable else { return nil }
+        let entry = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0 : nil }
+        if let column = entry?.column(using: source.entities) { return column }
+        guard var column = mapVolumes.volume(at: address,digest: source.terrain.digest)?.column() ?? entry?.terrain else { return nil }
+        if let entities = source.entities {
+            guard let values = source.entityValues ?? entry.flatMap({ $0.entities?.digest == entities.digest ? $0.entityValues : nil }) else { return nil }
+            column.entities = values
+        }
+        return column
+    }
+
+    private struct CartographyRequest: Sendable {
+        let address: ColumnAddress
+        let source: WorldCartographySources.Source
+        let cached: Entry
+        let volume: MapColumnVolume?
+    }
+    package func cartographySignature(_ addresses: [ColumnAddress]) -> UInt64 {
+        cartographySources.signature(addresses)
+    }
+
+    package func cartographyFingerprints(_ addresses: [ColumnAddress]) -> [ColumnAddress: UInt32] {
+        var result: [ColumnAddress: UInt32] = [:]
+        for address in addresses {
+            if let source = cartographySources[address] {
+                guard !source.unavailable else { continue }
+                let cached = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0.terrain?.fingerprint : nil }
+                result[address] = cached ?? mapVolumes.volume(at: address,digest: source.terrain.digest)?.fingerprint
+            } else if mapMaterials == nil || cartographySources.contains(address) {
+                result[address] = entries[address]?.column?.fingerprint
+            }
+        }
+        return result
+    }
+
+    package func cartographyColumns(_ addresses: [ColumnAddress]) async throws -> [ColumnAddress: ChunkColumn] {
+        var result: [ColumnAddress: ChunkColumn] = [:]
+        var missing: [CartographyRequest] = []
+        for address in addresses {
+            guard let source = cartographySources[address] else {
+                guard mapMaterials == nil || cartographySources.contains(address),
+                      var entry = entries[address],let column = entry.column else { continue }
+                clock &+= 1
+                entry.touched = clock
+                entries[address] = entry
+                order.touch(address)
+                result[address] = column
+                continue
+            }
+            guard !source.unavailable else { continue }
+            clock &+= 1
+            let entry = Entry(source: source.terrain,entities: source.entities,entitiesLoaded: source.entitiesLoaded,touched: clock,reusing: entries[address])
+            if let column = entry.column {
+                result[address] = column
+                retain(entry,at: address)
+            } else {
+                missing.append(CartographyRequest(address: address,source: source,cached: entry,
+                    volume: mapVolumes.volume(at: address,digest: source.terrain.digest)))
+            }
+        }
+        guard !missing.isEmpty else { return result }
+        volumeDecodes += missing.filter { $0.cached.terrain == nil && $0.volume == nil }.count
+        let structure = structure,generation = epoch
+        let decoded = try await mapIO.runCancellable { [missing] check in
+            var columns: [ColumnAddress: Entry] = [:]
+            var volumes: [ColumnAddress: MapColumnVolume] = [:]
+            var unavailable = Set<ColumnAddress>()
+            for request in missing {
+                try check()
+                var entry = request.cached
+                do {
+                    if entry.terrain == nil {
+                        entry.terrain = try request.volume?.column() ?? structure?.columns[request.address] ?? AnvilReader.decode(request.source.terrain,address: request.address)
+                    }
+                    if let entities = request.source.entities { entry.entityValues = try AnvilReader.entities(entities,address: request.address) }
+                    if request.volume == nil,let terrain = entry.terrain { volumes[request.address] = MapColumnVolume(terrain) }
+                    columns[request.address] = entry
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    unavailable.insert(request.address)
+                }
+            }
+            return (columns: columns,volumes: volumes,unavailable: unavailable)
+        }
+        try Task.checkCancellation()
+        guard generation == epoch else { throw CancellationError() }
+        guard missing.allSatisfy({ cartographySources.contains($0.address) }) else { throw CancellationError() }
+        var retained: [ColumnAddress: Entry] = [:]
+        for request in missing {
+            if decoded.unavailable.contains(request.address) {
+                cartographySources.markUnavailable(at: request.address,revision: request.source.revision)
+                continue
+            }
+            guard var entry = decoded.columns[request.address],let column = entry.column else {
+                throw CancellationError()
+            }
+            clock &+= 1
+            entry.touched = clock
+            result[request.address] = column
+            if cartographySources[request.address]?.revision == request.source.revision {
+                if let volume = decoded.volumes[request.address] { acceptCartographyVolume(volume,terrain: request.source.terrain.digest) }
+                retained[request.address] = entry
+            }
+            if request.source.entitiesLoaded {
+                acceptCartographyEntities(column.entities,at: request.address,terrain: request.source.terrain.digest,entities: request.source.entities?.digest)
+            }
+        }
+        retain(retained)
+        cachedRevision &+= 1
+        return result
+    }
+
+    package func cartographyEntities(_ addresses: [ColumnAddress],view: DocumentView) -> [WorldEntity] {
+        addresses.flatMap { address in
+            let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,
+                entities: cartographySources[address]?.entityValues ?? entries[address]?.column?.entities ?? [])
+            return view.column(column).entities
+        }
+    }
+
+    package func cartographyStatistics() -> (sources: Int,bytes: Int,decodes: Int) {
+        (cartographySources.count,cartographySources.bytes,volumeDecodes)
+    }
+
+    package func knownCartographySources(_ addresses: [ColumnAddress]) -> Int {
+        addresses.reduce(0) { count,address in
+            count+(cartographySources[address].map { $0.unavailable ? 0 : 1 } ?? (entries[address]?.source == nil ? 0 : 1))
+        }
+    }
+
+    package func acceptCartographyVolume(_ volume: MapColumnVolume,terrain: Data) {
+        guard cartographySources.contains(volume.address),cartographySources[volume.address]?.terrain.digest == terrain else { return }
+        mapVolumes.remember(volume,digest: terrain)
+    }
+
+    package func cartographyVolumeStatistics() -> (entries: Int,bytes: Int,hits: Int) { mapVolumes.statistics }
+
+}

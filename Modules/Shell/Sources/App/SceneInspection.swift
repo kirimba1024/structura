@@ -1,3 +1,8 @@
+import Formats
+import Assets
+import Geometry
+import Document
+import Rendering
 import Concurrency
 import WorldModel
 import Foundation

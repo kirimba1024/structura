@@ -1,3 +1,5 @@
+import Formats
+import Geometry
 import Foundation
 
 extension EditingSession {

@@ -1,3 +1,5 @@
+import Assets
+import Geometry
 import Concurrency
 import Foundation
 import CoreGraphics

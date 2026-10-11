@@ -1,3 +1,5 @@
+import Geometry
+import Rendering
 import Concurrency
 import SwiftUI
 import MetalKit

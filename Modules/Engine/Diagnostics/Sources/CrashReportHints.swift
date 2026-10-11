@@ -1,0 +1,85 @@
+import WorldModel
+import Foundation
+
+package struct CrashReportHint: Identifiable, Equatable, Sendable {
+    package let id: Int
+    package let position: BlockPosition
+    package let dimension: String?
+    package let identity: String?
+    package let uuid: UUID?
+    package let excerpt: String
+    package init(id: Int, position: BlockPosition, dimension: String?, identity: String?, uuid: UUID?, excerpt: String) {
+        self.id = id
+        self.position = position
+        self.dimension = dimension
+        self.identity = identity
+        self.uuid = uuid
+        self.excerpt = excerpt
+    }
+}
+
+package enum CrashReportHints {
+    private static let identifier = try! NSRegularExpression(pattern: #"[a-z0-9_.-]+:[a-z0-9_./-]+"#)
+    private static let uuid = try! NSRegularExpression(pattern: #"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"#)
+    private static let locationFields: Set<String> = ["entity's exact location","entity's block location","block location","block","location"]
+    private static let dimensionFields: Set<String> = ["dimension","level dimension","entity's dimension"]
+    private static let identityFields: Set<String> = ["entity type","block entity type","block type","name"]
+
+    private struct Identity: Hashable {
+        let point: BlockPosition
+        let dimension: String?
+        let kind: String?
+        let uuid: UUID?
+    }
+
+    package static func parse(_ text: String,check: () throws -> Void = {}) throws -> [CrashReportHint] {
+        guard text.utf8.count <= 1 << 20 else { throw WorldError.invalid("Crash report text supports up to 1 MiB") }
+        let lines = text.components(separatedBy: .newlines)
+        var result: [CrashReportHint] = [],seen = Set<Identity>(),start = 0
+        var locations: [(line: Int,point: BlockPosition)] = []
+        var dimension: String?,kind: String?,identity: UUID?
+        func appendSection(endingAt end: Int) {
+            for location in locations where result.count < 256 {
+                let key = Identity(point: location.point,dimension: dimension,kind: kind,uuid: identity)
+                guard seen.insert(key).inserted else { continue }
+                let excerpt = lines[max(start,location.line-4)..<min(end,location.line+5)].joined(separator: "\n")
+                result.append(CrashReportHint(id: result.count,position: location.point,dimension: dimension,identity: kind,uuid: identity,excerpt: excerpt))
+            }
+        }
+        for i in lines.indices {
+            if i & 255 == 0 { try check() }
+            let line = lines[i].trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("-- ") {
+                appendSection(endingAt: i)
+                if result.count == 256 { return result }
+                start = i; locations = []; dimension = nil; kind = nil; identity = nil
+            }
+            let fields = line.split(separator: ":",maxSplits: 1,omittingEmptySubsequences: false)
+            guard fields.count == 2 else { continue }
+            let name = fields[0].trimmingCharacters(in: .whitespaces).lowercased(),value = String(fields[1])
+            if locationFields.contains(name),let point = coordinate(value) { locations.append((i,point)) }
+            else if dimension == nil,dimensionFields.contains(name) { dimension = first(identifier,in: value) }
+            else if kind == nil,identityFields.contains(name) { kind = first(identifier,in: value) }
+            else if identity == nil,["entity uuid","uuid"].contains(name) { identity = first(uuid,in: value).flatMap(UUID.init(uuidString:)) }
+        }
+        appendSection(endingAt: lines.count)
+        return result
+    }
+
+    private static func coordinate(_ text: String) -> BlockPosition? {
+        let scanner = Scanner(string: text)
+        scanner.locale = Locale(identifier: "en_US_POSIX")
+        _ = scanner.scanString("World:")
+        _ = scanner.scanString("(")
+        guard let x = scanner.scanDouble(),scanner.scanString(",") != nil,
+              let y = scanner.scanDouble(),scanner.scanString(",") != nil,let z = scanner.scanDouble(),
+              x.isFinite,y.isFinite,z.isFinite,abs(x) <= 30_000_000,abs(z) <= 30_000_000,y >= -2048,y < 2048 else { return nil }
+        return BlockPosition(x: Int(floor(x)),y: Int(floor(y)),z: Int(floor(z)))
+    }
+
+    private static func first(_ pattern: NSRegularExpression,in value: String) -> String? {
+        pattern.firstMatch(in: value,range: NSRange(value.startIndex...,in: value)).flatMap { match in
+            Range(match.range,in: value).map { String(value[$0]) }
+        }
+    }
+}

@@ -1,3 +1,7 @@
+import WorldModel
+import Concurrency
+import Diagnostics
+import WorldFiles
 @testable import Concurrency
 @testable import WorldModel
 import XCTest

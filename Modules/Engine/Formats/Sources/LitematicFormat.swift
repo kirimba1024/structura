@@ -1,0 +1,217 @@
+import WorldModel
+import Foundation
+
+package enum LitematicFormat {
+    package struct Region {
+        package let name: String
+        package let root: NBT
+        package let position: SIMD3<Int>
+        package let signedSize: SIMD3<Int>
+        package var size: SIMD3<Int> { SIMD3(abs(signedSize.x),abs(signedSize.y),abs(signedSize.z)) }
+        package var minimum: SIMD3<Int> { position &+ SIMD3(min(0,signedSize.x+1),min(0,signedSize.y+1),min(0,signedSize.z+1)) }
+        package init(name: String, root: NBT, position: SIMD3<Int>, signedSize: SIMD3<Int>) {
+            self.name = name
+            self.root = root
+            self.position = position
+            self.signedSize = signedSize
+        }
+    }
+
+    package static func regions(_ root: NBT,named: String? = nil) throws -> [Region] {
+        guard let version = root["Version"]?.integer,(5...7).contains(version),
+              let dataVersion = root["MinecraftDataVersion"]?.integer,dataVersion > 0,
+              case .compound(let values)? = root["Regions"],!values.isEmpty,values.count <= 4096 else { throw WorldError.invalid("Invalid Litematic header") }
+        if let named,values[named] == nil { throw WorldError.invalid("Litematic region not found: \(named)") }
+        return try values.keys.sorted().filter { named == nil || $0 == named }.map { name in
+            let region = values[name]!,position = try vector(region["Position"]),size = try vector(region["Size"])
+            guard size.x != 0,size.y != 0,size.z != 0 else { throw WorldError.invalid("Empty Litematic region") }
+            let value = Region(name: name,root: region,position: position,signedSize: size)
+            _ = try StructureFormat.volume(value.size)
+            return value
+        }
+    }
+
+    package static func read(_ root: NBT,region: String? = nil) throws -> BlockClipboard {
+        let regions = try regions(root,named: region)
+        let low = minimum(regions),high = regions.reduce(low) { a,r in
+            let p = r.minimum &+ r.size
+            return SIMD3(max(a.x,p.x),max(a.y,p.y),max(a.z,p.z))
+        }
+        let size = high &- low,count = try StructureFormat.volume(size)
+        var indices = [UInt32](repeating: BlockClipboard.omitted,count: count)
+        var palette: [BlockState] = [],lookup: [BlockState: UInt32] = [:],objects: [BlockEntity] = [],entities: [NBT] = []
+        for region in regions {
+            let states = try (region.root["BlockStatePalette"]?.compounds("BlockStatePalette") ?? []).map(StructureFormat.state)
+            guard !states.isEmpty,states.count <= 65536,case .longs(let words)? = region.root["BlockStates"] else { throw WorldError.invalid("Invalid Litematic palette or packed states") }
+            let bits = max(2,Int.bitWidth-(states.count-1).leadingZeroBitCount),volume = try StructureFormat.volume(region.size)
+            guard words.count == (volume*bits+63)/64 else { throw WorldError.invalid("Invalid Litematic packed length") }
+            let remap = states.map { state -> UInt32 in
+                if let id = lookup[state] { return id }
+                let id = UInt32(palette.count); lookup[state] = id; palette.append(state); return id
+            }
+            let delta = region.minimum &- low
+            for i in 0..<volume {
+                let bit = i*bits,word = bit/64,shift = bit%64
+                var value = words[word] >> shift
+                if shift+bits > 64 { value |= words[word+1] << (64-shift) }
+                let id = Int(value & ((1 << bits)-1))
+                guard states.indices.contains(id) else { throw WorldError.invalid("Litematic palette index is out of range") }
+                let p = SIMD3(i%region.size.x,i/(region.size.x*region.size.z),i/region.size.x%region.size.z) &+ delta
+                let target = p.x+p.z*size.x+p.y*size.x*size.z
+                guard indices[target] == BlockClipboard.omitted else { throw WorldError.invalid("Litematic regions overlap; choose a named region") }
+                indices[target] = remap[id]
+            }
+            for node in try region.root["TileEntities"]?.compounds("TileEntities") ?? [] {
+                let p = try vector(node)
+                guard p.x >= 0,p.y >= 0,p.z >= 0,p.x < region.size.x,p.y < region.size.y,p.z < region.size.z else { throw WorldError.invalid("Litematic block entity is outside its region") }
+                let target = p &+ delta,point = BlockPosition(x: target.x,y: target.y,z: target.z)
+                objects.append(BlockEntity(position: point,data: node).moved(to: point))
+            }
+            let nodes = try region.root["Entities"]?.compounds("Entities") ?? []
+            entities += try EntityTree.translated(nodes,by: SIMD3<Double>(region.position &- low))
+        }
+        let value = BlockClipboard(dataVersion: root["MinecraftDataVersion"]!.integer!,size: size,palette: palette,indices: indices,objects: objects,entities: entities.isEmpty ? nil : entities)
+        try value.validate(); return value
+    }
+
+    package static func root(_ clipboard: BlockClipboard) throws -> NBT {
+        try clipboard.validate()
+        let region = try regionRoot(clipboard)
+        return .compound(["Version":.int(6),"SubVersion":.int(1),"MinecraftDataVersion":.int(Int32(clipboard.dataVersion)),
+            "Metadata":.compound(["Name":.string("Structura"),"Author":.string(""),"RegionCount":.int(1),"TotalVolume":.int(Int32(clipboard.indices.count)),
+                "TotalBlocks":.int(Int32(clipboard.indices.filter { $0 != BlockClipboard.omitted && !clipboard.palette[Int($0)].isAir }.count)),"EnclosingSize":position(clipboard.size)]),
+            "Regions":.compound(["Selection":region])])
+    }
+
+    package static func updating(_ original: NBT,with clipboard: BlockClipboard,region named: String? = nil,offset: SIMD3<Int> = .zero) throws -> NBT {
+        try clipboard.validate()
+        guard (0..<3).allSatisfy({ offset[$0] <= 0 && offset[$0] >= -clipboard.size[$0] }) else {
+            throw WorldError.invalid("Growth must contain all existing regions")
+        }
+        let regions = try regions(original,named: named),origin = minimum(regions)
+        guard case .compound(var root) = original,case .compound(var fields)? = root["Regions"] else { throw WorldError.invalid("Invalid Litematic root") }
+        let oldHigh = regions.reduce(SIMD3<Int>.zero) { a,r in
+            let p = r.minimum &- origin &+ r.size
+            return SIMD3(max(a.x,p.x),max(a.y,p.y),max(a.z,p.z))
+        }
+        let oldLow = SIMD3<Int>.zero &- offset,high = oldHigh &- offset
+        guard oldLow.x >= 0,oldLow.y >= 0,oldLow.z >= 0,high.x <= clipboard.size.x,high.y <= clipboard.size.y,high.z <= clipboard.size.z else { throw WorldError.invalid("Growth must contain all existing regions") }
+        func extract(_ low: SIMD3<Int>,_ size: SIMD3<Int>) throws -> BlockClipboard {
+            var indices: [UInt32] = []
+            for y in 0..<size.y { for z in 0..<size.z { for x in 0..<size.x {
+                let p = SIMD3(x,y,z) &+ low
+                let id = clipboard.indices[p.x+p.z*clipboard.size.x+p.y*clipboard.size.x*clipboard.size.z]
+                indices.append(id)
+            } } }
+            let selection = BlockSelection(BlockPosition(x: low.x,y: low.y,z: low.z),BlockPosition(x: low.x+size.x-1,y: low.y+size.y-1,z: low.z+size.z-1))
+            let objects = clipboard.objects.filter { selection.contains($0.position) }.map { $0.moved(to: BlockPosition(x: $0.position.x-low.x,y: $0.position.y-low.y,z: $0.position.z-low.z)) }
+            let entities = try EntityTree.translated((clipboard.entities ?? []).filter { try selection.contains(EntityTree.block($0)) },by: -SIMD3<Double>(low))
+            return BlockClipboard(dataVersion: clipboard.dataVersion,size: size,palette: clipboard.palette,indices: indices,objects: objects,entities: entities)
+        }
+        if regions.count == 1 || named != nil {
+            let region = regions[0]
+            if clipboard.size != region.size || offset != .zero {
+                guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(clipboard) else { throw WorldError.invalid("Invalid Litematic region") }
+                for (key,item) in generated { value[key] = item }
+                for key in ["PendingBlockTicks","PendingFluidTicks"] {
+                    if let ticks = value[key] {
+                        value[key] = .list(type: 10,try ticks.compounds(key).map { node in
+                            guard case .compound(var fields) = node else { return node }
+                            for (axis,key) in ["x","y","z"].enumerated() {
+                                if let number = fields[key]?.integer {
+                                    let translated = number.subtractingReportingOverflow(offset[axis])
+                                    guard !translated.overflow,let coordinate = Int32(exactly: translated.partialValue) else {
+                                        throw WorldError.invalid("Litematic tick coordinate is out of range")
+                                    }
+                                    fields[key] = .int(coordinate)
+                                }
+                            }
+                            return .compound(fields)
+                        })
+                    }
+                }
+                value["Position"] = position(origin &+ offset)
+                fields[region.name] = .compound(value)
+                root["Regions"] = .compound(fields)
+                return try metadata(root)
+            }
+        }
+        for region in regions {
+            let delta = region.minimum &- origin &- offset
+            var local = try extract(delta,region.size)
+            local.entities = try EntityTree.translated(local.entities ?? [],by: SIMD3<Double>(region.minimum &- region.position))
+            guard case .compound(var value) = region.root,case .compound(let generated) = try regionRoot(local) else { throw WorldError.invalid("Invalid Litematic region") }
+            for key in ["BlockStatePalette","BlockStates","TileEntities","Entities"] { value[key] = generated[key] }
+            fields[region.name] = .compound(value)
+        }
+        let occupied = regions.map { ($0.minimum &- origin &- offset,$0.size) }
+        for (low,span) in try LitematicCoverage.additions(clipboard,occupied: occupied) {
+            guard case .compound(var value) = try regionRoot(extract(low,span)) else { throw WorldError.invalid("Invalid extension region") }
+            value["Position"] = position(origin &+ offset &+ low)
+            var name = "Structura extension",index = 1
+            while fields[name] != nil { name = "Structura extension \(index)"; index += 1 }
+            fields[name] = .compound(value)
+            guard fields.count <= 4096 else { throw WorldError.invalid("Litematic edits exceed 4096 regions; save the selection as NBT") }
+        }
+        root["Regions"] = .compound(fields)
+        return try metadata(root)
+    }
+
+    private static func metadata(_ input: [String: NBT]) throws -> NBT {
+        var root = input
+        if case .compound(var metadata)? = root["Metadata"] {
+            let all = try self.regions(.compound(root)),minimum = minimum(all)
+            let maximum = all.reduce(minimum) { a,r in let p = r.minimum &+ r.size; return SIMD3(max(a.x,p.x),max(a.y,p.y),max(a.z,p.z)) }
+            metadata["RegionCount"] = .int(Int32(all.count)); metadata["EnclosingSize"] = position(maximum &- minimum)
+            metadata["TotalVolume"] = .long(Int64(all.reduce(0) { $0+$1.size.x*$1.size.y*$1.size.z }))
+            var blocks: Int64 = 0
+            for region in all {
+                guard let paletteNode = region.root["BlockStatePalette"] else { throw WorldError.invalid("Missing Litematic palette") }
+                let palette = try paletteNode.compounds("BlockStatePalette").map(StructureFormat.state)
+                guard !palette.isEmpty,case .longs(let words)? = region.root["BlockStates"] else { throw WorldError.invalid("Invalid Litematic palette") }
+                let bits = max(2,Int.bitWidth-(palette.count-1).leadingZeroBitCount),volume = try StructureFormat.volume(region.size)
+                guard words.count == (volume*bits+63)/64 else { throw WorldError.invalid("Invalid Litematic packed length") }
+                for i in 0..<volume {
+                    let bit = i*bits,word = bit/64,shift = bit%64
+                    var value = words[word] >> shift
+                    if shift+bits > 64 { value |= words[word+1] << (64-shift) }
+                    let id = Int(value & ((1 << bits)-1))
+                    guard palette.indices.contains(id) else { throw WorldError.invalid("Invalid Litematic palette index") }
+                    if !palette[id].isAir { blocks += 1 }
+                }
+            }
+            metadata["TotalBlocks"] = .long(blocks)
+            metadata["TimeModified"] = .long(Int64(Date().timeIntervalSince1970*1000))
+            root["Metadata"] = .compound(metadata)
+        }
+        return .compound(root)
+    }
+
+    private static func regionRoot(_ value: BlockClipboard) throws -> NBT {
+        guard !value.indices.contains(BlockClipboard.omitted) else { throw WorldError.invalid("Litematic cannot preserve omitted cells exactly; export sparse selections as NBT") }
+        var palette = [BlockState.air],lookup: [BlockState: Int] = [BlockState.air:0]
+        let remap = value.palette.map { state -> Int in
+            if let id = lookup[state] { return id }
+            let id = palette.count; lookup[state] = id; palette.append(state); return id
+        }
+        let bits = max(2,Int.bitWidth-(palette.count-1).leadingZeroBitCount)
+        var words = [UInt64](repeating: 0,count: (value.indices.count*bits+63)/64)
+        for (i,id) in value.indices.enumerated() {
+            let n = UInt64(remap[Int(id)]),bit = i*bits,word = bit/64,shift = bit%64
+            words[word] |= n << shift
+            if shift+bits > 64 { words[word+1] |= n >> (64-shift) }
+        }
+        return .compound(["Position":position(.zero),"Size":position(value.size),"BlockStatePalette":.list(type: 10,palette.map(\.nbt)),
+            "BlockStates":.longs(words),"TileEntities":.list(type: 10,value.objects.map(\.data)),"Entities":.list(type: 10,value.entities ?? [])])
+    }
+
+    private static func minimum(_ regions: [Region]) -> SIMD3<Int> {
+        regions.dropFirst().reduce(regions[0].minimum) { a,r in SIMD3(min(a.x,r.minimum.x),min(a.y,r.minimum.y),min(a.z,r.minimum.z)) }
+    }
+    private static func vector(_ node: NBT?) throws -> SIMD3<Int> {
+        guard let x = node?["x"]?.integer,let y = node?["y"]?.integer,let z = node?["z"]?.integer,
+              [x,y,z].allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else { throw WorldError.invalid("Invalid Litematic vector") }
+        return SIMD3(x,y,z)
+    }
+    private static func position(_ p: SIMD3<Int>) -> NBT { .compound(["x":.int(Int32(p.x)),"y":.int(Int32(p.y)),"z":.int(Int32(p.z))]) }
+}

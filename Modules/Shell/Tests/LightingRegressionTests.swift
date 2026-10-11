@@ -1,3 +1,8 @@
+import WorldModel
+import Assets
+import Geometry
+import WorldFiles
+import Rendering
 @testable import WorldModel
 import RenderStyle
 import XCTest
@@ -116,7 +121,7 @@ final class LightingRegressionTests: XCTestCase {
     }
 
     private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3) throws -> [UInt8] {
-        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try device.makeDefaultLibrary(bundle: ShellResources.bundle)
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try device.makeDefaultLibrary(bundle: RenderingResources.bundle)
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
         descriptor.fragmentFunction = library.makeFunction(name: "terrainFragment")

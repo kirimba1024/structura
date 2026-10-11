@@ -1,3 +1,7 @@
+import WorldModel
+import Concurrency
+import Formats
+import Document
 @testable import Concurrency
 @testable import WorldModel
 import XCTest

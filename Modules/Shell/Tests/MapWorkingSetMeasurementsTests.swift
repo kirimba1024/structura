@@ -1,3 +1,9 @@
+import WorldModel
+import Diagnostics
+import Assets
+import Geometry
+import Document
+import Streaming
 @testable import WorldModel
 import XCTest
 @testable import Shell

@@ -1,3 +1,4 @@
+import Document
 import WorldModel
 import Foundation
 import Observation

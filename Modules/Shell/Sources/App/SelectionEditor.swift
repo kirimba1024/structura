@@ -1,3 +1,4 @@
+import Geometry
 import SwiftUI
 
 struct SelectionEditor: View {

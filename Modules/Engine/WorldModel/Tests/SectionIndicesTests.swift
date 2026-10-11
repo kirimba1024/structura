@@ -1,8 +1,8 @@
 @testable import WorldModel
 import XCTest
 
-final class SectionIndicesTests: XCTestCase {
-    func testAllWidthsAndWordBoundariesPreserveEveryIndex() {
+package final class SectionIndicesTests: XCTestCase {
+    package func testAllWidthsAndWordBoundariesPreserveEveryIndex() {
         for bits in 1...16 {
             let maximum = (1 << bits)-1
             for count in [1,17,63,65,4096,4097] {
@@ -15,7 +15,7 @@ final class SectionIndicesTests: XCTestCase {
         }
     }
 
-    func testUniformSectionsUseNoIndexBufferAndKeepNonzeroIndex() {
+    package func testUniformSectionsUseNoIndexBufferAndKeepNonzeroIndex() {
         for value: UInt16 in [0,7,.max] {
             let compact = SectionIndices([UInt16](repeating: value,count: 4096))
             XCTAssertEqual(compact.byteCount,0)
@@ -25,7 +25,7 @@ final class SectionIndicesTests: XCTestCase {
         XCTAssertTrue(SectionIndices([]).isEmpty)
     }
 
-    func testLegacyArrayEncodingAndInvalidIndicesRemainVisibleToValidation() throws {
+    package func testLegacyArrayEncodingAndInvalidIndicesRemainVisibleToValidation() throws {
         let values: [UInt16] = [0,1,65535,4]
         let encoded = try JSONEncoder().encode(SectionIndices(values))
         XCTAssertEqual(try JSONDecoder().decode([UInt16].self,from: encoded),values)
@@ -37,7 +37,7 @@ final class SectionIndicesTests: XCTestCase {
         XCTAssertEqual(restored.indices[2],65535)
     }
 
-    func testCopiedSectionsShareValuesWithoutChangingTheOriginalAfterEditing() {
+    package func testCopiedSectionsShareValuesWithoutChangingTheOriginalAfterEditing() {
         let original = SectionPage(y: 0,palette: [.air],indices: [UInt16](repeating: 0,count: 4096))
         var values = Array(original.indices)
         values[255] = 1

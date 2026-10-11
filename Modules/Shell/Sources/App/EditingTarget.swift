@@ -1,3 +1,5 @@
+import Geometry
+import Document
 import WorldModel
 import Foundation
 

@@ -11,22 +11,18 @@ let package = Package(
         .testTarget(name: "WorldModelTests", dependencies: ["WorldModel"], path: "Engine/WorldModel/Tests"),
         .target(name: "Concurrency", path: "Engine/Concurrency/Sources"),
         .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"], path: "Engine/Concurrency/Tests"),
-        .target(name: "Shell", dependencies: ["RenderStyle", "WorldModel", "Concurrency"], path: "Shell/Sources",
-            resources: [
-                .process("Resources/BedrockHistorical.json.gz"),
-                .process("Resources/BedrockStates.json.gz"),
-                .process("Resources/BlockStates.json"),
-                .process("Resources/JavaHistorical.json.gz"),
-                .process("Resources/LegacyEntityNames.json"),
-                .process("Resources/LegacyStates.json"),
-                .copy("Resources/Licenses"),
-                .process("Resources/Monocraft.ttf"),
-                .process("Resources/OFL.txt"),
-                .process("Resources/ObjectModels.json"),
-                .process("Resources/ResourceNotes.json"),
-                .process("Rendering/Terrain.metal"),
-                .process("Rendering/Map.metal")
-            ],
-            linkerSettings: [.linkedLibrary("z"), .linkedLibrary("sqlite3")])
+        .target(name: "Diagnostics", dependencies: ["WorldModel", "Concurrency"], path: "Engine/Diagnostics/Sources"),
+        .target(name: "Formats", dependencies: ["WorldModel"], path: "Engine/Formats/Sources",
+            resources: [.process("BlockStates.json"), .process("LegacyStates.json"), .process("LegacyEntityNames.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"), .process("JavaHistorical.json.gz"), .copy("Licenses")], linkerSettings: [.linkedLibrary("z")]),
+        .target(name: "Assets", dependencies: ["WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
+            resources: [.process("ObjectModels.json"), .process("ResourceNotes.json")]),
+        .target(name: "Geometry", dependencies: ["WorldModel", "Formats", "Assets", "RenderStyle"], path: "Engine/Geometry/Sources"),
+        .target(name: "Document", dependencies: ["WorldModel", "Formats", "Geometry", "Concurrency"], path: "Engine/Document/Sources"),
+        .target(name: "WorldFiles", dependencies: ["WorldModel", "Formats", "Assets", "Geometry", "Document", "Concurrency"], path: "Engine/WorldFiles/Sources"),
+        .target(name: "Streaming", dependencies: ["WorldModel", "Formats", "Assets", "Geometry", "Document", "WorldFiles", "Concurrency"], path: "Engine/Streaming/Sources", linkerSettings: [.linkedLibrary("sqlite3")]),
+        .target(name: "Rendering", dependencies: ["WorldModel", "Assets", "Geometry", "Diagnostics", "Concurrency", "RenderStyle"], path: "Engine/Rendering/Sources",
+            resources: [.process("Terrain.metal"), .process("Map.metal")]),
+        .target(name: "Shell", dependencies: ["RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Geometry", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources",
+            resources: [.process("Resources/Monocraft.ttf"), .process("Resources/OFL.txt")])
     ]
 )

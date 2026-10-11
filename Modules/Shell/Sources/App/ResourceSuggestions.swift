@@ -1,3 +1,4 @@
+import Assets
 struct ResourceSuggestions {
     private var query: String?
     private var entries: [ResourceGuide.Entry] = []

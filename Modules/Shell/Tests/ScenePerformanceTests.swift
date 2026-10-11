@@ -1,3 +1,9 @@
+import WorldModel
+import Geometry
+import Document
+import WorldFiles
+import Streaming
+import Rendering
 @testable import WorldModel
 import XCTest
 import Metal

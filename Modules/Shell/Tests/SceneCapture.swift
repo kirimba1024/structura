@@ -1,3 +1,4 @@
+import Rendering
 import XCTest
 import Metal
 @testable import Shell

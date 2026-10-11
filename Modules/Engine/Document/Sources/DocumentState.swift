@@ -1,0 +1,281 @@
+import WorldModel
+import Foundation
+import CryptoKit
+
+package struct DocumentSource: Sendable {
+    package let column: ChunkColumn
+    package let digest: Data
+    package init(column: ChunkColumn, digest: Data) {
+        self.column = column
+        self.digest = digest
+    }
+}
+
+package struct PageAddress: Hashable, Codable, Sendable {
+    package let column: ColumnAddress
+    package let y: Int
+    package init(column: ColumnAddress, y: Int) {
+        self.column = column
+        self.y = y
+    }
+}
+
+package struct PagePatch: Codable, Equatable, Sendable {
+    package let page: SectionPage
+    package let removedObjects: [BlockPosition]
+    package var addedObjects: [BlockEntity]? = nil
+    package var changedCells: Data? = nil
+
+    package static func == (lhs: Self,rhs: Self) -> Bool {
+        lhs.page == rhs.page && lhs.removedObjects == rhs.removedObjects && lhs.addedObjects == rhs.addedObjects
+    }
+    package init(page: SectionPage, removedObjects: [BlockPosition], addedObjects: [BlockEntity]? = nil, changedCells: Data? = nil) {
+        self.page = page
+        self.removedObjects = removedObjects
+        self.addedObjects = addedObjects
+        self.changedCells = changedCells
+    }
+}
+
+extension SectionPage {
+    package func differences(from old: SectionPage?) -> Data? {
+        let lookup = Dictionary(palette.enumerated().map { ($0.element,$0.offset) },uniquingKeysWith: { first,_ in first })
+        let current = palette.map { lookup[$0]! }
+        let previous = old.map { page in page.palette.map { lookup[$0] ?? -1 } }
+        let air = lookup[BlockState.air] ?? -1
+        var mask = Data(count: 512),changed = false
+        for i in 0..<4096 {
+            let before = old.map { previous![Int($0.indices[i])] } ?? air
+            guard before != current[Int(indices[i])] else { continue }
+            mask[i >> 3] |= 1 << (i & 7); changed = true
+        }
+        return changed ? mask : nil
+    }
+}
+
+package struct PageChange: Codable, Sendable {
+    package let address: PageAddress
+    package let before: PagePatch?
+    package let after: PagePatch
+    package init(address: PageAddress, before: PagePatch?, after: PagePatch) {
+        self.address = address
+        self.before = before
+        self.after = after
+    }
+}
+
+package struct DocumentCommand: Codable, Sendable {
+    package var identifier: UUID? = UUID()
+    package let label: String
+    package let selection: BlockSelection
+    package let changedBlocks: Int
+    package let pages: [PageChange]
+    package var entities: [EntityChange]? = nil
+    package var created: [ColumnAddress: ChunkColumn]? = nil
+    package var extent: StructureExtentChange? = nil
+
+    package var columns: Set<ColumnAddress> {
+        Set(pages.map(\.address.column)+(entities ?? []).map(\.column)+(created ?? [:]).keys)
+    }
+    package init(identifier: UUID? = UUID(), label: String, selection: BlockSelection, changedBlocks: Int, pages: [PageChange], entities: [EntityChange]? = nil, created: [ColumnAddress: ChunkColumn]? = nil, extent: StructureExtentChange? = nil) {
+        self.identifier = identifier
+        self.label = label
+        self.selection = selection
+        self.changedBlocks = changedBlocks
+        self.pages = pages
+        self.entities = entities
+        self.created = created
+        self.extent = extent
+    }
+}
+
+package struct StructureExtentChange: Codable, Sendable {
+    package let before: BlockSelection
+    package let after: BlockSelection
+    package init(before: BlockSelection, after: BlockSelection) {
+        self.before = before
+        self.after = after
+    }
+}
+
+package struct EntityChange: Codable, Sendable {
+    package let column: ColumnAddress
+    package let before: [WorldEntity]?
+    package let after: [WorldEntity]
+    package init(column: ColumnAddress, before: [WorldEntity]?, after: [WorldEntity]) {
+        self.column = column
+        self.before = before
+        self.after = after
+    }
+}
+
+package struct DocumentState: Sendable {
+    package var world: String
+    package var sources: [ColumnAddress: Data] = [:]
+    package var commands: [DocumentCommand] = []
+    package var cursor = 0
+    package var baselines: [ColumnAddress: ChunkColumn]? = nil
+    package var savedDigest: Data? = nil
+    package var initialBounds: BlockSelection? = nil
+    package var savedCursor: Int? = nil
+    package var incompleteSave = false
+
+    package mutating func append(_ command: DocumentCommand) {
+        if let savedCursor,savedCursor > cursor { self.savedCursor = nil }
+        commands = Array(commands.prefix(cursor))+[command]
+        cursor = commands.count
+    }
+    package init(world: String, sources: [ColumnAddress: Data] = [:], commands: [DocumentCommand] = [], cursor: Int = 0, baselines: [ColumnAddress: ChunkColumn]? = nil, savedDigest: Data? = nil, initialBounds: BlockSelection? = nil, savedCursor: Int? = nil, incompleteSave: Bool = false) {
+        self.world = world
+        self.sources = sources
+        self.commands = commands
+        self.cursor = cursor
+        self.baselines = baselines
+        self.savedDigest = savedDigest
+        self.initialBounds = initialBounds
+        self.savedCursor = savedCursor
+        self.incompleteSave = incompleteSave
+    }
+}
+
+package struct DocumentView: Sendable {
+    package var revision: UInt64 = 0
+    package var pages: [ColumnAddress: [Int: PagePatch]] = [:]
+    package var pageCount: Int { pages.values.reduce(0) { $0+$1.count } }
+    package var digests: [ColumnAddress: Data] = [:]
+    package var pageDigests: [ColumnAddress: [Int: Data]] = [:]
+    package var entityDigests: [ColumnAddress: Data] = [:]
+    package var entities: [ColumnAddress: [WorldEntity]] = [:]
+
+    package var initialExtent: BlockSelection? = nil
+    package var extent: BlockSelection? = nil
+    package var created: [ColumnAddress: ChunkColumn] = [:]
+    package var originallyAbsent: [ColumnAddress: Int] = [:]
+    package var baselines: [ColumnAddress: ChunkColumn] = [:]
+    package var baselineDigests: [ColumnAddress: Data] = [:]
+
+    package var stateDigest: Data {
+        var hash = SHA256()
+        if let extent,extent != initialExtent { hash.update(data: Data("\(extent.lower):\(extent.upper)".utf8)) }
+        for address in Set(digests.keys).union(created.keys).sorted() {
+            hash.update(data: Data("\(address.x),\(address.z):".utf8))
+            hash.update(data: digests[address] ?? Data())
+            if let column = created[address] { hash.update(data: DocumentSource.vacant(address,version: column.dataVersion).digest) }
+        }
+        return Data(hash.finalize())
+    }
+
+    package mutating func setBaselines(_ columns: [ColumnAddress: ChunkColumn]) throws {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        baselines = columns
+        baselineDigests = try columns.mapValues { Data(SHA256.hash(data: try encoder.encode($0))) }
+    }
+
+    package func column(_ input: ChunkColumn) -> ChunkColumn {
+        let base = baselines[input.address] ?? input
+        let patches = pages[base.address] ?? [:]
+        var sections = base.sections, removed = Set<BlockPosition>(), added: [BlockEntity] = []
+        for (y,patch) in patches {
+            sections[y] = patch.page
+            removed.formUnion(patch.removedObjects)
+            added += patch.addedObjects ?? []
+        }
+        return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
+            sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
+            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes,generationStatus: base.generationStatus)
+    }
+
+    package func key(_ original: Data,at address: ColumnAddress) -> Data {
+        let points = [address]+address.neighbors
+        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil }) else { return original }
+        var hash = SHA256(); hash.update(data: original)
+        for point in points {
+            hash.update(data: Data("\(point.x),\(point.z):".utf8))
+            hash.update(data: baselineDigests[point] ?? Data())
+            hash.update(data: digests[point] ?? Data())
+        }
+        return Data(hash.finalize())
+    }
+
+    package mutating func apply(_ changes: [PageChange],forward: Bool) throws {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        for change in changes {
+            let column = change.address.column,y = change.address.y
+            let patch = forward ? change.after : change.before
+            pages[column,default: [:]][y] = patch
+            pageDigests[column,default: [:]][y] = try patch.map { Data(SHA256.hash(data: try encoder.encode($0))) }
+            if pageDigests[column]?.isEmpty == true { pageDigests[column] = nil }
+        }
+        try updateDigests(Set(changes.map(\.address.column)))
+    }
+
+    package mutating func apply(_ command: DocumentCommand,forward: Bool) throws {
+        if let extent = command.extent { self.extent = forward ? extent.after : extent.before }
+        for (address,column) in command.created ?? [:] { originallyAbsent[address] = column.dataVersion; created[address] = forward ? column : nil }
+        try apply(command.pages,forward: forward)
+        for change in command.entities ?? [] { entities[change.column] = forward ? change.after : change.before }
+        try updateDigests(Set((command.entities ?? []).map(\.column)))
+    }
+
+    private mutating func updateDigests(_ columns: Set<ColumnAddress>) throws {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        for column in columns {
+            let entries = pages[column,default: [:]].sorted { $0.key < $1.key }.map(\.value)
+            if entries.isEmpty { pages[column] = nil }
+            var data = entries.isEmpty ? Data() : try encoder.encode(entries)
+            if let entities = entities[column] {
+                let encoded = try encoder.encode(entities)
+                data.append(encoded)
+                entityDigests[column] = Data(SHA256.hash(data: encoded))
+            } else { entityDigests[column] = nil }
+            digests[column] = data.isEmpty ? nil : Data(SHA256.hash(data: data))
+        }
+    }
+    package init(revision: UInt64 = 0, pages: [ColumnAddress: [Int: PagePatch]] = [:], digests: [ColumnAddress: Data] = [:], pageDigests: [ColumnAddress: [Int: Data]] = [:], entityDigests: [ColumnAddress: Data] = [:], entities: [ColumnAddress: [WorldEntity]] = [:], initialExtent: BlockSelection? = nil, extent: BlockSelection? = nil, created: [ColumnAddress: ChunkColumn] = [:], originallyAbsent: [ColumnAddress: Int] = [:], baselines: [ColumnAddress: ChunkColumn] = [:], baselineDigests: [ColumnAddress: Data] = [:]) {
+        self.revision = revision
+        self.pages = pages
+        self.digests = digests
+        self.pageDigests = pageDigests
+        self.entityDigests = entityDigests
+        self.entities = entities
+        self.initialExtent = initialExtent
+        self.extent = extent
+        self.created = created
+        self.originallyAbsent = originallyAbsent
+        self.baselines = baselines
+        self.baselineDigests = baselineDigests
+    }
+}
+
+package struct DocumentChange: Sendable {
+    package let view: DocumentView
+    package var revision: UInt64 { view.revision }
+    package let affected: Set<ColumnAddress>
+    package let changedBlocks: Int
+    package let label: String
+    package init(view: DocumentView, affected: Set<ColumnAddress>, changedBlocks: Int, label: String) {
+        self.view = view
+        self.affected = affected
+        self.changedBlocks = changedBlocks
+        self.label = label
+    }
+}
+
+package struct DocumentStatus: Sendable {
+    package let revision: UInt64
+    package let canUndo: Bool
+    package let canRedo: Bool
+    package let editedPages: Int
+    package let busy: Bool
+    package let isDirty: Bool
+    package let saving: Bool
+    package init(revision: UInt64, canUndo: Bool, canRedo: Bool, editedPages: Int, busy: Bool, isDirty: Bool, saving: Bool) {
+        self.revision = revision
+        self.canUndo = canUndo
+        self.canRedo = canRedo
+        self.editedPages = editedPages
+        self.busy = busy
+        self.isDirty = isDirty
+        self.saving = saving
+    }
+}

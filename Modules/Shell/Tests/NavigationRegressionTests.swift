@@ -1,3 +1,5 @@
+import WorldModel
+import Formats
 @testable import WorldModel
 import AppKit
 import XCTest

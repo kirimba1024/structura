@@ -1,3 +1,5 @@
+import Assets
+import WorldFiles
 import XCTest
 @testable import Shell
 

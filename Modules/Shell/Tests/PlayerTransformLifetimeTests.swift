@@ -1,3 +1,7 @@
+import WorldModel
+import Formats
+import Assets
+import WorldFiles
 @testable import WorldModel
 import XCTest
 import AppKit

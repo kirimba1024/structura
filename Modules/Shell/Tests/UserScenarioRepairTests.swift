@@ -1,3 +1,8 @@
+import WorldModel
+import Formats
+import Geometry
+import Document
+import WorldFiles
 @testable import WorldModel
 import AppKit
 import XCTest

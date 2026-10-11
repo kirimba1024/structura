@@ -1,3 +1,6 @@
+import WorldModel
+import Assets
+import WorldFiles
 @testable import WorldModel
 import XCTest
 import ImageIO

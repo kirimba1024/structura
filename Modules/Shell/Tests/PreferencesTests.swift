@@ -1,3 +1,5 @@
+import Geometry
+import Document
 import XCTest
 @testable import Shell
 

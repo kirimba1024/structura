@@ -1,3 +1,5 @@
+import Geometry
+import Rendering
 import Foundation
 
 @MainActor final class WorkspacePreferences {

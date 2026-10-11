@@ -1,3 +1,4 @@
+import Assets
 import SwiftUI
 
 struct InventoryPanel: View {

@@ -1,0 +1,119 @@
+import Formats
+import Geometry
+import Document
+import Concurrency
+import WorldModel
+import Foundation
+import CryptoKit
+
+package enum DocumentPersistence: DocumentBacking {
+    case world(URL)
+    case structure(StructureSource)
+    case newStructure(StructureSource,URL)
+
+    package var url: URL {
+        switch self {
+        case .world(let url): url
+        case .structure(let source): source.file
+        case .newStructure(_,let url): url
+        }
+    }
+    package var isWorld: Bool { if case .world = self { return true }; return false }
+
+    package var structureVersion: Int? {
+        switch self {
+        case .world: return nil
+        case .structure(let source),.newStructure(let source,_): return source.clipboard.dataVersion
+        }
+    }
+
+    package func growthInfo() throws -> DocumentGrowthInfo {
+        guard case .world(let world) = self else { throw WorldError.invalid("Create columns is available in Java worlds") }
+        let info = try AnvilReader(world: world).growthVersion()
+        return DocumentGrowthInfo(version: info.version,height: info.height)
+    }
+
+    package func editingHeight() throws -> WorldHeight? {
+        guard case .world(let world) = self else { return nil }
+        guard (try? WorldDirectory(world)) != nil else { return .overworld }
+        return try growthInfo().height
+    }
+
+    package func checkSources(_ expected: [ColumnAddress: Data]) throws {
+        let current: Self
+        switch self {
+        case .newStructure(let source,_): current = .structure(source)
+        case .structure(let source) where !source.isStored: current = self
+        default: current = try reloaded()
+        }
+        let worldVersion = current.isWorld && expected.values.contains(where: { DocumentSource.vacantVersion($0) != nil })
+            ? try current.growthInfo().version : nil
+        for (address,digest) in expected {
+            let source = try current.source(address)
+            let absentVersion = DocumentSource.vacantVersion(digest)
+            let matches = source?.digest == digest || source == nil && absentVersion != nil && absentVersion == worldVersion
+            guard matches else {
+                throw WorldError.invalid("Chunk \(address.x), \(address.z) changed on disk after this document was opened. Reopen the document before saving")
+            }
+        }
+    }
+
+    package func reloaded() throws -> Self {
+        switch self {
+        case .world: return self
+        case .structure(let source),.newStructure(let source,_):
+            return try .structure(StructureSource(file: url,region: source.region,paletteIndex: source.paletteIndex))
+        }
+    }
+
+    package func source(_ address: ColumnAddress) throws -> DocumentSource? {
+        switch self {
+        case .world(let world): return try AnvilReader(world: world).documentSource(address)
+        case .structure(let source),.newStructure(let source,_):
+            guard let column = source.columns[address],let receipt = source.source(address) else { return .vacant(address,version: source.clipboard.dataVersion) }
+            return DocumentSource(column: column,digest: Data(SHA256.hash(data: receipt.digest)))
+        }
+    }
+
+    package func prepare(view: DocumentView,sources: [ColumnAddress: Data],progress: @Sendable (LoadingStep) -> Void = { _ in }) throws -> any PreparedDocumentSave {
+        let lease = try SaveLease(document: url,isWorld: isWorld)
+        switch self {
+        case .world(let world):
+            let plan = try WorldSavePlan(world: world,view: view,sources: sources,progress: progress)
+            progress(LoadingStep(title: "Preparing changed files"))
+            let writes = try AnvilWriter.prepare(plan.changes,to: world.appendingPathComponent("region"),removing: plan.removed)
+                + AnvilWriter.prepare(plan.poiChanges,to: world.appendingPathComponent("poi"),removing: plan.removed)
+                + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed)
+            try plan.checkSources(world)
+            return DocumentWrite(backing: self,writes: writes,lease: lease,plan: plan)
+        case .structure(let source),.newStructure(let source,_):
+            progress(LoadingStep(title: "Preparing structure"))
+            let extent = view.extent ?? view.initialExtent ?? source.bounds
+            let bases = source.columns.merging(view.created) { existing,_ in existing }
+            let addresses = Set(extent.columns)
+            let columns = bases.filter { addresses.contains($0.key) }.mapValues { view.column($0) }
+            let value = try ClipboardCapture.read(extent,columns: columns)
+            let data = try source.encoded(value,to: url,extent: view.extent)
+            let loaded = try StructureFormat.load(data,text: url.pathExtension.lowercased() == "snbt",bedrock: url.pathExtension.lowercased() == "mcstructure")
+            let saved = try StructureFormat.read(loaded.root,blocks: loaded.blocks,region: source.region,paletteIndex: source.paletteIndex)
+            guard saved.size == value.size,saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }
+            for i in value.indices.indices {
+                let p = BlockPosition(x: i%value.size.x,y: i/(value.size.x*value.size.z),z: i/value.size.x%value.size.z)
+                guard saved.state(p) == value.state(p) else { throw WorldError.invalid("Saved structure blocks differ from the accepted edit") }
+            }
+            guard saved.objects == value.objects,(saved.entities ?? []) == (value.entities ?? []) else { throw WorldError.invalid("Saved structure NBT differs from the accepted edit") }
+            return DocumentWrite(backing: self,writes: [FileWrite(file: url,data: data,expected: try DurableFile.digest(url))],lease: lease)
+        }
+    }
+
+}
+
+extension AnvilReader {
+    package func documentSource(_ address: ColumnAddress) throws -> DocumentSource? {
+        guard let terrain = try source(address) else { return nil }
+        let entities = try source(address,folder: "entities")
+        var column = try Self.decode(terrain,address: address)
+        if let entities { column.entities = try Self.entities(entities,address: address) }
+        return DocumentSource(column: column,digest: Data(SHA256.hash(data: terrain.digest+(entities?.digest ?? Data()))))
+    }
+}

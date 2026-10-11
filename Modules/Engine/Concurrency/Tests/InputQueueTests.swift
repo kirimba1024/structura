@@ -1,8 +1,8 @@
 @testable import Concurrency
 import XCTest
 
-@MainActor final class InputQueueTests: XCTestCase {
-    func testBurstKeepsOnlyTheLatestMotion() async {
+@MainActor  package final class InputQueueTests: XCTestCase {
+    package func testBurstKeepsOnlyTheLatestMotion() async {
         let input = InputQueue<Int>(),values = InputValues()
         for value in 1...100 { input.send(value,process: values.process) }
         await input.waitUntilIdle()
@@ -10,7 +10,7 @@ import XCTest
         XCTAssertFalse(input.running)
     }
 
-    func testMotionDuringSlowProcessingDoesNotOverlapAndKeepsTheLatest() async {
+    package func testMotionDuringSlowProcessingDoesNotOverlapAndKeepsTheLatest() async {
         let began = expectation(description: "First input started")
         let gate = InputGate(began),input = InputQueue<Int>(),values = InputValues()
         let process: @MainActor (Int,Bool,InputQueue<Int>.Ticket) async -> Void = { value,ordered,ticket in
@@ -26,7 +26,7 @@ import XCTest
         XCTAssertEqual(values.values,[1,100])
     }
 
-    func testOrderedCapacityRejectsOverflowWithoutLosingAcceptedClicks() async {
+    package func testOrderedCapacityRejectsOverflowWithoutLosingAcceptedClicks() async {
         let input = InputQueue<Int>(),values = InputValues()
         for value in 1...16 { XCTAssertTrue(input.send(value,ordered: true,process: values.process)) }
         XCTAssertFalse(input.send(17,ordered: true,process: values.process))
@@ -36,7 +36,7 @@ import XCTest
         XCTAssertEqual(values.ordered,Array(repeating: true,count: 16)+[false])
     }
 
-    func testClickReplacesEarlierQueuedMotionAndKeepsLaterMotion() async {
+    package func testClickReplacesEarlierQueuedMotionAndKeepsLaterMotion() async {
         let input = InputQueue<Int>(),values = InputValues()
         input.send(1,process: values.process)
         input.send(2,ordered: true,process: values.process)
@@ -47,7 +47,7 @@ import XCTest
         XCTAssertEqual(values.values,[2,4,5])
     }
 
-    func testCancelDropsQueuedInputsAndSuppressesCompletion() async {
+    package func testCancelDropsQueuedInputsAndSuppressesCompletion() async {
         let began = expectation(description: "Old input started")
         let gate = InputGate(began),input = InputQueue<Int>(),values = InputValues()
         input.send(1) { value,ordered,ticket in
@@ -66,7 +66,7 @@ import XCTest
         XCTAssertFalse(input.running)
     }
 
-    func testOldCompletionCannotClearRestartedInput() async {
+    package func testOldCompletionCannotClearRestartedInput() async {
         let oldBegan = expectation(description: "Old input started")
         let oldEnded = expectation(description: "Old input ended")
         let newBegan = expectation(description: "New input started")
@@ -94,7 +94,7 @@ import XCTest
         XCTAssertEqual(values.finished,1)
     }
 
-    func testCompletionCanStartAnotherBatchAndWaitDrainsBoth() async {
+    package func testCompletionCanStartAnotherBatchAndWaitDrainsBoth() async {
         let input = InputQueue<Int>(),values = InputValues()
         input.send(1,process: values.process) { _ in
             values.finished += 1
@@ -106,7 +106,7 @@ import XCTest
         XCTAssertFalse(input.running)
     }
 
-    func testIdleQueueReleasesItsTaskAndHandler() async {
+    package func testIdleQueueReleasesItsTaskAndHandler() async {
         var input: InputQueue<Int>? = InputQueue()
         weak let queue = input
         var values: InputValues? = InputValues()
@@ -130,17 +130,17 @@ import XCTest
 }
 
 private actor InputGate {
-    let began: XCTestExpectation
+    package let began: XCTestExpectation
     private var waiter: CheckedContinuation<Void,Never>?
     private var released = false
 
-    init(_ began: XCTestExpectation) { self.began = began }
+    package init(_ began: XCTestExpectation) { self.began = began }
 
-    func wait() async {
+    package func wait() async {
         guard !released else { return }
         began.fulfill()
         await withCheckedContinuation { waiter = $0 }
     }
 
-    func release() { released = true; waiter?.resume(); waiter = nil }
+    package func release() { released = true; waiter?.resume(); waiter = nil }
 }

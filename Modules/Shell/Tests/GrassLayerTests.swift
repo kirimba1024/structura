@@ -1,3 +1,9 @@
+import WorldModel
+import Assets
+import Geometry
+import Document
+import WorldFiles
+import Rendering
 @testable import WorldModel
 import AppKit
 import Metal

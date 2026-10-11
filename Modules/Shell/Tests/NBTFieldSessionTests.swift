@@ -1,3 +1,6 @@
+import Concurrency
+import Formats
+import Document
 @testable import Concurrency
 import XCTest
 @testable import Shell

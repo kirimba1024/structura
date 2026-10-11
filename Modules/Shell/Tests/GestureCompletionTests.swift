@@ -1,3 +1,7 @@
+import WorldModel
+import Geometry
+import Document
+import Rendering
 @testable import WorldModel
 import AppKit
 import XCTest

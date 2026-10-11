@@ -1,3 +1,4 @@
+import Diagnostics
 import Concurrency
 import AppKit
 

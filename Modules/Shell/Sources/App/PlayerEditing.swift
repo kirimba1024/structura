@@ -1,3 +1,4 @@
+import Formats
 import WorldModel
 import Foundation
 import AppKit

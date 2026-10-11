@@ -23,6 +23,16 @@ package final class LoadingProgress: Sendable {
         package func elapsed(at now: Double) -> Double { max(0,(endedAt ?? now)-startedAt) }
         package func stageElapsed(at now: Double) -> Double { max(0,(endedAt ?? now)-stageStartedAt) }
         package var remaining: Double? { outcome == .completed ? 0 : estimate.remaining }
+        package init(name: String, startedAt: Double, stageStartedAt: Double, step: LoadingStep, stages: [Stage] = [], endedAt: Double? = nil, outcome: Outcome? = nil, estimate: WorkEstimate = WorkEstimate()) {
+            self.name = name
+            self.startedAt = startedAt
+            self.stageStartedAt = stageStartedAt
+            self.step = step
+            self.stages = stages
+            self.endedAt = endedAt
+            self.outcome = outcome
+            self.estimate = estimate
+        }
     }
     private let state: Mutex<Snapshot>
 

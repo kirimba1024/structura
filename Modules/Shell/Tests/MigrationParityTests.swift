@@ -1,3 +1,10 @@
+import WorldModel
+import Formats
+import Assets
+import Geometry
+import Document
+import WorldFiles
+import Streaming
 @testable import WorldModel
 import XCTest
 @testable import Shell
@@ -179,7 +186,7 @@ final class MigrationParityTests: XCTestCase {
             let models: [String:[[[Float]]]]
             let parts: [String:ModelPart]
         }
-        let file = try XCTUnwrap(ShellResources.bundle.url(forResource: "ObjectModels",withExtension: "json"))
+        let file = try XCTUnwrap(AssetsResources.bundle.url(forResource: "ObjectModels",withExtension: "json"))
         let catalog = try JSONDecoder().decode(Catalog.self,from: Data(contentsOf: file))
         let names = catalog.parts.keys.filter { $0.hasSuffix("_BABY") }
         XCTAssertGreaterThan(names.count,30)

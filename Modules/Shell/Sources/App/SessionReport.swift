@@ -1,3 +1,8 @@
+import Diagnostics
+import Geometry
+import Document
+import WorldFiles
+import Streaming
 import Concurrency
 import Foundation
 

@@ -1,3 +1,7 @@
+import WorldModel
+import Formats
+import Document
+import WorldFiles
 @testable import WorldModel
 import XCTest
 @testable import Shell

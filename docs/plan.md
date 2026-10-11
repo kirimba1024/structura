@@ -19,17 +19,17 @@
 | 1.4 | `swiftmetal/README`, `DEVELOPMENT`, `UI` → `docs/guide`, `docs/dev.md`, `docs/ui.md` | [x] |
 | 1.5 | `theory/` → `docs/research`, убрать архивы из обязательного контекста, починить ссылки | [x] |
 | 2.1 | Код в локальном Shell + shared C target, прежний app host сохранён | [~] |
-| 2.2 | `Model` → модуль `WorldModel` | [ ] |
-| 2.3 | `Execution` → `Concurrency` | [ ] |
-| 2.4 | `Diagnostics` → `Diagnostics` | [ ] |
-| 2.5 | `Formats` → `Formats` | [ ] |
-| 2.6 | `Resources` → `Assets` | [ ] |
-| 2.7 | `Geometry` → `Geometry` (временно) | [ ] |
-| 2.8 | `Document` → `Document` | [ ] |
-| 2.9 | `WorldIO` → `WorldFiles` | [ ] |
-| 2.10 | `Streaming` + `Cache` → `Streaming` | [ ] |
-| 2.11 | `Rendering` → `Rendering` | [ ] |
-| 2.12 | Проверить замену архитектурных ограничений; замер производительности | [ ] |
+| 2.2 | `Model` → модуль `WorldModel` | [x] |
+| 2.3 | `Execution` → `Concurrency` | [x] |
+| 2.4 | `Diagnostics` → `Diagnostics` | [x] |
+| 2.5 | `Formats` → `Formats` | [x] |
+| 2.6 | `Resources` → `Assets` | [x] |
+| 2.7 | `Geometry` → `Geometry` (временно) | [x] |
+| 2.8 | `Document` → `Document` | [x] |
+| 2.9 | `WorldIO` → `WorldFiles` | [x] |
+| 2.10 | `Streaming` + `Cache` → `Streaming` | [x] |
+| 2.11 | `Rendering` → `Rendering` | [x] |
+| 2.12 | Проверить замену архитектурных ограничений; замер производительности | [~] |
 | 3.1 | Цель `ArchitectureTests`, форматирование изменённых файлов | [ ] |
 | 3.2 | Модуль `Minecraft`: `MinecraftTarget`, `WorldLimits`, `ResourceID` | [ ] |
 | 3.3 | `ContainerKind` из экстрактора (E1) | [ ] |
@@ -135,3 +135,25 @@ load/store, и порядок для эффективного hidden surface rem
   Снимок последних проверок: a315dfcd39cdcee0db8f8d8996214d6540c9bbe2cb1c2883ca8bbaa5f0c72471.
   В typecheck-подмножестве используется только интерфейс Bundle.module; настоящие
   ресурсы проверены Xcode-пилотом и тестами приложения, не этим временным интерфейсом.
+
+- 2.2–2.3: WorldModel (26 файлов) и Concurrency (7) выделены без внешних зависимостей.
+  Доступ package, прямые импорты, прежние defaults; 14 чистых пакетных тестов и
+  14 hosted-проверок жизненного цикла/удержания проходят. 46 тестов инструментов
+  и самостоятельные compiler boundaries проходят. Полные наборы — на 2.12.
+  ExecutionTests оставлены с OperationLifecycleTests из-за общего ExecutionGate.
+  Release: 22 passed / 1 skipped / 0 failed. В одном процессе/режим, три образца:
+  open-reopen 1388.34 → 1397.51 ms, map-flight 60.19 → 61.46,
+  analysis-preview-16384 4.61 → 4.37, terrain-flight-r16 12.38 → 13.00.
+  Сравнение inconclusive; короткие file-save/model-stl колебания проверяются в
+  итоговом сравнении. Источник: run 20261011T095629.854397Z-b999ea, снимок
+  5a47b78d78a826ebacb935565e58be6c3c3ce0fd046152dee670767dad025e46.
+  Обязательный стартовый контекст теперь 7,539 символов, инвентарь 650 без пропусков.
+
+- 2.4–2.11: остальные движковые владельцы стали targets одного пакета.
+  Форматы/ресурсы/шейдеры используют bundle владельца, лицензия сохранена.
+  49 hosted-тестов проходят, 46 проверок инструментов проходят; compiler boundaries
+  проверили все 438 Swift-файлов, десять самостоятельных Swift-модулей.
+  Снимок: 3b3fb45c7d9b922ae60647ed035b2545b435b57481cb431923008c473992827b.
+  Полные Debug/Release/ASan и итоговое сравнение объединены в конец структурного
+  блока: запуск их после каждой механической главы не даёт новой приёмки.
+  Геометрия пока общий вычислительный target; это явно временная граница.

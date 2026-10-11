@@ -1,3 +1,5 @@
+import WorldModel
+import Geometry
 @testable import WorldModel
 import XCTest
 import Metal

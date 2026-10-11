@@ -1,3 +1,7 @@
+import WorldModel
+import Concurrency
+import Document
+import Streaming
 @testable import Concurrency
 @testable import WorldModel
 import XCTest

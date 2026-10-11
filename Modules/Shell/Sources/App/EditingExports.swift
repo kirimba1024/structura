@@ -1,3 +1,6 @@
+import Formats
+import Geometry
+import WorldFiles
 import WorldModel
 import AppKit
 import Foundation
