@@ -18,12 +18,10 @@
 | Modules/Engine/Diagnostics/Sources | Ограниченные измерения кадра, снимки и кодирование отчётов | Не меняет документ, спрос и сцену; файловая запись остаётся в WorldIO. |
 | Modules/Engine/Rendering/Sources | Metal-ресурсы, покрытие сцены, кадр, upload/replace/retire | Не читает Minecraft и не вычисляет изменение документа. |
 | Modules/UI/PixelUI/Sources | Общие контролы, палитра, шрифт и пиксельный текст | Не знает документ и возможности. |
-| Modules/UI/DataUI/Sources | Формы инвентаря, NBT, координат и выбора ресурсов | Получает данные/действия явно; не знает EditorSession. |
-| Tools | Намерение инструмента, preview, запрос карты/среза, планы команд | Не создаёт второй мир и не пишет region-файлы. |
-| App | Композиция владельцев, окно, ввод, SwiftUI/AppKit, доставка событий | Не содержит decoder/mesher и циклы по блокам. |
-
-Направление зависимостей: App связывает части; Tools использует Document/запросы;
-WorldIO реализует порты Document и использует Formats; Resources использует схемы Formats.
+| Modules/UI/DataUI/Sources | Формы инвентаря, NBT, координат и выбора ресурсов | Получает данные/действия явно; не знает DocumentSession. |
+| Modules/Features/*/Sources | Модели Maps, Inspection, Analysis, Editing, DataEditing, Batch | Не зависят от Shell и DocumentSession. |
+| Modules/Features/*/Composition | Формы и координация возможности; собираются Shell | Не создают собственные копии моделей/форматов. |
+| Modules/Shell/Sources/App | AppSession, DocumentSession, окно, ввод, меню и связывание | Не содержит decoder/mesher и циклы по блокам. |
 
 Направление: общие значения → форматы/ресурсы → вычисления → документ/файлы →
 доставка → рендер/оболочка. WorldIO реализует порты Document; Document не знает

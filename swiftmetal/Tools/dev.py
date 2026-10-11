@@ -95,7 +95,7 @@ def package_test_command(configuration, modules=(), asan=False):
 
 def health():
     sources = {str(path.relative_to(ROOT)): path.read_text() for path in (ROOT / "Modules").rglob("*.swift")
-               if "Sources" in path.parts and not {".build", ".swiftpm"}.intersection(path.parts)}
+               if {"Sources", "Composition"}.intersection(path.parts) and not {".build", ".swiftpm"}.intersection(path.parts)}
     value = {"swift_files": len(sources), "swift_lines": sum(len(text.splitlines()) for text in sources.values()),
              "agents_characters": len((ROOT / "AGENTS.md").read_text()),
              "startup_characters": sum(len((ROOT / name).read_text()) for name in

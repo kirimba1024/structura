@@ -1,18 +1,18 @@
 path	lines	stage_B	target	when	note
-Modules/Shell/Sources/App/ActionBar.swift	122	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingAvailability, EditingSession, EditorCommand, EditorSession
+Modules/Features/Editing/Composition/ActionBar.swift	122	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/UI/PixelUI/Sources/Appearance.swift	86	PixelUI	PixelUI	4: перенос	—
 Modules/Shell/Sources/App/ApplicationExit.swift	125	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ApplicationMenu.swift	219	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/ApplyModeToggle.swift	10	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+Modules/Features/Editing/Composition/ApplyModeToggle.swift	10	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/AxisCompass.swift	80	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/BlockRotationPanel.swift	43	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+Modules/Features/Editing/Composition/BlockRotationPanel.swift	43	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Editing/Sources/BlockTransformSession.swift	143	Editing	Editing	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/CameraEnvironment.swift	60	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/ClipboardPanel.swift	58	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
+Modules/Features/Editing/Composition/ClipboardPanel.swift	58	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/CrashReportPanel.swift	113	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/CursorInspectionPanel.swift	35	Shell	Shell	5: после развязки → Inspection	мешают: EditorSession
+Modules/Features/Inspection/Composition/CursorInspectionPanel.swift	35	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Inspection/Sources/CursorPreview.swift	72	Inspection	Inspection	4: перенос	—
-Modules/Shell/Sources/App/DataWorkspace.swift	191	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditingSession, EditorCommand, EditorSession, NBTDataNavigation…
+Modules/Features/DataEditing/Composition/DataWorkspace.swift	191	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/DocumentCatalog.swift	30	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/DocumentWorkspace.swift	137	Shell	Shell	—: остаётся в Shell	—
 Modules/Features/Editing/Sources/EditingAvailability.swift	23	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
@@ -31,7 +31,7 @@ Modules/Features/Editing/Sources/EditingMaterialModel.swift	17	Editing	Editing	4
 Modules/Features/Editing/Sources/EditingNBT.swift	50	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingObjectModel.swift	23	Editing	Editing	5: после развязки → Editing	мешают:
 Modules/Features/Editing/Sources/EditingOperations.swift	103	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/EditingPanel.swift	187	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, EntityCreationPanel, GroundSeparationPanel, HistoryPanel…
+Modules/Features/Editing/Composition/EditingPanel.swift	187	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Editing/Sources/EditingPlacement.swift	85	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingPreview.swift	68	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingSaving.swift	92	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
@@ -44,25 +44,25 @@ Modules/Features/Editing/Sources/EditingTarget.swift	75	Editing	Editing	—: о�
 Modules/Features/Editing/Sources/EditingTerrain.swift	35	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditorCommand.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/DocumentSession.swift	803	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/EntityCreationPanel.swift	57	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/EntityDragSession.swift	173	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/EntityTransformPanel.swift	62	Shell	Shell	5: после развязки → Editing	мешают: EditorSession
-Modules/Shell/Sources/App/EntityTransformSession.swift	177	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
+Modules/Features/Editing/Composition/EntityCreationPanel.swift	57	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/EntityDragSession.swift	173	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/EntityTransformPanel.swift	62	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/EntityTransformSession.swift	177	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/ExitSheet.swift	26	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/FlightCamera.swift	37	Shell	Shell	—: остаётся в Shell	—
 Modules/UI/DataUI/Sources/FormatSavePanel.swift	75	DataUI	DataUI	5: после развязки → Analysis	мешают: WindowDialogs, WorkspacePreferences
 Modules/Features/Editing/Sources/GizmoProjection.swift	69	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/GroundLayerPanel.swift	28	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
-Modules/Shell/Sources/App/GroundSeparationPanel.swift	23	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, GroundLayerPanel
-Modules/Shell/Sources/App/HistoryPanel.swift	62	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorCommand
-Modules/Shell/Sources/App/IndividualBlockStateForm.swift	66	Shell	Shell	5: после развязки → Data	мешают: EditingSession
-Modules/Shell/Sources/App/IndividualCatalog.swift	153	Shell	Shell	5: после развязки → Data	мешают: EditorSession, IndividualSession, PlayerSession
+Modules/Features/Editing/Composition/GroundLayerPanel.swift	28	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/GroundSeparationPanel.swift	23	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/HistoryPanel.swift	62	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/DataEditing/Composition/IndividualBlockStateForm.swift	66	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/DataEditing/Composition/IndividualCatalog.swift	153	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/DataEditing/Sources/IndividualCountInput.swift	47	DataEditing	DataEditing	4: перенос	—
-Modules/Shell/Sources/App/IndividualSession.swift	366	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, WorkspaceNavigation
-Modules/Shell/Sources/App/IndividualTemplatePanel.swift	66	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualSession, NBTDataNavigation
-Modules/Shell/Sources/App/IndividualWorkspace.swift	124	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualBlockStateForm, IndividualCatalog…
+Modules/Features/DataEditing/Composition/IndividualSession.swift	366	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift	66	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/DataEditing/Composition/IndividualWorkspace.swift	124	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Inspection/Sources/InspectionTarget.swift	35	Inspection	Inspection	4: перенос	—
-Modules/Shell/Sources/App/InventoryDataCopy.swift	53	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
+Modules/Features/DataEditing/Composition/InventoryDataCopy.swift	53	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/UI/DataUI/Sources/InventoryGridPanel.swift	186	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/InventoryInputSession.swift	56	DataUI	DataUI	4: перенос	—
 Modules/Features/DataEditing/Sources/InventoryPanel.swift	15	DataEditing	DataEditing	4: перенос	—
@@ -72,32 +72,32 @@ Modules/Shell/Sources/App/IssueLog.swift	119	Shell	Shell	—: остаётся �
 Modules/Shell/Sources/App/Launcher.swift	95	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/LoadingStatusBar.swift	98	Shell	Shell	—: остаётся в Shell	—
 Modules/Features/Maps/Sources/LocalMapSession.swift	115	Maps	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapCanvas.swift	252	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, FlightCamera
+Modules/Features/Maps/Composition/MapCanvas.swift	252	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Maps/Sources/MapDiagnostics.swift	16	Maps	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapEntityNavigation.swift	14	Shell	Shell	5: после развязки → Maps	мешают: EditorSession
+Modules/Features/Maps/Composition/MapEntityNavigation.swift	14	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Maps/Sources/MapImageRenderer.swift	61	Maps	Maps	4: перенос	—
 Modules/Features/Maps/Sources/MapInteraction.swift	39	Maps	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapIsometricCanvas.swift	121	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapIsometricPicking
-Modules/Shell/Sources/App/MapIsometricPicking.swift	62	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas
+Modules/Features/Maps/Composition/MapIsometricCanvas.swift	121	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Maps/Composition/MapIsometricPicking.swift	62	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Maps/Sources/MapMetalLayer.swift	79	Maps	Maps	4: перенос	—
 Modules/Features/Maps/Sources/MapMiniNavigation.swift	37	Maps	Maps	5: после развязки → Maps	мешают: MapSession
-Modules/Shell/Sources/App/MapPanel.swift	129	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas, MapIsometricCanvas, MapSearchPanel, MapSession
+Modules/Features/Maps/Composition/MapPanel.swift	129	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Maps/Sources/MapPlaneSession.swift	143	Maps	Maps	4: перенос	—
 Modules/Features/Maps/Sources/MapScrollInput.swift	75	Maps	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapSearchPanel.swift	68	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapSession
+Modules/Features/Maps/Composition/MapSearchPanel.swift	68	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Maps/Sources/MapSession.swift	512	Maps	Maps	5: после развязки → Maps	Настройки и сохранение переданы явно.
 Modules/UI/DataUI/Sources/MaterialChoices.swift	39	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/MetalViewport.swift	418	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/NBTDataNavigation.swift	45	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
+Modules/Features/DataEditing/Composition/NBTDataNavigation.swift	45	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/DataEditing/Sources/NBTDraftSession.swift	90	DataEditing	DataEditing	4: перенос	—
 Modules/UI/DataUI/Sources/NBTFieldSession.swift	51	DataUI	DataUI	4: перенос	—
 Modules/Features/DataEditing/Sources/NBTSectionSession.swift	22	DataEditing	DataEditing	4: перенос	—
 Modules/UI/DataUI/Sources/NBTTreePanel.swift	175	DataUI	DataUI	4: перенос	—
 Modules/Features/Batch/Sources/NativeBatch.swift	109	Batch	Batch	5: после развязки → Batch	мешают: LaunchOptions
-Modules/Shell/Sources/App/NearbyObjectsPanel.swift	27	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, ObjectSearchPanel
-Modules/Shell/Sources/App/ObjectSearchPanel.swift	128	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
+Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift	27	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Inspection/Composition/ObjectSearchPanel.swift	128	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Inspection/Sources/ObjectSearchSession.swift	128	Inspection	Inspection	4: перенос	—
-Modules/Shell/Sources/App/PendingNBTDraftsPanel.swift	87	Shell	Shell	5: после развязки → Data	мешают: EditorSession
+Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift	87	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/PerformanceDiagnostics.swift	63	Shell	Shell	—: остаётся в Shell	—
 Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift	63	PixelUI	PixelUI	4: перенос	—
 Modules/UI/PixelUI/Sources/PixelTextRenderer.swift	11	PixelUI	PixelUI	4: перенос	—
@@ -105,15 +105,15 @@ Modules/Features/Editing/Sources/PlacementGizmo.swift	210	Editing	Editing	4: п�
 Modules/Features/Editing/Sources/PlacementGizmoDrawing.swift	134	Editing	Editing	4: перенос	—
 Modules/Features/Editing/Sources/PlacementSession.swift	149	Editing	Editing	4: перенос	—
 Modules/Features/DataEditing/Sources/PlayerDraft.swift	39	DataEditing	DataEditing	4: перенос	—
-Modules/Shell/Sources/App/PlayerEditing.swift	57	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
+Modules/Features/DataEditing/Composition/PlayerEditing.swift	57	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift	27	DataEditing	DataEditing	5: после развязки → Data	мешают: PlayerSession
 Modules/Features/DataEditing/Sources/PlayerSession.swift	239	DataEditing	DataEditing	5: после развязки → Data	мешают: EditingAvailability, IssueLog
-Modules/Shell/Sources/App/PlayersPanel.swift	62	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditorSession, PlayerSession
-Modules/Shell/Sources/App/PointerTools.swift	83	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingSession, EditorSession
+Modules/Features/DataEditing/Composition/PlayersPanel.swift	62	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/PointerTools.swift	83	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/UI/DataUI/Sources/PositionCoordinates.swift	20	DataUI	DataUI	4: перенос	—
 Modules/Features/Editing/Sources/PreviewPresentation.swift	11	Editing	Editing	4: перенос	—
-Modules/Shell/Sources/App/ProjectionDetail.swift	93	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession
-Modules/Shell/Sources/App/ProjectionPanel.swift	123	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionDetail, ProjectionSession, SelectionModelView, WorkspaceNavigation
+Modules/Features/Analysis/Composition/ProjectionDetail.swift	93	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Analysis/Composition/ProjectionPanel.swift	123	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Analysis/Sources/ProjectionSession.swift	316	Analysis	Analysis	5: после развязки → Analysis	Настройки и сохранение переданы явно.
 Modules/UI/DataUI/Sources/ResourceBrowser.swift	84	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/ResourceBrowserSession.swift	115	DataUI	DataUI	4: перенос	—
@@ -121,27 +121,27 @@ Modules/UI/DataUI/Sources/ResourceGuidePanel.swift	90	DataUI	DataUI	4: пере�
 Modules/UI/DataUI/Sources/ResourcePicker.swift	97	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/ResourceSuggestions.swift	21	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/RotationValuesPanel.swift	37	DataUI	DataUI	4: перенос	—
-Modules/Shell/Sources/App/SaveRestrictionNotice.swift	17	Shell	Shell	—: остаётся в Shell	—
+Modules/Features/DataEditing/Composition/SaveRestrictionNotice.swift	17	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Inspection/Sources/SceneInspection.swift	96	Inspection	Inspection	4: перенос	—
-Modules/Shell/Sources/App/ScenePlayerSession.swift	55	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession
-Modules/Shell/Sources/App/SceneTargetLabels.swift	53	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, MapCanvas
-Modules/Shell/Sources/App/SelectionBoundsPanel.swift	50	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
-Modules/Shell/Sources/App/SelectionEditor.swift	54	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, SelectionBoundsPanel
+Modules/Features/DataEditing/Composition/ScenePlayerSession.swift	55	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Inspection/Composition/SceneTargetLabels.swift	53	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/SelectionBoundsPanel.swift	50	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Editing/Composition/SelectionEditor.swift	54	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Features/Editing/Sources/SelectionInformation.swift	18	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/SelectionInformationPanel.swift	53	Shell	Shell	5: после развязки → Analysis	мешают: EditingSession
-Modules/Shell/Sources/App/SelectionModelView.swift	160	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionSession
+Modules/Features/Editing/Composition/SelectionInformationPanel.swift	53	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Analysis/Composition/SelectionModelView.swift	160	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/SessionReport.swift	62	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/StructureHome.swift	25	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession
-Modules/Shell/Sources/App/StructureWorkshop.swift	176	Shell	Shell	5: после развязки → Workshop	мешают: EditorSession, WorkspaceView
+Modules/Features/Workshop/Composition/StructureHome.swift	25	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
+Modules/Features/Workshop/Composition/StructureWorkshop.swift	176	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/UI/PixelUI/Sources/ToolIcon.swift	58	PixelUI	PixelUI	4: перенос	—
-Modules/Shell/Sources/App/ToolWorkspace.swift	56	Shell	Shell	—: остаётся в Shell	—
+Modules/Features/Editing/Composition/ToolWorkspace.swift	56	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/ViewportInput.swift	44	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/ViewportKey.swift	28	Shell	Shell	—: остаётся в Shell	—
 Modules/Features/Editing/Sources/VirtualStructure.swift	32	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/WindowDialogs.swift	76	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WindowPlacement.swift	15	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WorkspaceInspector.swift	122	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/WorkspaceMaps.swift	29	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapPanel, WorkspaceOverlays
+Modules/Features/Maps/Composition/WorkspaceMaps.swift	29	Shell	Shell	5: композиция возможности	Модель в Sources своего модуля; Composition компилируется Shell и связывает DocumentSession.
 Modules/Shell/Sources/App/WorkspaceNavigation.swift	138	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WorkspaceOverlays.swift	103	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/WorkspacePreferences.swift	66	Shell	Shell	—: остаётся в Shell	—
