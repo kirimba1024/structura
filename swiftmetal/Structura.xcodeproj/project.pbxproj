@@ -241,6 +241,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.editor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = Sources/Model/RenderStyle.h;
 			};
 			name = Debug;
 		};
@@ -267,6 +268,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.structura.editor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = Sources/Model/RenderStyle.h;
 			};
 			name = Release;
 		};

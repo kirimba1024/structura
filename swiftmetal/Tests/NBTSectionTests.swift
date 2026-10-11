@@ -2,6 +2,20 @@ import XCTest
 @testable import Structura
 
 @MainActor final class NBTSectionTests: XCTestCase {
+    func testSectionIdentitySurvivesChangedFieldsAndAnAdditionalEntity() throws {
+        let original = try NBTSections.read(SNBT.decode(#"{Entities:[{id:"minecraft:villager",Offers:{Recipes:[]}}]}"#),entities: true)
+        let expanded = try NBTSections.read(SNBT.decode(#"{Entities:[{id:"minecraft:villager",Offers:{Recipes:[]},VillagerData:{level:1}}, {id:"minecraft:villager",Offers:{Recipes:[]}}]}"#),entities: true)
+        let first = try XCTUnwrap(original.first { $0.kind == .trades })
+        let updated = try XCTUnwrap(expanded.first { $0.kind == .trades && $0.entityIndex == 0 })
+        let second = try XCTUnwrap(expanded.first { $0.kind == .trades && $0.entityIndex == 1 })
+        XCTAssertEqual(first.id,updated.id)
+        XCTAssertNotEqual(first.title,updated.title)
+        XCTAssertNotEqual(updated.id,second.id)
+        XCTAssertEqual(updated.paths,[[.key("Entities"),.index(0),.key("Offers")],[.key("Entities"),.index(0),.key("VillagerData")]])
+        XCTAssertEqual(second.paths,[[.key("Entities"),.index(1),.key("Offers")]])
+        XCTAssertEqual(updated.title,"Trades · #1")
+    }
+
     func testLegacyItemAppearanceAndTextHaveSeparateEditablePaths() async throws {
         let source = #"{id:"minecraft:item",Item:{id:"minecraft:leather_helmet",Count:1b,tag:{display:{Name:"Helmet",Lore:["Keep me"],color:11259375},Custom:99L}}}"#
         let root = try SNBT.decode(source),sections = try NBTSections.read(root,entities: false)

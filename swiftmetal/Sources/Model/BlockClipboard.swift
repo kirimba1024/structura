@@ -17,7 +17,7 @@ struct BlockClipboard: Codable, Sendable {
         try result.validate(); return result
     }
     static let omitted = UInt32.max
-    static let cellLimit = 1 << 26
+    static let cellLimit = DocumentLimits.cells
     static let objectLimit = 1 << 18
     let dataVersion: Int
     let size: SIMD3<Int>

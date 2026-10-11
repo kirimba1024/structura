@@ -1,4 +1,5 @@
 #include <metal_stdlib>
+#include "../Model/RenderStyle.h"
 using namespace metal;
 
 struct Quad { uint position; uint surface; uint tint; uint shape; };
@@ -58,7 +59,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
         case 6: point = float3(uv.x,uv.y,uv.x); break;
         default: point = float3(1-uv.x,uv.y,uv.x); break;
     }
-    float shade = face == 3 ? 1.0 : face == 2 ? 0.55 : face < 2 ? 0.75 : face < 6 ? 0.86 : 1.0;
+    float shade = RenderFaceShade(face);
     uv.y = 1-uv.y;
     if ((quad.shape & 0xc0000000) == 0x40000000) {
         uint corner = uint(point.x > 0.5)+uint(point.z > 0.5)*2;
@@ -94,11 +95,11 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.gridCoordinate = relative.xz+float2(camera.up.w,camera.forward.w);
     out.uv = uv;
     out.layer = quad.surface & 65535;
-    out.kind = (quad.surface >> 19) & 3;
+    out.kind = (quad.surface >> 19) & (RenderMaterialKindMask | RenderPreserveTextureAlpha);
     out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
     uint shading = uint(camera.projection.w);
-    float ambient = (shading & 4) != 0 ? 1.0 : 1.0-float((quad.surface >> (23+corner*2)) & 3)*0.2;
-    out.tint.rgb *= ((shading & 2) != 0 ? 1.0 : shade)*ambient;
+    float ambient = (shading & RenderDisableAmbientOcclusion) != 0 ? 1.0 : 1.0-float((quad.surface >> (23+corner*2)) & 3)*RenderAmbientStep;
+    out.tint.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : shade)*ambient;
     return out;
 }
 
@@ -123,15 +124,16 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<
         float4 next = tiles.sample(pixelSampler,in.uv,frames.y);
         color = mix(color,next,as_type<float>(frames.z));
     }
-    if (color.a < 0.5 && in.kind != 2) { discard_fragment(); }
+    uint kind = in.kind & RenderMaterialKindMask;
+    if (color.a < 0.5 && kind != 2) { discard_fragment(); }
     color.rgb *= in.tint.rgb;
-    if ((uint(camera.projection.w) & 16) != 0) {
+    if ((uint(camera.projection.w) & RenderShowSurfaceGrid) != 0) {
         float2 cell = fract(in.gridCoordinate/16.0)*16.0;
         float2 edge = min(cell,16.0-cell)/max(fwidth(in.gridCoordinate),float2(0.0001));
         color.rgb *= 1.0-0.3*(1.0-smoothstep(0.0,1.0,min(edge.x,edge.y)));
     }
     if (camera.fog.w > 0) { color.rgb = mix(color.rgb,camera.fog.rgb,saturate(in.fogDistance)); }
-    color.a = in.kind == 2 ? min(color.a,0.62) : 1.0;
+    color.a = (in.kind & RenderPreserveTextureAlpha) != 0 ? color.a : kind == 2 ? min(color.a,0.62) : 1.0;
     return color;
 }
 
@@ -150,7 +152,7 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     RasterVertex out;
     out.position = projectPoint(relative,camera);
     uint shading = uint(camera.projection.w);
-    bool hidden = (shading & 8) != 0 && quad.material.z == 1;
+    bool hidden = (shading & RenderHideCreatures) != 0 && quad.material.z == 1;
     out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
     out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
@@ -160,7 +162,7 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1; out.singleSided = quad.material.y & 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
-    out.tint.rgb *= (shading & 2) != 0 ? 1.0 : point.w;
+    out.tint.rgb *= (shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w;
     return out;
 }
 

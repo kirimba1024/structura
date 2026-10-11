@@ -2,6 +2,44 @@ import XCTest
 @testable import Structura
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
+    func testCancellingOneSearchStopsItsLoadingStateAndAllowsRetry() async {
+        let guide = ResourceGuide(entries: [.init(id: "minecraft:stone",name: "Stone",kinds: ["block"],description: "",tags: [],properties: [:])])
+        let browser = ResourceBrowserSession(materials: nil,kind: "block",guide: guide)
+        let started = expectation(description: "Resource search started")
+        let task = Task { started.fulfill(); await browser.update() }
+        await fulfillment(of: [started],timeout: 5)
+        task.cancel()
+        await task.value
+        XCTAssertFalse(browser.loading)
+        XCTAssertTrue(browser.error.isEmpty)
+        await browser.update()
+        XCTAssertTrue(browser.isCurrent)
+        XCTAssertEqual(browser.content?.entries.map(\.id),["minecraft:stone"])
+    }
+
+    func testCancelledEarlierSearchDoesNotClearANewerSearchWithTheSameQuery() async throws {
+        let worker = WorkPool(name: "Held resource browser",count: 1),release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        let occupied = expectation(description: "Resource worker held")
+        let holding = Task { try await worker.run { occupied.fulfill(); release.wait() } }
+        await fulfillment(of: [occupied],timeout: 5)
+        let guide = ResourceGuide(entries: [.init(id: "minecraft:stone",name: "Stone",kinds: ["block"],description: "",tags: [],properties: [:])])
+        let browser = ResourceBrowserSession(materials: nil,kind: "block",guide: guide,worker: worker)
+        let oldStarted = expectation(description: "Old search started"),newStarted = expectation(description: "New search started")
+        let old = Task { oldStarted.fulfill(); await browser.update() }
+        await fulfillment(of: [oldStarted],timeout: 5)
+        let latest = Task { newStarted.fulfill(); await browser.update() }
+        await fulfillment(of: [newStarted],timeout: 5)
+        old.cancel()
+        await old.value
+        XCTAssertTrue(browser.loading)
+        release.signal()
+        try await holding.value
+        await latest.value
+        XCTAssertTrue(browser.isCurrent)
+        XCTAssertEqual(browser.content?.entries.map(\.id),["minecraft:stone"])
+    }
+
     func testCreativeTabsCoverEveryBlockAndKeepTechnicalAirOutOfTheOrdinaryPalette() throws {
         let guide = try ResourceGuide.catalog.get()
         let blocks = guide.entries.filter { $0.kinds.contains("block") }

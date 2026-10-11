@@ -101,14 +101,18 @@ import AppKit
     let scenario: PlayerSaveScenario
     let session: EditorSession
     let gate: PlayerTransformGate
-    private let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(200),200,200,255],count: 256).flatMap { $0 })],layers: ["stone":0])
+    private let materials: MaterialLibrary
     private(set) var pose: EntityPose?
 
     init() throws {
+        materials = try TestResources.java1211Materials()
         scenario = try PlayerSaveScenario(nested: false)
         gate = PlayerTransformGate(player: scenario.player)
         let gate = gate
-        let players = PlayerSession(load: { _ in await gate.read() },write: { _,_ in await gate.recordWrite() })
+        let players = PlayerSession(load: { _ in await gate.read() },write: { player,text in
+            await gate.recordWrite()
+            return try player.replacing(SNBT.decode(text))
+        })
         session = EditorSession(options: try LaunchOptions(["--no-cache","--logs",scenario.world.appendingPathComponent("drafts").path]),players: players)
     }
 

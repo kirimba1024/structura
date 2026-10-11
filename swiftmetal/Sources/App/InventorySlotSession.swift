@@ -94,12 +94,19 @@ import Observation
                     else { choose(slot,entries: updated.1) }
                 }
                 message = "Slot \(slot) updated in the NBT draft. \(acceptance) Other item fields are preserved."
-            } catch is CancellationError {}
+            } catch is CancellationError {
+                if work.accepts(ticket) { message = "Slot update cancelled. Your input is kept; use Set slot to try again." }
+            }
             catch { if work.accepts(ticket) { message = error.localizedDescription } }
         }
     }
 
-    func cancel() { work.cancel(); busy = false }
+    func cancel() {
+        let wasBusy = busy
+        work.cancel()
+        busy = false
+        if wasBusy { message = "Inventory operation cancelled. Your input is kept; try again." }
+    }
     func waitUntilIdle() async { await work.wait() }
 
     nonisolated private static func value(_ stack: NBT?) -> (item: String,count: Int) {

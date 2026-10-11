@@ -31,7 +31,7 @@ extension EditorSession {
               let current = players.players.first(where: { $0.id == player.id }) else { return }
         if scenePlayer.displayed?.id == current.id || scenePlayer.selected?.id == current.id {
             if current.dimension == dimensionID { showPlayer(current); await waitForPlayerGeometry() }
-            else { scenePlayer.reset(); await renderer?.setSceneObjects(nil) }
+            else { scenePlayer.reset(); try? await renderer?.setSceneObjects(nil) }
         }
     }
 

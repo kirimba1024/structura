@@ -41,6 +41,7 @@ struct MaterialLibrary: Sendable {
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
         var hash = SHA256()
+        hash.update(data: Data("namespace-exact-materials-and-modern-block-models-2".utf8))
         for tile in textures {
             hash.update(data: Data((tile.name+"\0").utf8)); hash.update(data: Data(tile.rgba))
         }
@@ -55,6 +56,7 @@ struct MaterialLibrary: Sendable {
     static func load(from jar: URL,packs: [URL] = [],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Reading resource packs"))
         let archive = try ZipArchive(url: jar,packs: packs)
+        _ = try MinecraftClient.resourceVersion(archive)
         let prefix = "assets/minecraft/textures/block/"
         let names = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".png") }.sorted()
         var missing = [UInt8](repeating: 255, count: 16*16*4)
@@ -86,7 +88,8 @@ struct MaterialLibrary: Sendable {
         }
         try progress(LoadingStep(title: "Block textures",completed: names.count,total: names.count))
         let opaque = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).allSatisfy { textures[i].rgba[$0] == 255 } }.map(UInt16.init))
-        let loader = BlockModelLoader(layers: layers,opaque: opaque) { try archive.read($0) }
+        let translucent = Set(textures.indices.filter { i in stride(from: 3,to: textures[i].rgba.count,by: 4).contains { (1..<255).contains(textures[i].rgba[$0]) } }.map(UInt16.init))
+        let loader = BlockModelLoader(layers: layers,opaque: opaque,translucent: translucent) { try archive.read($0) }
         let models = try loader.load(states: archive.entries.keys.filter { $0.hasPrefix("assets/minecraft/blockstates/") && $0.hasSuffix(".json") },progress: progress)
         let objects = try ObjectModels.load(archive,progress: progress)
         try progress(LoadingStep(title: "Biome colors"))
@@ -142,7 +145,12 @@ struct MaterialLibrary: Sendable {
     }
 
     private func resolvedMaterial(_ state: BlockState) -> BlockMaterial {
-        let name = String(state.name.split(separator: ":").last ?? "")
+        let identifier = ResourceIdentifier(state.name)
+        guard identifier.namespace == "minecraft" else {
+            let layer = layers[identifier.identifier] ?? 0
+            return BlockMaterial(faces: Array(repeating: layer,count: 6),tint: 0xffffffff,kind: 0)
+        }
+        let name = identifier.path
         func layer(_ key: String) -> UInt16 { layers[key] ?? 0 }
         var side = name, top = name, bottom = name, tint: UInt32 = 0xffffffff, kind: UInt32 = 0
         if name == "snow_block" { side = "snow"; top = side; bottom = side }

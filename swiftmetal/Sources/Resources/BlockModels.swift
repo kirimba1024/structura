@@ -29,6 +29,7 @@ struct ModelFace: Sendable {
     let coverage: FaceMask
     let tinted: Bool
     var doubleSided = false
+    var translucent = false
     var overlay = false
     var ambientCorners = SIMD4<UInt8>(0,1,2,3)
 }

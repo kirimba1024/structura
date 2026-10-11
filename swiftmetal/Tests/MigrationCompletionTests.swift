@@ -45,7 +45,7 @@ final class MigrationCompletionTests: XCTestCase {
         let source = try StructureSource(file: input,region: "Selection")
         let grown = BlockClipboard(dataVersion: 3955,size: SIMD3(3,1,1),palette: [stone,dirt],indices: [1,0,1],objects: [])
         let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition(x: 1,y: 0,z: 0))
-        try source.export(grown,to: output,extent: extent)
+        try source.encoded(grown,to: output,extent: extent,output: .document).write(to: output)
         let saved = try StructureSource(file: output,region: "Selection")
         XCTAssertEqual(saved.bounds,extent)
         for x in 0..<3 { XCTAssertEqual(saved.clipboard.state(BlockPosition(x: x,y: 0,z: 0)),grown.state(BlockPosition(x: x,y: 0,z: 0))) }
@@ -84,7 +84,7 @@ final class MigrationCompletionTests: XCTestCase {
         let source = try StructureSource(file: input)
         let grown = BlockClipboard(dataVersion: 3953,size: SIMD3(2,1,1),palette: [stone,dirt],indices: [1,0],objects: [])
         let extent = BlockSelection(BlockPosition(x: -1,y: 0,z: 0),BlockPosition.zero)
-        try source.export(grown,to: output,extent: extent)
+        try source.encoded(grown,to: output,extent: extent,output: .document).write(to: output)
         let saved = try StructureSource(file: output)
         XCTAssertEqual(saved.bounds,extent); XCTAssertEqual(saved.root["Marker"],.string("keep"))
         XCTAssertEqual(saved.clipboard.state(BlockPosition.zero),dirt)

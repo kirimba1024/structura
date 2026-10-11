@@ -2,6 +2,9 @@ import Foundation
 
 enum MinecraftClient {
     static let preferredVersion = "1.21.1"
+    static let resourceVersions = [preferredVersion,"26.3","26.2","26.1.2","26.1.1","26.1"] +
+        (2...11).reversed().map { "1.21.\($0)" }+["1.21","1.20.6","1.20.5","1.20.4"]
+    static let resourceRange = "1.20.4–1.21.11 and 26.1–26.3"
     static let versions = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions")
 
     static func jar(_ version: String,in directory: URL = versions) -> URL {
@@ -9,11 +12,21 @@ enum MinecraftClient {
     }
 
     static func automatic(in directory: URL = versions) -> URL? {
-        let exact = jar(preferredVersion,in: directory)
-        return FileManager.default.fileExists(atPath: exact.path) ? exact : nil
+        resourceVersions.map { jar($0,in: directory) }.first { FileManager.default.fileExists(atPath: $0.path) }
     }
 
     static func version(of jar: URL) -> String { jar.deletingPathExtension().lastPathComponent }
 
-    static let missing = "Minecraft Java \(preferredVersion) resources were not found. Install that version or choose its client JAR in Resources → Choose Minecraft client…"
+    static func resourceVersion(_ archive: ZipArchive) throws -> String? {
+        guard let metadata = try archive.read("version.json") else { return nil }
+        guard let fields = try JSONSerialization.jsonObject(with: metadata) as? [String:Any],let version = fields["id"] as? String else {
+            throw WorldError.invalid("Minecraft client version metadata is invalid")
+        }
+        guard resourceVersions.contains(version) else {
+            throw WorldError.invalid("Block resources support Minecraft Java \(resourceRange); selected \(version)")
+        }
+        return version
+    }
+
+    static let missing = "Minecraft Java \(resourceRange) resources were not found. Install a supported version or choose its client JAR in Resources → Choose Minecraft client… Full creature models use \(preferredVersion)."
 }

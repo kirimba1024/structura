@@ -1,8 +1,51 @@
 import XCTest
 import Combine
+import Synchronization
 @testable import Structura
 
 @MainActor final class PlayerDraftTests: XCTestCase {
+    func testConcurrentSavesCoalesceTheSameProfileAndStillSaveADifferentProfile() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let second = try secondPlayer(scenario)
+        let started = expectation(description: "First player save held")
+        let duplicateStarted = expectation(description: "Duplicate save requested")
+        let secondStarted = expectation(description: "Second player save requested")
+        let release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        let writes = Mutex([String]()),writer = WorkPool(name: "Concurrent player saves",count: 1)
+        let session = PlayerSession(write: { player,text in
+            return try await writer.run {
+                writes.withLock { $0.append(player.id) }
+                if player.id == scenario.player.id {
+                    started.fulfill()
+                    release.wait()
+                }
+                return try PlayerStorage.save(player,SNBT.decode(text))
+            }
+        })
+        session.world = scenario.world
+        await session.reload()
+        session.choose(scenario.player.id)
+        session.text = try SNBT.encode(scenario.updated)
+        let firstSave = Task { await session.save() }
+        await fulfillment(of: [started],timeout: 5)
+        let duplicate = Task { duplicateStarted.fulfill(); return await session.save() }
+        await fulfillment(of: [duplicateStarted],timeout: 5)
+        session.choose(second.id)
+        session.text = session.text.replacingOccurrences(of: "42L",with: "43L")
+        let secondSave = Task { secondStarted.fulfill(); return await session.save() }
+        await fulfillment(of: [secondStarted],timeout: 5)
+        release.signal()
+        let firstResult = await firstSave.value,duplicateResult = await duplicate.value,secondResult = await secondSave.value
+        XCTAssertTrue(firstResult); XCTAssertTrue(duplicateResult); XCTAssertTrue(secondResult,session.status)
+        XCTAssertEqual(writes.withLock { $0 },[scenario.player.id,second.id])
+        XCTAssertEqual(session.chosen,second.id)
+        XCTAssertFalse(session.hasUnsavedChanges)
+        let players = try PlayerStorage.list(scenario.world)
+        XCTAssertEqual(players.first { $0.id == scenario.player.id }?.player,scenario.updated)
+        XCTAssertEqual(players.first { $0.id == second.id }?.player["CustomPlayer"],.long(43))
+    }
+
     private func secondPlayer(_ scenario: PlayerSaveScenario) throws -> PlayerData {
         let file = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
         try scenario.original.write(to: file)

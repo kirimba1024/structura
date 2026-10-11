@@ -21,7 +21,7 @@ enum EditLimits {
             columns.formUnion(edit.selection.columns)
         }
         guard columns.count <= commandColumns else {
-            throw WorldError.invalid("One action supports up to \(commandColumns) columns")
+            throw WorldError.invalid("One action supports up to \(commandColumns) chunk columns, including source and destination")
         }
         return columns.sorted()
     }

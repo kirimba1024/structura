@@ -27,18 +27,18 @@ enum ModelGeometry {
         }
     }
 
-    static func turn(_ point: SIMD3<Float>,x: Int,y: Int) -> SIMD3<Float> {
-        rotate(rotate(point,axis: 0,degrees: -Float(x)),axis: 1,degrees: -Float(y))
+    static func turn(_ point: SIMD3<Float>,x: Int,y: Int,z: Int = 0) -> SIMD3<Float> {
+        rotate(rotate(rotate(point,axis: 0,degrees: -Float(x)),axis: 1,degrees: -Float(y)),axis: 2,degrees: -Float(z))
     }
 
     static func direction(_ normal: SIMD3<Float>) -> Int {
         normals.indices.max { simd_dot(normals[$0],normal) < simd_dot(normals[$1],normal) }!
     }
 
-    static func uvLock(_ face: Int,x: Int,y: Int) -> Int {
+    static func uvLock(_ face: Int,x: Int,y: Int,z: Int = 0) -> Int {
         let local = points(face,lo: .zero,hi: SIMD3(repeating: 1))
-        let world = points(direction(turn(normals[face],x: x,y: y)),lo: .zero,hi: SIMD3(repeating: 1))
-        let u = turn(local[1]-local[0],x: x,y: y), v = turn(local[3]-local[0],x: x,y: y)
+        let world = points(direction(turn(normals[face],x: x,y: y,z: z)),lo: .zero,hi: SIMD3(repeating: 1))
+        let u = turn(local[1]-local[0],x: x,y: y,z: z), v = turn(local[3]-local[0],x: x,y: y,z: z)
         let targetU = world[1]-world[0], targetV = world[3]-world[0]
         return [(u,v),(v,-u),(-u,-v),(-v,u)].firstIndex { simd_length_squared($0.0-targetU)+simd_length_squared($0.1-targetV) < 0.001 } ?? 0
     }

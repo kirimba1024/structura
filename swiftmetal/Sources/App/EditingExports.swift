@@ -45,12 +45,13 @@ extension EditingSession {
     func analyzeSelection() {
         guard let request = selectionRequest else { return }
         let materials = exportMaterials
-        fileAction("Analyzing selection…") {
+        fileAction("Analyzing selection…",kind: .preparation) {
             let capture = try await self.document.readSelection(request)
             let analysis = try await self.files.runCancellable { check in
                 let value = capture.value
                 return try SelectionAnalysis.report(value,colors: materials?.paletteColors(value.palette) ?? [:],guide: materials?.guide,check: check)
             }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             let spatial = analysis.spatial
             var totals: [String: Int] = [:]
             for (identity,count) in spatial.materials {

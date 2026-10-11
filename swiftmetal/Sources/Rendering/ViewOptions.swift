@@ -1,5 +1,13 @@
 import Foundation
 
+struct RenderFlags: OptionSet, Sendable {
+    let rawValue: UInt32
+    static let disableFaceShading = Self(rawValue: RenderDisableFaceShading)
+    static let disableAmbientOcclusion = Self(rawValue: RenderDisableAmbientOcclusion)
+    static let hideCreatures = Self(rawValue: RenderHideCreatures)
+    static let showSurfaceGrid = Self(rawValue: RenderShowSurfaceGrid)
+}
+
 struct ViewOptions: Equatable, Sendable {
     var faceShading = true
     var ambientOcclusion = true
@@ -10,7 +18,14 @@ struct ViewOptions: Equatable, Sendable {
     var sectionGrid = false
     var surfaceGrid = false
 
-    var shaderFlags: Float {
-        Float((faceShading ? 0 : 2) | (ambientOcclusion ? 0 : 4) | (showsCreatures ? 0 : 8) | (surfaceGrid ? 16 : 0))
+    var renderFlags: RenderFlags {
+        var flags: RenderFlags = []
+        if !faceShading { flags.insert(.disableFaceShading) }
+        if !ambientOcclusion { flags.insert(.disableAmbientOcclusion) }
+        if !showsCreatures { flags.insert(.hideCreatures) }
+        if surfaceGrid { flags.insert(.showSurfaceGrid) }
+        return flags
     }
+
+    var shaderFlags: Float { Float(renderFlags.rawValue) }
 }

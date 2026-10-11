@@ -121,12 +121,16 @@ final class ModelInspectionTests: XCTestCase {
         await fixture.renderer.finish()
     }
 
-    func testReferenceCoversEveryBlockAndLoadsItemAndEntityDescriptionsOffline() throws {
+    func testReferenceCoversEveryBlockAndSeparatesDescriptionsFromPropertiesOffline() throws {
         let materials = try Self.resources.get(),guide = try XCTUnwrap(materials.guide)
         let catalog = try BlockCatalog.shared.get()
         for id in catalog.blocks.keys { XCTAssertNotNil(guide.entry(id),id) }
         XCTAssertGreaterThan(guide.entries.count,catalog.blocks.count)
-        XCTAssertTrue(guide.entries.allSatisfy { !$0.description.isEmpty })
+        XCTAssertTrue(guide.entries.contains { $0.description.isEmpty })
+        let log = try XCTUnwrap(guide.entry("minecraft:oak_log"))
+        XCTAssertEqual(log.properties["axis"],["x","y","z"])
+        XCTAssertEqual(log.stateCatalogVersion,catalog.version)
+        XCTAssertTrue(log.groupDescription?.contains("axis") == true)
         XCTAssertTrue(guide.entry("minecraft:birch_leaves")?.tags.contains("minecraft:leaves") == true)
         XCTAssertTrue(guide.entry("minecraft:sculk_sensor")?.description.contains("vibration") == true)
         XCTAssertTrue(guide.entry("minecraft:diamond_sword")?.kinds.contains("item") == true)

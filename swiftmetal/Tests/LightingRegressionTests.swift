@@ -87,11 +87,33 @@ final class LightingRegressionTests: XCTestCase {
         var patterned: [UInt8] = []
         for y in 0..<16 { for x in 0..<16 { patterned += [UInt8(x*16),UInt8(y*16),120,255] } }
         let plain = try render(texture: patterned,light: 255,ao: 0)
-        let disabled = try render(texture: patterned,light: 255,ao: 0,corners: [0,3,0,3],flags: 4)
+        let disabled = try render(texture: patterned,light: 255,ao: 0,corners: [0,3,0,3],flags: ViewOptions(ambientOcclusion: false).shaderFlags)
         XCTAssertEqual(plain,disabled,"Changing the diagonal must preserve texture orientation and the AO toggle")
     }
 
-    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0) throws -> [UInt8] {
+    func testFaceShadingAndAmbientOcclusionSwitchIndependentlyInMetal() throws {
+        let white = [UInt8](repeating: 255,count: 1024)
+        let shaded = try render(texture: white,light: 255,ao: 0)
+        let flat = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(faceShading: false).shaderFlags)
+        XCTAssertGreaterThan(flat[(64*128+64)*4],shaded[(64*128+64)*4])
+        let occluded = try render(texture: white,light: 255,ao: 3,flags: ViewOptions(faceShading: false).shaderFlags)
+        XCTAssertLessThan(occluded[(64*128+64)*4],flat[(64*128+64)*4])
+        let bothOff = try render(texture: white,light: 255,ao: 3,flags: ViewOptions(faceShading: false,ambientOcclusion: false).shaderFlags)
+        XCTAssertEqual(bothOff,flat)
+    }
+
+    func testModernModelTransparencyKeepsTextureAlphaInMetal() throws {
+        var pixels = [UInt8](repeating: 255,count: 1024)
+        for alpha: UInt8 in [80,220] {
+            for index in stride(from: 3,to: pixels.count,by: 4) { pixels[index] = alpha }
+            let modern = try render(texture: pixels,light: 255,ao: 0,kind: 2 | RenderPreserveTextureAlpha)
+            XCTAssertEqual(modern[(64*128+64)*4+3],alpha,accuracy: 1)
+        }
+        let legacy = try render(texture: pixels,light: 255,ao: 0,kind: 2)
+        XCTAssertEqual(legacy[(64*128+64)*4+3],158,accuracy: 1)
+    }
+
+    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3) throws -> [UInt8] {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try XCTUnwrap(device.makeDefaultLibrary())
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
@@ -111,7 +133,7 @@ final class LightingRegressionTests: XCTestCase {
             bytes.withUnsafeBytes { texture.replace(region: MTLRegionMake2D(0,0,width,width),mipmapLevel: level,slice: 0,withBytes: $0.baseAddress!,bytesPerRow: width*4,bytesPerImage: width*width*4) }
         }
         let levels = corners ?? Array(repeating: ao,count: 4)
-        let surface = levels.enumerated().reduce(UInt32(5<<16 | 3<<19)) { $0 | $1.element << (23+$1.offset*2) }
+        let surface = levels.enumerated().reduce(UInt32(5<<16) | kind<<19) { $0 | $1.element << (23+$1.offset*2) }
         var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: 0)
         var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero]
         var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)

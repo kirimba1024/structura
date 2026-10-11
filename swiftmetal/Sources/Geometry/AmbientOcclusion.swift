@@ -23,7 +23,7 @@ enum AmbientOcclusion {
         return result
     }
 
-    static func factor(_ surface: UInt32,corner: Int) -> Float { 1-Float(surface >> (23+corner*2) & 3)*0.2 }
+    static func factor(_ surface: UInt32,corner: Int) -> Float { 1-Float(surface >> (23+corner*2) & 3)*RenderAmbientStep }
     static func uniform(_ surface: UInt32) -> Bool {
         let first = surface >> 23 & 3
         return (1..<4).allSatisfy { surface >> (23+$0*2) & 3 == first }

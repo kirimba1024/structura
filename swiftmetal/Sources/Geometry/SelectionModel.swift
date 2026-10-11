@@ -3,7 +3,7 @@ import simd
 
 struct SelectionModel: Sendable {
     static let cellLimit = 2_097_152
-    static let faceLimit = 131_072
+    static let faceLimit = PreviewGeometry.faceLimit
     let opaque: [PreviewVertex]
     let translucent: [PreviewVertex]
     let center: SIMD3<Float>

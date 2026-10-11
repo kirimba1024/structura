@@ -80,7 +80,7 @@ struct DataWorkspace: View {
                             if context.target == .player {
                                 PixelPicker(title: "NBT list",selection: $inventoryKey,values: InventoryTab.allCases).frame(width: 240)
                                 Text("NBT › "+inventoryKey.rawValue).font(Appearance.note).textSelection(.enabled)
-                                if inventoryKey == .inventory,let equipment = sections.sections.first(where: { $0.title == "Equipment" && $0.paths.contains([.key("equipment")]) }) {
+                                if inventoryKey == .inventory,let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) }) {
                                     HStack(spacing: 8) {
                                         Button("Edit equipment") { section = equipment.id; tab.wrappedValue = .fields }
                                         PanelNote("Armor and offhand are stored in NBT › equipment.")

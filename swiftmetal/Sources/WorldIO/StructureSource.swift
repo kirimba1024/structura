@@ -58,11 +58,14 @@ struct StructureSource: Sendable {
 
     func export(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil) throws {
         guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else { throw WorldError.invalid("Choose a new file for Export") }
-        try DurableFile.write(encoded(value,to: destination,extent: extent),to: destination)
+        try DurableFile.write(encoded(value,to: destination,extent: extent,output: .game),to: destination)
     }
 
-    func encoded(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil) throws -> Data {
-        try StructureFormat.encodedRoot(updatedRoot(value,to: destination,extent: extent),extension: destination.pathExtension)
+    func encoded(_ value: BlockClipboard,to destination: URL,extent: BlockSelection? = nil,output: StructureOutput = .document) throws -> Data {
+        try extent?.validateDocument()
+        let updated = try updatedRoot(value,to: destination,extent: extent)
+        let root = StructureMetadata.applying(to: updated,origin: extent?.lower,output: output)
+        return try StructureFormat.encodedRoot(root,extension: destination.pathExtension)
     }
 
     private func updatedRoot(_ value: BlockClipboard,to destination: URL,extent: BlockSelection?) throws -> NBT {
@@ -88,23 +91,25 @@ struct StructureSource: Sendable {
             }
             guard case .compound(var fields) = merge(root,generated) else { throw WorldError.invalid("Invalid Bedrock root") }
             fields["structure_world_origin"] = root["structure_world_origin"]
-            if let extent { fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]) }
             _ = try BedrockDocument(.compound(fields))
             return .compound(fields)
         }
         if root["Materials"] != nil {
             guard ["nbt","snbt","schem","litematic","schematic"].contains(destination.pathExtension.lowercased()) else { throw WorldError.invalid("Legacy structure copies require .nbt, .schem or .litematic") }
             switch destination.pathExtension.lowercased() {
-            case "schematic": return try LegacySchematic.root(value)
+            case "schematic":
+                guard case .compound(var fields) = root,case .compound(let fresh) = try LegacySchematic.root(value) else {
+                    throw WorldError.invalid("Invalid legacy structure root")
+                }
+                fields.merge(fresh) { _,new in new }
+                return .compound(fields)
             case "litematic": return try LitematicFormat.root(value)
             default: return try StructureFormat.root(value,spongeVersion: destination.pathExtension.lowercased() == "schem" ? 3 : nil)
             }
         }
         if root["Regions"] != nil {
             guard destination.pathExtension.lowercased() == "litematic" else { throw WorldError.invalid("Export preserves Litematic regions and metadata; choose .litematic") }
-            var output = try LitematicFormat.updating(root,with: value,region: region,offset: SIMD3((extent?.lower.x ?? bounds.lower.x)-bounds.lower.x,(extent?.lower.y ?? bounds.lower.y)-bounds.lower.y,(extent?.lower.z ?? bounds.lower.z)-bounds.lower.z))
-            if let extent,case .compound(var fields) = output { fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]); output = .compound(fields) }
-            return output
+            return try LitematicFormat.updating(root,with: value,region: region,offset: SIMD3((extent?.lower.x ?? bounds.lower.x)-bounds.lower.x,(extent?.lower.y ?? bounds.lower.y)-bounds.lower.y,(extent?.lower.z ?? bounds.lower.z)-bounds.lower.z))
         }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
         guard destination.pathExtension.lowercased() == "snbt" || originalSponge == (destination.pathExtension.lowercased() == "schem") else {
@@ -151,13 +156,6 @@ struct StructureSource: Sendable {
             output = try JavaPaletteWrite.preservingVariants(output,original: root,originalBlocks: originalBlocks,paletteIndex: paletteIndex)
             let low = extent?.lower ?? bounds.lower
             output = try JavaEntityRecords.preserving(output,from: root,offset: bounds.lower.vector-low.vector)
-        }
-        if let extent,case .compound(var fields) = output {
-            fields["StructuraOrigin"] = .ints([Int32(extent.lower.x),Int32(extent.lower.y),Int32(extent.lower.z)]); output = .compound(fields)
-        }
-        if case .compound(var fields) = output {
-            for key in ["StructuraImportedHistory","StructuraLegacyProject","StructuraRecoveryNotice","StructuraSource"] { fields[key] = nil }
-            output = .compound(fields)
         }
         return output
     }

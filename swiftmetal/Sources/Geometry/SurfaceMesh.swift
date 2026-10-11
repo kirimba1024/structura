@@ -107,7 +107,7 @@ struct SurfaceMesh: Sendable {
         else if side == 6 { points = [SIMD3(0,0,0),SIMD3(1,0,1),SIMD3(1,1,1),SIMD3(0,1,0)] }
         else { points = [SIMD3(1,0,0),SIMD3(0,0,1),SIMD3(0,1,1),SIMD3(1,1,0)] }
         var uv: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
-        var shade: Float = side == 3 ? 1 : side == 2 ? 0.55 : side < 2 ? 0.75 : side < 6 ? 0.86 : 1
+        var shade = RenderFaceShade(UInt32(side))
         if quad.shape & 0xc0000000 == FluidSurface.flag {
             points = points.map { SIMD3($0.x,$0.y*FluidSurface.height(quad.shape,x: $0.x,z: $0.z),$0.z) }
             if side < 2 || side > 3 { uv = zip(uv,points).map { SIMD2($0.x,1-$1.y) } }
@@ -126,8 +126,10 @@ struct SurfaceMesh: Sendable {
         } else if quad.shape == 1 { points = points.map { SIMD3($0.x,$0.y*0.875,$0.z) } }
         if quad.surface & (1 << 22) != 0 { points.reverse(); uv.reverse() }
         let block = SIMD3(Float(quad.position & 255),Float(Int(quad.position >> 8 & 65535)-2048),Float(quad.position >> 24))
+        let kind = quad.surface >> 19
+        let alpha: Float = kind & RenderPreserveTextureAlpha != 0 ? 1 : kind & RenderMaterialKindMask == 2 ? 0.62 : 1
         return SurfaceFace(points: points.map { $0+block+offset },uv: uv,texture: Int(quad.surface & 65535),
-            color: color(quad.tint,shade: shade,alpha: quad.surface >> 19 & 3 == 2 ? 0.62 : 1),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
+            color: color(quad.tint,shade: shade,alpha: alpha),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
     }
 
     static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>) -> SurfaceFace {

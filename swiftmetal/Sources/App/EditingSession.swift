@@ -65,7 +65,9 @@ enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored var strokeReleased = false
     @ObservationIgnored let strokeInput = InputQueue<BlockRay>()
     @ObservationIgnored var issues: IssueLog?
-    private(set) var clipboard: BlockClipboard?
+    private(set) var clipboard: BlockClipboard? {
+        didSet { clipboardTicket &+= 1 }
+    }
     private(set) var copiedSelection: SelectionRequest?
     var canRestoreCopiedSelection: Bool { copiedSelection != nil && !busy && preview == nil && !isStamping }
     var selectedCells: Set<BlockPosition>? {
@@ -91,7 +93,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
     let projections: ProjectionSession
     let changed: @Sendable (DocumentChange) async -> Void
     private let operations: EditingOperations
-    @ObservationIgnored private var clipboardTicket = 0
+    @ObservationIgnored private(set) var clipboardTicket: UInt64 = 0
     private var operation: UUID? { operations.active?.id }
     var preparing: Bool { operations.preparing }
 
@@ -302,12 +304,16 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         else if preparing {
             operations.cancelPreparation()
             statusModel.message = "Cancelling…"
+        } else if operations.preparingFile {
+            operations.cancelPreparation()
+            statusModel.fileMessage = "Cancelling file operation…"
         } else if let operation {
             Task {
                 let cancelled = await operations.cancel(operation)
                 if self.operation == operation { statusModel.message = cancelled ? "Cancelling…" : "Accepting the change; Undo will reverse it" }
             }
-        } else if busy { statusModel.message = "Finishing the file operation…" }
+        } else if fileBusy { statusModel.fileMessage = "Finishing the file operation…" }
+        else if busy { statusModel.message = "Finishing the file operation…" }
         else { placement.freezePlacement(); preview = nil; selectionModel.picking.cancel(); statusModel.message = wasStamping ? "Duplication stopped" : "Preview cancelled" }
     }
 
@@ -321,7 +327,7 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         }
         guard !busy, let selection,let request = selectionRequest else { return }
         placement.stopStamping(); placement.freezePlacement()
-        clipboardTicket += 1; let ticket = clipboardTicket, shape = selectionModel.shape, cells = selectedCells, thickness = selectionModel.thickness
+        clipboardTicket &+= 1; let ticket = clipboardTicket, shape = selectionModel.shape, cells = selectedCells, thickness = selectionModel.thickness
         let files = files
         prepareAction("Copy") { document,id in
             let raw = request.entity == nil ? try await document.copy(selection,id: id) : try await document.readSelection(request).value
@@ -483,10 +489,11 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         Task {
             guard !operations.retired else { return }
             guard await dialogs.response(to: panel) == .OK,let file = panel.url,!operations.retired,!Task.isCancelled else { return }
-            clipboardTicket += 1; let ticket = clipboardTicket
-            fileAction("Reading structure…") {
-                let value = try await self.files.run { try StructureFormat.read(file) }
-                guard ticket == self.clipboardTicket else { return }
+            clipboardTicket &+= 1; let ticket = clipboardTicket
+            fileAction("Reading structure…",kind: .preparation) {
+                let value = try await self.files.runCancellable { check in try check(); return try StructureFormat.read(file) }
+                guard !self.retired,!Task.isCancelled else { throw CancellationError() }
+                guard ticket == self.clipboardTicket else { throw WorldError.invalid("The clipboard changed while importing. Its newer contents were kept; import the structure again if needed.") }
                 self.showVirtual(value,name: file.deletingPathExtension().lastPathComponent)
                 self.statusModel.fileMessage = "Imported virtual structure · choose a destination and Paste"
             }
@@ -547,11 +554,11 @@ enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.message = text; issues?.report(text,code: error is WorldError ? "operation.rejected" : "operation.failed",operation: operations.diagnosticID)
     }
 
-    func fileAction(_ text: String,work: @escaping @MainActor () async throws -> Void) {
+    func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,work: @escaping @MainActor () async throws -> Void) {
         guard !busy,!fileBusy else { return }
         statusModel.fileMessage = text
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
-        operations.startFile(diagnostics: issues?.enabled == true,work: work) { [self] error in
+        operations.startFile(kind: kind,diagnostics: issues?.enabled == true,work: work) { [self] error in
             if let error {
                 if error is CancellationError { statusModel.fileMessage = "File operation cancelled"; issues?.action(text,status: "Cancelled",started: started,details: ["operation_id": operations.diagnosticID ?? ""]) }
                 else {

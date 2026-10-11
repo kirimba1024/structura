@@ -204,7 +204,10 @@ import Combine
         let source = scenario.player
         let future = PlayerData(id: source.id,name: source.name,file: source.file,world: source.world,nested: source.nested,root: source.root,player: source.player,digest: source.digest,dataVersion: 4786)
         let writes = QualityWriteCounter()
-        let players = PlayerSession(load: { _ in FileCatalog(items: [future],issues: []) },write: { _,_ in await writes.record() })
+        let players = PlayerSession(load: { _ in FileCatalog(items: [future],issues: []) },write: { player,_ in
+            await writes.record()
+            return player
+        })
         players.world = scenario.world
         await players.reload(); players.choose(future.id)
         XCTAssertFalse(future.canSave); XCTAssertTrue(playerSaveRestriction(for: future)?.contains("4786") == true)

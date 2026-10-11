@@ -9,7 +9,7 @@ struct EntityPreview: Sendable {
         try check()
         let origin = try EntityTree.block(after.data)
         let mesh = try SurfaceMesh.build(entity: after,materials: materials,check: check)
-        guard mesh.faces.count <= 131_072 else { throw WorldError.invalid("Entity preview exceeds 131,072 faces") }
+        guard mesh.faces.count <= PreviewGeometry.faceLimit else { throw WorldError.invalid("Entity preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
         var vertices: [PreviewVertex] = []
         vertices.reserveCapacity(mesh.faces.count*6)
         for face in mesh.faces {

@@ -1,9 +1,12 @@
 import Foundation
+import CryptoKit
 
 struct FileWrite: Sendable {
     let file: URL
     let data: Data
     let expected: Data?
+    var chunkDigests: [ColumnAddress: Data] = [:]
+    var removed: Set<ColumnAddress> = []
 
     func check() throws {
         guard try DurableFile.digest(file) == expected else { throw WorldError.invalid("\(file.lastPathComponent) changed outside Structura; reopen the document before saving") }
@@ -20,9 +23,12 @@ final class DocumentWrite: PreparedDocumentSave {
     let writes: [FileWrite]
     let lease: SaveLease
     let plan: WorldSavePlan?
+    private let installFile: @Sendable (FileWrite) throws -> Void
 
-    init(backing: DocumentPersistence,writes: [FileWrite],lease: SaveLease,plan: WorldSavePlan? = nil) {
+    init(backing: DocumentPersistence,writes: [FileWrite],lease: SaveLease,plan: WorldSavePlan? = nil,
+         installFile: @escaping @Sendable (FileWrite) throws -> Void = { try $0.install() }) {
         self.backing = backing; self.writes = writes; self.lease = lease; self.plan = plan
+        self.installFile = installFile
     }
 
     func release() { lease.release() }
@@ -30,8 +36,30 @@ final class DocumentWrite: PreparedDocumentSave {
     func install(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation {
         try backing.checkSources(sources)
         for write in writes { try write.check() }
-        for write in writes { try write.install() }
-        if let plan { try plan.verify(at: backing.url) }
+        let receipts = try backing.isWorld ? WorldSaveReceipts(world: backing.url,sources: sources,absentVersions: absentVersions) : nil
+        var installed: [FileWrite] = []
+        var attempted: FileWrite?
+        do {
+            for write in writes {
+                attempted = write
+                try installFile(write)
+                installed.append(write)
+                attempted = nil
+            }
+            if let plan { try plan.verify(at: backing.url) }
+            return try installation(sources: sources,absentVersions: absentVersions)
+        } catch {
+            if let attempted,(try? DurableFile.digest(attempted.file)) == Data(SHA256.hash(data: attempted.data)) {
+                installed.append(attempted)
+            }
+            if let receipts,!installed.isEmpty {
+                throw SaveInstallationFailure(installation: SaveInstallation(backing: backing,sources: receipts.sources(after: installed)),cause: error)
+            }
+            throw error
+        }
+    }
+
+    private func installation(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation {
         let saved = try backing.reloaded()
         var updated: [ColumnAddress: Data] = [:]
         for address in sources.keys {

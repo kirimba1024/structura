@@ -16,10 +16,19 @@ struct BlockSelection: Equatable, Codable, Sendable {
         upper = BlockPosition(x: max(a.x,b.x),y: max(a.y,b.y),z: max(a.z,b.z))
     }
 
-    var dimensions: SIMD3<Int> { SIMD3(upper.x-lower.x+1,upper.y-lower.y+1,upper.z-lower.z+1) }
+    private static func span(_ lower: Int,_ upper: Int) -> Int {
+        let difference = upper.subtractingReportingOverflow(lower)
+        let count = difference.partialValue.addingReportingOverflow(1)
+        return difference.overflow || count.overflow ? Int.max : count.partialValue
+    }
+    var dimensions: SIMD3<Int> { SIMD3(Self.span(lower.x,upper.x),Self.span(lower.y,upper.y),Self.span(lower.z,upper.z)) }
+    var columnCount: Int {
+        let count = Self.span(lower.column.x,upper.column.x).multipliedReportingOverflow(by: Self.span(lower.column.z,upper.column.z))
+        return count.overflow ? Int.max : count.partialValue
+    }
     var volume: Int {
         let d = dimensions,horizontal = d.x.multipliedReportingOverflow(by: d.z)
-        guard !horizontal.overflow else { return Int.max }
+        guard d.min() > 0,!horizontal.overflow else { return Int.max }
         let total = horizontal.partialValue.multipliedReportingOverflow(by: d.y)
         return total.overflow ? Int.max : total.partialValue
     }
@@ -34,17 +43,16 @@ struct BlockSelection: Equatable, Codable, Sendable {
         p.x >= lower.x && p.x <= upper.x && p.y >= lower.y && p.y <= upper.y && p.z >= lower.z && p.z <= upper.z
     }
     func validateRange() throws {
-        guard lower.x >= -30_000_000,upper.x <= 30_000_000,lower.z >= -30_000_000,upper.z <= 30_000_000,
-              lower.y >= -2048,upper.y < 2048,lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else {
-            throw WorldError.invalid("Select blocks inside the supported height range (−2048…2047)")
+        guard CoordinateLimits.contains(lower),CoordinateLimits.contains(upper),lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else {
+            throw WorldError.invalid("Select blocks within X/Z −30,000,000…30,000,000 and Y −2048…2047 (both selected corners are included)")
         }
     }
 
     func validateDocument() throws {
         try validateRange()
-        let d = dimensions,columns = (upper.column.x-lower.column.x+1)*(upper.column.z-lower.column.z+1)
-        guard d.x <= BlockClipboard.cellLimit/d.z/d.y,columns <= 4096 else {
-            throw WorldError.invalid("A document supports up to \(BlockClipboard.cellLimit.formatted()) blocks across 4,096 columns")
+        let d = dimensions
+        guard d.x <= DocumentLimits.cells/d.z/d.y,columnCount <= DocumentLimits.columns else {
+            throw WorldError.invalid("A document supports up to \(DocumentLimits.cells.formatted()) blocks across \(DocumentLimits.columns.formatted()) chunk columns")
         }
     }
 }

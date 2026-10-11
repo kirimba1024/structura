@@ -79,6 +79,7 @@ struct DocumentState: Sendable {
     var savedDigest: Data? = nil
     var initialBounds: BlockSelection? = nil
     var savedCursor: Int? = nil
+    var incompleteSave = false
 
     mutating func append(_ command: DocumentCommand) {
         if let savedCursor,savedCursor > cursor { self.savedCursor = nil }

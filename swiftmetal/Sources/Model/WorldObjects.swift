@@ -48,7 +48,7 @@ struct BlockPosition: Hashable, Codable, Sendable {
     static let zero = Self(x: 0,y: 0,z: 0)
 
     static func containing(_ point: SIMD3<Double>) throws -> Self {
-        guard [point.x,point.y,point.z].allSatisfy({ $0.isFinite && abs($0) < 30_000_001 }) else {
+        guard CoordinateLimits.contains(point) else {
             throw WorldError.invalid("Keep coordinates inside the supported world range")
         }
         let position = Self(x: Int(floor(point.x)),y: Int(floor(point.y)),z: Int(floor(point.z)))
@@ -90,9 +90,8 @@ struct BlockEntity: Codable, Equatable, Sendable {
         var positions = Set<BlockPosition>()
         return try list.compounds("block entities").map { node in
             guard let x = node["x"]?.number, let y = node["y"]?.number, let z = node["z"]?.number,
-                  [x,y,z].allSatisfy({ $0.isFinite && $0.rounded() == $0 && abs($0) < 30_000_001 }),
-                  floorDiv(Int(x),16) == address.x, floorDiv(Int(z),16) == address.z,
-                  y >= -2048, y < 2048 else { throw WorldError.invalid("Invalid block entity position") }
+                  CoordinateLimits.contains(SIMD3(x,y,z)),[x,y,z].allSatisfy({ $0.rounded() == $0 }),
+                  floorDiv(Int(x),16) == address.x, floorDiv(Int(z),16) == address.z else { throw WorldError.invalid("Invalid block entity position") }
             let position = BlockPosition(x: Int(x),y: Int(y),z: Int(z))
             guard positions.insert(position).inserted else { throw WorldError.invalid("Duplicate block entity position") }
             return Self(position: position,data: node)

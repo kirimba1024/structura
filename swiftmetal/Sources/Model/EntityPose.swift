@@ -12,8 +12,7 @@ struct EntityPose: Equatable, Sendable {
     }
 
     func validated() throws -> Self {
-        guard (0..<3).allSatisfy({ position[$0].isFinite }),abs(position.x) <= 30_000_000,
-              abs(position.z) <= 30_000_000,position.y >= -2048,position.y < 2048,yaw.isFinite,pitch.isFinite else {
+        guard CoordinateLimits.contains(position),yaw.isFinite,pitch.isFinite else {
             throw WorldError.invalid("Entity position or rotation exceeds the supported range")
         }
         var result = self

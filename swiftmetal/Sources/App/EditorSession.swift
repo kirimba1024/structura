@@ -619,13 +619,24 @@ enum ClipMode: String, CaseIterable, Sendable {
         guard let entity = try? WorldEntity.read(.list(type: 10,[.compound(data)])).first else { return }
         let worker = playerWorker
         playerGeometry.start { [self] ticket in
-            let built = try? await worker.run { try SceneObjects.build([entity],materials: materials) }
-            let shape = try? await entityShapes?.shape(entity)
-            guard playerGeometry.accepts(ticket),!closing else { return }
-            await renderer.setSceneObjects(built)
-            guard playerGeometry.accepts(ticket),!closing else { return }
-            scenePlayer.show(player,entity: entity,shape: shape)
-            if scenePlayer.selected?.id == player.id { editing?.projections.showEntity(entity) }
+            do {
+                guard let built = try await worker.run({ try SceneObjects.build([entity],materials: materials) }) else {
+                    throw WorldError.invalid("Player model resources are unavailable")
+                }
+                let shape = try? await entityShapes?.shape(entity)
+                guard playerGeometry.accepts(ticket),!closing else { return }
+                try await renderer.setSceneObjects(built)
+                guard playerGeometry.accepts(ticket),!closing else { return }
+                scenePlayer.show(player,entity: entity,shape: shape)
+                if scenePlayer.selected?.id == player.id { editing?.projections.showEntity(entity) }
+            } catch {
+                guard playerGeometry.accepts(ticket),!closing,!Task.isCancelled else { return }
+                try? await renderer.setSceneObjects(nil)
+                guard playerGeometry.accepts(ticket),!closing,!Task.isCancelled else { return }
+                if scenePlayer.selected != nil { editing?.projections.update(nil) }
+                scenePlayer.reset()
+                issues.report("Cannot show \(player.name): \(error.localizedDescription)")
+            }
         }
     }
 

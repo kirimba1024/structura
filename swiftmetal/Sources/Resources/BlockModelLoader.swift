@@ -2,26 +2,6 @@ import Foundation
 import CryptoKit
 import simd
 
-struct ModelApplication: Decodable, Hashable {
-    let model: String
-    var x: Int = 0
-    var y: Int = 0
-    var uvlock = false
-    var weight = 1
-    private enum CodingKeys: String, CodingKey { case model,x,y,uvlock,weight }
-    init(from decoder: any Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        model = try c.decode(String.self,forKey: .model)
-        x = try c.decodeIfPresent(Int.self,forKey: .x) ?? 0
-        y = try c.decodeIfPresent(Int.self,forKey: .y) ?? 0
-        uvlock = try c.decodeIfPresent(Bool.self,forKey: .uvlock) ?? false
-        weight = try c.decodeIfPresent(Int.self,forKey: .weight) ?? 1
-        guard [0,90,180,270].contains(x), [0,90,180,270].contains(y), (1...1024).contains(weight) else {
-            throw WorldError.invalid("Invalid blockstate rotation or weight")
-        }
-    }
-}
-
 private struct ModelApplications: Decodable {
     let values: [ModelApplication]
     init(from decoder: any Decoder) throws {
@@ -56,34 +36,19 @@ extension ModelCondition: Decodable {
     }
 }
 
-struct ModelElement: Decodable {
-    struct Rotation: Decodable { let origin: [Float]; let axis: String; let angle: Float; let rescale: Bool? }
-    struct Face: Decodable { let uv: [Float]?; let texture: String; let cullface: String?; let rotation: Int?; let tintindex: Int? }
-    let from: [Float]
-    let to: [Float]
-    let rotation: Rotation?
-    let shade: Bool?
-    let faces: [String:Face]
-}
-
-private struct ModelDefinition: Decodable {
-    let parent: String?
-    var textures: [String:String]?
-    var elements: [ModelElement]?
-}
-
 final class BlockModelLoader {
     private let read: (String) throws -> Data?
     private let layers: [String:UInt16]
     private let opaque: Set<UInt16>
+    private let translucent: Set<UInt16>
     private var definitions: [String:ModelDefinition] = [:]
     private var baked: [ModelApplication:BakedModel] = [:]
     private var quads: [ModelQuad] = []
     private var shapes: [ModelQuad:UInt32] = [:]
     private var fingerprint = SHA256()
 
-    init(layers: [String:UInt16],opaque: Set<UInt16>,read: @escaping (String) throws -> Data?) {
-        self.layers = layers; self.opaque = opaque; self.read = read
+    init(layers: [String:UInt16],opaque: Set<UInt16>,translucent: Set<UInt16> = [],read: @escaping (String) throws -> Data?) {
+        self.layers = layers; self.opaque = opaque; self.translucent = translucent; self.read = read
     }
 
     func load(states: [String],progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> BlockModels {
@@ -152,17 +117,19 @@ final class BlockModelLoader {
         return value
     }
 
-    private func texture(_ name: String,textures: [String:String]) throws -> UInt16 {
-        var name = name, seen = Set<String>()
+    private func texture(_ name: String,textures: [String:ModelTexture]) throws -> (layer: UInt16,translucent: Bool) {
+        var name = name, seen = Set<String>(),forced = false
         while name.hasPrefix("#") {
             guard seen.insert(name).inserted, seen.count < 32 else { throw WorldError.invalid("Cyclic model texture reference") }
-            guard let next = textures[String(name.dropFirst())] else { return 0 }
-            name = next
+            guard let next = textures[String(name.dropFirst())] else { return (0,false) }
+            name = next.sprite
+            forced = forced || next.forceTranslucent
         }
         let parts = name.split(separator: ":",maxSplits: 1)
-        guard parts.count == 1 || parts[0] == "minecraft" else { return 0 }
+        guard parts.count == 1 || parts[0] == "minecraft" else { return (0,false) }
         let path = String(parts.last ?? "")
-        return layers[path.hasPrefix("block/") ? String(path.dropFirst(6)) : path] ?? 0
+        let layer = layers[path.hasPrefix("block/") ? String(path.dropFirst(6)) : path] ?? 0
+        return (layer,forced || translucent.contains(layer))
     }
 
     private func model(_ application: ModelApplication) throws -> BakedModel {
@@ -183,27 +150,31 @@ final class BlockModelLoader {
                 guard simd_length_squared(cross) > 0.0000001 else { continue }
                 var normal = simd_normalize(cross)
                 if let r = element.rotation {
-                    guard r.origin.count == 3, r.origin.allSatisfy(\.isFinite), let axis = ["x","y","z"].firstIndex(of: r.axis),
-                          [-45.0,-22.5,0,22.5,45].contains(r.angle) else { throw WorldError.invalid("Invalid model element rotation") }
-                    let origin = SIMD3(r.origin[0],r.origin[1],r.origin[2])
-                    var scale = SIMD3<Float>(repeating: r.rescale == true ? 1/cos(r.angle * .pi/180) : 1); scale[axis] = 1
-                    points = points.map { ModelGeometry.rotate(($0-origin)*scale,axis: axis,degrees: r.angle)+origin }
-                    normal = ModelGeometry.rotate(normal,axis: axis,degrees: r.angle)
+                    points = points.map { r.rotate(($0-r.origin)*r.scale)+r.origin }
+                    normal = r.rotate(normal)
                 }
-                let x = application.x, y = application.y
-                points = points.map { (ModelGeometry.turn($0-SIMD3(repeating: 8),x: x,y: y)+SIMD3(repeating: 8))/16 }
+                guard points.allSatisfy({ point in (0..<3).allSatisfy { point[$0].isFinite && abs(point[$0]) <= 65_536 } }) else {
+                    throw WorldError.invalid("Transformed block model exceeds geometry limits")
+                }
+                let x = application.x, y = application.y, z = application.z
+                points = points.map { (ModelGeometry.turn($0-SIMD3(repeating: 8),x: x,y: y,z: z)+SIMD3(repeating: 8))/16 }
                 contained = contained && points.allSatisfy { $0.min() >= -0.0001 && $0.max() <= 1.0001 }
-                normal = ModelGeometry.turn(normal,x: x,y: y)
+                normal = ModelGeometry.turn(normal,x: x,y: y,z: z)
                 let direction = ModelGeometry.direction(normal)
-                let shade: Float = element.shade == false ? 1 : normal.x*normal.x*0.75+normal.z*normal.z*0.86+normal.y*normal.y*(normal.y >= 0 ? 1 : 0.55)
+                let shade: Float
+                if element.shade == false { shade = 1 }
+                else if let override = element.shadeDirectionOverride {
+                    guard let side = ModelGeometry.names.firstIndex(of: override) else { throw WorldError.invalid("Invalid shade direction override") }
+                    shade = RenderFaceShade(UInt32(side))
+                } else { shade = RenderNormalShade(normal.x,normal.y,normal.z) }
                 let uv = input.uv ?? ModelGeometry.defaultUV(face,lo: lo,hi: hi)
                 guard uv.count == 4, uv.allSatisfy({ $0.isFinite && (-64...64).contains($0) }),
                       [0,90,180,270].contains(input.rotation ?? 0) else { throw WorldError.invalid("Invalid model face UV") }
                 let corners = [SIMD2(uv[0],uv[3]),SIMD2(uv[2],uv[3]),SIMD2(uv[2],uv[1]),SIMD2(uv[0],uv[1])].map { $0/16 }
-                let turn = ((input.rotation ?? 0)/90+4-(application.uvlock ? ModelGeometry.uvLock(face,x: x,y: y) : 0))%4
+                let turn = ((input.rotation ?? 0)/90+4-(application.uvlock ? ModelGeometry.uvLock(face,x: x,y: y,z: z) : 0))%4
                 let canonical = ModelGeometry.points(direction,lo: .zero,hi: SIMD3(repeating: 1))
                 let canonicalUV: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
-                let axisShade: Float = direction == 3 ? 1 : direction == 2 ? 0.55 : direction < 2 ? 0.75 : 0.86
+                let axisShade = RenderFaceShade(UInt32(direction))
                 let cube = abs(shade-axisShade) < 0.0001 && (0..<4).allSatisfy {
                     simd_length_squared(points[$0]-canonical[$0]) < 0.000001 && corners[($0+turn)%4] == canonicalUV[$0]
                 }
@@ -218,19 +189,20 @@ final class BlockModelLoader {
                         shape = UInt32(quads.count)+2; shapes[quad] = shape; quads.append(quad)
                     }
                 }
-                let layer = try texture(input.texture,textures: source.textures ?? [:])
+                let resolved = try texture(input.texture,textures: source.textures ?? [:]),layer = resolved.layer
+                let solid = opaque.contains(layer) && !resolved.translucent
                 let coverage = ModelGeometry.mask(points,face: direction,covering: true)
                 let inside = ModelGeometry.mask(points,face: direction,covering: false)
                 boundary[direction] = boundary[direction].union(inside)
-                if opaque.contains(layer) { occlusion[direction] = occlusion[direction].union(inside) }
-                let cull = input.cullface.flatMap { ModelGeometry.names.firstIndex(of: $0) }.map { ModelGeometry.direction(ModelGeometry.turn(ModelGeometry.normals[$0],x: x,y: y)) }
+                if solid { occlusion[direction] = occlusion[direction].union(inside) }
+                let cull = input.cullface.flatMap { ModelGeometry.names.firstIndex(of: $0) }.map { ModelGeometry.direction(ModelGeometry.turn(ModelGeometry.normals[$0],x: x,y: y,z: z)) }
                 let ambientCorners = points.map { point in UInt8(canonical.firstIndex { simd_length_squared($0-point) < 0.000001 } ?? 0) }
                 faces.append(ModelFace(shape: shape,texture: layer,direction: direction,cull: cull == direction && !coverage.isEmpty ? cull : nil,
                                        coverage: coverage,tinted: (input.tintindex ?? -1) >= 0,
-                                       doubleSided: !opaque.contains(layer) && (hi-lo).min() > 0.0001,
+                                       doubleSided: !solid && (hi-lo).min() > 0.0001,translucent: resolved.translucent,
                                        ambientCorners: SIMD4(ambientCorners[0],ambientCorners[1],ambientCorners[2],ambientCorners[3])))
                 facePoints.append(points)
-                if opaque.contains(layer) { opaqueFaces.insert(points) }
+                if solid { opaqueFaces.insert(points) }
             }
         }
         for index in faces.indices where !opaque.contains(faces[index].texture) && opaqueFaces.contains(facePoints[index]) {

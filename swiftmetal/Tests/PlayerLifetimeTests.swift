@@ -47,7 +47,7 @@ import XCTest
         let gate = PlayerReadGate(),writer = WorkPool(name: "Player save fixture",count: 1)
         let session = PlayerSession(load: { world in FileCatalog(items: [world == first.world ? first.player : second.player]) },write: { player,text in
             _ = try await gate.read()
-            try await writer.run { try PlayerStorage.save(player,SNBT.decode(text)) }
+            return try await writer.run { try PlayerStorage.save(player,SNBT.decode(text)) }
         })
         session.world = first.world
         await session.reload()

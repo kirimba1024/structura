@@ -52,7 +52,8 @@ struct ResourceCatalogPage: Sendable {
     private var guide: ResourceGuide?
     private let materials: MaterialLibrary?
     let kind: String?
-    private static let worker = WorkPool.inventory
+    private let worker: WorkPool
+    private var updateID = UUID()
     var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
     var isCurrent: Bool { shownRequest == request && !loading }
     var title: String {
@@ -64,8 +65,9 @@ struct ResourceCatalogPage: Sendable {
         }
     }
 
-    init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil) {
+    init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory) {
         self.materials = materials; self.kind = kind; self.guide = guide
+        self.worker = worker
     }
 
     func turnPage(_ delta: Int) {
@@ -74,16 +76,19 @@ struct ResourceCatalogPage: Sendable {
     }
 
     func update() async {
-        let requested = request,materials = materials,kind = kind,guide = guide
+        let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,id = UUID()
+        updateID = id
         loading = true; error = ""
+        defer { if updateID == id { loading = false } }
         do {
             try await Task.sleep(for: .milliseconds(60))
-            let ready = try await Self.worker.runCancellable { check in
+            let ready = try await worker.runCancellable { check in
                 let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
                 let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested)
                 var pixels: [String: RasterImage] = [:]
                 var groups: [String: RasterImage] = [:]
                 for category in content.categories {
+                    try check()
                     if let materials,let image = try? InventoryItemIcon.image(category.icon,materials: materials) { groups[category.id] = image }
                 }
                 for entry in content.entries {
@@ -92,15 +97,14 @@ struct ResourceCatalogPage: Sendable {
                 }
                 return (guide,content,pixels,groups)
             }
-            guard !Task.isCancelled,request == requested else { return }
+            guard updateID == id,!Task.isCancelled,request == requested else { return }
             self.guide = ready.0; content = ready.1
             images = ready.2.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
             groupImages = ready.3.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
-            shownRequest = requested; loading = false
+            shownRequest = requested
         } catch {
-            guard !Task.isCancelled,request == requested else { return }
+            guard updateID == id,!Task.isCancelled,request == requested else { return }
             self.error = "Could not load resources. Try searching again."
-            loading = false
         }
     }
 }

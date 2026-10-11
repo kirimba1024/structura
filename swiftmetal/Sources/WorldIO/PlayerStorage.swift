@@ -74,7 +74,7 @@ enum PlayerStorage {
 
     private struct CachedName: Decodable { let uuid: String; let name: String }
 
-    static func save(_ value: PlayerData,_ updated: NBT) throws {
+    @discardableResult static func save(_ value: PlayerData,_ updated: NBT) throws -> PlayerData {
         guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else { throw WorldError.invalid("Player saving supports confirmed Java versions through 1.21.1; an unknown or newer profile is read-only") }
         guard case .compound = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
         let candidate = PlayerData(id: value.id,name: value.name,file: value.file,world: value.world,nested: value.nested,root: value.root,player: updated,digest: value.digest,dataVersion: value.dataVersion)
@@ -96,5 +96,7 @@ enum PlayerStorage {
         let bytes = try Deflater.encode(NBTWriter.encode(saved),gzip: true)
         guard try DurableFile.digest(value.file) == value.digest else { throw WorldError.invalid("Player data changed outside Structura. Reload before saving.") }
         try DurableFile.write(bytes,to: value.file)
+        return PlayerData(id: value.id,name: value.name,file: value.file,world: value.world,nested: value.nested,
+            root: saved,player: updated,digest: Data(SHA256.hash(data: bytes)),dataVersion: value.dataVersion)
     }
 }

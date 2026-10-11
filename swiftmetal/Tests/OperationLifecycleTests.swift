@@ -3,6 +3,54 @@ import Synchronization
 @testable import Structura
 
 @MainActor final class OperationLifecycleTests: XCTestCase {
+    func testFilePreparationIsCancelledButAcceptedWritesFinishOnCancelOrRetire() async throws {
+        for retire in [false,true] {
+            for kind in [EditingOperations.FileKind.preparation,.write] {
+                let world = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                let operations = EditingOperations(document: WorldDocument(world: world) { _ in nil })
+                let pool = WorkPool(name: "Held file operation",count: 1),release = DispatchSemaphore(value: 0)
+                defer { release.signal() }
+                let started = expectation(description: "File operation held")
+                let finished = Mutex(false)
+                var cancelled = false,delivered = false
+                operations.startFile(kind: kind,work: {
+                    do {
+                        try await pool.runCancellable { check in
+                            started.fulfill()
+                            release.wait()
+                            try check()
+                            finished.withLock { $0 = true }
+                        }
+                    } catch is CancellationError {
+                        cancelled = true
+                        throw CancellationError()
+                    }
+                },completed: { error in
+                    delivered = true
+                    XCTAssertFalse(retire,"A retired operation published a result")
+                    XCTAssertEqual(error.map { $0 is CancellationError } ?? false,kind == .preparation)
+                })
+                await fulfillment(of: [started],timeout: 5)
+                if retire { operations.retire() }
+                else { operations.cancelPreparation() }
+                if kind == .preparation {
+                    await operations.settle()
+                    XCTAssertTrue(cancelled)
+                    XCTAssertFalse(finished.withLock { $0 })
+                    release.signal()
+                } else {
+                    XCTAssertTrue(operations.fileBusy)
+                    release.signal()
+                    await operations.settle()
+                    XCTAssertFalse(cancelled)
+                    XCTAssertTrue(finished.withLock { $0 })
+                }
+                XCTAssertFalse(operations.fileBusy)
+                XCTAssertEqual(delivered,!retire)
+            }
+        }
+    }
+
     func testWaitingForPreparationAlsoWaitsForTheChangeItSubmits() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

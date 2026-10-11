@@ -365,7 +365,7 @@ actor MetalRenderer: TerrainDestination {
 
     func preparePreview(_ geometry: PreviewGeometry?) throws -> RenderPreview? {
         guard let geometry,!geometry.vertices.isEmpty else { return nil }
-        guard geometry.vertices.count <= 786_432 else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces") }
+        guard geometry.vertices.count <= PreviewGeometry.vertexLimit else { throw WorldError.invalid("Detailed preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
         let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
             guard !vertices.isEmpty else { return nil }
@@ -402,11 +402,13 @@ actor MetalRenderer: TerrainDestination {
         }
     }
 
-    func setSceneObjects(_ value: SceneObjects?) {
+    func setSceneObjects(_ value: SceneObjects?) throws {
         sceneObjects = nil
-        guard let value,!value.quads.isEmpty,value.quads.count <= 4096 else { return }
+        guard let value else { return }
+        try value.validate()
         let buffer = value.quads.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }
-        if let buffer { sceneObjects = (buffer,value.quads.count,value.origin) }
+        guard let buffer else { throw WorldError.invalid("Unable to allocate the player model in Metal") }
+        sceneObjects = (buffer,value.quads.count,value.origin)
     }
 
     func prepareBrush(_ settings: BrushSettings) async {

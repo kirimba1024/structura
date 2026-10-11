@@ -184,10 +184,11 @@ enum TerrainMesher {
                         for face in model.faces {
                             if let side = face.cull, hidden(side,face.coverage) { continue }
                             let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction,corners: face.ambientCorners) : 0
-                            let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<16 | block.kind<<19 | lighting,
+                            let kind = face.translucent ? 2 | RenderPreserveTextureAlpha : block.kind
+                            let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<16 | kind<<19 | lighting,
                                 tint: face.tinted ? tinted(block.tint,kind: tintKinds[Int(id)]) : 0xffffffff,shape: face.shape)
                             if face.overlay { overlays.append(quad) }
-                            else if block.kind == 2 { translucent.append(quad) }
+                            else if face.translucent || block.kind == 2 { translucent.append(quad) }
                             else {
                                 opaque.append(quad)
                                 if face.doubleSided && !(face.cull.map { hasOppositeBack($0,face.coverage) } ?? false) {

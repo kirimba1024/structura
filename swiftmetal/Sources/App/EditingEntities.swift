@@ -13,16 +13,17 @@ extension EditingSession {
     func inspectEntities(reload: Bool = true) {
         guard let request = selectionRequest else { return }
         if !reload,entityInspection?.request == request,entityInspection?.revision == documentRevision { return }
-        fileAction("Finding creatures in the selection…") {
+        fileAction("Finding creatures in the selection…",kind: .preparation) {
             let revision = await self.document.status().revision
             let value = try await self.document.readSelection(request).value
             let nodes = value.entities ?? []
-            let text = try await self.files.run {
+            let text = try await self.files.runCancellable { check in
+                try check()
                 let displayed = request.entity == nil ? nodes : try EntityTree.translated(nodes,by: request.selection.lower.vector)
                 return try SNBT.encode(.compound(["Entities":.list(type: 10,displayed)]))
             }
             guard await self.document.status().revision == revision else { throw WorldError.invalid("The document changed; find creatures again") }
-            guard self.selectionRequest == request else { throw CancellationError() }
+            guard !self.retired,!Task.isCancelled,self.selectionRequest == request else { throw CancellationError() }
             _ = self.objectModel.drafts.install(.entities(request),revision: revision,text: text,reload: reload)
             self.entityInspection = (request,revision)
             self.objectModel.inspectedDataVersion = value.dataVersion
@@ -33,7 +34,7 @@ extension EditingSession {
 
     func proposeEntities(remove: Bool = false) {
         guard let inspection = entityInspection else { return }
-        fileAction("Preparing creature changes…") {
+        fileAction("Preparing creature changes…",kind: .preparation) {
             guard self.selectionRequest == inspection.request else {
                 throw WorldError.invalid("The document or selection changed; find creatures again before editing")
             }
@@ -46,6 +47,7 @@ extension EditingSession {
             guard await self.document.status().revision == captured.revision,self.selectionRequest == inspection.request else {
                 throw WorldError.invalid("The document or selection changed; find creatures again")
             }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             self.acceptEntityNBT(prepared,draft: input.draft)
         }
     }

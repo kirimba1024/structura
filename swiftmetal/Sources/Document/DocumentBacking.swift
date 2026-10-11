@@ -15,6 +15,14 @@ struct SaveInstallation: Sendable {
     let sources: [ColumnAddress: Data]
 }
 
+struct SaveInstallationFailure: LocalizedError {
+    let installation: SaveInstallation
+    let cause: any Error
+    var errorDescription: String? {
+        "Some files were saved. Keep this document open and try saving again. "+cause.localizedDescription
+    }
+}
+
 protocol DocumentBacking: Sendable {
     var url: URL { get }
     var isWorld: Bool { get }

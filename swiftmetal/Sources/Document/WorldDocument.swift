@@ -32,7 +32,7 @@ actor WorldDocument {
     func snapshot() -> DocumentView { view }
     func status() -> DocumentStatus {
         DocumentStatus(revision: view.revision,canUndo: archive.cursor > 0,canRedo: archive.cursor < archive.commands.count,
-                       editedPages: view.pageCount,busy: operation != nil,isDirty: view.stateDigest != (archive.savedDigest ?? DocumentView().stateDigest),saving: saving)
+                       editedPages: view.pageCount,busy: operation != nil,isDirty: archive.incompleteSave || view.stateDigest != (archive.savedDigest ?? DocumentView().stateDigest),saving: saving)
     }
 
     func column(_ address: ColumnAddress,view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {

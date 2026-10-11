@@ -2,6 +2,39 @@ import XCTest
 @testable import Structura
 
 @MainActor final class InventorySlotSessionTests: XCTestCase {
+    func testExplicitCancellationKeepsSlotInputAndAllowsASecondCopy() async throws {
+        var text = try inventory()
+        let editor = InventorySlotSession(worker: WorkPool(name: "Held item copy",count: 1))
+        editor.choose(0,entries: try entries(text))
+        let started = expectation(description: "Item copy baseline held")
+        let resumed = expectation(description: "Old item copy baseline resumed")
+        let gate = InventoryCopyGate()
+        editor.copyItem(source: text,key: "Items",path: [],dataVersion: 3700,baseline: {
+            started.fulfill()
+            await gate.wait()
+            resumed.fulfill()
+            return nil
+        },current: { text },accept: { _ in XCTFail("Cancelled copy was delivered"); return false })
+        await fulfillment(of: [started],timeout: 5)
+        editor.countText = "9"
+        let input = editor.input
+        editor.cancel()
+        XCTAssertFalse(editor.busy)
+        XCTAssertEqual(editor.input,input)
+        XCTAssertTrue(editor.message.contains("cancelled"))
+        XCTAssertFalse(editor.message.contains("Preparing"))
+        editor.acceptInput(source: text,key: "Items",path: [],dataVersion: 3700,acceptance: "",current: { text },accept: { text = $0 })
+        await editor.waitUntilIdle()
+        XCTAssertEqual(try entries(text)[0]?["Count"],.byte(9))
+        var copied = false
+        editor.copyItem(source: text,key: "Items",path: [],dataVersion: 3700,current: { text },accept: { _ in copied = true; return true })
+        await editor.waitUntilIdle()
+        XCTAssertTrue(copied,editor.message)
+        await gate.release()
+        await fulfillment(of: [resumed],timeout: 5)
+        XCTAssertTrue(editor.message.contains("opened"))
+    }
+
     func testCancelledItemCopyClearsTheProgressMessageAndAllowsRetry() async throws {
         let text = try inventory(),editor = InventorySlotSession(worker: WorkPool(name: "Cancelled item copy",count: 1))
         editor.choose(0,entries: try entries(text))
@@ -267,7 +300,7 @@ import XCTest
         editor.update(0,source: text,key: "Items",path: [],dataVersion: 3700,acceptance: "Apply to accept.",current: { text },accept: { text = $0 })
         editor.cancel()
         gate.signal(); _ = try await holding.value; await editor.waitUntilIdle()
-        XCTAssertEqual(text,original); XCTAssertFalse(editor.busy); XCTAssertTrue(editor.message.isEmpty)
+        XCTAssertEqual(text,original); XCTAssertFalse(editor.busy); XCTAssertTrue(editor.message.contains("cancelled")); XCTAssertTrue(editor.message.contains("input is kept"))
     }
 
     func testEmptySlotAndNestedInventoryPreserveOtherOwnersAndFields() async throws {
@@ -296,5 +329,21 @@ import XCTest
         let changed = try entries(SNBT.encode(InventoryEditing.update(SNBT.decode(inventory()),slot: 1,item: "minecraft:emerald",count: 3,dataVersion: 3700)))
         editor.reconcile(entries: changed)
         XCTAssertEqual(editor.item,"minecraft:emerald"); XCTAssertEqual(editor.count,3)
+    }
+}
+
+private actor InventoryCopyGate {
+    private var continuation: CheckedContinuation<Void,Never>?
+    private var released = false
+
+    func wait() async {
+        if released { return }
+        await withCheckedContinuation { continuation = $0 }
+    }
+
+    func release() {
+        released = true
+        continuation?.resume()
+        continuation = nil
     }
 }

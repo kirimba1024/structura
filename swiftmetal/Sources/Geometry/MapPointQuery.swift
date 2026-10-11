@@ -10,9 +10,12 @@ struct MapPointQuery: Sendable {
         if mode == .slice {
             low[axis] = plane
             high[axis] = plane
-        } else {
+        } else if axis == 1 {
             low.y = height.minimum
             high.y = height.maximum - 1
+        } else {
+            low[axis] = floorDiv(low[axis],16)*16
+            high[axis] = low[axis]+15
         }
         geometry = MapGeometry(
             bounds: BlockSelection(

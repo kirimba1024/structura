@@ -41,11 +41,8 @@ struct ObjectModels: Sendable {
             throw WorldError.invalid("Object model catalog is missing")
         }
         let data = try Data(contentsOf: path), catalog = try JSONDecoder().decode(Catalog.self,from: data)
-        if let metadata = try archive.read("version.json"),
-           let fields = try JSONSerialization.jsonObject(with: metadata) as? [String:Any],
-           let version = fields["id"] as? String, version != catalog.version {
-            throw WorldError.invalid("Object models require Minecraft \(catalog.version) resources; selected \(version)")
-        }
+        let version = try MinecraftClient.resourceVersion(archive) ?? catalog.version
+        let exactModels = version == catalog.version
         var atlas = try ObjectAtlas.load(archive,progress: progress)
         try progress(LoadingStep(title: "Fonts"))
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
@@ -53,6 +50,7 @@ struct ObjectModels: Sendable {
         let icons = loadedIcons.icons
         try progress(LoadingStep(title: "Preparing object models"))
         var hash = SHA256(); hash.update(data: Data("articulated-head-and-single-sided-models-2".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        hash.update(data: Data(version.utf8))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
@@ -64,15 +62,17 @@ struct ObjectModels: Sendable {
             hash.update(data: Data(icon.pixels))
         }
         var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
-        for (name,variants) in catalog.blocks {
+        for (name,variants) in exactModels ? catalog.blocks : [:] {
             properties[name] = Set(variants.keys.flatMap { $0.split(separator: ",").map { String($0.split(separator: "=")[0]) } })
             baked[name] = try variants.mapValues { faces in try faces.map { face in
                 guard atlas.tiles[face.texture] != nil else { throw WorldError.invalid("Object texture is missing: \(face.texture)") }
                 return bake(face,atlas: atlas)
             } }
         }
-        return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: catalog.version,creatures: catalog.creatures,
-                    models: catalog.models,parts: (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead),blocks: catalog.blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues)
+        let limitations = exactModels ? [] : ["Minecraft \(version) block textures and models are loaded. Creature and block-entity models require \(catalog.version); their data is preserved."]
+        return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: version,creatures: exactModels ? catalog.creatures : [:],
+                    models: exactModels ? catalog.models : [:],parts: exactModels ? (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead) : [:],
+                    blocks: exactModels ? catalog.blocks : [:],bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+limitations)
     }
 
     static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {

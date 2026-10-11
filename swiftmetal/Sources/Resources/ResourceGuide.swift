@@ -8,7 +8,17 @@ struct ResourceGuide: Sendable {
         let description: String
         let tags: [String]
         let properties: [String: [String]]
+        let groupDescription: String?
+        let stateCatalogVersion: String?
+
+        init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil) {
+            self.id = id; self.name = name; self.kinds = kinds; self.description = description
+            self.tags = tags; self.properties = properties; self.groupDescription = groupDescription
+            self.stateCatalogVersion = stateCatalogVersion
+        }
+
         var wiki: URL? {
+            guard ResourceIdentifier(id).namespace == "minecraft" else { return nil }
             let title = name.replacingOccurrences(of: " ",with: "_")
             return URL(string: "https://minecraft.wiki/w/"+title.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)!)
         }
@@ -25,10 +35,10 @@ struct ResourceGuide: Sendable {
     }
     private let searchEntries: [SearchEntry]
     static let catalog: Result<Self,Error> = Result {
-        let blocks = try BlockCatalog.shared.get().blocks
-        return Self(entries: blocks.map { id,block in
+        let catalog = try BlockCatalog.shared.get()
+        return Self(entries: catalog.blocks.map { id,block in
             Entry(id: id,name: id.minecraftPath.split(separator: "_").map { $0.capitalized }.joined(separator: " "),
-                  kinds: ["block"],description: "",tags: [],properties: block.properties)
+                  kinds: ["block"],description: "",tags: [],properties: block.properties,stateCatalogVersion: catalog.version)
         })
     }
 
@@ -38,7 +48,9 @@ struct ResourceGuide: Sendable {
         searchEntries = self.entries.enumerated().map { index,entry in
             let name = Self.normalized(entry.name),id = Self.normalized(entry.id)
             return SearchEntry(index: index,name: name,id: id,path: Self.normalized(entry.id.minecraftPath),
-                primary: name+" "+id,information: Self.normalized(entry.description+" "+entry.tags.joined(separator: " ")))
+                primary: name+" "+id,information: Self.normalized(([entry.description,entry.groupDescription ?? ""]+entry.tags+entry.properties.keys.sorted().map {
+                    $0+" "+entry.properties[$0]!.joined(separator: " ")
+                }).joined(separator: " ")))
         }
     }
 
@@ -108,12 +120,13 @@ struct ResourceGuide: Sendable {
         } ?? [:]
         return Self(entries: kinds.map { id,types in
             let tags = (memberships[id] ?? []).sorted()
-            let description = notes[id] ?? categoryDescription(tags: tags,kinds: types)
-            return Entry(id: id,name: names[id] ?? id,kinds: types,description: description,tags: tags,properties: catalog.blocks[id]?.properties ?? [:])
+            return Entry(id: id,name: names[id] ?? id,kinds: types,description: notes[id] ?? "",tags: tags,
+                         properties: catalog.blocks[id]?.properties ?? [:],groupDescription: categoryDescription(tags: tags),
+                         stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version)
         })
     }
 
-    private static func categoryDescription(tags: [String],kinds: Set<String>) -> String {
+    private static func categoryDescription(tags: [String]) -> String? {
         let families: [(String,String)] = [
             ("leaves","Tree foliage with a cutout texture. Its saved distance and persistence states control leaf decay in Minecraft."),
             ("logs","A tree trunk or stem. The axis state chooses the direction of its grain; it can be used for construction and crafting."),
@@ -142,8 +155,6 @@ struct ResourceGuide: Sendable {
             ("boats","A rideable water vehicle. Passengers and other instance data are stored with the entity.")
         ]
         for (tag,description) in families where tags.contains("minecraft:"+tag) { return description }
-        if kinds.contains("entity") { return "A Minecraft entity. Position, rotation and instance-specific data are stored separately from its model; inspect the selected entity to see those values." }
-        if kinds.contains("block") { return "A Minecraft building block. The state fields below describe its available variants; the selected instance may also contain block data." }
-        return "A Minecraft item stored in a stack. Count, enchantments, damage and other available components can be inspected in the inventory editor."
+        return nil
     }
 }

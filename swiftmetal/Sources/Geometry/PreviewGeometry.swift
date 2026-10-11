@@ -17,7 +17,8 @@ struct PreviewGeometry: Sendable {
         Self(vertices: vertices.filter { Int($0.texture.w) & 3 != 1 },origin: origin,changedCells: changedCells,
              replacedBlocks: replacedBlocks,replacedEntities: replacedEntities)
     }
-    private static let vertexLimit = 786_432
+    static let faceLimit = 131_072
+    static let vertexLimit = faceLimit*6
 
     struct Builder {
         let origin: BlockPosition

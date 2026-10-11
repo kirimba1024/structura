@@ -114,6 +114,55 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(ModelGeometry.direction(ModelGeometry.turn(SIMD3(0,1,0),x: 90,y: 90)),1)
     }
 
+    func testModernElementRotationsUseXYZOrderAndLegacyFieldsTakePrecedence() throws {
+        func rotation(_ fields: String) throws -> ModelElement.Rotation {
+            try JSONDecoder().decode(ModelElement.Rotation.self,from: Data((#"{"origin":[8,8,8],"#+fields+"}").utf8))
+        }
+        let multiple = try rotation(#""x":90,"y":90,"z":90"#)
+        let turned = multiple.rotate(SIMD3(1,2,3))
+        XCTAssertEqual(turned.x,3,accuracy: 0.0001)
+        XCTAssertEqual(turned.y,2,accuracy: 0.0001)
+        XCTAssertEqual(turned.z,-1,accuracy: 0.0001)
+        let legacy = try rotation(#""axis":"x","angle":90,"x":90,"y":90,"z":90"#)
+        let old = legacy.rotate(SIMD3(1,2,3))
+        XCTAssertEqual(old.x,1,accuracy: 0.0001)
+        XCTAssertEqual(old.y,-3,accuracy: 0.0001)
+        XCTAssertEqual(old.z,2,accuracy: 0.0001)
+        let arbitrary = try rotation(#""axis":"y","angle":-67.5"#)
+        XCTAssertEqual(arbitrary.rotate(SIMD3(1,0,0)).x,0.38268343,accuracy: 0.0001)
+        XCTAssertThrowsError(try rotation(#""axis":"y","angle":90,"rescale":true"#))
+        XCTAssertThrowsError(try rotation(#""angle":45"#))
+        XCTAssertThrowsError(try rotation(#""x":1e308"#))
+    }
+
+    func testModernTextureObjectsPreserveAlphaAndDoNotOccludeNeighbors() throws {
+        let model = cube.replacingOccurrences(of: #""all":"minecraft:block/stone""#,
+            with: #""all":{"sprite":"minecraft:block/stone","force_translucent":true}"#)
+        let materials = try library(states: ["test":#"{"variants":{"":{"model":"block/test"}}}"#],models: ["test":model])
+        let state = BlockState(name: "minecraft:test",properties: [:])
+        let baked = try XCTUnwrap(materials.models?.groups(for: state)?.first?.choices.first?.model)
+        XCTAssertTrue(baked.faces.allSatisfy(\.translucent))
+        XCTAssertTrue(baked.occlusion.allSatisfy(\.isEmpty))
+        let packet = TerrainMesher.build(column(at: address,state: state,x: 4),neighbors: [:],materials: materials)
+        XCTAssertTrue(packet.opaque.isEmpty)
+        XCTAssertEqual(packet.translucent.count,6)
+        XCTAssertTrue(packet.translucent.allSatisfy { ($0.surface >> 19 & RenderPreserveTextureAlpha) != 0 })
+        let raw = try XCTUnwrap(TerrainPacketCodec.encode(packet))
+        let decoded = try TerrainPacketCodec.decode(raw,address: address,layerCount: 3)
+        XCTAssertEqual(decoded.translucent.map(\.surface),packet.translucent.map(\.surface))
+    }
+
+    func testModernZDispatchAndShadeOverrideKeepGeometryAndLightingIndependent() throws {
+        let model = #"{"elements":[{"from":[0,0,0],"to":[16,8,16],"shade_direction_override":"up","faces":{"up":{"texture":"block/stone","cullface":"up"}}}]}"#
+        let materials = try library(states: ["test":#"{"variants":{"":{"model":"block/test","z":90,"uvlock":true}}}"#],models: ["test":model])
+        let face = try XCTUnwrap(materials.models?.groups(for: BlockState(name: "minecraft:test",properties: [:]))?.first?.choices.first?.model.faces.first)
+        XCTAssertEqual(face.direction,1)
+        let quad = try XCTUnwrap(materials.models?.quads[Int(face.shape)-2])
+        XCTAssertEqual(quad.p0.w,1)
+        XCTAssertEqual(quad.p0.x,0.5,accuracy: 0.0001)
+        XCTAssertEqual(quad.p1.x,0.5,accuracy: 0.0001)
+    }
+
     func testWaterLevelsAndBubbleColumnsDoNotCreateInternalWalls() {
         let materials = MaterialLibrary(textures: [],layers: ["water_still":1])
         let left = column(at: address,state: BlockState(name: "minecraft:water",properties: ["level":"0"]),x: 15)

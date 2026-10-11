@@ -30,19 +30,31 @@ extension WorldDocument {
         next.baselines = (next.baselines ?? [:]).merging(originals) { existing,_ in existing }
         next.savedDigest = savedView.stateDigest
         next.savedCursor = savingCursor
+        next.incompleteSave = false
         var replacement = view
         try replacement.setBaselines(next.baselines ?? [:])
         replacement.revision += 1
         let currentSources = archive.sources
         progress(LoadingStep(title: "Writing changed files"))
-        let installation = try await Task.detached { try await files.run {
-            try prepared.install(sources: currentSources,absentVersions: savedView.originallyAbsent)
-        } }.value
+        let installation: SaveInstallation
+        var failure: SaveInstallationFailure?
+        do {
+            installation = try await Task.detached { try await files.run {
+                try prepared.install(sources: currentSources,absentVersions: savedView.originallyAbsent)
+            } }.value
+        } catch let error as SaveInstallationFailure {
+            installation = error.installation
+            failure = error
+            next.savedDigest = archive.savedDigest
+            next.savedCursor = archive.savedCursor
+            next.incompleteSave = true
+        }
         next.sources.merge(installation.sources) { _,new in new }
         archive = next; view = replacement
         self.persistence = installation.backing
         let columns = Set(savedSources.keys)
         await sourcesChanged(installation.backing,columns)
+        if let failure { throw failure }
         return DocumentChange(view: view,affected: columns.union(columns.flatMap(\.neighbors)),changedBlocks: 0,label: "Saved")
     }
 

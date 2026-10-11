@@ -1,8 +1,16 @@
 import Foundation
 
 struct SceneObjects: Sendable {
+    static let faceLimit = 4096
     let origin: BlockPosition
     let quads: [ObjectQuad]
+
+    func validate() throws {
+        guard !quads.isEmpty else { throw WorldError.invalid("The player model has no renderable faces") }
+        guard quads.count <= Self.faceLimit else {
+            throw WorldError.invalid("The player model has \(quads.count.formatted()) faces; the scene supports up to \(Self.faceLimit.formatted())")
+        }
+    }
 
     static func build(_ entities: [WorldEntity],materials: MaterialLibrary) throws -> Self? {
         guard let models = materials.objects,let first = entities.first,let point = try? EntityTree.block(first.data) else { return nil }

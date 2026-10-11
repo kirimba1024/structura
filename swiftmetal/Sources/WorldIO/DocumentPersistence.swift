@@ -85,7 +85,8 @@ enum DocumentPersistence: DocumentBacking {
             progress(LoadingStep(title: "Preparing structure"))
             let extent = view.extent ?? view.initialExtent ?? source.bounds
             let bases = source.columns.merging(view.created) { existing,_ in existing }
-            let columns = bases.filter { extent.columns.contains($0.key) }.mapValues { view.column($0) }
+            let addresses = Set(extent.columns)
+            let columns = bases.filter { addresses.contains($0.key) }.mapValues { view.column($0) }
             let value = try ClipboardCapture.read(extent,columns: columns)
             let data = try source.encoded(value,to: url,extent: view.extent)
             let loaded = try StructureFormat.load(data,text: url.pathExtension.lowercased() == "snbt",bedrock: url.pathExtension.lowercased() == "mcstructure")

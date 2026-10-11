@@ -17,8 +17,18 @@ struct PlayerCatalog: Sendable {
     let files: FileCatalog<PlayerData>
     let drafts: [String: PlayerDraft]
 
-    init(_ files: FileCatalog<PlayerData>) throws {
+    init(_ input: FileCatalog<PlayerData>) {
+        var files = FileCatalog<PlayerData>(issues: input.issues)
+        var drafts: [String: PlayerDraft] = [:]
+        for player in input.items where drafts[player.id] == nil {
+            do {
+                drafts[player.id] = try PlayerDraft(player)
+                files.items.append(player)
+            } catch {
+                files.issues.append(FileReadIssue(file: player.file,message: player.name+": "+error.localizedDescription))
+            }
+        }
         self.files = files
-        drafts = try Dictionary(uniqueKeysWithValues: files.items.map { ($0.id,try PlayerDraft($0)) })
+        self.drafts = drafts
     }
 }

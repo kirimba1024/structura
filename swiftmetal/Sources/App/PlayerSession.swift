@@ -24,25 +24,26 @@ import Combine
     private var loaded = false
     private var reading: Task<PlayerCatalog,Error>?
     private var saving: Task<Bool,Never>?
+    private var savingPlayerID: String?
     private var saveID = UUID()
     private let issues: IssueLog?
     private let load: @Sendable (URL) async throws -> PlayerCatalog
-    private let write: @Sendable (PlayerData,String) async throws -> Void
+    private let write: @Sendable (PlayerData,String) async throws -> PlayerData
 
     init(issues: IssueLog? = nil,worker: WorkPool = WorkPool(name: "Players",count: 1),
          load: (@Sendable (URL) async throws -> FileCatalog<PlayerData>)? = nil,
-         write: (@Sendable (PlayerData,String) async throws -> Void)? = nil) {
+         write: (@Sendable (PlayerData,String) async throws -> PlayerData)? = nil) {
         self.issues = issues
         self.worker = worker
         let read = load ?? { world in try await worker.runCancellable { check in try PlayerStorage.catalog(world,check: check) } }
         self.load = { world in
             let files = try await read(world)
-            return try await worker.run { try PlayerCatalog(files) }
+            return try await worker.run { PlayerCatalog(files) }
         }
         self.write = write ?? { player,text in
-            try await worker.run {
+            return try await worker.run {
                 let updated = try SNBT.decode(text).preservingEmptyListTypes(from: player.player)
-                try PlayerStorage.save(player,updated)
+                return try PlayerStorage.save(player,updated)
             }
         }
     }
@@ -69,7 +70,7 @@ import Combine
         generation &+= 1
         lifetime = UUID(); revision &+= 1
         reading?.cancel(); reading = nil
-        saving = nil; saveID = UUID()
+        saving = nil; savingPlayerID = nil; saveID = UUID()
         busy = false
         drafts = [:]; loaded = false
         players = []; readIssues = []; chosen = nil; text = ""; status = ""
@@ -102,18 +103,14 @@ import Combine
         return catalog
     }
 
-    private func install(_ catalog: PlayerCatalog,discardingDrafts: Bool = false,saved: (String,String)? = nil) {
+    private func install(_ catalog: PlayerCatalog,discardingDrafts: Bool = false) {
         var updated = catalog.drafts
         if discardingDrafts {
             for (id,previous) in drafts where (previous.isDirty || inventoryInputs[id]?.hasChanges == true) && updated[id] == nil { updated[id] = previous }
             for (id,input) in inventoryInputs where catalog.drafts[id] != nil { input.discard(); inventoryInputs[id] = nil }
         }
         if !discardingDrafts {
-            for (id,var previous) in drafts where previous.isDirty || inventoryInputs[id]?.hasChanges == true {
-                if let saved,saved.0 == id,let fresh = updated[id] {
-                    previous.source = fresh.source; previous.baseline = fresh.baseline
-                    if previous.text == saved.1 { previous.text = fresh.text }
-                }
+            for (id,previous) in drafts where previous.isDirty || inventoryInputs[id]?.hasChanges == true {
                 updated[id] = previous
             }
         }
@@ -123,10 +120,18 @@ import Combine
             players.append(value.source)
         }
         choose(chosen.flatMap { drafts[$0] == nil ? nil : $0 } ?? players.first?.id)
-        status = saved != nil ? "Player saved" : "\(players.count) saved players"
+        status = "\(players.count) saved players"
         if discardingDrafts,hasUnsavedChanges { status += " · \(dirtyCount) drafts kept because their profiles could not be read" }
         if !readIssues.isEmpty { status += " · \(readIssues.count) unreadable files" }
         for issue in readIssues { issues?.report("Unable to read player data: "+issue.description) }
+    }
+
+    private func acceptSave(_ player: PlayerData,text: String) {
+        guard var draft = drafts[player.id] else { return }
+        draft.source = player; draft.baseline = text
+        drafts[player.id] = draft
+        if let index = players.firstIndex(where: { $0.id == player.id }) { players[index] = player }
+        revision &+= 1
     }
 
     func choose(_ id: String?) {
@@ -147,7 +152,7 @@ import Combine
         if let saving {
             let id = saveID
             _ = await saving.value
-            if saveID == id { self.saving = nil }
+            if saveID == id { self.saving = nil; savingPlayerID = nil }
         }
         guard scope == lifetime,!Task.isCancelled else { throw CancellationError() }
         guard !busy else { throw WorldError.invalid("Player data is busy; wait for it to finish") }
@@ -169,16 +174,25 @@ import Combine
     }
 
     private func save(_ playerID: String) async -> Bool {
-        if let saving { return await saving.value }
-        let id = UUID(),scope = lifetime
+        let scope = lifetime
+        while let saving {
+            let id = saveID,samePlayer = savingPlayerID == playerID
+            let result = await saving.value
+            if saveID == id { self.saving = nil; savingPlayerID = nil }
+            guard lifetime == scope,!Task.isCancelled else { return false }
+            if samePlayer { return result }
+        }
+        guard lifetime == scope,!Task.isCancelled else { return false }
+        let id = UUID()
         saveID = id
+        savingPlayerID = playerID
         let task = Task {
             guard lifetime == scope else { return false }
             return await saveDraft(for: playerID)
         }
         saving = task
         let result = await task.value
-        if saveID == id { saving = nil }
+        if saveID == id { saving = nil; savingPlayerID = nil }
         return result
     }
 
@@ -197,12 +211,19 @@ import Combine
         busy = true
         defer { if generation == ticket { busy = false } }
         do {
-            try await write(player,source)
-            guard generation == ticket,!Task.isCancelled else { return false }
-            do { install(try await read(world,ticket: ticket),saved: (player.id,source)); return true }
+            let saved = try await write(player,source)
+            guard generation == ticket else { return false }
+            acceptSave(saved,text: source)
+            do {
+                install(try await read(world,ticket: ticket))
+                status = "Player saved"+(readIssues.isEmpty ? "" : " · \(readIssues.count) unreadable files")
+                return true
+            }
             catch {
-                if generation == ticket { status = "Player saved, but reloading failed: "+error.localizedDescription }
-                return false
+                guard generation == ticket else { return false }
+                status = "Player saved, but reloading failed: "+error.localizedDescription
+                issues?.report(status)
+                return true
             }
         } catch {
             if generation == ticket { status = error.localizedDescription }

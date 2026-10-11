@@ -5,7 +5,25 @@ struct ResourceGuideCard: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            Text(entry.description).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            if entry.description.isEmpty {
+                Text("No individual description available").font(Appearance.note).foregroundStyle(Appearance.muted)
+            } else {
+                Text("Description").font(Appearance.note)
+                Text(entry.description).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            }
+            if let group = entry.groupDescription {
+                Text("About this group").font(Appearance.note)
+                Text(group).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            }
+            if !entry.properties.isEmpty {
+                Text("Block states · allowed values").font(Appearance.note)
+                ForEach(entry.properties.keys.sorted(),id: \.self) { key in
+                    Text(key+": "+entry.properties[key]!.joined(separator: ", ")).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                }
+            } else if entry.kinds.contains("block") {
+                Text(entry.stateCatalogVersion == nil ? "State properties are not available in this catalog" : "No state properties in this catalog").font(Appearance.note).foregroundStyle(Appearance.muted)
+            }
+            if let version = entry.stateCatalogVersion { Text("State catalog: Minecraft \(version)").font(Appearance.note).foregroundStyle(Appearance.muted) }
             if !entry.tags.isEmpty {
                 DisclosureGroup("Categories · \(entry.tags.count)") {
                     Text(entry.tags.joined(separator: "\n")).font(Appearance.note).textSelection(.enabled)
@@ -59,17 +77,11 @@ struct ResourceGuidePanel: View {
                             Text(entry.name).font(Appearance.body)
                             Text(entry.id).font(Appearance.note).textSelection(.enabled)
                             ResourceGuideCard(entry: entry)
-                            if !entry.properties.isEmpty {
-                                Text("Available block states").font(Appearance.body)
-                                ForEach(entry.properties.keys.sorted(),id: \.self) { key in
-                                    Text(key+": "+entry.properties[key]!.joined(separator: ", ")).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                                }
-                            }
                         }.frame(maxWidth: .infinity,alignment: .leading)
                     } else { Text("No matching resources").font(Appearance.note) }
                 }.frame(maxWidth: .infinity)
             }
-            Text("\(guide.entries.count.formatted()) resources · descriptions and game catalog available offline").font(Appearance.note)
+            Text("\(guide.entries.count.formatted()) resources · states, groups and available descriptions work offline").font(Appearance.note)
         }.padding(16).frame(width: 650,height: 520).foregroundStyle(Appearance.ink).background(Appearance.paper).disclosureGroupStyle(PixelDisclosureStyle())
     }
 }

@@ -64,6 +64,7 @@ enum AnvilWriter {
             guard data.count >= 8192,data.count <= 512 << 20 else { throw WorldError.invalid("Invalid region export size") }
             if data.count % 4096 != 0 { data.append(Data(repeating: 0,count: 4096-data.count%4096)) }
             var sectors = try RegionSectors(data)
+            var chunkDigests: [ColumnAddress: Data] = [:]
             func index(_ address: ColumnAddress) -> Int { (address.x-region.x*32)+(address.z-region.z*32)*32 }
             for address in addresses { sectors.release(index(address)) }
             for address in addresses.sorted() {
@@ -74,6 +75,7 @@ enum AnvilWriter {
                     continue
                 }
                 let compressed = try Deflater.encode(changes[address]!),external = compressed.count+5 > 255*4096
+                chunkDigests[address] = ChunkSource(compression: 2,payload: compressed).digest
                 let payload = external ? Data() : compressed,count = external ? 1 : (compressed.count+5+4095)/4096
                 let sector = sectors.allocate(count,for: index(address))
                 guard sector <= 0xffffff,sector+count <= (512 << 20)/4096 else { throw WorldError.invalid("The edited region exceeds its sector limit") }
@@ -95,7 +97,7 @@ enum AnvilWriter {
                 withUnsafeBytes(of: &timestamp) { data.replaceSubrange(4096+index*4..<(4100+index*4),with: $0) }
             }
             data.count = sectors.byteCount
-            writes.append(FileWrite(file: file,data: data,expected: expected))
+            writes.append(FileWrite(file: file,data: data,expected: expected,chunkDigests: chunkDigests,removed: Set(addresses).intersection(removing)))
         }
         return writes
     }

@@ -7,16 +7,20 @@ extension EditingSession {
             statusModel.fileMessage = restriction
             return
         }
-        fileAction("Upgrading clipboard to Java 1.21.1…") {
-            let upgraded = try await self.files.run { try JavaTranslation.upgrade(clipboard) }
+        let ticket = clipboardTicket
+        fileAction("Upgrading clipboard to Java 1.21.1…",kind: .preparation) {
+            let upgraded = try await self.files.runCancellable { check in try check(); return try JavaTranslation.upgrade(clipboard) }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
+            guard self.clipboardTicket == ticket else { throw WorldError.invalid("The clipboard changed while upgrading. Its newer contents were kept; use Upgrade again if needed.") }
             self.retainClipboard(upgraded.value)
             self.statusModel.fileMessage = "Clipboard upgraded to Java 1.21.1"
         }
     }
 
     func refreshFragments() {
-        fileAction("Reading fragments…") {
+        fileAction("Reading fragments…",kind: .preparation) {
             let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             self.installFragments(catalog,message: "\(catalog.items.count) saved fragments, including compatible legacy fragments")
         }
     }
@@ -26,14 +30,19 @@ extension EditingSession {
         let record = FragmentRecord(name: fragmentName,tags: fragmentTags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) },anchor: clipboardAnchor,clipboard: clipboard)
         fileAction("Saving fragment…") {
             _ = try await self.files.run { try FragmentLibrary.save(record) }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             self.installFragments(catalog,message: "Fragment saved with its entities, inventory and anchor")
         }
     }
 
     func loadFragment(_ item: FragmentItem) {
-        fileAction("Loading fragment…") {
-            let record = try await self.files.run { try FragmentLibrary.load(item) }
+        let ticket = clipboardTicket
+        fileAction("Loading fragment…",kind: .preparation) {
+            let record = try await self.files.runCancellable { check in try check(); return try FragmentLibrary.load(item) }
+            guard !self.retired,!Task.isCancelled else { throw CancellationError() }
+            guard self.clipboardTicket == ticket else { throw WorldError.invalid("The clipboard changed while loading the fragment. Its newer contents were kept; load the fragment again if needed.") }
             self.retainClipboard(record.clipboard); self.clipboardAnchor = record.anchor
             self.statusModel.fileMessage = "Fragment loaded; select its anchor destination, then Paste"
         }

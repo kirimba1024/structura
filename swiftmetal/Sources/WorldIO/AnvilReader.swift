@@ -43,7 +43,7 @@ struct AnvilReader: Sendable {
         guard try exact(file, 4) == stamp else { throw WorldError.invalid("World changed while reading; reopen this world") }
         let compression = encoding & 127
         guard (1...4).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
-        return ChunkSource(compression: compression,payload: compressed)
+        return ChunkSource(compression: compression,payload: compressed,external: encoding & 128 != 0)
     }
 
     static func payload(_ source: ChunkSource) throws -> Data {

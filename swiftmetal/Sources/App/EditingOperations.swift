@@ -3,6 +3,7 @@ import Observation
 
 @Observable @MainActor final class EditingOperations {
     enum Kind { case preparation,change }
+    enum FileKind { case preparation,write }
     struct Active {
         let id: UUID
         let kind: Kind
@@ -16,6 +17,7 @@ import Observation
     private var actionID: UUID?
     private var fileID: UUID?
     private var file: Task<Void,Never>?
+    private var fileKind: FileKind?
 
     init(document: WorldDocument) { self.document = document }
 
@@ -23,6 +25,7 @@ import Observation
 
     var busy: Bool { active != nil || retired }
     var preparing: Bool { active?.kind == .preparation }
+    var preparingFile: Bool { fileBusy && fileKind == .preparation }
 
     func start<Value: Sendable>(kind: Kind,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
                                completed: @escaping @MainActor (Result<Value,Error>) async -> Void) {
@@ -48,20 +51,25 @@ import Observation
         }
     }
 
-    func startFile(diagnostics: Bool = false,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
+    func startFile(kind: FileKind = .write,diagnostics: Bool = false,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
         guard !busy,!fileBusy else { return }
         fileBusy = true; fileID = diagnostics ? UUID() : nil
+        fileKind = kind
         file = Task {
-            defer { fileBusy = false; file = nil; fileID = nil }
+            defer { fileBusy = false; file = nil; fileID = nil; fileKind = nil }
             do {
                 try Task.checkCancellation()
                 try await work()
+                if kind == .preparation { try Task.checkCancellation() }
                 if !retired { completed(nil) }
             } catch { if !retired { completed(error) } }
         }
     }
 
-    func cancelPreparation() { if preparing { action?.cancel() } }
+    func cancelPreparation() {
+        if preparing { action?.cancel() }
+        if preparingFile { file?.cancel() }
+    }
 
     func cancel(_ id: UUID) async -> Bool {
         guard active?.id == id else { return false }
@@ -89,5 +97,6 @@ import Observation
     func retire() {
         retired = true
         action?.cancel()
+        if preparingFile { file?.cancel() }
     }
 }

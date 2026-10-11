@@ -10,7 +10,7 @@ import Observation
 
     func show(_ player: PlayerData,entity: WorldEntity,shape: EntityShape? = nil) {
         displayed = player; self.entity = entity
-        if selected?.id == player.id { selected = player; selectedShape = shape }
+        if selected != nil { selected = player; selectedShape = shape }
     }
 
     func pick(_ ray: BlockRay,editing: EditingSession,extending: Bool) {
