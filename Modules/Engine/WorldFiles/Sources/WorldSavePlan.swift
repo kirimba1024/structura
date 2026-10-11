@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Document
 import Concurrency
@@ -41,7 +42,7 @@ package struct WorldSavePlan: Sendable {
             else { let info = try reader.growthVersion(); originalRoot = AnvilWriter.emptyRoot(source.column,dimension: info.dimension,height: info.height) }
             let desired = view.column(source.column)
             if desired.entities != source.column.entities {
-                guard JavaWriteSupport.worldVersions.contains(desired.dataVersion) else { throw WorldError.invalid("Entity saving supports Java 1.18–1.21.1") }
+                guard JavaWriteSupport.worldVersions.contains(desired.dataVersion) else { throw WorldError.invalid("Entity saving supports Java 1.18–\(MinecraftTarget.name)") }
                 var fields: [String: NBT] = [:]
                 if let data = try reader.source(address,folder: "entities") {
                     var nbt = NBTReader(try AnvilReader.payload(data))

@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -102,7 +103,7 @@ package struct BedrockDocument: Sendable {
                 objects.append(try BedrockObjectNBT.java(data,at: p,state: palette[Int(indices[i])]))
             }
         }
-        let value = BlockClipboard(dataVersion: 3955,size: size,palette: palette,indices: indices,objects: objects)
+        let value = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: size,palette: palette,indices: indices,objects: objects)
         return try value.compactingPalette()
     }
 

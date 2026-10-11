@@ -2,6 +2,7 @@
 
 | Каталог исходников | Владеет | Не делает |
 |---|---|---|
+| Modules/Engine/Minecraft/Sources | Версия, идентификаторы, границы и vanilla-контейнеры | Не зависит от модели, I/O, UI. |
 | Modules/Engine/WorldModel/Sources | Общие значения: координаты, состояния блоков и воздух, компактные immutable-страницы 16³ и колонки, NBT/Codable и пути, биомы, сущности/UUID, профили игроков, clipboard, версии колонок, оси, высота и рамка выделения | Не зависит от других владельцев, не читает файлы и не планирует работу. |
 | Modules/Engine/Document/Sources | Ревизии и наложение точных правок, накопленные изменения страниц и NBT, selection, атомарные команды; порты DocumentBacking и PreparedDocumentSave; история только в памяти | Не читает файлы, не зависит от WorldIO/Streaming, не вычисляет клетки Fill, не знает GPU residency, камеры и виджетов. |
 | Modules/Engine/Formats/Sources | NBT/SNBT, ZIP/LZ4, форматы самостоятельных файлов, версии Java/Bedrock, поставляемые схемы block data и typed-NBT преобразования | Не читает мир, не ведёт Save-транзакции, не зависит от Document/Resources/GUI; блокирующее исполнение задаёт вызывающий владелец. |
@@ -24,7 +25,7 @@ WorldIO реализует порты Document и использует Formats; 
 WorldIO и GPU. Geometry не зависит от Document. Model и Execution независимы.
 App собирает приложение; GUI и batch используют готовые операции.
 
-Карточки по задачам — [WorldModel](modules/WorldModel.md), [Concurrency](modules/Concurrency.md),
+Карточки по задачам — [Minecraft](modules/Minecraft.md), [WorldModel](modules/WorldModel.md), [Concurrency](modules/Concurrency.md),
 [Diagnostics](modules/Diagnostics.md), [Formats](modules/Formats.md), [Assets](modules/Assets.md),
 [Geometry](modules/Geometry.md), [Document](modules/Document.md), [WorldFiles](modules/WorldFiles.md),
 [Streaming](modules/Streaming.md), [Rendering](modules/Rendering.md).

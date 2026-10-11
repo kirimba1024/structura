@@ -10,6 +10,14 @@ spec.loader.exec_module(architecture)
 
 
 class ArchitectureTests(unittest.TestCase):
+    def test_canonical_game_values_reject_numeric_copies_but_allow_messages(self):
+        source = {architecture.SOURCE / "App/Example.swift": 'let version = 3955\nlet bound = 30_000_000\n'}
+        problems = architecture.violations(source)
+        self.assertTrue(any("MinecraftTarget.dataVersion" in item for item in problems))
+        self.assertTrue(any("WorldLimits" in item for item in problems))
+        self.assertEqual(architecture.violations({architecture.SOURCE / "Minecraft/Target.swift": 'let version = 3955\nlet bound = 30_000_000\n'}), [])
+        self.assertEqual(architecture.violations({architecture.SOURCE / "App/Message.swift": 'let message = "3955 30_000_000"\n'}), [])
+
     def check(self, sources, baseline=None):
         return architecture.violations({architecture.SOURCE / path: text for path, text in sources.items()}, baseline)
 

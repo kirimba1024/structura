@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 import CryptoKit
@@ -21,7 +22,7 @@ package enum EntityTree {
 
     package static func position(_ node: NBT) throws -> SIMD3<Double> {
         let values = node["Pos"]?.items.compactMap(\.number) ?? []
-        guard values.count == 3,values.allSatisfy({ $0.isFinite && abs($0) < 30_000_001 }) else { throw WorldError.invalid("Invalid entity position") }
+        guard values.count == 3,values.allSatisfy({ $0.isFinite && abs($0) < WorldLimits.serializedMagnitudeExclusive }) else { throw WorldError.invalid("Invalid entity position") }
         return SIMD3(values[0],values[1],values[2])
     }
 
@@ -53,7 +54,7 @@ package enum EntityTree {
             fields["Pos"] = .list(type: 6,[.double(p.x),.double(p.y),.double(p.z)])
             let anchored = try ObjectAnchors.map(.compound(fields)) { point in
                 let values = [Double(point.x)+delta.x,Double(point.y)+delta.y,Double(point.z)+delta.z]
-                guard values.allSatisfy({ $0.rounded() == $0 && abs($0) <= 30_000_000 }) else { throw WorldError.invalid("Entity anchor cannot be translated") }
+                guard values.allSatisfy({ $0.rounded() == $0 && abs($0) <= Double(WorldLimits.horizontal.upperBound) }) else { throw WorldError.invalid("Entity anchor cannot be translated") }
                 return BlockPosition(x: Int(values[0]),y: Int(values[1]),z: Int(values[2]))
             }
             if case .compound(let moved) = anchored { fields = moved }

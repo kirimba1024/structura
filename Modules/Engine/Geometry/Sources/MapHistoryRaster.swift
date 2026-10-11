@@ -1,3 +1,4 @@
+import Minecraft
 import Assets
 import WorldModel
 import Foundation
@@ -40,7 +41,7 @@ package enum MapHistoryRaster {
                         let image: RasterImage
                         if let ready = textures[key] { image = ready }
                         else {
-                            let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [state],indices: [0],objects: [])
+                            let value = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: SIMD3(repeating: 1),palette: [state],indices: [0],objects: [])
                             image = (try? OrthographicRaster.tile(SurfaceMesh.build(value,materials: materials,biome: sample.biome),materials: materials,projection: .top,side: scale))
                                 ?? RasterImage(width: scale,height: scale,pixels: (0..<scale*scale).flatMap { _ in (0..<4).map { UInt8(truncatingIfNeeded: color >> ($0*8)) } })
                             if textures.count >= 2048 { textures.removeAll(keepingCapacity: true) }

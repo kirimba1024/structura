@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Assets
 import WorldModel
@@ -23,7 +24,7 @@ package enum InventoryItemIcon {
         }
         guard let definition = try BlockCatalog.shared.get().blocks[id] else { return nil }
         let state = BlockState(name: id,properties: definition.defaults)
-        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: [])
+        let clipboard = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: SIMD3(1,1,1),palette: [state],indices: [0],objects: [])
         let mesh = try SurfaceMesh.build(clipboard,materials: materials)
         return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 32)
     }

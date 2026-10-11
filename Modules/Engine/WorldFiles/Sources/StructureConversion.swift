@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import WorldModel
 import Foundation
@@ -13,7 +14,7 @@ package struct ConversionResult: Codable, Sendable {
 
 package enum StructureConversion {
     package static func convert(_ input: URL,to output: URL,strict: Bool = true,sourceDataVersion: Int? = nil,targetDataVersion: Int? = nil,region: String? = nil,paletteIndex: Int = 0) throws -> ConversionResult {
-        guard targetDataVersion == nil || targetDataVersion == 3955 else { throw WorldError.invalid("Version upgrade currently targets Java 1.21.1 (DataVersion 3955)") }
+        guard targetDataVersion == nil || targetDataVersion == MinecraftTarget.dataVersion else { throw WorldError.invalid("Version upgrade currently targets Java \(MinecraftTarget.name) (DataVersion \(MinecraftTarget.dataVersion))") }
         guard input.resolvingSymlinksInPath().standardizedFileURL != output.resolvingSymlinksInPath().standardizedFileURL else { throw WorldError.invalid("Conversion needs a separate destination") }
         guard StructureFormat.extensions.contains(output.pathExtension.lowercased()) else { throw WorldError.invalid("Unsupported structure destination") }
         guard try input.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 << 20 else { throw WorldError.invalid("Structure exceeds 64 MiB") }
@@ -39,7 +40,7 @@ package enum StructureConversion {
         }
         var value = try StructureFormat.read(root,blocks: blocks,sourceDataVersion: sourceDataVersion,region: region,paletteIndex: paletteIndex)
         var warnings = StructureConversionLoss.recordWarnings(root,blocks: blocks)
-        if targetDataVersion != nil || output.pathExtension.lowercased() == "mcstructure",value.dataVersion != 3955 {
+        if targetDataVersion != nil || output.pathExtension.lowercased() == "mcstructure",value.dataVersion != MinecraftTarget.dataVersion {
             let upgraded = try JavaTranslation.upgrade(value,strict: strict)
             value = upgraded.value; warnings += upgraded.warnings
         }

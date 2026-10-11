@@ -1,3 +1,4 @@
+import Minecraft
 import Assets
 import Geometry
 import Concurrency

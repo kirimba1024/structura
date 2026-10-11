@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import WorldModel
 import Foundation
@@ -77,7 +78,7 @@ package enum PlayerStorage {
     private struct CachedName: Decodable { let uuid: String; let name: String }
 
     @discardableResult  package static func save(_ value: PlayerData,_ updated: NBT) throws -> PlayerData {
-        guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else { throw WorldError.invalid("Player saving supports confirmed Java versions through 1.21.1; an unknown or newer profile is read-only") }
+        guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else { throw WorldError.invalid("Player saving supports confirmed Java versions through \(MinecraftTarget.name); an unknown or newer profile is read-only") }
         guard case .compound = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
         let candidate = PlayerData(id: value.id,name: value.name,file: value.file,world: value.world,nested: value.nested,root: value.root,player: updated,digest: value.digest,dataVersion: value.dataVersion)
         guard candidate.position != nil else { throw WorldError.invalid("Keep a valid player Pos list of three numbers") }

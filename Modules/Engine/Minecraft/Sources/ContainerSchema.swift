@@ -1,4 +1,3 @@
-import WorldModel
 import Foundation
 
 package enum ContainerSchema {
@@ -9,7 +8,8 @@ package enum ContainerSchema {
     ]
     private static let entitySlots = ["minecraft:chest_minecart":27,"minecraft:hopper_minecart":5]
 
+    package static func isBlock(identifier: String) -> Bool { blockSlots[identifier] != nil }
+
     package static func capacity(for identifier: String) -> Int? { blockSlots[identifier] ?? entitySlots[identifier] }
 
-    package static func isBlock(_ state: BlockState) -> Bool { blockSlots[BlockEntityType.id(for: state)] != nil }
 }

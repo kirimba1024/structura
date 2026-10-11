@@ -1,3 +1,4 @@
+import Minecraft
 import Foundation
 
 package struct PlayerData: Identifiable, Sendable {

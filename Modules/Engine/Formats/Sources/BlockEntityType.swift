@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -5,6 +6,8 @@ package enum BlockEntityType {
     private static let renamed = ["spawner": "mob_spawner","moving_piston": "piston","chain_command_block": "command_block",
                                   "repeating_command_block": "command_block","soul_campfire": "campfire","bee_nest": "beehive",
                                   "suspicious_sand": "brushable_block","suspicious_gravel": "brushable_block"]
+
+    package static func isContainer(_ state: BlockState) -> Bool { ContainerSchema.isBlock(identifier: id(for: state)) }
 
     package static func id(for state: BlockState) -> String {
         guard state.name.hasPrefix("minecraft:") else { return state.name }

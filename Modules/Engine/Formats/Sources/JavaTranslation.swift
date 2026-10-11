@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -18,8 +19,8 @@ package struct JavaTranslation: Decodable,Sendable {
     }
 
     package static func upgradeRestriction(_ value: BlockClipboard) -> String? {
-        if value.dataVersion > 3955 { return "This source is newer than the Java 1.21.1 target" }
-        if value.dataVersion < 3955,(!value.objects.isEmpty || value.entities?.isEmpty == false) {
+        if value.dataVersion > MinecraftTarget.dataVersion { return "This source is newer than the Java \(MinecraftTarget.name) target" }
+        if value.dataVersion < MinecraftTarget.dataVersion,(!value.objects.isEmpty || value.entities?.isEmpty == false) {
             return "This clipboard contains block entities or creatures. Their NBT cannot be upgraded safely; use a clipboard containing blocks only."
         }
         return nil
@@ -28,8 +29,8 @@ package struct JavaTranslation: Decodable,Sendable {
     package static func upgrade(_ value: BlockClipboard,strict: Bool = true) throws -> (value: BlockClipboard,warnings: [String]) {
         try value.validate()
         if strict,let restriction = upgradeRestriction(value) { throw WorldError.invalid(restriction) }
-        guard value.dataVersion < 3955 else {
-            guard value.dataVersion == 3955 else { throw WorldError.invalid("This source is newer than the Java 1.21.1 target") }
+        guard value.dataVersion < MinecraftTarget.dataVersion else {
+            guard value.dataVersion == MinecraftTarget.dataVersion else { throw WorldError.invalid("This source is newer than the Java \(MinecraftTarget.name) target") }
             return (value,[])
         }
         var warnings = Set<String>()
@@ -56,7 +57,7 @@ package struct JavaTranslation: Decodable,Sendable {
             }
         }
         guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict version conversion refused: "+warnings.sorted().joined(separator: "; ")) }
-        let result = BlockClipboard(dataVersion: 3955,size: value.size,palette: palette,indices: value.indices,objects: value.objects,entities: value.entities)
+        let result = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: value.size,palette: palette,indices: value.indices,objects: value.objects,entities: value.entities)
         return (try result.compactingPalette(),warnings.sorted())
     }
     package init(versions: [String: String], tables: [String: Schema]) {

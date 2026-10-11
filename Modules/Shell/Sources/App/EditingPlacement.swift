@@ -1,10 +1,11 @@
+import Minecraft
 import Geometry
 import WorldModel
 import Foundation
 
 extension EditingSession {
     func setPlacementCoordinate(_ axis: BlockAxis,to value: Double) {
-        guard let plan = preview?.placement,value.isFinite,abs(value) <= 30_000_000 else { return }
+        guard let plan = preview?.placement,value.isFinite,abs(value) <= Double(WorldLimits.horizontal.upperBound) else { return }
         let changed: Bool
         if plan.clipboard.isEntityOnly {
             var point = plan.position; point[axis.index] = value

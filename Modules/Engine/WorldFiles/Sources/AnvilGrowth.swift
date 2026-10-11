@@ -1,10 +1,11 @@
+import Minecraft
 import WorldModel
 import Foundation
 
 extension AnvilReader {
     package func growthVersion() throws -> (version: Int,dimension: String,height: WorldHeight) {
         let info = try dimensionInfo()
-        guard JavaWriteSupport.worldVersions.contains(info.version) else { throw WorldError.invalid("New empty columns support Java 1.18–1.21.1 dimensions") }
+        guard JavaWriteSupport.worldVersions.contains(info.version) else { throw WorldError.invalid("New empty columns support Java 1.18–\(MinecraftTarget.name) dimensions") }
         return info
     }
 

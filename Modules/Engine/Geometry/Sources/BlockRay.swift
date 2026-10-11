@@ -1,3 +1,4 @@
+import Minecraft
 import Assets
 import WorldModel
 import Foundation
@@ -134,7 +135,7 @@ package struct BlockRay: Sendable {
     private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?,stopAtUnknown: Bool = false) async throws -> Trace {
         let lengthSquared = simd_length_squared(direction)
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
-              lengthSquared.isFinite,lengthSquared > 0,abs(origin.x) < 30_000_001,abs(origin.z) < 30_000_001,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
+              lengthSquared.isFinite,lengthSquared > 0,abs(origin.x) < WorldLimits.serializedMagnitudeExclusive,abs(origin.z) < WorldLimits.serializedMagnitudeExclusive,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
         let d = simd_normalize(direction)
         var cell = SIMD3<Int>(Int(floor(origin.x)),Int(floor(origin.y)),Int(floor(origin.z)))
         let step = SIMD3<Int>(d.x < 0 ? -1 : 1,d.y < 0 ? -1 : 1,d.z < 0 ? -1 : 1)

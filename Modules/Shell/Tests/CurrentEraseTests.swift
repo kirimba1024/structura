@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Formats
 import Geometry

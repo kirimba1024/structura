@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import SwiftUI
 
@@ -113,7 +114,7 @@ extension Formatter {
     @MainActor static let blockCoordinate: NumberFormatter = {
         let value = NumberFormatter()
         value.numberStyle = .decimal; value.usesGroupingSeparator = false
-        value.minimum = -30_000_000; value.maximum = 30_000_000
+        value.minimum = NSNumber(value: WorldLimits.horizontal.lowerBound); value.maximum = NSNumber(value: WorldLimits.horizontal.upperBound)
         return value
     }()
 }

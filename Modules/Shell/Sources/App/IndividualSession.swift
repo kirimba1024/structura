@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Document
 import WorldFiles
@@ -143,7 +144,7 @@ enum IndividualPlacementTarget { case current,world,structure }
             defer { if work.accepts(ticket) { busy = false } }
             do {
                 let value = try await worker.run {
-                    let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? 3955 } ?? 3955
+                    let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? MinecraftTarget.dataVersion } ?? MinecraftTarget.dataVersion
                     let value = try IndividualTemplate.create(kind: kind,identifier: identifier,dataVersion: version)
                     _ = try value.clipboard()
                     return value

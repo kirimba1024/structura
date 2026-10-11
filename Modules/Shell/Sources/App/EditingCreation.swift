@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Geometry
 import Document
@@ -37,7 +38,7 @@ extension EditingSession {
         guard !busy,!fileBusy,preview == nil else { return }
         do {
             guard position.x.isFinite,position.y.isFinite,position.z.isFinite,
-                  abs(position.x) <= 30_000_000,abs(position.z) <= 30_000_000,
+                  abs(position.x) <= Double(WorldLimits.horizontal.upperBound),abs(position.z) <= Double(WorldLimits.horizontal.upperBound),
                   position.y >= Double(height.minimum),position.y < Double(height.maximum) else {
                 throw WorldError.invalid("Choose a position inside the document height and world border")
             }

@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Document
 import WorldFiles
@@ -29,7 +30,7 @@ import Observation
             defer { choosing = false; creation = nil }
             do {
                 let version = try await files.run {
-                    let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? 3955 } ?? 3955
+                    let version = try version ?? world.map { try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? MinecraftTarget.dataVersion } ?? MinecraftTarget.dataVersion
                     return version
                 }
                 guard parent.editing === document,!parent.closing else { return }

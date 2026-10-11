@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import WorldFiles
 import WorldModel
@@ -11,12 +12,12 @@ extension EditingSession {
             return
         }
         let ticket = clipboardTicket
-        fileAction("Upgrading clipboard to Java 1.21.1…",kind: .preparation) {
+        fileAction("Upgrading clipboard to Java \(MinecraftTarget.name)…",kind: .preparation) {
             let upgraded = try await self.files.runCancellable { check in try check(); return try JavaTranslation.upgrade(clipboard) }
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             guard self.clipboardTicket == ticket else { throw WorldError.invalid("The clipboard changed while upgrading. Its newer contents were kept; use Upgrade again if needed.") }
             self.retainClipboard(upgraded.value)
-            self.statusModel.fileMessage = "Clipboard upgraded to Java 1.21.1"
+            self.statusModel.fileMessage = "Clipboard upgraded to Java \(MinecraftTarget.name)"
         }
     }
 

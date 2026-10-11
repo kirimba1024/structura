@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -73,7 +74,7 @@ package enum CrashReportHints {
         _ = scanner.scanString("(")
         guard let x = scanner.scanDouble(),scanner.scanString(",") != nil,
               let y = scanner.scanDouble(),scanner.scanString(",") != nil,let z = scanner.scanDouble(),
-              x.isFinite,y.isFinite,z.isFinite,abs(x) <= 30_000_000,abs(z) <= 30_000_000,y >= -2048,y < 2048 else { return nil }
+              x.isFinite,y.isFinite,z.isFinite,abs(x) <= Double(WorldLimits.horizontal.upperBound),abs(z) <= Double(WorldLimits.horizontal.upperBound),y >= -2048,y < 2048 else { return nil }
         return BlockPosition(x: Int(floor(x)),y: Int(floor(y)),z: Int(floor(z)))
     }
 

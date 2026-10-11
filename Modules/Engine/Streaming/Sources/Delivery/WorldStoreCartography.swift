@@ -1,3 +1,4 @@
+import Minecraft
 import Geometry
 import Document
 import WorldFiles
@@ -124,7 +125,7 @@ extension WorldStore {
 
     package func cartographyEntities(_ addresses: [ColumnAddress],view: DocumentView) -> [WorldEntity] {
         addresses.flatMap { address in
-            let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,
+            let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: [:],sourceBytes: 0,fingerprint: 0,
                 entities: cartographySources[address]?.entityValues ?? entries[address]?.column?.entities ?? [])
             return view.column(column).entities
         }

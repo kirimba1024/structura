@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Geometry
 import WorldModel
@@ -14,8 +15,8 @@ extension EditingSession {
         guard let footprintBounds = stroke.bounds else { return }
         let minimum = documentBounds?.lower.y ?? height.minimum,maximum = documentBounds?.upper.y ?? height.maximum-1
         let margin = settings.moveWithTerrain ? 16 : settings.operation == .smooth ? 1 : 0
-        let region = BlockSelection(BlockPosition(x: max(documentBounds?.lower.x ?? -30_000_000,footprintBounds.lower.x-margin),y: minimum,z: max(documentBounds?.lower.z ?? -30_000_000,footprintBounds.lower.z-margin)),
-            BlockPosition(x: min(documentBounds?.upper.x ?? 30_000_000,footprintBounds.upper.x+margin),y: maximum,z: min(documentBounds?.upper.z ?? 30_000_000,footprintBounds.upper.z+margin)))
+        let region = BlockSelection(BlockPosition(x: max(documentBounds?.lower.x ?? WorldLimits.horizontal.lowerBound,footprintBounds.lower.x-margin),y: minimum,z: max(documentBounds?.lower.z ?? WorldLimits.horizontal.lowerBound,footprintBounds.lower.z-margin)),
+            BlockPosition(x: min(documentBounds?.upper.x ?? WorldLimits.horizontal.upperBound,footprintBounds.upper.x+margin),y: maximum,z: min(documentBounds?.upper.z ?? WorldLimits.horizontal.upperBound,footprintBounds.upper.z+margin)))
         let footprint = Set(stroke.cells.map { SIMD2($0.x,$0.z) }),guide = exportMaterials?.guide,immediate = brushModel.applyImmediately
         do { try region.validateEdit() }
         catch { fail(error); return }

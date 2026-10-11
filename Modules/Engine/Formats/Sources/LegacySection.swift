@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -46,11 +47,11 @@ package enum LegacySection {
     }
 
     package static func translated(_ point: [Int],by offset: [Int]) throws -> [Int] {
-        guard point.count == 3,offset.count == 3,(point+offset).allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else {
+        guard point.count == 3,offset.count == 3,(point+offset).allSatisfy({ WorldLimits.horizontal.contains($0) }) else {
             throw WorldError.invalid("Invalid legacy block coordinate")
         }
         let result = zip(point,offset).map(+)
-        guard result.allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else {
+        guard result.allSatisfy({ WorldLimits.horizontal.contains($0) }) else {
             throw WorldError.invalid("Legacy block coordinate exceeds the supported world range")
         }
         return result

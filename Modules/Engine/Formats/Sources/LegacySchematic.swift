@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -28,7 +29,7 @@ package enum LegacySchematic {
             return BlockEntity(position: point,data: try LegacyObjectNBT.block(node,state: palette[Int(indices[i])])).moved(to: point)
         }
         let entities = try (root["Entities"]?.compounds("Entities") ?? []).map(LegacyObjectNBT.entity)
-        let value = BlockClipboard(dataVersion: 3955,size: size,palette: palette,indices: indices,objects: objects,entities: entities)
+        let value = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: size,palette: palette,indices: indices,objects: objects,entities: entities)
         try value.validate(); return value
     }
 

@@ -72,7 +72,7 @@ final class ClipboardVersionTests: XCTestCase {
         let original = Data([1,2,3]); try original.write(to: file)
         XCTAssertThrowsError(try StructureFormat.write(clipboard(version: 0),to: file))
         XCTAssertEqual(try Data(contentsOf: file),original)
-        let versions: [NBT?] = [nil,.int(-1),.string("3955")]
+        let versions: [NBT?] = [nil,.int(-1),.string(String(3955))]
         for value in versions {
             var fields: [String: NBT] = ["size":.list(type: 3,[.int(1),.int(1),.int(1)]),"palette":.list(type: 10,[stone.nbt]),"blocks":.list(type: 10,[])]
             fields["DataVersion"] = value

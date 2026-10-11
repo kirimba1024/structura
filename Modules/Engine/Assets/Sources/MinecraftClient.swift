@@ -1,9 +1,10 @@
+import Minecraft
 import Formats
 import WorldModel
 import Foundation
 
 package enum MinecraftClient {
-    package static let preferredVersion = "1.21.1"
+    package static let preferredVersion = MinecraftTarget.name
     package static let resourceVersions = [preferredVersion,"26.3","26.2","26.1.2","26.1.1","26.1"] +
         (2...11).reversed().map { "1.21.\($0)" }+["1.21","1.20.6","1.20.5","1.20.4"]
     package static let resourceRange = "1.20.4–1.21.11 and 26.1–26.3"

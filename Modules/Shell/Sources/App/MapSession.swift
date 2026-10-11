@@ -1,3 +1,4 @@
+import Minecraft
 import Assets
 import Geometry
 import Document
@@ -362,7 +363,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         case .pan(let pixels):
             guard pixels.x.isFinite,pixels.y.isFinite else { return }
             pinnedCenter = simd_clamp(region.panned(SIMD2(pixels.x/size.width,pixels.y/size.height)),
-                SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000))
+                SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite,scale > 0 else { return }
             let next = region.zoomed(by: scale,at: anchor)
@@ -384,7 +385,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
         }
         let region = self.region(direction)
         let center = region.panned(SIMD2(translation.width/size.width,translation.height/size.height))
-        pinnedCenter = simd_clamp(center,SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000))
+        pinnedCenter = simd_clamp(center,SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
     }
 
     func centerOnCamera() { pinnedCenter = nil }
@@ -431,7 +432,7 @@ enum CreatureMarkers: String, CaseIterable, Sendable {
     var effectivePlane: Int { slice ?? Int(floor(cameraPosition[projection.depthAxis])) }
 
     func setPlane(_ value: Int?) {
-        slice = value.map { max(-30_000_000,min(30_000_000,$0)) }
+        slice = value.map { max(WorldLimits.horizontal.lowerBound,min(WorldLimits.horizontal.upperBound,$0)) }
         picking.cancel()
         request(force: true)
     }

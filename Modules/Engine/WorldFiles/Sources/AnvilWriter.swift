@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Document
 import WorldModel
@@ -7,7 +8,7 @@ import CryptoKit
 package enum AnvilWriter {
     package static func patch(_ root: NBT,column: ChunkColumn,patches: [Int: PagePatch]) throws -> NBT {
         guard case .compound(var fields) = root,JavaWriteSupport.worldVersions.contains(column.dataVersion),fields["Level"] == nil else {
-            throw WorldError.invalid("World export currently supports Java 1.18–1.21.1 chunks")
+            throw WorldError.invalid("World export currently supports Java 1.18–\(MinecraftTarget.name) chunks")
         }
         let original = try AnvilReader.column(root,address: column.address,sourceBytes: 0,fingerprint: 0)
         guard original.isFullyGenerated,column.isFullyGenerated else { throw WorldError.invalid("Cannot save edits into a chunk that is still being generated") }

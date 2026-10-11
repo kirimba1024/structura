@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Geometry
 import WorldModel
@@ -24,9 +25,9 @@ struct ClipboardPanel: View {
                     Button("Restore selection") { editing.restoreCopiedSelection() }
                         .disabled(!editing.canRestoreCopiedSelection)
                         .help("Select the original copied area again. This does not paste or change blocks.")
-                    if clipboard.dataVersion < 3955 {
+                    if clipboard.dataVersion < MinecraftTarget.dataVersion {
                         let restriction = JavaTranslation.upgradeRestriction(clipboard)
-                        Button("Upgrade to Java 1.21.1") { editing.upgradeClipboard() }
+                        Button("Upgrade to Java \(MinecraftTarget.name)") { editing.upgradeClipboard() }
                             .disabled(editing.fileBusy || restriction != nil)
                         if let restriction { PanelNote(restriction) }
                     }

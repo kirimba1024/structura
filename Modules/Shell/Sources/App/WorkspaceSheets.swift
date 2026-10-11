@@ -1,3 +1,4 @@
+import Minecraft
 import SwiftUI
 
 enum WorkspaceSheet: String, Identifiable {
@@ -43,7 +44,7 @@ struct GoToSheet: View {
 
     private func go() {
         func number(_ text: String) -> Int? { Int(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "−",with: "-")) }
-        guard let x = number(x),let y = number(y),let z = number(z),abs(x) <= 30_000_000,abs(z) <= 30_000_000,(-2048...2047).contains(y) else {
+        guard let x = number(x),let y = number(y),let z = number(z),WorldLimits.contains(x: x,y: y,z: z) else {
             problem = "Enter whole numbers: X and Z within ±30,000,000, Y from −2048 to 2047."
             return
         }

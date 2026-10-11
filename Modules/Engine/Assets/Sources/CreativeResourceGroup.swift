@@ -1,3 +1,4 @@
+import Minecraft
 import Foundation
 
 package enum CreativeResourceGroup: String,CaseIterable,Sendable {

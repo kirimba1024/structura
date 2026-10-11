@@ -1,3 +1,4 @@
+import Minecraft
 import Assets
 import WorldModel
 import Foundation
@@ -174,7 +175,7 @@ package final class MapTileCache: Sendable {
     private func render(_ block: MapTileKey,projection: MapProjection,materials: MaterialLibrary) throws -> RasterImage {
         var states = [block.state]
         if block.coveredFluid { states.append(BlockState(name: FluidKind.of(block.state) == 2 ? "minecraft:lava" : "minecraft:water",properties: [:])) }
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,states.count,1),palette: states,
+        let value = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: SIMD3(1,states.count,1),palette: states,
             indices: states.indices.map { UInt32($0) },objects: block.object.map { [$0] } ?? [])
         return try OrthographicRaster.tile(SurfaceMesh.build(value.compactingPalette(),materials: materials,biome: block.biome),
             materials: materials,projection: projection,side: 16)

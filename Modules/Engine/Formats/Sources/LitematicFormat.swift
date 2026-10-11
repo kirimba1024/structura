@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -210,7 +211,7 @@ package enum LitematicFormat {
     }
     private static func vector(_ node: NBT?) throws -> SIMD3<Int> {
         guard let x = node?["x"]?.integer,let y = node?["y"]?.integer,let z = node?["z"]?.integer,
-              [x,y,z].allSatisfy({ (-30_000_000...30_000_000).contains($0) }) else { throw WorldError.invalid("Invalid Litematic vector") }
+              [x,y,z].allSatisfy({ WorldLimits.horizontal.contains($0) }) else { throw WorldError.invalid("Invalid Litematic vector") }
         return SIMD3(x,y,z)
     }
     private static func position(_ p: SIMD3<Int>) -> NBT { .compound(["x":.int(Int32(p.x)),"y":.int(Int32(p.y)),"z":.int(Int32(p.z))]) }

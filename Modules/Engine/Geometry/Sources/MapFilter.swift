@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Assets
 import WorldModel
@@ -29,7 +30,7 @@ package struct MapBlockFilter: Hashable, Sendable {
         case .ores: return BlockTraits(state,guide: guide).ore
         case .foliage: return BlockTraits(state,guide: guide).foliage
         case .fluids: return state.name == "minecraft:water" || state.name == "minecraft:lava"
-        case .containers: return ContainerSchema.isBlock(state)
+        case .containers: return BlockEntityType.isContainer(state)
         }
     }
     package init(family: MapBlockFamily = .all, value: String = "") {

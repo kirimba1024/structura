@@ -1,3 +1,4 @@
+import Minecraft
 import Geometry
 import Foundation
 import simd
@@ -24,7 +25,7 @@ extension MapSession {
         case .pan(let pixels):
             guard pixels.x.isFinite,pixels.y.isFinite else { return }
             miniCenters[projection] = simd_clamp(region.panned(SIMD2(pixels.x/size.width,pixels.y/size.height)),
-                SIMD3(repeating: -30_000_000),SIMD3(repeating: 30_000_000))
+                SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)),SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite,scale > 0 else { return }
             let next = region.zoomed(by: scale,at: anchor,minimumSpan: 16)

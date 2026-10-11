@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -13,7 +14,7 @@ package struct NBTFieldRule {
             return Self(minimum: -90,maximum: 90,choices: [],hint: "Pitch −90° up … 90° down")
         }
         if path.count == 2,path[0] == .key("Pos"),case .index(let axis) = path[1],(0...2).contains(axis) {
-            return Self(minimum: axis == 1 ? -2048 : -30_000_000,maximum: axis == 1 ? 2048 : 30_000_000,maximumExclusive: axis == 1,
+            return Self(minimum: axis == 1 ? -2048 : Double(WorldLimits.horizontal.lowerBound),maximum: axis == 1 ? 2048 : Double(WorldLimits.horizontal.upperBound),maximumExclusive: axis == 1,
                 choices: [],hint: axis == 1 ? "−2048 ≤ Y < 2048" : "−30,000,000 … 30,000,000")
         }
         guard path.count == 1,case .key(let key) = path[0] else { return nil }

@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import Assets
 import WorldModel
@@ -92,7 +93,7 @@ package struct SurfaceMesh: Sendable {
         try check()
         guard let models = materials.objects else { throw WorldError.invalid("Entity models are still loading") }
         let origin = try EntityTree.block(entity.data),address = origin.column
-        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,
+        let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: [:],sourceBytes: 0,fingerprint: 0,
             entities: try WorldEntity.read(.list(type: 10,[entity.data])))
         let empty = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: [])
         let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column)

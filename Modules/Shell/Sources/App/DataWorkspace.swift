@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import SwiftUI
 
@@ -140,7 +141,7 @@ struct DataWorkspace: View {
     }
 
     private var busy: Bool { editing.busy || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy) }
-    private var dataVersion: Int { context.target == .player ? players.selected?.dataVersion ?? 3955 : editing.objectModel.inspectedDataVersion }
+    private var dataVersion: Int { context.target == .player ? players.selected?.dataVersion ?? MinecraftTarget.dataVersion : editing.objectModel.inspectedDataVersion }
     private var inventoryInput: InventoryInputSession? {
         switch context.target {
         case .player: players.inventoryInput(for: context.playerID ?? players.chosen)

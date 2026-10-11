@@ -1,3 +1,4 @@
+import Minecraft
 import Geometry
 import Rendering
 import WorldModel
@@ -189,7 +190,7 @@ import simd
         guard let drag = dragging else { return }
         let h = drag.handle,dx = h.end.x-h.start.x,dy = h.end.y-h.start.y
         let offset = ((point.x-drag.start.x)*dx+(point.y-drag.start.y)*dy)/hypot(dx,dy)/h.pixelsPerBlock
-        guard offset.isFinite,abs(offset) < 30_000_000 else { return }
+        guard offset.isFinite,abs(offset) < CGFloat(WorldLimits.horizontal.upperBound) else { return }
         var position = drag.origin; position[h.axis] += snapping ? offset.rounded() : offset
         if position != drag.origin || changed { changed = true; move?(position) }
     }

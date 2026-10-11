@@ -9,16 +9,17 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2] / "Modules/Shell/Sources"
 ENGINE = SOURCE.parents[1] / "Engine"
-MOVED = {"Model": "WorldModel", "Execution": "Concurrency", "Diagnostics": "Diagnostics", "Formats": "Formats",
+MOVED = {"Minecraft": "Minecraft", "Model": "WorldModel", "Execution": "Concurrency", "Diagnostics": "Diagnostics", "Formats": "Formats",
          "Resources": "Assets", "Geometry": "Geometry", "Document": "Document", "WorldIO": "WorldFiles",
          "Cache": "Streaming", "Streaming": "Streaming", "Rendering": "Rendering"}
 SUBDIRECTORIES = {"Cache": "Cache", "Streaming": "Delivery"}
 BASELINE = Path(__file__).with_name("architecture-baseline.json")
-HEADLESS = {"Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
-PURE = {"Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
+HEADLESS = {"Minecraft", "Model", "Formats", "Document", "Geometry", "Tools", "Streaming", "Cache", "WorldIO", "Resources", "Execution", "Diagnostics"}
+PURE = {"Minecraft", "Model", "Formats", "Document", "Geometry", "Cache", "WorldIO", "Resources"}
 UI_MODULES = {"AppKit", "SwiftUI", "UIKit", "Metal", "MetalKit"}
 ALLOWED = {
-    "Model": set(),
+    "Minecraft": set(),
+    "Model": {"Minecraft"},
     "Execution": set(),
     "Formats": {"Model", "Execution"},
     "WorldIO": {"Model", "Formats", "Resources", "Geometry", "Document", "Execution"},
@@ -32,6 +33,10 @@ ALLOWED = {
     "Rendering": {"Model", "Resources", "Geometry", "Diagnostics", "Execution"},
     "App": HEADLESS | {"Rendering"},
 }
+for owner in ALLOWED:
+    if owner not in {"Minecraft", "Execution"}:
+        ALLOWED[owner].add("Minecraft")
+
 DECLARATION = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated|indirect|distributed)\s+)*(?:struct|class|enum|actor|protocol|typealias|func)\s+(\w+)", re.MULTILINE)
 IMPORT = re.compile(r"^\s*(?:@\w+\s+)*import(?:\s+(?:class|enum|func|let|protocol|struct|typealias|var))?\s+(\w+)", re.MULTILINE)
 EXTENSION = re.compile(r"^(?:(?:private|fileprivate|public|internal|package|nonisolated)\s+)*extension\s+(\w+(?:\.\w+)*)", re.MULTILINE)
@@ -155,6 +160,12 @@ def violations(sources, baseline=None):
     files = analyze(sources)
     for path, item in sorted(files.items()):
         owner = item["owner"]
+        if owner != "Minecraft":
+            code = code_only(sources[SOURCE / path])
+            if re.search(r"\b3955\b", code):
+                problems.append(f"{path}: use MinecraftTarget.dataVersion from Minecraft")
+            if re.search(r"\b30_000_00[01]\b", code):
+                problems.append(f"{path}: use WorldLimits from Minecraft; keep format safety separate from world positions")
         if owner not in ALLOWED:
             problems.append(f"{path} has no declared owner")
             continue
@@ -166,7 +177,7 @@ def violations(sources, baseline=None):
         if owner == "Geometry":
             forbidden.add("Document")
         if owner in {"Model", "Execution"}:
-            forbidden = set(ALLOWED) - {owner}
+            forbidden = set(ALLOWED) - {owner} - ALLOWED[owner]
         for target, names in sorted(item["references"].items()):
             rejected = sorted(name for name in names if target in forbidden or target not in ALLOWED[owner])
             if rejected:

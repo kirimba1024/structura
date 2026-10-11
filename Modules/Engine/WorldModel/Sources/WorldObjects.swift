@@ -1,3 +1,4 @@
+import Minecraft
 import Foundation
 
 package struct WorldEntity: Codable, Equatable, Sendable {
@@ -25,7 +26,7 @@ package struct WorldEntity: Codable, Equatable, Sendable {
                 throw WorldError.invalid("Invalid entity data")
             }
             let coordinates = node["Pos"]?.items.compactMap(\.number) ?? []
-            guard coordinates.count == 3, coordinates.allSatisfy({ $0.isFinite && abs($0) < 30_000_001 }) else {
+            guard coordinates.count == 3, coordinates.allSatisfy({ $0.isFinite && abs($0) < WorldLimits.serializedMagnitudeExclusive }) else {
                 throw WorldError.invalid("Invalid entity position")
             }
             let yaw = node["Rotation"]?.items.first?.number ?? 0

@@ -14,5 +14,5 @@ package struct ResourceIdentifier: Hashable, Sendable {
 }
 
 extension String {
-    package var minecraftPath: String { hasPrefix("minecraft:") ? String(dropFirst(10)) : self }
+    package var minecraftPath: String { hasPrefix("minecraft:") ? String(dropFirst("minecraft:".count)) : self }
 }

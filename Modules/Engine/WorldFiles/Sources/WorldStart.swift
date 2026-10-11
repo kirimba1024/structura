@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 import Foundation
 
@@ -21,7 +22,7 @@ package struct WorldStart: Sendable {
             if localID != nil {
                 let values = player?["Pos"]?.items.compactMap(\.number) ?? []
                 let rotation = player?["Rotation"]?.items.compactMap(\.number) ?? []
-                guard values.count == 3,values.allSatisfy(\.isFinite),abs(values[0]) <= 30_000_000,abs(values[2]) <= 30_000_000,
+                guard values.count == 3,values.allSatisfy(\.isFinite),abs(values[0]) <= Double(WorldLimits.horizontal.upperBound),abs(values[2]) <= Double(WorldLimits.horizontal.upperBound),
                       values[1] >= -2048,values[1]+1.62 < 2048,rotation.count == 2,rotation.allSatisfy(\.isFinite) else {
                     throw WorldError.invalid("Invalid local player Pos or Rotation in its profile")
                 }
@@ -54,7 +55,7 @@ package struct WorldStart: Sendable {
         let overworld = playerDimension == directoryInfo.dimension.id
         let usePlayer = overworld && position.count == 3,useSpawn = directoryInfo.dimension.id == spawnDimension
         let point = usePlayer ? SIMD3<Double>(position[0], position[1] + 1.62, position[2]) : (useSpawn ? spawn + SIMD3(0,8,0) : SIMD3(0,80,0))
-        guard point.x.isFinite, point.y.isFinite, point.z.isFinite, abs(point.x) < 30_000_001, abs(point.z) < 30_000_001, abs(point.y) < 2048, rotation.allSatisfy(\.isFinite) else {
+        guard point.x.isFinite, point.y.isFinite, point.z.isFinite, abs(point.x) < WorldLimits.serializedMagnitudeExclusive, abs(point.z) < WorldLimits.serializedMagnitudeExclusive, abs(point.y) < 2048, rotation.allSatisfy(\.isFinite) else {
             throw WorldError.invalid("Invalid player or spawn coordinates")
         }
         let yaw = usePlayer ? rotation.first ?? 135 : (useSpawn ? spawnYaw : 135)

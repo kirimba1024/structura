@@ -1,3 +1,4 @@
+import Minecraft
 import Formats
 import WorldModel
 import Foundation
@@ -59,8 +60,8 @@ struct BatchRequest: Sendable {
         self.connectivity = connectivity; self.minimumPart = minimumPart; self.maximumParts = maximumParts
         self.radius = radius; paletteIndex = palette; region = fields["--region"]
         if let text = fields["--target-data-version"] {
-            guard text == "3955",command == .convert else { throw WorldError.invalid("--target-data-version 3955 is supported by convert") }
-            targetDataVersion = 3955
+            guard text == String(MinecraftTarget.dataVersion),command == .convert else { throw WorldError.invalid("--target-data-version \(MinecraftTarget.dataVersion) is supported by convert") }
+            targetDataVersion = MinecraftTarget.dataVersion
         } else { targetDataVersion = nil }
         if let text = fields["--source-data-version"] {
             guard let version = Int(text),(1...Int(Int32.max)).contains(version) else { throw WorldError.invalid("Invalid source DataVersion") }
@@ -73,7 +74,7 @@ struct BatchRequest: Sendable {
                 let fields = corner.split(separator: ",",omittingEmptySubsequences: false)
                 guard fields.count == 3 else { throw WorldError.invalid("Selection needs exactly three coordinates per corner") }
                 let values = try fields.map { text in
-                    guard let value = Int(text),(-30_000_000...30_000_000).contains(value) else { throw WorldError.invalid("Invalid selection coordinates") }
+                    guard let value = Int(text),WorldLimits.horizontal.contains(value) else { throw WorldError.invalid("Invalid selection coordinates") }
                     return value
                 }
                 return BlockPosition(x: values[0],y: values[1],z: values[2])
