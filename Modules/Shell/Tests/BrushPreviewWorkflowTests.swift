@@ -1,0 +1,112 @@
+import Analysis
+import Editing
+import Assets
+import Document
+import Meshing
+import Voxel
+import WorldModel
+import Rendering
+import XCTest
+import simd
+@testable import Shell
+
+@MainActor final class BrushPreviewWorkflowTests: XCTestCase {
+    func testSparseStrokeHasExactGhostBeyondTheOldBoundingVolumeLimit() throws {
+        let points: Set<BlockPosition> = [.init(x: 1,y: 1,z: 1),.init(x: 61,y: 61,z: 61)]
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let bounds = BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 61,y: 61,z: 61))
+        XCTAssertGreaterThan(bounds.volume,131_072)
+        var columns: [ColumnAddress:ChunkColumn] = [:]
+        for point in points {
+            var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
+            columns[point.column] = ChunkColumn(address: point.column,dataVersion: 3955,
+                sections: [point.section:SectionPage(y: point.section,palette: [.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        }
+        let edit = RegionEdit(selection: bounds,state: .air,cells: points)
+        let geometry = try EditPreview.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
+        XCTAssertEqual(geometry.changedCells,2)
+        XCTAssertEqual(Set(geometry.replacedBlocks),points)
+        XCTAssertEqual(geometry.vertices.count,72)
+        XCTAssertTrue(geometry.vertices.allSatisfy { Int($0.texture.w) & 3 == 1 })
+    }
+
+    func testAdjacentPaintCellsAcrossChunkSeamShareNoInternalGhostFace() throws {
+        let points: Set<BlockPosition> = [.init(x: 15,y: 8,z: 8),.init(x: 16,y: 8,z: 8)]
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        var columns: [ColumnAddress:ChunkColumn] = [:]
+        for point in points {
+            var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
+            columns[point.column] = ChunkColumn(address: point.column,dataVersion: 3955,
+                sections: [0:SectionPage(y: 0,palette: [.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
+        }
+        let edit = RegionEdit(selection: BlockSelection(.init(x: 15,y: 8,z: 8),.init(x: 16,y: 8,z: 8)),
+            state: BlockState(name: "minecraft:ancient_debris",properties: [:]),cells: points)
+        let geometry = try EditPreview.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
+        XCTAssertEqual(geometry.changedCells,2)
+        XCTAssertEqual(geometry.vertices.count,60)
+        XCTAssertTrue(geometry.vertices.allSatisfy { Int($0.texture.w) & 3 == 0 })
+        XCTAssertEqual(Set(geometry.replacedBlocks),points)
+    }
+
+    func testSparseGradientKeepsItsGlobalCoordinatesAcrossPages() throws {
+        let low = BlockPosition(x: 1,y: 1,z: 1),high = BlockPosition(x: 61,y: 61,z: 61)
+        let stone = BlockState(name: "minecraft:stone",properties: [:]),dirt = BlockState(name: "minecraft:dirt",properties: [:])
+        let columns = Dictionary(uniqueKeysWithValues: [low,high].map { point in
+            (point.column,ChunkColumn(address: point.column,dataVersion: 3955,
+                sections: [point.section:SectionPage(y: point.section,palette: [.air],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0))
+        })
+        let pattern = BlockPattern(entries: [.init(state: stone,weight: 1),.init(state: dirt,weight: 1)],seed: 0,gradient: .y)
+        let edit = RegionEdit(selection: BlockSelection(low,high),state: stone,pattern: pattern,cells: [low,high])
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024)),
+            TexturePixels(name: "dirt",rgba: [UInt8](repeating: 128,count: 1024))],layers: ["stone":0,"dirt":1])
+        let geometry = try EditPreview.build([edit],columns: columns,materials: materials)
+        XCTAssertEqual(geometry.changedCells,2)
+        XCTAssertEqual(Set(geometry.vertices.filter { $0.position.y < 2 }.map { Int($0.texture.z) }),[0])
+        XCTAssertEqual(Set(geometry.vertices.filter { $0.position.y > 50 }.map { Int($0.texture.z) }),[1])
+    }
+
+    func testLargeSolidRegionKeepsItsCaptureLimit() throws {
+        let edit = RegionEdit(selection: BlockSelection(.zero,.init(x: 61,y: 61,z: 61)),state: .air)
+        XCTAssertThrowsError(try EditPreview.build([edit],columns: [:],materials: MaterialLibrary(textures: [],layers: [:]))) {
+            XCTAssertTrue($0.localizedDescription.contains("131,072"))
+        }
+    }
+
+    func testMissDuringHeldStrokePreservesMotionExactPreviewApplyAndOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.choosePointerTool(.erase)
+        editing.beginStroke(fixture.ray(8.5)); await editing.waitForStroke()
+        editing.sampleStroke(BlockRay(origin: SIMD3(8.5,20,2.5),direction: SIMD3(0,1,0)))
+        await editing.waitForStroke()
+        XCTAssertTrue(editing.brushModel.strokeActive)
+        editing.sampleStroke(fixture.ray(12.5)); await editing.waitForStroke()
+        editing.releaseStroke(); await editing.waitForStroke(); await editing.previewWork.wait()
+        XCTAssertNil(editing.overlay)
+        XCTAssertEqual(editing.presentedPreview?.proposal.brush,true)
+        editing.apply(); await editing.waitForAction()
+        let changed = try await editing.document.column(.init(x: 0,z: 0))
+        for x in 8...12 { XCTAssertEqual(changed?.sections[0]?.state(x,0,2),.air) }
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.column(.init(x: 0,z: 0))
+        for x in 8...12 { XCTAssertEqual(restored?.sections[0]?.state(x,0,2).name,"minecraft:stone") }
+        await fixture.session.shutdown()
+    }
+
+    func testCompassAlignmentKeepsPositionAndFiniteCameraBasisForBothEnds() {
+        let position = SIMD3<Double>(12,100,-24)
+        for axis in BlockAxis.allCases { for positive in [false,true] {
+            var camera = FlightCamera(); camera.position = position
+            camera.align(to: axis,positive: positive,time: 12)
+            var expected = SIMD3<Float>.zero; expected[axis.index] = positive ? -1 : 1
+            XCTAssertLessThan(simd_length(camera.forward-expected),0.000001)
+            XCTAssertEqual(camera.position,position); XCTAssertEqual(camera.inputAt,12)
+            let frame = CameraSnapshot(position: position,forward: camera.forward,aspect: 1,inputAt: nil)
+            XCTAssertEqual(simd_length(frame.right),1,accuracy: 0.000001)
+            XCTAssertEqual(simd_length(frame.up),1,accuracy: 0.000001)
+        } }
+    }
+}

@@ -42,6 +42,7 @@ extension EditingSession {
             do {
                 let document = document
                 var ray = ray
+                ray.stopsAtUnavailable = true
                 let bounds = await document.bounds
                 ray.bounds = bounds
                 let point: BlockPosition?
@@ -60,6 +61,7 @@ extension EditingSession {
                     } else { point = nil }
                 }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
+                guard point != current.last else { return }
                 let sampled = try await previewPool.runCancellable { check in var next = current; try next.append(point,check: check); return next }
                 guard strokeInput.accepts(ticket) else { return }
                 if let bounds,let painted = sampled.bounds,
@@ -67,7 +69,7 @@ extension EditingSession {
                     throw WorldError.invalid("Keep the brush inside the structure")
                 }
                 stroke = sampled
-                updateStrokePreview()
+                if sampled.cells.count != current.cells.count { updateStrokePreview() }
             } catch is CancellationError {
             } catch {
                 guard strokeInput.accepts(ticket) else { return }

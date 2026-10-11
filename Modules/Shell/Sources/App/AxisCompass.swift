@@ -1,6 +1,7 @@
 import PixelUI
 import Voxel
 import Meshing
+import WorldModel
 import SwiftUI
 import simd
 
@@ -27,8 +28,11 @@ enum CompassLayout {
 
 struct AxisCompass: View {
     let camera: FlightCamera
+    let align: (BlockAxis,Bool) -> Void
+    init(camera: FlightCamera,align: @escaping (BlockAxis,Bool) -> Void = { _,_ in }) { self.camera = camera; self.align = align }
 
     var body: some View {
+        ZStack {
         Canvas { context,size in
             let origin = CGPoint(x: size.width/2,y: size.height/2)
             let disk = Path(ellipseIn: CGRect(x: origin.x-56,y: origin.y-56,width: 112,height: 112))
@@ -75,7 +79,19 @@ struct AxisCompass: View {
                     context.stroke(cross,with: .color(color),style: StrokeStyle(lineWidth: 2,lineCap: .round))
                 }
             }
-        }.accessibilityLabel("Camera orientation: X red, Y green, Z blue. Dot points toward you; cross points away.")
-            .help("X red · Y green · Z blue\nDot: toward you · Cross: away from you\nHollow ends: negative directions")
+        }.allowsHitTesting(false)
+        ForEach(CompassLayout.axes(camera: camera),id: \.index) { axis in
+            Button { align(BlockAxis.allCases[axis.index],true) } label: { Color.clear.frame(width: 24,height: 24).contentShape(Circle()) }
+                .buttonStyle(.plain).offset(x: axis.point.x,y: axis.point.y)
+                .accessibilityLabel("Look from +\(["X","Y","Z"][axis.index])")
+                .help("Align camera to +\(["X","Y","Z"][axis.index])")
+            if axis.mark == .letter {
+                Button { align(BlockAxis.allCases[axis.index],false) } label: { Color.clear.frame(width: 16,height: 16).contentShape(Circle()) }
+                    .buttonStyle(.plain).offset(x: -axis.direction.x*28,y: -axis.direction.y*28)
+                    .accessibilityLabel("Look from −\(["X","Y","Z"][axis.index])")
+                    .help("Align camera to −\(["X","Y","Z"][axis.index])")
+            }
+        }
+        }.accessibilityElement(children: .contain)
     }
 }

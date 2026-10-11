@@ -139,6 +139,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
     package var overlay: SelectionOverlay? {
         let proposal = presentedPreview?.proposal
+        guard brushModel.pointerTool == .select,proposal?.brush != true else { return nil }
         guard let selection = proposal?.extent ?? selection else { return nil }
         return SelectionOverlay(selection: selection,preview: proposal != nil,erase: proposal?.erase == true,
                                 brush: proposal?.brush == true,showsBounds: proposal?.showsBlockBounds ?? (selectedEntity == nil),box: proposal == nil ? selectedEntityBox : nil)

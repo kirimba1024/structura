@@ -15,12 +15,14 @@ package struct BlockRay: Sendable {
     package var visible: (@Sendable (BlockPosition) -> Bool)? = nil
     package var additionalEntities: [WorldEntity] = []
     package var bounds: BlockSelection?
+    package var maximumDistance = 512.0
+    package var stopsAtUnavailable = false
 
     package func planePoint(y: Int,inside bounds: BlockSelection) -> BlockPosition? {
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
               abs(direction.y) > 1e-12 else { return nil }
         let distance = (Double(y)+0.5-origin.y)/direction.y
-        guard distance >= 0,distance*simd_length(direction) <= 512 else { return nil }
+        guard distance >= 0,distance*simd_length(direction) <= maximumDistance else { return nil }
         let value = origin+direction*distance
         guard value.x >= Double(bounds.lower.x),value.x < Double(bounds.upper.x)+1,
               value.z >= Double(bounds.lower.z),value.z < Double(bounds.upper.z)+1 else { return nil }
@@ -136,7 +138,8 @@ package struct BlockRay: Sendable {
     private func trace(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?,stopAtUnknown: Bool = false) async throws -> Trace {
         let lengthSquared = simd_length_squared(direction)
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
-              lengthSquared.isFinite,lengthSquared > 0,abs(origin.x) < WorldLimits.serializedMagnitudeExclusive,abs(origin.z) < WorldLimits.serializedMagnitudeExclusive,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
+              lengthSquared.isFinite,lengthSquared > 0,maximumDistance.isFinite,maximumDistance > 0,maximumDistance <= 4096,
+              abs(origin.x) < WorldLimits.serializedMagnitudeExclusive,abs(origin.z) < WorldLimits.serializedMagnitudeExclusive,abs(origin.y) < 2048 else { return Trace(nil,[:],0) }
         let d = simd_normalize(direction)
         var cell = SIMD3<Int>(Int(floor(origin.x)),Int(floor(origin.y)),Int(floor(origin.z)))
         let step = SIMD3<Int>(d.x < 0 ? -1 : 1,d.y < 0 ? -1 : 1,d.z < 0 ? -1 : 1)
@@ -148,7 +151,7 @@ package struct BlockRay: Sendable {
         var fluid: Hit?
         var enteredBounds = false
         var columns: [ColumnAddress: ChunkColumn] = [:],normal = SIMD3<Int>.zero,entered = 0.0
-        for _ in 0..<1536 {
+        for _ in 0..<(Int(maximumDistance*3)+3) {
             try Task.checkCancellation()
             let p = BlockPosition(x: cell.x,y: cell.y,z: cell.z)
             let inside = bounds?.contains(p) ?? true
@@ -156,7 +159,7 @@ package struct BlockRay: Sendable {
             if inside { enteredBounds = true }
             if inside,columns[p.column] == nil {
                 guard let column = try await read(p.column) else {
-                    if stopAtUnknown { return Trace(fluid,columns,entered) }
+                    if stopAtUnknown || stopsAtUnavailable { return Trace(fluid,columns,entered) }
                     throw WorldError.invalid("The selected ray reaches an unavailable column")
                 }
                 columns[p.column] = column
@@ -171,7 +174,7 @@ package struct BlockRay: Sendable {
                 }
             }
             let distance = min(next.x,next.y,next.z)
-            guard distance <= 512 else { return Trace(fluid,columns,512) }
+            guard distance <= maximumDistance else { return Trace(fluid,columns,maximumDistance) }
             entered = distance; normal = .zero
             for axis in 0..<3 where next[axis] <= distance+1e-10 { cell[axis] += step[axis]; next[axis] += increment[axis]; normal[axis] = -step[axis] }
         }

@@ -14,19 +14,20 @@ package struct BrushStroke {
     package private(set) var cells = Set<BlockPosition>()
     package private(set) var last: BlockPosition?
     package private(set) var bounds: BlockSelection?
+    private let offsets: [SIMD3<Int>]
 
-    package init(radius: Int,round: Bool) { settings = BrushSettings(radius: radius,shape: round ? .sphere : .box); height = .overworld }
-    package init(settings: BrushSettings,height: WorldHeight = .overworld) { self.settings = settings; self.height = height }
+    package init(radius: Int,round: Bool) { self.init(settings: BrushSettings(radius: radius,shape: round ? .sphere : .box)) }
+    package init(settings: BrushSettings,height: WorldHeight = .overworld) { self.settings = settings; self.height = height; offsets = settings.offsets }
 
     package mutating func append(_ point: BlockPosition,check: @Sendable () throws -> Void = {}) throws {
         try check()
         guard (0...16).contains(radius) else { throw WorldError.invalid("Brush radius must be 0…16") }
+        guard point != last else { return }
         let start = last ?? point
         let delta = SIMD3(point.x-start.x,point.y-start.y,point.z-start.z)
         let steps = max(1,abs(delta.x),abs(delta.y),abs(delta.z))
         guard steps <= 512 else { throw WorldError.invalid("The brush moved too far; finish this stroke first") }
         var additions = Set<BlockPosition>()
-        let offsets = settings.offsets
         for step in 0...steps {
             try check()
             let center = SIMD3(start.x,start.y,start.z) &+ SIMD3(
@@ -40,7 +41,8 @@ package struct BrushStroke {
                 additions.insert(p)
             }
         }
-        guard let first = additions.first else { return }
+        additions.subtract(cells)
+        guard let first = additions.first else { last = point; return }
         var low = bounds?.lower ?? first,high = bounds?.upper ?? first
         for p in additions {
             low = BlockPosition(x: min(low.x,p.x),y: min(low.y,p.y),z: min(low.z,p.z))

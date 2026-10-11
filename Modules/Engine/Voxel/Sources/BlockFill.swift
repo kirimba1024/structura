@@ -40,7 +40,8 @@ package enum BlockFill {
             Dictionary(uniqueKeysWithValues: $0.map { ($0.position,$0) })
         }
         var changes: [SectionEdit] = []
-        for sy in selection.lower.section...selection.upper.section {
+        let selectedSections = edit.cells.map { Set($0.lazy.filter { $0.column == address }.map(\.section)) }
+        for sy in selection.lower.section...selection.upper.section where selectedSections?.contains(sy) != false {
             try check()
             let base = column.sections[sy] ?? SectionPage(y: sy,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
             var palette = base.palette,indices = Array(base.indices),changed = Set<Int>()

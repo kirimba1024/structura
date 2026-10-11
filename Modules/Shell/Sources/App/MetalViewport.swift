@@ -166,7 +166,10 @@ import SwiftUI
             pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: editing?.rotationAxes ?? [])
     }
 
-    private var transforming: Bool { session.entityDrag.isDragging || gizmo.isDragging || session.editing?.preview != nil || session.editing?.busy == true }
+    private var transforming: Bool {
+        session.entityDrag.isDragging || gizmo.isDragging ||
+            session.editing?.preview != nil && session.editing?.brushModel.strokeActive != true || session.editing?.busy == true
+    }
 
     func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame {
         let brush = brushCursor,planes = session.clipPlanes,options = session.viewOptions
@@ -328,6 +331,7 @@ import SwiftUI
         ray.terrain = session.editing?.usesTerrainBrush == true
         ray.terrainGuide = session.editing?.exportMaterials?.guide
         ray.visible = session.sceneFilter
+        if let editing = session.editing,editing.brushModel.pointerTool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
         return ray

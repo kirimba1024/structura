@@ -17,7 +17,7 @@ extension EditingSession {
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"
         if proposal == nil { presentedPreview = nil }
         else if materials == nil,let proposal { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot) }
-        previewWork.start { [self] request in
+        previewWork.start(coalescing: proposal?.brush == true) { [self] request in
             let ticket = request.generation
             guard let proposal,let materials else { _ = try? await show(nil,ticket); return }
             do {

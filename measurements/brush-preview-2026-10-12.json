@@ -1,0 +1,2249 @@
+{
+  "status": "latency-and-cpu-passed; memory-and-live-acceptance-pending",
+  "baseline_head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+  "fixture": "Synthetic stone 40×1×50, radius 0 Paint glass, 100 ordered samples with exact CPU preview each, Apply, independent 2000-cell oracle and one Undo; other editing/save scenarios. Temporary files only.",
+  "limits": [
+    "No GPU upload/present or live pointer measurements.",
+    "Large sphere on saturated real world not measured.",
+    "RSS/footprint and ≤1% diagnostic CPU gates remain inconclusive.",
+    "An Xcode SIGKILL interrupted process 12 Off; failed folder is retained, missing process rerun after asserting unchanged source SHA and executable UUID."
+  ],
+  "comparisons": {
+    "off": {
+      "edit-16384": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 4.218416637741029,
+          "after_median": 4.188791674096137,
+          "change_interval_95": [
+            -0.0466731021910346,
+            0.012867063781230037
+          ],
+          "allowed_change": 0.09741115379895249
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 4.27150000000006,
+          "after_median": 4.240500000000111,
+          "change_interval_95": [
+            -0.0471521942110692,
+            0.012203708049785211
+          ],
+          "allowed_change": 0.09682195949900438
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 82976768.0,
+          "after_median": 81215488.0,
+          "change_interval_95": [
+            -0.07519968829144752,
+            0.09261208166701751
+          ],
+          "allowed_change": 0.07527396584065554,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 46121788.0,
+          "after_median": 43008840.0,
+          "change_interval_95": [
+            -0.1355426818364942,
+            0.1051458960274545
+          ],
+          "allowed_change": 0.09546987640635268,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-32768": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 8.300729212351143,
+          "after_median": 8.206937520299107,
+          "change_interval_95": [
+            -0.03977433136168451,
+            0.007234253840509242
+          ],
+          "allowed_change": 0.07409426869417789
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 8.363000000000284,
+          "after_median": 8.26449999999977,
+          "change_interval_95": [
+            -0.041678810842354475,
+            0.007095639517237906
+          ],
+          "allowed_change": 0.07391486308740802
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 82993152.0,
+          "after_median": 81256448.0,
+          "change_interval_95": [
+            -0.07536514118792603,
+            0.09232386961093586
+          ],
+          "allowed_change": 0.07526897640904157,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 46146364.0,
+          "after_median": 43025224.0,
+          "change_interval_95": [
+            -0.13858875623377176,
+            0.11710835312281276
+          ],
+          "allowed_change": 0.09544566068087185,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-65536": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 16.382458270527422,
+          "after_median": 16.25722914468497,
+          "change_interval_95": [
+            -0.055785709168073794,
+            0.009113378411748307
+          ],
+          "allowed_change": 0.062208180036069836
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 16.4375,
+          "after_median": 16.320000000000164,
+          "change_interval_95": [
+            -0.055478622122177024,
+            0.00909202604746251
+          ],
+          "allowed_change": 0.06216730038022814
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 104964096.0,
+          "after_median": 103227392.0,
+          "change_interval_95": [
+            -0.059595491740003115,
+            0.0721142013290672
+          ],
+          "allowed_change": 0.06997970810895185,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 36479816.0,
+          "after_median": 36389704.0,
+          "change_interval_95": [
+            -0.005601484568456994,
+            0.0045027007080791215
+          ],
+          "allowed_change": 0.10748800925969583
+        }
+      },
+      "edit-digest-4096": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.309104158077389,
+          "after_median": 0.30841666739434004,
+          "change_interval_95": [
+            -0.019230576828372148,
+            0.011757010702254211
+          ],
+          "allowed_change": 0.6970310889506925
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.3244999999999436,
+          "after_median": 0.32600000000002183,
+          "change_interval_95": [
+            -0.013761467888549483,
+            0.015432098765765678
+          ],
+          "allowed_change": 0.6663328197227574
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 65765376.0,
+          "after_median": 63873024.0,
+          "change_interval_95": [
+            -0.09055118110236215,
+            0.11682368775235541
+          ],
+          "allowed_change": 0.08188839063278525,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 29303600.0,
+          "after_median": 26297136.0,
+          "change_interval_95": [
+            -0.20426533420142212,
+            0.1714898371971314
+          ],
+          "allowed_change": 0.12156636044718055,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-prepare-4096": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.516916683409363,
+          "after_median": 0.518354179803282,
+          "change_interval_95": [
+            -0.03764123685202747,
+            0.0383041179058663
+          ],
+          "allowed_change": 0.4369095473585509
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.5355000000001837,
+          "after_median": 0.5304999999998472,
+          "change_interval_95": [
+            -0.04371584699433184,
+            0.03280224929651787
+          ],
+          "allowed_change": 0.42348272642377477
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 65724416.0,
+          "after_median": 63840256.0,
+          "change_interval_95": [
+            -0.09039548022598876,
+            0.11655578300921188
+          ],
+          "allowed_change": 0.0819082637417425,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 29262640.0,
+          "after_median": 26272560.0,
+          "change_interval_95": [
+            -0.20380170756978866,
+            0.1722688052238921
+          ],
+          "allowed_change": 0.12166653453003556,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-single-center": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.7356667192652822,
+          "after_median": 0.7348541403189301,
+          "change_interval_95": [
+            -0.018526738238442197,
+            0.021412281586590032
+          ],
+          "allowed_change": 0.3218622370191519
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.7759999999998399,
+          "after_median": 0.77800000000002,
+          "change_interval_95": [
+            -0.022813688212971583,
+            0.017487046631554648
+          ],
+          "allowed_change": 0.30773195876293974
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 82198528.0,
+          "after_median": 80527360.0,
+          "change_interval_95": [
+            -0.0750933752702968,
+            0.0945802337938364
+          ],
+          "allowed_change": 0.07551325493322703,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 45892412.0,
+          "after_median": 42820424.0,
+          "change_interval_95": [
+            -0.1353439642046742,
+            0.10542522731867021
+          ],
+          "allowed_change": 0.09569714052074665,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-single-corner": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.7234999793581665,
+          "after_median": 0.7370625389739871,
+          "change_interval_95": [
+            -0.014430104966821067,
+            0.033483497130666784
+          ],
+          "allowed_change": 0.3264340092689769
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.7614999999998417,
+          "after_median": 0.7725000000000364,
+          "change_interval_95": [
+            -0.016436554897857114,
+            0.03576158940433816
+          ],
+          "allowed_change": 0.31263952724890554
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 82214912.0,
+          "after_median": 80551936.0,
+          "change_interval_95": [
+            -0.07507861635220126,
+            0.09456013599660018
+          ],
+          "allowed_change": 0.0755081705858908,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 45908796.0,
+          "after_median": 42836808.0,
+          "change_interval_95": [
+            -0.1352959025674193,
+            0.10534796586997874
+          ],
+          "allowed_change": 0.09568083205667166,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-single-face": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.730458355974406,
+          "after_median": 0.7333749672397971,
+          "change_interval_95": [
+            -0.022550025930683337,
+            0.02545957877729177
+          ],
+          "allowed_change": 0.32380068742345613
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.7709999999997308,
+          "after_median": 0.775000000000091,
+          "change_interval_95": [
+            -0.019305019304280413,
+            0.02624671916068766
+          ],
+          "allowed_change": 0.3094033722439298
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 82214912.0,
+          "after_median": 80551936.0,
+          "change_interval_95": [
+            -0.07507861635220126,
+            0.09456013599660018
+          ],
+          "allowed_change": 0.0755081705858908,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 45908796.0,
+          "after_median": 42836808.0,
+          "change_interval_95": [
+            -0.1352959025674193,
+            0.10534796586997874
+          ],
+          "allowed_change": 0.09568083205667166,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-stroke-2000": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 595.9491666872054,
+          "after_median": 583.6722915992141,
+          "change_interval_95": [
+            -0.0567807392501114,
+            -0.01221782137860472
+          ],
+          "allowed_change": 0.050335599093311555
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 617.6445000000001,
+          "after_median": 605.348,
+          "change_interval_95": [
+            -0.05433599251072341,
+            -0.011504969583073565
+          ],
+          "allowed_change": 0.05032381086531168
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 61939712.0,
+          "after_median": 61440000.0,
+          "change_interval_95": [
+            -0.08991627229705135,
+            0.13036565977742454
+          ],
+          "allowed_change": 0.08385795529691839,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 30556952.0,
+          "after_median": 29901592.0,
+          "change_interval_95": [
+            -0.18053761547730784,
+            0.2702851376940887
+          ],
+          "allowed_change": 0.11863092889631138,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "save-recover": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 6.249479134567082,
+          "after_median": 5.58972911676392,
+          "change_interval_95": [
+            -0.12723233706841774,
+            -0.020634886890895543
+          ],
+          "allowed_change": 0.08200266705328468
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.6640000000002146,
+          "after_median": 1.6114999999997508,
+          "change_interval_95": [
+            -0.048128342246067324,
+            -0.002795031056046171
+          ],
+          "allowed_change": 0.1701923076922922
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 82870272.0,
+          "after_median": 81125376.0,
+          "change_interval_95": [
+            -0.0750780031201248,
+            0.09315068493150691
+          ],
+          "allowed_change": 0.07530644523527086,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 46080828.0,
+          "after_median": 42935112.0,
+          "change_interval_95": [
+            -0.13576784636570882,
+            0.10526148129052704
+          ],
+          "allowed_change": 0.09551029334802752,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      }
+    },
+    "normal": {
+      "edit-16384": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 4.132291651330888,
+          "after_median": 4.236520791891962,
+          "change_interval_95": [
+            0.0024036298634706466,
+            0.042146532580464635
+          ],
+          "allowed_change": 0.0983992943565796
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 4.187500000000227,
+          "after_median": 4.287499999999909,
+          "change_interval_95": [
+            0.0017747278750439577,
+            0.04033816425118664
+          ],
+          "allowed_change": 0.09776119402984816
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 78929920.0,
+          "after_median": 81788928.0,
+          "change_interval_95": [
+            -0.10224025076057897,
+            0.14943973190910054
+          ],
+          "allowed_change": 0.07656979761286975,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 44204872.0,
+          "after_median": 46318408.0,
+          "change_interval_95": [
+            -0.11711366479543461,
+            0.14160893873571556
+          ],
+          "allowed_change": 0.09744164851331319,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-32768": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 8.246520825196058,
+          "after_median": 8.29883333062753,
+          "change_interval_95": [
+            -0.00919991361223349,
+            0.021791807233328964
+          ],
+          "allowed_change": 0.07425265202616463
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 8.297999999999774,
+          "after_median": 8.351500000000215,
+          "change_interval_95": [
+            -0.008108907960891476,
+            0.021441550575369783
+          ],
+          "allowed_change": 0.07410219329959092
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 78954496.0,
+          "after_median": 81813504.0,
+          "change_interval_95": [
+            -0.10175115207373275,
+            0.1493771590076416
+          ],
+          "allowed_change": 0.07656152728781905,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 44237640.0,
+          "after_median": 46375752.0,
+          "change_interval_95": [
+            -0.11723940531712496,
+            0.14225934572675136
+          ],
+          "allowed_change": 0.09740650721873953,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-65536": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 16.335104184690863,
+          "after_median": 16.46214578067884,
+          "change_interval_95": [
+            -0.0212613741215677,
+            0.028791173174777196
+          ],
+          "allowed_change": 0.062243570517746594
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 16.39500000000021,
+          "after_median": 16.513499999999794,
+          "change_interval_95": [
+            -0.02128950081883374,
+            0.02823767476086214
+          ],
+          "allowed_change": 0.06219884111009439
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 100958208.0,
+          "after_median": 103792640.0,
+          "change_interval_95": [
+            -0.08172011230973841,
+            0.11635888217028922
+          ],
+          "allowed_change": 0.070772476468679,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 36324180.0,
+          "after_median": 36332360.0,
+          "change_interval_95": [
+            -0.005610283825573603,
+            0.0038339212614588725
+          ],
+          "allowed_change": 0.10773432462893863
+        }
+      },
+      "edit-digest-4096": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.31256244983524084,
+          "after_median": 0.31120836501941085,
+          "change_interval_95": [
+            -0.029512723816904063,
+            0.00988789783426447
+          ],
+          "allowed_change": 0.6898721282912417
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.3289999999999509,
+          "after_median": 0.3280000000002019,
+          "change_interval_95": [
+            -0.026627218934939134,
+            0.018518518518791494
+          ],
+          "allowed_change": 0.6579027355624009
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 61472768.0,
+          "after_median": 64634880.0,
+          "change_interval_95": [
+            -0.12374269005847949,
+            0.19263836646964005
+          ],
+          "allowed_change": 0.08411513859275054,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 27517744.0,
+          "after_median": 29303600.0,
+          "change_interval_95": [
+            -0.17035555053903728,
+            0.22562287861147778
+          ],
+          "allowed_change": 0.12621089868413632,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-prepare-4096": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.5185208283364773,
+          "after_median": 0.514020852278918,
+          "change_interval_95": [
+            -0.04343450007105143,
+            0.0423279833649195
+          ],
+          "allowed_change": 0.4357125675002133
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.5339999999998781,
+          "after_median": 0.5305000000000746,
+          "change_interval_95": [
+            -0.04838709677388464,
+            0.031067961165204494
+          ],
+          "allowed_change": 0.424531835206078
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 61440000.0,
+          "after_median": 64610304.0,
+          "change_interval_95": [
+            -0.12370203160270876,
+            0.19260752688172045
+          ],
+          "allowed_change": 0.08413333333333334,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 27468592.0,
+          "after_median": 29279024.0,
+          "change_interval_95": [
+            -0.1708119793335927,
+            0.2264324100815287
+          ],
+          "allowed_change": 0.12634726963799237,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-single-center": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.7366457721218467,
+          "after_median": 0.7471875287592411,
+          "change_interval_95": [
+            -0.011688662000999162,
+            0.02483952312447979
+          ],
+          "allowed_change": 0.3215009134226301
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.777000000000271,
+          "after_median": 0.7854999999999563,
+          "change_interval_95": [
+            -0.015424164524636463,
+            0.02399481193212938
+          ],
+          "allowed_change": 0.30740025740016763
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 77963264.0,
+          "after_median": 81125376.0,
+          "change_interval_95": [
+            -0.10274291027429105,
+            0.1555626057529611
+          ],
+          "allowed_change": 0.07689923295156037,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 44024648.0,
+          "after_median": 46121800.0,
+          "change_interval_95": [
+            -0.11724735777800999,
+            0.1448845526399134
+          ],
+          "allowed_change": 0.09763586071148145,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-single-corner": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.7311874651350081,
+          "after_median": 0.7475625025108457,
+          "change_interval_95": [
+            -0.009317110914679017,
+            0.035134280061704715
+          ],
+          "allowed_change": 0.32352766497859964
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.77150000000006,
+          "after_median": 0.7830000000001291,
+          "change_interval_95": [
+            -0.008414239483028996,
+            0.04128440366949793
+          ],
+          "allowed_change": 0.3092352559947951
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 77987840.0,
+          "after_median": 81141760.0,
+          "change_interval_95": [
+            -0.10270471233386003,
+            0.15552971029816032
+          ],
+          "allowed_change": 0.07689075630252101,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 44049224.0,
+          "after_median": 46146376.0,
+          "change_interval_95": [
+            -0.11749966244145837,
+            0.14482737757231234
+          ],
+          "allowed_change": 0.09760928365049065,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-single-face": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.7321666926145554,
+          "after_median": 0.7389792008325458,
+          "change_interval_95": [
+            -0.015807627099402533,
+            0.03077880834769675
+          ],
+          "allowed_change": 0.3231618387143551
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 0.7749999999998636,
+          "after_median": 0.7840000000001055,
+          "change_interval_95": [
+            -0.014520202020290807,
+            0.034663178547984286
+          ],
+          "allowed_change": 0.3080645161290777
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 77987840.0,
+          "after_median": 81141760.0,
+          "change_interval_95": [
+            -0.10270471233386003,
+            0.15552971029816032
+          ],
+          "allowed_change": 0.07689075630252101,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 44049224.0,
+          "after_median": 46146376.0,
+          "change_interval_95": [
+            -0.11749966244145837,
+            0.14482737757231234
+          ],
+          "allowed_change": 0.09760928365049065,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "edit-stroke-2000": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 596.1260000476614,
+          "after_median": 584.5265208045021,
+          "change_interval_95": [
+            -0.048386912587663145,
+            -0.01292028954073865
+          ],
+          "allowed_change": 0.050335499542016306
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 618.038,
+          "after_median": 605.992,
+          "change_interval_95": [
+            -0.046926405103193014,
+            -0.01275232286928496
+          ],
+          "allowed_change": 0.05032360469744579
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 59064320.0,
+          "after_median": 62021632.0,
+          "change_interval_95": [
+            -0.1241209130166564,
+            0.1956096196868009
+          ],
+          "allowed_change": 0.08550624133148405,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 27599640.0,
+          "after_median": 30196504.0,
+          "change_interval_95": [
+            -0.22656799284585438,
+            0.3506318847779908
+          ],
+          "allowed_change": 0.1259847592214971,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      },
+      "save-recover": {
+        "milliseconds": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 6.225812481716275,
+          "after_median": 5.531479138880968,
+          "change_interval_95": [
+            -0.12892466971455285,
+            0.0051478030598639535
+          ],
+          "allowed_change": 0.08212432121708649
+        },
+        "cpuMilliseconds": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.63799999999992,
+          "after_median": 1.6000000000001364,
+          "change_interval_95": [
+            -0.04310868245316957,
+            0.008261933904541996
+          ],
+          "allowed_change": 0.1721001221001281
+        },
+        "residentAfter": {
+          "status": "inconclusive",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 78594048.0,
+          "after_median": 81715200.0,
+          "change_interval_95": [
+            -0.10208602547535539,
+            0.1538703587161736
+          ],
+          "allowed_change": 0.07668334375651449,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 44147528.0,
+          "after_median": 46236488.0,
+          "change_interval_95": [
+            -0.11705915268745737,
+            0.1446821189825116
+          ],
+          "allowed_change": 0.09750327130434121,
+          "reason": "Noise overlaps the allowed slowdown"
+        }
+      }
+    }
+  },
+  "rejected_candidates": {
+    "after": {
+      "status": "regression",
+      "metric": "milliseconds",
+      "runs": 20,
+      "before_median": 596.1260000476614,
+      "after_median": 685.1335416431539,
+      "change_interval_95": [
+        0.14337235625427702,
+        0.15447882772512322
+      ],
+      "allowed_change": 0.050335499542016306,
+      "reason": "Confirmed slowdown exceeds the allowance"
+    },
+    "optimized": {
+      "status": "regression",
+      "metric": "milliseconds",
+      "runs": 20,
+      "before_median": 596.1260000476614,
+      "after_median": 631.5901874913834,
+      "change_interval_95": [
+        0.05403384150431512,
+        0.06403188448414565
+      ],
+      "allowed_change": 0.050335499542016306,
+      "reason": "Confirmed slowdown exceeds the allowance"
+    }
+  },
+  "stroke_counters": {
+    "off": {
+      "before": {
+        "first_10_microseconds": 18093.5,
+        "last_10_microseconds": 99109.0,
+        "samples": 100.0
+      },
+      "after": {
+        "first_10_microseconds": 18230.5,
+        "last_10_microseconds": 95232.0,
+        "samples": 100.0
+      }
+    },
+    "normal": {
+      "before": {
+        "first_10_microseconds": 17954.5,
+        "last_10_microseconds": 98833.0,
+        "samples": 100.0
+      },
+      "after": {
+        "first_10_microseconds": 18295.5,
+        "last_10_microseconds": 94597.0,
+        "samples": 100.0
+      }
+    }
+  },
+  "diagnostics_overhead": {
+    "format": 1,
+    "status": "inconclusive",
+    "comparison": "diagnostics CPU overhead",
+    "scenarios": {
+      "edit-16384": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 4.240500000000111,
+        "after_median": 4.287499999999909,
+        "change_interval_95": [
+          -0.013271245634515205,
+          0.041147283069008944
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-32768": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 8.26449999999977,
+        "after_median": 8.351500000000215,
+        "change_interval_95": [
+          -0.003023705853850478,
+          0.029823269513983064
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-65536": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 16.320000000000164,
+        "after_median": 16.513499999999794,
+        "change_interval_95": [
+          -0.006865689940529163,
+          0.0353043912175528
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-digest-4096": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.32600000000002183,
+        "after_median": 0.3280000000002019,
+        "change_interval_95": [
+          -0.007656967840904638,
+          0.02325581395257026
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-prepare-4096": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.5304999999998472,
+        "after_median": 0.5305000000000746,
+        "change_interval_95": [
+          -0.04238052299332118,
+          0.03142857142847233
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-single-center": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.77800000000002,
+        "after_median": 0.7854999999999563,
+        "change_interval_95": [
+          -0.014322916666623442,
+          0.03047989623897318
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-single-corner": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.7725000000000364,
+        "after_median": 0.7830000000001291,
+        "change_interval_95": [
+          -0.006365372374133704,
+          0.03183023872694646
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-single-face": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 0.775000000000091,
+        "after_median": 0.7840000000001055,
+        "change_interval_95": [
+          -0.0071151358346830396,
+          0.03170409511151395
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "edit-stroke-2000": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 605.348,
+        "after_median": 605.992,
+        "change_interval_95": [
+          -0.005745275574097097,
+          0.029140797963453258
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      },
+      "save-recover": {
+        "status": "inconclusive",
+        "metric": "cpuMilliseconds",
+        "runs": 20,
+        "before_median": 1.6114999999997508,
+        "after_median": 1.6000000000001364,
+        "change_interval_95": [
+          -0.035758323057952124,
+          0.02406249999992638
+        ],
+        "allowed_change": 0.01,
+        "reason": "Noise overlaps the allowed slowdown"
+      }
+    }
+  },
+  "runs": {
+    "before": {
+      "command": "perf run --suite editing --pairs 20 --repetitions 3 --output build/dev/brush-20261012/before --derived build/dev/derived/performance-streaming",
+      "status": "inconclusive",
+      "pid": 5833,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "editing",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/brush-20261012/before",
+            "--derived",
+            "build/dev/derived/performance-streaming"
+          ],
+          "status": "inconclusive",
+          "log": "<PROJECT>/build/dev/runs/20261011T221911.559711Z-c4927c/performance.log",
+          "pid": 5843,
+          "seconds": 269.422,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T221911.559711Z",
+      "source_sha256": "40be6ab385cc48b239ac821e679082d6149898f65574f51e669af0247a1ef471",
+      "directory": "<PROJECT>/build/dev/runs/20261011T221911.559711Z-c4927c",
+      "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+      "git_status": "",
+      "sources_unchanged": true,
+      "seconds": 269.613,
+      "exit_code": 2
+    },
+    "first-rejected": {
+      "command": "perf run --suite editing --pairs 20 --repetitions 3 --output build/dev/brush-20261012/after --derived build/dev/derived/performance-streaming --baseline build/dev/brush-20261012/before",
+      "status": "failed",
+      "pid": 8555,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "editing",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/brush-20261012/after",
+            "--derived",
+            "build/dev/derived/performance-streaming",
+            "--baseline",
+            "build/dev/brush-20261012/before"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261011T223906.073115Z-a07da2/performance.log",
+          "pid": 8564,
+          "seconds": 375.317,
+          "exit_code": 1,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T223906.073115Z",
+      "source_sha256": "ebae15af77293da9214fd25ba56f1fea8310b76897a0439a0b374acbb9b4a72a",
+      "directory": "<PROJECT>/build/dev/runs/20261011T223906.073115Z-a07da2",
+      "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+      "git_status": " M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n",
+      "sources_unchanged": true,
+      "seconds": 375.423,
+      "exit_code": 1
+    },
+    "second-rejected": {
+      "command": "perf run --suite editing --pairs 20 --repetitions 3 --output build/dev/brush-20261012/optimized --derived build/dev/derived/performance-streaming --baseline build/dev/brush-20261012/before",
+      "status": "failed",
+      "pid": 11220,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "editing",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/brush-20261012/optimized",
+            "--derived",
+            "build/dev/derived/performance-streaming",
+            "--baseline",
+            "build/dev/brush-20261012/before"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261011T225729.389001Z-ab9907/performance.log",
+          "pid": 11229,
+          "seconds": 277.056,
+          "exit_code": 1,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T225729.389001Z",
+      "source_sha256": "7d2fb054f3040c520db42a3333bd7a46a79058312cec3cc045263ad9d4f34224",
+      "directory": "<PROJECT>/build/dev/runs/20261011T225729.389001Z-ab9907",
+      "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+      "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n",
+      "sources_unchanged": true,
+      "seconds": 277.202,
+      "exit_code": 1
+    },
+    "final-interrupted": {
+      "command": "perf run --suite editing --pairs 20 --repetitions 3 --output build/dev/brush-20261012/final --derived build/dev/derived/performance-streaming --baseline build/dev/brush-20261012/before",
+      "status": "failed",
+      "pid": 12893,
+      "steps": [
+        {
+          "name": "performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/performance.py",
+            "run",
+            "--suite",
+            "editing",
+            "--pairs",
+            "20",
+            "--repetitions",
+            "3",
+            "--output",
+            "build/dev/brush-20261012/final",
+            "--derived",
+            "build/dev/derived/performance-streaming",
+            "--baseline",
+            "build/dev/brush-20261012/before"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261011T230507.182486Z-c7fc5e/performance.log",
+          "pid": 12902,
+          "seconds": 248.007,
+          "exit_code": 1,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T230507.182486Z",
+      "source_sha256": "4e484f409d1838b0174ff2c6c9050f849c03cc0b13c9ad47b82295802cc0d625",
+      "directory": "<PROJECT>/build/dev/runs/20261011T230507.182486Z-c7fc5e",
+      "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+      "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n",
+      "sources_unchanged": true,
+      "seconds": 248.155,
+      "exit_code": 1
+    },
+    "final-resumed": {
+      "command": "Resume brush comparison after Xcode SIGKILL: unchanged sources/binary, preserve failed log",
+      "status": "inconclusive",
+      "pid": 13776,
+      "steps": [
+        {
+          "name": "continue-performance",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/build/dev/brush-20261012/resume.py"
+          ],
+          "status": "inconclusive",
+          "log": "<PROJECT>/build/dev/runs/20261011T231320.856065Z-e28b7a/continue-performance.log",
+          "pid": 13783,
+          "seconds": 75.698,
+          "exit_code": 2,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261011T231320.856065Z",
+      "source_sha256": "4e484f409d1838b0174ff2c6c9050f849c03cc0b13c9ad47b82295802cc0d625",
+      "directory": "<PROJECT>/build/dev/runs/20261011T231320.856065Z-e28b7a",
+      "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+      "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n",
+      "sources_unchanged": true,
+      "seconds": 75.8,
+      "exit_code": 2
+    }
+  },
+  "raw_archive": "measurements/brush-preview-2026-10-12-raw.zip",
+  "verification": {
+    "command": "Brush final verification after correcting map-test queue: Debug/Release, ASan, TSan; temporary worlds, offscreen",
+    "status": "passed",
+    "pid": 14400,
+    "steps": [
+      {
+        "name": "debug-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "ConcurrencyTests|MeshingTests|StreamingTests|VoxelTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/debug-package.log",
+        "pid": 14408,
+        "seconds": 6.168,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 78,
+          "passedTests": 78,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "debug-hosted",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/debug.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-only-testing:StructuraTests/EditorFeedbackTests",
+          "-only-testing:StructuraTests/BrushFootprintTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/ToolCoverageTests",
+          "-only-testing:StructuraTests/InputBoundaryTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/StreamingTests",
+          "-only-testing:StructuraTests/MapCartographyTests",
+          "-only-testing:StructuraTests/MapReuseTests",
+          "-only-testing:StructuraTests/SaveTests",
+          "-only-testing:StructuraTests/SaveRetryTests",
+          "-only-testing:StructuraTests/SaveResponsivenessTests",
+          "-only-testing:StructuraTests/InterfaceTests",
+          "-only-testing:StructuraTests/ExecutionTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/debug-hosted.log",
+        "pid": 14531,
+        "seconds": 123.541,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 126,
+          "passedTests": 126,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release",
+          "--filter",
+          "ConcurrencyTests|MeshingTests|StreamingTests|VoxelTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/release-package.log",
+        "pid": 14670,
+        "seconds": 95.237,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 78,
+          "passedTests": 78,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "release-hosted",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/release.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-only-testing:StructuraTests/EditorFeedbackTests",
+          "-only-testing:StructuraTests/BrushFootprintTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/ToolCoverageTests",
+          "-only-testing:StructuraTests/InputBoundaryTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/StreamingTests",
+          "-only-testing:StructuraTests/MapCartographyTests",
+          "-only-testing:StructuraTests/MapReuseTests",
+          "-only-testing:StructuraTests/SaveTests",
+          "-only-testing:StructuraTests/SaveRetryTests",
+          "-only-testing:StructuraTests/SaveResponsivenessTests",
+          "-only-testing:StructuraTests/InterfaceTests",
+          "-only-testing:StructuraTests/ExecutionTests",
+          "-only-testing:StructuraTests/OperationLifecycleTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/release-hosted.log",
+        "pid": 15184,
+        "seconds": 184.941,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 126,
+          "passedTests": 126,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "asan-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "ConcurrencyTests|MeshingTests|VoxelTests",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/asan-package.log",
+        "pid": 15614,
+        "seconds": 25.128,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 49,
+          "passedTests": 49,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "asan-hosted",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/debug-asan.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-only-testing:StructuraTests/EntityPreviewTests",
+          "-only-testing:StructuraTests/CurrentPlacementTests",
+          "-only-testing:StructuraTests/InputBoundaryTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/asan-hosted.log",
+        "pid": 16247,
+        "seconds": 115.368,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 43,
+          "passedTests": 43,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "tsan-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-tsan",
+          "--configuration",
+          "debug",
+          "--filter",
+          "ConcurrencyTests|StreamingTests",
+          "--sanitize",
+          "thread"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/tsan-package.log",
+        "pid": 16725,
+        "seconds": 113.381,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "tsan-hosted",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-tsan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/debug-tsan.xcresult",
+          "-only-testing:StructuraTests/BrushPreviewWorkflowTests",
+          "-enableThreadSanitizer",
+          "YES",
+          "-parallel-testing-enabled",
+          "NO",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8/tsan-hosted.log",
+        "pid": 17455,
+        "seconds": 40.687,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 6,
+          "passedTests": 6,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "started_utc": "20261011T231823.238253Z",
+    "source_sha256": "1aaeb63c32d66c30cf9ef5c3c558b2b75b8ce549ab83dbe9d5f0750dbb74ff44",
+    "directory": "<PROJECT>/build/dev/runs/20261011T231823.238253Z-509de8",
+    "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+    "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n",
+    "sources_unchanged": true,
+    "seconds": 704.81,
+    "exit_code": 0
+  },
+  "source_consistency": {
+    "changed_after_performance": [
+      "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift"
+    ],
+    "reason": "Map gates in tests restored to mapIO after rejecting independent cartography. No measured production code changed.",
+    "production_code_unchanged": true
+  },
+  "package_run": {
+    "command": "Brush release package and headless archive acceptance; temporary structures/worlds",
+    "status": "passed",
+    "pid": 17878,
+    "steps": [
+      {
+        "name": "release",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "build"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233156.655692Z-8d06cc/release.log",
+        "pid": 17884,
+        "seconds": 169.668,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "package",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/package_app.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233156.655692Z-8d06cc/package.log",
+        "pid": 18436,
+        "seconds": 1.321,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "package-check",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/package-check.py",
+          "--archive",
+          "<PROJECT>/build/package/Structura-macOS-arm64.zip",
+          "--output",
+          "<PROJECT>/build/dev/brush-20261012/package-check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233156.655692Z-8d06cc/package-check.log",
+        "pid": 18458,
+        "seconds": 1.013,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261011T233156.655692Z",
+    "source_sha256": "1aaeb63c32d66c30cf9ef5c3c558b2b75b8ce549ab83dbe9d5f0750dbb74ff44",
+    "directory": "<PROJECT>/build/dev/runs/20261011T233156.655692Z-8d06cc",
+    "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+    "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n?? measurements/brush-preview-2026-10-12-raw.zip\n?? measurements/brush-preview-2026-10-12.json\n",
+    "sources_unchanged": true,
+    "seconds": 172.112,
+    "exit_code": 0
+  },
+  "package_check": {
+    "result": "Passed",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "archive_sha256": "c007ce4d54698f7bb86daa7b4335137e1f23e5caa11db05df4a7e33ef545d2f7",
+    "binary_sha256": "0f16a1906cbac2e6d9bfe2a176a7de576045c8c8d49542d66f6e2d96f4df3898",
+    "dependencies": [
+      "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+      "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+      "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+      "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+      "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+      "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+      "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+      "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+      "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+      "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+      "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+      "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+      "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+      "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+      "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+      "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+      "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+      "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+      "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+      "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+      "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+      "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+      "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+      "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+      "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+      "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+      "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+      "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+      "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+      "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+      "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)"
+    ],
+    "application_directory": "<PROJECT>/build/dev/brush-20261012/package-check/Installed application/Structura.app",
+    "working_directory": "<PROJECT>/build/dev/brush-20261012/package-check",
+    "app_path_has_spaces": true,
+    "executable_search_path": "<PROJECT>/build/dev/brush-20261012/package-check/unavailable-tools",
+    "commands": [
+      {
+        "name": "read-typed-fixture",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "analyze",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "to-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Sponge offset is normalized to zero"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "to-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Litematic region layout, signed origin, ticks and metadata are normalized"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "replace",
+        "operation": "replace",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-existing-output",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "already exists"
+      },
+      {
+        "name": "reject-input-overwrite",
+        "operation": "replace",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "separate from the input"
+      },
+      {
+        "name": "reject-lossy-schema",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "Strict conversion refused"
+      },
+      {
+        "name": "analyze-modern-root",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-root",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-dimension",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-ambiguous-world",
+        "operation": "trim",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "ambiguous"
+      }
+    ],
+    "limitations": [
+      "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+    ]
+  },
+  "package_assets_run": {
+    "command": "Additional package asset check: Minecraft 1.21.1 textures and GLB geometry oracle",
+    "status": "passed",
+    "pid": 18512,
+    "steps": [
+      {
+        "name": "package-assets",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/package-check.py",
+          "--archive",
+          "<PROJECT>/build/package/Structura-macOS-arm64.zip",
+          "--output",
+          "<PROJECT>/build/dev/brush-20261012/package-check-assets",
+          "--assets",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233600.468066Z-31f0c3/package-assets.log",
+        "pid": 18518,
+        "seconds": 1.417,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261011T233600.468066Z",
+    "source_sha256": "1aaeb63c32d66c30cf9ef5c3c558b2b75b8ce549ab83dbe9d5f0750dbb74ff44",
+    "directory": "<PROJECT>/build/dev/runs/20261011T233600.468066Z-31f0c3",
+    "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+    "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n?? measurements/brush-preview-2026-10-12-raw.zip\n?? measurements/brush-preview-2026-10-12.json\n",
+    "sources_unchanged": true,
+    "seconds": 1.523,
+    "exit_code": 0
+  },
+  "package_assets_check": {
+    "result": "Passed",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "archive_sha256": "c007ce4d54698f7bb86daa7b4335137e1f23e5caa11db05df4a7e33ef545d2f7",
+    "binary_sha256": "0f16a1906cbac2e6d9bfe2a176a7de576045c8c8d49542d66f6e2d96f4df3898",
+    "dependencies": [
+      "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+      "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+      "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+      "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+      "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+      "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+      "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+      "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+      "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+      "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+      "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+      "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+      "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+      "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+      "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+      "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+      "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+      "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+      "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+      "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+      "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+      "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+      "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+      "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+      "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+      "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+      "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+      "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+      "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+      "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+      "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)"
+    ],
+    "application_directory": "<PROJECT>/build/dev/brush-20261012/package-check-assets/Installed application/Structura.app",
+    "working_directory": "<PROJECT>/build/dev/brush-20261012/package-check-assets",
+    "app_path_has_spaces": true,
+    "executable_search_path": "<PROJECT>/build/dev/brush-20261012/package-check-assets/unavailable-tools",
+    "commands": [
+      {
+        "name": "read-typed-fixture",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "analyze",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "to-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Sponge offset is normalized to zero"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "to-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Litematic region layout, signed origin, ticks and metadata are normalized"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "replace",
+        "operation": "replace",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-existing-output",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "already exists"
+      },
+      {
+        "name": "reject-input-overwrite",
+        "operation": "replace",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "separate from the input"
+      },
+      {
+        "name": "reject-lossy-schema",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "Strict conversion refused"
+      },
+      {
+        "name": "analyze-modern-root",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-root",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-dimension",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-ambiguous-world",
+        "operation": "trim",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "ambiguous"
+      },
+      {
+        "name": "export",
+        "operation": "export",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      }
+    ],
+    "limitations": [
+      "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+    ]
+  },
+  "quick_checks": {
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 18591,
+    "steps": [
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233729.372877Z-4e9271/architecture.log",
+        "pid": 18600,
+        "seconds": 2.506,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233729.372877Z-4e9271/module-map.log",
+        "pid": 18604,
+        "seconds": 0.025,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "<PROJECT>/tools",
+          "-p",
+          "test_*.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261011T233729.372877Z-4e9271/tool-tests.log",
+        "pid": 18608,
+        "seconds": 1.261,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "started_utc": "20261011T233729.372877Z",
+    "source_sha256": "1aaeb63c32d66c30cf9ef5c3c558b2b75b8ce549ab83dbe9d5f0750dbb74ff44",
+    "directory": "<PROJECT>/build/dev/runs/20261011T233729.372877Z-4e9271",
+    "head": "3662a6dd9905e5e890ecb80b13fbad0e2e4c4d46",
+    "git_status": " M Modules/Engine/Concurrency/AGENTS.md\n M Modules/Engine/Concurrency/Sources/LatestTask.swift\n M Modules/Engine/Meshing/Sources/BlockRay.swift\n M Modules/Engine/Meshing/Sources/PreviewBlocks.swift\n M Modules/Engine/Meshing/Sources/PreviewGeometry.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/Voxel/Sources/BlockFill.swift\n M Modules/Engine/Voxel/Sources/BrushStroke.swift\n M Modules/Features/Editing/Sources/EditPreview.swift\n M Modules/Features/Editing/Sources/EditingBrush.swift\n M Modules/Features/Editing/Sources/EditingPreview.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Shell/Sources/App/AxisCompass.swift\n M Modules/Shell/Sources/App/FlightCamera.swift\n M Modules/Shell/Sources/App/MetalViewport.swift\n M Modules/Shell/Sources/App/WorkspaceOverlays.swift\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/scenarios.md\n M docs/product/selection-and-inspection.md\n?? Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift\n?? Modules/Engine/Meshing/Tests/GhostTerrainTests.swift\n?? Modules/Shell/Tests/BrushPreviewWorkflowTests.swift\n?? docs/decisions/0011-brush-ghost-and-bounded-preview.md\n?? measurements/brush-preview-2026-10-12-raw.zip\n?? measurements/brush-preview-2026-10-12.json\n",
+    "sources_unchanged": true,
+    "seconds": 3.894,
+    "exit_code": 0
+  }
+}

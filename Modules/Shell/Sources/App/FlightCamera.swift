@@ -1,6 +1,7 @@
 import Voxel
 import Meshing
 import MapsCore
+import WorldModel
 import Foundation
 import simd
 
@@ -18,6 +19,15 @@ struct FlightCamera {
 
     mutating func turn(dx: Double, dy: Double, time: Double) {
         yaw += dx*0.16; pitch = min(89,max(-89,pitch+dy*0.16)); inputAt = time
+    }
+
+    mutating func align(to axis: BlockAxis,positive: Bool = true,time: Double) {
+        switch axis {
+        case .x: yaw = positive ? 90 : 270; pitch = 0
+        case .y: pitch = positive ? 90 : -90
+        case .z: yaw = positive ? 180 : 0; pitch = 0
+        }
+        inputAt = time
     }
 
     mutating func advance(seconds: Double, time: Double, fast: Bool) -> Bool {

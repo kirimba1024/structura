@@ -33,7 +33,7 @@ package struct PreviewGeometry: Sendable {
         package let origin: BlockPosition
         private var vertices: [PreviewVertex] = []
         private var changedCells = 0
-        private var replacedBlocks: [BlockPosition] = []
+        package private(set) var replacedBlocks: [BlockPosition] = []
         private var replacedEntities = Set<Data>()
 
         package init(origin: BlockPosition) { self.origin = origin }
@@ -57,7 +57,7 @@ package struct PreviewGeometry: Sendable {
         }
     }
 
-    package static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,context: [ColumnAddress:ChunkColumn]? = nil,check: @Sendable () throws -> Void = {}) throws -> Self {
+    package static func build(before: BlockClipboard,after: BlockClipboard,origin: BlockPosition,materials: MaterialLibrary,context: [ColumnAddress:ChunkColumn]? = nil,repairNeighbors: Bool = true,check: @Sendable () throws -> Void = {}) throws -> Self {
         try check()
         try before.validate(); try after.validate()
         guard before.size == after.size else { throw WorldError.invalid("Preview structures must have matching dimensions") }
@@ -87,6 +87,8 @@ package struct PreviewGeometry: Sendable {
         for (value,erase) in [(additions,false),(removals,true)] {
             let displayed = context != nil && !erase ? BlockClipboard(dataVersion: value.dataVersion,size: value.size,palette: [.air],
                 indices: [UInt32](repeating: BlockClipboard.omitted,count: value.indices.count),objects: [],entities: value.entities) : value
+            if displayed.objects.isEmpty,displayed.entities?.isEmpty != false,
+               !displayed.indices.contains(where: { $0 != BlockClipboard.omitted }) { continue }
             let mesh = try SurfaceMesh.build(displayed,materials: materials,check: check)
             guard vertices.count+mesh.faces.count*6 <= vertexLimit else { throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown") }
             for face in mesh.faces {
@@ -97,7 +99,7 @@ package struct PreviewGeometry: Sendable {
             }
         }
         let geometry = Self(vertices: vertices,origin: origin,changedCells: count,replacedBlocks: replaced)
-        guard let context,!replaced.isEmpty else { return geometry }
+        guard repairNeighbors,let context,!replaced.isEmpty else { return geometry }
         var builder = Builder(origin: origin)
         try builder.append(geometry)
         try builder.append(PreviewBlocks.build(changed: replaced,columns: context,origin: origin,materials: materials,check: check))
