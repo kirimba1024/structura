@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -203,6 +204,11 @@ def main():
                                 for step in value.get("steps", [])]
             print(json.dumps(summary, indent=2, ensure_ascii=False))
             return 0
+        if args.command == "test":
+            for key in ("STRUCTURA_PERFORMANCE", "STRUCTURA_PERFORMANCE_OUTPUT", "STRUCTURA_PERFORMANCE_REPETITIONS",
+                        "STRUCTURA_PERFORMANCE_EXTENDED", "STRUCTURA_DIAGNOSTICS"):
+                if key in os.environ:
+                    os.environ["TEST_RUNNER_" + key] = os.environ[key]
         planned = steps_for(args, ROOT / "build/dev/planned-run")
         if getattr(args, "dry_run", False):
             print(json.dumps(planned, indent=2))

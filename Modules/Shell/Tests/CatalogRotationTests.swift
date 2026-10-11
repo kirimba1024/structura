@@ -126,8 +126,12 @@ final class CatalogRotationTests: XCTestCase {
     }
 
     @MainActor func testMixedSelectionRejectsUnsupportedTiltWithoutReplacingItsPreviewOrHistory() async throws {
-        let catalog = try BlockCatalog.shared.get(),states = randomStates(catalog,seed: 49188)
-        let original = array(states,version: catalog.dataVersion,seed: 49188,depth: 37)
+        let catalog = try BlockCatalog.shared.get()
+        let states = [try catalog.state("minecraft:oak_log"),
+            BlockState(name: "minecraft:oak_stairs",properties: ["facing":"east","half":"bottom","shape":"outer_left","waterlogged":"false"])]
+        var indices = [UInt32](repeating: 0,count: 12)
+        indices[5] = 1
+        let original = BlockClipboard(dataVersion: catalog.dataVersion,size: SIMD3(2,3,2),palette: states,indices: indices,objects: [])
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         try StructureFormat.write(original,to: fixture.file)
@@ -141,6 +145,7 @@ final class CatalogRotationTests: XCTestCase {
         editing.blockTransform.rotate(around: .x,quarters: 1,from: editing.blockTransform.rotation,in: editing)
         await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
         let retained = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertTrue(editing.statusModel.message.contains("minecraft:oak_stairs"),editing.statusModel.message)
         assertSame(retained.clipboard,accepted.clipboard,message: "Unsupported tilt replaced the accepted preview")
         XCTAssertEqual(retained.origin,accepted.origin)
         let unchanged = try await editing.document.readSelection(SelectionRequest(selection: original.selection(at: .zero)))

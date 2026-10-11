@@ -103,28 +103,53 @@ import simd
         let radius = benchmark.extended ? 512 : 16
         let store = WorldStore(world: world)
         let renderer = try MetalRenderer(device: device,materials: ScenarioFixture.materials,openedAt: 0,diagnostics: benchmark.mode)
-        let coordinator = TerrainCoordinator(world: world,materials: ScenarioFixture.materials,renderer: renderer,radius: radius,store: store,publish: { _ in })
+        let (updates,publication) = AsyncStream<StreamingStatus>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let coordinator = TerrainCoordinator(world: world,materials: ScenarioFixture.materials,renderer: renderer,radius: radius,store: store,publish: { publication.yield($0) })
         let data = try Data(contentsOf: world.appendingPathComponent("region/r.0.0.mca"))
-        try await benchmark.measure("terrain-flight-r\(radius)",fixture: data,units: radius,budget: 20_000,operation: {
-            var statuses: [StreamingStatus] = []
-            for position in [SIMD3<Double>(8,40,8),SIMD3(24,40,8),SIMD3(2048,40,2048),SIMD3(8,40,8)] {
-                await coordinator.update(position: position)
-                var status = await coordinator.statistics()
-                for _ in 0..<4000 where status.active != 0 || status.loaded+status.missing != status.requested {
-                    try await Task.sleep(for: .milliseconds(5)); status = await coordinator.statistics()
+        do {
+            try await benchmark.measure("terrain-flight-r\(radius)",fixture: data,units: radius,cache: "retained-store-signal-readiness-v1",budget: 20_000,operation: {
+                var statuses: [StreamingStatus] = []
+                for position in [SIMD3<Double>(8,40,8),SIMD3(24,40,8),SIMD3(2048,40,2048),SIMD3(8,40,8)] {
+                    await coordinator.update(position: position)
+                    statuses.append(try await Self.waitForTerrain(coordinator,updates: updates))
                 }
-                statuses.append(status)
-            }
-            return statuses
-        },verify: { statuses in
-            for status in statuses {
-                XCTAssertEqual(status.active,0); XCTAssertEqual(status.loaded+status.missing,status.requested)
-                XCTAssertTrue(status.errors.isEmpty)
-            }
-            XCTAssertEqual(statuses.first?.loaded,1); XCTAssertEqual(statuses.last?.loaded,1)
-            XCTAssertGreaterThan(statuses.last?.cpuBytes ?? 0,0)
-        })
+                return statuses
+            },verify: { statuses in
+                for status in statuses {
+                    XCTAssertEqual(status.active,0); XCTAssertEqual(status.loaded+status.missing,status.requested)
+                    XCTAssertTrue(status.errors.isEmpty)
+                }
+                XCTAssertEqual(statuses.first?.loaded,1); XCTAssertEqual(statuses.last?.loaded,1)
+                XCTAssertGreaterThan(statuses.last?.cpuBytes ?? 0,0)
+            })
+        } catch {
+            publication.finish(); await coordinator.finish(); await renderer.finish()
+            throw error
+        }
+        publication.finish()
         await coordinator.finish(); await renderer.finish()
+    }
+
+    private nonisolated static func waitForTerrain(_ coordinator: TerrainCoordinator,updates: AsyncStream<StreamingStatus>) async throws -> StreamingStatus {
+        try await withThrowingTaskGroup(of: StreamingStatus.self) { group in
+            group.addTask {
+                var status = await coordinator.statistics()
+                if status.active == 0 && status.loaded+status.missing == status.requested { return status }
+                for await _ in updates {
+                    try Task.checkCancellation()
+                    status = await coordinator.statistics()
+                    if !status.errors.isEmpty || status.active == 0 && status.loaded+status.missing == status.requested { return status }
+                }
+                throw CancellationError()
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(20))
+                throw WorldError.invalid("Terrain readiness publication timed out")
+            }
+            defer { group.cancelAll() }
+            guard let status = try await group.next() else { throw CancellationError() }
+            return status
+        }
     }
 
     func testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode() async throws {

@@ -66,7 +66,7 @@ import Synchronization
     }
 
     func testNewInputSurvivesReloadFailureAfterItsEarlierVersionWasSaved() async throws {
-        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let scenario = try PlayerSaveScenario(nested: false,rich: true); defer { scenario.remove() }
         let gate = PlayerReloadFailureGate()
         let worker = WorkPool(name: "Delayed player reload",count: 1)
         let session = PlayerSession(load: { world in

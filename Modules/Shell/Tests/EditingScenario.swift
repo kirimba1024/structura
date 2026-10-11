@@ -22,7 +22,7 @@ import Foundation
         editing.propose(erase: false); editing.cancel()
         guard await document.status().revision == 0 else { throw WorldError.invalid("Use a fresh draft directory for the editing check") }
         editing.propose(erase: false)
-        try await Task.sleep(for: .seconds(1))
+        await editing.previewWork.wait()
         try Task.checkCancellation()
         editing.apply(); await editing.waitForAction()
         guard await document.status().canUndo else { throw WorldError.invalid("Fill was not accepted: \(editing.statusModel.message)") }
@@ -30,11 +30,9 @@ import Foundation
         guard after?.sections[a.section]?.state(a.x & 15,a.y & 15,a.z & 15) == fill else {
             throw WorldError.invalid("Fill did not change the exact document")
         }
-        try await Task.sleep(for: .seconds(1))
         editing.undo(); await editing.waitForAction()
         let undone = try await document.column(address)
         guard undone?.sections == original.sections else { throw WorldError.invalid("Undo did not restore the exact pages") }
-        try await Task.sleep(for: .seconds(1))
         editing.redo(); await editing.waitForAction()
         let redone = try await document.column(address)
         guard redone?.sections == after?.sections,selection == editing.selection else { throw WorldError.invalid("Redo or selection persistence failed") }

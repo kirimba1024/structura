@@ -174,9 +174,28 @@ extension NBT {
             if values.isEmpty { return .list(type: tag,[]) }
             return .list(type: values[0].tag,values.enumerated().map { i,value in i < old.count ? value.preservingEmptyListTypes(from: old[i]) : value })
         case (.compound(let fields),.compound(let old)):
-            return .compound(Dictionary(uniqueKeysWithValues: fields.map { key,value in (key,old[key].map { value.preservingEmptyListTypes(from: $0) } ?? value) }))
+            return .compound(Dictionary(uniqueKeysWithValues: fields.map { key,value in
+                guard let previous = old[key] else { return (key,value) }
+                let preserved = ["Items","Inventory","EnderItems"].contains(key)
+                    ? value.preservingInventoryListTypes(from: previous) : value.preservingEmptyListTypes(from: previous)
+                return (key,preserved)
+            }))
         default: return self
         }
     }
 
+    private func preservingInventoryListTypes(from original: NBT) -> NBT {
+        guard case .list(10,let values) = self,case .list(10,let old) = original else {
+            return preservingEmptyListTypes(from: original)
+        }
+        let slots = values.compactMap { $0["Slot"]?.integer },oldSlots = old.compactMap { $0["Slot"]?.integer }
+        guard slots.count == values.count,oldSlots.count == old.count,
+              Set(slots).count == slots.count,Set(oldSlots).count == oldSlots.count else {
+            return preservingEmptyListTypes(from: original)
+        }
+        let previous = Dictionary(uniqueKeysWithValues: zip(oldSlots,old))
+        return .list(type: 10,zip(slots,values).map { slot,value in
+            previous[slot].map { value.preservingEmptyListTypes(from: $0) } ?? value
+        })
+    }
 }

@@ -107,6 +107,18 @@ class DevelopmentCommandsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dev.test_selectors(["MissingTests"])
 
+    def test_explicit_profile_reaches_xctest_without_forwarding_unrelated_environment(self):
+        supplied = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": "/tmp/profile with spaces",
+                    "STRUCTURA_PERFORMANCE_REPETITIONS": "2", "STRUCTURA_UNRELATED": "local"}
+        received = []
+        with patch.dict(dev.os.environ, supplied, clear=True), patch.object(dev.sys, "argv", ["dev", "test", "BrushFootprintTests"]), \
+                patch.object(dev, "run_steps", side_effect=lambda *args: received.append(dict(dev.os.environ)) or 0):
+            self.assertEqual(dev.main(), 0)
+        self.assertEqual(received[0]["TEST_RUNNER_STRUCTURA_PERFORMANCE"], "1")
+        self.assertEqual(received[0]["TEST_RUNNER_STRUCTURA_PERFORMANCE_OUTPUT"], "/tmp/profile with spaces")
+        self.assertEqual(received[0]["TEST_RUNNER_STRUCTURA_PERFORMANCE_REPETITIONS"], "2")
+        self.assertNotIn("TEST_RUNNER_STRUCTURA_UNRELATED", received[0])
+
     def test_run_builds_current_sources_even_when_a_packaged_copy_exists(self):
         packaged = self.root / "build/package/Structura.app"
         packaged.mkdir(parents=True)

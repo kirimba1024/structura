@@ -15,8 +15,8 @@ import Synchronization
 
 @MainActor final class PlayerDraftTests: XCTestCase {
     func testConcurrentSavesCoalesceTheSameProfileAndStillSaveADifferentProfile() async throws {
-        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
-        let second = try secondPlayer(scenario)
+        let scenario = try PlayerSaveScenario(nested: false,rich: true); defer { scenario.remove() }
+        let second = try secondPlayer(scenario,distinct: true)
         let started = expectation(description: "First player save held")
         let duplicateStarted = expectation(description: "Duplicate save requested")
         let secondStarted = expectation(description: "Second player save requested")
@@ -30,7 +30,7 @@ import Synchronization
                     started.fulfill()
                     release.wait()
                 }
-                return try PlayerStorage.save(player,SNBT.decode(text))
+                return try PlayerStorage.save(player,SNBT.decode(text).preservingEmptyListTypes(from: player.player))
             }
         })
         session.world = scenario.world
@@ -42,7 +42,7 @@ import Synchronization
         let duplicate = Task { duplicateStarted.fulfill(); return await session.save() }
         await fulfillment(of: [duplicateStarted],timeout: 5)
         session.choose(second.id)
-        session.text = session.text.replacingOccurrences(of: "42L",with: "43L")
+        session.text = session.text.replacingOccurrences(of: "84L",with: "85L")
         let secondSave = Task { secondStarted.fulfill(); return await session.save() }
         await fulfillment(of: [secondStarted],timeout: 5)
         release.signal()
@@ -53,12 +53,20 @@ import Synchronization
         XCTAssertFalse(session.hasUnsavedChanges)
         let players = try PlayerStorage.list(scenario.world)
         XCTAssertEqual(players.first { $0.id == scenario.player.id }?.player,scenario.updated)
-        XCTAssertEqual(players.first { $0.id == second.id }?.player["CustomPlayer"],.long(43))
+        guard case .compound(var expected) = second.player else { return XCTFail("Second player compound") }
+        expected["CustomPlayer"] = .long(85)
+        XCTAssertEqual(players.first { $0.id == second.id }?.player,.compound(expected))
     }
 
-    private func secondPlayer(_ scenario: PlayerSaveScenario) throws -> PlayerData {
+    private func secondPlayer(_ scenario: PlayerSaveScenario,distinct: Bool = false) throws -> PlayerData {
         let file = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
-        try scenario.original.write(to: file)
+        if distinct {
+            guard case .compound(var fields) = scenario.player.player else { throw WorldError.invalid("Player compound") }
+            fields["Name"] = .string("Blake")
+            fields["Pos"] = .list(type: 6,[.double(-20.75),.double(82.125),.double(3.5)])
+            fields["CustomPlayer"] = .long(84)
+            try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true).write(to: file)
+        } else { try scenario.original.write(to: file) }
         return try XCTUnwrap(PlayerStorage.list(scenario.world).first { $0.file.lastPathComponent == file.lastPathComponent })
     }
 

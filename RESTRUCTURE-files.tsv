@@ -38,7 +38,7 @@ Modules/Features/Editing/Sources/EditingSaving.swift	97	Editing	Editing	—: о�
 Modules/Features/Editing/Sources/EditingSelection.swift	171	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingSelectionModel.swift	72	Editing	Editing	5: после развязки → Editing	мешают: EditingSelection
 Modules/Features/Editing/Sources/EditingSession.swift	709	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Tests/EditingScenario.swift	60	ShellTests	ShellTests	5.8: тестовый сценарий	Сценарий DocumentTests; продукт его не запускает.
+Modules/Shell/Tests/EditingScenario.swift	58	ShellTests	ShellTests	5.8: тестовый сценарий	Сценарий DocumentTests; продукт его не запускает.
 Modules/Features/Editing/Sources/EditingStatusModel.swift	16	Editing	Editing	4: перенос	—
 Modules/Features/Editing/Sources/EditingTarget.swift	78	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Features/Editing/Sources/EditingTerrain.swift	39	Editing	Editing	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
@@ -203,7 +203,7 @@ Modules/Engine/Formats/Sources/LitematicFormat.swift	218	Formats	Formats	2: пе
 Modules/Engine/Formats/Sources/NBTReader.swift	103	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/NBTWriter.swift	89	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/RegionSectors.swift	58	Formats	Formats	2: перенос 1:1	—
-Modules/Engine/Formats/Sources/SNBT.swift	182	Formats	Formats	2: перенос 1:1	—
+Modules/Engine/Formats/Sources/SNBT.swift	201	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/StructureBlocks.swift	25	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/StructureConversionLoss.swift	23	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/StructureFormat.swift	242	Formats	Formats	2: перенос 1:1	—
@@ -340,30 +340,30 @@ Modules/Engine/Rendering/Sources/RenderPreview.swift	18	Rendering	Rendering	2: �
 Modules/Engine/Rendering/Sources/SelectionOverlay.swift	57	Rendering	Rendering	2: перенос 1:1	—
 Modules/Engine/Rendering/Sources/Terrain.metal	278	Rendering	Rendering	2: ресурс модуля	makeDefaultLibrary(bundle: .module)
 Modules/Engine/Rendering/Sources/ViewOptions.swift	45	Rendering	Rendering	2: перенос 1:1	—
-Modules/Engine/Formats/Sources/BedrockHistorical.json.gz		Formats	Formats	2: ресурс модуля	грузит BedrockTranslation
-Modules/Engine/Formats/Sources/BedrockStates.json.gz		Formats	Formats	2: ресурс модуля	грузит BedrockTranslation
+Modules/Engine/Formats/Sources/BedrockHistorical.json.gz	2988	Formats	Formats	2: ресурс модуля	грузит BedrockTranslation
+Modules/Engine/Formats/Sources/BedrockStates.json.gz	711	Formats	Formats	2: ресурс модуля	грузит BedrockTranslation
 Modules/Engine/Assets/Sources/BiomeColors.swift	84	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/BitmapFont.swift	93	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/BlockModelDefinition.swift	122	Assets	Assets	2: перенос 1:1	Число строк обновляется по фактическому снимку перед переносом
 Modules/Engine/Assets/Sources/BlockModelLoader.swift	219	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/BlockModels.swift	228	Assets	Assets	2: перенос 1:1	—
-Modules/Engine/Formats/Sources/BlockStates.json		Formats	Minecraft	2: ресурс модуля	грузит BlockCatalog
+Modules/Engine/Formats/Sources/BlockStates.json	1	Formats	Minecraft	2: ресурс модуля	грузит BlockCatalog
 Modules/Engine/Assets/Sources/BlockTraits.swift	77	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/CreativeResourceGroup.swift	43	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/FontRaster.swift	138	Assets	Assets	2: перенос 1:1	—
-Modules/Engine/Formats/Sources/JavaHistorical.json.gz		Formats	Formats	2: ресурс модуля	грузит JavaTranslation
-Modules/Engine/Formats/Sources/LegacyEntityNames.json		Formats	Formats	2: ресурс модуля	грузит LegacyObjectNBT
-Modules/Engine/Formats/Sources/LegacyStates.json		Formats	Formats	2: ресурс модуля	грузит LegacySchematic
-Modules/Engine/Formats/Sources/Licenses/Amulet.txt		Formats	Formats	2: ресурс модуля	лицензия таблиц Bedrock
+Modules/Engine/Formats/Sources/JavaHistorical.json.gz	5386	Formats	Formats	2: ресурс модуля	грузит JavaTranslation
+Modules/Engine/Formats/Sources/LegacyEntityNames.json	86	Formats	Formats	2: ресурс модуля	грузит LegacyObjectNBT
+Modules/Engine/Formats/Sources/LegacyStates.json	1	Formats	Formats	2: ресурс модуля	грузит LegacySchematic
+Modules/Engine/Formats/Sources/Licenses/Amulet.txt	194	Formats	Formats	2: ресурс модуля	лицензия таблиц Bedrock
 Modules/Engine/Assets/Sources/Materials.swift	221	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/MinecraftClient.swift	35	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ModelGeometry.swift	75	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ModelPart.swift	33	Assets	Assets	2: перенос 1:1	—
-Modules/UI/PixelUI/Sources/Monocraft.ttf		PixelUI	PixelUI	2: ресурс модуля	регистрирует Launcher → PixelUI.registerFonts()
-Modules/UI/PixelUI/Sources/OFL.txt		PixelUI	PixelUI	2: ресурс модуля	лицензия шрифта
+Modules/UI/PixelUI/Sources/Monocraft.ttf	211	PixelUI	PixelUI	2: ресурс модуля	регистрирует Launcher → PixelUI.registerFonts()
+Modules/UI/PixelUI/Sources/OFL.txt	93	PixelUI	PixelUI	2: ресурс модуля	лицензия шрифта
 Modules/Engine/Assets/Sources/ObjectAtlas.swift	114	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ObjectIcons.swift	103	Assets	Assets	2: перенос 1:1	—
-Modules/Engine/Assets/Sources/ObjectModels.json		Assets	Assets	2: ресурс модуля	грузит ObjectModels
+Modules/Engine/Assets/Sources/ObjectModels.json	1	Assets	Assets	2: ресурс модуля	грузит ObjectModels
 Modules/Engine/Assets/Sources/ObjectModels.swift	121	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ObjectQuad.swift	52	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/PaletteTextures.swift	45	Assets	Assets	2: перенос 1:1	—
@@ -371,7 +371,7 @@ Modules/Engine/Assets/Sources/PixelImage.swift	16	Assets	Assets	2: перено�
 Modules/Engine/Assets/Sources/RenderBlockCache.swift	24	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/ResourceGuide.swift	162	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Minecraft/Sources/ResourceIdentifier.swift	18	Minecraft	Minecraft	4: перенос	—
-Modules/Engine/Assets/Sources/ResourceNotes.json		Assets	Assets	2: ресурс модуля	грузит ResourceGuide
+Modules/Engine/Assets/Sources/ResourceNotes.json	64	Assets	Assets	2: ресурс модуля	грузит ResourceGuide
 Modules/Engine/Assets/Sources/SimplexNoise.swift	68	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/TextureAnimation.swift	79	Assets	Assets	2: перенос 1:1	—
 Modules/Engine/Assets/Sources/TextureMipmaps.swift	37	Assets	Assets	2: перенос 1:1	—
@@ -453,9 +453,9 @@ Modules/Engine/Document/Tests/BlockEditKernelTests.swift	116	DocumentTests	Docum
 Modules/Engine/Formats/Tests/BlockEntityTypeTests.swift	45	FormatsTests	FormatsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/BlockRotationWorkflowTests.swift	331	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Editing,Formats,Meshing,Rendering,Shell,WorldModel
 Modules/Shell/Tests/BlockTraitsTests.swift	72	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats,Meshing,Voxel,WorldModel
-Modules/Shell/Tests/BrushFootprintTests.swift	62	ShellTests	Analysis	4.6: раскладка тестов	Analysis,MapsCore,Voxel,WorldModel
+Modules/Shell/Tests/BrushFootprintTests.swift	77	ShellTests	Analysis	4.6: раскладка тестов	Analysis,MapsCore,Voxel,WorldModel
 Modules/Shell/Tests/CacheTests.swift	214	ShellTests	Streaming	4.6: раскладка тестов	Assets,Meshing,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/CatalogRotationTests.swift	210	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Meshing,Rendering,Voxel,WorldModel
+Modules/Shell/Tests/CatalogRotationTests.swift	215	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Formats,Meshing,Rendering,Voxel,WorldModel
 Modules/Shell/Tests/ClipboardLifetimeTests.swift	117	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Shell,WorldFiles,WorldModel
 Modules/Engine/Document/Tests/ClipboardVersionTests.swift	140	DocumentTests	DocumentTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ColumnMeasurementsTests.swift	61	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Meshing,WorldFiles,WorldModel
@@ -491,9 +491,9 @@ Modules/Shell/Tests/EntitySelectionTests.swift	286	ShellTests	ShellTests (инт
 Modules/Engine/Meshing/Tests/ExactTerrainTopologyTests.swift	94	MeshingTests	MeshingTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ExecutionTests.swift	80	Shell	Concurrency	4.6: раскладка тестов	Общий ExecutionGate с OperationLifecycleTests; остаётся hosted
 Modules/Shell/Tests/ExportPublicationTests.swift	79	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,WorldFiles,WorldModel
-Modules/Shell/Tests/Fixtures/Fonts.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
-Modules/Shell/Tests/Fixtures/HeightPack.zip	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
-Modules/Shell/Tests/Fixtures/LegacyProject.sqlite	0	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
+Modules/Shell/Tests/Fixtures/Fonts.zip	4	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
+Modules/Shell/Tests/Fixtures/HeightPack.zip	4	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
+Modules/Shell/Tests/Fixtures/LegacyProject.sqlite	200	ShellTests	ShellTests (интеграционные)	2.1: ресурсы тестов	Сохранять бинарную fixture; #filePath или отдельный test resource bundle после пилота
 Modules/Shell/Tests/FluidRenderingTests.swift	133	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Meshing,Rendering,Streaming,WorldFiles,WorldModel
 Modules/Engine/Voxel/Tests/FoliageCleanupTests.swift	28	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/FollowthroughTests.swift	159	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Inspection,MapsCore,Meshing,Shell,Voxel,WorldModel
@@ -583,10 +583,10 @@ Modules/Shell/Tests/OperationLifecycleTests.swift	212	ShellTests	ShellTests (и�
 Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift	49	VoxelTests	VoxelTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/PlayerCloseTests.swift	129	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerDisplayTests.swift	52	ShellTests	Meshing	4.6: раскладка тестов	Assets,Meshing,WorldModel
-Modules/Shell/Tests/PlayerDraftTests.swift	166	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
+Modules/Shell/Tests/PlayerDraftTests.swift	174	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerLifetimeTests.swift	102	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PlayerSaveRecoveryTests.swift	116	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,WorldFiles,WorldModel
-Modules/TestSupport/PlayerSaveScenario.swift	55	TestSupport	TestSupport	4.6: общий fixture	Общий сценарий typed player save без Shell.
+Modules/TestSupport/PlayerSaveScenario.swift	68	TestSupport	TestSupport	4.6: общий fixture	Общий сценарий typed player save без Shell.
 Modules/Engine/WorldFiles/Tests/PlayerStorageTests.swift	89	WorldFilesTests	WorldFilesTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/PlayerTransformLifetimeTests.swift	177	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Formats,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/PointerLifetimeTests.swift	141	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell,Voxel,WorldModel
@@ -596,7 +596,7 @@ Modules/Shell/Tests/PreviewWorkflowScenario.swift	73	ShellTests	ShellTests (ин
 Modules/Shell/Tests/ProcessMemoryTests.swift	28	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Diagnostics,Shell
 Modules/Shell/Tests/ProjectionTests.swift	110	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats,Voxel,WorldModel
 Modules/Engine/Meshing/Tests/QuadMergeTests.swift	63	MeshingTests	MeshingTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
-Modules/Shell/Tests/RenderingTests.swift	57	ShellTests	Rendering	4.6: раскладка тестов	Assets,Meshing,Rendering,WorldModel
+Modules/Shell/Tests/RenderingTests.swift	88	ShellTests	Rendering	4.6: раскладка тестов	Assets,Meshing,Rendering,WorldModel
 Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift	135	ShellTests	DataUI	4.6: раскладка тестов	Assets,Concurrency,DataUI
 Modules/Shell/Tests/ResourceInputTests.swift	121	ShellTests	Analysis	4.6: раскладка тестов	Analysis,Assets,Formats
 Modules/Engine/Assets/Tests/ResourceMeaningTests.swift	46	AssetsTests	AssetsTests	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
@@ -609,7 +609,7 @@ Modules/Shell/Tests/SaveRetryTests.swift	129	ShellTests	Streaming	4.6: раск�
 Modules/Shell/Tests/SaveTests.swift	264	ShellTests	Streaming	4.6: раскладка тестов	Concurrency,Document,Formats,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/ScenarioBenchmark.swift	147	ShellTests	Streaming	4.6: раскладка тестов	Assets,Concurrency,Diagnostics,Document,Formats,Meshing,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/SceneCapture.swift	26	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Rendering,Shell
-Modules/Shell/Tests/ScenePerformanceTests.swift	176	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Maps,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel
+Modules/Shell/Tests/ScenePerformanceTests.swift	201	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Maps,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel
 Modules/Engine/WorldModel/Tests/SectionIndicesTests.swift	49	ShellTests	WorldModel	4.6: раскладка тестов	WorldModel
 Modules/Shell/Tests/SelectionFlowTests.swift	128	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Document,Meshing,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/SessionBootstrapTests.swift	40	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Shell
@@ -625,7 +625,7 @@ Modules/TestSupport/TestResources.swift	54	TestSupport	TestSupport	4.6: тест
 Modules/TestSupport/TestWorld.swift	21	TestSupport	TestSupport	4.6: тесты владельца	Компилируются без Shell; общие fixtures в TestSupport.
 Modules/Shell/Tests/ToolCoverageTests.swift	106	ShellTests	Editing	4.6: раскладка тестов	Assets,Document,Editing,Formats,Meshing,Streaming,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/UserJourneyTests.swift	196	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Data,Formats,Shell,WorldModel
-Modules/Shell/Tests/UserScenarioRepairTests.swift	296	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,DataUI,Document,Formats,Meshing,Shell,Voxel,WorldFiles,WorldModel
+Modules/Shell/Tests/UserScenarioRepairTests.swift	302	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,DataUI,Document,Formats,Meshing,Shell,Voxel,WorldFiles,WorldModel
 Modules/Shell/Tests/VisitedMapTests.swift	134	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Streaming,WorldModel
 Modules/Shell/Tests/WarmMapFlightScenario.swift	118	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Maps,Meshing,Streaming,WorldModel
 Modules/Shell/Tests/WindowDialogsTests.swift	239	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Formats,Shell,Streaming,WorldFiles,WorldModel
@@ -669,3 +669,8 @@ Modules/Shell/Sources/App/AppSession.swift	30	Shell	Shell	5: развязка	О
 Modules/Shell/Tests/SessionOwnershipTests.swift	33	Shell	Shell	5: развязка	Владение документами и освобождение мастерской.
 Modules/Engine/Concurrency/Sources/OperationTicket.swift	10	Concurrency	Concurrency	3.6: общий контракт	Общий билет свежести или задержка поиска ресурсов.
 Modules/Engine/Concurrency/Sources/RequestTiming.swift	3	Concurrency	Concurrency	3.6: общий контракт	Общий билет свежести или задержка поиска ресурсов.
+Modules/Engine/Voxel/Tests/BrushMaskTests.swift	30	VoxelTests	VoxelTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
+Modules/Engine/Voxel/Tests/RotationExpectationTests.swift	65	VoxelTests	VoxelTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
+Modules/Engine/Formats/Tests/InventoryPreservationTests.swift	21	FormatsTests	FormatsTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
+Modules/Shell/Tests/PlayerProfileWorkflowTests.swift	77	ShellTests	ShellTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
+Modules/Shell/Tests/WorldEditGeometryTests.swift	142	ShellTests	ShellTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.

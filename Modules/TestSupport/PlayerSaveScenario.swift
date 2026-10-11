@@ -14,16 +14,29 @@ package struct PlayerSaveScenario: Sendable {
     package let updated: NBT
     package let expectedRoot: NBT
 
-    package init(nested: Bool) throws {
+    package init(nested: Bool,rich: Bool = false) throws {
         world = try makeTestWorld()
         draft = (world.appendingPathComponent("draft")).appendingPathComponent("unused-draft.json")
         let identity = "12345678-1234-1234-1234-123456789abc"
         let inventory: NBT = .compound(["id":.string("minecraft:stone"),"count":.int(7),"Slot":.byte(3),
             "components":.compound(["mod:custom":.long(123)])])
         let ender: NBT = .compound(["id":.string("minecraft:diamond"),"count":.int(11),"Slot":.byte(4)])
-        let fields: [String:NBT] = ["Name":.string("Alex"),"Pos":.list(type: 6,[.double(8.25),.double(70.5),.double(-9.75)]),
+        var fields: [String:NBT] = ["Name":.string("Alex"),"Pos":.list(type: 6,[.double(8.25),.double(70.5),.double(-9.75)]),
             "Dimension":.string("minecraft:overworld"),"CustomPlayer":.long(42),
             "Inventory":.list(type: 10,[inventory]),"EnderItems":.list(type: 10,[ender])]
+        if rich {
+            let foreign: NBT = .compound(["exact":.long(9_007_199_254_740_993),"name":.string("Player α 🐈"),
+                "bytes":.bytes(Data([0,128,255])),"ints":.ints([Int32.min,17,Int32.max]),
+                "longs":.longs([0,UInt64.max]),"empty":.list(type: 4,[])])
+            fields["Rotation"] = .list(type: 5,[.float(29.5),.float(-17.25)])
+            fields["Health"] = .float(17.5); fields["foodLevel"] = .int(12)
+            fields["SelectedItemSlot"] = .int(3); fields["Foreign"] = foreign
+            fields["Inventory"] = .list(type: 10,[inventory,
+                .compound(["Slot":.byte(103),"id":.string("minecraft:iron_helmet"),"count":.int(1),
+                    "components":.compound(["mod:foreign":foreign])]),
+                .compound(["Slot":.byte(-106),"id":.string("minecraft:shield"),"count":.int(1),
+                    "components":.compound(["mod:offhand":.short(321)])])])
+        }
         let data = NBT.compound(fields)
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"LevelName":.string("Keep me")]),"CustomRoot":.long(99)])
         let root: NBT = nested

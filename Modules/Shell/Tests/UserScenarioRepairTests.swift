@@ -177,20 +177,26 @@ import XCTest
     }
 
     func testPlayerApplyHasUndoWithoutAnyWorldEditsAndSaveUpdatesTheScene() async throws {
-        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let scenario = try PlayerSaveScenario(nested: false,rich: true); defer { scenario.remove() }
         let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
         try await movePlayer(session,by: 1)
         XCTAssertTrue(EditorCommand.undo.enabled(in: session))
         EditorCommand.undo.perform(in: session); await editing.waitForAction()
         XCTAssertEqual(session.scenePlayer.entity?.position,scenario.player.position)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: scenario.player.player),scenario.player.player)
         XCTAssertFalse(session.players.hasUnsavedChanges)
         EditorCommand.redo.perform(in: session); await editing.waitForAction()
         guard case .compound(var fields) = try SNBT.decode(session.players.text) else { return XCTFail("Player compound") }
+        guard case .compound(var expected) = scenario.player.player else { return XCTFail("Original player compound") }
+        expected["Pos"] = .list(type: 6,[.double(9.25),.double(70.5),.double(-9.75)])
+        XCTAssertEqual(NBT.compound(fields).preservingEmptyListTypes(from: scenario.player.player),.compound(expected))
         fields["Pos"] = .list(type: 6,[.double(10.25),.double(70.5),.double(-9.75)])
+        expected["Pos"] = fields["Pos"]
         session.players.text = try SNBT.encode(.compound(fields))
         await session.savePlayerData()
         XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.position?.x,10.25)
         XCTAssertEqual(session.scenePlayer.entity?.position.x,10.25)
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player,.compound(expected))
         await session.shutdown()
     }
 

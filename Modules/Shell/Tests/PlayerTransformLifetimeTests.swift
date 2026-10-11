@@ -22,7 +22,7 @@ import AppKit
         XCTAssertTrue(session.cancelGhost())
         await fixture.gate.release()
         await applying.value; await session.waitForPlayerGeometry()
-        XCTAssertEqual(try SNBT.decode(session.players.text),fixture.scenario.player.player)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.player.player)
         XCTAssertEqual(session.scenePlayer.entity?.position,fixture.scenario.player.position)
         XCTAssertFalse(session.entityTransform.hasPlayerPreview)
         XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
@@ -40,7 +40,7 @@ import AppKit
         let editing = try XCTUnwrap(session.editing),message = editing.statusModel.message
         await fixture.gate.release()
         await applying.value; await session.waitForPlayerGeometry()
-        XCTAssertEqual(try SNBT.decode(session.players.text),fixture.scenario.updated)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.updated)
         XCTAssertEqual(editing.statusModel.message,message)
         XCTAssertNil(session.scenePlayer.displayed)
         XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
@@ -60,9 +60,9 @@ import AppKit
         XCTAssertFalse(session.players.busy)
         XCTAssertTrue(session.entityTransform.hasPlayerPreview)
         await session.players.reload()
-        XCTAssertEqual(try SNBT.decode(session.players.text),fixture.scenario.player.player)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.player.player)
         await session.entityTransform.applyPlayer(in: session)
-        let applied = try SNBT.decode(session.players.text)
+        let applied = try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player)
         XCTAssertEqual(try EntityTree.position(applied),try XCTUnwrap(fixture.pose).position)
         XCTAssertEqual(applied["Inventory"],fixture.scenario.player.player["Inventory"])
         XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
@@ -81,7 +81,7 @@ import AppKit
         await saving.value
         let writes = await fixture.gate.writes
         XCTAssertEqual(writes,0)
-        XCTAssertEqual(try SNBT.decode(session.players.text),fixture.scenario.updated)
+        XCTAssertEqual(try SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player),fixture.scenario.updated)
         XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
         await session.shutdown()
     }
@@ -101,7 +101,7 @@ import AppKit
         await fixture.gate.release()
         await applying.value
         XCTAssertFalse(session.entityTransform.hasPlayerPreview)
-        XCTAssertEqual(try EntityTree.position(SNBT.decode(session.players.text)),pose.position)
+        XCTAssertEqual(try EntityTree.position(SNBT.decode(session.players.text).preservingEmptyListTypes(from: fixture.scenario.player.player)),pose.position)
         XCTAssertEqual(try Data(contentsOf: fixture.scenario.file),fixture.scenario.original)
         await session.shutdown()
     }
@@ -116,7 +116,7 @@ import AppKit
 
     init() throws {
         materials = try TestResources.java1211Materials()
-        scenario = try PlayerSaveScenario(nested: false)
+        scenario = try PlayerSaveScenario(nested: false,rich: true)
         gate = PlayerTransformGate(player: scenario.player)
         let gate = gate
         let players = PlayerSession(load: { _ in await gate.read() },write: { player,text in
