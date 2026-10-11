@@ -88,7 +88,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     var coordinator: TerrainCoordinator? { workspace?.coordinator }
     let device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()
     var options: LaunchOptions { application.options }
-    var preferences: WorkspacePreferences { application.preferences }
+    let preferences: WorkspacePreferences
     var isWorkshop: Bool { application.document !== self }
     var applicationRoot: DocumentSession { application.document ?? self }
     var exit: ApplicationExit { application.exit }
@@ -110,12 +110,13 @@ enum ClipMode: String, CaseIterable, Sendable {
          dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil) {
         let application = application ?? AppSession(options: options, preferences: preferences, issues: issues)
         self.application = application
+        self.preferences = preferences
         self.dialogs = dialogs
-        maps = application.preferences.makeMapSession()
+        maps = preferences.makeMapSession()
         self.players = players ?? PlayerSession(issues: application.issues)
         diagnostics = PerformanceDiagnostics(issues: application.issues)
         cache = application.options.cacheDirectory.map { TerrainCache(directory: $0) }
-        viewOptions = application.preferences.view
+        viewOptions = preferences.view
         if application.document == nil { application.document = self }
     }
 

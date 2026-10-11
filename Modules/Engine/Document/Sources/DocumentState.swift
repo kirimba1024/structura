@@ -234,20 +234,7 @@ package struct DocumentView: Sendable {
             digests[column] = data.isEmpty ? nil : Data(SHA256.hash(data: data))
         }
     }
-    package init(revision: UInt64 = 0, pages: [ColumnAddress: [Int: PagePatch]] = [:], digests: [ColumnAddress: Data] = [:], pageDigests: [ColumnAddress: [Int: Data]] = [:], entityDigests: [ColumnAddress: Data] = [:], entities: [ColumnAddress: [WorldEntity]] = [:], initialExtent: BlockSelection? = nil, extent: BlockSelection? = nil, created: [ColumnAddress: ChunkColumn] = [:], originallyAbsent: [ColumnAddress: Int] = [:], baselines: [ColumnAddress: ChunkColumn] = [:], baselineDigests: [ColumnAddress: Data] = [:]) {
-        self.revision = revision
-        self.pages = pages
-        self.digests = digests
-        self.pageDigests = pageDigests
-        self.entityDigests = entityDigests
-        self.entities = entities
-        self.initialExtent = initialExtent
-        self.extent = extent
-        self.created = created
-        self.originallyAbsent = originallyAbsent
-        self.baselines = baselines
-        self.baselineDigests = baselineDigests
-    }
+    package init() {}
 }
 
 package struct DocumentChange: Sendable {
