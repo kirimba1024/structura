@@ -1,0 +1,149 @@
+import Voxel
+import Meshing
+import MapsCore
+import Document
+import Concurrency
+import WorldModel
+import Foundation
+import Observation
+
+@Observable @MainActor  package final class PlacementSession {
+    package var followsCursor = false
+    package var hintChanged: (() -> Void)?
+    package var hint: EditProposal? { didSet { hintChanged?() } }
+    package var stamp: StampPlacement? { didSet { if stamp == nil { hint = nil } } }
+    package var spacing = 1
+    package private(set) var reading = false
+    package private(set) var blocks = true
+    package private(set) var creatures = true
+    package var isStamping: Bool { stamp != nil }
+    package var confirming: Bool { confirmation.running }
+
+    private let document: WorldDocument
+    private let operations: EditingOperations
+    private let tracking = InputQueue<BlockRay>()
+    private let stamping = InputQueue<BlockRay>()
+    private let confirmation = LatestTask()
+    private var lastOrigin: SIMD3<Double>?
+    private var hintPoint: SIMD3<Double>?
+    private var gestureView: DocumentView?
+
+    package init(document: WorldDocument,operations: EditingOperations) {
+        self.document = document; self.operations = operations
+    }
+
+    package func setContents(blocks: Bool? = nil,creatures: Bool? = nil) -> Bool {
+        let blocks = blocks ?? self.blocks,creatures = creatures ?? self.creatures
+        guard blocks || creatures,!operations.busy else { return false }
+        self.blocks = blocks; self.creatures = creatures
+        return true
+    }
+
+    package func track(_ ray: BlockRay,anchor: BlockPosition,entityOnly: Bool,move: @escaping @MainActor (SIMD3<Double>) -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard followsCursor,!confirmation.running,!operations.busy else { return }
+        tracking.send(ray) { [self] ray,_,ticket in
+            do {
+                let hit = try await ray.hit { try await self.document.column($0) }
+                guard followsCursor,!operations.busy,tracking.accepts(ticket),let hit else { return }
+                move(entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector)
+            } catch is CancellationError {
+            } catch { if tracking.accepts(ticket) { failed(error) } }
+        }
+    }
+
+    package func trackStamp(_ ray: BlockRay,failed: @escaping @MainActor (Error) -> Void) {
+        guard isStamping,!operations.busy else { return }
+        tracking.send(ray) { [self] ray,_,ticket in
+            do {
+                let hit = try await ray.hit { try await document.column($0) }
+                guard tracking.accepts(ticket),!operations.busy,let stamp,let hit else { return }
+                let target = try stamp.target(on: ray,hit: hit)
+                guard hintPoint != target else { return }
+                hintPoint = target
+                hint = .edit(try stamp.edit(at: target,blocks: blocks,creatures: creatures),label: "Duplicate")
+            } catch is CancellationError {
+            } catch { if tracking.accepts(ticket) { failed(error) } }
+        }
+    }
+
+    package func waitForTracking() async { await tracking.waitUntilIdle(); await confirmation.wait() }
+
+    package func confirm(_ ray: BlockRay?,anchor: BlockPosition,entityOnly: Bool,move: @escaping @MainActor (SIMD3<Double>) -> Bool,
+                 accept: @escaping @MainActor () -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard !confirmation.running,!operations.busy else { return }
+        tracking.cancel()
+        guard followsCursor,let ray else { accept(); return }
+        confirmation.start { [self] ticket in
+            do {
+                let hit = try await ray.hit { try await document.column($0) }
+                guard confirmation.accepts(ticket),!operations.busy,followsCursor else { return }
+                guard let hit else { failed(WorldError.invalid("Point at a block to place the preview")); return }
+                let point = entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector
+                if move(point) { accept() }
+            } catch is CancellationError {
+            } catch { if confirmation.accepts(ticket) { failed(error) } }
+        }
+    }
+
+    package func sampleStamp(_ ray: BlockRay,spaced: Bool,apply: @escaping @MainActor (RegionEdit) async -> Void,failed: @escaping @MainActor (Error) -> Void) {
+        guard isStamping,!operations.busy || stamping.running else { return }
+        let accepted = stamping.send(ray,ordered: !spaced) { [self] ray,ordered,ticket in
+            do {
+                if operations.busy { await operations.waitForAction() }
+                guard stamping.accepts(ticket),let stamp else { return }
+                if ordered || gestureView == nil {
+                    let view = await document.snapshot()
+                    guard stamping.accepts(ticket) else { return }
+                    gestureView = view
+                    lastOrigin = nil
+                }
+                guard let view = gestureView else { return }
+                let hit = try await ray.hit { try await self.document.column($0,view: view) }
+                guard stamping.accepts(ticket),let hit else { return }
+                let target = try stamp.target(on: ray,hit: hit)
+                if let edit = try stampEdit(at: target,spaced: !ordered) { await apply(edit) }
+            } catch {
+                guard stamping.accepts(ticket) else { return }
+                freezeStamping()
+                if !(error is CancellationError) { failed(error) }
+            }
+        } finished: { [self] _ in
+            reading = false
+        }
+        if accepted { reading = true }
+        else { failed(WorldError.invalid("Wait for the pending stamps to finish")) }
+    }
+
+    package func stampEdit(at point: BlockPosition,spaced: Bool = false) throws -> RegionEdit? {
+        try stampEdit(at: point.vector,spaced: spaced)
+    }
+
+    package func stampEdit(at point: SIMD3<Double>,spaced: Bool = false) throws -> RegionEdit? {
+        guard !operations.busy,let stamp else { return nil }
+        if spaced,let previous = lastOrigin {
+            let delta = point-previous
+            guard max(abs(delta.x),max(abs(delta.y),abs(delta.z))) >= Double(spacing) else { return nil }
+        }
+        let edit = try stamp.edit(at: point,blocks: blocks,creatures: creatures)
+        lastOrigin = point
+        return edit
+    }
+
+    package func waitForStamping() async { await stamping.waitUntilIdle() }
+
+    package func freezePlacement() {
+        confirmation.cancel()
+        followsCursor = false
+        tracking.cancel()
+    }
+
+    package func freezeStamping() {
+        stamping.cancel()
+        tracking.cancel(); hintPoint = nil
+        lastOrigin = nil; gestureView = nil
+        if reading { reading = false }
+    }
+
+    package func stopStamping() { freezeStamping(); stamp = nil }
+    package func stop() { stopStamping(); freezePlacement() }
+}

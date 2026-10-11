@@ -28,9 +28,15 @@ let package = Package(
         .target(name: "WorldFiles", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency"], path: "Engine/WorldFiles/Sources"),
         .target(name: "Streaming", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Concurrency"], path: "Engine/Streaming/Sources", linkerSettings: [.linkedLibrary("sqlite3")]),
         .target(name: "Rendering", dependencies: ["Minecraft", "WorldModel", "Assets", "Voxel", "Meshing", "MapsCore", "Diagnostics", "Concurrency", "RenderStyle"], path: "Engine/Rendering/Sources",
-            resources: [.process("Terrain.metal"), .process("Map.metal")]),
+            resources: [.process("Terrain.metal")]),
         .target(name: "PixelUI", path: "UI/PixelUI/Sources", resources: [.process("Monocraft.ttf"), .process("OFL.txt")]),
         .target(name: "DataUI", dependencies: ["PixelUI", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency"], path: "UI/DataUI/Sources"),
-        .target(name: "Shell", dependencies: ["PixelUI", "DataUI", "FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources")
+        .target(name: "Maps", dependencies: ["Diagnostics", "Rendering", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Concurrency", "PixelUI"], path: "Features/Maps/Sources", resources: [.process("Map.metal")]),
+        .target(name: "Inspection", dependencies: ["Diagnostics", "Rendering", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Streaming", "Concurrency", "PixelUI"], path: "Features/Inspection/Sources"),
+        .target(name: "Analysis", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency"], path: "Features/Analysis/Sources"),
+        .target(name: "Editing", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "Concurrency", "Rendering", "PixelUI"], path: "Features/Editing/Sources"),
+        .target(name: "DataEditing", dependencies: ["Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Concurrency", "PixelUI", "DataUI"], path: "Features/DataEditing/Sources"),
+        .target(name: "Batch", dependencies: ["FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Concurrency", "Analysis"], path: "Features/Batch/Sources"),
+        .target(name: "Shell", dependencies: ["Maps", "Inspection", "Analysis", "Editing", "DataEditing", "Batch", "PixelUI", "DataUI", "FileIO", "Minecraft", "RenderStyle", "WorldModel", "Concurrency", "Diagnostics", "Formats", "Assets", "Voxel", "Meshing", "MapsCore", "Document", "WorldFiles", "Streaming", "Rendering"], path: "Shell/Sources")
     ]
 )

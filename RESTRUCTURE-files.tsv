@@ -11,26 +11,26 @@ Modules/Shell/Sources/App/CameraEnvironment.swift	60	Shell	Shell	—: остаё
 Modules/Shell/Sources/App/ClipboardPanel.swift	58	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/CrashReportPanel.swift	113	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/CursorInspectionPanel.swift	35	Shell	Shell	5: после развязки → Inspection	мешают: EditorSession
-Modules/Shell/Sources/App/CursorPreview.swift	72	Shell	Inspection	4: перенос	—
+Modules/Features/Inspection/Sources/CursorPreview.swift	72	Inspection	Inspection	4: перенос	—
 Modules/Shell/Sources/App/DataWorkspace.swift	191	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditingSession, EditorCommand, EditorSession, NBTDataNavigation…
 Modules/Shell/Sources/App/DocumentCatalog.swift	30	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/DocumentWorkspace.swift	137	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/EditingAvailability.swift	23	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingBounds.swift	17	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingBrush.swift	160	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingBrushModel.swift	31	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditingBrushModel.swift	31	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/EditingCleanup.swift	45	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingCreation.swift	59	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingEntities.swift	64	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingExports.swift	122	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingFragments.swift	61	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingGroundModel.swift	13	Shell	Editing	4: перенос	—
-Modules/Shell/Sources/App/EditingHistory.swift	114	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditingGroundModel.swift	13	Editing	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditingHistory.swift	114	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/EditingInventoryInput.swift	28	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
-Modules/Shell/Sources/App/EditingMaterialModel.swift	17	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditingMaterialModel.swift	17	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/EditingNBT.swift	50	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingObjectModel.swift	23	Shell	Shell	5: после развязки → Editing	мешают:
-Modules/Shell/Sources/App/EditingOperations.swift	103	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditingOperations.swift	103	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/EditingPanel.swift	187	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession, EntityCreationPanel, GroundSeparationPanel, HistoryPanel…
 Modules/Shell/Sources/App/EditingPlacement.swift	85	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingPreview.swift	68	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
@@ -39,7 +39,7 @@ Modules/Shell/Sources/App/EditingSelection.swift	166	Shell	Shell	—: остаё
 Modules/Shell/Sources/App/EditingSelectionModel.swift	66	Shell	Shell	5: после развязки → Editing	мешают: EditingSelection
 Modules/Shell/Sources/App/EditingSession.swift	703	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingSmoke.swift	59	Shell	Shell	—: остаётся в Shell	тестовый код: вынести в Probe/Scenarios (J1)
-Modules/Shell/Sources/App/EditingStatusModel.swift	14	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditingStatusModel.swift	14	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/EditingTarget.swift	75	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditingTerrain.swift	35	Shell	Shell	—: остаётся в Shell	часть EditingSession: разбирается на этапе 5 (A1/A2)
 Modules/Shell/Sources/App/EditorCommand.swift	60	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorSession
@@ -51,67 +51,67 @@ Modules/Shell/Sources/App/EntityTransformSession.swift	177	Shell	Shell	5: пос
 Modules/Shell/Sources/App/ExitSheet.swift	26	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/FlightCamera.swift	37	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/FormatSavePanel.swift	75	Shell	Shell	5: после развязки → Analysis	мешают: WindowDialogs, WorkspacePreferences
-Modules/Shell/Sources/App/GizmoProjection.swift	69	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/GizmoProjection.swift	69	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/GroundLayerPanel.swift	28	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
 Modules/Shell/Sources/App/GroundSeparationPanel.swift	23	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, GroundLayerPanel
 Modules/Shell/Sources/App/HistoryPanel.swift	62	Shell	Shell	5: после развязки → Editing	мешают: EditingSession, EditorCommand
 Modules/Shell/Sources/App/IndividualBlockStateForm.swift	66	Shell	Shell	5: после развязки → Data	мешают: EditingSession
 Modules/Shell/Sources/App/IndividualCatalog.swift	153	Shell	Shell	5: после развязки → Data	мешают: EditorSession, IndividualSession, PlayerSession
-Modules/Shell/Sources/App/IndividualCountInput.swift	47	Shell	Data	4: перенос	—
+Modules/Features/DataEditing/Sources/IndividualCountInput.swift	47	DataEditing	DataEditing	4: перенос	—
 Modules/Shell/Sources/App/IndividualSession.swift	366	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, WorkspaceNavigation
 Modules/Shell/Sources/App/IndividualTemplatePanel.swift	66	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualSession, NBTDataNavigation
 Modules/Shell/Sources/App/IndividualWorkspace.swift	124	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace, EditingSession, EditorSession, IndividualBlockStateForm, IndividualCatalog…
-Modules/Shell/Sources/App/InspectionTarget.swift	35	Shell	Inspection	4: перенос	—
+Modules/Features/Inspection/Sources/InspectionTarget.swift	35	Inspection	Inspection	4: перенос	—
 Modules/Shell/Sources/App/InventoryDataCopy.swift	53	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
 Modules/UI/DataUI/Sources/InventoryGridPanel.swift	186	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/InventoryInputSession.swift	56	DataUI	DataUI	4: перенос	—
-Modules/Shell/Sources/App/InventoryPanel.swift	15	Shell	Data	4: перенос	—
+Modules/Features/DataEditing/Sources/InventoryPanel.swift	15	DataEditing	DataEditing	4: перенос	—
 Modules/UI/DataUI/Sources/InventorySlotSession.swift	182	DataUI	DataUI	4: перенос	—
-Modules/Shell/Sources/App/InventoryWorkspace.swift	47	Shell	Data	4: перенос	—
+Modules/Features/DataEditing/Sources/InventoryWorkspace.swift	47	DataEditing	DataEditing	4: перенос	—
 Modules/Shell/Sources/App/IssueLog.swift	119	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/Launcher.swift	95	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/LoadingStatusBar.swift	98	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/LocalMapSession.swift	115	Shell	Maps	4: перенос	—
+Modules/Features/Maps/Sources/LocalMapSession.swift	115	Maps	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapCanvas.swift	252	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, FlightCamera
-Modules/Shell/Sources/App/MapDiagnostics.swift	16	Shell	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapDiagnostics.swift	16	Maps	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapEntityNavigation.swift	14	Shell	Shell	5: после развязки → Maps	мешают: EditorSession
-Modules/Shell/Sources/App/MapImageRenderer.swift	61	Shell	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapInteraction.swift	39	Shell	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapImageRenderer.swift	61	Maps	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapInteraction.swift	39	Maps	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapIsometricCanvas.swift	121	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapIsometricPicking
 Modules/Shell/Sources/App/MapIsometricPicking.swift	62	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas
-Modules/Shell/Sources/App/MapMetalLayer.swift	79	Shell	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapMetalLayer.swift	79	Maps	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapMiniNavigation.swift	37	Shell	Shell	5: после развязки → Maps	мешают: MapSession
 Modules/Shell/Sources/App/MapPanel.swift	129	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapCanvas, MapIsometricCanvas, MapSearchPanel, MapSession
-Modules/Shell/Sources/App/MapPlaneSession.swift	143	Shell	Maps	4: перенос	—
-Modules/Shell/Sources/App/MapScrollInput.swift	75	Shell	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapPlaneSession.swift	143	Maps	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapScrollInput.swift	75	Maps	Maps	4: перенос	—
 Modules/Shell/Sources/App/MapSearchPanel.swift	68	Shell	Shell	5: после развязки → Maps	мешают: EditorSession, MapSession
 Modules/Shell/Sources/App/MapSession.swift	512	Shell	Shell	5: после развязки → Maps	мешают: WorkspacePreferences
 Modules/UI/DataUI/Sources/MaterialChoices.swift	39	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/MetalViewport.swift	418	Shell	Shell	—: остаётся в Shell	—
 Modules/Shell/Sources/App/NBTDataNavigation.swift	45	Shell	Shell	5: после развязки → Data	мешают: DataWorkspace
-Modules/Shell/Sources/App/NBTDraftSession.swift	90	Shell	Data	4: перенос	—
+Modules/Features/DataEditing/Sources/NBTDraftSession.swift	90	DataEditing	DataEditing	4: перенос	—
 Modules/UI/DataUI/Sources/NBTFieldSession.swift	51	DataUI	DataUI	4: перенос	—
-Modules/Shell/Sources/App/NBTSectionSession.swift	22	Shell	Data	4: перенос	—
+Modules/Features/DataEditing/Sources/NBTSectionSession.swift	22	DataEditing	DataEditing	4: перенос	—
 Modules/UI/DataUI/Sources/NBTTreePanel.swift	175	DataUI	DataUI	4: перенос	—
-Modules/Shell/Sources/App/NativeBatch.swift	109	Shell	Shell	5: после развязки → Batch	мешают: LaunchOptions
+Modules/Features/Batch/Sources/NativeBatch.swift	109	Batch	Batch	5: после развязки → Batch	мешают: LaunchOptions
 Modules/Shell/Sources/App/NearbyObjectsPanel.swift	27	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, ObjectSearchPanel
 Modules/Shell/Sources/App/ObjectSearchPanel.swift	128	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession
-Modules/Shell/Sources/App/ObjectSearchSession.swift	128	Shell	Inspection	4: перенос	—
+Modules/Features/Inspection/Sources/ObjectSearchSession.swift	128	Inspection	Inspection	4: перенос	—
 Modules/Shell/Sources/App/PendingNBTDraftsPanel.swift	87	Shell	Shell	5: после развязки → Data	мешают: EditorSession
 Modules/Shell/Sources/App/PerformanceDiagnostics.swift	63	Shell	Shell	—: остаётся в Shell	—
 Modules/UI/PixelUI/Sources/PixelChoiceMenu.swift	63	PixelUI	PixelUI	4: перенос	—
 Modules/UI/PixelUI/Sources/PixelTextRenderer.swift	11	PixelUI	PixelUI	4: перенос	—
-Modules/Shell/Sources/App/PlacementGizmo.swift	210	Shell	Editing	4: перенос	—
-Modules/Shell/Sources/App/PlacementGizmoDrawing.swift	134	Shell	Editing	4: перенос	—
-Modules/Shell/Sources/App/PlacementSession.swift	149	Shell	Editing	4: перенос	—
-Modules/Shell/Sources/App/PlayerDraft.swift	39	Shell	Data	4: перенос	—
+Modules/Features/Editing/Sources/PlacementGizmo.swift	210	Editing	Editing	4: перенос	—
+Modules/Features/Editing/Sources/PlacementGizmoDrawing.swift	134	Editing	Editing	4: перенос	—
+Modules/Features/Editing/Sources/PlacementSession.swift	149	Editing	Editing	4: перенос	—
+Modules/Features/DataEditing/Sources/PlayerDraft.swift	39	DataEditing	DataEditing	4: перенос	—
 Modules/Shell/Sources/App/PlayerEditing.swift	57	Shell	Shell	5: после развязки → Data	мешают: EditingSession, EditorSession
 Modules/Shell/Sources/App/PlayerInventoryInput.swift	27	Shell	Shell	5: после развязки → Data	мешают: PlayerSession
 Modules/Shell/Sources/App/PlayerSession.swift	239	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, IssueLog
 Modules/Shell/Sources/App/PlayersPanel.swift	62	Shell	Shell	5: после развязки → Data	мешают: EditingAvailability, EditorSession, PlayerSession
 Modules/Shell/Sources/App/PointerTools.swift	83	Shell	Shell	5: после развязки → Editing	мешают: ApplyModeToggle, EditingSession, EditorSession
 Modules/UI/DataUI/Sources/PositionCoordinates.swift	20	DataUI	DataUI	4: перенос	—
-Modules/Shell/Sources/App/PreviewPresentation.swift	11	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/PreviewPresentation.swift	11	Editing	Editing	4: перенос	—
 Modules/Shell/Sources/App/ProjectionDetail.swift	93	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession
 Modules/Shell/Sources/App/ProjectionPanel.swift	123	Shell	Shell	5: после развязки → Analysis	мешают: EditorSession, ProjectionDetail, ProjectionSession, SelectionModelView, WorkspaceNavigation
 Modules/Shell/Sources/App/ProjectionSession.swift	316	Shell	Shell	5: после развязки → Analysis	мешают: SelectionModelView, WorkspacePreferences
@@ -122,7 +122,7 @@ Modules/UI/DataUI/Sources/ResourcePicker.swift	97	DataUI	DataUI	4: перено�
 Modules/UI/DataUI/Sources/ResourceSuggestions.swift	21	DataUI	DataUI	4: перенос	—
 Modules/UI/DataUI/Sources/RotationValuesPanel.swift	37	DataUI	DataUI	4: перенос	—
 Modules/Shell/Sources/App/SaveRestrictionNotice.swift	17	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/App/SceneInspection.swift	96	Shell	Inspection	4: перенос	—
+Modules/Features/Inspection/Sources/SceneInspection.swift	96	Inspection	Inspection	4: перенос	—
 Modules/Shell/Sources/App/ScenePlayerSession.swift	55	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession
 Modules/Shell/Sources/App/SceneTargetLabels.swift	53	Shell	Shell	5: после развязки → Inspection	мешают: EditingSession, EditorSession, MapCanvas
 Modules/Shell/Sources/App/SelectionBoundsPanel.swift	50	Shell	Shell	5: после развязки → Editing	мешают: EditingSession
@@ -236,7 +236,7 @@ Modules/Engine/Meshing/Sources/EntityItems.swift	81	Meshing	Meshing	4: раск�
 Modules/Engine/Meshing/Sources/EntityMeshRange.swift	23	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/EntityModelParts.swift	23	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/EntityPreview.swift	36	Meshing	Meshing	4: раскладка Geometry	—
-Modules/Shell/Sources/Features/Analysis/EntityProjections.swift	35	Shell	Analysis	4: раскладка Geometry	—
+Modules/Features/Analysis/Sources/EntityProjections.swift	35	Analysis	Analysis	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/EntityShape.swift	64	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/FluidImmersion.swift	32	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/FluidSurface.swift	47	Meshing	Meshing	4: раскладка Geometry	—
@@ -278,13 +278,13 @@ Modules/Engine/Voxel/Sources/PlacementCleanup.swift	99	Voxel	Voxel	4: раскл
 Modules/Engine/Meshing/Sources/PreviewBlocks.swift	53	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/PreviewCellMask.swift	37	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/PreviewGeometry.swift	113	Meshing	Meshing	4: раскладка Geometry	—
-Modules/Shell/Sources/Features/Analysis/ProjectionPacking.swift	66	Shell	Analysis	4: раскладка Geometry	—
+Modules/Features/Analysis/Sources/ProjectionPacking.swift	66	Analysis	Analysis	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/QuadMerge.swift	55	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/RegionEdit.swift	41	Voxel	Voxel	4: раскладка Geometry	—
-Modules/Shell/Sources/Features/Editing/RotationGesture.swift	83	Shell	Editing	4: раскладка Geometry	—
+Modules/Features/Editing/Sources/RotationGesture.swift	83	Editing	Editing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/SceneObjects.swift	38	Meshing	Meshing	4: раскладка Geometry	—
 Modules/Engine/Meshing/Sources/SelectionModel.swift	50	Meshing	Meshing	4: раскладка Geometry	—
-Modules/Shell/Sources/Features/Analysis/SelectionProjections.swift	190	Shell	Analysis	4: раскладка Geometry	—
+Modules/Features/Analysis/Sources/SelectionProjections.swift	190	Analysis	Analysis	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/SelectionShape.swift	39	Voxel	Voxel	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/SelectionTools.swift	57	Voxel	Voxel	4: раскладка Geometry	—
 Modules/Engine/Voxel/Sources/SelectionValidation.swift	13	Voxel	Voxel	4: раскладка Geometry	—
@@ -335,9 +335,9 @@ Modules/Engine/Rendering/Sources/BrushCursor.swift	12	Rendering	Rendering	2: п�
 Modules/Engine/Rendering/Sources/CameraSnapshot.swift	58	Rendering	Rendering	2: перенос 1:1	—
 Modules/Engine/Rendering/Sources/FrameCapture.swift	36	Rendering	Rendering	2: перенос 1:1	—
 Modules/Engine/Rendering/Sources/GuideLines.swift	40	Rendering	Rendering	2: перенос 1:1	—
-Modules/Engine/Rendering/Sources/Map.metal	36	Rendering	Maps	2: ресурс модуля	makeDefaultLibrary(bundle: .module)
-Modules/Engine/Rendering/Sources/MapMetalRenderer.swift	122	Rendering	Maps	4: перенос	—
-Modules/Engine/Rendering/Sources/MapTextureUpload.swift	63	Rendering	Maps	4: перенос	—
+Modules/Features/Maps/Sources/Map.metal	36	Maps	Maps	2: ресурс модуля	makeDefaultLibrary(bundle: .module)
+Modules/Features/Maps/Sources/MapMetalRenderer.swift	122	Maps	Maps	4: перенос	—
+Modules/Features/Maps/Sources/MapTextureUpload.swift	63	Maps	Maps	4: перенос	—
 Modules/Engine/Rendering/Sources/MetalRenderer.swift	673	Rendering	Rendering	2: перенос 1:1	—
 Modules/Engine/Rendering/Sources/RenderPreview.swift	18	Rendering	Rendering	2: перенос 1:1	—
 Modules/Engine/Rendering/Sources/SelectionOverlay.swift	57	Rendering	Rendering	2: перенос 1:1	—
@@ -398,20 +398,20 @@ Modules/Engine/Streaming/Sources/Delivery/WorldMapProjection.swift	201	Streaming
 Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift	381	Streaming	Streaming	2: перенос 1:1	—
 Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift	153	Streaming	Maps	4: перенос; удаляется при перестройке карт (map-module.md, шаги 3–4)	—
 Modules/Engine/Streaming/Sources/Delivery/WorldStoreEntry.swift	44	Streaming	Streaming	2: перенос 1:1	—
-Modules/Shell/Sources/Tools/BatchRequest.swift	88	Shell	Batch	4: перенос	—
+Modules/Features/Batch/Sources/BatchRequest.swift	88	Batch	Batch	4: перенос	—
 Modules/Engine/Document/Sources/BlockNBTEdit.swift	27	Document	Document	4: перенос	—
-Modules/Shell/Sources/Tools/EditPreview.swift	83	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/EditPreview.swift	83	Editing	Editing	4: перенос	—
 Modules/Engine/Document/Sources/EditProposal.swift	87	Document	Document	4: перенос	—
 Modules/Engine/Document/Sources/EntityNBTEdit.swift	45	Document	Document	4: перенос	—
 Modules/Engine/Document/Sources/EntityTransformPlan.swift	30	Document	Document	4: перенос	—
 Modules/Engine/Document/Sources/IndividualEntityGroup.swift	23	Document	Document	4: перенос	—
 Modules/Engine/Document/Sources/IndividualTemplate.swift	91	Document	Document	4: перенос	—
 Modules/Engine/Document/Sources/InventoryItemCopy.swift	34	Document	Document	4: перенос	—
-Modules/Shell/Sources/Tools/InventorySearch.swift	91	Shell	Inspection	4: перенос	—
-Modules/Shell/Sources/Tools/LaunchOptions.swift	66	Shell	Shell	—: остаётся в Shell	—
-Modules/Shell/Sources/Tools/ObjectSearch.swift	125	Shell	Inspection	4: перенос	—
+Modules/Features/Inspection/Sources/InventorySearch.swift	91	Inspection	Inspection	4: перенос	—
+Modules/Shell/Sources/App/LaunchOptions.swift	66	Shell	Shell	—: остаётся в Shell	—
+Modules/Features/Inspection/Sources/ObjectSearch.swift	125	Inspection	Inspection	4: перенос	—
 Modules/Engine/Document/Sources/PlacementPlan.swift	60	Document	Document	4: перенос	—
-Modules/Shell/Sources/Tools/StampPlacement.swift	38	Shell	Editing	4: перенос	—
+Modules/Features/Editing/Sources/StampPlacement.swift	38	Editing	Editing	4: перенос	—
 Modules/Engine/WorldFiles/Sources/ActionJournal.swift	166	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/AnvilGrowth.swift	38	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/AnvilReader.swift	163	WorldFiles	WorldFiles	2: перенос 1:1	—
@@ -421,24 +421,24 @@ Modules/Engine/WorldFiles/Sources/DocumentOpening.swift	48	WorldFiles	WorldFiles
 Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift	122	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/DocumentWrite.swift	85	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/FileIO/Sources/DurableFile.swift	71	FileIO	FileIO	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/ExportFile.swift	57	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/ExportImages.swift	37	WorldFiles	Analysis	4: перенос	—
-Modules/Engine/WorldFiles/Sources/ExportPublication.swift	31	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/FileIO/Sources/ExportFile.swift	57	FileIO	FileIO	2: перенос 1:1	Общий буферизованный файловый writer; не зависит от мира.
+Modules/Features/Analysis/Sources/ExportImages.swift	37	Analysis	Analysis	4: перенос	—
+Modules/Features/Analysis/Sources/ExportPublication.swift	31	Analysis	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/FileCatalog.swift	28	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift	130	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/LegacyDraftImport.swift	124	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/LegacyProjectImport.swift	129	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/MapCatalog.swift	27	WorldFiles	Maps	4: перенос	—
-Modules/Engine/WorldFiles/Sources/ModelExport.swift	163	WorldFiles	Analysis	4: перенос	—
+Modules/Engine/WorldFiles/Sources/MapCatalog.swift	27	WorldFiles	WorldFiles	4: перенос	Метод AnvilReader; нужен WorldStore, перенос в Maps создал бы цикл.
+Modules/Features/Analysis/Sources/ModelExport.swift	163	Analysis	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/PlayerStorage.swift	109	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/SaveLease.swift	41	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/SceneExport.swift	123	WorldFiles	Analysis	4: перенос	—
+Modules/Features/Analysis/Sources/SceneExport.swift	123	Analysis	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/StructureConversion.swift	73	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/StructureMetadata.swift	21	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/StructureSource.swift	166	WorldFiles	WorldFiles	2: перенос 1:1	—
-Modules/Engine/WorldFiles/Sources/USDConversion.swift	31	WorldFiles	Analysis	4: перенос	—
-Modules/Engine/WorldFiles/Sources/USDZArchive.swift	43	WorldFiles	Analysis	4: перенос	—
-Modules/Engine/WorldFiles/Sources/VOXExport.swift	62	WorldFiles	Analysis	4: перенос	—
+Modules/Features/Analysis/Sources/USDConversion.swift	31	Analysis	Analysis	4: перенос	—
+Modules/Features/Analysis/Sources/USDZArchive.swift	43	Analysis	Analysis	4: перенос	—
+Modules/Features/Analysis/Sources/VOXExport.swift	62	Analysis	Analysis	4: перенос	—
 Modules/Engine/WorldFiles/Sources/WorldDirectory.swift	88	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/WorldHeightReader.swift	95	WorldFiles	WorldFiles	2: перенос 1:1	—
 Modules/Engine/WorldFiles/Sources/WorldLocations.swift	26	WorldFiles	WorldFiles	2: перенос 1:1	—

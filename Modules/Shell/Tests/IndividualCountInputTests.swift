@@ -1,3 +1,4 @@
+import DataEditing
 import XCTest
 @testable import Shell
 

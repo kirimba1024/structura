@@ -1,0 +1,44 @@
+import Voxel
+import Meshing
+import MapsCore
+import Formats
+import WorldModel
+import Foundation
+
+package struct StampPlacement: Sendable {
+    package var clipboard: BlockClipboard
+    package var anchor: BlockPosition
+    package let predicate: BlockPredicate
+    package let includeAir: Bool
+
+    package func target(on ray: BlockRay,hit: BlockRay.Hit) throws -> SIMD3<Double> {
+        if clipboard.isEntityOnly,let first = clipboard.entities?.first {
+            return try ray.surfacePoint(hit)-EntityTree.position(first)
+        }
+        return (hit.position+hit.normal-anchor).vector
+    }
+
+    package func edit(at point: SIMD3<Double>,blocks: Bool,creatures: Bool) throws -> RegionEdit {
+        let origin = try BlockPosition.containing(point)
+        var placed = clipboard
+        if clipboard.isEntityOnly { placed.entities = try EntityTree.translated(clipboard.entities ?? [],by: point-origin.vector) }
+        return try edit(placed,at: origin,blocks: blocks,creatures: creatures)
+    }
+
+    package func edit(at origin: BlockPosition,blocks: Bool,creatures: Bool) throws -> RegionEdit {
+        try edit(clipboard,at: origin,blocks: blocks,creatures: creatures)
+    }
+
+    private func edit(_ clipboard: BlockClipboard,at origin: BlockPosition,blocks: Bool,creatures: Bool) throws -> RegionEdit {
+        let edit = RegionEdit(selection: clipboard.selection(at: origin),state: BlockState.air,
+            clipboard: creatures ? clipboard : clipboard.withoutEntities,predicate: predicate,includeAir: includeAir,changesBlocks: blocks)
+        _ = try EditLimits.validate([edit])
+        return edit
+    }
+    package init(clipboard: BlockClipboard, anchor: BlockPosition, predicate: BlockPredicate, includeAir: Bool) {
+        self.clipboard = clipboard
+        self.anchor = anchor
+        self.predicate = predicate
+        self.includeAir = includeAir
+    }
+}
