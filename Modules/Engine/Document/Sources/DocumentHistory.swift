@@ -7,11 +7,13 @@ package struct HistoryEntry: Identifiable, Sendable {
     package let index: Int
     package let label: String
     package let changedBlocks: Int
+    package let commandID: UUID?
     package var id: Int { index }
-    package init(index: Int, label: String, changedBlocks: Int) {
+    package init(index: Int, label: String, changedBlocks: Int, commandID: UUID? = nil) {
         self.index = index
         self.label = label
         self.changedBlocks = changedBlocks
+        self.commandID = commandID
     }
 }
 
@@ -29,7 +31,7 @@ package struct DocumentHistory: Sendable {
 extension WorldDocument {
     package func history() -> DocumentHistory {
         let entries = archive.commands.enumerated().map { offset,command in
-            HistoryEntry(index: offset+1,label: command.label,changedBlocks: command.changedBlocks)
+            HistoryEntry(index: offset+1,label: command.label,changedBlocks: command.changedBlocks,commandID: command.identifier)
         }
         let savedCursor = archive.savedCursor ?? (archive.savedDigest == nil ? 0 : nil)
         return DocumentHistory(entries: entries,cursor: archive.cursor,savedCursor: savedCursor)

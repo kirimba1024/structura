@@ -674,3 +674,5 @@ Modules/Engine/Voxel/Tests/RotationExpectationTests.swift	65	VoxelTests	VoxelTes
 Modules/Engine/Formats/Tests/InventoryPreservationTests.swift	21	FormatsTests	FormatsTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
 Modules/Shell/Tests/PlayerProfileWorkflowTests.swift	77	ShellTests	ShellTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
 Modules/Shell/Tests/WorldEditGeometryTests.swift	142	ShellTests	ShellTests	Проверки после переноса	Независимые ожидания и реальные операции; без нового framework.
+Modules/Features/Editing/Sources/EditingRotation.swift	37	Editing	Editing	после перестройки	Возможности вращения текущего выделения; добавлено после перестройки.
+Modules/Shell/Tests/EditingPerformanceTests.swift	129	ShellTests	ShellTests	после перестройки	Сценарные CPU-замеры правки; добавлено после перестройки.

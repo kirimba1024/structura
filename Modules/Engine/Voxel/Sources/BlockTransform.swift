@@ -29,6 +29,10 @@ package struct BlockTransform: Sendable {
         var result: [String: String] = [:]
         for (key,original) in state.properties {
             let property = SpatialProperty(rawValue: key)
+            if !mirror,axis != .y,property == .facing,
+               allowed[key]?.isSuperset(of: ["up","down","north","south","east","west"]) != true {
+                throw WorldError.invalid("This block cannot be tilted: \(state.name)")
+            }
             let directionKey = BlockDirection(rawValue: key)
             let target = directionKey?.transformed(by: self).rawValue ?? key
             let value = try transformedValue(original,property: property,horizontal: horizontal,state: state)
@@ -90,6 +94,31 @@ package struct BlockTransform: Sendable {
 }
 
 extension BlockClipboard {
+    package func supportedRotationAxes(allowed: [String: [String: Set<String>]],check: @Sendable () throws -> Void = {}) throws -> Set<BlockAxis> {
+        try check()
+        try validate()
+        var supported: Set<BlockAxis> = []
+        for axis in BlockAxis.allCases {
+            let transform = BlockTransform(axis: axis,mirror: false)
+            var states = palette,objects = objects,entities = entities ?? [],size = size
+            do {
+                for _ in 0..<4 {
+                    states = try states.map { state in
+                        try check()
+                        return try transform.state(state,allowed: allowed[state.name] ?? [:])
+                    }
+                    objects = try objects.map { object in try check(); return try transform.blockEntity(object,size: size) }
+                    entities = try entities.map { entity in try check(); return try transform.entity(entity,size: size) }
+                    let dimensions = transform.vector(size)
+                    size = SIMD3(abs(dimensions.x),abs(dimensions.y),abs(dimensions.z))
+                }
+                supported.insert(axis)
+            } catch is CancellationError { throw CancellationError() }
+            catch {}
+        }
+        return supported
+    }
+
     package func transformed(_ transform: BlockTransform,allowed: [String: [String: Set<String>]] = [:]) throws -> Self {
         try validate()
         let v = transform.vector(size), dimensions = SIMD3(abs(v.x),abs(v.y),abs(v.z))

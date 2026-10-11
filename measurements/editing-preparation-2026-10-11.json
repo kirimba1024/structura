@@ -1,0 +1,238 @@
+{
+  "date": "2026-10-11",
+  "status": "baseline latency passed; diagnostics overhead inconclusive",
+  "scope": "CPU edit preparation and actual growing-stroke preview; no GPU, loading or live-input claim",
+  "reference": {
+    "run": "build/dev/runs/20261011T165005.284986Z-db1569",
+    "source_sha256": "7947adf3950d397e7a46534282762f0889d4c1de7523dd815c502507005ac58a",
+    "build": {
+      "xcode": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-f6315b9d3977 (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "symbol_uuid": "UUID: local-id-f6315b9d3977 (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+      "process_runs_per_mode": 20,
+      "samples_per_run": 3,
+      "extended": false,
+      "suite": "editing",
+      "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+    },
+    "normal_reports": 200,
+    "thermal_states": [
+      "0"
+    ]
+  },
+  "candidate": {
+    "run": "build/dev/runs/20261011T165908.876978Z-37ac19",
+    "source_sha256": "c575d9d671f6886fa651be73b07151a7098bca9466f817ccbc6563c585dc0ced",
+    "build": {
+      "xcode": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-f94729c637fd (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+      "symbol_uuid": "UUID: local-id-f94729c637fd (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+      "process_runs_per_mode": 20,
+      "samples_per_run": 3,
+      "extended": false,
+      "suite": "editing",
+      "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+    },
+    "normal_reports": 200,
+    "thermal_states": [
+      "0"
+    ]
+  },
+  "method": {
+    "processes_per_variant": 20,
+    "samples_per_process": 3,
+    "cache": "OS page cache uncontrolled; same fixtures and suite",
+    "comparison_mode": "normal diagnostics",
+    "all_correctness_reports_passed": true,
+    "source_snapshots_unchanged": true,
+    "confidence_interval": "95% independent-process bootstrap, relative latency change",
+    "no_regression_gate": "5% plus 0.2 ms absolute tolerance; see tools/performance.py"
+  },
+  "profile": {
+    "run": "build/dev/runs/20261011T163008.642826Z-768eb2",
+    "trace": "build/dev/editing-cpu-profile-20261011/stroke.trace",
+    "data": {
+      "sampled_cpu_ms": 19219.0,
+      "inclusive": {
+        "static EditPreview.combined(_:columns:materials:check:)": {
+          "milliseconds": 17248.0,
+          "percent": 89.74452364847286
+        },
+        "static EditPreparation.column(_:view:edits:placements:inputs:check:)": {
+          "milliseconds": 5989.0,
+          "percent": 31.161871065091834
+        },
+        "DocumentView.apply(_:forward:)": {
+          "milliseconds": 8273.0,
+          "percent": 43.0459441178001
+        },
+        "JSONEncoder.encode<A>(_:)": {
+          "milliseconds": 8035.0,
+          "percent": 41.80758624278058
+        }
+      },
+      "apply_within_preparation": {
+        "milliseconds": 4121.0,
+        "percent": 21.442322701493314
+      },
+      "scope": "entire XCTest process; inclusive stacks overlap; CPU only"
+    }
+  },
+  "latency_comparison": {
+    "format": 1,
+    "status": "passed",
+    "comparison": "baseline latency",
+    "scenarios": {
+      "edit-16384": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 5.4992083460092545,
+        "after_median": 4.286770825274289,
+        "change_interval_95": [
+          -0.2557894697116163,
+          -0.20041649928576588
+        ],
+        "allowed_change": 0.08636887119309436
+      },
+      "edit-32768": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 10.929124953690916,
+        "after_median": 8.352083386853337,
+        "change_interval_95": [
+          -0.2648381466669668,
+          -0.22139642113678937
+        ],
+        "allowed_change": 0.06829972672537313
+      },
+      "edit-65536": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 21.721833327319473,
+        "after_median": 16.62554166978225,
+        "change_interval_95": [
+          -0.26760091722050416,
+          -0.19289132322821223
+        ],
+        "allowed_change": 0.05920732596490651
+      },
+      "edit-digest-4096": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 0.3001041477546096,
+        "after_median": 0.31329161720350385,
+        "change_interval_95": [
+          0.009343430712993372,
+          0.08323720049961003
+        ],
+        "allowed_change": 0.7164353075304273
+      },
+      "edit-prepare-4096": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 0.8087292080745101,
+        "after_median": 0.5201041349209845,
+        "change_interval_95": [
+          -0.3739563972503952,
+          -0.3449260153277376
+        ],
+        "allowed_change": 0.2973015664615065
+      },
+      "edit-single-center": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 1.038187532685697,
+        "after_median": 0.7493541925214231,
+        "change_interval_95": [
+          -0.29510943802405487,
+          -0.27009216106044265
+        ],
+        "allowed_change": 0.2426434229879626
+      },
+      "edit-single-corner": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 1.0322292218916118,
+        "after_median": 0.7309999782592058,
+        "change_interval_95": [
+          -0.29878490658836077,
+          -0.28249543763927487
+        ],
+        "allowed_change": 0.24375541377669002
+      },
+      "edit-single-face": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 1.0348749929107726,
+        "after_median": 0.7363125332631171,
+        "change_interval_95": [
+          -0.29829509462881576,
+          -0.2727124531358802
+        ],
+        "allowed_change": 0.2432600568861597
+      },
+      "edit-stroke-2000": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 810.4566250112839,
+        "after_median": 601.4812916400842,
+        "change_interval_95": [
+          -0.2641905858495851,
+          -0.2553544082447764
+        ],
+        "allowed_change": 0.05024677446494711
+      },
+      "save-recover": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 6.058729137293994,
+        "after_median": 5.604937556199729,
+        "change_interval_95": [
+          -0.14480820781917414,
+          -0.05833657348096033
+        ],
+        "allowed_change": 0.08301022301342323
+      }
+    }
+  },
+  "diagnostics_overhead": {
+    "status": "inconclusive",
+    "report": "build/dev/editing-candidate-20261011/overhead.json",
+    "reason": "CPU noise overlaps the separate 1% overhead gate; not a latency regression result"
+  },
+  "verification": {
+    "final_source_sha256": "cceb2f499adf5a56234f9389b4182e0826e038196db570c916e948889b4db3c6",
+    "chicken_offscreen": "build/dev/runs/20261011T171716.672665Z-ebcfd6",
+    "debug": "build/dev/runs/20261011T171822.039993Z-ef115c",
+    "status": "Full Debug passed before model cache fingerprint update; final targeted Debug and full Release passed; package pending",
+    "debug_cache_and_chicken": "build/dev/runs/20261011T173615.072599Z-8be43b",
+    "release": "build/dev/runs/20261011T173723.349817Z-d07dee"
+  },
+  "limits": [
+    "Source changed after performance run only for background cancellation and chicken rendering/tests; measured EditPreparation unchanged.",
+    "Growing stroke contains 2000 cells and 100 input updates; one accepted Apply, Undo restores original; source file unchanged until Save.",
+    "Digest-only case was not optimized and is slightly slower within the absolute gate.",
+    "Loading/distance, GPU throughput, live gestures, macOS 15 and Minecraft acceptance remain separate."
+  ],
+  "environment": {
+    "configuration": "Release",
+    "cpu": "Apple M4 Pro",
+    "gpu": "Apple M4 Pro",
+    "machine": "<DEVICE>",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "page_cache": "uncontrolled",
+    "processors": "12",
+    "thermal_state": "0",
+    "viewport": "none-cpu-publication"
+  }
+}

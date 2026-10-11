@@ -15,6 +15,20 @@ import Observation
 @Observable @MainActor  package final class EditingSelectionModel {
     package init() {}
 
+    package struct Snapshot: Equatable {
+        package let selected: EditingSelectionState
+        package let shape: SelectionShape
+        package let thickness: Int
+    }
+    package var snapshot: Snapshot { Snapshot(selected: selected,shape: shape,thickness: thickness) }
+
+    package func restore(_ snapshot: Snapshot) {
+        picking.cancel()
+        if shape != snapshot.shape { shape = snapshot.shape }
+        if thickness != snapshot.thickness { thickness = snapshot.thickness }
+        selected = snapshot.selected
+    }
+
     package var selected = EditingSelectionState() {
         didSet { if oldValue != selected { targetVersion &+= 1; changed() } }
     }

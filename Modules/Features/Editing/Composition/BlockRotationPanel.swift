@@ -20,13 +20,14 @@ struct BlockRotationPanel: View {
                             Button(axis.rawValue+"−") { turn(axis,-1) }.help("Rotate −90° around the world "+axis.rawValue+" axis")
                             Button(axis.rawValue+"+") { turn(axis,1) }.help("Rotate +90° around the world "+axis.rawValue+" axis")
                         }.buttonStyle(PixelButtonStyle(expands: true))
-                    }
+                    }.disabled(!editing.rotationAxes.contains(axis))
+                        .help(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")
                 }
             }
             Button("Reset rotation") {
                 editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing)
             }.buttonStyle(PixelButtonStyle(expands: true))
-            PanelNote("Drag a ring or its square handle. Unsupported block orientations keep the current preview.")
+            PanelNote("Drag an available ring or its square handle. Axes require supported orientations for the entire selection.")
         }.padding(8).disabled(editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.preview != nil && editing.preview?.isPlacement != true)
     }
 

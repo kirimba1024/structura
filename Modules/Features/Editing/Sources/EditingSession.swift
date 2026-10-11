@@ -51,6 +51,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return sceneEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
     }
     package let previewWork = LatestTask()
+    package let rotationWork = LatestTask()
+    package var rotationAxes: Set<BlockAxis> = []
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
     package let showPreview: @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview?
@@ -155,6 +157,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     private func acceptPresentation(_ presentation: DocumentPresentation) -> UInt64? {
         let state = presentation.status
         guard !operations.retired,state.revision >= documentRevision else { return nil }
+        let revisionChanged = documentRevision != state.revision
         documentRevision = state.revision
         editHistory.reconcile(presentation.history)
         updateHistoryStatus()
@@ -162,6 +165,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         documentBounds = presentation.bounds
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)
+        if revisionChanged { updateRotationAxes() }
         return state.revision
     }
 
@@ -184,6 +188,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         virtualStructure = nil
         projections.update(selectionRequest)
         selectionModel.updateInformation(document: document,shapes: entityShapes)
+        updateRotationAxes()
     }
 
     package func setPlacement(blocks: Bool? = nil,creatures: Bool? = nil) {
@@ -596,6 +601,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         let region = issues?.enabled == true ? selection.map { "\($0.lower.x),\($0.lower.y),\($0.lower.z):\($0.upper.x),\($0.upper.y),\($0.upper.z)" } ?? "" : ""
         let previewWork = previewWork
         let needsPreview = preview != nil
+        let selectionBefore = selectionModel.snapshot
         if !needsPreview { previewWork.cancel() }
         operations.start(kind: .change,work: { document,id in
             if needsPreview { await previewWork.wait() }
@@ -615,6 +621,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                     selectionModel.selectedShape = shape
                 }
                 else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
+                if change.changedBlocks > 0 {
+                    editHistory.recordSelection(before: selectionBefore,after: selectionModel.snapshot) { [weak self] snapshot in
+                        self?.selectionModel.restore(snapshot)
+                    }
+                }
                 if retained != nil { placement.followsCursor = true }
                 if let selection,selectedEntity == nil,change.affected.contains(selection.lower.column) {
                     selectionModel.updateInformation(document: document,shapes: entityShapes)
@@ -642,6 +653,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         search.cancel()
         projections.cancel()
         previewWork.cancel()
+        rotationWork.cancel()
         if drainRendering { _ = try? await showPreview(nil,previewTicket) }
         else {
             let showPreview = showPreview,ticket = previewTicket
@@ -659,6 +671,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         search.cancel()
         projections.cancel()
         previewWork.cancel()
+        rotationWork.cancel()
         operations.cancelPreparation()
     }
 

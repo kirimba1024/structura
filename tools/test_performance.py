@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from performance import INTERACTION, assess, compare, interval, required_scenarios
+from performance import EDITING, INTERACTION, assess, compare, interval, required_scenarios
 
 
 def report(milliseconds=100, cpu=80):
@@ -15,6 +15,10 @@ def report(milliseconds=100, cpu=80):
 
 
 class PerformanceComparisonTests(unittest.TestCase):
+    def test_editing_suite_requires_the_complete_route_and_optional_history(self):
+        self.assertEqual(required_scenarios({"suite": "editing", "extended": False}), EDITING)
+        self.assertEqual(required_scenarios({"suite": "editing", "extended": True}), EDITING | {"large-history"})
+
     def test_interaction_suite_requires_every_variant_and_full_suite_keeps_it(self):
         self.assertEqual(required_scenarios({"suite": "interaction", "extended": False}), INTERACTION)
         self.assertTrue(INTERACTION < required_scenarios({"suite": "all", "extended": False}))
@@ -33,6 +37,21 @@ class PerformanceComparisonTests(unittest.TestCase):
             result = compare(root, root)
             self.assertEqual(result["scenarios"]["picking-32"]["status"], "passed")
             self.assertEqual(result["scenarios"]["entity-drag-apply"]["status"], "inconclusive")
+            self.assertEqual(result["status"], "inconclusive")
+
+    def test_missing_editing_variant_is_inconclusive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "build.json").write_text(json.dumps({"suite": "editing", "extended": False, "xcode": "test"}))
+            for index in range(20):
+                folder = root / f"{index:03}-normal"
+                folder.mkdir()
+                value = report()
+                value["scenario"] = "edit-16384"
+                (folder / "edit-16384.json").write_text(json.dumps(value))
+            result = compare(root, root)
+            self.assertEqual(result["scenarios"]["edit-16384"]["status"], "passed")
+            self.assertEqual(result["scenarios"]["edit-stroke-2000"]["status"], "inconclusive")
             self.assertEqual(result["status"], "inconclusive")
 
     def test_confirmed_regression_fails(self):

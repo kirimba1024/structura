@@ -11,6 +11,7 @@ import Foundation
 extension EditingSession {
     package func updatePreviewGeometry() {
         guard !retired else { previewWork.cancel(); return }
+        updateRotationAxes()
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
         let pivot = blockTransform.pivot
         previewDetail = proposal == nil ? "" : "Preparing exact preview…"

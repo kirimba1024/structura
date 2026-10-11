@@ -7,6 +7,10 @@ import WorldModel
 @testable import WorldModel
 import XCTest
 import Metal
+import Editing
+import Rendering
+import AppKit
+import simd
 
 @MainActor final class CurrentPlacementTests: XCTestCase {
     func testRotatingPastedClipboardKeepsItsContentsAndNeverRemovesTheOldSelection() async throws {
@@ -40,6 +44,9 @@ import Metal
         editing.undo(); await editing.waitForAction()
         let restored = try await editing.document.column(source.column)
         XCTAssertEqual(restored?.blockEntities.count,1)
+        XCTAssertEqual(editing.selection,BlockSelection(source,source))
+        editing.redo(); await editing.waitForAction()
+        XCTAssertEqual(editing.selection,BlockSelection(target,target))
         await session.shutdown()
     }
 
@@ -83,6 +90,52 @@ import Metal
         let after = await editing.document.history()
         XCTAssertEqual(after.entries.count,1)
         XCTAssertEqual(editing.selection?.lower,target)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertEqual(editing.selection?.lower,source)
+        editing.redo(); await editing.waitForAction()
+        XCTAssertEqual(editing.selection?.lower,target)
         await session.shutdown()
+    }
+
+    func testConsecutiveMovesAndHistoryBranchRestoreTheSelectionAndGizmoWithTheWorld() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let source = BlockPosition(x: 5,y: 1,z: 5),first = BlockPosition(x: 9,y: 2,z: 5)
+        let second = BlockPosition(x: 12,y: 3,z: 6),branch = BlockPosition(x: 7,y: 1,z: 3)
+        editing.choose(source,extending: false)
+        editing.selectedCells = [source]
+        editing.selectionModel.thickness = 2
+        let original = editing.selectionModel.snapshot
+        editing.setApplyImmediately(true)
+        func move(to point: BlockPosition) async {
+            editing.blockTransform.move(point,in: editing)
+            await editing.blockTransform.waitUntilIdle()
+            editing.blockTransform.finish(in: editing)
+            await editing.blockTransform.waitUntilIdle(); await editing.waitForAction()
+        }
+        func verify(at point: BlockPosition) async throws {
+            XCTAssertEqual(editing.selection,BlockSelection(point,point))
+            let column = try await editing.document.column(point.column)
+            XCTAssertEqual(column?.sections[point.section]?.state(point.x&15,point.y&15,point.z&15).name,"minecraft:chest")
+            let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+            let center = point.vector+SIMD3(repeating: 0.5)
+            let camera = CameraSnapshot(position: center+SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),aspect: 4/3,inputAt: nil)
+            view.update(camera: camera,selection: editing.selection)
+            XCTAssertEqual(view.projection?.center,center)
+            XCTAssertEqual(view.handles.first?.start,view.projection?.project(point.vector))
+        }
+        await move(to: first); await move(to: second)
+        try await verify(at: second)
+        editing.undo(); await editing.waitForAction(); try await verify(at: first)
+        editing.undo(); await editing.waitForAction(); try await verify(at: source)
+        XCTAssertEqual(editing.selectionModel.snapshot,original)
+        editing.restoreHistory(to: 2); await editing.waitForAction(); try await verify(at: second)
+        editing.restoreHistory(to: 0); await editing.waitForAction(); try await verify(at: source)
+        await move(to: branch); try await verify(at: branch)
+        XCTAssertFalse(editing.editHistory.canRedo)
+        editing.undo(); await editing.waitForAction(); try await verify(at: source)
+        editing.redo(); await editing.waitForAction(); try await verify(at: branch)
+        await fixture.session.shutdown()
     }
 }

@@ -229,6 +229,55 @@ import simd
         }
     }
 
+    func testChickenKeepsBothFeetVisibleFromFourDirectionsWithItsHeadTilted() async throws {
+        let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 320,height: 240,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        var revision: UInt64 = 0
+        for pitch in [0,45] {
+            let node = NBT.compound(["id":.string("minecraft:chicken"),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)]),
+                "Rotation":.list(type: 5,[.float(0),.float(Float(pitch))])])
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
+            let mesh = try SurfaceMesh.build(entity: entity,materials: materials)
+            let model = try SelectionModel.build(mesh,materials: materials)
+            let feet = mesh.faces.indices.filter { mesh.faces[$0].points.allSatisfy { $0.y < 0.32 && $0.z >= 0.374 && $0.z <= 0.564 } }
+            let left = Set(feet.filter { mesh.faces[$0].points.allSatisfy { $0.x <= 0.501 } && mesh.faces[$0].points.contains { $0.x < 0.499 } })
+            let right = Set(feet.filter { mesh.faces[$0].points.allSatisfy { $0.x >= 0.499 } && mesh.faces[$0].points.contains { $0.x > 0.501 } })
+            XCTAssertEqual(left.count,5); XCTAssertEqual(right.count,5); XCTAssertTrue(left.isDisjoint(with: right))
+            func render(_ value: SurfaceMesh,direction: SIMD3<Float>) async throws -> [UInt8] {
+                revision += 1
+                try await renderer.setModel(SelectionModel.build(value,materials: materials),revision: revision)
+                let frame = ModelFrame(texture: texture,eye: model.center+simd_normalize(direction)*model.radius*3.5,
+                    center: model.center,aspect: 4/3,animatedTextures: false)
+                await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
+                    Task { await renderer.drawModel(frame) { done.resume() } }
+                }
+                var pixels = [UInt8](repeating: 0,count: 320*240*4)
+                texture.getBytes(&pixels,bytesPerRow: 320*4,from: MTLRegionMake2D(0,0,320,240),mipmapLevel: 0)
+                return pixels
+            }
+            for (index,direction) in [SIMD3<Float>(0.8,0.4,1),SIMD3(-0.8,0.4,1),SIMD3(0.8,0.4,-1),SIMD3(-0.8,0.4,-1)].enumerated() {
+                let original = try await render(mesh,direction: direction)
+                let reordered = try await render(SurfaceMesh(faces: Array(mesh.faces.reversed()),limitations: mesh.limitations),direction: direction)
+                XCTAssertEqual(original,reordered)
+                for foot in [left,right] {
+                    let without = SurfaceMesh(faces: mesh.faces.indices.filter { !foot.contains($0) }.map { mesh.faces[$0] },limitations: mesh.limitations)
+                    let removed = try await render(without,direction: direction)
+                    let changed = stride(from: 0,to: original.count,by: 4).filter { Array(original[$0..<$0+4]) != Array(removed[$0..<$0+4]) }.count
+                    XCTAssertGreaterThan(changed,20,"pitch=\(pitch), direction=\(index)")
+                }
+                if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+                    var rgba = original
+                    for i in stride(from: 0,to: rgba.count,by: 4) { rgba.swapAt(i,i+2) }
+                    try ExportImages.png(rgba,width: 320,height: 240).write(to: URL(fileURLWithPath: directory).appendingPathComponent("chicken-\(pitch)-\(index).png"))
+                }
+            }
+        }
+        await renderer.finish()
+    }
+
     func testRaisedGroundSuppressesOriginalFacesInsideAMergedQuad() async throws {
         let materials = try Self.materials.get(),device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let address = ColumnAddress(x: 0,z: 0),point = BlockPosition(x: 6,y: 2,z: 4)

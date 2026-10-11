@@ -15,6 +15,30 @@ import simd
 @testable import Shell
 
 @MainActor final class BlockRotationWorkflowTests: XCTestCase {
+    func testPortalFramesShowOnlyHorizontalRotationAndChangingTheSelectionRejectsOldCapabilities() async throws {
+        let scenario = try BlockRingScenario(); defer { scenario.fixture.remove() }
+        let catalog = try BlockCatalog.shared.get()
+        try await scenario.open(state: catalog.state("minecraft:end_portal_frame"))
+        await scenario.verifyRotationAxes([.y])
+        let editing = scenario.editing!
+        let log = BlockPosition(x: 6,y: 1,z: 4)
+        let change = try await editing.document.fill(BlockSelection(log,log),with: catalog.state("minecraft:oak_log"),id: UUID())
+        await editing.changed(change); await editing.refreshStatus()
+        editing.choose(scenario.point,extending: false)
+        editing.choose(log,extending: false)
+        await scenario.verifyRotationAxes(Set(BlockAxis.allCases))
+        editing.choose(scenario.point,extending: false)
+        await scenario.verifyRotationAxes([.y])
+        editing.updateRotationAxes()
+        XCTAssertTrue(editing.rotationWork.running)
+        editing.pauseBackgroundWork()
+        XCTAssertFalse(editing.rotationWork.running)
+        editing.clear()
+        await editing.rotationWork.wait()
+        XCTAssertTrue(editing.rotationAxes.isEmpty)
+        await scenario.fixture.session.shutdown()
+    }
+
     func testLogRotationWithTheWorkspaceMountedKeepsPreviewApplyAndUndoAlive() async throws {
         let scenario = try BlockRingScenario()
         defer { scenario.fixture.remove() }
@@ -212,6 +236,7 @@ import simd
     }
 
     func dragRing(_ axis: BlockAxis) async throws {
+        await editing.rotationWork.wait()
         viewport.updateGizmo(camera: camera)
         let projection = try XCTUnwrap(ringView.projection)
         let ring = try XCTUnwrap(projection.rings.first { $0.axis == axis.index })
@@ -222,6 +247,13 @@ import simd
         await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
         ringView.mouseUp(with: try event(.leftMouseUp,end))
         await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+    }
+
+    func verifyRotationAxes(_ expected: Set<BlockAxis>) async {
+        await editing.rotationWork.wait()
+        XCTAssertEqual(editing.rotationAxes,expected)
+        viewport.updateGizmo(camera: camera)
+        XCTAssertEqual(Set((ringView.projection?.rings ?? []).map(\.axis)),Set(expected.map(\.index)))
     }
 
     func follow(to point: BlockPosition) async throws {
@@ -248,8 +280,11 @@ import simd
         viewport.updateGizmo(camera: camera)
         let projection = try XCTUnwrap(ringView.projection)
         XCTAssertEqual(projection.center,center)
-        let body = try XCTUnwrap(projection.project(center))
-        XCTAssertNil(ringView.hitTest(body),"The object body must remain available for free dragging")
+        let fractions = [0.15,0.35,0.65,0.85]
+        let bodyPoints = fractions.flatMap { x in fractions.flatMap { y in fractions.compactMap { z in
+            projection.project(selection.lower.vector+SIMD3<Double>(selection.dimensions)*SIMD3(x,y,z))
+        } } }
+        XCTAssertTrue(bodyPoints.contains { ringView.hitTest($0) == nil },"The body outside the axis handles must remain available for free dragging")
         for ring in projection.rings { XCTAssertTrue(ringView.hitTest(ring.grabber) === ringView) }
         for handle in ringView.handles { XCTAssertTrue(ringView.hitTest(handle.end) === ringView) }
     }

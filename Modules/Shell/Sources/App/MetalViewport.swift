@@ -163,7 +163,7 @@ import SwiftUI
         let box = session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
         gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
             pose: pose,pitch: session.entityTransform.supportsPitch(in: session),snap: pose == nil || session.entityTransform.snap,
-            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget)
+            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: editing?.rotationAxes ?? [])
     }
 
     private var transforming: Bool { session.entityDrag.isDragging || gizmo.isDragging || session.editing?.preview != nil || session.editing?.busy == true }

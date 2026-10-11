@@ -66,7 +66,7 @@ import simd
     package var isDragging: Bool { dragging != nil || ringDrag != nil }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil) {
+    package func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = Set(BlockAxis.allCases)) {
         if self.target != target { cancelGesture(); self.target = target }
         guard dragging == nil,ringDrag == nil else { return }
         snapping = snap; isEntity = pose != nil
@@ -83,8 +83,9 @@ import simd
             center = pivot ?? selection.lower.vector+GridRotation.identity.pivot(size: selection.dimensions)
             extent = simd_length(SIMD3<Double>(selection.dimensions))/2
         } else { center = origin; extent = 0 }
-        projection = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: pose,pitch: pitch)
+        projection = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: pose,pitch: pitch,axes: rotationAxes)
         guard let projection,let start = projection.project(origin) else { handles = []; needsDisplay = true; return }
+        if !projection.rings.contains(where: { $0.axis == hoveredAxis }) { hoveredAxis = nil }
         let unit = camera.orthographicSpan.map { Double($0)/bounds.height }
             ?? Double(simd_dot(SIMD3<Float>(origin-camera.position),camera.forward))*Double(CameraSnapshot.tangent)*2/bounds.height
         handles = (0..<3).compactMap { axis in
@@ -128,12 +129,12 @@ import simd
     }
     package override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point,from: superview)
-        if grabber(at: local) == nil,let projection,let bodyBox {
+        if handle(at: local) != nil || grabber(at: local) != nil { return self }
+        if let projection,let bodyBox {
             let ray = projection.ray(at: local)
-            let tip = handles.contains { hypot($0.end.x-local.x,$0.end.y-local.y) <= 10 }
-            if !tip,ray.distance(to: bodyBox.lower,bodyBox.upper) != nil { return nil }
+            if ray.distance(to: bodyBox.lower,bodyBox.upper) != nil { return nil }
         }
-        return handle(at: local) == nil && ring(at: local) == nil ? nil : self
+        return ring(at: local) == nil ? nil : self
     }
     private func grabber(at point: CGPoint) -> GizmoProjection.Ring? {
         let nearest = projection?.rings.min { hypot($0.grabber.x-point.x,$0.grabber.y-point.y) < hypot($1.grabber.x-point.x,$1.grabber.y-point.y) }

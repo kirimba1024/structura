@@ -113,4 +113,43 @@ final class BlockEditKernelTests: XCTestCase {
         XCTAssertThrowsError(try BlockFill.changes(in: column(),
             edit: RegionEdit(selection: BlockSelection(p,p),state: stone,clipboard: value,changesBlocks: false)))
     }
+
+    func testPreparedCountIsRelativeToCurrentPagesWhileSaveMaskIsRelativeToTheSource() throws {
+        let source = column(),address = source.address
+        var indices = [UInt16](repeating: 0,count: 4096)
+        indices[273] = 1; indices[274] = 1
+        let glass = BlockState(name: "minecraft:glass",properties: [:])
+        let prior = PagePatch(page: SectionPage(y: 0,palette: [stone,glass],indices: indices),removedObjects: [])
+        var snapshot = DocumentView()
+        try snapshot.apply([PageChange(address: PageAddress(column: address,y: 0),before: nil,after: prior)],forward: true)
+        let originalDigest = snapshot.stateDigest
+        let states = [(1,stone),(3,glass),(4,glass),(4,stone)]
+        let edits = states.map { x,state in
+            let point = BlockPosition(x: x,y: 1,z: 1)
+            return RegionEdit(selection: BlockSelection(point,point),state: state)
+        }
+        let result = try EditPreparation.column(source,view: snapshot,edits: edits,placements: Array(repeating: [],count: edits.count))
+        XCTAssertEqual(result.count,2); XCTAssertEqual(result.pages.count,1)
+        let patch = try XCTUnwrap(result.pages.first?.after),mask = try XCTUnwrap(patch.changedCells)
+        for index in 0..<4096 {
+            XCTAssertEqual(patch.page.palette[Int(patch.page.indices[index])],index == 274 || index == 275 ? glass : stone)
+            XCTAssertEqual(mask[index >> 3] & (1 << (index & 7)) != 0,index == 274 || index == 275)
+        }
+        XCTAssertEqual(snapshot.stateDigest,originalDigest)
+        var accepted = snapshot
+        try accepted.apply(result.pages,forward: true)
+        XCTAssertNotEqual(accepted.stateDigest,originalDigest)
+        try accepted.apply(result.pages,forward: false)
+        XCTAssertEqual(accepted.stateDigest,originalDigest)
+        XCTAssertEqual(accepted.column(source).sections,snapshot.column(source).sections)
+    }
+
+    func testEquivalentDuplicatePaletteEntriesRemainANoOp() throws {
+        let page = SectionPage(y: 0,palette: [stone,stone],indices: (0..<4096).map { UInt16($0%2) })
+        let source = ChunkColumn(address: ColumnAddress(x: 0,z: 0),dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+        let selection = BlockSelection(.zero,BlockPosition(x: 15,y: 15,z: 15))
+        let result = try EditPreparation.column(source,view: DocumentView(),edits: [RegionEdit(selection: selection,state: stone)],placements: [[]])
+        XCTAssertEqual(result.count,0); XCTAssertTrue(result.pages.isEmpty)
+        XCTAssertEqual(source.sections[0],page)
+    }
 }

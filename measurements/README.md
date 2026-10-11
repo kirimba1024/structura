@@ -78,6 +78,21 @@ Six sides готовятся для 4096/8192/16384 клеток: каждый �
 digest включает данные и fingerprint материалов. В отчёте этих сценариев viewport
 равен `none-cpu-publication`: часы заканчиваются готовым CPU-результатом, без present.
 
+`--suite editing` отдельно запускает десять вариантов: одну клетку в центре,
+на грани и углу секции → Undo → Redo; подготовку точной страницы и её принятие
+с хешами; реальный растущий мазок 2000 клеток / 100 последовательных входов с
+точным CPU-preview каждого; правки 16384/32768/65536 клеток и durable Save/Recovery.
+Весь мазок до принятого Apply находится в интервале; Undo, проверка всех клеток
+и сохранности файла источника — после него. Счётчики первых/последних десяти
+входов показывают рост цены. Материалы синтетические, GPU-публикация и present
+не измеряются. `--extended` добавляет large-history, остальные тяжёлые сценарии
+не запускает. Политика и digest фиксируют именно этот маршрут:
+
+```sh
+./dev perf run --suite editing --output build/dev/editing-reference --derived build/dev/derived/performance --pairs 20 --repetitions 3
+./dev perf run --suite editing --output build/dev/editing-candidate --derived build/dev/derived/performance --pairs 20 --repetitions 3 --baseline build/dev/editing-reference
+```
+
 Матрица включает `player-save-local/profile` и `player-conflict-local/profile`
 с независимым NBT-чтением, `map-modes` с четырьмя режимами M
 и готовыми pan/zoom, `map-filter-edit` с точным hit → правка → Undo, а также

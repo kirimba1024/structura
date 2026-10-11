@@ -4,12 +4,12 @@
 |---|---|---|---|
 | S-OPEN-01 | Open, reopen, error, Cancel сохраняют прежний документ | OpeningTests, ModernWorldTests | живое окно |
 | S-MAP-01 | Смена вида, глубина, точный клик, сохранение zoom | MapSessionTests, MapLocalTests, MapSurfaceRasterTests | движение и ввод |
-| S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo | InteractionWorkflowTests, GestureCompletionTests | мышь/тачпад |
+| S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo/Redo с выделением; захват оси, допустимые повороты | CurrentPlacementTests, RotationGizmoTests, BlockRotationWorkflowTests, InteractionWorkflowTests, GestureCompletionTests | мышь/тачпад |
 | S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы | NBTEditingTests, InventorySlotSessionTests | фокус в окне |
 | S-PLAYER-01 | Два профиля, отмена, Save player/Save all | PlayerLifetimeTests, PlayerSaveRecoveryTests | игра |
 | S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen | SaveTests, SaveRetryTests, DocumentPortTests | Minecraft |
 | S-RESOURCE-01 | namespace, клиент, текстуры/модели, ошибки | MinecraftClientTests, ModelInspectionTests | новые версии |
-| S-IMAGE-01 | AO, затенение, overlay, late GPU frames | LightingRegressionTests, GrassLayerTests | живой кадр |
+| S-IMAGE-01 | AO, затенение, overlay, late GPU frames; ноги курицы с четырёх сторон при наклоне головы | LightingRegressionTests, GrassLayerTests, EntityPreviewTests, ModelInspectionTests | живой кадр; скины/эффекты/небо — план F10–F12 |
 | S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory | Release performance profile | R512 и input-to-present |
 | S-EXIT-01 | Quit/Save and quit, новое изменение после записи | ApplicationExitTests, WindowDialogsTests | native sheets |
 

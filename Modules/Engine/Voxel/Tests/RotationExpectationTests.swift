@@ -5,6 +5,36 @@ import WorldModel
 import XCTest
 
 final class RotationExpectationTests: XCTestCase {
+    func testHorizontalFacingBlocksNeverOfferTiltEvenWhenTheirFacingIsParallelToTheAxis() throws {
+        let catalog = try BlockCatalog.shared.get(),allowed = catalog.blocks.mapValues { $0.properties.mapValues(Set.init) }
+        for facing in ["north","south","east","west"] {
+            var properties = try XCTUnwrap(catalog.blocks["minecraft:end_portal_frame"]).defaults
+            properties["facing"] = facing
+            let state = BlockState(name: "minecraft:end_portal_frame",properties: properties)
+            let clipboard = BlockClipboard(dataVersion: catalog.dataVersion,size: SIMD3(repeating: 1),palette: [state],indices: [0],objects: [])
+            XCTAssertEqual(try clipboard.supportedRotationAxes(allowed: allowed),[.y])
+            for axis in [BlockAxis.x,.z] {
+                XCTAssertThrowsError(try clipboard.transformed(BlockTransform(axis: axis,mirror: false),allowed: allowed))
+            }
+        }
+        let piston = try catalog.state("minecraft:piston")
+        let clipboard = BlockClipboard(dataVersion: catalog.dataVersion,size: SIMD3(repeating: 1),palette: [piston],indices: [0],objects: [])
+        XCTAssertEqual(try clipboard.supportedRotationAxes(allowed: allowed),Set(BlockAxis.allCases))
+    }
+
+    func testRotationAxesIncludeEveryStateAndBlockEntityAndRespectCancellation() throws {
+        let catalog = try BlockCatalog.shared.get(),allowed = catalog.blocks.mapValues { $0.properties.mapValues(Set.init) }
+        let states = [try catalog.state("minecraft:oak_log"),try catalog.state("minecraft:oak_stairs")]
+        let mixed = BlockClipboard(dataVersion: catalog.dataVersion,size: SIMD3(2,1,1),palette: states,indices: [0,1],objects: [])
+        XCTAssertEqual(try mixed.supportedRotationAxes(allowed: allowed),[.y])
+        let head = BlockEntity(position: .zero,data: .compound(["id":.string("minecraft:player_head"),"Rot":.byte(0)]))
+        let withObject = BlockClipboard(dataVersion: catalog.dataVersion,size: SIMD3(repeating: 1),palette: [states[0]],indices: [0],objects: [head])
+        XCTAssertEqual(try withObject.supportedRotationAxes(allowed: allowed),[.y])
+        XCTAssertThrowsError(try mixed.supportedRotationAxes(allowed: allowed,check: { throw CancellationError() })) { error in
+            XCTAssertTrue(error is CancellationError)
+        }
+    }
+
     func testOneQuarterTurnHasKnownDirectionsAndRelatedProperties() throws {
         let catalog = try BlockCatalog.shared.get()
         let cases: [(BlockAxis,String,[String:String],[String:String])] = [

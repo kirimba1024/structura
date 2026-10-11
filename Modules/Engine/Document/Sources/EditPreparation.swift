@@ -48,7 +48,10 @@ package enum EditPreparation {
                     addedObjects: additions.isEmpty ? nil : additions)
                 return PageChange(address: key,before: previous,after: patch)
             }
-            try local.apply(pages,forward: true)
+            for change in pages {
+                try check()
+                local.pages[address,default: [:]][change.address.y] = change.after
+            }
             touched.formUnion(pages.map(\.address))
         }
         var pages: [PageChange] = [],count = 0
@@ -60,10 +63,8 @@ package enum EditPreparation {
             guard before != after else { continue }
             after.changedCells = after.page.differences(from: baseline.sections[key.y])
             let original = originalColumn.sections[key.y]
-            let changed = (0..<4096).filter { index in
-                let old = original.map { $0.palette[Int($0.indices[index])] } ?? BlockState.air
-                return old != after.page.palette[Int(after.page.indices[index])]
-            }.count
+            let differences = before == nil ? after.changedCells : after.page.differences(from: original)
+            let changed = differences?.reduce(0) { $0+$1.nonzeroBitCount } ?? 0
             let metadataChanged = (before?.addedObjects ?? []) != (after.addedObjects ?? []) || (before?.removedObjects ?? []) != after.removedObjects
             guard changed > 0 || metadataChanged else { continue }
             count += max(changed,metadataChanged ? 1 : 0)

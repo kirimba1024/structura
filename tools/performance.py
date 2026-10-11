@@ -11,6 +11,9 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 CLASSES = ["WorkflowPerformanceTests", "ComputationPerformanceTests", "ScenePerformanceTests", "InteractionPerformanceTests"]
+EDITING_TESTS = ["EditingPerformanceTests", "WorkflowPerformanceTests/testFillUndoRedoAcrossScales", "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
+EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
+    "edit-16384", "edit-32768", "edit-65536", "save-recover"}
 INTERACTION = {"picking-32", "picking-64", "picking-128", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
     "preview-sides-4096", "preview-sides-8192", "preview-sides-16384", "preview-switch-4096", "preview-switch-8192", "preview-switch-16384", "preview-entity-sides"}
 REQUIRED = {"edit-16384", "edit-32768", "edit-65536", "analysis-preview-4096", "analysis-preview-8192", "analysis-preview-16384",
@@ -25,6 +28,8 @@ ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "vi
 def required_scenarios(build):
     if build.get("suite") == "interaction":
         return INTERACTION
+    if build.get("suite") == "editing":
+        return EDITING | ({"large-history"} if build["extended"] else set())
     return REQUIRED | INTERACTION | ({"large-history", "terrain-flight-r512"} if build["extended"] else {"terrain-flight-r16"})
 
 
@@ -150,9 +155,12 @@ def run(args):
             environment.update(values)
             environment.update({"TEST_RUNNER_" + key: value for key, value in values.items()})
             print(f"Process {index + 1}/{args.pairs}: {mode}", flush=True)
+            selectors = ["InteractionPerformanceTests"] if args.suite == "interaction" else CLASSES
+            if args.suite == "editing":
+                selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
             with (folder / "test.log").open("w") as log:
                 subprocess.run(common + ["test-without-building", "-resultBundlePath", str(folder / "tests.xcresult")]
-                    + ["-only-testing:StructuraTests/" + name for name in (["InteractionPerformanceTests"] if args.suite == "interaction" else CLASSES)], env=environment,
+                    + ["-only-testing:StructuraTests/" + name for name in selectors], env=environment,
                     stdout=log, stderr=subprocess.STDOUT, check=True)
     overhead = compare(root, root, overhead=True)
     write_result(root, "overhead.json", overhead)
@@ -178,7 +186,7 @@ def main():
     execute.add_argument("--repetitions", type=int, default=3)
     execute.add_argument("--extended", action="store_true")
     execute.add_argument("--profile", action="store_true")
-    execute.add_argument("--suite", choices=["all", "interaction"], default="all")
+    execute.add_argument("--suite", choices=["all", "interaction", "editing"], default="all")
     inspect = sub.add_parser("compare")
     inspect.add_argument("reference", type=Path)
     inspect.add_argument("candidate", type=Path)
