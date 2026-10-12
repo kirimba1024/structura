@@ -145,7 +145,7 @@ import simd
     private func finish() {
         if moving,previewSource,let editing {
             editing.statusModel.message = "Move preview · Apply or Cancel"
-            if let preview = editing.preview { editing.submit(preview,immediately: immediate) }
+            editing.submitPreview(immediately: immediate)
             cancel()
             return
         }
@@ -162,7 +162,7 @@ import simd
         }
         guard moving,let editing,editing.brushModel.pointerTool == .select,editing.preview?.placement?.source?.entity != nil else { cancel(); return }
         editing.statusModel.message = "Move entity preview · Apply or Cancel"
-        if let preview = editing.preview { editing.submit(preview,immediately: immediate) }
+        editing.submitPreview(immediately: immediate)
         cancel()
     }
 

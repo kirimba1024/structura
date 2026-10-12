@@ -81,8 +81,8 @@ extension EditingSession {
     }
 
     private func acceptPlacement(immediately: Bool) {
-        guard let preview,preview.isPlacement else { return }
+        guard preview?.isPlacement == true else { return }
         placement.freezePlacement()
-        submit(preview,immediately: immediately)
+        submitPreview(immediately: immediately)
     }
 }

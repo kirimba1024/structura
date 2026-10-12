@@ -10,6 +10,7 @@ package actor WorldDocument {
     package var initialBounds: BlockSelection?
     package var bounds: BlockSelection? { view.extent ?? initialBounds }
     package let read: Reader
+    let preparationIdentity = UUID()
     package let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
     package let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
     package var archive: DocumentState

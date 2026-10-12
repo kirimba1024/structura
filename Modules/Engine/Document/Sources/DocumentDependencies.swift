@@ -18,8 +18,14 @@ extension DocumentView {
     package func dependencies(in bounds: BlockSelection, entities: Bool = true) -> DocumentDependencies {
         let lower = bounds.lower.column
         let upper = bounds.upper.column
-        var addresses = Set(pageDigests.keys).union(baselineDigests.keys).union(created.keys)
-        if entities { addresses.formUnion(entityDigests.keys) }
+        let trackedCount = pageDigests.count+baselineDigests.count+created.count+(entities ? entityDigests.count : 0)
+        let addresses: Set<ColumnAddress>
+        if bounds.columnCount < trackedCount { addresses = Set(bounds.columns) }
+        else {
+            var tracked = Set(pageDigests.keys).union(baselineDigests.keys).union(created.keys)
+            if entities { tracked.formUnion(entityDigests.keys) }
+            addresses = tracked
+        }
         var columns: [ColumnAddress: DocumentColumnVersion] = [:]
         for address in addresses
         where (lower.x...upper.x).contains(address.x) && (lower.z...upper.z).contains(address.z) {

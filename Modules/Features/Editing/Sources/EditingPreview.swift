@@ -2,6 +2,7 @@ import Analysis
 import PixelUI
 import DataEditing
 import DataUI
+import Document
 import Voxel
 import Meshing
 import MapsCore
@@ -11,6 +12,8 @@ import Foundation
 extension EditingSession {
     package func updatePreviewGeometry() {
         guard !retired else { previewWork.cancel(); return }
+        previewGeneration &+= 1
+        let generation = previewGeneration
         updateRotationAxes()
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
         let pivot = blockTransform.pivot
@@ -33,33 +36,20 @@ extension EditingSession {
                     return
                 }
                 let groups = try await previewPool.runCancellable { check in try EditPreview.groups(edits,check: check) }
-                let revision = await document.revision
-                var columns: [ColumnAddress: ChunkColumn] = [:]
-                let required = Set(groups.flatMap { $0.bounds.columns })
                 let surroundings = Set(groups.flatMap { group in
                     BlockSelection(group.bounds.lower+SIMD3(repeating: -1),group.bounds.upper+SIMD3(repeating: 1)).columns
                 })
-                for address in surroundings {
-                    try Task.checkCancellation()
-                    let current = try await document.column(address)
-                    guard let column = current else {
-                        if required.contains(address) { throw WorldError.invalid("Detailed preview needs all source columns") }
-                        continue
-                    }
-                    columns[address] = column
-                }
-                let captured = columns
+                let prepared = try await document.prepareEdit(edits,label: proposal.label,context: surroundings)
                 let geometry = try await previewPool.runCancellable { check in
-                    let geometry = try EditPreview.combined(groups,columns: captured,materials: materials,check: check)
+                    let geometry = try EditPreview.geometry(groups,before: prepared.before,after: prepared.after,materials: materials,check: check)
                     return proposal.showsRemovals ? geometry : geometry.destinationOnly
                 }
-                let currentRevision = await document.revision
-                guard previewWork.accepts(request),currentRevision == revision else { return }
+                guard previewWork.accepts(request),await document.matches(prepared.edit) else { return }
                 let shape = if let entity = proposal.displayedEntity { try await entityShapes?.shape(entity) } else { nil as EntityShape? }
                 guard previewWork.accepts(request) else { return }
                 let render = try await show(geometry,ticket)
-                guard previewWork.accepts(request) else { return }
-                presentedPreview = PreviewPresentation(proposal: proposal,shape: shape,render: render,pivot: pivot)
+                guard previewWork.accepts(request),await document.matches(prepared.edit) else { return }
+                presentedPreview = PreviewPresentation(proposal: proposal,shape: shape,render: render,pivot: pivot,edit: prepared.edit,generation: generation)
                 previewDetail = "\(geometry.changedCells.formatted()) changed cells"+(proposal.showsRemovals ? " · red marks removal" : " · destination preview")
             } catch is CancellationError {
             } catch {

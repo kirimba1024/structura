@@ -689,3 +689,8 @@ Modules/Shell/Tests/EntityPlacementWorkflowTests.swift	201	ShellTests	ShellTests
 Modules/Shell/Tests/ResourceReuseTests.swift	219	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
 Modules/TestSupport/WorkQueueGate.swift	11	TestSupport	TestSupport	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
 Modules/Shell/Tests/WorkReusePerformanceTests.swift	99	ShellTests	ShellTests	после перестройки	Описательные CPU-сценарии выбора с правками, точного preview и объёмных слоёв.
+Modules/Engine/Document/Sources/PreparedDocumentEdit.swift	16	Document	Document	после перестройки	Неизменяемый результат подготовки; контекст геометрии хранится отдельно.
+Modules/Engine/Document/Tests/PreparedEditTests.swift	185	DocumentTests	DocumentTests	после перестройки	Readonly-подготовка, UUID, отмена, источники и принятие PageChange.
+Modules/Engine/Document/Tests/DocumentDependencyTests.swift	56	DocumentTests	DocumentTests	после перестройки	Локальные версии, разреженные области, extent и все владельцы данных.
+Modules/Shell/Tests/PreparedEditWorkflowTests.swift	149	ShellTests	ShellTests	после перестройки	Точный Preview → Apply, очередь кисти, typed Save и Undo.
+Modules/Shell/Tests/PreparedEditPerformanceTests.swift	64	ShellTests	ShellTests	после перестройки	Release Preview → Apply и отдельная цена Apply после готового preview.

@@ -1,0 +1,458 @@
+{
+  "format": 1,
+  "date": "2026-10-12",
+  "scope": [
+    "Shared exact edit preparation for Preview and Apply",
+    "Avoid a duplicate preview when stopping stamp during Apply",
+    "Bounded column working copies",
+    "Choose the smaller selection or tracked-version domain for freshness",
+    "Monotonic revision after discard"
+  ],
+  "performance_status": "passed",
+  "acceptance": "Whole chain >=10% improvement or ready Apply reduced by >=15 ms at 65536 cells; no regressions in exact output, Undo, Save, cancellation, identity, memory.",
+  "method": {
+    "scheme": "StructuraPerformance",
+    "configuration": "Release",
+    "debugger": false,
+    "coverage": false,
+    "parallel_tests": false,
+    "processes_per_variant_per_mode": 20,
+    "samples_per_process": 3,
+    "diagnostics": [
+      "off",
+      "normal"
+    ],
+    "order": "Off/Normal alternates by pair; reference and candidate are separate series",
+    "clock": "CPU result publication; no GPU-present or input-to-present claim",
+    "memory": "RSS before/after and footprint after are endpoints, not peak",
+    "bootstrap": {
+      "seed": 3955,
+      "iterations": 4000,
+      "unit": "Median of each independent process"
+    }
+  },
+  "source": {
+    "base_head": "d3572d20eb6c92ffb1a6a83e1eaae68338ce9f32",
+    "candidate_sha256": "96fd70b28865a32c7d0177e40be7d737ed83c660718e047ea78fe4c009762710",
+    "foreign_files_unchanged": 12,
+    "variants": {
+      "baseline-valid": {
+        "source_sha256": "539c221bde7fbb55346b1a3f2d3406141bfe2aabbb4dc2c8354784a12fc13908",
+        "driver_command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/prepared-edit-20261012T173300Z/benchmark.py",
+          "--once"
+        ]
+      },
+      "prepared-final": {
+        "source_sha256": "96fd70b28865a32c7d0177e40be7d737ed83c660718e047ea78fe4c009762710",
+        "driver_command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/prepared-edit-20261012T173300Z/benchmark.py",
+          "--once"
+        ]
+      },
+      "freshness-baseline": {
+        "source_sha256": "509cd7cf7d5242ba08926033586502d9aca53cc9b67d7559527ad95a6cbbd55c",
+        "driver_command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/prepared-edit-20261012T173300Z/benchmark.py",
+          "--once"
+        ]
+      },
+      "freshness-final": {
+        "source_sha256": "96fd70b28865a32c7d0177e40be7d737ed83c660718e047ea78fe4c009762710",
+        "driver_command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/build/dev/reviews/prepared-edit-20261012T173300Z/benchmark.py",
+          "--once"
+        ]
+      }
+    }
+  },
+  "comparisons": {
+    "prepared": {
+      "off": {
+        "format": 1,
+        "status": "passed",
+        "comparison": "baseline latency",
+        "scenarios": {
+          "preview-apply-section": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 13.492979167494923,
+            "after_median": 6.772437482140958,
+            "change_interval_95": [
+              -0.5038309494963846,
+              -0.4921988037658379
+            ],
+            "allowed_change": 0.06482252344106536
+          },
+          "preview-apply-tall": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 214.95466667693108,
+            "after_median": 104.46831246372312,
+            "change_interval_95": [
+              -0.5186411939741029,
+              -0.5063125210540056
+            ],
+            "allowed_change": 0.050930428741519686
+          },
+          "ready-preview-apply-section": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 7.0230208220891654,
+            "after_median": 0.30462496215477586,
+            "change_interval_95": [
+              -0.9573558522059282,
+              -0.9554464335086653
+            ],
+            "allowed_change": 0.07847777403292751
+          },
+          "ready-preview-apply-tall": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 112.009770818986,
+            "after_median": 2.441708347760141,
+            "change_interval_95": [
+              -0.9785398153306887,
+              -0.977684610396662
+            ],
+            "allowed_change": 0.051785558514562194
+          }
+        }
+      },
+      "normal": {
+        "format": 1,
+        "status": "passed",
+        "comparison": "baseline latency",
+        "scenarios": {
+          "preview-apply-section": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 13.505687471479177,
+            "after_median": 6.767437502276152,
+            "change_interval_95": [
+              -0.5046192263845208,
+              -0.48914340936692613
+            ],
+            "allowed_change": 0.06480857604785782
+          },
+          "preview-apply-tall": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 214.4401249825023,
+            "after_median": 103.96983328973874,
+            "change_interval_95": [
+              -0.519961174738595,
+              -0.5099741726958193
+            ],
+            "allowed_change": 0.05093266127324035
+          },
+          "ready-preview-apply-section": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 7.0281249936670065,
+            "after_median": 0.3012500237673521,
+            "change_interval_95": [
+              -0.9578935863329102,
+              -0.9547501617981858
+            ],
+            "allowed_change": 0.07845709206654955
+          },
+          "ready-preview-apply-tall": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 112.38670826423913,
+            "after_median": 2.4631666601635516,
+            "change_interval_95": [
+              -0.9786141067167391,
+              -0.9775998680421593
+            ],
+            "allowed_change": 0.05177956987164148
+          }
+        }
+      }
+    },
+    "freshness": {
+      "off": {
+        "format": 1,
+        "status": "passed",
+        "comparison": "baseline latency",
+        "scenarios": {
+          "selection-freshness-1": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.031916715670377016,
+            "after_median": 0.03883335739374161,
+            "change_interval_95": [
+              0.10513228633690153,
+              0.30440613498559443
+            ],
+            "allowed_change": 6.316308916792049
+          },
+          "selection-freshness-4096": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 12.94485421385616,
+            "after_median": 0.03691669553518295,
+            "change_interval_95": [
+              -0.9971867823981396,
+              -0.9971196082527952
+            ],
+            "allowed_change": 0.06545015468663372
+          },
+          "selection-freshness-64": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.207791686989367,
+            "after_median": 0.03652082523331046,
+            "change_interval_95": [
+              -0.8283942399792198,
+              -0.8193848263228112
+            ],
+            "allowed_change": 1.01250241238108
+          },
+          "selection-freshness-wide-sparse": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.021666695829480886,
+            "after_median": 0.024500011932104826,
+            "change_interval_95": [
+              0.07272431713004113,
+              0.16883261879242584
+            ],
+            "allowed_change": 9.28075680639173
+          }
+        }
+      },
+      "normal": {
+        "format": 1,
+        "status": "passed",
+        "comparison": "baseline latency",
+        "scenarios": {
+          "selection-freshness-1": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.032812473364174366,
+            "after_median": 0.03770831972360611,
+            "change_interval_95": [
+              0.0696412415848433,
+              0.20198723286150422
+            ],
+            "allowed_change": 6.1452430431034175
+          },
+          "selection-freshness-4096": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 12.909541663248092,
+            "after_median": 0.03654166357591748,
+            "change_interval_95": [
+              -0.9972051771467003,
+              -0.997129061070287
+            ],
+            "allowed_change": 0.0654924167888451
+          },
+          "selection-freshness-64": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.20891660824418068,
+            "after_median": 0.03687501884996891,
+            "change_interval_95": [
+              -0.8273167189297869,
+              -0.8189466073962656
+            ],
+            "allowed_change": 1.0073197730945402
+          },
+          "selection-freshness-wide-sparse": {
+            "status": "passed",
+            "metric": "milliseconds",
+            "runs": 20,
+            "before_median": 0.02099998528137803,
+            "after_median": 0.024437496904283762,
+            "change_interval_95": [
+              0.13988419439154942,
+              0.17753054590292572
+            ],
+            "allowed_change": 9.573816198926208
+          }
+        }
+      }
+    }
+  },
+  "memory_endpoints": {
+    "baseline-valid": {
+      "preview-apply-section": {
+        "cpuMilliseconds": 13.788500000000006,
+        "residentBefore": 49537024.0,
+        "residentAfter": 49610752.0,
+        "footprintAfter": 18170624.0
+      },
+      "preview-apply-tall": {
+        "cpuMilliseconds": 215.356,
+        "residentBefore": 130744320.0,
+        "residentAfter": 130891776.0,
+        "footprintAfter": 77284216.0
+      },
+      "ready-preview-apply-section": {
+        "cpuMilliseconds": 7.220999999999989,
+        "residentBefore": 51929088.0,
+        "residentAfter": 51937280.0,
+        "footprintAfter": 19079960.0
+      },
+      "ready-preview-apply-tall": {
+        "cpuMilliseconds": 112.34450000000015,
+        "residentBefore": 133332992.0,
+        "residentAfter": 133324800.0,
+        "footprintAfter": 79684460.0
+      }
+    },
+    "prepared-final": {
+      "preview-apply-section": {
+        "cpuMilliseconds": 6.9405,
+        "residentBefore": 48513024.0,
+        "residentAfter": 48660480.0,
+        "footprintAfter": 17236736.0
+      },
+      "preview-apply-tall": {
+        "cpuMilliseconds": 104.45999999999995,
+        "residentBefore": 121667584.0,
+        "residentAfter": 121741312.0,
+        "footprintAfter": 69141344.0
+      },
+      "ready-preview-apply-section": {
+        "cpuMilliseconds": 0.36650000000000205,
+        "residentBefore": 50954240.0,
+        "residentAfter": 50954240.0,
+        "footprintAfter": 18154264.0
+      },
+      "ready-preview-apply-tall": {
+        "cpuMilliseconds": 2.524499999999989,
+        "residentBefore": 124608512.0,
+        "residentAfter": 124608512.0,
+        "footprintAfter": 71697248.0
+      }
+    },
+    "freshness-baseline": {
+      "selection-freshness-1": {
+        "cpuMilliseconds": 0.03300000000000125,
+        "residentBefore": 38207488.0,
+        "residentAfter": 38240256.0,
+        "footprintAfter": 10855156.0
+      },
+      "selection-freshness-4096": {
+        "cpuMilliseconds": 12.941000000000003,
+        "residentBefore": 41844736.0,
+        "residentAfter": 41844736.0,
+        "footprintAfter": 12895000.0
+      },
+      "selection-freshness-64": {
+        "cpuMilliseconds": 0.20900000000000318,
+        "residentBefore": 40796160.0,
+        "residentAfter": 40804352.0,
+        "footprintAfter": 11846424.0
+      },
+      "selection-freshness-wide-sparse": {
+        "cpuMilliseconds": 0.02200000000001978,
+        "residentBefore": 41877504.0,
+        "residentAfter": 41877504.0,
+        "footprintAfter": 12911384.0
+      }
+    },
+    "freshness-final": {
+      "selection-freshness-1": {
+        "cpuMilliseconds": 0.03999999999999915,
+        "residentBefore": 38207488.0,
+        "residentAfter": 38240256.0,
+        "footprintAfter": 10846976.0
+      },
+      "selection-freshness-4096": {
+        "cpuMilliseconds": 0.03700000000000614,
+        "residentBefore": 41705472.0,
+        "residentAfter": 41705472.0,
+        "footprintAfter": 12698392.0
+      },
+      "selection-freshness-64": {
+        "cpuMilliseconds": 0.03750000000000142,
+        "residentBefore": 40796160.0,
+        "residentAfter": 40796160.0,
+        "footprintAfter": 11813656.0
+      },
+      "selection-freshness-wide-sparse": {
+        "cpuMilliseconds": 0.025000000000005684,
+        "residentBefore": 41738240.0,
+        "residentAfter": 41738240.0,
+        "footprintAfter": 12714776.0
+      }
+    }
+  },
+  "attribution": "Prepared editing comparison jointly measures shared preparation and the removed duplicate preview; their individual contributions are not isolated.",
+  "excluded": "Initial baseline folder: TEST_RUNNER environment was not propagated; these runs are excluded.",
+  "validation": {
+    "status": "passed",
+    "source_sha256": "96fd70b28865a32c7d0177e40be7d737ed83c660718e047ea78fe4c009762710",
+    "targeted_debug": "20 package + 5 workflow tests passed; build/dev/runs/20261012T181537.567091Z-d3c40c/run.json",
+    "completed": {
+      "debug": {
+        "command": "test Document Meshing WorldModel editing save PreparedEditWorkflowTests DocumentTests DocumentReadTests NBTEditingTests EntityPlacementWorkflowTests EntityPreviewTests BrushPreviewWorkflowTests EditingCancellationTests OperationLifecycleTests GestureCompletionTests InteractionLifetimeTests CurrentInteractionTests TerrainMovingTests AlgorithmCancellationTests InventoryItemCopySessionTests ApplicationExitTests WorldEditGeometryTests ProjectionTests MapWorkflowTests",
+        "pid": 74888,
+        "tests": 239,
+        "skipped": 0,
+        "seconds": 284.053,
+        "report": "build/dev/runs/20261012T183250.001447Z-2a60e3/run.json"
+      },
+      "release": {
+        "command": "test Document Meshing WorldModel editing save PreparedEditWorkflowTests DocumentTests DocumentReadTests NBTEditingTests EntityPlacementWorkflowTests EntityPreviewTests BrushPreviewWorkflowTests EditingCancellationTests OperationLifecycleTests GestureCompletionTests InteractionLifetimeTests CurrentInteractionTests TerrainMovingTests AlgorithmCancellationTests InventoryItemCopySessionTests ApplicationExitTests WorldEditGeometryTests ProjectionTests MapWorkflowTests --configuration Release",
+        "pid": 76426,
+        "tests": 239,
+        "skipped": 0,
+        "seconds": 189.357,
+        "report": "build/dev/runs/20261012T183909.989391Z-3225bc/run.json"
+      },
+      "asan": {
+        "command": "test Document Meshing WorldModel editing save PreparedEditWorkflowTests DocumentTests DocumentReadTests NBTEditingTests EntityPlacementWorkflowTests EntityPreviewTests BrushPreviewWorkflowTests EditingCancellationTests OperationLifecycleTests GestureCompletionTests InteractionLifetimeTests CurrentInteractionTests TerrainMovingTests AlgorithmCancellationTests InventoryItemCopySessionTests ApplicationExitTests WorldEditGeometryTests ProjectionTests MapWorkflowTests --asan",
+        "pid": 77978,
+        "tests": 239,
+        "skipped": 0,
+        "seconds": 1015.995,
+        "report": "build/dev/runs/20261012T184342.726268Z-5868ef/run.json"
+      },
+      "quick": {
+        "command": "check --quick",
+        "pid": 80685,
+        "tests": 0,
+        "skipped": 0,
+        "seconds": 3.974,
+        "report": "build/dev/runs/20261012T190142.043197Z-3d3daf/run.json"
+      }
+    },
+    "asan_report": "build/dev/runs/20261012T184342.726268Z-5868ef/run.json"
+  },
+  "limits": [
+    "No live mouse/window acceptance",
+    "No R512 GPU or peak-memory gate",
+    "No mesh adoption or new cache/index/queue",
+    "Save writes only temporary fixtures"
+  ],
+  "raw": {
+    "file": "prepared-edit-2026-10-12-raw.zip",
+    "sha256": "49282a7895e3f61590601c2163f76cef8583df180273bcc917d0b29e86553660",
+    "bytes": 910142
+  }
+}

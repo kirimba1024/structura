@@ -52,19 +52,17 @@ package enum EditPreview {
             }
             groups.append(group)
         }
-        return groups.map {
+        return try groups.map {
+            try $0.bounds.validateEdit()
+            guard $0.bounds.volume <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 cells") }
             var group = Group(edits: $0.indices.sorted().map { edits[$0] },bounds: $0.bounds)
             group.sourceEdits = edits
             return group
         }
     }
 
-    package static func combined(_ groups: [Group],columns: [ColumnAddress: ChunkColumn],materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> PreviewGeometry {
-        guard let origin = groups.first?.bounds.lower else { throw WorldError.invalid("Empty preview") }
-        for group in groups {
-            try group.bounds.validateEdit()
-            guard group.bounds.volume <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 cells") }
-        }
+    private static func combined(_ groups: [Group],columns: [ColumnAddress: ChunkColumn],materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> PreviewGeometry {
+        guard !groups.isEmpty else { throw WorldError.invalid("Empty preview") }
         let edits = groups.first?.sourceEdits ?? groups.flatMap(\.edits)
         var view = DocumentView()
         let placements = try edits.map { try EntityTree.translated($0.clipboard?.entities ?? [],by: $0.selection.lower.vector) }
@@ -78,6 +76,16 @@ package enum EditPreview {
             if let entities = changes.entities { view.entities[address] = entities.after }
         }
         let prepared = columns.mapValues { view.column($0) }
+        return try geometry(groups,before: columns,after: prepared,materials: materials,check: check)
+    }
+
+    package static func geometry(_ groups: [Group],before columns: [ColumnAddress: ChunkColumn],after prepared: [ColumnAddress: ChunkColumn],materials: MaterialLibrary,check: @Sendable () throws -> Void = {}) throws -> PreviewGeometry {
+        guard let origin = groups.first?.bounds.lower else { throw WorldError.invalid("Empty preview") }
+        for group in groups {
+            try group.bounds.validateEdit()
+            guard group.bounds.volume <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 cells") }
+        }
+        let addresses = Set(groups.flatMap { $0.bounds.columns })
         var builder = PreviewGeometry.Builder(origin: origin)
         for group in groups {
             try check()

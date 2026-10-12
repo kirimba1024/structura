@@ -120,7 +120,7 @@ extension EditingSession {
         }
         brushModel.strokeActive = false; stroke = nil
         statusModel.message = preview == nil ? "No blocks under the brush" : "\(strokeTool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
-        if let preview { submit(preview,immediately: brushModel.applyImmediately) }
+        submitPreview(immediately: brushModel.applyImmediately)
     }
 
     package func proposeExtrude() {

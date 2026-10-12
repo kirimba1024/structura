@@ -1,0 +1,185 @@
+import Formats
+import Voxel
+import WorldModel
+import XCTest
+@testable import Document
+
+final class PreparedEditTests: XCTestCase {
+    private let stone = BlockState(name: "minecraft:stone",properties: [:])
+    private let chest = BlockState(name: "minecraft:chest",properties: [:])
+    private let address = ColumnAddress(x: 0,z: 0)
+    private let point = BlockPosition(x: 1,y: 1,z: 1)
+
+    private func source(_ address: ColumnAddress = ColumnAddress(x: 0,z: 0),objects: [BlockEntity] = []) -> DocumentSource {
+        var indices = [UInt16](repeating: 0,count: 4096)
+        for object in objects { indices[object.position.index] = 1 }
+        return DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,
+            sections: [0:SectionPage(y: 0,palette: [stone,chest],indices: indices)],sourceBytes: 0,fingerprint: 0,blockEntities: objects),digest: Data([1]))
+    }
+
+    private func object(_ point: BlockPosition,value: Int64) -> BlockEntity {
+        BlockEntity(position: point,data: .compound(["id":.string("minecraft:chest"),"x":.int(Int32(point.x)),
+            "y":.int(Int32(point.y)),"z":.int(Int32(point.z)),"mod:data":.compound(["value":.long(value),
+                "bytes":.bytes(Data([0,255,128])),"list":.list(type: 2,[.short(-3),.short(7)])])]))
+    }
+
+    func testPreparationUsesRealPatchesWithoutDuplicatingBlockNBTAndIsReadOnly() async throws {
+        let original = source(objects: [object(point,value: 1)])
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in original }
+        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [chest],indices: [0],objects: [object(.zero,value: 2)])
+        let edits = [RegionEdit(selection: BlockSelection(point,point),state: chest,clipboard: clipboard)]
+        _ = try await document.edit(edits,label: "First NBT",id: UUID())
+        let before = await document.snapshot(),history = await document.history()
+        let next = BlockClipboard(dataVersion: 3955,size: clipboard.size,palette: [chest],indices: [0],objects: [object(.zero,value: 3)])
+        let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(point,point),state: chest,clipboard: next)],
+            label: "Second NBT",context: [address])
+        let still = await document.snapshot(),status = await document.status()
+        XCTAssertEqual(still.stateDigest,before.stateDigest); XCTAssertEqual(still.revision,before.revision)
+        XCTAssertFalse(status.busy)
+        let unchangedHistory = await document.history()
+        XCTAssertEqual(unchangedHistory.entries.count,history.entries.count)
+        XCTAssertEqual(prepared.before[address]?.blockEntities,[object(point,value: 2)])
+        XCTAssertEqual(prepared.after[address]?.blockEntities,[object(point,value: 3)])
+        XCTAssertEqual(prepared.edit.command.changedBlocks,1)
+        let change = try await document.apply(prepared.edit,id: UUID())
+        XCTAssertEqual(change?.changedBlocks,1)
+        XCTAssertEqual(change?.view.column(original.column).blockEntities,prepared.after[address]?.blockEntities)
+        _ = try await document.undo(id: UUID())
+        let undone = try await document.column(address)
+        XCTAssertEqual(undone?.blockEntities,[object(point,value: 2)])
+        _ = try await document.redo(id: UUID())
+        let restored = try await document.column(address)
+        XCTAssertEqual(restored?.blockEntities,[object(point,value: 3)])
+    }
+
+    func testCopiedRootsAndPassengersKeepPreparedUUIDsAcrossApplyUndoRedo() async throws {
+        let original = source()
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in original }
+        let root = try EntityCreation(identifier: "minecraft:cow",nbt: #"{Custom:7L,Passengers:[{id:"minecraft:pig",UUID:[I;5,6,7,8],Pos:[0.5d,0d,0.5d]}]}"#)
+            .build(at: SIMD3(0.25,0,0.5),dataVersion: 3955)
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [BlockClipboard.omitted],objects: [],entities: [root])
+        let edit = RegionEdit(selection: BlockSelection(point,point),state: .air,clipboard: value,changesBlocks: false)
+        let prepared = try await document.prepareEdit([edit],label: "Paste",context: [address])
+        let expected = try XCTUnwrap(prepared.after[address]?.entities)
+        XCTAssertEqual(expected.count,2)
+        XCTAssertNotEqual(EntityIdentity(expected[0].data),EntityIdentity(root))
+        XCTAssertNotEqual(expected[0].data["Passengers"]?.items.first?["UUID"],root["Passengers"]?.items.first?["UUID"])
+        let change = try await document.apply(prepared.edit,id: UUID())
+        XCTAssertEqual(change?.placedEntityID,EntityIdentity(expected[0].data))
+        XCTAssertEqual(change?.view.entities[address],expected)
+        XCTAssertEqual(expected[0].data["Custom"],.long(7))
+        _ = try await document.undo(id: UUID())
+        let undone = try await document.column(address)
+        XCTAssertEqual(undone?.entities,[])
+        let redo = try await document.redo(id: UUID())
+        XCTAssertEqual(redo.view.entities[address],expected)
+    }
+
+    func testWrongDocumentHistoryTravelAndDiscardCannotAcceptAnOldPreparation() async throws {
+        let original = source(),world = URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)
+        let document = WorldDocument(world: world) { _ in original },other = WorldDocument(world: world) { _ in original }
+        let edits = [RegionEdit(selection: BlockSelection(point,point),state: .air)]
+        let prepared = try await document.prepareEdit(edits,label: "Erase")
+        let foreign = try await other.apply(prepared.edit,id: UUID())
+        XCTAssertNil(foreign)
+        _ = try await document.fill(BlockSelection(point,point),with: chest,id: UUID())
+        let stale = try await document.apply(prepared.edit,id: UUID())
+        XCTAssertNil(stale)
+        _ = try await document.undo(id: UUID())
+        let oldHistory = try await document.apply(prepared.edit,id: UUID())
+        XCTAssertNil(oldHistory)
+        _ = try await document.redo(id: UUID())
+        let revision = await document.revision
+        try await document.discardUnsavedChanges(expectedRevision: revision)
+        let discardedRevision = await document.revision,discarded = try await document.apply(prepared.edit,id: UUID())
+        XCTAssertGreaterThan(discardedRevision,revision); XCTAssertNil(discarded)
+        let status = await document.status()
+        XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canUndo); XCTAssertFalse(status.busy)
+        let restored = try await document.column(address)
+        XCTAssertEqual(restored?.sections[0]?.state(1,1,1),stone)
+    }
+
+    func testSourceChangeAfterPreviewRejectsAllPreparedPages() async throws {
+        let sources = MutablePreparedSource(source: source())
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in await sources.read() }
+        let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(point,point),state: .air)],label: "Erase")
+        await sources.changeDigest()
+        do { _ = try await document.apply(prepared.edit,id: UUID()); XCTFail("Changed source was accepted") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("source world changed")) }
+        let status = await document.status()
+        XCTAssertFalse(status.busy); XCTAssertFalse(status.canUndo); XCTAssertFalse(status.isDirty)
+    }
+
+    func testPreparingDoesNotLockTheDocumentAndRejectsAConcurrentChange() async throws {
+        let began = expectation(description: "Preparation reads its source")
+        let sources = DelayedPreparedSource(source: source(),began: began)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { await sources.read($0) }
+        let edits = [RegionEdit(selection: BlockSelection(point,point),state: .air)]
+        let reading = Task { try await document.prepareEdit(edits,label: "Erase") }
+        await fulfillment(of: [began],timeout: 3)
+        let before = await document.status()
+        XCTAssertFalse(before.busy)
+        let other = BlockPosition(x: 17,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(other,other),with: .air,id: UUID())
+        await sources.release()
+        do { _ = try await reading.value; XCTFail("Stale preparation was published") }
+        catch is CancellationError {}
+        let history = await document.history(),column = try await document.column(address)
+        XCTAssertEqual(history.entries.count,1); XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
+    }
+
+    func testCancellationWhileCheckingPreparedSourcesDoesNotAppendHistory() async throws {
+        let began = expectation(description: "Apply checks its source")
+        let sources = DelayedPreparedSource(source: source(),began: began,delay: false)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { await sources.read($0) }
+        let prepared = try await document.prepareEdit([RegionEdit(selection: BlockSelection(point,point),state: .air)],label: "Erase")
+        await sources.delayNextRead()
+        let applying = Task { try await document.apply(prepared.edit,id: UUID()) }
+        await fulfillment(of: [began],timeout: 3)
+        applying.cancel(); await sources.release()
+        do { _ = try await applying.value; XCTFail("Cancelled edit was accepted") }
+        catch is CancellationError {}
+        let status = await document.status()
+        XCTAssertFalse(status.busy); XCTAssertFalse(status.canUndo); XCTAssertFalse(status.isDirty)
+    }
+
+    func testUnknownRequiredSourceAndIncompleteChunkCannotBecomeAnEmptyPreview() async throws {
+        let original = source()
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { address in address.x == 0 ? original : nil }
+        let selection = BlockSelection(point,BlockPosition(x: 17,y: 1,z: 1))
+        do { _ = try await document.prepareEdit([RegionEdit(selection: selection,state: .air)],label: "Erase",context: []); XCTFail("Unknown source became air") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("unavailable")) }
+        var incomplete = original.column; incomplete.generationStatus = "noise"
+        let pending = DocumentSource(column: incomplete,digest: original.digest)
+        let generating = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in pending }
+        do { _ = try await generating.prepareEdit([RegionEdit(selection: BlockSelection(point,point),state: .air)],label: "Erase"); XCTFail("Generating chunk was edited") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("still being generated")) }
+        let status = await document.status(),pendingStatus = await generating.status()
+        XCTAssertFalse(status.canUndo); XCTAssertFalse(pendingStatus.canUndo)
+    }
+}
+
+private actor MutablePreparedSource {
+    private var source: DocumentSource
+    init(source: DocumentSource) { self.source = source }
+    func read() -> DocumentSource { source }
+    func changeDigest() { source = DocumentSource(column: source.column,digest: Data([2])) }
+}
+
+private actor DelayedPreparedSource {
+    private let source: DocumentSource
+    private let began: XCTestExpectation
+    private var delaying: Bool
+    private var waiter: CheckedContinuation<Void,Never>?
+    init(source: DocumentSource,began: XCTestExpectation,delay: Bool = true) { self.source = source; self.began = began; delaying = delay }
+    func delayNextRead() { delaying = true }
+    func read(_ address: ColumnAddress) async -> DocumentSource {
+        if address.x == 0,delaying {
+            delaying = false; began.fulfill()
+            await withCheckedContinuation { waiter = $0 }
+        }
+        let column = ChunkColumn(address: address,dataVersion: source.column.dataVersion,sections: source.column.sections,sourceBytes: 0,fingerprint: 0)
+        return DocumentSource(column: column,digest: source.digest)
+    }
+    func release() { waiter?.resume(); waiter = nil }
+}

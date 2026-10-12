@@ -67,8 +67,9 @@ extension WorldDocument {
         guard operation == nil,!saving else { throw WorldError.invalid("Wait for the current edit or save to finish") }
         if let expectedRevision,view.revision != expectedRevision { throw WorldError.invalid("The document changed while the save confirmation was open; close it again to review the current changes") }
         guard status().isDirty else { return }
+        let revision = view.revision+1
         archive = DocumentState(world: archive.world,initialBounds: initialBounds)
-        view = DocumentView(); view.initialExtent = initialBounds
+        view = DocumentView(); view.initialExtent = initialBounds; view.revision = revision
     }
 
     package func finishOperation(_ id: UUID) {

@@ -56,6 +56,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         return sceneEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
     }
     package let previewWork = LatestTask()
+    @ObservationIgnored package var previewGeneration: UInt64 = 0
     package let rotationWork = LatestTask()
     package var rotationAxes: Set<BlockAxis> = []
     package var previewTicket: UInt64 { previewWork.generation }
@@ -134,7 +135,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         placement = PlacementSession(document: document,operations: operations)
         search = ObjectSearchSession(document: document)
         projections = ProjectionSession(document: document, settings: preferences?.preview ?? PreviewSettings(), persist: { [weak preferences] in preferences?.preview = $0 })
-        placement.hintChanged = { [weak self] in self?.updatePreviewGeometry() }
+        placement.hintChanged = { [weak self] in if self?.preview == nil { self?.updatePreviewGeometry() } }
         selectionModel.changed = { [weak self] in self?.selectionChanged() }
     }
     package var canCancel: Bool { !busy || operation != nil || historyTask != nil }
@@ -239,20 +240,29 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func apply() {
-        guard let preview, !busy,!brushModel.strokeActive else { return }
-        guard submit(preview,immediately: true) else { return }
+        guard preview != nil,!busy,!brushModel.strokeActive else { return }
+        guard submitPreview(immediately: true) else { return }
         let retainedStamp = placement.stamp
         placement.stopStamping()
         placement.freezePlacement()
         if let retainedStamp { placement.stamp = retainedStamp }
     }
 
-    @discardableResult  package func submit(_ proposal: EditProposal,immediately: Bool) -> Bool {
+    @discardableResult package func submitPreview(immediately: Bool) -> Bool {
+        guard let preview else { return false }
+        return submit(preview,immediately: immediately,preparation: previewGeneration)
+    }
+
+    @discardableResult package func submit(_ proposal: EditProposal,immediately: Bool) -> Bool {
+        submit(proposal,immediately: immediately,preparation: nil)
+    }
+
+    private func submit(_ proposal: EditProposal,immediately: Bool,preparation: UInt64?) -> Bool {
         guard !busy,!brushModel.strokeActive else { return false }
         do {
             let edits = try proposal.validatedEdits()
             if immediately {
-                commit(proposal,edits: edits)
+                commit(proposal,edits: edits,preparation: preparation)
             } else {
                 preview = proposal
                 statusModel.message = "\(proposal.label) · Apply to accept, Cancel to keep the original"
@@ -261,7 +271,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         } catch { fail(error); return false }
     }
 
-    private func commit(_ proposal: EditProposal,edits: [RegionEdit]) {
+    private func commit(_ proposal: EditProposal,edits: [RegionEdit],preparation generation: UInt64?) {
+        let work: @Sendable (WorldDocument,UUID) async throws -> DocumentChange = { [weak self] document,id in
+            let prepared = await self?.preparedEdit(generation: generation)
+            if let prepared,let change = try await document.apply(prepared,id: id) { return change }
+            return try await document.edit(edits,label: proposal.label,id: id)
+        }
         switch proposal {
         case .growStructure(let selection):
             perform(label: proposal.label) { document,id in try await document.growStructure(to: selection,id: id) }
@@ -270,17 +285,22 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         case .entity(let plan):
             let draft = pendingNBTDraft
             pendingNBTDraft = nil
-            perform(label: proposal.label,selecting: plan.after,accepting: draft) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
+            perform(label: proposal.label,selecting: plan.after,accepting: draft,work)
         case .placement(let plan):
             let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
             let entity = proposal.displayedEntity
-            perform(label: proposal.label,retaining: retained,selecting: entity,selectingBlocks: entity == nil ? plan.selection : nil) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
+            perform(label: proposal.label,retaining: retained,selecting: entity,selectingBlocks: entity == nil ? plan.selection : nil,work)
         case .edit(let edit,_,_):
             let draft = pendingNBTDraft
             pendingNBTDraft = nil
             let entity = edit.clipboard?.isEntityOnly == true && !edit.removeEntities ? proposal.displayedEntity : nil
-            perform(label: proposal.label,selecting: entity,accepting: draft) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
+            perform(label: proposal.label,selecting: entity,accepting: draft,work)
         }
+    }
+
+    private func preparedEdit(generation: UInt64?) -> PreparedDocumentEdit? {
+        guard let generation,generation == previewGeneration,presentedPreview?.generation == generation else { return nil }
+        return presentedPreview?.edit
     }
     package var playerPreview = false
     package var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading }

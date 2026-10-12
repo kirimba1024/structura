@@ -152,4 +152,20 @@ final class BlockEditKernelTests: XCTestCase {
         XCTAssertEqual(result.count,0); XCTAssertTrue(result.pages.isEmpty)
         XCTAssertEqual(source.sections[0],page)
     }
+
+    func testPreparingOneColumnKeepsOtherColumnsAndTheirNBTThroughApplyUndo() throws {
+        let source = column(),outside = ColumnAddress(x: 10,z: 10)
+        let object = object(BlockPosition(x: 161,y: 1,z: 161),7)
+        let patch = PagePatch(page: SectionPage(y: 0,palette: [chest],indices: Array(repeating: 0,count: 4096)),removedObjects: [],addedObjects: [object])
+        var snapshot = DocumentView()
+        try snapshot.apply([PageChange(address: PageAddress(column: outside,y: 0),before: nil,after: patch)],forward: true)
+        let digest = snapshot.stateDigest,point = BlockPosition(x: 1,y: 1,z: 1)
+        let prepared = try EditPreparation.column(source,view: snapshot,edits: [RegionEdit(selection: BlockSelection(point,point),state: .air)],placements: [[]])
+        XCTAssertEqual(prepared.count,1); XCTAssertEqual(prepared.pages.map(\.address.column),[source.address])
+        var accepted = snapshot
+        try accepted.apply(prepared.pages,forward: true)
+        XCTAssertEqual(accepted.pages[outside]?[0],patch)
+        try accepted.apply(prepared.pages,forward: false)
+        XCTAssertEqual(accepted.stateDigest,digest); XCTAssertEqual(accepted.pages[outside]?[0]?.addedObjects,[object])
+    }
 }

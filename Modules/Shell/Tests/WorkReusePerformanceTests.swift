@@ -10,6 +10,35 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WorkReusePerformanceTests: XCTestCase {
+    func testSelectionFreshnessWithManyRetainedColumns() async throws {
+        let benchmark = try ScenarioBenchmark(test: self)
+        for count in [1,64,4096] {
+            var view = DocumentView()
+            for index in 0..<count {
+                let address = ColumnAddress(x: index,z: 0)
+                view.pageDigests[address] = [0:Data([1]),1:Data([2])]
+                if index % 8 == 0 { view.entityDigests[address] = Data([3]) }
+            }
+            let captured = view,point = BlockPosition(x: 1,y: 1,z: 1),selection = BlockSelection(point,point)
+            let expected = DocumentDependencies(columns: [point.column:DocumentColumnVersion(pages: [0:Data([1])],entities: Data([3]))],extent: nil)
+            let fixture = Data("selection-freshness-v1: \(count) retained columns; sections 0/1; entities every eighth; 128 single-cell signatures".utf8)
+            try await benchmark.measure("selection-freshness-\(count)",fixture: fixture,units: 128,budget: 10_000,viewport: "none-cpu-publication",
+                operation: { (0..<128).map { _ in captured.dependencies(in: selection) } },verify: { results in
+                    XCTAssertEqual(results,Array(repeating: expected,count: 128))
+                })
+        }
+        var sparse = DocumentView()
+        let address = ColumnAddress(x: 0,z: 0)
+        sparse.pageDigests[address] = [0:Data([1])]
+        let region = BlockSelection(.zero,BlockPosition(x: 1023,y: 1,z: 1023)),captured = sparse
+        let expected = DocumentDependencies(columns: [address:DocumentColumnVersion(pages: [0:Data([1])])],extent: nil)
+        try await benchmark.measure("selection-freshness-wide-sparse",fixture: Data("selection-freshness-v1: 4096-column extent; one retained page; 128 signatures".utf8),
+            units: 128,budget: 10_000,viewport: "none-cpu-publication",
+            operation: { (0..<128).map { _ in captured.dependencies(in: region) } },verify: { results in
+                XCTAssertEqual(results,Array(repeating: expected,count: 128))
+            })
+    }
+
     func testPickingWithRetainedEdits() async throws {
         let benchmark = try ScenarioBenchmark(test: self)
         let stone = BlockState(name: "minecraft:stone",properties: [:])

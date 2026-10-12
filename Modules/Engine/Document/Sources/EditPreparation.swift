@@ -35,6 +35,7 @@ package enum EditPreparation {
         let inputs = try inputs ?? Inputs(edits: edits,placements: placements,check: check)
         let address = source.address
         var local = snapshot,touched = Set<PageAddress>()
+        local.pages = [address:snapshot.pages[address] ?? [:]]
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
             let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],check: check)
