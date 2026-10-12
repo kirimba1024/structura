@@ -5,6 +5,7 @@ import MapsCore
 import WorldModel
 import Concurrency
 import Formats
+import Editing
 import Document
 import WorldFiles
 import Streaming
@@ -156,26 +157,37 @@ import CryptoKit
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
         var session: DocumentSession?
         let assetData = Data(SHA256.hash(data: try Data(contentsOf: assets)))
-        try await benchmark.measure("open-reopen",fixture: assetData+Data("Anvil3955 spawn8,30,8 stone".utf8),units: 4096,cache: "fresh-session-os-cache-uncontrolled",budget: 15_000,
-            prepare: {
-        let options = try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent(UUID().uuidString).path,"--assets",assets.path,"--diagnostics",benchmark.mode.rawValue])
-                session = DocumentSession(options: options,issues: IssueLog(directory: nil,mode: benchmark.mode))
-                session?.resourcePacks = []
-            },operation: {
-                let session = try XCTUnwrap(session)
-                session.open(world); await session.waitForOpening()
-                let editing = try XCTUnwrap(session.editing,session.details)
-                session.open(world); await session.waitForOpening()
-                return editing
-            },verify: { previous in
-                let editing = try XCTUnwrap(session?.editing)
-                XCTAssertFalse(editing === previous)
-                let column = try await editing.document.column(ColumnAddress(x: 0,z: 0))
-                XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockState(name: "minecraft:stone",properties: [:]))
-                let retainedRenderer = session?.renderer
-                session?.open(world); session?.cancelOpening(); await session?.waitForOpening()
-                XCTAssertTrue(session?.editing === editing)
-                XCTAssertTrue(session?.renderer === retainedRenderer)
-            },cleanup: { await session?.shutdown(); session = nil })
+        for name in ["open-first","open-reopen","open-warm"] {
+            var previous: EditingSession?
+            try await benchmark.measure(name,fixture: assetData+Data("Anvil3955 spawn8,30,8 stone".utf8),units: 4096,
+                cache: name == "open-warm" ? "prepared-session-same-resources" : "fresh-session-os-cache-uncontrolled",budget: 15_000,
+                prepare: {
+                    let options = try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent(UUID().uuidString).path,"--assets",assets.path,"--diagnostics",benchmark.mode.rawValue])
+                    session = DocumentSession(options: options,issues: IssueLog(directory: nil,mode: benchmark.mode))
+                    session?.resourcePacks = []
+                    if name == "open-warm" {
+                        session?.open(world); await session?.waitForOpening()
+                        previous = try XCTUnwrap(session?.editing,session?.details ?? "No session")
+                    }
+                },operation: {
+                    let session = try XCTUnwrap(session)
+                    session.open(world); await session.waitForOpening()
+                    let editing = try XCTUnwrap(session.editing,session.details)
+                    if name == "open-reopen" {
+                        previous = editing
+                        session.open(world); await session.waitForOpening()
+                    }
+                    return previous
+                },verify: { previous in
+                    let editing = try XCTUnwrap(session?.editing)
+                    if let previous { XCTAssertFalse(editing === previous) }
+                    let column = try await editing.document.column(ColumnAddress(x: 0,z: 0))
+                    XCTAssertEqual(column?.sections[0]?.state(1,1,1),BlockState(name: "minecraft:stone",properties: [:]))
+                    let retainedRenderer = session?.renderer
+                    session?.open(world); session?.cancelOpening(); await session?.waitForOpening()
+                    XCTAssertTrue(session?.editing === editing)
+                    XCTAssertTrue(session?.renderer === retainedRenderer)
+                },cleanup: { await session?.shutdown(); session = nil; previous = nil })
+        }
     }
 }

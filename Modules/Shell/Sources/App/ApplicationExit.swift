@@ -50,7 +50,6 @@ import Darwin
         guard let session,!busy,!session.closing else { return }
         for document in documents { document.sheet = nil }
         error = ""
-        session.input.lastEscape = nil
         let active = session.workshop.activeEditor ?? session
         active.editing?.updatePreviewGeometry()
         active.startLooking()

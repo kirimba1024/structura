@@ -1,0 +1,251 @@
+{
+  "format": 1,
+  "date": "2026-10-12",
+  "scope": [
+    "Esc cancels without exit or a timing state",
+    "Close/save and player persistence acceptance",
+    "Bounded CPU material reuse and separate document edits"
+  ],
+  "source": {
+    "base_head": "a6ce2035f9b264f81d491047bc07addd6595cca8",
+    "sha256": "8cd2114fa42d44de8231406ed57c097e2eb788f67b93112e0440b971c6410de1",
+    "preexisting_files_preserved": [
+      "Modules/Shell/Sources/App/AppSession.swift",
+      "Modules/Shell/Sources/App/DocumentWorkspace.swift",
+      "Modules/Shell/Sources/App/ExitSheet.swift",
+      "Modules/Shell/Sources/App/Launcher.swift",
+      "Modules/Shell/Tests/ApplicationExitTests.swift",
+      "Modules/Shell/Tests/OpeningTests.swift",
+      "Modules/Shell/Tests/WorkflowPerformanceTests.swift",
+      "tools/performance.py",
+      "tools/test_performance.py",
+      "Modules/Shell/Sources/App/ResourceMaterials.swift",
+      "Modules/Shell/Tests/ResourceReuseTests.swift"
+    ],
+    "document_session_own_delta": "build/dev/reviews/exit-resources-20261012T190300Z/DocumentSession-owned.patch",
+    "accepted_preexisting_scope": [
+      "Modules/Shell/Sources/App/AppSession.swift",
+      "Modules/Shell/Sources/App/DocumentSession.swift",
+      "Modules/Shell/Sources/App/DocumentWorkspace.swift",
+      "Modules/Shell/Sources/App/ExitSheet.swift",
+      "Modules/Shell/Sources/App/Launcher.swift",
+      "Modules/Shell/Tests/ApplicationExitTests.swift",
+      "Modules/Shell/Tests/OpeningTests.swift",
+      "Modules/Shell/Tests/WorkflowPerformanceTests.swift",
+      "tools/performance.py",
+      "tools/test_performance.py",
+      "Modules/Shell/Sources/App/ResourceMaterials.swift",
+      "Modules/Shell/Tests/ResourceReuseTests.swift"
+    ]
+  },
+  "validation": {
+    "status": "passed",
+    "core_exit_debug_release_asan": {
+      "tests_per_configuration": 239,
+      "report": "prepared-edit-2026-10-12.json"
+    },
+    "completed": {
+      "debug": {
+        "command": "test NavigationRegressionTests InspectionWorkflowTests ResourceReuseTests OpeningTests PlayerCloseTests InteractionLifetimeTests/testEscapeReachesTheFocusedFieldBeforeTheWorkspace EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost WorkbenchFeedbackTests/testWindowCloseOffersExplicitExitWithoutTerminating",
+        "pid": 81435,
+        "tests": 36,
+        "skipped": 0,
+        "seconds": 60.7,
+        "report": "build/dev/runs/20261012T190633.657209Z-8ee8c5/run.json"
+      },
+      "release": {
+        "command": "test NavigationRegressionTests InspectionWorkflowTests ResourceReuseTests OpeningTests PlayerCloseTests InteractionLifetimeTests/testEscapeReachesTheFocusedFieldBeforeTheWorkspace EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost WorkbenchFeedbackTests/testWindowCloseOffersExplicitExitWithoutTerminating --configuration Release",
+        "pid": 81627,
+        "tests": 36,
+        "skipped": 0,
+        "seconds": 68.339,
+        "report": "build/dev/runs/20261012T190938.371125Z-83bfcb/run.json"
+      },
+      "asan": {
+        "command": "test NavigationRegressionTests ResourceReuseTests InteractionLifetimeTests/testEscapeReachesTheFocusedFieldBeforeTheWorkspace WorkbenchFeedbackTests/testWindowCloseOffersExplicitExitWithoutTerminating --asan",
+        "pid": 81779,
+        "tests": 17,
+        "skipped": 0,
+        "seconds": 71.98,
+        "report": "build/dev/runs/20261012T191123.389760Z-9fc458/run.json"
+      },
+      "quick": {
+        "command": "check --quick",
+        "pid": 82191,
+        "seconds": 4.254,
+        "report": "build/dev/runs/20261012T191542.240340Z-f543c7/run.json"
+      }
+    }
+  },
+  "limits": [
+    "Headless tests do not close M3 native focus, input or sheets.",
+    "Resource correctness accepts the current working snapshot, including preexisting changes; source hashes preserve that boundary.",
+    "No cold/warm A/B, first GPU-frame, peak memory or total application memory budget claim."
+  ],
+  "excluded": [
+    {
+      "report": "build/dev/runs/20261012T190458.481278Z-c530c7/run.json",
+      "reason": "35 tests passed; the obsolete immediate-window-exit test expected termination instead of the explicit exit sheet. Updated to the chosen close contract."
+    }
+  ],
+  "opening_profile": {
+    "status": "descriptive; relative comparison inconclusive",
+    "command": "perf run --suite opening --output build/dev/reviews/exit-resources-20261012T190300Z/opening-descriptive --derived build/dev/derived/prepared-edit-performance --pairs 1 --repetitions 3",
+    "pid": 81978,
+    "seconds": 80.029,
+    "report": "build/dev/runs/20261012T191329.738667Z-52b337/run.json",
+    "processes_per_mode": 1,
+    "samples_per_process": 3,
+    "scenarios": {
+      "off": {
+        "open-first": {
+          "milliseconds": 658.9500834234059,
+          "cpuMilliseconds": 662.39,
+          "residentBefore": 162873344,
+          "residentAfter": 253263872,
+          "footprintAfter": 176112624,
+          "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+          "units": 4096,
+          "cache": "fresh-session-os-cache-uncontrolled",
+          "environment": {
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "machine": "<DEVICE>",
+            "os": "Version 27.0.1 (Build 26A434)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "256x160 offscreen"
+          }
+        },
+        "open-reopen": {
+          "milliseconds": 690.9651666646823,
+          "cpuMilliseconds": 821.2350000000001,
+          "residentBefore": 351256576,
+          "residentAfter": 425607168,
+          "footprintAfter": 338084968,
+          "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+          "units": 4096,
+          "cache": "fresh-session-os-cache-uncontrolled",
+          "environment": {
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "machine": "<DEVICE>",
+            "os": "Version 27.0.1 (Build 26A434)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "256x160 offscreen"
+          }
+        },
+        "open-warm": {
+          "milliseconds": 24.87308334093541,
+          "cpuMilliseconds": 152.53399999999965,
+          "residentBefore": 396476416,
+          "residentAfter": 437551104,
+          "footprintAfter": 281691216,
+          "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+          "units": 4096,
+          "cache": "prepared-session-same-resources",
+          "environment": {
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "machine": "<DEVICE>",
+            "os": "Version 27.0.1 (Build 26A434)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "256x160 offscreen"
+          }
+        }
+      },
+      "normal": {
+        "open-first": {
+          "milliseconds": 659.9729167064652,
+          "cpuMilliseconds": 663.7460000000001,
+          "residentBefore": 163217408,
+          "residentAfter": 253673472,
+          "footprintAfter": 176817112,
+          "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+          "units": 4096,
+          "cache": "fresh-session-os-cache-uncontrolled",
+          "environment": {
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "machine": "<DEVICE>",
+            "os": "Version 27.0.1 (Build 26A434)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "256x160 offscreen"
+          }
+        },
+        "open-reopen": {
+          "milliseconds": 682.6233332976699,
+          "cpuMilliseconds": 811.4920000000002,
+          "residentBefore": 353337344,
+          "residentAfter": 427671552,
+          "footprintAfter": 346047592,
+          "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+          "units": 4096,
+          "cache": "fresh-session-os-cache-uncontrolled",
+          "environment": {
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "machine": "<DEVICE>",
+            "os": "Version 27.0.1 (Build 26A434)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "256x160 offscreen"
+          }
+        },
+        "open-warm": {
+          "milliseconds": 23.799166665412486,
+          "cpuMilliseconds": 148.27700000000004,
+          "residentBefore": 414072832,
+          "residentAfter": 451575808,
+          "footprintAfter": 292914280,
+          "fixtureDigest": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+          "units": 4096,
+          "cache": "prepared-session-same-resources",
+          "environment": {
+            "configuration": "Release",
+            "cpu": "Apple M4 Pro",
+            "gpu": "Apple M4 Pro",
+            "machine": "<DEVICE>",
+            "os": "Version 27.0.1 (Build 26A434)",
+            "page_cache": "uncontrolled",
+            "processors": "12",
+            "thermal_state": "0",
+            "viewport": "256x160 offscreen"
+          }
+        }
+      }
+    },
+    "tests": {
+      "off": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "skippedTests": 0,
+        "failedTests": 0
+      },
+      "normal": {
+        "result": "Passed",
+        "totalTestCount": 1,
+        "skippedTests": 0,
+        "failedTests": 0
+      }
+    }
+  },
+  "raw": {
+    "file": "exit-resources-2026-10-12-raw.zip",
+    "sha256": "2afce52caaa6db4c9330913d2a5889d10bda7e786eb3ae772d7cab6254e93959",
+    "bytes": 310195
+  }
+}

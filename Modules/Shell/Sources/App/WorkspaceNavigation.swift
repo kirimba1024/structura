@@ -67,7 +67,7 @@ extension DocumentSession {
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
     var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && !maps.shown && dataEditor == nil && toolWorkspace == nil }
 
-    func escapeWorkspace(at time: TimeInterval) {
+    func escapeWorkspace() {
         guard sheet == nil else { return }
         if cancelGhost() { return }
         if dataEditor != nil { closeDataEditor() }
@@ -75,12 +75,10 @@ extension DocumentSession {
         else if maps.shown { toggleMap() }
         else if hasSelection {
             clearSelection()
-            input.lastEscape = nil
         }
         else {
             entityDrag.cancel()
-            if input.escape(at: time) { exit.request() }
-            else { startLooking() }
+            startLooking()
         }
     }
 

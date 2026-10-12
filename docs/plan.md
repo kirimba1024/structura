@@ -8,10 +8,10 @@ perf:П24 — [исследование скорости](research/structura-per
 
 ## Ближайшие блоки
 
-1. admin:U1/U2/U4: закрытие с Save / Don't Save / Cancel, Esc только отменяет,
-   постоянные предпочтения — предлагаемые UX-решения; U4 меняет [0002](decisions/0002-session-storage.md).
-2. Ресурсы: повторный Open с тем же JAR/паками, ограниченное reuse готовых материалов;
-   cold/warm/CPU/RSS — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения). Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
+1. admin:U1/U2 готовы headless — [0022](decisions/0022-safe-workspace-exit.md); живая приёмка M3 открыта.
+   Остался U4: постоянные предпочтения — предлагаемое решение, меняющее [0002](decisions/0002-session-storage.md).
+2. Ресурсы: ограниченное reuse обычного Open готово headless — [0023](decisions/0023-session-resource-reuse.md);
+   остались cold/warm A/B, первый GPU-кадр и пик памяти. Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
 3. Document/Voxel/Preview: [0016](decisions/0016-composed-column-digests.md)/[0017](decisions/0017-palette-predicate-results.md)/[0020](decisions/0020-cheap-freshness-and-volume-layers.md) готовы;
    Preview → Apply и локальные проверки/копии — [0021](decisions/0021-prepared-edits-and-local-freshness.md); остались профили Undo/Save и палитровый путь по [остаточному профилю](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
 4. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS — [0011](decisions/0011-brush-ghost-and-bounded-preview.md);

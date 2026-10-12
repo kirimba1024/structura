@@ -6,7 +6,6 @@ struct ViewportInput: Equatable {
     var rightButtonHeld = false
     var optionHeld = false
     var shiftHeld = false
-    var lastEscape: TimeInterval?
     var looking: Bool { active && !optionHeld && (prefersLook || rightButtonHeld) }
     var cursorMode: Bool { optionHeld || !prefersLook && !rightButtonHeld }
     var canSelect: Bool { active && cursorMode }
@@ -17,13 +16,6 @@ struct ViewportInput: Equatable {
         rightButtonHeld = false
         optionHeld = false
         shiftHeld = false
-        lastEscape = nil
-    }
-
-    mutating func escape(at time: TimeInterval) -> Bool {
-        let repeated = lastEscape.map { time >= $0 && time-$0 <= 0.6 } ?? false
-        lastEscape = repeated ? nil : time
-        return repeated
     }
 }
 

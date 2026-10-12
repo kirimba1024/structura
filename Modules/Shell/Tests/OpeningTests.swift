@@ -71,10 +71,13 @@ final class OpeningTests: XCTestCase {
         XCTAssertEqual(preferences.recentWorlds,[world.path])
         XCTAssertFalse(session.editing?.statusModel.isDirty ?? true)
         let oldRenderer = session.renderer
+        let originalMaterials = try XCTUnwrap(session.editing?.exportMaterials)
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
         XCTAssertFalse(session.renderer === oldRenderer)
+        let repeatedMaterials = try XCTUnwrap(session.editing?.exportMaterials)
+        XCTAssertEqual(originalMaterials.textures.withUnsafeBufferPointer { $0.baseAddress },repeatedMaterials.textures.withUnsafeBufferPointer { $0.baseAddress })
         XCTAssertTrue(session.preferences === preferences)
         XCTAssertEqual(preferences.recentWorlds,[world.path])
         let retainedEditing = session.editing,retainedRenderer = session.renderer,retainedMaps = session.maps

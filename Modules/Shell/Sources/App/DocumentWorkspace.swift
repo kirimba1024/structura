@@ -45,21 +45,15 @@ import Metal
         return editing
     }
 
-    static func open(input: URL,structure: StructureSource? = nil,region: String?,paletteIndex: Int,assets: URL?,packs: [URL],preparedMaterials: MaterialLibrary?,
+    static func open(input: URL,structure: StructureSource? = nil,region: String?,paletteIndex: Int,prepareMaterials: @MainActor () async throws -> MaterialLibrary,
                      device: any MTLDevice,openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
-                     loading: LoadingProgress,progress: @MainActor (LoadingStep) -> Void,
+                     progress: @MainActor (LoadingStep) -> Void,
                      publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
         let input = try await setup.run { try DocumentOpening.storage(input) }
         let source = try await setup.run { try DocumentOpening(input,region: region,paletteIndex: paletteIndex,structure: structure) }
         try Task.checkCancellation()
         progress(LoadingStep(title: "Loading textures and models"))
-        let materials: MaterialLibrary
-        if let preparedMaterials { materials = preparedMaterials }
-        else if let assets {
-            materials = try await setup.runCancellable { check in
-                try MaterialLibrary.load(from: assets,packs: packs) { step in try check(); loading.update(step) }
-            }
-        } else { throw WorldError.invalid(MinecraftClient.missing) }
+        let materials = try await prepareMaterials()
         try Task.checkCancellation()
         progress(LoadingStep(title: "Preparing the view"))
         let mode = issues.mode

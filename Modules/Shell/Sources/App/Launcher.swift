@@ -53,7 +53,7 @@ import SwiftUI
         window.maxSize = screen.visibleFrame.insetBy(dx: 8,dy: 8).size
         window.setFrame(WindowPlacement.constrained(window.frame,to: screen.visibleFrame),display: true)
     }
-    func windowShouldClose(_ sender: NSWindow) -> Bool { session.exit.quit(save: false); return false }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { session.exit.request(); return false }
 
 }
 

@@ -11,7 +11,7 @@ import XCTest
 @testable import Shell
 
 final class NavigationRegressionTests: XCTestCase {
-    @MainActor func testEscapeCancelsPreviewThenSelectionBeforeLookAndExitAndTabConsumesTextFocus() async throws {
+    @MainActor func testEscapeCancelsPreviewThenSelectionAndReturnsToLookWithoutExitAndTabConsumesTextFocus() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -30,7 +30,6 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(session.hasSelection)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,1.1)))
         XCTAssertFalse(session.hasSelection)
-        XCTAssertNil(session.input.lastEscape)
         XCTAssertNil(session.sheet)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.tab,1.2),editingText: true))
         XCTAssertTrue(session.input.prefersLook)
@@ -42,7 +41,9 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(session.input.prefersLook)
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try event(ViewportKey.escape,1.6))
-        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertNil(session.sheet)
+        XCTAssertFalse(session.exit.closed)
+        XCTAssertFalse(session.closing)
         await session.shutdown()
     }
     func testFreeLookSurvivesTemporaryPointerAndFocusLoss() {
@@ -94,16 +95,6 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertFalse(input.canSelect)
     }
 
-    func testEscapeRequiresTwoSeparatePressesWithinTheWindow() {
-        var input = ViewportInput()
-        XCTAssertFalse(input.escape(at: 1))
-        XCTAssertFalse(input.escape(at: 2))
-        XCTAssertTrue(input.escape(at: 2.4))
-        XCTAssertFalse(input.escape(at: 2.5))
-        input.suspend()
-        XCTAssertFalse(input.escape(at: 2.6))
-    }
-
     @MainActor func testFlightCornerKeysKeepSelectionAndExplicitPickUsesCursor() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
@@ -135,7 +126,7 @@ final class NavigationRegressionTests: XCTestCase {
         await session.shutdown()
     }
 
-    @MainActor func testViewportEscapeReturnsToLookThenOffersExit() throws {
+    @MainActor func testRepeatedViewportEscapeReturnsToLookWithoutOfferingExit() throws {
         let session = DocumentSession(options: try LaunchOptions([]))
         session.exit.terminate = {}
         let viewport = MetalViewport(session: session)
@@ -148,9 +139,13 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try escape(100.1,repeat: true))
         XCTAssertNil(session.sheet)
-        viewport.keyDown(with: try escape(100.2))
+        for time in [100.2,100.3,100.4,101.0] { viewport.keyDown(with: try escape(time)) }
+        XCTAssertNil(session.sheet)
+        XCTAssertFalse(session.exit.closed)
+        XCTAssertFalse(session.closing)
+        XCTAssertTrue(session.input.prefersLook)
+        session.exit.request()
         XCTAssertEqual(session.sheet,.exit)
-        XCTAssertFalse(session.lookMode)
     }
 
     @MainActor func testOpeningImmediatelyShowsAStageAndCanBeCancelled() throws {
@@ -173,6 +168,13 @@ final class NavigationRegressionTests: XCTestCase {
         session.open(world)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
+        let editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        editing.perform { document,id in try await document.fill(BlockSelection(point,point),with: .air,id: id) }
+        await editing.waitForAction()
+        XCTAssertTrue(session.exit.hasUnsavedChanges)
+        var terminations = 0
+        session.exit.terminate = { terminations += 1 }
         let viewport = MetalViewport(session: session)
         func event(_ key: UInt16,at time: TimeInterval = 10,repeated: Bool = false) throws -> NSEvent {
             try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "",charactersIgnoringModifiers: "",isARepeat: repeated,keyCode: key))
@@ -180,7 +182,6 @@ final class NavigationRegressionTests: XCTestCase {
         session.toolWorkspace = .blocks
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape)))
         XCTAssertNil(session.toolWorkspace)
-        XCTAssertNil(session.input.lastEscape)
         session.dataEditor = DataEditorContext(target: .block,title: "Block")
         XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.map),editingText: true))
         XCTAssertFalse(session.maps.shown)
@@ -192,18 +193,23 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(session.maps.shown)
         viewport.keyDown(with: try event(ViewportKey.escape))
         XCTAssertFalse(session.maps.shown)
-        XCTAssertNil(session.input.lastEscape)
         session.dataEditor = DataEditorContext(target: .block,title: "Block")
         viewport.keyDown(with: try event(ViewportKey.escape,at: 10.1))
         XCTAssertNil(session.dataEditor)
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try event(ViewportKey.escape,at: 10.2))
-        XCTAssertEqual(session.input.lastEscape,10.2)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.3,repeated: true)))
         XCTAssertNil(session.sheet)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.4)))
-        XCTAssertEqual(session.sheet,.exit)
-        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
+        XCTAssertNil(session.sheet)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
+        XCTAssertNil(session.sheet)
+        XCTAssertFalse(session.exit.closed)
+        XCTAssertEqual(terminations,0)
+        XCTAssertTrue(session.exit.hasUnsavedChanges)
+        XCTAssertTrue(session.editing === editing)
+        session.exit.request()
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.6)))
         XCTAssertEqual(session.sheet,.exit)
         await session.shutdown()
     }

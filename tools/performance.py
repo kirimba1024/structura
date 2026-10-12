@@ -17,6 +17,7 @@ STREAMING_TESTS = ["ScenePerformanceTests/testWorldStoreColdAndWarmReads", "Scen
     "ScenePerformanceTests/testTerrainFlightTeleportAndReturnReachExactCoverage", "ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication",
     "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
 STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "store-map-ready-16", "store-map-drained-16", "map-cold-column", "save-recover"}
+OPENING = {"open-first", "open-reopen", "open-warm"}
 EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
     "edit-16384", "edit-32768", "edit-65536", "save-recover"}
 INTERACTION = {"picking-32", "picking-64", "picking-128", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
@@ -31,6 +32,8 @@ ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "vi
 
 
 def required_scenarios(build):
+    if build.get("suite") == "opening":
+        return OPENING
     if build.get("suite") == "interaction":
         return INTERACTION
     if build.get("suite") == "streaming":
@@ -167,6 +170,8 @@ def run(args):
                 selectors = STREAMING_TESTS
             if args.suite == "editing":
                 selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
+            if args.suite == "opening":
+                selectors = ["WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow"]
             with (folder / "test.log").open("w") as log:
                 subprocess.run(common + ["test-without-building", "-resultBundlePath", str(folder / "tests.xcresult")]
                     + ["-only-testing:StructuraTests/" + name for name in selectors], env=environment,
@@ -195,7 +200,7 @@ def main():
     execute.add_argument("--repetitions", type=int, default=3)
     execute.add_argument("--extended", action="store_true")
     execute.add_argument("--profile", action="store_true")
-    execute.add_argument("--suite", choices=["all", "interaction", "editing", "streaming"], default="all")
+    execute.add_argument("--suite", choices=["all", "interaction", "editing", "streaming", "opening"], default="all")
     inspect = sub.add_parser("compare")
     inspect.add_argument("reference", type=Path)
     inspect.add_argument("candidate", type=Path)

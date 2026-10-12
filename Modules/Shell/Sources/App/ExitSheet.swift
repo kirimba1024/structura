@@ -16,9 +16,9 @@ struct ExitSheet: View {
             if session.exit.busy { ProgressView(session.exit.progress).font(Appearance.note) }
             if !session.exit.error.isEmpty { Text(session.exit.error).foregroundStyle(.red).fixedSize(horizontal: false,vertical: true) }
             HStack(spacing: 8) {
-                Button("Continue") { session.exit.continueEditing() }.keyboardShortcut(.cancelAction).disabled(session.exit.busy)
+                Button("Cancel") { session.exit.continueEditing() }.keyboardShortcut(.cancelAction).disabled(session.exit.busy)
                 Spacer(minLength: 8)
-                Button("Quit") { session.exit.quit(save: false) }
+                Button(session.exit.hasUnsavedChanges ? "Don't Save" : "Quit") { session.exit.quit(save: false) }
                 Button("Save and quit") { session.exit.quit(save: true) }.keyboardShortcut(.defaultAction)
                     .disabled(session.exit.busy || !session.exit.hasUnsavedChanges)
             }

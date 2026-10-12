@@ -50,13 +50,15 @@ final class InspectionWorkflowTests: XCTestCase {
         XCTAssertFalse(InventoryEditing.containsInventory(.compound(["id":.string("minecraft:sculk_sensor")])))
     }
 
-    @MainActor func testRepeatedEscapeAlwaysOffersQuitAndContinueReturnsToFlight() throws {
+    @MainActor func testExplicitQuitCanBeCancelledAndReturnsToFlight() throws {
         let session = DocumentSession(options: try LaunchOptions([]))
         session.input.active = true; session.input.prefersLook = false
-        XCTAssertFalse(session.input.escape(at: 10))
+        session.escapeWorkspace()
         session.startLooking()
         XCTAssertTrue(session.input.prefersLook)
-        XCTAssertTrue(session.input.escape(at: 10.2))
+        session.escapeWorkspace()
+        XCTAssertNil(session.sheet)
+        XCTAssertFalse(session.exit.closed)
         session.exit.request()
         XCTAssertEqual(session.sheet,.exit)
         XCTAssertFalse(session.input.active)
@@ -64,7 +66,6 @@ final class InspectionWorkflowTests: XCTestCase {
         session.exit.continueEditing()
         XCTAssertNil(session.sheet)
         XCTAssertTrue(session.input.prefersLook)
-        XCTAssertNil(session.input.lastEscape)
     }
 
     func testAllCatalogSpatialStatesRoundTripThroughTurnsAndMirrors() throws {

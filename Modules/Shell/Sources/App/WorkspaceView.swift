@@ -43,7 +43,7 @@ struct WorkspaceView: View {
             }
             LoadingStatusBar(session: session)
         }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle())
-            .onExitCommand { session.escapeWorkspace(at: NSApp.currentEvent?.timestamp ?? ProcessInfo.processInfo.systemUptime) }
+            .onExitCommand { session.escapeWorkspace() }
             .sheet(item: Binding(get: { session.sheet },set: { value in
                 if session.sheet == .exit && value == nil { session.exit.continueEditing() }
                 else { session.sheet = value }

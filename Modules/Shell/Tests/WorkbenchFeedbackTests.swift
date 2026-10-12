@@ -23,18 +23,18 @@ import Synchronization
 @testable import Shell
 
 final class WorkbenchFeedbackTests: XCTestCase {
-    @MainActor func testClosingTheWindowBypassesExitQuestionsAndRendering() throws {
+    @MainActor func testWindowCloseOffersExplicitExitWithoutTerminating() throws {
         let delegate = ApplicationDelegate(session: DocumentSession(options: try LaunchOptions([])))
         let session = delegate.session
         var terminations = 0
         session.exit.terminate = { terminations += 1 }
-        session.sheet = .exit
         session.input.active = true
         session.camera.keys = [13]
         XCTAssertFalse(delegate.windowShouldClose(NSWindow()))
-        XCTAssertEqual(terminations,1)
-        XCTAssertTrue(session.exit.closed)
-        XCTAssertTrue(session.closing)
+        XCTAssertEqual(terminations,0)
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(session.exit.closed)
+        XCTAssertFalse(session.closing)
         XCTAssertTrue(session.camera.keys.isEmpty)
     }
 

@@ -266,7 +266,6 @@ import SwiftUI
         window?.makeFirstResponder(self)
         updateInput()
         guard session.input.canSelect else { return }
-        session.input.lastEscape = nil
         guard let ray = ray(at: event.locationInWindow) else { return }
         selectionPress = nil
         if session.editing?.isStamping == true { session.editing?.stamp(ray); return }
@@ -373,7 +372,6 @@ import SwiftUI
 
     func handleWorkspaceKey(with event: NSEvent,editingText: Bool = false) -> Bool {
         guard session.sheet == nil,!menuActive else { return false }
-        if event.keyCode != ViewportKey.escape { session.input.lastEscape = nil }
         switch event.keyCode {
         case ViewportKey.tab:
             guard session.editing != nil else { return false }
@@ -383,7 +381,7 @@ import SwiftUI
             guard !event.isARepeat else { return true }
             guard !editingText else { return false }
             selectionPress = nil
-            session.escapeWorkspace(at: event.timestamp)
+            session.escapeWorkspace()
         case ViewportKey.map:
             guard !editingText,session.editing != nil else { return false }
             if !event.isARepeat { session.toggleMap() }

@@ -159,8 +159,12 @@ enum ClipMode: String, CaseIterable, Sendable {
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 guard assets != nil || preparedMaterials != nil else { throw WorldError.invalid(MinecraftClient.missing) }
                 let workspace = try await DocumentWorkspace.open(input: world,structure: preparedStructure,region: region,paletteIndex: paletteIndex,
-                    assets: assets,packs: packs,preparedMaterials: preparedMaterials,device: device,openedAt: timestamp,
-                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,loading: loading,progress: { step in
+                    prepareMaterials: {
+                        if let preparedMaterials { return preparedMaterials }
+                        guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
+                        return try await application.resources.load(from: assets,packs: packs,using: setup) { loading.update($0) }
+                    },device: device,openedAt: timestamp,
+                    setup: setup,cache: cache,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,progress: { step in
                         guard self.generation == ticket,!self.closing else { return }
                         self.openingStage = step.title+"…"
                         loading.update(step)
@@ -639,16 +643,14 @@ enum ClipMode: String, CaseIterable, Sendable {
         freezePointerInput()
         entityTransform.cancel(in: self); editing?.blockTransform.cancel()
         scenePlayer.clear(); editing?.clear()
-        input.lastEscape = nil
     }
 
     @discardableResult func cancelGhost() -> Bool {
-        if entityTransform.hasPlayerPreview { entityTransform.cancel(in: self); input.lastEscape = nil; return true }
+        if entityTransform.hasPlayerPreview { entityTransform.cancel(in: self); return true }
         guard let editing,editing.preview != nil || editing.brushModel.strokeActive || editing.isStamping || editing.preparing else { return false }
         entityDrag.cancel()
         entityTransform.cancel(in: self)
         editing.cancel()
-        input.lastEscape = nil
         return true
     }
 

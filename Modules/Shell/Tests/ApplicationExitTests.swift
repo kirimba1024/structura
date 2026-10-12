@@ -15,6 +15,29 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ApplicationExitTests: XCTestCase {
+    func testWindowCloseOffersSavingAndCancelKeepsEveryUnsavedOwner() async throws {
+        let scenario = try ExitScenario(); defer { scenario.remove() }
+        try await scenario.open(); try await scenario.editDocuments()
+        let root = scenario.session,child = try XCTUnwrap(root.workshop.editor)
+        root.players.text = try SNBT.encode(scenario.player.updated)
+        var terminations = 0
+        root.exit.terminate = { terminations += 1 }
+        let delegate = ApplicationDelegate(session: root)
+        XCTAssertFalse(delegate.windowShouldClose(NSWindow()))
+        XCTAssertEqual(terminations,0)
+        XCTAssertFalse(root.closing); XCTAssertFalse(child.closing)
+        XCTAssertEqual((root.workshop.activeEditor ?? root).sheet,.exit)
+        XCTAssertTrue(root.exit.hasUnsavedChanges)
+        root.exit.continueEditing()
+        XCTAssertNil(root.sheet); XCTAssertNil(child.sheet)
+        XCTAssertTrue(root.editing?.hasUnsavedChanges == true)
+        XCTAssertTrue(child.editing?.hasUnsavedChanges == true)
+        XCTAssertTrue(root.players.hasUnsavedChanges)
+        XCTAssertEqual(try scenario.readWorld(.init(x: 1,y: 1,z: 1))?.name,"minecraft:stone")
+        XCTAssertNotEqual(try StructureFormat.read(scenario.structure).state(.zero),ExitScenario.gold)
+        await root.shutdown()
+    }
+
     func testSaveAndQuitKeepsDocumentsWhileAWorkshopReplacementIsPending() async throws {
         let scenario = try ExitScenario(); defer { scenario.remove() }
         try await scenario.open(); try await scenario.editDocuments()
@@ -199,6 +222,8 @@ import XCTest
         let delegate = ApplicationDelegate(session: root)
         XCTAssertFalse(delegate.windowShouldClose(NSWindow()))
         XCTAssertEqual(terminations,0); XCTAssertFalse(root.closing)
+        XCTAssertEqual((root.workshop.activeEditor ?? root).sheet,.exit)
+        root.exit.quit(save: false)
         XCTAssertTrue(root.exit.busy)
         try await waitForSave(editing)
         gate.signal(); _ = try await holding.value

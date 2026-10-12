@@ -49,7 +49,6 @@ import XCTest
         XCTAssertTrue(fixture.session.cancelGhost())
         XCTAssertNil(editing.preview)
         XCTAssertFalse(editing.brushModel.strokeActive)
-        XCTAssertNil(fixture.session.input.lastEscape)
         XCTAssertNil(fixture.session.sheet)
         let after = await editing.document.status().revision
         XCTAssertEqual(before,after)
