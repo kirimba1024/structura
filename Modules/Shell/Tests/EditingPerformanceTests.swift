@@ -121,6 +121,38 @@ import XCTest
             })
         await editing.finish()
     }
+
+    func testSingleSectionDigestWithRetainedPatches() async throws {
+        let benchmark = try ScenarioBenchmark(test: self)
+        let address = ColumnAddress(x: 0,z: 0)
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        let glass = BlockState(name: "minecraft:glass",properties: [:])
+        for count in [1,16,64] {
+            let patches = (0..<count).map { y in
+                PageChange(address: PageAddress(column: address,y: y),before: nil,
+                    after: PagePatch(page: SectionPage(y: y,palette: [stone],indices: [UInt16](repeating: 0,count: 4096)),removedObjects: []))
+            }
+            var initial = DocumentView()
+            try initial.apply(patches,forward: true)
+            let y = count-1
+            let edit = PageChange(address: PageAddress(column: address,y: y),before: patches[y].after,
+                after: PagePatch(page: SectionPage(y: y,palette: [glass],indices: [UInt16](repeating: 0,count: 4096)),removedObjects: []))
+            let fixture = Data("document-digest-v1: \(count) retained stone sections; last section glass; 16 apply/undo pairs".utf8)
+            try await benchmark.measure("edit-digest-retained-\(count)",fixture: fixture,units: 32,budget: 10_000,viewport: "none-cpu-publication",
+                operation: {
+                    var view = initial
+                    for _ in 0..<16 {
+                        try view.apply([edit],forward: true)
+                        try view.apply([edit],forward: false)
+                    }
+                    return view
+                },verify: { view in
+                    XCTAssertEqual(view.stateDigest,initial.stateDigest)
+                    XCTAssertEqual(view.pages[address]?.count,count)
+                    XCTAssertEqual(view.pages[address]?[y]?.page.palette,[stone])
+                })
+        }
+    }
 }
 
 @MainActor private final class StrokePreviewSink {

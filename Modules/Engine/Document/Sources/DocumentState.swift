@@ -223,15 +223,27 @@ package struct DocumentView: Sendable {
     private mutating func updateDigests(_ columns: Set<ColumnAddress>) throws {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
         for column in columns {
-            let entries = pages[column,default: [:]].sorted { $0.key < $1.key }.map(\.value)
-            if entries.isEmpty { pages[column] = nil }
-            var data = entries.isEmpty ? Data() : try encoder.encode(entries)
+            if pages[column]?.isEmpty == true { pages[column] = nil }
             if let entities = entities[column] {
                 let encoded = try encoder.encode(entities)
-                data.append(encoded)
                 entityDigests[column] = Data(SHA256.hash(data: encoded))
             } else { entityDigests[column] = nil }
-            digests[column] = data.isEmpty ? nil : Data(SHA256.hash(data: data))
+            let entries = pageDigests[column] ?? [:]
+            guard !entries.isEmpty || entityDigests[column] != nil else {
+                digests[column] = nil
+                continue
+            }
+            var hash = SHA256()
+            hash.update(data: Data("document-view-patches-2\0".utf8))
+            for (y,digest) in entries.sorted(by: { $0.key < $1.key }) {
+                hash.update(data: Data("page:\(y):".utf8))
+                hash.update(data: digest)
+            }
+            if let digest = entityDigests[column] {
+                hash.update(data: Data("entities:".utf8))
+                hash.update(data: digest)
+            }
+            digests[column] = Data(hash.finalize())
         }
     }
     package init() {}
