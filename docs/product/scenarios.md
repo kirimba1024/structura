@@ -10,7 +10,7 @@
 | S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen; биом новой секции; соседние чтения продолжаются, поздние ответы отвергаются | SaveTests, SaveRetryTests, SectionBiomeTests, DocumentPortTests, WorldStoreInvalidationTests | Minecraft |
 | S-RESOURCE-01 | namespace, клиент, текстуры/модели, ошибки | MinecraftClientTests, ModelInspectionTests | новые версии |
 | S-IMAGE-01 | AO, затенение, overlay, late GPU frames; ноги курицы с четырёх сторон при наклоне головы; Add/Paste → preview/6 sides/Isometric → Undo/Redo | LightingRegressionTests, GrassLayerTests, EntityPreviewTests, EntityPlacementWorkflowTests, ModelInspectionTests | живой кадр; каталог моделей — очередь; скины/эффекты/небо — план F10–F12 |
-| S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory; дайджест при 1/16/64 изменённых секциях | Release performance profile, DocumentDigestTests; [замер этапа](../../measurements/document-digest-2026-10-12.json) | R512 и input-to-present |
+| S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory; дайджест 1/16/64 секций, условия Fill | Release performance profile, DocumentDigestTests, PalettePredicateTests; [дайджест](../../measurements/document-digest-2026-10-12.json), [условия](../../measurements/palette-predicate-2026-10-12.json) | R512 и input-to-present |
 | S-EXIT-01 | Quit ждёт принятую запись и журнал; Save and quit, новое изменение, старый профиль после смены мира | ApplicationExitTests, SaveResponsivenessTests, WindowDialogsTests | native sheets |
 
 Числа, границы и подробные отказы сохранены в [контрактах 1](scenarios/contracts-1.md)

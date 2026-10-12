@@ -40,21 +40,34 @@ package enum BlockFill {
             Dictionary(uniqueKeysWithValues: $0.map { ($0.position,$0) })
         }
         var changes: [SectionEdit] = []
+        let acceptsEveryState: Bool
+        if case .any = edit.predicate { acceptsEveryState = edit.matching == nil }
+        else { acceptsEveryState = false }
+        let stateOnly = !acceptsEveryState && edit.predicate.isStateOnly
         let selectedSections = edit.cells.map { Set($0.lazy.filter { $0.column == address }.map(\.section)) }
         for sy in selection.lower.section...selection.upper.section where selectedSections?.contains(sy) != false {
             try check()
             let base = column.sections[sy] ?? SectionPage(y: sy,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
             var palette = base.palette,indices = Array(base.indices),changed = Set<Int>()
+            var matches: [Bool?] = stateOnly ? Array(repeating: nil,count: base.palette.count) : []
             var lookup = Dictionary(palette.enumerated().map { ($0.element,UInt16($0.offset)) },uniquingKeysWith: { first,_ in first })
             let pasted = pastedSections[sy] ?? [:]
             let existing = existingSections[sy] ?? [:]
             let y0 = max(0,selection.lower.y-sy*16),y1 = min(15,selection.upper.y-sy*16)
             for y in y0...y1 { for z in z0...z1 { for x in x0...x1 {
                 let i = x+z*16+y*256
-                let p = BlockPosition(x: address.x*16+x,y: sy*16+y,z: address.z*16+z),old = palette[Int(indices[i])]
-                guard edit.shape.contains(p,in: selection,thickness: edit.thickness),edit.cells?.contains(p) != false,
-                      edit.matching == nil || edit.matching == old,
-                      edit.predicate.matches(old,at: p,object: existing[p]) else { continue }
+                let id = Int(indices[i]),old = palette[id]
+                let p = BlockPosition(x: address.x*16+x,y: sy*16+y,z: address.z*16+z)
+                guard edit.shape.contains(p,in: selection,thickness: edit.thickness),edit.cells?.contains(p) != false else { continue }
+                if !acceptsEveryState {
+                    let accepted: Bool
+                    if stateOnly,let cached = matches[id] { accepted = cached }
+                    else {
+                        accepted = (edit.matching == nil || edit.matching == old) && edit.predicate.matches(old,at: p,object: existing[p])
+                        if stateOnly { matches[id] = accepted }
+                    }
+                    guard accepted else { continue }
+                }
                 let local = BlockPosition(x: p.x-selection.lower.x,y: p.y-selection.lower.y,z: p.z-selection.lower.z)
                 let state: BlockState
                 if let clipboard = edit.clipboard {

@@ -153,6 +153,47 @@ import XCTest
                 })
         }
     }
+
+    func testPalettePredicatesKeepExactCellsAcrossSectionSizes() async throws {
+        let benchmark = try ScenarioBenchmark(test: self)
+        let address = ColumnAddress(x: -1,z: 2)
+        let palette = (0..<8).map { BlockState(name: "example:block_\($0)",properties: ["axis":$0%2 == 0 ? "x" : "y","mark":"keep"]) }
+        let indices = (0..<4096).map { UInt16($0%8) }
+        let pages = Dictionary(uniqueKeysWithValues: (0..<16).map { ($0,SectionPage(y: $0,palette: palette,indices: indices)) })
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: pages,sourceBytes: 0,fingerprint: 0)
+        let selection = BlockSelection(BlockPosition(x: -16,y: 0,z: 32),BlockPosition(x: -1,y: 255,z: 47))
+        let point = BlockPosition(x: -15,y: 1,z: 33)
+        let stateRule = BlockPredicate.all([.solid,.property("axis","x"),.not(.property("mark","skip")),
+            .oneOf((0..<24).map { .name("example:absent_\($0)") }+[.name("example:block_2"),.name("example:block_4")])])
+        let cases: [(String,BlockPredicate,BlockSelection,Int)] = [
+            ("single",.any,BlockSelection(point,point),1),
+            ("simple",.any,selection,65_536),
+            ("state",stateRule,selection,16_384),
+            ("mixed",.all([stateRule,.height(16...239)]),selection,14_336)
+        ]
+        let worker = WorkPool(name: "Measured palette conditions",count: 1)
+        let glass = BlockState(name: "minecraft:glass",properties: [:])
+        for (name,predicate,bounds,count) in cases {
+            let edit = RegionEdit(selection: bounds,state: glass,predicate: predicate)
+            let fixture = Data("palette-condition-v1 \(name): 16 sections; eight example:block_i states; indices=i%8; x on even states; accept 2/4; 24 absent names".utf8)
+            try await benchmark.measure("edit-predicate-"+name,fixture: fixture,units: bounds.volume,budget: 10_000,viewport: "none-cpu-publication",
+                operation: { try await worker.runCancellable { check in try BlockFill.changes(in: column,edit: edit,check: check) } },
+                verify: { changes in
+                    XCTAssertEqual(changes.reduce(0) { $0+$1.changedCells.count },count)
+                    for change in changes {
+                        XCTAssertTrue(change.removedObjects.isEmpty)
+                        XCTAssertTrue(change.addedObjects.isEmpty)
+                        for i in 0..<4096 {
+                            let y = change.page.y*16+i/256
+                            let expected = name == "single" ? change.page.y == 0 && i == 273
+                                : name == "simple" || ((i%8 == 2 || i%8 == 4) && (name != "mixed" || (16...239).contains(y)))
+                            XCTAssertEqual(change.changedCells.contains(i),expected)
+                            XCTAssertEqual(change.page.palette[Int(change.page.indices[i])],expected ? glass : palette[i%8])
+                        }
+                    }
+                })
+        }
+    }
 }
 
 @MainActor private final class StrokePreviewSink {

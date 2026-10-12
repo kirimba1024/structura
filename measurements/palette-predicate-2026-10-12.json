@@ -1,0 +1,198 @@
+{
+  "date": "2026-10-12",
+  "stage": "BlockFill.changes; ready SectionEdit output, worker pool, synthetic column",
+  "configuration": "Release",
+  "processes_per_version": 2,
+  "samples_per_process": 5,
+  "runs": {
+    "before": [
+      "20261012T105622.172024Z-596c6b",
+      "20261012T110025.342843Z-87b9ec"
+    ],
+    "final": [
+      "20261012T111947.274619Z-499cf6",
+      "20261012T112110.792815Z-81a295"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "single",
+      "before": {
+        "process_median_ms": [
+          0.14233333058655262,
+          0.09179161861538887
+        ],
+        "median_ms": 0.11706247460097075,
+        "process_median_cpu_ms": [
+          0.16500000000000625,
+          0.11199999999999477
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          49152
+        ],
+        "max_footprint_after_bytes": 10961664
+      },
+      "final": {
+        "process_median_ms": [
+          0.09700004011392593,
+          0.10070833377540112
+        ],
+        "median_ms": 0.09885418694466352,
+        "process_median_cpu_ms": [
+          0.10999999999999943,
+          0.11899999999999977
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          32768
+        ],
+        "max_footprint_after_bytes": 10879744
+      },
+      "fixture_sha256": "3e795693874879a872692eb32a7efb31555c2a225f8887b53eef64aafa9ab087",
+      "cells": 1
+    },
+    {
+      "name": "simple",
+      "before": {
+        "process_median_ms": [
+          6.480916636064649,
+          6.462791585363448
+        ],
+        "median_ms": 6.471854110714048,
+        "process_median_cpu_ms": [
+          6.491999999999962,
+          6.489999999999981
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          1310720
+        ],
+        "max_footprint_after_bytes": 14222104
+      },
+      "final": {
+        "process_median_ms": [
+          6.425041705369949,
+          6.304208422079682
+        ],
+        "median_ms": 6.364625063724816,
+        "process_median_cpu_ms": [
+          6.4410000000000025,
+          6.320999999999998
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          1310720
+        ],
+        "max_footprint_after_bytes": 14123800
+      },
+      "fixture_sha256": "676b7510807488c5644cc5fb914c104992ec0d700c8687c6bbb9601c25641692",
+      "cells": 65536
+    },
+    {
+      "name": "state",
+      "before": {
+        "process_median_ms": [
+          12.640916625969112,
+          11.879250057972968
+        ],
+        "median_ms": 12.26008334197104,
+        "process_median_cpu_ms": [
+          12.659999999999968,
+          11.893000000000029
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          376832
+        ],
+        "max_footprint_after_bytes": 15024920
+      },
+      "final": {
+        "process_median_ms": [
+          2.7981667080894113,
+          2.7940833242610097
+        ],
+        "median_ms": 2.7961250161752105,
+        "process_median_cpu_ms": [
+          2.819000000000017,
+          2.8040000000000305
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          376832
+        ],
+        "max_footprint_after_bytes": 14943000
+      },
+      "fixture_sha256": "93ac485fcb8b2ca3cfaa1096a38abae2d4f96af20100c515577d87aada993bed",
+      "cells": 65536
+    },
+    {
+      "name": "mixed",
+      "before": {
+        "process_median_ms": [
+          13.092875014990568,
+          12.372291646897793
+        ],
+        "median_ms": 12.73258333094418,
+        "process_median_cpu_ms": [
+          13.063999999999965,
+          12.399999999999977
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          0
+        ],
+        "max_footprint_after_bytes": 15024920
+      },
+      "final": {
+        "process_median_ms": [
+          12.782166711986065,
+          12.277583358809352
+        ],
+        "median_ms": 12.529875035397708,
+        "process_median_cpu_ms": [
+          12.822999999999979,
+          12.288000000000011
+        ],
+        "resident_delta_range_bytes": [
+          0,
+          0
+        ],
+        "max_footprint_after_bytes": 14943000
+      },
+      "fixture_sha256": "0c97e1279c601a6e655b25c3b8a16ad5e474a780606a96ad40bb7e8d723a98e1",
+      "cells": 65536
+    }
+  ],
+  "before_source_sha256": "bb2e7741ba0fe99717f63231555840b1279fb2f3065765b99b0364345f7317ba",
+  "final_source_sha256": "d9c92dbf79431884d1fbcaa60ebc83b110817e4a6ff7d58887b5c7ea3baf4d62",
+  "environment": {
+    "configuration": "Release",
+    "cpu": "Apple M4 Pro",
+    "gpu": "Apple M4 Pro",
+    "machine": "<DEVICE>",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "page_cache": "uncontrolled",
+    "processors": "12",
+    "thermal_state": "0",
+    "viewport": "none-cpu-publication"
+  },
+  "rejected_candidate": {
+    "source_sha256": "068816682fbedff10d1c5c6cfcc8ee0a7edeed6e9c96247e3ec2ec1b4e75cd3a",
+    "runs": [
+      "20261012T110834.048862Z-5a1ed8",
+      "20261012T110908.627659Z-72c70e"
+    ],
+    "reason": "Caching unconditional any caused a plain fill slowdown; final variant bypasses condition evaluation for any with no exact matching",
+    "plain_fill_process_median_ms": [
+      7.409,
+      8.563
+    ]
+  },
+  "limitations": [
+    "Stage-only descriptive comparison; no whole-edit/GPU/input-to-present claim",
+    "Versions run sequentially, not interleaved; two processes do not establish a statistical performance gate",
+    "RSS endpoints do not measure peak allocation; raw reports remain in build/dev",
+    "Mixed height/NBT predicates use the original per-cell path; pattern seed and gradient are unchanged"
+  ]
+}

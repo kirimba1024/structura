@@ -11,6 +11,15 @@ package indirect enum BlockPredicate: Sendable {
     case nbt(NBTPath,NBT?)
     case all([BlockPredicate]), oneOf([BlockPredicate]), not(BlockPredicate)
 
+    var isStateOnly: Bool {
+        switch self {
+        case .any,.air,.solid,.state,.name,.property: true
+        case .height,.hasBlockEntity,.nbt: false
+        case .all(let items),.oneOf(let items): items.allSatisfy { $0.isStateOnly }
+        case .not(let item): item.isStateOnly
+        }
+    }
+
     package func matches(_ state: BlockState,at p: BlockPosition,object: BlockEntity?) -> Bool {
         switch self {
         case .any: true
