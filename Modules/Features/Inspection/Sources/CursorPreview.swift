@@ -4,6 +4,7 @@ import MapsCore
 import Assets
 import Document
 import Concurrency
+import WorldModel
 import Foundation
 import Combine
 import CoreGraphics
@@ -11,11 +12,17 @@ import CoreGraphics
 @MainActor  package final class CursorPreview: ObservableObject {
     package init() {}
 
-    private struct Key: Equatable {
+    private struct Key: Equatable, Sendable {
         let request: SelectionRequest
         let revision: UInt64
+        let materials: Data
+        let document: ObjectIdentifier
     }
-    private struct Entry { let key: Key; let image: CGImage }
+    private enum ImageKey: Equatable, Sendable {
+        case request(Key)
+        case block(BlockState?,Int,Data)
+    }
+    private struct Entry { let key: ImageKey; let image: CGImage }
     @Published  package private(set) var image: CGImage?
     @Published  package private(set) var running = false
     private var key: Key?
@@ -24,18 +31,13 @@ import CoreGraphics
     private let compute = WorkPool(name: "Cursor preview",count: 1,priority: .interactive)
 
     package func update(_ request: SelectionRequest,revision: UInt64,document: WorldDocument,materials: MaterialLibrary) {
-        let key = Key(request: request,revision: revision)
+        let key = Key(request: request,revision: revision,materials: materials.fingerprint,document: ObjectIdentifier(document))
         guard key != self.key else { return }
         work.cancel()
         self.key = key
         image = nil
         running = false
-        if let index = entries.firstIndex(where: { $0.key == key }) {
-            let entry = entries.remove(at: index)
-            entries.append(entry)
-            image = entry.image
-            return
-        }
+        if let cached = cachedImage(.request(key)) { image = cached; return }
         running = true
         let compute = compute
         work.start { [weak self] ticket in
@@ -43,13 +45,18 @@ import CoreGraphics
             defer { if work.accepts(ticket) { running = false } }
             do {
                 let raster: RasterImage
+                let imageKey: ImageKey
                 if let entity = request.entity {
+                    imageKey = .request(key)
                     raster = try await compute.runCancellable { check in
                         try OrthographicRaster.thumbnail(SurfaceMesh.build(entity: entity,materials: materials,check: check),materials: materials)
                     }
                 } else {
                     let content = try await document.readSelection(request)
                     guard work.accepts(ticket) else { return }
+                    imageKey = Self.blockKey(content.value,request: key)
+                    guard await document.matches(content.dependencies,in: request.selection),work.accepts(ticket) else { return }
+                    if let cached = cachedImage(imageKey) { image = cached; return }
                     raster = try await compute.runCancellable { check in
                         try OrthographicRaster.thumbnail(SurfaceMesh.build(content.value.withoutEntities,materials: materials,check: check),materials: materials)
                     }
@@ -57,10 +64,22 @@ import CoreGraphics
                 }
                 guard work.accepts(ticket),let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else { return }
                 self.image = image
-                entries.append(Entry(key: key,image: image))
+                entries.append(Entry(key: imageKey,image: image))
                 if entries.count > 16 { entries.removeFirst(entries.count-16) }
             } catch {}
         }
+    }
+
+    private func cachedImage(_ key: ImageKey) -> CGImage? {
+        guard let index = entries.firstIndex(where: { $0.key == key }) else { return nil }
+        let entry = entries.remove(at: index)
+        entries.append(entry)
+        return entry.image
+    }
+
+    nonisolated private static func blockKey(_ value: BlockClipboard,request: Key) -> ImageKey {
+        guard value.size == SIMD3<Int>(repeating: 1),value.objects.isEmpty else { return .request(request) }
+        return .block(value.state(.zero),value.dataVersion,request.materials)
     }
 
     package func clear() {

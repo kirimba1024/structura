@@ -12,8 +12,8 @@ perf:П24 — [исследование скорости](research/structura-per
    постоянные предпочтения — предлагаемые UX-решения; U4 меняет [0002](decisions/0002-session-storage.md).
 2. Document/Voxel: повторная кодировка секций убрана — [0016](decisions/0016-composed-column-digests.md);
    условия по состоянию готовы — [0017](decisions/0017-palette-predicate-results.md); далее профиль Apply/Undo/Save и смешанных условий.
-3. Ресурсы: повторный Open с тем же JAR/паками и 100 одинаковых hover-блоков;
-   ограниченное переиспользование по содержимому, cold/warm/CPU/RSS — [аудит](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения).
+3. Ресурсы: миниатюры обычных одинаковых блоков готовы — [0018](decisions/0018-cursor-content-images.md);
+   далее повторный Open с тем же JAR/паками, cold/warm/CPU/RSS — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения).
 4. Кисть M3/M1: живое ведение большой сферой издалека, input-to-present и память;
    CPU-preview исправлен — [0011](decisions/0011-brush-ghost-and-bounded-preview.md), [замер](../measurements/brush-preview-2026-10-12.json).
 5. Сущности: аудит всего каталога (sprites, ноги/слои/UV, невидимые типы).

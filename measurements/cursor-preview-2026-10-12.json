@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-12",
+  "scenario": "100 equal stone blocks; CursorPreview ready images; own textures; no Minecraft client",
+  "configuration": "Release",
+  "processes_per_version": 2,
+  "samples_per_process": 5,
+  "runs": {
+    "before": [
+      "20261012T115301.298711Z-e50233",
+      "20261012T115527.496624Z-69055d"
+    ],
+    "after": [
+      "20261012T120101.095091Z-90ce6b",
+      "20261012T120146.559049Z-3fcfa1"
+    ]
+  },
+  "before": {
+    "process_median_ms": [
+      33.9518750552088,
+      33.960166620090604
+    ],
+    "median_ms": 33.9560208376497,
+    "process_median_cpu_ms": [
+      37.396000000000015,
+      37.408000000000015
+    ],
+    "resident_delta_range_bytes": [
+      0,
+      6733824
+    ],
+    "max_footprint_after_bytes": 29704960
+  },
+  "before_source_sha256": "a24babf64169eb9bae8738c57a31c07b4b340f6950bbe4538858c1eb4dadb8c3",
+  "after": {
+    "process_median_ms": [
+      7.550874957814813,
+      7.286416715942323
+    ],
+    "median_ms": 7.418645836878568,
+    "process_median_cpu_ms": [
+      10.085999999999999,
+      9.757000000000005
+    ],
+    "resident_delta_range_bytes": [
+      0,
+      131072
+    ],
+    "max_footprint_after_bytes": 13255424
+  },
+  "after_source_sha256": "a8392e583813de098a65e5aa91755396331169a9b5b18020e486777f6f9e5c20",
+  "fixture_sha256": "f0c2546db65d547eb0c7ad09689bb7fd870e21b39775e4cb39bf6415dea1c43e",
+  "environment": {
+    "configuration": "Release",
+    "cpu": "Apple M4 Pro",
+    "gpu": "Apple M4 Pro",
+    "machine": "<DEVICE>",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "page_cache": "uncontrolled",
+    "processors": "12",
+    "thermal_state": "0",
+    "viewport": "none-cpu-publication"
+  },
+  "limitations": [
+    "Ready-image descriptive comparison; no input-to-present/GPU/Open claim",
+    "Two sequential processes per version, not an interleaved statistical performance gate",
+    "Benchmark retains 100 image references; RSS endpoints do not measure production peak memory",
+    "Block entities and entity portraits keep separate request-based caching; ordinary blocks share content images"
+  ]
+}
