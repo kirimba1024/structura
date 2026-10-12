@@ -688,3 +688,4 @@ Modules/Shell/Tests/CursorPreviewCacheTests.swift	136	ShellTests	ShellTests	те
 Modules/Shell/Tests/EntityPlacementWorkflowTests.swift	201	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
 Modules/Shell/Tests/ResourceReuseTests.swift	219	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
 Modules/TestSupport/WorkQueueGate.swift	11	TestSupport	TestSupport	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Shell/Tests/WorkReusePerformanceTests.swift	99	ShellTests	ShellTests	после перестройки	Описательные CPU-сценарии выбора с правками, точного preview и объёмных слоёв.

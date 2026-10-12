@@ -47,8 +47,7 @@ package struct StructureEnvelope: Sendable {
         let ground = try heightField(value,size: padded,margin: margin,check: check)
         let closed = zip(try VoxelMorphology.closed(grid,size: padded,radius: envelopeRadius,check: check),grid).map { $0 || $1 }
         let envelope = zip(try VoxelMorphology.filledHoles(closed,size: padded,check: check),try layeredHull(grid,size: padded,check: check)).map { $0 || $1 }
-        let auraVolume = try VoxelMorphology.dilated(envelope,size: padded,radius: auraRadius,check: check)
-        let cavernVolume = try VoxelMorphology.dilated(envelope,size: padded,radius: cavernRadius,check: check)
+        let layers = try expandedLayers(envelope,size: padded,cavernRadius: cavernRadius,check: check)
         let top = SIMD3(padded.x,padded.y-margin,padded.z),topPlane = top.x*top.z
         var cropped = (envelope: [Bool](repeating: false,count: topPlane*top.y),aura: [Bool](repeating: false,count: topPlane*top.y),cavern: [Bool](repeating: false,count: topPlane*top.y))
         let cutoffs = (0..<plane).map { column in ground.map { Int(Double($0[column]).rounded(.toNearestOrEven)) } ?? baseY }
@@ -57,11 +56,18 @@ package struct StructureEnvelope: Sendable {
             let i = x+z*padded.x+y*plane,o = x+z*top.x+(y-margin)*topPlane
             cropped.envelope[o] = envelope[i]
             guard y >= cutoffs[x+z*padded.x] else { continue }
-            cropped.aura[o] = auraVolume[i] && !envelope[i]
-            cropped.cavern[o] = cavernVolume[i] && !auraVolume[i]
+            cropped.aura[o] = layers.aura[i] && !envelope[i]
+            cropped.cavern[o] = layers.cavern[i] && !layers.aura[i]
         } } }
         return StructureEnvelope(size: top,offset: SIMD3(margin,0,margin),envelope: cropped.envelope,aura: cropped.aura,cavern: cropped.cavern,
                                  groundY: baseY-margin,cavernRadius: cavernRadius)
+    }
+
+    private static func expandedLayers(_ envelope: [Bool],size: SIMD3<Int>,cavernRadius: Double,
+                                      check: @Sendable () throws -> Void) rethrows -> (aura: [Bool],cavern: [Bool]) {
+        let distances = try VoxelMorphology.squaredDistances(to: envelope,size: size,check: check)
+        let inner = auraRadius*auraRadius,outer = cavernRadius*cavernRadius
+        return (distances.map { Double($0) <= inner },distances.map { Double($0) <= outer })
     }
 
     package static func adaptiveCavernRadius(_ solid: [Bool],size: SIMD3<Int>,minimum: Double = 3,maximum: Double = 6.5,check: @Sendable () throws -> Void = {}) rethrows -> Double {

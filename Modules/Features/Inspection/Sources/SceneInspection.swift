@@ -42,7 +42,7 @@ import Observation
             while let ray = pendingRay,work.accepts(ticket) {
                 pendingRay = nil
                 let result = try? await InspectionTarget.read(ray,document: document,entities: entities)
-                let currentRevision = await document.status().revision
+                let currentRevision = await document.revision
                 guard work.accepts(ticket) else { return }
                 guard pendingRay == nil else { continue }
                 guard let result else { clearTarget(); continue }

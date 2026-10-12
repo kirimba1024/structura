@@ -12,7 +12,7 @@ perf:П24 — [исследование скорости](research/structura-per
    постоянные предпочтения — предлагаемые UX-решения; U4 меняет [0002](decisions/0002-session-storage.md).
 2. Ресурсы: повторный Open с тем же JAR/паками, ограниченное reuse готовых материалов;
    cold/warm/CPU/RSS — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения). Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
-3. Document/Voxel/Preview: учесть готовые [0016](decisions/0016-composed-column-digests.md)/[0017](decisions/0017-palette-predicate-results.md), профиль Apply/Undo/Save;
+3. Document/Voxel/Preview: учесть готовые [0016](decisions/0016-composed-column-digests.md)/[0017](decisions/0017-palette-predicate-results.md)/[0020](decisions/0020-cheap-freshness-and-volume-layers.md), профиль Apply/Undo/Save;
    кандидат — принять готовые PageChange без повторной операции. Палитровый путь — по остаточному профилю; [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
 4. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS — [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
    посчитать ремеш секций; прототип локальных замен без умножения draws. Adoption готовых мешей — после совместимого формата.

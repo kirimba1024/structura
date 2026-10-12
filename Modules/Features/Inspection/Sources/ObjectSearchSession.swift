@@ -51,7 +51,7 @@ import Combine
             defer { if work.accepts(ticket) { running = false } }
             do {
                 let (columns,scope) = try await Self.scope(region: region,bounds: document.bounds,center: center)
-                let revision = await document.status().revision
+                let revision = await document.revision
                 var loaded: [ChunkColumn] = [],missing = 0
                 for address in columns {
                     try Task.checkCancellation()
@@ -69,7 +69,7 @@ import Combine
                 }
                 var found = matches
                 found.unavailableColumns = missing
-                let currentRevision = await document.status().revision
+                let currentRevision = await document.revision
                 guard work.accepts(ticket) else { return }
                 guard currentRevision == revision else {
                     stale = true
@@ -102,7 +102,7 @@ import Combine
 
     package func validate() async -> Bool {
         guard !running else { status = "Wait for the current search to finish"; return false }
-        guard !stale,await document.status().revision == revision else {
+        guard !stale,await document.revision == revision else {
             stale = true; status = "The document changed; search again before inspecting a result"
             return false
         }

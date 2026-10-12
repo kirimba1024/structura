@@ -15,7 +15,7 @@ package final class InspectionTarget: Sendable {
     }
 
     package static func read(_ ray: BlockRay,document: WorldDocument,entities: Bool) async throws -> InspectionTarget {
-        let revision = await document.status().revision
+        let revision = await document.revision
         let target = entities ? try await ray.target { try await document.column($0) }
             : try await ray.hit { try await document.column($0) }.map(BlockRay.Target.block)
         return try await resolve(target,ray: ray,document: document,revision: revision)

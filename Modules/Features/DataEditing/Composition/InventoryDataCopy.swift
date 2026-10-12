@@ -28,7 +28,7 @@ extension DataWorkspace {
         }
         let captured = try await editing.document.readSelection(request)
         guard itemCopySourceIsCurrent,editing.selectionRequest == selection,editing.cornerA == point,
-              await editing.document.status().revision == captured.revision else { throw CancellationError() }
+              await editing.document.revision == captured.revision else { throw CancellationError() }
         if context.target == .entities { return .compound(["Entities":.list(type: 10,captured.value.entities ?? [])]) }
         return captured.value.objects.first?.data
     }

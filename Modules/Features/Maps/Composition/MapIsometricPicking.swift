@@ -34,7 +34,7 @@ import AppKit
             case nil: return
             }
             let column = await maps.cachedColumn(point.column).map { view.column($0) } ?? view.created[point.column].map { view.column($0) }
-            let revision = await document.status().revision
+            let revision = await document.revision
             guard let session,self.work.accepts(ticket),session.editing === editing,session.canNavigateWorkspace,
                   session.maps.shown,session.maps.mode == .isometric,revision == view.revision,
                   !editing.busy,editing.preview == nil,!editing.brushModel.strokeActive else { return }

@@ -33,7 +33,7 @@ extension EditingSession {
                     return
                 }
                 let groups = try await previewPool.runCancellable { check in try EditPreview.groups(edits,check: check) }
-                let revision = await document.status().revision
+                let revision = await document.revision
                 var columns: [ColumnAddress: ChunkColumn] = [:]
                 let required = Set(groups.flatMap { $0.bounds.columns })
                 let surroundings = Set(groups.flatMap { group in
@@ -53,7 +53,7 @@ extension EditingSession {
                     let geometry = try EditPreview.combined(groups,columns: captured,materials: materials,check: check)
                     return proposal.showsRemovals ? geometry : geometry.destinationOnly
                 }
-                let currentRevision = await document.status().revision
+                let currentRevision = await document.revision
                 guard previewWork.accepts(request),currentRevision == revision else { return }
                 let shape = if let entity = proposal.displayedEntity { try await entityShapes?.shape(entity) } else { nil as EntityShape? }
                 guard previewWork.accepts(request) else { return }

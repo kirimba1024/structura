@@ -86,10 +86,10 @@ struct CrashReportPanel: View {
     private func inspect(_ hint: CrashReportHint) {
         work.start { ticket in
             do {
-                let revision = await editing.document.status().revision
+                let revision = await editing.document.revision
                 let column = try await editing.document.column(hint.position.column)
                 guard work.accepts(ticket),session.editing === editing,available(hint),!editing.busy,!editing.fileBusy,editing.preview == nil,
-                      await editing.document.status().revision == revision else { return }
+                      await editing.document.revision == revision else { return }
                 let entities = column?.entities.filter { entity in
                     guard (try? EntityTree.block(entity.data)) == hint.position,
                           hint.identity.map({ $0 == entity.id }) ?? true else { return false }

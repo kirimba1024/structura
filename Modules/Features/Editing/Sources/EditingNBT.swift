@@ -16,13 +16,13 @@ extension EditingSession {
         if !reload,blockInspection?.point == p,blockInspection?.revision == documentRevision { return }
         let files = files
         prepareAction("Inspect block") { document,_ in
-            let revision = await document.status().revision
+            let revision = await document.revision
             guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
             let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockState.air
             guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
             let object = column.blockEntities.first { $0.position == p }
             let encoded = try await files.run { try object.map { try SNBT.encode($0.data) } ?? "" }
-            guard await document.status().revision == revision else { throw CancellationError() }
+            guard await document.revision == revision else { throw CancellationError() }
             return (state: state.identifier,nbt: encoded,hasObject: object != nil,version: column.dataVersion,revision: revision)
         } receive: { result in
             guard self.cornerA == p else { return }
@@ -44,7 +44,7 @@ extension EditingSession {
             let prepared = try await files.runCancellable { check in
                 try BlockNBTEdit(original: captured.value,point: inspected.point,text: input.text,baseline: input.baseline,remove: remove,check: check)
             }
-            guard await document.status().revision == captured.revision else { throw WorldError.invalid("The document changed while preparing NBT; preview again") }
+            guard await document.revision == captured.revision else { throw WorldError.invalid("The document changed while preparing NBT; preview again") }
             return (prepared,input.draft)
         } receive: { prepared,draft in
             guard self.submit(prepared.proposal,immediately: false) else { return }

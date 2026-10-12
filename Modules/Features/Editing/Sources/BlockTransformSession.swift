@@ -72,7 +72,7 @@ import Observation
         input.send(desired) { [self,weak editing] motion,_,ticket in
             guard let editing,!editing.busy,!editing.retired else { return }
             do {
-                let currentRevision = await editing.document.status().revision
+                let currentRevision = await editing.document.revision
                 guard input.accepts(ticket) else { return }
                 if editing.preview == nil || currentRevision != revision {
                     original = nil; candidate = nil; self.turns = 0; self.rotation = .identity; self.anchored = false

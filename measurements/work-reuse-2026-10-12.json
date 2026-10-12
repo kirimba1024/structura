@@ -1,0 +1,533 @@
+{
+  "date": "2026-10-12",
+  "status": "two changes implemented; final correctness passed; measurements descriptive",
+  "changes": [
+    "Revision-only consumers read WorldDocument.revision without full status and dirty hashing",
+    "Aura and Cavern share one Euclidean distance transform from the same envelope"
+  ],
+  "method": {
+    "command": "STRUCTURA_PERFORMANCE=1 STRUCTURA_DIAGNOSTICS=off STRUCTURA_PERFORMANCE_REPETITIONS=5 ./dev test WorkReusePerformanceTests --configuration Release",
+    "scheme": "Structura",
+    "processes_per_version": 5,
+    "samples_per_process": 5,
+    "aggregation": "median of fresh process medians",
+    "order": "versions sequential; not interleaved",
+    "scope": "Synthetic CPU picking, full exact-preview geometry preparation and full StructureEnvelope calculation; no GPU upload or present"
+  },
+  "before_source_sha256": "4d87d39f71905c655d22ca6100b76f92fd5a33db599c4a7ab46e5acee61c1e10",
+  "final_source_sha256": "ea9e8bcbaa4e41666561cb1347a8122aa39525d5fb7306e802a39210970717ac",
+  "environment": {
+    "configuration": "Release",
+    "cpu": "Apple M4 Pro",
+    "gpu": "Apple M4 Pro",
+    "machine": "<DEVICE>",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "page_cache": "uncontrolled",
+    "processors": "12",
+    "thermal_state": "0",
+    "viewport": "none-cpu-publication"
+  },
+  "results": [
+    {
+      "scenario": "envelope-layers-16",
+      "units": 4096,
+      "fixture_sha256": "3766a6f7d3da84af49f3e934ae5d73e42e12e1e2ff26c315343ffa8fa3311c68",
+      "work": {
+        "aura": 384,
+        "cavern": 1796,
+        "envelope": 4096,
+        "padded_side": 30
+      },
+      "before": {
+        "process_median_ms": [
+          2.7373332995921373,
+          2.1089583169668913,
+          2.2539166966453195,
+          2.1097499411553144,
+          2.0802082726731896
+        ],
+        "median_ms": 2.1097499411553144,
+        "process_median_cpu_ms": [
+          2.7510000000000048,
+          2.1240000000000094,
+          2.263999999999996,
+          2.1340000000000003,
+          2.0919999999999987
+        ],
+        "median_cpu_ms": 2.1340000000000003,
+        "resident_after_range_bytes": [
+          38961152,
+          39305216
+        ],
+        "footprint_after_range_bytes": [
+          11092736,
+          11502336
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          1.9448333187028766,
+          2.0643749739974737,
+          2.01391673181206,
+          1.9362500170245767,
+          1.9844584167003632
+        ],
+        "median_ms": 1.9844584167003632,
+        "process_median_cpu_ms": [
+          1.9540000000000077,
+          2.0889999999999986,
+          2.0259999999999962,
+          1.9450000000000074,
+          1.9950000000000045
+        ],
+        "median_cpu_ms": 1.9950000000000045,
+        "resident_after_range_bytes": [
+          38961152,
+          39092224
+        ],
+        "footprint_after_range_bytes": [
+          11109120,
+          11305728
+        ]
+      },
+      "elapsed_change_percent": -5.938690742957942
+    },
+    {
+      "scenario": "envelope-layers-32",
+      "units": 32768,
+      "fixture_sha256": "20a55077a759b78608ebe37cbd013ce9d8a9978891182b3551216e59b8297b3f",
+      "work": {
+        "aura": 3328,
+        "cavern": 12688,
+        "envelope": 32768,
+        "padded_side": 46
+      },
+      "before": {
+        "process_median_ms": [
+          10.18750004004687,
+          9.978291695006192,
+          10.588041739538312,
+          9.941499913111329,
+          9.433250059373677
+        ],
+        "median_ms": 9.978291695006192,
+        "process_median_cpu_ms": [
+          10.198000000000008,
+          9.992000000000019,
+          10.596000000000004,
+          9.958000000000027,
+          9.451999999999998
+        ],
+        "median_cpu_ms": 9.992000000000019,
+        "resident_after_range_bytes": [
+          43286528,
+          43646976
+        ],
+        "footprint_after_range_bytes": [
+          13845272,
+          14271256
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          8.570208330638707,
+          8.627416682429612,
+          8.654708391986787,
+          8.816041750833392,
+          9.08820831682533
+        ],
+        "median_ms": 8.654708391986787,
+        "process_median_cpu_ms": [
+          8.588999999999999,
+          8.639999999999986,
+          8.674999999999983,
+          8.825999999999993,
+          9.103000000000009
+        ],
+        "median_cpu_ms": 8.674999999999983,
+        "resident_after_range_bytes": [
+          43270144,
+          43450368
+        ],
+        "footprint_after_range_bytes": [
+          13878040,
+          14058264
+        ]
+      },
+      "elapsed_change_percent": -13.264628289848602
+    },
+    {
+      "scenario": "envelope-layers-48",
+      "units": 110592,
+      "fixture_sha256": "1c202f3c2e4710ef5ec54fe82018f4143271469fabf64e0a342dabfe523f05ca",
+      "work": {
+        "aura": 8832,
+        "cavern": 40400,
+        "envelope": 110592,
+        "padded_side": 64
+      },
+      "before": {
+        "process_median_ms": [
+          32.33299998100847,
+          30.732958344742656,
+          33.65920833311975,
+          31.012166757136583,
+          30.812541721388698
+        ],
+        "median_ms": 31.012166757136583,
+        "process_median_cpu_ms": [
+          32.34899999999999,
+          30.74799999999999,
+          33.672000000000025,
+          31.02800000000002,
+          30.825999999999965
+        ],
+        "median_cpu_ms": 31.02800000000002,
+        "resident_after_range_bytes": [
+          49152000,
+          49512448
+        ],
+        "footprint_after_range_bytes": [
+          19710744,
+          20153136
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          27.732083341106772,
+          28.419625014066696,
+          28.127083322033286,
+          27.745833271183074,
+          28.738750028423965
+        ],
+        "median_ms": 28.127083322033286,
+        "process_median_cpu_ms": [
+          27.757999999999925,
+          28.466999999999985,
+          28.144000000000005,
+          27.781000000000006,
+          28.75200000000001
+        ],
+        "median_cpu_ms": 28.144000000000005,
+        "resident_after_range_bytes": [
+          49135616,
+          49315840
+        ],
+        "footprint_after_range_bytes": [
+          19743512,
+          19940120
+        ]
+      },
+      "elapsed_change_percent": -9.30306952654114
+    },
+    {
+      "scenario": "picking-retained-1",
+      "units": 128,
+      "fixture_sha256": "f971858a2bed36cf7c0e8cdab4c418a2cc60a861eeb57662cb4c683b5ec68bfd",
+      "work": {},
+      "before": {
+        "process_median_ms": [
+          1.5901667065918446,
+          1.6954999882727861,
+          1.8998750019818544,
+          1.5582083724439144,
+          1.8868750194087625
+        ],
+        "median_ms": 1.6954999882727861,
+        "process_median_cpu_ms": [
+          2.3509999999998854,
+          2.53899999999976,
+          2.87700000000018,
+          2.3090000000001965,
+          2.8320000000001073
+        ],
+        "median_cpu_ms": 2.53899999999976,
+        "resident_after_range_bytes": [
+          87867392,
+          96550912
+        ],
+        "footprint_after_range_bytes": [
+          56705840,
+          65389384
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          1.5505417250096798,
+          1.4157500118017197,
+          1.3216666411608458,
+          1.4366250252351165,
+          1.4049583114683628
+        ],
+        "median_ms": 1.4157500118017197,
+        "process_median_cpu_ms": [
+          2.4480000000000928,
+          2.2210000000000036,
+          2.0449999999998454,
+          2.3659999999999854,
+          2.189000000000078
+        ],
+        "median_cpu_ms": 2.2210000000000036,
+        "resident_after_range_bytes": [
+          87932928,
+          92635136
+        ],
+        "footprint_after_range_bytes": [
+          56623920,
+          61473608
+        ]
+      },
+      "elapsed_change_percent": -16.499556379003522
+    },
+    {
+      "scenario": "picking-retained-16",
+      "units": 128,
+      "fixture_sha256": "8945ff45c6f9954e58b3f480bbc71409c89de03ab9430610158806598906aaeb",
+      "work": {},
+      "before": {
+        "process_median_ms": [
+          1.9822916947305202,
+          2.0578750409185886,
+          2.407791675068438,
+          2.001833403483033,
+          2.3169167106971145
+        ],
+        "median_ms": 2.0578750409185886,
+        "process_median_cpu_ms": [
+          2.7609999999999673,
+          2.9489999999998417,
+          3.441000000000031,
+          2.839000000000169,
+          3.2309999999999945
+        ],
+        "median_cpu_ms": 2.9489999999998417,
+        "resident_after_range_bytes": [
+          88031232,
+          96681984
+        ],
+        "footprint_after_range_bytes": [
+          56836912,
+          65504072
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          1.3760833535343409,
+          1.382749993354082,
+          1.3520416105166078,
+          1.8001666758209467,
+          1.3918332988396287
+        ],
+        "median_ms": 1.382749993354082,
+        "process_median_cpu_ms": [
+          2.1620000000000346,
+          2.1950000000001637,
+          2.0960000000000036,
+          2.8969999999999345,
+          2.2280000000000655
+        ],
+        "median_cpu_ms": 2.1950000000001637,
+        "resident_after_range_bytes": [
+          88096768,
+          92782592
+        ],
+        "footprint_after_range_bytes": [
+          56754992,
+          61604680
+        ]
+      },
+      "elapsed_change_percent": -32.806901980945646
+    },
+    {
+      "scenario": "picking-retained-64",
+      "units": 128,
+      "fixture_sha256": "795915baaf4516aefa6300aad42fb1637a108f498e0302b1cd895c24e1246354",
+      "work": {},
+      "before": {
+        "process_median_ms": [
+          3.8499583024531603,
+          3.9080417482182384,
+          3.9589584339410067,
+          3.9259582990780473,
+          3.9371249731630087
+        ],
+        "median_ms": 3.9259582990780473,
+        "process_median_cpu_ms": [
+          4.768000000000029,
+          4.838999999999942,
+          4.923000000000229,
+          4.866999999999962,
+          4.869999999999891
+        ],
+        "median_cpu_ms": 4.866999999999962,
+        "resident_after_range_bytes": [
+          88293376,
+          96845824
+        ],
+        "footprint_after_range_bytes": [
+          57082696,
+          65667912
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          1.7919166712090373,
+          1.8000833224505186,
+          1.7970832996070385,
+          1.850333297625184,
+          1.805541687645018
+        ],
+        "median_ms": 1.8000833224505186,
+        "process_median_cpu_ms": [
+          2.8739999999997963,
+          2.8579999999999472,
+          2.933999999999969,
+          2.9700000000000273,
+          2.946999999999889
+        ],
+        "median_cpu_ms": 2.933999999999969,
+        "resident_after_range_bytes": [
+          88293376,
+          92913664
+        ],
+        "footprint_after_range_bytes": [
+          56951600,
+          61735752
+        ]
+      },
+      "elapsed_change_percent": -54.14919911723868
+    },
+    {
+      "scenario": "preview-tall-65536",
+      "units": 65536,
+      "fixture_sha256": "4b0017e906823db60f06a63a3c1e99cb8ebac150f680e1fbc25c59632325ad4e",
+      "work": {},
+      "before": {
+        "process_median_ms": [
+          94.64379167184234,
+          96.07000008691102,
+          96.2899582227692,
+          96.93054168019444,
+          94.90212495438755
+        ],
+        "median_ms": 96.07000008691102,
+        "process_median_cpu_ms": [
+          94.66499999999996,
+          96.09100000000012,
+          96.30499999999984,
+          96.94799999999998,
+          94.95399999999995
+        ],
+        "median_cpu_ms": 96.09100000000012,
+        "resident_after_range_bytes": [
+          87392256,
+          96010240
+        ],
+        "footprint_after_range_bytes": [
+          56427312,
+          65110856
+        ]
+      },
+      "after": {
+        "process_median_ms": [
+          97.86887501832098,
+          100.43979168403894,
+          97.37529174890369,
+          97.91958332061768,
+          97.94233343563974
+        ],
+        "median_ms": 97.91958332061768,
+        "process_median_cpu_ms": [
+          97.894,
+          100.49299999999994,
+          97.3889999999999,
+          97.9380000000001,
+          97.9670000000001
+        ],
+        "median_cpu_ms": 97.9380000000001,
+        "resident_after_range_bytes": [
+          87441408,
+          92028928
+        ],
+        "footprint_after_range_bytes": [
+          56378160,
+          61129544
+        ]
+      },
+      "elapsed_change_percent": 1.925245375281981
+    }
+  ],
+  "rejected": {
+    "candidate": "skip temporary preview page digests",
+    "status": "reverted",
+    "reason": "Full exact-preview median did not improve in the five-process descriptive comparison; no speed benefit established",
+    "baseline_median_ms": 96.07000008691102,
+    "candidate_median_ms": 98.96154166199267,
+    "candidate_source_sha256": "6e1e4439d36b854702fc0504c1279099f0451b559be691e77984292a70fdb521"
+  },
+  "runs": [
+    {
+      "version": "baseline-authorized",
+      "pid": 54260,
+      "source_sha256": "4d87d39f71905c655d22ca6100b76f92fd5a33db599c4a7ab46e5acee61c1e10",
+      "runs": [
+        "20261012T164051.765852Z-06e45a",
+        "20261012T164135.014682Z-9f878d",
+        "20261012T164139.698639Z-5e6010",
+        "20261012T164144.082560Z-96be3c",
+        "20261012T164148.616370Z-d28a47"
+      ]
+    },
+    {
+      "version": "candidate",
+      "pid": 56472,
+      "source_sha256": "6e1e4439d36b854702fc0504c1279099f0451b559be691e77984292a70fdb521",
+      "runs": [
+        "20261012T165514.283637Z-ac3fce",
+        "20261012T165519.049694Z-37cea9",
+        "20261012T165523.743760Z-f715d2",
+        "20261012T165528.292072Z-58bb04",
+        "20261012T165532.846290Z-299a1b"
+      ]
+    },
+    {
+      "version": "final",
+      "pid": 57644,
+      "source_sha256": "ea9e8bcbaa4e41666561cb1347a8122aa39525d5fb7306e802a39210970717ac",
+      "runs": [
+        "20261012T171102.058862Z-7d60f9",
+        "20261012T171108.312824Z-4660e1",
+        "20261012T171112.688856Z-a99e08",
+        "20261012T171117.284781Z-cc93cf",
+        "20261012T171121.699348Z-30a87e"
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "run": "20261012T170529.324981Z-c30a27",
+      "command": "test Document Voxel DocumentTests DocumentReadTests editing maps save WorldEditGeometryTests BrushPreviewWorkflowTests AlgorithmCancellationTests ProjectionTests InspectionWorkflowTests NBTEditingTests InventoryItemCopySessionTests MapWorkflowTests",
+      "pid": 56974,
+      "source_sha256": "ea9e8bcbaa4e41666561cb1347a8122aa39525d5fb7306e802a39210970717ac",
+      "tests": 197,
+      "skipped": 0
+    },
+    {
+      "run": "20261012T170957.035747Z-534894",
+      "command": "test Document Voxel DocumentTests DocumentReadTests editing maps save WorldEditGeometryTests BrushPreviewWorkflowTests AlgorithmCancellationTests ProjectionTests InspectionWorkflowTests NBTEditingTests InventoryItemCopySessionTests MapWorkflowTests --configuration Release",
+      "pid": 57399,
+      "source_sha256": "ea9e8bcbaa4e41666561cb1347a8122aa39525d5fb7306e802a39210970717ac",
+      "tests": 197,
+      "skipped": 0
+    }
+  ],
+  "raw_archive": "work-reuse-2026-10-12-raw.zip",
+  "raw_archive_sha256": "836b7e5057e9d3009c466ab7456a384ec06a90fbdb315cf78261b64343b4d287",
+  "limits": [
+    "Five processes per version are descriptive, not the twenty-process performance gate",
+    "Sequential versions; OS page cache uncontrolled; no whole-world R512, camera, input-to-present or FPS claim",
+    "RSS/footprint endpoints do not measure peak memory; no global memory regression gate",
+    "The preview hashing prototype was reverted; final preview timings do not claim a preview speedup",
+    "Pre-existing changes to opening, exit and resource reuse were preserved and not included in this implementation"
+  ]
+}
