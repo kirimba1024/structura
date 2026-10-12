@@ -519,7 +519,7 @@ Modules/Shell/Tests/InventoryItemWorkflowTests.swift	113	ShellTests	ShellTests (
 Modules/Shell/Tests/InventorySearchTests.swift	75	ShellTests	Inspection	4.6: раскладка тестов	Inspection,WorldModel
 Modules/Shell/Tests/InventorySlotSessionTests.swift	359	ShellTests	DataUI	4.6: раскладка тестов	Concurrency,DataUI,Document,Formats,WorldModel
 Modules/Shell/Tests/LightingRegressionTests.swift	173	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Meshing,Rendering,Voxel,WorldFiles,WorldModel
-Modules/Shell/Tests/MapCachedTerrainTests.swift	286	ShellTests	Maps	4.6: раскладка тестов	Assets,Document,Formats,Maps,Meshing,Streaming,WorldFiles,WorldModel
+Modules/Engine/Streaming/Tests/MapCachedTerrainTests.swift	284	StreamingTests	StreamingTests	текущий владелец	Пакетные проверки источников, reuse и инвалидизации Streaming.
 Modules/Shell/Tests/MapCartographyPerformanceTests.swift	95	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,MapsCore,Meshing,Shell,Streaming,WorldModel
 Modules/Shell/Tests/MapCartographyTests.swift	138	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Document,Maps,MapsCore,Meshing,Shell,Streaming,WorldModel
 Modules/Shell/Tests/MapColumnVolumeTests.swift	105	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,MapsCore,Streaming,WorldFiles,WorldModel
@@ -636,10 +636,10 @@ Modules/Shell/Tests/WorkbenchRegressionTests.swift	122	ShellTests	ShellTests (и
 Modules/Shell/Tests/WorkflowPerformanceTests.swift	181	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Document,Formats,Shell,Streaming,WorldFiles,WorldModel
 Modules/Shell/Tests/WorkflowQualityTests.swift	353	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Concurrency,Data,DataUI,Document,Formats,Meshing,Shell,WorldFiles,WorldModel
 Modules/Shell/Tests/WorkspaceNavigationTests.swift	259	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Formats,Shell,Voxel,WorldModel
-Modules/Shell/Tests/WorldCartographySourcesTests.swift	74	ShellTests	Streaming	4.6: раскладка тестов	Streaming,WorldFiles,WorldModel
+Modules/Engine/Streaming/Tests/WorldCartographySourcesTests.swift	71	StreamingTests	StreamingTests	текущий владелец	Пакетные проверки источников, reuse и инвалидизации Streaming.
 Modules/Shell/Tests/WorldHeightTests.swift	210	ShellTests	Streaming	4.6: раскладка тестов	Document,Formats,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/WorldStoreInvalidationTests.swift	151	ShellTests	Maps	4.6: раскладка тестов	Assets,Concurrency,Document,Formats,Maps,Meshing,Streaming,WorldFiles,WorldModel
-Modules/Shell/Tests/WorldStoreReuseTests.swift	150	ShellTests	Streaming	4.6: раскладка тестов	Assets,Document,Formats,Streaming,WorldFiles,WorldModel
+Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift	364	StreamingTests	StreamingTests	текущий владелец	Пакетные проверки источников, reuse и инвалидизации Streaming.
+Modules/Engine/Streaming/Tests/WorldStoreReuseTests.swift	146	StreamingTests	StreamingTests	текущий владелец	Пакетные проверки источников, reuse и инвалидизации Streaming.
 Modules/Shell/Tests/WorldTests.swift	214	ShellTests	ShellTests (интеграционные)	4.6: раскладка тестов	Assets,Diagnostics,Formats,Meshing,Rendering,Shell,Streaming,WorldFiles,WorldModel
 Modules/UI/PixelUI/Sources/PixelUI.swift	12	PixelUI	PixelUI	2: перенос	Bundle принадлежащего пакету ресурса для app-host тестов
 Modules/Engine/RenderStyle/RenderStyle.c	1	RenderStyle	RenderStyle	2: перенос	Общий C target
@@ -677,3 +677,14 @@ Modules/Shell/Tests/WorldEditGeometryTests.swift	142	ShellTests	ShellTests	Пр�
 Modules/Features/Editing/Sources/EditingRotation.swift	37	Editing	Editing	после перестройки	Возможности вращения текущего выделения; добавлено после перестройки.
 Modules/Shell/Tests/EditingPerformanceTests.swift	129	ShellTests	ShellTests	после перестройки	Сценарные CPU-замеры правки; добавлено после перестройки.
 Modules/Engine/WorldFiles/Tests/AnvilWriterTests.swift	130	WorldFilesTests	WorldFilesTests	после перестройки	Внешние чанки: порядок удаления, конфликт и повтор частичного Save.
+Modules/Engine/Concurrency/Tests/LatestTaskCoalescingTests.swift	39	ConcurrencyTests	ConcurrencyTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Engine/Document/Tests/DocumentDigestTests.swift	96	DocumentTests	DocumentTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Engine/Meshing/Tests/GhostTerrainTests.swift	50	MeshingTests	MeshingTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Engine/Voxel/Tests/PalettePredicateTests.swift	112	VoxelTests	VoxelTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Engine/WorldFiles/Tests/SectionBiomeTests.swift	105	WorldFilesTests	WorldFilesTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Shell/Sources/App/ResourceMaterials.swift	63	Shell	Shell	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Shell/Tests/BrushPreviewWorkflowTests.swift	112	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Shell/Tests/CursorPreviewCacheTests.swift	136	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Shell/Tests/EntityPlacementWorkflowTests.swift	201	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/Shell/Tests/ResourceReuseTests.swift	219	ShellTests	ShellTests	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
+Modules/TestSupport/WorkQueueGate.swift	11	TestSupport	TestSupport	текущий владелец	Добавлено после завершения перестройки; владелец задан текущим Package.swift.
