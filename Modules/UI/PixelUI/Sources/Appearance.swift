@@ -66,17 +66,19 @@ package struct PixelPicker<Value: Hashable & RawRepresentable>: View where Value
     package let title: String
     @Binding  package var selection: Value
     package let values: [Value]
+    package let label: (Value) -> String
 
     package var body: some View {
         HStack(spacing: 4) {
             if !title.isEmpty { Text(title).fixedSize() }
-            PixelChoiceMenu(selection: $selection,values: values).frame(height: Appearance.controlHeight)
+            PixelChoiceMenu(selection: $selection,values: values,label: label).frame(height: Appearance.controlHeight)
         }.frame(height: Appearance.controlHeight)
     }
-    package init(title: String, selection: Binding<Value>, values: [Value]) {
+    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String = { $0.rawValue }) {
         self.title = title
         self._selection = selection
         self.values = values
+        self.label = label
     }
 }
 

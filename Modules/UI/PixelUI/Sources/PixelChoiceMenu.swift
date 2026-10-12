@@ -3,6 +3,7 @@ import SwiftUI
 package struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepresentable where Value.RawValue == String {
     @Binding  package var selection: Value
     package let values: [Value]
+    package let label: (Value) -> String
     @Environment(\.isEnabled) private var enabled
 
     package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection,values: values) }
@@ -18,11 +19,11 @@ package struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepres
     package func updateNSView(_ button: PixelPopUpButton,context: Context) {
         context.coordinator.selection = $selection
         context.coordinator.values = values
-        let titles = values.map(\.rawValue)
+        let titles = values.map(label)
         if button.itemTitles != titles { button.removeAllItems(); button.addItems(withTitles: titles) }
-        if button.titleOfSelectedItem != selection.rawValue { button.selectItem(withTitle: selection.rawValue) }
+        if button.titleOfSelectedItem != label(selection) { button.selectItem(withTitle: label(selection)) }
         button.isEnabled = enabled
-        button.setAccessibilityLabel(selection.rawValue)
+        button.setAccessibilityLabel(label(selection))
         button.needsDisplay = true
     }
 
@@ -35,9 +36,10 @@ package struct PixelChoiceMenu<Value: Hashable & RawRepresentable>: NSViewRepres
             selection.wrappedValue = values[sender.indexOfSelectedItem]
         }
     }
-    package init(selection: Binding<Value>, values: [Value]) {
+    package init(selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String = { $0.rawValue }) {
         self._selection = selection
         self.values = values
+        self.label = label
     }
 }
 

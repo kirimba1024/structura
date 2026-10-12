@@ -14,7 +14,7 @@ struct MapPanel: View {
                 .frame(height: height)
                 .overlay(alignment: .topTrailing) {
                     Button { session.toggleMap() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .help("Open map · M").padding(4)
+                        .accessibilityLabel("Expand map").help("Expand map · M").padding(4)
                 }
         }.frame(width: Appearance.mapWidth).background(Appearance.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
@@ -112,8 +112,9 @@ struct MapWorkspace: View {
 
     private var modes: some View {
         HStack(spacing: 4) {
-            Button("Back · M") { session.toggleMap() }.frame(width: 100)
-            PixelPicker(title: "View",selection: Binding(get: { session.maps.mode },set: { session.maps.chooseMode($0) }),values: [MapMode.surface,.slice,.projection,.isometric]).frame(width: 184)
+            Button("Collapse · M") { session.toggleMap() }.frame(width: 132)
+            PixelPicker(title: "View",selection: Binding(get: { session.maps.mode },set: { session.maps.chooseMode($0) }),
+                values: [MapMode.surface,.slice,.projection,.isometric],label: { $0 == .surface ? "Top view" : $0.rawValue }).frame(width: 184)
         }.fixedSize()
     }
 
