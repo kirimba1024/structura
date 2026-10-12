@@ -10,20 +10,20 @@ perf:П24 — [исследование скорости](research/structura-per
 
 1. admin:U1/U2/U4: закрытие с Save / Don't Save / Cancel, Esc только отменяет,
    постоянные предпочтения — предлагаемые UX-решения; U4 меняет [0002](decisions/0002-session-storage.md).
-2. Document/Voxel: повторная кодировка секций убрана — [0016](decisions/0016-composed-column-digests.md);
-   условия по состоянию готовы — [0017](decisions/0017-palette-predicate-results.md); далее профиль Apply/Undo/Save и смешанных условий.
-3. Ресурсы: миниатюры обычных одинаковых блоков готовы — [0018](decisions/0018-cursor-content-images.md);
-   далее повторный Open с тем же JAR/паками, cold/warm/CPU/RSS — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения).
-4. Кисть M3/M1: живое ведение большой сферой издалека, input-to-present и память;
-   CPU-preview исправлен — [0011](decisions/0011-brush-ghost-and-bounded-preview.md), [замер](../measurements/brush-preview-2026-10-12.json).
+2. Ресурсы: повторный Open с тем же JAR/паками, ограниченное reuse готовых материалов;
+   cold/warm/CPU/RSS — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения). Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
+3. Document/Voxel/Preview: учесть готовые [0016](decisions/0016-composed-column-digests.md)/[0017](decisions/0017-palette-predicate-results.md), профиль Apply/Undo/Save;
+   кандидат — принять готовые PageChange без повторной операции. Палитровый путь — по остаточному профилю; [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
+4. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS — [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
+   посчитать ремеш секций; прототип локальных замен без умножения draws. Adoption готовых мешей — после совместимого формата.
 5. Сущности: аудит всего каталога (sprites, ноги/слои/UV, невидимые типы).
    Размещение, цель/preview, 6 sides и выделение на Isometric — [0012](decisions/0012-entity-placement-target.md);
    headless-сценарий есть, живая приёмка остаётся M3.
-6. admin:R7: независимая доставка карты отклонена по CPU/памяти — [0010](decisions/0010-independent-map-delivery.md).
-   Миникарта сохранена — [0014](decisions/0014-expandable-minimap.md); далее камера/упрощение — [условия](codex-plan-2026-10-11.md#84-упрощение-без-потери-возможностей).
+6. admin:R7: независимая доставка карты отклонена — [0010](decisions/0010-independent-map-delivery.md); общий decode уже есть.
+   Миникарта — [0014](decisions/0014-expandable-minimap.md); общий материал/проекции проверять отдельно от точного voxel Slice — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
 7. admin:R7/M1: насыщенный мир R512 cold/warm, отклик, CPU/GPU, память и Save;
    Metal lifetime — отдельно. [Синтетические замеры локального Save](../measurements/streaming-save-2026-10-11.json).
-   Замерить цену полной перезагрузки каталога после локального Save в большом мире.
+   Замерить каталог после Save, encode/install и submitted quads; opaque/cutout — первый GPU-кандидат, arenas/ICB — по профилю.
 8. admin:T1/T6/B3: минимальные файлы Minecraft 1.21.1/1.20.1 и настоящие crash reports;
    верно определять измерение. Затем admin:T2/T3 — чужие поля и сбои многофайлового Save.
 9. admin:R2/R3/R6: ступоры, отклик и обновления только при изменении камеры; проверяемые B-пункты,
@@ -53,7 +53,8 @@ perf:П24 — [исследование скорости](research/structura-per
 
 Упрощение не допускает регрессии корректности или скорости: прежние дальность и качество,
 сравнимые fixtures/кэш, независимые процессы; CPU/GPU, отклик, готовый результат, RSS
-и цена Save отдельно. Шум и inconclusive не закрывают проверку. Новое по явному запросу;
+и цена Save отдельно. Шум и inconclusive не закрывают проверку.
+Сложный механизм ради малого выигрыша отклоняется — [0019](decisions/0019-optimization-complexity.md); новое по явному запросу.
 Off не добавляет работы в Open/terrain. Записи — только на временных мирах/копиях.
 Для GPU-кандидатов сначала определить ограничение профилем; дополнительный Metal
 render pass требует обоснования цены attachments. [Правила исполнения](dev/verification.md).
