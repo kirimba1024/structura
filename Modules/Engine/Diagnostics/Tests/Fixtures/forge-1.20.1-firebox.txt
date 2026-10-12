@@ -1,0 +1,5 @@
+-- Block entity being ticked --
+Name: tfmg:firebox
+Block location: World: (-191,69,1774)
+-- Affected level --
+Level dimension: minecraft:overworld

@@ -1,0 +1,5 @@
+-- Entity being ticked --
+Entity Type: twilightforest:chain_block (twilightforest.entity.ChainBlock)
+Entity's Exact location: -1550.83, 7.55, -5648.96
+-- Affected level --
+Level dimension: twilightforest:twilight_forest

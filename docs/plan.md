@@ -10,10 +10,10 @@ perf:П24 — [исследование скорости](research/structura-per
 
 1. admin:U1/U2 готовы headless — [0022](decisions/0022-safe-workspace-exit.md); живая приёмка M3 открыта.
    Остался U4: постоянные предпочтения — предлагаемое решение, меняющее [0002](decisions/0002-session-storage.md).
-2. Ресурсы: ограниченное reuse обычного Open готово headless — [0023](decisions/0023-session-resource-reuse.md);
-   остались cold/warm A/B, первый GPU-кадр и пик памяти. Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
+2. Ресурсы: reuse обычного Open — [0023](decisions/0023-session-resource-reuse.md), CPU A/B 685 → 25 ms — [0027](decisions/0027-open-and-durability-profile.md);
+   остались физически cold чтение, первый GPU-кадр и пик памяти. Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
 3. Document/Voxel/Preview: [0016](decisions/0016-composed-column-digests.md)/[0017](decisions/0017-palette-predicate-results.md)/[0020](decisions/0020-cheap-freshness-and-volume-layers.md) готовы;
-   Preview → Apply и локальные проверки/копии — [0021](decisions/0021-prepared-edits-and-local-freshness.md); остались профили Undo/Save и палитровый путь по [остаточному профилю](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
+   Preview → Apply/локальная цена — [0021](decisions/0021-prepared-edits-and-local-freshness.md), Undo/Redo/Save измерены — [0027](decisions/0027-open-and-durability-profile.md); остался палитровый путь по [остаточному профилю](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
 4. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS — [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
    посчитать ремеш секций; прототип локальных замен без умножения draws. Adoption готовых мешей — после совместимого формата.
 5. Сущности: аудит всего каталога (sprites, ноги/слои/UV, невидимые типы).
@@ -24,12 +24,12 @@ perf:П24 — [исследование скорости](research/structura-per
 7. admin:R7/M1: насыщенный мир R512 cold/warm, отклик, CPU/GPU, память и Save;
    Metal lifetime — отдельно. [Синтетические замеры локального Save](../measurements/streaming-save-2026-10-11.json).
    Замерить каталог после Save, encode/install и submitted quads; opaque/cutout — первый GPU-кандидат, arenas/ICB — по профилю.
-8. admin:T1/T6/B3: минимальные файлы Minecraft 1.21.1/1.20.1 и настоящие crash reports;
-   верно определять измерение. Затем admin:T2/T3 — чужие поля и сбои многофайлового Save.
+8. admin:B3 готов, реальные фрагменты T6 — [0024](decisions/0024-crash-report-level-dimension.md); T2/T3/T5 синтетически — [0025](decisions/0025-save-preservation-and-retry.md).
+   Остались T1 игровой корпус, полный T6, Save all с профилем и перенос UUID между entity-регионами.
 9. admin:R2/R3/R6: ступоры, отклик и обновления только при изменении камеры; проверяемые B-пункты,
    большие каталоги игроков, карантин битых записей — по условиям подробного плана.
-10. Техническая гигиена: проверка прямых зависимостей компилятором, текущие имена в
-   architecture-check, команды/Destination и наборы владельцев — [границы](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md).
+10. admin:T11: fast готов за 24 с — [0026](decisions/0026-fast-contract-tests.md); ещё нужны T1/T4/R3 и остаток медленных сценариев.
+   Гигиена: имена/граф в architecture-check, команды/Destination и наборы владельцев — [границы](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md).
 
 ## Приёмка M1–M5
 

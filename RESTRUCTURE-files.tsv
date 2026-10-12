@@ -694,3 +694,13 @@ Modules/Engine/Document/Tests/PreparedEditTests.swift	185	DocumentTests	Document
 Modules/Engine/Document/Tests/DocumentDependencyTests.swift	56	DocumentTests	DocumentTests	после перестройки	Локальные версии, разреженные области, extent и все владельцы данных.
 Modules/Shell/Tests/PreparedEditWorkflowTests.swift	149	ShellTests	ShellTests	после перестройки	Точный Preview → Apply, очередь кисти, typed Save и Undo.
 Modules/Shell/Tests/PreparedEditPerformanceTests.swift	64	ShellTests	ShellTests	после перестройки	Release Preview → Apply и отдельная цена Apply после готового preview.
+Modules/Engine/Diagnostics/Tests/Fixtures/fabric-1.20.1-twilight.txt	5	DiagnosticsTests	DiagnosticsTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/Diagnostics/Tests/Fixtures/forge-1.20.1-firebox.txt	5	DiagnosticsTests	DiagnosticsTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/Diagnostics/Tests/Fixtures/forge-1.20.1-villager.txt	5	DiagnosticsTests	DiagnosticsTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/Diagnostics/Tests/Fixtures/neoforge-1.21.1-player.txt	5	DiagnosticsTests	DiagnosticsTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/WorldFiles/Tests/DocumentSequenceTests.swift	85	WorldFilesTests	WorldFilesTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/WorldFiles/Tests/MultiFileSaveFailureTests.swift	105	WorldFilesTests	WorldFilesTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/WorldFiles/Tests/WorldSavePreservationTests.swift	51	WorldFilesTests	WorldFilesTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Shell/Tests/DurabilityPerformanceTests.swift	53	ShellTests	ShellTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Shell/Tests/OpenReusePerformanceTests.swift	42	ShellTests	ShellTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/TestSupport/SaveWorldFixture.swift	111	TestSupport	TestSupport	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.

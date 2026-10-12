@@ -1,0 +1,435 @@
+{
+  "format": 1,
+  "date": "2026-10-12",
+  "status": "passed",
+  "source_sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+  "scope": [
+    "CPU first and complete warm Open using the existing Minecraft 1.21.1 JAR",
+    "Document Undo/Redo and status for 4096 and 65536 cells",
+    "Full durable Save across four files with typed NBT, POI and entities"
+  ],
+  "reference": "Same implementation; the ResourceMaterials cache-hit branch disabled for reference build only, exact candidate source restored before matrix",
+  "acceptance": "At least 100 ms faster complete warm CPU Open; first Open assessed under the existing 5%+0.2ms regression allowance; correctness and absolute scenario budgets pass",
+  "method": {
+    "independent_processes_per_variant_per_mode": 20,
+    "samples_per_process": 3,
+    "diagnostics": [
+      "off",
+      "normal"
+    ],
+    "order": "Matched pairs, variant and diagnostic mode order alternate",
+    "release": true,
+    "debugger": false,
+    "sanitizers": false,
+    "page_cache": "uncontrolled"
+  },
+  "limits": [
+    "CPU readiness, no GPU draw or present.",
+    "RSS and footprint endpoints are not peak memory.",
+    "Worlds are synthetic and the resource client already installed; no download, server or mod execution.",
+    "Undo/Redo/Save are profiles and control scenarios, not claims of implementation speedup."
+  ],
+  "raw_archive": "open-undo-save-2026-10-12-raw.zip",
+  "builds": {
+    "reference": {
+      "source": {
+        "sha256": "113adef569c8b46e75988f3ba4b91853b43703337be785e67d8a90d2aae794f1",
+        "full_file_map_in_raw_archive": "reference/variant.json"
+      },
+      "compiler": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-047dff06a7b4 (arm64) <PROJECT>/build/dev/reviews/save-crash-20261012T193756Z/derived/reference/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "binary_sha256": "71efbb3deebc12ef6d250d113073663e4ab9eee074acdfe0e4a1255e8f594b24",
+      "run": "<PROJECT>/build/dev/runs/20261012T203951.616999Z-3871ba",
+      "scheme": "StructuraPerformance",
+      "configuration": "Release",
+      "debugger": false,
+      "coverage": false,
+      "parallel": false
+    },
+    "candidate": {
+      "source": {
+        "sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+        "full_file_map_in_raw_archive": "candidate/variant.json"
+      },
+      "compiler": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-6d0a894df061 (arm64) <PROJECT>/build/dev/reviews/save-crash-20261012T193756Z/derived/candidate/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "binary_sha256": "c70852a8ee8aaed1273aae03d061a2e3b888b74e0edcbf367e646e0f093aeee0",
+      "run": "<PROJECT>/build/dev/runs/20261012T203513.987207Z-45a207",
+      "scheme": "StructuraPerformance",
+      "configuration": "Release",
+      "debugger": false,
+      "coverage": false,
+      "parallel": false
+    }
+  },
+  "reference_delta": [
+    "Modules/Shell/Sources/App/ResourceMaterials.swift"
+  ],
+  "matrix_manifest": "build/dev/reviews/save-crash-20261012T193756Z/matrix.json",
+  "probe_manifest": "build/dev/reviews/save-crash-20261012T193756Z/probe/matrix.json",
+  "reference_source_restored": true,
+  "processes": 80,
+  "measured_samples": 1680,
+  "comparisons": {
+    "off": {
+      "format": 1,
+      "status": "passed",
+      "comparison": "baseline latency",
+      "scenarios": {
+        "redo-4096": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.1907292171381414,
+          "after_median": 0.19514583982527256,
+          "change_interval_95": [
+            -0.02437447103759871,
+            0.06731924911715503
+          ],
+          "allowed_change": 1.098607040918875
+        },
+        "redo-65536": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 2.1821666741743684,
+          "after_median": 2.18685413710773,
+          "change_interval_95": [
+            -0.036605414641809775,
+            0.02401653750765087
+          ],
+          "allowed_change": 0.1416520274857881
+        },
+        "resource-open-first": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 659.1946249827743,
+          "after_median": 658.6117499973625,
+          "change_interval_95": [
+            -0.018366567360494024,
+            0.005184801834186459
+          ],
+          "allowed_change": 0.05030340053213454
+        },
+        "resource-open-warm": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 685.1284167496487,
+          "after_median": 24.618041701614857,
+          "change_interval_95": [
+            -0.9644074016483484,
+            -0.9638408929964218
+          ],
+          "allowed_change": 0.05029191607749804
+        },
+        "save-four-files": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 24.633229128085077,
+          "after_median": 24.774833349511027,
+          "change_interval_95": [
+            -0.035361679307634675,
+            0.050051470954392885
+          ],
+          "allowed_change": 0.05811911418353082
+        },
+        "undo-4096": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.030124967452138662,
+          "after_median": 0.03068748628720641,
+          "change_interval_95": [
+            -0.0408184987094542,
+            0.05824082930178465
+          ],
+          "allowed_change": 6.68901132234423
+        },
+        "undo-65536": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.039458274841308594,
+          "after_median": 0.039520906284451485,
+          "change_interval_95": [
+            -0.11710957192407956,
+            0.07187469364392163
+          ],
+          "allowed_change": 5.118645317220544
+        }
+      }
+    },
+    "normal": {
+      "format": 1,
+      "status": "passed",
+      "comparison": "baseline latency",
+      "scenarios": {
+        "redo-4096": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.1942708040587604,
+          "after_median": 0.19545835675671697,
+          "change_interval_95": [
+            -0.022390723243117416,
+            0.02559631656922634
+          ],
+          "allowed_change": 1.079490771755424
+        },
+        "redo-65536": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 2.165291632991284,
+          "after_median": 2.1773958578705788,
+          "change_interval_95": [
+            -0.012837402948090437,
+            0.02841532780422029
+          ],
+          "allowed_change": 0.14236631082516404
+        },
+        "resource-open-first": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 656.553625012748,
+          "after_median": 657.0891041192226,
+          "change_interval_95": [
+            -0.003224020444577147,
+            0.005260303062792238
+          ],
+          "allowed_change": 0.05030462096678869
+        },
+        "resource-open-warm": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 684.8209582967684,
+          "after_median": 24.586104147601873,
+          "change_interval_95": [
+            -0.9645063120591274,
+            -0.963816298677914
+          ],
+          "allowed_change": 0.05029204713666682
+        },
+        "save-four-files": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 24.399229208938777,
+          "after_median": 24.006791703868657,
+          "change_interval_95": [
+            -0.044484274179218186,
+            0.029670749956114628
+          ],
+          "allowed_change": 0.058196980252422446
+        },
+        "undo-4096": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.030229217372834682,
+          "after_median": 0.031041621696203947,
+          "change_interval_95": [
+            -0.03825491110345247,
+            0.10049046556923846
+          ],
+          "allowed_change": 6.666115711276365
+        },
+        "undo-65536": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.038041616789996624,
+          "after_median": 0.03808329347521067,
+          "change_interval_95": [
+            -0.042253480071299365,
+            0.04319273353864195
+          ],
+          "allowed_change": 5.307400102211002
+        }
+      }
+    }
+  },
+  "resources": {
+    "off": {
+      "warm_saved_ms_interval_95": [
+        657.3271458037198,
+        662.5227916520089
+      ],
+      "warm_speedup": 27.830337808904872,
+      "absolute_threshold_ms": 100,
+      "passed": true
+    },
+    "normal": {
+      "warm_saved_ms_interval_95": [
+        659.4764583278447,
+        661.1244792002253
+      ],
+      "warm_speedup": 27.853984274428683,
+      "absolute_threshold_ms": 100,
+      "passed": true
+    }
+  },
+  "profiles": {
+    "off": {
+      "resource-open-first": {
+        "milliseconds": 658.6117499973625,
+        "cpuMilliseconds": 662.6930000000002,
+        "residentBefore": 334839808.0,
+        "residentAfter": 372416512.0,
+        "footprintAfter": 292668472.0,
+        "units": 4096,
+        "fixtureDigest": "adab1f3d3ceffd61d79397572f267fce970e9c054e5da2af74b7e3ecc0e7135d",
+        "cache": "fresh-session-os-cache-uncontrolled"
+      },
+      "resource-open-warm": {
+        "milliseconds": 24.618041701614857,
+        "cpuMilliseconds": 150.98350000000028,
+        "residentBefore": 407756800.0,
+        "residentAfter": 448307200.0,
+        "footprintAfter": 320611444.0,
+        "units": 4096,
+        "fixtureDigest": "adab1f3d3ceffd61d79397572f267fce970e9c054e5da2af74b7e3ecc0e7135d",
+        "cache": "same-session-resources"
+      },
+      "undo-4096": {
+        "milliseconds": 0.03068748628720641,
+        "cpuMilliseconds": 0.047000000000011255,
+        "residentBefore": 47218688.0,
+        "residentAfter": 47218688.0,
+        "footprintAfter": 15811352.0,
+        "units": 4096,
+        "fixtureDigest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+        "cache": "warm"
+      },
+      "redo-4096": {
+        "milliseconds": 0.19514583982527256,
+        "cpuMilliseconds": 0.21099999999999852,
+        "residentBefore": 47226880.0,
+        "residentAfter": 47235072.0,
+        "footprintAfter": 15827736.0,
+        "units": 4096,
+        "fixtureDigest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+        "cache": "warm"
+      },
+      "undo-65536": {
+        "milliseconds": 0.039520906284451485,
+        "cpuMilliseconds": 0.05000000000001137,
+        "residentBefore": 86261760.0,
+        "residentAfter": 86269952.0,
+        "footprintAfter": 35758908.0,
+        "units": 65536,
+        "fixtureDigest": "ee952cad4139c90bc82f31294a26eabd13689111df4b7a37d6fe3c1140e956c5",
+        "cache": "warm"
+      },
+      "redo-65536": {
+        "milliseconds": 2.18685413710773,
+        "cpuMilliseconds": 2.199500000000029,
+        "residentBefore": 86286336.0,
+        "residentAfter": 86286336.0,
+        "footprintAfter": 35775292.0,
+        "units": 65536,
+        "fixtureDigest": "ee952cad4139c90bc82f31294a26eabd13689111df4b7a37d6fe3c1140e956c5",
+        "cache": "warm"
+      },
+      "save-four-files": {
+        "milliseconds": 24.774833349511027,
+        "cpuMilliseconds": 8.125500000000002,
+        "residentBefore": 41590784.0,
+        "residentAfter": 41623552.0,
+        "footprintAfter": 12403456.0,
+        "units": 4,
+        "fixtureDigest": "eceef568f1c7f6c02d386e06cb66dbf6d583b61b7fde91ba4ef07e21183fb5fb",
+        "cache": "fresh-world-and-document"
+      }
+    },
+    "normal": {
+      "resource-open-first": {
+        "milliseconds": 657.0891041192226,
+        "cpuMilliseconds": 660.894,
+        "residentBefore": 335708160.0,
+        "residentAfter": 373063680.0,
+        "footprintAfter": 293626900.0,
+        "units": 4096,
+        "fixtureDigest": "adab1f3d3ceffd61d79397572f267fce970e9c054e5da2af74b7e3ecc0e7135d",
+        "cache": "fresh-session-os-cache-uncontrolled"
+      },
+      "resource-open-warm": {
+        "milliseconds": 24.586104147601873,
+        "cpuMilliseconds": 150.2824999999998,
+        "residentBefore": 404652032.0,
+        "residentAfter": 448290816.0,
+        "footprintAfter": 334111836.0,
+        "units": 4096,
+        "fixtureDigest": "adab1f3d3ceffd61d79397572f267fce970e9c054e5da2af74b7e3ecc0e7135d",
+        "cache": "same-session-resources"
+      },
+      "undo-4096": {
+        "milliseconds": 0.031041621696203947,
+        "cpuMilliseconds": 0.04999999999999716,
+        "residentBefore": 47218688.0,
+        "residentAfter": 47218688.0,
+        "footprintAfter": 15794968.0,
+        "units": 4096,
+        "fixtureDigest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+        "cache": "warm"
+      },
+      "redo-4096": {
+        "milliseconds": 0.19545835675671697,
+        "cpuMilliseconds": 0.21049999999998192,
+        "residentBefore": 47235072.0,
+        "residentAfter": 47235072.0,
+        "footprintAfter": 15819544.0,
+        "units": 4096,
+        "fixtureDigest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3",
+        "cache": "warm"
+      },
+      "undo-65536": {
+        "milliseconds": 0.03808329347521067,
+        "cpuMilliseconds": 0.049999999999954525,
+        "residentBefore": 86278144.0,
+        "residentAfter": 86278144.0,
+        "footprintAfter": 35758908.0,
+        "units": 65536,
+        "fixtureDigest": "ee952cad4139c90bc82f31294a26eabd13689111df4b7a37d6fe3c1140e956c5",
+        "cache": "warm"
+      },
+      "redo-65536": {
+        "milliseconds": 2.1773958578705788,
+        "cpuMilliseconds": 2.189499999999981,
+        "residentBefore": 86278144.0,
+        "residentAfter": 86278144.0,
+        "footprintAfter": 35775292.0,
+        "units": 65536,
+        "fixtureDigest": "ee952cad4139c90bc82f31294a26eabd13689111df4b7a37d6fe3c1140e956c5",
+        "cache": "warm"
+      },
+      "save-four-files": {
+        "milliseconds": 24.006791703868657,
+        "cpuMilliseconds": 8.097999999999999,
+        "residentBefore": 41590784.0,
+        "residentAfter": 41623552.0,
+        "footprintAfter": 12378880.0,
+        "units": 4,
+        "fixtureDigest": "eceef568f1c7f6c02d386e06cb66dbf6d583b61b7fde91ba4ef07e21183fb5fb",
+        "cache": "fresh-world-and-document"
+      }
+    }
+  },
+  "test_results": {
+    "total": 240,
+    "passed": 240,
+    "failed": 0,
+    "skipped": 0,
+    "per_process": 3
+  },
+  "raw_integrity": {
+    "sha256": "bdc49f5f71f7d27eb32e0c449cfd06e9a40d5a13b753e1daa698acdbbb8d9658",
+    "entries": 1005,
+    "bytes": 4042814
+  }
+}

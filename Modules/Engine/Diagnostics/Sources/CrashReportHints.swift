@@ -36,10 +36,12 @@ package enum CrashReportHints {
     package static func parse(_ text: String,check: () throws -> Void = {}) throws -> [CrashReportHint] {
         guard text.utf8.count <= 1 << 20 else { throw WorldError.invalid("Crash report text supports up to 1 MiB") }
         let lines = text.components(separatedBy: .newlines)
+        let reportDimension = try commonDimension(in: lines,check: check)
         var result: [CrashReportHint] = [],seen = Set<Identity>(),start = 0
         var locations: [(line: Int,point: BlockPosition)] = []
         var dimension: String?,kind: String?,identity: UUID?
         func appendSection(endingAt end: Int) {
+            let dimension = dimension ?? reportDimension
             for location in locations where result.count < 256 {
                 let key = Identity(point: location.point,dimension: dimension,kind: kind,uuid: identity)
                 guard seen.insert(key).inserted else { continue }
@@ -65,6 +67,18 @@ package enum CrashReportHints {
         }
         appendSection(endingAt: lines.count)
         return result
+    }
+
+    private static func commonDimension(in lines: [String],check: () throws -> Void) throws -> String? {
+        var dimension: String?
+        for i in lines.indices {
+            if i & 255 == 0 { try check() }
+            let fields = lines[i].split(separator: ":",maxSplits: 1,omittingEmptySubsequences: false)
+            guard fields.count == 2,fields[0].trimmingCharacters(in: .whitespaces).lowercased() == "level dimension" else { continue }
+            guard let value = first(identifier,in: String(fields[1])),dimension == nil || dimension == value else { return nil }
+            dimension = value
+        }
+        return dimension
     }
 
     private static func coordinate(_ text: String) -> BlockPosition? {

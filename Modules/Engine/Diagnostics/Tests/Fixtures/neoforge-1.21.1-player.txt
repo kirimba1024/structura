@@ -1,0 +1,5 @@
+-- Entity being rendered --
+Entity Type: minecraft:player (net.minecraft.client.player.LocalPlayer)
+Entity's Exact location: 10.50, 72.00, 10.50
+-- Affected level --
+Level dimension: minecraft:overworld

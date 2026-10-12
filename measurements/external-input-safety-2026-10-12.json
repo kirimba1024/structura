@@ -1,0 +1,140 @@
+{
+  "format": 1,
+  "date": "2026-10-12",
+  "scope": "External inputs and repository changes since 240e77ec, including this unfinished work block; local read-only audit, not a whole-computer malware scan",
+  "result": "No new mod/JAR/installer, binary dependency or external execution path found in this scope",
+  "policy": "No further file downloads without explicit user permission; persisted in AGENTS.md",
+  "external_inputs": [
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/Fixtures/fabric-1.20.1-twilight.txt",
+      "bytes": 220,
+      "sha256": "e85a3be5d6e10c0ba76dfd9fdf820bec042f41aab2c10c034d16c8b927b38103",
+      "kind": "UTF-8 text, no executable permission or control payload"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/Fixtures/forge-1.20.1-firebox.txt",
+      "bytes": 147,
+      "sha256": "66f103ca30e5087927500c9e07dae546b423a10e2f6ba892c1af8bb889e7d82e",
+      "kind": "UTF-8 text, no executable permission or control payload"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/Fixtures/forge-1.20.1-villager.txt",
+      "bytes": 204,
+      "sha256": "25d3a8bb1eb6b7df6fcfc3d610c521b01954758142ac4d01e3ceb88d0895b2c8",
+      "kind": "UTF-8 text, no executable permission or control payload"
+    },
+    {
+      "path": "Modules/Engine/Diagnostics/Tests/Fixtures/neoforge-1.21.1-player.txt",
+      "bytes": 203,
+      "sha256": "4562cd36dc5bdc4944a14bc8b5f3cb3f8ba0e7f6a6015761f7bb3c108cf6cb99",
+      "kind": "UTF-8 text, no executable permission or control payload"
+    }
+  ],
+  "external_text_bytes": 774,
+  "provenance": "Modules/Engine/Diagnostics/Tests/Fixtures/README.md",
+  "existing_client": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "bytes": 26836906,
+    "created_utc": "2026-08-26T21:07:49.465904+00:00",
+    "modified_utc": "2026-08-26T21:08:00.844426+00:00",
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "sha1": "30c73b1c5da787909b2f73340419fdf13b9def88",
+    "matches_local_launcher_metadata": true,
+    "declared_origin": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+    "usage": "Read-only ZIP resource access; no Java launch, class loading or archive extraction to disk",
+    "limit": "A matching local metadata digest is an integrity consistency check, not independent authentication or a malware verdict",
+    "unchanged_after_profiles": true
+  },
+  "local_measurement_archives": [
+    {
+      "path": "measurements/brush-preview-2026-10-12-raw.zip",
+      "sha256": "d0cd7856ea9ff0783f8e667654ce81bbaef18449aa9b077dc06550802fbd8362",
+      "entries": 1618,
+      "extensions": [
+        ".json",
+        ".log",
+        ".py"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    },
+    {
+      "path": "measurements/exit-resources-2026-10-12-raw.zip",
+      "sha256": "2afce52caaa6db4c9330913d2a5889d10bda7e786eb3ae772d7cab6254e93959",
+      "entries": 35,
+      "extensions": [
+        ".json",
+        ".log",
+        ".patch",
+        ".swift"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    },
+    {
+      "path": "measurements/open-undo-save-2026-10-12-raw.zip",
+      "sha256": "bdc49f5f71f7d27eb32e0c449cfd06e9a40d5a13b753e1daa698acdbbb8d9658",
+      "entries": 1005,
+      "extensions": [
+        ".json",
+        ".log",
+        ".py",
+        ".swift"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    },
+    {
+      "path": "measurements/prepared-edit-2026-10-12-raw.zip",
+      "sha256": "49282a7895e3f61590601c2163f76cef8583df180273bcc917d0b29e86553660",
+      "entries": 980,
+      "extensions": [
+        ".json",
+        ".log",
+        ".py"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    },
+    {
+      "path": "measurements/save-crash-contracts-2026-10-12-raw.zip",
+      "sha256": "67bbac07458af9fa091c2c98ecc9ea8ac17dfebd93659f057aef25de6900984b",
+      "entries": 67,
+      "extensions": [
+        ".json",
+        ".log",
+        ".md",
+        ".py",
+        ".swift",
+        ".txt"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    },
+    {
+      "path": "measurements/streaming-map-2026-10-12-raw.zip",
+      "sha256": "2c8c57bd9a01b025c5f8c8d1db191e6926cde593890d871f8f20440ef7ab28ba",
+      "entries": 1303,
+      "extensions": [
+        ".json"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    },
+    {
+      "path": "measurements/work-reuse-2026-10-12-raw.zip",
+      "sha256": "836b7e5057e9d3009c466ab7456a384ec06a90fbdb315cf78261b64343b4d287",
+      "entries": 105,
+      "extensions": [
+        ".json"
+      ],
+      "result": "Text results/source only; no binary, executable permission, symlink or escaping path; inspected without extracting or executing"
+    }
+  ],
+  "dependency_checks": {
+    "remote_swift_dependencies": 0,
+    "new_git_submodules": 0,
+    "xcode_project_changes_since_240e77ec": false,
+    "note": "Package edits add only existing local target references and plain-text test resources"
+  },
+  "dev_runs_reviewed": 337,
+  "recorded_download_install_or_java_commands": 0,
+  "limits": [
+    "No external antivirus or scanner downloaded or installed.",
+    "The audit covers this project and my added inputs; it cannot certify the whole Mac is malware-free."
+  ]
+}

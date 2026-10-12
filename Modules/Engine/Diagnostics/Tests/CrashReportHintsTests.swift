@@ -8,6 +8,51 @@ import Diagnostics
 import XCTest
 
 final class CrashReportHintsTests: XCTestCase {
+    func testRealReportExcerptsInheritTheAffectedLevelDimension() throws {
+        let cases: [(String,BlockPosition,String,String)] = [
+            ("forge-1.20.1-villager",.init(x: 16,y: 83,z: 182),"minecraft:overworld","minecraft:villager"),
+            ("neoforge-1.21.1-player",.init(x: 10,y: 72,z: 10),"minecraft:overworld","minecraft:player"),
+            ("forge-1.20.1-firebox",.init(x: -191,y: 69,z: 1774),"minecraft:overworld","tfmg:firebox"),
+            ("fabric-1.20.1-twilight",.init(x: -1551,y: 7,z: -5649),"twilightforest:twilight_forest","twilightforest:chain_block")]
+        for (name,position,dimension,identity) in cases {
+            let file = try XCTUnwrap(Bundle.module.url(forResource: name,withExtension: "txt",subdirectory: "Fixtures"))
+            let hints = try CrashReportHints.parse(String(contentsOf: file,encoding: .utf8))
+            XCTAssertEqual(hints.count,1,name)
+            let hint = try XCTUnwrap(hints.first)
+            XCTAssertEqual(hint.position,position,name)
+            XCTAssertEqual(hint.dimension,dimension,name)
+            XCTAssertEqual(hint.identity,identity,name)
+            XCTAssertNil(hint.uuid)
+        }
+    }
+
+    func testConflictingLevelDimensionsAreNotGuessedAndSectionDimensionWins() throws {
+        let report = "-- Entity --\nLocation: 1,2,3\n-- Entity --\nDimension: mod:moon\nLocation: 4,5,6\n-- Affected level --\nLevel dimension: minecraft:overworld\n-- Affected level --\nLevel dimension: minecraft:the_nether"
+        let hints = try CrashReportHints.parse(report)
+        XCTAssertEqual(hints.count,2)
+        XCTAssertNil(hints[0].dimension)
+        XCTAssertEqual(hints[1].dimension,"mod:moon")
+    }
+
+    func testRepeatedLevelDimensionAppliesBeforeAndAfterEntitySectionsAndDeduplicates() throws {
+        let report = "-- Affected level --\nLevel dimension: mod:moon\n-- Entity --\nLocation: 1,2,3\n-- Entity --\nDimension: mod:moon\nLocation: 1,2,3\n-- Affected level --\nLevel dimension: mod:moon"
+        let hints = try CrashReportHints.parse(report)
+        XCTAssertEqual(hints.count,1)
+        XCTAssertEqual(hints.first?.dimension,"mod:moon")
+    }
+
+    func testLevelDimensionAfterTheLocationLimitStillApplies() throws {
+        let report = (0..<300).map { "-- Entity --\nLocation: \($0),2,3" }.joined(separator: "\n")+"\n-- Affected level --\nLevel dimension: mod:moon"
+        let hints = try CrashReportHints.parse(report)
+        XCTAssertEqual(hints.count,256)
+        XCTAssertTrue(hints.allSatisfy { $0.dimension == "mod:moon" })
+    }
+
+    func testUnknownLevelDimensionDoesNotBecomeAnInferredKnownDimension() throws {
+        let report = "-- Entity --\nLocation: 1,2,3\n-- Affected level --\nLevel dimension: 0\n-- Affected level --\nLevel dimension: minecraft:overworld"
+        XCTAssertNil(try CrashReportHints.parse(report).first?.dimension)
+    }
+
     func testExplicitLocationsKeepSectionIdentityDimensionUUIDAndEvidence() throws {
         let report = """
         -- Entity being ticked --

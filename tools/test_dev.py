@@ -139,6 +139,12 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(package, ["FormatsTests.NBTPreservationTests/testUnknownNBTTypesRoundTrip"])
         self.assertEqual(hosted, [])
 
+    def test_fast_group_keeps_pure_contracts_and_the_save_history_lifecycle(self):
+        package, hosted, all_tests = dev.route_tests(["fast"])
+        self.assertEqual(package,[name+"Tests" for name in ["Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "Minecraft", "WorldFiles", "WorldModel"]])
+        self.assertFalse(all_tests)
+        self.assertEqual(set(hosted),{"StructuraTests/"+name for name in ["AlgorithmCancellationTests", "DocumentHistoryTests", "DocumentReadTests", "SaveResponsivenessTests", "SaveRetryTests", "SaveTests"]})
+
     def test_result_bundle_is_checked_for_executed_tests(self):
         value = {"result": "Passed", "totalTestCount": 0, "passedTests": 0, "failedTests": 0,
                  "skippedTests": 0, "testFailures": []}

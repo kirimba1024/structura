@@ -7,13 +7,17 @@
 | S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo/Redo; точный ghost без A–B, дальний мазок, открытые грани, компас | CurrentPlacementTests, RotationGizmoTests, BlockRotationWorkflowTests, InteractionWorkflowTests, GestureCompletionTests, BrushPreviewWorkflowTests, GhostTerrainTests, LatestTaskCoalescingTests | мышь/тачпад |
 | S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы | NBTEditingTests, InventorySlotSessionTests | фокус в окне |
 | S-PLAYER-01 | Два профиля, отмена, Save player/Save all | PlayerLifetimeTests, PlayerSaveRecoveryTests | игра |
-| S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen; биом новой секции; соседние чтения продолжаются, поздние ответы отвергаются | SaveTests, SaveRetryTests, SectionBiomeTests, DocumentPortTests, WorldStoreInvalidationTests | Minecraft |
+| S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen; биом новой секции; соседние чтения продолжаются, поздние ответы отвергаются | SaveTests, SaveRetryTests, SectionBiomeTests, DocumentPortTests, WorldStoreInvalidationTests; WorldSavePreservationTests, MultiFileSaveFailureTests, DocumentSequenceTests — [T2/T3/T5](../decisions/0025-save-preservation-and-retry.md) | игровой корпус, Save all с профилем, перенос UUID между регионами |
+| S-CRASH-01 | Crash report → координаты и единственное известное измерение; неоднозначность сохраняется | CrashReportHintsTests, четыре [реальных фрагмента](../../Modules/Engine/Diagnostics/Tests/Fixtures/README.md) — [B3](../decisions/0024-crash-report-level-dimension.md) | полный T6 и проверка в Minecraft |
 | S-RESOURCE-01 | namespace, клиент, текстуры/модели, ошибки; hover и повторный Open, порядок/замена файлов, отмена и отдельные документы | MinecraftClientTests, ModelInspectionTests, CursorPreviewCacheTests, ResourceReuseTests, OpeningTests | новые версии и первый GPU-кадр |
 | S-IMAGE-01 | AO, затенение, overlay, late GPU frames; ноги курицы с четырёх сторон при наклоне головы; Add/Paste → preview/6 sides/Isometric → Undo/Redo | LightingRegressionTests, GrassLayerTests, EntityPreviewTests, EntityPlacementWorkflowTests, ModelInspectionTests | живой кадр; каталог моделей — очередь; скины/эффекты/небо — план F10–F12 |
-| S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory; дайджест 1/16/64 секций, условия Fill | Release performance profile, DocumentDigestTests, PalettePredicateTests; [дайджест](../../measurements/document-digest-2026-10-12.json), [условия](../../measurements/palette-predicate-2026-10-12.json) | R512 и input-to-present |
+| S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory; дайджест 1/16/64 секций, условия Fill | Release performance profile, DocumentDigestTests, PalettePredicateTests; [дайджест](../../measurements/document-digest-2026-10-12.json), [условия](../../measurements/palette-predicate-2026-10-12.json); OpenReusePerformanceTests/DurabilityPerformanceTests — [CPU Open/Undo/Save](../decisions/0027-open-and-durability-profile.md) | физически cold чтение, R512, GPU и input-to-present |
 | S-EXIT-01 | Закрытие окна предлагает Save/Don't Save/Cancel; Esc отменяет; Quit ждёт принятую запись и журнал, включая игрока | ApplicationExitTests, PlayerCloseTests, NavigationRegressionTests, SaveResponsivenessTests, WindowDialogsTests | native sheets |
 
 Числа, границы и подробные отказы сохранены в [контрактах 1](scenarios/contracts-1.md)
 и [контрактах 2](scenarios/contracts-2.md). Они не означают выполненную ручную приёмку.
 Точные отчёты прогонов и исходники — в журнале dev; результаты другого снимка не
 подтверждают текущий код. Отдельно остаются macOS 15, подпись и проверка в Minecraft.
+
+Короткий маршрут `./dev test fast` покрывает 147 контрактов данных, отмены, истории
+и Save; его границы — [0026](../decisions/0026-fast-contract-tests.md).

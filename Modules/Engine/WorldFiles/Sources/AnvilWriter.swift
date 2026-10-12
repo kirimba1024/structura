@@ -42,6 +42,7 @@ package enum AnvilWriter {
             fields[name] = .list(type: kind,ticks.filter { tick in
                 guard let y = tick["y"]?.integer else { return true }
                 guard let x = tick["x"]?.integer,let z = tick["z"]?.integer else { return true }
+                guard floorDiv(x,16) == column.address.x,floorDiv(z,16) == column.address.z else { return true }
                 let sy = floorDiv(y,16)
                 guard patches[sy] != nil else { return true }
                 let before = original.sections[sy]?.state(x & 15,y & 15,z & 15) ?? BlockState.air

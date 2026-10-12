@@ -67,6 +67,19 @@ package struct WorldSavePlan: Sendable {
                     patches[y] = PagePatch(page: page,removedObjects: [])
                 }
             }
+            let invalidated = Set(patches.keys).union(view.pages[address]?.keys.map { $0 } ?? [])
+            if !invalidated.isEmpty,let poi = try reader.source(address,folder: "poi") {
+                var nbt = NBTReader(try AnvilReader.payload(poi))
+                guard case .compound(var root) = try nbt.read() else { throw WorldError.invalid("Invalid point-of-interest data") }
+                if case .compound(var sections)? = root["Sections"] {
+                    let original = root
+                    for y in invalidated {
+                        if case .compound(var section)? = sections[String(y)] { section["Valid"] = .byte(0); sections[String(y)] = .compound(section) }
+                    }
+                    root["Sections"] = .compound(sections)
+                    if root != original { poiChanges[address] = try NBTWriter.encode(.compound(root)) }
+                }
+            }
             guard !patches.isEmpty || existing == nil else { continue }
             let sections = originalRoot["sections"]?.items ?? []
             let hasBiomes = sections.contains { $0["biomes"] != nil }
@@ -74,17 +87,6 @@ package struct WorldSavePlan: Sendable {
             let dimension = try !missing.isEmpty && !hasBiomes ? reader.dimensionInfo().dimension : nil
             changes[address] = try NBTWriter.encode(AnvilWriter.patch(originalRoot,column: desired,patches: patches,dimension: dimension))
             expected[address] = desired; pages[address] = patches
-            if let poi = try reader.source(address,folder: "poi") {
-                var nbt = NBTReader(try AnvilReader.payload(poi))
-                guard case .compound(var root) = try nbt.read() else { throw WorldError.invalid("Invalid point-of-interest data") }
-                if case .compound(var sections)? = root["Sections"] {
-                    for y in patches.keys {
-                        if case .compound(var section)? = sections[String(y)] { section["Valid"] = .byte(0); sections[String(y)] = .compound(section) }
-                    }
-                    root["Sections"] = .compound(sections)
-                }
-                poiChanges[address] = try NBTWriter.encode(.compound(root))
-            }
         }
         progress(LoadingStep(title: "Preparing changed columns",completed: addresses.count,total: addresses.count))
         self.changes = changes; self.poiChanges = poiChanges; self.entityChanges = entityChanges; self.expected = expected; self.pages = pages

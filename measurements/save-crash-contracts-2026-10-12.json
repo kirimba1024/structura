@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "date": "2026-10-12",
+  "source": {
+    "base_head": "05d6d92cfd50e9b92720c617a93c82a8b265a128",
+    "sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+    "pre_frame_repair_sha256": "8b5dd735305e7e6c328bf1a8b7fdeb354f177c0778e3066417443277ed35095c",
+    "final_delta": [
+      "Modules/Engine/WorldFiles/Tests/DocumentSequenceTests.swift"
+    ],
+    "compiled_source_sha256": "329ac01cb5d800246449d8a36d9b820c47c7886440e84013d2d061375f0c93a7",
+    "policy_only_delta": [
+      "AGENTS.md"
+    ],
+    "final_delta_from_broad_debug_release": [
+      "AGENTS.md",
+      "Modules/Engine/WorldFiles/Tests/DocumentSequenceTests.swift"
+    ],
+    "production_paths": [
+      "Modules/Engine/Diagnostics/Sources/CrashReportHints.swift",
+      "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift",
+      "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift"
+    ]
+  },
+  "scope": [
+    "B3/T6 unique report-wide dimension using four real excerpts",
+    "T2 synthetic typed NBT preservation including foreign ticks",
+    "T3 16 before/after installation failures, four actual files, receipts and retry",
+    "T5 three independent 100-step cell/history/Save oracles",
+    "T11 fast contract route"
+  ],
+  "validation": {
+    "status": "passed",
+    "completed": {
+      "debug": {
+        "command": "test fast ApplicationExitTests PlayerCloseTests PlayerSaveRecoveryTests NBTEditingTests DocumentTests OpeningTests ResourceReuseTests",
+        "pid": 87950,
+        "tests": 194,
+        "skipped": 0,
+        "seconds": 46.372,
+        "report": "build/dev/runs/20261012T201313.845442Z-53a333/run.json"
+      },
+      "release": {
+        "command": "test fast ApplicationExitTests PlayerCloseTests PlayerSaveRecoveryTests NBTEditingTests DocumentTests OpeningTests ResourceReuseTests --configuration Release",
+        "pid": 88952,
+        "tests": 194,
+        "skipped": 0,
+        "seconds": 148.682,
+        "report": "build/dev/runs/20261012T201628.268083Z-b31582/run.json"
+      },
+      "asan": {
+        "command": "test fast ApplicationExitTests PlayerCloseTests PlayerSaveRecoveryTests NBTEditingTests DocumentTests OpeningTests ResourceReuseTests --asan",
+        "pid": 91091,
+        "source_sha256": "329ac01cb5d800246449d8a36d9b820c47c7886440e84013d2d061375f0c93a7",
+        "tests": 194,
+        "skipped": 0,
+        "seconds": 109.337,
+        "report": "build/dev/runs/20261012T202354.222094Z-924d13/run.json"
+      },
+      "sequence_debug": {
+        "command": "test DocumentSequenceTests",
+        "pid": 91949,
+        "source_sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+        "tests": 3,
+        "skipped": 0,
+        "seconds": 8.427,
+        "report": "build/dev/runs/20261012T203219.727058Z-63ace9/run.json"
+      },
+      "sequence_release": {
+        "command": "test DocumentSequenceTests --configuration Release",
+        "pid": 92073,
+        "source_sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+        "tests": 3,
+        "skipped": 0,
+        "seconds": 7.505,
+        "report": "build/dev/runs/20261012T203241.620551Z-d5706f/run.json"
+      },
+      "compiler_boundaries": {
+        "command": "Standalone compiler boundaries",
+        "pid": 92191,
+        "source_sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+        "seconds": 93.436,
+        "report": "build/dev/runs/20261012T203309.401773Z-cccd38/run.json"
+      },
+      "quick": {
+        "command": "check --quick",
+        "pid": 98604,
+        "source_sha256": "3bb38ec936ab5de6aa80ecfdb9d0446f0f797b85a4dc738828cf314089ebb625",
+        "seconds": 3.973,
+        "report": "build/dev/runs/20261012T205633.392252Z-9853dd/run.json"
+      }
+    },
+    "frame_repair": {
+      "failed_report": "build/dev/runs/20261012T201925.322218Z-c80306/run.json",
+      "successful_targeted_asan": "build/dev/runs/20261012T202217.463656Z-8a239b/run.json",
+      "detail": "ASan reported a store beyond an 8784-byte allocation in the long test async function at reopened.column. Moving the same reopen assertions to their own helper retained all 300 steps and passed sanitizer."
+    },
+    "remaining": []
+  },
+  "reproductions": {
+    "crash_dimension": "build/dev/runs/20261012T193839.492159Z-11f888/run.json",
+    "poi_retry_and_foreign_ticks": "build/dev/runs/20261012T194546.403170Z-59042f/run.json"
+  },
+  "fast": {
+    "command": "./dev test fast",
+    "report": "build/dev/runs/20261012T200052.717568Z-79f01b/run.json",
+    "tests": 147,
+    "skipped": 0,
+    "seconds": 24.297,
+    "sequence_seconds": [
+      1.311,
+      1.391,
+      1.178
+    ],
+    "source_before_unused_self_import_cleanup": "cdd95ef67908be0b1928690b54393621e4e714a7c3520a015304c4bc496fb64e"
+  },
+  "limits": [
+    "Save worlds are explicitly synthetic, not game-generated T1 fixtures.",
+    "The player profile is protected unchanged; combined Save all profile failure points remain.",
+    "Cross-region entity UUID transfer, malformed-data quarantine and full R3 remain open.",
+    "No GUI windows, real world writes, Minecraft server or GPU presentation used."
+  ],
+  "external_input_audit": "measurements/external-input-safety-2026-10-12.json",
+  "raw_archive": "save-crash-contracts-2026-10-12-raw.zip",
+  "raw_integrity": {
+    "sha256": "67bbac07458af9fa091c2c98ecc9ea8ac17dfebd93659f057aef25de6900984b",
+    "entries": 67,
+    "bytes": 683469
+  }
+}

@@ -1,0 +1,5 @@
+-- Entity being ticked --
+Entity Type: minecraft:villager (net.minecraft.world.entity.npc.Villager)
+Entity's Exact location: 16.50, 83.94, 182.51
+-- Affected level --
+Level dimension: minecraft:overworld
