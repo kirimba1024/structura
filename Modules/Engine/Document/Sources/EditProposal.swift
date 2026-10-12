@@ -29,7 +29,7 @@ package enum EditProposal: Sendable {
         case .entity(let plan): return plan.after
         case .placement(let plan) where plan.clipboard.isEntityOnly:
             return try? WorldEntity.read(.list(type: 10,EntityTree.translated(plan.clipboard.entities ?? [],by: plan.origin.vector))).first
-        case .edit(let edit,_,_) where !showsBlockBounds:
+        case .edit(let edit,_,_) where !showsBlockBounds && !edit.removeEntities:
             return try? WorldEntity.read(.list(type: 10,EntityTree.translated(edit.clipboard?.entities ?? [],by: edit.selection.lower.vector))).first
         default: return nil
         }

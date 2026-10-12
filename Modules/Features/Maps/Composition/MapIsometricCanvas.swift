@@ -22,7 +22,8 @@ struct MapIsometricCanvas: View {
             let zoomed = base.zoomed(by: magnification,at: SIMD2(anchor.x,anchor.y))
             let region = IsometricMapRegion(center: zoomed.panned(SIMD2(translation.width/max(1,size.width),translation.height/max(1,size.height))),
                 span: zoomed.span,turn: zoomed.turn,aspect: zoomed.aspect)
-            IsometricMetalLayer(renderer: session.renderer,region: region,selection: session.editing?.overlay,marker: session.maps.marker,grid: session.maps.chunkGrid,height: session.maps.mapHeightRange)
+            IsometricMetalLayer(renderer: session.renderer,region: region,selection: session.editing?.overlay,preview: session.editing?.presentedPreview?.render,
+                entityShapes: [session.editing?.sceneEntityShape,session.scenePlayer.selectedShape].compactMap { $0 },marker: session.maps.marker,grid: session.maps.chunkGrid,height: session.maps.mapHeightRange)
                 .contentShape(Rectangle())
                 .background(MapScrollInput(enabled: true,zoomOnly: false,click: { point,size,count,flags in
                     click(point,size: size,region: region,teleport: count > 1,extending: flags.contains(.shift),fluids: flags.contains(.option))
@@ -65,6 +66,8 @@ private struct IsometricMetalLayer: NSViewRepresentable {
     let renderer: MetalRenderer?
     let region: IsometricMapRegion
     let selection: SelectionOverlay?
+    let preview: RenderPreview?
+    let entityShapes: [EntityShape]
     let marker: BlockPosition?
     let grid: Bool
     let height: WorldHeight
@@ -72,6 +75,7 @@ private struct IsometricMetalLayer: NSViewRepresentable {
     func makeNSView(context: Context) -> IsometricMetalView { IsometricMetalView() }
     func updateNSView(_ view: IsometricMetalView,context: Context) {
         view.renderer = renderer; view.region = region; view.selection = selection; view.marker = marker
+        view.preview = preview; view.entityShapes = entityShapes
         view.guides = nil
         view.grid = grid
         view.refresh()
@@ -82,6 +86,8 @@ final class IsometricMetalView: MTKView,MTKViewDelegate {
     var renderer: MetalRenderer?
     var region: IsometricMapRegion?
     var selection: SelectionOverlay?
+    var preview: RenderPreview?
+    var entityShapes: [EntityShape] = []
     var marker: BlockPosition?
     var guides: GuideLines?
     var grid = false
@@ -104,12 +110,8 @@ final class IsometricMetalView: MTKView,MTKViewDelegate {
     func mtkView(_ view: MTKView,drawableSizeWillChange size: CGSize) { refresh() }
 
     func draw(in view: MTKView) {
-        guard !submitting,let renderer,let region,let drawable = currentDrawable else { return }
+        guard !submitting,let renderer,let drawable = currentDrawable,let frame = sceneFrame(texture: drawable.texture,drawable: drawable) else { return }
         submitting = true; dirty = false
-        var frame = DrawableFrame(texture: drawable.texture,drawable: drawable,camera: Self.camera(region),selection: selection,guides: guides)
-        frame.view.animatedTextures = false
-        frame.view.surfaceGrid = grid
-        frame.hover = marker.map { OutlineBox(BlockSelection($0,$0)) }
         Task { [weak self] in
             await renderer.draw(frame) { [weak self] _,_ in
                 Task { @MainActor [weak self] in
@@ -119,5 +121,15 @@ final class IsometricMetalView: MTKView,MTKViewDelegate {
                 }
             }
         }
+    }
+
+    func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil) -> DrawableFrame? {
+        guard let region else { return nil }
+        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: Self.camera(region),selection: selection,preview: preview,
+            auras: entityShapes.map { EntityAura(shape: $0,selected: true) },guides: guides)
+        frame.view.animatedTextures = false
+        frame.view.surfaceGrid = grid
+        frame.hover = marker.map { OutlineBox(BlockSelection($0,$0)) }
+        return frame
     }
 }

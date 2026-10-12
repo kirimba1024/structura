@@ -57,7 +57,7 @@ extension EditingSession {
                 return BlockClipboard(dataVersion: source.dataVersion,size: SIMD3(1,1,1),palette: [BlockState.air],indices: [BlockClipboard.omitted],objects: [],entities: [entity])
             } receive: { value in
                 self.placement.stopStamping()
-                self.submit(.edit(RegionEdit(selection: region,state: BlockState.air,clipboard: value,changesBlocks: false),label: "Add \(creation.kind.rawValue.lowercased())"),immediately: immediate)
+                self.submit(.edit(RegionEdit(selection: region,state: BlockState.air,clipboard: value,preserveEntityIDs: true,changesBlocks: false),label: "Add \(creation.kind.rawValue.lowercased())"),immediately: immediate)
             }
         } catch { fail(error) }
     }

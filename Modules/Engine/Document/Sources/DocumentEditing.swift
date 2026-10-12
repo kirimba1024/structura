@@ -51,7 +51,9 @@ extension WorldDocument {
         append(command,to: &next)
         let used = next.commands.reduce(into: Set(view.baselines.keys)) { $0.formUnion($1.columns) }
         next.sources = sources.filter { used.contains($0.key) }
-        return try await commit(next,command: command,id: id)
+        var change = try await commit(next,command: command,id: id)
+        change.placedEntityID = placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init)
+        return change
     }
 
 }

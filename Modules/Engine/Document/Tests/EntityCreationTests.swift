@@ -1,4 +1,5 @@
 import TestSupport
+import Voxel
 import Meshing
 import MapsCore
 import WorldModel
@@ -41,5 +42,25 @@ final class EntityCreationTests: XCTestCase {
         XCTAssertThrowsError(try EntityCreation().build(at: SIMD3(Double.infinity,0,0),dataVersion: 3955))
         XCTAssertThrowsError(try EntityCreation(kind: .item,identifier: "minecraft:stone",count: 0).build(at: .zero,dataVersion: 3955))
         XCTAssertThrowsError(try EntityCreation(nbt: "[]").build(at: .zero,dataVersion: 3955))
+    }
+
+    func testPlacementReportsTheInstalledRootIdentityAcrossUndoRedo() async throws {
+        let node = try EntityCreation(identifier: "minecraft:cow",nbt: "{Custom:7L}").build(at: SIMD3(0.25,0,0.5),dataVersion: 3955)
+        let clipboard = BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [.air],indices: [BlockClipboard.omitted],objects: [],entities: [node])
+        let point = BlockPosition(x: 20,y: 1,z: 2)
+        let source = DocumentSource(column: ChunkColumn(address: point.column,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { _ in source }
+        let edit = RegionEdit(selection: BlockSelection(point,point),state: .air,clipboard: clipboard,changesBlocks: false)
+        let change = try await document.edit([edit],label: "Paste",id: UUID())
+        let identity = try XCTUnwrap(change.placedEntityID)
+        let installed = try XCTUnwrap(change.view.entities[point.column]?.first)
+        XCTAssertNotEqual(identity,EntityIdentity(node))
+        XCTAssertEqual(EntityIdentity(installed.data),identity)
+        XCTAssertEqual(installed.position,point.vector+SIMD3(0.25,0,0.5))
+        XCTAssertEqual(installed.data["Custom"],.long(7))
+        let undone = try await document.undo(id: UUID())
+        XCTAssertNil(undone.placedEntityID)
+        let restored = try await document.redo(id: UUID())
+        XCTAssertEqual(restored.view.entities[point.column]?.first,installed)
     }
 }

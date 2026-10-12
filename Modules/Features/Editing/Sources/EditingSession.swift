@@ -42,7 +42,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let placement: PlacementSession
     package var isStamping: Bool { placement.isStamping }
     package var previewDetail = ""
-    package var presentedPreview: PreviewPresentation?
+    package var presentedPreview: PreviewPresentation? {
+        didSet {
+            if let entity = presentedPreview?.proposal.displayedEntity { projections.showEntity(entity) }
+            else if oldValue?.proposal.displayedEntity != nil { projections.update(selectionRequest) }
+        }
+    }
     package var previewShape: EntityShape? { presentedPreview?.shape }
     package var sceneEntity: WorldEntity? { presentedPreview?.proposal.displayedEntity ?? selectedEntity }
     package var sceneEntityShape: EntityShape? { presentedPreview?.shape ?? (presentedPreview == nil ? selectionModel.selectedShape : nil) }
@@ -270,10 +275,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             let retained = keepPlacing && proposal.placement?.source == nil && proposal.isPlacement ? proposal : nil
             let entity = proposal.displayedEntity
             perform(label: proposal.label,retaining: retained,selecting: entity,selectingBlocks: entity == nil ? plan.selection : nil) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
-        case .edit:
+        case .edit(let edit,_,_):
             let draft = pendingNBTDraft
             pendingNBTDraft = nil
-            perform(label: proposal.label,accepting: draft) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
+            let entity = edit.clipboard?.isEntityOnly == true && !edit.removeEntities ? proposal.displayedEntity : nil
+            perform(label: proposal.label,selecting: entity,accepting: draft) { document,id in try await document.edit(edits,label: proposal.label,id: id) }
         }
     }
     package var playerPreview = false
@@ -620,7 +626,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                 await changed(change)
                 preview = retained
                 if let entity,let point = try? EntityTree.block(entity.data) {
-                    assignSelection(a: point,b: point,entity: entity)
+                    let identity = change.placedEntityID ?? EntityIdentity(entity.data)
+                    let current = identity.flatMap { identity in change.view.entities[point.column]?.first { EntityIdentity($0.data) == identity } } ?? entity
+                    assignSelection(a: point,b: point,entity: current)
                     selectionModel.selectedShape = shape
                 }
                 else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
