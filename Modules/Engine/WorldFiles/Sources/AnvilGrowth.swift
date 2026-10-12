@@ -22,17 +22,28 @@ extension AnvilReader {
 }
 
 extension AnvilWriter {
-    package static func emptyRoot(_ column: ChunkColumn,dimension: String,height: WorldHeight? = nil) -> NBT {
+    package static func emptyRoot(_ column: ChunkColumn,dimension: String,height: WorldHeight? = nil) throws -> NBT {
         let bottom = height.map { $0.minimum/16 } ?? (dimension == "minecraft:overworld" ? -4 : 0)
         let top = height.map { $0.maximum/16 } ?? (dimension == "minecraft:overworld" ? 20 : 16)
-        let biome = dimension == "minecraft:the_nether" ? "minecraft:nether_wastes" : dimension == "minecraft:the_end" ? "minecraft:the_end" : "minecraft:plains"
+        let biomes = try defaultBiomes(dimension)
         let sections: [NBT] = (bottom..<top).map { y in
             .compound(["Y":.byte(Int8(y)),"block_states":.compound(["palette":.list(type: 10,[BlockState.air.nbt])]),
-                "biomes":.compound(["palette":.list(type: 8,[.string(biome)])])])
+                "biomes":biomes])
         }
         return .compound(["DataVersion":.int(Int32(column.dataVersion)),"xPos":.int(Int32(column.address.x)),"zPos":.int(Int32(column.address.z)),
             "yPos":.int(Int32(bottom)),"Status":.string("minecraft:full"),"LastUpdate":.long(0),"InhabitedTime":.long(0),"isLightOn":.byte(0),
             "sections":.list(type: 10,sections),"block_entities":.list(type: 10,[]),"block_ticks":.list(type: 10,[]),"fluid_ticks":.list(type: 10,[]),
             "structures":.compound(["starts":.compound([:]),"References":.compound([:])]),"Heightmaps":.compound([:])])
+    }
+
+    package static func defaultBiomes(_ dimension: String?) throws -> NBT {
+        let name: String
+        switch dimension {
+        case "minecraft:overworld": name = "minecraft:plains"
+        case "minecraft:the_nether": name = "minecraft:nether_wastes"
+        case "minecraft:the_end": name = "minecraft:the_end"
+        default: throw WorldError.invalid("Cannot assign a biome without saved biome data or a supported dimension")
+        }
+        return .compound(["palette":.list(type: 8,[.string(name)])])
     }
 }

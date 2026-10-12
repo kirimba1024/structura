@@ -42,7 +42,7 @@ package struct WorldSavePlan: Sendable {
             let input = try reader.source(address)
             let originalRoot: NBT
             if let input { var nbt = NBTReader(try AnvilReader.payload(input)); originalRoot = try nbt.read() }
-            else { let info = try reader.growthVersion(); originalRoot = AnvilWriter.emptyRoot(source.column,dimension: info.dimension,height: info.height) }
+            else { let info = try reader.growthVersion(); originalRoot = try AnvilWriter.emptyRoot(source.column,dimension: info.dimension,height: info.height) }
             let desired = view.column(source.column)
             if desired.entities != source.column.entities {
                 guard JavaWriteSupport.worldVersions.contains(desired.dataVersion) else { throw WorldError.invalid("Entity saving supports Java 1.18–\(MinecraftTarget.name)") }
@@ -68,7 +68,11 @@ package struct WorldSavePlan: Sendable {
                 }
             }
             guard !patches.isEmpty || existing == nil else { continue }
-            changes[address] = try NBTWriter.encode(AnvilWriter.patch(originalRoot,column: desired,patches: patches))
+            let sections = originalRoot["sections"]?.items ?? []
+            let hasBiomes = sections.contains { $0["biomes"] != nil }
+            let missing = Set(patches.keys).subtracting(sections.compactMap { $0["Y"]?.integer })
+            let dimension = try !missing.isEmpty && !hasBiomes ? reader.dimensionInfo().dimension : nil
+            changes[address] = try NBTWriter.encode(AnvilWriter.patch(originalRoot,column: desired,patches: patches,dimension: dimension))
             expected[address] = desired; pages[address] = patches
             if let poi = try reader.source(address,folder: "poi") {
                 var nbt = NBTReader(try AnvilReader.payload(poi))

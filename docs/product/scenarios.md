@@ -7,7 +7,7 @@
 | S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo/Redo; точный ghost без A–B, дальний мазок, открытые грани, компас | CurrentPlacementTests, RotationGizmoTests, BlockRotationWorkflowTests, InteractionWorkflowTests, GestureCompletionTests, BrushPreviewWorkflowTests, GhostTerrainTests, LatestTaskCoalescingTests | мышь/тачпад |
 | S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы | NBTEditingTests, InventorySlotSessionTests | фокус в окне |
 | S-PLAYER-01 | Два профиля, отмена, Save player/Save all | PlayerLifetimeTests, PlayerSaveRecoveryTests | игра |
-| S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen; соседние чтения продолжаются, поздние ответы отвергаются | SaveTests, SaveRetryTests, DocumentPortTests, WorldStoreInvalidationTests | Minecraft |
+| S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen; биом новой секции; соседние чтения продолжаются, поздние ответы отвергаются | SaveTests, SaveRetryTests, SectionBiomeTests, DocumentPortTests, WorldStoreInvalidationTests | Minecraft |
 | S-RESOURCE-01 | namespace, клиент, текстуры/модели, ошибки | MinecraftClientTests, ModelInspectionTests | новые версии |
 | S-IMAGE-01 | AO, затенение, overlay, late GPU frames; ноги курицы с четырёх сторон при наклоне головы; Add/Paste → preview/6 sides/Isometric → Undo/Redo | LightingRegressionTests, GrassLayerTests, EntityPreviewTests, EntityPlacementWorkflowTests, ModelInspectionTests | живой кадр; каталог моделей — очередь; скины/эффекты/небо — план F10–F12 |
 | S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory | Release performance profile | R512 и input-to-present |

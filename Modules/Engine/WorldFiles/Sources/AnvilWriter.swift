@@ -10,23 +10,29 @@ import Foundation
 import CryptoKit
 
 package enum AnvilWriter {
-    package static func patch(_ root: NBT,column: ChunkColumn,patches: [Int: PagePatch]) throws -> NBT {
+    package static func patch(_ root: NBT,column: ChunkColumn,patches: [Int: PagePatch],dimension: String? = nil) throws -> NBT {
         guard case .compound(var fields) = root,JavaWriteSupport.worldVersions.contains(column.dataVersion),fields["Level"] == nil else {
             throw WorldError.invalid("World export currently supports Java 1.18–\(MinecraftTarget.name) chunks")
         }
         let original = try AnvilReader.column(root,address: column.address,sourceBytes: 0,fingerprint: 0)
         guard original.isFullyGenerated,column.isFullyGenerated else { throw WorldError.invalid("Cannot save edits into a chunk that is still being generated") }
-        var sections = fields["sections"]?.items ?? [], present = Set<Int>()
+        guard patches.allSatisfy({ (-128..<128).contains($0.key) && $0.value.page.y == $0.key }) else {
+            throw WorldError.invalid("Invalid section coordinate during export")
+        }
+        var sections = fields["sections"]?.items ?? [], present = Set<Int>(),biomes: [Int:NBT] = [:]
         for i in sections.indices {
             guard case .compound(var section) = sections[i],let y = section["Y"]?.integer else { throw WorldError.invalid("Invalid section during export") }
             present.insert(y)
+            if let saved = section["biomes"] { biomes[y] = saved }
             if let patch = patches[y] { section["block_states"] = blockStates(patch.page) }
             section["SkyLight"] = nil; section["BlockLight"] = nil
             sections[i] = .compound(section)
         }
         for y in patches.keys.sorted() where !present.contains(y) {
+            let nearest = biomes.keys.min { abs($0-y) == abs($1-y) ? $0 < $1 : abs($0-y) < abs($1-y) }
+            let saved = try nearest.map { biomes[$0]! } ?? defaultBiomes(dimension)
             sections.append(.compound(["Y":.byte(Int8(y)),"block_states":blockStates(patches[y]!.page),
-                "biomes":.compound(["palette":.list(type: 8,[.string("minecraft:plains")])])]))
+                "biomes":saved]))
         }
         fields["sections"] = .list(type: 10,sections)
         fields["block_entities"] = .list(type: 10,column.blockEntities.map(\.data))
