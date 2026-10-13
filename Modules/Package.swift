@@ -4,8 +4,11 @@ import PackageDescription
 let package = Package(
     name: "Structura",
     platforms: [.macOS(.v15)],
-    products: [.library(name: "StructuraModules", targets: ["Shell"]), .library(name: "StructuraTestSupport", targets: ["TestSupport"])],
+    products: [.library(name: "StructuraModules", targets: ["Shell"]), .library(name: "StructuraTestSupport", targets: ["TestSupport"]),
+        .executable(name: "structura-world-oracle", targets: ["WorldOracle"])],
     targets: [
+        .executableTarget(name: "WorldOracle", dependencies: ["Document", "Formats", "Minecraft", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Sources"),
+        .testTarget(name: "WorldOracleTests", dependencies: ["WorldOracle", "TestSupport", "Formats", "WorldFiles", "WorldModel"], path: "Tools/WorldOracle/Tests"),
         .testTarget(name: "MapsCoreTests", dependencies: ["Assets", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/MapsCore/Tests"),
         .testTarget(name: "WorldFilesTests", dependencies: ["Concurrency", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel"], path: "Engine/WorldFiles/Tests"),
         .testTarget(name: "DocumentTests", dependencies: ["Document", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Document/Tests"),

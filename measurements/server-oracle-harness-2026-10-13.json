@@ -1,0 +1,298 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "prepared",
+  "scope": "Local vanilla T1/T8 harness, generated-corpus extraction and real Document/WorldFiles development executable; actual Minecraft execution remains pending",
+  "source_sha256": "1c9521159f2052dcaad779b242faf54debd117295513212f9ef4b9b9ecb96b5c",
+  "checks": [
+    {
+      "command": "test WorldOracle",
+      "status": "passed",
+      "pid": 4002,
+      "directory": "<PROJECT>/build/dev/runs/20261013T205607.366557Z-b0b8aa",
+      "source_sha256": "6748e59985c0c3c7ba2e528ba21cd7a14d8e09586aa919ba899ad6f74dfd8094",
+      "sources_unchanged": true,
+      "seconds": 6.109,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205607.366557Z-b0b8aa/package-tests.log",
+          "pid": 4011,
+          "seconds": 5.999,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldOracle --configuration Release",
+      "status": "passed",
+      "pid": 4204,
+      "directory": "<PROJECT>/build/dev/runs/20261013T205733.797089Z-0bb06a",
+      "source_sha256": "1c9521159f2052dcaad779b242faf54debd117295513212f9ef4b9b9ecb96b5c",
+      "sources_unchanged": true,
+      "seconds": 9.117,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205733.797089Z-0bb06a/package-tests.log",
+          "pid": 4213,
+          "seconds": 9.013,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldOracle --asan",
+      "status": "passed",
+      "pid": 4384,
+      "directory": "<PROJECT>/build/dev/runs/20261013T205825.118025Z-56a2be",
+      "source_sha256": "1c9521159f2052dcaad779b242faf54debd117295513212f9ef4b9b9ecb96b5c",
+      "sources_unchanged": true,
+      "seconds": 9.575,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldOracleTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205825.118025Z-56a2be/package-tests.log",
+          "pid": 4393,
+          "seconds": 9.464,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 4567,
+      "directory": "<PROJECT>/build/dev/runs/20261013T205952.278684Z-3ebb56",
+      "source_sha256": "1c9521159f2052dcaad779b242faf54debd117295513212f9ef4b9b9ecb96b5c",
+      "sources_unchanged": true,
+      "seconds": 4.554,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205952.278684Z-3ebb56/architecture.log",
+          "pid": 4576,
+          "seconds": 2.834,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205952.278684Z-3ebb56/module-map.log",
+          "pid": 4579,
+          "seconds": 0.028,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205952.278684Z-3ebb56/tool-tests.log",
+          "pid": 4583,
+          "seconds": 1.58,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "debug_snapshot_difference": [
+    "tools/README.md"
+  ],
+  "debug_note": "All Swift and Python source bytes equal the final snapshot; only Tools README changed after the passed Debug target run. Documentation diff/link review is sufficient.",
+  "diagnostic_failures": [
+    {
+      "command": "check --quick",
+      "status": "failed",
+      "pid": 3399,
+      "directory": "<PROJECT>/build/dev/runs/20261013T205155.666087Z-3dd584",
+      "source_sha256": "cb556469352727ace4ac23aa2ce1c4f8418f515c6421fcfca8f48c1196ecd6db",
+      "sources_unchanged": true,
+      "seconds": 2.919,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205155.666087Z-3dd584/architecture.log",
+          "pid": 3408,
+          "seconds": 2.808,
+          "exit_code": 1,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "test WorldOracle",
+      "status": "failed",
+      "pid": 3610,
+      "directory": "<PROJECT>/build/dev/runs/20261013T205319.203331Z-4d3a4c",
+      "source_sha256": "fb8a3f6062132b4c9be66518aa4285343f8b20c03f9d4f177c5d0ad1f37406e1",
+      "sources_unchanged": true,
+      "seconds": 4.454,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldOracleTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261013T205319.203331Z-4d3a4c/package-tests.log",
+          "pid": 3619,
+          "seconds": 4.34,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ]
+    }
+  ],
+  "cases": {
+    "swift_methods": 2,
+    "versions": [
+      3465,
+      3955
+    ],
+    "python_server_methods": 10,
+    "python_package_inventory_extra_method": 1,
+    "swift_invariants": [
+      "unmarked original refused unchanged",
+      "parent and passenger UUIDs preserved across entity regions",
+      "block entities retain typed NBT",
+      "read-only verifier rejects a changed saved block"
+    ],
+    "python_invariants": [
+      "dry run has no processes/files",
+      "client/installer and wrong-version jars refused",
+      "EULA remains unchanged and must be unambiguous",
+      "exact selected payloads and external .mcc retained",
+      "missing/truncated terrain refused",
+      "console markers and flush/stop recorded",
+      "timeout terminates process",
+      "version mismatch refuses world commands",
+      "load/UUID errors and unknown WARN prevent green oracle"
+    ]
+  },
+  "binary": {
+    "path": "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+    "sha256": "2c8aecfa16681e64620c4acab9920a760c9b5a134600fa14e05170d03b31a852",
+    "uuid": "UUID: local-id-1b8aa9fb50df (arm64) <PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle"
+  },
+  "raw_archive": {
+    "path": "measurements/server-oracle-harness-2026-10-13-raw.zip",
+    "sha256": "9c48b22818583217d9f69f85516512d1f5d82585efe8a99358c35bad14d9d449",
+    "bytes": 341172,
+    "files": 39
+  },
+  "limits": [
+    "All current tests use synthetic temporary worlds or a Python console imitator, not game-created fixtures",
+    "No downloads, server Java execution, EULA acceptance or windows",
+    "Only official vanilla bundled server JAR entry point; Forge/NeoForge setup still pending",
+    "Real console timing, seed commands and latest.log patterns need calibration with permitted local servers",
+    "T1 game corpus, T6 actual crash reports, T7 version reports and T8 Minecraft rewrite remain open",
+    "No performance comparison or rich-world/present claim; application sources are unchanged after T3"
+  ]
+}

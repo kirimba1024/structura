@@ -37,6 +37,13 @@ class PackageBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Cyclic targets"):
             self.manifest('.target(name: "A", dependencies: ["B"], path: "A"), .target(name: "B", dependencies: ["A"], path: "B")')
 
+    def test_executable_uses_the_same_dependency_and_source_inventory(self):
+        targets = self.manifest('.target(name: "Core", path: "Engine/Core/Sources"), '
+                                '.executableTarget(name: "Oracle", dependencies: ["Core"], path: "Tools/Oracle/Sources")')
+        self.assertEqual(targets["Oracle"]["dependencies"], ["Core"])
+        self.assertFalse(targets["Oracle"]["test"])
+        self.assertEqual(targets["Oracle"]["path"], "Tools/Oracle/Sources")
+
     def test_transitive_import_requires_a_direct_dependency(self):
         targets = self.manifest('.target(name: "Core", path: "Engine/Core/Sources"), .target(name: "Other", path: "Engine/Other/Sources")')
         self.source("Core", "import Other\nstruct Value {}")

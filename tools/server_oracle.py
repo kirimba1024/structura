@@ -1,0 +1,361 @@
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import queue
+import re
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import threading
+import time
+import uuid
+import zipfile
+
+from dev_runs import interrupt, run_steps, write_json
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENARIO = {"columns": [[0, 0], [1, 0], [32, 0], [33, 0]], "block": [4, 64, 4],
+            "parentTag": "structura-parent", "offset": [512, 0, 0]}
+LOAD = ["forceload add 0 0 31 15", "forceload add 512 0 543 15"]
+SEED = ["gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set day",
+        "setblock 1 64 1 minecraft:chest", "item replace block 1 64 1 container.0 with minecraft:stone 3",
+        "setblock 2 63 1 minecraft:stone",
+        'setblock 2 64 1 minecraft:oak_sign{front_text:{messages:[\'{"text":"Structura"}\',\'{"text":"T1"}\',\'{"text":""}\',\'{"text":""}\']}}',
+        "setblock 4 64 4 minecraft:stone",
+        'summon minecraft:pig 3.5 65 3.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["structura-parent"],Passengers:[{id:"minecraft:chicken",NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["structura-passenger"]}]}',
+        'summon minecraft:cow 19.5 65 3.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["structura-neighbor"]}']
+OFFLINE_WARNINGS = ["SERVER IS RUNNING IN OFFLINE/INSECURE MODE", "The server will make no attempt to authenticate usernames",
+                    "While this makes the game possible to play without internet access", 'To change this, set "online-mode" to "true"']
+
+
+def digest(file):
+    value = hashlib.sha256()
+    with file.open("rb") as source:
+        for block in iter(lambda: source.read(1 << 20), b""):
+            value.update(block)
+    return value.hexdigest()
+
+
+def inventory(directory, limit=64 << 20):
+    result = {}
+    total = 0
+    count = 0
+    for file in directory.rglob("*"):
+        count += 1
+        if count > 10000:
+            raise ValueError("Oracle input exceeds its entry limit")
+        if file.is_symlink() or not (file.is_file() or file.is_dir()):
+            raise ValueError("Oracle inputs must contain regular files and directories: " + str(file))
+        if file.is_file():
+            total += file.stat().st_size
+            if total > limit or len(result) >= 10000:
+                raise ValueError("Oracle input exceeds its file or byte limit")
+            result[str(file.relative_to(directory))] = digest(file)
+    return result
+
+
+def accepted_eula(file):
+    values = []
+    for line in file.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and line.split("=", 1)[0].strip() == "eula":
+            values.append(line.split("=", 1)[-1].strip().lower())
+    if values != ["true"]:
+        raise ValueError("Supply your existing eula.txt with exactly one eula=true; this tool never accepts EULA")
+
+
+def validate_server(file, version):
+    with zipfile.ZipFile(file) as jar:
+        manifest = jar.read("META-INF/MANIFEST.MF").decode("utf-8")
+        if not re.search(r"(?m)^Main-Class: net\.minecraft\.bundler\.Main\r?$", manifest):
+            raise ValueError("Only a vanilla bundled server JAR is supported; client and installer JARs are refused")
+        versions = [line.split("\t") for line in jar.read("META-INF/versions.list").decode("utf-8").splitlines() if line]
+        if len(versions) != 1 or len(versions[0]) != 3 or versions[0][1] != version:
+            raise ValueError("The bundled server version differs from the requested version")
+
+
+def slim_world(source, destination, columns, limit=2 << 20):
+    if destination.exists():
+        raise ValueError("Corpus output must be a new directory")
+    destination.mkdir(parents=True)
+    shutil.copy2(source / "level.dat", destination / "level.dat")
+    terrain = set()
+    for folder in ("region", "entities", "poi"):
+        groups = {}
+        for x, z in columns:
+            groups.setdefault((x // 32, z // 32), []).append((x, z))
+        for (rx, rz), selected in groups.items():
+            file = source / folder / f"r.{rx}.{rz}.mca"
+            if not file.exists():
+                continue
+            data = file.read_bytes()
+            if len(data) < 8192:
+                raise ValueError("Truncated region: " + str(file))
+            header = bytearray(8192)
+            chunks = []
+            occupied = set()
+            offset = 2
+            for x, z in selected:
+                index = (x % 32 + 32 * (z % 32)) * 4
+                entry = int.from_bytes(data[index:index + 4], "big")
+                start, count = entry >> 8, entry & 255
+                if entry == 0:
+                    continue
+                sectors = set(range(start, start + count))
+                if start < 2 or not count or (start + count) * 4096 > len(data) or sectors & occupied:
+                    raise ValueError("Invalid selected region sectors: " + str(file))
+                occupied.update(sectors)
+                length = struct.unpack_from(">I", data, start * 4096)[0]
+                if length < 1 or length + 4 > count * 4096:
+                    raise ValueError("Invalid selected chunk length")
+                header[index:index + 4] = ((offset << 8) | count).to_bytes(4, "big")
+                header[4096 + index:4100 + index] = data[4096 + index:4100 + index]
+                chunks.append(data[start * 4096:(start + count) * 4096])
+                offset += count
+                if folder == "region":
+                    terrain.add((x, z))
+                if data[start * 4096 + 4] & 128:
+                    external = source / folder / f"c.{x}.{z}.mcc"
+                    output = destination / folder / external.name
+                    output.parent.mkdir(exist_ok=True)
+                    shutil.copy2(external, output)
+            if chunks:
+                output = destination / folder / file.name
+                output.parent.mkdir(exist_ok=True)
+                output.write_bytes(header + b"".join(chunks))
+    if terrain != {tuple(pair) for pair in columns}:
+        raise ValueError("The generated world is missing requested terrain chunks")
+    return inventory(destination, limit)
+
+
+def review_log(file):
+    if file.stat().st_size > 64 << 20:
+        raise ValueError("Server log exceeds the review limit")
+    lines = file.read_text(errors="replace").splitlines()
+    errors = [line for line in lines if re.search(r"/(?:ERROR|FATAL)\]|\b(?:duplicate (?:entity|uuid)|failed to (?:load|read|save) (?:chunk|entity|block entity)|skipping (?:entity|block entity))\b", line, re.I)]
+    warnings = [line for line in lines if "/WARN]" in line and not any(value in line for value in OFFLINE_WARNINGS)]
+    return {"errors": errors, "unclassified_warnings": warnings}
+
+
+def serve(command, work, commands, conditions, version, timeout, record):
+    messages = queue.Queue(maxsize=256)
+    process = subprocess.Popen(command, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+    metadata = {"command": command, "pid": process.pid, "cwd": str(work), "status": "running", "commands": [], "version": version}
+    write_json(record, metadata)
+    log = record.with_suffix(".log")
+    def read():
+        with log.open("w") as output:
+            for line in process.stdout:
+                output.write(line)
+                output.flush()
+                messages.put(line.rstrip())
+            messages.put(None)
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    deadline = time.monotonic() + timeout
+    version_seen = False
+    def wait(predicate):
+        nonlocal version_seen
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Server did not complete the expected console phase")
+            try:
+                line = messages.get(timeout=min(remaining, 0.25))
+            except queue.Empty:
+                if process.poll() is not None:
+                    raise ValueError("Server exited before completing its console phase")
+                continue
+            if line is None:
+                raise ValueError("Server output ended before completing its console phase")
+            version_seen = version_seen or re.search(r"Starting minecraft server version " + re.escape(version) + r"(?:\s|$)", line) is not None
+            if predicate(line):
+                return
+    def send(value):
+        process.stdin.write(value + "\n")
+        process.stdin.flush()
+        metadata["commands"].append(value)
+        write_json(record, metadata)
+    try:
+        wait(lambda line: "Done (" in line)
+        if not version_seen:
+            raise ValueError("The server version differs from the requested fixture version")
+        for value in commands:
+            send(value)
+        for condition in conditions:
+            marker = "STRUCTURA_" + uuid.uuid4().hex
+            send(condition + " run say " + marker)
+            wait(lambda line: line.endswith(marker))
+        send("save-all flush")
+        barrier = "STRUCTURA_FLUSH_" + uuid.uuid4().hex
+        send("say " + barrier)
+        wait(lambda line: line.endswith(barrier))
+        send("stop")
+        while process.poll() is None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Server did not stop within the console deadline")
+            try:
+                messages.get(timeout=min(remaining, 0.25))
+            except queue.Empty:
+                pass
+        if process.returncode:
+            raise ValueError("Server failed with exit " + str(process.returncode))
+        metadata["status"] = "passed"
+    except BaseException as error:
+        metadata.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed", reason=str(error))
+        raise
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+        process.stdin.close()
+        drain_until = time.monotonic() + 3
+        while reader.is_alive() and time.monotonic() < drain_until:
+            try:
+                messages.get(timeout=0.05)
+            except queue.Empty:
+                pass
+        reader.join(timeout=0.1)
+        process.stdout.close()
+        metadata["exit_code"] = process.returncode
+        write_json(record, metadata)
+    result = review_log(log)
+    write_json(record.with_name(record.stem + "-review.json"), result)
+    metadata["status"] = "failed" if result["errors"] else "inconclusive" if result["unclassified_warnings"] else "passed"
+    write_json(record, metadata)
+    if result["errors"]:
+        raise ValueError("Server reported a load/save/UUID error; inspect " + str(log))
+    return result
+
+
+def parser():
+    value = argparse.ArgumentParser(description="T1/T8 local vanilla server harness; no downloads or EULA acceptance")
+    value.add_argument("action", choices=["create", "check"])
+    value.add_argument("--version", required=True, choices=["1.20.1", "1.21.1"])
+    value.add_argument("--server-jar", type=Path, required=True)
+    value.add_argument("--java", default="java")
+    value.add_argument("--eula-file", type=Path, required=True)
+    value.add_argument("--oracle", type=Path, required=True)
+    value.add_argument("--world", type=Path)
+    value.add_argument("--output", type=Path)
+    value.add_argument("--timeout", type=float, default=180)
+    value.add_argument("--dry-run", action="store_true")
+    value.add_argument("--run-directory", type=Path, help=argparse.SUPPRESS)
+    return value
+
+
+def execute(args):
+    directory = args.run_directory.resolve()
+    work = directory / "server"
+    work.mkdir()
+    accepted_eula(args.eula_file)
+    validate_server(args.server_jar, args.version)
+    shutil.copy2(args.eula_file, work / "eula.txt")
+    properties = {"server-ip": "127.0.0.1", "server-port": "0", "online-mode": "false", "enable-rcon": "false",
+                  "enable-query": "false", "allow-nether": "false", "view-distance": "2", "simulation-distance": "2",
+                  "spawn-protection": "0", "level-name": "world", "level-seed": "0", "level-type": "minecraft:flat",
+                  "generator-settings": json.dumps({"biome": "minecraft:plains", "layers": [{"block": "minecraft:bedrock", "height": 1},
+                    {"block": "minecraft:dirt", "height": 2}, {"block": "minecraft:grass_block", "height": 1}], "structures": {}, "lakes": False, "features": False}),
+                  "difficulty": "peaceful", "max-players": "1", "generate-structures": "false"}
+    (work / "server.properties").write_text("\n".join(key + "=" + value for key, value in properties.items()) + "\n")
+    world = work / "world"
+    source = args.world.resolve() if args.world else None
+    original = inventory(source) if source else None
+    command = [args.java, "-Xms256M", "-Xmx1G", "-jar", str(args.server_jar.resolve()), "nogui"]
+    report = {"status": "running", "action": args.action, "server_sha256": digest(args.server_jar), "source_world": str(source) if source else None,
+              "source_inventory": original, "eula_sha256": digest(args.eula_file), "version": args.version}
+    write_json(directory / "oracle.json", report)
+    try:
+        scenario = directory / "scenario.json"
+        write_json(scenario, SCENARIO)
+        expected = directory / "expected.json"
+        if args.action == "check":
+            shutil.copytree(source, world, ignore=shutil.ignore_patterns("session.lock", ".structura-oracle-copy"))
+            (world / ".structura-oracle-copy").write_text("Managed temporary copy of " + str(source) + "\n")
+            subprocess.run([str(args.oracle.resolve()), "edit", str(world), str(scenario), str(expected)], check=True)
+        conditions = ["execute if block 1 64 1 minecraft:chest", "execute if block 2 64 1 minecraft:oak_sign",
+                      'execute if data block 1 64 1 Items[{id:"minecraft:stone"}]',
+                      "execute if entity @e[tag=structura-parent]", "execute if entity @e[tag=structura-passenger]",
+                      "execute if entity @e[tag=structura-neighbor]",
+                      "execute if block 4 64 4 minecraft:" + ("stone" if args.action == "create" else "glass")]
+        review = serve(command, work, LOAD + (SEED if args.action == "create" else []), conditions, args.version, args.timeout, directory / "server.json")
+        latest = work / "logs/latest.log"
+        if not latest.is_file():
+            raise ValueError("Minecraft latest.log is missing")
+        latest_review = review_log(latest)
+        write_json(directory / "latest-log-review.json", latest_review)
+        if latest_review["errors"]:
+            raise ValueError("Minecraft latest.log contains load/save/UUID errors")
+        warnings = review["unclassified_warnings"] + latest_review["unclassified_warnings"]
+        if args.action == "check":
+            subprocess.run([str(args.oracle.resolve()), "verify", str(world), str(scenario), str(expected)], check=True)
+        else:
+            output = args.output.resolve() if args.output else directory / "corpus"
+            files = slim_world(world, output, SCENARIO["columns"])
+            subprocess.run([str(args.oracle.resolve()), "inspect", str(output), str(scenario), str(expected)], check=True)
+            write_json(output / "provenance.json", {"creator": "vanilla headless server", "version": args.version,
+                       "server_sha256": report["server_sha256"], "command": command, "columns": SCENARIO["columns"], "files": files,
+                       "generation_run": str(directory), "scenario": SCENARIO, "unclassified_warnings": warnings})
+            inventory(output, 2 << 20)
+            report["corpus"] = str(output)
+        report["status"] = "inconclusive" if warnings else "passed"
+        report["unclassified_warnings"] = warnings
+        return 2 if warnings else 0
+    except BaseException as error:
+        report.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed", reason=str(error))
+        raise
+    finally:
+        if source:
+            report["source_unchanged"] = inventory(source) == original
+            if not report["source_unchanged"]:
+                report.update(status="failed", reason="The input world changed during the oracle run")
+        write_json(directory / "oracle.json", report)
+        if report.get("source_unchanged") is False:
+            raise ValueError(report["reason"])
+
+
+def main():
+    args = parser().parse_args()
+    if args.action == "check" and not args.world:
+        raise SystemExit("check requires --world pointing to a generated corpus fixture")
+    if args.action == "create" and args.world:
+        raise SystemExit("create does not accept an input world")
+    if args.action == "check" and args.output:
+        raise SystemExit("check writes only its managed run copy; --output belongs to create")
+    if not math.isfinite(args.timeout) or not 1 <= args.timeout <= 600:
+        raise SystemExit("timeout must be between 1 and 600 seconds")
+    if args.dry_run:
+        print(json.dumps({"status": "planned", "action": args.action, "java_command": [args.java, "-Xms256M", "-Xmx1G", "-jar", str(args.server_jar), "nogui"],
+                          "eula_file": str(args.eula_file), "oracle": str(args.oracle), "world": str(args.world) if args.world else None,
+                          "scenario": SCENARIO, "console": LOAD + (SEED if args.action == "create" else []) + ["save-all flush", "stop"],
+                          "limits": "Vanilla only; real startup, conditional markers and log patterns require calibration; no execution or files written"}, indent=2))
+        return 0
+    for file in (args.server_jar, args.eula_file, args.oracle):
+        if not file.is_file():
+            raise SystemExit("Required local file is missing: " + str(file))
+    if args.world and not (args.world / "level.dat").is_file():
+        raise SystemExit("Oracle input must be a corpus world containing level.dat")
+    if args.output and (args.output.exists() or (args.world and args.output.resolve().is_relative_to(args.world.resolve()))):
+        raise SystemExit("Output must be new and outside the original world")
+    accepted_eula(args.eula_file)
+    validate_server(args.server_jar, args.version)
+    if args.oracle.name != "structura-world-oracle":
+        raise SystemExit("--oracle must name the prepared structura-world-oracle executable")
+    if args.run_directory:
+        signal.signal(signal.SIGTERM, interrupt)
+        return execute(args)
+    arguments = [value for value in sys.argv[1:] if value != "--dry-run"]
+    return run_steps(ROOT, "server-oracle " + " ".join(arguments), lambda directory: [
+        ("server-oracle", [sys.executable, str(ROOT / "tools/server-check.py"), *arguments, "--run-directory", str(directory)], [2])])

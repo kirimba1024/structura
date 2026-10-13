@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def read_targets(root=ROOT):
     source = (root / "Modules/Package.swift").read_text()
     targets = {}
-    for match in re.finditer(r"\.(target|testTarget)\(", source):
+    for match in re.finditer(r"\.(target|testTarget|executableTarget)\(", source):
         depth, quoted, escaped, end = 1, False, False, match.end()
         while depth and end < len(source):
             character = source[end]

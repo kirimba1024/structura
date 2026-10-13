@@ -59,6 +59,7 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | Inspection | [Modules/Features/Inspection](Modules/Features/Inspection/AGENTS.md) |
 | Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
 | TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
+| WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |
 | Batch | [Modules/Features/Batch](Modules/Features/Batch/AGENTS.md) |
 | DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
 | Maps | [Modules/Features/Maps](Modules/Features/Maps/AGENTS.md) |

@@ -29,6 +29,29 @@ RenderStyle/Rendering имеют свои GPU-обязанности. Скрип
 Требует только стандартный Python и Xcode; приложение от него не зависит.
 Команды, коды выхода и ограничения — [README](../docs/guide/README.md).
 
+`server-check.py` готовит T1/T8 с локальным vanilla server JAR 1.20.1/1.21.1,
+Java 21 и уже принятой пользователем `eula.txt`. Файлы не скачивает, EULA не принимает;
+клиентские/installer JAR отклоняет. Запуск headless — [официальная инструкция](https://www.minecraft.net/en-us/download/server).
+Сначала `./dev test WorldOracle --configuration Release`: бинарник
+`build/dev/derived/swift-release/release/structura-world-oracle` использует обычные
+Document/WorldFiles; приложение не зависит от этого development target.
+
+```sh
+python3 tools/server-check.py create --version 1.21.1 --server-jar /path/server.jar --java /path/java --eula-file /path/eula.txt --oracle build/dev/derived/swift-release/release/structura-world-oracle --dry-run
+python3 tools/server-check.py check --version 1.21.1 --server-jar /path/server.jar --java /path/java --eula-file /path/eula.txt --oracle build/dev/derived/swift-release/release/structura-world-oracle --world /path/generated-corpus --dry-run
+```
+
+Без `--dry-run` нужен разрешённый пользователем запуск сервера. Create сохраняет
+четыре выбранных чанка, контейнер/табличку, родителя/пассажира и соседа в corpus
+внутри нового `build/dev/runs`; `--output` задаёт новый каталог. Предел — 2 MiB вместе
+с provenance, исходные payload/timestamps и внешние `.mcc` сохраняются.
+Check копирует корпус, меняет один блок и переносит parent tree между entity-регионами,
+запускает сервер, делает `save-all flush`/`stop`, проверяет блок, UUID, ownership и typed BE NBT.
+Пути отчёта, команды, PID, логи, источник и его SHA сохраняются; исходный мир не пишется.
+Ошибки дают код 1; неизвестные WARN — 2, inconclusive; timeout останавливает процесс.
+Настоящий startup/команды/логи ещё требуют калибровки. Forge/NeoForge, модовые поля,
+реальные crash reports, T7 и весь T1/T8 этим инструментом пока не закрыты.
+
 Прежние `disk-full.py` и `save-crash.py` удалены 11.10 вместе с восстановлением Save
 и дисковым Undo. Новый контракт — запись без backup и отката, история только в памяти.
 `--headless` компилирует существующих владельцев слоя сохранения и те же XCTest-cases
