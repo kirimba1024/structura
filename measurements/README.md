@@ -437,3 +437,7 @@ client.jar. Архив и dSYM собраны; Developer ID/notarization, macOS 
 [Fast после B8](fast-block-registry-2026-10-13.json): 200 проверок за 64,10 s без
 пропусков на том же исходном коде, что проверенный архив .app. Ранний отчёт
 на 194 проверки сохранён отдельно; оба прогона описательные.
+
+13.10: [T12 ThreadSanitizer](thread-safety-2026-10-13.json) — 134 проверки
+Concurrency/Document/Diagnostics, Streaming и hosted lifetime/Save/opening/callbacks
+без пропусков и сообщений TSan. Отдельная сборка; сроки не сравниваются с Release.

@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "8faa3eaded40e97ee428029609f500b691b742fb8dcca825e981727ed1ece3fa",
+  "head": "f6b2036bd84b871760acdcae96ae9d6f8046334d",
+  "command": "T12 ThreadSanitizer core then streaming and hosted lifetime",
+  "pid": 40029,
+  "run": "build/dev/runs/20261013T105307.688900Z-db4c3a",
+  "raw_archive": "thread-safety-2026-10-13-raw.zip",
+  "configuration": "Debug with ThreadSanitizer",
+  "tests": 134,
+  "failed": 0,
+  "skipped": 0,
+  "sanitizer_reports": 0,
+  "steps": [
+    {
+      "name": "core-tsan",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-tsan",
+        "--configuration",
+        "debug",
+        "--sanitize",
+        "thread",
+        "--filter",
+        "ConcurrencyTests|DocumentTests|DiagnosticsTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261013T105307.688900Z-db4c3a/core-tsan.log",
+      "pid": 40035,
+      "seconds": 105.37,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 74,
+        "passedTests": 74,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0
+      }
+    },
+    {
+      "name": "streaming-tsan",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-tsan",
+        "--configuration",
+        "debug",
+        "--sanitize",
+        "thread",
+        "--filter",
+        "StreamingTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261013T105307.688900Z-db4c3a/streaming-tsan.log",
+      "pid": 40845,
+      "seconds": 88.663,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 30,
+        "passedTests": 30,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0
+      }
+    },
+    {
+      "name": "hosted-tsan",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/tsan",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261013T105307.688900Z-db4c3a/tsan.xcresult",
+        "-only-testing:StructuraTests/OpeningTests",
+        "-only-testing:StructuraTests/PlayerLifetimeTests",
+        "-only-testing:StructuraTests/SaveResponsivenessTests",
+        "-only-testing:StructuraTests/StreamingTests",
+        "-only-testing:StructuraTests/MapNativeTextureTests",
+        "-only-testing:StructuraTests/CommandAvailabilityTests",
+        "-enableThreadSanitizer",
+        "YES",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261013T105307.688900Z-db4c3a/hosted-tsan.log",
+      "pid": 40927,
+      "seconds": 92.923,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 30,
+        "passedTests": 30,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "limits": [
+    "Scoped CPU race checks only; absence of races across the entire application is not claimed.",
+    "Logical stale-result and identity errors remain covered by deterministic gates and offscreen checks.",
+    "Metal lifetime, GPU-present, live input, macOS 15 and power loss remain separate acceptance.",
+    "Sanitizer timing is not compared with Release performance."
+  ]
+}

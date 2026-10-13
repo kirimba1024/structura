@@ -788,6 +788,9 @@ Streaming и Rendering — всё через медленный bundle.
   `build/dev/runs/20261011T191715.802569Z-9c5fde/run.json`. Hosted Streaming/карты/Save
   затем прошли 70 проверок без пропусков и сообщений TSan: [отчёт](../measurements/streaming-save-2026-10-11.json).
   Metal lifetime и macOS 15 остаются отдельной проверкой; sanitizer timing не используется.
+  13.10 после R2/R5/R6/B8 — [134 проверки TSan](../measurements/thread-safety-2026-10-13.json):
+  Concurrency/Document/Diagnostics, затем Streaming и hosted opening/player lifetime/Save/callbacks;
+  без пропусков и сообщений TSan, отдельный derived и неизменный снимок.
 
 ### 7.4 Хорошо бы
 - Паритет GUI/batch на неоднородном fixture, каждый путь против независимого expected.
