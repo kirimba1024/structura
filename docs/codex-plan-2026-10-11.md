@@ -773,6 +773,8 @@ Streaming и Rendering — всё через медленный bundle.
   13.10 после B5/R3: [194 проверки за 61,35 s](../measurements/fast-contracts-2026-10-13.json)
   без пропусков; top-20 пакетных/hosted тестов и сырой xcresult-список сохранены.
   Текущий fast укладывается в 3 мин без уменьшения correctness-fixtures.
+  После B8 — [200 проверок за 64,10 s](../measurements/fast-block-registry-2026-10-13.json),
+  без пропусков, на том же коде, что Release .app и package smoke.
 
 - **T12 Конкурентность.** Явный TSan, отдельный build и неизменный снимок: сначала
   Concurrency/Document, затем Streaming и lifetime/GPU callbacks в hosted tests.

@@ -1,0 +1,150 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "b43d9cdd98fa28cbe91e3a8432922db4ffd793558f75578a079cb8750b563d30",
+  "head": "a16bf5eb5a26cacdd304da81979e106c65bc81a1",
+  "command": "./dev test fast",
+  "pid": 38031,
+  "run": "build/dev/runs/20261013T102318.533725Z-ac4793",
+  "configuration": "Debug",
+  "cache": "Warm incremental build after B8 Debug/Release/ASan",
+  "budget_seconds": 180,
+  "total_seconds": 64.103,
+  "tests": 200,
+  "failed": 0,
+  "skipped": 0,
+  "steps": [
+    {
+      "name": "package-tests",
+      "seconds": 15.058,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 157,
+        "passedTests": 157,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0
+      }
+    },
+    {
+      "name": "tests",
+      "seconds": 48.873,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 43,
+        "passedTests": 43,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "slowest_xcode": [
+    {
+      "test": "CommandAcknowledgementTests/testApplyAcknowledgesBeforeItsTaskCanRun()",
+      "seconds": 4.982161998748779,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testUndoAcknowledgesWithItsReasonBeforeHistoryRuns()",
+      "seconds": 4.9499640464782715,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testOpenAcknowledgesWithRealProgressBeforeReadingSource()",
+      "seconds": 4.9401010274887085,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testSaveAcknowledgesBeforeFileWorkRuns()",
+      "seconds": 4.937626957893372,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testMoveAcknowledgesPreparationBeforeReadingSelection()",
+      "seconds": 4.915755033493042,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testEscapeRemovesTheGhostInTheCallingTurn()",
+      "seconds": 4.896929979324341,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testInspectAcknowledgesBeforeDecodingData()",
+      "seconds": 4.887359976768494,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testFindAcknowledgesBeforeScanningColumns()",
+      "seconds": 4.883058071136475,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testFillShowsItsProposalInTheCallingTurn()",
+      "seconds": 4.857707977294922,
+      "result": "Passed"
+    },
+    {
+      "test": "AlgorithmCancellationTests/testCancellationReachesInnerLoopsAndNestedAlgorithms()",
+      "seconds": 0.5707689523696899,
+      "result": "Passed"
+    },
+    {
+      "test": "LazyPlayerProfileTests/testFiveThousandProfilesReadOnlyTheSelectedEndpointsAndKeepUnreadableRows()",
+      "seconds": 0.46841704845428467,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testPartialSaveKeepsEditsAndUndoAndCanBeRetried()",
+      "seconds": 0.06478404998779297,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testUndoAfterPartialSaveStillRequiresWritingTheRestoredState()",
+      "seconds": 0.04154694080352783,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testFailureAfterReplacementKeepsTheReceiptWithoutClaimingSaveSuccess()",
+      "seconds": 0.041432976722717285,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh()",
+      "seconds": 0.038893938064575195,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave()",
+      "seconds": 0.03262794017791748,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testSavePlayerAcknowledgesBeforeItsTaskCanRun()",
+      "seconds": 0.02935194969177246,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testQueuedPlayerSaveCannotFollowAnotherProfileOrAReopenedScope()",
+      "seconds": 0.0281980037689209,
+      "result": "Passed"
+    },
+    {
+      "test": "DocumentHistoryTests/testSavedMarkerFollowsSaveAndLeavesWithDroppedRedoBranch()",
+      "seconds": 0.025590062141418457,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveResponsivenessTests/testSavingOneColumnKeepsOtherDecodedColumnsReady()",
+      "seconds": 0.02376699447631836,
+      "result": "Passed"
+    }
+  ],
+  "raw_archive": "fast-block-registry-2026-10-13-raw.zip",
+  "limits": [
+    "One descriptive warm run, not a statistical speedup claim.",
+    "B8 properties/experimental flags, T1 and full T6 remain separate acceptance."
+  ]
+}
