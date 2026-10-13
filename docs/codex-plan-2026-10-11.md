@@ -314,7 +314,8 @@ BrushMaskTests: одинаковые веса/градиент, границы �
   очередь вместо disabled (Save после текущего Apply), у каждой неактивной кнопки причина
   (канон ui.md уже требует).
   Основные команды ActionBar объясняют отказ — [0040](decisions/0040-primary-command-restrictions.md),
-  их разрешения сохранены; остальные гейты/native menus и очередь Save остаются открытыми.
+  их разрешения сохранены. Нативные основные команды объясняют отказ при validation —
+  [0046](decisions/0046-native-menu-command-reasons.md); остальные гейты и очередь Save открыты.
 - R6. Известные кандидаты: П53–П55 (таймеры при неподвижной камере); первое масштабирование
   six sides в UI (guide/batch.md); задержки `RequestTiming.resourceSearch`, 35 мс
   `InventoryGridPanel`, 33 мс `SceneInspection`, 200 мс `MapSurfaceHistory` — убедиться,

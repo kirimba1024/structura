@@ -2,6 +2,7 @@ import Document
 @testable import Editing
 import WorldModel
 import XCTest
+import AppKit
 @testable import Shell
 
 @MainActor final class CommandAvailabilityTests: XCTestCase {
@@ -43,6 +44,34 @@ import XCTest
         XCTAssertEqual(editing.historyClearRestriction,"Wait for the current file operation to finish")
         XCTAssertTrue(EditorCommand.apply.enabled(in: editing)); XCTAssertNil(EditorCommand.apply.disabledReason(in: editing))
         await gate.release(); await editing.waitForAcceptedWrites(); await editing.finish()
+    }
+
+    func testNativeMainCommandsExplainTheirMissingDocument() async throws {
+        let session = DocumentSession(options: try LaunchOptions([])),menu = ApplicationMenu(session: session)
+        for (section,title) in [("File","Save"),("Edit","Undo"),("Edit","Redo"),("Edit","Delete selection"),("History","Undo"),("History","Redo")] {
+            let item = try XCTUnwrap(menu.root.item(withTitle: section)?.submenu?.item(withTitle: title))
+            let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
+            XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"Open a world or structure first")
+        }
+        await session.shutdown()
+    }
+
+    func testNativeSaveReasonTracksAFileOperationAndClearsWhenItBecomesAvailable() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),menu = ApplicationMenu(session: session),gate = CommandAvailabilityGate()
+        let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save"))
+        let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
+        XCTAssertTrue(validator.validateMenuItem(item)); XCTAssertNil(item.toolTip)
+        editing.fileAction("Testing menu availability") { await gate.wait() }
+        XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"Wait for the current file operation to finish")
+        await gate.release(); await editing.waitForAcceptedWrites()
+        XCTAssertTrue(validator.validateMenuItem(item)); XCTAssertNil(item.toolTip)
+        session.open(fixture.file)
+        XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"Wait for the document to finish opening")
+        await session.waitForOpening()
+        XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"The active document changed; reopen this menu")
+        await session.shutdown()
     }
 }
 
