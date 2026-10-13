@@ -451,3 +451,10 @@ Concurrency/Document/Diagnostics, Streaming и hosted lifetime/Save/opening/call
 208 проверок за 85,25 s, без пропусков, снимок `e1c3e5481725`. В наборе сохранён
 полный сценарий 4096 правок; его 19,96 s входят в лимит 180 s. Top-20 и сырые
 логи/xcresult-список приложены. Один тёплый прогон, ускорение не заявляется.
+
+13.10: [Архив нынешних контрактов](package-current-contracts-2026-10-13.json) —
+15 headless-проверок после поиска, инвентаря, Clear history, Save all и native menu.
+Снимок `e1c3e5481725` совпадает с текущим fast; подпись, зависимости, перенос,
+typed NBT/отказы и GLB проверены при PATH без доступных утилит. Старый архив
+и символы сохранены в build/dev/investigations/package-before-current-contracts.
+Developer ID, notarization, macOS 15, живой GUI и Minecraft остаются приёмкой.

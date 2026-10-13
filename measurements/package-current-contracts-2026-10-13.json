@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "e1c3e54817253395c60ab72b3065786981255e4ce5b783c0c0457ef64cd64d0f",
+  "head": "cb0a51b7f6a45f6c4702030fcadf6a519e5c3151",
+  "package": "<PROJECT>/build/package/Structura-macOS-arm64.zip",
+  "build_run": "build/dev/runs/20261013T123207.000314Z-945c8d",
+  "verification_run": "build/dev/runs/20261013T123707.861749Z-84053e",
+  "command": "M5 current archive relocated batch/NBT/GLB with empty PATH",
+  "pid": 53330,
+  "raw_archive": "package-current-contracts-2026-10-13-raw.zip",
+  "verification": {
+    "result": "Passed",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "archive_sha256": "64a02dff8e4e528c2bedd693ae7b52b35ece5171e3d5dc3268d9b961418857a4",
+    "binary_sha256": "c6341281b7d6ffba6609cd6671e230f763f470f932be3b9c6f7e51bd26f47fca",
+    "dependencies": [
+      "\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)",
+      "\t/usr/lib/libsqlite3.dylib (compatibility version 9.0.0, current version 406.0.0)",
+      "\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)",
+      "\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)",
+      "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)",
+      "\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2775.10.103)",
+      "\t/System/Library/Frameworks/Combine.framework/Versions/A/Combine (compatibility version 1.0.0, current version 3023.0.0)",
+      "\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 5027.0.69)",
+      "\t/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 2050.0.0)",
+      "\t/System/Library/Frameworks/CoreText.framework/Versions/A/CoreText (compatibility version 1.0.0, current version 904.0.0)",
+      "\t/System/Library/Frameworks/CryptoKit.framework/Versions/A/CryptoKit (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 382.5.3)",
+      "\t/System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit (compatibility version 1.0.0, current version 174.4.0)",
+      "\t/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1223.2.2)",
+      "\t/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)",
+      "\t/usr/lib/libcompression.dylib (compatibility version 1.0.0, current version 1.0.0)",
+      "\t/usr/lib/swift/libswiftCompression.dylib (compatibility version 1.0.0, current version 18.0.0, weak)",
+      "\t/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)",
+      "\t/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)",
+      "\t/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)",
+      "\t/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10)",
+      "\t/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)",
+      "\t/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)",
+      "\t/usr/lib/swift/libswiftMetalKit.dylib (compatibility version 1.0.0, current version 1.2.0, weak)",
+      "\t/usr/lib/swift/libswiftModelIO.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)",
+      "\t/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)",
+      "\t/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0)",
+      "\t/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)",
+      "\t/usr/lib/swift/libswiftSynchronization.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)",
+      "\t/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)",
+      "\t/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 0.0.0, current version 0.0.0, weak)",
+      "\t/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)",
+      "\t/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0)",
+      "\t/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0)",
+      "\t/usr/lib/swift/libswift_errno.dylib (compatibility version 1.0.0, current version 428.0.10)"
+    ],
+    "application_directory": "<PROJECT>/build/dev/measurements/package-current-contracts-2026-10-13/Installed application/Structura.app",
+    "working_directory": "<PROJECT>/build/dev/measurements/package-current-contracts-2026-10-13",
+    "app_path_has_spaces": true,
+    "executable_search_path": "<PROJECT>/build/dev/measurements/package-current-contracts-2026-10-13/unavailable-tools",
+    "commands": [
+      {
+        "name": "read-typed-fixture",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "analyze",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "to-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-schem",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Sponge offset is normalized to zero"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "to-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "from-litematic",
+        "operation": "convert",
+        "exit_code": 0,
+        "warnings": [
+          "Litematic region layout, signed origin, ticks and metadata are normalized"
+        ],
+        "refusal": null
+      },
+      {
+        "name": "replace",
+        "operation": "replace",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-existing-output",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "already exists"
+      },
+      {
+        "name": "reject-input-overwrite",
+        "operation": "replace",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "separate from the input"
+      },
+      {
+        "name": "reject-lossy-schema",
+        "operation": "convert",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "Strict conversion refused"
+      },
+      {
+        "name": "analyze-modern-root",
+        "operation": "analyze",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-root",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "trim-modern-dimension",
+        "operation": "trim",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      },
+      {
+        "name": "reject-ambiguous-world",
+        "operation": "trim",
+        "exit_code": 1,
+        "warnings": [],
+        "refusal": "ambiguous"
+      },
+      {
+        "name": "export",
+        "operation": "export",
+        "exit_code": 0,
+        "warnings": [],
+        "refusal": null
+      }
+    ],
+    "limitations": [
+      "Headless package execution on the current macOS; GUI, macOS 15 and notarization remain unverified"
+    ]
+  },
+  "limitations": [
+    "Headless checks on the current macOS with a local ad-hoc signature.",
+    "Developer ID, notarization, macOS 15, GUI and real Minecraft acceptance remain open.",
+    "The Python test driver launches the app with PATH pointing to a nonexistent directory."
+  ]
+}

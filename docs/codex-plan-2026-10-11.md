@@ -940,6 +940,8 @@ Edit → Undo → Save → Export; новые самостоятельные ф�
   Проверки: несохранённое при Open/drop, фокус/раскладка/Reduce Motion и узкое окно.
   Сворачиваемые карты считать по видимому спросу; CLI и сокращение экспортов — по реальному употреблению.
 - M5: подпись и notarization, установленная app на macOS 15, версия/иконка/тип документа;
+  нынешний архив — [15 headless-проверок](../measurements/package-current-contracts-2026-10-13.json)
+  на том же `e1c3e5481725`, что текущий fast; live/macOS 15/Developer ID остаются открытыми;
   инвентарь происхождения и прав ObjectModels/реестров/fixtures перед публичным релизом.
   [EULA](https://www.minecraft.net/en-us/eula) и [Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines)
   не дают здесь готового заключения о допустимости конкретного извлечённого набора.
