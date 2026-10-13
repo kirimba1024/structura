@@ -326,7 +326,8 @@ BrushMaskTests: одинаковые веса/градиент, границы �
   П54: типизированный ключ наведения — [0037](decisions/0037-typed-hover-key.md).
   П55: запрос terrain только при смене колонки/поколения — [0038](decisions/0038-terrain-column-requests.md).
   resourceSearch общая у трёх каталогов и задерживает только ввод — [0041](decisions/0041-resource-search-input-policy.md).
-  35/33/200 ms кандидаты и живой замер простоя остаются открытыми.
+  InventoryGridPanel не ждёт 35 ms перед чтением — [0042](decisions/0042-inventory-read-without-click-delay.md).
+  Аудит 33/200 ms и живой замер простоя остаются открытыми.
 
 - R7. Конкурентность, сверка ревью 11.10; реализация отдельными блоками, не переписыванием
   всех Task/акторов. Локальная инвалидизация Save выполнена: [0009](decisions/0009-local-source-invalidation.md),

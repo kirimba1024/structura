@@ -156,7 +156,6 @@ package struct InventoryGridPanel: View {
         let source = text,key = key,player = player,materials = materials,path = NBTPath(components: path)
         let cachedNames = iconFingerprint == materials?.fingerprint ? Set(icons.keys) : []
         do {
-            try await Task.sleep(for: .milliseconds(35))
             let result = try await Self.worker.runCancellable { check in
                 let document = try SNBT.decode(source,check: check)
                 guard let root = path.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
