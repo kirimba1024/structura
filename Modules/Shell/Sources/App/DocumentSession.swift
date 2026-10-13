@@ -661,10 +661,11 @@ enum ClipMode: String, CaseIterable, Sendable {
             return
         }
         playerData.start { [self] ticket in
-            if !players.players.contains(where: { $0.id == player.id && $0.world == player.world }) { await players.reload() }
+            await players.loadIfNeeded()
             guard playerData.accepts(ticket),self.editing === editing,scenePlayer.selected?.id == player.id,
-                  canNavigateWorkspace,players.players.contains(where: { $0.id == player.id && $0.world == player.world }) else { return }
-            if players.chosen != player.id { players.choose(player.id) }
+                  canNavigateWorkspace,players.profiles.contains(where: { $0.id == player.id && $0.world == player.world }) else { return }
+            let selected = await players.choose(player.id)
+            guard selected,playerData.accepts(ticket),self.editing === editing,scenePlayer.selected?.id == player.id,canNavigateWorkspace else { return }
             openPlayerDataEditor(tab: tab,inventoryKey: inventoryKey)
         }
     }

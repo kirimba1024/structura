@@ -11,6 +11,7 @@ import Combine
 
 @MainActor  package final class PlayerSession: ObservableObject {
     @Published  package private(set) var players: [PlayerData] = []
+    @Published  package private(set) var profiles: [PlayerReference] = []
     @Published  package private(set) var readIssues: [FileReadIssue] = []
     @Published  package private(set) var chosen: String?
     @Published  package var text = "" {
@@ -31,24 +32,44 @@ import Combine
     package var inventoryInputs: [String: InventoryInputSession] = [:]
     private var loaded = false
     private var reading: Task<PlayerCatalog,Error>?
+    private var profileReading: Task<PlayerDraft,Error>?
+    private var recentProfiles: [String] = []
     private var saving: Task<Bool,Never>?
     private var acceptedSaves: [UUID:Task<Bool,Never>] = [:]
     private var savingPlayerID: String?
     private var saveID = UUID()
     private var acceptsSaves = true
     private let issues: (any IssueSink)?
-    private let load: @Sendable (URL) async throws -> PlayerCatalog
+    private let load: @Sendable (URL,[String]) async throws -> PlayerCatalog
+    private let readProfile: @Sendable (PlayerReference) async throws -> PlayerData
     private let write: @Sendable (PlayerData,String) async throws -> PlayerData
 
     package init(issues: (any IssueSink)? = nil,worker: WorkPool = WorkPool(name: "Players",count: 1),
          load: (@Sendable (URL) async throws -> FileCatalog<PlayerData>)? = nil,
+         readProfile: (@Sendable (PlayerReference) async throws -> PlayerData)? = nil,
          write: (@Sendable (PlayerData,String) async throws -> PlayerData)? = nil) {
         self.issues = issues
         self.worker = worker
-        let read = load ?? { world in try await worker.runCancellable { check in try PlayerStorage.catalog(world,check: check) } }
-        self.load = { world in
-            let files = try await read(world)
-            return try await worker.run { PlayerCatalog(files) }
+        let readProfile = readProfile ?? { profile in try await worker.runCancellable { check in try PlayerStorage.load(profile,check: check) } }
+        self.readProfile = readProfile
+        self.load = { world,retained in
+            if let load {
+                let files = try await load(world)
+                return try await worker.run { PlayerCatalog(files) }
+            }
+            let index = try await worker.runCancellable { check in try PlayerStorage.index(world,check: check) }
+            let identities = Set(retained)
+            var requested = index.items.filter { identities.contains($0.id) }
+            if requested.isEmpty,let first = index.items.first { requested = [first] }
+            var files = FileCatalog<PlayerData>(issues: index.issues)
+            for profile in requested {
+                try Task.checkCancellation()
+                do { files.items.append(try await readProfile(profile)) }
+                catch is CancellationError { throw CancellationError() }
+                catch { files.issues.append(FileReadIssue(file: profile.file,message: error.localizedDescription)) }
+            }
+            let captured = files
+            return try await worker.run { PlayerCatalog(captured,profiles: index.items) }
         }
         self.write = write ?? { player,text in
             return try await worker.run {
@@ -85,11 +106,12 @@ import Combine
         generation &+= 1
         lifetime = UUID(); revision &+= 1
         reading?.cancel(); reading = nil
+        profileReading?.cancel(); profileReading = nil; recentProfiles = []
         saving = nil; savingPlayerID = nil; saveID = UUID()
         acceptsSaves = true
         busy = false
         drafts = [:]; loaded = false
-        players = []; readIssues = []; chosen = nil; text = ""; status = ""
+        players = []; profiles = []; readIssues = []; chosen = nil; text = ""; status = ""
     }
 
     package func loadIfNeeded() async { if !loaded { await reload() } }
@@ -110,8 +132,8 @@ import Combine
     }
 
     private func read(_ world: URL,ticket: UInt64) async throws -> PlayerCatalog {
-        let load = load
-        let task = Task { try await load(world) }
+        let load = load,retained = Array(drafts.keys)
+        let task = Task { try await load(world,retained) }
         reading = task
         defer { if generation == ticket { reading = nil } }
         let catalog = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
@@ -132,13 +154,17 @@ import Combine
         }
         drafts = updated; loaded = true; revision &+= 1
         players = catalog.files.items; readIssues = catalog.files.issues
-        for value in drafts.values where !players.contains(where: { $0.id == value.source.id }) {
+        profiles = catalog.profiles
+        let readIDs = Set(players.map(\.id))
+        for value in drafts.values where !readIDs.contains(value.source.id) {
             players.append(value.source)
         }
-        choose(chosen.flatMap { drafts[$0] == nil ? nil : $0 } ?? players.first?.id)
-        status = "\(players.count) saved players"
+        let indexedIDs = Set(profiles.map(\.id))
+        for value in drafts.values where !indexedIDs.contains(value.source.id) { profiles.append(PlayerReference(value.source)) }
+        selectCached(chosen.flatMap { drafts[$0] == nil ? nil : $0 } ?? players.first?.id)
+        status = "\(profiles.count) saved players"
         if discardingDrafts,hasUnsavedChanges { status += " · \(dirtyCount) drafts kept because their profiles could not be read" }
-        if !readIssues.isEmpty { status += " · \(readIssues.count) unreadable files" }
+        if !readIssues.isEmpty { status += " · \(readIssues.count) issues" }
         for issue in readIssues { issues?.report("Unable to read player data: "+issue.description) }
     }
 
@@ -150,9 +176,62 @@ import Combine
         revision &+= 1
     }
 
-    package func choose(_ id: String?) {
+    private func selectCached(_ id: String?) {
         chosen = id
         text = id.flatMap { drafts[$0]?.text } ?? ""
+        if let id {
+            recentProfiles.removeAll { $0 == id }; recentProfiles.append(id)
+            let keep = Set(recentProfiles.suffix(16))
+            for key in Array(drafts.keys) where !keep.contains(key) && drafts[key]?.isDirty == false && inventoryInputs[key]?.hasChanges != true {
+                drafts[key] = nil; inventoryInputs[key]?.cancel(); inventoryInputs[key] = nil
+                players.removeAll { $0.id == key }
+            }
+            recentProfiles = Array(recentProfiles.suffix(16))
+        }
+    }
+
+    @discardableResult package func choose(_ id: String?) async -> Bool {
+        if profileReading != nil {
+            generation &+= 1; profileReading?.cancel(); profileReading = nil; busy = false
+        }
+        guard let id else { selectCached(nil); return true }
+        if drafts[id] != nil { selectCached(id); return true }
+        guard !busy else { status = "Wait for the current player operation to finish"; return false }
+        guard let profile = profiles.first(where: { $0.id == id }) else {
+            status = "This saved profile is unavailable. Reload or choose another player."
+            return false
+        }
+        generation &+= 1
+        let ticket = generation,readProfile = readProfile,worker = worker
+        busy = true; status = "Reading \(profile.name)…"
+        let task = Task {
+            let player = try await readProfile(profile)
+            return try await worker.run {
+                do { return try PlayerDraft(player) }
+                catch { throw WorldError.invalid(player.name+": "+error.localizedDescription) }
+            }
+        }
+        profileReading = task
+        defer { if generation == ticket { busy = false; profileReading = nil } }
+        do {
+            let draft = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+            guard generation == ticket,!Task.isCancelled else { return false }
+            drafts[id] = draft; players.append(draft.source)
+            if let index = profiles.firstIndex(where: { $0.id == id }) {
+                profiles[index] = PlayerReference(id: profile.id,file: profile.file,world: profile.world,nested: profile.nested,cachedName: draft.source.name,localID: profile.localID)
+            }
+            readIssues.removeAll { $0.file == profile.file }
+            revision &+= 1; selectCached(id)
+            status = "\(profiles.count) saved players"
+            return true
+        } catch is CancellationError { return false }
+        catch {
+            guard generation == ticket else { return false }
+            let issue = FileReadIssue(file: profile.file,message: profile.name+": "+error.localizedDescription)
+            readIssues.removeAll { $0.file == profile.file }; readIssues.append(issue)
+            status = issue.description; issues?.report("Unable to read player data: "+issue.description)
+            return false
+        }
     }
 
     package func discardChanges(expectedRevision: UInt64) throws {
@@ -160,7 +239,7 @@ import Combine
         for (id,var value) in drafts { value.text = value.baseline; drafts[id] = value }
         for input in inventoryInputs.values { input.discard() }
         revision &+= 1
-        choose(chosen)
+        selectCached(chosen)
     }
 
     package func saveAll() async throws {
@@ -235,7 +314,7 @@ import Combine
             acceptSave(saved,text: source)
             do {
                 install(try await read(world,ticket: ticket))
-                status = "Player saved"+(readIssues.isEmpty ? "" : " · \(readIssues.count) unreadable files")
+                status = "Player saved"+(readIssues.isEmpty ? "" : " · \(readIssues.count) issues")
                 return true
             }
             catch {

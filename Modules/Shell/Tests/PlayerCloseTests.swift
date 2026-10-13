@@ -22,7 +22,7 @@ import AppKit
         await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)
         await session.players.reload()
-        session.players.choose(scenario.player.id)
+        await session.players.choose(scenario.player.id)
         return session
     }
 

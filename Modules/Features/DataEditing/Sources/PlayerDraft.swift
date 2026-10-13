@@ -20,9 +20,10 @@ package struct PlayerDraft: Sendable {
 
 package struct PlayerCatalog: Sendable {
     package let files: FileCatalog<PlayerData>
+    package let profiles: [PlayerReference]
     package let drafts: [String: PlayerDraft]
 
-    package init(_ input: FileCatalog<PlayerData>) {
+    package init(_ input: FileCatalog<PlayerData>,profiles: [PlayerReference]? = nil) {
         var files = FileCatalog<PlayerData>(issues: input.issues)
         var drafts: [String: PlayerDraft] = [:]
         for player in input.items where drafts[player.id] == nil {
@@ -34,6 +35,10 @@ package struct PlayerCatalog: Sendable {
             }
         }
         self.files = files
+        self.profiles = (profiles ?? files.items.map(PlayerReference.init)).map { reference in
+            guard let player = drafts[reference.id]?.source else { return reference }
+            return PlayerReference(id: reference.id,file: reference.file,world: reference.world,nested: reference.nested,cachedName: player.name,localID: reference.localID)
+        }
         self.drafts = drafts
     }
 }

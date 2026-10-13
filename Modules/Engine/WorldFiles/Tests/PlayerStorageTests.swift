@@ -1,4 +1,5 @@
 import TestSupport
+import Formats
 import Voxel
 import Meshing
 import WorldModel
@@ -7,6 +8,65 @@ import WorldFiles
 import XCTest
 
 final class PlayerStorageTests: XCTestCase {
+    func testFiveThousandServerProfilesKeepTheFirstAndLastPlayerAvailable() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let directory = scenario.file.deletingLastPathComponent()
+        try FileManager.default.removeItem(at: scenario.file)
+        for index in 0..<5000 {
+            let id = String(format: "00000000-0000-0000-0000-%012x",index)
+            try scenario.original.write(to: directory.appendingPathComponent(id+".dat"))
+        }
+        let catalog = try PlayerStorage.catalog(scenario.world)
+        XCTAssertEqual(catalog.items.count,5000)
+        XCTAssertTrue(catalog.issues.isEmpty)
+        XCTAssertTrue(catalog.items.contains { $0.id == "00000000-0000-0000-0000-000000000000" })
+        XCTAssertTrue(catalog.items.contains { $0.id == "00000000-0000-0000-0000-000000001387" })
+    }
+
+    func testIndexDoesNotReadMalformedOrOversizedProfilePayloads() throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let directory = scenario.file.deletingLastPathComponent(),broken = directory.appendingPathComponent("broken.dat")
+        let oversized = directory.appendingPathComponent("oversized.dat"),bytes = Data("damaged NBT".utf8)
+        try bytes.write(to: broken); try Data().write(to: oversized)
+        let handle = try FileHandle(forWritingTo: oversized)
+        try handle.truncate(atOffset: 64 << 20); try handle.close()
+        let index = try PlayerStorage.index(scenario.world)
+        XCTAssertEqual(index.items.count,3); XCTAssertTrue(index.issues.isEmpty)
+        for name in ["broken","oversized"] {
+            let reference = try XCTUnwrap(index.items.first { $0.id == name })
+            XCTAssertThrowsError(try PlayerStorage.load(reference))
+        }
+        XCTAssertEqual(try Data(contentsOf: broken),bytes)
+        XCTAssertEqual(try oversized.resourceValues(forKeys: [.fileSizeKey]).fileSize,64 << 20)
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+    }
+
+    func testAFullMetadataIndexReturnsAPartialCatalogAndAVisibleIssue() throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let directory = scenario.file.deletingLastPathComponent()
+        for name in ["second","third"] { try Data().write(to: directory.appendingPathComponent(name+".dat")) }
+        let index = try PlayerStorage.index(scenario.world,limit: 2)
+        XCTAssertEqual(index.items.count,2)
+        XCTAssertTrue(index.issues.contains { $0.message.contains("partial") && $0.file == directory })
+        XCTAssertThrowsError(try PlayerStorage.index(scenario.world,check: { throw CancellationError() })) {
+            XCTAssertTrue($0 is CancellationError)
+        }
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+    }
+
+    func testProfileSelectionKeepsItsFileIdentityAndTheStoredUUID() throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        guard case .compound(var fields) = scenario.player.root else { return XCTFail() }
+        let uuid: NBT = .ints([1,2,3,4]); fields["UUID"] = uuid
+        try Deflater.encode(NBTWriter.encode(.compound(fields)),gzip: true).write(to: scenario.file)
+        let reference = try XCTUnwrap(PlayerStorage.index(scenario.world).items.first)
+        let player = try PlayerStorage.load(reference)
+        XCTAssertEqual(player.id,scenario.player.id)
+        XCTAssertEqual(player.player["UUID"],uuid)
+        XCTAssertEqual(player.file,reference.file)
+    }
+
     func testDedicatedServerNamesComeFromTheServerRootAndLocalNamesTakePrecedence() throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }

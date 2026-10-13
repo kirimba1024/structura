@@ -420,7 +420,7 @@ import XCTest
         let context = try XCTUnwrap(individual.context)
         let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true)
         let original = session.players.text
-        session.players.choose(nil)
+        await session.players.choose(nil)
         XCTAssertEqual(data.text.wrappedValue,original)
         data.text.wrappedValue = "{WrongProfile:1b}"
         XCTAssertEqual(session.players.draftText(for: scenario.player.id),original)

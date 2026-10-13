@@ -114,12 +114,12 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         await updates.waitUntilIdle()
         guard generation == ticket,!Task.isCancelled,let player,let candidate,let editing = session.editing,
               session.scenePlayer.selected?.id == player.id else { return }
-        if !session.players.players.contains(where: { $0.id == player.id }) { await session.players.reload() }
+        await session.players.loadIfNeeded()
+        let loaded = await session.players.choose(player.id)
         guard generation == ticket,!Task.isCancelled,session.editing === editing,self.candidate == candidate,
               session.scenePlayer.selected?.id == player.id,session.scenePlayer.selected?.world == player.world,
               session.players.world == player.world,!session.closing,
-              session.players.players.contains(where: { $0.id == player.id && $0.world == player.world }) else { return }
-        if session.players.chosen != player.id { session.players.choose(player.id) }
+              loaded,session.players.selected?.id == player.id else { return }
         do {
             let source = session.players.text
             let (updated,text) = try await session.players.worker.runCancellable { check in
@@ -167,11 +167,11 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         if hasPlayerPreview { await applyPlayer(in: session) }
         guard generation == ticket,!Task.isCancelled,session.editing === editing,!hasPlayerPreview,
               session.scenePlayer.selected?.id == selected.id,session.scenePlayer.selected?.world == selected.world else { return }
-        if !session.players.players.contains(where: { $0.id == selected.id }) { await session.players.reload() }
+        await session.players.loadIfNeeded()
+        let loaded = await session.players.choose(selected.id)
         guard generation == ticket,!Task.isCancelled,session.editing === editing,
               session.scenePlayer.selected?.id == selected.id,session.scenePlayer.selected?.world == selected.world,
-              session.players.world == selected.world,!session.closing else { return }
-        if session.players.chosen != selected.id { session.players.choose(selected.id) }
+              session.players.world == selected.world,!session.closing,loaded else { return }
         await session.savePlayerData()
         guard generation == ticket,session.editing === editing,!session.closing else { return }
         editing.statusModel.message = session.players.status

@@ -108,8 +108,9 @@ struct ObjectSearchPanel: View {
             guard session.editing === editing,await search.validate() else { return }
             if let playerID = match.playerID {
                 await session.players.reload()
-                guard session.editing === editing,session.players.players.contains(where: { $0.id == playerID }) else { return }
-                session.players.choose(playerID)
+                guard session.editing === editing else { return }
+                let loaded = await session.players.choose(playerID)
+                guard loaded,session.editing === editing,await search.validate() else { return }
                 session.openPlayerDataEditor(focusPath: match.item.map { $0.path+[.key($0.countKey)] })
                 return
             }

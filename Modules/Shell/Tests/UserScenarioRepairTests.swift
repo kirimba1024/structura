@@ -163,7 +163,7 @@ import XCTest
         let materials = try TestResources.java1211Materials()
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)
-        await session.players.reload(); session.players.choose(scenario.player.id)
+        await session.players.reload(); await session.players.choose(scenario.player.id)
         session.showPlayer(scenario.player); await session.waitForPlayerGeometry()
         return session
     }
@@ -236,9 +236,9 @@ import XCTest
         let answer = ReloadAnswer()
         let dialogs = WindowDialogs { _,reply in answer.presentations += 1; reply(answer.value) }
         let session = try await playerSession(scenario,dialogs: dialogs)
-        let players = session.players,second = try XCTUnwrap(players.players.first { $0.id != scenario.player.id })
+        let players = session.players,second = try XCTUnwrap(players.profiles.first { $0.id != scenario.player.id })
         players.text = try SNBT.encode(scenario.updated)
-        players.choose(second.id); players.text = players.text.replacingOccurrences(of: "42L",with: "43L")
+        await players.choose(second.id); players.text = players.text.replacingOccurrences(of: "42L",with: "43L")
         let secondDraft = players.text
         await players.reload()
         XCTAssertEqual(players.dirtyCount,2); XCTAssertEqual(players.text,secondDraft)

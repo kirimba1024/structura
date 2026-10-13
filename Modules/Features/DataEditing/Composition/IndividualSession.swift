@@ -270,11 +270,12 @@ enum IndividualPlacementTarget { case current,world,structure }
             defer { if work.accepts(ticket) { busy = false } }
             await session.players.loadIfNeeded()
             guard work.accepts(ticket),session.editing === editing,session.toolWorkspace == .individual else { return }
-            guard let player = session.players.players.first(where: { $0.id == id }) else {
-                message = "This saved profile is unavailable. Choose another player."
+            let selected = await session.players.choose(id)
+            guard work.accepts(ticket),session.editing === editing,session.toolWorkspace == .individual else { return }
+            guard selected,let player = session.players.selected else {
+                message = session.players.status
                 return
             }
-            session.players.choose(id)
             draft = nil; kind = .player; owner = editing
             name = player.name; identifier = "minecraft:player"
             source = "World · "+player.world.lastPathComponent+" · "+player.file.lastPathComponent

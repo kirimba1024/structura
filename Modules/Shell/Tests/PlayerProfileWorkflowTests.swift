@@ -15,7 +15,7 @@ import XCTest
         session.world = scenario.world
         let loaded = await session.reload()
         XCTAssertTrue(loaded,session.status)
-        session.choose(scenario.player.id)
+        await session.choose(scenario.player.id)
         let fields = NBTFieldSession(worker: session.worker)
         let changes: [([NBTPath.Component],String)] = [
             ([.key("Pos"),.index(0)],"-18.125"),([.key("Rotation"),.index(0)],"63.5"),

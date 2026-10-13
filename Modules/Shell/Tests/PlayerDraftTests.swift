@@ -35,13 +35,14 @@ import Synchronization
         })
         session.world = scenario.world
         await session.reload()
-        session.choose(scenario.player.id)
+        await session.choose(second.id)
+        await session.choose(scenario.player.id)
         session.text = try SNBT.encode(scenario.updated)
         let firstSave = Task { await session.save() }
         await fulfillment(of: [started],timeout: 5)
         let duplicate = Task { duplicateStarted.fulfill(); return await session.save() }
         await fulfillment(of: [duplicateStarted],timeout: 5)
-        session.choose(second.id)
+        await session.choose(second.id)
         session.text = session.text.replacingOccurrences(of: "84L",with: "85L")
         let secondSave = Task { secondStarted.fulfill(); return await session.save() }
         await fulfillment(of: [secondStarted],timeout: 5)
@@ -74,7 +75,7 @@ import Synchronization
         let session = PlayerSession()
         session.world = scenario.world
         await session.reload()
-        session.choose(scenario.player.id)
+        await session.choose(scenario.player.id)
         return session
     }
 
@@ -83,15 +84,15 @@ import Synchronization
         let second = try secondPlayer(scenario),session = await session(scenario)
         let firstText = try SNBT.encode(scenario.updated)
         session.text = firstText
-        session.choose(scenario.player.id)
+        await session.choose(scenario.player.id)
         XCTAssertEqual(session.text,firstText)
-        session.choose(second.id)
+        await session.choose(second.id)
         let secondText = session.text.replacingOccurrences(of: "42L",with: "43L")
         session.text = secondText
-        session.choose(scenario.player.id)
+        await session.choose(scenario.player.id)
         await session.loadIfNeeded(); await session.reload()
         XCTAssertEqual(session.text,firstText)
-        session.choose(second.id)
+        await session.choose(second.id)
         XCTAssertEqual(session.text,secondText); XCTAssertTrue(session.hasUnsavedChanges)
         await session.reload(discardingDrafts: true)
         XCTAssertFalse(session.hasUnsavedChanges)
@@ -118,7 +119,7 @@ import Synchronization
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let second = try secondPlayer(scenario),session = await session(scenario)
         session.text = try SNBT.encode(scenario.updated)
-        session.choose(second.id)
+        await session.choose(second.id)
         session.text = session.text.replacingOccurrences(of: "42L",with: "43L")
         var choices: [String?] = []
         let observation = session.$chosen.sink { choices.append($0) }

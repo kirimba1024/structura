@@ -8,6 +8,7 @@ import Meshing
 import MapsCore
 import Assets
 import WorldModel
+import WorldFiles
 import SwiftUI
 
 struct IndividualCatalog: View {
@@ -100,12 +101,12 @@ struct IndividualCatalog: View {
             .task(id: Request(kind: individual.catalogKind,group: individual.entityGroup,query: individual.search,limit: limit,materials: session.editing?.exportMaterials?.fingerprint)) { await search() }
     }
 
-    private var matchingPlayers: [PlayerData] {
-        players.players.filter { individual.search.isEmpty || ($0.name+" "+$0.id).localizedCaseInsensitiveContains(individual.search) }
+    private var matchingPlayers: [PlayerReference] {
+        players.profiles.filter { individual.search.isEmpty || ($0.name+" "+$0.id).localizedCaseInsensitiveContains(individual.search) }
     }
 
     private var playerRows: some View {
-        VStack(alignment: .leading,spacing: 4) {
+        LazyVStack(alignment: .leading,spacing: 4) {
             if players.world == nil { PanelNote("Saved players are available in a world. Return to the world to edit a profile.") }
             ForEach(matchingPlayers) { player in
                 Button { individual.selectPlayer(player.id,in: session) } label: {
@@ -116,8 +117,8 @@ struct IndividualCatalog: View {
                         .background(individual.context?.playerID == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
-            if players.world != nil,players.players.isEmpty { PanelNote(players.busy ? "Reading saved profiles…" : "No readable player profiles.") }
-            if players.world != nil,!players.players.isEmpty,matchingPlayers.isEmpty { PanelNote("No matching players. Clear the search to see saved profiles.") }
+            if players.world != nil,players.profiles.isEmpty { PanelNote(players.busy ? "Reading saved profiles…" : "No saved player profiles.") }
+            if players.world != nil,!players.profiles.isEmpty,matchingPlayers.isEmpty { PanelNote("No matching players. Clear the search to see saved profiles.") }
             ForEach(Array(players.readIssues.enumerated()),id: \.offset) { _,issue in PanelNote(issue.description) }
         }
     }

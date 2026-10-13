@@ -92,7 +92,7 @@ import XCTest
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         session.open(scenario.world,preparedMaterials: materials); await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
-        await session.players.loadIfNeeded(); session.players.choose(scenario.player.id)
+        await session.players.loadIfNeeded(); await session.players.choose(scenario.player.id)
         session.openPlayerDataEditor(tab: .inventory,inventoryKey: "EnderItems")
         let context = try XCTUnwrap(session.dataEditor)
         let data = DataWorkspace(session: session,editing: editing,players: session.players,context: context)

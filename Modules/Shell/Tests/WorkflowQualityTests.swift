@@ -185,14 +185,14 @@ import Combine
         try scenario.original.write(to: otherFile)
         let players = PlayerSession()
         players.world = scenario.world
-        await players.reload(); players.choose(scenario.player.id)
+        await players.reload(); await players.choose(scenario.player.id)
         let first = players.inventoryInput(for: scenario.player.id)
         let inventory = first.editor(key: "Inventory",path: [],dataVersion: 3955),ender = first.editor(key: "EnderItems",path: [],dataVersion: 3955)
         let root = try SNBT.decode(players.text)
         inventory.choose(3,entries: [3:root["Inventory"]!.items[0]]); inventory.countText = "9"
         ender.choose(4,entries: [4:root["EnderItems"]!.items[0]]); ender.countText = "10"
-        let other = try XCTUnwrap(players.players.first { $0.id != scenario.player.id })
-        players.choose(other.id)
+        let other = try XCTUnwrap(players.profiles.first { $0.id != scenario.player.id })
+        await players.choose(other.id)
         let second = players.inventoryInput(for: other.id).editor(key: "Inventory",path: [],dataVersion: 3955)
         second.choose(3,entries: [3:root["Inventory"]!.items[0]]); second.countText = "6"
         XCTAssertEqual(players.dirtyCount,2)
@@ -223,7 +223,7 @@ import Combine
             return player
         })
         players.world = scenario.world
-        await players.reload(); players.choose(future.id)
+        await players.reload(); await players.choose(future.id)
         XCTAssertFalse(future.canSave); XCTAssertTrue(playerSaveRestriction(for: future)?.contains("4786") == true)
         let saved = await players.save(),count = await writes.count
         XCTAssertFalse(saved); XCTAssertEqual(count,0)

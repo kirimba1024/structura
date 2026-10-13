@@ -14,9 +14,25 @@ package enum PlayerStorage {
     }
 
     package static func catalog(_ input: URL,check: () throws -> Void = {}) throws -> FileCatalog<PlayerData> {
+        let references = try index(input,check: check)
+        var catalog = FileCatalog<PlayerData>(issues: references.issues),identities = Set<String>()
+        for reference in references.items {
+            try check()
+            do {
+                let player = try load(reference,check: check)
+                let identity = EntityIdentity(player.player)?.uuid.uuidString.lowercased() ?? player.id
+                if identities.insert(identity).inserted { catalog.items.append(player) }
+            } catch is CancellationError { throw CancellationError() }
+            catch { catalog.issues.append(FileReadIssue(file: reference.file,message: error.localizedDescription)) }
+        }
+        catalog.items.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return catalog
+    }
+
+    package static func index(_ input: URL,limit: Int = 100_000,check: () throws -> Void = {}) throws -> FileCatalog<PlayerReference> {
+        guard limit > 0 else { throw WorldError.invalid("The player catalog limit must be positive") }
         let world = try WorldDirectory(input).profileRoot.resolvingSymlinksInPath().standardizedFileURL
-        let worldDirectory = try WorldDirectory(world)
-        let parent = world.deletingLastPathComponent()
+        let worldDirectory = try WorldDirectory(world),parent = world.deletingLastPathComponent()
         let caches = (parent.lastPathComponent == "saves" ? [parent.deletingLastPathComponent().appendingPathComponent("usercache.json")] : []) +
             [parent.appendingPathComponent("usercache.json"),world.appendingPathComponent("usercache.json")]
         var names: [String:String] = [:]
@@ -27,57 +43,80 @@ package enum PlayerStorage {
             for value in values where UUID(uuidString: value.uuid) != nil { names[value.uuid.lowercased()] = value.name }
         }
         let levelFile = world.appendingPathComponent("level.dat")
-        var catalog = FileCatalog<PlayerData>()
-        var level: NBT?,levelBytes: Data?,localID: String?
+        var catalog = FileCatalog<PlayerReference>(),level: NBT?,localID: String?
         do {
-            let bytes = try WorldMetadata.bytes(levelFile)
-            var reader = NBTReader(try Inflater.decode(bytes,limit: WorldMetadata.limit))
-            let root = try reader.read()
+            let root = try WorldMetadata.read(levelFile)
             localID = try WorldMetadata.singleplayerID(root)
-            level = root; levelBytes = bytes
+            level = root
+            if let player = root["Data"]?["Player"] {
+                guard case .compound = player else { throw WorldError.invalid("Invalid player data in level.dat") }
+                let id = EntityIdentity(player)?.uuid.uuidString.lowercased() ?? "local"
+                catalog.items.append(PlayerReference(id: id,file: levelFile,world: world,nested: true,cachedName: names[id] ?? player["Name"]?.text))
+            }
         } catch { catalog.issues.append(FileReadIssue(file: levelFile,message: error.localizedDescription)) }
         let directory = WorldMetadata.playerDirectory(worldDirectory,level: level)
-        let listing = FileCatalog<URL>.directory(directory,keys: [.isRegularFileKey])
-        catalog.issues += listing.issues
         let legacy = world.appendingPathComponent("playerdata")
         if directory != legacy,FileManager.default.fileExists(atPath: legacy.path) {
             catalog.issues.append(FileReadIssue(file: legacy,message: "Both player directories exist; profiles were read from players/data"))
         }
-        let files = listing.items.filter { $0.pathExtension == "dat" }
-        guard files.count <= 4096 else { throw WorldError.invalid("This world has more than 4,096 player files") }
-        if let localID,!files.contains(where: { $0.lastPathComponent == localID+".dat" }) {
+        if let localID,!FileManager.default.fileExists(atPath: directory.appendingPathComponent(localID+".dat").path) {
             catalog.issues.append(FileReadIssue(file: directory.appendingPathComponent(localID+".dat"),message: "The local player profile is missing"))
         }
-        var identities = Set<String>()
-        for file in [levelFile]+files.sorted(by: { $0.path < $1.path }) {
-            try check()
-            do {
-                let nested = file == levelFile
-                let compressed: Data,root: NBT
-                if nested {
-                    guard let level,let levelBytes else { continue }
-                    compressed = levelBytes; root = level
-                } else {
-                    compressed = try WorldMetadata.bytes(file)
-                    var reader = NBTReader(try Inflater.decode(compressed,limit: WorldMetadata.limit))
-                    root = try reader.read()
+        var enumerationIssues: [FileReadIssue] = []
+        var identities = Set(catalog.items.map(\.id))
+        if let enumerator = FileManager.default.enumerator(at: directory,includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsSubdirectoryDescendants,.skipsHiddenFiles],errorHandler: { file,error in
+                if (error as NSError).code != NSFileReadNoSuchFileError { enumerationIssues.append(FileReadIssue(file: file,message: error.localizedDescription)) }
+                return false
+            }) {
+            for case let file as URL in enumerator {
+                try check()
+                guard file.pathExtension == "dat" else { continue }
+                let id = file.deletingPathExtension().lastPathComponent.lowercased()
+                guard !identities.contains(id) else { continue }
+                if catalog.items.count == limit {
+                    catalog.issues.append(FileReadIssue(file: directory,message: "The player catalog is partial: showing up to \(limit.formatted()) profiles"))
+                    break
                 }
-                guard let node = nested ? root["Data"]?["Player"] : root else { continue }
-                guard case .compound = node else { throw WorldError.invalid("Invalid player data in \(file.lastPathComponent)") }
-                let uuid = EntityIdentity(node)?.uuid.uuidString.lowercased() ?? (nested ? "local" : file.deletingPathExtension().lastPathComponent.lowercased())
-                if file.lastPathComponent == localID.map({ $0+".dat" }),EntityIdentity(node)?.uuid.uuidString.lowercased() != localID {
-                    throw WorldError.invalid("The local player UUID does not match its profile")
-                }
-                guard identities.insert(uuid).inserted else { continue }
-                let name = names[uuid] ?? node["Name"]?.text ?? (nested || uuid == localID ? "Local player" : uuid)
-                catalog.items.append(PlayerData(id: uuid,name: name,file: file,world: world,nested: nested,root: root,player: node,
-                    digest: Data(SHA256.hash(data: compressed)),dataVersion: root["DataVersion"]?.integer ?? root["Data"]?["DataVersion"]?.integer ?? 0))
-            } catch is CancellationError { throw CancellationError() }
-            catch { catalog.issues.append(FileReadIssue(file: file,message: error.localizedDescription)) }
+                do {
+                    guard try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                        throw WorldError.invalid("Player profile is not a regular file")
+                    }
+                    identities.insert(id)
+                    catalog.items.append(PlayerReference(id: id,file: file,world: world,nested: false,cachedName: names[id],localID: localID))
+                } catch { catalog.issues.append(FileReadIssue(file: file,message: error.localizedDescription)) }
+            }
         }
+        catalog.issues += enumerationIssues
         try check()
-        catalog.items.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        catalog.items.sort {
+            let order = $0.name.localizedStandardCompare($1.name)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
         return catalog
+    }
+
+    package static func load(_ reference: PlayerReference,check: () throws -> Void = {}) throws -> PlayerData {
+        let player = try read(reference,check: check)
+        return PlayerData(id: reference.id,name: player.name,file: player.file,world: player.world,nested: player.nested,
+            root: player.root,player: player.player,digest: player.digest,dataVersion: player.dataVersion)
+    }
+
+    private static func read(_ reference: PlayerReference,check: () throws -> Void) throws -> PlayerData {
+        try check()
+        let compressed = try WorldMetadata.bytes(reference.file)
+        var reader = NBTReader(try Inflater.decode(compressed,limit: WorldMetadata.limit))
+        let root = try reader.read()
+        guard let player = reference.nested ? root["Data"]?["Player"] : root,case .compound = player else {
+            throw WorldError.invalid("Invalid player data in \(reference.file.lastPathComponent)")
+        }
+        let uuid = EntityIdentity(player)?.uuid.uuidString.lowercased()
+        if reference.id == reference.localID,uuid != reference.localID { throw WorldError.invalid("The local player UUID does not match its profile") }
+        let id = uuid ?? reference.id
+        let name = reference.cachedName ?? player["Name"]?.text ?? (reference.nested || reference.id == reference.localID ? "Local player" : id)
+        try check()
+        return PlayerData(id: id,name: name,file: reference.file,world: reference.world,nested: reference.nested,root: root,player: player,
+            digest: Data(SHA256.hash(data: compressed)),dataVersion: root["DataVersion"]?.integer ?? root["Data"]?["DataVersion"]?.integer ?? 0)
     }
 
     private struct CachedName: Decodable { let uuid: String; let name: String }

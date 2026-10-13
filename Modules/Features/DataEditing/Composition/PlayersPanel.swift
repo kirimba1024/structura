@@ -18,12 +18,12 @@ struct PlayersPanel: View {
             Text("Players").font(Appearance.title)
             HStack(alignment: .top,spacing: 12) {
                 ScrollView {
-                    VStack(spacing: 4) {
-                        ForEach(players.players) { player in
-                            Button { players.choose(player.id) } label: {
+                    LazyVStack(spacing: 4) {
+                        ForEach(players.profiles) { player in
+                            Button { Task { await players.choose(player.id) } } label: {
                                 VStack(alignment: .leading,spacing: 2) {
                                     Text(player.name).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                                    Text(ObjectNames.display(player.dimension)).font(Appearance.note).foregroundStyle(Appearance.muted)
+                                    Text(player.id).font(Appearance.note).foregroundStyle(Appearance.muted).lineLimit(1)
                                 }.frame(maxWidth: .infinity,alignment: .leading).padding(4).background(players.chosen == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }
@@ -33,6 +33,7 @@ struct PlayersPanel: View {
                     if let player = players.selected {
                         VStack(alignment: .leading,spacing: 8) {
                             Text(player.name).font(Appearance.body).textSelection(.enabled)
+                            Text(ObjectNames.display(player.dimension)).font(Appearance.note)
                             Button("Open full editor") { session.openPlayerDataEditor() }
                             if let point = player.position {
                                 Text(String(format: "XYZ: %.1f %.1f %.1f",point.x,point.y,point.z)).font(Appearance.note)
@@ -49,7 +50,7 @@ struct PlayersPanel: View {
                             Button("Save player") { Task { await session.savePlayerData() } }.disabled(!player.canSave)
                             PanelNote("Save player writes this player's data separately.")
                         }.id(player.id)
-                    } else { PanelNote("No saved player data was found in this world.") }
+                    } else { PanelNote(players.profiles.isEmpty ? "No saved player data was found in this world." : "Choose a saved profile to read its data.") }
                     if !players.readIssues.isEmpty { PanelNote(players.readIssues.map(\.description).joined(separator: "\n")) }
                 }.frame(maxWidth: .infinity)
             }.frame(height: 450).disabled(players.busy || session.editing?.busy == true)

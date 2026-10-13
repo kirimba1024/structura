@@ -121,7 +121,7 @@ import CoreText
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         session.players.world = scenario.world
         await session.players.loadIfNeeded()
-        session.players.choose(scenario.player.id)
+        await session.players.choose(scenario.player.id)
         let helmet = try InventoryEditing.update(try SNBT.decode(session.players.text),slot: 103,item: "minecraft:leather_helmet",count: 1,dataVersion: 3955,key: "Inventory")
         session.players.text = try SNBT.encode(InventoryEditing.update(helmet,slot: -106,item: "minecraft:diamond",count: 2,dataVersion: 3955,key: "Inventory"))
         individual.selectPlayer(scenario.player.id,in: session); await individual.waitUntilIdle()

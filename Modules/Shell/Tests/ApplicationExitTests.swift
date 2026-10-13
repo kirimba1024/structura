@@ -332,7 +332,7 @@ import XCTest
     func open() async throws {
         session.open(player.world,preparedMaterials: materials); await session.waitForOpening()
         _ = try XCTUnwrap(session.editing,session.details)
-        await session.players.reload(); session.players.choose(player.player.id)
+        await session.players.reload(); await session.players.choose(player.player.id)
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,2,2),palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],
                                    indices: [1,0,0,0,0,0,0,0],objects: [])
         try await session.workshop.create(value,to: structure)

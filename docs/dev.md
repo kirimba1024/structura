@@ -11,6 +11,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Debug / Release | `./dev build` / `./dev release` |
 | Конкретный сценарий | `./dev test opening` / `./dev test ClassName` |
 | Карты / запись / правка | `./dev test maps` / `./dev test save` / `./dev test editing` |
+| Профили, черновики и lifetime | `./dev test players` |
 | Короткий контур данных и Save | `./dev test fast` |
 | Архитектура и инструменты | `./dev check --quick` |
 | Компилятор + инструменты + весь Debug | `./dev check` |
