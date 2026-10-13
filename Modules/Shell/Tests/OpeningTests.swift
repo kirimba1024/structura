@@ -17,6 +17,26 @@ import QuartzCore
 @testable import Shell
 
 final class OpeningTests: XCTestCase {
+    @MainActor func testRecentlyWrittenRegionWarnsBeforeSavingWithoutPreventingOpening() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
+        let level = world.appendingPathComponent("level.dat")
+        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: level)
+        try FileManager.default.setAttributes([.modificationDate:Date().addingTimeInterval(-3600)],ofItemAtPath: level.path)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        session.open(world,preparedMaterials: materials)
+        await session.waitForOpening()
+        let editing = session.editing
+        let issues = session.issues.issues.map(\.text)
+        await session.shutdown()
+        XCTAssertNotNil(editing,session.details)
+        XCTAssertFalse(editing?.statusModel.isDirty ?? true)
+        XCTAssertTrue(issues.contains { $0.contains("recently modified") && $0.contains("r.0.0.mca") && $0.contains("server") },issues.joined(separator: "\n"))
+        XCTAssertTrue(editing?.statusModel.fileMessage.contains("before saving") ?? false)
+    }
+
     @MainActor func testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

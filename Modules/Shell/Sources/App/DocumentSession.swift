@@ -228,6 +228,13 @@ struct TerrainRequestGate {
                 focusScene?()
                 guard ticket == generation,!Task.isCancelled else { return }
                 for issue in source.openingIssues { issues.report("Unable to read local player: "+issue.description) }
+                if let notice = source.writeNotice {
+                    for issue in notice.issues { issues.report(issue.description,code: "world.recent_write_check") }
+                    if let message = notice.message {
+                        issues.report(message,code: "world.recent_write")
+                        editing.statusModel.fileMessage = WorldWriteNotice.status
+                    }
+                }
                 for issue in materials.resourceIssues { issues.report(issue) }
                 if structure == nil {
                     let recent = preferences.recentWorlds

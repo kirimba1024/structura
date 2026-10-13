@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "scope": "U3 recent-write advisory; CPU first and warm Open, no GPU draw/present",
+  "source_sha256": "98c18d610d98eabd8e3ebca2e53ff0a4f866187b57e406292b8a03cb17343620",
+  "reference": {
+    "compiler": "Xcode 27.0\nBuild version 27A266a",
+    "binary_uuid": "UUID: local-id-330ae475585f (arm64) <PROJECT>/build/dev/reviews/world-opening-20261013/derived/reference/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+    "binary_sha256": "7636eaa2804ca44c84f76d2d39a5fa2eeda36a208c6381552e1befa35c8d9c33",
+    "run": "<PROJECT>/build/dev/runs/20261013T134627.178897Z-d78133",
+    "scheme": "StructuraPerformance",
+    "configuration": "Release",
+    "debugger": false,
+    "coverage": false,
+    "parallel": false
+  },
+  "candidate": {
+    "compiler": "Xcode 27.0\nBuild version 27A266a",
+    "binary_uuid": "UUID: local-id-6c1db07bafb0 (arm64) <PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+    "binary_sha256": "b3260981788d7d9eb629d48dc4e59acbfe102872b384c66dfa91adbb0fd55802",
+    "run": "<PROJECT>/build/dev/runs/20261013T135557.068381Z-c4a92a",
+    "scheme": "StructuraPerformance",
+    "configuration": "Release",
+    "debugger": false,
+    "coverage": false,
+    "parallel": false
+  },
+  "method": {
+    "independent_matched_pairs": 20,
+    "samples_per_process": 3,
+    "mode": "normal",
+    "order": "Variant order alternates",
+    "page_cache": "uncontrolled",
+    "configuration": "Release",
+    "debugger": false,
+    "sanitizers": false
+  },
+  "comparison": {
+    "format": 1,
+    "status": "passed",
+    "comparison": "baseline latency",
+    "scenarios": {
+      "resource-open-first": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 643.7565417145379,
+        "after_median": 644.2504583392292,
+        "change_interval_95": [
+          -0.00653810557766743,
+          0.00559326684630479
+        ],
+        "allowed_change": 0.05031067645459157
+      },
+      "resource-open-warm": {
+        "status": "passed",
+        "metric": "milliseconds",
+        "runs": 20,
+        "before_median": 24.82300001429394,
+        "after_median": 25.211500003933907,
+        "change_interval_95": [
+          -0.0004949390091256722,
+          0.030438703871596084
+        ],
+        "allowed_change": 0.05805704386596436
+      }
+    }
+  },
+  "correctness": [
+    {
+      "run": "build/dev/runs/20261013T135201.786847Z-2de772",
+      "tests": 105,
+      "skipped": 0
+    },
+    {
+      "run": "build/dev/runs/20261013T135308.561944Z-b4d4e2",
+      "tests": 105,
+      "skipped": 0
+    }
+  ],
+  "failed_attempt": {
+    "run": "build/dev/runs/20261013T135745.672725Z-b2616b",
+    "exit_code": -9,
+    "reason": "External SIGKILL before XCTest; previous successful pairs retained and missing pair resumed"
+  },
+  "limits": [
+    "Synthetic world and already installed client; no download or Minecraft execution",
+    "CPU readiness only; physical cold I/O, R512, GPU, peak RSS and live input remain separate",
+    "Advisory examines metadata and at most 27 nearby region paths; no full-world scan or proof that a remote server is stopped"
+  ],
+  "raw_archive": "recent-world-write-open-2026-10-13-raw.zip",
+  "raw_sha256": "912d4894c63ed6849407b6ffa4496504aa77e63b38546a6c85cf0e47941cecd0"
+}

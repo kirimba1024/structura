@@ -14,6 +14,7 @@ package struct DocumentOpening: Sendable {
     package let height: WorldHeight
     package let worldDataVersion: Int?
     package let openingIssues: [FileReadIssue]
+    package let writeNotice: WorldWriteNotice?
 
     package static func storage(_ input: URL) throws -> URL {
         StructureFormat.extensions.contains(input.pathExtension.lowercased()) ? input : try WorldDirectory(input).dimension.storage
@@ -27,6 +28,7 @@ package struct DocumentOpening: Sendable {
         if let structure {
             profileWorld = nil
             openingIssues = []
+            writeNotice = nil
             location = structure.location
             dimensions = []
             dimensionID = ""
@@ -43,6 +45,7 @@ package struct DocumentOpening: Sendable {
             let info = try reader.dimensionInfo()
             height = info.height
             worldDataVersion = info.version
+            writeNotice = WorldWriteNotice.read(directory,position: location.position)
         }
     }
 }
