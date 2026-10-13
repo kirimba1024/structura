@@ -773,6 +773,11 @@ Streaming и Rendering — всё через медленный bundle.
 - **T7 Реестр версии как oracle.** Data generator `--reports` для 1.20.1/1.21.1 → компактный
   список блоков/свойств в `build/` (многомегабайтный JSON не коммитить). Каталог 1.21.1 ⊆
   реестра 1.21.1; B8 для 1.20.1.
+  14.10 установленный client 1.21.1 дал независимый report: все 1060 имён, defaults
+  и свойства совпали. Компактная test fixture и JavaBlockReportTests ловят намеренно
+  неверный default; полный report остаётся в build. Oracle 1.20.1, experimental flags
+  и проверка допустимости свойств при записи старого мира остаются открытыми.
+  [По 24 Formats Debug/Release/ASan, provenance и mutation-red](../measurements/java-block-report-2026-10-14.json).
 - **T8 Сервер как oracle, только по запросу.** `tools/server-check.py`: копия мира корпуса →
   правки через batch/харнесс → headless сервер (`--nogui`; через stdin `forceload add`,
   `save-all flush`, `stop`) → в `latest.log` нет ошибок загрузки чанков/сущностей/BE и
