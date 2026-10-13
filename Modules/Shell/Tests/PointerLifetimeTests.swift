@@ -1,11 +1,27 @@
 import Voxel
 import Meshing
 import WorldModel
+import CoreGraphics
 @testable import WorldModel
 import XCTest
 @testable import Shell
 
 @MainActor final class PointerLifetimeTests: XCTestCase {
+    func testMissingPointerDoesNotInvalidateTheSameHoverRequest() {
+        let camera = CameraPresentation(FlightCamera())
+        let first = HoverKey(camera: camera,pointer: nil,revision: 1,selecting: true,option: false,stamping: false,following: false,preview: 1)
+        let second = HoverKey(camera: camera,pointer: nil,revision: 1,selecting: true,option: false,stamping: false,following: false,preview: 1)
+        XCTAssertEqual(first,second)
+    }
+
+    func testAdjacentLargeDocumentAndPreviewRevisionsKeepSeparateHoverRequests() {
+        let revision: UInt64 = 1 << 53,camera = CameraPresentation(FlightCamera())
+        let first = HoverKey(camera: camera,pointer: .zero,revision: revision,selecting: true,option: false,stamping: false,following: false,preview: revision)
+        let document = HoverKey(camera: camera,pointer: .zero,revision: revision+1,selecting: true,option: false,stamping: false,following: false,preview: revision)
+        let preview = HoverKey(camera: camera,pointer: .zero,revision: revision,selecting: true,option: false,stamping: false,following: false,preview: revision+1)
+        XCTAssertNotEqual(first,document); XCTAssertNotEqual(first,preview)
+    }
+
     func testFocusLossRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.releaseInput() }) }
     func testLookingRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.startLooking() }) }
     func testTabRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.toggleLook() }) }

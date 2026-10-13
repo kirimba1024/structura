@@ -9,6 +9,17 @@ import Metal
 import QuartzCore
 import SwiftUI
 
+struct HoverKey: Equatable {
+    let camera: CameraPresentation
+    let pointer: CGPoint?
+    let revision: UInt64
+    let selecting: Bool
+    let option: Bool
+    let stamping: Bool
+    let following: Bool
+    let preview: UInt64
+}
+
 @MainActor final class MetalViewport: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
     let session: DocumentSession
     private let metalLayer = CAMetalLayer()
@@ -18,7 +29,7 @@ import SwiftUI
     private var tracking: NSTrackingArea?
     let gizmo = PlacementGizmo()
     private var gizmoRotation = GridRotation.identity
-    private var hoverKey: [Double] = []
+    private var hoverKey: HoverKey?
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
     private var captured = false
@@ -187,13 +198,13 @@ import SwiftUI
     }
 
     private func updateHover() {
-        guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true else { hoverKey = []; session.clearHover(); return }
+        guard session.cursorMode,!session.entityDrag.isDragging,!gizmo.isDragging,session.editing?.busy != true else { hoverKey = nil; session.clearHover(); return }
         let pointer = window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
-        let p = session.camera.position
-        let key = [p.x,p.y,p.z,session.camera.yaw,session.camera.pitch,pointer.map { Double($0.x) } ?? .nan,pointer.map { Double($0.y) } ?? .nan,Double(session.editing?.documentRevision ?? 0),session.editing?.brushModel.pointerTool == .select ? 0 : 1]
-        let modifierKey = key+[session.input.optionHeld ? 1 : 0,session.editing?.isStamping == true ? 1 : 0,session.editing?.placement.followsCursor == true ? 1 : 0,Double(session.editing?.previewTicket ?? 0)]
-        guard modifierKey != hoverKey else { return }
-        hoverKey = modifierKey
+        let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
+            selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
+            stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0)
+        guard key != hoverKey else { return }
+        hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
             session.clearHover(); return
         }
@@ -401,7 +412,7 @@ import SwiftUI
         }
         return true
     }
-    override func becomeFirstResponder() -> Bool { hoverKey = []; return super.becomeFirstResponder() }
+    override func becomeFirstResponder() -> Bool { hoverKey = nil; return super.becomeFirstResponder() }
     override func resignFirstResponder() -> Bool {
         selectionPress = nil
         capturePointer(false)
