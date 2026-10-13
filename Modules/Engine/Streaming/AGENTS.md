@@ -24,4 +24,6 @@ RecencyOrder общий; политика active/inactive и pin остаётс�
 `./dev test Streaming StreamingTests SaveResponsivenessTests MapCartographyTests MapReuseTests SaveTests SaveRetryTests`.
 Streaming запускает локальный пакет: инвалидизация и reuse.
 StreamingTests — отдельный Xcode-класс сцен.
+MapNoticeTests: готовый Surface проецируется до уведомления; 200 ms объединяют
+поступление данных, stop отменяет публикацию. Новые/неизвестные данные не объявлять готовыми.
 Подробности и открытые находки: [долг](../../../docs/debt.md).

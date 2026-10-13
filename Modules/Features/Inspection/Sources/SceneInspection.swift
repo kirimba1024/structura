@@ -11,7 +11,9 @@ import Foundation
 import Observation
 
 @Observable @MainActor  package final class SceneInspection {
-    package init() {}
+    package init(waitForUpdate: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .milliseconds(33)) }) {
+        self.waitForUpdate = waitForUpdate
+    }
 
     package private(set) var label = ""
     package private(set) var name = ""
@@ -25,6 +27,7 @@ import Observation
     private var pendingRay: BlockRay?
     private var entities = true
     private let work = LatestTask()
+    private let waitForUpdate: @Sendable () async throws -> Void
 
     package func connect(_ document: WorldDocument?,materials: MaterialLibrary? = nil) {
         clear()
@@ -48,7 +51,7 @@ import Observation
                 guard let result else { clearTarget(); continue }
                 guard currentRevision == result.revision else { pendingRay = ray; continue }
                 show(result,document: document)
-                try? await Task.sleep(for: .milliseconds(33))
+                try? await waitForUpdate()
             }
         }
     }

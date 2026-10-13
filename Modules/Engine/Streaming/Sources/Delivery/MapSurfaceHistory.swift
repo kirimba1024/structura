@@ -18,7 +18,7 @@ extension MapOverview {
         historyRevision &+= 1
         if noticeTask == nil {
             noticeTask = Task {
-                try? await Task.sleep(for: .milliseconds(200))
+                try? await waitForNotice()
                 guard !Task.isCancelled else { return }
                 noticeTask = nil
                 await changed()

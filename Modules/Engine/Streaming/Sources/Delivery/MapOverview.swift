@@ -11,6 +11,7 @@ package actor MapOverview {
     package let rasterCache = MapHistoryCache()
     package let compute = WorkPool(name: "Local surface",count: 1)
     package let changed: @MainActor @Sendable () -> Void
+    package let waitForNotice: @Sendable () async throws -> Void
     private var localCenter = ColumnAddress(x: 0,z: 0)
     private var stopped = false
     package var surfaceRequestsAllowed: Bool { !stopped }
@@ -38,7 +39,15 @@ package actor MapOverview {
     }
 
     package init(store: WorldStore,materials: MaterialLibrary,surfaceByteLimit: Int = 256 << 20,changed: @escaping @MainActor @Sendable () -> Void = {}) {
+        self.init(store: store,materials: materials,surfaceByteLimit: surfaceByteLimit,
+                  waitForNotice: { try await Task.sleep(for: .milliseconds(200)) },changed: changed)
+    }
+
+    package init(store: WorldStore,materials: MaterialLibrary,surfaceByteLimit: Int = 256 << 20,
+                 waitForNotice: @escaping @Sendable () async throws -> Void,
+                 changed: @escaping @MainActor @Sendable () -> Void = {}) {
         self.store = store; self.materials = materials; self.changed = changed
+        self.waitForNotice = waitForNotice
         surfaceTiles = MapSurfaceRetention(byteLimit: surfaceByteLimit)
     }
 

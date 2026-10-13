@@ -327,7 +327,8 @@ BrushMaskTests: одинаковые веса/градиент, границы �
   П55: запрос terrain только при смене колонки/поколения — [0038](decisions/0038-terrain-column-requests.md).
   resourceSearch общая у трёх каталогов и задерживает только ввод — [0041](decisions/0041-resource-search-input-policy.md).
   InventoryGridPanel не ждёт 35 ms перед чтением — [0042](decisions/0042-inventory-read-without-click-delay.md).
-  Аудит 33/200 ms и живой замер простоя остаются открытыми.
+  Границы 33/200 ms проверены с удержанным ожиданием — [0044](decisions/0044-hover-and-map-notice-boundaries.md):
+  готовые hit/Surface и отдельный pick не ждут; первая доставка новых плиток, показанный кадр и живой простой открыты.
 
 - R7. Конкурентность, сверка ревью 11.10; реализация отдельными блоками, не переписыванием
   всех Task/акторов. Локальная инвалидизация Save выполнена: [0009](decisions/0009-local-source-invalidation.md),
