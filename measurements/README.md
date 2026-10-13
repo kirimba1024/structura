@@ -425,3 +425,7 @@ ThreadSanitizer не проверяет GPU, power loss или весь инте
 13.10: [отклик команд и main-thread heartbeat](responsiveness-2026-10-13.json) —
 по 342 проверки Debug/Release; Normal и Profile прошли CPU overhead <1% на Open
 в 20 независимых процессах на режим. R4, живой ввод, GPU и пик памяти остаются открытыми.
+
+13.10: [текущий fast и top-20 длительностей](fast-contracts-2026-10-13.json) —
+194 проверки без пропусков за 61,35 s при лимите 180 s. Один тёплый прогон;
+масштаб correctness-fixtures сохранён, игровой корпус T1 и полный T6 остаются открытыми.

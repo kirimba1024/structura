@@ -1,0 +1,253 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "146e21e59da561c84d2395c9726a954b29bce45ce45905e30bbbb6f0c906fd9e",
+  "head": "c91d2086831bfea32ac06382649772caef04f9cd",
+  "command": "./dev test fast",
+  "pid": 33115,
+  "run": "build/dev/runs/20261013T093009.639517Z-9942fd",
+  "raw_archive": "fast-contracts-2026-10-13-raw.zip",
+  "configuration": "Debug",
+  "cache": "Warm incremental build after the scoped Debug/Release matrix",
+  "budget_seconds": 180,
+  "total_seconds": 61.353,
+  "steps": [
+    {
+      "name": "package-tests",
+      "seconds": 13.347,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 151,
+        "passedTests": 151,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0
+      }
+    },
+    {
+      "name": "tests",
+      "seconds": 47.85,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 43,
+        "passedTests": 43,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "tests": 194,
+  "failed": 0,
+  "skipped": 0,
+  "slowest_xcode": [
+    {
+      "test": "CommandAcknowledgementTests/testApplyAcknowledgesBeforeItsTaskCanRun()",
+      "seconds": 4.954152941703796,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testUndoAcknowledgesWithItsReasonBeforeHistoryRuns()",
+      "seconds": 4.927435994148254,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testMoveAcknowledgesPreparationBeforeReadingSelection()",
+      "seconds": 4.9167879819869995,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testSaveAcknowledgesBeforeFileWorkRuns()",
+      "seconds": 4.910469055175781,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testOpenAcknowledgesWithRealProgressBeforeReadingSource()",
+      "seconds": 4.895944952964783,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testInspectAcknowledgesBeforeDecodingData()",
+      "seconds": 4.890648007392883,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testFindAcknowledgesBeforeScanningColumns()",
+      "seconds": 4.888640999794006,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testFillShowsItsProposalInTheCallingTurn()",
+      "seconds": 4.865560054779053,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testEscapeRemovesTheGhostInTheCallingTurn()",
+      "seconds": 4.834007978439331,
+      "result": "Passed"
+    },
+    {
+      "test": "AlgorithmCancellationTests/testCancellationReachesInnerLoopsAndNestedAlgorithms()",
+      "seconds": 0.5530160665512085,
+      "result": "Passed"
+    },
+    {
+      "test": "LazyPlayerProfileTests/testFiveThousandProfilesReadOnlyTheSelectedEndpointsAndKeepUnreadableRows()",
+      "seconds": 0.4801739454269409,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testPartialSaveKeepsEditsAndUndoAndCanBeRetried()",
+      "seconds": 0.06519806385040283,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testFailureAfterReplacementKeepsTheReceiptWithoutClaimingSaveSuccess()",
+      "seconds": 0.04406893253326416,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testUndoAfterPartialSaveStillRequiresWritingTheRestoredState()",
+      "seconds": 0.039704084396362305,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh()",
+      "seconds": 0.03897202014923096,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave()",
+      "seconds": 0.03358805179595947,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testSavePlayerAcknowledgesBeforeItsTaskCanRun()",
+      "seconds": 0.031068921089172363,
+      "result": "Passed"
+    },
+    {
+      "test": "CommandAcknowledgementTests/testQueuedPlayerSaveCannotFollowAnotherProfileOrAReopenedScope()",
+      "seconds": 0.026507019996643066,
+      "result": "Passed"
+    },
+    {
+      "test": "DocumentHistoryTests/testSavedMarkerFollowsSaveAndLeavesWithDroppedRedoBranch()",
+      "seconds": 0.02534794807434082,
+      "result": "Passed"
+    },
+    {
+      "test": "SaveResponsivenessTests/testSavingOneColumnKeepsOtherDecodedColumnsReady()",
+      "seconds": 0.023648977279663086,
+      "result": "Passed"
+    }
+  ],
+  "slowest_package": [
+    {
+      "test": "-[WorldFilesTests.DocumentSequenceTests testSequenceWithSeed3955]",
+      "seconds": 1.298,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.DocumentSequenceTests testSequenceWithSeed17]",
+      "seconds": 1.215,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.MultiFileSaveFailureTests testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities]",
+      "seconds": 1.182,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.MultiFileSaveFailureTests testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave]",
+      "seconds": 1.16,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.DocumentSequenceTests testSequenceWithSeedA17E]",
+      "seconds": 1.079,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.PlayerStorageTests testFiveThousandServerProfilesKeepTheFirstAndLastPlayerAvailable]",
+      "seconds": 1.069,
+      "result": "Passed"
+    },
+    {
+      "test": "-[StreamingTests.MalformedWorldDataTests testMalformedDataStaysAnErrorWhileNeighboringColumnsRemainReadableAndFilesUntouched]",
+      "seconds": 0.697,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.StructureMetadataTests testDocumentReopensAtItsOriginWhileGameExportKeepsOnlyUserMetadata]",
+      "seconds": 0.48,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.WorldVersionSafetyTests testUnknownOrNewerEntityHeadersRejectSaveBeforeAnyFileIsInstalled]",
+      "seconds": 0.189,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.DeepNBTSaveTests testDeepForeignNBTInTerrainAndEntitiesSurvivesEditSaveAndUndo]",
+      "seconds": 0.164,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.WorldSavePreservationTests testOneBlockSavePreservesTypedForeignFieldsTicksBiomesAndNeighborPayload]",
+      "seconds": 0.161,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.WorldVersionSafetyTests testEntitySaveAndUndoPreserveAnOlderEntityHeaderAndForeignFields]",
+      "seconds": 0.136,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldModelTests.SectionIndicesTests testAllWidthsAndWordBoundariesPreserveEveryIndex]",
+      "seconds": 0.061,
+      "result": "Passed"
+    },
+    {
+      "test": "-[FormatsTests.NBTDepthTests testIndependentBinaryInputAt300And511LevelsRoundTripsInBothByteOrders]",
+      "seconds": 0.06,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.ServerWorldTests testDuplicateVanillaAndSplitDimensionsAreRejectedWithoutChoosingOne]",
+      "seconds": 0.051,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.DeepNBTSaveTests testDeepPlayerNBTCanBeEditedAndSavedWithoutChangingForeignTypesOrNeighbors]",
+      "seconds": 0.041,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.WorldVersionSafetyTests testMissingEntityFileUsesTheTerrainVersionOnlyWhenCreated]",
+      "seconds": 0.041,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.SectionBiomeTests testSaveUndoSaveAndRedoPreserveTheNetherBiomeAndForeignFields]",
+      "seconds": 0.04,
+      "result": "Passed"
+    },
+    {
+      "test": "-[WorldFilesTests.ServerWorldTests testSavingANetherEditChangesOnlyTheSelectedDimensionAndReopensThere]",
+      "seconds": 0.036,
+      "result": "Passed"
+    },
+    {
+      "test": "-[DiagnosticsTests.CrashReportHintsTests testLongSectionUsesLaterMetadataAndDeduplicatesRepeatedLocations]",
+      "seconds": 0.033,
+      "result": "Passed"
+    }
+  ],
+  "limits": [
+    "One descriptive warm run; no speedup or statistical regression claim.",
+    "Minecraft corpus T1 and full T6 remain separate acceptance.",
+    "Sizes of correctness fixtures are preserved; the current fast run meets its budget."
+  ]
+}

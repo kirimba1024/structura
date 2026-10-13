@@ -767,6 +767,9 @@ Streaming и Rendering — всё через медленный bundle.
   класть в пакетный target владельца, если это реально ускоряет запуск.
   Контур 12.10 готов — [0026](decisions/0026-fast-contract-tests.md): 147 тестов без пропусков,
   24,30 с с тёплой сборкой. T4/R3 добавлены 13.10; оставшийся T1 и медленные сценарии расширяют приёмку отдельно.
+  13.10 после B5/R3: [194 проверки за 61,35 s](../measurements/fast-contracts-2026-10-13.json)
+  без пропусков; top-20 пакетных/hosted тестов и сырой xcresult-список сохранены.
+  Текущий fast укладывается в 3 мин без уменьшения correctness-fixtures.
 
 - **T12 Конкурентность.** Явный TSan, отдельный build и неизменный снимок: сначала
   Concurrency/Document, затем Streaming и lifetime/GPU callbacks в hosted tests.
