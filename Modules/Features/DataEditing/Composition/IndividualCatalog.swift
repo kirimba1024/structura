@@ -24,6 +24,9 @@ struct IndividualCatalog: View {
     @State private var resultsKind = IndividualKind.block
     @State private var resultsGroup = IndividualEntityGroup.all
     @State private var submitted: String?
+    @State private var searchInput = ResourceSearchInput()
+    @State private var requestedKind: IndividualKind?
+    @State private var requestedGroup: IndividualEntityGroup?
     private struct Request: Hashable {
         let kind: IndividualKind
         let group: IndividualEntityGroup
@@ -55,7 +58,7 @@ struct IndividualCatalog: View {
                     } else if let entry = matches.first { individual.choose(entry.id,kind: individual.catalogKind,in: session) }
                     else { submitted = searchKey }
                 }
-                Button("Clear") { individual.search = ""; submitted = nil }.font(Appearance.note).disabled(individual.search.isEmpty).frame(width: 48)
+                Button("Clear") { _ = searchInput.receive("",typing: false); individual.search = ""; submitted = nil }.font(Appearance.note).disabled(individual.search.isEmpty).frame(width: 48)
             }
             if !individual.recent.isEmpty {
                 Menu("Recent individuals") {
@@ -124,13 +127,19 @@ struct IndividualCatalog: View {
     }
 
     private func search() async {
-        if individual.catalogKind == .player { await players.loadIfNeeded(); return }
+        if individual.catalogKind == .player {
+            requestedKind = .player; requestedGroup = nil
+            _ = searchInput.receive(individual.search,typing: false)
+            await players.loadIfNeeded(); return
+        }
         guard let worker = session.editing?.files else { return }
         let kind = individual.catalogKind,group = individual.entityGroup,query = individual.search,limit = limit,materials = session.editing?.exportMaterials
+        let debounce = searchInput.receive(query,typing: requestedKind == kind && requestedGroup == group)
+        requestedKind = kind; requestedGroup = group
         loading = true
         defer { if !Task.isCancelled { loading = false } }
         do {
-            try await Task.sleep(for: RequestTiming.resourceSearch)
+            if debounce { try await Task.sleep(for: RequestTiming.resourceSearch) }
             let result = try await worker.runCancellable { check in
                 let guide = try materials?.guide ?? ResourceGuide.catalog.get()
                 let matches = guide.search(query,kind: kind.resourceKind,limit: guide.entries.count)

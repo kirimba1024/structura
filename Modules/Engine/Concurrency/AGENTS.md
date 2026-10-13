@@ -12,7 +12,8 @@ LatestTaskCoalescingTests (текущий + один последний preview,
 наборе: их общий actor ExecutionGate не требует отдельной инфраструктуры.
 
 RequestTiming.resourceSearch — 60 ms для трёх каталогов ресурсов. Это задержка
-поискового ввода; не таймер кадра, сохранения или проверки отмены.
+поискового ввода; ResourceSearchInput отличает его от открытия/кликов/выбора ID.
+Не таймер кадра, сохранения или проверки отмены.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Concurrency`; тесты — `./dev test Concurrency`.

@@ -22,6 +22,7 @@ package struct ResourcePicker: View {
     @State private var images: [String: CGImage] = [:]
     @State private var browser: ResourceBrowserSession?
     @State private var suggestionKind: String?
+    @State private var searchInput = ResourceSearchInput()
     private static let worker = WorkPool(name: "Resource suggestions",count: 1,priority: .maintenance)
 
     package var body: some View {
@@ -75,8 +76,9 @@ package struct ResourcePicker: View {
 
     private func update() async {
         let query = identifier,kind = kind,materials = materials
+        let debounce = searchInput.receive(query,typing: focused)
         do {
-            try await Task.sleep(for: RequestTiming.resourceSearch)
+            if debounce { try await Task.sleep(for: RequestTiming.resourceSearch) }
             let ready = try await Self.worker.runCancellable { check in
                 let guide = try materials?.guide ?? ResourceGuide.catalog.get()
                 let term = kind == "block" ? query.split(separator: "[",maxSplits: 1).first.map(String.init) ?? "" : query

@@ -68,7 +68,7 @@ package struct ResourceCatalogPage: Sendable {
     package let kind: String?
     private let worker: WorkPool
     private let waitForSearch: @Sendable () async throws -> Void
-    private var requestedSearch: String?
+    private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
     package var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
     package var isCurrent: Bool { shownRequest == request && !loading }
@@ -94,8 +94,7 @@ package struct ResourceCatalogPage: Sendable {
 
     package func update() async {
         let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,id = UUID()
-        let debounce = requestedSearch.map { $0 != requested.search } ?? false
-        requestedSearch = requested.search
+        let debounce = searchInput.receive(requested.search)
         updateID = id
         loading = true; error = ""
         defer { if updateID == id { loading = false } }

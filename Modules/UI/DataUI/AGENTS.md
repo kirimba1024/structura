@@ -6,5 +6,5 @@
 Каноны: [UI](../../../docs/ui.md).
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
-Из корня: `./dev map DataUI`; тесты — `./dev test ResourceInputTests`.
+Из корня: `./dev map DataUI`; тесты — `./dev test ResourceBrowserWorkflowTests ResourceSearchTests InventorySlotSessionTests InterfaceTests`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
