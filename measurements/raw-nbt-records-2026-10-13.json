@@ -1,0 +1,140 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "scope": "B2 first stage: explicit raw NBT list records, byte-preserving replacement, unchanged ordinary codec path",
+  "source_sha256": "01cc511f4199ef42bcd62968ad2c859b09791099b1fb07bb02c9c55aa5adeff6",
+  "runs": [
+    {
+      "command": "test Formats WorldFiles",
+      "pid": 68584,
+      "directory": "<PROJECT>/build/dev/runs/20261013T143527.096789Z-3d73b2",
+      "source_sha256": "01cc511f4199ef42bcd62968ad2c859b09791099b1fb07bb02c9c55aa5adeff6",
+      "sources_unchanged": true,
+      "seconds": 14.234,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T143527.096789Z-3d73b2/package-tests.log",
+          "pid": 68593,
+          "seconds": 14.132,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 83,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Formats WorldFiles --configuration Release",
+      "pid": 68698,
+      "directory": "<PROJECT>/build/dev/runs/20261013T143634.593108Z-d735a7",
+      "source_sha256": "01cc511f4199ef42bcd62968ad2c859b09791099b1fb07bb02c9c55aa5adeff6",
+      "sources_unchanged": true,
+      "seconds": 11.842,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "FormatsTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T143634.593108Z-d735a7/package-tests.log",
+          "pid": 68707,
+          "seconds": 11.74,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 83,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Formats WorldFiles --asan",
+      "pid": 68820,
+      "directory": "<PROJECT>/build/dev/runs/20261013T143817.400687Z-146d47",
+      "source_sha256": "01cc511f4199ef42bcd62968ad2c859b09791099b1fb07bb02c9c55aa5adeff6",
+      "sources_unchanged": true,
+      "seconds": 29.186,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests|WorldFilesTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T143817.400687Z-146d47/package-tests.log",
+          "pid": 68829,
+          "seconds": 29.085,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 83,
+            "passedTests": 83,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        }
+      ]
+    }
+  ],
+  "asan_failure": {
+    "runs": [
+      "build/dev/runs/20261013T142657.731227Z-33a85e",
+      "build/dev/runs/20261013T142920.267718Z-9e5b7b",
+      "build/dev/runs/20261013T143025.109877Z-307f45",
+      "build/dev/runs/20261013T143228.351695Z-f30233"
+    ],
+    "detail": "ASan reported an eight-byte write just past the generated task context of the existing old-world async test. Read-only and transient cases now use an immutable synchronous fixture; the successful transient edit result is retained and asserted. All original assertions retained, an unchanged-file assertion added. Compiler-level cause is not established; no sanitizer suppression or optimization changes.",
+    "targeted_pass": "build/dev/runs/20261013T143409.145333Z-fe77c4"
+  },
+  "limits": [
+    "This stage does not yet make malformed world columns readable or deletable",
+    "Raw API is explicit, with 64 MiB, node and depth bounds; no extra scan in ordinary read/readStructure/encode",
+    "No GUI, downloads, Minecraft execution or user-world writes"
+  ]
+}

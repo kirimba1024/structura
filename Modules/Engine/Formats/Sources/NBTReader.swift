@@ -15,6 +15,52 @@ package struct NBTReader {
         return root
     }
 
+    mutating func readListRanges(at path: [String],check: @Sendable () throws -> Void) throws -> (payload: Range<Int>,records: [Range<Int>],type: UInt8)? {
+        guard !path.isEmpty,path.count < NBTLimits.maximumDepth else { throw WorldError.invalid("Invalid NBT record path") }
+        guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
+        _ = try input.string()
+        var result: (payload: Range<Int>,records: [Range<Int>],type: UInt8)?
+        var stack = [RecordCompound(path: path[...],depth: 0)]
+        nodes += 1
+        while !stack.isEmpty {
+            try check()
+            let index = stack.count-1,depth = stack[index].depth,path = stack[index].path
+            let type = try input.u8()
+            if type == 0 { stack.removeLast(); continue }
+            let name = try input.string()
+            guard stack[index].names.insert(name).inserted else { throw WorldError.invalid("Duplicate NBT field: \(name)") }
+            guard name == path.first else { _ = try payload(type,depth: depth+1); continue }
+            if path.count > 1 {
+                guard type == 10 else { throw WorldError.invalid("NBT record path does not lead through a compound") }
+                nodes += 1
+                guard depth+1 < NBTLimits.maximumDepth,nodes <= 8_388_608 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }
+                stack.append(RecordCompound(path: path.dropFirst(),depth: depth+1))
+            } else {
+                guard type == 9 else { throw WorldError.invalid("NBT record field must be a list") }
+                nodes += 1
+                guard depth+1 < NBTLimits.maximumDepth,nodes <= 8_388_608 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }
+                let start = input.offset,element = try input.u8(),count = try input.count()
+                guard element <= 12,element != 0 || count == 0,count <= 8_388_608-nodes else { throw WorldError.invalid("Invalid NBT list type") }
+                var records: [Range<Int>] = []; records.reserveCapacity(count)
+                for _ in 0..<count {
+                    try check()
+                    let start = input.offset
+                    _ = try payload(element,depth: depth+2)
+                    records.append(start..<input.offset)
+                }
+                result = (start..<input.offset,records,element)
+            }
+        }
+        guard input.remaining == 0 else { throw WorldError.invalid("Trailing NBT bytes") }
+        return result
+    }
+
+    private struct RecordCompound {
+        let path: ArraySlice<String>
+        let depth: Int
+        var names = Set<String>()
+    }
+
     package mutating func readStructure() throws -> (root: NBT,blocks: StructureBlocks?) {
         guard try input.u8() == 10 else { throw WorldError.invalid("NBT root must be a compound") }
         _ = try input.string()

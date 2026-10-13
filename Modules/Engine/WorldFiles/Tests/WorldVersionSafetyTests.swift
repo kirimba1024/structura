@@ -50,32 +50,53 @@ final class WorldVersionSafetyTests: XCTestCase {
     }
 
     func testOldWorldColumnCanBeReadAndCopiedButCannotEnterPreviewOrHistory() async throws {
-        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
-        let address = ColumnAddress(x: 0,z: 0)
-        let root: NBT = .compound(["DataVersion":.int(2586),"Level":.compound(["xPos":.int(0),"zPos":.int(0),"Status":.string("full"),
-            "Sections":.list(type: 10,[.compound(["Y":.byte(0),"Palette":.list(type: 10,[.compound(["Name":.string("minecraft:stone")])])])])])])
-        try AnvilWriter.write([address:NBTWriter.encode(root)],to: world.appendingPathComponent("region"))
-        let region = world.appendingPathComponent("region/r.0.0.mca"),before = try Data(contentsOf: region)
-        let backing = DocumentPersistence.world(world),document = WorldDocument(world: world,persistence: backing) { try backing.source($0) }
-        let selection = BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 1,y: 1,z: 1))
-        let copied = try await document.readSelection(selection)
-        XCTAssertEqual(copied.state(.zero)?.name,"minecraft:stone")
-        let edit = RegionEdit(selection: selection,state: SaveWorldFixture.glass)
-        do { _ = try await document.prepareEdit([edit],label: "Fill"); XCTFail("Preview accepted an old world chunk") }
+        let fixture = try OldWorldFixture(); defer { fixture.remove() }
+        let document = fixture.document(persistent: true)
+        fixture.verifyCopied(try await document.readSelection(fixture.selection))
+        do { _ = try await document.prepareEdit([fixture.edit],label: "Fill"); XCTFail("Preview accepted an old world chunk") }
         catch { XCTAssertTrue(error.localizedDescription.contains("2586"),error.localizedDescription) }
-        do { _ = try await document.edit([edit],label: "Fill",id: UUID()); XCTFail("Apply accepted an old world chunk") }
+        do { _ = try await document.edit([fixture.edit],label: "Fill",id: UUID()); XCTFail("Apply accepted an old world chunk") }
         catch { XCTAssertTrue(error.localizedDescription.contains("2586"),error.localizedDescription) }
         let status = await document.status(),history = await document.history()
         XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canUndo); XCTAssertEqual(history.entries.count,0)
-        XCTAssertEqual(try Data(contentsOf: region),before)
-        try await verifyTransientEditing(world,selection: selection)
+        try fixture.verifyUnchanged()
     }
 
-    private func verifyTransientEditing(_ world: URL,selection: BlockSelection) async throws {
-        let backing = DocumentPersistence.world(world),edit = RegionEdit(selection: selection,state: SaveWorldFixture.glass)
-        let transient = WorldDocument(world: world) { try backing.source($0) }
-        _ = try await transient.edit([edit],label: "Transient edit",id: UUID())
-        let changed = try await transient.readSelection(selection)
-        XCTAssertEqual(changed.state(.zero),SaveWorldFixture.glass)
+    func testTransientDocumentCanEditAnOldWorldColumnInMemory() async throws {
+        let fixture = try OldWorldFixture(); defer { fixture.remove() }
+        let transient = fixture.document(persistent: false)
+        let change = try await transient.edit([fixture.edit],label: "Transient edit",id: UUID())
+        XCTAssertEqual(change.changedBlocks,1)
+        fixture.verifyChanged(try await transient.readSelection(fixture.selection))
+        try fixture.verifyUnchanged()
     }
+}
+
+private final class OldWorldFixture: Sendable {
+    let world: URL
+    let region: URL
+    let before: Data
+    let backing: DocumentPersistence
+    let selection = BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 1,y: 1,z: 1))
+    var edit: RegionEdit { RegionEdit(selection: selection,state: SaveWorldFixture.glass) }
+
+    init() throws {
+        world = try makeTestWorld()
+        let root: NBT = .compound(["DataVersion":.int(2586),"Level":.compound(["xPos":.int(0),"zPos":.int(0),"Status":.string("full"),
+            "Sections":.list(type: 10,[.compound(["Y":.byte(0),"Palette":.list(type: 10,[.compound(["Name":.string("minecraft:stone")])])])])])])
+        try AnvilWriter.write([ColumnAddress(x: 0,z: 0):NBTWriter.encode(root)],to: world.appendingPathComponent("region"))
+        region = world.appendingPathComponent("region/r.0.0.mca")
+        before = try Data(contentsOf: region)
+        backing = .world(world)
+    }
+
+    func document(persistent: Bool) -> WorldDocument {
+        let backing = backing
+        return WorldDocument(world: world,persistence: persistent ? backing : nil) { try backing.source($0) }
+    }
+
+    func verifyCopied(_ value: BlockClipboard) { XCTAssertEqual(value.state(.zero)?.name,"minecraft:stone") }
+    func verifyChanged(_ value: BlockClipboard) { XCTAssertEqual(value.state(.zero),SaveWorldFixture.glass) }
+    func verifyUnchanged() throws { XCTAssertEqual(try Data(contentsOf: region),before) }
+    func remove() { try? FileManager.default.removeItem(at: world) }
 }
