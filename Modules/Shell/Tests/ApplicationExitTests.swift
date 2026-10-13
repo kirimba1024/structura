@@ -121,6 +121,57 @@ import XCTest
         await root.shutdown()
     }
 
+    func testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts() async throws {
+        for nested in [false,true] {
+            let scenario = try ExitScenario(nested: nested,rich: true); defer { scenario.remove() }
+            try await scenario.open(); try await scenario.editDocuments()
+            let root = scenario.session,child = try XCTUnwrap(root.workshop.editor)
+            root.players.text = try SNBT.encode(scenario.player.updated)
+            for editing in [try XCTUnwrap(root.editing),try XCTUnwrap(child.editing)] {
+                editing.clearHistory(editing.statusModel.history); await editing.waitForAction()
+                XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+                XCTAssertTrue(editing.hasUnsavedChanges)
+            }
+            XCTAssertTrue(root.exit.hasUnsavedChanges); XCTAssertTrue(root.players.hasUnsavedChanges)
+            var terminations = 0
+            root.exit.terminate = { terminations += 1 }
+            child.exit.quit(save: true); await root.exit.waitForSaving()
+            XCTAssertEqual(terminations,1); XCTAssertTrue(root.closing); XCTAssertTrue(child.closing)
+            try scenario.verifySavedDocuments(); try scenario.player.verify()
+            XCTAssertFalse(root.players.hasUnsavedChanges)
+            await root.shutdown()
+        }
+    }
+
+    func testProfileSaveFailureKeepsBothDocumentsAndAllowsSaveAllRetryInBothLayouts() async throws {
+        for nested in [false,true] {
+            let scenario = try ExitScenario(nested: nested,rich: true); defer { scenario.remove() }
+            try await scenario.open(); try await scenario.editDocuments()
+            let root = scenario.session,child = try XCTUnwrap(root.workshop.editor)
+            let world = try XCTUnwrap(root.editing),structure = try XCTUnwrap(child.editing)
+            root.players.text = try SNBT.encode(scenario.player.updated)
+            let draft = root.players.text,structureBytes = try Data(contentsOf: scenario.structure)
+            let region = scenario.player.world.appendingPathComponent("region/r.0.0.mca"),worldBytes = try Data(contentsOf: region)
+            let lease = try SaveLease(document: scenario.player.world,isWorld: true)
+            var terminations = 0
+            root.exit.terminate = { terminations += 1 }
+            child.exit.quit(save: true); await root.exit.waitForSaving()
+            XCTAssertEqual(terminations,0); XCTAssertFalse(root.closing); XCTAssertFalse(child.closing)
+            XCTAssertFalse(root.exit.busy); XCTAssertFalse(root.exit.error.isEmpty)
+            XCTAssertEqual(root.exit.error,root.players.status)
+            XCTAssertTrue(root.players.hasUnsavedChanges); XCTAssertEqual(root.players.text,draft)
+            XCTAssertTrue(world.hasUnsavedChanges); XCTAssertTrue(structure.hasUnsavedChanges)
+            XCTAssertEqual(world.statusModel.history.entries.count,1); XCTAssertEqual(structure.statusModel.history.entries.count,1)
+            XCTAssertEqual(try Data(contentsOf: scenario.player.file),scenario.player.original)
+            XCTAssertEqual(try Data(contentsOf: region),worldBytes); XCTAssertEqual(try Data(contentsOf: scenario.structure),structureBytes)
+            lease.release()
+            child.exit.continueEditing(); child.exit.quit(save: true); await root.exit.waitForSaving()
+            XCTAssertEqual(terminations,1)
+            try scenario.verifySavedDocuments(); try scenario.player.verify()
+            await root.shutdown()
+        }
+    }
+
     func testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry() async throws {
         let scenario = try ExitScenario(); defer { scenario.remove() }
         try await scenario.open(); try await scenario.editDocuments()
@@ -322,8 +373,8 @@ import XCTest
     let structure: URL
     let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
 
-    init(log: Bool = false) throws {
-        player = try PlayerSaveScenario(nested: true)
+    init(log: Bool = false,nested: Bool = true,rich: Bool = false) throws {
+        player = try PlayerSaveScenario(nested: nested,rich: rich)
         structure = player.world.appendingPathComponent("workshop.nbt")
         let logs = player.world.appendingPathComponent("drafts")
         session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",logs.path]),issues: log ? IssueLog(directory: logs) : nil)
@@ -355,6 +406,8 @@ import XCTest
     func verifySavedDocuments() throws {
         XCTAssertEqual(try readWorld(.init(x: 1,y: 1,z: 1)),.air)
         XCTAssertEqual(try StructureFormat.read(structure).state(.zero),Self.gold)
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: player.world,includingPropertiesForKeys: nil))
+        XCTAssertFalse(files.allObjects.compactMap { $0 as? URL }.contains { $0.lastPathComponent.hasPrefix(".structura-write-") })
     }
 
     func remove() { player.remove() }
