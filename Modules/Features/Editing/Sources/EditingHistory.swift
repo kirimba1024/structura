@@ -9,6 +9,7 @@ import Observation
     package init() {}
 
     private struct PlayerAction {
+        let identifier = UUID()
         let label: String
         let identity: String
         let before: String
@@ -50,10 +51,18 @@ import Observation
             let blocks: Int
             if case .world(let entry) = action { blocks = entry.changedBlocks } else { blocks = 0 }
             let commandID: UUID?
-            if case .world(let entry) = action { commandID = entry.commandID } else { commandID = nil }
+            switch action {
+            case .world(let entry): commandID = entry.commandID
+            case .player(let action): commandID = action.identifier
+            }
             return HistoryEntry(index: offset+1,label: action.label,changedBlocks: blocks,commandID: commandID)
         }
-        return DocumentHistory(entries: entries,cursor: cursor,savedCursor: actions.allSatisfy { $0.worldIndex != nil } ? world.savedCursor : nil)
+        return DocumentHistory(entries: entries,cursor: cursor,savedCursor: actions.allSatisfy { $0.worldIndex != nil } ? world.savedCursor : nil,worldActions: world.worldActions)
+    }
+
+    package func reset(to history: DocumentHistory) {
+        actions = history.entries.map(Action.world); cursor = history.cursor
+        selections = [:]; world = history
     }
 
     package func reconcile(_ history: DocumentHistory) {

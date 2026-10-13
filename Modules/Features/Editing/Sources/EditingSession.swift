@@ -312,6 +312,40 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         navigateHistory(target: index)
     }
 
+    package var historyClearRestriction: String? {
+        if retired { return "This document is closed" }
+        if busy { return "Wait for the current edit to finish" }
+        if fileBusy { return "Wait for the current file operation to finish" }
+        if preview != nil || playerPreview { return "Apply or cancel the preview first" }
+        if brushModel.strokeActive { return "Finish the brush stroke first" }
+        if placement.reading { return "Wait for the clipboard to finish loading" }
+        if statusModel.history.entries.isEmpty { return "There is no history to clear" }
+        return nil
+    }
+    package var canClearHistory: Bool { historyClearRestriction == nil }
+
+    package func clearHistory(_ expected: DocumentHistory) {
+        guard canClearHistory else { return }
+        guard editHistory.presentation == expected else {
+            statusModel.message = "History changed while confirmation was open. Review it before clearing."
+            return
+        }
+        let id = UUID(),revision = documentRevision
+        historyOperation = id; statusModel.message = "Clearing history…"
+        let issues = issues
+        let activity = issues?.beginActivity(command: "Clear history",screen: structure == nil ? "World" : "Structure",revision: revision)
+        historyTask = Task { [self] in
+            defer { issues?.endActivity(activity); historyTask = nil; historyOperation = nil; updateHistoryStatus() }
+            do {
+                let history = try await document.clearHistory(revision: revision,id: id)
+                editHistory.reset(to: history)
+                await refreshStatus()
+                statusModel.message = "History cleared · Current changes kept"
+            } catch is CancellationError { statusModel.message = "History clearing cancelled" }
+            catch { fail(error) }
+        }
+    }
+
     private func navigateHistory(target: Int? = nil,offset: Int = 0) {
         guard canNavigateHistory,historyTask == nil else { return }
         selectionModel.picking.cancel()

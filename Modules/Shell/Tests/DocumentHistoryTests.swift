@@ -89,4 +89,41 @@ final class DocumentHistoryTests: XCTestCase {
         let fresh = await reopened.status()
         XCTAssertFalse(fresh.isDirty)
     }
+
+    func testClearRetainsUnsavedBlocksAndCanSaveThemWithoutTheirUndoCommands() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await document(world)
+        try await fill(document,1,glass)
+        let before = await document.status(),view = await document.snapshot()
+        let history = try await document.clearHistory(revision: before.revision,id: UUID())
+        XCTAssertTrue(history.entries.isEmpty); XCTAssertNil(history.savedCursor)
+        let status = await document.status(),current = await document.snapshot()
+        XCTAssertTrue(status.isDirty); XCTAssertFalse(status.canUndo); XCTAssertFalse(status.canRedo)
+        XCTAssertEqual(status.revision,before.revision); XCTAssertEqual(current.stateDigest,view.stateDigest)
+        let reopened = try await self.document(world),disk = try await states(reopened)
+        XCTAssertEqual(disk,[stone,stone,stone])
+        _ = try await document.save()
+        let saved = try await self.document(world),written = try await states(saved)
+        XCTAssertEqual(written,[glass,stone,stone])
+        let savedHistory = await document.history()
+        XCTAssertEqual(savedHistory.savedCursor,0)
+        try await fill(document,2,dirt)
+        _ = try await document.undo(id: UUID())
+        let undone = try await states(document)
+        XCTAssertEqual(undone,[glass,stone,stone])
+    }
+
+    func testClearAfterSaveRemovesRedoAndKeepsTheSavedMarkerOnTheNewStart() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let document = try await document(world)
+        try await fill(document,1,glass); _ = try await document.save()
+        try await fill(document,2,dirt); _ = try await document.undo(id: UUID())
+        let before = await document.status()
+        XCTAssertTrue(before.canRedo); XCTAssertFalse(before.isDirty)
+        let history = try await document.clearHistory(revision: before.revision,id: UUID())
+        XCTAssertEqual(history.savedCursor,0); XCTAssertTrue(history.entries.isEmpty)
+        let status = await document.status(),current = try await states(document)
+        XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canRedo); XCTAssertFalse(status.canUndo)
+        XCTAssertEqual(current,[glass,stone,stone])
+    }
 }

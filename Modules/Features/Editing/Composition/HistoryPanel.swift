@@ -8,6 +8,7 @@ struct HistoryPanel: View {
     @Bindable var editing: EditingSession
     @State private var chosen: Int?
     @State private var expanded: Bool
+    @State private var clearing: DocumentHistory?
 
     init(editing: EditingSession,expanded: Bool = false) {
         self.editing = editing
@@ -16,27 +17,40 @@ struct HistoryPanel: View {
 
     var body: some View {
         let history = editing.statusModel.history
-        DisclosureGroup("History · \(history.entries.count.formatted()) actions",isExpanded: $expanded) {
-            ScrollViewReader { scroller in
-                ScrollView {
-                    LazyVStack(alignment: .leading,spacing: 0) {
-                        row(0,text: "Opened document",history: history)
-                        ForEach(history.entries) { entry in
-                            row(entry.index,text: "\(entry.label) · \(entry.changedBlocks.formatted()) blocks",history: history)
+        VStack(alignment: .leading,spacing: 4) {
+            if let warning = history.capacityWarning { PanelNote(warning) }
+            DisclosureGroup("History · \(history.entries.count.formatted()) actions",isExpanded: $expanded) {
+                ScrollViewReader { scroller in
+                    ScrollView {
+                        LazyVStack(alignment: .leading,spacing: 0) {
+                            row(0,text: "History start",history: history)
+                            ForEach(history.entries) { entry in
+                                row(entry.index,text: "\(entry.label) · \(entry.changedBlocks.formatted()) blocks",history: history)
+                            }
                         }
                     }
+                    .frame(height: 144)
+                    .onAppear { scroller.scrollTo(history.cursor,anchor: .center) }
+                    .onChange(of: history.cursor) { _,cursor in chosen = nil; scroller.scrollTo(cursor,anchor: .center) }
+                    .onChange(of: history.entries.count) { _,_ in chosen = nil }
                 }
-                .frame(height: 144)
-                .onAppear { scroller.scrollTo(history.cursor,anchor: .center) }
-                .onChange(of: history.cursor) { _,cursor in chosen = nil; scroller.scrollTo(cursor,anchor: .center) }
-                .onChange(of: history.entries.count) { _,_ in chosen = nil }
+                if let chosen,chosen != history.cursor {
+                    Button(title(target: chosen,cursor: history.cursor)) { editing.restoreHistory(to: chosen) }
+                        .disabled(!(chosen < history.cursor ? EditorCommand.undo : .redo).enabled(in: editing))
+                } else {
+                    PanelNote("Choose a row to return to that state as one action. Later rows stay available until the next edit.")
+                }
+                Button("Clear history…") { clearing = history }
+                    .disabled(!editing.canClearHistory)
+                    .help(editing.historyClearRestriction ?? "Clear undo and redo history while keeping current changes")
             }
-            if let chosen,chosen != history.cursor {
-                Button(title(target: chosen,cursor: history.cursor)) { editing.restoreHistory(to: chosen) }
-                    .disabled(!(chosen < history.cursor ? EditorCommand.undo : .redo).enabled(in: editing))
-            } else {
-                PanelNote("Choose a row to return to that state as one action. Later rows stay available until the next edit.")
+        }.confirmationDialog("Clear undo and redo history?",isPresented: Binding(get: { clearing != nil },set: { if !$0 { clearing = nil } }),titleVisibility: .visible) {
+            Button("Clear history",role: .destructive) {
+                if let clearing { editing.clearHistory(clearing) }
+                clearing = nil
             }
+        } message: {
+            Text("Current block and player changes will stay. These actions will no longer be available in Undo or Redo. This does not save the document.")
         }
     }
 

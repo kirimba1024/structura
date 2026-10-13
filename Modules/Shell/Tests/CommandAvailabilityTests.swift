@@ -39,6 +39,8 @@ import XCTest
         XCTAssertTrue(editing.fileBusy)
         XCTAssertFalse(EditorCommand.save.enabled(in: editing))
         XCTAssertEqual(EditorCommand.save.disabledReason(in: editing),"Wait for the current file operation to finish")
+        XCTAssertFalse(editing.canClearHistory)
+        XCTAssertEqual(editing.historyClearRestriction,"Wait for the current file operation to finish")
         XCTAssertTrue(EditorCommand.apply.enabled(in: editing)); XCTAssertNil(EditorCommand.apply.disabledReason(in: editing))
         await gate.release(); await editing.waitForAcceptedWrites(); await editing.finish()
     }

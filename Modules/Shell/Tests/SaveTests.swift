@@ -178,6 +178,11 @@ final class SaveTests: XCTestCase {
         await gate.arm()
         let saving = Task { try await document.save() }
         await gate.waitUntilBlocked()
+        let waitingHistory = await document.history(),waitingRevision = await document.revision
+        do { _ = try await document.clearHistory(revision: waitingRevision,id: UUID()); XCTFail("Clear raced the saved history checkpoint") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("current save")) }
+        let retainedHistory = await document.history()
+        XCTAssertEqual(retainedHistory,waitingHistory)
         _ = try await document.fill(BlockSelection(second,second),with: glass,id: UUID())
         await gate.release()
         _ = try await saving.value

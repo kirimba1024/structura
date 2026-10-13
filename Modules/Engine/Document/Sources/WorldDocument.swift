@@ -131,7 +131,7 @@ package actor WorldDocument {
     }
 
     package func commit(_ next: DocumentState,commands: [DocumentCommand],forward: Bool,label: String,id: UUID) async throws -> DocumentChange {
-        guard next.commands.count <= 4096 else { throw WorldError.invalid("Undo history is full. This action was not applied") }
+        guard next.commands.count <= DocumentHistory.maximumWorldActions else { throw WorldError.invalid("Undo history is full. Clear history to keep editing; current changes will stay. This action was not applied") }
         let previous = view
         let replacement = try await compute.run {
             var value = previous

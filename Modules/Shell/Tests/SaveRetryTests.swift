@@ -73,6 +73,22 @@ final class SaveRetryTests: XCTestCase {
         XCTAssertFalse(saved.isDirty)
     }
 
+    func testClearAfterPartialSaveKeepsThePendingRetryAndAllCurrentChanges() async throws {
+        let (world,document) = try await fixture(); defer { try? FileManager.default.removeItem(at: world) }
+        try await failSave(document)
+        let revision = await document.revision
+        let history = try await document.clearHistory(revision: revision,id: UUID())
+        XCTAssertTrue(history.entries.isEmpty); XCTAssertNil(history.savedCursor)
+        let before = await document.status()
+        XCTAssertTrue(before.isDirty); XCTAssertFalse(before.canUndo)
+        _ = try await document.save()
+        let reader = AnvilReader(world: world)
+        XCTAssertEqual(try reader.read(first.column)?.sections[0]?.state(1,1,1),glass)
+        XCTAssertEqual(try reader.read(second.column)?.sections[0]?.state(1,1,1),glass)
+        let saved = await document.status(),savedHistory = await document.history()
+        XCTAssertFalse(saved.isDirty); XCTAssertEqual(savedHistory.savedCursor,0)
+    }
+
     func testRetryStillRejectsExternalChangesAfterPartialSave() async throws {
         let (world,document) = try await fixture(); defer { try? FileManager.default.removeItem(at: world) }
         try await failSave(document)

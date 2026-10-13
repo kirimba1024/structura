@@ -200,6 +200,47 @@ import XCTest
         await session.shutdown()
     }
 
+    func testClearHistoryKeepsBlockAndPlayerChangesAndOnlyFutureActionsCanBeUndone() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        editing.preview = .edit(RegionEdit(selection: BlockSelection(point,point),state: .air),label: "Erase block")
+        editing.apply(); await editing.waitForAction()
+        try await movePlayer(session,by: 1)
+        let expected = editing.statusModel.history,draft = session.players.text
+        XCTAssertEqual(expected.entries.count,2); XCTAssertEqual(expected.worldActions,1)
+        XCTAssertEqual(Set(expected.entries.compactMap(\.commandID)).count,2)
+        editing.clearHistory(expected)
+        XCTAssertTrue(editing.busy); XCTAssertEqual(editing.statusModel.message,"Clearing history…")
+        await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty); XCTAssertFalse(editing.canClearHistory)
+        XCTAssertFalse(EditorCommand.undo.enabled(in: session)); XCTAssertFalse(EditorCommand.redo.enabled(in: session))
+        XCTAssertEqual(session.players.text,draft); XCTAssertTrue(session.players.hasUnsavedChanges)
+        let column = try await editing.document.column(point.column)
+        XCTAssertEqual(column?.sections[0]?.state(1,1,1),.air); XCTAssertTrue(editing.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        try await movePlayer(session,by: 1)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertEqual(session.players.text,draft); XCTAssertFalse(EditorCommand.undo.enabled(in: session))
+        await session.shutdown()
+    }
+
+    func testHistoryConfirmationCannotClearANewerPlayerBranch() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)
+        try await movePlayer(session,by: 1); try await movePlayer(session,by: 1)
+        let expected = editing.statusModel.history
+        editing.undo(); await editing.waitForAction()
+        try await movePlayer(session,by: 1)
+        let current = editing.statusModel.history,draft = session.players.text
+        XCTAssertEqual(current.cursor,expected.cursor); XCTAssertEqual(current.entries.count,expected.entries.count)
+        XCTAssertNotEqual(current,expected)
+        editing.clearHistory(expected); await editing.waitForAction()
+        XCTAssertEqual(editing.statusModel.history,current); XCTAssertEqual(session.players.text,draft)
+        XCTAssertTrue(editing.statusModel.message.contains("History changed"))
+        await session.shutdown()
+    }
+
     func testUndoRedoAndHistoryFollowTheOrderOfBlockAndPlayerActions() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let session = try await playerSession(scenario),editing = try XCTUnwrap(session.editing)

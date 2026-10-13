@@ -3,7 +3,7 @@ import Meshing
 import WorldModel
 import Foundation
 
-package struct HistoryEntry: Identifiable, Sendable {
+package struct HistoryEntry: Identifiable, Equatable, Sendable {
     package let index: Int
     package let label: String
     package let changedBlocks: Int
@@ -17,18 +17,38 @@ package struct HistoryEntry: Identifiable, Sendable {
     }
 }
 
-package struct DocumentHistory: Sendable {
+package struct DocumentHistory: Equatable, Sendable {
+    package static let maximumWorldActions = 4096
     package var entries: [HistoryEntry] = []
     package var cursor = 0
     package var savedCursor: Int?
-    package init(entries: [HistoryEntry] = [], cursor: Int = 0, savedCursor: Int? = nil) {
+    package var worldActions: Int
+    package var capacityWarning: String? {
+        guard worldActions >= (Self.maximumWorldActions*9+9)/10 else { return nil }
+        return "Undo history · \(worldActions.formatted())/\(Self.maximumWorldActions.formatted()) world actions. Clear history to make room for more edits; current changes will stay."
+    }
+    package init(entries: [HistoryEntry] = [], cursor: Int = 0, savedCursor: Int? = nil, worldActions: Int? = nil) {
         self.entries = entries
         self.cursor = cursor
         self.savedCursor = savedCursor
+        self.worldActions = worldActions ?? entries.count
     }
 }
 
 extension WorldDocument {
+    package func clearHistory(revision: UInt64,id: UUID) throws -> DocumentHistory {
+        try Task.checkCancellation()
+        guard !saving else { throw WorldError.invalid("Wait for the current save before clearing history") }
+        guard view.revision == revision else { throw WorldError.invalid("History changed; review it before clearing") }
+        try begin(id)
+        defer { finishOperation(id) }
+        let dirty = status().isDirty
+        archive.commands = []; archive.cursor = 0
+        if archive.savedDigest == nil { archive.savedDigest = DocumentView().stateDigest }
+        archive.savedCursor = dirty ? nil : 0
+        return history()
+    }
+
     package func history() -> DocumentHistory {
         let entries = archive.commands.enumerated().map { offset,command in
             HistoryEntry(index: offset+1,label: command.label,changedBlocks: command.changedBlocks,commandID: command.identifier)

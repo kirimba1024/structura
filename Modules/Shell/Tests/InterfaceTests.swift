@@ -72,6 +72,16 @@ import CoreText
         XCTAssertEqual(actual,size)
     }
 
+    func testHistoryCapacityWarningAndClearActionFitTheNarrowPanel() async throws {
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/history-layout")) { _ in nil }
+        let editing = EditingSession(document: document) { _ in }
+        editing.statusModel.history = DocumentHistory(entries: [.init(index: 1,label: "Fill",changedBlocks: 1)],cursor: 1,worldActions: 4096)
+        let size = CGSize(width: Appearance.panelWidth-16,height: 360)
+        let actual = try await loadedLayout(HistoryPanel(editing: editing,expanded: true).frame(width: size.width),size: size,name: "history-capacity-warning")
+        XCTAssertEqual(actual.width,size.width); XCTAssertLessThanOrEqual(actual.height,size.height)
+        await editing.finish()
+    }
+
     func testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel() async throws {
         let root: NBT = .compound(["id":.string("minecraft:hopper"),"Items":.list(type: 10,[.compound(["Slot":.byte(-128),"id":.string("minecraft:diamond"),"Count":.byte(4)])])])
         let text = try SNBT.encode(root),input = InventoryInputSession()
