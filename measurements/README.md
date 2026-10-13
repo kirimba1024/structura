@@ -441,3 +441,8 @@ client.jar. Архив и dSYM собраны; Developer ID/notarization, macOS 
 13.10: [T12 ThreadSanitizer](thread-safety-2026-10-13.json) — 134 проверки
 Concurrency/Document/Diagnostics, Streaming и hosted lifetime/Save/opening/callbacks
 без пропусков и сообщений TSan. Отдельная сборка; сроки не сравниваются с Release.
+
+После Clear history, общего поиска, пауз наведения/карты и Save all —
+[TSan текущих контрактов](current-contracts-tsan-2026-10-13.json): 48 проверок
+без пропусков и сообщений санитайзера. Снимок `e7614df08561`, отдельная сборка;
+сырой архив сохраняет команду, PID, логи и список файлов. Проверен только указанный scope.

@@ -797,6 +797,8 @@ Streaming и Rendering — всё через медленный bundle.
   13.10 после R2/R5/R6/B8 — [134 проверки TSan](../measurements/thread-safety-2026-10-13.json):
   Concurrency/Document/Diagnostics, затем Streaming и hosted opening/player lifetime/Save/callbacks;
   без пропусков и сообщений TSan, отдельный derived и неизменный снимок.
+  После Clear history/поиска/навода/Save all — [48 текущих проверок TSan](../measurements/current-contracts-tsan-2026-10-13.json)
+  на `e7614df08561`: без пропусков/сообщений; ограниченный scope указан в отчёте.
 
 ### 7.4 Хорошо бы
 - Паритет GUI/batch на неоднородном fixture, каждый путь против независимого expected.

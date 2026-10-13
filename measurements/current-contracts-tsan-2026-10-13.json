@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "e7614df08561141f8356574f4c330de324ffd0b2f74c38e99f60edc0ae80fe9e",
+  "head": "23c320b87005ccd222d8578794901938db17674c",
+  "command": "T12 current history, hover, map notice and Save all contracts",
+  "pid": 49539,
+  "run": "build/dev/runs/20261013T120722.141233Z-8856fb",
+  "raw_archive": "current-contracts-tsan-2026-10-13-raw.zip",
+  "configuration": "Debug with ThreadSanitizer",
+  "tests": 48,
+  "failed": 0,
+  "skipped": 0,
+  "sanitizer_reports": 0,
+  "steps": [
+    {
+      "name": "contracts-package-tsan",
+      "command": [
+        "swift",
+        "test",
+        "--package-path",
+        "<PROJECT>/Modules",
+        "--scratch-path",
+        "<PROJECT>/build/dev/derived/swift-tsan",
+        "--configuration",
+        "debug",
+        "--sanitize",
+        "thread",
+        "--filter",
+        "DocumentTests\\.HistoryCapacityTests|StreamingTests\\.MapNoticeTests"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261013T120722.141233Z-8856fb/contracts-package-tsan.log",
+      "pid": 49545,
+      "seconds": 201.322,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 4,
+        "passedTests": 4,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0
+      }
+    },
+    {
+      "name": "contracts-hosted-tsan",
+      "command": [
+        "xcodebuild",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/tsan",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261013T120722.141233Z-8856fb/tsan.xcresult",
+        "-only-testing:StructuraTests/ApplicationExitTests",
+        "-only-testing:StructuraTests/HoverCadenceTests",
+        "-only-testing:StructuraTests/UserScenarioRepairTests",
+        "-only-testing:StructuraTests/PlayerLifetimeTests",
+        "-only-testing:StructuraTests/SaveResponsivenessTests",
+        "-only-testing:StructuraTests/DocumentHistoryTests",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "-enableThreadSanitizer",
+        "YES",
+        "test"
+      ],
+      "status": "passed",
+      "log": "<PROJECT>/build/dev/runs/20261013T120722.141233Z-8856fb/contracts-hosted-tsan.log",
+      "pid": 50217,
+      "seconds": 145.075,
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 44,
+        "passedTests": 44,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "limitations": [
+    "Only the listed history, hover, map notice, player and Save all tests were run.",
+    "No claim about all application races, GPU lifetime or live input-to-present.",
+    "Sanitizer timing is not a performance measurement."
+  ]
+}
