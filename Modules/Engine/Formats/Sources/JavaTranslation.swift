@@ -3,6 +3,7 @@ import WorldModel
 import Foundation
 
 package struct JavaTranslation: Decodable,Sendable {
+    package static let currentSchemaMinimum = 3953
     package struct Schema: Decodable,Sendable {
         package let blocks: [String: BlockCatalog.Definition]
         package let translations: [String: BedrockTranslation.Entry]
@@ -36,7 +37,7 @@ package struct JavaTranslation: Decodable,Sendable {
         var warnings = Set<String>()
         if !value.objects.isEmpty || value.entities?.isEmpty == false { warnings.insert("Entity NBT is preserved with its original types; entity schemas require version-specific review") }
         let palette: [BlockState]
-        if value.dataVersion >= 3953 { palette = try value.palette.map { try BlockCatalog.resolve($0.identifier) } }
+        if value.dataVersion >= currentSchemaMinimum { palette = try value.palette.map { try BlockCatalog.resolve($0.identifier) } }
         else {
             let library = try shared.get()
             guard let version = library.versions.keys.compactMap(Int.init).filter({ $0 <= value.dataVersion }).max(),

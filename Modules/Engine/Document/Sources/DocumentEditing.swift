@@ -68,6 +68,7 @@ extension WorldDocument {
         }
         var pages: [PageChange] = [],entityChanges: [EntityChange] = [],count = 0,sources: [ColumnAddress: Data] = [:]
         var captured: [ColumnAddress: ChunkColumn] = [:]
+        let validatesBlocks = persistence?.isWorld == true && edits.contains { $0.changesBlocks }
         for address in columns {
             try checkPreparation(id,revision: snapshot.revision)
             guard let source = try await source(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
@@ -77,7 +78,10 @@ extension WorldDocument {
             if let expected = expectedSources[address],expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
             sources[address] = source.digest
             if context != nil { captured[address] = source.column }
-            let changed = try await compute.runCancellable { check in try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,check: check) }
+            let changed = try await compute.runCancellable { check in
+                let names = validatesBlocks ? try JavaBlockRegistry.names(dataVersion: source.column.dataVersion) : nil
+                return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockNames: names,check: check)
+            }
             pages += changed.pages; count += changed.count
             if let entities = changed.entities { entityChanges.append(entities) }
         }

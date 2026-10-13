@@ -25,7 +25,7 @@ package enum BlockFill {
         return columns
     }
 
-    package static func changes(in column: ChunkColumn,edit: RegionEdit,objects: [Int: [BlockPosition: BlockEntity]]? = nil,check: @Sendable () throws -> Void = {}) throws -> [SectionEdit] {
+    package static func changes(in column: ChunkColumn,edit: RegionEdit,objects: [Int: [BlockPosition: BlockEntity]]? = nil,blockNames: Set<String>? = nil,check: @Sendable () throws -> Void = {}) throws -> [SectionEdit] {
         try check()
         if let clipboard = edit.clipboard,clipboard.dataVersion != column.dataVersion {
             throw WorldError.invalid("Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(column.dataVersion); version conversion is not supported")
@@ -51,6 +51,7 @@ package enum BlockFill {
             var palette = base.palette,indices = Array(base.indices),changed = Set<Int>()
             var matches: [Bool?] = stateOnly ? Array(repeating: nil,count: base.palette.count) : []
             var lookup = Dictionary(palette.enumerated().map { ($0.element,UInt16($0.offset)) },uniquingKeysWith: { first,_ in first })
+            var supported = blockNames.map { names in palette.map { !$0.name.hasPrefix("minecraft:") || names.contains($0.name) } }
             let pasted = pastedSections[sy] ?? [:]
             let existing = existingSections[sy] ?? [:]
             let y0 = max(0,selection.lower.y-sy*16),y1 = min(15,selection.upper.y-sy*16)
@@ -78,8 +79,16 @@ package enum BlockFill {
                         ? BlockState.air : edit.pattern?.state(at: p,in: selection) ?? edit.state
                 }
                 guard old != state || (edit.clipboard != nil && existing[p] != pasted[p]) else { continue }
-                if lookup[state] == nil { lookup[state] = UInt16(palette.count); palette.append(state) }
-                indices[i] = lookup[state]!
+                let target: UInt16
+                if let existing = lookup[state] { target = existing }
+                else {
+                    target = UInt16(palette.count); lookup[state] = target; palette.append(state)
+                    if let blockNames { supported?.append(!state.name.hasPrefix("minecraft:") || blockNames.contains(state.name)) }
+                }
+                if state.name != old.name,supported?[Int(target)] == false {
+                    throw WorldError.invalid("Block \(state.name) is absent from the known Java registry for destination DataVersion \(column.dataVersion). Choose a supported block or export the selection")
+                }
+                indices[i] = target
                 changed.insert(i)
             } } }
             guard !changed.isEmpty else { continue }
