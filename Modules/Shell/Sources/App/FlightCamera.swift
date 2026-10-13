@@ -5,6 +5,17 @@ import WorldModel
 import Foundation
 import simd
 
+struct CameraPresentation: Equatable {
+    let position: SIMD3<Double>
+    let yaw: Double
+    let pitch: Double
+    init(_ camera: FlightCamera) { position = camera.position; yaw = camera.yaw; pitch = camera.pitch }
+    var forward: SIMD3<Float> {
+        let y = yaw * .pi/180, p = pitch * .pi/180
+        return SIMD3(Float(-sin(y)*cos(p)),Float(-sin(p)),Float(cos(y)*cos(p)))
+    }
+}
+
 struct FlightCamera {
     var position = SIMD3<Double>(0,100,0)
     var yaw = 135.0
@@ -12,10 +23,7 @@ struct FlightCamera {
     var speed = 64.0
     var keys = Set<UInt16>()
     var inputAt: Double?
-    var forward: SIMD3<Float> {
-        let y = yaw * .pi/180, p = pitch * .pi/180
-        return SIMD3(Float(-sin(y)*cos(p)),Float(-sin(p)),Float(cos(y)*cos(p)))
-    }
+    var forward: SIMD3<Float> { CameraPresentation(self).forward }
 
     mutating func turn(dx: Double, dy: Double, time: Double) {
         yaw += dx*0.16; pitch = min(89,max(-89,pitch+dy*0.16)); inputAt = time

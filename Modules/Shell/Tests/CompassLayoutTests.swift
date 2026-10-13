@@ -1,12 +1,54 @@
 import Voxel
 import Meshing
 import MapsCore
+import WorldModel
 import XCTest
 import SwiftUI
+import Observation
+import Synchronization
 import simd
 @testable import Shell
 
 @MainActor final class CompassLayoutTests: XCTestCase {
+    func testIdleTicksAndInputMetadataDoNotInvalidateCameraPresentation() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        let changed = Mutex(0)
+        withObservationTracking { _ = session.cameraPresentation } onChange: { changed.withLock { $0 += 1 } }
+        for frame in 0..<1800 {
+            let time = Double(frame)/60
+            session.camera.inputAt = time
+            session.camera.keys.insert(ViewportKey.w); session.camera.keys.remove(ViewportKey.w)
+            session.camera.speed = Double(frame%10+1)
+            session.tick(at: time,delta: 1.0/60,fast: false)
+        }
+        XCTAssertEqual(changed.withLock { $0 },0)
+        XCTAssertEqual(session.cameraPresentation,CameraPresentation(FlightCamera()))
+        await session.shutdown()
+    }
+
+    func testMovementAndAlignmentPublishThePoseInTheCallingTurn() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        for axis in BlockAxis.allCases { for positive in [false,true] {
+            let changed = Mutex(0)
+            withObservationTracking { _ = session.cameraPresentation } onChange: { changed.withLock { $0 += 1 } }
+            session.camera.position += SIMD3(1,2,3)
+            XCTAssertEqual(changed.withLock { $0 },1)
+            session.camera.align(to: axis,positive: positive,time: 1)
+            let pose = session.cameraPresentation
+            XCTAssertEqual(pose.position,session.camera.position)
+            XCTAssertEqual(pose.yaw,session.camera.yaw); XCTAssertEqual(pose.pitch,session.camera.pitch)
+            XCTAssertEqual(pose.forward,session.camera.forward)
+            let axes = CompassLayout.axes(camera: pose),direct = CompassLayout.axes(camera: session.camera)
+            XCTAssertEqual(axes.map(\.index),direct.map(\.index)); XCTAssertEqual(axes.map(\.point),direct.map(\.point))
+        } }
+        let changed = Mutex(0)
+        withObservationTracking { _ = session.cameraPresentation } onChange: { changed.withLock { $0 += 1 } }
+        session.camera.turn(dx: 3,dy: -4,time: 2)
+        XCTAssertEqual(changed.withLock { $0 },1)
+        XCTAssertEqual(session.cameraPresentation,CameraPresentation(session.camera))
+        await session.shutdown()
+    }
+
     func testLookingAlongEachAxisUsesTheCorrectTowardOrAwaySymbol() {
         for (yaw,pitch,index,mark) in [(0.0,0.0,2,CompassAxis.Mark.away),(180,0,2,.toward),
             (-90,0,0,.away),(90,0,0,.toward),(0,-90,1,.away),(0,90,1,.toward)] {

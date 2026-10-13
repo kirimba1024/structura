@@ -26,8 +26,7 @@ struct MapCanvas: View {
         GeometryReader { geometry in
             let side = max(1,min(geometry.size.width,geometry.size.height))
             let size = !session.maps.shown ? geometry.size : CGSize(width: side,height: side)
-            TimelineView(.animation(minimumInterval: 1.0/60,paused: session.maps.shown)) { _ in
-            let camera = session.camera
+            let camera = session.cameraPresentation
             let region = visibleRegion(size,camera: camera)
             let gpu = usesMetal && frame.map(compatible) == true
             Canvas { context,_ in
@@ -68,7 +67,6 @@ struct MapCanvas: View {
                     }
                 }
                 .frame(width: geometry.size.width,height: geometry.size.height).background(Appearance.highlight).clipped()
-            }
         }
     }
 
@@ -76,7 +74,7 @@ struct MapCanvas: View {
         !session.maps.shown || (frame.geometry?.mode ?? .surface) == session.maps.mode && (frame.geometry?.filter ?? BlockFilter()) == session.maps.blockFilter
     }
 
-    private func visibleRegion(_ size: CGSize,camera: FlightCamera) -> MapViewRegion {
+    private func visibleRegion(_ size: CGSize,camera: CameraPresentation) -> MapViewRegion {
         let base = session.maps.shown ? session.maps.region(projection) : session.maps.miniRegion(at: camera.position,projection: projection,size: size,frame: presentedFrame)
         let zoomed = base.zoomed(by: magnification,at: SIMD2(anchor.x,anchor.y))
         return MapViewRegion(center: zoomed.panned(SIMD2(translation.width/size.width,translation.height/size.height)),span: zoomed.span,projection: projection,verticalSpan: zoomed.verticalSpan)
@@ -154,7 +152,7 @@ struct MapCanvas: View {
         context.stroke(path,with: .color(Appearance.ink.opacity(0.35)),lineWidth: 1)
     }
 
-    private func drawMarkers(_ region: MapViewRegion,size: CGSize,camera: FlightCamera,frame: MapFrame?,context: inout GraphicsContext) {
+    private func drawMarkers(_ region: MapViewRegion,size: CGSize,camera: CameraPresentation,frame: MapFrame?,context: inout GraphicsContext) {
         if session.maps.creatures != .off,let frame,compatible(frame) {
             let icons = usesIcons(region,size: size)
             let markers = MapMarkerLayout.visible(markerEntities(frame),region: region,size: size,icons: icons,selected: selectedEntity)

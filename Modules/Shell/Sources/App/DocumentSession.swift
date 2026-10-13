@@ -82,7 +82,13 @@ enum ClipMode: String, CaseIterable, Sendable {
     var clipMode = ClipMode.off
     private(set) var heightRange = -64...319
     private(set) var maps: MapSession
-    @ObservationIgnored var camera = FlightCamera()
+    private(set) var cameraPresentation = CameraPresentation(FlightCamera())
+    @ObservationIgnored var camera = FlightCamera() {
+        didSet {
+            let updated = CameraPresentation(camera)
+            if updated != cameraPresentation { cameraPresentation = updated }
+        }
+    }
     @ObservationIgnored private var workspace: DocumentWorkspace?
     var renderer: MetalRenderer? { workspace?.renderer }
     var coordinator: TerrainCoordinator? { workspace?.coordinator }

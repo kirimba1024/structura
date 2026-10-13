@@ -16,6 +16,9 @@ struct CompassAxis {
 
 enum CompassLayout {
     static func axes(camera: FlightCamera) -> [CompassAxis] {
+        axes(camera: CameraPresentation(camera))
+    }
+    static func axes(camera: CameraPresentation) -> [CompassAxis] {
         let yaw = camera.yaw * .pi/180
         let forward = SIMD3<Double>(camera.forward),right = SIMD3(-cos(yaw),0,-sin(yaw)),up = simd_cross(right,forward)
         let directions = [SIMD3<Double>(1,0,0),SIMD3<Double>(0,1,0),SIMD3<Double>(0,0,1)]
@@ -27,9 +30,10 @@ enum CompassLayout {
 }
 
 struct AxisCompass: View {
-    let camera: FlightCamera
+    let camera: CameraPresentation
     let align: (BlockAxis,Bool) -> Void
-    init(camera: FlightCamera,align: @escaping (BlockAxis,Bool) -> Void = { _,_ in }) { self.camera = camera; self.align = align }
+    init(camera: FlightCamera,align: @escaping (BlockAxis,Bool) -> Void = { _,_ in }) { self.init(camera: CameraPresentation(camera),align: align) }
+    init(camera: CameraPresentation,align: @escaping (BlockAxis,Bool) -> Void = { _,_ in }) { self.camera = camera; self.align = align }
 
     var body: some View {
         ZStack {
@@ -93,5 +97,14 @@ struct AxisCompass: View {
             }
         }
         }.accessibilityElement(children: .contain)
+    }
+}
+
+struct WorkspaceCompass: View {
+    let session: DocumentSession
+    var body: some View {
+        AxisCompass(camera: session.cameraPresentation) { axis,positive in
+            session.camera.align(to: axis,positive: positive,time: ProcessInfo.processInfo.systemUptime)
+        }
     }
 }

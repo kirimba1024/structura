@@ -20,11 +20,7 @@ struct WorkspaceOverlays: View {
                 ZStack(alignment: .topTrailing) {
                     ViewportHost(session: session)
                     if session.lookMode { Crosshair().allowsHitTesting(false) }
-                    TimelineView(.animation(minimumInterval: 1.0/60)) { _ in
-                        AxisCompass(camera: session.camera) { axis,positive in
-                            session.camera.align(to: axis,positive: positive,time: ProcessInfo.processInfo.systemUptime)
-                        }
-                    }.frame(width: 128,height: 128).padding(8)
+                    WorkspaceCompass(session: session).frame(width: 128,height: 128).padding(8)
                     SceneTargetLabels(session: session,editing: editing)
                 }.frame(maxWidth: .infinity,maxHeight: .infinity).clipped()
                 WorkspaceMaps(session: session,height: geometry.size.height)

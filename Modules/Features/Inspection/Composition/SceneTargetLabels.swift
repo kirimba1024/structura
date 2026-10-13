@@ -13,30 +13,29 @@ struct SceneTargetLabels: View {
 
     var body: some View {
         GeometryReader { geometry in
-            TimelineView(.animation(minimumInterval: 1.0/30)) { _ in
-                if let player = session.scenePlayer.displayed,let entity = session.scenePlayer.entity,let bounds = EntityBounds.box(entity) {
-                    let box = OutlineBox(lower: bounds.lower,upper: bounds.upper)
-                    label(player.name,box: box,color: session.scenePlayer.selected == nil ? .white : .yellow,size: geometry.size)
-                    if session.cursorMode,MapMarkerLayout.same(session.inspection.entity,entity) {
-                        let p = entity.position,health = player.player["Health"]?.number ?? 20
-                        let mode = ["Survival","Creative","Adventure","Spectator"]
-                        let index = player.player["playerGameType"]?.integer ?? 0
-                        let title = mode.indices.contains(index) ? mode[index] : "Player"
-                        label(String(format: "%@ · HP %.0f · XYZ %.1f %.1f %.1f",title,health,p.x,p.y,p.z),box: box,color: .cyan,size: geometry.size,offset: 22)
-                    }
+            if let player = session.scenePlayer.displayed,let entity = session.scenePlayer.entity,let bounds = EntityBounds.box(entity) {
+                let box = OutlineBox(lower: bounds.lower,upper: bounds.upper)
+                label(player.name,box: box,color: session.scenePlayer.selected == nil ? .white : .yellow,size: geometry.size)
+                if session.cursorMode,MapMarkerLayout.same(session.inspection.entity,entity) {
+                    let p = entity.position,health = player.player["Health"]?.number ?? 20
+                    let mode = ["Survival","Creative","Adventure","Spectator"]
+                    let index = player.player["playerGameType"]?.integer ?? 0
+                    let title = mode.indices.contains(index) ? mode[index] : "Player"
+                    label(String(format: "%@ · HP %.0f · XYZ %.1f %.1f %.1f",title,health,p.x,p.y,p.z),box: box,color: .cyan,size: geometry.size,offset: 22)
                 }
-                if session.cursorMode,let entity = editing.sceneEntity,let box = editing.sceneEntityBox {
-                    label(ObjectNames.label(entity),box: box,color: .yellow,size: geometry.size)
-                }
-                if session.cursorMode,!session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
-                    label(session.inspection.name,box: box,color: .white,size: geometry.size)
-                }
+            }
+            if session.cursorMode,let entity = editing.sceneEntity,let box = editing.sceneEntityBox {
+                label(ObjectNames.label(entity),box: box,color: .yellow,size: geometry.size)
+            }
+            if session.cursorMode,!session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
+                label(session.inspection.name,box: box,color: .white,size: geometry.size)
             }
         }.allowsHitTesting(false)
     }
 
     @ViewBuilder private func label(_ name: String,box: OutlineBox,color: Color,size: CGSize,offset: CGFloat = 0) -> some View {
-        let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,
+        let presented = session.cameraPresentation
+        let camera = CameraSnapshot(position: presented.position,forward: presented.forward,
             aspect: Float(max(1,size.width)/max(1,size.height)),inputAt: nil)
         let top = SIMD3((box.lower.x+box.upper.x)/2,box.upper.y+0.15,(box.lower.z+box.upper.z)/2)
         if let point = camera.project(top),abs(point.x) <= 1,abs(point.y) <= 1 {

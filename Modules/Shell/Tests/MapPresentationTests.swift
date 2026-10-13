@@ -16,6 +16,34 @@ import Combine
 @testable import Shell
 
 @MainActor final class MapPresentationTests: XCTestCase {
+    func testCameraAndOverlaySettingsUpdateAnExistingMapWithoutTimer() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics","off","--no-cache"]))
+        let host = NSHostingView(rootView: MapCanvas(session: session,frame: nil,image: nil,projection: .top,usesMetal: false).frame(width: 256,height: 256))
+        host.frame = CGRect(x: 0,y: 0,width: 256,height: 256)
+        func image() throws -> Data {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            host.layoutSubtreeIfNeeded()
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds,to: bitmap)
+            return try XCTUnwrap(bitmap.representation(using: .png,properties: [:]))
+        }
+        let initial = try image()
+        session.maps.chunkGrid = true
+        XCTAssertNotEqual(try image(),initial)
+        session.maps.chunkGrid = false
+        XCTAssertEqual(try image(),initial)
+        session.maps.marker = BlockPosition(x: 12,y: 100,z: 6)
+        let marked = try image()
+        XCTAssertNotEqual(marked,initial)
+        session.camera.align(to: .x,time: 1)
+        let turned = try image()
+        XCTAssertNotEqual(turned,marked)
+        session.camera.inputAt = 2; session.camera.speed *= 2
+        XCTAssertEqual(try image(),turned)
+        await session.shutdown()
+    }
+
     func testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom() async throws {
         let fixture = try OpenMapFixture()
         defer { fixture.removeTemporaryWorld() }
