@@ -784,6 +784,8 @@ Streaming и Rendering — всё через медленный bundle.
   Текущий fast укладывается в 3 мин без уменьшения correctness-fixtures.
   После B8 — [200 проверок за 64,10 s](../measurements/fast-block-registry-2026-10-13.json),
   без пропусков, на том же коде, что Release .app и package smoke.
+  После Clear history и native menu — [208 проверок за 85,25 s](../measurements/fast-current-contracts-2026-10-13.json),
+  включая реальные 4096 правок; 0 пропусков, top-20 и исходный xcresult-список сохранены.
 
 - **T12 Конкурентность.** Явный TSan, отдельный build и неизменный снимок: сначала
   Concurrency/Document, затем Streaming и lifetime/GPU callbacks в hosted tests.
