@@ -15,8 +15,9 @@ import SwiftUI
         self.session = session
     }
 
-    convenience init(options: LaunchOptions) {
-        self.init(session: DocumentSession(options: options,issues: IssueLog(directory: options.diagnosticsDirectory,mode: options.diagnostics)))
+    convenience init(options: LaunchOptions,preferences: WorkspacePreferences? = nil) {
+        self.init(session: DocumentSession(options: options,preferences: preferences ?? WorkspacePreferences(defaults: .standard),
+            issues: IssueLog(directory: options.diagnosticsDirectory,mode: options.diagnostics)))
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

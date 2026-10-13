@@ -24,8 +24,9 @@ import Observation
         self.issues = issues
         catalog = DocumentCatalog(preferences: preferences, issues: issues)
         resourcePacks = options.packs.isEmpty ? preferences.resourcePacks : options.packs
-        if let client = preferences.client, FileManager.default.fileExists(atPath: client.path) {
-            chosenClient = client
+        if let client = preferences.client {
+            if FileManager.default.fileExists(atPath: client.path) { chosenClient = client }
+            else { issues.report("Saved Minecraft client is unavailable: \(client.path). Choose a client in Resources.") }
         }
     }
 }

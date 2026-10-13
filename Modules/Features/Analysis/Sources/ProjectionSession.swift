@@ -9,7 +9,7 @@ import WorldModel
 import CoreGraphics
 import Foundation
 
-package enum SelectionViewMode: String, CaseIterable, Sendable {
+package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     case model = "3D"
     case sides = "Six sides"
 }

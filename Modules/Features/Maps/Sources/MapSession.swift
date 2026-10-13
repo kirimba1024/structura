@@ -12,7 +12,7 @@ import Observation
 import CoreGraphics
 import simd
 
-package enum CreatureMarkers: String, CaseIterable, Sendable {
+package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     case auto = "Auto", icons = "Icons", dots = "Dots", off = "Off"
 }
 

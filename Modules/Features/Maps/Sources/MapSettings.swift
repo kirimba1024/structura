@@ -1,7 +1,7 @@
 import Meshing
 import MapsCore
 
-package struct MapSettings {
+package struct MapSettings: Codable {
     package var radius = 8.0
     package var projection: MapProjection = MapProjection.top
     package var mode: MapMode = MapMode.surface

@@ -3,11 +3,11 @@ import Meshing
 import WorldModel
 import Foundation
 
-package enum MapColoring: String,CaseIterable,Sendable {
+package enum MapColoring: String,CaseIterable,Codable,Sendable {
     case material = "Material",height = "Height",slope = "Slope",relief = "Relief"
 }
 
-package struct MapColorStyle: Equatable,Sendable {
+package struct MapColorStyle: Equatable,Codable,Sendable {
     package var coloring: MapColoring = .material
     package var contours = false
 

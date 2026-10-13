@@ -4,11 +4,13 @@ import Analysis
 import Meshing
 import MapsCore
 import Document
+import Maps
+import Rendering
 import XCTest
 @testable import Shell
 
 @MainActor final class PreferencesTests: XCTestCase {
-    func testSessionPreferencesStayInMemoryAndDoNotLeakToAnotherSession() {
+    func testMemoryOnlyPreferencesStayIsolatedWhenStorageIsNotRequested() {
         let first = WorkspacePreferences(),second = WorkspacePreferences()
         first.map = .init(radius: 0,projection: .north,mode: .slice,creatures: .dots,colors: MapColorStyle(coloring: .height,contours: true),grid: true)
         first.preview = .init(shown: false,mode: .model,layers: .envelope,coloring: .blocks)
@@ -25,6 +27,91 @@ import XCTest
         XCTAssertTrue(second.preview.shown)
         XCTAssertTrue(second.recentMaterials.isEmpty)
         XCTAssertNil(second.exportFormat(.model))
+    }
+
+    func testExplicitPreferenceStorageRestoresViewResourcesMapsAndBoundedRecentLists() throws {
+        let suite = "structura-preferences-"+UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = WorkspacePreferences(defaults: defaults)
+        first.view = ViewOptions(faceShading: false,ambientOcclusion: false,animatedTextures: false,fluidFog: false,showsCreatures: false,chunkColumns: true,sectionGrid: true,surfaceGrid: true)
+        first.client = URL(fileURLWithPath: "/tmp/client.jar")
+        first.resourcePacks = [URL(fileURLWithPath: "/tmp/first.zip"),URL(fileURLWithPath: "/tmp/second.zip")]
+        first.map = .init(radius: 42,projection: .west,mode: .projection,creatures: .icons,colors: .init(coloring: .slope,contours: true),grid: true)
+        first.preview = .init(shown: false,mode: .model,layers: [.aura,.cavern],coloring: .blocks)
+        first.recentWorlds = (0..<20).map { "/tmp/world-\($0)" }
+        first.recentMaterials = (0..<20).map { "mod:block_\($0)" }
+        first.rememberExport("nbt",kind: .structure)
+        first.rememberExport("glb",kind: .model)
+        let restored = WorkspacePreferences(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+        XCTAssertEqual(restored.view,first.view)
+        XCTAssertEqual(restored.client,first.client)
+        XCTAssertEqual(restored.resourcePacks,first.resourcePacks)
+        XCTAssertEqual(restored.map.radius,42)
+        XCTAssertEqual(restored.map.projection,.west)
+        XCTAssertEqual(restored.map.mode,.projection)
+        XCTAssertEqual(restored.map.creatures,.icons)
+        XCTAssertEqual(restored.map.colors,first.map.colors)
+        XCTAssertTrue(restored.map.grid)
+        XCTAssertFalse(restored.preview.shown)
+        XCTAssertEqual(restored.preview.mode,.model)
+        XCTAssertEqual(restored.preview.layers,[.aura,.cavern])
+        XCTAssertEqual(restored.preview.coloring,.blocks)
+        XCTAssertEqual(restored.recentWorlds,Array(first.recentWorlds.prefix(8)))
+        XCTAssertEqual(restored.recentMaterials,Array(first.recentMaterials.prefix(12)))
+        XCTAssertEqual(restored.exportFormat(.structure),"nbt")
+        XCTAssertEqual(restored.exportFormat(.model),"glb")
+        restored.client = nil; restored.resourcePacks = []
+        let cleared = WorkspacePreferences(defaults: defaults)
+        XCTAssertNil(cleared.client)
+        XCTAssertTrue(cleared.resourcePacks.isEmpty)
+    }
+
+    func testMalformedStoredCategoryFallsBackWithoutResettingOtherPreferences() throws {
+        let suite = "structura-preferences-"+UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = WorkspacePreferences(defaults: defaults)
+        first.view.faceShading = false
+        first.recentWorlds = ["/tmp/kept"]
+        defaults.set(Data("{\"radius\":\"bad\"}".utf8),forKey: WorkspacePreferences.keyPrefix+"map")
+        defaults.set(Data(repeating: 0,count: (64 << 10)+1),forKey: WorkspacePreferences.keyPrefix+"preview")
+        let restored = WorkspacePreferences(defaults: defaults)
+        XCTAssertEqual(restored.map.radius,8)
+        XCTAssertEqual(restored.preview.layers,.ground)
+        XCTAssertFalse(restored.view.faceShading)
+        XCTAssertEqual(restored.recentWorlds,["/tmp/kept"])
+        defaults.set(try JSONEncoder().encode(MapSettings(radius: -10,projection: .bottom,mode: .auto)),forKey: WorkspacePreferences.keyPrefix+"map")
+        let normalized = WorkspacePreferences(defaults: defaults)
+        XCTAssertEqual(normalized.map.radius,-0.375)
+        XCTAssertEqual(normalized.map.projection,.top)
+        XCTAssertEqual(normalized.map.mode,.cave)
+    }
+
+    func testPreferenceBackedDelegateStartsWithoutOpeningTheRecentWorldOrCreatingHistory() async throws {
+        let suite = "structura-preferences-"+UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = WorkspacePreferences(defaults: defaults)
+        first.view.fluidFog = false
+        first.map.radius = 12
+        first.recentWorlds = ["/tmp/recent-world"]
+        first.client = URL(fileURLWithPath: "/tmp/missing-client-"+UUID().uuidString+".jar")
+        let restored = WorkspacePreferences(defaults: defaults)
+        let delegate = ApplicationDelegate(options: try LaunchOptions(["--no-cache","--diagnostics","off"]),preferences: restored)
+        let session = delegate.session
+        XCTAssertFalse(session.viewOptions.fluidFog)
+        XCTAssertEqual(session.maps.radius,12)
+        XCTAssertNil(session.editing)
+        XCTAssertNil(session.renderer)
+        XCTAssertNil(session.openingStage)
+        XCTAssertNil(session.dialogs.window)
+        XCTAssertEqual(session.preferences.recentWorlds,["/tmp/recent-world"])
+        XCTAssertTrue(session.issues.issues.contains { $0.text.contains("Saved Minecraft client is unavailable") })
+        XCTAssertEqual(restored.client,first.client)
+        XCTAssertEqual(defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix(WorkspacePreferences.keyPrefix) }.sorted(),
+            ["client","map","recentWorlds","view"].map { WorkspacePreferences.keyPrefix+$0 }.sorted())
+        await session.shutdown()
     }
 
     func testInvalidSessionValuesAreNormalizedWithoutLimitingMapZoom() {

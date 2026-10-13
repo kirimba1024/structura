@@ -1,5 +1,5 @@
 
-package struct PreviewSettings {
+package struct PreviewSettings: Codable {
     package var shown = true
     package var mode: SelectionViewMode = SelectionViewMode.sides
     package var layers: ProjectionLayers = ProjectionLayers.ground

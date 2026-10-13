@@ -7,10 +7,24 @@ import Rendering
 import Foundation
 
 @MainActor final class WorkspacePreferences: ToolPreferences {
+    static let keyPrefix = "Structura.preferences.v1."
+    private let defaults: UserDefaults?
+    private var restoring = true
 
-
-
-
+    init(defaults: UserDefaults? = nil) {
+        self.defaults = defaults
+        view = load("view",fallback: ViewOptions())
+        resourcePacks = load("resourcePacks",fallback: [URL]())
+        client = load("client",fallback: Optional<URL>.none)
+        map = load("map",fallback: MapSettings())
+        preview = load("preview",fallback: PreviewSettings())
+        recentWorlds = load("recentWorlds",fallback: [String]())
+        recentMaterials = load("recentMaterials",fallback: [String]())
+        for kind in [ExportKind.structure,.model] {
+            exportFormats[kind] = load(exportKey(kind),fallback: Optional<String>.none)
+        }
+        restoring = false
+    }
     func makeMapSession() -> MapSession {
         MapSession(settings: map, persist: { [weak self] in self?.map = $0 })
     }
@@ -18,11 +32,9 @@ import Foundation
     func makeProjectionSession(document: WorldDocument) -> ProjectionSession {
         ProjectionSession(document: document, settings: preview, persist: { [weak self] in self?.preview = $0 })
     }
-
-
-    var view = ViewOptions()
-    var resourcePacks: [URL] = []
-    var client: URL?
+    var view = ViewOptions() { didSet { if view != oldValue { store("view",view) } } }
+    var resourcePacks: [URL] = [] { didSet { if resourcePacks != oldValue { store("resourcePacks",resourcePacks) } } }
+    var client: URL? { didSet { if client != oldValue { store("client",client) } } }
     private var mapValue = MapSettings()
     private var previewValue = PreviewSettings()
     private var worlds: [String] = []
@@ -38,6 +50,7 @@ import Foundation
             if value.mode == .auto { value.mode = .cave }
             if value.projection == .bottom || value.mode != .slice && value.mode != .projection { value.projection = .top }
             mapValue = value
+            store("map",value)
         }
     }
 
@@ -46,19 +59,32 @@ import Foundation
         set {
             previewValue = newValue
             previewValue.layers.formIntersection([.envelope,.aura,.cavern,.ground])
+            store("preview",previewValue)
         }
     }
 
     var recentWorlds: [String] {
         get { worlds }
-        set { worlds = Array(newValue.prefix(8)) }
+        set { worlds = Array(newValue.prefix(8)); store("recentWorlds",worlds) }
     }
 
     var recentMaterials: [String] {
         get { materials }
-        set { materials = Array(newValue.prefix(12)) }
+        set { materials = Array(newValue.prefix(12)); store("recentMaterials",materials) }
     }
 
     func exportFormat(_ kind: ExportKind) -> String? { exportFormats[kind] }
-    func rememberExport(_ format: String,kind: ExportKind) { exportFormats[kind] = format }
+    func rememberExport(_ format: String,kind: ExportKind) { exportFormats[kind] = format; store(exportKey(kind),format) }
+
+    private func exportKey(_ kind: ExportKind) -> String { kind == .structure ? "exportStructure" : "exportModel" }
+
+    private func load<Value: Decodable>(_ key: String,fallback: Value) -> Value {
+        guard let data = defaults?.data(forKey: Self.keyPrefix+key),data.count <= 64 << 10 else { return fallback }
+        return (try? JSONDecoder().decode(Value.self,from: data)) ?? fallback
+    }
+
+    private func store<Value: Encodable>(_ key: String,_ value: Value) {
+        guard !restoring,let defaults,let data = try? JSONEncoder().encode(value),data.count <= 64 << 10 else { return }
+        defaults.set(data,forKey: Self.keyPrefix+key)
+    }
 }

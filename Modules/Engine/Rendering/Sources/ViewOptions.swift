@@ -12,7 +12,7 @@ package struct RenderFlags: OptionSet, Sendable {
     }
 }
 
-package struct ViewOptions: Equatable, Sendable {
+package struct ViewOptions: Equatable, Codable, Sendable {
     package var faceShading = true
     package var ambientOcclusion = true
     package var animatedTextures = true

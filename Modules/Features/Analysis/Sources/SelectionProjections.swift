@@ -5,7 +5,7 @@ import Assets
 import WorldModel
 import Foundation
 
-package struct ProjectionLayers: OptionSet, Hashable, Sendable {
+package struct ProjectionLayers: OptionSet, Hashable, Codable, Sendable {
     package let rawValue: Int
     package static let envelope = ProjectionLayers(rawValue: 1)
     package static let aura = ProjectionLayers(rawValue: 2)
@@ -17,7 +17,7 @@ package struct ProjectionLayers: OptionSet, Hashable, Sendable {
     }
 }
 
-package enum ProjectionColoring: String, CaseIterable, Sendable {
+package enum ProjectionColoring: String, CaseIterable, Codable, Sendable {
     case blocks = "Blocks",families = "Families"
 }
 
