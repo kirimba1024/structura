@@ -20,6 +20,7 @@ struct SessionReport: Sendable {
     var execution: WorkReport? = nil
     var journal: JournalStatistics? = nil
     var issueOccurrences = 0
+    var mainThread: MainThreadStatistics?
 
     func encode(at date: Date = Date(),uptime: Double = ProcessInfo.processInfo.systemUptime) throws -> Data {
         var report: [String: Any] = ["format": 2,"time": date.ISO8601Format(),"source": source as Any? ?? NSNull(),
@@ -36,6 +37,7 @@ struct SessionReport: Sendable {
         report["execution"] = try execution.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
         report["journal"] = try journal.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
         report["issue_occurrences"] = issueOccurrences
+        report["main_thread"] = try mainThread.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
         report["process_memory"] = memory?.fields as Any? ?? NSNull()
         report["maps"] = try maps.map { try JSONSerialization.jsonObject(with: $0) } ?? NSNull()
         if let renderer { report["rendering"] = try JSONSerialization.jsonObject(with: renderer) }

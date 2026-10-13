@@ -1,4 +1,5 @@
 import Analysis
+import Diagnostics
 import PixelUI
 import DataEditing
 import DataUI
@@ -69,8 +70,12 @@ import Observation
         if let rotation { desired.rotation = rotation }
         if let anchored { desired.anchored = anchored }
         if let turns { desired.turns = turns }
+        editing.statusModel.message = position != nil ? "Preparing move…" : "Preparing rotation…"
         input.send(desired) { [self,weak editing] motion,_,ticket in
             guard let editing,!editing.busy,!editing.retired else { return }
+            let issues = editing.issues
+            let activity = issues?.beginActivity(command: motion.position == nil ? "Rotate" : "Move",screen: editing.structure == nil ? "World" : "Structure",revision: editing.documentRevision)
+            defer { issues?.endActivity(activity) }
             do {
                 let currentRevision = await editing.document.revision
                 guard input.accepts(ticket) else { return }

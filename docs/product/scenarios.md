@@ -13,6 +13,7 @@
 | S-IMAGE-01 | AO, затенение, overlay, late GPU frames; ноги курицы с четырёх сторон при наклоне головы; Add/Paste → preview/6 sides/Isometric → Undo/Redo | LightingRegressionTests, GrassLayerTests, EntityPreviewTests, EntityPlacementWorkflowTests, ModelInspectionTests | живой кадр; каталог моделей — очередь; скины/эффекты/небо — план F10–F12 |
 | S-PERF-01 | cold/warm/edit/map/brush, CPU/GPU/memory; дайджест 1/16/64 секций, условия Fill | Release performance profile, DocumentDigestTests, PalettePredicateTests; [дайджест](../../measurements/document-digest-2026-10-12.json), [условия](../../measurements/palette-predicate-2026-10-12.json); OpenReusePerformanceTests/DurabilityPerformanceTests — [CPU Open/Undo/Save](../decisions/0027-open-and-durability-profile.md) | физически cold чтение, R512, GPU и input-to-present |
 | S-EXIT-01 | Закрытие окна предлагает Save/Don't Save/Cancel; Esc отменяет; Quit ждёт принятую запись и журнал, включая игрока | ApplicationExitTests, PlayerCloseTests, NavigationRegressionTests, SaveResponsivenessTests, WindowDialogsTests | native sheets |
+| S-RESPONSE-01 | Десять команд сразу показывают принятие; profile-only heartbeat ограничен и выключается в простое | CommandAcknowledgementTests, MainThreadHeartbeatTests, DiagnosticsTests — [R2/R3](../decisions/0033-scoped-main-thread-diagnostics.md) | input-to-present, R4/R512 |
 
 Числа, границы и подробные отказы сохранены в [контрактах 1](scenarios/contracts-1.md)
 и [контрактах 2](scenarios/contracts-2.md). Они не означают выполненную ручную приёмку.

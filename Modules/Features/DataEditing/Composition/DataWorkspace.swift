@@ -186,8 +186,9 @@ struct DataWorkspace: View {
     }
     private func savePlayer() {
         guard !busy,session.editing === editing,players.chosen == context.playerID else { return }
+        guard let save = session.requestPlayerSaveData() else { return }
         Task {
-            await session.savePlayerData()
+            await save.value
             guard embedded,session.editing === editing,session.individual.context?.id == context.id else { return }
             session.individual.refreshPlayer(in: session)
         }

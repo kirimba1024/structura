@@ -1,4 +1,5 @@
 import Document
+import Diagnostics
 import Foundation
 import Observation
 
@@ -18,6 +19,7 @@ import Observation
     package private(set) var fileBusy = false
     package private(set) var retired = false
     private let document: WorldDocument
+    package weak var issues: (any IssueSink)?
     private var action: Task<Void,Never>?
     private var actionID: UUID?
     private var fileID: UUID?
@@ -50,14 +52,17 @@ import Observation
         if saves > 0 { await withCheckedContinuation { saveWaiters.append($0) } }
     }
 
-    package func start<Value: Sendable>(kind: Kind,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
+    package func start<Value: Sendable>(kind: Kind,command: String = "Edit",screen: String = "World",revision: UInt64? = nil,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,
                                completed: @escaping @MainActor (Result<Value,Error>) async -> Void) {
         guard !busy else { return }
         let id = UUID()
         active = Active(id: id,kind: kind)
         actionID = id
+        let activity = issues?.beginActivity(command: command,screen: screen,revision: revision)
+        let issues = issues
         action = Task {
             defer {
+                issues?.endActivity(activity)
                 if active?.id == id { active = nil }
                 if actionID == id { action = nil; actionID = nil }
             }
@@ -74,12 +79,14 @@ import Observation
         }
     }
 
-    package func startFile(kind: FileKind = .write,diagnostics: Bool = false,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
+    package func startFile(kind: FileKind = .write,diagnostics: Bool = false,command: String = "File operation",screen: String = "World",revision: UInt64? = nil,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
         guard !busy,!fileBusy else { return }
         fileBusy = true; fileID = diagnostics ? UUID() : nil
         fileKind = kind
+        let activity = issues?.beginActivity(command: command,screen: screen,revision: revision)
+        let issues = issues
         file = Task {
-            defer { fileBusy = false; file = nil; fileID = nil; fileKind = nil }
+            defer { issues?.endActivity(activity); fileBusy = false; file = nil; fileID = nil; fileKind = nil }
             do {
                 try Task.checkCancellation()
                 try await work()

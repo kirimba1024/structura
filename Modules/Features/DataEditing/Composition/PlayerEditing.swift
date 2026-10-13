@@ -5,6 +5,17 @@ import Foundation
 import AppKit
 
 extension DocumentSession {
+    @discardableResult func requestPlayerSaveData() -> Task<Void,Never>? {
+        guard !closing,!exit.busy,let editing,let id = players.chosen,!players.busy,players.selected?.canSave == true else { return nil }
+        let scope = players.scopeID
+        players.status = "Preparing player save…"
+        return Task { [weak self] in
+            guard let self,self.editing === editing,!closing,players.scopeID == scope else { return }
+            guard players.chosen == id else { players.status = "Player save cancelled: the selected profile changed"; return }
+            await savePlayerData()
+        }
+    }
+
     func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession) {
         editing.editHistory.recordPlayer("Move player · \(player.name)",identity: player.id,before: before,after: after,snapshot: { [weak self,weak editing] in
             guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy else { return nil }

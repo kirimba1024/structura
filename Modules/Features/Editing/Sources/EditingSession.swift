@@ -91,7 +91,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package var strokeTerrain: TerrainBrushSettings?
     @ObservationIgnored  package var strokeReleased = false
     @ObservationIgnored  package let strokeInput = InputQueue<BlockRay>()
-    @ObservationIgnored  package var issues: (any IssueSink)?
+    @ObservationIgnored  package var issues: (any IssueSink)? { didSet { operations.issues = issues; search.issues = issues } }
     package private(set) var clipboard: BlockClipboard? {
         didSet { clipboardTicket &+= 1 }
     }
@@ -317,8 +317,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         selectionModel.picking.cancel()
         placement.freezeStamping(); placement.freezePlacement(); blockTransform.cancel()
         let id = UUID(); historyOperation = id
+        let command = target == nil ? (offset < 0 ? "Undo" : "Redo") : "History"
+        statusModel.message = command == "Undo" ? "Undoing…" : command == "Redo" ? "Redoing…" : "Updating history…"
+        let issues = issues
+        let activity = issues?.beginActivity(command: command,screen: structure == nil ? "World" : "Structure",revision: documentRevision)
         historyTask = Task { [self] in
-            defer { historyTask = nil; historyOperation = nil; updateHistoryStatus() }
+            defer { issues?.endActivity(activity); historyTask = nil; historyOperation = nil; updateHistoryStatus() }
             do {
                 try Task.checkCancellation()
                 await refreshStatus()
@@ -609,7 +613,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         guard !busy,!fileBusy else { return }
         statusModel.fileMessage = text
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
-        operations.startFile(kind: kind,diagnostics: issues?.enabled == true,work: work) { [self] error in
+        operations.startFile(kind: kind,diagnostics: issues?.enabled == true,command: text,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: work) { [self] error in
             if let error {
                 if error is CancellationError { statusModel.fileMessage = "File operation cancelled"; issues?.action(text,status: "Cancelled",started: started,details: ["operation_id": operations.diagnosticID ?? ""]) }
                 else {
@@ -632,7 +636,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         let needsPreview = preview != nil
         let selectionBefore = selectionModel.snapshot
         if !needsPreview { previewWork.cancel() }
-        operations.start(kind: .change,work: { document,id in
+        operations.start(kind: .change,command: label,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: { document,id in
             if needsPreview { await previewWork.wait() }
             try Task.checkCancellation()
             return try await work(document,id)
@@ -744,7 +748,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         guard !busy else { return }
         selectionModel.picking.cancel()
         statusModel.message = "\(label)…"
-        operations.start(kind: .preparation,work: work) { [self] result in
+        operations.start(kind: .preparation,command: label,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: work) { [self] result in
             do { try receive(result.get()) }
             catch is CancellationError { statusModel.message = "\(label) cancelled" }
             catch { fail(error,label) }

@@ -20,6 +20,7 @@ struct Issue: Identifiable, Sendable {
     let mode: DiagnosticMode
     private(set) var occurrenceCount = 0
     private var repetitions: [String: (count: Int,last: Double)] = [:]
+    private(set) var heartbeat: MainThreadHeartbeat?
     var enabled: Bool { mode != .off }
 
     init(directory: URL?,mode: DiagnosticMode = .normal) {
@@ -61,6 +62,29 @@ struct Issue: Identifiable, Sendable {
     }
 
     func clear() { issues = []; repetitions = [:] }
+
+    func beginActivity(command: String,screen: String,revision: UInt64?) -> UUID? {
+        guard mode == .profile else { return nil }
+        if heartbeat == nil {
+            heartbeat = MainThreadHeartbeat(record: { [weak self] event in
+                Task { @MainActor in self?.recordHeartbeat(event) }
+            })
+        }
+        return heartbeat?.begin(MainThreadActivity(command: command,screen: screen,revision: revision))
+    }
+
+    func endActivity(_ id: UUID?) { heartbeat?.end(id) }
+
+    func recordHeartbeat(_ event: MainThreadStall) {
+        guard mode == .profile,event.milliseconds.isFinite,event.milliseconds >= 100 else { return }
+        var fields = ["kind":"main_thread_stall","milliseconds":String(format: "%.3f",event.milliseconds),
+            "command":event.activity.command,"screen":event.activity.screen]
+        fields["revision"] = event.activity.revision.map(String.init)
+        record(fields)
+        if event.isIssue {
+            report("Main thread stalled for \(Int(event.milliseconds)) ms during \(event.activity.command) (\(event.activity.screen))",code: "main_thread.stall")
+        }
+    }
 
     func loading(_ progress: LoadingProgress) {
         guard mode != .off,journal != nil else { return }

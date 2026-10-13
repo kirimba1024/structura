@@ -80,6 +80,7 @@ import Combine
     }
 
     package var selected: PlayerData? { chosen.flatMap { draftSource(for: $0) } }
+    package var scopeID: UUID { lifetime }
     package var hasUnsavedChanges: Bool { dirtyCount > 0 }
     package var isSaving: Bool { !acceptedSaves.isEmpty }
     package func stopAcceptingSaves() { acceptsSaves = false }
@@ -118,6 +119,8 @@ import Combine
 
     @discardableResult  package func reload(discardingDrafts: Bool = false) async -> Bool {
         guard !busy,let world else { return false }
+        let activity = issues?.beginActivity(command: "Read players",screen: "Players",revision: revision)
+        defer { issues?.endActivity(activity) }
         generation &+= 1
         let ticket = generation
         busy = true
@@ -203,6 +206,7 @@ import Combine
         }
         generation &+= 1
         let ticket = generation,readProfile = readProfile,worker = worker
+        let activity = issues?.beginActivity(command: "Read player",screen: "Players",revision: revision)
         busy = true; status = "Reading \(profile.name)…"
         let task = Task {
             let player = try await readProfile(profile)
@@ -212,7 +216,7 @@ import Combine
             }
         }
         profileReading = task
-        defer { if generation == ticket { busy = false; profileReading = nil } }
+        defer { issues?.endActivity(activity); if generation == ticket { busy = false; profileReading = nil } }
         do {
             let draft = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
             guard generation == ticket,!Task.isCancelled else { return false }
@@ -296,6 +300,8 @@ import Combine
 
     private func saveDraft(for playerID: String) async -> Bool {
         guard !busy,let player = draftSource(for: playerID),let world else { return false }
+        let activity = issues?.beginActivity(command: "Save player",screen: "Players",revision: revision)
+        defer { issues?.endActivity(activity) }
         let scope = lifetime
         guard player.canSave else { status = playerSaveRestriction(for: player) ?? "Player saving is unavailable"; return false }
         do { try await acceptInventoryInput(for: player.id) }

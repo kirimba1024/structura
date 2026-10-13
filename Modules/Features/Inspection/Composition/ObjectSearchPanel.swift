@@ -94,7 +94,7 @@ struct ObjectSearchPanel: View {
     }
 
     private func find() {
-        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world)
+        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world,documentRevision: editing.documentRevision)
     }
 
     private func select(_ match: ObjectMatch) {

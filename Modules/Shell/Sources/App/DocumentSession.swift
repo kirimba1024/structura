@@ -126,6 +126,7 @@ enum ClipMode: String, CaseIterable, Sendable {
 
     func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil,newStructure: Bool = false,preparedStructure: StructureSource? = nil) {
         guard !closing,!exit.busy else { return }
+        let activity = issues.beginActivity(command: "Open",screen: "Open",revision: editing?.documentRevision)
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         clipboard = editing?.clipboard ?? clipboard
         opening?.cancel()
@@ -147,7 +148,7 @@ enum ClipMode: String, CaseIterable, Sendable {
         let assets = client, device = device, timestamp = openedAt
 
         opening = Task { [self] in
-            defer { if generation == ticket { openingStage = nil } }
+            defer { issues.endActivity(activity); if generation == ticket { openingStage = nil } }
             var prepared: DocumentWorkspace?
             await retirement?.value
             guard ticket == generation,!Task.isCancelled else { return }

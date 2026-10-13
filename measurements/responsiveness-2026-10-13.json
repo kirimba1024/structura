@@ -1,0 +1,154 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "2a2120c565173c6adcf41824e8d17abc8509a28c2dc3552f452673f58c3a554e",
+  "scope": [
+    "R2 opt-in main-thread heartbeat and bounded journal",
+    "R3 immediate acknowledgement for ten commands, with safe deferred player saving"
+  ],
+  "method": {
+    "release": true,
+    "debugger": false,
+    "sanitizers": false,
+    "independent_processes_per_mode": 20,
+    "samples_per_process": 3,
+    "diagnostics": [
+      "off",
+      "normal",
+      "profile"
+    ],
+    "sampling_unit": "Median of each fresh XCTest process",
+    "page_cache": "uncontrolled"
+  },
+  "limits": [
+    "CPU overhead of three Open scenarios; no relative implementation speedup claimed.",
+    "The initial perf run has no reference build and returns inconclusive for baseline latency; both within-build diagnostic overhead comparisons pass.",
+    "No input-to-present, large-world R4, GPU frame or peak-memory claim."
+  ],
+  "raw_archive": "responsiveness-2026-10-13-raw.zip",
+  "build": {
+    "xcode": "Xcode 27.0\nBuild version 27A266a",
+    "binary_uuid": "UUID: local-id-84d4c279a466 (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app/Contents/MacOS/Structura",
+    "symbol_uuid": "UUID: local-id-84d4c279a466 (arm64) <PROJECT>/build/dev/derived/performance/Build/Products/Release/Structura.app.dSYM/Contents/Resources/DWARF/Structura",
+    "process_runs_per_mode": 20,
+    "samples_per_run": 3,
+    "extended": false,
+    "suite": "opening",
+    "sampling_unit": "median of a fresh XCTest process; OS page cache uncontrolled"
+  },
+  "commands": [
+    "perf run --suite opening --profile --pairs 20 --repetitions 3 --output build/dev/measurements/heartbeat-overhead-2026-10-13 --derived build/dev/derived/performance",
+    "perf compare build/dev/measurements/heartbeat-overhead-2026-10-13 build/dev/measurements/heartbeat-overhead-2026-10-13 --overhead --mode profile",
+    "test fast responsiveness opening editing players",
+    "test fast responsiveness opening editing players --configuration Release"
+  ],
+  "comparisons": {
+    "normal": {
+      "format": 1,
+      "status": "passed",
+      "comparison": "diagnostics CPU overhead",
+      "scenarios": {
+        "open-first": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 654.9300000000002,
+          "after_median": 656.2685000000001,
+          "change_interval_95": [
+            -0.003166715015393229,
+            0.004052088225081407
+          ],
+          "allowed_change": 0.01
+        },
+        "open-reopen": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 809.1210000000001,
+          "after_median": 809.0050000000001,
+          "change_interval_95": [
+            -0.0033365645239964437,
+            0.0022909479136807853
+          ],
+          "allowed_change": 0.01
+        },
+        "open-warm": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 151.4639999999995,
+          "after_median": 151.72699999999986,
+          "change_interval_95": [
+            -0.010810185949728268,
+            0.008113543223083441
+          ],
+          "allowed_change": 0.01
+        }
+      }
+    },
+    "profile": {
+      "format": 1,
+      "status": "passed",
+      "comparison": "diagnostics CPU overhead",
+      "scenarios": {
+        "open-first": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 654.9300000000002,
+          "after_median": 656.5554999999999,
+          "change_interval_95": [
+            -0.0013790170706519111,
+            0.006394579963191038
+          ],
+          "allowed_change": 0.01
+        },
+        "open-reopen": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 809.1210000000001,
+          "after_median": 811.2935000000002,
+          "change_interval_95": [
+            -0.0024105813784125463,
+            0.004661019044652326
+          ],
+          "allowed_change": 0.01
+        },
+        "open-warm": {
+          "status": "passed",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 151.4639999999995,
+          "after_median": 151.0609999999997,
+          "change_interval_95": [
+            -0.007605214250876791,
+            0.006307518004911694
+          ],
+          "allowed_change": 0.01
+        }
+      }
+    }
+  },
+  "checks": {
+    "Debug": {
+      "command": "test fast responsiveness opening editing players",
+      "run": "build/dev/runs/20261013T081739.293145Z-3789cb",
+      "pid": 26720,
+      "tests": 342,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    },
+    "Release": {
+      "command": "test fast responsiveness opening editing players --configuration Release",
+      "run": "build/dev/runs/20261013T082424.159850Z-e1e111",
+      "pid": 27118,
+      "tests": 342,
+      "failed": 0,
+      "skipped": 0,
+      "status": "passed"
+    }
+  }
+}

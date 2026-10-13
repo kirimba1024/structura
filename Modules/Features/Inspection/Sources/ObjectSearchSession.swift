@@ -5,6 +5,7 @@ import Document
 import WorldFiles
 import Concurrency
 import WorldModel
+import Diagnostics
 import Foundation
 import Combine
 
@@ -24,6 +25,7 @@ import Combine
     @Published  package private(set) var stale = false
     private var revision: UInt64 = 0
     private let document: WorldDocument
+    package weak var issues: (any IssueSink)?
     private let pool = WorkPool(name: "Object search",count: 1)
     private let work = LatestTask()
 
@@ -42,13 +44,15 @@ import Combine
         chosen = nil
     }
 
-    package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil) {
+    package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil,documentRevision: UInt64? = nil) {
         let text = text,kind = kind,document = document,pool = pool
         let playersWorld = kind == .inventory && includesPlayers ? playersWorld : nil
         let region = inSelection ? selection : nil
         running = true; status = "Searching…"
+        let activity = issues?.beginActivity(command: "Find",screen: "Objects",revision: documentRevision)
+        let issues = issues
         work.start { [self] ticket in
-            defer { if work.accepts(ticket) { running = false } }
+            defer { issues?.endActivity(activity); if work.accepts(ticket) { running = false } }
             do {
                 let (columns,scope) = try await Self.scope(region: region,bounds: document.bounds,center: center)
                 let revision = await document.revision

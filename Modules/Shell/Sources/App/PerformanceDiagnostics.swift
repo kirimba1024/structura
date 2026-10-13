@@ -22,9 +22,11 @@ import AppKit
         report.journal = issues.journal?.statistics
         report.issueOccurrences = issues.occurrenceCount
         try Task.checkCancellation()
-        return try await pool.run { [report] in
+        let heartbeat = issues.heartbeat
+        return try await pool.run { [report,heartbeat] in
             var report = report
             report.memory = ProcessMemory.read()
+            report.mainThread = heartbeat?.statistics
             return try report.encode()
         }
     }

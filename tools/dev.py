@@ -15,11 +15,12 @@ TOOLS = ROOT / "tools"
 PACKAGE_TESTS = {target["name"].removesuffix("Tests") for target in read_targets().values() if target["test"]}
 GROUPS = {
     "fast": ["Minecraft", "WorldModel", "Concurrency", "FileIO", "Formats", "Document", "WorldFiles", "Diagnostics", "MalformedWorldDataTests",
-             "DocumentReadTests", "DocumentHistoryTests", "SaveTests", "SaveRetryTests", "SaveResponsivenessTests", "AlgorithmCancellationTests", "LazyPlayerProfileTests"],
+             "DocumentReadTests", "DocumentHistoryTests", "SaveTests", "SaveRetryTests", "SaveResponsivenessTests", "AlgorithmCancellationTests", "LazyPlayerProfileTests", "CommandAcknowledgementTests"],
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests", "ServerWorldTests"],
     "players": ["PlayerStorageTests", "LazyPlayerProfileTests", "PlayerDraftTests", "PlayerLifetimeTests", "PlayerSaveRecoveryTests",
                 "PlayerProfileWorkflowTests", "PlayerCloseTests", "PlayerTransformLifetimeTests", "PlayerDisplayTests", "IndividualWorkflowTests",
                 "InventoryItemWorkflowTests", "WorkflowQualityTests", "UserScenarioRepairTests", "ApplicationExitTests", "InventorySearchTests"],
+    "responsiveness": ["Diagnostics", "DiagnosticsTests", "CommandAcknowledgementTests", "SaveResponsivenessTests", "OpeningTests", "PlayerLifetimeTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
     "save": ["SaveTests", "SaveRetryTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
     "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],

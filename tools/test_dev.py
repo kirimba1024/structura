@@ -144,7 +144,7 @@ class DevelopmentCommandsTests(unittest.TestCase):
         expected = {name+"Tests" for name in ["Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "Minecraft", "WorldFiles", "WorldModel"]}
         self.assertEqual(set(package),expected | {"StreamingTests.MalformedWorldDataTests"})
         self.assertFalse(all_tests)
-        self.assertEqual(set(hosted),{"StructuraTests/"+name for name in ["AlgorithmCancellationTests", "DocumentHistoryTests", "DocumentReadTests", "SaveResponsivenessTests", "SaveRetryTests", "SaveTests", "LazyPlayerProfileTests"]})
+        self.assertEqual(set(hosted),{"StructuraTests/"+name for name in ["AlgorithmCancellationTests", "DocumentHistoryTests", "DocumentReadTests", "SaveResponsivenessTests", "SaveRetryTests", "SaveTests", "LazyPlayerProfileTests", "CommandAcknowledgementTests"]})
 
     def test_result_bundle_is_checked_for_executed_tests(self):
         value = {"result": "Passed", "totalTestCount": 0, "passedTests": 0, "failedTests": 0,

@@ -47,7 +47,7 @@ struct PlayersPanel: View {
                                 TextEditor(text: $players.text).font(.system(size: 11,design: .monospaced)).frame(height: 160)
                             }
                             if let message = playerSaveRestriction(for: player) { PanelNote(message) }
-                            Button("Save player") { Task { await session.savePlayerData() } }.disabled(!player.canSave)
+                            Button("Save player") { session.requestPlayerSaveData() }.disabled(!player.canSave)
                             PanelNote("Save player writes this player's data separately.")
                         }.id(player.id)
                     } else { PanelNote(players.profiles.isEmpty ? "No saved player data was found in this world." : "Choose a saved profile to read its data.") }

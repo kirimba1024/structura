@@ -27,8 +27,8 @@ perf:П24 — [исследование скорости](research/structura-per
 8. admin:B3 готов, реальные фрагменты T6 — [0024](decisions/0024-crash-report-level-dimension.md); T2/T3/T5 синтетически — [0025](decisions/0025-save-preservation-and-retry.md).
    Остались T1 игровой корпус, полный T6, Save all с профилем и перенос UUID между entity-регионами.
 9. admin:B7/B12 — [0029](decisions/0029-world-write-versions.md), B10 — [0028](decisions/0028-bounded-deep-nbt.md); таблица T4 — [0030](decisions/0030-malformed-world-contracts.md).
-   B13/B15 — [0031](decisions/0031-server-world-layouts-and-legacy-status.md), B5/T9 — [0032](decisions/0032-lazy-player-catalog.md); остались B2 карантин, версии и R2/R3/R6 отклик.
-10. admin:T11: fast расширен глубиной/версиями/T4 — [0030](decisions/0030-malformed-world-contracts.md); ещё нужны T1/R3 и остаток медленных сценариев.
+   B13/B15 — [0031](decisions/0031-server-world-layouts-and-legacy-status.md), B5/T9 — [0032](decisions/0032-lazy-player-catalog.md), R2/R3 — [0033](decisions/0033-scoped-main-thread-diagnostics.md); остались B2 карантин, версии и R4–R6 отклик.
+10. admin:T11: fast расширен глубиной/версиями/T4/R3 — [0030](decisions/0030-malformed-world-contracts.md)/[0033](decisions/0033-scoped-main-thread-diagnostics.md); ещё нужны T1 и остаток медленных сценариев.
    Гигиена: имена/граф в architecture-check, команды/Destination и наборы владельцев — [границы](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md).
 
 ## Приёмка M1–M5

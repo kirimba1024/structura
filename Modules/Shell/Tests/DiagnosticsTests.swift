@@ -7,12 +7,43 @@ import Concurrency
 import Diagnostics
 import WorldFiles
 import Streaming
+import Synchronization
 @testable import Concurrency
 @testable import WorldModel
 import XCTest
 @testable import Shell
 
 final class DiagnosticsTests: XCTestCase {
+    @MainActor func testHeartbeatIsAbsentInOffAndNormalModesAndStopsAfterProfileActions() {
+        for mode in [DiagnosticMode.off,.normal] {
+            let log = IssueLog(directory: nil,mode: mode)
+            XCTAssertNil(log.beginActivity(command: "Open",screen: "Open",revision: nil))
+            XCTAssertNil(log.heartbeat)
+        }
+        let log = IssueLog(directory: nil,mode: .profile)
+        let activity = log.beginActivity(command: "Fill",screen: "World",revision: 42)
+        XCTAssertNotNil(activity); XCTAssertEqual(log.heartbeat?.statistics.active,1)
+        log.endActivity(activity)
+        XCTAssertEqual(log.heartbeat?.statistics.active,0)
+    }
+
+    @MainActor func testHeartbeatJournalsShortStallsButOnlyLongStallsReachIssues() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("structura-heartbeat-"+UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = IssueLog(directory: directory,mode: .profile)
+        let context = MainThreadActivity(command: "Fill",screen: "World",revision: 42)
+        log.recordHeartbeat(MainThreadStall(milliseconds: 99,activity: context))
+        log.recordHeartbeat(MainThreadStall(milliseconds: 250,activity: context))
+        XCTAssertTrue(log.issues.isEmpty)
+        log.recordHeartbeat(MainThreadStall(milliseconds: 1000,activity: context))
+        XCTAssertEqual(log.issues.count,1)
+        await log.journal?.waitUntilIdle()
+        let events = try String(contentsOf: directory.appendingPathComponent("actions.jsonl"),encoding: .utf8).split(separator: "\n")
+            .map { try XCTUnwrap(JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String:String]) }
+        let stalls = events.filter { $0["kind"] == "main_thread_stall" }
+        XCTAssertEqual(stalls.count,2); XCTAssertTrue(stalls.allSatisfy { $0["command"] == "Fill" && $0["screen"] == "World" && $0["revision"] == "42" })
+        XCTAssertTrue(events.contains { $0["code"] == "main_thread.stall" })
+    }
     func testFullCategoryReportFitsTheSnapshotAndIsWritten() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -20,6 +51,14 @@ final class DiagnosticsTests: XCTestCase {
         for index in 0..<64 { _ = scheduler.register(name: "\(index)"+String(repeating: "N",count: 128),limit: 1,priority: .foreground) }
         var report = SessionReport(source: nil,camera: .zero,renderer: nil,terrain: nil,document: nil,opening: nil,saving: nil)
         report.execution = scheduler.report()
+        let clock = Mutex(UInt64(0)),reply = Mutex<(@Sendable () -> Void)?>(nil)
+        let heartbeat = MainThreadHeartbeat(automaticSampling: false,now: { clock.withLock { $0 } },deliver: { action in reply.withLock { $0 = action } })
+        let activity = heartbeat.begin(MainThreadActivity(command: String(repeating: "\n",count: 64),screen: String(repeating: "\n",count: 32),revision: UInt64.max))
+        for _ in 0..<64 {
+            heartbeat.sample(); clock.withLock { $0 += 1_000_000_000 }
+            let action = try XCTUnwrap(reply.withLock { $0 }); action()
+        }
+        heartbeat.end(activity); report.mainThread = heartbeat.statistics
         let data = try report.encode()
         XCTAssertLessThanOrEqual(data.count,ActionJournal.snapshotLimit)
         let journal = ActionJournal(directory: directory)
