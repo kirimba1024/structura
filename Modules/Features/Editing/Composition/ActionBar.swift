@@ -20,17 +20,17 @@ struct ActionBar: View {
                 if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
                     let primary: EditorCommand = session.entityTransform.hasPlayerPreview ? .cancel : .undo
                     let secondary: EditorCommand = session.entityTransform.hasPlayerPreview ? .apply : .redo
-                    Button(primary.title) { primary.perform(in: session) }.disabled(!primary.enabled(in: session)).frame(maxWidth: .infinity)
-                    Button(secondary.title) { secondary.perform(in: session) }.disabled(!secondary.enabled(in: session)).frame(maxWidth: .infinity)
+                    Button(primary.title) { primary.perform(in: session) }.disabled(!primary.enabled(in: session)).frame(maxWidth: .infinity).help(primary.disabledReason(in: session) ?? primary.title)
+                    Button(secondary.title) { secondary.perform(in: session) }.disabled(!secondary.enabled(in: session)).frame(maxWidth: .infinity).help(secondary.disabledReason(in: session) ?? secondary.title)
                     Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile")
                 } else {
                 let primary = EditorCommand.primary(in: editing)
                 Button(primary.title) { primary.perform(in: editing) }
-                    .disabled(!primary.enabled(in: editing)).help(temporary ? cancelTitle : "Undo the last action")
+                    .disabled(!primary.enabled(in: editing)).help(primary.disabledReason(in: editing) ?? (temporary ? cancelTitle : "Undo the last action"))
                     .frame(maxWidth: .infinity)
                 ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
                     Button(command.title) { command.perform(in: editing) }
-                        .disabled(!command.enabled(in: editing)).frame(maxWidth: .infinity).help(command == .save ? editing.saveRestriction ?? "Save accepted edits to the document" : command.title)
+                        .disabled(!command.enabled(in: editing)).frame(maxWidth: .infinity).help(command.disabledReason(in: editing) ?? (command == .save ? "Save accepted edits to the document" : command.title))
                 }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)

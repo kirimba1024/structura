@@ -39,6 +39,38 @@ enum EditorCommand: CaseIterable, Hashable {
         return enabled(in: session.editing)
     }
 
+    @MainActor func disabledReason(in editing: EditingSession?) -> String? {
+        guard !enabled(in: editing) else { return nil }
+        guard let editing else { return "Open a world or structure first" }
+        if editing.retired { return "This document is no longer active" }
+        if self == .save,let restriction = editing.saveRestriction { return restriction }
+        if editing.busy { return "Wait for the current edit to finish" }
+        switch self {
+        case .undo,.redo:
+            if editing.preview != nil || editing.playerPreview { return "Apply or cancel the preview before using history" }
+            if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke before using history" }
+            if editing.placement.reading { return "Wait for the clipboard to finish loading" }
+            return self == .undo ? "There is nothing to undo" : "There is nothing to redo"
+        case .apply:
+            return editing.brushModel.strokeActive ? "Finish the brush stroke before applying" : "Prepare a preview first"
+        case .cancel: return "There is no preview or operation to cancel"
+        case .save: return editing.fileBusy ? "Wait for the current file operation to finish" : "Saving this source is unavailable; export a selection"
+        case .delete:
+            return editing.selection == nil ? "Select blocks first" : "Apply or cancel the current preview before deleting the selection"
+        }
+    }
+
+    @MainActor func disabledReason(in session: DocumentSession) -> String? {
+        guard !enabled(in: session) else { return nil }
+        if session.closing { return "This document is closing" }
+        if session.exit.busy { return "Finish the pending close or save decision first" }
+        if self == .apply,session.entityTransform.hasPlayerPreview {
+            if session.players.busy { return "Wait for the current player operation to finish" }
+            if session.editing?.busy == true { return "Wait for the current edit to finish" }
+        }
+        return disabledReason(in: session.editing) ?? "Open a world or structure first"
+    }
+
     @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
         if self == .cancel,session.cancelGhost() { return }

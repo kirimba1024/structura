@@ -21,7 +21,7 @@ GROUPS = {
                 "PlayerProfileWorkflowTests", "PlayerCloseTests", "PlayerTransformLifetimeTests", "PlayerDisplayTests", "IndividualWorkflowTests",
                 "InventoryItemWorkflowTests", "WorkflowQualityTests", "UserScenarioRepairTests", "ApplicationExitTests", "InventorySearchTests"],
     "responsiveness": ["Diagnostics", "DiagnosticsTests", "CommandAcknowledgementTests", "SaveResponsivenessTests", "OpeningTests", "PlayerLifetimeTests",
-                       "CompassLayoutTests", "PointerLifetimeTests", "TerrainDemandTests", "MapPresentationTests"],
+                       "CompassLayoutTests", "PointerLifetimeTests", "TerrainDemandTests", "MapPresentationTests", "CommandAvailabilityTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
     "save": ["SaveTests", "SaveRetryTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
     "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],
