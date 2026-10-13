@@ -1,71 +1,71 @@
 {
-  "schema": 1,
+  "schema": 2,
   "dependencies": {},
   "extensions": {
-    "Document/DocumentState.swift": [
+    "Engine/Document/Sources/DocumentState.swift": [
       "SectionPage"
     ],
-    "Geometry/BlockTransform.swift": [
+    "Engine/Voxel/Sources/BlockTransform.swift": [
       "BlockClipboard"
     ],
-    "Geometry/BrushStroke.swift": [
+    "Engine/Voxel/Sources/BrushStroke.swift": [
       "BlockClipboard"
     ],
-    "Geometry/SelectionTools.swift": [
+    "Engine/Voxel/Sources/SelectionTools.swift": [
       "BlockClipboard"
     ],
-    "Geometry/SelectionValidation.swift": [
+    "Engine/Voxel/Sources/SelectionValidation.swift": [
       "BlockSelection"
     ],
-    "WorldIO/WorldHeightReader.swift": [
+    "Engine/WorldFiles/Sources/WorldHeightReader.swift": [
       "WorldHeight"
     ],
-    "Formats/SNBT.swift": [
+    "Engine/Formats/Sources/SNBT.swift": [
       "NBT"
     ]
   },
   "workPools": {
-    "App/CrashReportPanel.swift": 1,
-    "App/CursorPreview.swift": 1,
-    "App/EditingSession.swift": 2,
-    "App/MapImageRenderer.swift": 1,
-    "App/MapMetalLayer.swift": 1,
-    "App/MapSession.swift": 1,
-    "App/ObjectSearchSession.swift": 1,
-    "App/PerformanceDiagnostics.swift": 1,
-    "App/ProjectionSession.swift": 1,
-    "App/ResourcePicker.swift": 1,
-    "App/StructureWorkshop.swift": 1,
-    "Cache/TerrainCache.swift": 2,
-    "Document/WorldDocument.swift": 2,
-    "Rendering/MetalRenderer.swift": 3,
-    "Streaming/EntityShapeCache.swift": 1,
-    "Streaming/MapOverview.swift": 1,
-    "Streaming/TerrainProducts.swift": 1,
-    "Streaming/WorldMap.swift": 1,
-    "Streaming/WorldStore.swift": 2,
-    "App/NativeBatch.swift": 1,
-    "App/DocumentCatalog.swift": 1,
-    "App/PlayerSession.swift": 1,
-    "App/DocumentSession.swift": 2
+    "Shell/Sources/App/CrashReportPanel.swift": 1,
+    "Features/Inspection/Sources/CursorPreview.swift": 1,
+    "Features/Editing/Sources/EditingSession.swift": 2,
+    "Features/Maps/Sources/MapImageRenderer.swift": 1,
+    "Features/Maps/Sources/MapMetalLayer.swift": 1,
+    "Features/Maps/Sources/MapSession.swift": 1,
+    "Features/Inspection/Sources/ObjectSearchSession.swift": 1,
+    "Shell/Sources/App/PerformanceDiagnostics.swift": 1,
+    "Features/Analysis/Sources/ProjectionSession.swift": 1,
+    "UI/DataUI/Sources/ResourcePicker.swift": 1,
+    "Features/Workshop/Composition/StructureWorkshop.swift": 1,
+    "Engine/Streaming/Sources/Cache/TerrainCache.swift": 2,
+    "Engine/Document/Sources/WorldDocument.swift": 2,
+    "Engine/Rendering/Sources/MetalRenderer.swift": 3,
+    "Engine/Streaming/Sources/Delivery/EntityShapeCache.swift": 1,
+    "Engine/Streaming/Sources/Delivery/MapOverview.swift": 1,
+    "Engine/Streaming/Sources/Delivery/TerrainProducts.swift": 1,
+    "Engine/Streaming/Sources/Delivery/WorldMap.swift": 1,
+    "Engine/Streaming/Sources/Delivery/WorldStore.swift": 2,
+    "Features/Batch/Sources/NativeBatch.swift": 1,
+    "Shell/Sources/App/DocumentCatalog.swift": 1,
+    "Features/DataEditing/Sources/PlayerSession.swift": 1,
+    "Shell/Sources/App/DocumentSession.swift": 2
   },
   "observableObjects": {
-    "App/CursorPreview.swift": [
+    "Features/Inspection/Sources/CursorPreview.swift": [
       "CursorPreview"
     ],
-    "App/IssueLog.swift": [
+    "Shell/Sources/App/IssueLog.swift": [
       "IssueLog"
     ],
-    "App/MapPlaneSession.swift": [
+    "Features/Maps/Sources/MapPlaneSession.swift": [
       "MapPlaneSession"
     ],
-    "App/ObjectSearchSession.swift": [
+    "Features/Inspection/Sources/ObjectSearchSession.swift": [
       "ObjectSearchSession"
     ],
-    "App/ProjectionSession.swift": [
+    "Features/Analysis/Sources/ProjectionSession.swift": [
       "ProjectionSession"
     ],
-    "App/PlayerSession.swift": [
+    "Features/DataEditing/Sources/PlayerSession.swift": [
       "PlayerSession"
     ]
   }

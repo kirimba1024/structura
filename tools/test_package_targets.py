@@ -48,6 +48,41 @@ class PackageBoundaryTests(unittest.TestCase):
         problems = architecture.package_violations(targets, self.root)
         self.assertEqual(len(problems), 2)
 
+    def test_declared_forbidden_edge_is_rejected_without_an_import(self):
+        targets = self.manifest('.target(name: "Voxel", dependencies: ["Document"], path: "Engine/Voxel/Sources"), '
+                                '.target(name: "Document", path: "Engine/Document/Sources")')
+        self.assertEqual(architecture.package_violations(targets, self.root), ["Package.swift: Voxel cannot depend on Document"])
+
+    def test_inventory_preserves_same_named_files_in_separate_targets(self):
+        targets = self.manifest('.target(name: "Core", path: "Engine/Core/Sources"), .target(name: "Other", path: "Engine/Other/Sources")')
+        first = self.source("Core", "struct First {}")
+        second = self.source("Other", "struct Second {}")
+        sources = architecture.collect_sources(targets, self.root)
+        self.assertEqual(set(sources), {first, second})
+        self.assertEqual(architecture.violations(sources, targets=targets, root=self.root), [])
+
+    def test_inventory_follows_explicit_sources_and_composition_ownership(self):
+        targets = self.manifest('.target(name: "Editing", path: "Features/Editing/Sources"), '
+                                '.target(name: "Shell", dependencies: ["Editing"], path: ".", '
+                                'sources: ["Shell/Sources", "Features/Editing/Composition"])')
+        for path in ["Features/Editing/Sources/Model.swift", "Features/Editing/Composition/Panel.swift", "Shell/Sources/Session.swift", "Unlisted/Ignored.swift"]:
+            file = self.root / "Modules" / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("struct " + file.stem + " {}")
+        sources = architecture.collect_sources(targets, self.root)
+        files = architecture.analyze(sources, targets, self.root)
+        report = architecture.report(files, targets)
+        self.assertEqual(report["swiftFiles"], 3)
+        self.assertEqual(report["owners"]["Features/Editing/Composition/Panel.swift"], "Shell")
+        self.assertEqual(report["owners"]["Features/Editing/Sources/Model.swift"], "Editing")
+        self.assertEqual(report["dependencies"], {"Editing": [], "Shell": ["Editing"]})
+
+    def test_inventory_rejects_a_file_owned_by_two_targets(self):
+        targets = self.manifest('.target(name: "Core", path: "Engine/Core/Sources"), .target(name: "Other", path: "Engine/Core/Sources")')
+        self.source("Core", "struct Value {}")
+        with self.assertRaisesRegex(ValueError, "Source belongs to multiple targets"):
+            architecture.collect_sources(targets, self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

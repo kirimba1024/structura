@@ -29,7 +29,7 @@ perf:П24 — [исследование скорости](research/structura-per
 9. admin:B7/B12 — [0029](decisions/0029-world-write-versions.md), B10 — [0028](decisions/0028-bounded-deep-nbt.md); таблица T4 — [0030](decisions/0030-malformed-world-contracts.md).
    B13/B15 — [0031](decisions/0031-server-world-layouts-and-legacy-status.md), B5/T9 — [0032](decisions/0032-lazy-player-catalog.md), R2/R3 — [0033](decisions/0033-scoped-main-thread-diagnostics.md); остались B2 карантин, версии и R4–R6 отклик.
 10. admin:T11: fast расширен глубиной/версиями/T4/R3 — [0030](decisions/0030-malformed-world-contracts.md)/[0033](decisions/0033-scoped-main-thread-diagnostics.md); ещё нужны T1 и остаток медленных сценариев.
-   Гигиена: имена/граф в architecture-check, команды/Destination и наборы владельцев — [границы](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md).
+   Граф/пути architecture-check готовы — [0034](decisions/0034-package-target-architecture-check.md); остались команды/Destination и наборы владельцев — [границы](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md).
 
 ## Приёмка M1–M5
 
