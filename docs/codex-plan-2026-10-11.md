@@ -315,6 +315,8 @@ BrushMaskTests: одинаковые веса/градиент, границы �
   `InventoryGridPanel`, 33 мс `SceneInspection`, 200 мс `MapSurfaceHistory` — убедиться,
   что они не добавляются к отклику на клик (только к набору текста); B5 — чтение всех
   профилей при открытии.
+  B5 выполнен; у ResourceBrowser Open/Page/Category больше не ждут поисковую паузу —
+  [0035](decisions/0035-resource-browser-input-delay.md). Остальные кандидаты остаются открытыми.
 
 - R7. Конкурентность, сверка ревью 11.10; реализация отдельными блоками, не переписыванием
   всех Task/акторов. Локальная инвалидизация Save выполнена: [0009](decisions/0009-local-source-invalidation.md),

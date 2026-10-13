@@ -67,6 +67,8 @@ package struct ResourceCatalogPage: Sendable {
     private let materials: MaterialLibrary?
     package let kind: String?
     private let worker: WorkPool
+    private let waitForSearch: @Sendable () async throws -> Void
+    private var requestedSearch: String?
     private var updateID = UUID()
     package var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
     package var isCurrent: Bool { shownRequest == request && !loading }
@@ -79,9 +81,10 @@ package struct ResourceCatalogPage: Sendable {
         }
     }
 
-    package init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory) {
+    package init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory,
+                 waitForSearch: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: RequestTiming.resourceSearch) }) {
         self.materials = materials; self.kind = kind; self.guide = guide
-        self.worker = worker
+        self.worker = worker; self.waitForSearch = waitForSearch
     }
 
     package func turnPage(_ delta: Int) {
@@ -91,11 +94,13 @@ package struct ResourceCatalogPage: Sendable {
 
     package func update() async {
         let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,id = UUID()
+        let debounce = requestedSearch.map { $0 != requested.search } ?? false
+        requestedSearch = requested.search
         updateID = id
         loading = true; error = ""
         defer { if updateID == id { loading = false } }
         do {
-            try await Task.sleep(for: RequestTiming.resourceSearch)
+            if debounce { try await waitForSearch() }
             let ready = try await worker.runCancellable { check in
                 let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
                 let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested)

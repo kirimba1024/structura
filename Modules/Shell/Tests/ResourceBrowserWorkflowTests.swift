@@ -5,11 +5,35 @@ import Meshing
 import MapsCore
 import Concurrency
 import Assets
+import Synchronization
 @testable import Concurrency
 import XCTest
 @testable import Shell
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
+    func testBrowsingLoadsAndClicksDoNotUseTheTypingDelayButSearchChangesDo() async {
+        let entries = (0..<80).map { index in
+            ResourceGuide.Entry(id: "example:block_\(index)",name: String(format: "Block %02d",index),kinds: ["block"],description: "",tags: [],properties: [:])
+        }
+        let pauses = Mutex(0)
+        let browser = ResourceBrowserSession(materials: nil,kind: "block",guide: ResourceGuide(entries: entries),
+                                            waitForSearch: { pauses.withLock { $0 += 1 } })
+        await browser.update()
+        XCTAssertTrue(browser.isCurrent); XCTAssertEqual(pauses.withLock { $0 },0)
+        browser.turnPage(1); await browser.update()
+        XCTAssertEqual(browser.content?.index,1); XCTAssertEqual(pauses.withLock { $0 },0)
+        browser.category = CreativeResourceGroup.other.rawValue; await browser.update()
+        XCTAssertEqual(browser.content?.index,0); XCTAssertEqual(pauses.withLock { $0 },0)
+        browser.search = "Block 79"; await browser.update()
+        XCTAssertEqual(browser.content?.entries.map(\.id),["example:block_79"])
+        XCTAssertEqual(pauses.withLock { $0 },1)
+        browser.category = nil; await browser.update()
+        XCTAssertEqual(pauses.withLock { $0 },1)
+        browser.search = "Block 78"; await browser.update()
+        XCTAssertEqual(pauses.withLock { $0 },2)
+        XCTAssertEqual(browser.content?.entries.map(\.id),["example:block_78"])
+    }
+
     func testCancellingOneSearchStopsItsLoadingStateAndAllowsRetry() async {
         let guide = ResourceGuide(entries: [.init(id: "minecraft:stone",name: "Stone",kinds: ["block"],description: "",tags: [],properties: [:])])
         let browser = ResourceBrowserSession(materials: nil,kind: "block",guide: guide)
