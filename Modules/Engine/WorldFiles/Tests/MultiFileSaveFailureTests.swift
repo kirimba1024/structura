@@ -1,6 +1,7 @@
 import Concurrency
 import Document
 import Formats
+import FileIO
 import Synchronization
 import TestSupport
 import WorldFiles
@@ -8,6 +9,71 @@ import WorldModel
 import XCTest
 
 final class MultiFileSaveFailureTests: XCTestCase {
+    func testCyclicTransfersPublishBothEntityRegionsTogetherAndRetryEveryFailure() async throws {
+        for version in [3465,3955] { for after in [false,true] { for index in 0..<4 {
+            let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }
+            let other = try EntityTree.translated([fixture.parent],by: SIMD3(512,0,0),copy: true)[0]
+            var fields = try SaveWorldFixture.fields(fixture.root(folder: "entities"))
+            fields["Position"] = .ints([32,0]); fields["Entities"] = .list(type: 10,[other])
+            try AnvilWriter.write([SaveWorldFixture.second:NBTWriter.encode(.compound(fields))],to: fixture.world.appendingPathComponent("entities"))
+            let first = try WorldEntity.read(.list(type: 10,[fixture.parent]))[0],second = try WorldEntity.read(.list(type: 10,[other]))[0]
+            let firstMoved = try EntityTree.translated([fixture.parent],by: SIMD3(512,0,0))[0],secondMoved = try EntityTree.translated([other],by: SIMD3(-512,0,0))[0]
+            let firstPlan = EntityTransformPlan(before: first,after: try WorldEntity.read(.list(type: 10,[firstMoved]))[0],label: "Swap first")
+            let secondPlan = EntityTransformPlan(before: second,after: try WorldEntity.read(.list(type: 10,[secondMoved]))[0],label: "Swap second")
+            let fault = SaveFault(index: index,after: after),backing = DocumentPersistence.world(fixture.world)
+            let document = fixture.document(backing: FaultBacking(backing: backing,fault: fault))
+            try await fixture.edit(document,entities: false)
+            _ = try await document.edit(firstPlan.edits()+secondPlan.edits(),label: "Swap parent trees",id: UUID())
+            let before = try [SaveWorldFixture.first,SaveWorldFixture.second].map { try fixture.root($0,folder: "entities")["Entities"] }
+            let ids = Set(try WorldEntity.read(.list(type: 10,[fixture.parent,other])).compactMap { EntityIdentity($0.data) })
+            do { _ = try await document.save(); XCTFail("Expected injected cycle failure") }
+            catch { XCTAssertTrue(error is SaveFault.Failure || error is SaveInstallationFailure,error.localizedDescription) }
+            let disk = try [SaveWorldFixture.first,SaveWorldFixture.second].map { try backing.source($0)?.column.entities ?? [] }
+            XCTAssertEqual(Set(disk.flatMap { $0 }.compactMap { EntityIdentity($0.data) }),ids)
+            let lists = try [SaveWorldFixture.first,SaveWorldFixture.second].map { try fixture.root($0,folder: "entities")["Entities"] }
+            XCTAssertTrue(lists == before || lists == [.list(type: 10,[secondMoved]),.list(type: 10,[firstMoved])])
+            let status = await document.status()
+            XCTAssertTrue(status.isDirty); XCTAssertTrue(status.canUndo)
+            _ = try await document.save()
+            XCTAssertEqual(try fixture.root(SaveWorldFixture.first,folder: "entities")["Entities"],.list(type: 10,[secondMoved]))
+            XCTAssertEqual(try fixture.root(SaveWorldFixture.second,folder: "entities")["Entities"],.list(type: 10,[firstMoved]))
+            let saved = await document.status()
+            XCTAssertFalse(saved.isDirty)
+            let files = try FileManager.default.contentsOfDirectory(at: fixture.world,includingPropertiesForKeys: nil)
+            XCTAssertFalse(files.contains { $0.lastPathComponent.hasPrefix(".structura-directory-") })
+        } } }
+    }
+    func testEveryCrossRegionMoveFailureKeepsParentAndPassengerUUIDsAndConverges() async throws {
+        for version in [3465,3955] { for reverse in [false,true] { for after in [false,true] { for index in 0..<5 {
+            let fixture = try EntityRegionMoveFixture(version: version,reverse: reverse); defer { fixture.remove() }
+            let fault = SaveFault(index: index,after: after)
+            let document = fixture.base.document(backing: FaultBacking(backing: .world(fixture.base.world),fault: fault))
+            try await fixture.edit(document)
+            let label = "DataVersion \(version), reverse \(reverse), after \(after), install \(index)"
+            do { _ = try await document.save(); XCTFail("Expected injected failure: "+label) }
+            catch { XCTAssertTrue(error is SaveFault.Failure || error is SaveInstallationFailure,label) }
+            XCTAssertEqual(fault.writes.count,5,label)
+            XCTAssertTrue(fixture.identities.isSubset(of: try fixture.savedIdentities()),label)
+            let status = await document.status(),history = await document.history()
+            XCTAssertTrue(status.isDirty,label); XCTAssertTrue(status.canUndo,label)
+            XCTAssertEqual(history.cursor,3,label)
+            _ = try await document.save()
+            let saved = await document.status()
+            XCTAssertFalse(saved.isDirty,label)
+            let reader = AnvilReader(world: fixture.base.world)
+            XCTAssertTrue(try reader.documentSource(fixture.source)?.column.entities.isEmpty == true,label)
+            XCTAssertEqual(try reader.documentSource(fixture.target)?.column.entities.map(\.data),try WorldEntity.read(.list(type: 10,[fixture.moved])).map(\.data),label)
+            XCTAssertEqual(try fixture.savedIdentities(),fixture.identities,label)
+            XCTAssertEqual(try reader.read(SaveWorldFixture.first)?.sections[0]?.state(1,1,1),SaveWorldFixture.glass,label)
+            XCTAssertEqual(try reader.read(SaveWorldFixture.second)?.sections[0]?.state(1,1,1),SaveWorldFixture.glass,label)
+            XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))),fixture.base.neighborPayload,label)
+            XCTAssertEqual(try Data(contentsOf: fixture.base.profile),fixture.base.profileBytes,label)
+            _ = try await document.travel(to: 0,id: UUID()); _ = try await document.save()
+            XCTAssertEqual(try reader.documentSource(fixture.source)?.column.entities.map(\.data),try WorldEntity.read(.list(type: 10,[fixture.parent])).map(\.data),label)
+            XCTAssertTrue(try reader.documentSource(fixture.target)?.column.entities.isEmpty == true,label)
+        } } } }
+    }
+
     func testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities() async throws {
         try await failures(after: false)
     }
@@ -91,6 +157,15 @@ private final class SaveFault: Sendable {
         try write.install()
         if fails { throw Failure() }
     }
+    func exchange(_ stage: DirectoryStage) throws {
+        let fails = state.withLock { value in
+            guard index == 3,!value.fired else { return false }
+            value.fired = true; return true
+        }
+        if fails,!after { throw Failure() }
+        try stage.exchange()
+        if fails { throw Failure() }
+    }
 }
 
 private struct FaultBacking: DocumentBacking {
@@ -106,6 +181,6 @@ private struct FaultBacking: DocumentBacking {
     func prepare(view: DocumentView,sources: [ColumnAddress:Data],progress: @Sendable (LoadingStep) -> Void) throws -> any PreparedDocumentSave {
         let prepared = try XCTUnwrap(backing.prepare(view: view,sources: sources,progress: progress) as? DocumentWrite)
         fault.prepared(prepared.writes)
-        return DocumentWrite(backing: backing,writes: prepared.writes,lease: prepared.lease,plan: prepared.plan,installFile: fault.install)
+        return DocumentWrite(backing: backing,writes: prepared.writes,lease: prepared.lease,plan: prepared.plan,installFile: fault.install,exchangeDirectory: fault.exchange)
     }
 }

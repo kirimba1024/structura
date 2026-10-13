@@ -176,7 +176,7 @@ import Combine
 
     private func acceptSave(_ player: PlayerData,text: String) {
         guard var draft = drafts[player.id] else { return }
-        draft.source = player; draft.baseline = text
+        draft.source = player; draft.baseline = text; draft.incompleteSave = false
         drafts[player.id] = draft
         if let index = players.firstIndex(where: { $0.id == player.id }) { players[index] = player }
         revision &+= 1
@@ -243,7 +243,7 @@ import Combine
 
     package func discardChanges(expectedRevision: UInt64) throws {
         guard revision == expectedRevision,!busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
-        for (id,var value) in drafts { value.text = value.baseline; drafts[id] = value }
+        for (id,var value) in drafts { value.text = value.baseline; value.incompleteSave = false; drafts[id] = value }
         for input in inventoryInputs.values { input.discard() }
         revision &+= 1
         selectCached(chosen)
@@ -320,9 +320,7 @@ import Combine
         do {
             let saved = try await write(player,source)
             guard generation == ticket else { return false }
-            let prefix = saved.world.standardizedFileURL.path+"/",file = saved.file.standardizedFileURL
-            let sessionFile = file.path.hasPrefix(prefix) ? world.appendingPathComponent(String(file.path.dropFirst(prefix.count))) : file
-            savedFiles = SavedFileChange.merging(savedFiles,with: [SavedFileChange(file: sessionFile)])
+            recordSavedFile(saved,in: world)
             acceptSave(saved,text: source)
             do {
                 install(try await read(world,ticket: ticket))
@@ -336,8 +334,21 @@ import Combine
                 return true
             }
         } catch {
-            if generation == ticket { status = error.localizedDescription }
+            if generation == ticket {
+                if let failure = error as? PlayerSaveInstallationFailure {
+                    recordSavedFile(failure.player,in: world)
+                    acceptSave(failure.player,text: source)
+                    drafts[playerID]?.incompleteSave = true
+                }
+                status = error.localizedDescription
+            }
             return false
         }
+    }
+
+    private func recordSavedFile(_ saved: PlayerData,in world: URL) {
+        let prefix = saved.world.standardizedFileURL.path+"/",file = saved.file.standardizedFileURL
+        let sessionFile = file.path.hasPrefix(prefix) ? world.appendingPathComponent(String(file.path.dropFirst(prefix.count))) : file
+        savedFiles = SavedFileChange.merging(savedFiles,with: [SavedFileChange(file: sessionFile)])
     }
 }

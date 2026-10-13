@@ -9,7 +9,8 @@ package struct PlayerDraft: Sendable {
     package var source: PlayerData
     package var baseline: String
     package var text: String
-    package var isDirty: Bool { text != baseline }
+    package var incompleteSave = false
+    package var isDirty: Bool { text != baseline || incompleteSave }
 
     package init(_ player: PlayerData) throws {
         source = player

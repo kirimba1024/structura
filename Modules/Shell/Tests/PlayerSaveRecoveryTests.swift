@@ -16,6 +16,33 @@ import Synchronization
 @testable import Shell
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
+    func testFailureAfterWritingTheProfileKeepsItsReceiptAndCanRetry() async throws {
+        for nested in [false,true] {
+            let scenario = try PlayerSaveScenario(nested: nested,rich: true); defer { scenario.remove() }
+            let fired = Mutex(false),worker = WorkPool(name: "After profile installation",count: 1)
+            let session = PlayerSession(write: { player,text in
+                try await worker.run {
+                    return try PlayerStorage.save(player,SNBT.decode(text).preservingEmptyListTypes(from: player.player)) { write in
+                        try write.install()
+                        let fails = fired.withLock { value in if value { return false }; value = true; return true }
+                        if fails { throw WorldError.invalid("Injected failure after profile replacement") }
+                    }
+                }
+            })
+            session.world = scenario.world
+            await session.reload()
+            session.text = try SNBT.encode(scenario.updated)
+            let saved = await session.save()
+            XCTAssertFalse(saved); XCTAssertTrue(session.hasUnsavedChanges)
+            XCTAssertEqual(session.savedFiles,[SavedFileChange(file: scenario.file)])
+            XCTAssertEqual(session.selected?.digest,try DurableFile.digest(scenario.file))
+            try scenario.verify()
+            let retried = await session.save()
+            XCTAssertTrue(retried,session.status); XCTAssertFalse(session.hasUnsavedChanges)
+            try scenario.verify()
+        }
+    }
+
     func testAnUneditableProfileKeepsHealthyPlayersAndItsFileIssue() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let file = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")

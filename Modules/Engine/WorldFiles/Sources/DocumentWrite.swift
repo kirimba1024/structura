@@ -41,11 +41,14 @@ package final class DocumentWrite: PreparedDocumentSave {
     package let lease: SaveLease
     package let plan: WorldSavePlan?
     private let installFile: @Sendable (FileWrite) throws -> Void
+    private let exchangeDirectory: @Sendable (DirectoryStage) throws -> Void
 
     package init(backing: DocumentPersistence,writes: [FileWrite],lease: SaveLease,plan: WorldSavePlan? = nil,
-         installFile: @escaping @Sendable (FileWrite) throws -> Void = { try $0.install() }) {
+         installFile: @escaping @Sendable (FileWrite) throws -> Void = { try $0.install() },
+         exchangeDirectory: @escaping @Sendable (DirectoryStage) throws -> Void = { try $0.exchange() }) {
         self.backing = backing; self.writes = writes; self.lease = lease; self.plan = plan
         self.installFile = installFile
+        self.exchangeDirectory = exchangeDirectory
     }
 
     package func release() { lease.release() }
@@ -57,18 +60,35 @@ package final class DocumentWrite: PreparedDocumentSave {
         for directory in Set(writes.map { $0.file.deletingLastPathComponent() }).sorted(by: { $0.path < $1.path }) {
             try DurableFile.removeAbandonedWrites(in: directory)
         }
+        let entityStage = try plan?.atomicEntities == true ? DirectoryStage(backing.url.appendingPathComponent("entities")) : nil
+        defer { if let entityStage { try? entityStage.discard() } }
+        let entityWrites = entityStage == nil ? [] : writes.filter { $0.file.deletingLastPathComponent().lastPathComponent == "entities" }
         var installed: [FileWrite] = []
         var attempted: FileWrite?
+        var exchanging = false
         do {
-            for write in writes {
+            for write in writes where entityStage == nil || write.file.deletingLastPathComponent().lastPathComponent != "entities" {
                 attempted = write
                 try installFile(write)
                 installed.append(write)
                 attempted = nil
             }
+            if let entityStage {
+                for write in entityWrites {
+                    let staged = FileWrite(file: entityStage.directory.appendingPathComponent(write.file.lastPathComponent),data: write.data,expected: write.expected)
+                    try staged.install()
+                }
+                for write in entityWrites { try write.check() }
+                exchanging = true
+                try exchangeDirectory(entityStage)
+                installed += entityWrites
+                exchanging = false
+            }
             if let plan { try plan.verify(at: backing.url) }
+            try entityStage?.discard()
             return try installation(sources: sources,absentVersions: absentVersions,files: installed.map(\.savedChange))
         } catch {
+            if exchanging,entityWrites.allSatisfy({ (try? $0.wasInstalled()) == true }) { installed += entityWrites }
             if let attempted,(try? attempted.wasInstalled()) == true {
                 installed.append(attempted)
             }

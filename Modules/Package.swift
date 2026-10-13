@@ -7,7 +7,7 @@ let package = Package(
     products: [.library(name: "StructuraModules", targets: ["Shell"]), .library(name: "StructuraTestSupport", targets: ["TestSupport"])],
     targets: [
         .testTarget(name: "MapsCoreTests", dependencies: ["Assets", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/MapsCore/Tests"),
-        .testTarget(name: "WorldFilesTests", dependencies: ["Concurrency", "Document", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel"], path: "Engine/WorldFiles/Tests"),
+        .testTarget(name: "WorldFilesTests", dependencies: ["Concurrency", "Document", "FileIO", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldFiles", "WorldModel"], path: "Engine/WorldFiles/Tests"),
         .testTarget(name: "DocumentTests", dependencies: ["Document", "Formats", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Document/Tests"),
         .testTarget(name: "DiagnosticsTests", dependencies: ["Diagnostics", "MapsCore", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Diagnostics/Tests", resources: [.copy("Fixtures")]),
         .testTarget(name: "AssetsTests", dependencies: ["Assets", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Assets/Tests"),

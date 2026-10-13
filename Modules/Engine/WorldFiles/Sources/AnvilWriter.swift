@@ -71,10 +71,11 @@ package enum AnvilWriter {
         for write in writes { try write.install() }
     }
 
-    package static func prepare(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = []) throws -> [FileWrite] {
+    package static func prepare(_ changes: [ColumnAddress: Data],to regions: URL,removing: Set<ColumnAddress> = [],regionOrder: [ColumnAddress] = []) throws -> [FileWrite] {
         var writes: [FileWrite] = []
         let groups = Dictionary(grouping: Set(changes.keys).union(removing)) { ColumnAddress(x: floorDiv($0.x,32),z: floorDiv($0.z,32)) }
-        for region in groups.keys.sorted() {
+        let ordered = regionOrder.filter { groups[$0] != nil }+groups.keys.filter { !regionOrder.contains($0) }.sorted()
+        for region in ordered {
             let addresses = groups[region]!
             let file = regions.appendingPathComponent("r.\(region.x).\(region.z).mca")
             var data = try FileManager.default.fileExists(atPath: file.path) ? Data(contentsOf: file) : Data(repeating: 0,count: 8192)

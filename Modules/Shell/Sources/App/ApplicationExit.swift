@@ -135,24 +135,9 @@ import Darwin
     }
 
     private func save(_ targets: [SaveTarget]) async throws {
+        let saving = targets.map { WorkspaceSave.Target(editing: $0.editing,players: $0.session.players) }
+        try await WorkspaceSave.run(saving) { try requireCurrent(targets) }
         try requireCurrent(targets)
-        for target in targets { await target.editing?.settleAcceptedChanges() }
-        try requireCurrent(targets)
-        for target in targets { try await target.editing?.validateUnsavedChanges() }
-        for target in targets {
-            try requireCurrent(targets)
-            try await target.session.players.saveAll()
-        }
-        for target in targets {
-            try requireCurrent(targets)
-            try await target.editing?.saveUnsavedChanges(refreshView: false)
-        }
-        var unsaved = false
-        for target in targets {
-            let dirty = await target.editing?.needsSaving() == true
-            unsaved = unsaved || dirty
-        }
-        try requireCurrent(targets)
-        guard !unsaved,!hasUnsavedChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }
+        guard !hasUnsavedChanges else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }
     }
 }

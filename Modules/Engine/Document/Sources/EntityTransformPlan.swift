@@ -1,7 +1,6 @@
 import Voxel
 import Meshing
 import MapsCore
-import Minecraft
 import Formats
 import WorldModel
 import Foundation
@@ -22,10 +21,9 @@ package struct EntityTransformPlan: Sendable {
             return [RegionEdit(selection: selection,state: .air,changesBlocks: false,
                 entityPatch: EntityPatch(before: [before.data],after: [after.data],scoped: false,selected: true))]
         }
-        let nodes = try EntityTree.translated([after.data],by: -target.vector)
-        let value = BlockClipboard(dataVersion: MinecraftTarget.dataVersion,size: SIMD3(repeating: 1),palette: [.air],indices: [BlockClipboard.omitted],objects: [],entities: nodes)
+        let added = EntityPatch(before: [],after: [after.data],scoped: true)
         return [RegionEdit(selection: BlockSelection(source,source),state: .air,changesBlocks: false,entityPatch: removed),
-                RegionEdit(selection: BlockSelection(target,target),state: .air,clipboard: value,preserveEntityIDs: true,changesBlocks: false)]
+                RegionEdit(selection: BlockSelection(target,target),state: .air,changesBlocks: false,entityPatch: added)]
     }
     package init(before: WorldEntity, after: WorldEntity, label: String) {
         self.before = before

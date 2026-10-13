@@ -5,6 +5,7 @@ import Minecraft
 import Formats
 import Document
 import Concurrency
+import FileIO
 import WorldModel
 import Foundation
 
@@ -15,6 +16,8 @@ package struct WorldSavePlan: Sendable {
     package let entityChanges: [ColumnAddress: Data]
     package let removed: Set<ColumnAddress>
     package let entityRemoved: Set<ColumnAddress>
+    package let entityRegionOrder: [ColumnAddress]
+    package let atomicEntities: Bool
     package let expected: [ColumnAddress: ChunkColumn]
     package let pages: [ColumnAddress: [Int: PagePatch]]
     private let verifiedRecords: Set<ColumnAddress>
@@ -128,6 +131,20 @@ package struct WorldSavePlan: Sendable {
         progress(LoadingStep(title: "Preparing changed columns",completed: addresses.count,total: addresses.count))
         self.changes = changes; self.poiChanges = poiChanges; self.entityChanges = entityChanges; self.entityRemoved = entityRemoved; self.expected = expected; self.pages = pages
         self.verifiedRecords = verifiedRecords
+        let entityAddresses = Set(entityChanges.keys).union(removed).union(entityRemoved)
+        let entityRegions = Set(entityAddresses.map { ColumnAddress(x: floorDiv($0.x,32),z: floorDiv($0.z,32)) })
+        if entityRegions.count > 1 {
+            var before: [ColumnAddress:[WorldEntity]] = [:],after: [ColumnAddress:[WorldEntity]] = [:]
+            for address in entityAddresses {
+                try Task.checkCancellation()
+                if let source = try reader.source(address,folder: "entities") { before[address] = try AnvilReader.entityRecords(source,address: address).values }
+                else { before[address] = [] }
+                after[address] = expected[address]?.entities ?? []
+            }
+            let order = EntityRegionOrder.regions(before: before,after: after)
+            entityRegionOrder = order ?? []
+            atomicEntities = order == nil
+        } else { entityRegionOrder = []; atomicEntities = false }
     }
 
     private static func preserving(_ input: Data,records: [QuarantinedRecord],originals: [QuarantinedRecord],column: ChunkColumn,originalData: Data? = nil) throws -> Data {
@@ -172,7 +189,17 @@ package struct WorldSavePlan: Sendable {
     package func write(to directory: URL) throws {
         try AnvilWriter.write(changes,to: directory.appendingPathComponent("region"),removing: removed)
         try AnvilWriter.write(poiChanges,to: directory.appendingPathComponent("poi"),removing: removed)
-        try AnvilWriter.write(entityChanges,to: directory.appendingPathComponent("entities"),removing: removed.union(entityRemoved))
+        let folder = directory.appendingPathComponent("entities")
+        let writes = try AnvilWriter.prepare(entityChanges,to: folder,removing: removed.union(entityRemoved),regionOrder: entityRegionOrder)
+        for write in writes { try write.check() }
+        if atomicEntities {
+            let stage = try DirectoryStage(folder)
+            defer { try? stage.discard() }
+            for write in writes { try FileWrite(file: stage.directory.appendingPathComponent(write.file.lastPathComponent),data: write.data,expected: write.expected).install() }
+            for write in writes { try write.check() }
+            try stage.exchange()
+            try stage.discard()
+        } else { for write in writes { try write.install() } }
     }
 
     package func verify(at directory: URL) throws {

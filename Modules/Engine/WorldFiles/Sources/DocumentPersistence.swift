@@ -87,7 +87,7 @@ package enum DocumentPersistence: DocumentBacking {
             progress(LoadingStep(title: "Preparing changed files"))
             let writes = try AnvilWriter.prepare(plan.changes,to: world.appendingPathComponent("region"),removing: plan.removed)
                 + AnvilWriter.prepare(plan.poiChanges,to: world.appendingPathComponent("poi"),removing: plan.removed)
-                + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed.union(plan.entityRemoved))
+                + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed.union(plan.entityRemoved),regionOrder: plan.entityRegionOrder)
             try plan.checkSources(world)
             return DocumentWrite(backing: self,writes: writes,lease: lease,plan: plan)
         case .structure(let source),.newStructure(let source,_):
