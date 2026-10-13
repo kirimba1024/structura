@@ -47,6 +47,7 @@ extension EditingSession {
                 Task { await changed(change) }
             }
         } catch {
+            await refreshStatus()
             if progress.finish(.failed) { issues?.loading(progress) }
             throw error
         }

@@ -57,6 +57,7 @@ import Synchronization
             let saved = await session.save()
             XCTAssertTrue(saved,session.status)
             XCTAssertTrue(session.status.contains("reloading failed"))
+            XCTAssertEqual(session.savedFiles,[SavedFileChange(file: scenario.file)])
             XCTAssertFalse(session.hasUnsavedChanges)
             XCTAssertEqual(session.selected?.digest,try DurableFile.digest(scenario.file))
             let updated = try InventoryEditing.update(scenario.updated,slot: 3,item: "minecraft:diamond",count: 13,dataVersion: 3955,key: "Inventory")
@@ -65,6 +66,7 @@ import Synchronization
             XCTAssertTrue(retried,session.status)
             XCTAssertFalse(session.hasUnsavedChanges)
             XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player,updated)
+            XCTAssertEqual(session.savedFiles.count,1)
         }
     }
 

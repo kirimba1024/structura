@@ -17,12 +17,28 @@ package protocol PreparedDocumentSave: Sendable {
     func install(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation
 }
 
+package struct SavedFileChange: Sendable, Equatable {
+    package let file: URL
+    package let removed: Bool
+    package init(file: URL,removed: Bool = false) {
+        self.file = file.standardizedFileURL
+        self.removed = removed
+    }
+    package static func merging(_ previous: [Self],with changes: [Self]) -> [Self] {
+        var files = Dictionary(uniqueKeysWithValues: previous.map { ($0.file,$0) })
+        for change in changes { files[change.file] = change }
+        return files.values.sorted { $0.file.path < $1.file.path }
+    }
+}
+
 package struct SaveInstallation: Sendable {
     package let backing: any DocumentBacking
     package let sources: [ColumnAddress: Data]
-    package init(backing: any DocumentBacking, sources: [ColumnAddress: Data]) {
+    package let files: [SavedFileChange]
+    package init(backing: any DocumentBacking, sources: [ColumnAddress: Data],files: [SavedFileChange] = []) {
         self.backing = backing
         self.sources = sources
+        self.files = files
     }
 }
 

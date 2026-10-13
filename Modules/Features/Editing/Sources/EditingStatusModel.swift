@@ -13,4 +13,5 @@ import Observation
     package var saveProgress: LoadingProgress?
     package var fileMessage = ""
     package var isDirty = false
+    package var savedFiles: [SavedFileChange] = []
 }

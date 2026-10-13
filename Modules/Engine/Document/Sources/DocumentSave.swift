@@ -54,6 +54,7 @@ extension WorldDocument {
             next.savedCursor = archive.savedCursor
             next.incompleteSave = true
         }
+        savedFiles = SavedFileChange.merging(savedFiles,with: installation.files)
         next.sources.merge(installation.sources) { _,new in new }
         archive = next; view = replacement
         self.persistence = installation.backing

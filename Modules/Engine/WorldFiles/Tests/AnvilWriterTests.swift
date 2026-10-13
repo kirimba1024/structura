@@ -61,8 +61,11 @@ final class AnvilWriterTests: XCTestCase {
             if write.file == external { throw WorldError.invalid("Injected synchronization failure after deletion") }
         }
         var receipt: [ColumnAddress:Data] = [:]
+        var changedFiles: [SavedFileChange] = []
         do { _ = try prepared.install(sources: sources,absentVersions: [:]); XCTFail("Expected a partial save failure") }
-        catch let error as SaveInstallationFailure { receipt = error.installation.sources }
+        catch let error as SaveInstallationFailure { receipt = error.installation.sources; changedFiles = error.installation.files }
+        XCTAssertEqual(changedFiles,writes.filter { $0.file != external || afterDeletion }.map(\.savedChange))
+        XCTAssertEqual(changedFiles.filter(\.removed).map(\.file),afterDeletion ? [external] : [])
         let actual = try XCTUnwrap(backing.source(fixture.address))
         XCTAssertEqual(receipt,[fixture.address:actual.digest])
         XCTAssertFalse(try XCTUnwrap(AnvilReader(world: fixture.world).source(fixture.address)).external)
@@ -72,6 +75,9 @@ final class AnvilWriterTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: abandoned.path))
         let retry = DocumentWrite(backing: backing,writes: try AnvilWriter.prepare([fixture.address:updated],to: regions),lease: lease)
         let saved = try retry.install(sources: receipt,absentVersions: [:])
+        let allFiles = SavedFileChange.merging(changedFiles,with: saved.files)
+        XCTAssertEqual(allFiles.filter(\.removed).map(\.file),[external])
+        XCTAssertEqual(allFiles.filter { !$0.removed }.map(\.file),[regions.appendingPathComponent("r.0.0.mca")])
         XCTAssertEqual(saved.sources,[fixture.address:try XCTUnwrap(backing.source(fixture.address)).digest])
         XCTAssertFalse(FileManager.default.fileExists(atPath: external.path))
         XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(fixture.address))),updated)

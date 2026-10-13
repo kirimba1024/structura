@@ -1,5 +1,6 @@
 import Diagnostics
 import DataUI
+import Document
 import Voxel
 import Meshing
 import Formats
@@ -23,6 +24,7 @@ import Combine
     }
     @Published  package var status = ""
     @Published  package private(set) var busy = false
+    @Published  package private(set) var savedFiles: [SavedFileChange] = []
     package var world: URL? { didSet { invalidate() } }
     package let worker: WorkPool
     private var generation: UInt64 = 0
@@ -113,6 +115,7 @@ import Combine
         busy = false
         drafts = [:]; loaded = false
         players = []; profiles = []; readIssues = []; chosen = nil; text = ""; status = ""
+        savedFiles = []
     }
 
     package func loadIfNeeded() async { if !loaded { await reload() } }
@@ -317,6 +320,9 @@ import Combine
         do {
             let saved = try await write(player,source)
             guard generation == ticket else { return false }
+            let prefix = saved.world.standardizedFileURL.path+"/",file = saved.file.standardizedFileURL
+            let sessionFile = file.path.hasPrefix(prefix) ? world.appendingPathComponent(String(file.path.dropFirst(prefix.count))) : file
+            savedFiles = SavedFileChange.merging(savedFiles,with: [SavedFileChange(file: sessionFile)])
             acceptSave(saved,text: source)
             do {
                 install(try await read(world,ticket: ticket))

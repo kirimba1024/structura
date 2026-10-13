@@ -171,6 +171,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         editHistory.reconcile(presentation.history)
         updateHistoryStatus()
         statusModel.isDirty = state.isDirty
+        statusModel.savedFiles = presentation.savedFiles
         documentBounds = presentation.bounds
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)

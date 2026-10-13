@@ -12,6 +12,7 @@ package struct FileWrite: Sendable {
     package let expected: Data?
     package var chunkDigests: [ColumnAddress: Data] = [:]
     package var removed: Set<ColumnAddress> = []
+    package var savedChange: SavedFileChange { SavedFileChange(file: file,removed: data == nil) }
 
     package func check() throws {
         guard try DurableFile.digest(file) == expected else { throw WorldError.invalid("\(file.lastPathComponent) changed outside Structura; reopen the document before saving") }
@@ -66,19 +67,19 @@ package final class DocumentWrite: PreparedDocumentSave {
                 attempted = nil
             }
             if let plan { try plan.verify(at: backing.url) }
-            return try installation(sources: sources,absentVersions: absentVersions)
+            return try installation(sources: sources,absentVersions: absentVersions,files: installed.map(\.savedChange))
         } catch {
             if let attempted,(try? attempted.wasInstalled()) == true {
                 installed.append(attempted)
             }
             if let receipts,!installed.isEmpty {
-                throw SaveInstallationFailure(installation: SaveInstallation(backing: backing,sources: receipts.sources(after: installed)),cause: error)
+                throw SaveInstallationFailure(installation: SaveInstallation(backing: backing,sources: receipts.sources(after: installed),files: installed.map(\.savedChange)),cause: error)
             }
             throw error
         }
     }
 
-    private func installation(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation {
+    private func installation(sources: [ColumnAddress: Data],absentVersions: [ColumnAddress: Int],files: [SavedFileChange]) throws -> SaveInstallation {
         let saved = try backing.reloaded()
         var updated: [ColumnAddress: Data] = [:]
         for address in sources.keys {
@@ -87,6 +88,6 @@ package final class DocumentWrite: PreparedDocumentSave {
             else if let digest = sources[address],DocumentSource.vacantVersion(digest) != nil { updated[address] = digest }
             else { throw WorldError.invalid("A saved column disappeared") }
         }
-        return SaveInstallation(backing: saved,sources: updated)
+        return SaveInstallation(backing: saved,sources: updated,files: files)
     }
 }

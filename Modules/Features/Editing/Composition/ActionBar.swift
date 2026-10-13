@@ -41,6 +41,8 @@ struct ActionBar: View {
                 if let session,editing.objectModel.drafts.isDirty {
                     Button("Drafts \(editing.objectModel.drafts.dirtyCount)") { session.reviewNBTDrafts() }
                         .buttonStyle(PixelButtonStyle()).disabled(!session.canReviewNBTDrafts)
+                } else if let session {
+                    ChangedFilesButton(session: session,editing: editing,players: session.players)
                 }
             }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading)
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)

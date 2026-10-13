@@ -1,0 +1,102 @@
+import Document
+import Editing
+import DataEditing
+import PixelUI
+import AppKit
+import SwiftUI
+
+struct ChangedFilesList {
+    let root: URL?
+    let written: [String]
+    let removed: [String]
+    var count: Int { written.count+removed.count }
+    var text: String {
+        guard let root else { return "" }
+        return "Folder: \(root.path)\n\nWritten files:\n"+paths(written)+"\nDeleted files:\n"+paths(removed)
+    }
+
+    init(files: [SavedFileChange],root preferredRoot: URL? = nil) {
+        guard let first = files.first else { root = nil; written = []; removed = []; return }
+        var folder = (preferredRoot ?? first.file.deletingLastPathComponent()).standardizedFileURL
+        for change in files {
+            while folder.path != "/",!change.file.path.hasPrefix(folder.path+"/") { folder = folder.deletingLastPathComponent() }
+        }
+        root = folder
+        let prefix = folder.path == "/" ? "/" : folder.path+"/"
+        let changes = SavedFileChange.merging([],with: files)
+        written = changes.filter { !$0.removed }.map { String($0.file.path.dropFirst(prefix.count)) }
+        removed = changes.filter(\.removed).map { String($0.file.path.dropFirst(prefix.count)) }
+    }
+
+    func paths(_ values: [String]) -> String { values.isEmpty ? "" : values.joined(separator: "\n")+"\n" }
+}
+
+struct DocumentChangedFilesPanel: View {
+    @Bindable var editing: EditingSession
+    @ObservedObject var players: PlayerSession
+
+    var body: some View {
+        ChangedFilesPanel(list: ChangedFilesList(files: SavedFileChange.merging(editing.statusModel.savedFiles,with: players.savedFiles),
+            root: players.world ?? editing.structure?.file.deletingLastPathComponent()))
+    }
+}
+
+struct ChangedFilesPanel: View {
+    let list: ChangedFilesList
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            HStack(spacing: 4) {
+                Text("Changed files · \(list.count)").lineLimit(1)
+                Spacer(minLength: 4)
+                Button("Copy list") { copy(list.text) }.disabled(list.count == 0)
+            }
+            if let root = list.root {
+                PanelNote("Saved in this document session. Paths below are relative to this folder:")
+                Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).help(root.path)
+                ScrollView {
+                    VStack(alignment: .leading,spacing: 8) {
+                        if !list.written.isEmpty { group("Written",paths: list.written) }
+                        if !list.removed.isEmpty { group("Deleted",paths: list.removed) }
+                    }.frame(maxWidth: .infinity,alignment: .leading)
+                }.frame(height: 240)
+                if !list.removed.isEmpty { PanelNote("Remove deleted files from the server separately when transferring this world.") }
+            } else { PanelNote("Save accepted edits to see the files to transfer. Player saves are included.") }
+        }.font(Appearance.body).buttonStyle(PixelButtonStyle()).padding(8).background(Appearance.paper).border(Appearance.muted,width: 1)
+    }
+
+    private func group(_ title: String,paths: [String]) -> some View {
+        VStack(alignment: .leading,spacing: 4) {
+            HStack(spacing: 4) {
+                Text("\(title) · \(paths.count)")
+                Spacer(minLength: 4)
+                Button("Copy paths") { copy(list.paths(paths)) }.help("Copy paths relative to the folder above")
+            }
+            LazyVStack(alignment: .leading,spacing: 0) {
+                ForEach(paths,id: \.self) { path in
+                    Text(path).font(Appearance.note).textSelection(.enabled)
+                        .fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading)
+                }
+            }
+        }
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text,forType: .string)
+    }
+}
+
+struct ChangedFilesButton: View {
+    let session: DocumentSession
+    @Bindable var editing: EditingSession
+    @ObservedObject var players: PlayerSession
+
+    var body: some View {
+        let count = editing.statusModel.savedFiles.count+players.savedFiles.count
+        if count > 0 {
+            Button("Files \(count)") { session.openTools(.files) }.buttonStyle(PixelButtonStyle())
+                .help("Show and copy the files changed by Save in this document session")
+        }
+    }
+}

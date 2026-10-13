@@ -14,6 +14,7 @@ package actor WorldDocument {
     package let compute = WorkPool(name: "Edit preparation",count: 1,priority: .interactive)
     package let files = WorkPool(name: "Document saving",count: 1,priority: .interactive)
     package var archive: DocumentState
+    package var savedFiles: [SavedFileChange] = []
     package var view = DocumentView()
     package var operation: UUID?
     package var committing = false

@@ -34,11 +34,14 @@ struct EditingPanel: View {
             } else if section == .history { HistoryPanel(editing: editing,expanded: true) }
             else {
                 VStack(alignment: .leading,spacing: 4) {
-                    Button("Import…") { editing.importStructure() }
-                    Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    fragments
-                }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+                    DocumentChangedFilesPanel(editing: editing,players: session.players)
+                    VStack(alignment: .leading,spacing: 4) {
+                        Button("Import…") { editing.importStructure() }
+                        Button("Export structure…") { editing.exportSelection() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
+                        Button("Export 3D model…") { editing.exportModel() }.disabled(editing.selection == nil && editing.virtualStructure == nil)
+                        fragments
+                    }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy)
+                }
             }
         }.font(Appearance.body).frame(maxWidth: .infinity,alignment: .leading).padding(8)
             .background(Appearance.paper)

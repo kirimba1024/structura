@@ -82,6 +82,17 @@ import CoreText
         await editing.finish()
     }
 
+    func testChangedFilesAndTransferActionsFitTheNarrowPanel() async throws {
+        let root = URL(fileURLWithPath: "/server copy/Very long world name with spaces")
+        let files = [SavedFileChange(file: root.appendingPathComponent("dimensions/minecraft/the_nether/region/r.-123456.123456.mca")),
+            SavedFileChange(file: root.appendingPathComponent("playerdata/12345678-1234-1234-1234-123456789abc.dat")),
+            SavedFileChange(file: root.appendingPathComponent("region/c.-123456.123456.mcc"),removed: true)]
+        let size = CGSize(width: Appearance.panelWidth-16,height: 440)
+        let actual = try await loadedLayout(ChangedFilesPanel(list: ChangedFilesList(files: files,root: root)).frame(width: size.width),
+            size: size,name: "changed-files-transfer")
+        XCTAssertEqual(actual.width,size.width); XCTAssertLessThanOrEqual(actual.height,size.height)
+    }
+
     func testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel() async throws {
         let root: NBT = .compound(["id":.string("minecraft:hopper"),"Items":.list(type: 10,[.compound(["Slot":.byte(-128),"id":.string("minecraft:diamond"),"Count":.byte(4)])])])
         let text = try SNBT.encode(root),input = InventoryInputSession()

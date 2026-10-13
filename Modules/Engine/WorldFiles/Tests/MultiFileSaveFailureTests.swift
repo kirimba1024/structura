@@ -36,6 +36,9 @@ final class MultiFileSaveFailureTests: XCTestCase {
                     } else { XCTAssertTrue(error is SaveFault.Failure,label) }
                 }
                 XCTAssertEqual(fault.writes.count,4,label)
+                let installed = Array(fault.writes.prefix(index+(after ? 1 : 0))).map(\.savedChange)
+                let installedFiles = await document.savedFiles
+                XCTAssertEqual(installedFiles,SavedFileChange.merging([],with: installed),label)
                 for write in fault.writes {
                     let actual = try Data(contentsOf: write.file)
                     XCTAssertTrue(actual == before[write.file] || actual == write.data,label+" "+write.file.lastPathComponent)
@@ -48,6 +51,9 @@ final class MultiFileSaveFailureTests: XCTestCase {
                 _ = try await document.save()
                 let saved = await document.status()
                 XCTAssertFalse(saved.isDirty,label); XCTAssertTrue(saved.canUndo,label)
+                let allFiles = await document.savedFiles
+                XCTAssertEqual(allFiles,SavedFileChange.merging([],with: fault.writes.map(\.savedChange)),label)
+                XCTAssertFalse(allFiles.contains { $0.file == fixture.profile },label)
                 let reader = AnvilReader(world: fixture.world)
                 XCTAssertEqual(try reader.read(SaveWorldFixture.first)?.sections[0]?.state(1,1,1),SaveWorldFixture.glass,label)
                 XCTAssertEqual(try reader.read(SaveWorldFixture.second)?.sections[0]?.state(1,1,1),SaveWorldFixture.glass,label)

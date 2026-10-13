@@ -102,6 +102,8 @@ final class SaveTests: XCTestCase {
         let change = try await document.save()
         XCTAssertEqual(change.revision,original.revision)
         XCTAssertTrue(change.affected.isEmpty)
+        let changes = await document.savedFiles
+        XCTAssertTrue(changes.isEmpty)
         XCTAssertEqual(try FileManager.default.subpathsOfDirectory(atPath: world.path),files)
     }
 
@@ -118,7 +120,11 @@ final class SaveTests: XCTestCase {
         XCTAssertTrue(undo.isDirty)
         _ = try await document.save()
         XCTAssertEqual(try AnvilReader(world: world).read(address)?.sections[0]?.state(1,1,1),stone)
+        let changes = await document.savedFiles
+        XCTAssertEqual(changes,[SavedFileChange(file: world.appendingPathComponent("region/r.0.0.mca"))])
         let reopened = try await self.document(world),status = await reopened.status()
+        let reopenedFiles = await reopened.savedFiles
+        XCTAssertTrue(reopenedFiles.isEmpty)
         XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canRedo); XCTAssertFalse(status.canUndo)
         _ = try await document.redo(id: UUID())
         let restored = try await document.column(address)

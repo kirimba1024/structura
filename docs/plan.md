@@ -9,7 +9,7 @@ perf:П24 — [исследование скорости](research/structura-per
 ## Ближайшие блоки
 
 1. admin:U1/U2 готовы headless — [0022](decisions/0022-safe-workspace-exit.md); живая приёмка M3 открыта.
-   Остался U4: постоянные предпочтения — предлагаемое решение, меняющее [0002](decisions/0002-session-storage.md).
+   U3 Changed files — [0047](decisions/0047-session-changed-files.md); остались предупреждение сервера и U4, меняющий [0002](decisions/0002-session-storage.md).
 2. Ресурсы: reuse обычного Open — [0023](decisions/0023-session-resource-reuse.md), CPU A/B 685 → 25 ms — [0027](decisions/0027-open-and-durability-profile.md);
    остались физически cold чтение, первый GPU-кадр и пик памяти. Миниатюры готовы — [0018](decisions/0018-cursor-content-images.md).
 3. Document/Voxel/Preview: [0016](decisions/0016-composed-column-digests.md)/[0017](decisions/0017-palette-predicate-results.md)/[0020](decisions/0020-cheap-freshness-and-volume-layers.md) готовы;
@@ -42,7 +42,7 @@ perf:П24 — [исследование скорости](research/structura-per
 
 ## После стабилизации
 
-- admin:F1/F4/F6: диагностика мира, поиск проблем, серверный цикл и Changed files.
+- admin:F1/F4/F6: диагностика мира, поиск проблем и остаток серверного цикла.
 - admin:F9/F10/V9/F11: экипировка, общий skin, сохранённые позы, клипы типа и эффекты в 3D.
 - admin:F8: явное перечитывание сущностей рядом с защитой несохранённых правок.
 - admin:V1/F12/F13: только сохранённый свет; небо измерений → облака → осадки;

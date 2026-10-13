@@ -74,6 +74,7 @@ import XCTest
         XCTAssertEqual(session.status,status)
         XCTAssertFalse(session.busy)
         try first.verify()
+        XCTAssertTrue(session.savedFiles.isEmpty)
         XCTAssertEqual(try Data(contentsOf: second.file),second.original)
     }
 }

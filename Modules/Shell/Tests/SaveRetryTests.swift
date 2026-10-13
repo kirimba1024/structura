@@ -1,4 +1,5 @@
 import TestSupport
+import Editing
 import Voxel
 import Meshing
 import MapsCore
@@ -13,7 +14,7 @@ import Streaming
 import XCTest
 @testable import Shell
 
-final class SaveRetryTests: XCTestCase {
+@MainActor final class SaveRetryTests: XCTestCase {
     private let stone = BlockState(name: "minecraft:stone",properties: [:])
     private let glass = BlockState(name: "minecraft:glass",properties: [:])
     private let first = BlockPosition(x: 1,y: 1,z: 1)
@@ -43,10 +44,15 @@ final class SaveRetryTests: XCTestCase {
 
     func testPartialSaveKeepsEditsAndUndoAndCanBeRetried() async throws {
         let (world,document) = try await fixture(); defer { try? FileManager.default.removeItem(at: world) }
-        try await failSave(document)
+        let editing = EditingSession(document: document) { _ in }
+        do { try await editing.saveAccepted(); XCTFail("Expected a partial save failure") }
+        catch { XCTAssertTrue(error is SaveInstallationFailure,error.localizedDescription) }
+        XCTAssertTrue(editing.statusModel.isDirty)
+        XCTAssertEqual(editing.statusModel.savedFiles,[SavedFileChange(file: world.appendingPathComponent("region/r.0.0.mca"))])
         let reader = AnvilReader(world: world)
         XCTAssertEqual(try reader.read(first.column)?.sections[0]?.state(1,1,1),glass)
         XCTAssertEqual(try reader.read(second.column)?.sections[0]?.state(1,1,1),stone)
+        await editing.finish()
         let status = await document.status(),history = await document.history()
         XCTAssertTrue(status.isDirty); XCTAssertTrue(status.canUndo); XCTAssertEqual(history.cursor,2)
         let current = try await document.column(second.column)
@@ -79,6 +85,8 @@ final class SaveRetryTests: XCTestCase {
         let revision = await document.revision
         let history = try await document.clearHistory(revision: revision,id: UUID())
         XCTAssertTrue(history.entries.isEmpty); XCTAssertNil(history.savedCursor)
+        let files = await document.savedFiles
+        XCTAssertEqual(files,[SavedFileChange(file: world.appendingPathComponent("region/r.0.0.mca"))])
         let before = await document.status()
         XCTAssertTrue(before.isDirty); XCTAssertFalse(before.canUndo)
         _ = try await document.save()

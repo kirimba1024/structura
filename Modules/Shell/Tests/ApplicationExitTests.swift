@@ -139,6 +139,9 @@ import XCTest
             XCTAssertEqual(terminations,1); XCTAssertTrue(root.closing); XCTAssertTrue(child.closing)
             try scenario.verifySavedDocuments(); try scenario.player.verify()
             XCTAssertFalse(root.players.hasUnsavedChanges)
+            XCTAssertTrue(root.players.savedFiles.isEmpty)
+            XCTAssertEqual(child.editing?.statusModel.savedFiles,[SavedFileChange(file: scenario.structure)])
+            XCTAssertEqual(root.editing?.statusModel.savedFiles,[SavedFileChange(file: scenario.player.world.appendingPathComponent("region/r.0.0.mca"))])
             await root.shutdown()
         }
     }
@@ -164,6 +167,7 @@ import XCTest
             XCTAssertEqual(world.statusModel.history.entries.count,1); XCTAssertEqual(structure.statusModel.history.entries.count,1)
             XCTAssertEqual(try Data(contentsOf: scenario.player.file),scenario.player.original)
             XCTAssertEqual(try Data(contentsOf: region),worldBytes); XCTAssertEqual(try Data(contentsOf: scenario.structure),structureBytes)
+            XCTAssertTrue(root.players.savedFiles.isEmpty); XCTAssertTrue(world.statusModel.savedFiles.isEmpty); XCTAssertTrue(structure.statusModel.savedFiles.isEmpty)
             lease.release()
             child.exit.continueEditing(); child.exit.quit(save: true); await root.exit.waitForSaving()
             XCTAssertEqual(terminations,1)
