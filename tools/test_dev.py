@@ -141,7 +141,8 @@ class DevelopmentCommandsTests(unittest.TestCase):
 
     def test_fast_group_keeps_pure_contracts_and_the_save_history_lifecycle(self):
         package, hosted, all_tests = dev.route_tests(["fast"])
-        self.assertEqual(package,[name+"Tests" for name in ["Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "Minecraft", "WorldFiles", "WorldModel"]])
+        expected = {name+"Tests" for name in ["Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "Minecraft", "WorldFiles", "WorldModel"]}
+        self.assertEqual(set(package),expected | {"StreamingTests.MalformedWorldDataTests"})
         self.assertFalse(all_tests)
         self.assertEqual(set(hosted),{"StructuraTests/"+name for name in ["AlgorithmCancellationTests", "DocumentHistoryTests", "DocumentReadTests", "SaveResponsivenessTests", "SaveRetryTests", "SaveTests"]})
 

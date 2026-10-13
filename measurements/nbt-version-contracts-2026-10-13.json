@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "source_sha256": "9e4d4ccb561db402c785eb6509134900181f16de1a7a9da5208e73d1e7b3d8a6",
+  "scope": [
+    "B7 unsupported chunk rejected before Preview/Apply, read/copy preserved",
+    "B10 bounded 512-level binary/SNBT/type-preservation traversal on real WorkPool",
+    "B12 entity file version preserved, unknown/newer headers rejected before install",
+    "T4 eleven malformed-world cases preserve neighbors and return visible errors",
+    "T11 fast includes the specific T4 package class"
+  ],
+  "reproductions": [
+    "build/dev/runs/20261012T232910.873408Z-f4961a/run.json",
+    "build/dev/runs/20261012T233413.151105Z-406f2c/run.json",
+    "build/dev/runs/20261012T234028.385976Z-e26e0e/run.json",
+    "build/dev/runs/20261012T234248.503673Z-e36cab/run.json"
+  ],
+  "test_frame_repair": {
+    "failed": "build/dev/runs/20261012T234632.131325Z-eb11ce/run.json",
+    "fixed": "build/dev/runs/20261012T234826.770978Z-c799ab/run.json",
+    "detail": "ASan WRITE of size 8 immediately beyond a 3504-byte allocation in the old-column test async function. Transient-edit assertions moved to a helper; all assertions retained, targeted sanitizer passed."
+  },
+  "validation": {
+    "debug": {
+      "report": "build/dev/runs/20261012T235009.363776Z-4bf24a/run.json",
+      "command": "test fast Streaming DocumentTests NBTEditingTests PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests InventorySlotSessionTests ModernWorldTests",
+      "pid": 5393,
+      "source_sha256": "3d122380fd3cb4c46b9ce360b343d7d8187e1a8b01311f07616f0eb6a7456e6d",
+      "seconds": 41.369,
+      "tests": 249,
+      "skipped": 0
+    },
+    "release": {
+      "report": "build/dev/runs/20261012T235211.911638Z-71911e/run.json",
+      "command": "test fast Streaming DocumentTests NBTEditingTests PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests InventorySlotSessionTests ModernWorldTests --configuration Release",
+      "pid": 5923,
+      "source_sha256": "3d122380fd3cb4c46b9ce360b343d7d8187e1a8b01311f07616f0eb6a7456e6d",
+      "seconds": 256.363,
+      "tests": 249,
+      "skipped": 0
+    },
+    "asan": {
+      "report": "build/dev/runs/20261012T235701.689535Z-4f4be9/run.json",
+      "command": "test fast Streaming DocumentTests NBTEditingTests PlayerDraftTests PlayerSaveRecoveryTests PlayerLifetimeTests InventorySlotSessionTests ModernWorldTests --asan",
+      "pid": 6657,
+      "source_sha256": "3d122380fd3cb4c46b9ce360b343d7d8187e1a8b01311f07616f0eb6a7456e6d",
+      "seconds": 79.716,
+      "tests": 249,
+      "skipped": 0
+    },
+    "adapter_release": {
+      "report": "build/dev/runs/20261013T000100.087649Z-a465ec/run.json",
+      "command": "test Formats WorldFiles --configuration Release",
+      "pid": 7227,
+      "source_sha256": "9e4d4ccb561db402c785eb6509134900181f16de1a7a9da5208e73d1e7b3d8a6",
+      "seconds": 82.054,
+      "tests": 49,
+      "skipped": 0
+    },
+    "fast": {
+      "report": "build/dev/runs/20261013T000247.985308Z-ba1eaa/run.json",
+      "command": "test fast",
+      "pid": 7623,
+      "source_sha256": "9e4d4ccb561db402c785eb6509134900181f16de1a7a9da5208e73d1e7b3d8a6",
+      "seconds": 39.065,
+      "tests": 159,
+      "skipped": 0
+    },
+    "adapter_asan": {
+      "report": "build/dev/runs/20261013T000339.836107Z-1fb029/run.json",
+      "command": "test Formats WorldFiles --asan",
+      "pid": 8519,
+      "source_sha256": "9e4d4ccb561db402c785eb6509134900181f16de1a7a9da5208e73d1e7b3d8a6",
+      "seconds": 39.727,
+      "tests": 49,
+      "skipped": 0
+    },
+    "compiler_boundaries": {
+      "command": "Standalone compiler boundaries after deep NBT",
+      "pid": 9101,
+      "source_sha256": "9e4d4ccb561db402c785eb6509134900181f16de1a7a9da5208e73d1e7b3d8a6",
+      "seconds": 92.629,
+      "report": "build/dev/runs/20261013T000452.925349Z-562648/run.json"
+    },
+    "quick": {
+      "command": "check --quick",
+      "pid": 9808,
+      "source_sha256": "9e4d4ccb561db402c785eb6509134900181f16de1a7a9da5208e73d1e7b3d8a6",
+      "seconds": 4.013,
+      "report": "build/dev/runs/20261013T000701.750759Z-4ccad6/run.json"
+    }
+  },
+  "limits": [
+    "Synthetic inputs; not game-generated T1 fixtures.",
+    "Malformed records remain explicitly unreadable; B2 quarantine is not implemented.",
+    "1.13 status acceptance, full corpus and live Issues verification remain open.",
+    "No downloads, windows, Minecraft server, mod execution or real world writes.",
+    "No speedup claim for codecs without an independent comparison."
+  ],
+  "ownership_adapter_delta": [
+    "Modules/Engine/Formats/Sources/NBTTypePreservation.swift",
+    "Modules/Engine/Formats/Sources/SNBT.swift"
+  ],
+  "pre_adapter_sha256": "3d122380fd3cb4c46b9ce360b343d7d8187e1a8b01311f07616f0eb6a7456e6d",
+  "ownership_failed_report": "build/dev/runs/20261012T235924.144006Z-342f20/run.json",
+  "case_counts": {
+    "new_methods": 12,
+    "malformed_inputs": 11,
+    "repeat_reads_per_malformed_input": 2,
+    "depths": [
+      300,
+      511
+    ],
+    "rejected_payload_depth": 512
+  },
+  "raw_archive": "nbt-version-contracts-2026-10-13-raw.zip",
+  "raw_integrity": {
+    "sha256": "ae846509754f21a39a2417f433d9d36d6a8a43f71550334529869404879b58a4",
+    "entries": 72,
+    "bytes": 816296
+  }
+}

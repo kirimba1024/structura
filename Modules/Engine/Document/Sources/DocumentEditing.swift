@@ -1,6 +1,7 @@
 import Voxel
 import Meshing
 import MapsCore
+import Minecraft
 import Formats
 import WorldModel
 import Foundation
@@ -30,6 +31,7 @@ extension WorldDocument {
             guard let source = try await source(address),source.digest == prepared.sources[address] else {
                 throw WorldError.invalid("The source world changed after the preview; no blocks were changed")
             }
+            try checkWriteVersion(source.column)
         }
         return try await accept(prepared,id: id)
     }
@@ -71,6 +73,7 @@ extension WorldDocument {
             guard let source = try await source(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
             try checkPreparation(id,revision: snapshot.revision)
             guard source.column.isFullyGenerated else { throw WorldError.invalid("Chunk \(address.x), \(address.z) is still being generated. Its terrain is available for viewing; no edits were applied") }
+            try checkWriteVersion(source.column)
             if let expected = expectedSources[address],expected != source.digest { throw WorldError.invalid("The source world changed; no blocks were changed") }
             sources[address] = source.digest
             if context != nil { captured[address] = source.column }
@@ -109,6 +112,11 @@ extension WorldDocument {
         try Task.checkCancellation()
         if let id { try check(id) }
         else if saveBarrier || view.revision != revision { throw CancellationError() }
+    }
+
+    private func checkWriteVersion(_ column: ChunkColumn) throws {
+        guard persistence?.isWorld == true,!JavaWriteSupport.worldVersions.contains(column.dataVersion) else { return }
+        throw WorldError.invalid("Chunk \(column.address.x), \(column.address.z) uses DataVersion \(column.dataVersion) and is read-only. World editing supports Java 1.18–\(MinecraftTarget.name); export a selection to edit it separately")
     }
 
     private func accept(_ prepared: PreparedDocumentEdit,id: UUID) async throws -> DocumentChange {

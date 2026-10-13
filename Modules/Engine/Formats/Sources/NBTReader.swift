@@ -60,9 +60,61 @@ package struct NBTReader {
         return blocks
     }
 
-    private mutating func payload(_ kind: UInt8, depth: Int) throws -> NBT {
-        nodes += 1
-        guard depth < 64, nodes <= 8_388_608 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }
+    private final class Container {
+        let kind: UInt8
+        let depth: Int
+        var element: UInt8 = 0
+        var remaining = 0
+        var name = ""
+        var fields: [String:NBT] = [:]
+        var items: [NBT] = []
+        init(kind: UInt8,depth: Int) { self.kind = kind; self.depth = depth }
+    }
+
+    private mutating func payload(_ kind: UInt8,depth: Int) throws -> NBT {
+        var kind = kind,depth = depth,value: NBT?,stack: [Container] = []
+        while true {
+            if value == nil {
+                nodes += 1
+                guard depth < NBTLimits.maximumDepth,nodes <= 8_388_608 else { throw WorldError.invalid("NBT nesting or node limit exceeded") }
+                if kind == 9 {
+                    let element = try input.u8(),count = try input.count()
+                    guard element <= 12,element != 0 || count == 0,count <= 8_388_608-nodes else { throw WorldError.invalid("Invalid NBT list type") }
+                    if count == 0 { value = .list(type: element,[]) }
+                    else {
+                        let frame = Container(kind: kind,depth: depth)
+                        frame.element = element; frame.remaining = count; frame.items.reserveCapacity(count)
+                        stack.append(frame); kind = element; depth += 1; continue
+                    }
+                } else if kind == 10 {
+                    let element = try input.u8()
+                    if element == 0 { value = .compound([:]) }
+                    else {
+                        let frame = Container(kind: kind,depth: depth); frame.name = try input.string()
+                        stack.append(frame); kind = element; depth += 1; continue
+                    }
+                } else { value = try scalar(kind) }
+            }
+            guard let current = value else { throw WorldError.invalid("Invalid NBT value") }
+            guard let frame = stack.last else { return current }
+            if frame.kind == 9 {
+                frame.items.append(current); frame.remaining -= 1
+                if frame.remaining == 0 { stack.removeLast(); value = .list(type: frame.element,frame.items) }
+                else { kind = frame.element; depth = frame.depth+1; value = nil }
+            } else {
+                frame.fields[frame.name] = current
+                let element = try input.u8()
+                if element == 0 { stack.removeLast(); value = .compound(frame.fields) }
+                else {
+                    frame.name = try input.string()
+                    guard frame.fields[frame.name] == nil else { throw WorldError.invalid("Duplicate NBT field: \(frame.name)") }
+                    kind = element; depth = frame.depth+1; value = nil
+                }
+            }
+        }
+    }
+
+    private mutating func scalar(_ kind: UInt8) throws -> NBT {
         switch kind {
         case 1: return .byte(Int8(bitPattern: try input.u8()))
         case 2: return .short(Int16(bitPattern: try input.u16()))
@@ -72,21 +124,6 @@ package struct NBTReader {
         case 6: return .double(Double(bitPattern: try input.u64()))
         case 7: return .bytes(Data(try input.take(input.count())))
         case 8: return .string(try input.string())
-        case 9:
-            let element = try input.u8(), count = try input.count()
-            guard element <= 12, element != 0 || count == 0, count <= 8_388_608-nodes else { throw WorldError.invalid("Invalid NBT list type") }
-            var items: [NBT] = []; items.reserveCapacity(count)
-            for _ in 0..<count { items.append(try payload(element, depth: depth + 1)) }
-            return .list(type: element, items)
-        case 10:
-            var fields: [String: NBT] = [:]
-            while true {
-                let type = try input.u8()
-                if type == 0 { return .compound(fields) }
-                let name = try input.string()
-                guard fields[name] == nil else { throw WorldError.invalid("Duplicate NBT field: \(name)") }
-                fields[name] = try payload(type, depth: depth + 1)
-            }
         case 11:
             let count = try input.count(stride: 4)
             var values: [Int32] = []; values.reserveCapacity(count)

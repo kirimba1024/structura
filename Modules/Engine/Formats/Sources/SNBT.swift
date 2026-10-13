@@ -20,7 +20,7 @@ package enum SNBT {
         func quote(_ text: String) -> String {
             "\""+text.replacingOccurrences(of: "\\",with: "\\\\").replacingOccurrences(of: "\"",with: "\\\"")+"\""
         }
-        func render(_ value: NBT,depth: Int) throws -> String {
+        func scalar(_ value: NBT) throws -> String {
             switch value {
             case .byte(let n): return "\(n)b"
             case .short(let n): return "\(n)s"
@@ -36,15 +36,41 @@ package enum SNBT {
             case .bytes(let bytes): return "[B;"+bytes.map { "\(Int8(bitPattern: $0))b" }.joined(separator: ",")+"]"
             case .ints(let values): return "[I;"+values.map(String.init).joined(separator: ",")+"]"
             case .longs(let values): return "[L;"+values.map { "\(Int64(bitPattern: $0))L" }.joined(separator: ",")+"]"
-            case .list(_,let values): return try "["+values.map { try render($0,depth: depth+1) }.joined(separator: ", ")+"]"
-            case .compound(let fields):
-                if fields.isEmpty { return "{}" }
-                let indent = String(repeating: "  ",count: depth+1),end = String(repeating: "  ",count: depth)
-                return try "{\n"+fields.keys.sorted().map { try indent+quote($0)+": "+render(fields[$0]!,depth: depth+1) }.joined(separator: ",\n")+"\n"+end+"}"
+            case .list,.compound: throw WorldError.invalid("Invalid scalar SNBT value")
             }
         }
-        let result = try render(value,depth: 0)
-        guard result.utf8.count <= 64 << 20 else { throw WorldError.invalid("SNBT exceeds 64 MiB") }
+        var result = "",bytes = 0,current: (NBT,Int)? = (value,0),stack: [NBTChildCursor] = []
+        func append(_ text: String) throws {
+            bytes += text.utf8.count
+            guard bytes <= 64 << 20 else { throw WorldError.invalid("SNBT exceeds 64 MiB") }
+            result += text
+        }
+        while current != nil || !stack.isEmpty {
+            if let (value,depth) = current {
+                switch value {
+                case .compound(let fields):
+                    try append(fields.isEmpty ? "{}" : "{")
+                    if !fields.isEmpty { stack.append(NBTChildCursor(value,depth: depth)) }
+                case .list(_,let items):
+                    try append(items.isEmpty ? "[]" : "[")
+                    if !items.isEmpty { stack.append(NBTChildCursor(value,depth: depth)) }
+                default: try append(scalar(value))
+                }
+                current = nil
+            }
+            if !stack.isEmpty {
+                let index = stack.count-1,first = stack[index].index == 0,depth = stack[index].depth
+                if let (name,value) = stack[index].next() {
+                    if let name { try append((first ? "\n" : ",\n")+String(repeating: "  ",count: depth+1)+quote(name)+": ") }
+                    else if !first { try append(", ") }
+                    current = (value,depth+1)
+                } else {
+                    let frame = stack.removeLast()
+                    if case .compound = frame.value { try append("\n"+String(repeating: "  ",count: depth)+"}") }
+                    else { try append("]") }
+                }
+            }
+        }
         return result
     }
 
@@ -62,50 +88,71 @@ package enum SNBT {
         mutating func expect(_ c: Character) throws {
             guard accept(c) else { throw WorldError.invalid("Expected '\(c)' at SNBT character \(index+1)") }
         }
-        mutating func value(depth: Int) throws -> NBT {
-            nodes += 1
-            if nodes & 255 == 1 { try check() }
-            guard depth < 64,nodes <= 1_000_000 else { throw WorldError.invalid("SNBT nesting or node limit exceeded") }
-            spaces()
-            guard index < text.count else { throw WorldError.invalid("Truncated SNBT") }
-            if accept("{") {
-                var fields: [String: NBT] = [:]
-                if accept("}") { return .compound(fields) }
-                repeat {
-                    let key = try token(key: true)
-                    guard fields[key] == nil else { throw WorldError.invalid("Duplicate SNBT field: \(key)") }
-                    try expect(":"); fields[key] = try value(depth: depth+1)
-                    if accept("}") { return .compound(fields) }
-                    try expect(",")
-                } while true
-            }
-            if accept("[") {
-                spaces()
-                var type: Character?
-                if index+1 < text.count,["B","I","L"].contains(text[index]),text[index+1] == ";" {
-                    type = text[index]; index += 2
-                }
-                var values: [NBT] = []
-                if !accept("]") {
-                    repeat {
-                        values.append(try value(depth: depth+1))
-                        if accept("]") { break }
-                        try expect(",")
-                    } while true
-                }
+        private final class Container {
+            let compound: Bool
+            let depth: Int
+            var type: Character?
+            var name = ""
+            var fields: [String:NBT] = [:]
+            var items: [NBT] = []
+            init(compound: Bool,depth: Int) { self.compound = compound; self.depth = depth }
+            func result() throws -> NBT {
+                if compound { return .compound(fields) }
                 switch type {
                 case "B":
-                    return .bytes(try Data(values.map { value in guard case .byte(let n) = value else { throw WorldError.invalid("Byte array requires byte values") }; return UInt8(bitPattern: n) }))
+                    return .bytes(try Data(items.map { value in guard case .byte(let n) = value else { throw WorldError.invalid("Byte array requires byte values") }; return UInt8(bitPattern: n) }))
                 case "I":
-                    return .ints(try values.map { value in guard case .int(let n) = value else { throw WorldError.invalid("Int array requires int values") }; return n })
+                    return .ints(try items.map { value in guard case .int(let n) = value else { throw WorldError.invalid("Int array requires int values") }; return n })
                 case "L":
-                    return .longs(try values.map { value in guard case .long(let n) = value else { throw WorldError.invalid("Long array requires long values") }; return UInt64(bitPattern: n) })
+                    return .longs(try items.map { value in guard case .long(let n) = value else { throw WorldError.invalid("Long array requires long values") }; return UInt64(bitPattern: n) })
                 default:
-                    let tag = values.first?.tag ?? 0
-                    guard values.allSatisfy({ $0.tag == tag }) else { throw WorldError.invalid("NBT lists must contain one tag type") }
-                    return .list(type: tag,values)
+                    let tag = items.first?.tag ?? 0
+                    guard items.allSatisfy({ $0.tag == tag }) else { throw WorldError.invalid("NBT lists must contain one tag type") }
+                    return .list(type: tag,items)
                 }
             }
+        }
+
+        mutating func value(depth: Int) throws -> NBT {
+            var depth = depth,value: NBT?,stack: [Container] = []
+            while true {
+                if value == nil {
+                    nodes += 1
+                    if nodes & 255 == 1 { try check() }
+                    guard depth < NBTLimits.maximumDepth,nodes <= 1_000_000 else { throw WorldError.invalid("SNBT nesting or node limit exceeded") }
+                    spaces()
+                    guard index < text.count else { throw WorldError.invalid("Truncated SNBT") }
+                    if accept("{") {
+                        let frame = Container(compound: true,depth: depth)
+                        if accept("}") { value = .compound([:]) }
+                        else { frame.name = try token(key: true); try expect(":"); stack.append(frame); depth += 1; continue }
+                    } else if accept("[") {
+                        let frame = Container(compound: false,depth: depth)
+                        spaces()
+                        if index+1 < text.count,["B","I","L"].contains(text[index]),text[index+1] == ";" { frame.type = text[index]; index += 2 }
+                        if accept("]") { value = try frame.result() }
+                        else { stack.append(frame); depth += 1; continue }
+                    } else { value = try scalar() }
+                }
+                guard let current = value else { throw WorldError.invalid("Invalid SNBT value") }
+                guard let frame = stack.last else { return current }
+                if frame.compound {
+                    frame.fields[frame.name] = current
+                    if accept("}") { stack.removeLast(); value = try frame.result() }
+                    else {
+                        try expect(","); frame.name = try token(key: true)
+                        guard frame.fields[frame.name] == nil else { throw WorldError.invalid("Duplicate SNBT field: \(frame.name)") }
+                        try expect(":"); depth = frame.depth+1; value = nil
+                    }
+                } else {
+                    frame.items.append(current)
+                    if accept("]") { stack.removeLast(); value = try frame.result() }
+                    else { try expect(","); depth = frame.depth+1; value = nil }
+                }
+            }
+        }
+
+        mutating func scalar() throws -> NBT {
             if text[index] == "\"" || text[index] == "'" { return .string(try quoted()) }
             let token = try token(key: false),lower = token.lowercased()
             if lower == "true" { return .byte(1) }
@@ -169,33 +216,6 @@ package enum SNBT {
 
 extension NBT {
     package func preservingEmptyListTypes(from original: NBT) -> NBT {
-        switch (self,original) {
-        case (.list(_,let values),.list(let tag,let old)):
-            if values.isEmpty { return .list(type: tag,[]) }
-            return .list(type: values[0].tag,values.enumerated().map { i,value in i < old.count ? value.preservingEmptyListTypes(from: old[i]) : value })
-        case (.compound(let fields),.compound(let old)):
-            return .compound(Dictionary(uniqueKeysWithValues: fields.map { key,value in
-                guard let previous = old[key] else { return (key,value) }
-                let preserved = ["Items","Inventory","EnderItems"].contains(key)
-                    ? value.preservingInventoryListTypes(from: previous) : value.preservingEmptyListTypes(from: previous)
-                return (key,preserved)
-            }))
-        default: return self
-        }
-    }
-
-    private func preservingInventoryListTypes(from original: NBT) -> NBT {
-        guard case .list(10,let values) = self,case .list(10,let old) = original else {
-            return preservingEmptyListTypes(from: original)
-        }
-        let slots = values.compactMap { $0["Slot"]?.integer },oldSlots = old.compactMap { $0["Slot"]?.integer }
-        guard slots.count == values.count,oldSlots.count == old.count,
-              Set(slots).count == slots.count,Set(oldSlots).count == oldSlots.count else {
-            return preservingEmptyListTypes(from: original)
-        }
-        let previous = Dictionary(uniqueKeysWithValues: zip(oldSlots,old))
-        return .list(type: 10,zip(slots,values).map { slot,value in
-            previous[slot].map { value.preservingEmptyListTypes(from: $0) } ?? value
-        })
+        NBTTypePreservation.restore(self,from: original)
     }
 }

@@ -50,9 +50,11 @@ package struct WorldSavePlan: Sendable {
                 if let data = try reader.source(address,folder: "entities") {
                     var nbt = NBTReader(try AnvilReader.payload(data))
                     guard case .compound(let root) = try nbt.read() else { throw WorldError.invalid("Invalid entity region") }
+                    guard case .int(let version)? = root["DataVersion"],version > 0,version <= MinecraftTarget.dataVersion else {
+                        throw WorldError.invalid("Entity chunk has an unknown or newer DataVersion; its data is read-only and no files were saved")
+                    }
                     fields = root
-                }
-                fields["DataVersion"] = .int(Int32(desired.dataVersion))
+                } else { fields["DataVersion"] = .int(Int32(desired.dataVersion)) }
                 fields["Position"] = .ints([Int32(address.x),Int32(address.z)])
                 fields["Entities"] = .list(type: 10,try EntityTree.roots(desired.entities))
                 entityChanges[address] = try NBTWriter.encode(.compound(fields))

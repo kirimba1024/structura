@@ -5,7 +5,7 @@
 | S-OPEN-01 | Open, reopen, error, Cancel сохраняют прежний документ | OpeningTests, ModernWorldTests | живое окно |
 | S-MAP-01 | Миникарта → Expand/Collapse; Top view по умолчанию, Slice/Projection, глубина, точный клик, сохранение zoom | MapSessionTests, MapPresentationTests, MapWorkflowTests, MapLocalTests, MapSurfaceRasterTests | движение и ввод |
 | S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo/Redo; точный ghost без A–B, дальний мазок, открытые грани, компас | CurrentPlacementTests, RotationGizmoTests, BlockRotationWorkflowTests, InteractionWorkflowTests, GestureCompletionTests, BrushPreviewWorkflowTests, GhostTerrainTests, LatestTaskCoalescingTests | мышь/тачпад |
-| S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы | NBTEditingTests, InventorySlotSessionTests | фокус в окне |
+| S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы; глубокие typed NBT | NBTEditingTests, InventorySlotSessionTests, NBTDepthTests, DeepNBTSaveTests — [512 уровней](../decisions/0028-bounded-deep-nbt.md) | фокус в окне |
 | S-PLAYER-01 | Два профиля, отмена, Save player/Save all | PlayerLifetimeTests, PlayerSaveRecoveryTests | игра |
 | S-SAVE-01 | Частичный Save, повтор, внешний конфликт, Undo, reopen; биом новой секции; соседние чтения продолжаются, поздние ответы отвергаются | SaveTests, SaveRetryTests, SectionBiomeTests, DocumentPortTests, WorldStoreInvalidationTests; WorldSavePreservationTests, MultiFileSaveFailureTests, DocumentSequenceTests — [T2/T3/T5](../decisions/0025-save-preservation-and-retry.md) | игровой корпус, Save all с профилем, перенос UUID между регионами |
 | S-CRASH-01 | Crash report → координаты и единственное известное измерение; неоднозначность сохраняется | CrashReportHintsTests, четыре [реальных фрагмента](../../Modules/Engine/Diagnostics/Tests/Fixtures/README.md) — [B3](../decisions/0024-crash-report-level-dimension.md) | полный T6 и проверка в Minecraft |
@@ -19,5 +19,7 @@
 Точные отчёты прогонов и исходники — в журнале dev; результаты другого снимка не
 подтверждают текущий код. Отдельно остаются macOS 15, подпись и проверка в Minecraft.
 
-Короткий маршрут `./dev test fast` покрывает 147 контрактов данных, отмены, истории
+Короткий маршрут `./dev test fast` покрывает 159 контрактов данных, отмены, истории
 и Save; его границы — [0026](../decisions/0026-fast-contract-tests.md).
+13.10 добавлены глубина, версии мировых источников и конкретный пакетный класс
+[T4 повреждений](../decisions/0030-malformed-world-contracts.md).

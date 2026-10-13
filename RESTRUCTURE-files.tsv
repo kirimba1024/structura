@@ -203,7 +203,7 @@ Modules/Engine/Formats/Sources/LitematicFormat.swift	218	Formats	Formats	2: пе
 Modules/Engine/Formats/Sources/NBTReader.swift	103	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/NBTWriter.swift	89	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/RegionSectors.swift	58	Formats	Formats	2: перенос 1:1	—
-Modules/Engine/Formats/Sources/SNBT.swift	201	Formats	Formats	2: перенос 1:1	—
+Modules/Engine/Formats/Sources/SNBT.swift	221	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/StructureBlocks.swift	25	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/StructureConversionLoss.swift	23	Formats	Formats	2: перенос 1:1	—
 Modules/Engine/Formats/Sources/StructureFormat.swift	242	Formats	Formats	2: перенос 1:1	—
@@ -704,3 +704,10 @@ Modules/Engine/WorldFiles/Tests/WorldSavePreservationTests.swift	51	WorldFilesTe
 Modules/Shell/Tests/DurabilityPerformanceTests.swift	53	ShellTests	ShellTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
 Modules/Shell/Tests/OpenReusePerformanceTests.swift	42	ShellTests	ShellTests	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
 Modules/TestSupport/SaveWorldFixture.swift	111	TestSupport	TestSupport	после перестройки	Проверки сохранности, отказов, воспроизводимых действий и готовности CPU.
+Modules/Engine/Formats/Sources/NBTChildCursor.swift	22	Formats	Formats	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.
+Modules/Engine/Formats/Sources/NBTLimits.swift	3	Formats	Formats	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.
+Modules/Engine/Formats/Sources/NBTTypePreservation.swift	68	Formats	Formats	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.
+Modules/Engine/Formats/Tests/NBTDepthTests.swift	62	FormatsTests	FormatsTests	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.
+Modules/Engine/WorldFiles/Tests/DeepNBTSaveTests.swift	69	WorldFilesTests	WorldFilesTests	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.
+Modules/Engine/WorldFiles/Tests/WorldVersionSafetyTests.swift	81	WorldFilesTests	WorldFilesTests	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.
+Modules/Engine/Streaming/Tests/MalformedWorldDataTests.swift	78	StreamingTests	StreamingTests	после перестройки	Глубокие typed NBT, версии записи и изоляция повреждённых данных.

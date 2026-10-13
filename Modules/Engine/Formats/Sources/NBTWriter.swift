@@ -36,8 +36,38 @@ package struct NBTWriter {
         integer(Int32(n))
     }
     private mutating func payload(_ value: NBT,depth: Int) throws {
-        nodes += 1
-        guard depth < 64,nodes <= 8_388_608,bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its depth or size limit") }
+        var current: (NBT,Int)? = (value,depth),stack: [NBTChildCursor] = []
+        while current != nil || !stack.isEmpty {
+            if let (value,depth) = current {
+                nodes += 1
+                guard depth < NBTLimits.maximumDepth,nodes <= 8_388_608,bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its depth or size limit") }
+                switch value {
+                case .list(let type,let values):
+                    guard values.allSatisfy({ $0.tag == type }),type <= 12,type != 0 || values.isEmpty else { throw WorldError.invalid("Invalid NBT list") }
+                    bytes.append(type); try count(values.count)
+                    if !values.isEmpty { stack.append(NBTChildCursor(value,depth: depth)) }
+                case .compound(let fields):
+                    if fields.isEmpty { bytes.append(0) } else { stack.append(NBTChildCursor(value,depth: depth)) }
+                default: try scalar(value)
+                }
+                current = nil
+            }
+            guard bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its size limit") }
+            if !stack.isEmpty {
+                let index = stack.count-1,depth = stack[index].depth
+                if let (name,value) = stack[index].next() {
+                    if let name { bytes.append(value.tag); try string(name) }
+                    current = (value,depth+1)
+                } else {
+                    let frame = stack.removeLast()
+                    if case .compound = frame.value { bytes.append(0) }
+                }
+            }
+        }
+        guard bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its size limit") }
+    }
+
+    private mutating func scalar(_ value: NBT) throws {
         switch value {
         case .byte(let n): integer(n)
         case .short(let n): integer(n)
@@ -49,16 +79,7 @@ package struct NBTWriter {
         case .string(let text): try string(text)
         case .ints(let values): try count(values.count); for n in values { integer(n) }
         case .longs(let values): try count(values.count); for n in values { integer(n) }
-        case .list(let type,let values):
-            guard values.allSatisfy({ $0.tag == type }),type <= 12,type != 0 || values.isEmpty else { throw WorldError.invalid("Invalid NBT list") }
-            bytes.append(type); try count(values.count)
-            for item in values { try payload(item,depth: depth+1) }
-        case .compound(let fields):
-            for name in fields.keys.sorted() {
-                let item = fields[name]!
-                bytes.append(item.tag); try string(name); try payload(item,depth: depth+1)
-            }
-            bytes.append(0)
+        case .list,.compound: throw WorldError.invalid("Invalid scalar NBT value")
         }
         guard bytes.count <= 64 << 20 else { throw WorldError.invalid("NBT exceeds its size limit") }
     }
