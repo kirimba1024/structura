@@ -73,8 +73,12 @@ package actor TerrainCoordinator {
         self.documentView = documentView; editRevision = documentView.revision
     }
 
+    package static func center(at position: SIMD3<Double>) -> ColumnAddress {
+        ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
+    }
+
     package static func addresses(around position: SIMD3<Double>, radius: Int) -> [ColumnAddress] {
-        let cx = Int(floor(position.x/16)), cz = Int(floor(position.z/16)), r = (radius+15)/16
+        let center = center(at: position),cx = center.x,cz = center.z,r = (radius+15)/16
         var result: [ColumnAddress] = []
         for z in (cz-r)...(cz+r) { for x in (cx-r)...(cx+r) {
             let dx = max(abs(Double(x*16+8)-position.x)-8,0), dz = max(abs(Double(z*16+8)-position.z)-8,0)
@@ -88,7 +92,7 @@ package actor TerrainCoordinator {
 
     package func update(position: SIMD3<Double>) async {
         guard !stopped else { return }
-        let newCenter = ColumnAddress(x: Int(floor(position.x/16)),z: Int(floor(position.z/16)))
+        let newCenter = Self.center(at: position)
         guard newCenter != center else { return }
         center = newCenter
         revision &+= 1

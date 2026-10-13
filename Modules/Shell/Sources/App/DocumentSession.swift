@@ -26,6 +26,15 @@ enum ClipMode: String, CaseIterable, Sendable {
     case off = "All",cut = "Cut",layer = "Layer"
 }
 
+struct TerrainRequestGate {
+    private var request: (generation: Int,center: ColumnAddress)?
+    mutating func accept(_ center: ColumnAddress,generation: Int) -> Bool {
+        if let request,request.generation == generation,request.center == center { return false }
+        request = (generation,center)
+        return true
+    }
+}
+
 @Observable @MainActor final class DocumentSession {
     private(set) var editing: EditingSession?
     let application: AppSession
@@ -110,6 +119,7 @@ enum ClipMode: String, CaseIterable, Sendable {
     @ObservationIgnored private var retirement: Task<Void,Never>?
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
+    @ObservationIgnored private var terrainRequests = TerrainRequestGate()
     @ObservationIgnored private var clipboard: BlockClipboard?
 
     init(options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
@@ -453,7 +463,12 @@ enum ClipMode: String, CaseIterable, Sendable {
         if !lookMode { camera.keys.removeAll(); camera.inputAt = nil }
         let moved = lookMode && camera.advance(seconds: delta,time: time,fast: fast)
         if moved { maps.cancelPicking(); updateMap() }
-        if moved, let coordinator { let position = camera.position; Task { await coordinator.update(position: position) } }
+        if moved,let coordinator {
+            let position = camera.position
+            if terrainRequests.accept(TerrainCoordinator.center(at: position),generation: generation) {
+                Task { await coordinator.update(position: position) }
+            }
+        }
         if time-lastHUD > 0.2 {
             lastHUD = time
             let text = String(format: "XYZ: %.1f %.1f %.1f · %.0f blocks/s",camera.position.x,camera.position.y,camera.position.z,camera.speed)
