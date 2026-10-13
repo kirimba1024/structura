@@ -1,6 +1,7 @@
 import DataUI
 import PixelUI
 import Meshing
+import Streaming
 import SwiftUI
 import AppKit
 
@@ -51,7 +52,7 @@ struct WorkspaceView: View {
                 switch sheet {
                 case .goTo: GoToSheet(session: session)
                 case .controls: ControlsSheet()
-                case .issues: IssuesSheet(log: session.issues)
+                case .issues: IssuesSheet(log: session.issues,editing: session.editing,center: TerrainCoordinator.center(at: session.camera.position))
                 case .exit: ExitSheet(session: session.applicationRoot)
                 case .players: PlayersPanel(session: session,players: session.players)
                 case .drafts:

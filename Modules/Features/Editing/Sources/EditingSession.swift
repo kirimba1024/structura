@@ -279,6 +279,14 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             return try await document.edit(edits,label: proposal.label,id: id)
         }
         switch proposal {
+        case .quarantineRemoval:
+            perform(label: proposal.label) { [weak self] document,id in
+                guard let prepared = await self?.preparedEdit(generation: generation),
+                      let change = try await document.apply(prepared,id: id) else {
+                    throw WorldError.invalid("This record preview is no longer current. Cancel it and review the record in Issues again")
+                }
+                return change
+            }
         case .growStructure(let selection):
             perform(label: proposal.label) { document,id in try await document.growStructure(to: selection,id: id) }
         case .createColumns(let selection):
@@ -302,6 +310,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     private func preparedEdit(generation: UInt64?) -> PreparedDocumentEdit? {
         guard let generation,generation == previewGeneration,presentedPreview?.generation == generation else { return nil }
         return presentedPreview?.edit
+    }
+    package var canApplyPreview: Bool {
+        guard let preview else { return false }
+        if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
+        return true
     }
     package var playerPreview = false
     package var canNavigateHistory: Bool { !busy && preview == nil && !playerPreview && !brushModel.strokeActive && !placement.reading }

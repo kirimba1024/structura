@@ -148,13 +148,14 @@ extension MapOverview {
                     let started = ProcessInfo.processInfo.systemUptime
                     var column = try request.volume?.column() ?? AnvilReader.decode(request.source,address: request.address)
                     let volume = request.volume ?? MapColumnVolume(column)
-                    if let entities = request.entities { column.entities = try AnvilReader.entities(entities,address: request.address) }
+                    let entities = try request.entities.map { try AnvilReader.entityRecords($0,address: request.address) }
+                    if let entities { column = entities.applying(to: column) }
                     try check()
                     let decoded = ProcessInfo.processInfo.systemUptime
                     var colors: [BlockState: UInt32] = [:]
                     let tile = MapOverviewColumn.build(request.view.column(column),materials: materials,colors: &colors,includeVolume: false)
                     try check()
-                    return (tile,(decoded-started)*1000,(ProcessInfo.processInfo.systemUptime-decoded)*1000,column.entities,volume)
+                    return (tile,(decoded-started)*1000,(ProcessInfo.processInfo.systemUptime-decoded)*1000,column.entities,volume,entities?.quarantined)
                 }
                 guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(request.address),
                       surfaceSourceSignatures[request.address] == signature else { continue }
@@ -163,7 +164,7 @@ extension MapOverview {
                 surfaceSourceMetrics.decodeMilliseconds += result.1
                 surfaceSourceMetrics.surfaceMilliseconds += result.2
                 surfaceSourceMetrics.lastPreparationMilliseconds = result.1+result.2
-                await store.acceptCartographyEntities(result.3,at: request.address,terrain: signature.digest,entities: signature.entities)
+                await store.acceptCartographyEntities(result.3,at: request.address,terrain: signature.digest,entities: signature.entities,quarantined: result.5)
                 await store.acceptCartographyVolume(result.4,terrain: signature.digest)
                 guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { continue }
                 record(result.0,signature: signature,entities: result.3)

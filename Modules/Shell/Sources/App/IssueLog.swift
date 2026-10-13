@@ -1,4 +1,6 @@
 import PixelUI
+import Editing
+import WorldModel
 import Voxel
 import Meshing
 import Diagnostics
@@ -121,17 +123,29 @@ struct IssuesButton: View {
 
 struct IssuesSheet: View {
     @ObservedObject var log: IssueLog
+    var editing: EditingSession? = nil
+    var center: ColumnAddress = ColumnAddress(x: 0,z: 0)
+    @State private var recordsShown = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Issues").font(Appearance.title)
+            HStack {
+                Button("Recent issues") { recordsShown = false }.buttonStyle(PixelButtonStyle(selected: !recordsShown))
+                Button("Quarantined records") { recordsShown = true }.buttonStyle(PixelButtonStyle(selected: recordsShown))
+                    .disabled(editing == nil || editing?.structure != nil).help("Open a Java world to inspect its saved records")
+            }
+            if recordsShown,let editing {
+                QuarantineRecordsPanel(editing: editing,center: center,preview: { dismiss() })
+            } else {
             ScrollView {
                 Text(log.issues.isEmpty ? "No issues recorded." : log.details)
                     .font(.system(size: 11,design: .monospaced)).textSelection(.enabled)
                     .frame(maxWidth: .infinity,alignment: .leading).padding(8)
             }
-            .frame(height: 280).background(Color.white.opacity(0.6)).border(Appearance.muted,width: 1)
+            .frame(height: editing == nil ? 280 : 380).background(Color.white.opacity(0.6)).border(Appearance.muted,width: 1)
+            }
             HStack {
                 Button("Copy details") { log.copyDetails() }.disabled(log.issues.isEmpty)
                 Spacer()
@@ -139,6 +153,6 @@ struct IssuesSheet: View {
                 Button("Close") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(20).frame(width: 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+        .padding(20).frame(width: editing == nil ? 560 : 760).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }
 }

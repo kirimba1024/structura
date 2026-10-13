@@ -458,3 +458,12 @@ Concurrency/Document/Diagnostics, Streaming и hosted lifetime/Save/opening/call
 typed NBT/отказы и GLB проверены при PATH без доступных утилит. Старый архив
 и символы сохранены в build/dev/investigations/package-before-current-contracts.
 Developer ID, notarization, macOS 15, живой GUI и Minecraft остаются приёмкой.
+
+13.10: [Карантин записей мира](world-quarantine-2026-10-13.json) — финальные
+WorldFiles/Document и связанные Save/Undo/preview-сценарии: по 165 Debug/Release/ASan,
+без пропусков. Ранний полный прогон и два ASan-сбоя async-тестов сохранены отдельно;
+последняя правка затронула только WorldSavePlan и три тестовых файла. 20 пар независимых
+Release-процессов прошли допуск 5% + 0,2 ms для обычного чтения, карты, R512 и offscreen
+GPU. R512 26,50 → 27,59 ms (+4,1%); ускорение не заявляется. Насыщенный мир, физический
+cold, present и Minecraft остаются приёмкой. Снимки, команды, PID, логи и сырые профили
+приложены в архиве.

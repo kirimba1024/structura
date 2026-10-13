@@ -10,6 +10,7 @@ package enum EditProposal: Sendable {
     case entity(EntityTransformPlan)
     case growStructure(BlockSelection)
     case createColumns(BlockSelection)
+    case quarantineRemoval(QuarantineEntry)
 
     package var placement: PlacementPlan? {
         if case .placement(let plan) = self { return plan }
@@ -19,6 +20,7 @@ package enum EditProposal: Sendable {
     package var showsBlockBounds: Bool {
         switch self {
         case .entity: return false
+        case .quarantineRemoval(let entry): return entry.record.blockPosition != nil
         case .placement(let plan): return !plan.clipboard.isEntityOnly
         case .edit(let edit,_,_): return edit.changesBlocks && edit.clipboard?.isEntityOnly != true
         default: return true
@@ -40,6 +42,7 @@ package enum EditProposal: Sendable {
         case .placement(let plan): return plan.selection
         case .entity(let plan): return plan.selection
         case .growStructure(let selection),.createColumns(let selection): return selection
+        case .quarantineRemoval(let entry): return entry.selection
         }
     }
     package var extent: BlockSelection { placement?.extent ?? selection }
@@ -65,6 +68,7 @@ package enum EditProposal: Sendable {
         case .entity(let plan): return plan.label
         case .growStructure: return "Grow structure to selection"
         case .createColumns: return "Create empty columns"
+        case .quarantineRemoval: return "Remove quarantined record"
         }
     }
 
@@ -80,6 +84,7 @@ package enum EditProposal: Sendable {
         case .createColumns(let selection):
             try selection.validateEdit()
             return []
+        case .quarantineRemoval: return []
         }
         _ = try EditLimits.validate(edits)
         return edits

@@ -16,26 +16,44 @@ import XCTest
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
-        let column = try await editing.document.column(.init(x: 0,z: 0))
-        let source = try XCTUnwrap(column?.entities.first)
-        session.input.prefersLook = false; session.input.active = true
-        session.entityTransform.activate(.move,in: session,entity: source)
-        var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
-        pose.position.x = 8.5
-        session.entityTransform.update(pose,in: session)
-        await session.entityTransform.waitUntilIdle()
-        await editing.previewWork.wait()
-        let shown = try XCTUnwrap(editing.presentedPreview),shape = try XCTUnwrap(shown.shape)
+        let shape = try await prepareEntityPreview(in: session)
         let held = expectation(description: "Preview worker held"),gate = DispatchSemaphore(value: 0)
         let blocker = Task { try await editing.previewPool.run { held.fulfill(); gate.wait() } }
         defer { gate.signal() }
         await fulfillment(of: [held],timeout: 3)
-        pose.position.x = 20.375
-        session.entityTransform.update(pose,in: session)
+        try moveEntityPreview(in: session,to: 20.375)
         await Task.yield()
         XCTAssertEqual(editing.preview?.displayedEntity?.position.x,20.375)
         XCTAssertEqual(editing.sceneEntity?.position.x,8.5)
         XCTAssertTrue(editing.sceneEntityShape === shape)
+        try verifyPendingFrame(in: session,shape: shape)
+        gate.signal()
+        _ = try await blocker.value
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.sceneEntity?.position.x,20.375)
+        XCTAssertNotNil(editing.sceneEntityShape)
+        await session.shutdown()
+    }
+
+    private func prepareEntityPreview(in session: DocumentSession) async throws -> EntityShape {
+        let editing = try XCTUnwrap(session.editing)
+        let column = try await editing.document.column(.init(x: 0,z: 0))
+        let source = try XCTUnwrap(column?.entities.first)
+        session.input.prefersLook = false; session.input.active = true
+        session.entityTransform.activate(.move,in: session,entity: source)
+        try moveEntityPreview(in: session,to: 8.5)
+        await session.entityTransform.waitUntilIdle()
+        await editing.previewWork.wait()
+        return try XCTUnwrap(editing.presentedPreview?.shape)
+    }
+
+    private func moveEntityPreview(in session: DocumentSession,to x: Double) throws {
+        var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
+        pose.position.x = x
+        session.entityTransform.update(pose,in: session)
+    }
+
+    private func verifyPendingFrame(in session: DocumentSession,shape: EntityShape) throws {
         let viewport = MetalViewport(session: session)
         viewport.frame = CGRect(x: 0,y: 0,width: 256,height: 160)
         let camera = CameraSnapshot(position: SIMD3(12,10,-12),forward: SIMD3(0,-0.4,1),aspect: 1.6,inputAt: nil)
@@ -47,12 +65,6 @@ import XCTest
         XCTAssertEqual(frame.auras.count,1)
         XCTAssertEqual(frame.auras.first?.shape.origin,shape.origin)
         XCTAssertEqual(viewport.gizmo.projection?.center,(shape.lower+shape.upper)/2)
-        gate.signal()
-        _ = try await blocker.value
-        await editing.previewWork.wait()
-        XCTAssertEqual(editing.sceneEntity?.position.x,20.375)
-        XCTAssertNotNil(editing.sceneEntityShape)
-        await session.shutdown()
     }
 
     func testLatePasteConfirmationKeepsTheApplyModeChosenForItsClick() async throws {

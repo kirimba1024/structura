@@ -20,13 +20,14 @@ package enum TerrainPacketCodec {
         let approximations: [String]
         let entityRanges: [EntityMeshRange]
         let overlays: Int
+        let issues: [String]?
     }
 
     package static func encode(_ packet: TerrainPacket) throws -> Data? {
         guard packet.byteCount < maximumBytes else { return nil }
         let header = try JSONEncoder().encode(Header(address: packet.address,minimumY: packet.minimumY,
             maximumY: packet.maximumY,opaque: packet.opaque.count,translucent: packet.translucent.count,
-            objects: packet.objects.count,fingerprint: packet.sourceFingerprint,approximations: packet.approximateStates.sorted(),entityRanges: packet.entityRanges,overlays: packet.overlays.count))
+            objects: packet.objects.count,fingerprint: packet.sourceFingerprint,approximations: packet.approximateStates.sorted(),entityRanges: packet.entityRanges,overlays: packet.overlays.count,issues: packet.issues.isEmpty ? nil : packet.issues.sorted()))
         guard header.count <= 1 << 20 else { return nil }
         var raw = Data()
         append(UInt32(header.count),to: &raw); raw.append(header)
@@ -126,7 +127,7 @@ package enum TerrainPacketCodec {
         return try TerrainPacket(address: address,opaque: quads(4+headerSize,h.opaque),
             translucent: quads(4+headerSize+h.opaque*16,h.translucent),minimumY: h.minimumY,maximumY: h.maximumY,
             sourceFingerprint: h.fingerprint,approximateStates: Set(h.approximations),objects: objects,entityRanges: h.entityRanges,
-            overlays: quads(4+headerSize+(h.opaque+h.translucent)*16+h.objects*MemoryLayout<ObjectQuad>.stride,h.overlays))
+            overlays: quads(4+headerSize+(h.opaque+h.translucent)*16+h.objects*MemoryLayout<ObjectQuad>.stride,h.overlays),issues: Set(h.issues ?? []))
     }
 
     private static func append(_ value: UInt32,to data: inout Data) {

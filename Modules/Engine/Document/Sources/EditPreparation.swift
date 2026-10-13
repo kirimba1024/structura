@@ -39,11 +39,18 @@ package enum EditPreparation {
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
             let changes = try BlockFill.changes(in: local.column(source),edit: edit,objects: inputs.objects[i][address] ?? [:],blockNames: blockNames,check: check)
-            let pages = changes.map { change in
+            let pages = try changes.map { change in
                 let key = PageAddress(column: address,y: change.page.y)
                 let previous = local.pages[address]?[key.y]
                 let retained = (previous?.addedObjects ?? []).filter { !change.changedCells.contains($0.position.index) }
                 let additions = retained+change.addedObjects
+                if !additions.isEmpty {
+                    let records = local.quarantine[address]?.records ?? (snapshot.baselines[address] ?? source).quarantined ?? []
+                    let protected = Set(records.filter { $0.folder == "region" && $0.path.last != "Entities" }.compactMap(\.blockPosition))
+                    guard !additions.contains(where: { protected.contains($0.position) }) else {
+                        throw WorldError.invalid("A quarantined block entity occupies this position. Review its record in Issues before adding block data")
+                    }
+                }
                 let patch = PagePatch(page: change.page,
                     removedObjects: Array(Set((previous?.removedObjects ?? [])+change.removedObjects)),
                     addedObjects: additions.isEmpty ? nil : additions)
@@ -71,6 +78,10 @@ package enum EditPreparation {
             count += max(changed,metadataChanged ? 1 : 0)
             pages.append(PageChange(address: key,before: before,after: after))
         }
+        let changesEntities = placements.contains { !$0.isEmpty } || edits.contains {
+            $0.entityPatch != nil || !$0.entityPatches.isEmpty || $0.removeEntities || $0.removeCreatures || $0.removeItems
+        }
+        guard changesEntities else { return PreparedColumnEdit(pages: pages,entities: nil,count: count) }
         var roots = try EntityTree.roots(originalColumn.entities)
         for (i,edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             if let patch = edit.entityPatch ?? edit.entityPatches[address] {

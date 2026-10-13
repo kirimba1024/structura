@@ -65,22 +65,30 @@ package struct AnvilReader: Sendable {
     }
 
     package static func entities(_ source: ChunkSource,address: ColumnAddress) throws -> [WorldEntity] {
-        var reader = NBTReader(try payload(source))
+        try entityRecords(source,address: address).values
+    }
+
+    package static func entityRecords(_ source: ChunkSource,address: ColumnAddress) throws -> EntityChunkRecords {
+        let data = try payload(source)
+        var reader = NBTReader(data)
         let root = try reader.read()
+        let version: Int?
+        if case .int(let value)? = root["DataVersion"] { version = Int(value) } else { version = nil }
         guard case .ints(let position)? = root["Position"], position.count == 2,
               Int(position[0]) == address.x, Int(position[1]) == address.z else {
-            throw WorldError.invalid("Entity chunk address does not match its region entry")
+            return EntityChunkRecords(values: [],quarantined: [QuarantinedRecord(column: address,folder: "entities",path: [],index: nil,
+                payload: data,reason: "Entity chunk address does not match its region entry; its original container is quarantined",position: nil,dataVersion: version)])
         }
-        return try WorldEntity.read(root["Entities"])
+        return try WorldRecordRead.entities(root["Entities"],address: address,folder: "entities",path: ["Entities"],dataVersion: version,data: { data })
     }
 
     package static func decode(_ source: ChunkSource,address: ColumnAddress) throws -> ChunkColumn {
         let data = try payload(source)
         var nbt = NBTReader(data)
-        return try column(nbt.read(),address: address,sourceBytes: source.payload.count,fingerprint: Inflater.checksum(data))
+        return try column(nbt.read(),address: address,sourceBytes: source.payload.count,fingerprint: Inflater.checksum(data),raw: data)
     }
 
-    package static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32) throws -> ChunkColumn {
+    package static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32,raw: Data? = nil) throws -> ChunkColumn {
         guard case .int(let version)? = root["DataVersion"], version >= 1451 else { throw WorldError.invalid("This viewer requires Java 1.13 or later") }
         let body = root["Level"] ?? root
         guard case .compound = body else { throw WorldError.invalid("Chunk must be a compound") }
@@ -128,8 +136,15 @@ package struct AnvilReader: Sendable {
             let indices = try unpack(words,bits: bits,paletteCount: palette.count,dense: version < 2529)
             pages[y] = SectionPage(y: y,palette: palette,indices: indices)
         }
-        return try ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
-            entities: WorldEntity.read(body["Entities"]),blockEntities: BlockEntity.read(body["block_entities"] ?? body["TileEntities"],address: address),biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text)
+        let prefix = root["Level"] == nil ? [String]() : ["Level"]
+        let data = { try raw ?? NBTWriter.encode(root) }
+        let entities = try WorldRecordRead.entities(body["Entities"],address: address,folder: "region",path: prefix+["Entities"],dataVersion: Int(version),data: data)
+        let name = body["block_entities"] == nil ? "TileEntities" : "block_entities"
+        let objects = try WorldRecordRead.blockEntities(body[name],address: address,path: prefix+[name],data: data)
+        let records = (entities.quarantined ?? [])+objects.records
+        return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
+            entities: entities.values,blockEntities: objects.values,biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text,
+            quarantined: records.isEmpty ? nil : records)
     }
 
     package static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {

@@ -1,0 +1,681 @@
+{
+  "format": 1,
+  "date": "2026-10-13",
+  "status": "passed",
+  "scope": "B2 record quarantine: partial reading, byte-preserving Save, explicit Preview/Apply removal, Undo/Redo, Issues and bounded object geometry; explicit biome source for new custom-dimension columns",
+  "source_sha256": "8249cf6a7304e9c6e415cdd89978df2f6c0e4888c70c811596cf518411be2f72",
+  "final_related_sets": [
+    {
+      "command": "test WorldFiles Document SaveRetryTests SaveTests QuarantineWorkflowTests GestureCompletionTests UserScenarioRepairTests",
+      "status": "passed",
+      "pid": 89372,
+      "directory": "<PROJECT>/build/dev/runs/20261013T185324.524244Z-784342",
+      "source_sha256": "8249cf6a7304e9c6e415cdd89978df2f6c0e4888c70c811596cf518411be2f72",
+      "sources_unchanged": true,
+      "seconds": 102.631,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T185324.524244Z-784342/package-tests.log",
+          "pid": 89381,
+          "seconds": 40.92,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 114,
+            "passedTests": 114,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261013T185324.524244Z-784342/debug.xcresult",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserScenarioRepairTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T185324.524244Z-784342/tests.log",
+          "pid": 89630,
+          "seconds": 61.549,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 51,
+            "passedTests": 51,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldFiles Document SaveRetryTests SaveTests QuarantineWorkflowTests GestureCompletionTests UserScenarioRepairTests --configuration Release",
+      "status": "passed",
+      "pid": 89734,
+      "directory": "<PROJECT>/build/dev/runs/20261013T185521.577857Z-fc60c8",
+      "source_sha256": "8249cf6a7304e9c6e415cdd89978df2f6c0e4888c70c811596cf518411be2f72",
+      "sources_unchanged": true,
+      "seconds": 89.021,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T185521.577857Z-fc60c8/package-tests.log",
+          "pid": 89743,
+          "seconds": 27.329,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 114,
+            "passedTests": 114,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261013T185521.577857Z-fc60c8/release.xcresult",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserScenarioRepairTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T185521.577857Z-fc60c8/tests.log",
+          "pid": 90018,
+          "seconds": 61.48,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 51,
+            "passedTests": 51,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldFiles Document SaveRetryTests SaveTests QuarantineWorkflowTests GestureCompletionTests UserScenarioRepairTests --asan",
+      "status": "passed",
+      "pid": 90113,
+      "directory": "<PROJECT>/build/dev/runs/20261013T185657.352316Z-1ede5e",
+      "source_sha256": "8249cf6a7304e9c6e415cdd89978df2f6c0e4888c70c811596cf518411be2f72",
+      "sources_unchanged": true,
+      "seconds": 271.225,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|WorldFilesTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T185657.352316Z-1ede5e/package-tests.log",
+          "pid": 90122,
+          "seconds": 102.979,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 114,
+            "passedTests": 114,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261013T185657.352316Z-1ede5e/debug-asan.xcresult",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserScenarioRepairTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T185657.352316Z-1ede5e/tests.log",
+          "pid": 90389,
+          "seconds": 168.032,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 51,
+            "passedTests": 51,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 90501,
+      "directory": "<PROJECT>/build/dev/runs/20261013T190138.137077Z-8ff72d",
+      "source_sha256": "8249cf6a7304e9c6e415cdd89978df2f6c0e4888c70c811596cf518411be2f72",
+      "sources_unchanged": true,
+      "seconds": 4.471,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T190138.137077Z-8ff72d/architecture.log",
+          "pid": 90510,
+          "seconds": 2.994,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T190138.137077Z-8ff72d/module-map.log",
+          "pid": 90512,
+          "seconds": 0.024,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261013T190138.137077Z-8ff72d/tool-tests.log",
+          "pid": 90516,
+          "seconds": 1.346,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "earlier_full_run": {
+    "command": "full",
+    "status": "failed",
+    "pid": 83562,
+    "directory": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7",
+    "source_sha256": "18ddeb054cc5bb45a90b6af557661cc6ea3e5ca90113a17f8afa5631ea8499db",
+    "sources_unchanged": true,
+    "seconds": 4682.784,
+    "exit_code": 65,
+    "steps": [
+      {
+        "name": "debug-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/debug-package.log",
+        "pid": 83571,
+        "seconds": 116.261,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 279,
+          "passedTests": 279,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "debug",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/debug.xcresult",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/debug.log",
+        "pid": 83650,
+        "seconds": 859.28,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 994,
+          "passedTests": 941,
+          "failedTests": 0,
+          "skippedTests": 53,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "release-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-release",
+          "--configuration",
+          "release"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/release-package.log",
+        "pid": 84254,
+        "seconds": 116.607,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 279,
+          "passedTests": 279,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "release",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Release",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/release",
+          "CODE_SIGNING_ALLOWED=NO",
+          "ENABLE_TESTABILITY=YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/release.xcresult",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/release.log",
+        "pid": 84760,
+        "seconds": 335.434,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 994,
+          "passedTests": 941,
+          "failedTests": 0,
+          "skippedTests": 53,
+          "testFailures": []
+        }
+      },
+      {
+        "name": "asan-package",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug-asan",
+          "--configuration",
+          "debug",
+          "--sanitize",
+          "address"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/asan-package.log",
+        "pid": 85481,
+        "seconds": 326.672,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 279,
+          "passedTests": 279,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "asan",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug-asan",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-enableAddressSanitizer",
+          "YES",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/debug-asan.xcresult",
+          "test"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261013T170300.141956Z-7f7ba7/asan.log",
+        "pid": 86197,
+        "seconds": 2927.703,
+        "exit_code": 65,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 994,
+          "passedTests": 939,
+          "failedTests": 2,
+          "skippedTests": 53,
+          "testFailures": [
+            {
+              "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+              "targetName": "StructuraTests",
+              "testIdentifier": 889,
+              "testIdentifierString": "UserScenarioRepairTests/testEmptyStructurePaintUsesAnExplicitPlaneWithPreviewUndoAndSave()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserScenarioRepairTests/testEmptyStructurePaintUsesAnExplicitPlaneWithPreviewUndoAndSave",
+              "testName": "testEmptyStructurePaintUsesAnExplicitPlaneWithPreviewUndoAndSave()"
+            },
+            {
+              "failureText": "Crash: xctest. libsystem_c.dylib: abort() called",
+              "targetName": "StructuraTests",
+              "testIdentifier": 264,
+              "testIdentifierString": "GestureCompletionTests/testPendingEntityPreviewKeepsTheModelGizmoAndOutlineAtOnePose()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/GestureCompletionTests/testPendingEntityPreviewKeepsTheModelGizmoAndOutlineAtOnePose",
+              "testName": "testPendingEntityPreviewKeepsTheModelGizmoAndOutlineAtOnePose()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "revision_after_full": {
+    "original_source_sha256": "18ddeb054cc5bb45a90b6af557661cc6ea3e5ca90113a17f8afa5631ea8499db",
+    "final_source_sha256": "8249cf6a7304e9c6e415cdd89978df2f6c0e4888c70c811596cf518411be2f72",
+    "changed_files": [
+      "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift",
+      "Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift",
+      "Modules/Shell/Tests/GestureCompletionTests.swift",
+      "Modules/Shell/Tests/UserScenarioRepairTests.swift"
+    ],
+    "full_run": "build/dev/runs/20261013T170300.141956Z-7f7ba7",
+    "production_changes_since_full": "WorldSavePlan: record-only BE deletion/recovery and its Undo keep section metadata and POI unchanged; no other production source changed"
+  },
+  "full_gate_note": "The earlier full run passed Debug/Release (279 package + 941 hosted, 53 opt-in skipped each) and ASan package (279); hosted ASan failed in two existing async test task contexts. The final four-file revision changes only WorldSavePlan production code plus three test files. Complete WorldFiles/Document and related hosted Save/Undo/preview classes then passed Debug/Release/ASan (114 package + 51 hosted, no skips). The earlier failed full run is retained and is not represented as a passed full run.",
+  "asan_task_contexts": {
+    "unchanged_reproduction": "build/dev/runs/20261013T184214.258495Z-f0f410",
+    "tests": [
+      "GestureCompletionTests/testPendingEntityPreviewKeepsTheModelGizmoAndOutlineAtOnePose",
+      "UserScenarioRepairTests/testEmptyStructurePaintUsesAnExplicitPlaneWithPreviewUndoAndSave"
+    ],
+    "detail": "Eight-byte writes exactly past generated Swift task allocations. Synchronous viewport/empty-structure setup and separate preview-preparation phases now keep large temporary values out of those test frames. Assertions and ASan remain enabled. Compiler-level cause is not established.",
+    "targeted_pass": "build/dev/runs/20261013T184712.788792Z-06502e"
+  },
+  "metadata_preservation": {
+    "red_run": "build/dev/runs/20261013T185040.831047Z-7ac9ba",
+    "undo_red_run": "build/dev/runs/20261013T185114.873282Z-372be1",
+    "detail": "Deleting a duplicate BE made its survivor readable; that classification change incorrectly invalidated section light, heightmaps and POI. Record-only deletion and Undo now rewrite object metadata without terrain invalidation; raw original terrain and POI are asserted after Undo."
+  },
+  "custom_biome": {
+    "baseline_failure": "build/dev/runs/20261013T165138.492854Z-a64d18",
+    "decision": "docs/decisions/0052-explicit-biome-for-new-custom-columns.md",
+    "detail": "Saved flat/fixed generator biome supplies all 48 new sections of the custom tall dimension; unknown biome is rejected before history, while existing-column edits remain supported."
+  },
+  "performance": {
+    "matrix_pid": 90650,
+    "processes_per_variant": 20,
+    "samples_per_process": 3,
+    "order": "Twenty matched pairs in Normal, variant order alternates",
+    "configuration": "Release StructuraPerformance; no debugger, coverage, parallel testing or sanitizers",
+    "comparison": {
+      "format": 1,
+      "status": "passed",
+      "comparison": "baseline latency",
+      "scenarios": {
+        "map-cold-column": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 221.9840416801162,
+          "after_median": 222.31966658728197,
+          "change_interval_95": [
+            -0.012503108497939786,
+            0.02121501722142094
+          ],
+          "allowed_change": 0.05090096566620859
+        },
+        "render-32": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 6.267374963499606,
+          "after_median": 6.185395875945687,
+          "change_interval_95": [
+            -0.042278490695695226,
+            0.024616288208738624
+          ],
+          "allowed_change": 0.08191128680903481
+        },
+        "store-cold-16": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.8108958136290312,
+          "after_median": 0.8233124972321093,
+          "change_interval_95": [
+            -0.09671473469329428,
+            0.10171726587935948
+          ],
+          "allowed_change": 0.2966408096311816
+        },
+        "store-warm-16": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 0.0633124727755785,
+          "after_median": 0.062041624914854765,
+          "change_interval_95": [
+            -0.10093650355707207,
+            0.08085071389860676
+          ],
+          "allowed_change": 3.208935218166774
+        },
+        "terrain-flight-r512": {
+          "status": "passed",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 26.49577084230259,
+          "after_median": 27.588500001002103,
+          "change_interval_95": [
+            0.03173582883798476,
+            0.051864465341969535
+          ],
+          "allowed_change": 0.057548374462866515
+        }
+      }
+    },
+    "reference": {
+      "compiler": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-4dc4a8d5ab11 (arm64) <PROJECT>/build/dev/reviews/world-quarantine-20261013/derived/reference/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "binary_sha256": "e43276a31bf75c9f8c08ab275f2f9a4cf0cb5a9e8d2e2ef9848ab6c8552f1084",
+      "run": "<PROJECT>/build/dev/runs/20261013T145458.853191Z-a86b39",
+      "scheme": "StructuraPerformance",
+      "configuration": "Release",
+      "debugger": false,
+      "coverage": false,
+      "parallel": false
+    },
+    "candidate": {
+      "compiler": "Xcode 27.0\nBuild version 27A266a",
+      "binary_uuid": "UUID: local-id-7d9cff2d6422 (arm64) <PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests",
+      "binary_sha256": "e967a10fb2cbc3af05a33bd0d450c7b580d7b139c21ea21581b2eed12cd514cc",
+      "run": "<PROJECT>/build/dev/runs/20261013T190152.758187Z-76b12a",
+      "scheme": "StructuraPerformance",
+      "configuration": "Release",
+      "debugger": false,
+      "coverage": false,
+      "parallel": false
+    },
+    "note": "R512 latency is about 4.1% higher, within the prespecified 5% + 0.2 ms allowance; no speedup is claimed."
+  },
+  "visual_review": [
+    "build/dev/reviews/world-quarantine-20261013/screenshots/issues-quarantined-records.png",
+    "build/dev/reviews/world-quarantine-20261013/screenshots/issues.png"
+  ],
+  "diagnostic_runs": [
+    "20261013T163259.932875Z-fab3a8",
+    "20261013T165138.492854Z-a64d18",
+    "20261013T165757.239763Z-5e96b4",
+    "20261013T170118.969253Z-1894e4",
+    "20261013T184214.258495Z-f0f410",
+    "20261013T184347.593408Z-7e1834",
+    "20261013T184503.163757Z-d2c18e",
+    "20261013T184712.788792Z-06502e",
+    "20261013T185040.831047Z-7ac9ba",
+    "20261013T185114.873282Z-372be1"
+  ],
+  "raw_archive": {
+    "path": "measurements/world-quarantine-2026-10-13-raw.zip",
+    "sha256": "f07455467caac84d5f726460776ed3956fc277f4ddd4e715390a8e47da7a577d",
+    "bytes": 7187522,
+    "files": 525
+  },
+  "limits": [
+    "Headless/offscreen acceptance only; live M3 and Minecraft oracle remain open",
+    "Synthetic normal columns and sparse R512; OS page cache uncontrolled, no physical-cold or rich-world claim",
+    "Offscreen GPU completion is not display present or input-to-present",
+    "No diagnostics CPU-overhead claim",
+    "No downloads, Minecraft execution, windows or user-world writes"
+  ]
+}

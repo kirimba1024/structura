@@ -35,7 +35,8 @@ package enum AnvilWriter {
                 "biomes":saved]))
         }
         fields["sections"] = .list(type: 10,sections)
-        fields["block_entities"] = .list(type: 10,column.blockEntities.map(\.data))
+        let objectKey = fields["block_entities"] == nil && fields["TileEntities"] != nil ? "TileEntities" : "block_entities"
+        fields[objectKey] = .list(type: 10,column.blockEntities.map(\.data))
         fields["Heightmaps"] = .compound([:]); fields["isLightOn"] = .byte(0)
         for name in ["block_ticks","fluid_ticks"] {
             guard case .list(let kind,let ticks)? = fields[name] else { continue }

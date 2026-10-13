@@ -18,7 +18,8 @@ extension WorldStore {
         guard var column = mapVolumes.volume(at: address,digest: source.terrain.digest)?.column() ?? entry?.terrain else { return nil }
         if let entities = source.entities {
             guard let values = source.entityValues ?? entry.flatMap({ $0.entities?.digest == entities.digest ? $0.entityValues : nil }) else { return nil }
-            column.entities = values
+            let quarantined = source.entityValues != nil ? source.entityQuarantined : entry?.entityQuarantined
+            column = EntityChunkRecords(values: values,quarantined: quarantined).applying(to: column)
         }
         return column
     }
@@ -88,7 +89,10 @@ extension WorldStore {
                     if entry.terrain == nil {
                         entry.terrain = try request.volume?.column() ?? structure?.columns[request.address] ?? AnvilReader.decode(request.source.terrain,address: request.address)
                     }
-                    if let entities = request.source.entities { entry.entityValues = try AnvilReader.entities(entities,address: request.address) }
+                    if let entities = request.source.entities {
+                        let records = try AnvilReader.entityRecords(entities,address: request.address)
+                        entry.entityValues = records.values; entry.entityQuarantined = records.quarantined
+                    }
                     if request.volume == nil,let terrain = entry.terrain { volumes[request.address] = MapColumnVolume(terrain) }
                     columns[request.address] = entry
                 } catch is CancellationError {
@@ -121,7 +125,8 @@ extension WorldStore {
                 retained[request.address] = entry
             }
             if request.source.entitiesLoaded {
-                acceptCartographyEntities(column.entities,at: request.address,terrain: request.source.terrain.digest,entities: request.source.entities?.digest)
+                acceptCartographyEntities(column.entities,at: request.address,terrain: request.source.terrain.digest,entities: request.source.entities?.digest,
+                    quarantined: entry.entityQuarantined)
             }
         }
         retain(retained)

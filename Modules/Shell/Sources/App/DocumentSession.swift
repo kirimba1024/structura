@@ -73,6 +73,7 @@ struct TerrainRequestGate {
     var closing: Bool { stopped || exit.closed }
     var viewOptions = ViewOptions() { didSet { preferences.view = viewOptions } }
     private(set) var terrainErrors = 0
+    @ObservationIgnored private var terrainIssues = Set<String>()
     var showsBounds = true
     let players: PlayerSession
     let scenePlayer = ScenePlayerSession()
@@ -157,6 +158,7 @@ struct TerrainRequestGate {
         let loading = LoadingProgress(name: openingName,step: LoadingStep(title: "Reading world"))
         self.loading = loading
         terrainErrors = 0
+        terrainIssues.removeAll()
         openedAt = CACurrentMediaTime()
         releaseInput()
         let maps = preferences.makeMapSession()
@@ -443,6 +445,9 @@ struct TerrainRequestGate {
     }
 
     func show(_ update: StreamingStatus) {
+        let current = Set(update.issues)
+        for issue in current.subtracting(terrainIssues).sorted() { issues.report(issue,code: "world.record_notice") }
+        terrainIssues = current
         if update.errors.count > terrainErrors { for error in update.errors.suffix(update.errors.count-terrainErrors).prefix(8) { issues.report("Terrain load error: \(error)") } }
         terrainErrors = update.errors.count
         progress = Double(update.loaded+update.missing)/Double(max(1,update.requested))

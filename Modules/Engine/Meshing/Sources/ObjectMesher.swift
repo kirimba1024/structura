@@ -12,10 +12,12 @@ package struct ObjectMesher {
     private var maximumQuads: Int { (16 << 20)/MemoryLayout<ObjectQuad>.stride }
 
     package func attach(to source: TerrainPacket,column: ChunkColumn,cells: Set<BlockPosition>? = nil) throws -> TerrainPacket {
-        var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates, creatures = false
+        var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates, creatures = false,entityBudgetReached = false
         let data = Dictionary(column.blockEntities.map { ($0.position,$0.data) },uniquingKeysWith: { _,last in last })
         func append(_ part: [ObjectQuad],offset: SIMD3<Float>) throws {
+            if creatures && entityBudgetReached { return }
             guard quads.count+part.count <= maximumQuads else {
+                if creatures { entityBudgetReached = true; return }
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
             quads.append(contentsOf: part.map { creatures ? $0.translated(offset).creature() : $0.translated(offset).block(at: SIMD3(Int(offset.x),Int(offset.y),Int(offset.z))) })
@@ -42,10 +44,12 @@ package struct ObjectMesher {
         creatures = true
         var entityRanges: [EntityMeshRange] = []
         for entity in column.entities {
+            if entityBudgetReached { break }
             let start = quads.count
             let key = try EntityTree.digest(EntityTree.renderNode(entity.data))
             defer {
-                if start < quads.count { entityRanges.append(EntityMeshRange(key: key,quads: start..<quads.count)) }
+                if entityBudgetReached { quads.removeLast(quads.count-start) }
+                else if start < quads.count { entityRanges.append(EntityMeshRange(key: key,quads: start..<quads.count)) }
             }
             let kind = entity.id.minecraftPath
             let position = SIMD3<Float>(Float(entity.position.x-Double(column.address.x*16)),Float(entity.position.y),Float(entity.position.z-Double(column.address.z*16)))
@@ -131,6 +135,9 @@ package struct ObjectMesher {
                     try append(held,offset: position)
                 }
             }
+        }
+        if entityBudgetReached {
+            packet.issues.insert("Entity geometry budget: showing \(entityRanges.count) of \(column.entities.count) saved entities in chunk \(column.address.x), \(column.address.z). All records remain available for inspection and editing.")
         }
         packet.objects = quads; packet.entityRanges = entityRanges; packet.approximateStates = approximate
         if !quads.isEmpty {

@@ -40,7 +40,7 @@ package actor WorldStore {
     package var cartographySources = WorldCartographySources()
     package let mapVolumes = MapVolumeCache()
     package var volumeDecodes = 0
-    private struct Decoded: Sendable { let column: ChunkColumn; let map: MapOverviewColumn? }
+    private struct Decoded: Sendable { let column: ChunkColumn; let map: MapOverviewColumn?; let entities: EntityChunkRecords? }
     private struct TerrainDecoded: Sendable { let column: ChunkColumn; let volume: MapColumnVolume? }
     private var catalogTask: Task<[ColumnAddress: Data],Error>?
     private var catalogGeneration: UInt64 = 0
@@ -148,11 +148,11 @@ package actor WorldStore {
         let task = Task {
             let terrain = try await decodeTerrain(source,at: address)
             return try await io.run {
-                var column = terrain
-                if let entities { column.entities = try AnvilReader.entities(entities,address: address) }
+                let records = try entities.map { try AnvilReader.entityRecords($0,address: address) }
+                let column = records?.applying(to: terrain) ?? terrain
                 var colors: [BlockState: UInt32] = [:]
                 let tile = materials.map { MapOverviewColumn.build(view.column(column),materials: $0,colors: &colors,includeVolume: false) }
-                return Decoded(column: column,map: tile)
+                return Decoded(column: column,map: tile,entities: records)
             }
         }
         decoded[version] = task
@@ -161,10 +161,10 @@ package actor WorldStore {
         let column = result.column
         guard scope.valid else { throw CancellationError() }
         if entities != nil {
-            acceptCartographyEntities(column.entities,at: address,terrain: source.digest,entities: entities?.digest)
+            acceptCartographyEntities(column.entities,at: address,terrain: source.digest,entities: entities?.digest,quarantined: result.entities?.quarantined)
         }
         if var entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == version.entities {
-            if entities != nil { entry.entityValues = column.entities }
+            if entities != nil { entry.entityValues = column.entities; entry.entityQuarantined = result.entities?.quarantined }
             retain(entry,at: address)
             cachedRevision &+= 1
         }
@@ -258,8 +258,8 @@ package actor WorldStore {
         await cartography.offerCachedSource(request)
     }
 
-    package func acceptCartographyEntities(_ values: [WorldEntity],at address: ColumnAddress,terrain: Data,entities: Data?) {
-        cartographySources.acceptEntities(values,at: address,terrain: terrain,entities: entities)
+    package func acceptCartographyEntities(_ values: [WorldEntity],at address: ColumnAddress,terrain: Data,entities: Data?,quarantined: [QuarantinedRecord]? = nil) {
+        cartographySources.acceptEntities(values,at: address,terrain: terrain,entities: entities,quarantined: quarantined)
     }
 
     package func refresh(_ persistence: any DocumentBacking,affected: Set<ColumnAddress>? = nil) async {

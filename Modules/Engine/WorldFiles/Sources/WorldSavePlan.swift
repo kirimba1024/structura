@@ -14,13 +14,15 @@ package struct WorldSavePlan: Sendable {
     package let poiChanges: [ColumnAddress: Data]
     package let entityChanges: [ColumnAddress: Data]
     package let removed: Set<ColumnAddress>
+    package let entityRemoved: Set<ColumnAddress>
     package let expected: [ColumnAddress: ChunkColumn]
     package let pages: [ColumnAddress: [Int: PagePatch]]
+    private let verifiedRecords: Set<ColumnAddress>
 
     package var paths: [String] {
         var result = Set<String>()
         for (folder,entries) in [("region",changes),("poi",poiChanges),("entities",entityChanges)] {
-            for address in Set(entries.keys).union(removed) { result.insert("\(folder)/r.\(floorDiv(address.x,32)).\(floorDiv(address.z,32)).mca") }
+            for address in Set(entries.keys).union(removed).union(folder == "entities" ? entityRemoved : []) { result.insert("\(folder)/r.\(floorDiv(address.x,32)).\(floorDiv(address.z,32)).mca") }
         }
         return result.sorted()
     }
@@ -31,7 +33,9 @@ package struct WorldSavePlan: Sendable {
         let reader = AnvilReader(world: world)
         var changes: [ColumnAddress: Data] = [:],poiChanges: [ColumnAddress: Data] = [:],entityChanges: [ColumnAddress: Data] = [:]
         var expected: [ColumnAddress: ChunkColumn] = [:],pages: [ColumnAddress: [Int: PagePatch]] = [:]
-        let addresses = Set(view.pages.keys).union(view.baselines.keys).union(view.entities.keys).union(view.created.keys).union(removed).sorted()
+        var entityRemoved = Set<ColumnAddress>()
+        var verifiedRecords = Set<ColumnAddress>()
+        let addresses = Set(view.pages.keys).union(view.baselines.keys).union(view.entities.keys).union(view.quarantine.keys).union(view.created.keys).union(removed).sorted()
         for (index,address) in addresses.enumerated() {
             progress(LoadingStep(title: "Preparing changed columns",completed: index,total: addresses.count))
             try Task.checkCancellation()
@@ -41,10 +45,25 @@ package struct WorldSavePlan: Sendable {
             if removed.contains(address) { continue }
             let input = try reader.source(address)
             let originalRoot: NBT
-            if let input { var nbt = NBTReader(try AnvilReader.payload(input)); originalRoot = try nbt.read() }
-            else { let info = try reader.growthVersion(); originalRoot = try AnvilWriter.emptyRoot(source.column,dimension: info.dimension,height: info.height) }
+            let originalData = try input.map(AnvilReader.payload)
+            if let originalData { var nbt = NBTReader(originalData); originalRoot = try nbt.read() }
+            else {
+                let info = try reader.growthVersion()
+                originalRoot = try AnvilWriter.emptyRoot(source.column,dimension: info.dimension,height: info.height,biomes: reader.creationBiomes())
+            }
             let desired = view.column(source.column)
-            if desired.entities != source.column.entities {
+            let base = view.baselines[address] ?? source.column
+            let protected = view.quarantine[address]?.retained ?? desired.quarantined ?? []
+            let originals = base.quarantined ?? []
+            if !originals.isEmpty || !protected.isEmpty || view.quarantine[address] != nil { verifiedRecords.insert(address) }
+            let entityRecords = protected.filter { $0.folder == "entities" }
+            let oldEntityRecords = (source.column.quarantined ?? []).filter { $0.folder == "entities" }
+            if let container = entityRecords.first(where: { $0.index == nil }) {
+                guard desired.entities == base.entities else { throw WorldError.invalid("Review the quarantined entity container in Issues before changing entities in this chunk") }
+                if container.payload != oldEntityRecords.first(where: { $0.index == nil })?.payload { entityChanges[address] = container.payload; expected[address] = desired }
+            } else if oldEntityRecords.contains(where: { $0.index == nil }),desired.entities.isEmpty {
+                entityRemoved.insert(address); expected[address] = desired
+            } else if desired.entities != source.column.entities || entityRecords.map(\.payload) != oldEntityRecords.map(\.payload) {
                 guard JavaWriteSupport.worldVersions.contains(desired.dataVersion) else { throw WorldError.invalid("Entity saving supports Java 1.18–\(MinecraftTarget.name)") }
                 var fields: [String: NBT] = [:]
                 if let data = try reader.source(address,folder: "entities") {
@@ -57,13 +76,15 @@ package struct WorldSavePlan: Sendable {
                 } else { fields["DataVersion"] = .int(Int32(desired.dataVersion)) }
                 fields["Position"] = .ints([Int32(address.x),Int32(address.z)])
                 fields["Entities"] = .list(type: 10,try EntityTree.roots(desired.entities))
-                entityChanges[address] = try NBTWriter.encode(.compound(fields))
+                entityChanges[address] = try Self.preserving(NBTWriter.encode(.compound(fields)),records: entityRecords,originals: oldEntityRecords,column: desired)
                 expected[address] = desired
             }
             var patches: [Int: PagePatch] = [:]
+            let recordChanges = protected.filter { $0.folder == "region" }.map(\.payload) != (source.column.quarantined ?? []).filter { $0.folder == "region" }.map(\.payload)
+            let recordsOnly = recordChanges && view.pages[address]?.isEmpty != false
             for y in Set(desired.sections.keys).union(source.column.sections.keys) {
                 let old = source.column.sections[y],page = desired.sections[y] ?? SectionPage(y: y,palette: [BlockState.air],indices: [UInt16](repeating: 0,count: 4096))
-                let metadata = source.column.blockEntities.filter { $0.position.section == y } != desired.blockEntities.filter { $0.position.section == y }
+                let metadata = !recordsOnly && source.column.blockEntities.filter { $0.position.section == y } != desired.blockEntities.filter { $0.position.section == y }
                 if page != old || metadata {
                     guard !page.palette.contains(.omitted) else { throw WorldError.invalid("Omitted structure cells cannot be written into a world") }
                     patches[y] = PagePatch(page: page,removedObjects: [])
@@ -82,16 +103,62 @@ package struct WorldSavePlan: Sendable {
                     if root != original { poiChanges[address] = try NBTWriter.encode(.compound(root)) }
                 }
             }
-            guard !patches.isEmpty || existing == nil else { continue }
+            guard !patches.isEmpty || existing == nil || recordChanges else { continue }
             let sections = originalRoot["sections"]?.items ?? []
             let hasBiomes = sections.contains { $0["biomes"] != nil }
             let missing = Set(patches.keys).subtracting(sections.compactMap { $0["Y"]?.integer })
             let dimension = try !missing.isEmpty && !hasBiomes ? reader.dimensionInfo().dimension : nil
-            changes[address] = try NBTWriter.encode(AnvilWriter.patch(originalRoot,column: desired,patches: patches,dimension: dimension))
+            let changedRoot: NBT
+            if patches.isEmpty,case .compound(var fields) = originalRoot {
+                let objectKey = fields["block_entities"] == nil && fields["TileEntities"] != nil ? "TileEntities" : "block_entities"
+                fields[objectKey] = .list(type: 10,desired.blockEntities.map(\.data))
+                changedRoot = .compound(fields)
+            } else { changedRoot = try AnvilWriter.patch(originalRoot,column: desired,patches: patches,dimension: dimension) }
+            let changed = try Self.preserving(NBTWriter.encode(changedRoot),records: protected.filter { $0.folder == "region" },
+                originals: originals.filter { $0.folder == "region" },column: desired,originalData: originalData)
+            for record in desired.quarantined ?? [] where record.folder == "region" {
+                guard !desired.blockEntities.contains(where: { $0.position == record.blockPosition }) else {
+                    throw WorldError.invalid("A quarantined block entity conflicts with added block data; review it in Issues before saving")
+                }
+            }
+            if changed == originalData { continue }
+            changes[address] = changed
             expected[address] = desired; pages[address] = patches
         }
         progress(LoadingStep(title: "Preparing changed columns",completed: addresses.count,total: addresses.count))
-        self.changes = changes; self.poiChanges = poiChanges; self.entityChanges = entityChanges; self.expected = expected; self.pages = pages
+        self.changes = changes; self.poiChanges = poiChanges; self.entityChanges = entityChanges; self.entityRemoved = entityRemoved; self.expected = expected; self.pages = pages
+        self.verifiedRecords = verifiedRecords
+    }
+
+    private static func preserving(_ input: Data,records: [QuarantinedRecord],originals: [QuarantinedRecord],column: ChunkColumn,originalData: Data? = nil) throws -> Data {
+        var data = input
+        for path in Set((records+originals).filter { $0.index != nil }.map(\.path)) {
+            let retained = records.filter { $0.path == path }.sorted { ($0.index ?? -1) < ($1.index ?? -1) }
+            guard let list = try NBTListRecords.read(data,at: path,check: Task.checkCancellation) else { throw WorldError.invalid("The saved chunk lost its quarantined record list") }
+            var values = try (0..<list.count).map { try list.record($0) }
+            if path.last == "Entities",records.first?.folder == "region" || originals.first?.folder == "region" {
+                if let originalData,let source = try NBTListRecords.read(originalData,at: path,check: Task.checkCancellation) {
+                    values = try (0..<source.count).map { try source.record($0) }
+                }
+                for original in originals where original.path == path {
+                    if let index = values.firstIndex(of: original.payload) { values.remove(at: index) }
+                }
+            }
+            var raw: [Data] = []
+            for record in retained {
+                try Task.checkCancellation()
+                if path.last != "Entities",let node = try? QuarantinedNBT.read(record),
+                   let entity = try? BlockEntity.read(.list(type: 10,[node]),address: column.address).first,
+                   !(column.quarantined ?? []).contains(record) {
+                    guard column.blockEntities.contains(entity) else { continue }
+                    let encoded = try NBTWriter.encode(entity.data).dropFirst(3)
+                    if let index = values.firstIndex(of: Data(encoded)) { values.remove(at: index) }
+                }
+                raw.append(record.payload)
+            }
+            data = try list.replacing(with: values+raw,check: Task.checkCancellation)
+        }
+        return data
     }
 
     package func checkSources(_ world: URL) throws {
@@ -105,7 +172,7 @@ package struct WorldSavePlan: Sendable {
     package func write(to directory: URL) throws {
         try AnvilWriter.write(changes,to: directory.appendingPathComponent("region"),removing: removed)
         try AnvilWriter.write(poiChanges,to: directory.appendingPathComponent("poi"),removing: removed)
-        try AnvilWriter.write(entityChanges,to: directory.appendingPathComponent("entities"),removing: removed)
+        try AnvilWriter.write(entityChanges,to: directory.appendingPathComponent("entities"),removing: removed.union(entityRemoved))
     }
 
     package func verify(at directory: URL) throws {
@@ -113,6 +180,7 @@ package struct WorldSavePlan: Sendable {
         for address in removed {
             for folder in ["region","poi","entities"] { guard try reader.source(address,folder: folder) == nil else { throw WorldError.invalid("An undone column remains in the saved world") } }
         }
+        for address in entityRemoved { guard try reader.source(address,folder: "entities") == nil else { throw WorldError.invalid("A removed quarantined entity container remains in the saved world") } }
         for (address,patches) in pages {
             guard let column = try reader.read(address) else { throw WorldError.invalid("A staged column is missing") }
             for (y,patch) in patches where column.sections[y] != patch.page { throw WorldError.invalid("Saved blocks differ from the accepted edit") }
@@ -120,6 +188,11 @@ package struct WorldSavePlan: Sendable {
         }
         for address in entityChanges.keys {
             guard let source = try reader.source(address,folder: "entities"),try AnvilReader.entities(source,address: address) == expected[address]?.entities else { throw WorldError.invalid("Saved entities differ from the accepted edit") }
+        }
+        for (folder,changes) in [("region",changes),("entities",entityChanges)] {
+            for (address,expected) in changes where verifiedRecords.contains(address) {
+                guard let source = try reader.source(address,folder: folder),try AnvilReader.payload(source) == expected else { throw WorldError.invalid("Saved NBT bytes differ from the prepared records") }
+            }
         }
     }
 }

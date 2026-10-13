@@ -186,7 +186,8 @@ extension MigrationCompletionTests {
         let dimension = root.appendingPathComponent("dimensions/test/tall")
         try FileManager.default.createDirectory(at: dimension.appendingPathComponent("region"),withIntermediateDirectories: true)
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"WorldGenSettings":.compound(["dimensions":.compound([
-            "test:tall":.compound(["type":.compound(["min_y":.int(-128),"height":.int(768)])])])])])])
+            "test:tall":.compound(["type":.compound(["min_y":.int(-128),"height":.int(768)]),
+                "generator":.compound(["type":.string("minecraft:flat"),"settings":.compound(["biome":.string("minecraft:plains")])])])])])])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: root.appendingPathComponent("level.dat"))
         let info = try AnvilReader(world: dimension).growthVersion()
         XCTAssertEqual(info.height,WorldHeight(minimum: -128,height: 768))
@@ -195,5 +196,8 @@ extension MigrationCompletionTests {
         let p = BlockPosition(x: 1,y: 500,z: 1),selection = BlockSelection(p,p)
         _ = try await document.createColumns(selection,id: UUID()); _ = try await document.fill(selection,with: stone,id: UUID()); _ = try await document.save()
         XCTAssertEqual(try AnvilReader(world: dimension).read(p.column)?.sections[p.section]?.state(1,4,1),stone)
+        let saved = try XCTUnwrap(AnvilReader(world: dimension).read(p.column))
+        XCTAssertEqual(saved.sections.count,48)
+        XCTAssertEqual(Set(saved.biomes?.values.flatMap(\.palette) ?? []),["minecraft:plains"])
     }
 }

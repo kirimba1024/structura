@@ -21,7 +21,8 @@ package struct StreamingStatus: Sendable {
     package let products: TerrainProductStatistics
     package let completeRadiusMilliseconds: Double?
     package let errors: [String]
-    package init(loaded: Int, requested: Int, missing: Int, active: Int, readCount: Int, reuseCount: Int, meshMilliseconds: Double, cpuBytes: Int, approximateStates: [String], products: TerrainProductStatistics, completeRadiusMilliseconds: Double?, errors: [String]) {
+    package let issues: [String]
+    package init(loaded: Int, requested: Int, missing: Int, active: Int, readCount: Int, reuseCount: Int, meshMilliseconds: Double, cpuBytes: Int, approximateStates: [String], products: TerrainProductStatistics, completeRadiusMilliseconds: Double?, errors: [String],issues: [String] = []) {
         self.loaded = loaded
         self.requested = requested
         self.missing = missing
@@ -34,6 +35,7 @@ package struct StreamingStatus: Sendable {
         self.products = products
         self.completeRadiusMilliseconds = completeRadiusMilliseconds
         self.errors = errors
+        self.issues = issues
     }
 }
 
@@ -58,6 +60,7 @@ package actor TerrainCoordinator {
     private var missing = Set<ColumnAddress>()
     private var failures: [ColumnAddress: String] = [:]
     private var approximations = Set<String>()
+    private var sourceIssues: [ColumnAddress:Set<String>] = [:]
     private var stopped = false
     private var dirty: [ColumnAddress: UInt64] = [:]
     private var required: [ColumnAddress: UInt64] = [:]
@@ -103,6 +106,7 @@ package actor TerrainCoordinator {
         retained = Set(Self.addresses(around: position,radius: radius+32)).union(desired)
         complete.formIntersection(retained); missing.formIntersection(retained)
         failures = failures.filter { retained.contains($0.key) }
+        sourceIssues = sourceIssues.filter { retained.contains($0.key) }
         for (address,task) in active where !desired.contains(address) { task.cancel() }
         let resident = await renderer.retain(retained,revision: request)
         guard request == revision, !stopped else { return }
@@ -177,10 +181,11 @@ package actor TerrainCoordinator {
             let accepted = try await renderer.install(packets.map(\.packet),documentRevision: view.revision)
             guard !stopped, accepted != nil else { return }
             let present = Set(packets.map(\.packet.address))
+            for prepared in packets { sourceIssues[prepared.packet.address] = prepared.packet.issues.isEmpty ? nil : prepared.packet.issues }
             for address in addresses where required[address,default: 0] <= view.revision {
                 dirty[address] = nil
                 if desired.contains(address) {
-                    if present.contains(address) { complete.insert(address) } else { missing.insert(address) }
+                    if present.contains(address) { complete.insert(address) } else { missing.insert(address); sourceIssues[address] = nil }
                 }
             }
             meshMilliseconds += packets.reduce(0) { $0+$1.meshMilliseconds }
@@ -233,6 +238,7 @@ package actor TerrainCoordinator {
                 guard wants(address), accepted != nil, prepared.documentRevision >= required[address,default: 0], dirty[address] == nil else { return }
                 complete.insert(address)
                 approximations.formUnion(packet.approximateStates)
+                sourceIssues[address] = packet.issues.isEmpty ? nil : packet.issues
                 meshMilliseconds += prepared.meshMilliseconds
             } else { missing.insert(address) }
         } catch is CancellationError {
@@ -260,6 +266,7 @@ package actor TerrainCoordinator {
         return StreamingStatus(loaded: complete.intersection(desired).count,requested: desired.count,
                                missing: missing.intersection(desired).count,active: active.count+(rebuilding == nil ? 0 : 1),readCount: source.sourceReads,reuseCount: source.sourceReuse,
                                meshMilliseconds: meshMilliseconds,cpuBytes: source.sourceBytes,approximateStates: approximations.sorted(),products: source,completeRadiusMilliseconds: completeRadiusMilliseconds,
-                               errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 })
+                               errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 },
+                               issues: requested.flatMap { sourceIssues[$0,default: []].sorted() }.prefix(32).map { $0 })
     }
 }

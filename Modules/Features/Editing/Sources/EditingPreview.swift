@@ -22,9 +22,19 @@ extension EditingSession {
         else if materials == nil,let proposal { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot) }
         previewWork.start(coalescing: proposal?.brush == true) { [self] request in
             let ticket = request.generation
-            guard let proposal,let materials else { _ = try? await show(nil,ticket); return }
+            guard let proposal else { _ = try? await show(nil,ticket); return }
             do {
                 try Task.checkCancellation()
+                if case .quarantineRemoval(let entry) = proposal {
+                    let edit = try await document.prepareQuarantineRemoval(entry.record,expectedSource: entry.sourceDigest)
+                    guard previewWork.accepts(request),await document.matches(edit) else { return }
+                    _ = try await show(nil,ticket)
+                    guard previewWork.accepts(request),await document.matches(edit) else { return }
+                    presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,edit: edit,generation: generation)
+                    previewDetail = entry.record.removalDescription+" Apply or Cancel; Save writes the change."
+                    return
+                }
+                guard let materials else { _ = try? await show(nil,ticket); return }
                 let edits = try proposal.validatedEdits()
                 if case .entity(let plan) = proposal {
                     let prepared = try await previewPool.runCancellable { check in try EntityPreview.build(before: plan.before,after: plan.after,materials: materials,check: check) }

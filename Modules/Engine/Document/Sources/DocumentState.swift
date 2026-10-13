@@ -74,11 +74,12 @@ package struct DocumentCommand: Codable, Sendable {
     package let changedBlocks: Int
     package let pages: [PageChange]
     package var entities: [EntityChange]? = nil
+    package var quarantine: QuarantineChange? = nil
     package var created: [ColumnAddress: ChunkColumn]? = nil
     package var extent: StructureExtentChange? = nil
 
     package var columns: Set<ColumnAddress> {
-        Set(pages.map(\.address.column)+(entities ?? []).map(\.column)+(created ?? [:]).keys)
+        Set(pages.map(\.address.column)+(entities ?? []).map(\.column)+(created ?? [:]).keys+(quarantine.map { [$0.column] } ?? []))
     }
     package init(identifier: UUID? = UUID(), label: String, selection: BlockSelection, changedBlocks: Int, pages: [PageChange], entities: [EntityChange]? = nil, created: [ColumnAddress: ChunkColumn]? = nil, extent: StructureExtentChange? = nil) {
         self.identifier = identifier
@@ -149,6 +150,8 @@ package struct DocumentView: Sendable {
     package var pageDigests: [ColumnAddress: [Int: Data]] = [:]
     package var entityDigests: [ColumnAddress: Data] = [:]
     package var entities: [ColumnAddress: [WorldEntity]] = [:]
+    package var quarantine: [ColumnAddress: QuarantinePatch] = [:]
+    package var quarantineDigests: [ColumnAddress: Data] = [:]
 
     package var initialExtent: BlockSelection? = nil
     package var extent: BlockSelection? = nil
@@ -185,7 +188,8 @@ package struct DocumentView: Sendable {
         }
         return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
             sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
-            blockEntities: base.blockEntities.filter { !removed.contains($0.position) }+added,biomes: base.biomes,generationStatus: base.generationStatus)
+            blockEntities: (quarantine[base.address]?.blockEntities ?? base.blockEntities).filter { !removed.contains($0.position) }+added,biomes: base.biomes,generationStatus: base.generationStatus,
+            quarantined: quarantine[base.address].map(\.records) ?? base.quarantined)
     }
 
     package func key(_ original: Data,at address: ColumnAddress) -> Data {
@@ -217,7 +221,8 @@ package struct DocumentView: Sendable {
         for (address,column) in command.created ?? [:] { originallyAbsent[address] = column.dataVersion; created[address] = forward ? column : nil }
         try apply(command.pages,forward: forward)
         for change in command.entities ?? [] { entities[change.column] = forward ? change.after : change.before }
-        try updateDigests(Set((command.entities ?? []).map(\.column)))
+        if let change = command.quarantine { quarantine[change.column] = forward ? change.after : change.before }
+        try updateDigests(Set((command.entities ?? []).map(\.column)+(command.quarantine.map { [$0.column] } ?? [])))
     }
 
     private mutating func updateDigests(_ columns: Set<ColumnAddress>) throws {
@@ -228,8 +233,9 @@ package struct DocumentView: Sendable {
                 let encoded = try encoder.encode(entities)
                 entityDigests[column] = Data(SHA256.hash(data: encoded))
             } else { entityDigests[column] = nil }
+            quarantineDigests[column] = try quarantine[column].map { Data(SHA256.hash(data: try encoder.encode($0))) }
             let entries = pageDigests[column] ?? [:]
-            guard !entries.isEmpty || entityDigests[column] != nil else {
+            guard !entries.isEmpty || entityDigests[column] != nil || quarantineDigests[column] != nil else {
                 digests[column] = nil
                 continue
             }
@@ -243,6 +249,7 @@ package struct DocumentView: Sendable {
                 hash.update(data: Data("entities:".utf8))
                 hash.update(data: digest)
             }
+            if let digest = quarantineDigests[column] { hash.update(data: Data("quarantine:".utf8)); hash.update(data: digest) }
             digests[column] = Data(hash.finalize())
         }
     }

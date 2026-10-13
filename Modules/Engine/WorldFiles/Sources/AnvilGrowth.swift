@@ -19,13 +19,34 @@ extension AnvilReader {
         let height = try WorldHeight.read(directory,level: root)
         return (version,directory.dimension.id,height)
     }
+
+    package func creationBiomes() throws -> NBT {
+        let directory = try WorldDirectory(world)
+        let root = try WorldMetadata.read(directory.root.appendingPathComponent("level.dat"))
+        let generator = root["Data"]?["WorldGenSettings"]?["dimensions"]?[directory.dimension.id]?["generator"]
+        let value: NBT?
+        if generator?["type"]?.text == "minecraft:flat" { value = generator?["settings"]?["biome"] }
+        else if generator?["biome_source"]?["type"]?.text == "minecraft:fixed" { value = generator?["biome_source"]?["biome"] }
+        else { value = nil }
+        if let value {
+            guard let name = value.text else { throw WorldError.invalid("The saved uniform biome must be an identifier") }
+            let identifier = ResourceIdentifier(name)
+            let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789_.-")
+            guard !identifier.namespace.isEmpty,!identifier.path.isEmpty,identifier.namespace.unicodeScalars.allSatisfy(allowed.contains),
+                  identifier.path.unicodeScalars.allSatisfy(allowed.union(CharacterSet(charactersIn: "/")).contains) else {
+                throw WorldError.invalid("Invalid saved uniform biome identifier")
+            }
+            return .compound(["palette":.list(type: 8,[.string(identifier.identifier)])])
+        }
+        return try AnvilWriter.defaultBiomes(directory.dimension.id)
+    }
 }
 
 extension AnvilWriter {
-    package static func emptyRoot(_ column: ChunkColumn,dimension: String,height: WorldHeight? = nil) throws -> NBT {
+    package static func emptyRoot(_ column: ChunkColumn,dimension: String,height: WorldHeight? = nil,biomes: NBT? = nil) throws -> NBT {
         let bottom = height.map { $0.minimum/16 } ?? (dimension == "minecraft:overworld" ? -4 : 0)
         let top = height.map { $0.maximum/16 } ?? (dimension == "minecraft:overworld" ? 20 : 16)
-        let biomes = try defaultBiomes(dimension)
+        let biomes = try biomes ?? defaultBiomes(dimension)
         let sections: [NBT] = (bottom..<top).map { y in
             .compound(["Y":.byte(Int8(y)),"block_states":.compound(["palette":.list(type: 10,[BlockState.air.nbt])]),
                 "biomes":biomes])

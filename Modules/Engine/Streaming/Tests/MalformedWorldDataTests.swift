@@ -24,7 +24,7 @@ final class MalformedWorldDataTests: XCTestCase {
         }
     }
 
-    func testMalformedDataStaysAnErrorWhileNeighboringColumnsRemainReadableAndFilesUntouched() async throws {
+    func testMalformedRecordsStayVisibleWhileHealthyBlocksAndNeighborsRemainReadableAndFilesUntouched() async throws {
         for fault in Fault.allCases {
             let fixture = try SaveWorldFixture(); defer { fixture.remove() }
             try corrupt(fixture,with: fault)
@@ -32,8 +32,25 @@ final class MalformedWorldDataTests: XCTestCase {
             let before = try paths.map { try Data(contentsOf: fixture.world.appendingPathComponent($0)) }
             let store = WorldStore(world: fixture.world)
             for _ in 0..<2 {
-                do { _ = try await store.documentSource(SaveWorldFixture.first); XCTFail("Corrupt \(fault) became readable or empty") }
-                catch { XCTAssertTrue(error.localizedDescription.contains(fault.message),"\(fault): \(error.localizedDescription)") }
+                if [.unknownCompression,.truncatedChunk,.incompleteStatus].contains(fault) {
+                    do { _ = try await store.documentSource(SaveWorldFixture.first); XCTFail("Corrupt \(fault) became readable or empty") }
+                    catch { XCTAssertTrue(error.localizedDescription.contains(fault.message),"\(fault): \(error.localizedDescription)") }
+                } else {
+                    let source = try await store.documentSource(SaveWorldFixture.first)
+                    let column = try XCTUnwrap(source?.column)
+                    XCTAssertEqual(column.sections[0]?.state(1,1,1).name,"minecraft:stone","\(fault)")
+                    if fault == .tooManyEntities {
+                        XCTAssertEqual(column.entities.count,20_000)
+                        XCTAssertNil(column.quarantined)
+                    } else {
+                        let records = try XCTUnwrap(column.quarantined)
+                        XCTAssertFalse(records.isEmpty)
+                        XCTAssertTrue(records.contains { $0.reason.contains(fault.message) },"\(fault)")
+                        XCTAssertTrue(records.allSatisfy { !$0.payload.isEmpty })
+                        if fault == .nonFinitePosition || fault == .mismatchedEntityChunk { XCTAssertTrue(records.allSatisfy { $0.position == nil }) }
+                        if fault == .duplicateBlockEntity { XCTAssertEqual(records.count,2); XCTAssertTrue(column.blockEntities.isEmpty) }
+                    }
+                }
                 let neighbor = try await store.read(SaveWorldFixture.neighbor)
                 XCTAssertEqual(neighbor?.sections[0]?.state(1,1,1).name,"minecraft:stone","\(fault)")
                 XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))),fixture.neighborPayload)

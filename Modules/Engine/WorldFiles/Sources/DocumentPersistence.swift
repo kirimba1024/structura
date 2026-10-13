@@ -32,14 +32,15 @@ package enum DocumentPersistence: DocumentBacking {
 
     package func growthInfo() throws -> DocumentGrowthInfo {
         guard case .world(let world) = self else { throw WorldError.invalid("Create columns is available in Java worlds") }
-        let info = try AnvilReader(world: world).growthVersion()
+        let reader = AnvilReader(world: world),info = try reader.growthVersion()
+        _ = try reader.creationBiomes()
         return DocumentGrowthInfo(version: info.version,height: info.height)
     }
 
     package func editingHeight() throws -> WorldHeight? {
         guard case .world(let world) = self else { return nil }
         guard (try? WorldDirectory(world)) != nil else { return .overworld }
-        return try growthInfo().height
+        return try AnvilReader(world: world).growthVersion().height
     }
 
     package func checkSources(_ expected: [ColumnAddress: Data]) throws {
@@ -86,7 +87,7 @@ package enum DocumentPersistence: DocumentBacking {
             progress(LoadingStep(title: "Preparing changed files"))
             let writes = try AnvilWriter.prepare(plan.changes,to: world.appendingPathComponent("region"),removing: plan.removed)
                 + AnvilWriter.prepare(plan.poiChanges,to: world.appendingPathComponent("poi"),removing: plan.removed)
-                + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed)
+                + AnvilWriter.prepare(plan.entityChanges,to: world.appendingPathComponent("entities"),removing: plan.removed.union(plan.entityRemoved))
             try plan.checkSources(world)
             return DocumentWrite(backing: self,writes: writes,lease: lease,plan: plan)
         case .structure(let source),.newStructure(let source,_):
@@ -116,7 +117,7 @@ extension AnvilReader {
         guard let terrain = try source(address) else { return nil }
         let entities = try source(address,folder: "entities")
         var column = try Self.decode(terrain,address: address)
-        if let entities { column.entities = try Self.entities(entities,address: address) }
+        if let entities { column = try Self.entityRecords(entities,address: address).applying(to: column) }
         return DocumentSource(column: column,digest: Data(SHA256.hash(data: terrain.digest+(entities?.digest ?? Data()))))
     }
 }

@@ -12,17 +12,18 @@ extension DocumentView {
         return DocumentColumnVersion(
             pages: sections.map { range in pages.filter { range.contains($0.key) } } ?? pages,
             entities: entities ? entityDigests[address] : nil,
+            quarantine: quarantineDigests[address],
             baseline: baselineDigests[address], created: created[address]?.dataVersion)
     }
 
     package func dependencies(in bounds: BlockSelection, entities: Bool = true) -> DocumentDependencies {
         let lower = bounds.lower.column
         let upper = bounds.upper.column
-        let trackedCount = pageDigests.count+baselineDigests.count+created.count+(entities ? entityDigests.count : 0)
+        let trackedCount = pageDigests.count+baselineDigests.count+created.count+quarantineDigests.count+(entities ? entityDigests.count : 0)
         let addresses: Set<ColumnAddress>
         if bounds.columnCount < trackedCount { addresses = Set(bounds.columns) }
         else {
-            var tracked = Set(pageDigests.keys).union(baselineDigests.keys).union(created.keys)
+            var tracked = Set(pageDigests.keys).union(baselineDigests.keys).union(created.keys).union(quarantineDigests.keys)
             if entities { tracked.formUnion(entityDigests.keys) }
             addresses = tracked
         }

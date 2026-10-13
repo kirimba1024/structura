@@ -26,6 +26,11 @@ extension WorldDocument {
         try begin(id)
         defer { finishOperation(id); committing = false }
         guard matches(prepared) else { return nil }
+        if prepared.command.quarantine != nil,let backing = persistence {
+            try await files.run { try backing.checkSources(prepared.sources) }
+            try check(id)
+            guard matches(prepared) else { return nil }
+        }
         for address in prepared.sources.keys.sorted() {
             try check(id)
             guard let source = try await source(address),source.digest == prepared.sources[address] else {
@@ -34,6 +39,35 @@ extension WorldDocument {
             try checkWriteVersion(source.column)
         }
         return try await accept(prepared,id: id)
+    }
+
+    package func prepareQuarantineRemoval(_ record: QuarantinedRecord,expectedSource: Data? = nil) async throws -> PreparedDocumentEdit {
+        let snapshot = view,address = record.column
+        try checkPreparation(nil,revision: snapshot.revision)
+        guard let backing = persistence,backing.isWorld,let source = try await source(address) else {
+            throw WorldError.invalid("The quarantined source is unavailable; reopen the world")
+        }
+        try checkWriteVersion(source.column)
+        if let expectedSource,expectedSource != source.digest { throw WorldError.invalid("The source changed after this record was inspected; reopen the world before removing it") }
+        if record.folder == "entities" {
+            guard let version = record.dataVersion,JavaWriteSupport.worldVersions.contains(version) else {
+                throw WorldError.invalid("This entity container has an unknown, older or newer DataVersion and is read-only. Its original NBT remains preserved")
+            }
+        }
+        guard source.column.isFullyGenerated else { throw WorldError.invalid("This chunk is still being generated and is read-only") }
+        if let expected = archive.sources[address],expected != source.digest { throw WorldError.invalid("The source world changed; reopen it before removing a record") }
+        let sources = [address:source.digest]
+        try await files.run { try backing.checkSources(sources) }
+        try checkPreparation(nil,revision: snapshot.revision)
+        let base = snapshot.baselines[address] ?? source.column
+        guard (snapshot.column(source.column).quarantined ?? []).contains(record) else {
+            throw WorldError.invalid("This quarantined record changed; reload Issues before removing it")
+        }
+        let patch = try await compute.run { try QuarantinePatch.removing(record,from: base,previous: snapshot.quarantine[address]) }
+        try checkPreparation(nil,revision: snapshot.revision)
+        var command = DocumentCommand(label: "Remove quarantined record",selection: record.selection(in: base),changedBlocks: 0,pages: [])
+        command.quarantine = QuarantineChange(column: address,before: snapshot.quarantine[address],after: patch)
+        return PreparedDocumentEdit(document: preparationIdentity,revision: snapshot.revision,command: command,sources: sources,placedEntityID: nil)
     }
 
     private func preparation(_ edits: [RegionEdit],label: String,operation id: UUID? = nil,context: Set<ColumnAddress>? = nil) async throws -> DocumentEditPreparation {
@@ -126,12 +160,13 @@ extension WorldDocument {
     private func accept(_ prepared: PreparedDocumentEdit,id: UUID) async throws -> DocumentChange {
         try check(id)
         let command = prepared.command
-        guard command.changedBlocks > 0 else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
+        guard command.changedBlocks > 0 || command.quarantine != nil else { return DocumentChange(view: view,affected: [],changedBlocks: 0,label: "No change") }
         var next = archive
         append(command,to: &next)
         var sources = archive.sources
         sources.merge(prepared.sources) { _,new in new }
-        let used = next.commands.reduce(into: Set(view.baselines.keys)) { $0.formUnion($1.columns) }
+        let retained = Set(view.baselines.keys).union(view.digests.keys).union(view.created.keys)
+        let used = next.commands.reduce(into: retained) { $0.formUnion($1.columns) }
         next.sources = sources.filter { used.contains($0.key) }
         var change = try await commit(next,command: command,id: id)
         change.placedEntityID = prepared.placedEntityID

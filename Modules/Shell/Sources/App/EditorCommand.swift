@@ -26,7 +26,7 @@ enum EditorCommand: CaseIterable, Hashable {
         switch self {
         case .undo: return editing.canNavigateHistory && editing.statusModel.canUndo
         case .redo: return editing.canNavigateHistory && editing.statusModel.canRedo
-        case .apply: return editing.preview != nil && !editing.brushModel.strokeActive && !editing.busy
+        case .apply: return editing.canApplyPreview && !editing.brushModel.strokeActive && !editing.busy
         case .cancel: return (temporary || editing.busy) && editing.canCancel
         case .save: return !editing.busy && !editing.fileBusy && editing.canSaveToSource
         case .delete: return editing.selection != nil && !temporary && !editing.busy
@@ -52,6 +52,7 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.placement.reading { return "Wait for the clipboard to finish loading" }
             return self == .undo ? "There is nothing to undo" : "There is nothing to redo"
         case .apply:
+            if case .quarantineRemoval? = editing.preview { return editing.previewDetail }
             return editing.brushModel.strokeActive ? "Finish the brush stroke before applying" : "Prepare a preview first"
         case .cancel: return "There is no preview or operation to cancel"
         case .save: return editing.fileBusy ? "Wait for the current file operation to finish" : "Saving this source is unavailable; export a selection"

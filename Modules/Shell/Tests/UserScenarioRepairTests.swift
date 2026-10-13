@@ -118,9 +118,7 @@ import XCTest
     }
 
     func testEmptyStructurePaintUsesAnExplicitPlaneWithPreviewUndoAndSave() async throws {
-        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
-        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
-        try StructureFormat.write(value,to: fixture.file)
+        let fixture = try emptyStructureFixture(); defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         editing.choosePointerTool(.paint); editing.materialModel.blockIdentifier = "minecraft:stone"
@@ -139,6 +137,13 @@ import XCTest
         editing.redo(); await editing.waitForAction(); try await editing.saveAccepted()
         XCTAssertEqual(try StructureFormat.read(fixture.file).state(region.lower)?.name,"minecraft:stone")
         await fixture.session.shutdown()
+    }
+
+    private func emptyStructureFixture() throws -> EditorFeedbackFixture {
+        let fixture = try EditorFeedbackFixture()
+        let value = BlockClipboard(dataVersion: 3955,size: SIMD3(16,16,16),palette: [.air],indices: Array(repeating: 0,count: 4096),objects: [])
+        try StructureFormat.write(value,to: fixture.file)
+        return fixture
     }
 
     func testExportAndLaterSaveKeepTheOriginalTargetWithoutSaveCopy() async throws {

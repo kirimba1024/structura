@@ -20,6 +20,15 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen() async throws {
+        let fixture = try QuarantineWorkflowFixture(); defer { fixture.remove() }
+        let editing = EditingSession(document: fixture.document()) { _ in }
+        let size = CGSize(width: 720,height: 410)
+        let actual = try await loadedLayout(QuarantineRecordsPanel(editing: editing,center: SaveWorldFixture.first,preview: {}).frame(width: size.width,height: size.height).background(Appearance.paper),size: size,name: "issues-quarantined-records")
+        XCTAssertEqual(actual,size)
+        await editing.finish()
+    }
+
     func testVisualResourceBrowserFitsAndLoadsItsIconGrid() async throws {
         let materials = try TestResources.materials()
         let browser = ResourceBrowserSession(materials: materials,kind: "block")

@@ -29,11 +29,12 @@ package struct TerrainPacket: Sendable {
     package var objects: [ObjectQuad] = []
     package var entityRanges: [EntityMeshRange] = []
     package var overlays: [TerrainQuad] = []
+    package var issues: Set<String> = []
     package var byteCount: Int {
         (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride
             + entityRanges.reduce(0) { $0+MemoryLayout<EntityMeshRange>.stride+$1.key.count }
     }
-    package init(address: ColumnAddress, opaque: [TerrainQuad], translucent: [TerrainQuad], minimumY: Int, maximumY: Int, sourceFingerprint: UInt32, approximateStates: Set<String>, objects: [ObjectQuad] = [], entityRanges: [EntityMeshRange] = [], overlays: [TerrainQuad] = []) {
+    package init(address: ColumnAddress, opaque: [TerrainQuad], translucent: [TerrainQuad], minimumY: Int, maximumY: Int, sourceFingerprint: UInt32, approximateStates: Set<String>, objects: [ObjectQuad] = [], entityRanges: [EntityMeshRange] = [], overlays: [TerrainQuad] = [], issues: Set<String> = []) {
         self.address = address
         self.opaque = opaque
         self.translucent = translucent
@@ -44,6 +45,7 @@ package struct TerrainPacket: Sendable {
         self.objects = objects
         self.entityRanges = entityRanges
         self.overlays = overlays
+        self.issues = issues
     }
 }
 
@@ -235,6 +237,9 @@ package enum TerrainMesher {
         var packet = TerrainPacket(address: column.address,opaque: mergedOpaque,translucent: mergedTranslucent,
             minimumY: minimumY,maximumY: maximumY,sourceFingerprint: column.fingerprint,approximateStates: approximations)
         packet.overlays = mergedOverlays
+        if let records = column.quarantined,!records.isEmpty {
+            packet.issues.insert("Chunk \(column.address.x), \(column.address.z): \(records.count.formatted()) saved records are quarantined. Healthy terrain remains available; their original NBT is preserved. Review nearby records in Issues.")
+        }
         return packet
     }
 

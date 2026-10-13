@@ -85,6 +85,24 @@ final class ObjectTests: XCTestCase {
         XCTAssertEqual(packet.objects.withUnsafeBytes { Data($0) },decoded.objects.withUnsafeBytes { Data($0) })
     }
 
+    func testEntityGeometryBudgetKeepsHealthyTerrainAndEverySavedRecord() throws {
+        let materials = try Self.resources.get(),library = try XCTUnwrap(materials.objects)
+        var column = ChunkColumn(address: address,dataVersion: 3955,sections: [1:SectionPage(y: 1,
+            palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 1)
+        column.entities = try WorldEntity.read(.list(type: 10,Array(repeating: entity("pig"),count: 20_000)))
+        let terrain = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        XCTAssertFalse(terrain.opaque.isEmpty)
+        let packet = try ObjectMesher(library: library).attach(to: terrain,column: column)
+        XCTAssertEqual(column.entities.count,20_000)
+        XCTAssertEqual(packet.opaque.count,terrain.opaque.count)
+        XCTAssertFalse(packet.entityRanges.isEmpty)
+        XCTAssertLessThan(packet.entityRanges.count,column.entities.count)
+        XCTAssertLessThanOrEqual(packet.objects.count*MemoryLayout<ObjectQuad>.stride,16 << 20)
+        XCTAssertTrue(packet.objects.allSatisfy(\.valid))
+        XCTAssertTrue(packet.issues.contains { $0.hasPrefix("Entity geometry budget:") && $0.contains("20000") })
+        XCTAssertEqual(packet.entityRanges.last?.quads.upperBound,packet.objects.count)
+    }
+
     func testDistinctBedHalvesChestHalvesAndShulkerFacings() throws {
         let models = try XCTUnwrap(Self.resources.get().objects)
         func shape(_ name: String,_ properties: [String:String]) throws -> [ObjectQuad] {

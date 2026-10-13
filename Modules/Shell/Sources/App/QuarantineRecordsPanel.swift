@@ -1,0 +1,101 @@
+import Document
+import Editing
+import PixelUI
+import WorldModel
+import SwiftUI
+import AppKit
+
+struct QuarantineRecordsPanel: View {
+    let editing: EditingSession
+    let center: ColumnAddress
+    let preview: () -> Void
+    @State private var review: QuarantineReview
+    @State private var copying = false
+
+    init(editing: EditingSession,center: ColumnAddress,preview: @escaping () -> Void) {
+        self.editing = editing; self.center = center; self.preview = preview
+        _review = State(initialValue: QuarantineReview(worker: editing.files))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading,spacing: 8) {
+            Text(summary).font(Appearance.note)
+            HStack {
+                Button("Previous records") { review.previousPage() }.disabled(!review.canGoBack)
+                Button("Next records") { review.nextPage() }.disabled(!review.canGoForward)
+            }
+            HStack(alignment: .top,spacing: 8) {
+                ScrollView {
+                    LazyVStack(alignment: .leading,spacing: 4) {
+                        ForEach(review.query?.entries ?? []) { entry in
+                            Button {
+                                review.chosen = entry; review.expanded = []
+                            } label: {
+                                Text(entry.id).font(Appearance.note).lineLimit(1).truncationMode(.middle)
+                                    .frame(maxWidth: .infinity,alignment: .leading).padding(4)
+                            }.buttonStyle(PixelButtonStyle(selected: review.chosen?.id == entry.id))
+                                .help(entry.id+" · "+entry.record.reason)
+                        }
+                    }
+                }.frame(width: 224)
+                if let entry = review.chosen {
+                    VStack(alignment: .leading,spacing: 8) {
+                        Text(entry.record.reason).textSelection(.enabled)
+                        Text(entry.record.position.map { "Position: \($0.x), \($0.y), \($0.z)" } ?? "Position unavailable; this record is shown at its source chunk.").font(Appearance.note)
+                        ScrollView {
+                            LazyVStack(alignment: .leading,spacing: 2) {
+                                ForEach(review.rows) { row in
+                                    HStack {
+                                        if row.childCount != nil {
+                                            Button(review.expanded.contains(row.path) ? "▾" : "▸") {
+                                                if review.expanded.contains(row.path) { review.expanded.remove(row.path) }
+                                                else { review.expanded.insert(row.path) }
+                                            }.buttonStyle(.plain).frame(width: 16)
+                                        }
+                                        Text(row.label).lineLimit(1)
+                                        Spacer(minLength: 4)
+                                        Text(row.summary).lineLimit(1).help(row.summary)
+                                    }.font(Appearance.note).padding(.leading,CGFloat(max(0,row.depth-1))*12)
+                                        .help(row.pathText+" · "+NBTOutline.typeName(row.tag))
+                                }
+                            }.textSelection(.enabled)
+                        }.frame(maxHeight: .infinity)
+                        DisclosureGroup("Raw NBT bytes · \(entry.record.payload.count.formatted()) bytes") {
+                            ScrollView {
+                                Text(review.raw).font(.system(size: 10,design: .monospaced)).textSelection(.enabled)
+                                    .frame(maxWidth: .infinity,alignment: .leading)
+                            }.frame(height: 96)
+                            if entry.record.payload.count > 65536 { Text("Showing the first 64 KiB; Copy raw NBT includes every byte.").font(Appearance.note) }
+                            Button("Copy raw NBT as Base64") {
+                                copying = true
+                                Task {
+                                    defer { copying = false }
+                                    if let text = try? await review.rawBase64() { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text,forType: .string) }
+                                }
+                            }.disabled(copying)
+                        }
+                        Text(entry.record.removalDescription).font(Appearance.note)
+                        Button("Preview removal") {
+                            editing.acceptProposal(.quarantineRemoval(entry)); preview()
+                        }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.playerPreview || editing.brushModel.strokeActive)
+                    }.frame(maxWidth: .infinity,alignment: .leading)
+                } else {
+                    Text(review.loading ? "Reading nearby records…" : "No quarantined records in these columns.").frame(maxWidth: .infinity,alignment: .leading)
+                }
+            }.frame(height: 320)
+            if !review.problem.isEmpty { Text(review.problem).font(Appearance.note).lineLimit(2).help(review.problem) }
+        }
+        .task(id: review.offset) { await review.load(document: editing.document,center: center) }
+        .task(id: InspectionRequest(record: review.chosen?.record,expanded: review.expanded)) { await review.inspect() }
+    }
+
+    private var summary: String {
+        guard let query = review.query else { return "Reading 9 columns around chunk \(center.x), \(center.z)…" }
+        return "Showing \(query.entries.isEmpty ? 0 : review.offset+1)–\(review.offset+query.entries.count) of \(query.total.formatted()) records in \(query.columns) nearby columns. Move to another chunk and reopen Issues to review that area."
+    }
+
+    private struct InspectionRequest: Equatable {
+        let record: QuarantinedRecord?
+        let expanded: Set<[NBTPath.Component]>
+    }
+}

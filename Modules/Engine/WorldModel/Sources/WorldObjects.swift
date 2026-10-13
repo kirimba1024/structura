@@ -22,7 +22,7 @@ package struct WorldEntity: Codable, Equatable, Sendable {
         guard let list else { return [] }
         var result: [Self] = []
         func append(_ node: NBT, depth: Int) throws {
-            guard depth < 32, result.count < 16384, let id = node["id"]?.text else {
+            guard depth < 32, let id = node["id"]?.text else {
                 throw WorldError.invalid("Invalid entity data")
             }
             let coordinates = node["Pos"]?.items.compactMap(\.number) ?? []
@@ -108,6 +108,19 @@ package struct BlockEntity: Codable, Equatable, Sendable {
             guard positions.insert(position).inserted else { throw WorldError.invalid("Duplicate block entity position") }
             return Self(position: position,data: node)
         }
+    }
+
+    package static func classified(_ nodes: [NBT],address: ColumnAddress,check: () throws -> Void = {}) throws -> (values: [Int:Self],reasons: [Int:String]) {
+        var valid: [Int:Self] = [:],reasons: [Int:String] = [:],positions: [BlockPosition:Int] = [:]
+        for (index,node) in nodes.enumerated() {
+            try check()
+            do {
+                let entity = try read(.list(type: 10,[node]),address: address)[0]
+                valid[index] = entity; positions[entity.position,default: 0] += 1
+            } catch { reasons[index] = error.localizedDescription }
+        }
+        for (index,entity) in valid where positions[entity.position] != 1 { valid[index] = nil; reasons[index] = "Duplicate block entity position" }
+        return (valid,reasons)
     }
     package init(position: BlockPosition, data: NBT) {
         self.position = position
