@@ -20,6 +20,15 @@ package struct WorldDirectory: Sendable {
     package let dimension: WorldDimension
     package let relativePath: String
 
+    package var profileRoot: URL {
+        guard let split = Self.splitDimension(root),dimension.id == split.id else { return root }
+        let name = String(root.lastPathComponent.dropLast(split.suffix.count))
+        let base = root.deletingLastPathComponent().appendingPathComponent(name,isDirectory: true)
+        guard FileManager.default.fileExists(atPath: base.appendingPathComponent("level.dat").path),
+              Self.isDirectory(base.appendingPathComponent("region")) || Self.isDirectory(base.appendingPathComponent("dimensions/minecraft/overworld/region")) else { return root }
+        return base
+    }
+
     package var usesDimensionFolders: Bool {
         ["overworld","the_nether","the_end"].contains { Self.isDirectory(root.appendingPathComponent("dimensions/minecraft/"+$0)) }
     }
@@ -31,7 +40,9 @@ package struct WorldDirectory: Sendable {
             if FileManager.default.fileExists(atPath: candidate.appendingPathComponent("level.dat").path) {
                 if storage == candidate {
                     let modern = candidate.appendingPathComponent("dimensions/minecraft/overworld")
-                    if Self.isDirectory(modern) {
+                    if let split = Self.splitDimension(candidate) {
+                        storage = candidate.appendingPathComponent(split.folder,isDirectory: true)
+                    } else if Self.isDirectory(modern) {
                         guard !Self.isDirectory(candidate.appendingPathComponent("region")) else {
                             throw WorldError.invalid("Both world layouts contain the Overworld; opening is ambiguous")
                         }
@@ -58,6 +69,35 @@ package struct WorldDirectory: Sendable {
     }
 
     package func dimensions() throws -> [WorldDimension] {
+        let base = profileRoot
+        var values = Self.storedDimensions(base)
+        if Self.splitDimension(base) == nil {
+            for split in Self.splitDimensions {
+                let sibling = base.deletingLastPathComponent().appendingPathComponent(base.lastPathComponent+split.suffix,isDirectory: true)
+                guard FileManager.default.fileExists(atPath: sibling.appendingPathComponent("level.dat").path),
+                      Self.splitDimension(sibling)?.id == split.id else { continue }
+                let storage = sibling.appendingPathComponent(split.folder,isDirectory: true)
+                if Self.isDirectory(storage.appendingPathComponent("region")) { values.append(WorldDimension(id: split.id,storage: storage)) }
+            }
+        }
+        var identities = Set<String>()
+        for value in values {
+            guard identities.insert(value.id).inserted else {
+                throw WorldError.invalid("Both world layouts contain \(value.name); opening is ambiguous")
+            }
+        }
+        return values.sorted { $0.name < $1.name }
+    }
+
+    private static let splitDimensions = [(suffix: "_nether",folder: "DIM-1",id: "minecraft:the_nether"),
+                                          (suffix: "_the_end",folder: "DIM1",id: "minecraft:the_end")]
+
+    private static func splitDimension(_ root: URL) -> (suffix: String,folder: String,id: String)? {
+        guard !isDirectory(root.appendingPathComponent("region")),!isDirectory(root.appendingPathComponent("dimensions/minecraft/overworld")) else { return nil }
+        return splitDimensions.first { root.lastPathComponent.hasSuffix($0.suffix) && root.lastPathComponent.count > $0.suffix.count && isDirectory(root.appendingPathComponent($0.folder)) }
+    }
+
+    private static func storedDimensions(_ root: URL) -> [WorldDimension] {
         let manager = FileManager.default
         var values = [WorldDimension(id: "minecraft:overworld",storage: root),WorldDimension(id: "minecraft:the_nether",storage: root.appendingPathComponent("DIM-1")),WorldDimension(id: "minecraft:the_end",storage: root.appendingPathComponent("DIM1"))]
         let custom = root.appendingPathComponent("dimensions").resolvingSymlinksInPath()
@@ -71,14 +111,7 @@ package struct WorldDirectory: Sendable {
                 enumerator.skipDescendants()
             }
         }
-        values = values.filter { Self.isDirectory($0.storage.appendingPathComponent("region")) }
-        var identities = Set<String>()
-        for value in values {
-            guard identities.insert(value.id).inserted else {
-                throw WorldError.invalid("Both world layouts contain \(value.name); opening is ambiguous")
-            }
-        }
-        return values.sorted { $0.name < $1.name }
+        return values.filter { Self.isDirectory($0.storage.appendingPathComponent("region")) }
     }
 
     private static func isDirectory(_ file: URL) -> Bool {

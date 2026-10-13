@@ -1,4 +1,5 @@
 import Foundation
+import Minecraft
 
 package struct ColumnAddress: Hashable, Codable, Sendable, Comparable {
     package let x: Int
@@ -73,7 +74,7 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
     package var blockEntities: [BlockEntity] = []
     package var biomes: [Int: BiomePage]? = nil
     package var generationStatus: String? = nil
-    package var isFullyGenerated: Bool { generationStatus == nil || generationStatus == "full" || generationStatus == "minecraft:full" }
+    package var isFullyGenerated: Bool { JavaChunkStatus.isComplete(generationStatus,dataVersion: dataVersion) }
     package var byteCount: Int {
         sections.values.reduce(sourceBytes) { $0 + $1.byteCount } +
         entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount } + (biomes?.count ?? 0)*256

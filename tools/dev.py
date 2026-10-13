@@ -16,7 +16,7 @@ PACKAGE_TESTS = {target["name"].removesuffix("Tests") for target in read_targets
 GROUPS = {
     "fast": ["Minecraft", "WorldModel", "Concurrency", "FileIO", "Formats", "Document", "WorldFiles", "Diagnostics", "MalformedWorldDataTests",
              "DocumentReadTests", "DocumentHistoryTests", "SaveTests", "SaveRetryTests", "SaveResponsivenessTests", "AlgorithmCancellationTests"],
-    "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests"],
+    "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests", "ServerWorldTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
     "save": ["SaveTests", "SaveRetryTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
     "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],

@@ -2,7 +2,7 @@
 
 | ID | Сценарий | Автоматическая проверка | Остаток |
 |---|---|---|---|
-| S-OPEN-01 | Open, reopen, error, Cancel сохраняют прежний документ | OpeningTests, ModernWorldTests | живое окно |
+| S-OPEN-01 | Open, reopen, error, Cancel сохраняют прежний документ; готовые чанки 1.13, серверные Nether/End и локальный Save | OpeningTests, ModernWorldTests, ServerWorldTests — [B13/B15/T9](../decisions/0031-server-world-layouts-and-legacy-status.md) | живое окно, Minecraft |
 | S-MAP-01 | Миникарта → Expand/Collapse; Top view по умолчанию, Slice/Projection, глубина, точный клик, сохранение zoom | MapSessionTests, MapPresentationTests, MapWorkflowTests, MapLocalTests, MapSurfaceRasterTests | движение и ввод |
 | S-EDIT-01 | Move/Rotate/кисть → Apply/Cancel → Undo/Redo; точный ghost без A–B, дальний мазок, открытые грани, компас | CurrentPlacementTests, RotationGizmoTests, BlockRotationWorkflowTests, InteractionWorkflowTests, GestureCompletionTests, BrushPreviewWorkflowTests, GhostTerrainTests, LatestTaskCoalescingTests | мышь/тачпад |
 | S-DATA-01 | Выбор, Fields/Raw NBT, Inventory, новый ввод во время работы; глубокие typed NBT | NBTEditingTests, InventorySlotSessionTests, NBTDepthTests, DeepNBTSaveTests — [512 уровней](../decisions/0028-bounded-deep-nbt.md) | фокус в окне |
@@ -19,7 +19,7 @@
 Точные отчёты прогонов и исходники — в журнале dev; результаты другого снимка не
 подтверждают текущий код. Отдельно остаются macOS 15, подпись и проверка в Minecraft.
 
-Короткий маршрут `./dev test fast` покрывает 159 контрактов данных, отмены, истории
+Короткий маршрут `./dev test fast` покрывает контракты данных, отмены, истории
 и Save; его границы — [0026](../decisions/0026-fast-contract-tests.md).
 13.10 добавлены глубина, версии мировых источников и конкретный пакетный класс
 [T4 повреждений](../decisions/0030-malformed-world-contracts.md).

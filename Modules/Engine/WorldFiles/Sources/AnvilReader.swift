@@ -1,6 +1,7 @@
 import Voxel
 import Meshing
 import MapsCore
+import Minecraft
 import Formats
 import WorldModel
 import Foundation
@@ -85,7 +86,7 @@ package struct AnvilReader: Sendable {
         guard case .compound = body else { throw WorldError.invalid("Chunk must be a compound") }
         if let status = body["Status"] {
             guard let value = status.text else { throw WorldError.invalid("Invalid chunk generation status") }
-            guard ["initialize_light","light","spawn","full"].contains(value.replacingOccurrences(of: "minecraft:",with: "")) else { throw WorldError.notGenerated }
+            guard JavaChunkStatus.canRead(value,dataVersion: Int(version)) else { throw WorldError.notGenerated }
         }
         guard case .int(let x)? = body["xPos"], case .int(let z)? = body["zPos"],
               Int(x) == address.x, Int(z) == address.z else { throw WorldError.invalid("Chunk address does not match its region entry") }

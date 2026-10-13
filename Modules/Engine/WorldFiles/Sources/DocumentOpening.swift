@@ -34,11 +34,11 @@ package struct DocumentOpening: Sendable {
             worldDataVersion = nil
         } else {
             let directory = try WorldDirectory(file),reader = AnvilReader(world: file)
-            profileWorld = directory.root
+            profileWorld = directory.profileRoot
+            dimensions = try directory.dimensions()
             let start = try WorldStart(world: file)
             location = start.location
             openingIssues = start.issues
-            dimensions = try directory.dimensions()
             dimensionID = directory.dimension.id
             let info = try reader.dimensionInfo()
             height = info.height

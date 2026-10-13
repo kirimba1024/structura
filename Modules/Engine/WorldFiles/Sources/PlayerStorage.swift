@@ -14,7 +14,7 @@ package enum PlayerStorage {
     }
 
     package static func catalog(_ input: URL,check: () throws -> Void = {}) throws -> FileCatalog<PlayerData> {
-        let world = try WorldDirectory(input).root.resolvingSymlinksInPath().standardizedFileURL
+        let world = try WorldDirectory(input).profileRoot.resolvingSymlinksInPath().standardizedFileURL
         let worldDirectory = try WorldDirectory(world)
         let parent = world.deletingLastPathComponent()
         let caches = (parent.lastPathComponent == "saves" ? [parent.deletingLastPathComponent().appendingPathComponent("usercache.json")] : []) +
