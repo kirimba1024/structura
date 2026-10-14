@@ -27,8 +27,6 @@ package struct NativeBatch {
             }
             return try encode(result)
         }
-        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("structura-batch-"+UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: temporary) }
         let isStructure = StructureFormat.extensions.contains(request.input.pathExtension.lowercased())
         let source = try await pool.run { isStructure ? try StructureSource(file: request.input,region: request.region,paletteIndex: request.paletteIndex) : nil }
         if request.sourceDataVersion != nil {
@@ -36,8 +34,7 @@ package struct NativeBatch {
         }
         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid("World batch operations require --selection x,y,z:x,y,z") }
         let input = try await pool.run { try DocumentOpening.storage(request.input) }
-        let store = WorldStore(world: input,structure: source)
-        let document = WorldDocument(world: input,bounds: source?.bounds) { try await store.documentSource($0) }
+        let document = DocumentContent(world: input,structure: source).document
         let value = if let source,request.selection == nil { source.clipboard } else { try await document.readSelection(selection) }
         var warnings: [String] = []
         switch request.command {

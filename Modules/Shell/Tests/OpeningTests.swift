@@ -10,6 +10,7 @@ import Document
 import WorldFiles
 import Streaming
 import Rendering
+import Concurrency
 @testable import WorldModel
 import XCTest
 import Metal
@@ -17,6 +18,63 @@ import QuartzCore
 @testable import Shell
 
 final class OpeningTests: XCTestCase {
+    @MainActor func testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory() async throws {
+        let first = try makeTestWorld(),second = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: first); try? FileManager.default.removeItem(at: second) }
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955),"SpawnX": .int(8),"SpawnY": .int(30),"SpawnZ": .int(8)])])
+        for world in [first,second] { try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat")) }
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        session.open(first,preparedMaterials: materials)
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details),renderer = session.renderer,maps = session.maps
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await editing.document.fill(BlockSelection(point,point),with: .air,id: UUID())
+        session.chosenClient = second.appendingPathComponent("missing-client.jar")
+        session.open(second)
+        await session.waitForOpening()
+        XCTAssertTrue(session.editing === editing)
+        XCTAssertTrue(session.renderer === renderer)
+        XCTAssertTrue(session.maps === maps)
+        let status = await editing.document.status()
+        XCTAssertEqual(status.revision,1)
+        XCTAssertTrue(status.isDirty)
+        XCTAssertTrue(status.canUndo)
+        XCTAssertEqual(session.status,"Unable to open world")
+        await session.shutdown()
+    }
+
+    @MainActor func testScenePreparationCanFailAndRetryWithTheSameAlreadyEditedData() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955),"SpawnX": .int(8),"SpawnY": .int(30),"SpawnZ": .int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let setup = WorkPool(name: "Separated document setup",count: 1)
+        let opened = try await DocumentContent.open(world,using: setup)
+        let point = BlockPosition(x: 1,y: 1,z: 1)
+        _ = try await opened.content.document.fill(BlockSelection(point,point),with: .air,id: UUID())
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),preferences = WorkspacePreferences()
+        let maps = preferences.makeMapSession(),issues = IssueLog(directory: nil),dialogs = WindowDialogs()
+        for empty in [false,true] {
+            do {
+                _ = try await DocumentWorkspace.open(source: opened.source,content: opened.content,prepareMaterials: {
+                    if empty { return MaterialLibrary(textures: [],layers: [:]) }
+                    throw WorldError.invalid("Injected resource failure")
+                },device: device,openedAt: 0,setup: setup,cache: nil,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,
+                    progress: { _ in },publish: { _ in },changed: {})
+                XCTFail("Resource failure must reject scene preparation")
+            } catch { XCTAssertTrue(error.localizedDescription.contains(empty ? "No textures" : "Injected resource failure")) }
+        }
+        let workspace = try await DocumentWorkspace.open(source: opened.source,content: opened.content,
+            prepareMaterials: { MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0]) },device: device,openedAt: 0,setup: setup,
+            cache: nil,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,progress: { _ in },publish: { _ in },changed: {})
+        XCTAssertTrue(workspace.document === opened.content.document)
+        let status = await workspace.document.status()
+        XCTAssertEqual(status.revision,1)
+        XCTAssertTrue(status.isDirty)
+        XCTAssertTrue(status.canUndo)
+        await workspace.retire().value
+    }
+
     @MainActor func testRecentlyWrittenRegionWarnsBeforeSavingWithoutPreventingOpening() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }

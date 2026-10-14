@@ -215,6 +215,10 @@ def violations(sources, baseline=None, targets=None, root=ROOT):
         if owner not in targets:
             problems.append(f"{path} has no declared owner")
             continue
+        if owner == "Editing":
+            dialogs = sorted(set(re.findall(r"\b(?:NSOpenPanel|NSSavePanel|FormatSavePanel|DialogPresenter)\b", code)))
+            if dialogs:
+                problems.append(f"{path}: native file choices belong to Shell composition: {', '.join(dialogs)}")
         headless = targets[owner]["path"].startswith("Engine/") and owner != "Rendering" or owner == "Batch"
         if headless and item["imports"]:
             problems.append(f"{path} imports UI/GPU modules: {', '.join(item['imports'])}")

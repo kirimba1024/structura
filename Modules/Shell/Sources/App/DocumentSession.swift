@@ -174,9 +174,11 @@ struct TerrainRequestGate {
                     await current.settleCurrentAction()
                     guard ticket == generation,!Task.isCancelled,self.editing === current else { return }
                 }
+                let opened = try await DocumentContent.open(world,region: region,paletteIndex: paletteIndex,structure: preparedStructure,using: setup)
+                guard ticket == generation,!Task.isCancelled else { return }
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 guard assets != nil || preparedMaterials != nil else { throw WorldError.invalid(MinecraftClient.missing) }
-                let workspace = try await DocumentWorkspace.open(input: world,structure: preparedStructure,region: region,paletteIndex: paletteIndex,
+                let workspace = try await DocumentWorkspace.open(source: opened.source,content: opened.content,
                     prepareMaterials: {
                         if let preparedMaterials { return preparedMaterials }
                         guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }

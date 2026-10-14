@@ -19,7 +19,8 @@ import Metal
     let renderer: MetalRenderer
     let coordinator: TerrainCoordinator
     let entityShapes = EntityShapeCache()
-    let document: WorldDocument
+    let content: DocumentContent
+    var document: WorldDocument { content.document }
     private let maps: MapSession
     private let preferences: WorkspacePreferences
     private let issues: IssueLog
@@ -48,42 +49,36 @@ import Metal
         return editing
     }
 
-    static func open(input: URL,structure: StructureSource? = nil,region: String?,paletteIndex: Int,prepareMaterials: @MainActor () async throws -> MaterialLibrary,
+    static func open(source: DocumentOpening,content: DocumentContent,prepareMaterials: @MainActor () async throws -> MaterialLibrary,
                      device: any MTLDevice,openedAt: Double,setup: WorkPool,cache: TerrainCache?,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,
                      progress: @MainActor (LoadingStep) -> Void,
                      publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void,changed: @escaping @MainActor () -> Void) async throws -> DocumentWorkspace {
-        let input = try await setup.run { try DocumentOpening.storage(input) }
-        let source = try await setup.run { try DocumentOpening(input,region: region,paletteIndex: paletteIndex,structure: structure) }
         try Task.checkCancellation()
         progress(LoadingStep(title: "Loading textures and models"))
         let materials = try await prepareMaterials()
         try Task.checkCancellation()
+        guard !materials.textures.isEmpty else { throw WorldError.invalid("No textures are available for the scene. Choose a valid Minecraft client in Resources.") }
         progress(LoadingStep(title: "Preparing the view"))
         let mode = issues.mode
         let renderer = try await setup.run { try MetalRenderer(device: device,materials: materials,openedAt: openedAt,diagnostics: mode) }
         do {
             try Task.checkCancellation()
-            let world = source.world
-            let store = WorldStore(world: world,structure: source.structure)
-            let persistence = source.structure.map(DocumentPersistence.structure) ?? .world(world)
-            let document = WorldDocument(world: world,bounds: source.structure?.bounds,persistence: persistence,
-                sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
-            try Task.checkCancellation()
-            let coordinator = TerrainCoordinator(world: world,materials: materials,renderer: renderer,cache: cache,store: store,documentView: await document.snapshot(),publish: publish)
-            return DocumentWorkspace(source: source,materials: materials,renderer: renderer,coordinator: coordinator,document: document,
-                                     store: store,maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,changed: changed)
+            let coordinator = TerrainCoordinator(world: source.world,materials: materials,renderer: renderer,cache: cache,
+                store: content.store,documentView: await content.document.snapshot(),publish: publish)
+            return DocumentWorkspace(source: source,content: content,materials: materials,renderer: renderer,coordinator: coordinator,
+                                     maps: maps,preferences: preferences,issues: issues,dialogs: dialogs,changed: changed)
         } catch {
             await renderer.finish()
             throw error
         }
     }
 
-    private let store: WorldStore
+    private var store: WorldStore { content.store }
 
-    private init(source: DocumentOpening,materials: MaterialLibrary,renderer: MetalRenderer,coordinator: TerrainCoordinator,document: WorldDocument,
-                 store: WorldStore,maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,changed: @escaping @MainActor () -> Void) {
-        self.source = source; self.materials = materials; self.renderer = renderer; self.coordinator = coordinator; self.document = document
-        self.store = store; self.maps = maps; self.preferences = preferences; self.issues = issues; self.changed = changed
+    private init(source: DocumentOpening,content: DocumentContent,materials: MaterialLibrary,renderer: MetalRenderer,coordinator: TerrainCoordinator,
+                 maps: MapSession,preferences: WorkspacePreferences,issues: IssueLog,dialogs: WindowDialogs,changed: @escaping @MainActor () -> Void) {
+        self.source = source; self.content = content; self.materials = materials; self.renderer = renderer; self.coordinator = coordinator
+        self.maps = maps; self.preferences = preferences; self.issues = issues; self.changed = changed
         self.dialogs = dialogs
     }
 

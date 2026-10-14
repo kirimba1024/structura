@@ -91,6 +91,13 @@ class ArchitectureTests(unittest.TestCase):
         })
         self.assertEqual(problems, [])
 
+    def test_editing_cannot_reintroduce_native_file_choices(self):
+        problems = self.check({"Editing/Files.swift": "import AppKit\nlet panel = NSOpenPanel()\n"})
+        self.assertEqual(len(problems),1)
+        self.assertIn("native file choices belong to Shell composition",problems[0])
+        self.assertEqual(self.check({"Shell/Files.swift": "import AppKit\nlet panel = NSOpenPanel()\n"}),[])
+        self.assertEqual(self.check({"Editing/Files.swift": 'let message = "NSOpenPanel DialogPresenter"\n// NSSavePanel\n'}),[])
+
     def test_model_remains_a_leaf_even_with_an_exception(self):
         problems = self.check({
             "Document/Page.swift": "struct Page {}",

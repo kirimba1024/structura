@@ -1,0 +1,260 @@
+{
+  "change": "Shared DocumentContent and separate scene preparation",
+  "source_sha256": "e8d4143d28abb0e29f0ce3f3b52d9e8f29eed7f4f2d6d0692d42febc77034b10",
+  "runs": [
+    {
+      "command": "test DocumentContentTests WorldStoreInvalidationTests opening save ApplicationExitTests EditingFileWorkflowTests NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged NativeOperationsTests/testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource",
+      "pid": 52295,
+      "directory": "<PROJECT>/build/dev/runs/20261014T205039.086580Z-f55f19",
+      "seconds": 40.156,
+      "source_sha256": "e8d4143d28abb0e29f0ce3f3b52d9e8f29eed7f4f2d6d0692d42febc77034b10",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentPortTests|StreamingTests\\.DocumentContentTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T205039.086580Z-f55f19/package-tests.log",
+          "pid": 52304,
+          "seconds": 7.303,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T205039.086580Z-f55f19/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/EditingFileWorkflowTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T205039.086580Z-f55f19/tests.log",
+          "pid": 52402,
+          "seconds": 32.687,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test DocumentContentTests WorldStoreInvalidationTests opening save ApplicationExitTests EditingFileWorkflowTests NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged NativeOperationsTests/testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource --configuration Release",
+      "pid": 52509,
+      "directory": "<PROJECT>/build/dev/runs/20261014T205248.392272Z-6da158",
+      "seconds": 111.241,
+      "source_sha256": "e8d4143d28abb0e29f0ce3f3b52d9e8f29eed7f4f2d6d0692d42febc77034b10",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.DocumentPortTests|StreamingTests\\.DocumentContentTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T205248.392272Z-6da158/package-tests.log",
+          "pid": 52518,
+          "seconds": 30.278,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T205248.392272Z-6da158/release.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/EditingFileWorkflowTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T205248.392272Z-6da158/tests.log",
+          "pid": 52712,
+          "seconds": 80.718,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test DocumentContentTests WorldStoreInvalidationTests opening save ApplicationExitTests EditingFileWorkflowTests NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged NativeOperationsTests/testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource --asan",
+      "pid": 52893,
+      "directory": "<PROJECT>/build/dev/runs/20261014T205635.263433Z-735395",
+      "seconds": 104.481,
+      "source_sha256": "e8d4143d28abb0e29f0ce3f3b52d9e8f29eed7f4f2d6d0692d42febc77034b10",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentPortTests|StreamingTests\\.DocumentContentTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T205635.263433Z-735395/package-tests.log",
+          "pid": 52902,
+          "seconds": 14.369,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T205635.263433Z-735395/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/EditingFileWorkflowTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchAnalysisCountsEnclosedAirAndActiveLightWithoutChangingSource",
+            "-only-testing:StructuraTests/NativeOperationsTests/testBatchEditsCopyAndLeavesInputUnchanged",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T205635.263433Z-735395/tests.log",
+          "pid": 53157,
+          "seconds": 89.94,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 82,
+            "passedTests": 82,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ]
+}
