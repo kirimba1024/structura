@@ -35,14 +35,10 @@ package struct SaveFormat: Sendable {
     private let memory: ExportKind
     private let preferences: (any ToolPreferences)?
 
-    package static func begin(dialogs: (any DialogPresenter)?,name: String,formats: [SaveFormat],memory: ExportKind,preferences: (any ToolPreferences)?,preferred: String? = nil,message: String,completion: @escaping @MainActor (URL) -> Void) {
-        guard let dialogs else { return }
+    package static func choose(dialogs: any DialogPresenter,generation: UInt64,name: String,formats: [SaveFormat],memory: ExportKind,preferences: (any ToolPreferences)?,preferred: String? = nil,message: String) async -> URL? {
+        guard dialogs.generation == generation,!Task.isCancelled else { return nil }
         let chooser = FormatSavePanel(name: name,formats: formats,memory: memory,preferences: preferences,preferred: preferred,message: message)
-        let ticket = dialogs.generation
-        Task {
-            guard dialogs.generation == ticket else { return }
-            await chooser.run(dialogs: dialogs,completion: completion)
-        }
+        return await chooser.run(dialogs: dialogs,generation: generation)
     }
 
     private init(name: String,formats: [SaveFormat],memory: ExportKind,preferences: (any ToolPreferences)?,preferred: String?,message: String) {
@@ -72,10 +68,9 @@ package struct SaveFormat: Sendable {
         panel.nameFieldStringValue = stem+"."+format.fileExtension
     }
 
-    private func run(dialogs: any DialogPresenter,completion: @escaping @MainActor (URL) -> Void) async {
-        let ticket = dialogs.generation
-        guard await dialogs.response(to: panel) == .OK,let file = panel.url,!Task.isCancelled,dialogs.generation == ticket else { return }
+    private func run(dialogs: any DialogPresenter,generation: UInt64) async -> URL? {
+        guard await dialogs.response(to: panel) == .OK,let file = panel.url,!Task.isCancelled,dialogs.generation == generation else { return nil }
         preferences?.rememberExport(formats[popup.indexOfSelectedItem].fileExtension,kind: memory)
-        completion(file)
+        return file
     }
 }

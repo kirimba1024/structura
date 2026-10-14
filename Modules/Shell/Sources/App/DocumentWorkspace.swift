@@ -34,7 +34,9 @@ import Metal
     var editing: EditingSession {
         if let editingSession { return editingSession }
         let renderer = renderer
-        let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,height: source.height,worldDataVersion: source.worldDataVersion,dialogs: dialogs,
+        let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,height: source.height,worldDataVersion: source.worldDataVersion,
+            chooseFile: { [dialogs,preferences] request in await WorkspaceFiles.choose(request,using: dialogs,preferences: preferences) },
+            cancelFileChoice: { [dialogs] in dialogs.cancel() },
             chooseFirstSaveFile: { [dialogs] in await WorkspaceSave.firstStructureFile(using: dialogs) },
             showPreview: { geometry,_ in try await renderer.preparePreview(geometry) }) { [weak self] change in
                 await self?.deliver(change)

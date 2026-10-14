@@ -212,10 +212,13 @@ final class WindowDialogsTests: XCTestCase {
         let shown = expectation(description: "Retired export must not present a sheet")
         shown.isInverted = true
         let dialogs = WindowDialogs { _,completion in shown.fulfill(); completion(.cancel) }
-        FormatSavePanel.begin(dialogs: dialogs,name: "Selection",formats: SaveFormat.structures,memory: .structure,preferences: WorkspacePreferences(),message: "Export structure") { _ in
-            XCTFail("A retired export must not write a file")
+        let generation = dialogs.generation
+        let choice = Task {
+            await FormatSavePanel.choose(dialogs: dialogs,generation: generation,name: "Selection",formats: SaveFormat.structures,memory: .structure,preferences: WorkspacePreferences(),message: "Export structure")
         }
         dialogs.cancel()
+        let file = await choice.value
+        XCTAssertNil(file)
         await fulfillment(of: [shown],timeout: 0.1)
     }
 
@@ -227,7 +230,8 @@ final class WindowDialogsTests: XCTestCase {
         let dialogs = WindowDialogs { _,completion in shown.fulfill(); completion(.cancel) }
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
-        let editing = EditingSession(document: document,dialogs: dialogs) { _ in }
+        let editing = EditingSession(document: document,chooseFile: { request in await WorkspaceFiles.choose(request,using: dialogs,preferences: nil) },
+                                     cancelFileChoice: { dialogs.cancel() }) { _ in }
         editing.exportMaterials = MaterialLibrary(textures: [],layers: [:])
         let point = BlockPosition(x: 1,y: 1,z: 1)
         editing.select(BlockSelection(point,point))

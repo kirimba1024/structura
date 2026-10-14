@@ -1,4 +1,3 @@
-import PixelUI
 import DataUI
 import Diagnostics
 import Analysis
@@ -16,8 +15,6 @@ import Concurrency
 import WorldModel
 import Foundation
 import Observation
-import AppKit
-import UniformTypeIdentifiers
 
 package enum CopyIntent { case copy,move,duplicate,stamp }
 
@@ -112,7 +109,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package var reviewDrafts: @MainActor () -> Void = {}
     package let allowedStates: [String: [String: Set<String>]]
     package let preferences: (any ToolPreferences)?
-    @ObservationIgnored  package let dialogs: (any DialogPresenter)?
+    @ObservationIgnored package let chooseFile: @MainActor (EditingFileRequest) async -> URL?
+    @ObservationIgnored package let cancelFileChoice: @MainActor () -> Void
+    @ObservationIgnored package let fileSelection = LatestTask()
     @ObservationIgnored package let chooseFirstSaveFile: @MainActor () async -> URL?
     package let files = WorkPool(name: "Editor files",count: 1)
     package let document: WorldDocument
@@ -124,11 +123,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     private var operation: UUID? { operations.active?.id }
     package var preparing: Bool { operations.preparing }
 
-    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,dialogs: (any DialogPresenter)? = nil,chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
+    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },cancelFileChoice: @escaping @MainActor () -> Void = {},chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         self.height = height
         self.worldDataVersion = worldDataVersion
-        self.dialogs = dialogs
+        self.chooseFile = chooseFile
+        self.cancelFileChoice = cancelFileChoice
         self.chooseFirstSaveFile = chooseFirstSaveFile
         self.preferences = preferences; materialModel.recentMaterials = preferences?.recentMaterials ?? []
         let operations = EditingOperations(document: document)
@@ -394,6 +394,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func cancel() {
+        if fileSelection.running {
+            fileSelection.cancel(); cancelFileChoice()
+            statusModel.fileMessage = "File selection cancelled"
+            return
+        }
         pendingNBTDraft = nil
         if let historyTask,let historyOperation {
             historyTask.cancel()
@@ -431,7 +436,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         }
         guard !busy, let selection,let request = selectionRequest else { return }
         placement.stopStamping(); placement.freezePlacement()
-        clipboardTicket &+= 1; let ticket = clipboardTicket, shape = selectionModel.shape, cells = selectedCells, thickness = selectionModel.thickness
+        let ticket = beginClipboardRead(),shape = selectionModel.shape,cells = selectedCells,thickness = selectionModel.thickness
         let files = files
         prepareAction("Copy") { document,id in
             let raw = request.entity == nil ? try await document.copy(selection,id: id) : try await document.readSelection(request).value
@@ -586,54 +591,6 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         } catch { fail(error) }
     }
 
-    package func importStructure() {
-        guard !busy else { return }
-        let panel = NSOpenPanel(); panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
-        Task {
-            guard !operations.retired else { return }
-            guard await dialogs?.response(to: panel) == .OK,let file = panel.url,!operations.retired,!Task.isCancelled else { return }
-            clipboardTicket &+= 1; let ticket = clipboardTicket
-            fileAction("Reading structure…",kind: .preparation) {
-                let value = try await self.files.runCancellable { check in try check(); return try StructureFormat.read(file) }
-                guard !self.retired,!Task.isCancelled else { throw CancellationError() }
-                guard ticket == self.clipboardTicket else { throw WorldError.invalid("The clipboard changed while importing. Its newer contents were kept; import the structure again if needed.") }
-                self.showVirtual(value,name: file.deletingPathExtension().lastPathComponent)
-                self.statusModel.fileMessage = "Imported virtual structure · choose a destination and Paste"
-            }
-        }
-    }
-
-    package func exportStructure() {
-        guard !busy, let clipboard else { return }
-        chooseStructureFile(virtualStructure?.name ?? "Clipboard",sparse: clipboard.indices.contains(BlockClipboard.omitted)) { file in
-            try await self.files.run { try StructureFormat.write(clipboard,to: file) }
-            self.statusModel.fileMessage = "Clipboard exported as \(file.lastPathComponent)"
-        }
-    }
-
-    package func exportSelection() {
-        if virtualStructure != nil { exportStructure(); return }
-        guard !busy,let request = selectionRequest else { return }
-        Task {
-            await selectionModel.information.wait()
-            guard selectionRequest == request,!operations.retired else { return }
-        chooseStructureFile(selectionFileName,sparse: request.shape != .box || request.cells != nil) { file in
-            let capture = try await self.document.readSelection(request)
-            try await self.files.run { try StructureFormat.write(capture.value,to: file) }
-            self.statusModel.fileMessage = "Selection exported as \(file.lastPathComponent)"
-        }
-        }
-    }
-
-    private func chooseStructureFile(_ name: String,sparse: Bool,write: @escaping @MainActor (URL) async throws -> Void) {
-        guard !operations.retired else { return }
-        FormatSavePanel.begin(dialogs: dialogs,name: name,formats: SaveFormat.structures,memory: .structure,preferences: preferences,preferred: sparse ? "nbt" : nil,
-                              message: sparse ? "This shape leaves gaps; .nbt, .snbt and .mcstructure keep them as untouched space." : "Blocks, block entities and creatures are saved.") { [weak self] file in
-            self?.fileAction("Writing structure…") { try await write(file) }
-        }
-    }
-
     package func selectDocument() {
         guard !busy,let bounds = documentBounds else { return }
         select(bounds)
@@ -642,6 +599,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     package func retainClipboard(_ value: BlockClipboard?) {
         placement.stopStamping(); clipboard = value; clipboardAnchor = BlockPosition.zero; copiedSelection = nil
+    }
+
+    package func beginClipboardRead() -> UInt64 {
+        clipboardTicket &+= 1
+        return clipboardTicket
     }
 
     package func restoreCopiedSelection() {
@@ -774,7 +736,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         await operations.settle()
     }
 
-    package func retire() { objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); dialogs?.cancel(); cancelBackgroundWork() }
+    package func retire() { objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); fileSelection.cancel(); cancelFileChoice(); cancelBackgroundWork() }
 
     package func acceptProposal(_ proposal: EditProposal) {
         if submit(proposal,immediately: false) { placement.stopStamping() }

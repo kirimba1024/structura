@@ -9,7 +9,6 @@ import Minecraft
 import Formats
 import WorldFiles
 import WorldModel
-import AppKit
 import Foundation
 
 extension EditingSession {
@@ -95,32 +94,4 @@ extension EditingSession {
         }
     }
 
-    package func exportModel() {
-        guard !busy,!retired else { return }
-        if let virtual = virtualStructure,let materials = exportMaterials {
-            FormatSavePanel.begin(dialogs: dialogs,name: selectionFileName,formats: SaveFormat.models,memory: .model,preferences: preferences,message: "Saves the virtual structure as a 3D model.") { [weak self] file in
-                self?.fileAction("Exporting virtual model…") {
-                    _ = try await self?.files.run { try ModelExport.write(virtual.value,materials: materials,to: file,strict: false,replacing: true) }
-                }
-            }
-            return
-        }
-        guard let request = selectionRequest else { return }
-        guard let materials = exportMaterials else { statusModel.fileMessage = "3D export needs Minecraft textures; choose a client in Resources"; return }
-        Task { [self] in
-            await selectionModel.information.wait()
-            guard selectionRequest == request,!retired else { return }
-            FormatSavePanel.begin(dialogs: dialogs,name: selectionFileName,formats: SaveFormat.models,memory: .model,preferences: preferences,
-                              message: "Saves how the selected blocks look. Minecraft data such as chest contents stays in structure formats.") { [weak self] file in
-            guard let self else { return }
-            self.fileAction("Exporting 3D model…") {
-                let capture = try await self.document.readSelection(request)
-                let result = try await self.files.run {
-                    try ModelExport.write(capture.value,materials: materials,to: file,strict: false,replacing: true)
-                }
-                self.statusModel.fileMessage = (["Exported \(file.lastPathComponent)"]+result.warnings).joined(separator: " · ")
-            }
-        }
-        }
-    }
 }
