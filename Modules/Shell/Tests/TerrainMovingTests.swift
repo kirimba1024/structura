@@ -104,7 +104,7 @@ final class TerrainMovingTests: XCTestCase {
         let edit = RegionEdit(selection: value.selection(at: origin),state: BlockState.air,clipboard: value,entityPatches: result.entityPatches)
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in edit.selection.columns { columns[address] = try await document.column(address) }
-        let preview = try EditPreview.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
+        let preview = try await PreviewGeometryFixture.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
         XCTAssertGreaterThan(preview.changedCells,0)
         XCTAssertFalse(preview.vertices.isEmpty)
         let beforePreview = try await document.copy(structure.bounds,id: UUID())

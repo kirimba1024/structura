@@ -172,14 +172,14 @@ final class MigrationParityTests: XCTestCase {
         XCTAssertFalse(status.canUndo); XCTAssertEqual(status.editedPages,0)
     }
 
-    func testEntityDeletionHasRedGhostAndCountsTheChange() throws {
+    func testEntityDeletionHasRedGhostAndCountsTheChange() async throws {
         let face: [[Float]] = [[0,0,0,0,0],[1,0,0,1,0],[1,1,0,1,1],[0,1,0,0,1]]
         let atlas = ObjectAtlas(width: 1,height: 1,pixels: [255,255,255,255],tiles: ["pig":AtlasTile(origin: .zero,size: SIMD2(repeating: 1))])
         let objects = ObjectModels(glyphs: [:],atlas: atlas,fingerprint: Data(),version: "1.21.1",creatures: ["pig":CreatureModel(layer: "PIG",texture: "pig")],models: ["PIG":[face]],blocks: [:],bakedBlocks: [:],properties: [:])
         let materials = MaterialLibrary(textures: [TexturePixels(name: "white",rgba: [UInt8](repeating: 255,count: 1024))],layers: [:],objects: objects)
         let entity: NBT = .compound(["id":.string("minecraft:pig"),"Pos":.list(type: 6,[.double(0.5),.double(0),.double(0.5)])])
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(1,3,1),palette: [BlockState.air],indices: [0,0,0],objects: [],entities: [entity])
-        let preview = try EditPreview.build([RegionEdit(selection: value.selection(at: zero),state: BlockState.air,removeEntities: true)],columns: ClipboardColumns.build(value),materials: materials)
+        let preview = try await PreviewGeometryFixture.build([RegionEdit(selection: value.selection(at: zero),state: BlockState.air,removeEntities: true)],columns: ClipboardColumns.build(value),materials: materials)
         XCTAssertEqual(preview.changedCells,1); XCTAssertFalse(preview.vertices.isEmpty)
         XCTAssertTrue(preview.vertices.allSatisfy { $0.texture.w == 1 })
     }

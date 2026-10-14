@@ -85,10 +85,9 @@ import XCTest
         let materials = MaterialLibrary(textures: ["stone","dirt"].map { TexturePixels(name: $0,rgba: Array(repeating: 255,count: 1024)) },
             layers: ["stone":0,"dirt":1])
         let edit = RegionEdit(selection: value.selection(at: .zero),state: dirt)
-        let pool = WorkPool(name: "Measured exact preview",count: 1)
-        let fixture = Data("exact-preview-v1: 16x256x16 stone -> dirt; full selection; boundary repair".utf8)+materials.fingerprint
+        let fixture = Data("exact-preview-v2: 16x256x16 stone -> dirt; Document preparation; full selection; boundary repair".utf8)+materials.fingerprint
         try await benchmark.measure("preview-tall-65536",fixture: fixture,units: 65_536,budget: 30_000,viewport: "none-cpu-publication",
-            operation: { try await pool.runCancellable { check in try EditPreview.build([edit],columns: columns,materials: materials,check: check) } },
+            operation: { try await PreviewGeometryFixture.build([edit],columns: columns,materials: materials) },
             verify: { geometry in
                 XCTAssertEqual(geometry.changedCells,65_536)
                 XCTAssertEqual(geometry.replacedBlocks.count,65_536)

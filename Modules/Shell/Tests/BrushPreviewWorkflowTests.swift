@@ -11,26 +11,28 @@ import simd
 @testable import Shell
 
 @MainActor final class BrushPreviewWorkflowTests: XCTestCase {
-    func testSparseStrokeHasExactGhostBeyondTheOldBoundingVolumeLimit() throws {
+    func testSparseStrokeHasExactGhostBeyondTheOldBoundingVolumeLimit() async throws {
         let points: Set<BlockPosition> = [.init(x: 1,y: 1,z: 1),.init(x: 61,y: 61,z: 61)]
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let bounds = BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 61,y: 61,z: 61))
         XCTAssertGreaterThan(bounds.volume,131_072)
-        var columns: [ColumnAddress:ChunkColumn] = [:]
+        var columns = Dictionary(uniqueKeysWithValues: bounds.columns.map {
+            ($0,ChunkColumn(address: $0,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0))
+        })
         for point in points {
             var indices = [UInt16](repeating: 0,count: 4096); indices[point.index] = 1
             columns[point.column] = ChunkColumn(address: point.column,dataVersion: 3955,
                 sections: [point.section:SectionPage(y: point.section,palette: [.air,stone],indices: indices)],sourceBytes: 0,fingerprint: 0)
         }
         let edit = RegionEdit(selection: bounds,state: .air,cells: points)
-        let geometry = try EditPreview.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
+        let geometry = try await PreviewGeometryFixture.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
         XCTAssertEqual(geometry.changedCells,2)
         XCTAssertEqual(Set(geometry.replacedBlocks),points)
         XCTAssertEqual(geometry.vertices.count,72)
         XCTAssertTrue(geometry.vertices.allSatisfy { Int($0.texture.w) & 3 == 1 })
     }
 
-    func testAdjacentPaintCellsAcrossChunkSeamShareNoInternalGhostFace() throws {
+    func testAdjacentPaintCellsAcrossChunkSeamShareNoInternalGhostFace() async throws {
         let points: Set<BlockPosition> = [.init(x: 15,y: 8,z: 8),.init(x: 16,y: 8,z: 8)]
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         var columns: [ColumnAddress:ChunkColumn] = [:]
@@ -41,35 +43,49 @@ import simd
         }
         let edit = RegionEdit(selection: BlockSelection(.init(x: 15,y: 8,z: 8),.init(x: 16,y: 8,z: 8)),
             state: BlockState(name: "minecraft:ancient_debris",properties: [:]),cells: points)
-        let geometry = try EditPreview.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
+        let geometry = try await PreviewGeometryFixture.build([edit],columns: columns,materials: MaterialLibrary(textures: [],layers: [:]))
         XCTAssertEqual(geometry.changedCells,2)
         XCTAssertEqual(geometry.vertices.count,60)
         XCTAssertTrue(geometry.vertices.allSatisfy { Int($0.texture.w) & 3 == 0 })
         XCTAssertEqual(Set(geometry.replacedBlocks),points)
     }
 
-    func testSparseGradientKeepsItsGlobalCoordinatesAcrossPages() throws {
+    func testSparseGradientKeepsItsGlobalCoordinatesAcrossPages() async throws {
         let low = BlockPosition(x: 1,y: 1,z: 1),high = BlockPosition(x: 61,y: 61,z: 61)
         let stone = BlockState(name: "minecraft:stone",properties: [:]),dirt = BlockState(name: "minecraft:dirt",properties: [:])
-        let columns = Dictionary(uniqueKeysWithValues: [low,high].map { point in
-            (point.column,ChunkColumn(address: point.column,dataVersion: 3955,
-                sections: [point.section:SectionPage(y: point.section,palette: [.air],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0))
+        let bounds = BlockSelection(low,high)
+        let columns = Dictionary(uniqueKeysWithValues: bounds.columns.map { address in
+            let sections = Dictionary(uniqueKeysWithValues: [low,high].filter { $0.column == address }.map {
+                ($0.section,SectionPage(y: $0.section,palette: [.air],indices: [UInt16](repeating: 0,count: 4096)))
+            })
+            return (address,ChunkColumn(address: address,dataVersion: 3955,sections: sections,sourceBytes: 0,fingerprint: 0))
         })
         let pattern = BlockPattern(entries: [.init(state: stone,weight: 1),.init(state: dirt,weight: 1)],seed: 0,gradient: .y)
         let edit = RegionEdit(selection: BlockSelection(low,high),state: stone,pattern: pattern,cells: [low,high])
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024)),
             TexturePixels(name: "dirt",rgba: [UInt8](repeating: 128,count: 1024))],layers: ["stone":0,"dirt":1])
-        let geometry = try EditPreview.build([edit],columns: columns,materials: materials)
+        let geometry = try await PreviewGeometryFixture.build([edit],columns: columns,materials: materials)
         XCTAssertEqual(geometry.changedCells,2)
         XCTAssertEqual(Set(geometry.vertices.filter { $0.position.y < 2 }.map { Int($0.texture.z) }),[0])
         XCTAssertEqual(Set(geometry.vertices.filter { $0.position.y > 50 }.map { Int($0.texture.z) }),[1])
     }
 
-    func testLargeSolidRegionKeepsItsCaptureLimit() throws {
+    func testLargeSolidRegionKeepsItsCaptureLimit() async throws {
         let edit = RegionEdit(selection: BlockSelection(.zero,.init(x: 61,y: 61,z: 61)),state: .air)
-        XCTAssertThrowsError(try EditPreview.build([edit],columns: [:],materials: MaterialLibrary(textures: [],layers: [:]))) {
-            XCTAssertTrue($0.localizedDescription.contains("131,072"))
-        }
+        do {
+            _ = try await PreviewGeometryFixture.build([edit],columns: [:],materials: MaterialLibrary(textures: [],layers: [:]))
+            XCTFail("Accepted an exact preview above the capture limit")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("131,072")) }
+    }
+
+    func testUnknownStrokeColumnCannotBecomeAirInAnExactPreview() async throws {
+        let first = BlockPosition(x: 1,y: 1,z: 1),last = BlockPosition(x: 17,y: 1,z: 1)
+        let column = ChunkColumn(address: first.column,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
+        let edit = RegionEdit(selection: BlockSelection(first,last),state: .air,cells: [first,last])
+        do {
+            _ = try await PreviewGeometryFixture.build([edit],columns: [first.column:column],materials: MaterialLibrary(textures: [],layers: [:]))
+            XCTFail("Unknown required column became air")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("unavailable")) }
     }
 
     func testMissDuringHeldStrokePreservesMotionExactPreviewApplyAndOneUndo() async throws {

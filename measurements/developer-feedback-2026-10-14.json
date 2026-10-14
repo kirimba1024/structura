@@ -109,5 +109,103 @@
       ]
     }
   ],
-  "comparison": "Single descriptive command runs including build overhead; this measures developer feedback, not application Open or input-to-present performance."
+  "comparison": "Single descriptive command runs including build overhead; this measures developer feedback, not application Open or input-to-present performance.",
+  "preview_path_cleanup": {
+    "status": "passed",
+    "source_sha256": "686db9387bd462ba2fe2d9d9e33e18ed5488fa7f048bf59e97bea696ac410033",
+    "production_lines_removed": 33,
+    "test_calls_migrated": 16,
+    "geometry_operation_body_unchanged": true,
+    "scope": "Remove the test-only alternate preparation from production; move pure geometry to Meshing and use Document.prepareEdit in test fixtures",
+    "validation": [
+      {
+        "command": "./dev test PreparedEditTests PreparedEditWorkflowTests BrushPreviewWorkflowTests EntityPreviewTests ToolCoverageTests TerrainMovingTests MigrationParityTests Meshing ModelInspectionTests",
+        "run": "build/dev/runs/20261014T122544.253975Z-8a7a77",
+        "pid": 32190,
+        "seconds": 48.519,
+        "passed": 84,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "command": "./dev test PreparedEditTests PreparedEditWorkflowTests BrushPreviewWorkflowTests EntityPreviewTests ToolCoverageTests TerrainMovingTests MigrationParityTests Meshing ModelInspectionTests --configuration Release",
+        "run": "build/dev/runs/20261014T122805.550369Z-3749e3",
+        "pid": 33058,
+        "seconds": 168.507,
+        "passed": 84,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "command": "./dev test PreparedEditTests PreparedEditWorkflowTests BrushPreviewWorkflowTests EntityPreviewTests ToolCoverageTests TerrainMovingTests MigrationParityTests Meshing ModelInspectionTests --asan",
+        "run": "build/dev/runs/20261014T123254.785583Z-7d298e",
+        "pid": 33710,
+        "seconds": 81.661,
+        "passed": 84,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "command": "./dev test WorkReusePerformanceTests/testExactPreviewForTallSelection --configuration Release",
+        "run": "build/dev/runs/20261014T123554.086201Z-c392d4",
+        "pid": 34613,
+        "seconds": 3.991,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "environment": {
+          "STRUCTURA_PERFORMANCE": "1",
+          "STRUCTURA_PERFORMANCE_OUTPUT": "<PROJECT>/build/dev/preview-profile-20261014T1235"
+        }
+      }
+    ],
+    "release_profile": {
+      "path": "build/dev/preview-profile-20261014T1235/preview-tall-65536.json",
+      "report": {
+        "absoluteMilliseconds": 30000,
+        "cache": "warm",
+        "environment": {
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "machine": "<DEVICE>",
+          "os": "Version 27.0.1 (Build 26A434)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "none-cpu-publication"
+        },
+        "fixtureDigest": "4ede7186f53e0bc41ce6f3fee9cdccf9a8101c15dc614ffe8a855cb735707615",
+        "format": 1,
+        "mode": "normal",
+        "samples": [
+          {
+            "cpuMilliseconds": 99.99699999999999,
+            "footprintAfter": 52757272,
+            "milliseconds": 99.95520836673677,
+            "residentAfter": 82345984,
+            "residentBefore": 73056256
+          },
+          {
+            "cpuMilliseconds": 99.86000000000001,
+            "footprintAfter": 52773656,
+            "milliseconds": 99.79774989187717,
+            "residentAfter": 82362368,
+            "residentBefore": 82345984
+          },
+          {
+            "cpuMilliseconds": 99.47500000000002,
+            "footprintAfter": 52773656,
+            "milliseconds": 99.47716677561402,
+            "residentAfter": 82362368,
+            "residentBefore": 82362368
+          }
+        ],
+        "scenario": "preview-tall-65536",
+        "units": 65536,
+        "work": {}
+      },
+      "comparison": "Fixture v2 uses Document preparation. Descriptive samples verify the result; no comparison with v1 or application speed claim."
+    }
+  }
 }
