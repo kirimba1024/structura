@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,6 +17,11 @@ import dev_runs
 
 class DevelopmentCommandsTests(unittest.TestCase):
     def setUp(self):
+        git_variables = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True).splitlines()
+        environment = {name: value for name, value in os.environ.items() if name not in git_variables}
+        isolated_environment = patch.dict(os.environ, environment, clear=True)
+        isolated_environment.start()
+        self.addCleanup(isolated_environment.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -31,6 +37,16 @@ class DevelopmentCommandsTests(unittest.TestCase):
             result = dev_runs.run_steps(self.root, "fixture", lambda folder: [
                 ("fixture", [sys.executable, "-c", code], inconclusive)])
         return result, dev_runs.latest_run(self.root)
+
+    def test_nested_fixture_does_not_inherit_a_foreign_git_index(self):
+        subprocess.run(["git", "-C", str(self.root), "add", "."], check=True)
+        environment = dict(os.environ, GIT_INDEX_FILE=str(self.root / ".git/index"))
+        code = ("import unittest; import test_dev; "
+                "suite = unittest.TestSuite([test_dev.DevelopmentCommandsTests('test_unfinished_run_is_not_a_success')]); "
+                "result = unittest.TextTestRunner().run(suite); raise SystemExit(not result.wasSuccessful())")
+        result = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parent,
+                                env=environment, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_failure_is_recorded_and_stops_following_steps(self):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
