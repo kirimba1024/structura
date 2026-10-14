@@ -2,6 +2,7 @@
 
 Точные правки, ревизии, selection и история в памяти. Не знает файловые реализации, GPU и оболочку.
 Не зависит от Meshing/MapsCore; результат правок передаётся их потребителям через DocumentView.
+Дайджесты страниц, сущностей и карантина обновляются при изменении своей части; общий ключ собирается из них.
 
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.
 Исходники — [Sources](Sources); реализации портов принадлежат WorldFiles.

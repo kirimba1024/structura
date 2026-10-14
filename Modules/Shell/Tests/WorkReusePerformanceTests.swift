@@ -2,6 +2,7 @@ import Assets
 import Concurrency
 import Document
 import Editing
+import Formats
 import Inspection
 import Meshing
 import Voxel
@@ -96,6 +97,43 @@ import XCTest
                 XCTAssertEqual(ScenarioFixture.surfaceArea(geometry.vertices),16_896,accuracy: 0.01)
                 XCTAssertTrue(geometry.replacedEntities.isEmpty)
             })
+    }
+
+    func testOneCellApplyWithRetainedEntityNBT() async throws {
+        let benchmark = try ScenarioBenchmark(test: self)
+        let address = ColumnAddress(x: 0,z: 0),point = BlockPosition(x: 1,y: 1,z: 1)
+        let stone = BlockState(name: "minecraft:stone",properties: [:]),dirt = BlockState(name: "minecraft:dirt",properties: [:])
+        let column = ChunkColumn(address: address,dataVersion: 3955,
+            sections: [0:SectionPage(y: 0,palette: [stone],indices: Array(repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 0)
+        for count in [8,128] {
+            let roots = (0..<count).map { index in NBT.compound([
+                "id":.string("minecraft:cow"),"UUID":.ints([1,2,3,Int32(index)]),
+                "Pos":.list(type: 6,[.double(0.5),.double(1),.double(0.5)]),
+                "mod:data":.compound(["value":.long(7),"history":.longs((0..<256).map(UInt64.init))])
+            ]) }
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory-apply/"+UUID().uuidString)) {
+                $0 == address ? DocumentSource(column: column,digest: Data([1])) : nil
+            }
+            _ = try await document.edit([RegionEdit(selection: BlockSelection(.zero,BlockPosition(x: 15,y: 15,z: 15)),state: .air,
+                changesBlocks: false,entityPatch: EntityPatch(before: [],after: roots,scoped: false))],label: "Retained entities",id: UUID())
+            let before = await document.snapshot(),expected = try WorldEntity.read(.list(type: 10,roots))
+            let fixture = try NBTWriter.encode(.compound(["Entities":.list(type: 10,roots)]))+Data("one-cell-apply-retained-entities-v1: stone -> dirt; entity NBT unchanged; Undo restores state".utf8)
+            try await benchmark.measure("one-cell-apply-retained-entities-\(count)",fixture: fixture,units: 1,
+                cache: "warm-document-retained-entity-patch",budget: 10_000,viewport: "none-cpu-publication",
+                operation: { try await document.fill(BlockSelection(point,point),with: dirt,id: UUID()) },verify: { change in
+                    XCTAssertEqual(change.changedBlocks,1)
+                    XCTAssertEqual(change.view.entityDigests[address],before.entityDigests[address])
+                    XCTAssertEqual(change.view.entities[address],expected)
+                    XCTAssertEqual(change.view.column(column).sections[0]?.state(1,1,1),dirt)
+                    let history = await document.history()
+                    XCTAssertEqual(history.entries.count,2); XCTAssertEqual(history.cursor,2)
+                },cleanup: {
+                    _ = try await document.undo(id: UUID())
+                    let restored = await document.snapshot()
+                    XCTAssertEqual(restored.stateDigest,before.stateDigest)
+                    XCTAssertEqual(restored.entityDigests[address],before.entityDigests[address])
+                },counters: { ["changed_cells":1,"retained_entities":count,"foreign_longs_per_entity":256] })
+        }
     }
 
     func testEnvelopeLayers() async throws {

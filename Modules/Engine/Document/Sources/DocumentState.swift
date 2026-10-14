@@ -211,27 +211,30 @@ package struct DocumentView: Sendable {
             pageDigests[column,default: [:]][y] = try patch.map { Data(SHA256.hash(data: try encoder.encode($0))) }
             if pageDigests[column]?.isEmpty == true { pageDigests[column] = nil }
         }
-        try updateDigests(Set(changes.map(\.address.column)))
+        updateDigests(Set(changes.map(\.address.column)))
     }
 
     package mutating func apply(_ command: DocumentCommand,forward: Bool) throws {
         if let extent = command.extent { self.extent = forward ? extent.after : extent.before }
         for (address,column) in command.created ?? [:] { originallyAbsent[address] = column.dataVersion; created[address] = forward ? column : nil }
         try apply(command.pages,forward: forward)
-        for change in command.entities ?? [] { entities[change.column] = forward ? change.after : change.before }
-        if let change = command.quarantine { quarantine[change.column] = forward ? change.after : change.before }
-        try updateDigests(Set((command.entities ?? []).map(\.column)+(command.quarantine.map { [$0.column] } ?? [])))
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        for change in command.entities ?? [] {
+            let values = forward ? change.after : change.before
+            entities[change.column] = values
+            entityDigests[change.column] = try values.map { Data(SHA256.hash(data: try encoder.encode($0))) }
+        }
+        if let change = command.quarantine {
+            let patch = forward ? change.after : change.before
+            quarantine[change.column] = patch
+            quarantineDigests[change.column] = try patch.map { Data(SHA256.hash(data: try encoder.encode($0))) }
+        }
+        updateDigests(Set((command.entities ?? []).map(\.column)+(command.quarantine.map { [$0.column] } ?? [])))
     }
 
-    private mutating func updateDigests(_ columns: Set<ColumnAddress>) throws {
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+    private mutating func updateDigests(_ columns: Set<ColumnAddress>) {
         for column in columns {
             if pages[column]?.isEmpty == true { pages[column] = nil }
-            if let entities = entities[column] {
-                let encoded = try encoder.encode(entities)
-                entityDigests[column] = Data(SHA256.hash(data: encoded))
-            } else { entityDigests[column] = nil }
-            quarantineDigests[column] = try quarantine[column].map { Data(SHA256.hash(data: try encoder.encode($0))) }
             let entries = pageDigests[column] ?? [:]
             guard !entries.isEmpty || entityDigests[column] != nil || quarantineDigests[column] != nil else {
                 digests[column] = nil

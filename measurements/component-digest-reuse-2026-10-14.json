@@ -1,0 +1,70 @@
+{
+  "scenario": "One-cell Apply and Undo with retained entity NBT",
+  "source_sha256": "f1204edd437e41e39d90c441bbffc1599265a1a44f114a97517437aa422affc6",
+  "scope": "Only changed entity/quarantine data is encoded; column digest composition reuses existing component digests. JSON/SHA-256 representation preserved. No new cache or dependency.",
+  "verification": [
+    {
+      "mode": "Debug",
+      "report": "build/dev/runs/20261014T155444.539742Z-70f108/run.json",
+      "command": "test Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests EntityEditingTests QuarantineWorkflowTests PreparedEditWorkflowTests MapReuseTests",
+      "pid": 40916,
+      "passed": 95,
+      "skipped": 0
+    },
+    {
+      "mode": "Release",
+      "report": "build/dev/runs/20261014T155643.300400Z-04c9e3/run.json",
+      "command": "test Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests EntityEditingTests QuarantineWorkflowTests PreparedEditWorkflowTests MapReuseTests --configuration Release",
+      "pid": 41247,
+      "passed": 95,
+      "skipped": 0
+    },
+    {
+      "mode": "Debug+ASan",
+      "report": "build/dev/runs/20261014T155806.237736Z-c2d23f/run.json",
+      "command": "test Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests EntityEditingTests QuarantineWorkflowTests PreparedEditWorkflowTests MapReuseTests --asan",
+      "pid": 41723,
+      "passed": 95,
+      "skipped": 0
+    }
+  ],
+  "profiles": [
+    {
+      "state": "before",
+      "report": "build/dev/runs/20261014T154816.792634Z-e13384/run.json",
+      "command": "test WorkReusePerformanceTests/testOneCellApplyWithRetainedEntityNBT --configuration Release",
+      "pid": 40039,
+      "source_sha256": "bf18097b936833a373b6c93c2d6e60d6c20ce742356a960cc8600f582d0eb556"
+    },
+    {
+      "state": "after",
+      "report": "build/dev/runs/20261014T155251.271503Z-3bc863/run.json",
+      "command": "test WorkReusePerformanceTests/testOneCellApplyWithRetainedEntityNBT --configuration Release",
+      "pid": 40705,
+      "source_sha256": "f1204edd437e41e39d90c441bbffc1599265a1a44f114a97517437aa422affc6"
+    }
+  ],
+  "descriptive_comparisons": [
+    {
+      "retained_entities": 8,
+      "foreign_longs_per_entity": 256,
+      "changed_cells": 1,
+      "fixture_sha256": "426b389094295bcd70bf897d3aa5cc3b2708c8ae453602bee5c66e2bc2619638",
+      "before": "build/dev/retained-entity-apply-20261014/before/one-cell-apply-retained-entities-8.json",
+      "after": "build/dev/retained-entity-apply-20261014/after/one-cell-apply-retained-entities-8.json",
+      "before_median_ms": 0.7474583107978106,
+      "after_median_ms": 0.46374998055398464
+    },
+    {
+      "retained_entities": 128,
+      "foreign_longs_per_entity": 256,
+      "changed_cells": 1,
+      "fixture_sha256": "f7a3e937dc50539d6b2519621a70f985244db10617d6f4bd1037a1a78b76bd7f",
+      "before": "build/dev/retained-entity-apply-20261014/before/one-cell-apply-retained-entities-128.json",
+      "after": "build/dev/retained-entity-apply-20261014/after/one-cell-apply-retained-entities-128.json",
+      "before_median_ms": 3.5837083123624325,
+      "after_median_ms": 0.3148750402033329
+    }
+  ],
+  "limits": "One independent process per variant with three samples. CPU publication in memory; no GPU present, live input, Save timing or memory peak claim."
+}

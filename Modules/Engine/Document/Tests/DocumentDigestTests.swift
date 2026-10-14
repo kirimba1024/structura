@@ -1,4 +1,4 @@
-import Document
+@testable import Document
 import WorldModel
 import Foundation
 import XCTest
@@ -92,5 +92,47 @@ final class DocumentDigestTests: XCTestCase {
         try view.apply(edit,forward: false)
         XCTAssertEqual(view.stateDigest,blockDigest)
         XCTAssertNil(view.entityDigests[address])
+    }
+
+    func testMixedBlockEntityAndQuarantineChangesRestoreEveryFreshnessComponent() throws {
+        let entities = try WorldEntity.read(.list(type: 10,[.compound(["id":.string("example:creature"),
+            "UUID":.ints([1,2,3,4]),"Pos":.list(type: 6,[.double(-15),.double(1),.double(33)]),"Custom":.long(7)])]))
+        let record = QuarantinedRecord(column: address,folder: "entities",path: ["Entities"],index: 0,
+            payload: Data([0,255,128]),reason: "Malformed foreign record",position: nil,dataVersion: 3955)
+        let quarantine = QuarantinePatch(records: [record],retained: [record],blockEntities: [])
+        let selection = BlockSelection(.zero,.zero)
+        var retained = DocumentCommand(label: "Retain metadata",selection: selection,changedBlocks: 0,pages: [],
+            entities: [EntityChange(column: address,before: nil,after: entities)])
+        retained.quarantine = QuarantineChange(column: address,before: nil,after: quarantine)
+        var view = DocumentView()
+        try view.apply(retained,forward: true)
+        let before = view.stateDigest,entityDigest = try XCTUnwrap(view.entityDigests[address])
+        let quarantineDigest = try XCTUnwrap(view.quarantineDigests[address])
+        let blocks = change(0,after: patch(0))
+        try view.apply([blocks],forward: true)
+        XCTAssertEqual(view.entityDigests[address],entityDigest)
+        XCTAssertEqual(view.quarantineDigests[address],quarantineDigest)
+        XCTAssertEqual(view.quarantine[address]?.records,[record])
+        try view.apply([blocks],forward: false)
+        XCTAssertEqual(view.stateDigest,before)
+        var remove = DocumentCommand(label: "Remove metadata and fill",selection: selection,changedBlocks: 1,pages: [blocks],
+            entities: [EntityChange(column: address,before: entities,after: [])])
+        remove.quarantine = QuarantineChange(column: address,before: quarantine,
+            after: QuarantinePatch(records: [],retained: [],blockEntities: []))
+        try view.apply(remove,forward: true)
+        let after = view.stateDigest
+        XCTAssertNotEqual(view.entityDigests[address],entityDigest)
+        XCTAssertNotEqual(view.quarantineDigests[address],quarantineDigest)
+        XCTAssertEqual(view.entities[address],[]); XCTAssertEqual(view.quarantine[address]?.records,[])
+        try view.apply(remove,forward: false)
+        XCTAssertEqual(view.stateDigest,before)
+        XCTAssertEqual(view.entities[address],entities)
+        XCTAssertEqual(view.entityDigests[address],entityDigest)
+        XCTAssertEqual(view.quarantineDigests[address],quarantineDigest)
+        try view.apply(remove,forward: true)
+        XCTAssertEqual(view.stateDigest,after)
+        try view.apply(remove,forward: false); try view.apply(retained,forward: false)
+        XCTAssertEqual(view.stateDigest,DocumentView().stateDigest)
+        XCTAssertNil(view.entityDigests[address]); XCTAssertNil(view.quarantineDigests[address])
     }
 }
