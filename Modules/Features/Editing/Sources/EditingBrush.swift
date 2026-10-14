@@ -5,7 +5,6 @@ import DataUI
 import Diagnostics
 import Voxel
 import Meshing
-import MapsCore
 import Formats
 import WorldModel
 import Foundation

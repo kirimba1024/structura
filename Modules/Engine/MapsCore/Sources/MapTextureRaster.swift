@@ -1,4 +1,3 @@
-import Voxel
 import Meshing
 import Formats
 import Assets

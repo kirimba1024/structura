@@ -4,7 +4,6 @@ import DataUI
 import Document
 import Voxel
 import Meshing
-import MapsCore
 import Minecraft
 import Formats
 import WorldModel

@@ -1,4 +1,3 @@
-import Voxel
 import Meshing
 import Minecraft
 import Assets

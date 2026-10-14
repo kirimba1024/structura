@@ -1,6 +1,5 @@
 import Voxel
 import Meshing
-import MapsCore
 import Formats
 import Document
 import WorldModel

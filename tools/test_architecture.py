@@ -83,7 +83,7 @@ class ArchitectureTests(unittest.TestCase):
     def test_delivery_and_diagnostics_can_use_headless_values(self):
         problems = self.check({
             "WorldModel/Page.swift": "struct Page {}",
-            "Voxel/MapFrame.swift": "struct MapFrame { let page: Page }",
+            "Meshing/MapFrame.swift": "struct MapFrame { let page: Page }",
             "Streaming/Status.swift": "struct Status {}",
             "Streaming/Map.swift": "actor WorldMap { let frame: MapFrame }",
             "Diagnostics/Report.swift": "struct Report { let page: Page }",

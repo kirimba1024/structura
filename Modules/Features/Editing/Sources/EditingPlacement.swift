@@ -3,7 +3,6 @@ import DataUI
 import Document
 import Voxel
 import Meshing
-import MapsCore
 import Minecraft
 import WorldModel
 import Foundation

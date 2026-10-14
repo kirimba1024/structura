@@ -5,7 +5,6 @@ import DataUI
 import Diagnostics
 import Voxel
 import Meshing
-import MapsCore
 import Minecraft
 import Formats
 import Document

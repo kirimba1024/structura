@@ -1,8 +1,6 @@
 import DataEditing
 import PixelUI
-import Voxel
 import Meshing
-import MapsCore
 import Formats
 import Assets
 import Document

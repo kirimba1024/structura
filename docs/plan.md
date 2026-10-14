@@ -24,8 +24,7 @@ ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — 
    Нужны пути/версии серверов; скачивания только с явным разрешением, EULA — решение пользователя.
 8. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
    admin:B16: сравнение сжатия на настоящих чанках — [условия](codex-plan-2026-10-11.md#данные-и-удобство-оставшиеся-условия).
-9. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20;
-   оставшиеся прямые импорты — [разведка балласта](research/reviews/structura-ballast-2026-10-14.md), [граф](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки); данные/UI и пакетные наборы — [0060](decisions/0060-data-models-without-ui-rendering.md).
+9. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20.
 
 ## Приёмка M1–M5
 

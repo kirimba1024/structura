@@ -1,7 +1,5 @@
 import PixelUI
-import Voxel
 import Meshing
-import MapsCore
 import Minecraft
 import Assets
 import Concurrency

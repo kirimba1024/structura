@@ -1,4 +1,3 @@
-import Voxel
 import Meshing
 import Foundation
 import simd

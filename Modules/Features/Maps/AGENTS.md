@@ -1,6 +1,7 @@
 # Maps
 
 Состояние карт, навигация, подготовка изображения и Metal-показ. WorldStore и источники доставки — в Streaming.
+Свой MapMetalRenderer не зависит от Rendering сцены; получает готовый MapFrame.
 
 Sources компилируется Maps; Composition рядом компилируется Shell.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.

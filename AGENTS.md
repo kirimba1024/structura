@@ -49,11 +49,11 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | Formats | [Modules/Engine/Formats](Modules/Engine/Formats/AGENTS.md) |
 | Assets | [Modules/Engine/Assets](Modules/Engine/Assets/AGENTS.md) |
 | Voxel | [Modules/Engine/Voxel](Modules/Engine/Voxel/AGENTS.md) |
-| Meshing | [Modules/Engine/Meshing](Modules/Engine/Meshing/AGENTS.md) |
-| MapsCore | [Modules/Engine/MapsCore](Modules/Engine/MapsCore/AGENTS.md) |
 | Document | [Modules/Engine/Document](Modules/Engine/Document/AGENTS.md) |
-| Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
+| Meshing | [Modules/Engine/Meshing](Modules/Engine/Meshing/AGENTS.md) |
 | Analysis | [Modules/Features/Analysis](Modules/Features/Analysis/AGENTS.md) |
+| MapsCore | [Modules/Engine/MapsCore](Modules/Engine/MapsCore/AGENTS.md) |
+| Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
 | WorldFiles | [Modules/Engine/WorldFiles](Modules/Engine/WorldFiles/AGENTS.md) |
 | DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
 | Inspection | [Modules/Features/Inspection](Modules/Features/Inspection/AGENTS.md) |

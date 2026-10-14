@@ -1,0 +1,452 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "status": "passed",
+  "scope": "Remove unused direct module dependencies and imports; preserve operation bodies and useful C/extension dependencies",
+  "parent_commit": "b2cc24a626bf4897ed44d1a08704eceb389040e3",
+  "source_sha256": "4bad7260d5deeea1ba58ea6b7b63b90ad2d763e73e4adf07911e20f95801a0c4",
+  "review": {
+    "swift_files_changed": 129,
+    "import_lines_removed": 170,
+    "swift_operation_bodies_identical_to_parent": true,
+    "declared_edges_before": 175,
+    "declared_edges_after": 156,
+    "removed_direct_dependencies": {
+      "Analysis": [
+        "MapsCore"
+      ],
+      "Batch": [
+        "MapsCore"
+      ],
+      "DataEditing": [
+        "Assets",
+        "MapsCore",
+        "Meshing",
+        "Voxel"
+      ],
+      "DataUI": [
+        "MapsCore",
+        "Voxel"
+      ],
+      "Document": [
+        "MapsCore",
+        "Meshing"
+      ],
+      "Editing": [
+        "MapsCore"
+      ],
+      "Inspection": [
+        "MapsCore"
+      ],
+      "Maps": [
+        "Rendering",
+        "Voxel"
+      ],
+      "MapsCore": [
+        "Voxel"
+      ],
+      "Rendering": [
+        "MapsCore"
+      ],
+      "Streaming": [
+        "Voxel"
+      ],
+      "WorldFiles": [
+        "MapsCore",
+        "Meshing"
+      ]
+    },
+    "removed_transitive_owners": {
+      "Analysis": [
+        "MapsCore"
+      ],
+      "Batch": [],
+      "DataEditing": [
+        "MapsCore",
+        "Meshing"
+      ],
+      "DataUI": [
+        "MapsCore"
+      ],
+      "Document": [
+        "MapsCore",
+        "Meshing"
+      ],
+      "Editing": [],
+      "Inspection": [
+        "MapsCore"
+      ],
+      "Maps": [
+        "Diagnostics",
+        "Rendering"
+      ],
+      "MapsCore": [],
+      "Rendering": [
+        "MapsCore"
+      ],
+      "Streaming": [],
+      "WorldFiles": [
+        "MapsCore",
+        "Meshing"
+      ]
+    },
+    "swift_type_references_unchanged": true,
+    "cycles": [],
+    "reference_cycles": [],
+    "foreign_extensions": 7,
+    "work_pool_sites": 30,
+    "observable_objects": 6
+  },
+  "retained_without_swift_type_reference": {
+    "Voxel -> Minecraft": "EntityBounds uses String.minecraftPath, defined in Minecraft.ResourceIdentifier",
+    "Assets -> RenderStyle": "ObjectQuad and BlockModelLoader use C ModelQuad and RenderNormalShade",
+    "Meshing -> RenderStyle": "SurfaceMesh, TerrainMesher and AmbientOcclusion use shared C geometry and shading",
+    "Rendering -> RenderStyle": "ViewOptions uses C RenderDisable/Hide/Show flag constants"
+  },
+  "quick_checks": [
+    {
+      "command": "check --quick",
+      "status": "failed",
+      "pid": 23635,
+      "source_sha256": "8c174e3d7581749cdeef84f488c0701a054e15bec5ddfd8892e1ee246336929c",
+      "seconds": 4.817,
+      "exit_code": 1,
+      "report": "<PROJECT>/build/dev/runs/20261014T104938.820847Z-bdf3e1/run.json",
+      "steps": [
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 23803,
+          "log": "<PROJECT>/build/dev/runs/20261014T104938.820847Z-bdf3e1/architecture.log",
+          "seconds": 3.051,
+          "exit_code": 0
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 23823,
+          "log": "<PROJECT>/build/dev/runs/20261014T104938.820847Z-bdf3e1/module-map.log",
+          "seconds": 0.025,
+          "exit_code": 0
+        },
+        {
+          "name": "tool-tests",
+          "status": "failed",
+          "pid": 23824,
+          "log": "<PROJECT>/build/dev/runs/20261014T104938.820847Z-bdf3e1/tool-tests.log",
+          "seconds": 1.622,
+          "exit_code": 1
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 23951,
+      "source_sha256": "4bad7260d5deeea1ba58ea6b7b63b90ad2d763e73e4adf07911e20f95801a0c4",
+      "seconds": 4.672,
+      "exit_code": 0,
+      "report": "<PROJECT>/build/dev/runs/20261014T105035.582910Z-140354/run.json",
+      "steps": [
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 23964,
+          "log": "<PROJECT>/build/dev/runs/20261014T105035.582910Z-140354/architecture.log",
+          "seconds": 3.044,
+          "exit_code": 0
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 23983,
+          "log": "<PROJECT>/build/dev/runs/20261014T105035.582910Z-140354/module-map.log",
+          "seconds": 0.024,
+          "exit_code": 0
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 23985,
+          "log": "<PROJECT>/build/dev/runs/20261014T105035.582910Z-140354/tool-tests.log",
+          "seconds": 1.485,
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "quick_check_repair": "Synthetic MapFrame fixture in test_architecture.py still claimed Voxel ownership. Changed fixture to its actual owner Meshing; checker and baseline unchanged.",
+  "runs": [
+    {
+      "command": "test Document WorldFiles Streaming Voxel MapsCore Analysis DataEditing ResourceReuseTests ResourceBrowserWorkflowTests ResourceSearchTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests MapNavigationTests MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails",
+      "status": "passed",
+      "pid": 24154,
+      "source_sha256": "4bad7260d5deeea1ba58ea6b7b63b90ad2d763e73e4adf07911e20f95801a0c4",
+      "sources_unchanged": true,
+      "seconds": 109.29,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T105044.917436Z-0985fa",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests|DataEditingTests|DocumentTests|MapsCoreTests|StreamingTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "pid": 24163,
+          "log": "<PROJECT>/build/dev/runs/20261014T105044.917436Z-0985fa/package-tests.log",
+          "seconds": 78.073,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 219,
+            "passedTests": 219,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T105044.917436Z-0985fa/debug.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceReuseTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 24893,
+          "log": "<PROJECT>/build/dev/runs/20261014T105044.917436Z-0985fa/tests.log",
+          "seconds": 31.012,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 55,
+            "passedTests": 55,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Document WorldFiles Streaming Voxel MapsCore Analysis DataEditing ResourceReuseTests ResourceBrowserWorkflowTests ResourceSearchTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests MapNavigationTests MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails --configuration Release",
+      "status": "passed",
+      "pid": 25263,
+      "source_sha256": "4bad7260d5deeea1ba58ea6b7b63b90ad2d763e73e4adf07911e20f95801a0c4",
+      "sources_unchanged": true,
+      "seconds": 186.129,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T105252.435980Z-c67f28",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests|DataEditingTests|DocumentTests|MapsCoreTests|StreamingTests|VoxelTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "pid": 25273,
+          "log": "<PROJECT>/build/dev/runs/20261014T105252.435980Z-c67f28/package-tests.log",
+          "seconds": 73.938,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 219,
+            "passedTests": 219,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T105252.435980Z-c67f28/release.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceReuseTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 25761,
+          "log": "<PROJECT>/build/dev/runs/20261014T105252.435980Z-c67f28/tests.log",
+          "seconds": 111.958,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 55,
+            "passedTests": 55,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Document WorldFiles Streaming Voxel MapsCore Analysis DataEditing ResourceReuseTests ResourceBrowserWorkflowTests ResourceSearchTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests MapNavigationTests MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails --asan",
+      "status": "passed",
+      "pid": 26225,
+      "source_sha256": "4bad7260d5deeea1ba58ea6b7b63b90ad2d763e73e4adf07911e20f95801a0c4",
+      "sources_unchanged": true,
+      "seconds": 232.192,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T105621.397779Z-ef8ecf",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests|DataEditingTests|DocumentTests|MapsCoreTests|StreamingTests|VoxelTests|WorldFilesTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "pid": 26234,
+          "log": "<PROJECT>/build/dev/runs/20261014T105621.397779Z-ef8ecf/package-tests.log",
+          "seconds": 177.29,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 219,
+            "passedTests": 219,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T105621.397779Z-ef8ecf/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData",
+            "-only-testing:StructuraTests/MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceReuseTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 26940,
+          "log": "<PROJECT>/build/dev/runs/20261014T105621.397779Z-ef8ecf/tests.log",
+          "seconds": 54.696,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 55,
+            "passedTests": 55,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "total_tests_per_configuration": 274,
+  "package_tests": 219,
+  "offscreen_tests": 55,
+  "asan_diagnostics_found": false,
+  "limits": [
+    "No performance improvement is claimed; no runtime algorithm changed.",
+    "No live UI acceptance or Minecraft server round-trip was performed."
+  ]
+}

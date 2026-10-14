@@ -1,6 +1,5 @@
 import Voxel
 import Meshing
-import MapsCore
 import Rendering
 import WorldModel
 import AppKit

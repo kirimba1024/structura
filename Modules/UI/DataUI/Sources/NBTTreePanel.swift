@@ -1,5 +1,4 @@
 import PixelUI
-import Voxel
 import Meshing
 import Document
 import Concurrency

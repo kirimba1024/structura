@@ -1,4 +1,3 @@
-import Voxel
 import WorldModel
 import Foundation
 import Synchronization

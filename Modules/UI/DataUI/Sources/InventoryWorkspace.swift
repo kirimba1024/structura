@@ -1,6 +1,5 @@
 import DataEditing
 import PixelUI
-import Voxel
 import Meshing
 import Formats
 import Assets

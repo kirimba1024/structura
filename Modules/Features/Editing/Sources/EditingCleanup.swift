@@ -2,7 +2,6 @@ import DataEditing
 import DataUI
 import Voxel
 import Meshing
-import MapsCore
 import Formats
 import Foundation
 

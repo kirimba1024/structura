@@ -2,6 +2,7 @@
 
 NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlotSession и PlayerSession.
 Не зависит от DataUI/PixelUI; формы инвентаря — DataUI, файловая запись — WorldFiles.
+Прямых зависимостей на Assets/Voxel/Meshing/MapsCore нет; операции NBT получает от Document/Formats.
 
 Sources компилируется DataEditing; Composition рядом компилируется Shell.
 Числовые операции — в Engine; связывание DocumentSession — в Composition.

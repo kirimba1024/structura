@@ -6,7 +6,6 @@ import DataEditing
 import Inspection
 import Voxel
 import Meshing
-import MapsCore
 import Formats
 import Assets
 import Document
