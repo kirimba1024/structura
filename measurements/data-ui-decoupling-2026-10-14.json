@@ -1,0 +1,740 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "status": "passed",
+  "scope": "Inventory data models independent of UI, ModelOrbit/Analysis/Batch independent of Rendering, pure tests in package owners, obsolete migration inventory archived",
+  "runs": [
+    {
+      "command": "test Analysis DataEditing PlayerDraftTests PlayerLifetimeTests PlayerProfileWorkflowTests InventoryItemWorkflowTests WorkflowQualityTests ProjectionTests ModelInspectionTests EntitySelectionTests WorkbenchParityTests InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+      "status": "passed",
+      "pid": 20568,
+      "source_sha256": "cc458a40125c23b59d43dbbf1cd503dd28fd5c784e9a213bd25769c0691ab0f9",
+      "sources_unchanged": true,
+      "seconds": 89.226,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T102429.190386Z-23c6c1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests|DataEditingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T102429.190386Z-23c6c1/package-tests.log",
+          "pid": 20577,
+          "seconds": 12.831,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T102429.190386Z-23c6c1/debug.xcresult",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel",
+            "-only-testing:StructuraTests/InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel",
+            "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerProfileWorkflowTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/WorkbenchParityTests",
+            "-only-testing:StructuraTests/WorkflowQualityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T102429.190386Z-23c6c1/tests.log",
+          "pid": 20888,
+          "seconds": 76.184,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 63,
+            "passedTests": 63,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Analysis DataEditing PlayerDraftTests PlayerLifetimeTests PlayerProfileWorkflowTests InventoryItemWorkflowTests WorkflowQualityTests ProjectionTests ModelInspectionTests EntitySelectionTests WorkbenchParityTests InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible --configuration Release",
+      "status": "passed",
+      "pid": 21372,
+      "source_sha256": "cc458a40125c23b59d43dbbf1cd503dd28fd5c784e9a213bd25769c0691ab0f9",
+      "sources_unchanged": true,
+      "seconds": 125.523,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T102858.852138Z-7ff46f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests|DataEditingTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T102858.852138Z-7ff46f/package-tests.log",
+          "pid": 21381,
+          "seconds": 33.009,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T102858.852138Z-7ff46f/release.xcresult",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel",
+            "-only-testing:StructuraTests/InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel",
+            "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerProfileWorkflowTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/WorkbenchParityTests",
+            "-only-testing:StructuraTests/WorkflowQualityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T102858.852138Z-7ff46f/tests.log",
+          "pid": 21605,
+          "seconds": 92.273,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 63,
+            "passedTests": 63,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Analysis DataEditing PlayerDraftTests PlayerLifetimeTests PlayerProfileWorkflowTests InventoryItemWorkflowTests WorkflowQualityTests ProjectionTests ModelInspectionTests EntitySelectionTests WorkbenchParityTests InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible --asan",
+      "status": "passed",
+      "pid": 21854,
+      "source_sha256": "cc458a40125c23b59d43dbbf1cd503dd28fd5c784e9a213bd25769c0691ab0f9",
+      "sources_unchanged": true,
+      "seconds": 197.986,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T103325.972353Z-cce38b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests|DataEditingTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T103325.972353Z-cce38b/package-tests.log",
+          "pid": 21863,
+          "seconds": 18.46,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T103325.972353Z-cce38b/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testInventoryItemCopyFitsTheMinimumIndividualDataPanel",
+            "-only-testing:StructuraTests/InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel",
+            "-only-testing:StructuraTests/InventoryItemWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerLifetimeTests",
+            "-only-testing:StructuraTests/PlayerProfileWorkflowTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/WorkbenchParityTests",
+            "-only-testing:StructuraTests/WorkflowQualityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T103325.972353Z-cce38b/tests.log",
+          "pid": 22407,
+          "seconds": 179.328,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 63,
+            "passedTests": 63,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "graph": {
+    "before": {
+      "Analysis": [
+        "Assets",
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Rendering",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Assets": [
+        "Concurrency",
+        "Formats",
+        "Minecraft",
+        "RenderStyle",
+        "WorldModel"
+      ],
+      "Batch": [
+        "Analysis",
+        "Assets",
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Streaming",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Concurrency": [],
+      "DataEditing": [
+        "Assets",
+        "Concurrency",
+        "DataUI",
+        "Diagnostics",
+        "Document",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "DataUI": [
+        "Analysis",
+        "Assets",
+        "Concurrency",
+        "Document",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Diagnostics": [
+        "Concurrency",
+        "Minecraft",
+        "WorldModel"
+      ],
+      "Document": [
+        "Concurrency",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Editing": [
+        "Analysis",
+        "Assets",
+        "Concurrency",
+        "DataEditing",
+        "DataUI",
+        "Diagnostics",
+        "Document",
+        "Formats",
+        "Inspection",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Rendering",
+        "Streaming",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "FileIO": [
+        "WorldModel"
+      ],
+      "Formats": [
+        "FileIO",
+        "Minecraft",
+        "WorldModel"
+      ],
+      "Inspection": [
+        "Assets",
+        "Concurrency",
+        "Diagnostics",
+        "Document",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Rendering",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Maps": [
+        "Assets",
+        "Concurrency",
+        "Document",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Rendering",
+        "Streaming",
+        "Voxel",
+        "WorldModel"
+      ],
+      "MapsCore": [
+        "Assets",
+        "Formats",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Meshing": [
+        "Assets",
+        "Formats",
+        "Minecraft",
+        "RenderStyle",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Minecraft": [],
+      "PixelUI": [],
+      "RenderStyle": [],
+      "Rendering": [
+        "Assets",
+        "Concurrency",
+        "Diagnostics",
+        "MapsCore",
+        "Meshing",
+        "RenderStyle",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Shell": [
+        "Analysis",
+        "Assets",
+        "Batch",
+        "Concurrency",
+        "DataEditing",
+        "DataUI",
+        "Diagnostics",
+        "Document",
+        "Editing",
+        "FileIO",
+        "Formats",
+        "Inspection",
+        "Maps",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Rendering",
+        "Streaming",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Streaming": [
+        "Assets",
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Voxel": [
+        "Assets",
+        "Formats",
+        "Minecraft",
+        "WorldModel"
+      ],
+      "WorldFiles": [
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldModel"
+      ],
+      "WorldModel": [
+        "Minecraft"
+      ],
+      "WorldOracle": [
+        "Document",
+        "Formats",
+        "Minecraft",
+        "WorldFiles",
+        "WorldModel"
+      ]
+    },
+    "after": {
+      "Analysis": [
+        "Assets",
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Assets": [
+        "Concurrency",
+        "Formats",
+        "Minecraft",
+        "RenderStyle",
+        "WorldModel"
+      ],
+      "Batch": [
+        "Analysis",
+        "Assets",
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Streaming",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Concurrency": [],
+      "DataEditing": [
+        "Assets",
+        "Concurrency",
+        "Diagnostics",
+        "Document",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "DataUI": [
+        "Analysis",
+        "Assets",
+        "Concurrency",
+        "DataEditing",
+        "Document",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Diagnostics": [
+        "Concurrency",
+        "Minecraft",
+        "WorldModel"
+      ],
+      "Document": [
+        "Concurrency",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Editing": [
+        "Analysis",
+        "Assets",
+        "Concurrency",
+        "DataEditing",
+        "DataUI",
+        "Diagnostics",
+        "Document",
+        "Formats",
+        "Inspection",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Rendering",
+        "Streaming",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "FileIO": [
+        "WorldModel"
+      ],
+      "Formats": [
+        "FileIO",
+        "Minecraft",
+        "WorldModel"
+      ],
+      "Inspection": [
+        "Assets",
+        "Concurrency",
+        "Diagnostics",
+        "Document",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Rendering",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Maps": [
+        "Assets",
+        "Concurrency",
+        "Document",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Rendering",
+        "Streaming",
+        "Voxel",
+        "WorldModel"
+      ],
+      "MapsCore": [
+        "Assets",
+        "Formats",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Meshing": [
+        "Assets",
+        "Formats",
+        "Minecraft",
+        "RenderStyle",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Minecraft": [],
+      "PixelUI": [],
+      "RenderStyle": [],
+      "Rendering": [
+        "Assets",
+        "Concurrency",
+        "Diagnostics",
+        "MapsCore",
+        "Meshing",
+        "RenderStyle",
+        "Voxel",
+        "WorldModel"
+      ],
+      "Shell": [
+        "Analysis",
+        "Assets",
+        "Batch",
+        "Concurrency",
+        "DataEditing",
+        "DataUI",
+        "Diagnostics",
+        "Document",
+        "Editing",
+        "FileIO",
+        "Formats",
+        "Inspection",
+        "Maps",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "PixelUI",
+        "Rendering",
+        "Streaming",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Streaming": [
+        "Assets",
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldFiles",
+        "WorldModel"
+      ],
+      "Voxel": [
+        "Assets",
+        "Formats",
+        "Minecraft",
+        "WorldModel"
+      ],
+      "WorldFiles": [
+        "Concurrency",
+        "Document",
+        "FileIO",
+        "Formats",
+        "MapsCore",
+        "Meshing",
+        "Minecraft",
+        "Voxel",
+        "WorldModel"
+      ],
+      "WorldModel": [
+        "Minecraft"
+      ],
+      "WorldOracle": [
+        "Document",
+        "Formats",
+        "Minecraft",
+        "WorldFiles",
+        "WorldModel"
+      ]
+    },
+    "cycles_before": [],
+    "cycles_after": [],
+    "reference_cycles_before": [],
+    "reference_cycles_after": []
+  },
+  "reconnaissance": {
+    "production_swift_files": 475,
+    "production_swift_lines": 41284,
+    "owners": 25,
+    "duplicate_window_candidates": 0,
+    "test_only_type_candidates": [],
+    "old_migration_rows": 712,
+    "old_migration_unmapped": 47
+  },
+  "archive_sha256": "127efcba1183b3bf0ca4763ddd66774e6fec109a39218739960a0696baae7125",
+  "limits": [
+    "Static token searches identify candidates; implicit protocol/C/extension dependencies require manual verification.",
+    "No runtime acceleration claim, live window/input acceptance or user-world writes.",
+    "No external library, download or production target was added."
+  ]
+}

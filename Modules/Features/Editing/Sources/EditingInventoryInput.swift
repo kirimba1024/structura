@@ -1,6 +1,5 @@
 import Analysis
 import DataEditing
-import DataUI
 import Voxel
 import Meshing
 import Foundation

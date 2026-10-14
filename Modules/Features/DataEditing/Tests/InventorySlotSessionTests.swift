@@ -1,7 +1,4 @@
-import DataUI
-import Voxel
-import Meshing
-import MapsCore
+import DataEditing
 import WorldModel
 import Concurrency
 import Formats
@@ -9,7 +6,6 @@ import Document
 @testable import Concurrency
 @testable import WorldModel
 import XCTest
-@testable import Shell
 
 @MainActor final class InventorySlotSessionTests: XCTestCase {
     func testExplicitCancellationKeepsSlotInputAndAllowsASecondCopy() async throws {

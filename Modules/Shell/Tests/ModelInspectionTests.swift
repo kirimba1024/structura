@@ -98,7 +98,7 @@ final class ModelInspectionTests: XCTestCase {
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[node])).first)
             let model = try SelectionModel.build(SurfaceMesh.build(entity: entity,materials: materials),materials: materials)
             try await renderer.setModel(model,revision: UInt64(index+1))
-            let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 4/3),center: model.center,aspect: 4/3,animatedTextures: false)
+            let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 4/3,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: 4/3,animatedTextures: false)
             await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
             var pixels = [UInt8](repeating: 0,count: 320*240*4)
             texture.getBytes(&pixels,bytesPerRow: 320*4,from: MTLRegionMake2D(0,0,320,240),mipmapLevel: 0)

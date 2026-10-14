@@ -1,5 +1,4 @@
 import argparse
-import csv
 import json
 import os
 from pathlib import Path
@@ -139,19 +138,8 @@ def health():
                 "try_optional": r"try\?", "wait_helpers": r"func\s+(?:waitFor\w*|waitUntilIdle)\b"}
     value["text_matches"] = {name: sum(len(re.findall(pattern, text)) for text in sources.values())
                              for name, pattern in patterns.items()}
-    table = ROOT / "RESTRUCTURE-files.tsv"
-    if table.exists():
-        with table.open() as stream:
-            rows = list(csv.DictReader(stream, delimiter="\t"))
-        paths = [row["path"] for row in rows]
-        tracked = {str(path.relative_to(ROOT)) for path in (ROOT / "Modules").rglob("*")
-                   if path.is_file() and not {".build", ".swiftpm"}.intersection(path.parts)
-                   and path.name not in {"Package.swift", "README.md", "MODULE.md", "AGENTS.md"} and not path.name.startswith(".")}
-        value["migration_table"] = {"entries": len(rows), "missing_files": sorted(path for path in paths if not (ROOT / path).exists()),
-                                    "unmapped_files": sorted(tracked - set(paths)), "duplicate_paths": sorted(path for path in set(paths) if paths.count(path) > 1)}
     print(json.dumps(value, indent=2, ensure_ascii=False))
-    return int(bool(value.get("migration_table") and any(value["migration_table"][key]
-                    for key in ("missing_files", "unmapped_files", "duplicate_paths"))))
+    return 0
 
 
 def parse_arguments(parser, arguments):

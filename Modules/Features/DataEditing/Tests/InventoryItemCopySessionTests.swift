@@ -1,7 +1,4 @@
-import DataUI
-import Voxel
-import Meshing
-import MapsCore
+import DataEditing
 import WorldModel
 import Concurrency
 import Formats
@@ -9,7 +6,6 @@ import Document
 @testable import Concurrency
 @testable import WorldModel
 import XCTest
-@testable import Shell
 
 @MainActor final class InventoryItemCopySessionTests: XCTestCase {
     private let first: NBT = .compound(["Slot":.byte(0),"id":.string("minecraft:diamond"),"count":.int(7),"Custom":.long(99)])

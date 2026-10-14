@@ -151,7 +151,7 @@ final class WorkbenchParityTests: XCTestCase {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 64,height: 64,mipmapped: false)
         descriptor.usage = [.renderTarget,.shaderRead]; descriptor.storageMode = .shared
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 1),center: model.center,aspect: 1)
+        let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 1,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: 1)
         await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
             Task { await renderer.drawModel(frame) { done.resume() } }
         }

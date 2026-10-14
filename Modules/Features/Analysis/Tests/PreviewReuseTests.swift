@@ -10,7 +10,6 @@ import Streaming
 @testable import WorldModel
 import XCTest
 import simd
-@testable import Shell
 
 @MainActor final class PreviewReuseTests: XCTestCase {
     func testDefaultsAndModeSwitchesReuseBothReadyViews() async throws {
@@ -52,12 +51,12 @@ import simd
 
     func testOrbitWheelZoomChangesDistanceAndRejectsInvalidInput() {
         var orbit = ModelOrbit()
-        let first = orbit.eye(center: .zero,radius: 10,aspect: 1)
+        let first = orbit.eye(center: .zero,radius: 10,aspect: 1,projectionTangent: 0.7)
         orbit.zoom(40)
-        let closer = orbit.eye(center: .zero,radius: 10,aspect: 1)
+        let closer = orbit.eye(center: .zero,radius: 10,aspect: 1,projectionTangent: 0.7)
         XCTAssertLessThan(simd_length(closer),simd_length(first))
         orbit.zoom(-40)
-        XCTAssertEqual(simd_length(orbit.eye(center: .zero,radius: 10,aspect: 1)),simd_length(first),accuracy: 0.001)
+        XCTAssertEqual(simd_length(orbit.eye(center: .zero,radius: 10,aspect: 1,projectionTangent: 0.7)),simd_length(first),accuracy: 0.001)
         let before = orbit
         orbit.zoom(.nan); orbit.zoom(.infinity)
         XCTAssertEqual(orbit,before)
@@ -65,6 +64,16 @@ import simd
         XCTAssertEqual(orbit.scale,16)
         for _ in 0..<100 { orbit.zoom(-1000) }
         XCTAssertEqual(orbit.scale,0.25)
+    }
+
+    func testOrbitFitsDifferentProjectionsWithoutChangingTheViewDirection() {
+        let orbit = ModelOrbit(),center = SIMD3<Float>(2,3,4)
+        let narrow = orbit.eye(center: center,radius: 10,aspect: 1,projectionTangent: 0.5)-center
+        let wide = orbit.eye(center: center,radius: 10,aspect: 1,projectionTangent: 1)-center
+        XCTAssertEqual(simd_length(narrow),simd_length(wide)*2,accuracy: 0.001)
+        XCTAssertEqual(simd_normalize(narrow).x,simd_normalize(wide).x,accuracy: 0.001)
+        XCTAssertEqual(simd_normalize(narrow).y,simd_normalize(wide).y,accuracy: 0.001)
+        XCTAssertEqual(simd_normalize(narrow).z,simd_normalize(wide).z,accuracy: 0.001)
     }
 
     func testOtherFloorsAndLayerSwitchesReuseTheSelection() async throws {

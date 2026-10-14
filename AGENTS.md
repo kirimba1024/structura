@@ -55,13 +55,13 @@ Python-библиотеки libs/structura-core и libs/structura-render нез�
 | Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
 | Analysis | [Modules/Features/Analysis](Modules/Features/Analysis/AGENTS.md) |
 | WorldFiles | [Modules/Engine/WorldFiles](Modules/Engine/WorldFiles/AGENTS.md) |
-| DataUI | [Modules/UI/DataUI](Modules/UI/DataUI/AGENTS.md) |
+| DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
 | Inspection | [Modules/Features/Inspection](Modules/Features/Inspection/AGENTS.md) |
 | Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
 | TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
 | WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |
 | Batch | [Modules/Features/Batch](Modules/Features/Batch/AGENTS.md) |
-| DataEditing | [Modules/Features/DataEditing](Modules/Features/DataEditing/AGENTS.md) |
+| DataUI | [Modules/UI/DataUI](Modules/UI/DataUI/AGENTS.md) |
 | Maps | [Modules/Features/Maps](Modules/Features/Maps/AGENTS.md) |
 | Editing | [Modules/Features/Editing](Modules/Features/Editing/AGENTS.md) |
 | Shell | [Modules/Shell](Modules/Shell/AGENTS.md) |
