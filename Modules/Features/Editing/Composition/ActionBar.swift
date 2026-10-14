@@ -18,19 +18,18 @@ struct ActionBar: View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
                 if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
-                    let primary: EditorCommand = session.entityTransform.hasPlayerPreview ? .cancel : .undo
+                    let primary = EditorCommand.primary(in: session)
                     let secondary: EditorCommand = session.entityTransform.hasPlayerPreview ? .apply : .redo
-                    Button(primary.title) { primary.perform(in: session) }.disabled(!primary.enabled(in: session)).frame(maxWidth: .infinity).help(primary.disabledReason(in: session) ?? primary.title)
-                    Button(secondary.title) { secondary.perform(in: session) }.disabled(!secondary.enabled(in: session)).frame(maxWidth: .infinity).help(secondary.disabledReason(in: session) ?? secondary.title)
+                    commandButton(primary).frame(maxWidth: .infinity)
+                    commandButton(secondary).frame(maxWidth: .infinity)
                     Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile")
                 } else {
-                let primary = EditorCommand.primary(in: editing)
-                Button(primary.title) { primary.perform(in: editing) }
-                    .disabled(!primary.enabled(in: editing)).help(primary.disabledReason(in: editing) ?? (temporary ? cancelTitle : "Undo the last action"))
+                let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
+                commandButton(primary,help: primary == .cancel ? cancelTitle : "Undo the last action")
                     .frame(maxWidth: .infinity)
                 ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
-                    Button(command.title) { command.perform(in: editing) }
-                        .disabled(!command.enabled(in: editing)).frame(maxWidth: .infinity).help(command.disabledReason(in: editing) ?? (command == .save ? "Save accepted edits to the document" : command.title))
+                    commandButton(command,help: command == .save ? "Save accepted edits to the document" : command.title)
+                        .frame(maxWidth: .infinity)
                 }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
@@ -48,7 +47,16 @@ struct ActionBar: View {
         }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
     }
 
-    private var temporary: Bool { editing.preview != nil || editing.brushModel.strokeActive || editing.isStamping }
+    private func commandButton(_ command: EditorCommand,help: String? = nil) -> some View {
+        let reason: String?
+        if let session { reason = command.disabledReason(in: session) }
+        else { reason = command.disabledReason(in: editing) }
+        return Button(command.title) {
+            if let session { command.perform(in: session) }
+            else { command.perform(in: editing) }
+        }.disabled(reason != nil).help(reason ?? help ?? command.title)
+    }
+
     private var status: String {
         if let session,session.scenePlayer.selected != nil,editing.brushModel.pointerTool == .select {
             return session.entityTransform.hasPlayerPreview ? "Player preview · Apply or Cancel" : [session.players.status,"Save player writes this profile"].filter { !$0.isEmpty }.joined(separator: " · ")

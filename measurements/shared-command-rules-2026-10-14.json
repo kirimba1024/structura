@@ -1,0 +1,202 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "status": "passed",
+  "scope": "One command restriction owner and DocumentSession route for menus, buttons and viewport keys; retired/opening/exit protection and player-preview Enter",
+  "runs": [
+    {
+      "command": "test opening editing save CommandAvailabilityTests CommandAcknowledgementTests WorkspaceNavigationTests NavigationRegressionTests PlayerCloseTests PlayerTransformLifetimeTests ObservationBoundaryTests InterfaceTests PlayerDraftTests",
+      "status": "passed",
+      "pid": 16270,
+      "source_sha256": "fa7477d94442934ac4ad06f47dcc2ff0eb0c003376e2c1873c6945c6badab92d",
+      "sources_unchanged": true,
+      "seconds": 335.712,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T091636.042956Z-b62c80",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentPortTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T091636.042956Z-b62c80/package-tests.log",
+          "pid": 16279,
+          "seconds": 6.692,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T091636.042956Z-b62c80/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAcknowledgementTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/ObservationBoundaryTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T091636.042956Z-b62c80/tests.log",
+          "pid": 16401,
+          "seconds": 328.714,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 150,
+            "passedTests": 150,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test opening editing save CommandAvailabilityTests CommandAcknowledgementTests WorkspaceNavigationTests NavigationRegressionTests PlayerCloseTests PlayerTransformLifetimeTests ObservationBoundaryTests InterfaceTests PlayerDraftTests --configuration Release",
+      "status": "passed",
+      "pid": 16706,
+      "source_sha256": "fa7477d94442934ac4ad06f47dcc2ff0eb0c003376e2c1873c6945c6badab92d",
+      "sources_unchanged": true,
+      "seconds": 343.99,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T092302.850335Z-7c472d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests\\.DocumentPortTests|WorldFilesTests\\.PlayerStorageTests|WorldFilesTests\\.ServerWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T092302.850335Z-7c472d/package-tests.log",
+          "pid": 16715,
+          "seconds": 90.483,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T092302.850335Z-7c472d/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAcknowledgementTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/ObservationBoundaryTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/PlayerSaveRecoveryTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T092302.850335Z-7c472d/tests.log",
+          "pid": 17170,
+          "seconds": 253.258,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 150,
+            "passedTests": 150,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Offscreen layout/input checks do not accept live focus, mouse or native sheet behavior.",
+    "No app window opened and no user worlds modified.",
+    "No speed improvement claimed; test durations describe this run only."
+  ]
+}

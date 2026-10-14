@@ -367,8 +367,8 @@ struct HoverKey: Equatable {
         switch event.keyCode {
         case ViewportKey.faster: session.camera.speed = min(1024,session.camera.speed*2)
         case ViewportKey.slower: session.camera.speed = max(4,session.camera.speed/2)
-        case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session.editing) }
-        case ViewportKey.backspace,ViewportKey.delete: if session.input.canSelect,!event.isARepeat { EditorCommand.delete.perform(in: session.editing) }
+        case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session) }
+        case ViewportKey.backspace,ViewportKey.delete: if session.input.canSelect,!event.isARepeat { EditorCommand.delete.perform(in: session) }
         case ViewportKey.f: if !event.isARepeat { session.frameSelection() }
         case ViewportKey.cornerA,ViewportKey.cornerB:
             if session.input.canSelect,!event.isARepeat {

@@ -79,6 +79,26 @@ import AppKit
         await session.shutdown()
     }
 
+    func testViewportEnterAppliesThePlayerPreviewWithoutSavingTheProfile() async throws {
+        let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
+        let session = try await open(scenario),editing = try XCTUnwrap(session.editing)
+        session.showPlayer(scenario.player); await session.waitForPlayerGeometry()
+        session.scenePlayer.selectDisplayed(editing: editing); session.entityTransform.activate(.move,in: session)
+        var pose = try XCTUnwrap(session.entityTransform.pose(in: session)); pose.position.x += 1.25
+        session.entityTransform.update(pose,in: session); await session.entityTransform.waitUntilIdle()
+        let viewport = MetalViewport(session: session)
+        session.startSelecting(); session.input.active = true
+        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 1,windowNumber: 0,
+            context: nil,characters: "\r",charactersIgnoringModifiers: "\r",isARepeat: false,keyCode: ViewportKey.enter))
+        viewport.keyDown(with: event)
+        for _ in 0..<200 where session.entityTransform.hasPlayerPreview { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertFalse(session.entityTransform.hasPlayerPreview)
+        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertEqual(try EntityTree.position(SNBT.decode(session.players.text).preservingEmptyListTypes(from: scenario.player.player)),pose.position)
+        XCTAssertEqual(try Data(contentsOf: scenario.file),scenario.original)
+        await session.shutdown()
+    }
+
     func testDontSaveDiscardsPlayerDraftButAChangedDraftRejectsTheOldAnswer() async throws {
         let scenario = try PlayerSaveScenario(nested: false); defer { scenario.remove() }
         let shown = expectation(description: "Player close confirmation")

@@ -135,8 +135,8 @@ struct DataWorkspace: View {
             } else {
                 Button("Reload") { reload() }.disabled(busy || editing.preview != nil)
                 Button("Preview NBT") { preview() }.disabled(busy || editing.preview != nil || text.wrappedValue.isEmpty)
-                Button("Apply") { EditorCommand.apply.perform(in: editing) }.disabled(busy || !EditorCommand.apply.enabled(in: editing))
-                Button(embedded ? "Cancel" : "Cancel preview") { EditorCommand.cancel.perform(in: editing) }.disabled(busy || !EditorCommand.cancel.enabled(in: editing))
+                Button("Apply") { EditorCommand.apply.perform(in: session) }.disabled(busy || !EditorCommand.apply.enabled(in: session))
+                Button(embedded ? "Cancel" : "Cancel preview") { EditorCommand.cancel.perform(in: session) }.disabled(busy || !EditorCommand.cancel.enabled(in: session))
                 if !embedded { Button("Show in scene") { session.closeDataEditor() }.disabled(editing.preview == nil) }
             }
         }

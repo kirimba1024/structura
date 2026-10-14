@@ -1,6 +1,4 @@
 import Editing
-import Meshing
-import Foundation
 
 enum EditorCommand: CaseIterable, Hashable {
     case undo,redo,apply,cancel,save,delete
@@ -20,56 +18,52 @@ enum EditorCommand: CaseIterable, Hashable {
         editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
     }
 
-    @MainActor func enabled(in editing: EditingSession?) -> Bool {
-        guard let editing else { return false }
-        let temporary = editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive
-        switch self {
-        case .undo: return editing.canNavigateHistory && editing.statusModel.canUndo
-        case .redo: return editing.canNavigateHistory && editing.statusModel.canRedo
-        case .apply: return editing.canApplyPreview && !editing.brushModel.strokeActive && !editing.busy
-        case .cancel: return (temporary || editing.busy) && editing.canCancel
-        case .save: return !editing.busy && !editing.fileBusy && editing.canSaveToSource
-        case .delete: return editing.selection != nil && !temporary && !editing.busy
-        }
+    @MainActor static func primary(in session: DocumentSession) -> Self {
+        session.entityTransform.hasPlayerPreview ? .cancel : session.editing.map { primary(in: $0) } ?? .undo
     }
 
-    @MainActor func enabled(in session: DocumentSession) -> Bool {
-        guard !session.closing,!session.exit.busy else { return false }
-        if self == .apply,session.entityTransform.hasPlayerPreview { return !session.players.busy && session.editing?.busy == false }
-        return enabled(in: session.editing)
-    }
+    @MainActor func enabled(in editing: EditingSession?) -> Bool { disabledReason(in: editing) == nil }
+    @MainActor func enabled(in session: DocumentSession) -> Bool { disabledReason(in: session) == nil }
 
     @MainActor func disabledReason(in editing: EditingSession?) -> String? {
-        guard !enabled(in: editing) else { return nil }
         guard let editing else { return "Open a world or structure first" }
         if editing.retired { return "This document is no longer active" }
+        let temporary = editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive
+        if self == .cancel,(temporary || editing.busy) && editing.canCancel { return nil }
         if self == .save,let restriction = editing.saveRestriction { return restriction }
         if editing.busy { return "Wait for the current edit to finish" }
         switch self {
         case .undo,.redo:
+            if editing.canNavigateHistory && (self == .undo ? editing.statusModel.canUndo : editing.statusModel.canRedo) { return nil }
             if editing.preview != nil || editing.playerPreview { return "Apply or cancel the preview before using history" }
             if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke before using history" }
             if editing.placement.reading { return "Wait for the clipboard to finish loading" }
             return self == .undo ? "There is nothing to undo" : "There is nothing to redo"
         case .apply:
+            if editing.canApplyPreview && !editing.brushModel.strokeActive { return nil }
             if case .quarantineRemoval? = editing.preview { return editing.previewDetail }
             return editing.brushModel.strokeActive ? "Finish the brush stroke before applying" : "Prepare a preview first"
         case .cancel: return "There is no preview or operation to cancel"
-        case .save: return editing.fileBusy ? "Wait for the current file operation to finish" : "Saving this source is unavailable; export a selection"
+        case .save:
+            if editing.fileBusy { return "Wait for the current file operation to finish" }
+            return editing.canSaveToSource ? nil : "Saving this source is unavailable; export a selection"
         case .delete:
+            if editing.selection != nil && !temporary { return nil }
             return editing.selection == nil ? "Select blocks first" : "Apply or cancel the current preview before deleting the selection"
         }
     }
 
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
-        guard !enabled(in: session) else { return nil }
         if session.closing { return "This document is closing" }
-        if session.exit.busy { return "Finish the pending close or save decision first" }
+        if session.openingStage != nil { return "Wait for the document to finish opening" }
+        if session.exit.busy || session.sheet == .exit { return "Finish the pending close or save decision first" }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             if session.players.busy { return "Wait for the current player operation to finish" }
-            if session.editing?.busy == true { return "Wait for the current edit to finish" }
+            guard let editing = session.editing else { return "Open a world or structure first" }
+            if editing.retired { return "This document is no longer active" }
+            return editing.busy ? "Wait for the current edit to finish" : nil
         }
-        return disabledReason(in: session.editing) ?? "Open a world or structure first"
+        return disabledReason(in: session.editing)
     }
 
     @MainActor func perform(in session: DocumentSession) {

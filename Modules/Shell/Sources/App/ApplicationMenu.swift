@@ -83,6 +83,12 @@ import AppKit
         add(title ?? command.title,to: menu,enabled: command.enabled(in: self.session)) { command.perform(in: self.session) }
     }
 
+    private func command(_ command: EditorCommand,to menu: NSMenu,title: String? = nil,key: String = "") {
+        let origin = session
+        add(title ?? command.title,to: menu,key: key,enabled: command.enabled(in: origin),
+            disabledReason: command.disabledReason(in: origin)) { command.perform(in: origin) }
+    }
+
     private func submenu(_ title: String,in menu: NSMenu,build: (NSMenu) -> Void) {
         let item = NSMenuItem(title: title,action: nil,keyEquivalent: "")
         let child = NSMenu(title: title)
@@ -96,8 +102,7 @@ import AppKit
         add("New structure…",to: menu) { self.rootSession.workshop.createEmpty() }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
-        add(EditorCommand.save.title,to: menu,key: "s",enabled: EditorCommand.save.enabled(in: editing),
-            disabledReason: EditorCommand.save.disabledReason(in: editing)) { EditorCommand.save.perform(in: editing) }
+        command(.save,to: menu,key: "s")
         add("Review NBT drafts…",to: menu,enabled: self.session.canReviewNBTDrafts && editing?.objectModel.drafts.isDirty == true) { self.session.reviewNBTDrafts() }
         add("Files and fragments…",to: menu,enabled: editing != nil) { self.session.openTools(.files) }
         menu.addItem(.separator())
@@ -117,18 +122,15 @@ import AppKit
         }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false }
-        let primary = editing.map { EditorCommand.primary(in: $0) } ?? .undo
+        let primary = EditorCommand.primary(in: session)
         let origin = session
-        add(primary == .cancel ? "Cancel preview" : primary.title,to: menu,key: "z",enabled: primary.enabled(in: origin),
-            disabledReason: primary.disabledReason(in: origin)) { primary.perform(in: origin) }
-        add(EditorCommand.redo.title,to: menu,key: "Z",enabled: EditorCommand.redo.enabled(in: editing),
-            disabledReason: EditorCommand.redo.disabledReason(in: editing)) { EditorCommand.redo.perform(in: editing) }
+        command(primary,to: menu,title: primary == .cancel ? "Cancel preview" : primary.title,key: "z")
+        command(.redo,to: menu,key: "Z")
         menu.addItem(.separator())
         add("Copy selection",to: menu,key: "c",enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) { editing?.copy() }
         add("Move selection…",to: menu,key: "x",enabled: ready() && editing?.selection != nil) { editing?.copy(.move) }
         add("Paste",to: menu,key: "v",enabled: ready()) { editing?.paste() }
-        add(EditorCommand.delete.title,to: menu,key: "\u{8}",enabled: EditorCommand.delete.enabled(in: editing),
-            disabledReason: EditorCommand.delete.disabledReason(in: editing)) { EditorCommand.delete.perform(in: editing) }
+        command(.delete,to: menu,key: "\u{8}")
         let deselect = add("Deselect",to: menu,key: "a",enabled: ready() && origin.hasSelection) { origin.clearSelection() }
         deselect.keyEquivalentModifierMask = [.command,.shift]
     }
@@ -180,10 +182,8 @@ import AppKit
 
     private func history(_ menu: NSMenu) {
         let editing = session.editing
-        add(EditorCommand.undo.title,to: menu,enabled: EditorCommand.undo.enabled(in: editing),
-            disabledReason: EditorCommand.undo.disabledReason(in: editing)) { EditorCommand.undo.perform(in: editing) }
-        add(EditorCommand.redo.title,to: menu,enabled: EditorCommand.redo.enabled(in: editing),
-            disabledReason: EditorCommand.redo.disabledReason(in: editing)) { EditorCommand.redo.perform(in: editing) }
+        command(.undo,to: menu)
+        command(.redo,to: menu)
         add("Document history…",to: menu,enabled: editing != nil) { self.session.openTools(.history) }
     }
 

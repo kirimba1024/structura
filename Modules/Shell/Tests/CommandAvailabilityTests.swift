@@ -31,6 +31,23 @@ import AppKit
         await gate.release(); await editing.waitForAction(); await editing.finish()
     }
 
+    func testRetainedActionsCannotChangeAPreviewAfterTheEditorRetires() async throws {
+        let editing = editor()
+        editing.choose(.zero,extending: false)
+        editing.materialModel.blockIdentifier = "minecraft:stone"; editing.propose(erase: false)
+        editing.retire()
+        for command in EditorCommand.allCases {
+            XCTAssertFalse(command.enabled(in: editing))
+            XCTAssertEqual(command.disabledReason(in: editing),"This document is no longer active")
+            command.perform(in: editing)
+        }
+        XCTAssertNotNil(editing.preview)
+        XCTAssertFalse(editing.fileBusy)
+        let state = await editing.document.status()
+        XCTAssertEqual(state.revision,0)
+        await editing.finish()
+    }
+
     func testAFileOperationOnlyBlocksSaveAndKeepsThePreparedApplyAvailable() async throws {
         let editing = editor(),gate = CommandAvailabilityGate()
         editing.choose(.zero,extending: false)
@@ -71,6 +88,24 @@ import AppKit
         XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"Wait for the document to finish opening")
         await session.waitForOpening()
         XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"The active document changed; reopen this menu")
+        await session.shutdown()
+    }
+
+    func testNativeCommandsCannotEditWhileTheExitDecisionIsOpen() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),menu = ApplicationMenu(session: session)
+        let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save"))
+        let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
+        XCTAssertTrue(validator.validateMenuItem(item))
+        session.exit.request()
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(validator.validateMenuItem(item))
+        XCTAssertEqual(item.toolTip,"Finish the pending close or save decision first")
+        if let action = item.action { _ = item.target?.perform(action,with: item) }
+        XCTAssertFalse(editing.fileBusy)
+        session.exit.continueEditing()
+        XCTAssertTrue(validator.validateMenuItem(item)); XCTAssertNil(item.toolTip)
         await session.shutdown()
     }
 }

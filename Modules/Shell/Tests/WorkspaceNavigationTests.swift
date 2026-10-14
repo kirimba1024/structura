@@ -130,6 +130,10 @@ import XCTest
         XCTAssertTrue(try available(save)); XCTAssertTrue(try available(undo))
         session.open(fixture.root.appendingPathComponent("missing.nbt"),preparedMaterials: editing.exportMaterials)
         for item in [save,undo] { XCTAssertFalse(try available(item)); try invoke(item) }
+        for command in EditorCommand.allCases {
+            XCTAssertEqual(command.disabledReason(in: session),"Wait for the document to finish opening")
+            command.perform(in: session)
+        }
         let state = await editing.document.status()
         XCTAssertEqual(state.revision,1); XCTAssertTrue(state.isDirty)
         session.cancelOpening(); await session.waitForOpening()
