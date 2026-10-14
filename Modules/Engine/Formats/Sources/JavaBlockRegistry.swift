@@ -30,12 +30,25 @@ package enum JavaBlockRegistry {
     private static let historical: Result<[String: Set<String>],Error> = Result {
         try JavaTranslation.shared.get().tables.mapValues { Set($0.blocks.keys) }
     }
+    private static let verified: Result<[Int: Schema],Error> = Result {
+        guard let file = Bundle.module.url(forResource: "JavaBlockSchemas.json",withExtension: "gz") else {
+            throw WorldError.invalid("Verified Java block schemas are missing")
+        }
+        let catalogs = try JSONDecoder().decode([String:BlockCatalog].self,from: Inflater.decode(Data(contentsOf: file)))
+        guard !catalogs.isEmpty,catalogs.allSatisfy({ Int($0.key) == $0.value.dataVersion && !$0.value.blocks.isEmpty }) else {
+            throw WorldError.invalid("Verified Java block schema versions are invalid")
+        }
+        return Dictionary(uniqueKeysWithValues: catalogs.values.map {
+            ($0.dataVersion,Schema(dataVersion: $0.dataVersion,names: Set($0.blocks.keys),definitions: $0.blocks))
+        })
+    }
 
     package static func names(dataVersion: Int) throws -> Set<String> {
         guard dataVersion <= MinecraftTarget.dataVersion else {
             throw WorldError.invalid("Destination DataVersion \(dataVersion) is newer than this editor supports. Export a selection to edit it separately")
         }
         if dataVersion >= JavaTranslation.currentSchemaMinimum { return try current.get() }
+        if let schema = try verified.get()[dataVersion] { return schema.names }
         let library = try JavaTranslation.shared.get()
         guard let version = library.versions.keys.compactMap(Int.init).filter({ $0 <= dataVersion }).max(),
               let id = library.versions[String(version)],let names = try historical.get()[id] else {
@@ -46,7 +59,10 @@ package enum JavaBlockRegistry {
 
     package static func schema(dataVersion: Int) throws -> Schema {
         let names = try names(dataVersion: dataVersion)
-        let definitions = dataVersion == MinecraftTarget.dataVersion ? try BlockCatalog.shared.get().blocks : nil
-        return Schema(dataVersion: dataVersion,names: names,definitions: definitions)
+        if dataVersion == MinecraftTarget.dataVersion {
+            return Schema(dataVersion: dataVersion,names: names,definitions: try BlockCatalog.shared.get().blocks)
+        }
+        if let schema = try verified.get()[dataVersion] { return schema }
+        return Schema(dataVersion: dataVersion,names: names,definitions: nil)
     }
 }

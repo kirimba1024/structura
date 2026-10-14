@@ -26,6 +26,34 @@ final class JavaBlockRegistryTests: XCTestCase {
         XCTAssertNotNil(schema.restriction(.init(name: "crafter",properties: [:])))
     }
 
+    func testInstalledOlderVersionsRejectInvalidPropertiesAndKeepWaterlogging() throws {
+        for version in [3700,3837] {
+            let schema = try JavaBlockRegistry.schema(dataVersion: version)
+            XCTAssertNotNil(schema.definitions)
+            XCTAssertNil(schema.restriction(.init(name: "minecraft:oak_stairs",properties: ["facing":"north","waterlogged":"true"])))
+            XCTAssertNotNil(schema.restriction(.init(name: "minecraft:oak_stairs",properties: ["facing":"up"])))
+            XCTAssertNotNil(schema.restriction(.init(name: "minecraft:stone",properties: ["waterlogged":"true"])))
+        }
+        let old = try JavaBlockRegistry.schema(dataVersion: 3700),new = try JavaBlockRegistry.schema(dataVersion: 3837)
+        let ominous = BlockState(name: "minecraft:trial_spawner",properties: ["ominous":"true"])
+        XCTAssertNotNil(old.restriction(ominous))
+        XCTAssertNil(new.restriction(ominous))
+    }
+
+    func testVerifiedWaterloggedStatesUpgradeWithoutChangingWaterOrNeighborBlocks() throws {
+        for version in [3700,3837] {
+            let stairs = BlockState(name: "minecraft:oak_stairs",properties: ["facing":"east","half":"bottom","shape":"straight","waterlogged":"true"])
+            let leaves = BlockState(name: "minecraft:oak_leaves",properties: ["distance":"7","persistent":"false","waterlogged":"true"])
+            let input = BlockClipboard(dataVersion: version,size: SIMD3(3,1,1),palette: [stairs,leaves,.air],indices: [0,1,2],objects: [])
+            let result = try JavaTranslation.upgrade(input)
+            XCTAssertTrue(result.warnings.isEmpty)
+            XCTAssertEqual(result.value.dataVersion,3955)
+            XCTAssertEqual(result.value.state(.zero),stairs)
+            XCTAssertEqual(result.value.state(.init(x: 1,y: 0,z: 0)),leaves)
+            XCTAssertEqual(result.value.state(.init(x: 2,y: 0,z: 0)),.air)
+        }
+    }
+
     func testKnownOlderRegistriesRejectNewBlockNamesAndKeepCommonNames() throws {
         for version in [2860,3465] {
             let names = try JavaBlockRegistry.names(dataVersion: version)

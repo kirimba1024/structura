@@ -22,7 +22,7 @@ ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — 
    Замерить каталог после Save, encode/install/submitted quads; opaque/cutout первым, arenas/ICB только по профилю.
 7. admin:T1/T2/T6/T8/T9: настоящие игровые миры/отчёты и серверная перезапись — [0054](decisions/0054-local-server-oracle-harness.md), [условия](codex-plan-2026-10-11.md#настоящие-входы-и-независимая-проверка-t1t2t6t7t8t9).
    Нужны пути/версии серверов; скачивания только с явным разрешением, EULA — решение пользователя.
-8. admin:B8/T7: реестр 1.20.1, свойства старых версий/experimental flags; контракт 1.21.1 — [0055](decisions/0055-world-block-property-validation.md);
+8. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
    admin:B16: сравнение сжатия на настоящих чанках — [условия](codex-plan-2026-10-11.md#данные-и-удобство-оставшиеся-условия).
 9. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20;
    команды/Destination, прямые импорты и наборы владельцев — [граф](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md).

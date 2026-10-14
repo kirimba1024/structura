@@ -11,19 +11,19 @@ final class WorldBlockRegistryTests: XCTestCase {
         let invalid = [BlockState(name: "minecraft:oak_log",properties: ["axis":"diagonal"]),
             BlockState(name: "minecraft:stone",properties: ["axis":"x"]),
             BlockState(name: "minecraft:oak_stairs",properties: ["facing":"up"])]
-        for state in invalid {
-            let fixture = try SaveWorldFixture(); defer { fixture.remove() }
+        for version in [3700,3837,3955] { for state in invalid {
+            let fixture = try SaveWorldFixture(version: version); defer { fixture.remove() }
             let document = fixture.document(),point = SaveWorldFixture.point
             let edit = RegionEdit(selection: BlockSelection(point,point),state: state)
             let file = fixture.world.appendingPathComponent("region/r.0.0.mca"),before = try Data(contentsOf: file)
             do { _ = try await document.prepareEdit([edit],label: "Fill"); XCTFail("Prepared invalid properties: "+state.identifier) }
-            catch { XCTAssertTrue(error.localizedDescription.contains("property")); XCTAssertTrue(error.localizedDescription.contains("3955")) }
+            catch { XCTAssertTrue(error.localizedDescription.contains("property")); XCTAssertTrue(error.localizedDescription.contains(String(version))) }
             do { _ = try await document.edit([edit],label: "Fill",id: UUID()); XCTFail("Applied invalid properties: "+state.identifier) }
             catch { XCTAssertTrue(error.localizedDescription.contains("export")) }
             let status = await document.status()
             XCTAssertEqual(status.revision,0); XCTAssertFalse(status.canUndo); XCTAssertFalse(status.isDirty)
             XCTAssertEqual(try Data(contentsOf: file),before)
-        }
+        } }
     }
 
     func testInvalidPropertyInALaterEditDoesNotAcceptEarlierChanges() async throws {

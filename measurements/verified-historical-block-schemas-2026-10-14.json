@@ -1,0 +1,197 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "status": "debug-passed",
+  "scope": "Exact Java DataVersion 3700/3837 properties shared by world edits and structure upgrades; waterlogged stairs/leaves preserved",
+  "provenance": {
+    "catalogs": {
+      "1.20.4": {
+        "dataVersion": 3700,
+        "blocks": 1058,
+        "raw_report": "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba/1.20.4/generated/reports/blocks.json",
+        "raw_sha256": "18d83f2c0c04adda138cd8caeb8db14442628f1e6ca3c949b202db2d63573f73",
+        "fixture": "Modules/Engine/Formats/Tests/Fixtures/java-1.20.4-default-states.json.gz",
+        "fixture_sha256": "391d427915d851f7d6d39628f6c92db4f4c1a3de8dc5f35605c0ebab831a5cba"
+      },
+      "1.20.5": {
+        "dataVersion": 3837,
+        "blocks": 1060,
+        "raw_report": "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba/1.20.5/generated/reports/blocks.json",
+        "raw_sha256": "0dde7f869588905763ea6ff2e7e01bec1db740a58d27477fd27c2f07fb029f73",
+        "fixture": "Modules/Engine/Formats/Tests/Fixtures/java-1.20.5-default-states.json.gz",
+        "fixture_sha256": "73b7cd07c0ae40df1191e77f5cc3742b6d9d005b09cd4eb0255ce5d78449bcd8"
+      }
+    },
+    "resource_sha256": "2c3d74e4e4239d6c861dc3c9c0446c2c1c298439c8c6686352822e9aa1d3192d"
+  },
+  "generation": {
+    "command": "T7 installed 1.20.4/1.20.5 independent block reports; no downloads",
+    "status": "passed",
+    "pid": 14122,
+    "source_sha256": "7d673abbacbb08e3e99139dfb24b89fbdc8a92b245eba3562841ad477640872b",
+    "sources_unchanged": true,
+    "seconds": 4.749,
+    "exit_code": 0,
+    "directory": "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba",
+    "steps": [
+      {
+        "name": "java-1.20.4",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "/private/tmp/structura-native-registry-20261014/generate.py",
+          "--version",
+          "1.20.4",
+          "--output",
+          "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba/1.20.4/generated"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba/java-1.20.4.log",
+        "pid": 14130,
+        "seconds": 2.373,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "java-1.20.5",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "/private/tmp/structura-native-registry-20261014/generate.py",
+          "--version",
+          "1.20.5",
+          "--output",
+          "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba/1.20.5/generated"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261014T084134.883923Z-8437ba/java-1.20.5.log",
+        "pid": 14140,
+        "seconds": 2.268,
+        "exit_code": 0,
+        "tests": null
+      }
+    ]
+  },
+  "baseline_failed": {
+    "command": "test JavaBlockRegistryTests",
+    "status": "failed",
+    "pid": 14196,
+    "source_sha256": "cfbc6ea851a6d2283cbca81b0eb85614d8b0c8f8f9b0e5a35d767fe3f35db4ec",
+    "sources_unchanged": true,
+    "seconds": 5.248,
+    "exit_code": 1,
+    "directory": "<PROJECT>/build/dev/runs/20261014T084849.262102Z-e1fe46",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "FormatsTests\\.JavaBlockRegistryTests"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261014T084849.262102Z-e1fe46/package-tests.log",
+        "pid": 14205,
+        "seconds": 5.152,
+        "exit_code": 1,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 6,
+          "passedTests": 4,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "assertionFailures": 8
+        }
+      }
+    ]
+  },
+  "debug": {
+    "command": "test Formats WorldFiles Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests MigrationParityTests",
+    "status": "passed",
+    "pid": 14776,
+    "source_sha256": "319cb6166cfefa011a5801bab215cbf32bea78c9af119e96041c4503424d536a",
+    "sources_unchanged": true,
+    "seconds": 70.596,
+    "exit_code": 0,
+    "directory": "<PROJECT>/build/dev/runs/20261014T085855.432606Z-146b5c",
+    "steps": [
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "DocumentTests|FormatsTests|WorldFilesTests"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261014T085855.432606Z-146b5c/package-tests.log",
+        "pid": 14788,
+        "seconds": 56.856,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 149,
+          "passedTests": 149,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      },
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261014T085855.432606Z-146b5c/debug.xcresult",
+          "-only-testing:StructuraTests/DocumentHistoryTests",
+          "-only-testing:StructuraTests/DocumentTests",
+          "-only-testing:StructuraTests/MigrationParityTests",
+          "-only-testing:StructuraTests/SaveRetryTests",
+          "-only-testing:StructuraTests/SaveTests",
+          "test"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261014T085855.432606Z-146b5c/tests.log",
+        "pid": 15328,
+        "seconds": 13.586,
+        "exit_code": 0,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 44,
+          "passedTests": 44,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Release and ASan have not been run for this historical-schema block.",
+    "No server run or world feature-flag validation; 1.20.1 remains unverified.",
+    "Only installed client JARs/libraries were used; no downloads, no user worlds changed."
+  ]
+}

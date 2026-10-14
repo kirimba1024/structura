@@ -42,8 +42,9 @@ package struct JavaTranslation: Decodable,Sendable {
             let library = try shared.get()
             guard let version = library.versions.keys.compactMap(Int.init).filter({ $0 <= value.dataVersion }).max(),
                   let id = library.versions[String(version)],let schema = library.tables[id] else { throw WorldError.invalid("Java upgrade supports flattened structures from 1.13 onward") }
+            let definitions = try JavaBlockRegistry.schema(dataVersion: value.dataVersion).definitions ?? schema.blocks
             palette = try value.palette.map { state in
-                guard let definition = schema.blocks[state.name] else { throw WorldError.invalid("Block is unknown in source DataVersion \(value.dataVersion): \(state.name)") }
+                guard let definition = definitions[state.name] else { throw WorldError.invalid("Block is unknown in source DataVersion \(value.dataVersion): \(state.name)") }
                 var properties = definition.defaults
                 for (key,value) in state.properties {
                     guard definition.properties[key]?.contains(value) == true else { throw WorldError.invalid("Invalid source state: \(state.identifier)") }

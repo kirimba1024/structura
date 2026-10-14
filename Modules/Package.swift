@@ -29,7 +29,7 @@ let package = Package(
         .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"], path: "Engine/Concurrency/Tests"),
         .target(name: "Diagnostics", dependencies: ["Minecraft", "WorldModel", "Concurrency"], path: "Engine/Diagnostics/Sources"),
         .target(name: "Formats", dependencies: ["FileIO", "Minecraft", "WorldModel"], path: "Engine/Formats/Sources",
-            resources: [.process("BlockStates.json"), .process("LegacyStates.json"), .process("LegacyEntityNames.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"), .process("JavaHistorical.json.gz"), .copy("Licenses")], linkerSettings: [.linkedLibrary("z")]),
+            resources: [.process("BlockStates.json"), .process("JavaBlockSchemas.json.gz"), .process("LegacyStates.json"), .process("LegacyEntityNames.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"), .process("JavaHistorical.json.gz"), .copy("Licenses")], linkerSettings: [.linkedLibrary("z")]),
         .testTarget(name: "FormatsTests", dependencies: ["Formats", "Meshing", "TestSupport", "Voxel", "WorldModel"], path: "Engine/Formats/Tests", resources: [.copy("Fixtures")]),
         .target(name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
             resources: [.process("ObjectModels.json"), .process("ResourceNotes.json")]),

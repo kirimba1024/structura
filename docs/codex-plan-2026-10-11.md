@@ -14,7 +14,8 @@
 
 - **B8/T7. Версия блока:** сверить реестр 1.20.1, допустимые свойства и experimental
   flags. Имена — [0039](decisions/0039-world-block-name-registry.md), новые свойства
-  1.21.1 — [0055](decisions/0055-world-block-property-validation.md);
+  1.21.1 — [0055](decisions/0055-world-block-property-validation.md), точные 1.20.4/1.20.5
+  и waterlogged-conversion — [0057](decisions/0057-verified-historical-block-schemas.md);
   отказ несовместимой world-backed правки нужен до Apply. Чужие states сохраняются.
 - **B16 [ПРОВЕРИТЬ]. Сжатие:** сравнить уровни 1 и 6 на настоящих чанках; измерить
   CPU, размер регионов и частоту внешних `.mcc`. Менять только при заметной пользе.
