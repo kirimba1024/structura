@@ -113,8 +113,8 @@ extension WorldDocument {
             sources[address] = source.digest
             if context != nil { captured[address] = source.column }
             let changed = try await compute.runCancellable { check in
-                let names = validatesBlocks ? try JavaBlockRegistry.names(dataVersion: source.column.dataVersion) : nil
-                return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockNames: names,check: check)
+                let registry = validatesBlocks ? try JavaBlockRegistry.schema(dataVersion: source.column.dataVersion) : nil
+                return try EditPreparation.column(source.column,view: snapshot,edits: edits,placements: placements,inputs: inputs,blockRegistry: registry,check: check)
             }
             pages += changed.pages; count += changed.count
             if let entities = changed.entities { entityChanges.append(entities) }

@@ -12,12 +12,14 @@ package struct EntityAppearance {
     package let exactBaby: Bool
 
     package init?(_ entity: WorldEntity,models: ObjectModels) {
+        guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
         let kind = entity.id.minecraftPath, data = entity.data
         var layer: String, texture: String, scale: Float = 1
         if kind == "boat" || kind == "chest_boat" {
             let wood = data["Type"]?.text ?? "oak"
             layer = "minecraft:\(kind)/\(wood)#main"; texture = "entity/\(kind)/\(wood)"
         } else if kind.hasSuffix("minecart") {
+            guard models.models[kind.uppercased()] != nil else { return nil }
             layer = "MINECART"; texture = "entity/minecart"
         } else {
             guard let model = models.creatures[kind] else { return nil }

@@ -13,7 +13,8 @@
 ## Данные и удобство: оставшиеся условия
 
 - **B8/T7. Версия блока:** сверить реестр 1.20.1, допустимые свойства и experimental
-  flags. Защита имён уже задана [0039](decisions/0039-world-block-name-registry.md);
+  flags. Имена — [0039](decisions/0039-world-block-name-registry.md), новые свойства
+  1.21.1 — [0055](decisions/0055-world-block-property-validation.md);
   отказ несовместимой world-backed правки нужен до Apply. Чужие states сохраняются.
 - **B16 [ПРОВЕРИТЬ]. Сжатие:** сравнить уровни 1 и 6 на настоящих чанках; измерить
   CPU, размер регионов и частоту внешних `.mcc`. Менять только при заметной пользе.
@@ -162,8 +163,9 @@ skipped/failed; Cancel и устаревшая ревизия не публик�
 ### F9/F10. Экипировка и общий skin
 
 F9: зомби/скелет с бронёй/оружием → заменить предмет → Preview/Apply/Undo/Save/reopen;
-независимые пиксели и NBT. Проверить namespace в EntityAppearance/EntityItems.stack:
-`mod:chicken`/`mod:diamond_sword` не подменяются ванилью. Неизвестное помечается явно.
+независимые пиксели и NBT. Native minecart/armor trim сохраняют namespace по
+[0056](decisions/0056-native-entity-and-trim-identities.md); неизвестное помечается явно.
+Гипотезы подмены `mod:chicken`/`mod:diamond_sword` сняты по коду и CPU-проверке.
 Далее body armor животных, предметы на голове и equipment assets нужной версии;
 чужие components сохраняются. Нет постоянной новой работы на кадре.
 

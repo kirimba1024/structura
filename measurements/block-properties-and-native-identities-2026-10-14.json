@@ -1,0 +1,342 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "status": "passed",
+  "scope": "B8 current 3955 block properties and short vanilla identifiers; native minecart identities and armor-trim namespaces",
+  "source_sha256": "7d673abbacbb08e3e99139dfb24b89fbdc8a92b245eba3562841ad477640872b",
+  "final_related_sets": [
+    {
+      "command": "test Formats Meshing WorldFiles Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests ModelInspectionTests EntityPreviewTests",
+      "status": "passed",
+      "pid": 11429,
+      "source_sha256": "7d673abbacbb08e3e99139dfb24b89fbdc8a92b245eba3562841ad477640872b",
+      "sources_unchanged": true,
+      "seconds": 77.309,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T081919.449255Z-4b84f6",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests|MeshingTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T081919.449255Z-4b84f6/package-tests.log",
+          "pid": 11447,
+          "seconds": 51.927,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 163,
+            "passedTests": 163,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T081919.449255Z-4b84f6/debug.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T081919.449255Z-4b84f6/tests.log",
+          "pid": 11805,
+          "seconds": 25.182,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Formats Meshing WorldFiles Document DocumentTests DocumentHistoryTests SaveTests SaveRetryTests ModelInspectionTests EntityPreviewTests --configuration Release",
+      "status": "passed",
+      "pid": 12163,
+      "source_sha256": "7d673abbacbb08e3e99139dfb24b89fbdc8a92b245eba3562841ad477640872b",
+      "sources_unchanged": true,
+      "seconds": 267.405,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T082652.376791Z-1f98d9",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|FormatsTests|MeshingTests|WorldFilesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T082652.376791Z-1f98d9/package-tests.log",
+          "pid": 12172,
+          "seconds": 101.209,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 163,
+            "passedTests": 163,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T082652.376791Z-1f98d9/release.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T082652.376791Z-1f98d9/tests.log",
+          "pid": 12648,
+          "seconds": 165.947,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Formats Meshing Document WorldBlockRegistryTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests ModelInspectionTests EntityPreviewTests --asan",
+      "status": "passed",
+      "pid": 12958,
+      "source_sha256": "7d673abbacbb08e3e99139dfb24b89fbdc8a92b245eba3562841ad477640872b",
+      "sources_unchanged": true,
+      "seconds": 116.851,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T083319.092852Z-d94fba",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|FormatsTests|MeshingTests|WorldFilesTests\\.WorldBlockRegistryTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T083319.092852Z-d94fba/package-tests.log",
+          "pid": 12967,
+          "seconds": 76.08,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 97,
+            "passedTests": 97,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T083319.092852Z-d94fba/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T083319.092852Z-d94fba/tests.log",
+          "pid": 13536,
+          "seconds": 40.574,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "regression_before": [
+    {
+      "command": "test WorldBlockRegistryTests NativeEntityIdentityTests",
+      "status": "failed",
+      "pid": 10329,
+      "source_sha256": "2c663eeb3e3cda19cbd19759d6268a96cfc29455d5626f01e0050f84047395b1",
+      "sources_unchanged": true,
+      "seconds": 7.883,
+      "exit_code": 1,
+      "directory": "<PROJECT>/build/dev/runs/20261014T075441.793203Z-ba2ce1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.NativeEntityIdentityTests|WorldFilesTests\\.WorldBlockRegistryTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261014T075441.793203Z-ba2ce1/package-tests.log",
+          "pid": 10338,
+          "seconds": 7.778,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 8,
+            "passedTests": 5,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "assertionFailures": 30
+          }
+        }
+      ]
+    },
+    {
+      "command": "test NativeEntityIdentityTests/testForeignArmorTrimUsesNoVanillaTextureAndKeepsTheArmor",
+      "status": "failed",
+      "pid": 10712,
+      "source_sha256": "1d1465dc5734f31f89dc0575d4441537639d651d6e9d6858e37fa8af1ab0354d",
+      "sources_unchanged": true,
+      "seconds": 15.202,
+      "exit_code": 1,
+      "directory": "<PROJECT>/build/dev/runs/20261014T080758.035193Z-ff1d16",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.NativeEntityIdentityTests/testForeignArmorTrimUsesNoVanillaTextureAndKeepsTheArmor"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261014T080758.035193Z-ff1d16/package-tests.log",
+          "pid": 10721,
+          "seconds": 15.096,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 6
+          }
+        }
+      ]
+    }
+  ],
+  "baseline_note": "The first native marker count expectation was corrected to require a visible marker, original ID and limitation instead of an internal face count; raw failure logs remain preserved.",
+  "limits": [
+    "Current property validation uses the independent 1.21.1 catalog; incomplete historical properties and experimental flags remain pending.",
+    "ASan is addressed: 97 package tests plus 52 hosted tests; Debug/Release each include 163 package plus 52 hosted.",
+    "No speedup, live input or actual Minecraft server acceptance is claimed."
+  ]
+}

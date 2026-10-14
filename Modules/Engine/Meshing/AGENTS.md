@@ -8,5 +8,7 @@
 Временные Map* в Meshing остаются до отдельной перестройки карты из очереди.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
-Из корня: `./dev map Meshing`; тесты — `./dev test Meshing`.
+Из корня: `./dev map Meshing`; тесты — `./dev test Meshing ModelInspectionTests EntityPreviewTests`.
+NativeEntityIdentityTests не требует клиента: чужие minecart/trim остаются unknown,
+исходный ID/NBT и броня сохраняются. ObjectModels fingerprint версионирует алгоритм.
 Подробности и открытые находки: [долг](../../../docs/debt.md).

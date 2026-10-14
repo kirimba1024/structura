@@ -105,10 +105,16 @@ package struct ObjectMesher {
                 try append(mesh(layer,texture,tint: tint,only: armorParts[slot]),offset: position)
                 if material == "leather" { try append(mesh(layer,texture+"_overlay",only: armorParts[slot]),offset: position) }
                 if let trim = item["components"]?["minecraft:trim"] ?? item["tag"]?["Trim"] {
-                    let pattern = (trim["pattern"]?.text ?? trim["pattern"]?["asset_id"]?.text ?? "").split(separator: ":").last.map(String.init) ?? ""
-                    let trimMaterial = (trim["material"]?.text ?? trim["material"]?["asset_name"]?.text ?? "").split(separator: ":").last.map(String.init) ?? ""
-                    let base = "trims/models/armor/"+pattern+(slot == 1 ? "_leggings" : "")+"_"+trimMaterial
-                    let darker = trimMaterial == (material == "golden" ? "gold" : material) && library.atlas.tiles[base+"_darker"] != nil
+                    guard let patternName = trim["pattern"]?.text ?? trim["pattern"]?["asset_id"]?.text,
+                          let materialName = trim["material"]?.text ?? trim["material"]?["asset_name"]?.text else {
+                        approximate.insert("Armor trim: "+id); continue
+                    }
+                    let pattern = ResourceIdentifier(patternName),trimMaterial = ResourceIdentifier(materialName)
+                    guard pattern.namespace == "minecraft",trimMaterial.namespace == "minecraft",!pattern.path.isEmpty,!trimMaterial.path.isEmpty else {
+                        approximate.insert("Armor trim: "+id+" ("+patternName+", "+materialName+")"); continue
+                    }
+                    let base = "trims/models/armor/"+pattern.path+(slot == 1 ? "_leggings" : "")+"_"+trimMaterial.path
+                    let darker = trimMaterial.path == (material == "golden" ? "gold" : material) && library.atlas.tiles[base+"_darker"] != nil
                     let trimTexture = base+(darker ? "_darker" : "")
                     if library.atlas.tiles[trimTexture] != nil { try append(mesh(layer,trimTexture,only: armorParts[slot]),offset: position) }
                     else { approximate.insert("Armor trim: "+id) }
