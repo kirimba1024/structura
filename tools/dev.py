@@ -6,12 +6,11 @@ import re
 import sys
 
 from dev_runs import latest_run, run_steps
-from package_targets import read_targets
+from package_targets import read_targets, source_files
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
-PACKAGE_TESTS = {target["name"].removesuffix("Tests") for target in read_targets().values() if target["test"]}
 GROUPS = {
     "fast": ["Minecraft", "WorldModel", "Concurrency", "FileIO", "Formats", "Document", "WorldFiles", "Diagnostics", "MalformedWorldDataTests",
              "DocumentReadTests", "DocumentHistoryTests", "SaveTests", "SaveRetryTests", "SaveResponsivenessTests", "AlgorithmCancellationTests", "LazyPlayerProfileTests", "CommandAcknowledgementTests"],
@@ -47,18 +46,32 @@ def route_tests(names):
         if len(names) != 1:
             raise ValueError("Use all on its own, or name specific test groups/classes.")
         return [], [], True
-    classes = {path.stem: path.parent.parent.name + "Tests" for path in (ROOT / "Modules/Engine").glob("*/Tests/*.swift")}
+    targets = {name: target for name, target in read_targets(ROOT).items() if target["test"]}
+    modules = {name.removesuffix("Tests"): name for name in targets}
+    classes = {}
+    for name, target in targets.items():
+        for path in source_files(target, ROOT):
+            classes.setdefault(path.stem, set()).add(name)
     package, hosted = [], []
     for name in names:
         for selected in GROUPS.get(name, [name]):
-            if selected in PACKAGE_TESTS:
-                package.append(selected + "Tests")
+            if selected in modules:
+                package.append(modules[selected])
                 continue
             parts = selected.split("/")
             test_class = parts[1] if parts[0] == "StructuraTests" else parts[0]
-            if test_class in classes:
-                method = parts[2:] if parts[0] == "StructuraTests" else parts[1:]
-                package.append(classes[test_class] + "." + test_class + ("/" + "/".join(method) if method else ""))
+            method = parts[2:] if parts[0] == "StructuraTests" else parts[1:]
+            owners = classes.get(test_class, set())
+            if "." in test_class:
+                owner, test_class = test_class.split(".", 1)
+                if owner not in classes.get(test_class, set()):
+                    raise ValueError(f"Unknown test group or class: {name}")
+                owners = {owner}
+            if len(owners) > 1:
+                choices = ", ".join(name + "." + test_class for name in sorted(owners))
+                raise ValueError(f"Ambiguous test class: {selected}; use {choices}")
+            if owners:
+                package.append(next(iter(owners)) + "." + test_class + ("/" + "/".join(method) if method else ""))
             elif (ROOT / "Modules/Shell/Tests" / f"{test_class}.swift").exists():
                 hosted.append(selected if selected.startswith("StructuraTests/") else "StructuraTests/" + selected)
             else:

@@ -155,6 +155,50 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(package, ["FormatsTests.NBTPreservationTests/testUnknownNBTTypesRoundTrip"])
         self.assertEqual(hosted, [])
 
+    def test_feature_and_tool_classes_route_through_their_package_targets(self):
+        package, hosted, all_tests = dev.route_tests(["InventorySlotSessionTests", "InventoryItemCopySessionTests",
+                                                    "PreviewReuseTests/testDefaultsAndModeSwitchesReuseBothReadyViews", "WorldOracleTests"])
+        self.assertEqual(package, ["AnalysisTests.PreviewReuseTests/testDefaultsAndModeSwitchesReuseBothReadyViews",
+                                   "DataEditingTests.InventoryItemCopySessionTests", "DataEditingTests.InventorySlotSessionTests",
+                                   "WorldOracleTests.WorldOracleTests"])
+        self.assertEqual(hosted, [])
+        self.assertFalse(all_tests)
+
+    def test_class_route_follows_a_relocated_target_and_nested_source(self):
+        manifest = self.root / "Modules/Package.swift"
+        source = self.root / "Modules/Features/Example/Tests/Nested/RelocationTests.swift"
+        source.parent.mkdir(parents=True)
+        source.write_text("final class RelocationTests: XCTestCase {}")
+        manifest.write_text('.testTarget(name: "ExampleTests", path: "Features/Example/Tests")')
+        selector = "RelocationTests/testStillRoutes"
+        with patch.object(dev, "ROOT", self.root):
+            self.assertEqual(dev.route_tests([selector]), (["ExampleTests.RelocationTests/testStillRoutes"], [], False))
+            destination = self.root / "Modules/Tools/Relocated/Checks/Nested/RelocationTests.swift"
+            destination.parent.mkdir(parents=True)
+            source.rename(destination)
+            manifest.write_text('.testTarget(name: "ExampleTests", path: "Tools/Relocated", sources: ["Checks"])')
+            self.assertEqual(dev.route_tests(["Example", selector]),
+                             (["ExampleTests", "ExampleTests.RelocationTests/testStillRoutes"], [], False))
+
+    def test_same_named_classes_require_an_explicit_package_owner(self):
+        manifest = self.root / "Modules/Package.swift"
+        manifest.write_text('.testTarget(name: "FirstTests", path: "Features/First/Tests"), '
+                            '.testTarget(name: "SecondTests", path: "Tools/Second/Tests")')
+        for relative in ["Features/First/Tests/SharedTests.swift", "Tools/Second/Tests/SharedTests.swift"]:
+            path = self.root / "Modules" / relative
+            path.parent.mkdir(parents=True)
+            path.write_text("final class SharedTests: XCTestCase {}")
+        hosted = self.root / "Modules/Shell/Tests/SharedTests.swift"
+        hosted.parent.mkdir(parents=True)
+        hosted.write_text("final class SharedTests: XCTestCase {}")
+        with patch.object(dev, "ROOT", self.root):
+            with self.assertRaisesRegex(ValueError, "Ambiguous test class.*FirstTests.SharedTests.*SecondTests.SharedTests"):
+                dev.route_tests(["SharedTests/testOne"])
+            self.assertEqual(dev.route_tests(["SecondTests.SharedTests/testOne"]),
+                             (["SecondTests.SharedTests/testOne"], [], False))
+            with self.assertRaisesRegex(ValueError, "Unknown test group or class"):
+                dev.route_tests(["MissingTests.SharedTests/testOne"])
+
     def test_fast_group_keeps_pure_contracts_and_the_save_history_lifecycle(self):
         package, hosted, all_tests = dev.route_tests(["fast"])
         expected = {name+"Tests" for name in ["Concurrency", "Diagnostics", "Document", "FileIO", "Formats", "Minecraft", "WorldFiles", "WorldModel"]}

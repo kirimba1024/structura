@@ -26,6 +26,8 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 `./dev test Minecraft WorldModel Concurrency Formats` проверяет чистые модули без приложения;
 классы и смешанные группы автоматически направляются в свой набор;
 `test all`, `check` и `full` включают и пакетные, и Xcode-тесты.
+Пакетные классы находятся по путям test targets в Package.swift, включая Features/Tools и вложенные каталоги.
+При одинаковом имени у двух пакетных классов указывать `TargetTests.ClassName/method`.
 Имя владельца с test target выбирает пакет, а имя класса — конкретный набор:
 `Document` и `DocumentTests` различаются. Для Save/Undo нужны также соседние Xcode-сценарии
 из карточки владельца; `--dry-run` показывает оба маршрута. В отчётах build/dev/runs:
