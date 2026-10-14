@@ -10,11 +10,10 @@ extension EditingSession {
     package var canChangeApplyMode: Bool { !retired && !busy && !fileBusy && !brushModel.strokeActive && !placement.reading && !placement.confirming && !blockTransform.isRunning }
     package var saveRestriction: String? {
         guard !canSaveToSource,let worldDataVersion else { return nil }
-        return "Draft editing only · World saving supports Java 1.18–\(MinecraftTarget.name). This world uses DataVersion \(worldDataVersion). Export a selection as a structure to keep your edits."
+        return "World Save unavailable · Saving supports Java 1.18–\(MinecraftTarget.name). This world uses DataVersion \(worldDataVersion). Export a selection as a structure to edit it separately."
     }
     package func setApplyImmediately(_ value: Bool) {
         guard canChangeApplyMode else { return }
         brushModel.applyImmediately = value
     }
 }
-
