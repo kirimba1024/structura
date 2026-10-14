@@ -48,8 +48,7 @@ struct TerrainRequestGate {
     private(set) var openingName = ""
     private(set) var terrainLoading: LoadingProgress?
     private(set) var loading: LoadingProgress?
-    var dataEditor: DataEditorContext?
-    var toolWorkspace: ToolSection?
+    private(set) var destination = WorkspaceDestination.scene
     var details = ""
     var resourcePacks: [URL] {
         get { application.resourcePacks }
@@ -67,7 +66,7 @@ struct TerrainRequestGate {
     var progress = 0.0
     var input = ViewportInput()
     var lookMode: Bool { input.looking }
-    var cursorMode: Bool { input.cursorMode && !maps.shown && dataEditor == nil && toolWorkspace == nil }
+    var cursorMode: Bool { input.cursorMode && showsScene }
     @ObservationIgnored var focusScene: (() -> Void)?
     @ObservationIgnored private var stopped = false
     var closing: Bool { stopped || exit.closed }
@@ -199,7 +198,6 @@ struct TerrainRequestGate {
                 try await workspace.connect(clipboard: clipboard)
                 guard ticket == generation,!Task.isCancelled else { await workspace.retire().value; return }
                 individual.cancel()
-                dataEditor = nil; toolWorkspace = nil
                 _ = retireDocument()
                 self.maps = maps
                 self.workspace = workspace
@@ -274,6 +272,8 @@ struct TerrainRequestGate {
     func waitForOpening() async { await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        destination = .scene
+        maps.shown = false
         documentGeneration = nil
         dialogs.cancel()
         releaseInput()
@@ -571,10 +571,39 @@ struct TerrainRequestGate {
 
     func clearHover() { inspection.clear() }
 
+    func showWorkspace(_ destination: WorkspaceDestination) {
+        guard canNavigateWorkspace else { return }
+        if toolWorkspace == .individual {
+            individual.cancel()
+            if let player = scenePlayer.entity,scenePlayer.selected != nil { editing?.projections.showEntity(player) }
+            else { editing?.projections.update(editing?.selectionRequest) }
+        }
+        playerData.cancel()
+        releaseInput()
+        sheet = nil
+        maps.cancelPicking()
+        maps.shown = false
+        maps.returnToScene()
+        self.destination = destination
+        switch destination {
+        case .scene:
+            updateMap()
+            focusScene?()
+        case .map(let projection):
+            maps.update(position: camera.position,sideVisible: false)
+            maps.shown = true
+            maps.focus(projection)
+        case .tools,.data: break
+        }
+    }
+
     func toggleMap() {
         guard canNavigateWorkspace else { return }
-        if dataEditor != nil { closeDataEditor() }
-        showWorkspace(maps.shown ? .scene : .map(nil))
+        if case .map = destination { showWorkspace(.scene) }
+        else {
+            if dataEditor != nil,editing?.busy == true { editing?.cancel() }
+            showWorkspace(.map(nil))
+        }
     }
 
     func openMap(_ projection: MapProjection) {
@@ -778,6 +807,8 @@ struct TerrainRequestGate {
     }
 
     func shutdown(drainRendering: Bool = true) async {
+        destination = .scene
+        maps.shown = false
         stop()
         if !isWorkshop { await workshop.editor?.shutdown(drainRendering: drainRendering) }
         await coordinator?.stop()

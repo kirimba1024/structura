@@ -57,6 +57,10 @@ enum WorkspaceDestination {
 }
 
 extension DocumentSession {
+    var showsScene: Bool { if case .scene = destination { true } else { false } }
+    var dataEditor: DataEditorContext? { if case .data(let context) = destination { context } else { nil } }
+    var toolWorkspace: ToolSection? { if case .tools(let section) = destination { section } else { nil } }
+
     func choosePointerTool(_ tool: PointerTool) {
         guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
         editing.choosePointerTool(tool)
@@ -65,48 +69,18 @@ extension DocumentSession {
     }
 
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
-    var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && !maps.shown && dataEditor == nil && toolWorkspace == nil }
+    var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && showsScene }
 
     func escapeWorkspace() {
         guard sheet == nil else { return }
         if cancelGhost() { return }
-        if dataEditor != nil { closeDataEditor() }
-        else if toolWorkspace != nil { closeTools() }
-        else if maps.shown { toggleMap() }
-        else if hasSelection {
-            clearSelection()
-        }
-        else {
-            entityDrag.cancel()
-            startLooking()
-        }
-    }
-
-    func showWorkspace(_ destination: WorkspaceDestination) {
-        guard canNavigateWorkspace else { return }
-        if toolWorkspace == .individual {
-            individual.cancel()
-            if let player = scenePlayer.entity,scenePlayer.selected != nil { editing?.projections.showEntity(player) }
-            else { editing?.projections.update(editing?.selectionRequest) }
-        }
-        playerData.cancel()
-        releaseInput()
-        sheet = nil
-        dataEditor = nil
-        toolWorkspace = nil
-        maps.cancelPicking()
-        maps.shown = false
-        maps.returnToScene()
         switch destination {
+        case .data: closeDataEditor()
+        case .tools: closeTools()
+        case .map: toggleMap()
         case .scene:
-            updateMap()
-            focusScene?()
-        case .map(let projection):
-            maps.update(position: camera.position,sideVisible: false)
-            maps.shown = true
-            maps.focus(projection)
-        case .tools(let section): toolWorkspace = section
-        case .data(let context): dataEditor = context
+            if hasSelection { clearSelection() }
+            else { entityDrag.cancel(); startLooking() }
         }
     }
 

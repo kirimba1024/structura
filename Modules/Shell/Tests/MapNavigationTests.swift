@@ -56,13 +56,13 @@ import XCTest
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
         session.camera.position = SIMD3(1,75.25,1)
-        session.maps.shown = true
+        session.openMap(.top)
         session.mapClick(BlockPosition(x: 40,y: 0,z: -40),teleport: true,exact: false,projection: .top)
         await session.maps.waitForPicking()
         XCTAssertEqual(session.camera.position,SIMD3(40.5,75.25,-39.5))
         XCTAssertFalse(session.maps.shown)
         XCTAssertNil(session.editing?.selection)
-        session.maps.shown = true
+        session.openMap(.top)
         session.mapClick(BlockPosition(x: 1,y: 100,z: 1),teleport: true,exact: false,projection: .top)
         await session.maps.waitForPicking()
         XCTAssertEqual(session.camera.position,SIMD3(1.5,17,1.5))

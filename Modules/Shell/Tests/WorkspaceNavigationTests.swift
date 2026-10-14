@@ -116,6 +116,27 @@ import XCTest
         await session.shutdown()
     }
 
+    func testFailedOpenKeepsTheDataWorkspaceAndReopenReturnsToScene() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let context = DataEditorContext(target: .block,title: "Draft")
+        session.showWorkspace(.data(context))
+        XCTAssertFalse(session.showsScene); XCTAssertFalse(session.acceptsSceneInput)
+        session.open(fixture.root.appendingPathComponent("missing.nbt"),preparedMaterials: editing.exportMaterials)
+        await session.waitForOpening()
+        XCTAssertTrue(session.editing === editing)
+        XCTAssertEqual(session.dataEditor?.id,context.id)
+        XCTAssertNil(session.toolWorkspace); XCTAssertFalse(session.maps.shown)
+        await fixture.open()
+        XCTAssertTrue(session.showsScene); XCTAssertTrue(session.acceptsSceneInput)
+        XCTAssertNil(session.dataEditor); XCTAssertNil(session.toolWorkspace); XCTAssertFalse(session.maps.shown)
+        session.openTools(.objects)
+        await session.shutdown()
+        XCTAssertTrue(session.showsScene); XCTAssertNil(session.toolWorkspace)
+        XCTAssertFalse(session.acceptsSceneInput)
+    }
+
     func testMenuCommandsCannotChangeTheRetainedDocumentDuringOpening() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -233,7 +254,7 @@ import XCTest
         XCTAssertNil(editing.selection)
         XCTAssertTrue(WorkspaceCommand.editData.enabled(in: session))
         XCTAssertFalse(WorkspaceCommand.editEntities.enabled(in: session))
-        session.maps.shown = true
+        session.openMap(.top)
         WorkspaceCommand.editData.perform(in: session)
         XCTAssertEqual(session.dataEditor?.target,.player)
         XCTAssertEqual(session.dataEditor?.playerID,player.id)

@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "status": "passed",
+  "scope": "One stored WorkspaceDestination, exhaustive screen/input routing, failed Open retention and retirement/shutdown reset",
+  "runs": [
+    {
+      "command": "test opening WorkspaceNavigationTests NavigationRegressionTests MapNavigationTests MapPresentationTests IndividualWorkflowTests PlayerDraftTests CommandAvailabilityTests PlayerCloseTests InterfaceTests/testEditingPanelsFitTheSidePanel InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+      "status": "passed",
+      "pid": 19391,
+      "source_sha256": "2d9e1ab73735c4dc49e67518070256908bd33156b00e11831fcae37488fc61ee",
+      "sources_unchanged": true,
+      "seconds": 190.642,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T094950.414088Z-ee8851",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.ServerWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T094950.414088Z-ee8851/package-tests.log",
+          "pid": 19400,
+          "seconds": 5.724,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T094950.414088Z-ee8851/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T094950.414088Z-ee8851/tests.log",
+          "pid": 19497,
+          "seconds": 184.749,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 94,
+            "passedTests": 94,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test opening WorkspaceNavigationTests NavigationRegressionTests MapNavigationTests MapPresentationTests IndividualWorkflowTests PlayerDraftTests CommandAvailabilityTests PlayerCloseTests InterfaceTests/testEditingPanelsFitTheSidePanel InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible --configuration Release",
+      "status": "passed",
+      "pid": 19784,
+      "source_sha256": "2d9e1ab73735c4dc49e67518070256908bd33156b00e11831fcae37488fc61ee",
+      "sources_unchanged": true,
+      "seconds": 114.36,
+      "exit_code": 0,
+      "directory": "<PROJECT>/build/dev/runs/20261014T100306.391507Z-cedd14",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "WorldFilesTests\\.ServerWorldTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T100306.391507Z-cedd14/package-tests.log",
+          "pid": 19793,
+          "seconds": 17.047,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261014T100306.391507Z-cedd14/release.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests/testDataWorkspaceKeepsOwnerCoordinatesAndDraftFeedbackVisible",
+            "-only-testing:StructuraTests/InterfaceTests/testEditingPanelsFitTheSidePanel",
+            "-only-testing:StructuraTests/MapNavigationTests",
+            "-only-testing:StructuraTests/MapPresentationTests",
+            "-only-testing:StructuraTests/ModernWorldTests",
+            "-only-testing:StructuraTests/NavigationRegressionTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PlayerCloseTests",
+            "-only-testing:StructuraTests/PlayerDraftTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldHeightTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261014T100306.391507Z-cedd14/tests.log",
+          "pid": 19894,
+          "seconds": 97.066,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 94,
+            "passedTests": 94,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "repair": {
+    "failed_run": "build/dev/runs/20261014T094111.929498Z-86bffa/run.json",
+    "failure": "Shutdown bypassed retirement and left the tools destination selected.",
+    "targeted_pass": "build/dev/runs/20261014T094624.623676Z-5a8fa5/run.json"
+  },
+  "limits": [
+    "No live focus/mouse/window acceptance; headless/offscreen only.",
+    "No user worlds changed and no speed improvement claimed."
+  ]
+}

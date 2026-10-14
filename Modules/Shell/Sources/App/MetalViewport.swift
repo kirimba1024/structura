@@ -149,7 +149,7 @@ struct HoverKey: Equatable {
         lastFrame = time
         updateInput()
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
-        guard !session.maps.shown,session.dataEditor == nil,session.toolWorkspace == nil else { return }
+        guard session.showsScene else { return }
         guard !submitting, let renderer = session.renderer else { return }
         submitting = true
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
@@ -363,7 +363,7 @@ struct HoverKey: Equatable {
     override func keyDown(with event: NSEvent) {
         if event.modifierFlags.contains(.command) || session.sheet != nil || menuActive { super.keyDown(with: event); return }
         if handleWorkspaceKey(with: event) { return }
-        guard !session.maps.shown,session.dataEditor == nil,session.toolWorkspace == nil else { return }
+        guard session.showsScene else { return }
         switch event.keyCode {
         case ViewportKey.faster: session.camera.speed = min(1024,session.camera.speed*2)
         case ViewportKey.slower: session.camera.speed = max(4,session.camera.speed/2)

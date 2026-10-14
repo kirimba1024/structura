@@ -2,6 +2,7 @@
 
 AppSession/DocumentSession, окно, ввод, меню, связывание возможностей. Тяжёлые операции остаются у владельцев.
 EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
+WorkspaceDestination хранит выбранный экран; showWorkspace передаёт детализацию карте и сохраняет владельцев черновиков.
 
 Перед изменением: [контракт](../../docs/product/README.md), [проверки](../../docs/dev.md).
 Из корня: `./dev map Shell`; тесты — `./dev test opening editing save NavigationRegressionTests`.

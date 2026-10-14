@@ -25,7 +25,7 @@ ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — 
 8. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
    admin:B16: сравнение сжатия на настоящих чанках — [условия](codex-plan-2026-10-11.md#данные-и-удобство-оставшиеся-условия).
 9. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20;
-   Destination, прямые импорты и наборы владельцев — [граф](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки), [0015](decisions/0015-target-shape.md); основные команды — [0058](decisions/0058-shared-command-rules.md).
+   прямые импорты и наборы владельцев — [граф](codex-plan-2026-10-11.md#81-контекст-граф-и-проверки); швы [0015](decisions/0015-target-shape.md) — [команды](decisions/0058-shared-command-rules.md)/[экран](decisions/0059-one-workspace-destination.md).
 
 ## Приёмка M1–M5
 

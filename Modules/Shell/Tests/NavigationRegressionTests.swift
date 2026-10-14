@@ -179,10 +179,10 @@ final class NavigationRegressionTests: XCTestCase {
         func event(_ key: UInt16,at time: TimeInterval = 10,repeated: Bool = false) throws -> NSEvent {
             try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: time,windowNumber: 0,context: nil,characters: "",charactersIgnoringModifiers: "",isARepeat: repeated,keyCode: key))
         }
-        session.toolWorkspace = .blocks
+        session.showWorkspace(.tools(.blocks))
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape)))
         XCTAssertNil(session.toolWorkspace)
-        session.dataEditor = DataEditorContext(target: .block,title: "Block")
+        session.showWorkspace(.data(DataEditorContext(target: .block,title: "Block")))
         XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.map),editingText: true))
         XCTAssertFalse(session.maps.shown)
         XCTAssertNotNil(session.dataEditor)
@@ -193,7 +193,7 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(session.maps.shown)
         viewport.keyDown(with: try event(ViewportKey.escape))
         XCTAssertFalse(session.maps.shown)
-        session.dataEditor = DataEditorContext(target: .block,title: "Block")
+        session.showWorkspace(.data(DataEditorContext(target: .block,title: "Block")))
         viewport.keyDown(with: try event(ViewportKey.escape,at: 10.1))
         XCTAssertNil(session.dataEditor)
         XCTAssertNil(session.sheet)
