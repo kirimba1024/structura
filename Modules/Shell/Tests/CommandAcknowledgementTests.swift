@@ -8,9 +8,18 @@ import XCTest
 @testable import Shell
 
 @MainActor final class CommandAcknowledgementTests: XCTestCase {
+    private func preparedMaterials() async throws -> MaterialLibrary {
+        try await Task.detached { try TestResources.materials() }.value
+    }
+
+    private func open(_ fixture: EditorFeedbackFixture) async throws {
+        fixture.session.open(fixture.file,preparedMaterials: try await preparedMaterials())
+        await fixture.session.waitForOpening()
+    }
+
     func testApplyAcknowledgesBeforeItsTaskCanRun() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
         editing.materialModel.blockIdentifier = "minecraft:gold_block"; editing.propose(erase: false)
         EditorCommand.apply.perform(in: fixture.session)
@@ -20,7 +29,7 @@ import XCTest
 
     func testUndoAcknowledgesWithItsReasonBeforeHistoryRuns() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
         editing.materialModel.blockIdentifier = "minecraft:gold_block"; editing.propose(erase: false)
         editing.apply(); await editing.waitForAction()
@@ -31,7 +40,7 @@ import XCTest
 
     func testSaveAcknowledgesBeforeFileWorkRuns() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         EditorCommand.save.perform(in: fixture.session)
         XCTAssertTrue(editing.fileBusy); XCTAssertTrue(editing.statusModel.fileMessage.contains("Saving"))
         await editing.waitForAcceptedWrites(); await fixture.session.shutdown()
@@ -39,7 +48,7 @@ import XCTest
 
     func testFillShowsItsProposalInTheCallingTurn() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
         editing.materialModel.blockIdentifier = "minecraft:gold_block"; editing.propose(erase: false)
         XCTAssertNotNil(editing.preview); XCTAssertTrue(editing.statusModel.message.contains("Apply"))
@@ -48,7 +57,7 @@ import XCTest
 
     func testMoveAcknowledgesPreparationBeforeReadingSelection() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
         editing.blockTransform.move(.init(x: 3,y: 1,z: 3),in: editing)
         XCTAssertTrue(editing.blockTransform.isRunning)
@@ -58,7 +67,7 @@ import XCTest
 
     func testOpenAcknowledgesWithRealProgressBeforeReadingSource() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        fixture.session.open(fixture.file)
+        fixture.session.open(fixture.file,preparedMaterials: try await preparedMaterials())
         XCTAssertNotNil(fixture.session.openingStage); XCTAssertNotNil(fixture.session.loading)
         XCTAssertNil(fixture.session.loading?.snapshot.outcome)
         await fixture.session.waitForOpening(); await fixture.session.shutdown()
@@ -66,7 +75,7 @@ import XCTest
 
     func testFindAcknowledgesBeforeScanningColumns() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.search.text = "chest"
         editing.search.find(selection: nil,cells: nil,center: .zero)
         XCTAssertTrue(editing.search.running); XCTAssertEqual(editing.search.status,"Searching…")
@@ -75,7 +84,7 @@ import XCTest
 
     func testInspectAcknowledgesBeforeDecodingData() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false)
         editing.inspectBlock()
         XCTAssertTrue(editing.preparing); XCTAssertTrue(editing.statusModel.message.contains("Inspect"))
@@ -96,7 +105,7 @@ import XCTest
 
     func testEscapeRemovesTheGhostInTheCallingTurn() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8,8,8)); defer { fixture.remove() }
-        await fixture.open(); let editing = try XCTUnwrap(fixture.session.editing)
+        try await open(fixture); let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 1,y: 0,z: 1),extending: false); editing.propose(erase: true)
         XCTAssertNotNil(editing.preview)
         fixture.session.escapeWorkspace()

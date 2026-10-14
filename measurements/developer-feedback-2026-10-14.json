@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "date": "2026-10-14",
+  "scope": "Reuse prepared test assets for command acknowledgement; production operations and 30 assertions unchanged",
+  "status": "passed",
+  "baseline": {
+    "command": "./dev test CommandAcknowledgementTests",
+    "run": "build/dev/runs/20261014T113947.247320Z-a26ecf",
+    "pid": 29248,
+    "status": "passed",
+    "source_sha256": "4bad7260d5deeea1ba58ea6b7b63b90ad2d763e73e4adf07911e20f95801a0c4",
+    "sources_unchanged": true,
+    "seconds": 49.584,
+    "steps": [
+      {
+        "name": "tests",
+        "seconds": 49.433,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 11,
+          "passedTests": 11,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "after": {
+    "command": "./dev test CommandAcknowledgementTests",
+    "run": "build/dev/runs/20261014T115455.249135Z-1ce04f",
+    "pid": 30195,
+    "status": "passed",
+    "source_sha256": "fbd3d62a301e2c5dc3b8f87107df920a954d1eef88cc2b69cfbf1fd4e73ddf7d",
+    "sources_unchanged": true,
+    "seconds": 11.7,
+    "steps": [
+      {
+        "name": "tests",
+        "seconds": 11.549,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 11,
+          "passedTests": 11,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "command": "./dev test fast ResourceReuseTests",
+      "run": "build/dev/runs/20261014T115611.326248Z-a08a9f",
+      "pid": 30279,
+      "status": "passed",
+      "source_sha256": "fbd3d62a301e2c5dc3b8f87107df920a954d1eef88cc2b69cfbf1fd4e73ddf7d",
+      "sources_unchanged": true,
+      "seconds": 65.622,
+      "steps": [
+        {
+          "name": "package-tests",
+          "seconds": 51.735,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 197,
+            "passedTests": 197,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "seconds": 13.729,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "./dev test CommandAcknowledgementTests ResourceReuseTests --configuration Release",
+      "run": "build/dev/runs/20261014T115729.525885Z-d9ea5b",
+      "pid": 30479,
+      "status": "passed",
+      "source_sha256": "fbd3d62a301e2c5dc3b8f87107df920a954d1eef88cc2b69cfbf1fd4e73ddf7d",
+      "sources_unchanged": true,
+      "seconds": 48.405,
+      "steps": [
+        {
+          "name": "tests",
+          "seconds": 48.169,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "comparison": "Single descriptive command runs including build overhead; this measures developer feedback, not application Open or input-to-present performance."
+}
