@@ -1,0 +1,69 @@
+{
+  "result": "prototype_not_adopted",
+  "scenario": "Anvil read/decode and first local Surface/cross-section publication",
+  "threshold": {
+    "whole_scenario_percent": 10,
+    "absolute_milliseconds": 15
+  },
+  "before_median_ms": 223.2207499910146,
+  "prototype_median_ms": 224.14199984632432,
+  "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+  "work": {
+    "decodes": 1,
+    "known_surface_pixels": 256,
+    "reads": 1
+  },
+  "profiles": [
+    {
+      "variant": "original",
+      "report": "build/dev/runs/20261014T161902.507659Z-787bb9/run.json",
+      "command": "test ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication --configuration Release",
+      "pid": 43340,
+      "source_sha256": "ecccfd6d99c1ef1f5eb8262f3a66bdef3ce125aa8599d6ea937944a14efb56aa"
+    },
+    {
+      "variant": "prototype",
+      "report": "build/dev/runs/20261014T162354.863586Z-ac35c3/run.json",
+      "command": "test ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication --configuration Release",
+      "pid": 43908,
+      "source_sha256": "dee9b4d0a772f2c2c6725442372050185f58b81b7ae4f040a8c382d9ae6eafcf"
+    }
+  ],
+  "before": "build/dev/binary-read-20261014/before/map-cold-column.json",
+  "prototype": "build/dev/binary-read-20261014/after/map-cold-column.json",
+  "prototype_patch": "build/dev/binary-read-20261014/prototype.patch",
+  "scope": "Original production BinaryInput restored exactly. Independent integer byte-order and truncated-read tests retained.",
+  "final_source_sha256": "b6ffa1e6785e9863cb84a85ebe76b7a76bfec148861b361bed6dcd77ae3d3254",
+  "validation": [
+    {
+      "mode": "Debug",
+      "report": "build/dev/runs/20261014T162758.916746Z-38402c/run.json",
+      "command": "test Formats",
+      "pid": 44219,
+      "passed": 31,
+      "skipped": 0
+    },
+    {
+      "mode": "Release",
+      "report": "build/dev/runs/20261014T162953.845466Z-577291/run.json",
+      "command": "test Formats --configuration Release",
+      "pid": 44696,
+      "passed": 31,
+      "skipped": 0
+    },
+    {
+      "mode": "Debug+ASan",
+      "report": "build/dev/runs/20261014T163112.831987Z-18dba5/run.json",
+      "command": "test Formats --asan",
+      "pid": 44849,
+      "passed": 31,
+      "skipped": 0
+    }
+  ],
+  "limits": "One independent process per variant, three samples; uncontrolled OS page cache. This comparison did not establish benefit. No broad speed or memory claim.",
+  "validated_source_sha256": "2faaa3e82d13dd826ce6647cefed3f54342a099b10e01ec466e3f8ccb27e0eac",
+  "post_validation_changes": [
+    "Modules/Engine/Formats/AGENTS.md"
+  ],
+  "post_validation_checks": "Documentation diff and local links; production and test source files unchanged."
+}
