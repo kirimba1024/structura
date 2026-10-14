@@ -1,17 +1,9 @@
-import Analysis
-import PixelUI
-import DataEditing
-import DataUI
 import Diagnostics
-import Voxel
-import Meshing
 import Document
 import WorldFiles
 import Concurrency
 import WorldModel
 import Foundation
-import AppKit
-import UniformTypeIdentifiers
 
 extension EditingSession {
     package func save() {
@@ -27,6 +19,7 @@ extension EditingSession {
     package func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {
         try validateSave()
         let target = try await firstSaveDestination(destination)
+        try validateSave()
         operations.beginSave()
         defer { operations.finishSave() }
         let progress = LoadingProgress(name: "Save",step: LoadingStep(title: "Preparing save"))
@@ -55,6 +48,7 @@ extension EditingSession {
     package func validateSave() throws {
         guard canSaveToSource else { throw WorldError.invalid(saveRestriction ?? "World saving is unavailable") }
         guard !objectModel.drafts.isDirty else { throw WorldError.invalid("Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.") }
+        guard !isNewStructure || preview == nil else { throw WorldError.invalid("Apply or cancel the preview before saving this new structure.") }
     }
 
     package func needsSaving() async -> Bool {
@@ -76,16 +70,10 @@ extension EditingSession {
             guard destination == nil else { throw WorldError.invalid("This document already has a save location. Use Export for a separate file.") }
             return nil
         }
-        guard preview == nil else { throw WorldError.invalid("Apply or cancel the preview before saving this new structure.") }
         let file: URL
         if let destination { file = destination }
         else {
-            let panel = NSSavePanel()
-            panel.title = "Save new structure"
-            panel.allowedContentTypes = [UTType(filenameExtension: "nbt") ?? .data]
-            panel.nameFieldStringValue = "Untitled structure.nbt"
-            panel.message = "Choose the file for this structure. Future Save actions will update it. Undo history stays in this session."
-            guard await dialogs?.response(to: panel) == .OK,let chosen = panel.url else { throw CancellationError() }
+            guard let chosen = await chooseFirstSaveFile() else { throw CancellationError() }
             file = chosen
         }
         try Task.checkCancellation()

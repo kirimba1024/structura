@@ -35,6 +35,7 @@ import Metal
         if let editingSession { return editingSession }
         let renderer = renderer
         let editing = EditingSession(document: document,structure: source.structure,allowedStates: materials.models?.propertyValues ?? [:],preferences: preferences,height: source.height,worldDataVersion: source.worldDataVersion,dialogs: dialogs,
+            chooseFirstSaveFile: { [dialogs] in await WorkspaceSave.firstStructureFile(using: dialogs) },
             showPreview: { geometry,_ in try await renderer.preparePreview(geometry) }) { [weak self] change in
                 await self?.deliver(change)
             }

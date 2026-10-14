@@ -1,0 +1,125 @@
+{
+  "scenario": "First and subsequent Save, cancellation, new input during destination choice, Open and exit",
+  "source_sha256": "a6becc3fa490d333d14607356661fe25477fb7a7e537ab831b9959fa0a33b79f",
+  "result": "passed",
+  "runs": [
+    {
+      "mode": "Debug",
+      "report": "build/dev/runs/20261014T153014.973019Z-03e0a8/run.json",
+      "command": "test UserJourneyTests ApplicationExitTests WindowDialogsTests save OpeningTests SaveResponsivenessTests WorkspaceSaveFailureTests",
+      "pid": 37839,
+      "seconds": 116.708,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 37848,
+          "log": "<PROJECT>/build/dev/runs/20261014T153014.973019Z-03e0a8/package-tests.log",
+          "seconds": 10.031,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 38016,
+          "log": "<PROJECT>/build/dev/runs/20261014T153014.973019Z-03e0a8/tests.log",
+          "seconds": 106.511,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 71,
+            "passedTests": 71,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "mode": "Release",
+      "report": "build/dev/runs/20261014T153231.680660Z-d3f17a/run.json",
+      "command": "test UserJourneyTests ApplicationExitTests WindowDialogsTests save OpeningTests SaveResponsivenessTests WorkspaceSaveFailureTests --configuration Release",
+      "pid": 38548,
+      "seconds": 114.401,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 38557,
+          "log": "<PROJECT>/build/dev/runs/20261014T153231.680660Z-d3f17a/package-tests.log",
+          "seconds": 25.331,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 38718,
+          "log": "<PROJECT>/build/dev/runs/20261014T153231.680660Z-d3f17a/tests.log",
+          "seconds": 88.821,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 71,
+            "passedTests": 71,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "mode": "Debug+ASan",
+      "report": "build/dev/runs/20261014T153439.789324Z-1aada6/run.json",
+      "command": "test UserJourneyTests ApplicationExitTests WindowDialogsTests save OpeningTests SaveResponsivenessTests WorkspaceSaveFailureTests --asan",
+      "pid": 39098,
+      "seconds": 335.464,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 39107,
+          "log": "<PROJECT>/build/dev/runs/20261014T153439.789324Z-1aada6/package-tests.log",
+          "seconds": 12.389,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 39322,
+          "log": "<PROJECT>/build/dev/runs/20261014T153439.789324Z-1aada6/tests.log",
+          "seconds": 322.815,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 71,
+            "passedTests": 71,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "asan_sample": {
+    "command": "sample 39473 1 -file build/dev/runs/20261014T153439.789324Z-1aada6/asan-sample.txt",
+    "target_pid": 39473,
+    "log": "build/dev/runs/20261014T153439.789324Z-1aada6/asan-sample.txt",
+    "observation": "CPU work in WorldSavePlan and binary NBT reads; run completed without sanitizer errors"
+  },
+  "scope": "Native destination selection belongs to Shell; Editing receives URL and validates again before Save. No new module or dependency."
+}

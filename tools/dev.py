@@ -22,7 +22,7 @@ GROUPS = {
     "responsiveness": ["Diagnostics", "DiagnosticsTests", "CommandAcknowledgementTests", "SaveResponsivenessTests", "OpeningTests", "PlayerLifetimeTests",
                        "CompassLayoutTests", "PointerLifetimeTests", "TerrainDemandTests", "MapPresentationTests", "CommandAvailabilityTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],
-    "save": ["SaveTests", "SaveRetryTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
+    "save": ["SaveTests", "SaveRetryTests", "FirstSaveWorkflowTests", "PlayerSaveRecoveryTests", "DocumentPortTests", "DocumentHistoryTests", "PlayerStorageTests"],
     "editing": ["UserJourneyTests", "BlockRotationWorkflowTests", "InteractionWorkflowTests", "CurrentPlacementTests"],
 }
 

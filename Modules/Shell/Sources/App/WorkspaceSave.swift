@@ -1,11 +1,24 @@
 import Editing
 import DataEditing
 import WorldModel
+import Foundation
+import AppKit
+import UniformTypeIdentifiers
 
 @MainActor enum WorkspaceSave {
     struct Target {
         let editing: EditingSession?
         let players: PlayerSession
+    }
+
+    static func firstStructureFile(using dialogs: WindowDialogs) async -> URL? {
+        let panel = NSSavePanel()
+        panel.title = "Save new structure"
+        panel.allowedContentTypes = [UTType(filenameExtension: "nbt") ?? .data]
+        panel.nameFieldStringValue = "Untitled structure.nbt"
+        panel.message = "Choose the file for this structure. Future Save actions will update it. Undo history stays in this session."
+        guard await dialogs.response(to: panel) == .OK else { return nil }
+        return panel.url
     }
 
     static func run(_ targets: [Target],checkCurrent: () throws -> Void) async throws {

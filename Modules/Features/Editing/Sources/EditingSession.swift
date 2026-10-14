@@ -113,6 +113,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package let allowedStates: [String: [String: Set<String>]]
     package let preferences: (any ToolPreferences)?
     @ObservationIgnored  package let dialogs: (any DialogPresenter)?
+    @ObservationIgnored package let chooseFirstSaveFile: @MainActor () async -> URL?
     package let files = WorkPool(name: "Editor files",count: 1)
     package let document: WorldDocument
     package let search: ObjectSearchSession
@@ -123,11 +124,12 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     private var operation: UUID? { operations.active?.id }
     package var preparing: Bool { operations.preparing }
 
-    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,dialogs: (any DialogPresenter)? = nil,showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
+    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,dialogs: (any DialogPresenter)? = nil,chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         self.height = height
         self.worldDataVersion = worldDataVersion
         self.dialogs = dialogs
+        self.chooseFirstSaveFile = chooseFirstSaveFile
         self.preferences = preferences; materialModel.recentMaterials = preferences?.recentMaterials ?? []
         let operations = EditingOperations(document: document)
         self.operations = operations
