@@ -10,12 +10,14 @@ package struct MapOverviewColumn: Codable, Sendable {
     package var surface: [UInt32]?
     package var heights: [Int32]?
     package var samples: MapSurfaceSamples?
+    package var known: Data?
 
-    package var byteCount: Int { 2048+(samples?.byteCount ?? 0)+sections.count*256 }
+    package var byteCount: Int { 2048+(samples?.byteCount ?? 0)+(known?.count ?? 0)+sections.count*256 }
 
-    package init(address: ColumnAddress,sections: [Int: [UInt32]],surface: [UInt32]? = nil,heights: [Int32]? = nil,samples: [MapSurfaceSample]? = nil) {
+    package init(address: ColumnAddress,sections: [Int: [UInt32]],surface: [UInt32]? = nil,heights: [Int32]? = nil,samples: [MapSurfaceSample]? = nil,known: Data? = nil) {
         self.address = address; self.sections = sections; self.surface = surface; self.heights = heights
         self.samples = samples.map(MapSurfaceSamples.init)
+        self.known = known
     }
 
     package static func build(_ column: ChunkColumn,materials: MaterialLibrary,colors cache: inout [BlockState: UInt32],includeVolume: Bool = true) -> Self {
@@ -47,8 +49,14 @@ package struct MapOverviewColumn: Codable, Sendable {
             BlockPosition(x: column.address.x*16,y: minimum,z: column.address.z*16),
             BlockPosition(x: column.address.x*16+15,y: maximum,z: column.address.z*16+15)),projection: .top,mode: .surface,plane: 0)
         let raster = try? MapSurfaceRaster.build(geometry,columns: [column.address: column],materials: materials,check: {},colors: cache)
-        let surface = raster?.pixels.withUnsafeBytes { Array($0.bindMemory(to: UInt32.self)) }
-        let heights = raster?.depths.map { $0 < 0 ? Int32.min : Int32(maximum)-$0 }
+        var surface = raster?.pixels.withUnsafeBytes { Array($0.bindMemory(to: UInt32.self)) }
+        var heights = raster?.depths.map { $0 < 0 ? Int32.min : Int32(maximum)-$0 }
+        if let known = raster?.known {
+            for index in known.indices where known[index] == 0 {
+                surface?[index] = 0
+                heights?[index] = Int32.min
+            }
+        }
         let samples = heights.map { heights in
             heights.enumerated().map { index,height -> MapSurfaceSample in
                 guard height != Int32.min else { return MapSurfaceSample(states: [],biome: "minecraft:plains") }
@@ -65,7 +73,7 @@ package struct MapOverviewColumn: Codable, Sendable {
                 return MapSurfaceSample(states: states,biome: biome)
             }
         }
-        return Self(address: column.address,sections: sections,surface: surface,heights: heights,samples: samples)
+        return Self(address: column.address,sections: sections,surface: surface,heights: heights,samples: samples,known: raster?.known)
     }
 }
 

@@ -25,6 +25,7 @@ package enum MapHistoryRaster {
                 let point = BlockPosition(x: tile.address.x*16+x,y: 0,z: tile.address.z*16+row)
                 guard point.x >= geometry.low.x,point.x <= geometry.high.x,point.z >= geometry.low.z,point.z <= geometry.high.z else { continue }
                 let position = geometry.coordinate(point),target = position.x+position.y*geometry.width,source = x+row*16
+                if tile.known?[source] == 0 { continue }
                 known[target] = 255
                 if heights[source] != Int32.min { depths[target] = max(depths[target],Int32(geometry.high.y)-heights[source]) }
                 let color = colors[source]

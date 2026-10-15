@@ -103,7 +103,7 @@ package final class MapHistoryCache: Sendable {
                 var indices = !materials.textures.isEmpty ? try source.samples?.textureIndices(&builder) : nil
                 if let existing = indices,existing.count < 256 { indices = existing+[UInt16](repeating: 0,count: 256-existing.count) }
                 let depths = heights.map { $0 == Int32.min ? -1 : max(-1,Int32(geometry.high.y)-$0) }
-                product = MapRasterProduct(raster: ProjectedMap(pixels: colors.withUnsafeBytes { Data($0) },depths: depths,known: Data(repeating: 255,count: 256)),
+                product = MapRasterProduct(raster: ProjectedMap(pixels: colors.withUnsafeBytes { Data($0) },depths: depths,known: source.known),
                     textures: indices.map { MapTextureGrid(indices: $0,tiles: builder.tiles) })
             } else {
                 product = MapRasterProduct(raster: ProjectedMap(pixels: Data(count: 1024),depths: [Int32](repeating: -1,count: 256),known: Data(count: 256)),textures: nil)
