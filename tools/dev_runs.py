@@ -141,10 +141,10 @@ def execute(root, folder, label, make_steps):
                 if exit_code == 0:
                     raise
                 step["summary_error"] = str(error)
-            if exit_code == 0:
-                if step["tests"] and (step["tests"]["passedTests"] == 0 or step["tests"]["failedTests"] > 0):
-                    step["reason"] = "No passing tests, or failures in the result bundle."
-                    exit_code = 1
+            tests = step["tests"]
+            if exit_code == 0 and tests is not None and (tests.get("result") != "Passed" or tests["passedTests"] == 0 or tests["failedTests"] > 0):
+                step["reason"] = "Test report is not Passed, has no passing tests, or contains failures."
+                exit_code = 1
             step["status"] = "passed" if exit_code == 0 else "inconclusive" if exit_code in inconclusive_codes else "failed"
             write_json(report, metadata)
             print(f"{name}: {step['status']} ({step['seconds']} s)", flush=True)

@@ -86,6 +86,28 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(report["steps"][0]["tests"], counts)
         self.assertEqual(report["status"], "failed")
 
+    def test_successful_exit_does_not_override_incomplete_test_results(self):
+        for status in ["Failed", "Cancelled", "Unknown", None]:
+            with self.subTest(result=status):
+                counts = {"totalTestCount": 3, "passedTests": 2, "failedTests": 0, "skippedTests": 1}
+                if status is not None:
+                    counts["result"] = status
+                with patch.object(dev_runs, "test_summary", return_value=counts):
+                    result, report = self.run_step("raise SystemExit(0)")
+                self.assertEqual(result, 1)
+                self.assertEqual(report["status"], "failed")
+                self.assertEqual(report["steps"][0]["status"], "failed")
+                self.assertEqual(report["steps"][0]["exit_code"], 0)
+                self.assertEqual(report["steps"][0]["tests"], counts)
+
+    def test_passed_test_results_preserve_executed_and_skipped_counts(self):
+        counts = {"result": "Passed", "totalTestCount": 3, "passedTests": 2, "failedTests": 0, "skippedTests": 1}
+        with patch.object(dev_runs, "test_summary", return_value=counts):
+            result, report = self.run_step("raise SystemExit(0)")
+        self.assertEqual(result, 0)
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["steps"][0]["tests"], counts)
+
     def test_inconclusive_measurement_is_not_reported_as_passed(self):
         result, report = self.run_step("raise SystemExit(2)", [2])
         self.assertEqual(result, 2)
