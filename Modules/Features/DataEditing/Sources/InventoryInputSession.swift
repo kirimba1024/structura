@@ -20,9 +20,9 @@ import Observation
     package static let worker = WorkPool.inventory
     package var changed: (@MainActor () -> Void)?
     private var editors: [Target: InventorySlotSession] = [:]
-    package var hasChanges: Bool { editors.values.contains(where: \.hasInputChanges) }
-    package var snapshot: [Target: InventorySlotSession.Input] {
-        editors.filter { $0.value.hasInputChanges }.mapValues(\.input)
+    package var hasChanges: Bool { editors.values.contains(where: \.hasChanges) }
+    package var snapshot: [Target: InventorySlotSession.Snapshot] {
+        editors.filter { $0.value.hasChanges }.mapValues(\.snapshot)
     }
 
     package func editor(key: String,path: [NBTPath.Component],dataVersion: Int) -> InventorySlotSession {
@@ -35,6 +35,13 @@ import Observation
     }
 
     package func acceptAll(current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) async throws {
+        for target in editors.keys.sorted(by: { $0.name < $1.name }) {
+            try Task.checkCancellation()
+            do { try await editors[target]?.waitForUpdate() }
+            catch is CancellationError { throw CancellationError() }
+            catch { throw WorldError.invalid(target.name+" · "+error.localizedDescription) }
+            try Task.checkCancellation()
+        }
         var expected = current()
         for target in editors.keys.sorted(by: { $0.name < $1.name }) {
             guard let editor = editors[target],editor.hasInputChanges else { continue }

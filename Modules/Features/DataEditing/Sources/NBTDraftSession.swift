@@ -17,10 +17,10 @@ import Observation
         package var baseline: String
         package var text: String
         package let inventory = InventoryInputSession()
-        package var inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Input]? = nil
+        package var inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil
         package var isDirty: Bool { text != baseline || inventory.hasChanges }
         package func snapshot() -> Self { var value = self; value.inputSnapshot = inventory.snapshot; return value }
-        package init(target: Target, revision: UInt64, baseline: String, text: String, inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Input]? = nil) {
+        package init(target: Target, revision: UInt64, baseline: String, text: String, inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil) {
             self.target = target
             self.revision = revision
             self.baseline = baseline

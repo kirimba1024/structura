@@ -18,6 +18,27 @@ import Observation
             self.revision = revision
         }
     }
+    package struct Snapshot: Equatable {
+        package let input: Input
+        package let update: UUID?
+    }
+    @MainActor private final class Update {
+        let id = UUID()
+        private var result: Result<Void,Error>?
+        private var waiters: [CheckedContinuation<Void,Error>] = []
+
+        func wait() async throws {
+            if let result { return try result.get() }
+            try await withCheckedThrowingContinuation { waiters.append($0) }
+        }
+
+        func finish(_ result: Result<Void,Error>) {
+            guard self.result == nil else { return }
+            self.result = result
+            let pending = waiters; waiters = []
+            for waiter in pending { waiter.resume(with: result) }
+        }
+    }
     package private(set) var selected = 0
     package var item = "minecraft:stone" { didSet { if !receiving,item != oldValue { revision &+= 1; message = ""; changed?() } } }
     package var countText = "1" { didSet { if !receiving,countText != oldValue { revision &+= 1; message = ""; changed?() } } }
@@ -33,11 +54,15 @@ import Observation
     private var loadedItem = "minecraft:stone"
     private var loadedCount = 1
     private var receiving = false
+    private var pendingUpdate: Update?
     private let work = LatestTask()
     private let worker: WorkPool
 
     package init(worker: WorkPool) { self.worker = worker }
     package var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
+    package var hasChanges: Bool { hasInputChanges || pendingUpdate != nil }
+    package var snapshot: Snapshot { Snapshot(input: input,update: pendingUpdate?.id) }
+    package func waitForUpdate() async throws { try await pendingUpdate?.wait() }
 
     package func select(_ slot: Int?,entries: [Int: NBT],source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,
                 current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
@@ -72,9 +97,14 @@ import Observation
                 current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
         guard !busy else { return }
         let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount
+        let update = Update()
+        pendingUpdate = update
         busy = true; message = ""
         work.start { [self] ticket in
-            defer { if work.accepts(ticket) { busy = false } }
+            defer {
+                update.finish(.failure(CancellationError()))
+                if pendingUpdate === update { pendingUpdate = nil; busy = false; changed?() }
+            }
             do {
                 let updated = try await worker.runCancellable { check in
                     let root = try SNBT.decode(source,check: check)
@@ -87,13 +117,11 @@ import Observation
                 }
                 guard work.accepts(ticket) else { return }
                 guard current() == source else {
-                    message = "The NBT draft changed. Review this slot and use Set slot again."
-                    return
+                    throw WorldError.invalid("The NBT draft changed. Review this slot and use Set slot again.")
                 }
                 accept(updated.0)
                 guard current() == updated.0 else {
-                    message = "This source is no longer active. Open its inventory and try again."
-                    return
+                    throw WorldError.invalid("This source is no longer active. Open its inventory and try again.")
                 }
                 if selected == slot {
                     let value = Self.value(updated.1[slot])
@@ -104,18 +132,24 @@ import Observation
                     else { choose(slot,entries: updated.1) }
                 }
                 message = "Slot \(slot) updated in the NBT draft. \(acceptance) Other item fields are preserved."
+                update.finish(.success(()))
             } catch is CancellationError {
+                update.finish(.failure(CancellationError()))
                 if work.accepts(ticket) { message = "Slot update cancelled. Your input is kept; use Set slot to try again." }
             }
-            catch { if work.accepts(ticket) { message = error.localizedDescription } }
+            catch { update.finish(.failure(error)); if work.accepts(ticket) { message = error.localizedDescription } }
         }
+        changed?()
     }
 
     package func cancel() {
         let wasBusy = busy
+        let update = pendingUpdate; pendingUpdate = nil
+        update?.finish(.failure(CancellationError()))
         work.cancel()
         busy = false
         if wasBusy { message = "Inventory operation cancelled. Your input is kept; try again." }
+        if update != nil { changed?() }
     }
     package func waitUntilIdle() async { await work.wait() }
 
