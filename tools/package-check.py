@@ -4,6 +4,8 @@ import hashlib
 import json
 import os
 import platform
+import re
+import stat
 import struct
 import subprocess
 from pathlib import Path
@@ -147,6 +149,18 @@ def run(args):
     resources = application / "Contents"
     require(not any("XCTest" in p.name or "asan" in p.name.lower() for p in resources.rglob("*")),
         "A test or sanitizer runtime was included in the package")
+    provenance_file = application / "Contents/Resources/BuildInfo.json"
+    provenance = json.loads(provenance_file.read_text())
+    require(provenance.get("format") == 1, "Unsupported build provenance format")
+    for key, length in (("git_head", 40), ("source_sha256", 64)):
+        value = provenance.get(key)
+        require(isinstance(value, str) and re.fullmatch("[0-9a-f]{" + str(length) + "}", value), "Invalid build provenance: " + key)
+    require(isinstance(provenance.get("working_tree_dirty"), bool) and bool(provenance.get("xcode")), "Incomplete build provenance")
+    require(stat.S_IMODE(executable.stat().st_mode) & 0o111 == 0o111, "The executable is not runnable by all application users")
+    for path in application.rglob("*"):
+        mode = stat.S_IMODE(path.stat().st_mode)
+        required = 0o555 if path.is_dir() else 0o444
+        require(mode & required == required, "An application entry is not readable: " + str(path.relative_to(application)))
     environment = os.environ.copy()
     environment["PATH"] = str(output / "unavailable-tools")
     commands = []
@@ -252,6 +266,7 @@ def run(args):
 
     require(baseline.read_bytes() == original_bytes and source.read_text() == FIXTURE, "A command changed its input")
     report = {"result": "Passed", "platform": platform.platform(),
+        "provenance": provenance, "bundle_permissions": "readable; directories and main executable traversable by all users",
         "archive_sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(),
         "binary_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(), "dependencies": dependencies.splitlines()[1:],
         "application_directory": str(application), "working_directory": str(output),

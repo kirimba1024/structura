@@ -55,7 +55,8 @@ CPU/GPU, время первого/точного кадра и память и�
 кэша; один процесс с тремя образцами даёт описательные медианы, не доказательство.
 
 `tools/package-check.py` проверяет распакованный выпуск без установленного
-Python/Xcode через batch. Подпись Developer ID, macOS 15 и Minecraft требуют
+Python/Xcode через batch; сверяет BuildInfo.json и права bundle — [0088](decisions/0088-local-package-provenance.md).
+Подпись Developer ID, macOS 15 и Minecraft требуют
 отдельного окружения. Инструменты извлечения — [Tools](../tools/README.md).
 
 libs/structura-core и libs/structura-render — отдельные Python-репозитории сообщества.

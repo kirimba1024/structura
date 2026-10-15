@@ -1,6 +1,9 @@
 from pathlib import Path
+import json
 import shutil
 import subprocess
+
+from dev_runs import source_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +19,15 @@ def package():
     if app.exists():
         shutil.rmtree(app)
     subprocess.run(["ditto", str(products / app.name), str(app)], check=True)
+    resources = app / "Contents/Resources"
+    resources.mkdir(parents=True, exist_ok=True)
+    provenance = resources / "BuildInfo.json"
+    provenance.write_text(json.dumps({"format": 1,
+        "git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "source_sha256": source_snapshot(ROOT)["sha256"],
+        "working_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
+        "xcode": subprocess.check_output(["xcodebuild", "-version"], text=True).strip()}, indent=2) + "\n")
+    provenance.chmod(0o644)
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
     subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(app),
