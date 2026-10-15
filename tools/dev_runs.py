@@ -141,7 +141,7 @@ def execute(root, folder, label, make_steps):
                 if exit_code == 0:
                     raise
                 step["summary_error"] = str(error)
-            tests = step["tests"]
+            tests = step.get("tests")
             if exit_code == 0 and tests is not None and (tests.get("result") != "Passed" or tests["passedTests"] == 0 or tests["failedTests"] > 0):
                 step["reason"] = "Test report is not Passed, has no passing tests, or contains failures."
                 exit_code = 1

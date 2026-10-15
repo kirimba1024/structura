@@ -86,6 +86,16 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(report["steps"][0]["tests"], counts)
         self.assertEqual(report["status"], "failed")
 
+    def test_failed_test_process_without_a_summary_keeps_its_error(self):
+        with patch.object(dev_runs, "test_summary", side_effect=ValueError("Test summary is missing")):
+            result, report = self.run_step("raise SystemExit(7)")
+        self.assertEqual(result, 7)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["steps"][0]["status"], "failed")
+        self.assertEqual(report["steps"][0]["exit_code"], 7)
+        self.assertEqual(report["steps"][0]["summary_error"], "Test summary is missing")
+        self.assertNotIn("tests", report["steps"][0])
+
     def test_successful_exit_does_not_override_incomplete_test_results(self):
         for status in ["Failed", "Cancelled", "Unknown", None]:
             with self.subTest(result=status):
