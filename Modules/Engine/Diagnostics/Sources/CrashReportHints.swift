@@ -33,15 +33,28 @@ package enum CrashReportHints {
         let uuid: UUID?
     }
 
+    private struct Dimension {
+        private var present = false
+        private(set) var value: String?
+
+        mutating func include(_ candidate: String?) {
+            if !present { value = candidate }
+            else if value != candidate { value = nil }
+            present = true
+        }
+
+        func resolving(_ fallback: String?) -> String? { present ? value : fallback }
+    }
+
     package static func parse(_ text: String,check: () throws -> Void = {}) throws -> [CrashReportHint] {
         guard text.utf8.count <= 1 << 20 else { throw WorldError.invalid("Crash report text supports up to 1 MiB") }
         let lines = text.components(separatedBy: .newlines)
         let reportDimension = try commonDimension(in: lines,check: check)
         var result: [CrashReportHint] = [],seen = Set<Identity>(),start = 0
         var locations: [(line: Int,point: BlockPosition)] = []
-        var dimension: String?,kind: String?,identity: UUID?
+        var dimension = Dimension(),kind: String?,identity: UUID?
         func appendSection(endingAt end: Int) {
-            let dimension = dimension ?? reportDimension
+            let dimension = dimension.resolving(reportDimension)
             for location in locations where result.count < 256 {
                 let key = Identity(point: location.point,dimension: dimension,kind: kind,uuid: identity)
                 guard seen.insert(key).inserted else { continue }
@@ -55,13 +68,13 @@ package enum CrashReportHints {
             if line.hasPrefix("-- ") {
                 appendSection(endingAt: i)
                 if result.count == 256 { return result }
-                start = i; locations = []; dimension = nil; kind = nil; identity = nil
+                start = i; locations = []; dimension = Dimension(); kind = nil; identity = nil
             }
             let fields = line.split(separator: ":",maxSplits: 1,omittingEmptySubsequences: false)
             guard fields.count == 2 else { continue }
             let name = fields[0].trimmingCharacters(in: .whitespaces).lowercased(),value = String(fields[1])
             if locationFields.contains(name),let point = coordinate(value) { locations.append((i,point)) }
-            else if dimension == nil,dimensionFields.contains(name) { dimension = first(identifier,in: value) }
+            else if dimensionFields.contains(name) { dimension.include(dimensionValue(value)) }
             else if kind == nil,identityFields.contains(name) { kind = first(identifier,in: value) }
             else if identity == nil,["entity uuid","uuid"].contains(name) { identity = first(uuid,in: value).flatMap(UUID.init(uuidString:)) }
         }
@@ -70,15 +83,19 @@ package enum CrashReportHints {
     }
 
     private static func commonDimension(in lines: [String],check: () throws -> Void) throws -> String? {
-        var dimension: String?
+        var dimension = Dimension()
         for i in lines.indices {
             if i & 255 == 0 { try check() }
             let fields = lines[i].split(separator: ":",maxSplits: 1,omittingEmptySubsequences: false)
             guard fields.count == 2,fields[0].trimmingCharacters(in: .whitespaces).lowercased() == "level dimension" else { continue }
-            guard let value = first(identifier,in: String(fields[1])),dimension == nil || dimension == value else { return nil }
-            dimension = value
+            dimension.include(dimensionValue(String(fields[1])))
         }
-        return dimension
+        return dimension.value
+    }
+
+    private static func dimensionValue(_ text: String) -> String? {
+        let value = text.trimmingCharacters(in: .whitespaces)
+        return first(identifier,in: value) == value ? value : nil
     }
 
     private static func coordinate(_ text: String) -> BlockPosition? {

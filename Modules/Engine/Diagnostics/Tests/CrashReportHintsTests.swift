@@ -53,6 +53,61 @@ final class CrashReportHintsTests: XCTestCase {
         XCTAssertNil(try CrashReportHints.parse(report).first?.dimension)
     }
 
+    func testUnsupportedLocalDimensionRequiresExplicitChoiceInsteadOfReportFallback() throws {
+        let unsupported = ["", "0", "unknown", "prefix minecraft:overworld", "minecraft:overworld trailing", "minecraft:overworld?", "minecraft:overworld minecraft:the_nether"]
+        for value in unsupported {
+            for fields in ["Dimension: \(value)", "Dimension: \(value)\nEntity's dimension: mod:moon", "Entity's dimension: mod:moon\nDimension: \(value)"] {
+                let report = "-- Entity --\n\(fields)\nLocation: 1,2,3\n-- Affected level --\nLevel dimension: minecraft:overworld"
+                let hint = try XCTUnwrap(CrashReportHints.parse(report).first)
+                XCTAssertNil(hint.dimension,fields)
+                XCTAssertEqual(hint.position,.init(x: 1,y: 2,z: 3))
+            }
+        }
+    }
+
+    func testConflictingLocalDimensionsStayUnspecifiedRegardlessOfFieldOrder() throws {
+        for fields in ["Dimension: mod:moon\nEntity's dimension: minecraft:the_nether", "Entity's dimension: minecraft:the_nether\nDimension: mod:moon"] {
+            let report = "-- Entity --\n\(fields)\nLocation: 1,2,3\n-- Entity --\nLocation: 1,2,3\n-- Affected level --\nLevel dimension: minecraft:overworld"
+            let hints = try CrashReportHints.parse(report)
+            XCTAssertEqual(hints.count,2)
+            XCTAssertNil(hints.first?.dimension)
+            XCTAssertEqual(hints.last?.dimension,"minecraft:overworld")
+        }
+        let repeated = "-- Entity --\nDimension: mod:moon\nEntity's dimension: mod:moon\nLevel dimension: mod:moon\nLocation: 1,2,3\n-- Affected level --\nLevel dimension: minecraft:overworld"
+        XCTAssertEqual(try CrashReportHints.parse(repeated).first?.dimension,"mod:moon")
+    }
+
+    func testMalformedReportDimensionCannotSupplyADefault() throws {
+        for value in ["", "0", "prefix minecraft:overworld", "minecraft:overworld trailing", "minecraft:overworld?", "minecraft:overworld minecraft:the_nether"] {
+            for fields in ["Level dimension: \(value)", "Level dimension: \(value)\nLevel dimension: minecraft:overworld", "Level dimension: minecraft:overworld\nLevel dimension: \(value)"] {
+                let report = "-- Entity --\nLocation: 1,2,3\n-- Affected level --\n\(fields)"
+                XCTAssertNil(try CrashReportHints.parse(report).first?.dimension,fields)
+            }
+        }
+    }
+
+    func testCompleteCustomDimensionAcceptsWhitespaceAndSupportedFieldNames() throws {
+        for name in ["Dimension", "Level dimension", "Entity's dimension"] {
+            let report = "-- Entity --\nLocation: 1,2,3\n\(name): \t mod.v2:moon/north-1 \t\n-- Affected level --\nLevel dimension: minecraft:overworld"
+            XCTAssertEqual(try CrashReportHints.parse(report).first?.dimension,"mod.v2:moon/north-1",name)
+        }
+    }
+
+    func testUnspecifiedLocalDimensionDoesNotMergeWithInferredLocation() throws {
+        let report = "-- Entity --\nDimension: 0\nLocation: 1,2,3\n-- Entity --\nLocation: 1,2,3\n-- Affected level --\nLevel dimension: minecraft:overworld"
+        let hints = try CrashReportHints.parse(report)
+        XCTAssertEqual(hints.count,2)
+        XCTAssertNil(hints.first?.dimension)
+        XCTAssertEqual(hints.last?.dimension,"minecraft:overworld")
+    }
+
+    func testLaterConflictingDimensionInLongSectionStillBlocksFallback() throws {
+        let report = "-- Entity --\nDimension: mod:moon\n"+String(repeating: "Location: 1,2,3\n",count: 5000)+"Entity's dimension: minecraft:overworld\n-- Affected level --\nLevel dimension: minecraft:overworld"
+        let hints = try CrashReportHints.parse(report)
+        XCTAssertEqual(hints.count,1)
+        XCTAssertNil(hints.first?.dimension)
+    }
+
     func testExplicitLocationsKeepSectionIdentityDimensionUUIDAndEvidence() throws {
         let report = """
         -- Entity being ticked --
