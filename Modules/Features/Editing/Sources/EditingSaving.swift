@@ -6,6 +6,10 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
+    package var canQueueSave: Bool {
+        !retired && !isNewStructure && !objectModel.drafts.isDirty && operations.active?.kind == .change
+    }
+
     package func save() {
         guard canSaveToSource else { statusModel.fileMessage = saveRestriction ?? "World saving is unavailable"; return }
         guard !objectModel.drafts.isDirty else {
@@ -13,7 +17,11 @@ extension EditingSession {
             reviewDrafts()
             return
         }
-        fileAction("Saving…") { try await self.saveAccepted() }
+        let queued = canQueueSave
+        fileAction(queued ? "Save queued · Waiting for the current edit…" : "Saving…",afterChange: queued) {
+            self.statusModel.fileMessage = "Saving…"
+            try await self.saveAccepted()
+        }
     }
 
     package func saveAccepted(refreshView: Bool = true,destination: URL? = nil) async throws {

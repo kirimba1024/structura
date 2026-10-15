@@ -30,7 +30,11 @@ enum EditorCommand: CaseIterable, Hashable {
         if editing.retired { return "This document is no longer active" }
         let temporary = editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive
         if self == .cancel,(temporary || editing.busy) && editing.canCancel { return nil }
-        if self == .save,let restriction = editing.saveRestriction { return restriction }
+        if self == .save {
+            if let restriction = editing.saveRestriction { return restriction }
+            if editing.fileBusy { return "Wait for the current file operation to finish" }
+            if editing.canQueueSave { return nil }
+        }
         if editing.busy { return "Wait for the current edit to finish" }
         switch self {
         case .undo,.redo:
@@ -45,7 +49,6 @@ enum EditorCommand: CaseIterable, Hashable {
             return editing.brushModel.strokeActive ? "Finish the brush stroke before applying" : "Prepare a preview first"
         case .cancel: return "There is no preview or operation to cancel"
         case .save:
-            if editing.fileBusy { return "Wait for the current file operation to finish" }
             return editing.canSaveToSource ? nil : "Saving this source is unavailable; export a selection"
         case .delete:
             if editing.selection != nil && !temporary { return nil }

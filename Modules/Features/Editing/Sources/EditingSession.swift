@@ -620,11 +620,11 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.message = text; issues?.report(text,code: error is WorldError ? "operation.rejected" : "operation.failed",operation: operations.diagnosticID)
     }
 
-    package func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,work: @escaping @MainActor () async throws -> Void) {
-        guard !busy,!fileBusy else { return }
+    package func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,afterChange: Bool = false,work: @escaping @MainActor () async throws -> Void) {
+        guard !fileBusy,!busy || afterChange && canQueueSave else { return }
         statusModel.fileMessage = text
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
-        operations.startFile(kind: kind,diagnostics: issues?.enabled == true,command: text,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: work) { [self] error in
+        operations.startFile(kind: kind,afterChange: afterChange,diagnostics: issues?.enabled == true,command: text,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: work) { [self] error in
             if let error {
                 if error is CancellationError { statusModel.fileMessage = "File operation cancelled"; issues?.action(text,status: "Cancelled",started: started,details: ["operation_id": operations.diagnosticID ?? ""]) }
                 else {

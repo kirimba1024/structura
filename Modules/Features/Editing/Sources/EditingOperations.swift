@@ -1,9 +1,26 @@
 import Document
 import Diagnostics
+import WorldModel
 import Foundation
 import Observation
 
 @Observable @MainActor  package final class EditingOperations {
+    @MainActor private final class ChangeResult {
+        private var result: Result<Void,Error>?
+        private var waiter: CheckedContinuation<Void,Error>?
+
+        func wait() async throws {
+            if let result { try result.get(); return }
+            try await withCheckedThrowingContinuation { waiter = $0 }
+        }
+
+        func finish<Value>(_ value: Result<Value,Error>) {
+            let result = value.map { _ in () }
+            self.result = result
+            waiter?.resume(with: result); waiter = nil
+        }
+    }
+
     package enum Kind { case preparation,change }
     package enum FileKind { case preparation,write }
     package struct Active {
@@ -22,6 +39,7 @@ import Observation
     package weak var issues: (any IssueSink)?
     private var action: Task<Void,Never>?
     private var actionID: UUID?
+    private var changeResult: ChangeResult?
     private var fileID: UUID?
     private var file: Task<Void,Never>?
     private var fileKind: FileKind?
@@ -58,13 +76,15 @@ import Observation
         let id = UUID()
         active = Active(id: id,kind: kind)
         actionID = id
+        let change = kind == .change ? ChangeResult() : nil
+        changeResult = change
         let activity = issues?.beginActivity(command: command,screen: screen,revision: revision)
         let issues = issues
         action = Task {
             defer {
                 issues?.endActivity(activity)
                 if active?.id == id { active = nil }
-                if actionID == id { action = nil; actionID = nil }
+                if actionID == id { action = nil; actionID = nil; changeResult = nil }
             }
             let result: Result<Value,Error>
             do {
@@ -73,14 +93,16 @@ import Observation
                 if kind == .preparation { try Task.checkCancellation() }
                 result = .success(value)
             } catch { result = .failure(error) }
+            change?.finish(result)
             guard !retired,active?.id == id else { return }
             if kind == .preparation { active = nil }
             await completed(result)
         }
     }
 
-    package func startFile(kind: FileKind = .write,diagnostics: Bool = false,command: String = "File operation",screen: String = "World",revision: UInt64? = nil,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
-        guard !busy,!fileBusy else { return }
+    package func startFile(kind: FileKind = .write,afterChange: Bool = false,diagnostics: Bool = false,command: String = "File operation",screen: String = "World",revision: UInt64? = nil,work: @escaping @MainActor () async throws -> Void,completed: @escaping @MainActor (Error?) -> Void) {
+        let preceding = afterChange && kind == .write && active?.kind == .change ? changeResult : nil
+        guard !retired,!fileBusy,!busy || preceding != nil else { return }
         fileBusy = true; fileID = diagnostics ? UUID() : nil
         fileKind = kind
         let activity = issues?.beginActivity(command: command,screen: screen,revision: revision)
@@ -88,6 +110,10 @@ import Observation
         file = Task {
             defer { issues?.endActivity(activity); fileBusy = false; file = nil; fileID = nil; fileKind = nil }
             do {
+                if let preceding {
+                    do { try await preceding.wait() }
+                    catch { throw WorldError.invalid("Save was not started because the edit did not complete. Review the edit and choose Save again.") }
+                }
                 try Task.checkCancellation()
                 try await work()
                 if kind == .preparation { try Task.checkCancellation() }
