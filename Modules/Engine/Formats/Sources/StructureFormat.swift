@@ -204,7 +204,7 @@ package enum StructureFormat {
         let entities = try (root["Entities"]?.compounds("Entities") ?? []).map { node -> NBT in
             guard case .compound(var fields) = version == 3 ? node["Data"] ?? .compound([:]) : node else { throw WorldError.invalid("Invalid schematic entity") }
             fields["id"] = node["Id"]; fields["Pos"] = node["Pos"]
-            fields["Id"] = nil
+            if version < 3 { fields["Id"] = nil }
             return .compound(fields)
         }
         let result = BlockClipboard(dataVersion: try dataVersion(root,declared: sourceDataVersion),size: size,palette: palette,indices: indices,objects: objects,entities: entities.isEmpty ? nil : entities)
