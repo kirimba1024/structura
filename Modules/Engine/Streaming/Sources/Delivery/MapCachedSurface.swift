@@ -169,10 +169,10 @@ extension MapOverview {
                 record(result.0,signature: signature,entities: result.3)
             } catch is CancellationError { return }
             catch {
-                guard surfaceSourceSignatures[request.address] == signature else { continue }
+                guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { continue }
                 surfaceSourceSignatures[request.address] = nil
                 surfaceSourceMetrics.failed += 1
-                if readIssues.count < 16 { readIssues[request.address] = error.localizedDescription }
+                await store.reportMapIssue(MapIssue(error,at: request.address))
             }
         }
     }

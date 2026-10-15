@@ -39,6 +39,7 @@ package actor WorldStore {
     package var cartographySources = WorldCartographySources()
     package let mapVolumes = MapVolumeCache()
     package var volumeDecodes = 0
+    private var mapIssueHandler: @MainActor @Sendable (MapIssue) -> Void = { _ in }
     private struct Decoded: Sendable { let column: ChunkColumn; let map: MapOverviewColumn?; let entities: EntityChunkRecords? }
     private struct TerrainDecoded: Sendable { let column: ChunkColumn; let volume: MapColumnVolume? }
     private var catalogTask: Task<[ColumnAddress: Data],Error>?
@@ -334,7 +335,14 @@ package actor WorldStore {
 
     package var recordsCartography: Bool { cartography != nil }
 
-    package func configureCartography(materials: MaterialLibrary,history: MapOverview,view: DocumentView) async {
+    package func reportMapIssue(_ issue: MapIssue?) async {
+        guard !Task.isCancelled,let issue else { return }
+        await mapIssueHandler(issue)
+    }
+
+    package func configureCartography(materials: MaterialLibrary,history: MapOverview,view: DocumentView,
+                                     reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }) async {
+        mapIssueHandler = reportIssue
         mapMaterials = materials; cartography = history
         for (address,entry) in entries { if let source = entry.source { rememberVolume(source,entities: entry.entities,entitiesLoaded: entry.entitiesLoaded,at: address) } }
         await updateCartography(view: view,affected: Set(entries.keys))

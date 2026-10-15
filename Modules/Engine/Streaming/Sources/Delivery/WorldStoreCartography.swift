@@ -81,6 +81,7 @@ extension WorldStore {
             var columns: [ColumnAddress: Entry] = [:]
             var volumes: [ColumnAddress: MapColumnVolume] = [:]
             var unavailable = Set<ColumnAddress>()
+            var issues: [MapIssue] = []
             for request in missing {
                 try check()
                 var entry = request.cached
@@ -98,9 +99,10 @@ extension WorldStore {
                     throw CancellationError()
                 } catch {
                     unavailable.insert(request.address)
+                    if let issue = MapIssue(error,at: request.address) { issues.append(issue) }
                 }
             }
-            return (columns: columns,volumes: volumes,unavailable: unavailable)
+            return (columns: columns,volumes: volumes,unavailable: unavailable,issues: issues)
         }
         try Task.checkCancellation()
         guard generation == epoch else { throw CancellationError() }
@@ -130,6 +132,10 @@ extension WorldStore {
         }
         retain(retained)
         cachedRevision &+= 1
+        for issue in decoded.issues {
+            guard generation == epoch,!Task.isCancelled else { throw CancellationError() }
+            await reportMapIssue(issue)
+        }
         return result
     }
 

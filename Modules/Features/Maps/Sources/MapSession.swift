@@ -89,7 +89,8 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     private func storeSettings() { persist(MapSettings(radius: radius,projection: projection,mode: mode,creatures: creatures,colors: colorStyle,grid: chunkGrid)) }
 
-    package func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?) async {
+    package func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?,
+                         reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }) async {
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
@@ -110,7 +111,10 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
             }
         }
         worldMap = map
-        overview = await local.connect(store: store,materials: materials,height: height,document: document,bounds: bounds,projections: projections,changed: { [weak self] in
+        overview = await local.connect(store: store,materials: materials,height: height,document: document,bounds: bounds,projections: projections,reportIssue: { [weak self] issue in
+            guard let self,self.epoch == epoch else { return }
+            reportIssue(issue)
+        },changed: { [weak self] in
             self?.request(force: true)
         },receive: { [weak self] value,image,pixels in
             guard let self,self.epoch == epoch,value.documentRevision == documentRevision else { return }

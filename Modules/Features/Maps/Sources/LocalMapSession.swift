@@ -30,7 +30,7 @@ import CoreGraphics
     package func updateStyle(_ style: MapColorStyle) { images.update(style) }
 
     package func connect(store: WorldStore,materials: MaterialLibrary,height: WorldHeight,document: WorldDocument,bounds: BlockSelection?,
-                 projections: MapProjectionCache,changed: @escaping @MainActor () -> Void,
+                 projections: MapProjectionCache,reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in },changed: @escaping @MainActor () -> Void,
                  receive: @escaping @MainActor (MapFrame,CGImage?,Data) -> Void) async -> MapOverview {
         self.store = store; self.document = document; self.height = height; self.bounds = bounds
         let epoch = epoch
@@ -48,7 +48,7 @@ import CoreGraphics
             changed()
         }
         self.overview = overview
-        await store.configureCartography(materials: materials,history: overview,view: await document.snapshot())
+        await store.configureCartography(materials: materials,history: overview,view: await document.snapshot(),reportIssue: reportIssue)
         await surface?.useOverview(overview)
         return overview
     }

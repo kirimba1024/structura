@@ -1,0 +1,203 @@
+{
+  "source_sha256": "3888016cb823c7686aef1de0954846a09cd28a25f6ed544f6beb1c7f264dc3c0",
+  "tested_head": "1870e1a296f769258ae06dfd3db513abcd086425",
+  "changes": [
+    "Map preparation failures reach Issues; unknown coverage and healthy neighbors are preserved.",
+    "Obsolete source and retired map failures are rejected.",
+    "SwiftPM excludes files belonging to other targets and AGENTS.md.",
+    "Evidence text export redacts local paths and preserves original measurements."
+  ],
+  "targeted": {
+    "command": "./dev test MapIssueTests MapIssueDeliveryTests MapNavigationTests MapPlaneDeliveryTests MapNoticeTests",
+    "record": "build/dev/runs/20261015T064538.238135Z-496b3a/run.json",
+    "pid": 60657,
+    "status": "passed",
+    "seconds": 23.714,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 60666,
+        "status": "passed",
+        "seconds": 6.107,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 6,
+          "passedTests": 6,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        "log": "build/dev/runs/20261015T064538.238135Z-496b3a/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "pid": 60825,
+        "status": "passed",
+        "seconds": 17.395,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 8,
+          "passedTests": 8,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261015T064538.238135Z-496b3a/tests.log"
+      }
+    ]
+  },
+  "quick": {
+    "command": "./dev check --quick",
+    "record": "build/dev/runs/20261015T064717.646021Z-ce4e15/run.json",
+    "pid": 61119,
+    "status": "passed",
+    "seconds": 4.955,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "architecture",
+        "pid": 61152,
+        "status": "passed",
+        "seconds": 2.879,
+        "tests": null,
+        "log": "build/dev/runs/20261015T064717.646021Z-ce4e15/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "pid": 61155,
+        "status": "passed",
+        "seconds": 0.025,
+        "tests": null,
+        "log": "build/dev/runs/20261015T064717.646021Z-ce4e15/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "pid": 61159,
+        "status": "passed",
+        "seconds": 1.941,
+        "tests": null,
+        "log": "build/dev/runs/20261015T064717.646021Z-ce4e15/tool-tests.log"
+      }
+    ]
+  },
+  "full": {
+    "command": "./dev full",
+    "record": "build/dev/runs/20261015T064732.393671Z-839c7a/run.json",
+    "pid": 61305,
+    "status": "passed",
+    "seconds": 4672.928,
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "debug-package",
+        "pid": 61314,
+        "status": "passed",
+        "seconds": 126.86,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 333,
+          "passedTests": 333,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        "log": "build/dev/runs/20261015T064732.393671Z-839c7a/debug-package.log"
+      },
+      {
+        "name": "debug",
+        "pid": 61396,
+        "status": "passed",
+        "seconds": 837.009,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 989,
+          "passedTests": 935,
+          "failedTests": 0,
+          "skippedTests": 54,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261015T064732.393671Z-839c7a/debug.log"
+      },
+      {
+        "name": "release-package",
+        "pid": 62043,
+        "status": "passed",
+        "seconds": 55.439,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 333,
+          "passedTests": 333,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        "log": "build/dev/runs/20261015T064732.393671Z-839c7a/release-package.log"
+      },
+      {
+        "name": "release",
+        "pid": 62250,
+        "status": "passed",
+        "seconds": 246.875,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 989,
+          "passedTests": 935,
+          "failedTests": 0,
+          "skippedTests": 54,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261015T064732.393671Z-839c7a/release.log"
+      },
+      {
+        "name": "asan-package",
+        "pid": 62977,
+        "status": "passed",
+        "seconds": 347.724,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 333,
+          "passedTests": 333,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        "log": "build/dev/runs/20261015T064732.393671Z-839c7a/asan-package.log"
+      },
+      {
+        "name": "asan",
+        "pid": 63325,
+        "status": "passed",
+        "seconds": 3058.231,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 989,
+          "passedTests": 935,
+          "failedTests": 0,
+          "skippedTests": 54,
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261015T064732.393671Z-839c7a/asan.log"
+      }
+    ]
+  },
+  "tool_tests": 88,
+  "evidence_export": {
+    "command": "python3 tools/export_evidence.py --output build/public-evidence-2026-10-15",
+    "manifest": "build/public-evidence-2026-10-15/export-manifest.json",
+    "manifest_sha256": "b66d0c1821c24d81e42ce9d2343609f1dc7a3496a065fb3f372b5238375e2356",
+    "files": 93,
+    "redactions": 8728,
+    "omitted_attachments": 280,
+    "source_and_export_file_hashes_rechecked": 93,
+    "verified_text_entries": 10779,
+    "json_numeric_results_preserved": 9096,
+    "local_path_leaks_in_checked_text": 0
+  },
+  "limits": [
+    "Optional measurements and external fixtures remain skipped in full.",
+    "Live input, R512, Minecraft and distribution acceptance remain in docs/plan.md.",
+    "Export omits images and other unreviewed attachments; text content requires separate review.",
+    "Existing SwiftBuild missing-creator warnings for resource bundle directories remain."
+  ]
+}

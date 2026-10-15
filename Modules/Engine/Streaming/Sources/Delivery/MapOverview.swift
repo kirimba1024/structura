@@ -19,7 +19,6 @@ package actor MapOverview {
     package var historyTiles: [ColumnAddress: MapSurfaceSnapshot] { surfaceTiles.snapshots }
     package var historyRevision: UInt64 = 0
     package var noticeTask: Task<Void,Never>?
-    package var readIssues: [ColumnAddress: String] = [:]
     package var surfaceSources: [ColumnAddress: MapSurfaceSource] = [:]
     package var surfaceQueuedAt: [ColumnAddress: Double] = [:]
     package var surfaceSourceOrder: [ColumnAddress] = []

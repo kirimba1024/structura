@@ -86,7 +86,10 @@ import Metal
         guard active else { throw CancellationError() }
         connected = true
         await entityShapes.connect(materials)
-        await maps.connect(store: store,materials: materials,height: source.height,document: document,bounds: source.structure?.bounds)
+        await maps.connect(store: store,materials: materials,height: source.height,document: document,bounds: source.structure?.bounds) { [weak self] issue in
+            guard let self,self.active else { return }
+            self.issues.report(issue.description,code: "map.preparation")
+        }
         try Task.checkCancellation()
         guard active else { throw CancellationError() }
         editing.retainClipboard(clipboard)

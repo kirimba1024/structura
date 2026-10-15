@@ -86,7 +86,10 @@ extension WorldMap {
             } else { needed = points }
             prepared = try await store.cartographyColumns(needed).merging(created.filter { needed.contains($0.key) }) { _,new in new }
         }
-        catch { return }
+        catch {
+            if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
+            return
+        }
         metrics.sourceMilliseconds = (ProcessInfo.processInfo.systemUptime-sourceStarted)*1000
         var columns = prepared.mapValues { view.column($0) }
         let center = geometry.bounds.lower.vector + (geometry.bounds.upper.vector - geometry.bounds.lower.vector)/2
@@ -101,20 +104,24 @@ extension WorldMap {
             await publishProjection(MapProjectionPublication(request: request,columns: columns,loaded: loaded,total: points.count,complete: false))
         }
         let store = store
-        await withTaskGroup(of: (ColumnAddress, ChunkColumn?).self) { group in
+        await withTaskGroup(of: (ColumnAddress, ChunkColumn?, MapIssue?).self) { group in
             var next = 0
             func schedule(_ address: ColumnAddress) {
-                group.addTask { (address, (try? await store.read(address)) ?? view.created[address]) }
+                group.addTask {
+                    do { return (address,try await store.read(address) ?? view.created[address],nil) }
+                    catch { return (address,view.created[address],MapIssue(error,at: address)) }
+                }
             }
             while next < min(4, missing.count) {
                 schedule(missing[next])
                 next += 1
             }
-            for await (address, column) in group {
+            for await (address, column, issue) in group {
                 guard !Task.isCancelled, ticket == self.ticket else {
                     group.cancelAll()
                     return
                 }
+                if let issue { await store.reportMapIssue(issue) }
                 if let column { columns[address] = view.column(column) }
                 loaded += 1
                 if next < missing.count {
@@ -143,8 +150,9 @@ extension WorldMap {
         let surfaces = surfaces
         let rasters = projections.rasters,tiles = tileCache,local = localPresentation
         let started = ProcessInfo.processInfo.systemUptime
-        guard
-            let result = try? await compute.runCancellable({ check in
+        let result: MapRasterProduct
+        do {
+            result = try await compute.runCancellable { check in
                 if local,geometry.step == 1 {
                     return try rasters.build(geometry,columns: captured,view: view,materials: materials,fingerprints: fingerprints,plan: plan,tiles: tiles,check: check)
                 }
@@ -152,9 +160,12 @@ extension WorldMap {
                     return MapRasterProduct(raster: try surfaces.build(geometry, columns: captured, view: view, materials: materials, check: check),textures: nil)
                 }
                 return MapRasterProduct(raster: try MapProjectionRaster.build(geometry, columns: captured, materials: materials, check: check),textures: nil)
-            }),
-            !Task.isCancelled, ticket == self.ticket
-        else { return }
+            }
+        } catch {
+            if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
+            return
+        }
+        guard !Task.isCancelled,ticket == self.ticket else { return }
         metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime-started)*1000
         let raster = result.raster
         let profile = geometry.projection.verticalAxis == 1
