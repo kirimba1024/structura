@@ -12,6 +12,7 @@ from package_targets import read_targets, source_files
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 GROUPS = {
+    "contracts": ["EditSequenceContractTests", "LatestProfileContractTests", "WorldOracleTests"],
     "fast": ["Minecraft", "WorldModel", "Concurrency", "FileIO", "Formats", "Document", "WorldFiles", "Diagnostics", "MalformedWorldDataTests",
              "DocumentReadTests", "DocumentHistoryTests", "SaveTests", "SaveRetryTests", "SaveResponsivenessTests", "AlgorithmCancellationTests", "LazyPlayerProfileTests", "CommandAcknowledgementTests"],
     "opening": ["OpeningTests", "WorldHeightTests", "ModernWorldTests", "ServerWorldTests"],
@@ -99,12 +100,15 @@ def steps_for(args, run_dir):
         steps = []
         if package or all_tests:
             steps.append(("package-tests", package_test_command(args.configuration, package, args.asan), []))
+        if all_tests or "contracts" in args.groups:
+            steps.append(("world-contracts", world_contract_command(args.configuration, run_dir / "world-contracts", args.asan), []))
         if hosted or all_tests:
             steps.append(("tests", xcode_command("test", args.configuration, run_dir, hosted, args.asan), []))
         return steps
     if args.command == "full":
         return [step for name, config, asan in [("debug", "Debug", False), ("release", "Release", False), ("asan", "Debug", True)]
                 for step in [(name + "-package", package_test_command(config, asan=asan), []),
+                             (name + "-world-contracts", world_contract_command(config, run_dir / (name + "-world-contracts"), asan), []),
                              (name, xcode_command("test", config, run_dir, asan=asan), [])]]
     if args.command == "perf":
         return [("performance", [sys.executable, str(TOOLS / "performance.py"), *args.arguments], [2])]
@@ -118,6 +122,7 @@ def steps_for(args, run_dir):
              ("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], [])]
     if not args.quick:
         steps.append(("package-tests", package_test_command("Debug"), []))
+        steps.append(("world-contracts", world_contract_command("Debug", run_dir / "world-contracts"), []))
         steps.append(("tests", xcode_command("test", "Debug", run_dir), []))
     return steps
 
@@ -131,6 +136,12 @@ def package_test_command(configuration, modules=(), asan=False):
     if asan:
         command.extend(["--sanitize", "address"])
     return command
+
+
+def world_contract_command(configuration, output, asan=False):
+    variant = "swift-" + configuration.lower() + ("-asan" if asan else "")
+    oracle = ROOT / "build/dev/derived" / variant / configuration.lower() / "structura-world-oracle"
+    return [sys.executable, "-B", str(TOOLS / "world_contracts.py"), "--oracle", str(oracle), "--output", str(output)]
 
 
 def health():

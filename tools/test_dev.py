@@ -187,6 +187,33 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(package, ["FormatsTests.NBTPreservationTests/testUnknownNBTTypesRoundTrip"])
         self.assertEqual(hosted, [])
 
+    def test_contracts_build_the_adapter_and_run_the_independent_verifier_in_each_configuration(self):
+        package, hosted, all_tests = dev.route_tests(["contracts"])
+        self.assertEqual(package, ["DataEditingTests.LatestProfileContractTests", "WorldFilesTests.EditSequenceContractTests",
+                                   "WorldOracleTests.WorldOracleTests"])
+        self.assertEqual(hosted, [])
+        self.assertFalse(all_tests)
+        for configuration, asan in [("Debug", False), ("Release", False), ("Debug", True)]:
+            args = SimpleNamespace(command="test", groups=["contracts"], configuration=configuration, asan=asan)
+            steps = dev.steps_for(args, self.root / "run")
+            self.assertEqual([step[0] for step in steps], ["package-tests", "world-contracts"])
+            command = steps[1][1]
+            variant = "swift-" + configuration.lower() + ("-asan" if asan else "")
+            self.assertEqual(command[command.index("--oracle") + 1],
+                             str(dev.ROOT / "build/dev/derived" / variant / configuration.lower() / "structura-world-oracle"))
+            self.assertEqual(command[command.index("--output") + 1], str(self.root / "run/world-contracts"))
+
+    def test_independent_contracts_are_in_full_check_and_all_but_not_quick_checks(self):
+        full = dev.steps_for(SimpleNamespace(command="full"), self.root / "run")
+        self.assertEqual([step[0] for step in full if "world-contracts" in step[0]],
+                         ["debug-world-contracts", "release-world-contracts", "asan-world-contracts"])
+        check = dev.steps_for(SimpleNamespace(command="check", quick=False), self.root / "run")
+        self.assertIn("world-contracts", [step[0] for step in check])
+        quick = dev.steps_for(SimpleNamespace(command="check", quick=True), self.root / "run")
+        self.assertNotIn("world-contracts", [step[0] for step in quick])
+        all_steps = dev.steps_for(SimpleNamespace(command="test", groups=["all"], configuration="Debug", asan=False), self.root / "run")
+        self.assertEqual([step[0] for step in all_steps], ["package-tests", "world-contracts", "tests"])
+
     def test_feature_and_tool_classes_route_through_their_package_targets(self):
         package, hosted, all_tests = dev.route_tests(["InventorySlotSessionTests", "InventoryItemCopySessionTests",
                                                     "PreviewReuseTests/testDefaultsAndModeSwitchesReuseBothReadyViews", "WorldOracleTests"])

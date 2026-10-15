@@ -27,7 +27,7 @@ let package = Package(
         .testTarget(name: "FileIOTests", dependencies: ["FileIO", "WorldModel"], path: "Engine/FileIO/Tests"),
         .target(name: "Concurrency", path: "Engine/Concurrency/Sources"),
         .testTarget(name: "ConcurrencyTests", dependencies: ["Concurrency"], path: "Engine/Concurrency/Tests"),
-        .testTarget(name: "DataEditingTests", dependencies: ["DataEditing", "Concurrency", "Document", "Formats", "WorldModel"], path: "Features/DataEditing/Tests"),
+        .testTarget(name: "DataEditingTests", dependencies: ["DataEditing", "Concurrency", "Document", "Formats", "WorldFiles", "WorldModel"], path: "Features/DataEditing/Tests"),
         .testTarget(name: "AnalysisTests", dependencies: ["Analysis", "Assets", "Document", "MapsCore", "Meshing", "Streaming", "TestSupport", "Voxel", "WorldModel"], path: "Features/Analysis/Tests"),
         .target(name: "Diagnostics", dependencies: ["Minecraft", "WorldModel", "Concurrency"], path: "Engine/Diagnostics/Sources"),
         .target(name: "Formats", dependencies: ["FileIO", "Minecraft", "WorldModel"], path: "Engine/Formats/Sources",

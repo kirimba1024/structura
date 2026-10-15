@@ -1,0 +1,178 @@
+import Foundation
+import XCTest
+
+struct ContractCell: Hashable, Sendable, CustomStringConvertible {
+    let x: Int
+    let y: Int
+    let z: Int
+    var description: String { "(\(x),\(y),\(z))" }
+}
+
+struct ContractBox: Sendable {
+    let origin: ContractCell
+    let size: ContractCell
+    var cells: [ContractCell] {
+        (0..<size.y).flatMap { y in
+            (0..<size.z).flatMap { z in
+                (0..<size.x).map { x in
+                    ContractCell(x: origin.x + x, y: origin.y + y, z: origin.z + z)
+                }
+            }
+        }
+    }
+}
+
+enum ContractAction: CustomStringConvertible {
+    case fill(ContractBox, String)
+    case replace(ContractBox, String, String)
+    case paste(ContractBox, ContractCell)
+    case move(ContractBox, ContractCell)
+    case rotate(ContractBox, ContractCell)
+    case undo, redo, save, reopen
+
+    var description: String {
+        switch self {
+        case .fill(let box, let state): return "Fill \(box.origin) size \(box.size) with \(state)"
+        case .replace(let box, let from, let to): return "Replace \(from) with \(to) in \(box.origin) size \(box.size)"
+        case .paste(let box, let to): return "Paste \(box.origin) size \(box.size) at \(to)"
+        case .move(let box, let to): return "Move \(box.origin) size \(box.size) to \(to)"
+        case .rotate(let box, let to): return "Rotate Y+ \(box.origin) size \(box.size) to \(to)"
+        case .undo: return "Undo"
+        case .redo: return "Redo"
+        case .save: return "Save"
+        case .reopen: return "Reopen saved world"
+        }
+    }
+}
+
+struct ContractObservation {
+    let cells: [ContractCell: String]
+    let disk: [ContractCell: String]
+    let canUndo: Bool
+    let canRedo: Bool
+    let dirty: Bool
+}
+
+private struct ReferenceEdits {
+    var history: [[ContractCell: String]]
+    var cursor = 0
+    var saved: [ContractCell: String]
+    var cells: [ContractCell: String] { history[cursor] }
+
+    init(_ box: ContractBox) {
+        saved = Dictionary(uniqueKeysWithValues: box.cells.map { ($0, "minecraft:air") })
+        history = [saved]
+    }
+
+    mutating func apply(_ action: ContractAction) {
+        var next = cells
+        switch action {
+        case .fill(let box, let state):
+            for point in box.cells { next[point] = state }
+        case .replace(let box, let from, let to):
+            for point in box.cells where next[point] == from { next[point] = to }
+        case .paste(let box, let to), .move(let box, let to), .rotate(let box, let to):
+            if case .move = action { for point in box.cells { next[point] = "minecraft:air" } }
+            for point in box.cells {
+                let x = point.x - box.origin.x
+                let y = point.y - box.origin.y
+                let z = point.z - box.origin.z
+                let target: ContractCell
+                if case .rotate = action {
+                    target = .init(x: to.x + box.size.z - 1 - z, y: to.y + y, z: to.z + x)
+                } else {
+                    target = .init(x: to.x + x, y: to.y + y, z: to.z + z)
+                }
+                next[target] = cells[point]
+            }
+        case .undo:
+            cursor = max(0, cursor - 1)
+            return
+        case .redo:
+            cursor = min(history.count - 1, cursor + 1)
+            return
+        case .save:
+            saved = cells
+            return
+        case .reopen:
+            history = [saved]
+            cursor = 0
+            return
+        }
+        if next != cells {
+            history = Array(history.prefix(cursor + 1)) + [next]
+            cursor += 1
+        }
+    }
+}
+
+final class EditSequenceContractTests: XCTestCase {
+    private let domain = ContractBox(origin: .init(x: -4, y: -2, z: -4), size: .init(x: 8, y: 4, z: 8))
+    private let states = ["minecraft:air", "minecraft:stone", "minecraft:glass", "minecraft:gold_block"]
+
+    func testSequenceSeed17() async throws { try await run(seed: 17) }
+    func testSequenceSeed3955() async throws { try await run(seed: 3955) }
+    func testSequenceSeedA17E() async throws { try await run(seed: 0xA17E) }
+
+    private func run(seed: UInt64) async throws {
+        let driver = try EditContractDriver(domain: domain)
+        defer { driver.remove() }
+        var model = ReferenceEdits(domain)
+        var random = seed
+        func next(_ count: Int) -> Int {
+            random = random &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((random >> 32) % UInt64(count))
+        }
+        func box() -> ContractBox {
+            let size = ContractCell(x: next(3) + 1, y: next(2) + 1, z: next(3) + 1)
+            return ContractBox(origin: .init(x: -4 + next(9 - size.x), y: -2 + next(5 - size.y), z: -4 + next(9 - size.z)), size: size)
+        }
+        func destination(_ size: ContractCell) -> ContractCell {
+            .init(x: -4 + next(9 - size.x), y: -2 + next(5 - size.y), z: -4 + next(9 - size.z))
+        }
+        let source = ContractBox(origin: .init(x: -1, y: -1, z: -2), size: .init(x: 2, y: 2, z: 3))
+        let prelude: [ContractAction] = [
+            .fill(source, states[1]),
+            .fill(.init(origin: .init(x: 0, y: 0, z: 0), size: .init(x: 1, y: 1, z: 1)), states[2]),
+            .rotate(source, .init(x: -2, y: -1, z: 1)),
+            .move(source, .init(x: 0, y: -1, z: -2)),
+            .paste(source, .init(x: -4, y: -2, z: -4)),
+            .replace(domain, states[1], states[3]), .save, .undo, .save, .redo, .reopen,
+        ]
+        for step in 0..<131 {
+            let action: ContractAction
+            if step < prelude.count {
+                action = prelude[step]
+            } else {
+                let area = box()
+                switch next(10) {
+                case 0, 1: action = .fill(area, states[next(states.count)])
+                case 2: action = .replace(area, states[next(states.count)], states[next(states.count)])
+                case 3: action = .paste(area, destination(area.size))
+                case 4: action = .move(area, destination(area.size))
+                case 5: action = .rotate(area, destination(.init(x: area.size.z, y: area.size.y, z: area.size.x)))
+                case 6: action = model.cursor > 0 ? .undo : .save
+                case 7: action = model.cursor + 1 < model.history.count ? .redo : .save
+                case 8: action = .save
+                default: action = .reopen
+                }
+            }
+            let context = "seed \(seed), step \(step): \(action)"
+            do { try await driver.perform(action) } catch {
+                XCTFail("\(context): \(error)")
+                return
+            }
+            model.apply(action)
+            let actual = try await driver.observe()
+            for (name, observed, expected) in [("memory", actual.cells, model.cells), ("disk", actual.disk, model.saved)] {
+                for point in domain.cells where observed[point] != expected[point] {
+                    XCTFail("\(context), \(name) cell \(point): expected \(expected[point] ?? "missing"), got \(observed[point] ?? "missing")")
+                    return
+                }
+            }
+            XCTAssertEqual(actual.canUndo, model.cursor > 0, context)
+            XCTAssertEqual(actual.canRedo, model.cursor + 1 < model.history.count, context)
+            XCTAssertEqual(actual.dirty, model.cells != model.saved, context)
+        }
+    }
+}

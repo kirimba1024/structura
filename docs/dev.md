@@ -14,6 +14,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Профили, черновики и lifetime | `./dev test players` |
 | Немедленная реакция команд и диагностика | `./dev test responsiveness` |
 | Короткий контур данных и Save | `./dev test fast` |
+| Контракты правок, Save и поздних ответов | `./dev test contracts` |
 | Архитектура и инструменты | `./dev check --quick` |
 | Компилятор + инструменты + весь Debug | `./dev check` |
 | Весь Debug, Release, ASan последовательно | `./dev full` |
@@ -44,6 +45,12 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 существующий процесс. Окна без разрешения не запускать, мир A не изменять.
 Debug/Release обязательны для открытия/карт/отмены, полный перенос — также ASan.
 [Подробный цикл](dev/verification.md).
+
+`contracts` проверяет последовательности правок простой моделью, позднее чтение
+профиля управляемыми gates и результат Save независимым Python-читателем NBT.
+Окно, клиентский JAR и Metal device этим сценариям не нужны. Независимый Save также
+входит в `test all`, `check` и каждую конфигурацию `full`.
+[Сценарии и границы](dev/contracts.md).
 
 ## Запуск, профиль, поставка
 
