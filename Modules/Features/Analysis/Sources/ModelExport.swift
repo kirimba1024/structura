@@ -92,6 +92,7 @@ package enum ModelExport {
                 try writeOBJ(mesh,textures: textures,opacity: opacity,to: staged,companions: companions,staging: staging)
             }
         }
+        if let folder = companions?.textures { try checkTextureFolder(folder) }
         try ExportPublication.install(targets,from: staging,replacing: replacing)
         return ModelExportResult(files: targets,simplified: simplified,loss: format.loss)
     }
@@ -100,12 +101,25 @@ package enum ModelExport {
     package static func opacityName(_ id: Int) -> String { id == -1 ? "objects-opacity.png" : "texture-\(id)-opacity.png" }
 
     private static func checkTextureFolder(_ folder: URL) throws {
-        var directory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: folder.path,isDirectory: &directory) else { return }
-        let names = directory.boolValue ? try FileManager.default.contentsOfDirectory(atPath: folder.path) : [""]
-        guard names.allSatisfy({ $0 == ".DS_Store" || $0 == "objects.png" || $0 == "objects-opacity.png" || $0.hasPrefix("texture-") && $0.hasSuffix(".png") }) else {
-            throw WorldError.invalid("\(folder.lastPathComponent) holds other files; choose another name")
+        let manager = FileManager.default
+        let conflict = WorldError.invalid("\(folder.lastPathComponent) holds other files or links; choose another name")
+        let attributes: [FileAttributeKey: Any]
+        do { attributes = try manager.attributesOfItem(atPath: folder.path) }
+        catch let error as CocoaError where error.code == .fileReadNoSuchFile { return }
+        guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw conflict }
+        for file in try manager.contentsOfDirectory(at: folder,includingPropertiesForKeys: nil) {
+            let type = try manager.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType
+            guard type == .typeRegular,isTextureFile(file.lastPathComponent) else { throw conflict }
         }
+    }
+
+    private static func isTextureFile(_ name: String) -> Bool {
+        if name == ".DS_Store" || name == textureName(-1) || name == opacityName(-1) { return true }
+        guard name.hasPrefix("texture-"),name.hasSuffix(".png") else { return false }
+        let stem = name.dropFirst("texture-".count).dropLast(".png".count)
+        let digits = stem.hasSuffix("-opacity") ? stem.dropLast("-opacity".count) : stem
+        guard let index = Int(digits),index >= 0 else { return false }
+        return name == textureName(index) || name == opacityName(index)
     }
 
     private static func writeUSDZ(_ mesh: SurfaceMesh,textures: [Int: Data],work: URL,to file: URL) throws {
