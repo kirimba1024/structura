@@ -41,7 +41,11 @@ package struct SectionPage: Equatable, Codable, Sendable {
     package let indices: SectionIndices
 
     package init(y: Int,palette: [BlockState],indices: [UInt16]) {
-        self.y = y; self.palette = palette; self.indices = SectionIndices(indices)
+        self.init(y: y,palette: palette,indices: SectionIndices(indices))
+    }
+
+    package init(y: Int,palette: [BlockState],indices: SectionIndices) {
+        self.y = y; self.palette = palette; self.indices = indices
     }
 
     package var byteCount: Int { indices.byteCount+palette.count*128+64 }

@@ -154,6 +154,35 @@ import XCTest
         }
     }
 
+    func testWholeSectionFillAndReplace() async throws {
+        let benchmark = try ScenarioBenchmark(test: self)
+        let palette = (0..<8).map { BlockState(name: "example:block_\($0)",properties: [:]) }
+        let indices = (0..<4096).map { UInt16($0%8) }
+        let glass = BlockState(name: "minecraft:glass",properties: [:])
+        let worker = WorkPool(name: "Measured palette replacement",count: 1)
+        for count in [1,16,64] {
+            let pages = Dictionary(uniqueKeysWithValues: (0..<count).map { ($0,SectionPage(y: $0,palette: palette,indices: indices)) })
+            let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: pages,sourceBytes: 0,fingerprint: 0)
+            let bounds = BlockSelection(.zero,BlockPosition(x: 15,y: count*16-1,z: 15))
+            for replace in [false,true] {
+                let name = "palette-\(replace ? "replace" : "fill")-\(count)"
+                let edit = RegionEdit(selection: bounds,state: glass,matching: replace ? palette[2] : nil)
+                let fixture = Data("palette-replacement-v1: \(name); eight example:block_i states; indices=i%8; replace state 2 or fill all".utf8)
+                try await benchmark.measure(name,fixture: fixture,units: bounds.volume,budget: 10_000,viewport: "none-cpu-publication",
+                    operation: { try await worker.runCancellable { check in try BlockFill.changes(in: column,edit: edit,check: check) } },
+                    verify: { changes in
+                        XCTAssertEqual(changes.count,count)
+                        XCTAssertEqual(changes.reduce(0) { $0+$1.changedCells.count },bounds.volume/(replace ? 8 : 1))
+                        for change in changes { for i in 0..<4096 {
+                            let expected = !replace || i%8 == 2
+                            XCTAssertEqual(change.changedCells.contains(i),expected)
+                            XCTAssertEqual(change.page.palette[Int(change.page.indices[i])],expected ? glass : palette[i%8])
+                        } }
+                    })
+            }
+        }
+    }
+
     func testPalettePredicatesKeepExactCellsAcrossSectionSizes() async throws {
         let benchmark = try ScenarioBenchmark(test: self)
         let address = ColumnAddress(x: -1,z: 2)
