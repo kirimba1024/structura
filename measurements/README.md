@@ -33,6 +33,9 @@ coverage и параллельных тестов. Небольшой драйв
 сравнивает 1/16/64 секции и полный Fill → Undo → Redo; границы — [0077](../docs/decisions/0077-whole-section-palette-replacement.md).
 [Packed-хеш страниц](packed-page-digest-2026-10-15.json) отдельно сравнивает Apply/Undo,
 одну клетку и полный Fill → Undo → Redo; границы — [0078](../docs/decisions/0078-packed-page-digests.md).
+[Индекс legacy-экспорта](legacy-export-index-2026-10-15.json) содержит описательные
+времена полного round-trip состояний, Debug/Release/ASan и проверку намеренной ошибки;
+границы — [0085](../docs/decisions/0085-reused-legacy-export-index.md).
 Отсутствие Minecraft ресурсов/Metal — XCTest skip
 с причиной; относительный gate с недостающим обязательным сценарием — inconclusive.
 

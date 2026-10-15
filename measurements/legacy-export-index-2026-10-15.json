@@ -1,0 +1,166 @@
+{
+  "date": "2026-10-15",
+  "kind": "descriptive correctness-scenario timing; one independent process per configuration, no statistical application-speed claim",
+  "scenario": "Repeated encoding and decoding of every distinct translatable legacy block state as a 1x1x1 schematic",
+  "environment": {
+    "machine": "<DEVICE>",
+    "macOS": "27.0.1",
+    "xcode": "Xcode 27.0\nBuild version 27A266a"
+  },
+  "change": "Build the immutable reverse LegacyStates index lazily once, choosing the lowest numeric ID/metadata for aliases",
+  "index": {
+    "translations": 4016,
+    "distinct_states": 1572,
+    "lifetime": "one process; bounded by the bundled table"
+  },
+  "runs": [
+    {
+      "run": "build/dev/runs/20261015T131017.642280Z-0a4c04",
+      "command": "test MigrationCompletionTests/testEveryLegacyStateCanBeEncodedWithoutChangingItsModernState",
+      "source_sha256": "b647a19fca8a568c6d0deb3ede6d232c5e12d215607a7722e6e5bc534d2120ec",
+      "sources_unchanged": true,
+      "status": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ],
+      "legacy_round_trip": [
+        {
+          "test": "MigrationCompletionTests/testEveryLegacyStateCanBeEncodedWithoutChangingItsModernState()",
+          "seconds": 10.605234026908875,
+          "result": "Passed"
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T131151.853071Z-5cb930",
+      "command": "test Formats MigrationCompletionTests",
+      "source_sha256": "248ff7a95609ca401d7db96fef7d0f89affb48a78baa94866b70155728769659",
+      "sources_unchanged": true,
+      "status": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 35,
+          "passedTests": 35,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 13,
+          "passedTests": 13,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ],
+      "legacy_round_trip": [
+        {
+          "test": "MigrationCompletionTests/testEveryLegacyStateCanBeEncodedWithoutChangingItsModernState()",
+          "seconds": 0.04316103458404541,
+          "result": "Passed"
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T131242.669137Z-5ac38a",
+      "command": "test Formats MigrationCompletionTests --configuration Release",
+      "source_sha256": "248ff7a95609ca401d7db96fef7d0f89affb48a78baa94866b70155728769659",
+      "sources_unchanged": true,
+      "status": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 35,
+          "passedTests": 35,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 13,
+          "passedTests": 13,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ],
+      "legacy_round_trip": [
+        {
+          "test": "MigrationCompletionTests/testEveryLegacyStateCanBeEncodedWithoutChangingItsModernState()",
+          "seconds": 0.017993927001953125,
+          "result": "Passed"
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T131754.950668Z-fe564d",
+      "command": "test Formats MigrationCompletionTests --asan",
+      "source_sha256": "248ff7a95609ca401d7db96fef7d0f89affb48a78baa94866b70155728769659",
+      "sources_unchanged": true,
+      "status": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 35,
+          "passedTests": 35,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 13,
+          "passedTests": 13,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ],
+      "legacy_round_trip": [
+        {
+          "test": "MigrationCompletionTests/testEveryLegacyStateCanBeEncodedWithoutChangingItsModernState()",
+          "seconds": 0.11043500900268555,
+          "result": "Passed"
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T131650.267593Z-aa791b",
+      "command": "test LegacySchematicEncodingTests",
+      "source_sha256": "39ebc5e68f8e5ebf376bce771473a48bf81f09e1c69ebbe8748b11792dc44f93",
+      "sources_unchanged": true,
+      "status": "failed",
+      "tests": [
+        {
+          "result": "Failed",
+          "totalTestCount": 1,
+          "passedTests": 0,
+          "failedTests": 1,
+          "skippedTests": 0,
+          "assertionFailures": 2
+        }
+      ],
+      "legacy_round_trip": []
+    }
+  ],
+  "mutation": {
+    "run": "build/dev/runs/20261015T131650.267593Z-aa791b",
+    "change": "max instead of min for duplicate translations",
+    "expected": "literal numeric bytes test fails",
+    "observed": "1 failed test, 2 assertion failures; final source restored"
+  },
+  "limits": [
+    "First-frame latency, cold I/O, durable disk write time and RSS are not measured",
+    "The before run selects one method; final configurations run the whole Formats and MigrationCompletionTests sets"
+  ]
+}

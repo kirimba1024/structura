@@ -42,6 +42,10 @@ package enum LegacySchematic {
         })
     }
 
+    private static let reverse: Result<[BlockState: Int],Error> = translations.map { values in
+        Dictionary(values.map { ($0.value,$0.key) },uniquingKeysWith: min)
+    }
+
     package static func state(_ id: Int,data: Int) throws -> BlockState {
         guard (0..<4096).contains(id),(0..<16).contains(data),let state = try translations.get()[id*16+data] else { throw WorldError.invalid("No verified legacy translation for numeric block \(id):\(data)") }
         return state
@@ -51,8 +55,7 @@ package enum LegacySchematic {
         try value.validate()
         guard value.objects.isEmpty,value.entities?.isEmpty != false else { throw WorldError.invalid("Legacy export cannot preserve modern entity NBT; use NBT or Sponge") }
         guard !value.indices.contains(BlockClipboard.omitted),value.size.x <= 32767,value.size.z <= 32767 else { throw WorldError.invalid("Legacy schematics require a dense selection with dimensions below 32,768") }
-        var reverse: [BlockState: Int] = [:]
-        for (id,state) in try translations.get().sorted(by: { $0.key < $1.key }) where reverse[state] == nil { reverse[state] = id }
+        let reverse = try reverse.get()
         let encoded = try value.palette.map { state -> Int in
             let normalized = try BlockCatalog.resolve(state.identifier)
             guard let id = reverse[normalized] else { throw WorldError.invalid("Legacy schematic cannot represent \(state.identifier) exactly") }
