@@ -8,6 +8,11 @@ package struct SectionIndices: RandomAccessCollection, Equatable, Codable, Senda
     package var startIndex: Int { 0 }
     package var endIndex: Int { count }
     package var byteCount: Int { words.count*MemoryLayout<UInt64>.stride }
+    package var packedData: Data {
+        var values = [UInt64(count),UInt64(bits),UInt64(uniform)]+words
+        for i in values.indices { values[i] = values[i].littleEndian }
+        return values.withUnsafeBytes { Data($0) }
+    }
 
     package init(_ values: [UInt16]) {
         count = values.count

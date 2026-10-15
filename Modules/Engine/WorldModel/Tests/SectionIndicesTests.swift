@@ -46,4 +46,25 @@ package final class SectionIndicesTests: XCTestCase {
         XCTAssertEqual(edited.indices[255],1)
         XCTAssertEqual(edited.indices.byteCount,512)
     }
+
+    package func testPackedDataKeepsCountsUniformValuesAndEveryWordBoundary() throws {
+        let uniforms = [SectionIndices([]),SectionIndices([0]),SectionIndices([1]),SectionIndices([.max]),
+            SectionIndices(Array(repeating: 0,count: 4096)),SectionIndices(Array(repeating: .max,count: 4096))]
+        XCTAssertEqual(Set(uniforms.map(\.packedData)).count,uniforms.count)
+        XCTAssertTrue(uniforms.allSatisfy { $0.packedData.count == 24 })
+        XCTAssertEqual(Array(SectionIndices([7]).packedData.prefix(24)),
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0])
+        for bits in 1...16 {
+            let maximum = UInt16((1 << bits)-1)
+            let values = (0..<4096).map { UInt16($0%2)*maximum }
+            let original = SectionIndices(values),data = original.packedData
+            XCTAssertEqual(data.count,24+original.byteCount)
+            let restored = try JSONDecoder().decode(SectionIndices.self,from: JSONEncoder().encode(original))
+            XCTAssertEqual(restored.packedData,data)
+            for index in [0,63,64,2047,4095] {
+                var edited = values; edited[index] ^= maximum
+                XCTAssertNotEqual(SectionIndices(edited).packedData,data)
+            }
+        }
+    }
 }

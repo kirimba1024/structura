@@ -9,7 +9,7 @@ memberwise-конструкторы и их defaults; алгоритмы и Coda
 Подробности — Sources/WorldData.swift, WorldObjects.swift, NBT.swift,
 CoordinateLimits.swift, SectionIndices.swift. История/Save принадлежат Document/WorldFiles.
 
-`./dev test WorldModel` — четыре прежних SectionIndicesTests без Launcher;
+`./dev test WorldModel` — SectionIndicesTests, включая packed-байты для хеша, без Launcher;
 распаковка/сохранение и геометрия дополнительно покрываются интеграционными тестами.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).

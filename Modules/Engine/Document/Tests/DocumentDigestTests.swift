@@ -65,6 +65,61 @@ final class DocumentDigestTests: XCTestCase {
         XCTAssertEqual(byte.pages[address]?[0]?.addedObjects?.first?.data["Custom"],.byte(7))
     }
 
+    func testEveryPagePatchFieldRemainsPartOfFreshness() throws {
+        func digest(_ value: PagePatch) throws -> Data {
+            var view = DocumentView()
+            try view.apply([change(0,after: value)],forward: true)
+            return view.stateDigest
+        }
+        let original = patch(0),page = original.page,position = BlockPosition(x: -15,y: 1,z: 33)
+        let baseline = try digest(original)
+        var variants = [PagePatch(page: SectionPage(y: -1,palette: page.palette,indices: page.indices),removedObjects: []),
+            PagePatch(page: SectionPage(y: 0,palette: [.air],indices: page.indices),removedObjects: []),
+            PagePatch(page: SectionPage(y: 0,palette: [.init(name: page.palette[0].name,properties: ["variant":"red"])],indices: page.indices),removedObjects: []),
+            PagePatch(page: page,removedObjects: [position]),PagePatch(page: page,removedObjects: [],addedObjects: []),
+            PagePatch(page: page,removedObjects: [],changedCells: Data()),
+            PagePatch(page: page,removedObjects: [],changedCells: Data(repeating: 1,count: 512))]
+        for index in [0,63,64,2047,4095] {
+            var values = Array(page.indices); values[index] = .max
+            variants.append(PagePatch(page: SectionPage(y: 0,palette: page.palette,indices: values),removedObjects: []))
+        }
+        for value in variants { XCTAssertNotEqual(try digest(value),baseline) }
+        XCTAssertEqual(Set(try variants.map(digest)).count,variants.count)
+    }
+
+    func testAllForeignNBTTypesAndDictionaryOrderKeepTheirDigestIdentity() throws {
+        let variants: [NBT] = [.byte(7),.short(7),.int(7),.long(7),.float(7),.double(7),
+            .float(Float(bitPattern: 0x7fc00001)),.float(Float(bitPattern: 0x7fc00002)),
+            .double(Double(bitPattern: 0x7ff8000000000001)),.double(Double(bitPattern: 0x7ff8000000000002)),
+            .bytes(Data([7])),.string("7"),.list(type: 1,[]),.list(type: 4,[]),.ints([7]),.longs([7])]
+        var digests = Set<Data>()
+        for metadata in variants {
+            var view = DocumentView()
+            try view.apply([change(0,after: patch(0,metadata: metadata))],forward: true)
+            digests.insert(view.stateDigest)
+        }
+        XCTAssertEqual(digests.count,variants.count)
+        let first = NBT.compound(["z":.long(42),"a":.list(type: 4,[]),"foreign":.bytes(Data([0,255]))])
+        let second = NBT.compound(["foreign":.bytes(Data([0,255])),"a":.list(type: 4,[]),"z":.long(42)])
+        var a = DocumentView(),b = DocumentView()
+        try a.apply([change(0,after: patch(0,metadata: first))],forward: true)
+        try b.apply([change(0,after: patch(0,metadata: second))],forward: true)
+        XCTAssertEqual(a.stateDigest,b.stateDigest)
+    }
+
+    func testCodableRoundTripKeepsPageContentsMasksAndDigest() throws {
+        var value = patch(-4,metadata: .compound(["Foreign":.longs([0,.max]),"Empty":.list(type: 4,[])]))
+        value.changedCells = Data(repeating: 3,count: 512)
+        let restored = try JSONDecoder().decode(PagePatch.self,from: JSONEncoder().encode(value))
+        XCTAssertEqual(restored,value)
+        XCTAssertEqual(restored.changedCells,value.changedCells)
+        XCTAssertEqual(Array(restored.page.indices),Array(value.page.indices))
+        var original = DocumentView(),decoded = DocumentView()
+        try original.apply([change(-4,after: value)],forward: true)
+        try decoded.apply([change(-4,after: restored)],forward: true)
+        XCTAssertEqual(original.stateDigest,decoded.stateDigest)
+    }
+
     func testEntityRemovalAndTypedMetadataSurviveUndoAlongsideBlockPatches() throws {
         func command(_ field: NBT) throws -> DocumentCommand {
             let entities = try WorldEntity.read(.list(type: 10,[.compound(["id":.string("example:creature"),

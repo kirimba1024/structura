@@ -31,6 +31,8 @@ coverage и параллельных тестов. Небольшой драйв
 Исходные время/CPU/RSS/footprint, digest входа, масштаб, режим, кэш и окружение сохраняются
 отдельно для каждого сценария. [Fill/Replace целых секций](palette-replacement-2026-10-15.json)
 сравнивает 1/16/64 секции и полный Fill → Undo → Redo; границы — [0077](../docs/decisions/0077-whole-section-palette-replacement.md).
+[Packed-хеш страниц](packed-page-digest-2026-10-15.json) отдельно сравнивает Apply/Undo,
+одну клетку и полный Fill → Undo → Redo; границы — [0078](../docs/decisions/0078-packed-page-digests.md).
 Отсутствие Minecraft ресурсов/Metal — XCTest skip
 с причиной; относительный gate с недостающим обязательным сценарием — inconclusive.
 

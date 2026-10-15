@@ -36,6 +36,24 @@ package struct PagePatch: Codable, Equatable, Sendable {
         self.addedObjects = addedObjects
         self.changedCells = changedCells
     }
+
+    private struct DigestMetadata: Encodable {
+        let y: Int
+        let palette: [BlockState]
+        let removedObjects: [BlockPosition]
+        let addedObjects: [BlockEntity]?
+        let changedCells: Data?
+    }
+
+    fileprivate func contentDigest(using encoder: JSONEncoder) throws -> Data {
+        let metadata = DigestMetadata(y: page.y,palette: page.palette,removedObjects: removedObjects,
+            addedObjects: addedObjects,changedCells: changedCells)
+        var hash = SHA256()
+        hash.update(data: Data("document-page-patch-1\0".utf8))
+        hash.update(data: try encoder.encode(metadata))
+        hash.update(data: page.indices.packedData)
+        return Data(hash.finalize())
+    }
 }
 
 extension SectionPage {
@@ -208,7 +226,7 @@ package struct DocumentView: Sendable {
             let column = change.address.column,y = change.address.y
             let patch = forward ? change.after : change.before
             pages[column,default: [:]][y] = patch
-            pageDigests[column,default: [:]][y] = try patch.map { Data(SHA256.hash(data: try encoder.encode($0))) }
+            pageDigests[column,default: [:]][y] = try patch.map { try $0.contentDigest(using: encoder) }
             if pageDigests[column]?.isEmpty == true { pageDigests[column] = nil }
         }
         updateDigests(Set(changes.map(\.address.column)))
