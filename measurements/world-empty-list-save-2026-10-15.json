@@ -1,0 +1,184 @@
+{
+  "date": "2026-10-15",
+  "kind": "correctness, independent Python typed NBT and raw compressed payload comparison",
+  "source": {
+    "name": "local A",
+    "data_version": 3955,
+    "version": "1.21.1",
+    "was_modded": true,
+    "loader_provenance": "not established",
+    "original_unchanged": true,
+    "unchanged_verification": "all source file sizes/mtimes; SHA-256 of selected level, region, entity, POI and all local datapack files"
+  },
+  "scenario": {
+    "columns": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "block": [
+      40,
+      24,
+      24
+    ],
+    "original_block": "minecraft:stone",
+    "replacement": "minecraft:glass",
+    "changed_cells": 1,
+    "checked_sections": 24,
+    "checked_entity_chunks": 3,
+    "entity_roots": 7,
+    "block_entities": 0,
+    "unchanged_payloads": 6
+  },
+  "copy": {
+    "bytes": 787448,
+    "limit_bytes": 2097152,
+    "datapacks_preserved": true
+  },
+  "before_fix": {
+    "run": "build/dev/runs/20261015T133714.363766Z-8fc1f6",
+    "unexpected_change": "block_entities: empty TAG_End list became an empty TAG_Compound list",
+    "regression_test_run": "build/dev/runs/20261015T134138.269525Z-e2921b",
+    "regression_test_result": "failed before the fix"
+  },
+  "verified_run": "build/dev/runs/20261015T134933.892280Z-6c7e60",
+  "source_sha256": "5a168dce7f59e91ea206e6e8554d22b0b112c184950bb15148561284d034d60d",
+  "script_sha256": "8499437ad358d6e84fa646ebf6051cfa0cf4357fbce608ed08da0230d9de84f9",
+  "oracle_binary_sha256": "4a7a1350a2dba704c95c5960ba565ff816f8413c15bf7f54745ffa1804f75173",
+  "cli_commands": [
+    {
+      "action": "edit-block",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "action": "edit-block",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "action": "verify",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "limitations": [
+    "One local 1.21.1 save with WasModded=true; not the complete vanilla/Forge/NeoForge T1 corpus",
+    "This selected copy contains no block entities; typed container data and POI preservation also run in the synthetic WorldFiles tests",
+    "No Minecraft client/server rewrite or live GUI acceptance",
+    "Timing of the verification script is not a Save latency measurement"
+  ],
+  "validation": [
+    {
+      "run": "build/dev/runs/20261015T134314.095382Z-7ea7b3",
+      "command": "test WorldFiles WorldOracle",
+      "result": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 79,
+          "passedTests": 79,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T134627.144424Z-abaf6c",
+      "command": "test WorldFiles WorldOracle save --configuration Release",
+      "result": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 80,
+          "passedTests": 80,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 30,
+          "passedTests": 30,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T135019.852423Z-651062",
+      "command": "test save",
+      "result": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 13,
+          "passedTests": 13,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 30,
+          "passedTests": 30,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "run": "build/dev/runs/20261015T135207.997051Z-cde708",
+      "command": "test WorldFiles WorldOracle --asan",
+      "result": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 79,
+          "passedTests": 79,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0
+        }
+      ]
+    }
+  ],
+  "fast": {
+    "run": "build/dev/runs/20261015T135603.006096Z-4a712f",
+    "seconds": 62.028,
+    "tests": [
+      {
+        "result": "Passed",
+        "totalTestCount": 216,
+        "passedTests": 216,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0
+      },
+      {
+        "result": "Passed",
+        "totalTestCount": 46,
+        "passedTests": 46,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    ]
+  }
+}

@@ -36,6 +36,10 @@ coverage и параллельных тестов. Небольшой драйв
 [Индекс legacy-экспорта](legacy-export-index-2026-10-15.json) содержит описательные
 времена полного round-trip состояний, Debug/Release/ASan и проверку намеренной ошибки;
 границы — [0085](../docs/decisions/0085-reused-legacy-export-index.md).
+[Одна правка на копии A 1.21.1](world-empty-list-save-2026-10-15.json) независимо
+проверяет typed NBT, 24 секции и исходные payload соседей/семи сущностей. Найденная
+подмена типа пустого block_entities устранена по [0087](../docs/decisions/0087-empty-chunk-record-list-types.md).
+Это один игровой вход с локальным datapack, без серверной перезаписи и полного T1.
 Отсутствие Minecraft ресурсов/Metal — XCTest skip
 с причиной; относительный gate с недостающим обязательным сценарием — inconclusive.
 

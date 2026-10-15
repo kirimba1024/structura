@@ -85,6 +85,12 @@ def slim_world(source, destination, columns, limit=2 << 20):
         raise ValueError("Corpus output must be a new directory")
     destination.mkdir(parents=True)
     shutil.copy2(source / "level.dat", destination / "level.dat")
+    packs = source / "datapacks"
+    if packs.exists() or packs.is_symlink():
+        if packs.is_symlink() or not packs.is_dir():
+            raise ValueError("Datapacks must be a regular directory")
+        inventory(packs, limit)
+        shutil.copytree(packs, destination / "datapacks", symlinks=True)
     terrain = set()
     for folder in ("region", "entities", "poi"):
         groups = {}

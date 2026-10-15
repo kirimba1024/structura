@@ -53,6 +53,10 @@ class ServerOracleTests(unittest.TestCase):
         file = source / "region/r.0.0.mca"
         file.write_bytes(self.region([((0, 0), first, False), ((1, 0), b"", True), ((2, 0), neighbor, False)]))
         (source / "region/c.1.0.mcc").write_bytes(b"unchanged external payload")
+        pack = source / "datapacks/local/data/example/dimension_type"
+        pack.mkdir(parents=True)
+        (pack / "terrain.json").write_text('{"min_y":-64,"height":384}')
+        (source / "datapacks/local/pack.mcmeta").write_text('{"pack":{"pack_format":48,"description":"Local"}}')
         before = oracle.inventory(source)
         output = self.root / "corpus"
         oracle.slim_world(source, output, [[0, 0], [1, 0]])
@@ -61,9 +65,36 @@ class ServerOracleTests(unittest.TestCase):
         self.assertEqual(data[8:12], bytes(4))
         self.assertEqual(data[4096:4104], file.read_bytes()[4096:4104])
         self.assertEqual((output / "region/c.1.0.mcc").read_bytes(), b"unchanged external payload")
+        self.assertEqual(oracle.inventory(output / "datapacks"), oracle.inventory(source / "datapacks"))
         self.assertEqual(oracle.inventory(source), before)
         with self.assertRaisesRegex(ValueError, "new directory"):
             oracle.slim_world(source, output, [[0, 0]])
+
+    def test_slim_datapacks_refuse_linked_roots_members_and_oversized_inputs(self):
+        for mode in ("root", "member", "size"):
+            with self.subTest(mode=mode):
+                source = self.root / mode
+                (source / "region").mkdir(parents=True)
+                (source / "level.dat").write_bytes(b"level")
+                (source / "region/r.0.0.mca").write_bytes(self.region([((0, 0), b"chunk", False)]))
+                external = self.root / (mode + "-pack")
+                external.mkdir()
+                (external / "pack.mcmeta").write_text("keep")
+                packs = source / "datapacks"
+                if mode == "root":
+                    packs.symlink_to(external, target_is_directory=True)
+                    reason = "regular directory"
+                else:
+                    packs.mkdir()
+                    if mode == "member":
+                        (packs / "linked").symlink_to(external / "pack.mcmeta")
+                        reason = "regular files"
+                    else:
+                        (packs / "large.zip").write_bytes(bytes(20_000))
+                        reason = "byte limit"
+                with self.assertRaisesRegex(ValueError, reason):
+                    oracle.slim_world(source, self.root / (mode + "-output"), [[0, 0]], limit=16_384)
+                self.assertEqual((external / "pack.mcmeta").read_text(), "keep")
 
     def test_truncated_or_missing_required_terrain_cannot_become_a_corpus(self):
         source = self.root / "source"

@@ -50,13 +50,21 @@ python3 tools/server-check.py check --version 1.21.1 --server-jar /path/server.j
 Без `--dry-run` нужен разрешённый пользователем запуск сервера. Create сохраняет
 четыре выбранных чанка, контейнер/табличку, родителя/пассажира и соседа в corpus
 внутри нового `build/dev/runs`; `--output` задаёт новый каталог. Предел — 2 MiB вместе
-с provenance, исходные payload/timestamps и внешние `.mcc` сохраняются.
+с provenance, исходные payload/timestamps, внешние `.mcc` и локальные datapacks
+сохраняются. Ссылки и превышение лимита не допускаются.
 Check копирует корпус, меняет один блок и переносит parent tree между entity-регионами,
 запускает сервер, делает `save-all flush`/`stop`, проверяет блок, UUID, ownership и typed BE NBT.
 Пути отчёта, команды, PID, логи, источник и его SHA сохраняются; исходный мир не пишется.
 Ошибки дают код 1; неизвестные WARN — 2, inconclusive; timeout останавливает процесс.
 Настоящий startup/команды/логи ещё требуют калибровки. Forge/NeoForge, модовые поля,
 реальные crash reports, T7 и весь T1/T8 этим инструментом пока не закрыты.
+
+`structura-world-oracle edit-block COPY SCENARIO_JSON REPORT_JSON` проверяет
+только один блок → Fill → Save → перечитывание. Помеченная сущность не требуется;
+остальные поля сценария сохраняют прежний формат. COPY должна иметь маркер
+`.structura-oracle-copy`; отчёт записывается вне мира. Этот режим подходит для T2
+на ограниченной копии игрового сохранения; независимый typed NBT/payload diff
+выполняется отдельно. [Граница](../docs/decisions/0086-block-only-world-oracle.md).
 
 Прежние `disk-full.py` и `save-crash.py` удалены 11.10 вместе с восстановлением Save
 и дисковым Undo. Новый контракт — запись без backup и отката, история только в памяти.

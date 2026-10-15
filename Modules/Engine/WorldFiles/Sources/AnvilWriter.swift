@@ -34,7 +34,7 @@ package enum AnvilWriter {
         }
         fields["sections"] = .list(type: 10,sections)
         let objectKey = fields["block_entities"] == nil && fields["TileEntities"] != nil ? "TileEntities" : "block_entities"
-        fields[objectKey] = .list(type: 10,column.blockEntities.map(\.data))
+        fields[objectKey] = compoundList(column.blockEntities.map(\.data),preserving: fields[objectKey])
         fields["Heightmaps"] = .compound([:]); fields["isLightOn"] = .byte(0)
         for name in ["block_ticks","fluid_ticks"] {
             guard case .list(let kind,let ticks)? = fields[name] else { continue }
@@ -50,6 +50,11 @@ package enum AnvilWriter {
             })
         }
         return .compound(fields)
+    }
+
+    static func compoundList(_ values: [NBT],preserving original: NBT?) -> NBT {
+        if values.isEmpty,case .list(let tag,_)? = original { return .list(type: tag,[]) }
+        return .list(type: 10,values)
     }
 
     package static func blockStates(_ page: SectionPage) -> NBT {

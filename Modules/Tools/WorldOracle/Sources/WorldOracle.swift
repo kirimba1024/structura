@@ -4,6 +4,7 @@ import Minecraft
 import WorldFiles
 import WorldModel
 import Foundation
+import Darwin
 
 package struct OracleScenario: Codable,Sendable {
     package let columns: [[Int]]
@@ -70,10 +71,25 @@ package enum WorldOracle {
         },block: state.name,properties: state.properties)
     }
 
-    package static func edit(_ world: URL,_ scenario: OracleScenario) async throws -> OracleSnapshot {
+    package static func edit(_ world: URL,_ scenario: OracleScenario,movingEntity: Bool = true) async throws -> OracleSnapshot {
         let marker = world.appendingPathComponent(".structura-oracle-copy")
         guard FileManager.default.fileExists(atPath: marker.path) else { throw WorldError.invalid("Edit requires a managed temporary oracle copy") }
         let original = try snapshot(world,scenario)
+        let transfer = movingEntity ? try entityTransfer(world,scenario) : nil
+        let point = BlockPosition(x: scenario.block[0],y: scenario.block[1],z: scenario.block[2])
+        let backing = DocumentPersistence.world(world)
+        let document = WorldDocument(world: world,persistence: backing) { try backing.source($0) }
+        _ = try await document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:glass",properties: [:]),id: UUID())
+        if let transfer { _ = try await document.edit(transfer.edits(),label: "Oracle move",id: UUID()) }
+        _ = try await document.save()
+        let actual = try snapshot(world,scenario)
+        guard Set(actual.entities.map(\.uuid)) == Set(original.entities.map(\.uuid)),actual.block == "minecraft:glass" else {
+            throw WorldError.invalid("Oracle editing lost an entity or did not save the block")
+        }
+        return actual
+    }
+
+    private static func entityTransfer(_ world: URL,_ scenario: OracleScenario) throws -> EntityTransformPlan {
         let reader = AnvilReader(world: world)
         let parents = try scenario.columns.flatMap { pair in
             try EntityTree.roots(reader.documentSource(ColumnAddress(x: pair[0],z: pair[1]))?.column.entities ?? [])
@@ -85,17 +101,7 @@ package enum WorldOracle {
         let moved = try WorldEntity.read(.list(type: 10,EntityTree.translated([parent.data],by: shift)))[0]
         let target = ColumnAddress(x: Int(floor(moved.position.x/16)),z: Int(floor(moved.position.z/16)))
         guard scenario.columns.contains([target.x,target.z]) else { throw WorldError.invalid("The entity destination is outside the oracle columns") }
-        let point = BlockPosition(x: scenario.block[0],y: scenario.block[1],z: scenario.block[2])
-        let backing = DocumentPersistence.world(world)
-        let document = WorldDocument(world: world,persistence: backing) { try backing.source($0) }
-        _ = try await document.fill(BlockSelection(point,point),with: BlockState(name: "minecraft:glass",properties: [:]),id: UUID())
-        _ = try await document.edit(EntityTransformPlan(before: parent,after: moved,label: "Oracle move").edits(),label: "Oracle move",id: UUID())
-        _ = try await document.save()
-        let actual = try snapshot(world,scenario)
-        guard Set(actual.entities.map(\.uuid)) == Set(original.entities.map(\.uuid)),actual.block == "minecraft:glass" else {
-            throw WorldError.invalid("Oracle editing lost an entity or did not save the block")
-        }
-        return actual
+        return EntityTransformPlan(before: parent,after: moved,label: "Oracle move")
     }
 
     package static func verify(_ world: URL,_ scenario: OracleScenario,_ expected: OracleSnapshot) throws -> OracleSnapshot {
@@ -109,10 +115,17 @@ package enum WorldOracle {
 }
 
 @main struct OracleMain {
-    static func main() async throws {
-        let args = Array(CommandLine.arguments.dropFirst())
-        guard args.count == 4,["inspect","edit","verify"].contains(args[0]) else {
-            throw WorldError.invalid("Usage: structura-world-oracle inspect|edit|verify WORLD SCENARIO_JSON REPORT_JSON")
+    static func main() async {
+        do { try await run(Array(CommandLine.arguments.dropFirst())) }
+        catch {
+            FileHandle.standardError.write(Data(("Error: "+error.localizedDescription+"\n").utf8))
+            exit(1)
+        }
+    }
+
+    private static func run(_ args: [String]) async throws {
+        guard args.count == 4,["inspect","edit","edit-block","verify"].contains(args[0]) else {
+            throw WorldError.invalid("Usage: structura-world-oracle inspect|edit|edit-block|verify WORLD SCENARIO_JSON REPORT_JSON")
         }
         let world = URL(fileURLWithPath: args[1]),scenarioURL = URL(fileURLWithPath: args[2]),report = URL(fileURLWithPath: args[3])
         let sourcePath = world.resolvingSymlinksInPath().standardizedFileURL.path
@@ -121,7 +134,7 @@ package enum WorldOracle {
         let scenario = try JSONDecoder().decode(OracleScenario.self,from: Data(contentsOf: scenarioURL))
         let result: OracleSnapshot
         switch args[0] {
-        case "edit": result = try await WorldOracle.edit(world,scenario)
+        case "edit","edit-block": result = try await WorldOracle.edit(world,scenario,movingEntity: args[0] == "edit")
         case "verify": result = try WorldOracle.verify(world,scenario,JSONDecoder().decode(OracleSnapshot.self,from: Data(contentsOf: report)))
         default: result = try WorldOracle.snapshot(world,scenario)
         }

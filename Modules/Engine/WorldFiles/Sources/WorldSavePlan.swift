@@ -76,7 +76,7 @@ package struct WorldSavePlan: Sendable {
                     fields = root
                 } else { fields["DataVersion"] = .int(Int32(desired.dataVersion)) }
                 fields["Position"] = .ints([Int32(address.x),Int32(address.z)])
-                fields["Entities"] = .list(type: 10,try EntityTree.roots(desired.entities))
+                fields["Entities"] = AnvilWriter.compoundList(try EntityTree.roots(desired.entities),preserving: fields["Entities"])
                 entityChanges[address] = try Self.preserving(NBTWriter.encode(.compound(fields)),records: entityRecords,originals: oldEntityRecords,column: desired)
                 expected[address] = desired
             }
@@ -112,7 +112,7 @@ package struct WorldSavePlan: Sendable {
             let changedRoot: NBT
             if patches.isEmpty,case .compound(var fields) = originalRoot {
                 let objectKey = fields["block_entities"] == nil && fields["TileEntities"] != nil ? "TileEntities" : "block_entities"
-                fields[objectKey] = .list(type: 10,desired.blockEntities.map(\.data))
+                fields[objectKey] = AnvilWriter.compoundList(desired.blockEntities.map(\.data),preserving: fields[objectKey])
                 changedRoot = .compound(fields)
             } else { changedRoot = try AnvilWriter.patch(originalRoot,column: desired,patches: patches,dimension: dimension) }
             let changed = try Self.preserving(NBTWriter.encode(changedRoot),records: protected.filter { $0.folder == "region" },
