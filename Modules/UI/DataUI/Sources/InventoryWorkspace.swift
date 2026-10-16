@@ -19,7 +19,6 @@ package struct InventoryWorkspace: View {
     package var input: InventoryInputSession? = nil
     package var acceptance = "Apply changes or Save changes to finish."
     package var properties: NBTPropertiesInputSession? = nil
-    package var catalogHeight: CGFloat? = nil
     @State private var targets: [InventoryTarget] = []
     @State private var chosen = ""
     @State private var message = ""
@@ -42,7 +41,7 @@ package struct InventoryWorkspace: View {
                     InventoryGridPanel(
                         text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
                         copyBaseline: copyBaseline, copyItem: target.equipment ? nil : copyItem, input: input, entityEquipment: target.equipment,
-                        properties: properties, catalogHeight: catalogHeight
+                        properties: properties
                     ).id(target.id)
                 }
             } else { PanelNote(message.isEmpty ? "This object has no supported inventory. Advanced keeps all of its stored data available." : message) }
@@ -65,8 +64,7 @@ package struct InventoryWorkspace: View {
     package init(
         text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool,
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
-        input: InventoryInputSession? = nil, acceptance: String = "Apply changes or Save changes to finish.", properties: NBTPropertiesInputSession? = nil,
-        catalogHeight: CGFloat? = nil
+        input: InventoryInputSession? = nil, acceptance: String = "Apply changes or Save changes to finish.", properties: NBTPropertiesInputSession? = nil
     ) {
         self._text = text
         self.entities = entities
@@ -78,6 +76,5 @@ package struct InventoryWorkspace: View {
         self.input = input
         self.acceptance = acceptance
         self.properties = properties
-        self.catalogHeight = catalogHeight
     }
 }

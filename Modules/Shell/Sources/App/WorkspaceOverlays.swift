@@ -14,20 +14,24 @@ struct WorkspaceOverlays: View {
     var body: some View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
-                WorkspaceInspector(session: session,editing: editing,height: geometry.size.height)
-                    .frame(width: Appearance.panelWidth).background(Appearance.paper)
+                if session.dataEditor == nil {
+                    WorkspaceInspector(session: session, editing: editing, height: geometry.size.height)
+                        .frame(width: Appearance.panelWidth).background(Appearance.paper)
+                }
 
                 ZStack(alignment: .topTrailing) {
                     ViewportHost(session: session)
-                    if session.lookMode { Crosshair().allowsHitTesting(false) }
-                    WorkspaceCompass(session: session).frame(width: 128,height: 128).padding(8)
-                    SceneLightingControls(session: session).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading).padding(8)
-                    SceneTargetLabels(session: session,editing: editing)
-                }.frame(maxWidth: .infinity,maxHeight: .infinity).clipped()
-                WorkspaceMaps(session: session,height: geometry.size.height)
+                    if session.dataEditor == nil {
+                        if session.lookMode { Crosshair().allowsHitTesting(false) }
+                        WorkspaceCompass(session: session).frame(width: 128, height: 128).padding(8)
+                        SceneLightingControls(session: session).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(8)
+                        SceneTargetLabels(session: session, editing: editing)
+                    }
+                }.frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
+                if session.dataEditor == nil { WorkspaceMaps(session: session, height: geometry.size.height) }
             }
         }
-        .onChange(of: editing.selectionRequest,initial: true) { _,request in
+        .onChange(of: editing.selectionRequest, initial: true) { _, request in
             editing.projections.shown = request != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
         }
         .onChange(of: editing.virtualStructure?.id) { _,_ in

@@ -18,7 +18,6 @@ package struct ResourcePicker: View {
     package var kind: String? = "item"
     package var catalogFirst = false
     @Binding package var browsing: Bool
-    package var showsBrowseButton = true
     package var labelPrefix = ""
     @FocusState private var focused: Bool
     @State private var suggestions = ResourceSuggestions()
@@ -31,7 +30,7 @@ package struct ResourcePicker: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if catalogFirst {
-                if showsBrowseButton { browseButton }
+                browseButton
                 DisclosureGroup("Use item ID") {
                     searchField
                     suggestionList
@@ -155,14 +154,13 @@ package struct ResourcePicker: View {
     package init(
         identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false,
         browsing: Binding<Bool> = .constant(false),
-        showsBrowseButton: Bool = true, labelPrefix: String = ""
+        labelPrefix: String = ""
     ) {
         self._identifier = identifier
         self.materials = materials
         self.kind = kind
         self.catalogFirst = catalogFirst
         self._browsing = browsing
-        self.showsBrowseButton = showsBrowseButton
         self.labelPrefix = labelPrefix
     }
 }

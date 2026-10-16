@@ -27,6 +27,8 @@ struct WorkspaceView: View {
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
                     WorkspaceOverlays(session: session,editing: editing)
+                        .allowsHitTesting(session.dataEditor == nil)
+                        .accessibilityHidden(session.dataEditor != nil)
                     switch session.destination {
                     case .scene: EmptyView()
                     case .map: MapWorkspace(session: session)

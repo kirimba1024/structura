@@ -11,6 +11,7 @@ package struct NBTPropertiesPanel: View {
     package var player = false
     package var dataVersion: Int
     package var focusPath: [NBTPath.Component]?
+    package var scrolls = true
     private struct Request: Equatable {
         let text: String
         let entities: Bool
@@ -21,7 +22,15 @@ package struct NBTPropertiesPanel: View {
     private var groups: [String] { input.fields.reduce(into: []) { if !$0.contains($1.group) { $0.append($1.group) } } }
 
     package var body: some View {
-        ScrollView {
+        Group {
+            if scrolls { ScrollView { content } } else { content }
+        }.disabled(input.busy)
+            .task(id: Request(text: text, entities: entities, player: player, version: dataVersion, path: focusPath)) {
+                await input.refresh(text, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
+            }
+    }
+
+    private var content: some View {
             VStack(alignment: .leading, spacing: 8) {
                 if input.fields.isEmpty {
                     PanelNote(
@@ -29,35 +38,54 @@ package struct NBTPropertiesPanel: View {
                             ? "No common properties are stored for this object. Inventory and Advanced keep the rest of its data available." : input.message)
                 }
                 ForEach(groups, id: \.self) { group in
-                    let fields = input.fields.filter { $0.group == group }
+                let all = input.fields.filter { $0.group == group }
+                let positions = positionFields(all)
+                let positionIDs = Set(positions.map(\.id))
+                let fields = all.filter { !positionIDs.contains($0.id) }
                     let firstToggle = fields.firstIndex { $0.control == .toggle } ?? fields.count
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 8) {
-                            Text(group).font(Appearance.body)
-                            Spacer(minLength: 0)
-                            if group == groups.first, input.hasChanges {
-                                Button("Reset fields") { input.discard() }.help("Discard unaccepted property input")
-                            }
-                        }.frame(height: 28)
+                    if groups.count > 1 { Text(group).font(Appearance.body) }
+                    if firstToggle > 0 {
                         PropertyColumns {
                             ForEach(fields.prefix(firstToggle)) { property in row(property) }
                         }
+                    }
                         if firstToggle < fields.count {
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], alignment: .leading, spacing: 8) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12)], alignment: .leading, spacing: 8) {
                                 ForEach(fields.filter { $0.control == .toggle }) { property in row(property) }
                             }
-                            PropertyColumns {
-                                ForEach(fields.dropFirst(firstToggle).filter { $0.control != .toggle }) { property in row(property) }
+                        let remaining = fields.dropFirst(firstToggle).filter { $0.control != .toggle }
+                        if !remaining.isEmpty { PropertyColumns { ForEach(remaining) { property in row(property) } } }
+                    }
+                    if !positions.isEmpty {
+                        HStack(spacing: 8) {
+                            Text("Position").font(Appearance.note)
+                            ForEach(positions) { property in
+                                if case .index(let axis)? = property.path.last {
+                                    Text(["X", "Y", "Z"][axis]).font(Appearance.note)
+                                    TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).help(property.id)
+                                }
+                            }
                             }
                         }
                     }.padding(8).frame(maxWidth: .infinity, alignment: .leading).background(Appearance.input).border(Appearance.muted, width: 1)
                 }
+            if input.hasChanges {
+                HStack {
+                    Spacer(minLength: 0); Button("Reset fields") { input.discard() }.help("Discard unaccepted property input")
+                }
+            }
                 if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }
             }.frame(maxWidth: .infinity, alignment: .leading)
-        }.disabled(input.busy)
-            .task(id: Request(text: text, entities: entities, player: player, version: dataVersion, path: focusPath)) {
-                await input.refresh(text, entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
-            }
+    }
+
+    private func positionFields(_ fields: [NBTProperty]) -> [NBTProperty] {
+        let positions = fields.filter { property in
+            guard property.control == .number, case .index(let axis)? = property.path.last else { return false }
+            return (0...2).contains(axis) && property.path.dropLast().last == .key("Pos")
+        }
+        guard positions.count == 3, let first = positions.first, positions.allSatisfy({ $0.path.dropLast() == first.path.dropLast() }) else { return [] }
+        return positions.sorted { $0.id < $1.id }
     }
 
     private func binding(_ property: NBTProperty) -> Binding<String> {
@@ -73,7 +101,7 @@ package struct NBTPropertiesPanel: View {
                         get: { ["1", "true"].contains(input.text(for: property)) }, set: { input.edit($0 ? "1" : "0", property: property) })
                 ).toggleStyle(.checkbox)
             } else {
-                Text(property.title).font(Appearance.note).frame(width: 120, alignment: .leading)
+                Text(property.title).font(Appearance.note).frame(width: 104, alignment: .leading)
                 if case .choice(let choices) = property.control {
                     Picker(property.title, selection: binding(property)) {
                         ForEach(choices, id: \.value) { choice in Text(choice.title).tag(choice.value) }
@@ -88,7 +116,7 @@ package struct NBTPropertiesPanel: View {
 
     package init(
         text: Binding<String>, input: NBTPropertiesInputSession, entities: Bool = false, player: Bool = false, dataVersion: Int,
-        focusPath: [NBTPath.Component]? = nil
+        focusPath: [NBTPath.Component]? = nil, scrolls: Bool = true
     ) {
         _text = text
         self.input = input
@@ -96,6 +124,7 @@ package struct NBTPropertiesPanel: View {
         self.player = player
         self.dataVersion = dataVersion
         self.focusPath = focusPath
+        self.scrolls = scrolls
     }
 }
 
@@ -113,7 +142,7 @@ private struct PropertyColumns: Layout {
 
     private func frames(width: CGFloat, subviews: Subviews) -> [CGRect] {
         guard !subviews.isEmpty else { return [] }
-        let columns = max(1, min(subviews.count, Int((width + 12) / 332)))
+        let columns = max(1, min(subviews.count, Int((width + 12) / 228)))
         let cellWidth = max(0, (width - CGFloat(columns - 1) * 12) / CGFloat(columns))
         var frames: [CGRect] = [], y: CGFloat = 0
         for row in stride(from: 0, to: subviews.count, by: columns) {

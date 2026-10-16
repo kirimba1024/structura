@@ -8,35 +8,21 @@ package struct ResourceBrowser: View {
     package let selected: String
     package let choose: (ResourceGuide.Entry) -> Void
     var showsHeader: Bool
-    var embedded: Bool
     @State private var hovered: String?
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
-    private var columns: [GridItem] {
-        embedded ? [GridItem(.adaptive(minimum: 48), spacing: 4)] : Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
-    }
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
 
     package var body: some View {
-        Group {
-            if embedded {
-                GeometryReader { geometry in
-                    content.onChange(of: geometry.size, initial: true) { _, size in
-                        let columns = max(1, Int((size.width - 20) / 52))
-                        let rows = max(1, Int((size.height - 134) / 48))
-                        browser.pageSize = columns * rows
-                    }
-                }
-            } else {
-                content.frame(width: 416, height: showsHeader ? 496 : 456)
-            }
-        }.font(Appearance.note).foregroundStyle(Appearance.ink).background(Appearance.paper)
+        content.frame(width: 416, height: showsHeader ? 496 : 456)
+            .font(Appearance.note).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
-            .onAppear { searching = !embedded }
+            .onAppear { searching = true }
     }
 
     private var content: some View {
         VStack(alignment: .leading,spacing: 8) {
-            if showsHeader && !embedded {
+            if showsHeader {
                 HStack {
                 Text(browser.title).font(Appearance.body)
                 Spacer()
@@ -63,7 +49,7 @@ package struct ResourceBrowser: View {
                         Button {
                             guard browser.isCurrent else { return }
                             choose(entry)
-                            if !embedded { dismiss() }
+                            dismiss()
                         } label: {
                             Group {
                                 if let image = browser.images[entry.id],!["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) {
@@ -116,12 +102,11 @@ package struct ResourceBrowser: View {
     }
 
     package init(
-        browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, embedded: Bool = false, choose: @escaping (ResourceGuide.Entry) -> Void
+        browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, choose: @escaping (ResourceGuide.Entry) -> Void
     ) {
         self.browser = browser
         self.selected = selected
         self.choose = choose
         self.showsHeader = showsHeader
-        self.embedded = embedded
     }
 }

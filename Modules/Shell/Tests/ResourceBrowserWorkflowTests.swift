@@ -11,40 +11,6 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ResourceBrowserWorkflowTests: XCTestCase {
-    func testResizingTheEmbeddedCatalogKeepsEveryResourceReachableAndRejectsStalePages() async {
-        let entries = (0..<200).map { index in
-            ResourceGuide.Entry(
-                id: "example:item_\(index)", name: String(format: "Item %03d", index), kinds: ["item"], description: "", tags: [], properties: [:])
-        }
-        let browser = ResourceBrowserSession(materials: nil, kind: "item", guide: ResourceGuide(entries: entries))
-        browser.pageSize = 72
-        await browser.update()
-        var seen = Set<String>()
-        while let page = browser.content {
-            XCTAssertLessThanOrEqual(page.entries.count, 72)
-            seen.formUnion(page.entries.map(\.id))
-            if page.index + 1 == page.count { break }
-            browser.turnPage(1)
-            await browser.update()
-        }
-        XCTAssertEqual(seen, Set(entries.map(\.id)))
-        browser.pageSize = 24
-        XCTAssertFalse(browser.isCurrent)
-        XCTAssertEqual(browser.page, 0)
-        await browser.update()
-        XCTAssertEqual(browser.content?.entries.map(\.id), Array(entries.prefix(24)).map(\.id))
-        XCTAssertEqual(browser.content?.count, 9)
-        browser.turnPage(1)
-        await browser.update()
-        XCTAssertEqual(browser.content?.entries.map(\.id), Array(entries[24..<48]).map(\.id))
-        browser.pageSize = 10_000
-        await browser.update()
-        XCTAssertEqual(browser.content?.entries.count, 144)
-        browser.search = "Item 199"
-        await browser.update()
-        XCTAssertEqual(browser.content?.entries.map(\.id), ["example:item_199"])
-    }
-
     func testBrowsingLoadsAndClicksDoNotUseTheTypingDelayButSearchChangesDo() async {
         let entries = (0..<80).map { index in
             ResourceGuide.Entry(id: "example:block_\(index)",name: String(format: "Block %02d",index),kinds: ["block"],description: "",tags: [],properties: [:])

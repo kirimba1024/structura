@@ -47,8 +47,7 @@ struct IndividualTemplatePanel: View {
                         }
                     }
                 } else if tab == .inventory {
-                    GeometryReader { geometry in
-                        ScrollView {
+                    ScrollView {
                             InventoryWorkspace(
                                 text: $draft.value.text, entities: false, dataVersion: draft.value.dataVersion, materials: editing.exportMaterials,
                                 worker: editing.files,
@@ -57,8 +56,7 @@ struct IndividualTemplatePanel: View {
                                     guard session.editing === editing, session.toolWorkspace == .individual, individual.draft === draft else { return false }
                                     return individual.editItemCopy(copy, source: draft.source + " · " + draft.name, in: session)
                                 }, input: draft.inventory, acceptance: "Update preview checks the template. Place adds a copy to the document.",
-                                properties: draft.properties, catalogHeight: geometry.size.width >= 960 ? max(280, geometry.size.height - 36) : nil)
-                        }
+                            properties: draft.properties)
                     }
                 } else {
                     TextEditor(text: $draft.value.text).font(.system(size: 14, design: .monospaced))
