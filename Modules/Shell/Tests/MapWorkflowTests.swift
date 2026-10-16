@@ -5,7 +5,8 @@ import XCTest
     func testFourModesKeepExactBlocksMarkersAndPreparedGestures() async throws {
         let scenario = try await MapWorkflowScenario()
         do {
-            try await scenario.verifyModes(scenario.modes())
+            let frames = try await scenario.modes()
+            try await scenario.verifyModes(frames)
         } catch { await scenario.finish(); throw error }
         await scenario.finish()
     }
@@ -13,7 +14,8 @@ import XCTest
     func testFilteredLocalEditAndUndoKeepExactHitsWithoutReadingAgain() async throws {
         let scenario = try await MapWorkflowScenario()
         do {
-            try await scenario.verifyFilterAndEdit(scenario.filterAndEdit())
+            let frames = try await scenario.filterAndEdit()
+            try await scenario.verifyFilterAndEdit(frames)
         } catch { await scenario.finish(); throw error }
         await scenario.finish()
     }

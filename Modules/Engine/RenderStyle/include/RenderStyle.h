@@ -12,6 +12,7 @@ STRUCTURA_CONSTANT unsigned int RenderHideCreatures = 1u << 3;
 STRUCTURA_CONSTANT unsigned int RenderShowSurfaceGrid = 1u << 4;
 STRUCTURA_CONSTANT unsigned int RenderDaylightPreview = 1u << 5;
 STRUCTURA_CONSTANT unsigned int RenderEntityAnimation = 1u << 6;
+STRUCTURA_CONSTANT unsigned int RenderSavedLighting = 1u << 7;
 STRUCTURA_CONSTANT unsigned int RenderMaterialKindMask = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreserveTextureAlpha = 4u;
 STRUCTURA_CONSTANT unsigned int RenderFaceClipFlag = 0x20000000u;

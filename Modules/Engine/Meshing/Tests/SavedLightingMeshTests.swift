@@ -1,0 +1,68 @@
+import Assets
+import Meshing
+import WorldModel
+import XCTest
+
+final class SavedLightingMeshTests: XCTestCase {
+    func testGreedyFacesMergeOnlyWhenAllFourSavedLightValuesMatch() {
+        func quad(_ x: UInt32, _ light: UInt32?) -> TerrainQuad {
+            TerrainQuad(position: x | 2048 << 8, surface: 3 << 16, tint: .max, shape: 0, light: light)
+        }
+        XCTAssertEqual(QuadMerge.merge([quad(0, 0xf0f0_f0f0), quad(1, 0xf0f0_f0f0)]).count, 1)
+        XCTAssertEqual(QuadMerge.merge([quad(0, 0xf0f0_f0f0), quad(1, 0xe0e0_e0e0)]).count, 2)
+        XCTAssertEqual(QuadMerge.merge([quad(0, 0xf0e0_d0c0), quad(1, 0xf0e0_d0c0)]).count, 2)
+        XCTAssertEqual(QuadMerge.merge([quad(0, nil), quad(1, 0)]).count, 2)
+        XCTAssertEqual(quad(0, 0x1234_5678).reversed.savedLight, 0x1234_5678)
+    }
+
+    func testBoundaryFacesReadSavedNeighborLightAcrossNegativeChunksAndSections() throws {
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let address = ColumnAddress(x: -1, z: -1)
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[15 + 8 * 16 + 15 * 256] = 1
+        let page = SectionPage(y: -1, palette: [.air, stone], indices: indices)
+        let dark = SavedLightSection(sky: Data(repeating: 0, count: 2048), block: Data(repeating: 0, count: 2048))
+        let bright = SavedLightSection(sky: Data(repeating: 0xff, count: 2048), block: Data(repeating: 0xaa, count: 2048))
+        let column = ChunkColumn(address: address, dataVersion: 3955, sections: [-1: page], sourceBytes: 0, fingerprint: 0, light: [-1: dark, 0: bright])
+        let neighbor = ChunkColumn(
+            address: address.offset(1, 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, light: [-1: bright, 0: bright])
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0])
+        let packet = TerrainMesher.build(column, neighbors: [neighbor.address: neighbor], materials: materials, merge: false)
+        let east = try XCTUnwrap(packet.opaque.first { $0.surface >> 16 & 7 == 1 })
+        let up = try XCTUnwrap(packet.opaque.first { $0.surface >> 16 & 7 == 3 })
+        XCTAssertEqual(east.savedLight, 0xfafa_fafa)
+        XCTAssertNotNil(up.savedLight)
+        XCTAssertGreaterThan(up.light & 255, 0)
+        XCTAssertEqual(MemoryLayout<TerrainQuad>.stride, 20)
+    }
+
+    func testUnknownNeighborLightIsNotReplacedWithTheOpaqueBlocksSavedZero() {
+        let center = 9 + 9 * 18 + 9 * 324
+        var light = [UInt16](repeating: 0, count: 18 * 18 * 18)
+        let halo = [UInt32](repeating: 0, count: 18 * 18 * 18)
+        light[center] = 256
+        XCTAssertNil(TerrainLighting.packed(face: 1, center: center, light: light, halo: halo, solid: [false]))
+        XCTAssertEqual(TerrainLighting.packed(face: 1, center: center, light: light, halo: halo, solid: [false], boundary: false), 0)
+        light[center + 1] = 256
+        XCTAssertEqual(TerrainLighting.packed(face: 1, center: center, light: light, halo: halo, solid: [false]), 0)
+    }
+
+    func testPrecipitationUsesTheSavedRoofAndBiomeAndSkipsDryAndUnknownBiomes() {
+        let address = ColumnAddress(x: 0, z: 0)
+        let biome = BiomePage(palette: ["minecraft:plains"], indices: Array(repeating: 0, count: 64))
+        var resources = AtmosphereResources()
+        resources.biomes["minecraft:plains"] = BiomeAtmosphere(temperature: 0.8, precipitation: true)
+        let materials = MaterialLibrary(
+            textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0], atmosphere: resources)
+        var column = ChunkColumn(
+            address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, biomes: [4: biome],
+            motionBlocking: Array(repeating: 70, count: 256))
+        let rain = WeatherColumns.build(column, materials: materials)
+        XCTAssertEqual(rain.count, 256)
+        XCTAssertTrue(rain.allSatisfy { $0.height == 70 && $0.temperature == 0.8 })
+        column.biomes = [4: BiomePage(palette: ["mod:unknown"], indices: Array(repeating: 0, count: 64))]
+        XCTAssertTrue(WeatherColumns.build(column, materials: materials).isEmpty)
+        column.biomes = nil
+        XCTAssertTrue(WeatherColumns.build(column, materials: materials).isEmpty)
+    }
+}

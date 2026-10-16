@@ -5,7 +5,7 @@ import SwiftUI
 struct SceneLightingControls: View {
     @Bindable var session: DocumentSession
     @State private var shown = false
-    private var time: Int { session.sceneViewOptions.dayTime ?? 6000 }
+    private var time: Int { session.sceneViewOptions.dayTime ?? session.worldDayTime ?? 6000 }
     private var isWorld: Bool { session.viewOptions.useWorldTime == true && session.worldDayTime != nil }
     private var isEditor: Bool { session.sceneViewOptions.dayTime == nil }
 
@@ -24,12 +24,12 @@ struct SceneLightingControls: View {
             HStack {
                 Text("Viewport lighting")
                 Spacer(minLength: 0)
-                PanelHelp("Editor keeps the scene bright. World uses the world's saved time. Preview lets you explore ambient daylight without editing the world. Local block lighting and weather are not simulated.")
+                PanelHelp("World uses saved time, sky light and block light. Preview changes the time without editing the world. Weather follows the saved world and biome. Missing or edited light uses editor lighting; light is never calculated.")
             }
             HStack(spacing: 4) {
-                Button("Editor") { session.viewOptions.dayTime = nil; session.viewOptions.useWorldTime = nil }
+                Button("Editor") { session.viewOptions.dayTime = nil; session.viewOptions.useWorldTime = nil; session.viewOptions.savedLighting = false }
                     .buttonStyle(PixelButtonStyle(expands: true,selected: isEditor))
-                Button("World") { session.viewOptions.useWorldTime = true }
+                Button("World") { session.viewOptions.useWorldTime = true; session.viewOptions.savedLighting = true }
                     .buttonStyle(PixelButtonStyle(expands: true,selected: isWorld)).disabled(session.worldDayTime == nil)
                     .help(session.worldDayTime == nil ? "This document has no saved world time" : "Use the saved time of this world")
                 Button("Preview") { setTime(time) }
@@ -48,6 +48,18 @@ struct SceneLightingControls: View {
                 preset("Dusk","sunset",12000)
                 preset("Night","moon.stars",18000)
             }
+            Toggle("Saved world light",isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 }))
+                .help("Read saved sky and block light. Light is never calculated or propagated.")
+            HStack {
+                Text("Brightness").font(Appearance.note)
+                Spacer(minLength: 0)
+                Text("\(Int((session.viewOptions.brightness ?? 0.5)*100))%").monospacedDigit()
+            }
+            Slider(value: Binding(get: { Double(session.viewOptions.brightness ?? 0.5) },set: { session.viewOptions.brightness = Float($0) }),in: 0...1,step: 0.01)
+                .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
+            Toggle("Weather",isOn: Binding(get: { session.viewOptions.weather != false },set: { session.viewOptions.weather = $0 }))
+                .help("Saved rain, snow and storm darkening. Turn off all weather immediately.")
+            Toggle("Clouds",isOn: Binding(get: { session.viewOptions.clouds != false },set: { session.viewOptions.clouds = $0 }))
         }.padding(12).frame(width: 304).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }
 
@@ -56,13 +68,14 @@ struct SceneLightingControls: View {
             .buttonStyle(PixelButtonStyle(expands: true)).help(title+" · "+DaylightPreview(time: time).clock).accessibilityLabel(title)
     }
 
-    private func setTime(_ time: Int) { session.viewOptions.useWorldTime = nil; session.viewOptions.dayTime = time }
+    private func setTime(_ time: Int) { session.viewOptions.useWorldTime = nil; session.viewOptions.dayTime = time; session.viewOptions.savedLighting = true }
 }
 
 extension DocumentSession {
     var sceneViewOptions: ViewOptions {
         var options = viewOptions
         if options.useWorldTime == true { options.dayTime = worldDayTime }
+        if options.savedLighting == nil { options.savedLighting = options.dayTime != nil }
         return options
     }
 }

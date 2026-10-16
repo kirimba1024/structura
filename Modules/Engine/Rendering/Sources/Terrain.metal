@@ -2,10 +2,10 @@
 #include "../../RenderStyle/include/RenderStyle.h"
 using namespace metal;
 
-struct Quad { uint position; uint surface; uint tint; uint shape; };
+struct Quad { uint position; uint surface; uint tint; uint shape; uint light; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
 struct PartMotion { float4 pivot; float4 axis; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; };
 float4 projectPoint(float3 relative,constant CameraFrame &camera) {
     float depth = dot(relative,camera.forward.xyz);
     float2 screen = float2(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y);
@@ -37,7 +37,7 @@ struct RasterFragment {
 
 vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     const device Quad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]]) {
+    constant float4 &origin [[buffer(2)]], const device ModelQuad *models [[buffer(3)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
     uint instance = vertexID / 6;
     vertexID %= 6;
     constexpr uint triangle[6] = {0,1,2,0,2,3};
@@ -55,6 +55,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
         float2 upper = float2((quad.shape >> 5) & 31,(quad.shape >> 15) & 31)/16.0;
         uv = mix(lower,upper,uv);
     }
+    float2 lightUV = uv;
     float3 point;
     switch (face) {
         case 0: point = float3(0,uv.y,uv.x); break;
@@ -92,7 +93,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
-    out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
+    out.fogDistance = camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0;
     float3 owner = block;
     if ((quad.shape & 0x80000000) != 0 && (quad.shape & 0xc0000000) != 0x40000000) {
         constexpr float3 inward[8] = {float3(0.001,0,0),float3(-0.001,0,0),float3(0,0.001,0),float3(0,-0.001,0),float3(0,0,0.001),float3(0,0,-0.001),float3(0),float3(0)};
@@ -106,7 +107,12 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.tint = float4(quad.tint & 255,(quad.tint >> 8) & 255,(quad.tint >> 16) & 255,255) / 255.0;
     uint shading = uint(camera.projection.w);
     float ambient = (shading & RenderDisableAmbientOcclusion) != 0 ? 1.0 : 1.0-float((quad.surface >> (23+corner*2)) & 3)*RenderAmbientStep;
-    out.tint.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : shade)*ambient*RenderDaylightScale(shading);
+    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & 0x80000000) != 0 ? lightmap[(quad.light >> (corner*8)) & 255].rgb : float3(RenderDaylightScale(shading));
+    if (clipped && (shading & RenderSavedLighting) != 0 && (quad.surface & 0x80000000) != 0) {
+        light = mix(mix(lightmap[quad.light & 255].rgb,lightmap[(quad.light >> 8) & 255].rgb,lightUV.x),
+            mix(lightmap[(quad.light >> 24) & 255].rgb,lightmap[(quad.light >> 16) & 255].rgb,lightUV.x),lightUV.y);
+    }
+    out.tint.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : shade)*ambient*light;
     return out;
 }
 
@@ -148,7 +154,7 @@ struct ObjectQuad { ModelQuad geometry; uint4 material; };
 
 vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-    constant float4 &origin [[buffer(2)]],constant float4 &maskOffset [[buffer(4)]]) {
+    constant float4 &origin [[buffer(2)]],constant float4 &maskOffset [[buffer(4)]],constant float4 *lightmap [[buffer(5)]]) {
     uint instance = vertexID / 6;
     vertexID %= 6;
     constexpr uint triangle[6] = {0,1,2,0,2,3};
@@ -159,17 +165,18 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     RasterVertex out;
     out.position = projectPoint(relative,camera);
     uint shading = uint(camera.projection.w);
-    bool hidden = (shading & RenderHideCreatures) != 0 && quad.material.z == 1;
+    bool hidden = (shading & RenderHideCreatures) != 0 && (quad.material.z & 1) != 0;
     out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
-    out.fogDistance = camera.fog.w > 0 ? length(relative)*camera.fog.w : 0;
+    out.fogDistance = camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0;
     uint owner = quad.material.w;
-    out.maskPoint = quad.material.z == 1 ? float3(1e20) : float3(owner & 255,int((owner >> 8) & 65535)-2048,owner >> 24)+maskOffset.xyz;
+    out.maskPoint = (quad.material.z & 1) != 0 ? float3(1e20) : float3(owner & 255,int((owner >> 8) & 65535)-2048,owner >> 24)+maskOffset.xyz;
     out.gridCoordinate = float2(0);
     out.uv = quad.geometry.uvs[index];
     out.layer = 0; out.kind = 1; out.singleSided = quad.material.y & 1;
     out.tint = float4(tint & 255,(tint >> 8) & 255,(tint >> 16) & 255,255)/255.0;
-    out.tint.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w)*RenderDaylightScale(shading);
+    float3 light = (shading & RenderSavedLighting) != 0 && (quad.material.z & 2) != 0 ? lightmap[tint >> 24].rgb : float3(RenderDaylightScale(shading));
+    out.tint.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w)*light;
     return out;
 }
 
@@ -295,5 +302,151 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing
         color.rgb = mix(color.rgb,in.erase == 1 ? float3(1,0.05,0.02) : float3(0.75,1,0.8),in.erase == 1 ? 0.7 : 0.1);
         color.a *= in.erase == 1 ? 0.65 : 0.85;
     }
+    return color;
+}
+
+struct AtmosphereFrame {
+    float4 sky;
+    float4 horizon;
+    float4 cloudColor;
+    float4 celestial;
+    float4 weather;
+    float4 cloudOrigin;
+    float4 cloudGrid;
+    float4 sunrise;
+    float4 camera;
+};
+struct SkyVertex { float4 position [[position]]; float3 direction; };
+float3 skyLinear(float3 color) { return pow(max(color,float3(0)),float3(2.2)); }
+float3 skyRotate(float3 point,float angle) {
+    float c = cos(angle),s = sin(angle);
+    return float3(point.x*c-point.y*s,point.x*s+point.y*c,point.z);
+}
+float4 skyProject(float3 point,constant CameraFrame &camera) {
+    float4 projected = projectPoint(point,camera);
+    projected.z = 0;
+    return projected;
+}
+
+vertex SkyVertex skyVertex(uint id [[vertex_id]],constant CameraFrame &camera [[buffer(1)]]) {
+    constexpr float2 triangle[3] = {float2(-1,-1),float2(3,-1),float2(-1,3)};
+    float2 point = triangle[id];
+    SkyVertex out;
+    out.position = float4(point,0,1);
+    out.direction = camera.forward.xyz+camera.right.xyz*point.x/camera.projection.x+camera.up.xyz*point.y/camera.projection.y;
+    return out;
+}
+
+fragment float4 skyFragment(SkyVertex in [[stage_in]],constant AtmosphereFrame &sky [[buffer(6)]],texture2d<float> endSky [[texture(3)]]) {
+    float3 direction = normalize(in.direction);
+    uint kind = uint(sky.sky.w);
+    if (kind == 1 || kind == 3) { return float4(skyLinear(sky.horizon.rgb),1); }
+    if (kind == 2) {
+        float3 a = abs(direction);
+        float2 uv = a.x > a.y && a.x > a.z ? direction.zy/a.x : a.y > a.z ? direction.xz/a.y : direction.xy/a.z;
+        constexpr sampler repeatSampler(coord::normalized,address::repeat,filter::nearest);
+        return float4(endSky.sample(repeatSampler,uv*8).rgb*skyLinear(float3(40.0/255.0)),1);
+    }
+    float horizon = 1.0-smoothstep(-0.12,0.2,direction.y);
+    float3 color = mix(sky.sky.rgb,sky.horizon.rgb,horizon*0.85);
+    float3 sun = skyRotate(float3(0,1,0),sky.celestial.x);
+    float glow = pow(max(0.0,1.0-abs(direction.y)*2.5),3.0)*max(0.0,dot(normalize(float3(sun.x,0.001,sun.z)),direction));
+    color = mix(color,sky.sunrise.rgb,saturate(glow*sky.sunrise.a)*(1-sky.weather.x));
+    return float4(skyLinear(color),1);
+}
+
+struct StarVertex { float4 position [[position]]; };
+vertex StarVertex starVertex(uint id [[vertex_id]],const device float4 *vertices [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant AtmosphereFrame &sky [[buffer(6)]]) {
+    StarVertex out;
+    out.position = skyProject(skyRotate(vertices[id].xyz,sky.celestial.z),camera);
+    return out;
+}
+fragment float4 starFragment(StarVertex in [[stage_in]],constant AtmosphereFrame &sky [[buffer(6)]]) {
+    return float4(1,1,1,sky.celestial.w);
+}
+
+struct CelestialVertex { float4 position [[position]]; float2 uv; uint kind [[flat]]; };
+vertex CelestialVertex celestialVertex(uint id [[vertex_id]],uint instance [[instance_id]],constant CameraFrame &camera [[buffer(1)]],constant AtmosphereFrame &sky [[buffer(6)]]) {
+    constexpr uint triangle[6] = {0,1,2,0,2,3};
+    constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
+    float2 uv = corners[triangle[id]];
+    float size = instance == 0 ? 30 : 20;
+    float3 point = float3((uv.x*2-1)*size,100,(uv.y*2-1)*size);
+    CelestialVertex out;
+    out.position = skyProject(skyRotate(point,instance == 0 ? sky.celestial.x : sky.celestial.y),camera);
+    out.uv = float2(uv.x,1-uv.y); out.kind = instance;
+    return out;
+}
+fragment float4 celestialFragment(CelestialVertex in [[stage_in]],constant AtmosphereFrame &sky [[buffer(6)]],texture2d<float> sun [[texture(3)]],texture2d<float> moon [[texture(4)]]) {
+    constexpr sampler pixelSampler(coord::normalized,address::clamp_to_edge,filter::nearest);
+    float4 color = in.kind == 0 ? sun.sample(pixelSampler,in.uv) : moon.sample(pixelSampler,in.uv);
+    return float4(color.rgb,color.a*(1-sky.weather.x));
+}
+
+struct CloudVertex { float4 position [[position]]; float4 color; };
+vertex CloudVertex cloudVertex(uint id [[vertex_id]],uint instance [[instance_id]],constant CameraFrame &camera [[buffer(1)]],constant AtmosphereFrame &sky [[buffer(6)]],texture2d<uint> cells [[texture(0)]],texture2d<float> colors [[texture(1)]]) {
+    constexpr uint triangle[6] = {0,1,2,0,2,3};
+    constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
+    uint face = id/6;
+    float2 uv = corners[triangle[id%6]];
+    int radius = int(sky.cloudGrid.z),width = radius*2+1;
+    int2 cell = int2(int(instance)%width-radius,int(instance)/width-radius);
+    int2 dimensions = int2(cells.get_width(),cells.get_height());
+    int2 coordinate = ((cell+int2(sky.cloudGrid.xy))%dimensions+dimensions)%dimensions;
+    uint flags = cells.read(uint2(coordinate)).r;
+    bool active = (flags & 1) != 0 && (face == 2 || face == 3 || (flags & (face < 2 ? 2u<<face : 8u<<(face-4))) != 0);
+    float3 point;
+    switch (face) {
+        case 0: point = float3(0,uv.y,uv.x); break;
+        case 1: point = float3(1,uv.y,1-uv.x); break;
+        case 2: point = float3(uv.x,0,uv.y); break;
+        case 3: point = float3(uv.x,1,1-uv.y); break;
+        case 4: point = float3(1-uv.x,uv.y,0); break;
+        default: point = float3(uv.x,uv.y,1); break;
+    }
+    float3 relative = float3((float(cell.x)+point.x)*12,point.y*4,(float(cell.y)+point.z)*12)+sky.cloudOrigin.xyz;
+    CloudVertex out;
+    out.position = active ? projectPoint(relative,camera) : float4(0,0,-1,1);
+    float shade = face == 2 ? 0.7 : face == 3 ? 1.0 : face < 2 ? 0.9 : 0.8;
+    float fade = 1-smoothstep(512.0,768.0,length(relative.xz));
+    out.color = float4(skyLinear(sky.cloudColor.rgb)*colors.read(uint2(coordinate)).rgb*shade,sky.cloudColor.a*fade);
+    return out;
+}
+fragment float4 cloudFragment(CloudVertex in [[stage_in]]) {
+    if (in.color.a <= 0.001) { discard_fragment(); }
+    return in.color;
+}
+
+struct WeatherVertex { float4 position [[position]]; float2 uv; float4 color; uint snow [[flat]]; };
+struct WeatherColumn { uint cell; float height; float temperature; float altitudeNoise; };
+vertex WeatherVertex weatherVertex(uint id [[vertex_id]],uint instance [[instance_id]],const device WeatherColumn *columns [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant float4 &origin [[buffer(2)]],constant float4 *lightmap [[buffer(5)]],constant AtmosphereFrame &sky [[buffer(6)]]) {
+    constexpr uint triangle[6] = {0,1,2,0,2,3};
+    constexpr float2 corners[4] = {float2(0,0),float2(1,0),float2(1,1),float2(0,1)};
+    float2 uv = corners[triangle[id]];
+    WeatherColumn column = columns[instance];
+    float2 center = float2(column.cell & 15,column.cell >> 4)+origin.xz+0.5;
+    float distance = length(center),radius = sky.weather.w;
+    float2 right = distance > 0.001 ? float2(center.y,-center.x)/distance : float2(1,0);
+    float lower = max(column.height,floor(sky.camera.y)-radius),upper = max(column.height,floor(sky.camera.y)+radius);
+    float height = mix(lower,upper,uv.y);
+    float3 point = float3(center.x+right.x*(uv.x-0.5),height-sky.camera.y,center.y+right.y*(uv.x-0.5));
+    uint x = uint(int(floor(center.x+sky.camera.x))),z = uint(int(floor(center.y+sky.camera.z)));
+    uint seed = x*x*3121u+x*45238971u ^ z*z*418711u+z*13761u;
+    float random = float(seed & 65535)/65535.0;
+    float altitude = max(column.height,floor(sky.camera.y));
+    bool snow = column.temperature-(altitude > 80 ? (altitude+column.altitudeNoise-80)*0.00125 : 0) < 0.15;
+    WeatherVertex out;
+    out.position = distance <= radius && lower < upper ? projectPoint(point,camera) : float4(0,0,-1,1);
+    float time = sky.weather.y;
+    out.uv = float2(uv.x+(snow ? sin(time*0.1+random*30)*0.25 : 0),height/4+random*32-time*(snow ? 0.12 : 3.2));
+    out.color = float4(lightmap[240].rgb,saturate(1-distance*distance/(radius*radius))*sky.weather.x*(snow ? 0.8 : 0.5));
+    out.snow = snow ? 1 : 0;
+    return out;
+}
+fragment float4 weatherFragment(WeatherVertex in [[stage_in]],texture2d<float> rain [[texture(3)]],texture2d<float> snow [[texture(4)]]) {
+    constexpr sampler rainSampler(coord::normalized,address::repeat,filter::nearest);
+    float4 color = in.snow != 0 ? snow.sample(rainSampler,in.uv) : rain.sample(rainSampler,in.uv);
+    color *= in.color;
+    if (color.a < 0.01) { discard_fragment(); }
     return color;
 }

@@ -84,7 +84,8 @@ import XCTest
         let cold = TerrainProducts(world: fixture.base.world,materials: materials,cache: TerrainCache(directory: cache))
         let first = try await cold.prepare(SaveWorldFixture.first); await cold.finish()
         XCTAssertTrue(first?.packet.opaque.isEmpty == false)
-        XCTAssertEqual(first?.packet.issues.count,1)
+        XCTAssertEqual(first?.packet.issues.count,2)
+        XCTAssertTrue(first?.packet.issues.contains { $0.contains("Saved light") } == true)
         let warm = TerrainProducts(world: fixture.base.world,materials: materials,cache: TerrainCache(directory: cache))
         let reused = try await warm.prepare(SaveWorldFixture.first); await warm.finish()
         XCTAssertTrue(reused?.reused == true); XCTAssertEqual(reused?.packet.issues,first?.packet.issues)
@@ -94,8 +95,9 @@ import XCTest
         let update = StreamingStatus(loaded: 1,requested: 1,missing: 0,active: 0,readCount: 0,reuseCount: 1,
             meshMilliseconds: 0,cpuBytes: 0,approximateStates: [],products: stats,completeRadiusMilliseconds: nil,errors: [],issues: reused?.packet.issues.sorted() ?? [])
         session.show(update); session.show(update)
-        XCTAssertEqual(log.issues.count,1); XCTAssertEqual(log.occurrenceCount,0)
+        XCTAssertEqual(log.issues.count,2); XCTAssertEqual(log.occurrenceCount,0)
         XCTAssertTrue(log.details.contains("quarantined"))
+        XCTAssertTrue(log.details.contains("Saved light"))
         await session.shutdown()
     }
 

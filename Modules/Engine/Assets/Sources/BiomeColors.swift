@@ -36,20 +36,25 @@ package struct BiomeColors: Sendable {
             guard ok else { throw WorldError.invalid("Unable to decode biome colormap") }; return pixels
         }
         let grass = try colormap("grass"),foliage = try colormap("foliage")
+        func jsonColor(_ value: Any?) -> Int? {
+            guard let color = AtmosphereResources.color(value) else { return nil }
+            return Int((color.x*255).rounded())<<16 | Int((color.y*255).rounded())<<8 | Int((color.z*255).rounded())
+        }
         var entries: [String: Colors] = [:]
         let prefix = "data/minecraft/worldgen/biome/"
         for name in archive.entries.keys.sorted() where name.hasPrefix(prefix) && name.hasSuffix(".json") {
             guard let bytes = try archive.read(name),let fields = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-                  let temperature = fields["temperature"] as? Double,let rainfall = fields["downfall"] as? Double,let effects = fields["effects"] as? [String: Any] else { continue }
+                  let temperature = fields["temperature"] as? Double,let effects = fields["effects"] as? [String: Any] else { continue }
+            let rainfall = fields["downfall"] as? Double ?? 0.5
             let temp = max(0,min(1,temperature)),rain = max(0,min(1,rainfall))*temp
             let x = Int((1-temp)*255),y = Int((1-rain)*255),index = (x+y*256)*4
             func color(_ data: [UInt8]) -> Int { Int(data[index]) << 16 | Int(data[index+1]) << 8 | Int(data[index+2]) }
-            var g = effects["grass_color"] as? Int ?? color(grass)
+            var g = jsonColor(effects["grass_color"]) ?? color(grass)
             let modifier = effects["grass_color_modifier"] as? String
             if modifier == "dark_forest" { g = ((g & 0xfefefe)+0x28340a) >> 1 }
             if modifier == "swamp" { g = 0x6a7039 }
-            entries["minecraft:"+String(name.dropFirst(prefix.count).dropLast(5))] = Colors(grass: packed(g),foliage: packed(effects["foliage_color"] as? Int ?? color(foliage)),
-                                                                                          water: packed(effects["water_color"] as? Int ?? 0x3f76e4),swamp: modifier == "swamp",waterFog: packed(effects["water_fog_color"] as? Int ?? 0x050533))
+            entries["minecraft:"+String(name.dropFirst(prefix.count).dropLast(5))] = Colors(grass: packed(g),foliage: packed(jsonColor(effects["foliage_color"]) ?? color(foliage)),
+                                                                                          water: packed(jsonColor(effects["water_color"]) ?? 0x3f76e4),swamp: modifier == "swamp",waterFog: packed(jsonColor(effects["water_fog_color"]) ?? 0x050533))
         }
         return Self(entries: entries)
     }

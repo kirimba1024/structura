@@ -26,6 +26,10 @@ package struct DrawableFrame: @unchecked Sendable {
     package var clip: SIMD4<Float> = .zero
     package var clip2: SIMD4<Float> = .zero
     package var fog: SIMD4<Float> = .zero
+    package var worldEnvironment: WorldEnvironment?
+    package var dimensionID = ""
+    package var biome: String?
+    package var time: Double?
     package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot, selection: SelectionOverlay? = nil, preview: RenderPreview? = nil, bounds: BlockSelection? = nil, hover: OutlineBox? = nil, brush: BrushCursor? = nil, auras: [EntityAura] = [], pending: BlockSelection? = nil, guides: GuideLines? = nil, view: ViewOptions = ViewOptions(), clip: SIMD4<Float> = .zero, clip2: SIMD4<Float> = .zero, fog: SIMD4<Float> = .zero) {
         self.texture = texture
         self.drawable = drawable
@@ -74,6 +78,7 @@ private struct CameraFrame {
     var clip: SIMD4<Float>
     var clip2: SIMD4<Float> = .zero
     var fog: SIMD4<Float> = .zero
+    var atmosphere: SIMD4<Float> = .zero
 }
 
 package actor MetalRenderer: TerrainDestination {
@@ -89,6 +94,7 @@ package actor MetalRenderer: TerrainDestination {
         let bytes: Int
         let minimumY: Int
         let maximumY: Int
+        let weather: (buffer: any MTLBuffer,count: Int)?
     }
     package nonisolated let device: any MTLDevice
     private let queue: any MTLCommandQueue
@@ -120,6 +126,7 @@ package actor MetalRenderer: TerrainDestination {
     private let objectTexture: any MTLTexture
     private let depthWrite: any MTLDepthStencilState
     private let depthRead: any MTLDepthStencilState
+    private let atmosphere: AtmosphereRenderer
     private let uniforms: [any MTLBuffer]
     private let animationBuffers: [any MTLBuffer]
     private let animations: [TextureAnimation]
@@ -155,6 +162,7 @@ package actor MetalRenderer: TerrainDestination {
         }
         guard let queue = device.makeCommandQueue(), let library = try? device.makeDefaultLibrary(bundle: RenderingResources.bundle) else { throw WorldError.invalid("Metal library is unavailable") }
         self.queue = queue
+        atmosphere = try AtmosphereRenderer(device: device,library: library,resources: materials.atmosphere)
         func pipeline(blend: Bool,objects: Bool = false) throws -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = library.makeFunction(name: objects ? "objectVertex" : "terrainVertex")
@@ -282,7 +290,7 @@ package actor MetalRenderer: TerrainDestination {
             replacements[packet.address] = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
                 objects: buffer(packet.objects),entityRanges: packet.entityRanges,
                 previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
-                margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY)
+                margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather))
         }
         for (address,replacement) in replacements {
             bytes += replacement.bytes-(geometry[address]?.bytes ?? 0)
@@ -487,6 +495,15 @@ package actor MetalRenderer: TerrainDestination {
         var frame = CameraFrame(right: SIMD4(camera.right,parallel ? 1 : 0),up: SIMD4(camera.up,gridX),forward: SIMD4(camera.forward,gridZ),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,submission.view.shaderFlags),clip: submission.clip,clip2: submission.clip2,fog: submission.fog)
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
         if let daylight,frame.fog.w > 0 { frame.fog.x *= daylight.brightness; frame.fog.y *= daylight.brightness; frame.fog.z *= daylight.brightness }
+        let atmosphereState = atmosphere.prepare(submission,slot: slot,elapsed: CACurrentMediaTime()-animationStart)
+        if !submission.dimensionID.isEmpty,atmosphereState.dimension.sky == .unknown {
+            frame.projection.w = Float(UInt32(frame.projection.w) & ~UInt32(RenderSavedLighting))
+        }
+        if !submission.dimensionID.isEmpty,!parallel,frame.fog.w <= 0 {
+            let color = atmosphereState.fog
+            frame.fog = SIMD4(pow(color.x,2.2),pow(color.y,2.2),pow(color.z,2.2),1/(atmosphereState.fogEnd-atmosphereState.fogStart))
+            frame.atmosphere.w = atmosphereState.fogStart
+        }
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         updateAnimation(animationBuffers[slot],at: start ?? CACurrentMediaTime(),enabled: submission.view.animatedTextures)
         let pass = MTLRenderPassDescriptor()
@@ -501,6 +518,8 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         encoder.setFragmentBuffer(uniforms[slot],offset: 0,index: 1)
+        atmosphere.bind(encoder,slot: slot)
+        atmosphere.drawSky(encoder,slot: slot,depthRead: depthRead,depthWrite: depthWrite)
         encoder.setFragmentTexture(texture,index: 0)
         encoder.setFragmentBuffer(animationBuffers[slot],offset: 0,index: 0)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
@@ -564,6 +583,17 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count)
             }
             encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
+        }
+
+        if atmosphere.beginWeather(encoder,depth: depthRead) {
+            let center = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
+            for address in [center]+center.neighbors {
+                guard let weather = geometry[address]?.weather else { continue }
+                var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),0,Float(Double(address.z*16)-camera.position.z),0)
+                encoder.setVertexBytes(&origin,length: 16,index: 2)
+                encoder.setVertexBuffer(weather.buffer,offset: 0,index: 0)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: weather.count)
+            }
         }
 
         if let overlay = submission.selection,overlay.showsBounds,!(overlay.box != nil && submission.auras.contains(where: \.selected)) {

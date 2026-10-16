@@ -17,7 +17,14 @@ package struct ObjectQuad: Sendable {
 
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
     package var singleSided: Bool { material.y & 1 != 0 }
-    package var isCreature: Bool { material.z == 1 }
+    package var isCreature: Bool { material.z & 1 != 0 }
+    package func lit(_ light: UInt8?) -> Self {
+        guard let light else { return self }
+        var values = material
+        values.x = values.x & 0x00ffffff | UInt32(light)<<24
+        values.z |= 2
+        return Self(geometry: geometry,material: values)
+    }
     package var motionIndex: UInt32 { material.y >> 1 }
     package func motion(_ index: UInt32) -> Self {
         var values = material; values.y = (material.y & 1) | index<<1
@@ -29,7 +36,7 @@ package struct ObjectQuad: Sendable {
         return Self(geometry: geometry,material: values)
     }
     package func creature() -> Self {
-        var values = material; values.z = 1
+        var values = material; values.z |= 1
         return Self(geometry: geometry,material: values)
     }
     package func translated(_ offset: SIMD3<Float>) -> Self {

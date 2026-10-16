@@ -80,23 +80,37 @@ import XCTest
         maps.setBlockFilter(.init(family: .ores))
         await maps.waitUntilIdle()
         let before = try XCTUnwrap(maps.frame)
-        let change = try await document.fill(BlockSelection(point,point),with: glass,id: UUID())
-        await maps.documentChanged(change)
-        maps.update(position: SIMD3(8,8,8),sideVisible: true,force: true)
-        await maps.waitUntilIdle()
+        try await replaceBlock()
         let removed = try XCTUnwrap(maps.frame)
         maps.setBlockFilter(.init(family: .specific,value: glass.name))
         await maps.waitUntilIdle()
         let replaced = try XCTUnwrap(maps.frame)
-        let undo = try await document.undo(id: UUID())
-        await maps.documentChanged(undo)
-        maps.setBlockFilter(.init(family: .ores))
-        maps.update(position: SIMD3(8,8,8),sideVisible: true,force: true)
-        await maps.waitUntilIdle()
+        try await restoreBlock()
         return [before,removed,replaced,try XCTUnwrap(maps.frame)]
     }
 
     func verifyFilterAndEdit(_ frames: [MapFrame]) async throws {
+        try verifyEditedFrames(frames)
+        try await verifyRestoredBlock()
+        try await verifyNoIO()
+    }
+
+    private func replaceBlock() async throws {
+        let change = try await document.fill(BlockSelection(point,point),with: glass,id: UUID())
+        await maps.documentChanged(change)
+        maps.update(position: SIMD3(8,8,8),sideVisible: true,force: true)
+        await maps.waitUntilIdle()
+    }
+
+    private func restoreBlock() async throws {
+        let change = try await document.undo(id: UUID())
+        await maps.documentChanged(change)
+        maps.setBlockFilter(.init(family: .ores))
+        maps.update(position: SIMD3(8,8,8),sideVisible: true,force: true)
+        await maps.waitUntilIdle()
+    }
+
+    private func verifyEditedFrames(_ frames: [MapFrame]) throws {
         XCTAssertEqual(frames.count,4)
         for (index,frame) in frames.enumerated() {
             XCTAssertTrue(frame.isComplete)
@@ -106,9 +120,11 @@ import XCTest
         XCTAssertEqual(frames.first?.pixels,frames.last?.pixels)
         XCTAssertEqual(frames.first?.depths,frames.last?.depths)
         XCTAssertEqual(frames.first?.known,frames.last?.known)
+    }
+
+    private func verifyRestoredBlock() async throws {
         let restored = try await document.readSelection(BlockSelection(point,point))
         XCTAssertEqual(restored.state(.zero),ore)
-        try await verifyNoIO()
     }
 
     private func verifyHit(_ frame: MapFrame,geometry: MapGeometry,expected: BlockPosition) throws {

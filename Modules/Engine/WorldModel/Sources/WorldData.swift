@@ -79,13 +79,17 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
     package var biomes: [Int: BiomePage]? = nil
     package var generationStatus: String? = nil
     package var quarantined: [QuarantinedRecord]? = nil
+    package var light: [Int: SavedLightSection]? = nil
+    package var lightIssues: [String]? = nil
+    package var motionBlocking: [Int]? = nil
     package var isFullyGenerated: Bool { JavaChunkStatus.isComplete(generationStatus,dataVersion: dataVersion) }
     package var byteCount: Int {
-        sections.values.reduce(sourceBytes) { $0 + $1.byteCount } +
-        entities.reduce(0) { $0+$1.data.byteCount } + blockEntities.reduce(0) { $0+$1.data.byteCount } + (biomes?.count ?? 0)*256 +
-        (quarantined?.reduce(0) { $0+$1.byteCount } ?? 0)
+        let terrain = sections.values.reduce(sourceBytes) { $0+$1.byteCount }
+        let records = entities.reduce(0) { $0+$1.data.byteCount }+blockEntities.reduce(0) { $0+$1.data.byteCount }
+        let savedLight = (light?.values.reduce(0) { $0+$1.byteCount } ?? 0)+(lightIssues?.reduce(0) { $0+$1.utf8.count+32 } ?? 0)
+        return terrain+records+savedLight+(biomes?.count ?? 0)*256+(motionBlocking?.count ?? 0)*8+(quarantined?.reduce(0) { $0+$1.byteCount } ?? 0)
     }
-    package init(address: ColumnAddress, dataVersion: Int, sections: [Int: SectionPage], sourceBytes: Int, fingerprint: UInt32, entities: [WorldEntity] = [], blockEntities: [BlockEntity] = [], biomes: [Int: BiomePage]? = nil, generationStatus: String? = nil,quarantined: [QuarantinedRecord]? = nil) {
+    package init(address: ColumnAddress, dataVersion: Int, sections: [Int: SectionPage], sourceBytes: Int, fingerprint: UInt32, entities: [WorldEntity] = [], blockEntities: [BlockEntity] = [], biomes: [Int: BiomePage]? = nil, generationStatus: String? = nil,quarantined: [QuarantinedRecord]? = nil,light: [Int: SavedLightSection]? = nil,lightIssues: [String]? = nil,motionBlocking: [Int]? = nil) {
         self.address = address
         self.dataVersion = dataVersion
         self.sections = sections
@@ -96,6 +100,9 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
         self.biomes = biomes
         self.generationStatus = generationStatus
         self.quarantined = quarantined
+        self.light = light
+        self.lightIssues = lightIssues
+        self.motionBlocking = motionBlocking
     }
 }
 

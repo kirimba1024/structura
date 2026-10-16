@@ -1,0 +1,130 @@
+{
+  "geometry_bytes": 252000344,
+  "gpu": {
+    "clouds": {
+      "max_ms": 6.573874969035387,
+      "median_ms": 6.52412511408329,
+      "samples": 20
+    },
+    "editor": {
+      "max_ms": 6.332374876365066,
+      "median_ms": 6.2802915927022696,
+      "samples": 20
+    },
+    "sky": {
+      "max_ms": 6.329375086352229,
+      "median_ms": 6.305416813120246,
+      "samples": 20
+    },
+    "storm": {
+      "max_ms": 6.746624829247594,
+      "median_ms": 6.714374991133809,
+      "samples": 20
+    }
+  },
+  "radius": 512,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "world": "/tmp/structura-atmosphere-world-20261016",
+  "date": "2026-10-16",
+  "source_sha256": "58359aa6ba226a4a39fe630da1cccba03b9cf02d06ab7e853df9245faf98042b",
+  "base_head": "11c97645883a21eb5ad08dd7a151ad4f649ca22a",
+  "run_directory": "build/dev/runs/20261016T085747.049886Z-3fcd4f",
+  "command": "STRUCTURA_PERFORMANCE=1 TEST_RUNNER_STRUCTURA_ATMOSPHERE_WORLD=/tmp/structura-atmosphere-world-20261016 ./dev test LightingRegressionTests AtmosphereRenderingTests/testOptionalAtmosphereGPUCostAndInstalledClientCaptures --configuration Release",
+  "pid": 63902,
+  "status": "passed",
+  "source_unchanged": true,
+  "camera": {
+    "position": [
+      -1307,
+      80,
+      501
+    ],
+    "direction": [
+      0,
+      0.12,
+      1
+    ]
+  },
+  "sampling": {
+    "warmup_rounds": 4,
+    "measured_rounds": 20,
+    "mode_order": "alternating forward/reverse",
+    "independent_processes": 1
+  },
+  "verification": {
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 10,
+      "passedTests": 10,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    }
+  },
+  "limits": [
+    "GPU time for one prepared frame, not input-to-present or application FPS.",
+    "Editor differs in saved lighting and atmospheric fog as well as sky.",
+    "Preparation is one descriptive sample, not a measured regression or speedup against the prior implementation.",
+    "Preparation excludes initial renderer/resource construction and is not complete application Open latency.",
+    "Process RSS/footprint includes Metal unified memory; geometry bytes alone is not total memory.",
+    "Save cost is unchanged in mechanism and not measured here.",
+    "Descriptive single-process sample on this machine; no performance improvement claim.",
+    "The original world was not used by the test; the fixture is an APFS copy in /tmp."
+  ],
+  "captures": {
+    "day": "build/measurements/atmosphere/day.png",
+    "night": "build/measurements/atmosphere/night.png",
+    "storm": "build/measurements/atmosphere/storm.png",
+    "sun": "build/measurements/atmosphere/sun.png",
+    "moon": "build/measurements/atmosphere/moon.png",
+    "nether": "build/measurements/atmosphere/nether.png",
+    "end": "build/measurements/atmosphere/end.png"
+  },
+  "preparation": {
+    "cpuMilliseconds": 19155.060999999998,
+    "memoryAfter": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 816988160,
+      "physical_footprint_bytes": 724338056,
+      "rss_bytes": 816988160,
+      "virtual_bytes": 501226274816
+    },
+    "memoryBefore": {
+      "compressed_bytes": 0,
+      "peak_rss_bytes": 244858880,
+      "physical_footprint_bytes": 109085656,
+      "rss_bytes": 203866112,
+      "virtual_bytes": 500794818560
+    },
+    "products": {
+      "decodes": 3598,
+      "meshBuilds": 3346,
+      "sourceBytes": 229888329,
+      "sourceReads": 6952,
+      "sourceReuse": 23162
+    },
+    "summedMeshMilliseconds": 15374.00691746734,
+    "wallMilliseconds": 5509.324541781098
+  },
+  "preparation_scope": {
+    "concurrent_products": 4,
+    "samples": 1,
+    "cache": "No disk terrain cache; OS page cache uncontrolled",
+    "start": "Renderer, pipelines and textures are already created",
+    "includes": [
+      "A second installed-client material load",
+      "Source I/O and decoding",
+      "All radius-512 terrain/object/weather/light preparation",
+      "GPU geometry uploads"
+    ],
+    "excludes": [
+      "Application opening and first-frame latency",
+      "Cache writes and Save"
+    ],
+    "cpu": "Process user+system CPU summed across threads; separate from elapsed wall time",
+    "memory": "Whole xctest process including assets, source cache and Metal allocations; peak is process lifetime"
+  }
+}

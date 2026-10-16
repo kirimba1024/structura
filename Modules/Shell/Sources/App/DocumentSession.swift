@@ -62,7 +62,8 @@ struct TerrainRequestGate {
     @ObservationIgnored private var currentInput: URL?
     private(set) var dimensions: [WorldDimension] = []
     private(set) var dimensionID = ""
-    private(set) var worldDayTime: Int?
+    private(set) var worldEnvironment: WorldEnvironment?
+    var worldDayTime: Int? { worldEnvironment?.dayTime }
     var coordinates = ""
     var progress = 0.0
     var input = ViewportInput()
@@ -216,7 +217,7 @@ struct TerrainRequestGate {
                 camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch
                 documentName = location.name
                 dimensions = source.dimensions; dimensionID = source.dimensionID
-                worldDayTime = source.dayTime
+                worldEnvironment = source.environment
                 players.world = source.profileWorld
                 let height = source.height
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
@@ -249,7 +250,10 @@ struct TerrainRequestGate {
                 openingStage = nil
                 focusScene?()
                 guard ticket == generation,!Task.isCancelled else { return }
-                for issue in source.openingIssues { issues.report("Unable to read local player: "+issue.description) }
+                for issue in source.openingIssues {
+                    let environment = ["level.dat","weather.dat","world_clocks.dat"].contains(issue.file.lastPathComponent)
+                    issues.report((environment ? "World environment: " : "Unable to read local player: ")+issue.description)
+                }
                 if let notice = source.writeNotice {
                     for issue in notice.issues { issues.report(issue.description,code: "world.recent_write_check") }
                     if let message = notice.message {
@@ -258,6 +262,9 @@ struct TerrainRequestGate {
                     }
                 }
                 for issue in materials.resourceIssues { issues.report(issue) }
+                if !source.dimensionID.isEmpty,materials.atmosphere.dimensions[source.dimensionID] == nil,DimensionAtmosphere.builtin(source.dimensionID).sky == .unknown {
+                    issues.report("Sky settings are unavailable for "+source.dimensionID+". A neutral background is shown.")
+                }
                 if structure == nil {
                     let recent = preferences.recentWorlds
                     preferences.recentWorlds = [world.path]+recent.filter { $0 != world.path }
@@ -313,7 +320,7 @@ struct TerrainRequestGate {
         scenePlayer.reset()
         entityDrag.cancel()
         dimensions = []; dimensionID = ""
-        worldDayTime = nil
+        worldEnvironment = nil
         let task = Task {
             await current?.value
             await previous?.value

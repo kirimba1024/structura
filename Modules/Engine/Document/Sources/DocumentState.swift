@@ -196,6 +196,7 @@ package struct DocumentView: Sendable {
     package func column(_ input: ChunkColumn) -> ChunkColumn {
         let base = baselines[input.address] ?? input
         let patches = pages[base.address] ?? [:]
+        let lightValid = !([base.address]+base.address.neighbors).contains { pages[$0]?.isEmpty == false }
         var sections = base.sections, removed = Set<BlockPosition>(), added: [BlockEntity] = []
         for (y,patch) in patches {
             sections[y] = patch.page
@@ -205,7 +206,8 @@ package struct DocumentView: Sendable {
         return ChunkColumn(address: base.address,dataVersion: base.dataVersion,sections: sections,
             sourceBytes: base.sourceBytes,fingerprint: base.fingerprint,entities: entities[base.address] ?? base.entities,
             blockEntities: (quarantine[base.address]?.blockEntities ?? base.blockEntities).filter { !removed.contains($0.position) }+added,biomes: base.biomes,generationStatus: base.generationStatus,
-            quarantined: quarantine[base.address].map(\.records) ?? base.quarantined)
+            quarantined: quarantine[base.address].map(\.records) ?? base.quarantined,
+            light: lightValid ? base.light : nil,lightIssues: base.lightIssues,motionBlocking: patches.isEmpty ? base.motionBlocking : nil)
     }
 
     package func key(_ original: Data,at address: ColumnAddress) -> Data {

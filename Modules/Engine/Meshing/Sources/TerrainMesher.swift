@@ -9,12 +9,15 @@ package struct TerrainQuad: Sendable {
     package let surface: UInt32
     package let tint: UInt32
     package let shape: UInt32
-    package var reversed: Self { Self(position: position,surface: surface ^ (1 << 22),tint: tint,shape: shape) }
-    package init(position: UInt32, surface: UInt32, tint: UInt32, shape: UInt32) {
+    package let light: UInt32
+    package var savedLight: UInt32? { surface & 0x80000000 != 0 ? light : nil }
+    package var reversed: Self { Self(position: position,surface: surface ^ (1 << 22),tint: tint,shape: shape,light: savedLight) }
+    package init(position: UInt32, surface: UInt32, tint: UInt32, shape: UInt32,light: UInt32? = nil) {
         self.position = position
-        self.surface = surface
+        self.surface = surface & 0x7fffffff | (light == nil ? 0 : 0x80000000)
         self.tint = tint
         self.shape = shape
+        self.light = light ?? 0
     }
 }
 
@@ -31,10 +34,12 @@ package struct TerrainPacket: Sendable {
     package var overlays: [TerrainQuad] = []
     package var issues: Set<String> = []
     package var motions: [EntityPartMotion] = []
+    package var weather: [WeatherColumn] = []
     package var byteCount: Int {
         (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride
             + entityRanges.reduce(0) { $0+MemoryLayout<EntityMeshRange>.stride+$1.key.count }
             + motions.count*MemoryLayout<EntityPartMotion>.stride
+            + weather.count*MemoryLayout<WeatherColumn>.stride
     }
     package init(address: ColumnAddress, opaque: [TerrainQuad], translucent: [TerrainQuad], minimumY: Int, maximumY: Int, sourceFingerprint: UInt32, approximateStates: Set<String>, objects: [ObjectQuad] = [], entityRanges: [EntityMeshRange] = [], overlays: [TerrainQuad] = [], issues: Set<String> = []) {
         self.address = address
@@ -135,6 +140,7 @@ package enum TerrainMesher {
                 if covered { continue }
             }
             var tints: [TintKey: UInt32] = [:]
+            let savedLight = TerrainLighting.halo(column: column,neighbors: neighbors,section: sy)
             for index in 0..<4096 {
                 let id = sectionCells[index]
                 let fluid = fluidKinds[Int(id)]
@@ -159,6 +165,9 @@ package enum TerrainMesher {
                     tints[key] = value; return value
                 }
                 let position = UInt32(x) | UInt32(y+2048)<<8 | UInt32(z)<<24
+                func light(_ face: Int,boundary: Bool = true,corners: SIMD4<UInt8> = SIMD4(0,1,2,3)) -> UInt32? {
+                    TerrainLighting.packed(face: face,center: center,light: savedLight,halo: halo,solid: occludes,boundary: boundary,corners: corners)
+                }
                 func hidden(_ face: Int,_ coverage: FaceMask) -> Bool {
                     let otherID = halo[center+offsets[face]], other = blocks[Int(otherID)]
                     return other.occlusion[face^1].contains(coverage) ||
@@ -170,7 +179,7 @@ package enum TerrainMesher {
                     guard !covered.contains(coverage) else { return }
                     if quad.shape == 0,coverage == .full,!covered.isEmpty {
                         for shape in TerrainFaceClip.remaining(covered,face: face) {
-                            opaque.append(TerrainQuad(position: quad.position,surface: quad.surface ^ (1<<22),tint: quad.tint,shape: shape))
+                            opaque.append(TerrainQuad(position: quad.position,surface: quad.surface ^ (1<<22),tint: quad.tint,shape: shape,light: quad.savedLight))
                         }
                     } else { opaque.append(quad.reversed) }
                 }
@@ -182,7 +191,7 @@ package enum TerrainMesher {
                         let neighbor = Int(halo[center+offsets[face]])
                         if fluidKinds[neighbor] == fluid || blocks[neighbor].occlusion[face^1] == .full { continue }
                         if !pure && block.occlusion[face] == .full { continue }
-                        let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | (fluid == 1 ? 2<<19 : 0),tint: tint,shape: shape)
+                        let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | (fluid == 1 ? 2<<19 : 0),tint: tint,shape: shape,light: light(face))
                         if fluid == 1 { translucent.append(quad) } else { opaque.append(quad) }
                     }
                     if pure { continue }
@@ -193,14 +202,14 @@ package enum TerrainMesher {
                 if let material = block.fallback {
                     if material.isCross {
                         for face in 6...7 { for reverse in [UInt32(0),1<<22] {
-                            opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<16 | 3<<19 | reverse,tint: tinted(material.tint,kind: tintKinds[Int(id)]),shape: 0))
+                            opaque.append(TerrainQuad(position: position,surface: UInt32(material.faces[0]) | UInt32(face)<<16 | 3<<19 | reverse,tint: tinted(material.tint,kind: tintKinds[Int(id)]),shape: 0,light: light(face)))
                         } }
                         continue
                     }
                     let shape: UInt32 = block.water && !blocks[Int(halo[center+324])].water ? 1 : 0
                     for face in 0..<6 where !hidden(face,.full) {
                         let tint = material.faces[face] == grassLayer ? MaterialLibrary.grassTint : material.tint
-                        let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | block.kind<<19 | ambient(face),tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block" ? tinted(tint,kind: tintKinds[Int(id)]) : tint,shape: shape)
+                        let quad = TerrainQuad(position: position,surface: UInt32(material.faces[face]) | UInt32(face)<<16 | block.kind<<19 | ambient(face),tint: material.faces[face] == grassLayer || blockStates[Int(id)].name != "minecraft:grass_block" ? tinted(tint,kind: tintKinds[Int(id)]) : tint,shape: shape,light: light(face))
                         if block.kind == 2 { translucent.append(quad) }
                         else {
                             opaque.append(quad)
@@ -216,7 +225,8 @@ package enum TerrainMesher {
                             let lighting = face.coverage == .full && occludes[Int(id)] ? ambient(face.direction,corners: face.ambientCorners) : 0
                             let kind = face.translucent ? 2 | RenderPreserveTextureAlpha : block.kind
                             let quad = TerrainQuad(position: position,surface: UInt32(face.texture) | UInt32(face.direction)<<16 | kind<<19 | lighting,
-                                tint: face.tinted ? tinted(block.tint,kind: tintKinds[Int(id)]) : 0xffffffff,shape: face.shape)
+                                tint: face.tinted ? tinted(block.tint,kind: tintKinds[Int(id)]) : 0xffffffff,shape: face.shape,
+                                light: light(face.direction,boundary: face.cull != nil,corners: face.ambientCorners))
                             if face.overlay { overlays.append(quad) }
                             else if face.translucent || block.kind == 2 { translucent.append(quad) }
                             else {
@@ -244,6 +254,11 @@ package enum TerrainMesher {
         var packet = TerrainPacket(address: column.address,opaque: mergedOpaque,translucent: mergedTranslucent,
             minimumY: minimumY,maximumY: maximumY,sourceFingerprint: column.fingerprint,approximateStates: approximations)
         packet.overlays = mergedOverlays
+        packet.weather = WeatherColumns.build(column,materials: materials)
+        packet.issues.formUnion(column.lightIssues ?? [])
+        if column.sourceBytes > 0 && (column.light == nil || [mergedOpaque,mergedTranslucent,mergedOverlays].contains(where: { $0.contains { $0.savedLight == nil } })) {
+            packet.issues.insert("Saved lighting is unavailable or invalidated in some chunks. These blocks use editor lighting; Structura never calculates light.")
+        }
         if let records = column.quarantined,!records.isEmpty {
             packet.issues.insert("Chunk \(column.address.x), \(column.address.z): \(records.count.formatted()) saved records are quarantined. Healthy terrain remains available; their original NBT is preserved. Review nearby records in Issues.")
         }

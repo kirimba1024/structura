@@ -81,7 +81,7 @@ final class LightingRegressionTests: XCTestCase {
         } } }
     }
 
-    func testGrassAndSolidGeometryIgnoreStoredWorldLight() throws {
+    func testSavedWorldLightIsRetainedWithoutChangingEditorMaterials() throws {
         let grass = BlockState(name: "minecraft:tall_grass",properties: ["half":"lower"])
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(2,1,1),palette: [grass,BlockState(name: "minecraft:stone",properties: [:])],indices: [0,1],objects: [])
         let column = try XCTUnwrap(ClipboardColumns.build(value).values.first)
@@ -92,8 +92,13 @@ final class LightingRegressionTests: XCTestCase {
             "SkyLight":.bytes(Data(repeating: 0,count: 2048)),"BlockLight":.bytes(Data(repeating: 0,count: 2048))])])])
         let darkColumn = try AnvilReader.column(root,address: column.address,sourceBytes: 0,fingerprint: 0)
         let dark = TerrainMesher.build(darkColumn,neighbors: [:],materials: materials)
-        XCTAssertEqual(initial.opaque.map(\.surface),dark.opaque.map(\.surface))
-        XCTAssertEqual(initial.opaque.map(\.tint),dark.opaque.map(\.tint))
+        func geometry(_ packet: TerrainPacket) -> [[UInt32]] {
+            packet.opaque.map { [$0.position,$0.surface & 0x7fffffff,$0.tint,$0.shape] }.sorted { $0.lexicographicallyPrecedes($1) }
+        }
+        XCTAssertEqual(geometry(initial),geometry(dark))
+        XCTAssertTrue(initial.opaque.allSatisfy { $0.savedLight == nil })
+        XCTAssertTrue(dark.opaque.contains { $0.savedLight == 0 })
+        XCTAssertTrue(dark.opaque.allSatisfy { $0.savedLight == nil || $0.savedLight == 0 })
     }
 
     func testMetalGrassKeepsCutoutAndIgnoresLegacyLightBytes() throws {
@@ -153,7 +158,22 @@ final class LightingRegressionTests: XCTestCase {
         XCTAssertEqual(legacy[(64*128+64)*4+3],158,accuracy: 1)
     }
 
-    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3,shape: UInt32 = 0) throws -> [UInt8] {
+    func testSavedLightCanBeEnabledAndDisabledInMetalWithoutChangingTheMesh() throws {
+        let white = [UInt8](repeating: 255,count: 1024)
+        let flags = Float(RenderSavedLighting)
+        let dark = try render(texture: white,light: 255,ao: 0,flags: flags,savedLight: 0)
+        let torch = try render(texture: white,light: 255,ao: 0,flags: flags,savedLight: 0x0f0f0f0f)
+        let sky = try render(texture: white,light: 255,ao: 0,flags: flags,savedLight: 0xf0f0f0f0)
+        let editor = try render(texture: white,light: 255,ao: 0,savedLight: 0)
+        let unavailable = try render(texture: white,light: 255,ao: 0,flags: flags)
+        let center = (64*128+64)*4
+        XCTAssertLessThan(dark[center],torch[center]/2)
+        XCTAssertLessThan(dark[center],sky[center]/2)
+        XCTAssertEqual(editor,unavailable)
+        XCTAssertGreaterThan(editor[center],200)
+    }
+
+    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3,shape: UInt32 = 0,savedLight: UInt32? = nil) throws -> [UInt8] {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try device.makeDefaultLibrary(bundle: RenderingResources.bundle)
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
@@ -174,8 +194,9 @@ final class LightingRegressionTests: XCTestCase {
         }
         let levels = corners ?? Array(repeating: ao,count: 4)
         let surface = levels.enumerated().reduce(UInt32(5<<16) | kind<<19) { $0 | $1.element << (23+$1.offset*2) }
-        var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: shape)
-        var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero]
+        var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: shape,light: savedLight)
+        var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero,.zero]
+        var lightmap = AtmosphereState(resources: AtmosphereResources(),dimension: "minecraft:overworld",biome: nil,time: 6000,world: nil,weather: false).lightmap()
         var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)
         var maskOffset = SIMD4<Float>.zero,mask = SIMD4<Int32>.zero,maskSize: UInt32 = 0
         let pass = MTLRenderPassDescriptor()
@@ -185,8 +206,9 @@ final class LightingRegressionTests: XCTestCase {
         let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
         encoder.setRenderPipelineState(pipeline); encoder.setCullMode(.none)
         encoder.setVertexBytes(&quad,length: MemoryLayout<TerrainQuad>.stride,index: 0)
-        encoder.setVertexBytes(&camera,length: 112,index: 1)
-        encoder.setFragmentBytes(&camera,length: 112,index: 1)
+        encoder.setVertexBytes(&camera,length: 128,index: 1)
+        encoder.setFragmentBytes(&camera,length: 128,index: 1)
+        encoder.setVertexBytes(&lightmap,length: 4096,index: 5)
         encoder.setVertexBytes(&origin,length: 16,index: 2)
         encoder.setVertexBytes(&model,length: 96,index: 3)
         encoder.setVertexBytes(&maskOffset,length: 16,index: 4)

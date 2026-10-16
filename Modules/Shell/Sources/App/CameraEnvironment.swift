@@ -24,7 +24,7 @@ import Foundation
     }
 
     func fog(at position: SIMD3<Double>,revision: UInt64,enabled: Bool) -> SIMD4<Float> {
-        guard enabled,let document else {
+        guard let document else {
             if work.running { work.cancel(); requested = nil }
             return .zero
         }
@@ -53,7 +53,14 @@ import Foundation
                 }
             }
         }
-        return sample?.contains(position) == true ? sample!.fog : .zero
+        return enabled && sample?.contains(position) == true ? sample!.fog : .zero
+    }
+
+    func biome(at position: SIMD3<Double>) -> String? {
+        let point = BlockPosition(x: Int(floor(position.x)),y: Int(floor(position.y)),z: Int(floor(position.z)))
+        guard let column = columns[point.column],let biomes = column.biomes else { return nil }
+        let section = min(biomes.keys.max() ?? point.section,max(biomes.keys.min() ?? point.section,point.section))
+        return biomes[section]?.name(point.x,point.y,point.z)
     }
 
     func waitUntilIdle() async { await work.wait() }

@@ -46,11 +46,13 @@ package struct MaterialLibrary: Sendable {
     package let objects: ObjectModels?
     package let guide: ResourceGuide?
     package let resourceIssues: [String]
+    package let atmosphere: AtmosphereResources
 
     package init(textures: [TexturePixels],layers: [String:UInt16],models: BlockModels? = nil,objects: ObjectModels? = nil,
-         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = []) {
+         animations: [TextureAnimation] = [],biomes: BiomeColors? = nil,guide: ResourceGuide? = nil,resourceIssues: [String] = [],atmosphere: AtmosphereResources = AtmosphereResources()) {
         self.guide = guide
-        self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])
+        self.resourceIssues = resourceIssues+(objects?.iconIssues ?? [])+atmosphere.issues
+        self.atmosphere = atmosphere
         self.biomes = biomes
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
@@ -72,6 +74,10 @@ package struct MaterialLibrary: Sendable {
         if let models { hash.update(data: models.fingerprint) }
         if let objects { hash.update(data: objects.fingerprint) }
         if let biomes { for key in biomes.entries.keys.sorted() { hash.update(data: Data("\(key):\(biomes.entries[key]!)".utf8)) } }
+        for key in atmosphere.biomes.keys.sorted() {
+            let biome = atmosphere.biomes[key]!
+            hash.update(data: Data("weather:\(key):\(biome.temperature):\(biome.precipitation):\(biome.frozen)".utf8))
+        }
         fingerprint = Data(hash.finalize())
     }
 
@@ -117,7 +123,7 @@ package struct MaterialLibrary: Sendable {
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive),resourceIssues: resourceIssues)
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive))
     }
 
     package func averageColor(for state: BlockState, face: Int = 3,tint override: UInt32? = nil) -> SIMD4<UInt8> {

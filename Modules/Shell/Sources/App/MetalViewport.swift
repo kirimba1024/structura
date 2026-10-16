@@ -188,9 +188,14 @@ struct HoverKey: Equatable {
         let brush = brushCursor,planes = session.clipPlanes,options = session.sceneViewOptions
         let buildPlane = session.editing?.structure != nil ? session.editing?.documentBounds : nil
         let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.brushModel.planeY) : nil
-        return DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
+        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
             hover: !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
             fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
+        frame.worldEnvironment = session.worldEnvironment
+        frame.dimensionID = session.dimensionID
+        frame.biome = session.environment.biome(at: camera.position)
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { frame.time = 0 }
+        return frame
     }
 
     private var pendingSelection: BlockSelection? {

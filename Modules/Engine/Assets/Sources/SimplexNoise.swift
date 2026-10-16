@@ -23,6 +23,7 @@ package struct LegacyRandom {
         let high = Int64(next(bits: 26)), low = Int64(next(bits: 27))
         return Double((high << 27)+low)*0x1.0p-53
     }
+    package mutating func nextFloat() -> Float { Float(next(bits: 24))*0x1.0p-24 }
 }
 
 package struct SimplexNoise: Sendable {
@@ -35,6 +36,10 @@ package struct SimplexNoise: Sendable {
 
     package init(seed: Int64) {
         var random = LegacyRandom(seed: seed)
+        self.init(random: &random)
+    }
+
+    package init(random: inout LegacyRandom) {
         for _ in 0..<3 { _ = random.nextDouble() }
         var values = Array(0..<256)
         for i in 0..<256 { values.swapAt(i,i+Int(random.nextInt(Int32(256-i)))) }

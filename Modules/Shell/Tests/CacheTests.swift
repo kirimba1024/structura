@@ -183,6 +183,18 @@ final class CacheTests: XCTestCase {
         XCTAssertThrowsError(try TerrainPacketCodec.decode(Data(record.prefix(10)),address: address,layerCount: 1))
     }
 
+    func testSavedCornerLightAndPrecipitationSurvivePersistentCacheRoundTrip() throws {
+        var value = packet()
+        let quad = try XCTUnwrap(value.opaque.first)
+        value.overlays = [TerrainQuad(position: quad.position,surface: quad.surface,tint: quad.tint,shape: quad.shape,light: 0xf9e8d7c6)]
+        value.weather = [WeatherColumn(x: 15,z: 3,height: 192,temperature: 0.2,altitudeNoise: -3.7)]
+        let record = try XCTUnwrap(TerrainPacketCodec.encode(value))
+        let restored = try TerrainPacketCodec.decode(record,address: address,layerCount: 1)
+        same(value,restored)
+        XCTAssertEqual(restored.overlays.first?.savedLight,0xf9e8d7c6)
+        XCTAssertEqual(restored.weather,value.weather)
+    }
+
     func testDiskBudgetEvictsOldestAndSurvivesReopen() throws {
         let path = directory(), limit = 1 << 20
         defer { try? FileManager.default.removeItem(at: path) }

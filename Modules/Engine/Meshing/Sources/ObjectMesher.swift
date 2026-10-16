@@ -20,7 +20,9 @@ package struct ObjectMesher {
                 if creatures { entityBudgetReached = true; return }
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
-            quads.append(contentsOf: part.map { creatures ? $0.translated(offset).creature() : $0.translated(offset).block(at: SIMD3(Int(offset.x),Int(offset.y),Int(offset.z))) })
+            let point = SIMD3(Int(floor(offset.x)),Int(floor(offset.y+(creatures ? 1 : 0))),Int(floor(offset.z)))
+            let light = column.savedLight(x: point.x,y: point.y,z: point.z)
+            quads.append(contentsOf: part.map { (creatures ? $0.translated(offset).creature() : $0.translated(offset).block(at: SIMD3(Int(offset.x),Int(offset.y),Int(offset.z)))).lit(light) })
         }
         let selectedSections = cells.map { Set($0.filter { $0.column == column.address }.map(\.section)) }
         for sy in column.sections.keys.sorted() {

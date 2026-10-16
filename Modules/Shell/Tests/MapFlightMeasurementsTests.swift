@@ -43,13 +43,17 @@ import XCTest
     }
 
     func measure() async throws {
+        try await prepare()
+        for i in 0..<12 { try await step(i) }
+        try await verifyAndReport()
+        await maps.retire().value
+    }
+
+    private func prepare() async throws {
         let center = ColumnAddress(x: Int(floor(start.x/16)),z: Int(floor(start.z/16)))
         for z in -6...6 { for x in -6...6 { _ = try await store.read(center.offset(x,z)) } }
                 await maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         before = await store.statistics()
-        for i in 0..<12 { try await step(i) }
-        try await verifyAndReport()
-        await maps.retire().value
     }
 
     private func step(_ i: Int) async throws {

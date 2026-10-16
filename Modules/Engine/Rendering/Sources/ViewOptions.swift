@@ -23,6 +23,10 @@ package struct ViewOptions: Equatable, Codable, Sendable {
     package var surfaceGrid = false
     package var dayTime: Int?
     package var useWorldTime: Bool?
+    package var weather: Bool?
+    package var clouds: Bool?
+    package var savedLighting: Bool?
+    package var brightness: Float?
 
     package var renderFlags: RenderFlags {
         var flags: RenderFlags = []
@@ -34,9 +38,10 @@ package struct ViewOptions: Equatable, Codable, Sendable {
     }
 
     package var shaderFlags: Float {
-        guard let dayTime else { return Float(renderFlags.rawValue) }
+        let base = renderFlags.rawValue | (savedLighting == true ? UInt32(RenderSavedLighting) : 0)
+        guard let dayTime else { return Float(base) }
         let level = UInt32((DaylightPreview(time: dayTime).brightness*255).rounded())
-        return Float(renderFlags.rawValue | UInt32(RenderDaylightPreview) | level<<8)
+        return Float(base | UInt32(RenderDaylightPreview) | level<<8)
     }
     package init(faceShading: Bool = true, ambientOcclusion: Bool = true, animatedTextures: Bool = true, fluidFog: Bool = true, showsCreatures: Bool = true, chunkColumns: Bool = false, sectionGrid: Bool = false, surfaceGrid: Bool = false,dayTime: Int? = nil,useWorldTime: Bool? = nil) {
         self.faceShading = faceShading

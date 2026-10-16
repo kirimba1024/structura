@@ -99,10 +99,27 @@ package struct AnvilReader: Sendable {
         guard let sections = body["sections"] ?? body["Sections"] else { throw WorldError.invalid("Chunk has no section list") }
         guard case .list(let sectionType,let sectionValues) = sections,sectionType == 10 || sectionType == 0 && sectionValues.isEmpty else { throw WorldError.invalid("Invalid section list type") }
         var pages: [Int: SectionPage] = [:],biomes: [Int: BiomePage] = [:], seen = Set<Int>()
+        var lights: [Int: SavedLightSection] = [:],lightIssues: [String] = []
+        let lightValid = body["isLightOn"]?.integer != 0
         for section in try sections.compounds("sections") {
             guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else { throw WorldError.invalid("Invalid section Y coordinate") }
             let y = Int(yValue)
             guard seen.insert(y).inserted else { throw WorldError.invalid("Duplicate section Y") }
+            if lightValid {
+                func light(_ name: String) -> Data? {
+                    guard let value = section[name] else { return nil }
+                    guard case .bytes(let bytes) = value,bytes.count == 2048 else {
+                        lightIssues.append("Invalid saved \(name) in section \(y); light is unavailable")
+                        return nil
+                    }
+                    return bytes
+                }
+                let issueCount = lightIssues.count
+                let sky = light("SkyLight"),block = light("BlockLight")
+                if lightIssues.count == issueCount && (sky != nil || block != nil || body["isLightOn"]?.integer == 1) {
+                    lights[y] = SavedLightSection(sky: sky,block: block)
+                }
+            }
             if let data = section["biomes"] { biomes[y] = try BiomePage.read(data) }
             let modern = section["block_states"]
             let states = modern ?? section
@@ -142,7 +159,24 @@ package struct AnvilReader: Sendable {
         let records = (entities.quarantined ?? [])+objects.records
         return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
             entities: entities.values,blockEntities: objects.values,biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text,
-            quarantined: records.isEmpty ? nil : records)
+            quarantined: records.isEmpty ? nil : records,light: lights.isEmpty ? nil : lights,
+            lightIssues: lightIssues.isEmpty ? nil : lightIssues,motionBlocking: readHeightmap(body,version: Int(version)))
+    }
+
+    private static func readHeightmap(_ body: NBT,version: Int) -> [Int]? {
+        guard case .longs(let words)? = body["Heightmaps"]?["MOTION_BLOCKING"] else { return nil }
+        let bits = words.count == 37 || words.count == 36 ? 9 : 0
+        guard bits > 0 else { return nil }
+        let dense = version < 2529,perWord = 64/bits
+        guard words.count == (dense ? (256*bits+63)/64 : (256+perWord-1)/perWord) else { return nil }
+        guard version < 2825 || body["yPos"]?.integer != nil else { return nil }
+        let minimum = (body["yPos"]?.integer ?? 0)*16
+        return (0..<256).map { index in
+            let word = dense ? index*bits/64 : index/perWord,shift = dense ? index*bits%64 : index%perWord*bits
+            var value = words[word] >> shift
+            if dense && shift+bits > 64 { value |= words[word+1] << (64-shift) }
+            return minimum+Int(value & 511)
+        }
     }
 
     package static func unpack(_ words: [UInt64]?, bits: Int, paletteCount: Int, dense: Bool) throws -> [UInt16] {
