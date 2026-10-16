@@ -18,7 +18,7 @@ struct IndividualTemplatePanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            NBTDataNavigation(tab: $tab,section: $section,sections: sections.sections)
+            NBTDataNavigation(tab: $tab, section: $section, sections: sections.sections)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             Group {
                 if tab == .properties || tab == .fields {
@@ -26,7 +26,9 @@ struct IndividualTemplatePanel: View {
                         if draft.value.kind == .item {
                             HStack(spacing: 8) {
                                 Text("Quantity").help("NBT › Item › count / Count")
-                                TextField("Count",text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).onSubmit { individual.refresh(in: session) }
+                                TextField("Count", text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).onSubmit {
+                                    individual.refresh(in: session)
+                                }
                                 Button("Update quantity") { individual.refresh(in: session) }
                                 Spacer(minLength: 0)
                             }
@@ -36,37 +38,50 @@ struct IndividualTemplatePanel: View {
                             Button("Add block data") { individual.addBlockData(in: session) }
                             Spacer(minLength: 0)
                         } else if tab == .properties {
-                            NBTPropertiesPanel(text: $draft.value.text,input: draft.properties,dataVersion: draft.value.dataVersion)
-                        } else { NBTTreePanel(text: $draft.value.text,expanded: true,fillsSpace: true,paths: sections.sections.first { $0.id == section }?.paths,worker: editing.files).id(section) }
+                            NBTPropertiesPanel(text: $draft.value.text, input: draft.properties, dataVersion: draft.value.dataVersion)
+                        } else {
+                            NBTTreePanel(
+                                text: $draft.value.text, expanded: true, fillsSpace: true, paths: sections.sections.first { $0.id == section }?.paths,
+                                worker: editing.files
+                            ).id(section)
+                        }
                     }
                 } else if tab == .inventory {
-                    ScrollView {
-                        InventoryWorkspace(text: $draft.value.text,entities: false,dataVersion: draft.value.dataVersion,materials: editing.exportMaterials,worker: editing.files,
-                                           copyBaseline: { draft.value.baseline },copyItem: { copy in
-                            guard session.editing === editing,session.toolWorkspace == .individual,individual.draft === draft else { return false }
-                            return individual.editItemCopy(copy,source: draft.source+" · "+draft.name,in: session)
-                        },input: draft.inventory,acceptance: "Update preview checks the template. Place adds a copy to the document.",properties: draft.properties)
+                    GeometryReader { geometry in
+                        ScrollView {
+                            InventoryWorkspace(
+                                text: $draft.value.text, entities: false, dataVersion: draft.value.dataVersion, materials: editing.exportMaterials,
+                                worker: editing.files,
+                                copyBaseline: { draft.value.baseline },
+                                copyItem: { copy in
+                                    guard session.editing === editing, session.toolWorkspace == .individual, individual.draft === draft else { return false }
+                                    return individual.editItemCopy(copy, source: draft.source + " · " + draft.name, in: session)
+                                }, input: draft.inventory, acceptance: "Update preview checks the template. Place adds a copy to the document.",
+                                properties: draft.properties, catalogHeight: geometry.size.width >= 960 ? max(280, geometry.size.height - 36) : nil)
+                        }
                     }
-                } else { TextEditor(text: $draft.value.text).font(.system(size: 14,design: .monospaced)) }
-            }.padding(12).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
+                } else {
+                    TextEditor(text: $draft.value.text).font(.system(size: 14, design: .monospaced))
+                }
+            }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(individual.busy || editing.preview != nil)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             HStack(spacing: 8) {
                 Button("Update preview") { individual.refresh(in: session) }.disabled(individual.busy || editing.preview != nil)
-                PanelNote("Updates this template. Place creates a copy in the document.")
+                PanelHelp("Updates this template. Place creates a copy in the document.")
                 Spacer(minLength: 0)
-            }.padding(8).frame(height: 56)
+            }.padding(8).frame(height: 44)
         }.task(id: draft.value.text) {
-            let text = draft.value.text,revision = draft.count.revision
-            await sections.refresh(text,entities: false,worker: editing.files)
+            let text = draft.value.text, revision = draft.count.revision
+            await sections.refresh(text, entities: false, worker: editing.files)
             guard draft.value.kind == .item else { return }
             let amount = try? await editing.files.run {
-                let root = try SNBT.decode(text),stack = root["Item"] ?? root["item"]
+                let root = try SNBT.decode(text), stack = root["Item"] ?? root["item"]
                 return ItemStackSchema.countTag(in: stack)?.integer
             }
-            if !Task.isCancelled,draft.value.text == text,let amount { draft.count.receive(amount,revision: revision,editing: countFocused) }
+            if !Task.isCancelled, draft.value.text == text, let amount { draft.count.receive(amount, revision: revision, editing: countFocused) }
         }
     }
 
-    private var countBinding: Binding<String> { Binding(get: { draft.count.text },set: { draft.count.edit($0) }) }
+    private var countBinding: Binding<String> { Binding(get: { draft.count.text }, set: { draft.count.edit($0) }) }
 }

@@ -46,6 +46,14 @@ import CoreText
         XCTAssertEqual(pending, size)
         XCTAssertTrue(input.hasInputChanges)
         XCTAssertTrue(try SNBT.decode(draft.text)["Items"]?.items.isEmpty == true)
+        let largeSize = CGSize(width: 1440, height: 720)
+        let large = try await loadedLayout(
+            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(
+                width: largeSize.width, height: largeSize.height),
+            size: largeSize, name: "inventory-catalog-large-workspace")
+        XCTAssertEqual(large, largeSize)
+        XCTAssertEqual(input.item, "minecraft:stone")
+        XCTAssertEqual(input.count, 64)
         let narrowSize = CGSize(width: 304, height: 440)
         let narrow = try await loadedLayout(
             ScrollView {
@@ -64,6 +72,15 @@ import CoreText
                 InventoryGridPanel(text: .constant(playerText), dataVersion: 3955, key: "Inventory", player: true, materials: materials, input: playerInput)
             }.frame(width: playerSize.width, height: playerSize.height).background(Appearance.paper), size: playerSize, name: "inventory-player-choose-item")
         XCTAssertEqual(playerLayout, playerSize)
+        let widePlayerSize = CGSize(width: 1016, height: 350)
+        let widePlayer = try await loadedLayout(
+            ScrollView {
+                InventoryGridPanel(
+                    text: .constant(playerText), dataVersion: 3955, key: "Inventory", player: true, materials: materials, input: playerInput, catalogHeight: 350
+                )
+            }.frame(width: widePlayerSize.width, height: widePlayerSize.height).background(Appearance.paper), size: widePlayerSize,
+            name: "inventory-player-inline-catalog")
+        XCTAssertEqual(widePlayer, widePlayerSize)
         let browser = ResourceBrowserSession(materials: materials, kind: "item")
         browser.search = "Diamond"
         let browserSize = CGSize(width: 416, height: 496)
@@ -87,6 +104,11 @@ import CoreText
         let context = try XCTUnwrap(session.dataEditor),size = CGSize(width: 1040,height: 480)
         let actual = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: size.width,height: size.height),size: size,name: "friendly-object-properties")
         XCTAssertEqual(actual,size)
+        let largeSize = CGSize(width: 1440, height: 720)
+        let large = try await loadedLayout(
+            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(
+                width: largeSize.width, height: largeSize.height), size: largeSize, name: "friendly-object-properties-large")
+        XCTAssertEqual(large, largeSize)
         editing.objectModel.drafts.discard()
         session.closeDataEditor()
         session.workshop.createEmpty(); await session.workshop.waitUntilReady()
@@ -221,6 +243,13 @@ import CoreText
         XCTAssertEqual(actual,size)
         XCTAssertEqual(editor.selected,-128); XCTAssertEqual(editor.countText,"bad")
         XCTAssertTrue(editor.hasInputChanges); XCTAssertTrue(editor.message.contains("Count"))
+        let wideSize = CGSize(width: 1016, height: 350)
+        let wide = try await loadedLayout(
+            ScrollView { InventoryGridPanel(text: .constant(text), dataVersion: 3700, input: input, catalogHeight: 350) }
+                .frame(width: wideSize.width, height: wideSize.height).background(Appearance.paper), size: wideSize,
+            name: "inventory-inline-catalog-invalid-count")
+        XCTAssertEqual(wide, wideSize)
+        XCTAssertEqual(editor.countText, "bad")
     }
 
     func testIndividualWorldAndStructureDestinationsFitTheMinimumWindow() async throws {
@@ -389,7 +418,9 @@ import CoreText
 
     private func layout<V: View>(_ view: V,name: String) throws -> NSSize {
         if let font = PixelUI.bundle.url(forResource: "Monocraft",withExtension: "ttf") { CTFontManagerRegisterFontsForURL(font as CFURL,.process,nil) }
-        let host = NSHostingView(rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()))
+        let host = NSHostingView(
+            rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle())
+                .disclosureGroupStyle(PixelDisclosureStyle()))
         host.appearance = NSAppearance(named: .aqua)
         host.frame = NSRect(origin: .zero,size: host.fittingSize)
         host.layoutSubtreeIfNeeded()

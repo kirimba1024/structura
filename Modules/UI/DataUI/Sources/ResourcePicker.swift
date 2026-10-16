@@ -18,6 +18,8 @@ package struct ResourcePicker: View {
     package var kind: String? = "item"
     package var catalogFirst = false
     @Binding package var browsing: Bool
+    package var showsBrowseButton = true
+    package var labelPrefix = ""
     @FocusState private var focused: Bool
     @State private var suggestions = ResourceSuggestions()
     @State private var images: [String: CGImage] = [:]
@@ -29,7 +31,7 @@ package struct ResourcePicker: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if catalogFirst {
-                browseButton
+                if showsBrowseButton { browseButton }
                 DisclosureGroup("Use item ID") {
                     searchField
                     suggestionList
@@ -52,6 +54,7 @@ package struct ResourcePicker: View {
             if catalogFirst {
                 Button(action: openBrowser) {
                     HStack(spacing: 8) {
+                        if !labelPrefix.isEmpty { Text(labelPrefix).foregroundStyle(Appearance.muted) }
                         icon(identifier)
                         Text(identifier.isEmpty ? "Choose item…" : identifier.hasPrefix("minecraft:") ? ObjectNames.display(identifier) : identifier).lineLimit(
                             1)
@@ -150,12 +153,16 @@ package struct ResourcePicker: View {
         } catch {}
     }
     package init(
-        identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false, browsing: Binding<Bool> = .constant(false)
+        identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false,
+        browsing: Binding<Bool> = .constant(false),
+        showsBrowseButton: Bool = true, labelPrefix: String = ""
     ) {
         self._identifier = identifier
         self.materials = materials
         self.kind = kind
         self.catalogFirst = catalogFirst
         self._browsing = browsing
+        self.showsBrowseButton = showsBrowseButton
+        self.labelPrefix = labelPrefix
     }
 }

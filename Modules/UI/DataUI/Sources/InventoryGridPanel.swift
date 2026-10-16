@@ -20,6 +20,7 @@ package struct InventoryGridPanel: View {
     package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
     package var input: InventoryInputSession? = nil
     package var properties: NBTPropertiesInputSession? = nil
+    package var catalogHeight: CGFloat? = nil
     package let entityEquipment: Bool
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
@@ -41,6 +42,7 @@ package struct InventoryGridPanel: View {
     }
     @State private var pendingIcon: CGImage?
     @State private var pendingIconID = ""
+    @State private var catalog: ResourceBrowserSession?
     private struct ItemIconRequest: Equatable {
         let item: String
         let materials: Data?
@@ -58,9 +60,23 @@ package struct InventoryGridPanel: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
-            InventoryColumns {
-                slotPanel
-                itemPanel
+            if let catalogHeight {
+                HStack(alignment: .top, spacing: 12) {
+                    ScrollView { slotPanel }.frame(width: Appearance.panelWidth - 16)
+                    ScrollView { itemPanel }.frame(width: 280)
+                    if let catalog {
+                        ResourceBrowser(browser: catalog, selected: ResourceIdentifier(editor.item).identifier, embedded: true) { entry in
+                            guard ready else { return }
+                            editor.item = entry.id
+                        }.disabled(!ready)
+                    }
+                }.frame(height: catalogHeight)
+                    .task(id: materials?.fingerprint) { catalog = ResourceBrowserSession(materials: materials, kind: "item") }
+            } else {
+                InventoryColumns {
+                    slotPanel
+                    itemPanel
+                }
             }
         }.task(id: Request(text: text, key: key, path: path, player: player, equipment: entityEquipment, materials: materials?.fingerprint)) { await refresh() }
             .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
@@ -73,6 +89,9 @@ package struct InventoryGridPanel: View {
             .onChange(of: ObjectIdentifier(editor)) { _, _ in
                 choosingItem = nil
                 browseAfterSelection = nil
+            }
+            .onChange(of: catalogHeight == nil) { _, usesPopover in
+                if !usesPopover { choosingItem = nil; browseAfterSelection = nil }
             }
             .onDisappear { editor.cancel() }
             .onChange(of: key) { _, _ in
@@ -110,24 +129,25 @@ package struct InventoryGridPanel: View {
                     }
                 }
             }
-            if !entityEquipment {
-                DisclosureGroup("Other slot…") {
-                    HStack(spacing: 4) {
-                        Text("Slot").font(Appearance.note)
-                        TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
-                        Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
-                    }
-                }
-            }
+            if !entityEquipment, catalogHeight != nil { otherSlot }
         }
     }
 
     private var itemPanel: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(slotName(editor.selected) + (editor.hasInputChanges ? " · Pending changes" : entries[editor.selected] == nil ? " · Empty" : "")).font(
-                Appearance.note)
+            if catalogHeight != nil {
+                HStack(spacing: 8) {
+                    Text(slotName(editor.selected) + ":").foregroundStyle(Appearance.muted)
+                    if let pendingIcon, pendingIconID == ResourceIdentifier(editor.item).identifier {
+                        Image(decorative: pendingIcon, scale: 1).resizable().interpolation(.none).frame(width: 24, height: 24)
+                    }
+                    Text(editor.item.isEmpty ? "Choose an item →" : editor.item.hasPrefix("minecraft:") ? ObjectNames.display(editor.item) : editor.item)
+                        .font(Appearance.note).lineLimit(1).help(editor.item)
+                }.font(Appearance.note).frame(height: 28)
+            }
             ResourcePicker(
-                identifier: Binding(get: { editor.item }, set: { editor.item = $0 }), materials: materials, catalogFirst: true, browsing: browsingItem
+                identifier: Binding(get: { editor.item }, set: { editor.item = $0 }), materials: materials, catalogFirst: true, browsing: browsingItem,
+                showsBrowseButton: catalogHeight == nil, labelPrefix: slotName(editor.selected)
             ).id(ObjectIdentifier(editor)).disabled(!ready)
             HStack(spacing: 4) {
                 Text("Quantity").font(Appearance.note)
@@ -142,15 +162,19 @@ package struct InventoryGridPanel: View {
                 Button(entries[editor.selected] == nil ? "Add item" : "Update item") { acceptInput() }
                     .disabled(editor.busy || !ready || editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button("Remove") { update(0) }.disabled(editor.busy || !ready || entries[editor.selected] == nil && !editor.hasInputChanges)
+                if copyItem != nil {
+                    Menu {
+                        Button("Edit item copy") { copySelectedItem() }.disabled(editor.busy || !ready || entries[editor.selected] == nil)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .menuStyle(.borderlessButton).frame(width: 28)
+                    .help("More item actions").accessibilityLabel("More item actions")
+                }
+                PanelHelp(
+                    acceptance + " Switching sections keeps your input." + (copyItem == nil ? "" : " Edit item copy opens a separate copy in Individual."))
             }.buttonStyle(PixelButtonStyle(expands: true))
-            if copyItem != nil {
-                Button("Edit item copy") { copySelectedItem() }
-                    .buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready || entries[editor.selected] == nil)
-                    .help("Includes the current ID and Count in the NBT draft, then opens a copy in Individual. The source file is unchanged.")
-            }
-            ScrollView {
-                PanelNote(note).frame(maxWidth: .infinity, alignment: .leading)
-            }.frame(height: 44)
+            if !note.isEmpty { PanelNote(note).frame(maxWidth: .infinity, alignment: .leading) }
             if let properties, let path = itemPaths[editor.selected] {
                 DisclosureGroup("Item properties") {
                     NBTPropertiesPanel(text: $text, input: properties, dataVersion: dataVersion, focusPath: path).frame(minHeight: 180, maxHeight: 360)
@@ -163,14 +187,24 @@ package struct InventoryGridPanel: View {
                     PanelNote("Select an occupied slot to inspect its components and NBT.")
                 }
             }
+            if !entityEquipment, catalogHeight == nil { otherSlot }
+        }
+    }
+
+    private var otherSlot: some View {
+        DisclosureGroup("Other slot…") {
+            HStack(spacing: 4) {
+                Text("Slot").font(Appearance.note)
+                TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
+                Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
+            }
         }
     }
 
     private var playerEquipment: [PlayerEquipmentSlot] { player && key == "Inventory" && !equipmentIsSeparate ? PlayerEquipmentSlot.allCases : [] }
     private var note: String {
         if !problem.isEmpty { return problem }
-        if !editor.message.isEmpty { return editor.hasInputChanges ? editor.message + "\nA new item or quantity is waiting." : editor.message }
-        return editor.hasInputChanges ? "A new item or quantity is waiting. " + acceptance + " Switching sections keeps your input." : ""
+        return editor.message
     }
     private func slotName(_ slot: Int) -> String {
         entityEquipment ? EntityEquipmentSlot(rawValue: slot)?.label ?? "Slot \(slot)" : playerEquipment.first { $0.rawValue == slot }?.label ?? "Slot \(slot)"
@@ -199,7 +233,7 @@ package struct InventoryGridPanel: View {
     private func slotButton(_ slot: Int) -> some View {
         Button {
             guard ready else { return }
-            select(slot, browse: entries[slot] == nil)
+            select(slot, browse: catalogHeight == nil && entries[slot] == nil)
         } label: {
             ZStack(alignment: .bottomTrailing) {
                 if let name = shownItem(slot) {
@@ -337,7 +371,12 @@ package struct InventoryGridPanel: View {
         } catch is CancellationError {}
         catch { if !Task.isCancelled,text == source { problem = error.localizedDescription } }
     }
-    package init(text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil, acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [], copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil,entityEquipment: Bool = false,properties: NBTPropertiesInputSession? = nil) {
+    package init(
+        text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil,
+        acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [],
+        copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
+        input: InventoryInputSession? = nil, entityEquipment: Bool = false, properties: NBTPropertiesInputSession? = nil, catalogHeight: CGFloat? = nil
+    ) {
         self._text = text
         self.dataVersion = dataVersion
         self.key = key
@@ -349,6 +388,7 @@ package struct InventoryGridPanel: View {
         self.copyItem = copyItem
         self.input = input
         self.properties = properties
+        self.catalogHeight = catalogHeight
         self.entityEquipment = entityEquipment
         _localEditor = State(initialValue: InventorySlotSession(worker: Self.worker,equipment: entityEquipment))
     }

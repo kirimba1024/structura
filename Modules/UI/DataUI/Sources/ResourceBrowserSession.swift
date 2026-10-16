@@ -9,10 +9,12 @@ package struct ResourceBrowserRequest: Equatable,Sendable {
     package let search: String
     package let category: String?
     package let page: Int
-    package init(search: String, category: String?, page: Int) {
+    package let pageSize: Int
+    package init(search: String, category: String?, page: Int, pageSize: Int = ResourceCatalogPage.size) {
         self.search = search
         self.category = category
         self.page = page
+        self.pageSize = min(144, max(12, pageSize))
     }
 }
 
@@ -32,7 +34,8 @@ package struct ResourceCatalogPage: Sendable {
     package let categories: [Category]
     package let total: Int
     package let index: Int
-    package var count: Int { max(1,(total+Self.size-1)/Self.size) }
+    package let pageSize: Int
+    package var count: Int { max(1, (total + pageSize - 1) / pageSize) }
 
     package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest,accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
         let available = guide.entries.filter { (kind == nil || $0.kinds.contains(kind!)) && accepts($0) }
@@ -47,14 +50,16 @@ package struct ResourceCatalogPage: Sendable {
                 return !groups.contains(.technical) || !request.search.isEmpty
             }
         total = matches.count
-        index = min(max(0,request.page),max(0,(total-1)/Self.size))
-        entries = Array(matches.dropFirst(index*Self.size).prefix(Self.size))
+        pageSize = request.pageSize
+        index = min(max(0, request.page), max(0, (total - 1) / pageSize))
+        entries = Array(matches.dropFirst(index * pageSize).prefix(pageSize))
     }
 }
 
 @MainActor @Observable  package final class ResourceBrowserSession {
     package var search = "" { didSet { page = 0 } }
     package var category: String? { didSet { page = 0 } }
+    package var pageSize = ResourceCatalogPage.size { didSet { if pageSize != oldValue { page = 0 } } }
     package private(set) var page = 0
     package private(set) var content: ResourceCatalogPage?
     package private(set) var images: [String: CGImage] = [:]
@@ -70,7 +75,7 @@ package struct ResourceCatalogPage: Sendable {
     private let accepts: @Sendable (ResourceGuide.Entry) -> Bool
     private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
-    package var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
+    package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page, pageSize: pageSize) }
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var title: String {
         switch kind {

@@ -101,76 +101,98 @@ struct DataWorkspace: View {
             if !embedded {
                 HStack(spacing: 8) {
                     Button("Back") { session.closeDataEditor() }.frame(width: 80)
-                    VStack(alignment: .leading,spacing: 2) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(context.title).font(Appearance.body).lineLimit(1).textSelection(.enabled)
-                        Text((editing.structure == nil ? "World · " : "Structure · ")+(session.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
+                        Text((editing.structure == nil ? "World · " : "Structure · ") + (session.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                }.padding(8).frame(height: 48)
+                    NBTDataNavigation(tab: tab, section: $section, sections: sections.sections, details: context.target == .entities ? coordinateNote : "")
+                        .fixedSize(horizontal: true, vertical: false)
+                }.padding(.leading, 8).frame(height: tab.wrappedValue == .fields ? 76 : 48)
+            } else {
+                NBTDataNavigation(tab: tab, section: $section, sections: sections.sections, details: context.target == .entities ? coordinateNote : "")
             }
-            NBTDataNavigation(tab: tab,section: $section,sections: sections.sections)
-            if context.target == .player,let message = playerSaveRestriction(for: players.selected) { SaveRestrictionNotice(message: message) }
+            if context.target == .player, let message = playerSaveRestriction(for: players.selected) { SaveRestrictionNotice(message: message) }
             Rectangle().fill(Appearance.muted).frame(height: 1)
-            if context.target == .entities {
-                Text(coordinateNote).font(Appearance.note).textSelection(.enabled).padding(.horizontal,12).frame(height: 28,alignment: .leading).frame(maxWidth: .infinity,alignment: .leading)
-            }
             Group {
                 switch tab.wrappedValue {
                 case .properties:
                     VStack(spacing: 8) {
-                    if context.target == .block,!embedded { IndividualLiveBlockPanel(editing: editing) }
-                    if let input = propertyInput {
-                        NBTPropertiesPanel(text: text,input: input,entities: context.target == .entities,player: context.target == .player,dataVersion: dataVersion).id(ObjectIdentifier(input))
-                    } else { PanelNote("Reading object properties…") }
+                        if context.target == .block, !embedded { IndividualLiveBlockPanel(editing: editing) }
+                        if let input = propertyInput {
+                            NBTPropertiesPanel(
+                                text: text, input: input, entities: context.target == .entities, player: context.target == .player, dataVersion: dataVersion
+                            ).id(ObjectIdentifier(input))
+                        } else {
+                            PanelNote("Reading object properties…")
+                        }
                     }
                 case .fields:
-                    NBTTreePanel(text: text,expanded: true,fillsSpace: true,focusPath: context.focusPath,player: context.target == .player,paths: sections.sections.first { $0.id == section }?.paths,worker: context.target == .player ? players.worker : editing.files).id(section)
+                    NBTTreePanel(
+                        text: text, expanded: true, fillsSpace: true, focusPath: context.focusPath, player: context.target == .player,
+                        paths: sections.sections.first { $0.id == section }?.paths, worker: context.target == .player ? players.worker : editing.files
+                    ).id(section)
                 case .inventory:
-                    ScrollView {
-                        VStack(alignment: .leading,spacing: 8) {
-                            if context.target == .player {
-                                PixelPicker(title: "Inventory",selection: $inventoryKey,values: InventoryTab.allCases,label: { $0 == .ender ? "Ender chest" : "Inventory" }).frame(width: 240)
-                                if inventoryKey == .inventory,let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) }) {
+                    GeometryReader { geometry in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 8) {
+                                if context.target == .player {
                                     HStack(spacing: 8) {
-                                        Button("Edit equipment") { section = equipment.id; tab.wrappedValue = .fields }
-                                        PanelNote("Armor and held items have their own equipment section.")
-                                    }
+                                        PixelPicker(
+                                            title: "", selection: $inventoryKey, values: InventoryTab.allCases,
+                                            label: { $0 == .ender ? "Ender chest" : "Inventory" }
+                                        ).frame(width: 200)
+                                        if inventoryKey == .inventory,
+                                            let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
+                                        {
+                                            Button("Equipment") {
+                                                section = equipment.id; tab.wrappedValue = .fields
+                                            }
+                                            .help("Edit armor and held items")
+                                        }
+                                        Spacer(minLength: 0)
+                                    }.frame(height: 28)
                                 }
-                            }
-                            if context.target == .player {
-                                InventoryGridPanel(text: text,dataVersion: dataVersion,key: inventoryKey.rawValue,player: true,materials: editing.exportMaterials,acceptance: "Save player saves these items.",copyBaseline: itemCopyBaseline,copyItem: copyItem,input: inventoryInput,properties: propertyInput)
-                            } else {
-                                InventoryWorkspace(text: text,entities: context.target == .entities,dataVersion: dataVersion,materials: editing.exportMaterials,worker: editing.files,copyBaseline: itemCopyBaseline,copyItem: copyItem,input: inventoryInput,acceptance: "Save changes saves these items.",properties: propertyInput)
-                            }
-                        }.frame(maxWidth: 720,alignment: .leading).frame(maxWidth: .infinity,alignment: .leading)
+                                if context.target == .player {
+                                    InventoryGridPanel(
+                                        text: text, dataVersion: dataVersion, key: inventoryKey.rawValue, player: true, materials: editing.exportMaterials,
+                                        acceptance: "Save player saves these items.", copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
+                                        properties: propertyInput, catalogHeight: geometry.size.width >= 960 ? max(280, geometry.size.height - 36) : nil)
+                                } else {
+                                    InventoryWorkspace(
+                                        text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
+                                        worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
+                                        acceptance: "Save changes saves these items.", properties: propertyInput,
+                                        catalogHeight: geometry.size.width >= 960 ? max(280, geometry.size.height - 36) : nil)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
-                case .nbt: TextEditor(text: text).font(.system(size: 14,design: .monospaced))
+                case .nbt: TextEditor(text: text).font(.system(size: 14, design: .monospaced))
                 }
-            }.padding(12).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
+            }.padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .disabled(busy || editing.preview != nil)
             Rectangle().fill(Appearance.muted).frame(height: 1)
-            if embedded {
-                VStack(alignment: .leading,spacing: 4) {
-                    actions.fixedSize(horizontal: true,vertical: false)
-                    feedbackView.frame(height: 32)
-                }.padding(8).frame(height: 76)
-            } else {
-                HStack(spacing: 8) { actions; feedbackView; Spacer(minLength: 0) }.padding(8).frame(height: 56)
+            HStack(spacing: 8) {
+                actions.fixedSize(); feedbackView
+            }.padding(8).frame(height: 44)
+        }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: text.wrappedValue) {
+                await sections.refresh(
+                    text.wrappedValue, entities: context.target == .entities, worker: context.target == .player ? players.worker : editing.files)
             }
-        }.background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
-            .task(id: text.wrappedValue) { await sections.refresh(text.wrappedValue,entities: context.target == .entities,worker: context.target == .player ? players.worker : editing.files) }
-            .onChange(of: editing.documentRevision) { _,_ in
-                if context.target != .player,editing.preview == nil { reload(discard: false) }
+            .onChange(of: editing.documentRevision) { _, _ in
+                if context.target != .player, editing.preview == nil { reload(discard: false) }
             }
-            .onChange(of: editing.busy) { _,busy in
-                if !busy,context.target != .player,editing.preview == nil { reload(discard: false) }
+            .onChange(of: editing.busy) { _, busy in
+                if !busy, context.target != .player, editing.preview == nil { reload(discard: false) }
             }
     }
 
     private var actions: some View {
         HStack(spacing: 4) {
             if context.target == .player {
-                if embedded,session.individual.context?.id == context.id {
+                if embedded, session.individual.context?.id == context.id {
                     Button("Update preview") { session.individual.refreshPlayer(in: session) }.disabled(busy || session.individual.busy)
                 }
                 Button("Save player",action: savePlayer).disabled(busy || players.chosen != context.playerID || players.selected?.canSave != true)
@@ -192,7 +214,9 @@ struct DataWorkspace: View {
     }
 
     private var feedbackView: some View {
-        ScrollView { Text(context.target == .player ? players.status : feedback).font(Appearance.note).fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading) }.frame(maxWidth: .infinity,maxHeight: 40)
+        let message = context.target == .player ? players.status : feedback
+        return Text(message).font(Appearance.note).lineLimit(1).truncationMode(.tail).help(message)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var busy: Bool { session.dataAcceptanceID != nil || editing.busy || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy) }
@@ -227,9 +251,17 @@ struct DataWorkspace: View {
         }
     }
     private var feedback: String {
-        let draft = editing.objectModel.drafts.isDirty ? "Unsaved object changes · Save changes to finish. " : ""
-        let message = !editing.statusModel.fileMessage.isEmpty ? editing.statusModel.fileMessage : editing.previewDetail.isEmpty ? editing.statusModel.message : editing.previewDetail
-        return draft+message
+        let draft = editing.hasUnsavedChanges || editing.objectModel.drafts.isDirty ? "Unsaved changes" : ""
+        let relevant = editing.busy || session.issues.issues.contains { $0.text == editing.statusModel.message }
+        let message: String
+        if !editing.statusModel.fileMessage.isEmpty {
+            message = editing.statusModel.fileMessage
+        } else if !editing.previewDetail.isEmpty {
+            message = editing.previewDetail
+        } else {
+            message = relevant ? editing.statusModel.message : ""
+        }
+        return [draft, message].filter { !$0.isEmpty }.joined(separator: " · ")
     }
     private var coordinateNote: String {
         let origin = editing.selection.map { "\($0.lower.x), \($0.lower.y), \($0.lower.z)" } ?? ""
