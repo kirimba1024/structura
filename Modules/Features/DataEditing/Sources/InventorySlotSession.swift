@@ -40,7 +40,7 @@ import Observation
         }
     }
     package private(set) var selected = 0
-    package var item = "minecraft:stone" { didSet { if !receiving,item != oldValue { revision &+= 1; message = ""; changed?() } } }
+    package var item = "" { didSet { if !receiving, item != oldValue { revision &+= 1; message = ""; changed?() } } }
     package var countText = "1" { didSet { if !receiving,countText != oldValue { revision &+= 1; message = ""; changed?() } } }
     package private(set) var revision: UInt64 = 0
     package var changed: (@MainActor () -> Void)?
@@ -51,7 +51,7 @@ import Observation
     }
     package private(set) var busy = false
     package private(set) var message = ""
-    private var loadedItem = "minecraft:stone"
+    private var loadedItem = ""
     private var loadedCount = 1
     private var receiving = false
     private var pendingUpdate: Update?
@@ -97,6 +97,10 @@ import Observation
     package func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
                 current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
         guard !busy else { return }
+        guard amount == 0 || !item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            message = "Choose an item for this slot. Your quantity is kept."
+            return
+        }
         let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount,equipment = equipment
         let update = Update()
         pendingUpdate = update
@@ -132,7 +136,7 @@ import Observation
                     if let selecting { choose(selecting,entries: updated.1) }
                     else { choose(slot,entries: updated.1) }
                 }
-                message = "Slot \(slot) updated in the NBT draft. \(acceptance) Other item fields are preserved."
+                message = "Slot \(slot) updated. \(acceptance)"
                 update.finish(.success(()))
             } catch is CancellationError {
                 update.finish(.failure(CancellationError()))
@@ -155,7 +159,7 @@ import Observation
     package func waitUntilIdle() async { await work.wait() }
 
     nonisolated private static func value(_ stack: NBT?) -> (item: String,count: Int) {
-        (stack?["id"]?.text ?? "minecraft:stone",ItemStackSchema.countTag(in: stack)?.integer ?? 1)
+        (stack?["id"]?.text ?? "", ItemStackSchema.countTag(in: stack)?.integer ?? 1)
     }
 
     nonisolated private static func checkInput(_ container: NBT,slot: Int,key: String,item: String,count: Int,loadedItem: String,loadedCount: Int,equipment: Bool = false) throws {

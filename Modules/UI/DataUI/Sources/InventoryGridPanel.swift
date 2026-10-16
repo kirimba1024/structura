@@ -1,14 +1,15 @@
-import DataEditing
-import PixelUI
-import Meshing
-import Formats
 import Assets
+import DataEditing
 import Document
-import WorldModel
+import Formats
+import Meshing
+import Minecraft
+import PixelUI
 import SwiftUI
+import WorldModel
 
 package struct InventoryGridPanel: View {
-    @Binding  package var text: String
+    @Binding package var text: String
     package let dataVersion: Int
     package var key = "Items"
     package var player = false
@@ -23,7 +24,7 @@ package struct InventoryGridPanel: View {
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
-    private var editor: InventorySlotSession { input?.editor(key: key,path: path,dataVersion: dataVersion,equipment: entityEquipment) ?? localEditor }
+    private var editor: InventorySlotSession { input?.editor(key: key, path: path, dataVersion: dataVersion, equipment: entityEquipment) ?? localEditor }
     @State private var problem = ""
     @State private var icons: [String: CGImage] = [:]
     @State private var iconFingerprint: Data?
@@ -32,6 +33,18 @@ package struct InventoryGridPanel: View {
     @State private var equipmentIsSeparate = false
     @State private var itemPaths: [Int: [NBTPath.Component]] = [:]
     @State private var slotNumber = "0"
+    @State private var choosingItem: ObjectIdentifier?
+    @State private var browseAfterSelection: BrowseRequest?
+    private struct BrowseRequest {
+        let owner: ObjectIdentifier
+        let slot: Int
+    }
+    @State private var pendingIcon: CGImage?
+    @State private var pendingIconID = ""
+    private struct ItemIconRequest: Equatable {
+        let item: String
+        let materials: Data?
+    }
     private struct Request: Hashable {
         let text: String
         let key: String
@@ -43,12 +56,41 @@ package struct InventoryGridPanel: View {
     private static let worker = InventoryInputSession.worker
 
     package var body: some View {
-        VStack(alignment: .leading,spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
+            InventoryColumns {
+                slotPanel
+                itemPanel
+            }
+        }.task(id: Request(text: text, key: key, path: path, player: player, equipment: entityEquipment, materials: materials?.fingerprint)) { await refresh() }
+            .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
+            .onAppear { slotNumber = String(editor.selected) }
+            .onChange(of: editor.selected) { _, slot in
+                slotNumber = String(slot)
+                if let request = browseAfterSelection, request.owner == ObjectIdentifier(editor), request.slot == slot { choosingItem = request.owner }
+                browseAfterSelection = nil
+            }
+            .onChange(of: ObjectIdentifier(editor)) { _, _ in
+                choosingItem = nil
+                browseAfterSelection = nil
+            }
+            .onDisappear { editor.cancel() }
+            .onChange(of: key) { _, _ in
+                input?.cancel()
+                localEditor.cancel()
+            }
+            .onChange(of: path) { _, _ in
+                input?.cancel()
+                localEditor.cancel()
+            }
+    }
+
+    private var slotPanel: some View {
+        VStack(alignment: .leading, spacing: 8) {
             if !playerEquipment.isEmpty {
                 Text("Equipment · Inventory slots").font(Appearance.note)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 5),spacing: 4) {
-                    ForEach(playerEquipment,id: \.rawValue) { slot in
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 5), spacing: 4) {
+                    ForEach(playerEquipment, id: \.rawValue) { slot in
                         VStack(spacing: 4) {
                             Text(slot.label).font(.system(size: 11)).lineLimit(1)
                             slotButton(slot.rawValue)
@@ -56,30 +98,50 @@ package struct InventoryGridPanel: View {
                     }
                 }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: entityEquipment ? 4 : 2),count: entityEquipment ? 6 : 9),spacing: 2) {
-                ForEach(slots.filter { slot in !playerEquipment.contains { $0.rawValue == slot } },id: \.self) { slot in
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: entityEquipment ? 4 : 2), count: entityEquipment ? 6 : 9), spacing: 2) {
+                ForEach(slots.filter { slot in !playerEquipment.contains { $0.rawValue == slot } }, id: \.self) { slot in
                     if entityEquipment {
                         VStack(spacing: 4) {
                             Text(EntityEquipmentSlot(rawValue: slot)?.shortLabel ?? "").font(.system(size: 11)).lineLimit(1)
                             slotButton(slot)
                         }
-                    } else { slotButton(slot) }
+                    } else {
+                        slotButton(slot)
+                    }
                 }
             }
-            if !entityEquipment { DisclosureGroup("Other slot…") {
-                HStack(spacing: 4) {
-                    Text("Slot").font(Appearance.note)
-                    TextField("−128…127",text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
-                    Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
+            if !entityEquipment {
+                DisclosureGroup("Other slot…") {
+                    HStack(spacing: 4) {
+                        Text("Slot").font(Appearance.note)
+                        TextField("−128…127", text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
+                        Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
+                    }
                 }
-            } }
-            Text(slotName(editor.selected)+" · "+selectedItemName).font(Appearance.note)
-            ResourcePicker(identifier: Binding(get: { editor.item },set: { editor.item = $0 }),materials: materials)
+            }
+        }
+    }
+
+    private var itemPanel: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(slotName(editor.selected) + (editor.hasInputChanges ? " · Pending changes" : entries[editor.selected] == nil ? " · Empty" : "")).font(
+                Appearance.note)
+            ResourcePicker(
+                identifier: Binding(get: { editor.item }, set: { editor.item = $0 }), materials: materials, catalogFirst: true, browsing: browsingItem
+            ).id(ObjectIdentifier(editor)).disabled(!ready)
             HStack(spacing: 4) {
                 Text("Quantity").font(Appearance.note)
-                TextField("Count",text: Binding(get: { editor.countText },set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(width: 60).onSubmit { acceptInput() }
-                Button("Update") { acceptInput() }.disabled(editor.busy || !ready)
-                Button("Remove") { update(0) }.disabled(editor.busy || !ready)
+                TextField("Count", text: Binding(get: { editor.countText }, set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(
+                    width: 60
+                ).onSubmit { acceptInput() }
+                ForEach([1, 16, 64], id: \.self) { amount in
+                    Button(String(amount)) { editor.count = amount }.help("Set quantity to \(amount)")
+                }
+            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(!ready)
+            HStack(spacing: 4) {
+                Button(entries[editor.selected] == nil ? "Add item" : "Update item") { acceptInput() }
+                    .disabled(editor.busy || !ready || editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button("Remove") { update(0) }.disabled(editor.busy || !ready || entries[editor.selected] == nil && !editor.hasInputChanges)
             }.buttonStyle(PixelButtonStyle(expands: true))
             if copyItem != nil {
                 Button("Edit item copy") { copySelectedItem() }
@@ -87,65 +149,81 @@ package struct InventoryGridPanel: View {
                     .help("Includes the current ID and Count in the NBT draft, then opens a copy in Individual. The source file is unchanged.")
             }
             ScrollView {
-                PanelNote(note).frame(maxWidth: .infinity,alignment: .leading)
+                PanelNote(note).frame(maxWidth: .infinity, alignment: .leading)
             }.frame(height: 44)
-            if let properties,let path = itemPaths[editor.selected] {
+            if let properties, let path = itemPaths[editor.selected] {
                 DisclosureGroup("Item properties") {
-                    NBTPropertiesPanel(text: $text,input: properties,dataVersion: dataVersion,focusPath: path).frame(minHeight: 180,maxHeight: 360)
+                    NBTPropertiesPanel(text: $text, input: properties, dataVersion: dataVersion, focusPath: path).frame(minHeight: 180, maxHeight: 360)
                 }
             }
             DisclosureGroup("Advanced item data") {
                 if let path = itemPaths[editor.selected] {
-                    NBTTreePanel(text: $text,expanded: true,paths: [path],worker: Self.worker).id(path)
-                } else { PanelNote("Select an occupied slot to inspect its components and NBT.") }
+                    NBTTreePanel(text: $text, expanded: true, paths: [path], worker: Self.worker).id(path)
+                } else {
+                    PanelNote("Select an occupied slot to inspect its components and NBT.")
+                }
             }
-        }.task(id: Request(text: text,key: key,path: path,player: player,equipment: entityEquipment,materials: materials?.fingerprint)) { await refresh() }
-            .onAppear { slotNumber = String(editor.selected) }
-            .onChange(of: editor.selected) { _,slot in slotNumber = String(slot) }
-            .onDisappear { editor.cancel() }
-            .onChange(of: key) { _,_ in input?.cancel(); localEditor.cancel() }
-            .onChange(of: path) { _,_ in input?.cancel(); localEditor.cancel() }
+        }
     }
 
     private var playerEquipment: [PlayerEquipmentSlot] { player && key == "Inventory" && !equipmentIsSeparate ? PlayerEquipmentSlot.allCases : [] }
     private var note: String {
         if !problem.isEmpty { return problem }
-        if !editor.message.isEmpty { return editor.hasInputChanges ? editor.message+"\nA new item or quantity is waiting." : editor.message }
-        return editor.hasInputChanges ? "A new item or quantity is waiting. "+acceptance+" Switching sections keeps your input." : ""
+        if !editor.message.isEmpty { return editor.hasInputChanges ? editor.message + "\nA new item or quantity is waiting." : editor.message }
+        return editor.hasInputChanges ? "A new item or quantity is waiting. " + acceptance + " Switching sections keeps your input." : ""
     }
     private func slotName(_ slot: Int) -> String {
         entityEquipment ? EntityEquipmentSlot(rawValue: slot)?.label ?? "Slot \(slot)" : playerEquipment.first { $0.rawValue == slot }?.label ?? "Slot \(slot)"
     }
 
-    private var selectedItemName: String {
-        guard let id = entries[editor.selected]?["id"]?.text else { return "Empty" }
-        return id.hasPrefix("minecraft:") ? ObjectNames.display(id) : id
-    }
     private func slotHelp(_ slot: Int) -> String {
-        slotName(slot)+(entityEquipment ? ": " : " (Slot \(slot)): ")+(entries[slot]?["id"]?.text.map(ObjectNames.display) ?? "Empty")
+        let id = shownItem(slot)
+        let name = id.map { $0.hasPrefix("minecraft:") ? ObjectNames.display($0) : $0 } ?? "Empty"
+        return slotName(slot) + ": " + name + (slot == editor.selected && editor.hasInputChanges ? " · Pending changes" : "")
+    }
+
+    private var pendingAmount: Int? { Int(editor.countText.trimmingCharacters(in: .whitespacesAndNewlines)) }
+    private var browsingItem: Binding<Bool> {
+        let owner = ObjectIdentifier(editor)
+        return Binding(get: { choosingItem == owner }, set: { choosingItem = $0 ? owner : nil })
+    }
+
+    private func shownItem(_ slot: Int) -> String? {
+        if slot == editor.selected, editor.hasInputChanges {
+            guard !editor.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, pendingAmount != 0 else { return nil }
+            return ResourceIdentifier(editor.item).identifier
+        }
+        return entries[slot]?["id"]?.text
     }
 
     private func slotButton(_ slot: Int) -> some View {
         Button {
             guard ready else { return }
-            select(slot)
+            select(slot, browse: entries[slot] == nil)
         } label: {
             ZStack(alignment: .bottomTrailing) {
-                if let name = entries[slot]?["id"]?.text {
-                    if let icon = icons[name] {
-                        Image(decorative: icon,scale: 1).resizable().interpolation(.none).scaledToFit().padding(2)
+                if let name = shownItem(slot) {
+                    if let icon = icons[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
+                        Image(decorative: icon, scale: 1).resizable().interpolation(.none).scaledToFit().padding(2)
                     } else {
-                        Text(String(ObjectNames.display(name).prefix(2))).font(Appearance.note).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .center)
+                        Text(String(ObjectNames.display(name).prefix(2))).font(Appearance.note).frame(
+                            maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     }
-                    if let amount = ItemStackSchema.countTag(in: entries[slot])?.integer {
-                        Text(String(amount)).font(.system(size: 10,weight: .bold,design: .monospaced)).padding(1).background(Appearance.paper.opacity(0.85))
-                    }
+                    let amount = slot == editor.selected && editor.hasInputChanges ? pendingAmount : ItemStackSchema.countTag(in: entries[slot])?.integer
+                    Text(amount.map(String.init) ?? "?").font(.system(size: 10, weight: .bold, design: .monospaced)).padding(1).background(
+                        Appearance.paper.opacity(0.85))
                 } else {
-                    Text(entityEquipment || playerEquipment.contains { $0.rawValue == slot } ? "Empty" : String(slot)).font(.system(size: 9)).foregroundStyle(Appearance.muted).padding(2)
+                    Text(entityEquipment || playerEquipment.contains { $0.rawValue == slot } ? "Empty" : "+").font(.system(size: 11)).foregroundStyle(
+                        Appearance.muted
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 }
             }.frame(height: 30).frame(maxWidth: .infinity).background(Appearance.input)
-                .border(editor.selected == slot ? Appearance.accent : Appearance.muted,width: editor.selected == slot ? 2 : 1).contentShape(Rectangle())
-        }.buttonStyle(.plain).help(slotHelp(slot)).accessibilityLabel(slotHelp(slot))
+                .border(editor.selected == slot ? Appearance.accent : Appearance.muted, width: editor.selected == slot ? 2 : 1).contentShape(Rectangle())
+                .overlay(alignment: .topLeading) {
+                    if slot == editor.selected, editor.hasInputChanges { Text("•").foregroundStyle(Appearance.accent).font(.system(size: 10)).padding(1) }
+                }
+        }.buttonStyle(.plain).help(slotHelp(slot)).accessibilityLabel(slotHelp(slot)).disabled(editor.busy || !ready)
     }
 
     private func update(_ amount: Int) {
@@ -161,9 +239,17 @@ package struct InventoryGridPanel: View {
         select(Int(slotNumber.trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 
-    private func select(_ slot: Int?) {
+    private func select(_ slot: Int?, browse: Bool = false) {
+        let owner = ObjectIdentifier(editor)
+        browseAfterSelection = browse ? slot.map { BrowseRequest(owner: owner, slot: $0) } : nil
         acceptingProperties {
-            editor.select(slot,entries: entries,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+            editor.select(
+                slot, entries: entries, source: text, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, current: { text },
+                accept: { text = $0 })
+            if editor.selected == slot {
+                if browse { choosingItem = owner }
+                browseAfterSelection = nil
+            }
         }
     }
 
@@ -181,13 +267,35 @@ package struct InventoryGridPanel: View {
     }
 
     private func acceptingProperties(_ action: @escaping @MainActor () -> Void) {
-        guard let properties,properties.hasChanges else { action(); return }
+        guard let properties, properties.hasChanges else {
+            action()
+            return
+        }
         Task {
             do {
-                try await properties.acceptAll(current: { text },accept: { text = $0 })
+                try await properties.acceptAll(current: { text }, accept: { text = $0 })
                 action()
-            } catch { problem = error.localizedDescription }
+            } catch {
+                browseAfterSelection = nil
+                problem = error.localizedDescription
+            }
         }
+    }
+
+    private func refreshPendingIcon() async {
+        pendingIcon = nil
+        let item = editor.item
+        let materials = materials
+        guard !item.isEmpty, let materials else { return }
+        do {
+            let icon = try await Self.worker.runCancellable { check in
+                try check()
+                return try InventoryItemIcon.image(ResourceIdentifier(item).identifier, materials: materials)
+            }
+            guard !Task.isCancelled, editor.item == item, let icon else { return }
+            pendingIconID = ResourceIdentifier(item).identifier
+            pendingIcon = PixelImage.rgba(Data(icon.pixels), width: icon.width, height: icon.height)
+        } catch {}
     }
 
     private func refresh() async {
@@ -243,5 +351,32 @@ package struct InventoryGridPanel: View {
         self.properties = properties
         self.entityEquipment = entityEquipment
         _localEditor = State(initialValue: InventorySlotSession(worker: Self.worker,equipment: entityEquipment))
+    }
+}
+
+private struct InventoryColumns: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let proposed = proposal.width ?? Appearance.panelWidth - 16
+        let width = proposed.isFinite ? max(0, proposed) : Appearance.panelWidth - 16
+        return CGSize(width: width, height: frames(width: width, subviews: subviews).map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (view, frame) in zip(subviews, frames(width: bounds.width, subviews: subviews)) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), anchor: .topLeading, proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func frames(width: CGFloat, subviews: Subviews) -> [CGRect] {
+        guard subviews.count == 2 else { return [] }
+        let wide = width >= 640
+        let gridWidth = wide ? Appearance.panelWidth - 16 : width
+        let itemWidth = wide ? width - gridWidth - 12 : width
+        let gridSize = subviews[0].sizeThatFits(ProposedViewSize(width: gridWidth, height: nil))
+        let itemSize = subviews[1].sizeThatFits(ProposedViewSize(width: itemWidth, height: nil))
+        return [
+            CGRect(origin: .zero, size: CGSize(width: gridWidth, height: gridSize.height)),
+            CGRect(origin: CGPoint(x: wide ? gridWidth + 12 : 0, y: wide ? 0 : gridSize.height + 8), size: CGSize(width: itemWidth, height: itemSize.height)),
+        ]
     }
 }

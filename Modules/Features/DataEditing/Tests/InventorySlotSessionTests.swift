@@ -321,7 +321,7 @@ import XCTest
         XCTAssertEqual(updated["Owners"]?.items.last?["Items"]?.items.count,1)
         XCTAssertEqual(updated["Unknown"],.longs([9_007_199_254_740_993]))
         editor.reconcile(entries: try entries(SNBT.encode(updated["Owners"]!.items.last!)))
-        XCTAssertEqual(editor.count,1); XCTAssertEqual(editor.item,"minecraft:stone")
+        XCTAssertEqual(editor.count, 1); XCTAssertEqual(editor.item, "")
         XCTAssertFalse(editor.hasInputChanges)
     }
 

@@ -35,7 +35,11 @@ package struct ResourceBrowser: View {
                     }
                 }
             }.scrollIndicators(.hidden).frame(height: 36)
-            Text(browser.category ?? "All blocks and resources").lineLimit(1)
+            Text(
+                browser.category
+                    ?? (browser.kind == "item"
+                        ? "All items" : browser.kind == "block" ? "All blocks" : browser.kind == "entity" ? "All entities" : "All resources")
+            ).lineLimit(1)
             ScrollView {
                 LazyVGrid(columns: columns,spacing: 4) {
                     ForEach(browser.content?.entries ?? []) { entry in

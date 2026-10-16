@@ -50,14 +50,17 @@ package enum EntityEquipmentEditing {
 
     package static func update(_ root: NBT,slot: Int,item: String,count: Int,dataVersion: Int) throws -> NBT {
         guard let slot = EntityEquipmentSlot(rawValue: slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Choose an equipment slot and count 0…127") }
-        let id = try BlockState(identifier: item)
-        guard id.properties.isEmpty else { throw WorldError.invalid("Use an item ID without block properties") }
-        _ = try items(root,dataVersion: dataVersion)
+        let existing = try items(root, dataVersion: dataVersion)
+        if count == 0, !existing.contains(where: { $0["Slot"]?.integer == slot.rawValue }) { return root }
         guard let path = path(for: slot,in: root,dataVersion: dataVersion),case .key(let key) = path[0] else { throw WorldError.invalid("This legacy entity has no offhand slot") }
         var stack: [String: NBT] = [:]
         if case .compound(let original)? = NBTPath(components: path).value(in: root) { stack = original }
         if count == 0 { stack = [:] }
-        else { stack["id"] = .string(id.name); try ItemStackSchema(dataVersion: dataVersion).updateCount(count,in: &stack) }
+        else {
+            let id = try BlockState(identifier: item)
+            guard id.properties.isEmpty else { throw WorldError.invalid("Use an item ID without block properties") }
+            stack["id"] = .string(id.name); try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &stack)
+        }
         if key == "equipment" {
             var equipment: [String: NBT] = [:]
             if case .compound(let original)? = fields[key] { equipment = original }

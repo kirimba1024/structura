@@ -20,6 +20,59 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testInventoryChoicesShowEmptyAndPendingItemsInWideAndNarrowLayouts() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session, editing = try XCTUnwrap(session.editing), materials = try TestResources.materials()
+        let point = BlockPosition(x: 5, y: 1, z: 5)
+        editing.choose(point, extending: false)
+        await editing.waitForSelection()
+        session.openDataEditor(tab: .inventory)
+        await editing.waitForAction()
+        let context = try XCTUnwrap(session.dataEditor), draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let size = CGSize(width: 1040, height: 480)
+        let empty = try await loadedLayout(
+            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: size.width, height: size.height),
+            size: size, name: "inventory-choose-empty-item")
+        XCTAssertEqual(empty, size)
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+        input.item = "minecraft:stone"
+        input.count = 64
+        let pending = try await loadedLayout(
+            DataWorkspace(session: session, editing: editing, players: session.players, context: context).frame(width: size.width, height: size.height),
+            size: size, name: "inventory-chosen-item-before-save")
+        XCTAssertEqual(pending, size)
+        XCTAssertTrue(input.hasInputChanges)
+        XCTAssertTrue(try SNBT.decode(draft.text)["Items"]?.items.isEmpty == true)
+        let narrowSize = CGSize(width: 304, height: 440)
+        let narrow = try await loadedLayout(
+            ScrollView {
+                InventoryGridPanel(
+                    text: .constant(draft.text), dataVersion: 3955, materials: materials, acceptance: "Save changes to finish.", input: draft.inventory)
+            }.frame(
+                width: narrowSize.width, height: narrowSize.height
+            ).background(Appearance.paper), size: narrowSize, name: "inventory-choose-item-narrow")
+        XCTAssertEqual(narrow, narrowSize)
+        let player = try PlayerSaveScenario(nested: false, rich: true)
+        defer { player.remove() }
+        let playerText = try SNBT.encode(player.player.player), playerInput = InventoryInputSession()
+        let playerSize = CGSize(width: 720, height: 360)
+        let playerLayout = try await loadedLayout(
+            ScrollView {
+                InventoryGridPanel(text: .constant(playerText), dataVersion: 3955, key: "Inventory", player: true, materials: materials, input: playerInput)
+            }.frame(width: playerSize.width, height: playerSize.height).background(Appearance.paper), size: playerSize, name: "inventory-player-choose-item")
+        XCTAssertEqual(playerLayout, playerSize)
+        let browser = ResourceBrowserSession(materials: materials, kind: "item")
+        browser.search = "Diamond"
+        let browserSize = CGSize(width: 416, height: 496)
+        let catalogue = try await loadedLayout(
+            ResourceBrowser(browser: browser, selected: "minecraft:stone", choose: { _ in }), size: browserSize, name: "inventory-item-catalogue")
+        XCTAssertEqual(catalogue, browserSize)
+        await session.shutdown()
+    }
+
     func testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

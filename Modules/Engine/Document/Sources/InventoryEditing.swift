@@ -35,12 +35,15 @@ package enum InventoryEditing {
 
     package static func update(_ root: NBT,slot: Int,item: String,count: Int,dataVersion: Int,key: String = "Items") throws -> NBT {
         guard (-128...127).contains(slot),(0...127).contains(count),case .compound(var fields) = root else { throw WorldError.invalid("Slot must be −128…127; count must be 0…127") }
-        let name = try BlockState(identifier: item)
-        guard name.properties.isEmpty else { throw WorldError.invalid("Use an item id without block properties") }
         var entries = try items(root,key: key)
         let index = entries.firstIndex { $0["Slot"]?.integer == slot }
-        if count == 0 { if let index { entries.remove(at: index) } }
+        if count == 0 {
+            guard let index else { return root }
+            entries.remove(at: index)
+        }
         else {
+            let name = try BlockState(identifier: item)
+            guard name.properties.isEmpty else { throw WorldError.invalid("Use an item id without block properties") }
             var entry: [String: NBT] = [:]
             if let index,case .compound(let original) = entries[index] { entry = original }
             entry["Slot"] = try (entry["Slot"] ?? .byte(0)).replacingInteger(slot)

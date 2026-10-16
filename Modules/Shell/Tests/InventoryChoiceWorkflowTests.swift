@@ -1,0 +1,83 @@
+import DataEditing
+import Document
+import Editing
+import Formats
+import TestSupport
+import WorldFiles
+import WorldModel
+import XCTest
+
+@testable import Shell
+
+@MainActor final class InventoryChoiceWorkflowTests: XCTestCase {
+    func testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 5, y: 1, z: 5)
+        editing.choose(point, extending: false)
+        await editing.waitForSelection()
+        session.openDataEditor(tab: .inventory)
+        await editing.waitForAction()
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let source = try Data(contentsOf: fixture.file)
+        let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+        input.reconcile(entries: [:])
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        input.item = "minecraft:stone"
+        XCTAssertEqual(input.count, 1)
+        XCTAssertTrue(session.exit.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+        EditorCommand.save.perform(in: session)
+        await session.waitForDataAcceptance()
+        let saved = try XCTUnwrap(StructureFormat.read(fixture.file).objects.first { $0.position == point })
+        XCTAssertEqual(saved.data["Items"]?.items.count, 1)
+        XCTAssertEqual(saved.data["Items"]?.items.first?["id"], .string("minecraft:stone"))
+        XCTAssertEqual(saved.data["Items"]?.items.first?["count"], .int(1))
+        XCTAssertEqual(saved.data["CustomChest"], .long(99))
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.hasUnsavedChanges, editing.statusModel.fileMessage)
+        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(BlockSelection(point, point))
+        XCTAssertEqual(undone.objects.first?.data["Items"]?.items, [])
+        XCTAssertEqual(undone.objects.first?.data["CustomChest"], .long(99))
+        await session.shutdown()
+    }
+
+    func testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner() async throws {
+        for nested in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: nested, rich: true)
+            defer { scenario.remove() }
+            let players = PlayerSession()
+            players.world = scenario.world
+            await players.reload()
+            await players.choose(scenario.player.id)
+            let original = try SNBT.decode(players.text)
+            let entries = Dictionary(uniqueKeysWithValues: try InventoryEditing.items(original, key: "Inventory").map { ($0["Slot"]!.integer!, $0) })
+            let slot = try XCTUnwrap((0..<36).first { entries[$0] == nil })
+            let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory", path: [], dataVersion: 3955)
+            input.choose(slot, entries: entries)
+            XCTAssertEqual(input.item, "")
+            XCTAssertFalse(players.hasUnsavedChanges)
+            input.item = "minecraft:stone"
+            XCTAssertTrue(players.hasUnsavedChanges)
+            if nested {
+                try await players.saveAll()
+            } else {
+                let saved = await players.save()
+                XCTAssertTrue(saved, players.status)
+            }
+            let expected = try InventoryEditing.update(
+                scenario.player.player, slot: slot, item: "minecraft:stone", count: 1, dataVersion: 3955, key: "Inventory")
+            let saved = try XCTUnwrap(PlayerStorage.list(scenario.world).first)
+            XCTAssertEqual(saved.player, expected)
+            XCTAssertEqual(saved.root["CustomRoot"], scenario.player.root["CustomRoot"])
+            XCTAssertFalse(players.hasUnsavedChanges)
+            XCTAssertFalse(input.hasInputChanges)
+        }
+    }
+}
