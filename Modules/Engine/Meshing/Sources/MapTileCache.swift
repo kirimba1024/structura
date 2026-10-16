@@ -116,8 +116,8 @@ package final class MapTileCache: Sendable {
     private func single(_ block: MapTileKey,projection: MapProjection,materials: MaterialLibrary) throws -> Texture {
         let fluid = FluidKind.of(block.state)
         let water = fluid == 1 || block.coveredFluid && fluid != 2
-        let canonical = materials.biomes != nil && (BiomeColors.kind(block.state) != nil || water)
-            ? block : MapTileKey(state: block.state,biome: "minecraft:plains",coveredFluid: block.coveredFluid,object: block.object)
+        var canonical = block
+        if materials.biomes == nil || BiomeColors.kind(block.state) == nil && !water { canonical.biome = "minecraft:plains" }
         let key = Key.block(canonical,projection,materials.fingerprint)
         if let product = cached(key) { return product }
         try Task.checkCancellation()

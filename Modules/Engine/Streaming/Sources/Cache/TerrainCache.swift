@@ -114,10 +114,7 @@ package actor TerrainCache {
     }
 
     private func cost(_ packet: TerrainPacket) -> Int {
-        let quads = (packet.opaque.capacity+packet.translucent.capacity+packet.overlays.capacity)*MemoryLayout<TerrainQuad>.stride
-        let objects = packet.objects.capacity*MemoryLayout<ObjectQuad>.stride+packet.entityRanges.capacity*MemoryLayout<EntityMeshRange>.stride
-            + packet.entityRanges.reduce(0) { $0+$1.key.count }
-        return quads+objects+256+RecencyOrder<Data>.entryBytes+(packet.approximateStates.union(packet.issues)).reduce(0) { $0+$1.utf8.count+32 }
+        packet.residentByteCount+RecencyOrder<Data>.entryBytes
     }
 
     private func remember(_ packet: TerrainPacket,key: Data) {

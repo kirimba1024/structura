@@ -71,15 +71,18 @@ package struct StructureEnvelope: Sendable {
     }
 
     package static func adaptiveCavernRadius(_ solid: [Bool],size: SIMD3<Int>,minimum: Double = 3,maximum: Double = 6.5,check: @Sendable () throws -> Void = {}) rethrows -> Double {
-        let heights = solid.indices.filter { solid[$0] }.map { Double($0/(size.x*size.z)) }
-        var footprint = Set<Int>()
+        try check()
+        let plane = size.x*size.z
+        var heights = [Int](repeating: 0,count: size.y),footprint = [Bool](repeating: false,count: plane),occupied = 0,columns = 0
         for i in solid.indices {
             if i & 4095 == 0 { try check() }
             guard solid[i] else { continue }
-            footprint.insert(i%(size.x*size.z))
+            occupied += 1; heights[i/plane] += 1
+            let column = i%plane
+            if !footprint[column] { footprint[column] = true; columns += 1 }
         }
-        let height = max(1,quantile(heights,0.95)-quantile(heights,0.05)+1)
-        let equivalentRadius = (Double(footprint.count)/Double.pi).squareRoot()
+        let height = max(1,quantile(heights,total: occupied,0.95)-quantile(heights,total: occupied,0.05)+1)
+        let equivalentRadius = (Double(columns)/Double.pi).squareRoot()
         let radius = 2.5+1.2*log1p((equivalentRadius*height).squareRoot()/6)
         return (min(maximum,max(minimum,radius))*2).rounded(.toNearestOrEven)/2
     }
@@ -175,11 +178,18 @@ package struct StructureEnvelope: Sendable {
         return sorted.count%2 == 1 ? sorted[middle] : (sorted[middle-1]+sorted[middle])/2
     }
 
-    private static func quantile(_ sorted: [Double],_ q: Double) -> Double {
-        let position = q*Double(sorted.count-1),lower = Int(position.rounded(.down)),fraction = position-Double(lower)
-        guard lower+1 < sorted.count else { return sorted[lower] }
-        let a = sorted[lower],b = sorted[lower+1]
-        return fraction >= 0.5 ? b-(b-a)*(1-fraction) : a+(b-a)*fraction
+    private static func quantile(_ counts: [Int],total: Int,_ q: Double) -> Double {
+        let position = q*Double(max(0,total-1)),lower = Int(position.rounded(.down)),fraction = position-Double(lower)
+        var cumulative = 0,lowerHeight: Int?
+        for (height,count) in counts.enumerated() where count > 0 {
+            cumulative += count
+            if lowerHeight == nil,cumulative > lower { lowerHeight = height }
+            if cumulative > lower+1 {
+                let a = Double(lowerHeight!),b = Double(height)
+                return fraction >= 0.5 ? b-(b-a)*(1-fraction) : a+(b-a)*fraction
+            }
+        }
+        return Double(lowerHeight ?? 0)
     }
     package init(size: SIMD3<Int>, offset: SIMD3<Int>, envelope: [Bool], aura: [Bool], cavern: [Bool], groundY: Int, cavernRadius: Double) {
         self.size = size

@@ -41,6 +41,14 @@ package struct TerrainPacket: Sendable {
             + motions.count*MemoryLayout<EntityPartMotion>.stride
             + weather.count*MemoryLayout<WeatherColumn>.stride
     }
+    package var residentByteCount: Int {
+        let quads = (opaque.capacity+translucent.capacity+overlays.capacity)*MemoryLayout<TerrainQuad>.stride
+        let objectBytes = objects.capacity*MemoryLayout<ObjectQuad>.stride+entityRanges.capacity*MemoryLayout<EntityMeshRange>.stride
+            + entityRanges.reduce(0) { $0+$1.key.count }
+        let auxiliary = motions.capacity*MemoryLayout<EntityPartMotion>.stride+weather.capacity*MemoryLayout<WeatherColumn>.stride
+        let names = approximateStates.reduce(0) { $0+$1.utf8.count+32 }+issues.reduce(0) { $0+$1.utf8.count+32 }
+        return quads+objectBytes+auxiliary+names+256
+    }
     package init(address: ColumnAddress, opaque: [TerrainQuad], translucent: [TerrainQuad], minimumY: Int, maximumY: Int, sourceFingerprint: UInt32, approximateStates: Set<String>, objects: [ObjectQuad] = [], entityRanges: [EntityMeshRange] = [], overlays: [TerrainQuad] = [], issues: Set<String> = []) {
         self.address = address
         self.opaque = opaque

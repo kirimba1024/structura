@@ -1,17 +1,15 @@
-import WorldModel
-
-struct NBTChildCursor {
-    let value: NBT
-    let depth: Int
+package struct NBTChildCursor {
+    package let value: NBT
+    package let depth: Int
     private let names: [String]
-    private(set) var index = 0
+    package private(set) var index = 0
 
-    init(_ value: NBT,depth: Int) {
+    package init(_ value: NBT,depth: Int) {
         self.value = value; self.depth = depth
         if case .compound(let fields) = value { names = fields.keys.sorted() } else { names = [] }
     }
 
-    mutating func next() -> (String?,NBT)? {
+    package mutating func next() -> (String?,NBT)? {
         defer { index += 1 }
         switch value {
         case .compound(let fields): return index < names.count ? (names[index],fields[names[index]]!) : nil

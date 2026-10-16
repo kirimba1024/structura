@@ -1,6 +1,6 @@
 import Foundation
 
-package indirect enum NBT: Codable, Equatable, Sendable {
+package indirect enum NBT: Codable, Hashable, Sendable {
     case byte(Int8), short(Int16), int(Int32), long(Int64), float(Float), double(Double)
     case bytes(Data), string(String), list(type: UInt8, [NBT]), compound([String: NBT]), ints([Int32]), longs([UInt64])
 
@@ -19,6 +19,40 @@ package indirect enum NBT: Codable, Equatable, Sendable {
         case (.ints(let a),.ints(let b)): a == b
         case (.longs(let a),.longs(let b)): a == b
         default: false
+        }
+    }
+
+    package func hash(into hasher: inout Hasher) {
+        var current: NBT? = self,stack: [NBTChildCursor] = []
+        while current != nil || !stack.isEmpty {
+            if let value = current {
+                hasher.combine(value.tag)
+                switch value {
+                case .byte(let n): hasher.combine(n)
+                case .short(let n): hasher.combine(n)
+                case .int(let n): hasher.combine(n)
+                case .long(let n): hasher.combine(n)
+                case .float(let n): hasher.combine(n.bitPattern)
+                case .double(let n): hasher.combine(n.bitPattern)
+                case .bytes(let data): hasher.combine(data)
+                case .string(let text): hasher.combine(text)
+                case .ints(let values): hasher.combine(values)
+                case .longs(let values): hasher.combine(values)
+                case .list(let type,let values):
+                    hasher.combine(type); hasher.combine(values.count)
+                    if !values.isEmpty { stack.append(NBTChildCursor(value,depth: 0)) }
+                case .compound(let fields):
+                    hasher.combine(fields.count)
+                    if !fields.isEmpty { stack.append(NBTChildCursor(value,depth: 0)) }
+                }
+                current = nil
+            }
+            if !stack.isEmpty {
+                if let (name,value) = stack[stack.count-1].next() {
+                    if let name { hasher.combine(name) }
+                    current = value
+                } else { stack.removeLast() }
+            }
         }
     }
 

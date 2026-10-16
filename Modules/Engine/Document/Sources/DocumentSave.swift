@@ -34,8 +34,15 @@ extension WorldDocument {
         next.savedDigest = savedView.stateDigest
         next.savedCursor = savingCursor
         next.incompleteSave = false
+        let baselineView = view,baselines = next.baselines ?? [:],compute = compute
+        let baselineDigests = try await Task.detached { try await compute.run {
+            var replacement = baselineView
+            try replacement.setBaselines(baselines)
+            return replacement.baselineDigests
+        } }.value
         var replacement = view
-        try replacement.setBaselines(next.baselines ?? [:])
+        replacement.baselines = baselines
+        replacement.baselineDigests = baselineDigests
         replacement.revision += 1
         let currentSources = archive.sources
         progress(LoadingStep(title: "Writing changed files"))

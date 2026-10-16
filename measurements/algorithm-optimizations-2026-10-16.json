@@ -1,0 +1,1178 @@
+{
+  "date": "2026-10-16",
+  "scope": "Production NBT key hashes, retained baseline digest reuse and off-actor preparation, histogram radius and terrain capacity accounting",
+  "decision": "docs/decisions/0098-reuse-derived-content-work.md",
+  "environment": {
+    "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434",
+    "xcodebuild -version": "Xcode 27.0\nBuild version 27A266a",
+    "xcrun swiftc --version": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0",
+    "sysctl -n hw.model hw.memsize machdep.cpu.brand_string": "Mac16,8\n25769803776\nApple M4 Pro",
+    "client_1211_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+  },
+  "reference": {
+    "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+    "driver_sha256": "5457952bc03fd22434ac6ba7ba01f97fc97030777303b05063a417229e506e16",
+    "binary_sha256": "a56bdf30c9b8d436414b30d9648277d692ca3682f93fed366e599a4db8b8c9dd",
+    "build_run": "build/dev/runs/20261016T130525.371739Z-040653",
+    "build_note": "Required production objects built before the unrelated Shell missing-import failure; native binary links those objects statically.",
+    "source_sha256": "07284dd1f435afad9128e80c2868fa55c6ea0726e49313a42a9cc31714470a36"
+  },
+  "candidate": {
+    "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+    "driver_sha256": "5457952bc03fd22434ac6ba7ba01f97fc97030777303b05063a417229e506e16",
+    "binary_sha256": "ab3c61d95c68b2255e8106f7d9836dd5e0d3e6e144bc68d4c0c916d0d3523824",
+    "source_sha256": "6424e3624c2be1a1353c933f1f267f2592f120e60cbd41b114509410697b4610"
+  },
+  "native_comparison": {
+    "processes": 480,
+    "pairs_per_scenario": 20,
+    "warmups_per_process": 1,
+    "timed_samples_per_process": 3,
+    "comparison_unit": "median of one independent process; alternating baseline/candidate order; paired bootstrap 95%",
+    "all_thermal_states_nominal": true,
+    "scenarios": [
+      {
+        "scenario": "map-keys-128",
+        "pairs": 20,
+        "fixtureDigest": "d04ab40b7bba2e608044e0bebfbc2ec68dcbf7260cb2d9b71bcba56f3edad627",
+        "units": 128,
+        "resultDigest": null,
+        "result": null,
+        "peakRSS": {
+          "before": 7389184.0,
+          "after": 7471104.0,
+          "rangeBefore": [
+            7372800,
+            7454720
+          ],
+          "rangeAfter": [
+            7454720,
+            7536640
+          ]
+        },
+        "milliseconds": {
+          "before": 1.6118749044835567,
+          "after": 0.13685424346476793,
+          "change95": [
+            -0.9177364066675071,
+            -0.9125302461781752
+          ],
+          "relativeChange": -0.9150962378754721
+        },
+        "cpuMilliseconds": {
+          "before": 1.6115000000000004,
+          "after": 0.13750000000000018,
+          "change95": [
+            -0.9170702179176757,
+            -0.9119897959183674
+          ],
+          "relativeChange": -0.9146757679180887
+        }
+      },
+      {
+        "scenario": "map-keys-512",
+        "pairs": 20,
+        "fixtureDigest": "f2952700f34788840db3e9252ba36d971f623b6ee05bf9e3105772506fec7782",
+        "units": 512,
+        "resultDigest": null,
+        "result": null,
+        "peakRSS": {
+          "before": 8126464.0,
+          "after": 8224768.0,
+          "rangeBefore": [
+            8093696,
+            8404992
+          ],
+          "rangeAfter": [
+            8224768,
+            8519680
+          ]
+        },
+        "milliseconds": {
+          "before": 25.39531246293336,
+          "after": 0.5382708040997386,
+          "change95": [
+            -0.9791071541250955,
+            -0.9784603825434582
+          ],
+          "relativeChange": -0.9788043244246201
+        },
+        "cpuMilliseconds": {
+          "before": 25.3215,
+          "after": 0.5390000000000001,
+          "change95": [
+            -0.9790812302839117,
+            -0.9783851375491247
+          ],
+          "relativeChange": -0.9787137412870486
+        }
+      },
+      {
+        "scenario": "map-keys-2048",
+        "pairs": 20,
+        "fixtureDigest": "78d25346d2fd5c336182ce72a11f4fb5187cd4a9adf4ba7eedb5e81304253979",
+        "units": 2048,
+        "resultDigest": null,
+        "result": null,
+        "peakRSS": {
+          "before": 10772480.0,
+          "after": 10715136.0,
+          "rangeBefore": [
+            10272768,
+            11206656
+          ],
+          "rangeAfter": [
+            10715136,
+            11878400
+          ]
+        },
+        "milliseconds": {
+          "before": 389.76989581715316,
+          "after": 2.16089584864676,
+          "change95": [
+            -0.9945127427563285,
+            -0.9943897712122549
+          ],
+          "relativeChange": -0.9944559703767875
+        },
+        "cpuMilliseconds": {
+          "before": 389.736,
+          "after": 2.1605000000000008,
+          "change95": [
+            -0.9945108601992685,
+            -0.9943889452922166
+          ],
+          "relativeChange": -0.9944565038898125
+        }
+      },
+      {
+        "scenario": "unchanged-baselines-1",
+        "pairs": 20,
+        "fixtureDigest": "7fc838fbbb74fb33ae08644dbac72420f35347fd75057b02cb256c32dcc71d4c",
+        "units": 1,
+        "resultDigest": "5991e347b1942c078fd0fa68481cfe536fecbfcd385d3cb74eb3a6226346dba5",
+        "result": null,
+        "peakRSS": {
+          "before": 11239424.0,
+          "after": 11223040.0,
+          "rangeBefore": [
+            11223040,
+            14876672
+          ],
+          "rangeAfter": [
+            11223040,
+            11419648
+          ]
+        },
+        "milliseconds": {
+          "before": 3.367729252204299,
+          "after": 0.0009583309292793274,
+          "change95": [
+            -0.9997275680071424,
+            -0.9997022679143732
+          ],
+          "relativeChange": -0.9997154370623316
+        },
+        "cpuMilliseconds": {
+          "before": 3.368000000000001,
+          "after": 0.001000000000000334,
+          "change95": [
+            -0.9997057958223006,
+            -0.9994045846978268
+          ],
+          "relativeChange": -0.9997030878859856
+        }
+      },
+      {
+        "scenario": "unchanged-baselines-16",
+        "pairs": 20,
+        "fixtureDigest": "3144e413be24215f2e0dd88cb7bfd3b9afc59dfe029e11cc9c2ee75cab8c021b",
+        "units": 16,
+        "resultDigest": "8d591be8e67bd1ec5ca57bca9b8b3904af502b73e810d298dc42d7ad20d31abc",
+        "result": null,
+        "peakRSS": {
+          "before": 14819328.0,
+          "after": 11452416.0,
+          "rangeBefore": [
+            11370496,
+            18563072
+          ],
+          "rangeAfter": [
+            11452416,
+            15368192
+          ]
+        },
+        "milliseconds": {
+          "before": 53.73872921336442,
+          "after": 0.005354289896786213,
+          "change95": [
+            -0.9999015514248241,
+            -0.9998980574667115
+          ],
+          "relativeChange": -0.9999003644117537
+        },
+        "cpuMilliseconds": {
+          "before": 53.727,
+          "after": 0.006000000000000227,
+          "change95": [
+            -0.9998892396300604,
+            -0.9998870737032297
+          ],
+          "relativeChange": -0.9998883243062148
+        }
+      },
+      {
+        "scenario": "unchanged-baselines-64",
+        "pairs": 20,
+        "fixtureDigest": "2e7622e02614c900197c81c58e13fcf1fb5c0eacb50384006c062edf7748c5fb",
+        "units": 64,
+        "resultDigest": "4f51cefa797a4329e22259b98187f2bfb75e0d7e9c5b53fab63e42b59f46e833",
+        "result": null,
+        "peakRSS": {
+          "before": 15024128.0,
+          "after": 13131776.0,
+          "rangeBefore": [
+            11436032,
+            18661376
+          ],
+          "rangeAfter": [
+            11534336,
+            18612224
+          ]
+        },
+        "milliseconds": {
+          "before": 214.36670830007643,
+          "after": 0.017937389202415943,
+          "change95": [
+            -0.9999171580785353,
+            -0.9999149795602852
+          ],
+          "relativeChange": -0.9999163238109842
+        },
+        "cpuMilliseconds": {
+          "before": 214.24999999999994,
+          "after": 0.018000000000000682,
+          "change95": [
+            -0.9999163084591225,
+            -0.999913571191643
+          ],
+          "relativeChange": -0.9999159859976663
+        }
+      },
+      {
+        "scenario": "adaptive-radius-32",
+        "pairs": 20,
+        "fixtureDigest": "af6956e95f53d1ec8163ce1c66371fc8afe3a84fb868f596ebda0a656976405d",
+        "units": 32768,
+        "resultDigest": null,
+        "result": 4.5,
+        "peakRSS": {
+          "before": 7503872.0,
+          "after": 6651904.0,
+          "rangeBefore": [
+            7503872,
+            7553024
+          ],
+          "rangeAfter": [
+            6651904,
+            6668288
+          ]
+        },
+        "milliseconds": {
+          "before": 0.33702095970511436,
+          "after": 0.05337502807378769,
+          "change95": [
+            -0.8460384088691932,
+            -0.83928232157417
+          ],
+          "relativeChange": -0.8416269773829805
+        },
+        "cpuMilliseconds": {
+          "before": 0.3374999999999999,
+          "after": 0.05300000000000038,
+          "change95": [
+            -0.8454810495626823,
+            -0.8385650224215251
+          ],
+          "relativeChange": -0.8429629629629618
+        }
+      },
+      {
+        "scenario": "adaptive-radius-64",
+        "pairs": 20,
+        "fixtureDigest": "4147401f9a0ddcc646910f8b788cb07842bba8801e5fb16fcb4c14f8bff91b7b",
+        "units": 262144,
+        "resultDigest": null,
+        "result": 5,
+        "peakRSS": {
+          "before": 12419072.0,
+          "after": 7372800.0,
+          "rangeBefore": [
+            12419072,
+            15597568
+          ],
+          "rangeAfter": [
+            7372800,
+            7405568
+          ]
+        },
+        "milliseconds": {
+          "before": 3.0993750551715493,
+          "after": 0.22683339193463326,
+          "change95": [
+            -0.9278932841647326,
+            -0.9210794549422247
+          ],
+          "relativeChange": -0.9268131839816727
+        },
+        "cpuMilliseconds": {
+          "before": 3.099000000000001,
+          "after": 0.22699999999999987,
+          "change95": [
+            -0.9277885235332043,
+            -0.9204973008342878
+          ],
+          "relativeChange": -0.9267505646982899
+        }
+      },
+      {
+        "scenario": "adaptive-radius-128",
+        "pairs": 20,
+        "fixtureDigest": "564dca646256f0bf2a4b16cacd0a15ee9bbab7ee1fbda2c5430495329f430c06",
+        "units": 2097152,
+        "resultDigest": null,
+        "result": 6,
+        "peakRSS": {
+          "before": 66781184.0,
+          "after": 12894208.0,
+          "rangeBefore": [
+            66781184,
+            71483392
+          ],
+          "rangeAfter": [
+            12894208,
+            12943360
+          ]
+        },
+        "milliseconds": {
+          "before": 27.34983339905739,
+          "after": 1.8406459130346775,
+          "change95": [
+            -0.9346241908343719,
+            -0.9281217142757257
+          ],
+          "relativeChange": -0.9326999222928314
+        },
+        "cpuMilliseconds": {
+          "before": 27.347,
+          "after": 1.8365,
+          "change95": [
+            -0.9347738876732312,
+            -0.9280996725150479
+          ],
+          "relativeChange": -0.9328445533330896
+        }
+      },
+      {
+        "scenario": "envelope-32",
+        "pairs": 20,
+        "fixtureDigest": "51b1efa15fbf0eb5a0304e587195116b0a35b4f60fa5c7808de3e7e32dcffdc9",
+        "units": 32768,
+        "resultDigest": "c370a52ffb7061e00b3b02dee0cd6ac180c401ebd01c1e8c513008cb33fd6936",
+        "result": null,
+        "peakRSS": {
+          "before": 26214400.0,
+          "after": 26099712.0,
+          "rangeBefore": [
+            26198016,
+            28344320
+          ],
+          "rangeAfter": [
+            26066944,
+            29638656
+          ]
+        },
+        "milliseconds": {
+          "before": 9.4148333882913,
+          "after": 9.233729215338826,
+          "change95": [
+            -0.040026018167542476,
+            0.005920588676131766
+          ],
+          "relativeChange": -0.019236046511210914
+        },
+        "cpuMilliseconds": {
+          "before": 9.415000000000003,
+          "after": 9.234499999999997,
+          "change95": [
+            -0.040405632618746745,
+            0.0065654934883228044
+          ],
+          "relativeChange": -0.019171534784918287
+        }
+      },
+      {
+        "scenario": "envelope-64",
+        "pairs": 20,
+        "fixtureDigest": "04fea10f87622ea434fd13427d8610f0a077a857d4e16c000d35d716548e1b6b",
+        "units": 262144,
+        "resultDigest": "d1e3ca11e2aa6de0449d749c79587381bbee0f40b63a1b9a874a3589168f0f0c",
+        "result": null,
+        "peakRSS": {
+          "before": 146546688.0,
+          "after": 148447232.0,
+          "rangeBefore": [
+            146489344,
+            153567232
+          ],
+          "rangeAfter": [
+            148340736,
+            154861568
+          ]
+        },
+        "milliseconds": {
+          "before": 59.87291666679084,
+          "after": 57.730833417735994,
+          "change95": [
+            -0.07050552082743666,
+            -0.02611565123133741
+          ],
+          "relativeChange": -0.035777165508340425
+        },
+        "cpuMilliseconds": {
+          "before": 59.86850000000001,
+          "after": 57.730000000000004,
+          "change95": [
+            -0.07136461534738525,
+            -0.02770863466648743
+          ],
+          "relativeChange": -0.03571995289676555
+        }
+      },
+      {
+        "scenario": "north-map-512-signs",
+        "pairs": 20,
+        "fixtureDigest": "d2e6d42a5b8648003de2fadd40572999e7411080c9930584b046b4a8dc58da50",
+        "units": 512,
+        "resultDigest": "ed37bb9ef134a118b7dc0ce9d327cbb78b340d2ed6aa51b78cd14df64effc6ae",
+        "result": null,
+        "peakRSS": {
+          "before": 180977664.0,
+          "after": 180920320.0,
+          "rangeBefore": [
+            180191232,
+            183910400
+          ],
+          "rangeAfter": [
+            180502528,
+            183943168
+          ]
+        },
+        "milliseconds": {
+          "before": 129.52056259382516,
+          "after": 37.9259999608621,
+          "change95": [
+            -0.7113419890745212,
+            -0.7008920120424795
+          ],
+          "relativeChange": -0.7071816304581879
+        },
+        "cpuMilliseconds": {
+          "before": 129.51799999999992,
+          "after": 37.908000000000015,
+          "change95": [
+            -0.711069102486588,
+            -0.7010110216029593
+          ],
+          "relativeChange": -0.7073148133850118
+        }
+      }
+    ]
+  },
+  "additional_large_envelope": {
+    "processes": 40,
+    "reference": "Exact prior StructureEnvelope source from d2355e51, type renamed and compiled in the driver; unchanged numeric helpers shared with candidate",
+    "scenarios": [
+      {
+        "scenario": "envelope-128",
+        "pairs": 20,
+        "fixtureDigest": "bb83cfc550dafedd1789f0779aa0bc5773a2065c8282f0a09c20c79fa6456a58",
+        "units": 2097152,
+        "resultDigest": "6c1253b0aacadaa952b10525ece3fd0584ef7176774baee2235e07a3fe1af778",
+        "result": null,
+        "peakRSS": {
+          "before": 153649152.0,
+          "after": 116883456.0,
+          "rangeBefore": [
+            150503424,
+            153665536
+          ],
+          "rangeAfter": [
+            113737728,
+            117096448
+          ]
+        },
+        "milliseconds": {
+          "before": 415.9221041481942,
+          "after": 399.32481257710606,
+          "change95": [
+            -0.06221996414580566,
+            -0.026363162774300286
+          ],
+          "relativeChange": -0.03990480766844384
+        },
+        "cpuMilliseconds": {
+          "before": 415.85900000000004,
+          "after": 399.1635000000001,
+          "change95": [
+            -0.062329983967338354,
+            -0.026494634397078665
+          ],
+          "relativeChange": -0.040147020985478066
+        }
+      }
+    ],
+    "failed_initial_driver": "Expanded NBT fixture exceeded node/size limit after computation; excluded from comparison and retained in raw evidence"
+  },
+  "verification": {
+    "runs": [
+      {
+        "command": "check --quick",
+        "status": "passed",
+        "pid": 94210,
+        "seconds": 6.142,
+        "source_sha256": "0a20805f8b5368c780d83e792d845e092c16e7bcb35d9ff8ddfb654c8ddc8f59",
+        "sources_unchanged": true,
+        "directory": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134213.719466Z-f48271",
+        "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+        "steps": [
+          {
+            "name": "architecture",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "/private/tmp/structura-algorithm-final-20261016/tools/check-architecture.py"
+            ],
+            "pid": 94217,
+            "status": "passed",
+            "seconds": 3.302,
+            "tests": null,
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134213.719466Z-f48271/architecture.log"
+          },
+          {
+            "name": "module-map",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "/private/tmp/structura-algorithm-final-20261016/tools/agent-map.py",
+              "--check"
+            ],
+            "pid": 94282,
+            "status": "passed",
+            "seconds": 0.026,
+            "tests": null,
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134213.719466Z-f48271/module-map.log"
+          },
+          {
+            "name": "tool-tests",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "/private/tmp/structura-algorithm-final-20261016/tools",
+              "-p",
+              "test_*.py"
+            ],
+            "pid": 94283,
+            "status": "passed",
+            "seconds": 2.639,
+            "tests": null,
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134213.719466Z-f48271/tool-tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test WorldModel Formats Voxel Meshing MapsCore Document WorldFiles Streaming contracts DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests MapLocalTests MapCartographyTests MapReuseTests CacheTests ProjectionTests AlgorithmCancellationTests StructureAnalysisTests DeepNBTSaveTests OpeningTests QueuedSaveTests ApplicationExitTests --configuration Debug",
+        "status": "passed",
+        "pid": 94538,
+        "seconds": 166.266,
+        "source_sha256": "0a20805f8b5368c780d83e792d845e092c16e7bcb35d9ff8ddfb654c8ddc8f59",
+        "sources_unchanged": true,
+        "directory": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134219.906894Z-c1294a",
+        "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "/private/tmp/structura-algorithm-final-20261016/Modules",
+              "--scratch-path",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/swift-debug",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DataEditingTests\\.LatestProfileContractTests|DocumentTests|FormatsTests|MapsCoreTests|MeshingTests|StreamingTests|VoxelTests|WorldFilesTests|WorldFilesTests\\.DeepNBTSaveTests|WorldFilesTests\\.EditSequenceContractTests|WorldModelTests|WorldOracleTests\\.WorldOracleTests"
+            ],
+            "pid": 94558,
+            "status": "passed",
+            "seconds": 107.708,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 328,
+              "passedTests": 328,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0
+            },
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134219.906894Z-c1294a/package-tests.log"
+          },
+          {
+            "name": "world-contracts",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "/private/tmp/structura-algorithm-final-20261016/tools/world_contracts.py",
+              "--oracle",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/swift-debug/debug/structura-world-oracle",
+              "--output",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134219.906894Z-c1294a/world-contracts"
+            ],
+            "pid": 96002,
+            "status": "passed",
+            "seconds": 1.827,
+            "tests": null,
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134219.906894Z-c1294a/world-contracts.log"
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-algorithm-final-20261016/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/debug",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-resultBundlePath",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134219.906894Z-c1294a/debug.xcresult",
+              "-only-testing:StructuraTests/AlgorithmCancellationTests",
+              "-only-testing:StructuraTests/ApplicationExitTests",
+              "-only-testing:StructuraTests/CacheTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/DocumentTests",
+              "-only-testing:StructuraTests/MapCartographyTests",
+              "-only-testing:StructuraTests/MapLocalTests",
+              "-only-testing:StructuraTests/MapReuseTests",
+              "-only-testing:StructuraTests/OpeningTests",
+              "-only-testing:StructuraTests/ProjectionTests",
+              "-only-testing:StructuraTests/QueuedSaveTests",
+              "-only-testing:StructuraTests/SaveResponsivenessTests",
+              "-only-testing:StructuraTests/SaveRetryTests",
+              "-only-testing:StructuraTests/SaveTests",
+              "-only-testing:StructuraTests/StructureAnalysisTests",
+              "test"
+            ],
+            "pid": 96016,
+            "status": "passed",
+            "seconds": 56.529,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 101,
+              "passedTests": 101,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134219.906894Z-c1294a/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test WorldModel Formats Voxel Meshing MapsCore Document WorldFiles Streaming contracts DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests MapLocalTests MapCartographyTests MapReuseTests CacheTests ProjectionTests AlgorithmCancellationTests StructureAnalysisTests DeepNBTSaveTests OpeningTests QueuedSaveTests ApplicationExitTests --configuration Release",
+        "status": "passed",
+        "pid": 96503,
+        "seconds": 283.96,
+        "source_sha256": "0a20805f8b5368c780d83e792d845e092c16e7bcb35d9ff8ddfb654c8ddc8f59",
+        "sources_unchanged": true,
+        "directory": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134506.222823Z-b63799",
+        "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "/private/tmp/structura-algorithm-final-20261016/Modules",
+              "--scratch-path",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/swift-release",
+              "--configuration",
+              "release",
+              "--filter",
+              "DataEditingTests\\.LatestProfileContractTests|DocumentTests|FormatsTests|MapsCoreTests|MeshingTests|StreamingTests|VoxelTests|WorldFilesTests|WorldFilesTests\\.DeepNBTSaveTests|WorldFilesTests\\.EditSequenceContractTests|WorldModelTests|WorldOracleTests\\.WorldOracleTests"
+            ],
+            "pid": 96510,
+            "status": "passed",
+            "seconds": 118.279,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 328,
+              "passedTests": 328,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0
+            },
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134506.222823Z-b63799/package-tests.log"
+          },
+          {
+            "name": "world-contracts",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "/private/tmp/structura-algorithm-final-20261016/tools/world_contracts.py",
+              "--oracle",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/swift-release/release/structura-world-oracle",
+              "--output",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134506.222823Z-b63799/world-contracts"
+            ],
+            "pid": 97165,
+            "status": "passed",
+            "seconds": 1.342,
+            "tests": null,
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134506.222823Z-b63799/world-contracts.log"
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-algorithm-final-20261016/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Release",
+              "-derivedDataPath",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/release",
+              "CODE_SIGNING_ALLOWED=NO",
+              "ENABLE_TESTABILITY=YES",
+              "-resultBundlePath",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134506.222823Z-b63799/release.xcresult",
+              "-only-testing:StructuraTests/AlgorithmCancellationTests",
+              "-only-testing:StructuraTests/ApplicationExitTests",
+              "-only-testing:StructuraTests/CacheTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/DocumentTests",
+              "-only-testing:StructuraTests/MapCartographyTests",
+              "-only-testing:StructuraTests/MapLocalTests",
+              "-only-testing:StructuraTests/MapReuseTests",
+              "-only-testing:StructuraTests/OpeningTests",
+              "-only-testing:StructuraTests/ProjectionTests",
+              "-only-testing:StructuraTests/QueuedSaveTests",
+              "-only-testing:StructuraTests/SaveResponsivenessTests",
+              "-only-testing:StructuraTests/SaveRetryTests",
+              "-only-testing:StructuraTests/SaveTests",
+              "-only-testing:StructuraTests/StructureAnalysisTests",
+              "test"
+            ],
+            "pid": 97182,
+            "status": "passed",
+            "seconds": 164.13,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 101,
+              "passedTests": 101,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134506.222823Z-b63799/tests.log"
+          }
+        ]
+      },
+      {
+        "command": "test WorldModel Formats Voxel Meshing MapsCore Document WorldFiles Streaming contracts DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests MapLocalTests MapCartographyTests MapReuseTests CacheTests ProjectionTests AlgorithmCancellationTests StructureAnalysisTests DeepNBTSaveTests OpeningTests QueuedSaveTests ApplicationExitTests --configuration Debug --asan",
+        "status": "passed",
+        "pid": 98020,
+        "seconds": 365.605,
+        "source_sha256": "0a20805f8b5368c780d83e792d845e092c16e7bcb35d9ff8ddfb654c8ddc8f59",
+        "sources_unchanged": true,
+        "directory": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134950.237932Z-497a42",
+        "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--package-path",
+              "/private/tmp/structura-algorithm-final-20261016/Modules",
+              "--scratch-path",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "DataEditingTests\\.LatestProfileContractTests|DocumentTests|FormatsTests|MapsCoreTests|MeshingTests|StreamingTests|VoxelTests|WorldFilesTests|WorldFilesTests\\.DeepNBTSaveTests|WorldFilesTests\\.EditSequenceContractTests|WorldModelTests|WorldOracleTests\\.WorldOracleTests",
+              "--sanitize",
+              "address"
+            ],
+            "pid": 98027,
+            "status": "passed",
+            "seconds": 250.934,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 328,
+              "passedTests": 328,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0
+            },
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134950.237932Z-497a42/package-tests.log"
+          },
+          {
+            "name": "world-contracts",
+            "command": [
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "/private/tmp/structura-algorithm-final-20261016/tools/world_contracts.py",
+              "--oracle",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/swift-debug-asan/debug/structura-world-oracle",
+              "--output",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134950.237932Z-497a42/world-contracts"
+            ],
+            "pid": 99247,
+            "status": "passed",
+            "seconds": 3.019,
+            "tests": null,
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134950.237932Z-497a42/world-contracts.log"
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-quiet",
+              "-project",
+              "/private/tmp/structura-algorithm-final-20261016/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134950.237932Z-497a42/debug-asan.xcresult",
+              "-only-testing:StructuraTests/AlgorithmCancellationTests",
+              "-only-testing:StructuraTests/ApplicationExitTests",
+              "-only-testing:StructuraTests/CacheTests",
+              "-only-testing:StructuraTests/DocumentHistoryTests",
+              "-only-testing:StructuraTests/DocumentTests",
+              "-only-testing:StructuraTests/MapCartographyTests",
+              "-only-testing:StructuraTests/MapLocalTests",
+              "-only-testing:StructuraTests/MapReuseTests",
+              "-only-testing:StructuraTests/OpeningTests",
+              "-only-testing:StructuraTests/ProjectionTests",
+              "-only-testing:StructuraTests/QueuedSaveTests",
+              "-only-testing:StructuraTests/SaveResponsivenessTests",
+              "-only-testing:StructuraTests/SaveRetryTests",
+              "-only-testing:StructuraTests/SaveTests",
+              "-only-testing:StructuraTests/StructureAnalysisTests",
+              "test"
+            ],
+            "pid": 99260,
+            "status": "passed",
+            "seconds": 111.432,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 101,
+              "passedTests": 101,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "/private/tmp/structura-algorithm-final-20261016/build/dev/runs/20261016T134950.237932Z-497a42/tests.log"
+          }
+        ]
+      }
+    ],
+    "base_commit": "d2355e51",
+    "scope": "All tests of affected owners and selected opening/map/Save/Undo/cancellation/application-exit consumers; independent Save oracle",
+    "changed_files_match_verified_snapshot": {
+      "Modules/Engine/WorldModel/Sources/NBT.swift": {
+        "live": "85601c7ac2be5c59a70bcae6e12d46d66876dd61179fa345508212fad53b038c",
+        "verified": "85601c7ac2be5c59a70bcae6e12d46d66876dd61179fa345508212fad53b038c"
+      },
+      "Modules/Engine/WorldModel/Sources/NBTChildCursor.swift": {
+        "live": "ac8aa76305b2d472b3aaa7c02c1a03ec606c73d27fa6461a7e49dc92a05976f0",
+        "verified": "ac8aa76305b2d472b3aaa7c02c1a03ec606c73d27fa6461a7e49dc92a05976f0"
+      },
+      "Modules/Engine/Formats/Sources/NBTChildCursor.swift": {
+        "live": null,
+        "verified": null
+      },
+      "Modules/Engine/Document/Sources/DocumentSave.swift": {
+        "live": "494b025dcb7786e332e8973beabe9f42b3933cd3dcf627bb6be4811ff0434c32",
+        "verified": "494b025dcb7786e332e8973beabe9f42b3933cd3dcf627bb6be4811ff0434c32"
+      },
+      "Modules/Engine/Document/Sources/DocumentState.swift": {
+        "live": "9406409efa5614c665a838e092344f9a3e65246c0dfd4c0cc4378da3ec3882bf",
+        "verified": "9406409efa5614c665a838e092344f9a3e65246c0dfd4c0cc4378da3ec3882bf"
+      },
+      "Modules/Engine/Meshing/Sources/MapTextureGrid.swift": {
+        "live": "aa5e2d3362c1e1ecefd0d4267ce3d1f40cb7ef05f651edb37331847a77762447",
+        "verified": "aa5e2d3362c1e1ecefd0d4267ce3d1f40cb7ef05f651edb37331847a77762447"
+      },
+      "Modules/Engine/Meshing/Sources/MapTileCache.swift": {
+        "live": "67bdf8897e71e1423f2c73035185fee74dd0dce21e466ab6bde8a528fe856694",
+        "verified": "67bdf8897e71e1423f2c73035185fee74dd0dce21e466ab6bde8a528fe856694"
+      },
+      "Modules/Engine/Meshing/Sources/TerrainMesher.swift": {
+        "live": "98599e77093058aaf2c431f3d0cba318cb9d9408b88fe1a40d96f322cb618735",
+        "verified": "98599e77093058aaf2c431f3d0cba318cb9d9408b88fe1a40d96f322cb618735"
+      },
+      "Modules/Engine/Streaming/Sources/Cache/TerrainCache.swift": {
+        "live": "024a982d7b9f31c01823dc4547ed8f65023080667b4bdb13ab3589e6f5d3bf2e",
+        "verified": "024a982d7b9f31c01823dc4547ed8f65023080667b4bdb13ab3589e6f5d3bf2e"
+      },
+      "Modules/Engine/Voxel/Sources/StructureEnvelope.swift": {
+        "live": "6c190752a5bd266b3dc906b871ce072f5b0823ddc5d3f0af8a619352d40cc6a0",
+        "verified": "6c190752a5bd266b3dc906b871ce072f5b0823ddc5d3f0af8a619352d40cc6a0"
+      },
+      "Modules/Engine/WorldModel/Tests/NBTHashingTests.swift": {
+        "live": "2d9f1874fe7e8968f84e2c6052e764d0a900607fab6f1af3cf680af14f682123",
+        "verified": "2d9f1874fe7e8968f84e2c6052e764d0a900607fab6f1af3cf680af14f682123"
+      },
+      "Modules/Engine/Document/Tests/DocumentBaselineTests.swift": {
+        "live": "69438b12be906c85898a01f0f9ed2458a60df845bc842a1613e7788a9b256f1c",
+        "verified": "69438b12be906c85898a01f0f9ed2458a60df845bc842a1613e7788a9b256f1c"
+      },
+      "Modules/Engine/Meshing/Tests/MapTileKeyTests.swift": {
+        "live": "bf176db6786bbb0bbcf32e95bba27e2f9294f7bbc336104bf06e3f89c063d754",
+        "verified": "bf176db6786bbb0bbcf32e95bba27e2f9294f7bbc336104bf06e3f89c063d754"
+      },
+      "Modules/Engine/MapsCore/Tests/MapTextureNBTTests.swift": {
+        "live": "e2d5fd51737f99d9a983a60b3cc57bce6c88f7ea17801a8d52fd612815b3374d",
+        "verified": "e2d5fd51737f99d9a983a60b3cc57bce6c88f7ea17801a8d52fd612815b3374d"
+      },
+      "Modules/Engine/Voxel/Tests/EnvelopeRadiusTests.swift": {
+        "live": "ce57736d136ae81fa3e0dfe432f86b66af2bca445e96267498eeee7c20ebc70c",
+        "verified": "ce57736d136ae81fa3e0dfe432f86b66af2bca445e96267498eeee7c20ebc70c"
+      },
+      "Modules/Engine/Streaming/Tests/TerrainCacheAccountingTests.swift": {
+        "live": "49e5230b9eb773dec5b7428b72eb667cf9faaf1697cd3c3770b72d3bf3593472",
+        "verified": "49e5230b9eb773dec5b7428b72eb667cf9faaf1697cd3c3770b72d3bf3593472"
+      },
+      "Modules/Engine/WorldFiles/Tests/DocumentBaselineSaveTests.swift": {
+        "live": "79799a7e053d25a8d6bc1569f1cf60aa6a331728a0881c17f1e0fe2cecf357a1",
+        "verified": "79799a7e053d25a8d6bc1569f1cf60aa6a331728a0881c17f1e0fe2cecf357a1"
+      }
+    },
+    "interrupted_broad_run": {
+      "command": "full",
+      "status": "interrupted",
+      "pid": 89875,
+      "seconds": 619.029,
+      "source_sha256": "d0e50adbc91b274ea1adabce5d7e7cb9f98844a5dd40000667e9e7ec2850595d",
+      "sources_unchanged": true,
+      "directory": "/private/tmp/structura-algorithm-verification-20261016/build/dev/runs/20261016T132820.853756Z-9d9922",
+      "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+      "steps": [
+        {
+          "name": "debug-package",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "/private/tmp/structura-algorithm-verification-20261016/Modules",
+            "--scratch-path",
+            "/private/tmp/structura-algorithm-verification-20261016/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug"
+          ],
+          "pid": 89889,
+          "status": "passed",
+          "seconds": 176.938,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 435,
+            "passedTests": 435,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "log": "/private/tmp/structura-algorithm-verification-20261016/build/dev/runs/20261016T132820.853756Z-9d9922/debug-package.log"
+        },
+        {
+          "name": "debug-world-contracts",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "/private/tmp/structura-algorithm-verification-20261016/tools/world_contracts.py",
+            "--oracle",
+            "/private/tmp/structura-algorithm-verification-20261016/build/dev/derived/swift-debug/debug/structura-world-oracle",
+            "--output",
+            "/private/tmp/structura-algorithm-verification-20261016/build/dev/runs/20261016T132820.853756Z-9d9922/debug-world-contracts"
+          ],
+          "pid": 91214,
+          "status": "passed",
+          "seconds": 1.503,
+          "tests": null,
+          "log": "/private/tmp/structura-algorithm-verification-20261016/build/dev/runs/20261016T132820.853756Z-9d9922/debug-world-contracts.log"
+        },
+        {
+          "name": "debug",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "/private/tmp/structura-algorithm-verification-20261016/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "/private/tmp/structura-algorithm-verification-20261016/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "/private/tmp/structura-algorithm-verification-20261016/build/dev/runs/20261016T132820.853756Z-9d9922/debug.xcresult",
+            "test"
+          ],
+          "pid": 91227,
+          "status": "interrupted",
+          "log": "/private/tmp/structura-algorithm-verification-20261016/build/dev/runs/20261016T132820.853756Z-9d9922/debug.log"
+        }
+      ]
+    },
+    "negative_control_without_optimizations": {
+      "command": "test DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget EntityPlacementWorkflowTests/testIsometricFrameShowsTheSelectedShapeAndAdditionPreview InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply --configuration Debug",
+      "status": "failed",
+      "pid": 93465,
+      "seconds": 66.68,
+      "source_sha256": "46ddbcbc913b2f2e31bfa38f8198d68b5555f345af43613cf7cf020d6c1de7dc",
+      "sources_unchanged": true,
+      "directory": "/private/tmp/structura-algorithm-control-20261016/build/dev/runs/20261016T133952.700410Z-49650d",
+      "head": "d2355e5139d0f2cae17da59724d26bfe01f115e8",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "/private/tmp/structura-algorithm-control-20261016/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "/private/tmp/structura-algorithm-control-20261016/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "/private/tmp/structura-algorithm-control-20261016/build/dev/runs/20261016T133952.700410Z-49650d/debug.xcresult",
+            "-only-testing:StructuraTests/DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo",
+            "-only-testing:StructuraTests/EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave",
+            "-only-testing:StructuraTests/EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost",
+            "-only-testing:StructuraTests/EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget",
+            "-only-testing:StructuraTests/EntityPlacementWorkflowTests/testIsometricFrameShowsTheSelectedShapeAndAdditionPreview",
+            "-only-testing:StructuraTests/InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply",
+            "test"
+          ],
+          "pid": 93480,
+          "status": "failed",
+          "seconds": 66.422,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 0,
+            "failedTests": 6,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.WorldEntity(id: \"minecraft:item\", position: SIMD3<Double>(20.375, 1.25, 3.625), yaw: 0.0, data: WorldModel.NBT.compound([\"Item\": WorldModel.NBT.compound([\"id\": WorldModel.NBT.string(\"minecraft:diamond\"), \"count\": WorldModel.NBT.int(7)]), \"CustomItem\": WorldModel.NBT.long(42), \"id\": WorldModel.NBT.string(\"minecraft:item\"), \"Pos\": WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(20.375), WorldModel.NBT.double(1.25), WorldModel.NBT.double(3.625)]), \"UUID\": WorldModel.NBT.ints([1402514810, -1954986110, -1853282747, -1620005320])])))\") is not equal to (\"Optional(WorldModel.WorldEntity(id: \"minecraft:cow\", position: SIMD3<Double>(2.1, 1.0, 2.5), yaw: 0.0, data: WorldModel.NBT.compound([\"CustomCow\": WorldModel.NBT.long(42), \"id\": WorldModel.NBT.string(\"minecraft:cow\"), \"UUID\": WorldModel.NBT.ints([1, 2, 3, 0]), \"Pos\": WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(2.1), WorldModel.NBT.double(1.0), WorldModel.NBT.double(2.5)])])))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 4,
+                "testIdentifierString": "EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget",
+                "testName": "testAdditionPreviewCancelApplyAndHistoryKeepOneTarget()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave",
+                "testName": "testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 5,
+                "testIdentifierString": "EntityPlacementWorkflowTests/testIsometricFrameShowsTheSelectedShapeAndAdditionPreview()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityPlacementWorkflowTests/testIsometricFrameShowsTheSelectedShapeAndAdditionPreview",
+                "testName": "testIsometricFrameShowsTheSelectedShapeAndAdditionPreview()"
+              },
+              {
+                "failureText": "XCTAssertNil failed: \"edit(Voxel.RegionEdit(selection: WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 2, y: 0, z: 2), upper: WorldModel.BlockPosition(x: 2, y: 0, z: 2)), state: WorldModel.BlockState(name: \"minecraft:stone\", properties: [:]), matching: nil, shape: Voxel.SelectionShape.box, clipboard: nil, predicate: Voxel.BlockPredicate.any, pattern: nil, includeAir: true, cells: Optional(Set([WorldModel.BlockPosition(x: 2, y: 0, z: 2)])), removeEntities: false, removeCreatures: false, removeItems: false, preserveEntityIDs: false, changesBlocks: true, thickness: 1, entityPatch: nil, entityPatches: [:]), label: Optional(\"Paint stroke\"), brush: true)\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost",
+                "testName": "testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.int(3))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DirectEditingExperienceTests/testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo",
+                "testName": "testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo()"
+              },
+              {
+                "failureText": "XCTAssertNil failed: \"entity(Document.EntityTransformPlan(before: WorldModel.WorldEntity(id: \"minecraft:cow\", position: SIMD3<Double>(2.1, 1.0, 2.5), yaw: 0.0, data: WorldModel.NBT.compound([\"CustomCow\": WorldModel.NBT.long(42), \"Pos\": WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(2.1), WorldModel.NBT.double(1.0), WorldModel.NBT.double(2.5)]), \"UUID\": WorldModel.NBT.ints([1, 2, 3, 0]), \"id\": WorldModel.NBT.string(\"minecraft:cow\")])), after: WorldModel.WorldEntity(id: \"minecraft:cow\", position: SIMD3<Double>(20.375, 1.0, 2.5), yaw: 0.0, data: WorldModel.NBT.compound([\"CustomCow\": WorldModel.NBT.long(42), \"Pos\": WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(20.375), WorldModel.NBT.double(1.0), WorldModel.NBT.double(2.5)]), \"UUID\": WorldModel.NBT.ints([1, 2, 3, 0]), \"id\": WorldModel.NBT.string(\"minecraft:cow\"), \"Rotation\": WorldModel.NBT.list(type: 5, [WorldModel.NBT.float(0.0), WorldModel.NBT.float(0.0)])])), label: \"Transform entity\"))\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply",
+                "testName": "testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply()"
+              }
+            ]
+          },
+          "log": "/private/tmp/structura-algorithm-control-20261016/build/dev/runs/20261016T133952.700410Z-49650d/tests.log"
+        }
+      ]
+    },
+    "negative_control_result": "All six observed direct-editing UI failures reproduce without the performance changes; preserve the concurrent work",
+    "initial_targeted_run": "16 passed; source changed due to concurrent editor work; not treated as final verification"
+  },
+  "limits": [
+    "North-map timing includes numeric projection and fresh CPU texture preparation; installed client loading, source preparation, GPU and present are excluded.",
+    "Baseline timing is one Save preparation stage, not end-to-end Save or storage latency.",
+    "Envelope 32 timing is inconclusive; full 64 improves modestly. Large 128 uses a separately compiled source reference.",
+    "RSS is whole-driver peak, including fixture construction and verification, not application peak. The 32/64 envelope drivers serialize the fixture after timing.",
+    "Final verification overlays only this block onto d2355e51. The captured concurrent direct-editing UI snapshot has six independently reproduced failures; there is no claim of a green full working tree.",
+    "No live input, FPS, physically cold Open, TSan, Minecraft server or whole-app memory claim. Writes use temporary fixtures only."
+  ],
+  "raw_archive": {
+    "path": "algorithm-optimizations-2026-10-16-raw.zip",
+    "sha256": "d183c5a405e1e256eb74be907cc1fe83cf931f990a79b39b50364c0ceb551b99",
+    "bytes": 1351179
+  }
+}

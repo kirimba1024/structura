@@ -19,23 +19,25 @@ package struct MapTextureGrid: Sendable {
 
 package struct MapTileKey: Hashable,Sendable {
     package let state: BlockState
-    package let biome: String
+    package var biome: String
     package var coveredFluid = false
-    package var object: BlockEntity? = nil
+    package let object: BlockEntity?
+    private let objectHash: Int?
 
     package static func == (lhs: Self,rhs: Self) -> Bool {
-        lhs.state == rhs.state && lhs.biome == rhs.biome && lhs.coveredFluid == rhs.coveredFluid && lhs.object == rhs.object
+        lhs.state == rhs.state && lhs.biome == rhs.biome && lhs.coveredFluid == rhs.coveredFluid && lhs.objectHash == rhs.objectHash && lhs.object == rhs.object
     }
 
     package func hash(into hasher: inout Hasher) {
         hasher.combine(state); hasher.combine(biome); hasher.combine(coveredFluid)
-        if let object { hasher.combine(object.position) }
+        if let object { hasher.combine(object.position); hasher.combine(objectHash) }
     }
     package init(state: BlockState, biome: String, coveredFluid: Bool = false, object: BlockEntity? = nil) {
         self.state = state
         self.biome = biome
         self.coveredFluid = coveredFluid
         self.object = object
+        objectHash = object?.data.hashValue
     }
 }
 

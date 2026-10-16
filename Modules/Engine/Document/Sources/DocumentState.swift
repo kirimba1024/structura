@@ -189,8 +189,13 @@ package struct DocumentView: Sendable {
 
     package mutating func setBaselines(_ columns: [ColumnAddress: ChunkColumn]) throws {
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        var prepared: [ColumnAddress: Data] = [:]
+        for (address,column) in columns {
+            if let digest = baselineDigests[address],baselines[address] == column { prepared[address] = digest }
+            else { prepared[address] = Data(SHA256.hash(data: try encoder.encode(column))) }
+        }
         baselines = columns
-        baselineDigests = try columns.mapValues { Data(SHA256.hash(data: try encoder.encode($0))) }
+        baselineDigests = prepared
     }
 
     package func column(_ input: ChunkColumn) -> ChunkColumn {
