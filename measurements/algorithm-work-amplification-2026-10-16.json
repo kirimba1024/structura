@@ -1,0 +1,712 @@
+{
+  "date": "2026-10-16",
+  "kind": "algorithm research; production sources unchanged",
+  "head": "483d61100793c75c81ddcfa614d3144daf3b7191",
+  "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+  "sources_unchanged": true,
+  "environment": {
+    "['sw_vers']": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434",
+    "['xcrun', 'swiftc', '--version']": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0",
+    "['xcodebuild', '-version']": "Xcode 27.0\nBuild version 27A266a",
+    "xctest_process": {
+      "configuration": "Release",
+      "cpu": "Apple M4 Pro",
+      "gpu": "Apple M4 Pro",
+      "machine": "<DEVICE>",
+      "os": "Version 27.0.1 (Build 26A434)",
+      "page_cache": "uncontrolled",
+      "processors": "12",
+      "thermal_state": "0",
+      "viewport": "256x160 offscreen"
+    }
+  },
+  "limits": [
+    "Descriptive measurements, not a 20-pair regression gate",
+    "XCTest variants have three dependent samples in one process; native comparisons use three processes per role and scale",
+    "Native radius and key candidates are isolated prototypes; whole-action speed, cancellation, raster and GPU acceptance remain open",
+    "Real map stages use one process after sequential source preparation; this is not concurrent Open",
+    "No window, present or input-to-present; OS cache uncontrolled; no world writes"
+  ],
+  "verification": {
+    "xctest": {
+      "command": "test WorkReusePerformanceTests ComputationPerformanceTests PreparedEditPerformanceTests MapProjectionPerformanceTests MapSourceAuditTests/testMeasureInitialSideMapStages --configuration Release",
+      "status": "passed",
+      "pid": 77341,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261016T123026.482742Z-49c0eb/release.xcresult",
+            "-only-testing:StructuraTests/ComputationPerformanceTests",
+            "-only-testing:StructuraTests/MapProjectionPerformanceTests",
+            "-only-testing:StructuraTests/MapSourceAuditTests/testMeasureInitialSideMapStages",
+            "-only-testing:StructuraTests/PreparedEditPerformanceTests",
+            "-only-testing:StructuraTests/WorkReusePerformanceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261016T123026.482742Z-49c0eb/tests.log",
+          "pid": 77350,
+          "seconds": 226.051,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261016T123026.482742Z",
+      "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+      "directory": "<PROJECT>/build/dev/runs/20261016T123026.482742Z-49c0eb",
+      "head": "483d61100793c75c81ddcfa614d3144daf3b7191",
+      "git_status": " M docs/plan.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n",
+      "sources_unchanged": true,
+      "seconds": 226.297,
+      "exit_code": 0
+    },
+    "real_map": {
+      "command": "research real side-map stages read-only",
+      "status": "passed",
+      "pid": 79266,
+      "steps": [
+        {
+          "name": "map-stages",
+          "command": [
+            "xcrun",
+            "xctest",
+            "-XCTest",
+            "StructuraTests.MapSourceAuditTests/testMeasureInitialSideMapStages",
+            "<PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261016T124123.070647Z-a64e4d/map-stages.log",
+          "pid": 79272,
+          "seconds": 5.688,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "started_utc": "20261016T124123.070647Z",
+      "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+      "directory": "<PROJECT>/build/dev/runs/20261016T124123.070647Z-a64e4d",
+      "head": "758ef035671c58396ca47a83c239c2e9e4d2943a",
+      "git_status": " M docs/plan.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n",
+      "sources_unchanged": true,
+      "seconds": 5.888,
+      "exit_code": 0
+    },
+    "map_input": {
+      "world_files": 676,
+      "world_unchanged": true,
+      "exit_code": 0,
+      "environment": {
+        "STRUCTURA_PERFORMANCE": "1",
+        "STRUCTURA_LOCAL_MAP_WORLD": "/private/tmp/structura-cache-optimization/world"
+      },
+      "binary_sha256": "37e4a166dcac552b025f8d53f4100d3083604f5eae790b5921626ff84fa3c26f"
+    },
+    "native_processes": 68,
+    "all_native_thermal_nominal": true
+  },
+  "scenario_medians": [
+    {
+      "scenario": "analysis-preview-16384",
+      "units": 16384,
+      "milliseconds": 4.4640833511948586,
+      "cpu_ms": 4.47999999999999,
+      "fixture_digest": "0cc6c25935ba7a2e3b474e6f94c8ddb64210fafd3f77e7938205649f0bc496dc"
+    },
+    {
+      "scenario": "analysis-preview-4096",
+      "units": 4096,
+      "milliseconds": 1.1790001299232244,
+      "cpu_ms": 1.2070000000000078,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "analysis-preview-8192",
+      "units": 8192,
+      "milliseconds": 2.1961666643619537,
+      "cpu_ms": 2.211999999999989,
+      "fixture_digest": "5b4c65e7f4f1914cb7bda2c82a453daf7bb5c8ee6d00ad6f22cdc4ad0c10b779"
+    },
+    {
+      "scenario": "batch-fill",
+      "units": 4096,
+      "milliseconds": 10.028625139966607,
+      "cpu_ms": 6.2999999999999545,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "brush-128",
+      "units": 128,
+      "milliseconds": 0.199916772544384,
+      "cpu_ms": 0.20000000000001705,
+      "fixture_digest": "e13f08a79cb8c802a95fb92c3ce43c475f925c650da59155a509af78f10e526b"
+    },
+    {
+      "scenario": "brush-256",
+      "units": 256,
+      "milliseconds": 0.41487510316073895,
+      "cpu_ms": 0.41499999999999204,
+      "fixture_digest": "ad1630f6f83cc34545e17a0985f4b2efc87e9bf2bbded7118c7521b444799e4c"
+    },
+    {
+      "scenario": "brush-64",
+      "units": 64,
+      "milliseconds": 0.1149582676589489,
+      "cpu_ms": 0.11600000000001387,
+      "fixture_digest": "63df8e5130b547288cb1c92636f1332dbf2f3e5a4a135b356ff96cbf1a88e28b"
+    },
+    {
+      "scenario": "cleanup-search-1024",
+      "units": 1024,
+      "milliseconds": 1.5414999797940254,
+      "cpu_ms": 1.5539999999999736,
+      "fixture_digest": "42b937a9162697563873db13042e996e7c182742257f1e0d924563450178cb8f"
+    },
+    {
+      "scenario": "cleanup-search-2048",
+      "units": 2048,
+      "milliseconds": 3.071666695177555,
+      "cpu_ms": 3.0830000000000837,
+      "fixture_digest": "ef68873c919eaf5a9ac11a37b7f942d236dda06bb0134ec3275bd63b6c7446ee"
+    },
+    {
+      "scenario": "cleanup-search-4096",
+      "units": 4096,
+      "milliseconds": 6.1212084256112576,
+      "cpu_ms": 6.136000000000195,
+      "fixture_digest": "29c9a3847db5651bd821308b1099234366e01738fd3e8a559475a7bb342206f9"
+    },
+    {
+      "scenario": "envelope-layers-16",
+      "units": 4096,
+      "milliseconds": 2.0808749832212925,
+      "cpu_ms": 2.092999999999847,
+      "fixture_digest": "3766a6f7d3da84af49f3e934ae5d73e42e12e1e2ff26c315343ffa8fa3311c68"
+    },
+    {
+      "scenario": "envelope-layers-32",
+      "units": 32768,
+      "milliseconds": 9.19308327138424,
+      "cpu_ms": 9.215000000000146,
+      "fixture_digest": "20a55077a759b78608ebe37cbd013ce9d8a9978891182b3551216e59b8297b3f"
+    },
+    {
+      "scenario": "envelope-layers-48",
+      "units": 110592,
+      "milliseconds": 29.779041651636362,
+      "cpu_ms": 29.792999999999665,
+      "fixture_digest": "1c202f3c2e4710ef5ec54fe82018f4143271469fabf64e0a342dabfe523f05ca"
+    },
+    {
+      "scenario": "format-litematic",
+      "units": 4096,
+      "milliseconds": 0.2977917902171612,
+      "cpu_ms": 0.28700000000003456,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "format-mcstructure",
+      "units": 4096,
+      "milliseconds": 1.2112916447222233,
+      "cpu_ms": 1.2159999999998945,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "format-nbt",
+      "units": 4096,
+      "milliseconds": 4.558541579172015,
+      "cpu_ms": 4.557999999999993,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "format-schem",
+      "units": 4096,
+      "milliseconds": 0.2981666475534439,
+      "cpu_ms": 0.29500000000007276,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "format-schematic",
+      "units": 4096,
+      "milliseconds": 0.390833243727684,
+      "cpu_ms": 0.39000000000010004,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "format-snbt",
+      "units": 4096,
+      "milliseconds": 24.03166680596769,
+      "cpu_ms": 24.008000000000038,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "geometry-16384",
+      "units": 16384,
+      "milliseconds": 5.609875079244375,
+      "cpu_ms": 5.623999999999796,
+      "fixture_digest": "582181b06a5bed790622c30bfefdd702528e4d9dd407baeb3cdc604fd698452c"
+    },
+    {
+      "scenario": "geometry-4096",
+      "units": 4096,
+      "milliseconds": 1.500000013038516,
+      "cpu_ms": 1.5199999999999818,
+      "fixture_digest": "6845f2ceb5186fb7771721af7438f782e255b16b6d9e4fcc4476728c96e53a69"
+    },
+    {
+      "scenario": "geometry-8192",
+      "units": 8192,
+      "milliseconds": 2.8571668080985546,
+      "cpu_ms": 2.875,
+      "fixture_digest": "4fdc2bd9e612ba70c8fd5458e3dea605f6d5652537e6cc0bae956f860bc9418a"
+    },
+    {
+      "scenario": "model-glb",
+      "units": 512,
+      "milliseconds": 7.8200832940638065,
+      "cpu_ms": 0.8510000000001128,
+      "fixture_digest": "2c8f36d13678f8b0a0671183721ee0163aeaa0ad3be6f1176e2654c039d5aa11"
+    },
+    {
+      "scenario": "model-stl",
+      "units": 512,
+      "milliseconds": 3.883583238348365,
+      "cpu_ms": 0.5939999999998236,
+      "fixture_digest": "2c8f36d13678f8b0a0671183721ee0163aeaa0ad3be6f1176e2654c039d5aa11"
+    },
+    {
+      "scenario": "model-vox",
+      "units": 512,
+      "milliseconds": 7.868958404287696,
+      "cpu_ms": 0.6729999999997744,
+      "fixture_digest": "2c8f36d13678f8b0a0671183721ee0163aeaa0ad3be6f1176e2654c039d5aa11"
+    },
+    {
+      "scenario": "one-cell-apply-retained-entities-128",
+      "units": 1,
+      "milliseconds": 0.12587499804794788,
+      "cpu_ms": 0.14799999999922875,
+      "fixture_digest": "f7a3e937dc50539d6b2519621a70f985244db10617d6f4bd1037a1a78b76bd7f"
+    },
+    {
+      "scenario": "one-cell-apply-retained-entities-8",
+      "units": 1,
+      "milliseconds": 0.14125020243227482,
+      "cpu_ms": 0.16499999999996362,
+      "fixture_digest": "426b389094295bcd70bf897d3aa5cc3b2708c8ae453602bee5c66e2bc2619638"
+    },
+    {
+      "scenario": "picking-retained-1",
+      "units": 128,
+      "milliseconds": 1.5731249004602432,
+      "cpu_ms": 2.457999999999629,
+      "fixture_digest": "f971858a2bed36cf7c0e8cdab4c418a2cc60a861eeb57662cb4c683b5ec68bfd"
+    },
+    {
+      "scenario": "picking-retained-16",
+      "units": 128,
+      "milliseconds": 1.5531666576862335,
+      "cpu_ms": 2.404000000000451,
+      "fixture_digest": "8945ff45c6f9954e58b3f480bbc71409c89de03ab9430610158806598906aaeb"
+    },
+    {
+      "scenario": "picking-retained-64",
+      "units": 128,
+      "milliseconds": 1.5570416580885649,
+      "cpu_ms": 2.4160000000001673,
+      "fixture_digest": "795915baaf4516aefa6300aad42fb1637a108f498e0302b1cd895c24e1246354"
+    },
+    {
+      "scenario": "preview-apply-section",
+      "units": 4096,
+      "milliseconds": 6.274125073105097,
+      "cpu_ms": 6.4220000000000255,
+      "fixture_digest": "885dec34c5b907d8d2e4503cfe9894eaa403ed118ebcc45cb103de607c533d52"
+    },
+    {
+      "scenario": "preview-apply-tall",
+      "units": 65536,
+      "milliseconds": 98.6570417881012,
+      "cpu_ms": 98.79400000000032,
+      "fixture_digest": "7cb508896893809504fe6b75596c8be1931ae2153cd1a7aa523fbb2696d43d43"
+    },
+    {
+      "scenario": "preview-tall-65536",
+      "units": 65536,
+      "milliseconds": 97.83312492072582,
+      "cpu_ms": 97.8759999999993,
+      "fixture_digest": "4ede7186f53e0bc41ce6f3fee9cdccf9a8101c15dc614ffe8a855cb735707615"
+    },
+    {
+      "scenario": "ready-preview-apply-section",
+      "units": 4096,
+      "milliseconds": 0.1820833422243595,
+      "cpu_ms": 0.23700000000008004,
+      "fixture_digest": "885dec34c5b907d8d2e4503cfe9894eaa403ed118ebcc45cb103de607c533d52"
+    },
+    {
+      "scenario": "ready-preview-apply-tall",
+      "units": 65536,
+      "milliseconds": 0.3415415994822979,
+      "cpu_ms": 0.4299999999998363,
+      "fixture_digest": "7cb508896893809504fe6b75596c8be1931ae2153cd1a7aa523fbb2696d43d43"
+    },
+    {
+      "scenario": "scheduler-batch",
+      "units": 256,
+      "milliseconds": 196.03037484921515,
+      "cpu_ms": 198.36799999999994,
+      "fixture_digest": "ad5455a3e61e1b8797297e7d4e38c38b657e9441427697e419735168a78e1dc3"
+    },
+    {
+      "scenario": "selection-freshness-1",
+      "units": 128,
+      "milliseconds": 0.037624966353178024,
+      "cpu_ms": 0.03799999999955617,
+      "fixture_digest": "571727eb4ed3e0ef9d6c83db50fe29040897c6a7814044a15ccdaaf183b8325a"
+    },
+    {
+      "scenario": "selection-freshness-4096",
+      "units": 128,
+      "milliseconds": 0.035791657865047455,
+      "cpu_ms": 0.03600000000005821,
+      "fixture_digest": "a3cb8c7f0237af6ebf074a0e5320dfd9a38298609db72b731520344f9d900cff"
+    },
+    {
+      "scenario": "selection-freshness-64",
+      "units": 128,
+      "milliseconds": 0.036333221942186356,
+      "cpu_ms": 0.037000000000261934,
+      "fixture_digest": "9b7ce0aadc17b6f7e0d740a0661a322ba5d6306691c4bc6a8c126dce92c4fbb0"
+    },
+    {
+      "scenario": "selection-freshness-wide-sparse",
+      "units": 128,
+      "milliseconds": 0.02300017513334751,
+      "cpu_ms": 0.023000000000138243,
+      "fixture_digest": "bf149e9c243b69fa9526c07b5ed1a24d3c93677952a25edc39e83c20506ffa1b"
+    },
+    {
+      "scenario": "tagged-analysis-10976",
+      "units": 10976,
+      "milliseconds": 20.606624893844128,
+      "cpu_ms": 20.616999999999734,
+      "fixture_digest": "ed15fe080bb9f373030c3f3f75ea5cb6bbdf0d6f8a21dcfd1e009ece3f3e6b67"
+    },
+    {
+      "scenario": "tagged-analysis-21952",
+      "units": 21952,
+      "milliseconds": 47.54075012169778,
+      "cpu_ms": 47.548,
+      "fixture_digest": "102b6ec3040a62fbcb659c2f8e141134a7369107ef58c689419907f1a31ad86c"
+    },
+    {
+      "scenario": "tagged-analysis-43904",
+      "units": 43904,
+      "milliseconds": 104.031499940902,
+      "cpu_ms": 104.05200000000013,
+      "fixture_digest": "2be6ff21153a94e1b257ac7b85b0a8b810c169a0d088206e6f570a9a67c7b31e"
+    }
+  ],
+  "native_medians_of_process_medians": [
+    {
+      "scenario": "radius-equivalence",
+      "scale": 0,
+      "variant": "",
+      "processes": 1,
+      "peak_rss_median_bytes": 6701056,
+      "cases": 1536
+    },
+    {
+      "scenario": "weather-cache-accounting",
+      "scale": 0,
+      "variant": "",
+      "processes": 1,
+      "peak_rss_median_bytes": 9814016,
+      "reported_memory_bytes": 400,
+      "weather_bytes": 5088,
+      "packet_logical_bytes": 4096
+    },
+    {
+      "scenario": "cancel-running-mesher",
+      "scale": 24,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 42532864,
+      "caller_cancel_ms": 0.01504155807197094,
+      "next_same_pool_start_ms": 35.68254178389907,
+      "workers_still_running_after_cancel": 1,
+      "quads": 294912
+    },
+    {
+      "scenario": "selected-mesh",
+      "scale": 1,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 12713984,
+      "cpu_ms_per_build": 0.1271875,
+      "milliseconds_per_build": 0.1271901055588387,
+      "quads": 2
+    },
+    {
+      "scenario": "selected-mesh",
+      "scale": 8,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 13025280,
+      "cpu_ms_per_build": 0.17940625,
+      "milliseconds_per_build": 0.1793684932636097,
+      "quads": 2
+    },
+    {
+      "scenario": "selected-mesh",
+      "scale": 24,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 13352960,
+      "cpu_ms_per_build": 0.2963125,
+      "milliseconds_per_build": 0.2962838552775793,
+      "quads": 2
+    },
+    {
+      "scenario": "selected-mesh",
+      "scale": 64,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 14336000,
+      "cpu_ms_per_build": 0.59034375,
+      "milliseconds_per_build": 0.5902981793042272,
+      "quads": 2
+    },
+    {
+      "scenario": "unchanged-baselines",
+      "scale": 1,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 11370496,
+      "cpu_ms": 3.247,
+      "milliseconds": 3.2470000442117453,
+      "encoded_bytes": 198654
+    },
+    {
+      "scenario": "unchanged-baselines",
+      "scale": 16,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 11501568,
+      "cpu_ms": 52.685,
+      "milliseconds": 52.68441676162183,
+      "encoded_bytes": 3178476
+    },
+    {
+      "scenario": "unchanged-baselines",
+      "scale": 64,
+      "variant": "",
+      "processes": 3,
+      "peak_rss_median_bytes": 11517952,
+      "cpu_ms": 209.435,
+      "milliseconds": 209.43879173137248,
+      "encoded_bytes": 12713964
+    },
+    {
+      "scenario": "adaptive-radius",
+      "scale": 32,
+      "variant": "baseline",
+      "processes": 3,
+      "peak_rss_median_bytes": 7716864,
+      "cpu_ms": 0.311,
+      "milliseconds": 0.31091668643057346,
+      "radius": 4.5
+    },
+    {
+      "scenario": "adaptive-radius",
+      "scale": 32,
+      "variant": "histogram",
+      "processes": 3,
+      "peak_rss_median_bytes": 6750208,
+      "cpu_ms": 0.053,
+      "milliseconds": 0.05324999801814556,
+      "radius": 4.5
+    },
+    {
+      "scenario": "adaptive-radius",
+      "scale": 64,
+      "variant": "baseline",
+      "processes": 3,
+      "peak_rss_median_bytes": 12632064,
+      "cpu_ms": 2.89,
+      "milliseconds": 2.889083232730627,
+      "radius": 5
+    },
+    {
+      "scenario": "adaptive-radius",
+      "scale": 64,
+      "variant": "histogram",
+      "processes": 3,
+      "peak_rss_median_bytes": 7225344,
+      "cpu_ms": 0.379,
+      "milliseconds": 0.3782915882766247,
+      "radius": 5
+    },
+    {
+      "scenario": "adaptive-radius",
+      "scale": 128,
+      "variant": "baseline",
+      "processes": 3,
+      "peak_rss_median_bytes": 66994176,
+      "cpu_ms": 26.73,
+      "milliseconds": 26.72945847734809,
+      "radius": 6
+    },
+    {
+      "scenario": "adaptive-radius",
+      "scale": 128,
+      "variant": "histogram",
+      "processes": 3,
+      "peak_rss_median_bytes": 10928128,
+      "cpu_ms": 3.114,
+      "milliseconds": 3.113833488896489,
+      "radius": 6
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 32,
+      "variant": "original",
+      "processes": 3,
+      "peak_rss_median_bytes": 6815744,
+      "cpu_ms": 0.177,
+      "milliseconds": 0.17670821398496628,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 32,
+      "variant": "content",
+      "processes": 3,
+      "peak_rss_median_bytes": 7258112,
+      "cpu_ms": 0.108,
+      "milliseconds": 0.10799989104270935,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 128,
+      "variant": "original",
+      "processes": 3,
+      "peak_rss_median_bytes": 6963200,
+      "cpu_ms": 2.655,
+      "milliseconds": 2.6546665467321873,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 128,
+      "variant": "content",
+      "processes": 3,
+      "peak_rss_median_bytes": 7405568,
+      "cpu_ms": 0.405,
+      "milliseconds": 0.40458329021930695,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 512,
+      "variant": "original",
+      "processes": 3,
+      "peak_rss_median_bytes": 7585792,
+      "cpu_ms": 41.014,
+      "milliseconds": 41.019541677087545,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 512,
+      "variant": "content",
+      "processes": 3,
+      "peak_rss_median_bytes": 8175616,
+      "cpu_ms": 1.716,
+      "milliseconds": 1.71570829115808,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 2048,
+      "variant": "original",
+      "processes": 3,
+      "peak_rss_median_bytes": 9879552,
+      "cpu_ms": 646.269,
+      "milliseconds": 646.3131667114794,
+      "original_distinct_hashes": 1
+    },
+    {
+      "scenario": "sign-tile-key-dictionary",
+      "scale": 2048,
+      "variant": "content",
+      "processes": 3,
+      "peak_rss_median_bytes": 11042816,
+      "cpu_ms": 7.078,
+      "milliseconds": 7.0784583222121,
+      "original_distinct_hashes": 1
+    }
+  ],
+  "real_map_stages": {
+    "configuration": "Release",
+    "generated_columns": 3209,
+    "new_anvil_decodes": 0,
+    "new_reads": 0,
+    "samples": [
+      {
+        "columns": 1637,
+        "projection": "North",
+        "raster_ms": 93.10766658745706,
+        "restore_ms": 6.641708314418793,
+        "texture_block_builds": 332,
+        "texture_cache_bytes": 5921567,
+        "texture_cache_hits": 221,
+        "texture_composite_builds": 2773,
+        "texture_ms": 236.73154157586396,
+        "texture_tiles": 1281,
+        "tiled_raster_and_textures_ms": 342.5220833159983
+      },
+      {
+        "columns": 1637,
+        "projection": "East",
+        "raster_ms": 80.17387497238815,
+        "restore_ms": 5.653708474710584,
+        "texture_block_builds": 316,
+        "texture_cache_bytes": 3542791,
+        "texture_cache_hits": 323,
+        "texture_composite_builds": 1584,
+        "texture_ms": 146.0630416404456,
+        "texture_tiles": 823,
+        "tiled_raster_and_textures_ms": 243.67079162038863
+      }
+    ],
+    "scope": "Initial R32 side maps after sequential visited-source reads, fresh raster and texture caches; no GPU present or OS cache reset",
+    "visited_reads_and_surface_ms": 3555.797958280891,
+    "world": "A (read-only)"
+  },
+  "raw_archive": "algorithm-work-amplification-2026-10-16-raw.zip"
+}
