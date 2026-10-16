@@ -29,6 +29,11 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         let images: [CGImage]
         var bytes: Int { sheet.views.reduce(0) { $0 + $1.pixels.count * 2 + $1.depths.count * 4 } }
     }
+    private struct BlockContent: Equatable {
+        let state: BlockState
+        let object: NBT?
+        let materials: Data?
+    }
     package typealias Request = SelectionRequest
 
     @Published  package var shown: Bool {
@@ -80,6 +85,9 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     private var view = DocumentView()
     private let work = LatestTask()
     private var modelKey: ContentKey?
+    private var modelEntityContent: NBT?
+    private var modelEntityMaterials: Data?
+    private var modelBlockContent: BlockContent?
     private var captured: (request: Request, content: CapturedSelection)?
     private var sheets: [SheetEntry] = []
     package var isSingleBlock: Bool { !isEntity && request?.selection.volume == 1 }
@@ -98,38 +106,33 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         persist(PreviewSettings(shown: shown, mode: mode, layers: layers, coloring: coloring))
     }
 
-    package func update(_ request: Request?) {
+    package func update(_ request: Request?,preservingModel: Bool = false) {
         guard request != self.request || virtualValue != nil || standaloneEntity != nil else { return }
+        if !preservingModel && !Self.sameEntity(self.request?.entity,request?.entity) { clearReadyContent() }
         virtualValue = nil
         standaloneEntity = nil
-        if request != self.request {
-            sheet = nil; images = []
-            if model != nil { publish(model: nil) }
-            modelKey = nil
-        }
         self.request = request
         refresh()
     }
 
     package func showVirtual(_ value: BlockClipboard) {
+        clearReadyContent()
         standaloneEntity = nil
         virtualRevision += 1
         virtualValue = value
         request = Request(selection: value.selection(at: BlockPosition.zero))
-        modelKey = nil; captured = nil; sheets = []
-        sheet = nil; images = []
-        if model != nil { publish(model: nil) }
+        captured = nil
         shown = true
         refresh()
     }
 
     package func showEntity(_ entity: WorldEntity) {
         guard standaloneEntity != entity,let point = try? EntityTree.block(entity.data) else { return }
+        if !Self.sameEntity(standaloneEntity ?? request?.entity,entity) { clearReadyContent() }
         virtualRevision += 1
         standaloneEntity = entity; virtualValue = nil
         request = Request(selection: BlockSelection(point,point),entity: entity)
-        modelKey = nil; captured = nil; sheets = []; sheet = nil; images = []
-        if model != nil { publish(model: nil) }
+        captured = nil
         shown = true
         refresh()
     }
@@ -139,6 +142,13 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         let changed =
             request.map { self.view.dependencies(in: $0.selection) != view.dependencies(in: $0.selection) } ?? false
         self.view = view
+        if let entity = request?.entity,let identity = EntityIdentity(entity.data),
+           let current = view.entities.values.joined().first(where: { EntityIdentity($0.data) == identity }),
+           current != entity,let point = try? EntityTree.block(current.data) {
+            if standaloneEntity != nil { showEntity(current) }
+            else { update(Request(selection: BlockSelection(point,point),entity: current)) }
+            return
+        }
         if changed,virtualValue == nil { refresh() }
     }
 
@@ -149,9 +159,24 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         running = false
     }
 
-    private func publish(model value: SelectionModel?) {
+    private func publish(model value: SelectionModel?,entityContent: NBT? = nil,blockContent: BlockContent? = nil) {
         model = value
+        modelEntityContent = entityContent
+        modelEntityMaterials = materials?.fingerprint
+        modelBlockContent = blockContent
         modelRevision += 1
+    }
+
+    private func clearReadyContent() {
+        sheet = nil; images = []
+        if model != nil { publish(model: nil) }
+        modelKey = nil; captured = nil; sheets = []
+    }
+
+    private static func sameEntity(_ first: WorldEntity?,_ second: WorldEntity?) -> Bool {
+        guard let first,let second else { return false }
+        if let identity = EntityIdentity(first.data) { return EntityIdentity(second.data) == identity }
+        return previewContent(first) == previewContent(second)
     }
 
     private func refresh() {
@@ -168,6 +193,11 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
             return
         }
         guard shown else {
+            running = false
+            return
+        }
+        let entityContent = (standaloneEntity ?? request.entity).flatMap(Self.previewContent)
+        if mode == .model,let entityContent,model != nil,modelEntityContent == entityContent,modelEntityMaterials == materials?.fingerprint {
             running = false
             return
         }
@@ -212,7 +242,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         let virtualValue = virtualValue
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
-        status = "Updating selection…"
+        if mode == .model ? model == nil : sheet == nil { status = "Updating selection…" }
         running = true
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { running = false } }
@@ -225,7 +255,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                     if mode != .sides {
                         let built = try await pool.runCancellable { check in try SelectionModel.build(mesh,materials: materials,check: check) }
                         guard work.accepts(ticket) else { return }
-                        publish(model: built); modelKey = key; status = Self.summary(built)
+                        publish(model: built,entityContent: entityContent); modelKey = key; status = Self.summary(built)
                     } else {
                         let sheet = try await pool.runCancellable { check in try EntityProjections.render(mesh,origin: request.selection.lower,materials: materials,check: check) }
                         guard work.accepts(ticket) else { return }
@@ -253,13 +283,20 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 let value = virtualValue == nil && request.entity == nil && request.selection.volume == 1 ? content.value.withoutEntities : content.value
                 if mode != .sides {
                     guard let materials else { return }
+                    let blockContent = !entityOnly && value.size == SIMD3(1,1,1) ? value.state(.zero).map { BlockContent(state: $0,object: value.objects.first?.data,materials: materials.fingerprint) } : nil
+                    if let blockContent,blockContent == modelBlockContent,let model {
+                        let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                        guard current,work.accepts(ticket) else { return }
+                        modelKey = readyKey; status = Self.summary(model)
+                        return
+                    }
                     let built = try await pool.runCancellable { check in
                         try SelectionModel.build(entityOnly ? try EntityTransform.aligned(value) : value, materials: materials, check: check)
                     }
                     let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
                     guard current, work.accepts(ticket)
                     else { return }
-                    publish(model: built)
+                    publish(model: built,entityContent: entityContent,blockContent: blockContent)
                     modelKey = readyKey
                     status = Self.summary(built)
                     return
@@ -283,12 +320,15 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
             } catch is CancellationError {
             } catch {
                 guard work.accepts(ticket) else { return }
-                sheet = nil
-                images = []
-                if request.entity != nil { publish(model: nil); modelKey = nil }
                 status = error.localizedDescription
             }
         }
+    }
+
+    private static func previewContent(_ entity: WorldEntity) -> NBT? {
+        guard case .compound(var fields) = entity.data else { return nil }
+        fields["Pos"] = nil; fields["Rotation"] = nil
+        return .compound(fields)
     }
 
     private func remember(_ sheet: ProjectionSheet,key: ContentKey) {

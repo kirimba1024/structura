@@ -1,0 +1,62 @@
+import Analysis
+import Assets
+import Formats
+import Meshing
+import Rendering
+import Streaming
+import TestSupport
+import Voxel
+import WorldModel
+import XCTest
+import Metal
+import simd
+
+final class EntityIdlePreviewTests: XCTestCase {
+    private func entity(leftHanded: Bool = false) throws -> WorldEntity {
+        let data = try SNBT.decode("{id:'minecraft:zombie',UUID:[I;1,2,3,4],Pos:[0.5d,0d,0.5d],HandItems:[{id:'minecraft:diamond_sword',count:1},{}],ArmorItems:[{},{},{id:'minecraft:diamond_chestplate',count:1},{}],Custom:42L,LeftHanded:\(leftHanded ? "1b" : "0b")}")
+        return try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+    }
+
+    func testIdleMotionIsPreparedOnceForThePreviewAndLeavesWorldPacketsStatic() throws {
+        let materials = try TestResources.java1211Materials(),entity = try entity()
+        let mesh = try SurfaceMesh.build(entity: entity,materials: materials),model = try SelectionModel.build(mesh,materials: materials)
+        XCTAssertEqual(MemoryLayout<EntityPartMotion>.stride,32)
+        XCTAssertGreaterThan(model.motions.count,0); XCTAssertLessThanOrEqual(model.motions.count,4)
+        XCTAssertTrue(model.motions.allSatisfy(\.valid))
+        XCTAssertTrue(model.opaque.contains { $0.texture.w >= 8 })
+        let library = try XCTUnwrap(materials.objects),arm = try XCTUnwrap(library.parts["ZOMBIE"])
+        let anchor = try XCTUnwrap(ArticulatedModel.anchor(arm,name: "right_arm",data: entity.data))
+        let shoulder = anchor*SIMD4<Float>(0,0,0,1),hand = anchor*SIMD4<Float>(0,10,0,1)
+        XCTAssertGreaterThan(abs(hand.z-shoulder.z),8)
+        let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
+        let source = TerrainPacket(address: column.address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [])
+        let world = try ObjectMesher(library: library,materials: materials).attach(to: source,column: column)
+        XCTAssertTrue(world.motions.isEmpty); XCTAssertTrue(world.objects.allSatisfy { $0.motionIndex == 0 })
+        XCTAssertNotNil(try TerrainPacketCodec.encode(world))
+        let preview = try ObjectMesher(library: library,materials: materials).attach(to: source,column: column,animate: true)
+        XCTAssertFalse(preview.motions.isEmpty); XCTAssertNil(try TerrainPacketCodec.encode(preview))
+        XCTAssertEqual(entity.data["Custom"],.long(42))
+    }
+
+    func testGPUIdleAnimationChangesPixelsWithoutReplacingTheModelAndCanPause() async throws {
+        let materials = try TestResources.java1211Materials(),entity = try entity(leftHanded: true)
+        let model = try SelectionModel.build(SurfaceMesh.build(entity: entity,materials: materials),materials: materials)
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0)
+        try await renderer.setModel(model,revision: 1)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 256,height: 256,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        func render(_ time: Double,enabled: Bool) async -> [UInt8] {
+            let frame = ModelFrame(texture: texture,eye: ModelOrbit().eye(center: model.center,radius: model.radius,aspect: 1,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: 1,animatedTextures: false,animatedEntities: enabled,time: time)
+            await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.drawModel(frame) { done.resume() } } }
+            var result = [UInt8](repeating: 0,count: 256*256*4)
+            texture.getBytes(&result,bytesPerRow: 256*4,from: MTLRegionMake2D(0,0,256,256),mipmapLevel: 0)
+            return result
+        }
+        let rest = await render(0,enabled: true),moving = await render(Double.pi/2/1.34,enabled: true)
+        XCTAssertNotEqual(rest,moving)
+        let paused = await render(4,enabled: false),later = await render(10,enabled: false)
+        XCTAssertEqual(paused,later); XCTAssertEqual(paused,rest)
+        await renderer.finish()
+    }
+}

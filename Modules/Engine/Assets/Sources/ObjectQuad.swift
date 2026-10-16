@@ -18,6 +18,11 @@ package struct ObjectQuad: Sendable {
     private init(geometry: ModelQuad,material: SIMD4<UInt32>) { self.geometry = geometry; self.material = material }
     package var singleSided: Bool { material.y & 1 != 0 }
     package var isCreature: Bool { material.z == 1 }
+    package var motionIndex: UInt32 { material.y >> 1 }
+    package func motion(_ index: UInt32) -> Self {
+        var values = material; values.y = (material.y & 1) | index<<1
+        return Self(geometry: geometry,material: values)
+    }
     package func block(at point: SIMD3<Int>) -> Self {
         var values = material
         values.w = UInt32(point.x) | UInt32(point.y+2048)<<8 | UInt32(point.z)<<24

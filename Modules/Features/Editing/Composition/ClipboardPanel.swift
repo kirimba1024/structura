@@ -9,19 +9,20 @@ import SwiftUI
 struct ClipboardPanel: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
+    var showsActions = true
 
-    init(editing: EditingSession) { self.editing = editing; placing = editing.placement }
+    init(editing: EditingSession,showsActions: Bool = true) { self.editing = editing; placing = editing.placement; self.showsActions = showsActions }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            HStack(spacing: 4) {
+            if showsActions { HStack(spacing: 4) {
                 Button { editing.copy() } label: { ToolLabel("Copy",.copy) }
                     .disabled(editing.selection == nil && editing.virtualStructure == nil)
                     .help("Copy the current selection (⌘C)")
                 Button { editing.paste(followCursor: true) } label: { ToolLabel("Paste",.paste) }
                     .disabled(editing.clipboard == nil)
                     .help("Place the clipboard contents (⌘V)")
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
+            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil) }
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
                     Button("Restore selection") { editing.restoreCopiedSelection() }

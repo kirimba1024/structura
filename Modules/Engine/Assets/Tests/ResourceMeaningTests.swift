@@ -7,6 +7,25 @@ import Assets
 import XCTest
 
 final class ResourceMeaningTests: XCTestCase {
+    func testTextureAveragesKeepTransparentSamplesTintAndLibraryOwnershipExact() {
+        let state = BlockState(name: "mod:plain",properties: [:])
+        let texture = TexturePixels(name: "plain",rgba: [255,1,128,255,1,255,0,1,128,200,20,0])
+        let materials = MaterialLibrary(textures: [texture],layers: ["mod:plain":0])
+        for face in 0..<6 {
+            XCTAssertEqual(materials.averageColor(for: state,face: face),SIMD4(128,128,64,255))
+            XCTAssertEqual(materials.averageColor(for: state,face: face,tint: 0),SIMD4(0,0,0,255))
+            let expected = SIMD4<UInt8>(UInt8(Int(128*pow(16.0/255,1/2.2))),
+                UInt8(Int(128*pow(9.0/255,1/2.2))),UInt8(Int(64*pow(4.0/255,1/2.2))),255)
+            XCTAssertEqual(materials.averageColor(for: state,face: face,tint: 0xff040910),expected)
+        }
+        let invisible = MaterialLibrary(textures: [TexturePixels(name: "plain",rgba: [255,255,255,0])],layers: ["mod:plain":0])
+        XCTAssertEqual(invisible.averageColor(for: state),SIMD4(0,0,0,255))
+        let replaced = MaterialLibrary(textures: [TexturePixels(name: "plain",rgba: [12,34,56,255])],layers: ["mod:plain":0])
+        XCTAssertEqual(replaced.averageColor(for: state),SIMD4(12,34,56,255))
+        XCTAssertEqual(materials.averageColor(for: state),SIMD4(128,128,64,255))
+        XCTAssertEqual(MaterialLibrary(textures: [],layers: [:]).averageColor(for: state),SIMD4(255,0,255,255))
+    }
+
     func testModNamesDoNotBorrowVanillaTexturesTintOrTransparency() {
         let names = ["grass_block_side","grass_block_top","dirt","water_still","oak_leaves","glass","oak_planks","short_grass"]
         let materials = MaterialLibrary(textures: [TexturePixels(name: "missing",rgba: [255,0,255,255])]+names.map {

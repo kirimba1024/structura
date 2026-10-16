@@ -4,6 +4,7 @@ import Assets
 import Diagnostics
 import Concurrency
 import WorldModel
+import RenderStyle
 import Foundation
 import Metal
 import QuartzCore
@@ -51,14 +52,16 @@ package struct ModelFrame: @unchecked Sendable {
     package let center: SIMD3<Float>
     package let aspect: Float
     package var animatedTextures = true
+    package var animatedEntities: Bool
     package var time: Double? = nil
-    package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, eye: SIMD3<Float>, center: SIMD3<Float>, aspect: Float, animatedTextures: Bool = true, time: Double? = nil) {
+    package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, eye: SIMD3<Float>, center: SIMD3<Float>, aspect: Float, animatedTextures: Bool = true,animatedEntities: Bool? = nil, time: Double? = nil) {
         self.texture = texture
         self.drawable = drawable
         self.eye = eye
         self.center = center
         self.aspect = aspect
         self.animatedTextures = animatedTextures
+        self.animatedEntities = animatedEntities ?? animatedTextures
         self.time = time
     }
 }
@@ -105,6 +108,7 @@ package actor MetalRenderer: TerrainDestination {
     private var maskedEntities = Set<Data>()
     private var committedPreview: (preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>)?
     private var model: (opaque: (buffer: any MTLBuffer,count: Int)?,translucent: (buffer: any MTLBuffer,count: Int)?,overlays: (buffer: any MTLBuffer,count: Int)?)?
+    private var modelMotions: (any MTLBuffer)?
     private let allocateModelBuffer: @Sendable ([PreviewVertex]) -> (any MTLBuffer)?
     private var modelRevision: UInt64 = 0
     private var modelDepth: (any MTLTexture)?
@@ -259,6 +263,7 @@ package actor MetalRenderer: TerrainDestination {
 
     package func install(_ packets: [TerrainPacket],documentRevision: UInt64) throws -> UInt64? {
         guard !stopped else { return nil }
+        guard packets.allSatisfy({ $0.motions.isEmpty }) else { throw WorldError.invalid("Preview motion cannot be installed as terrain geometry") }
         let visible = packets.filter { retained.contains($0.address) }
         guard visible.allSatisfy({ documentRevision >= requiredRevision[$0.address,default: 0] && documentRevision >= installedRevision[$0.address,default: 0] }) else { return nil }
         let added = visible.reduce(0) { $0+$1.byteCount }
@@ -316,14 +321,23 @@ package actor MetalRenderer: TerrainDestination {
 
     package func setModel(_ value: SelectionModel?,revision: UInt64) throws {
         guard revision >= modelRevision else { return }
-        guard let value else { model = nil; modelRevision = revision; return }
+        guard let value else { model = nil; modelMotions = nil; modelRevision = revision; return }
+        guard value.motions.count <= 4096,[value.opaque,value.translucent,value.overlays].allSatisfy({ vertices in
+            vertices.allSatisfy { $0.texture.w.isFinite && $0.texture.w >= 0 && $0.texture.w <= Float((value.motions.count<<3)|7) }
+        }) else { throw WorldError.invalid("Invalid model motion references") }
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
             guard !vertices.isEmpty else { return nil }
             guard let buffer = allocateModelBuffer(vertices) else { throw WorldError.invalid("Unable to allocate the selection model") }
             return (buffer,vertices.count)
         }
         let replacement = try (buffer(value.opaque),buffer(value.translucent),buffer(value.overlays))
+        var motions: (any MTLBuffer)?
+        if !value.motions.isEmpty {
+            guard value.motions.allSatisfy(\.valid),let ready = value.motions.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Unable to allocate model motion") }
+            motions = ready
+        }
         model = replacement
+        modelMotions = motions
         modelRevision = revision
     }
 
@@ -352,17 +366,21 @@ package actor MetalRenderer: TerrainDestination {
         pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { completion?(); return }
         guard let slot = freeModelSlots.popLast() else { encoder.endEncoding(); completion?(); return }
-        updateAnimation(modelAnimationBuffers[slot],at: frame.time ?? CACurrentMediaTime(),enabled: frame.animatedTextures)
+        let time = frame.time ?? CACurrentMediaTime()
+        updateAnimation(modelAnimationBuffers[slot],at: time,enabled: frame.animatedTextures)
         encoder.setFragmentBuffer(modelAnimationBuffers[slot],offset: 0,index: 0)
         let forward = simd_normalize(frame.center-frame.eye),sy = 1/CameraSnapshot.tangent
         let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0))),up = simd_cross(right,forward)
-        var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,0),clip: .zero)
+        let phase = time.isFinite ? UInt32(max(0,time.truncatingRemainder(dividingBy: 2*Double.pi/1.34)*1.34)/(2*Double.pi)*65535) : 0
+        let animationFlags = frame.animatedEntities && modelMotions != nil ? Float(UInt32(RenderEntityAnimation) | phase<<8) : 0
+        var camera = CameraFrame(right: SIMD4(right,0),up: SIMD4(up,0),forward: SIMD4(forward,0),projection: SIMD4(sy/max(0.01,frame.aspect),sy,0.05,animationFlags),clip: .zero)
         var origin = SIMD4(-frame.eye,0)
         encoder.setCullMode(.none)
         encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)
         encoder.setFragmentBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)
         encoder.setVertexBytes(&origin,length: 16,index: 2)
+        encoder.setVertexBuffer(modelMotions ?? models,offset: 0,index: 3)
         encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentTexture(objectTexture,index: 1)
         for (part,blend,overlay) in [(model?.opaque,false,false),(model?.overlays,false,true),(model?.translucent,true,false)] {
             guard let part else { continue }
@@ -467,12 +485,15 @@ package actor MetalRenderer: TerrainDestination {
         let sy = camera.orthographicSpan.map { 2/$0 } ?? 1/CameraSnapshot.tangent
         let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16)),gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))
         var frame = CameraFrame(right: SIMD4(camera.right,parallel ? 1 : 0),up: SIMD4(camera.up,gridX),forward: SIMD4(camera.forward,gridZ),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,submission.view.shaderFlags),clip: submission.clip,clip2: submission.clip2,fog: submission.fog)
+        let daylight = submission.view.dayTime.map(DaylightPreview.init)
+        if let daylight,frame.fog.w > 0 { frame.fog.x *= daylight.brightness; frame.fog.y *= daylight.brightness; frame.fog.z *= daylight.brightness }
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         updateAnimation(animationBuffers[slot],at: start ?? CACurrentMediaTime(),enabled: submission.view.animatedTextures)
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
         pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
-        pass.colorAttachments[0].clearColor = frame.fog.w > 0 ? MTLClearColorMake(Double(frame.fog.x),Double(frame.fog.y),Double(frame.fog.z),1) : MTLClearColorMake(0.57,0.77,0.86,1)
+        let sky = daylight?.sky ?? SIMD3(0.57,0.77,0.86)
+        pass.colorAttachments[0].clearColor = frame.fog.w > 0 ? MTLClearColorMake(Double(frame.fog.x),Double(frame.fog.y),Double(frame.fog.z),1) : MTLClearColorMake(sky.x,sky.y,sky.z,1)
         pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear
         pass.depthAttachment.storeAction = .dontCare; pass.depthAttachment.clearDepth = 0
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { freeSlots.append(slot); completion?(0,"Unable to encode frame"); return }

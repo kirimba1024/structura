@@ -9,13 +9,21 @@ struct BlockRotationPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            Text("Rotation from selection · World axes · 90°").font(Appearance.note)
+            HStack(spacing: 4) {
+                Text("Rotation · 90°").font(Appearance.note)
+                Spacer(minLength: 0)
+                Button { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) } label: { Image(systemName: "arrow.counterclockwise") }
+                    .buttonStyle(.plain).frame(width: 24,height: 28).help("Reset rotation").accessibilityLabel("Reset rotation")
+                PanelHelp("Rotation is relative to the selection, around world axes. Drag a ring or use the 90° buttons. An axis is unavailable when some selected blocks cannot turn around it.")
+            }
             HStack(spacing: 4) {
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
                     VStack(spacing: 4) {
-                        Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index])
-                        TextField(axis.rawValue,value: angle(axis),format: .number.precision(.fractionLength(0)))
-                            .modifier(PixelTextFieldAppearance()).onSubmit { editing.blockTransform.finish(in: editing) }
+                        HStack(spacing: 4) {
+                            Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index])
+                            TextField(axis.rawValue,value: angle(axis),format: .number.precision(.fractionLength(0)))
+                                .modifier(PixelTextFieldAppearance()).onSubmit { editing.blockTransform.finish(in: editing) }
+                        }
                         HStack(spacing: 2) {
                             Button(axis.rawValue+"−") { turn(axis,-1) }.help("Rotate −90° around the world "+axis.rawValue+" axis")
                             Button(axis.rawValue+"+") { turn(axis,1) }.help("Rotate +90° around the world "+axis.rawValue+" axis")
@@ -24,10 +32,6 @@ struct BlockRotationPanel: View {
                         .help(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")
                 }
             }
-            Button("Reset rotation") {
-                editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing)
-            }.buttonStyle(PixelButtonStyle(expands: true))
-            PanelNote("Drag an available ring or its square handle. Axes require supported orientations for the entire selection.")
         }.padding(8).disabled(editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.preview != nil && editing.preview?.isPlacement != true)
     }
 

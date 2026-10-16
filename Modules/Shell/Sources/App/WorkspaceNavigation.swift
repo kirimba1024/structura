@@ -69,19 +69,41 @@ extension DocumentSession {
     }
 
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
-    var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && showsScene }
+    var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && !paletteShown && showsScene }
 
-    func escapeWorkspace() {
-        guard sheet == nil else { return }
-        if cancelGhost() { return }
+    func escapeWorkspace(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        guard sheet == nil,editing != nil else { return }
+        if paletteShown { paletteShown = false; workspaceEscapeAt = nil; return }
+        if palettePlacement.running { palettePlacement.cancel(); workspaceEscapeAt = nil; return }
+        if cancelGhost() { workspaceEscapeAt = nil; return }
         switch destination {
+        case .data: workspaceEscapeAt = nil; closeDataEditor()
+        case .tools: workspaceEscapeAt = nil; closeTools()
+        case .map: workspaceEscapeAt = nil; toggleMap()
+        case .scene:
+            if hasSelection { workspaceEscapeAt = nil; clearSelection(); return }
+            entityDrag.cancel()
+            if let previous = workspaceEscapeAt,time >= previous,time-previous <= 0.6 {
+                workspaceEscapeAt = nil
+                if isWorkshop,workshop.activeEditor === self { workshop.returnToDocument() }
+                else { exit.request() }
+            } else {
+                startLooking()
+                workspaceEscapeAt = time
+            }
+        }
+    }
+
+    @discardableResult func returnToParentWorkspace() -> Bool {
+        workspaceEscapeAt = nil
+        if workshop.activeEditor != nil { workshop.returnToDocument(); return true }
+        switch destination {
+        case .scene: return false
         case .data: closeDataEditor()
         case .tools: closeTools()
         case .map: toggleMap()
-        case .scene:
-            if hasSelection { clearSelection() }
-            else { entityDrag.cancel(); startLooking() }
         }
+        return true
     }
 
     var hasIndividualSelection: Bool {

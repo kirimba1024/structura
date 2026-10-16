@@ -14,7 +14,7 @@ extension EditingSession {
         guard !busy,let p = cornerA else { return }
         if !reload,blockInspection?.point == p,blockInspection?.revision == documentRevision { return }
         let files = files
-        prepareAction("Inspect block") { document,_ in
+        prepareAction("Inspect block",updatesStatus: reload) { document,_ in
             let revision = await document.revision
             guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
             let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockState.air
@@ -29,7 +29,7 @@ extension EditingSession {
             self.objectModel.inspectedState = result.state; self.objectModel.inspectedObject = result.hasObject
             self.objectModel.inspectedDataVersion = result.version
             self.blockInspection = (p,result.revision)
-            self.statusModel.message = result.hasObject ? "Edit the typed NBT, then choose Preview NBT" : "This block has no block-entity NBT"
+            if reload { self.statusModel.message = result.hasObject ? "Edit the typed NBT, then choose Preview NBT" : "This block has no block-entity NBT" }
         }
     }
 

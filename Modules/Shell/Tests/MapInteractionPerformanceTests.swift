@@ -38,6 +38,14 @@ import QuartzCore
         }
         let sorted = samples.sorted()
         print("MAP_PAN 4096 markers, 640x480, 24 frames: median \(sorted[12]) ms, p95 \(sorted[22]) ms")
+        if let path = ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] {
+            let directory = URL(fileURLWithPath: path)
+            try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
+            let report: [String: Any] = ["scope":"4096 synthetic creature dots, 640x480, 24 pan frames; headless NSHostingView cacheDisplay, no window or present",
+                "milliseconds":samples,"median_ms":sorted[12],"p95_ms":sorted[22]]
+            try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys]).write(to: directory.appendingPathComponent("map-markers.json"))
+            try bitmap.representation(using: .png,properties: [:])?.write(to: directory.appendingPathComponent("map-markers.png"))
+        }
         XCTAssertTrue(samples.allSatisfy(\.isFinite))
     }
 }

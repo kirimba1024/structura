@@ -21,13 +21,26 @@ package struct BlockRay: Sendable {
     package func planePoint(y: Int,inside bounds: BlockSelection) -> BlockPosition? {
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
               abs(direction.y) > 1e-12 else { return nil }
-        let distance = (Double(y)+0.5-origin.y)/direction.y
+        let distance = (Double(y)-origin.y)/direction.y
         guard distance >= 0,distance*simd_length(direction) <= maximumDistance else { return nil }
         let value = origin+direction*distance
         guard value.x >= Double(bounds.lower.x),value.x < Double(bounds.upper.x)+1,
               value.z >= Double(bounds.lower.z),value.z < Double(bounds.upper.z)+1 else { return nil }
         let point = BlockPosition(x: Int(floor(value.x)),y: y,z: Int(floor(value.z)))
         return bounds.contains(point) ? point : nil
+    }
+
+    package func planeHit(y: Int,inside bounds: BlockSelection) -> Hit? {
+        planePoint(y: y,inside: bounds).map { Hit(position: $0+SIMD3(0,-1,0),normal: SIMD3(0,1,0)) }
+    }
+
+    package func brushPoint(placing: Bool,planeY: Int?,inside bounds: BlockSelection?,read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {
+        var ray = self
+        if let bounds { ray.bounds = bounds; ray.stopsAtUnavailable = true }
+        if let hit = try await ray.hit(read: read) { return placing ? hit.position+hit.normal : hit.position }
+        guard let bounds,let point = planePoint(y: planeY ?? bounds.lower.y,inside: bounds) else { return nil }
+        guard try await read(point.column) != nil else { throw WorldError.invalid("The build plane reaches an unavailable column") }
+        return point
     }
 
     package func pick(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {

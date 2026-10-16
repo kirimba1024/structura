@@ -23,7 +23,7 @@ extension EditingSession {
     package func inspectEntities(reload: Bool = true) {
         guard let request = selectionRequest else { return }
         if !reload,entityInspection?.request == request,entityInspection?.revision == documentRevision { return }
-        fileAction("Finding creatures in the selection…",kind: .preparation) {
+        fileAction("Finding creatures in the selection…",kind: .preparation,updatesStatus: reload) {
             let revision = await self.document.revision
             let value = try await self.document.readSelection(request).value
             let nodes = value.entities ?? []
@@ -38,7 +38,7 @@ extension EditingSession {
             self.entityInspection = (request,revision)
             self.objectModel.inspectedDataVersion = value.dataVersion
             self.objectModel.entitySummary = request.entity.map { "Selected \(ObjectNames.label($0)) · positions use document coordinates" } ?? "\(nodes.count) root entities · positions are relative to the selection"
-            self.statusModel.fileMessage = "Edit typed NBT, including passengers and inventories, then preview. Players are excluded."
+            if reload { self.statusModel.fileMessage = "Entity data ready · Preview changes before Apply" }
         }
     }
 

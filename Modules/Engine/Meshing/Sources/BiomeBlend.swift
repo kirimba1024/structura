@@ -14,12 +14,23 @@ package enum BiomeBlend {
         let name = column.biomes?[point.section]?.name(point.x,point.y,point.z) ?? "minecraft:plains"
         guard radius > 0 else { return colors.tint(kind: kind,biome: name,x: point.x,z: point.z,otherwise: otherwise) }
         var red = 0,green = 0,blue = 0,count = 0
-        for dz in -radius...radius { for dx in -radius...radius {
-            let p = BlockPosition(x: point.x+dx,y: point.y,z: point.z+dz)
+        let minX = point.x-radius,maxX = point.x+radius,minZ = point.z-radius,maxZ = point.z+radius
+        for qz in floorDiv(minZ,4)...floorDiv(maxZ,4) { for qx in floorDiv(minX,4)...floorDiv(maxX,4) {
+            let x0 = max(minX,qx*4),x1 = min(maxX,qx*4+3),z0 = max(minZ,qz*4),z1 = min(maxZ,qz*4+3)
+            let p = BlockPosition(x: x0,y: point.y,z: z0)
             let source = p.column == column.address ? column : neighbors[p.column]
             let biome = source?.biomes?[p.section]?.name(p.x,p.y,p.z) ?? name
-            let tint = colors.tint(kind: kind,biome: biome,x: p.x,z: p.z,otherwise: otherwise)
-            red += Int(tint & 255); green += Int(tint >> 8 & 255); blue += Int(tint >> 16 & 255); count += 1
+            let weight = (x1-x0+1)*(z1-z0+1)
+            if kind == 0,colors.entries[biome]?.swamp == true {
+                for z in z0...z1 { for x in x0...x1 {
+                    let tint = BiomeColors.swampGrass(x: x,z: z)
+                    red += Int(tint & 255); green += Int(tint >> 8 & 255); blue += Int(tint >> 16 & 255)
+                } }
+            } else {
+                let tint = colors.tint(kind: kind,biome: biome,x: x0,z: z0,otherwise: otherwise)
+                red += Int(tint & 255)*weight; green += Int(tint >> 8 & 255)*weight; blue += Int(tint >> 16 & 255)*weight
+            }
+            count += weight
         } }
         return 0xff000000 | UInt32(red/count) | UInt32(green/count)<<8 | UInt32(blue/count)<<16
     }

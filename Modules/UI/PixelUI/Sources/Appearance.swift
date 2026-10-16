@@ -32,6 +32,21 @@ package struct PanelNote: View {
     package var body: some View { Text(text).font(Appearance.note).fixedSize(horizontal: false,vertical: true) }
 }
 
+package struct PanelHelp: View {
+    package let text: String
+    @State private var shown = false
+    package init(_ text: String) { self.text = text }
+    package var body: some View {
+        Button { shown.toggle() } label: { Image(systemName: "info.circle").font(.system(size: 14)) }
+            .buttonStyle(.plain).frame(width: 24,height: Appearance.controlHeight)
+            .help(text).accessibilityLabel("Help").accessibilityHint(text)
+            .popover(isPresented: $shown) {
+                Text(text).font(Appearance.note).foregroundStyle(Appearance.ink)
+                    .fixedSize(horizontal: false,vertical: true).padding(12).frame(width: 280).background(Appearance.paper)
+            }
+    }
+}
+
 package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false

@@ -22,12 +22,12 @@ struct EntityTransformPanel: View {
                     relative: { angle($0,relative: true) },absolute: { angle($0,relative: false) },
                     resetRelative: { reset(relative: true) },resetAbsolute: { reset(relative: false) },finish: { transform.finishGesture(in: session) })
                 HStack {
-                    Toggle("Snap",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
-                        .help("Move: 1 block · Rotate: 15°")
+                    Toggle("Snap to grid",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
+                        .help("Move in whole blocks and rotate in 15° steps. Hold Shift for 5° rotation.")
                     Spacer(minLength: 0)
                     Text("Shift: 5°").font(Appearance.note)
+                    PanelHelp(transform.supportsPitch(in: session) ? "Yaw turns around world Y; pitch turns around local X. Drag a ring or its square handle. Snap moves in whole blocks and rotates in 15° steps; Shift uses 5° steps." : "Yaw turns around world Y. This model has no supported pitch control. Snap moves in whole blocks and rotates in 15° steps; Shift uses 5° steps.")
                 }
-                PanelNote(transform.supportsPitch(in: session) ? "Yaw: world Y · Pitch: local X. Drag a ring or its square handle." : "Yaw: world Y. This model has no supported pitch control.")
             }
         }.padding(8).disabled(session.editing?.busy == true)
     }

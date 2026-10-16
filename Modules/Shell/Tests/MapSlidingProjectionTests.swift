@@ -96,6 +96,38 @@ final class MapSlidingProjectionTests: XCTestCase {
         try equivalent(product,geometry,columns,textured)
     }
 
+    func testProgressiveSourcesReuseKnownRaysAndTexturesWithoutKeepingUnknownGapsOrEdits() throws {
+        let materials = MaterialLibrary(textures: [
+            TexturePixels(name: "stone",rgba: Array(repeating: [UInt8(90),120,150,255],count: 256).flatMap { $0 }),
+            TexturePixels(name: "glass",rgba: Array(repeating: [UInt8(170),210,230,80],count: 256).flatMap { $0 })
+        ],layers: ["stone":0,"glass":1])
+        let source = columns()
+        for direction in [MapProjection.north,.south,.east,.west] {
+            let geometry = geometry(direction,plane: 0),cache = MapRasterCache(),tiles = MapTileCache()
+            var loaded: [ColumnAddress: ChunkColumn] = [:],view = DocumentView()
+            let ordered = source.keys.sorted {
+                let a = abs($0.x)+abs($0.z),b = abs($1.x)+abs($1.z)
+                return a == b ? $0 < $1 : a < b
+            }
+            for start in stride(from: 0,to: ordered.count,by: 4) {
+                for address in ordered[start..<min(start+4,ordered.count)] { loaded[address] = source[address] }
+                let product = try cache.build(geometry,columns: loaded,view: view,materials: materials,tiles: tiles,check: {})
+                try equivalent(product,geometry,loaded,materials)
+            }
+            XCTAssertGreaterThan(cache.statistics.reused,0)
+            XCTAssertGreaterThan(cache.statistics.textureReuses,0)
+            let address = ColumnAddress(x: 0,z: 0)
+            loaded[address] = ChunkColumn(address: address,dataVersion: 3955,
+                sections: [0:SectionPage(y: 0,palette: [BlockState(name: "minecraft:gold_block",properties: [:])],indices: [UInt16](repeating: 0,count: 4096))],sourceBytes: 0,fingerprint: 2)
+            view.pageDigests[address] = [0:Data([7])]
+            var product = try cache.build(geometry,columns: loaded,view: view,materials: materials,tiles: tiles,check: {})
+            try equivalent(product,geometry,loaded,materials)
+            loaded[address] = nil
+            product = try cache.build(geometry,columns: loaded,view: view,materials: materials,tiles: tiles,check: {})
+            try equivalent(product,geometry,loaded,materials)
+        }
+    }
+
     func testTextureDependenciesIncludeFluidCoverAboveTopSection() throws {
         let water = BlockState(name: "minecraft:water",properties: ["level":"0"]),address = ColumnAddress(x: 0,z: 0)
         var column = ChunkColumn(address: address,dataVersion: 3955,

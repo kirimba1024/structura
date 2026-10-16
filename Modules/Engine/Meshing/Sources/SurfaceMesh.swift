@@ -35,6 +35,7 @@ package struct SurfaceFace: Sendable {
     package let ambient: SIMD4<Float>?
     package var overlay = false
     package var singleSided = false
+    package var motion: EntityPartMotion?
 
     package init(points: [SIMD3<Float>],uv: [SIMD2<Float>],texture: Int,color: SIMD4<Float>,ambient: [Float]? = nil) {
         self.points = Corners(points); self.uv = Corners(uv); self.texture = texture; self.color = color
@@ -73,7 +74,7 @@ package struct SurfaceMesh: Sendable {
             try check()
             let column = columns[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a,$0) } })
             var packet = TerrainMesher.build(column,neighbors: neighbors,materials: materials)
-            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column) }
+            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,animate: value.isEntityOnly) }
             limitations.formUnion(packet.approximateStates)
             let offset = SIMD3<Float>(Float(address.x*16),-Float(origin.y),Float(address.z*16))
             for quad in packet.opaque+packet.translucent { faces.append(try unpack(quad,offset: offset,models: materials.models?.quads ?? [])) }
@@ -83,7 +84,7 @@ package struct SurfaceMesh: Sendable {
                 faces.append(face)
             }
             for object in packet.objects {
-                faces.append(unpack(object,offset: offset))
+                faces.append(unpack(object,offset: offset,motions: packet.motions))
             }
             guard faces.count <= faceLimit else { throw WorldError.invalid("Export exceeds \(faceLimit.formatted()) faces; select a smaller region") }
         }
@@ -97,11 +98,11 @@ package struct SurfaceMesh: Sendable {
         let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: [:],sourceBytes: 0,fingerprint: 0,
             entities: try WorldEntity.read(.list(type: 10,[entity.data])))
         let empty = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: [])
-        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column)
+        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column,animate: true)
         let offset = SIMD3<Float>(Float(address.x*16-origin.x),-Float(origin.y),Float(address.z*16-origin.z))
         let faces = try packet.objects.map { object in
             try check()
-            return unpack(object,offset: offset)
+            return unpack(object,offset: offset,motions: packet.motions)
         }
         return Self(faces: faces,limitations: packet.approximateStates.sorted())
     }
@@ -123,6 +124,17 @@ package struct SurfaceMesh: Sendable {
             points = points.map { $0*scale }; uv = uv.map { $0*SIMD2(u,v) }
             if quad.shape & 256 != 0 { points = points.map { SIMD3($0.x,$0.y*0.875,$0.z) } }
             if quad.shape & 65536 != 0 { points = points.map { SIMD3($0.x,$0.y*Float(quad.shape >> 9 & 127)/127,$0.z) } }
+        } else if quad.shape & TerrainFaceClip.flag != 0 {
+            guard side < 6,TerrainFaceClip.valid(quad.shape) else { throw WorldError.invalid("Invalid clipped terrain face") }
+            let rect = TerrainFaceClip.rectangle(quad.shape)
+            var lo = SIMD3<Float>.zero,hi = SIMD3<Float>(repeating: 1)
+            let axis = side/2,u = axis == 0 ? 2 : 0,v = axis == 1 ? 2 : 1
+            lo[u] = side == 1 || side == 4 ? 1-rect.upper.x : rect.lower.x
+            hi[u] = side == 1 || side == 4 ? 1-rect.lower.x : rect.upper.x
+            lo[v] = side == 3 ? 1-rect.upper.y : rect.lower.y
+            hi[v] = side == 3 ? 1-rect.lower.y : rect.upper.y
+            points = ModelGeometry.points(side,lo: lo,hi: hi)
+            uv = uv.map { SIMD2(rect.lower.x+$0.x*(rect.upper.x-rect.lower.x),1-(rect.lower.y+(1-$0.y)*(rect.upper.y-rect.lower.y))) }
         } else if quad.shape >= 2 {
             let index = Int(quad.shape-2)
             guard models.indices.contains(index) else { throw WorldError.invalid("Export model index is invalid") }
@@ -138,11 +150,12 @@ package struct SurfaceMesh: Sendable {
             color: color(quad.tint,shade: shade,alpha: alpha),ambient: (0..<4).map { AmbientOcclusion.factor(quad.surface,corner: $0) })
     }
 
-    package static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>) -> SurfaceFace {
+    package static func unpack(_ object: ObjectQuad,offset: SIMD3<Float>,motions: [EntityPartMotion] = []) -> SurfaceFace {
         let g = object.geometry
         var face = SurfaceFace(points: object.points.map { SIMD3($0.x,$0.y,$0.z)+offset },uv: [g.uv0,g.uv1,g.uv2,g.uv3],
             texture: -1,color: color(object.material.x,shade: g.p0.w,alpha: 1))
         face.singleSided = object.singleSided
+        if object.motionIndex > 0,motions.indices.contains(Int(object.motionIndex)-1) { face.motion = motions[Int(object.motionIndex)-1].translated(offset) }
         return face
     }
 

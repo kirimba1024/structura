@@ -42,6 +42,7 @@ package struct MapTileKey: Hashable,Sendable {
 extension MapTextureGrid {
     package static func build(_ map: ProjectedMap,geometry: MapGeometry,columns: [ColumnAddress: ChunkColumn],materials: MaterialLibrary,
                       cache: MapTileCache,seed: (geometry: MapGeometry,map: ProjectedMap,grid: MapTextureGrid)? = nil,
+                      knownPixelsOnly: Bool = false,
                       check: @Sendable () throws -> Void) throws -> Self? {
         guard geometry.step == 1,!materials.textures.isEmpty else { return nil }
         var indices = [UInt16](repeating: 0,count: map.depths.count)
@@ -58,7 +59,7 @@ extension MapTextureGrid {
             for x in 0..<geometry.width {
                 let index = x+y*geometry.width,start = Int(map.depths[index])
                 guard start >= 0 else { continue }
-                if let seed,let oldEnds = seed.grid.ends,oldEnds[index] >= 0,
+                if let seed,let oldEnds = seed.grid.ends,oldEnds[index] >= 0,!knownPixelsOnly || seed.map.known?[index] != 0,
                    start == Int(seed.map.depths[index])+shift,Int(oldEnds[index])+shift < geometry.depth {
                     let oldID = Int(seed.grid.indices[index])
                     if oldID > 0 {

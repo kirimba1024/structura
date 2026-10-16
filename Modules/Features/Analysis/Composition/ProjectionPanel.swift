@@ -1,4 +1,5 @@
 import Analysis
+import DataUI
 import PixelUI
 import Voxel
 import Meshing
@@ -13,6 +14,7 @@ struct ProjectionPanel: View {
     var previewHeight: CGFloat = 200
     var allowsExpansion = true
     var allowsRotation = true
+    var compact = false
     @Environment(\.displayScale) private var displayScale
     @State private var focused: Int?
 
@@ -52,6 +54,7 @@ struct ProjectionPanel: View {
                         }
                     } label: { Image(systemName: "paintpalette") }.frame(width: 24).help("Projection colors: "+projections.coloring.rawValue)
                 }
+                if compact { PanelHelp(projections.status+"\n"+(projections.mode == .sides ? "Click a side to expand it; double-click to look from that side." : "Scroll or pinch to zoom. Drag to turn; hold to pause. Reset view restores the camera.")) }
             }.frame(height: Appearance.controlHeight)
             ZStack {
                 if projections.mode != .sides {
@@ -64,20 +67,31 @@ struct ProjectionPanel: View {
                 }
             }.frame(width: panelWidth-16,height: previewHeight).clipped().border(Appearance.muted,width: 1)
                 .overlay(alignment: .topLeading) { if projections.running { ProgressView().controlSize(.mini).padding(4) } }
-            ZStack(alignment: .leading) { if projections.mode == .sides,!projections.isEntity {
+                .overlay(alignment: .bottomLeading) {
+                    if compact,!projections.status.isEmpty {
+                        Text(projections.status.components(separatedBy: " · ").first ?? projections.status).font(.system(size: 10)).lineLimit(1)
+                            .padding(2).background(Appearance.paper.opacity(0.9)).padding(4).allowsHitTesting(false)
+                    }
+                }
+            if showsLayers { ZStack(alignment: .leading) { if projections.mode == .sides,!projections.isEntity {
                 HStack(spacing: 4) {
                     layer("Envelope",.envelope,color: Color(red: 190/255,green: 76/255,blue: 226/255))
                     layer("Aura",.aura,color: Color(red: 56/255,green: 192/255,blue: 224/255))
                     layer("Cavern",.cavern,color: Color(red: 88/255,green: 132/255,blue: 235/255))
                     layer("Ground",.ground,color: .black.opacity(0.45))
                 }.disabled(projections.isEntity || projections.isSingleBlock)
-            } }.frame(height: projections.isEntity ? 0 : Appearance.controlHeight)
-            ScrollView { PanelNote([!allowsRotation && projections.mode == .model ? "Scroll or pinch to zoom · Reset view restores the camera" : projections.status,projections.mode == .sides ? "Click to expand · double-click to look from a side." : ""].filter { !$0.isEmpty }.joined(separator: "\n")) }
-                .frame(height: 36)
-        }.font(Appearance.body).padding(8).frame(width: panelWidth,height: Self.height-200+previewHeight-(projections.isEntity ? Appearance.controlHeight : 0),alignment: .leading)
+            } }.frame(height: Appearance.controlHeight) }
+            if !compact {
+                ScrollView { PanelNote([!allowsRotation && projections.mode == .model ? "Scroll or pinch to zoom · Reset view restores the camera" : projections.status,projections.mode == .sides ? "Click to expand · double-click to look from a side." : ""].filter { !$0.isEmpty }.joined(separator: "\n")) }
+                    .frame(height: 36)
+            }
+        }.font(Appearance.body).padding(8).frame(width: panelWidth,height: panelHeight,alignment: .leading)
             .background(Appearance.paper)
             .onChange(of: projections.images.count) { _,_ in focused = nil }
     }
+
+    private var showsLayers: Bool { !projections.isEntity && (!compact || projections.mode == .sides && !projections.isSingleBlock) }
+    private var panelHeight: CGFloat { Appearance.controlHeight+previewHeight+(compact ? 20 : 60)+(showsLayers ? Appearance.controlHeight+4 : 0) }
 
     private func views(_ sheet: ProjectionSheet) -> some View {
         GeometryReader { geometry in

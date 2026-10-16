@@ -21,6 +21,8 @@ package struct ViewOptions: Equatable, Codable, Sendable {
     package var chunkColumns = false
     package var sectionGrid = false
     package var surfaceGrid = false
+    package var dayTime: Int?
+    package var useWorldTime: Bool?
 
     package var renderFlags: RenderFlags {
         var flags: RenderFlags = []
@@ -31,8 +33,12 @@ package struct ViewOptions: Equatable, Codable, Sendable {
         return flags
     }
 
-    package var shaderFlags: Float { Float(renderFlags.rawValue) }
-    package init(faceShading: Bool = true, ambientOcclusion: Bool = true, animatedTextures: Bool = true, fluidFog: Bool = true, showsCreatures: Bool = true, chunkColumns: Bool = false, sectionGrid: Bool = false, surfaceGrid: Bool = false) {
+    package var shaderFlags: Float {
+        guard let dayTime else { return Float(renderFlags.rawValue) }
+        let level = UInt32((DaylightPreview(time: dayTime).brightness*255).rounded())
+        return Float(renderFlags.rawValue | UInt32(RenderDaylightPreview) | level<<8)
+    }
+    package init(faceShading: Bool = true, ambientOcclusion: Bool = true, animatedTextures: Bool = true, fluidFog: Bool = true, showsCreatures: Bool = true, chunkColumns: Bool = false, sectionGrid: Bool = false, surfaceGrid: Bool = false,dayTime: Int? = nil,useWorldTime: Bool? = nil) {
         self.faceShading = faceShading
         self.ambientOcclusion = ambientOcclusion
         self.animatedTextures = animatedTextures
@@ -41,5 +47,18 @@ package struct ViewOptions: Equatable, Codable, Sendable {
         self.chunkColumns = chunkColumns
         self.sectionGrid = sectionGrid
         self.surfaceGrid = surfaceGrid
+        self.dayTime = dayTime; self.useWorldTime = useWorldTime
     }
+}
+
+package struct DaylightPreview: Sendable {
+    package let time: Int
+    package var brightness: Float { Float(0.08+0.92*daylight) }
+    private var daylight: Double { min(1,max(0,cos(Double(time-6000)*2*Double.pi/24000)*1.2+0.2)) }
+    package var sky: SIMD3<Double> { SIMD3(0.008,0.015,0.045)*(1-daylight)+SIMD3(0.57,0.77,0.86)*daylight }
+    package var clock: String {
+        let minutes = ((time+6000)%24000)*60/1000
+        return String(format: "%02d:%02d",minutes/60,minutes%60)
+    }
+    package init(time: Int) { self.time = ((time%24000)+24000)%24000 }
 }

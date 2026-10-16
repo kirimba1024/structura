@@ -39,7 +39,7 @@ extension WorldStore {
             if let source = cartographySources[address] {
                 guard !source.unavailable else { continue }
                 let cached = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0.terrain?.fingerprint : nil }
-                result[address] = cached ?? mapVolumes.volume(at: address,digest: source.terrain.digest)?.fingerprint
+                result[address] = source.terrainFingerprint ?? cached ?? mapVolumes.volume(at: address,digest: source.terrain.digest)?.fingerprint
             } else if mapMaterials == nil || cartographySources.contains(address) {
                 result[address] = entries[address]?.column?.fingerprint
             }
@@ -158,8 +158,16 @@ extension WorldStore {
     }
 
     package func acceptCartographyVolume(_ volume: MapColumnVolume,terrain: Data) {
-        guard cartographySources.contains(volume.address),cartographySources[volume.address]?.terrain.digest == terrain else { return }
+        guard cartographySources.contains(volume.address),let source = cartographySources[volume.address],source.terrain.digest == terrain else { return }
+        cartographySources.acceptFingerprint(volume.fingerprint,at: volume.address,terrain: terrain)
         mapVolumes.remember(volume,digest: terrain)
+        clock &+= 1
+        var entry = Entry(source: source.terrain,entities: source.entities,entitiesLoaded: source.entitiesLoaded,touched: clock,reusing: entries[volume.address])
+        if entry.terrain == nil { entry.terrain = volume.column() }
+        if source.entitiesLoaded,let values = source.entityValues {
+            entry.entityValues = values; entry.entityQuarantined = source.entityQuarantined ?? entry.entityQuarantined
+        }
+        retain(entry,at: volume.address)
     }
 
     package func cartographyVolumeStatistics() -> (entries: Int,bytes: Int,hits: Int) { mapVolumes.statistics }

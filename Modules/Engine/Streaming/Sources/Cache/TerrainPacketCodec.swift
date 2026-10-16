@@ -23,7 +23,7 @@ package enum TerrainPacketCodec {
     }
 
     package static func encode(_ packet: TerrainPacket) throws -> Data? {
-        guard packet.byteCount < maximumBytes else { return nil }
+        guard packet.byteCount < maximumBytes,packet.motions.isEmpty,packet.objects.allSatisfy({ $0.motionIndex == 0 }) else { return nil }
         let header = try JSONEncoder().encode(Header(address: packet.address,minimumY: packet.minimumY,
             maximumY: packet.maximumY,opaque: packet.opaque.count,translucent: packet.translucent.count,
             objects: packet.objects.count,fingerprint: packet.sourceFingerprint,approximations: packet.approximateStates.sorted(),entityRanges: packet.entityRanges,overlays: packet.overlays.count,issues: packet.issues.isEmpty ? nil : packet.issues.sorted()))
@@ -103,6 +103,7 @@ package enum TerrainPacketCodec {
                 let face = Int(q.surface >> 16 & 7), x = Int(q.position & 255), y = Int(q.position >> 8 & 65535)-2048, z = Int(q.position >> 24)
                 guard Int(q.surface & 65535) < layerCount,q.surface >> 31 == 0,x < 16,z < 16,y >= h.minimumY,y < h.maximumY else { return false }
                 if q.shape & 0xc0000000 == FluidSurface.flag { return face < 6 && q.shape & 0x30000000 == 0 }
+                if q.shape & 0xe0000000 == TerrainFaceClip.flag { return face < 6 && TerrainFaceClip.valid(q.shape) }
                 if q.shape & 0x80000000 == 0 { return q.shape < UInt32(modelCount)+2 }
                 guard face < 6,q.shape & 0xfffe0000 == 0x80000000 else { return false }
                 if q.shape & 65536 != 0 { guard (face == 2 || face == 3),q.shape & 256 == 0 else { return false } }
@@ -122,7 +123,7 @@ package enum TerrainPacketCodec {
             }
             initialized = h.objects
         }
-        guard objects.allSatisfy(\.valid) else { throw invalid() }
+        guard objects.allSatisfy({ $0.valid && $0.motionIndex == 0 }) else { throw invalid() }
         return try TerrainPacket(address: address,opaque: quads(4+headerSize,h.opaque),
             translucent: quads(4+headerSize+h.opaque*16,h.translucent),minimumY: h.minimumY,maximumY: h.maximumY,
             sourceFingerprint: h.fingerprint,approximateStates: Set(h.approximations),objects: objects,entityRanges: h.entityRanges,

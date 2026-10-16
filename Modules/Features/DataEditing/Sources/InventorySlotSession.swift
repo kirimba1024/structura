@@ -57,8 +57,9 @@ import Observation
     private var pendingUpdate: Update?
     private let work = LatestTask()
     private let worker: WorkPool
+    private let equipment: Bool
 
-    package init(worker: WorkPool) { self.worker = worker }
+    package init(worker: WorkPool,equipment: Bool = false) { self.worker = worker; self.equipment = equipment }
     package var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
     package var hasChanges: Bool { hasInputChanges || pendingUpdate != nil }
     package var snapshot: Snapshot { Snapshot(input: input,update: pendingUpdate?.id) }
@@ -96,7 +97,7 @@ import Observation
     package func update(_ amount: Int,source: String,key: String,path: [NBTPath.Component],dataVersion: Int,acceptance: String,selecting: Int? = nil,
                 current: @escaping @MainActor () -> String,accept: @escaping @MainActor (String) -> Void) {
         guard !busy else { return }
-        let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount
+        let slot = selected,item = item,input = input,path = NBTPath(components: path),loadedItem = loadedItem,loadedCount = loadedCount,equipment = equipment
         let update = Update()
         pendingUpdate = update
         busy = true; message = ""
@@ -109,10 +110,10 @@ import Observation
                 let updated = try await worker.runCancellable { check in
                     let root = try SNBT.decode(source,check: check)
                     guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
-                    try Self.checkInput(container,slot: slot,key: key,item: item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount)
-                    let updated = try InventoryEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion,key: key)
+                    try Self.checkInput(container,slot: slot,key: key,item: item,count: amount,loadedItem: loadedItem,loadedCount: loadedCount,equipment: equipment)
+                    let updated = try equipment ? EntityEquipmentEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion) : InventoryEditing.update(container,slot: slot,item: item,count: amount,dataVersion: dataVersion,key: key)
                     try check()
-                    let entries = try InventoryEditing.items(updated,key: key)
+                    let entries = try equipment ? EntityEquipmentEditing.items(updated,dataVersion: dataVersion) : InventoryEditing.items(updated,key: key)
                     return (try SNBT.encode(path.replacing(in: root,with: updated)),Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!,$0) }))
                 }
                 guard work.accepts(ticket) else { return }
@@ -157,8 +158,9 @@ import Observation
         (stack?["id"]?.text ?? "minecraft:stone",ItemStackSchema.countTag(in: stack)?.integer ?? 1)
     }
 
-    nonisolated private static func checkInput(_ container: NBT,slot: Int,key: String,item: String,count: Int,loadedItem: String,loadedCount: Int) throws {
-        let stack = try InventoryEditing.items(container,key: key).first { $0["Slot"]?.integer == slot }
+    nonisolated private static func checkInput(_ container: NBT,slot: Int,key: String,item: String,count: Int,loadedItem: String,loadedCount: Int,equipment: Bool = false) throws {
+        let entries = try equipment ? EntityEquipmentEditing.items(container) : InventoryEditing.items(container,key: key)
+        let stack = entries.first { $0["Slot"]?.integer == slot }
         let value = Self.value(stack)
         let identifier = item.trimmingCharacters(in: .whitespacesAndNewlines)
         let desiredItem = identifier.contains(":") ? identifier : "minecraft:"+identifier
@@ -170,7 +172,7 @@ import Observation
     package func copyItem(source: String,key: String,path: [NBTPath.Component],dataVersion: Int,
                   baseline: @escaping @MainActor () async throws -> NBT? = { nil },current: @escaping @MainActor () -> String,updateSource: (@MainActor (String) -> Void)? = nil,
                   accept: @escaping @MainActor (InventoryItemCopy) -> Bool) {
-        guard !busy else { return }
+        guard !busy,!equipment else { return }
         guard !hasInputChanges || updateSource != nil else {
             message = "Use Set slot to accept the new ID or Count before copying this item."
             return

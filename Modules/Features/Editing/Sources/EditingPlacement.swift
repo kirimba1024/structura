@@ -22,6 +22,7 @@ extension EditingSession {
     }
 
     package func trackPlacement(_ ray: BlockRay) {
+        placement.planeY = brushModel.planeY
         if isStamping,preview == nil {
             placement.trackStamp(ray) { [self] error in statusModel.message = error.localizedDescription }
             return
@@ -48,6 +49,7 @@ extension EditingSession {
     }
 
     package func stamp(_ ray: BlockRay,spaced: Bool = false) {
+        placement.planeY = brushModel.planeY
         let immediate = brushModel.applyImmediately
         placement.sampleStamp(ray,spaced: spaced) { [self] edit in
             do { try acceptStamp(edit,immediately: immediate) } catch { fail(error) }
@@ -69,6 +71,7 @@ extension EditingSession {
     }
 
     package func confirmPlacement(_ ray: BlockRay? = nil) {
+        placement.planeY = brushModel.planeY
         guard let plan = preview?.placement else { return }
         let immediate = brushModel.applyImmediately
         placement.confirm(ray,anchor: clipboardAnchor,entityOnly: plan.clipboard.isEntityOnly) { [weak self] point in

@@ -43,7 +43,7 @@ final class MapCachedTerrainTests: XCTestCase {
         let occupied = expectation(description: "Map worker occupied")
         let prepared = expectation(description: "Terrain delivered")
         let gate = DispatchSemaphore(value: 0)
-        defer { gate.signal() }
+        defer { for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() } }
         try await fixture.verifyIndependentPreparation(occupied: occupied,prepared: prepared,gate: gate) {
             await self.fulfillment(of: [occupied],timeout: 3)
         } delivered: {
@@ -56,7 +56,7 @@ final class MapCachedTerrainTests: XCTestCase {
         defer { fixture.remove() }
         let occupied = expectation(description: "Map worker occupied")
         let gate = DispatchSemaphore(value: 0)
-        defer { gate.signal() }
+        defer { for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() } }
         try await fixture.verifyLatestView(occupied: occupied,gate: gate) {
             await self.fulfillment(of: [occupied],timeout: 3)
         }
@@ -67,7 +67,7 @@ final class MapCachedTerrainTests: XCTestCase {
         defer { fixture.remove() }
         let occupied = expectation(description: "Map worker occupied")
         let gate = DispatchSemaphore(value: 0)
-        defer { gate.signal() }
+        defer { for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() } }
         try await fixture.verifyBoundedStop(occupied: occupied,gate: gate) {
             await self.fulfillment(of: [occupied],timeout: 3)
         }
@@ -193,6 +193,11 @@ private final class CachedTerrainMapFixture: Sendable {
         let productStats = await products.statistics()
         XCTAssertEqual(productStats.meshBuilds,0)
         await history.waitUntilIdle()
+        let retained = await store.cachedColumns([address]),decoded = await store.statistics()
+        XCTAssertNotNil(retained[address])
+        _ = try await store.read(address)
+        let reused = await store.statistics()
+        XCTAssertEqual(reused.decodes,decoded.decodes)
         let geometry = MapGeometry(bounds: BlockSelection(BlockPosition(x: 0,y: -64,z: 0),BlockPosition(x: 15,y: 319,z: 15)),projection: .top,mode: .surface,plane: 0)
         let frame = await history.project(geometry,view: DocumentView(),revision: 1)
         XCTAssertEqual(frame?.total,1)
@@ -221,7 +226,7 @@ private final class CachedTerrainMapFixture: Sendable {
         let store = WorldStore(world: world)
         let history = MapOverview(store: store,materials: materials)
         await store.configureCartography(materials: materials,history: history,view: DocumentView())
-        let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
+        let busy = holdWorkers(history,occupied: occupied,gate: gate)
         await started()
         let products = TerrainProducts(world: world,materials: materials,cache: TerrainCache(directory: cache),store: store)
         let work = Task {
@@ -230,7 +235,7 @@ private final class CachedTerrainMapFixture: Sendable {
             return value?.reused
         }
         await delivered()
-        gate.signal()
+        releaseWorkers(gate)
         let reused = try await work.value
         XCTAssertEqual(reused,true)
         _ = try await busy.value
@@ -244,7 +249,7 @@ private final class CachedTerrainMapFixture: Sendable {
         let store = WorldStore(world: world)
         let document = WorldDocument(world: world) { try await store.documentSource($0) }
         let history = MapOverview(store: store,materials: materials)
-        let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
+        let busy = holdWorkers(history,occupied: occupied,gate: gate)
         await started()
         let source = try XCTUnwrap(AnvilReader(world: world).source(address))
         await history.offerCachedSource(MapSurfaceSource(address: address,source: source,view: DocumentView()))
@@ -252,7 +257,7 @@ private final class CachedTerrainMapFixture: Sendable {
         let change = try await document.fill(BlockSelection(point,point),with: BlockState.air,id: UUID())
         await history.invalidateSurfaceSources(in: [address])
         await history.offerCachedSource(MapSurfaceSource(address: address,source: source,view: change.view))
-        gate.signal()
+        releaseWorkers(gate)
         _ = try await busy.value
         await history.waitUntilIdle()
         let height = await history.historyTiles[address]?.tile.heights?[17]
@@ -262,7 +267,7 @@ private final class CachedTerrainMapFixture: Sendable {
 
     func verifyBoundedStop(occupied: XCTestExpectation,gate: DispatchSemaphore,started: () async -> Void) async throws {
         let history = MapOverview(store: WorldStore(world: world),materials: materials)
-        let busy = Task { try await history.compute.run { occupied.fulfill(); gate.wait(); return true } }
+        let busy = holdWorkers(history,occupied: occupied,gate: gate)
         await started()
         let source = ChunkSource(compression: 3,payload: Data(repeating: 0,count: 20 << 20))
         for x in 0..<10 { await history.offerCachedSource(MapSurfaceSource(address: address.offset(x,0),source: source,view: DocumentView())) }
@@ -271,13 +276,29 @@ private final class CachedTerrainMapFixture: Sendable {
         XCTAssertLessThanOrEqual(stats.peakPendingBytes,64 << 20)
         XCTAssertGreaterThan(stats.dropped,0)
         await history.stop()
-        gate.signal()
+        releaseWorkers(gate)
         _ = try await busy.value
         await history.waitUntilIdle()
         let tiles = await history.historyTiles
         XCTAssertTrue(tiles.isEmpty)
         let after = await history.cachedSurfaceStatistics()
         XCTAssertEqual(after.pendingBytes,0)
+    }
+
+    private func holdWorkers(_ history: MapOverview,occupied: XCTestExpectation,gate: DispatchSemaphore) -> Task<Void,Error> {
+        occupied.expectedFulfillmentCount = MapOverview.surfacePreparationConcurrency
+        return Task {
+            try await withThrowingTaskGroup(of: Void.self) { group in
+                for _ in 0..<MapOverview.surfacePreparationConcurrency {
+                    group.addTask { try await history.compute.run { occupied.fulfill(); gate.wait() } }
+                }
+                try await group.waitForAll()
+            }
+        }
+    }
+
+    private func releaseWorkers(_ gate: DispatchSemaphore) {
+        for _ in 0..<MapOverview.surfacePreparationConcurrency { gate.signal() }
     }
 
     func remove() { try? FileManager.default.removeItem(at: world) }

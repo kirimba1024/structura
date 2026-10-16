@@ -7,10 +7,12 @@ import SwiftUI
 struct SelectionEditor: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
+    var includesBounds = true
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            bounds
+            if includesBounds { bounds }
+            else { affectedBlocks }
             analysisSection
         }
     }
@@ -24,14 +26,19 @@ struct SelectionEditor: View {
                 Button("Clear") { editing.clear() }.disabled(editing.busy)
             }
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
+            affectedBlocks
+        }
+    }
+
+    private var affectedBlocks: some View {
             HStack {
-                PixelPicker(title: "Shape",selection: $editing[dynamicMember: \.selectionModel.shape],values: SelectionShape.allCases)
+                PixelPicker(title: "Affected blocks",selection: $editing[dynamicMember: \.selectionModel.shape],values: SelectionShape.allCases)
                 if editing.selectionModel.shape.usesThickness {
                     Stepper("Layers: \(editing.selectionModel.thickness)",value: $editing[dynamicMember: \.selectionModel.thickness],in: 1...16).fixedSize()
                         .help(editing.selectionModel.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
                 }
             }.disabled(editing.busy || editing.preview != nil)
-        }
+                .help("Filters blocks inside the A/B bounds for edits and copying. Box uses every block; Floor, Shell and the other options use part of that box. The outer bounds stay rectangular.")
     }
 
     private var analysisSection: some View {

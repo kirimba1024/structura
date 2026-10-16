@@ -53,11 +53,9 @@ extension EditingSession {
                     case nil: point = nil
                     }
                 } else {
-                    let hit = try await ray.pick { try await document.column($0) }
-                    if let hit { point = hit }
-                    else if strokeTool == .paint,strokeTerrain == nil,let bounds {
-                        point = ray.planePoint(y: brushModel.planeY ?? bounds.lower.y,inside: bounds)
-                    } else { point = nil }
+                    if strokeTool == .paint,strokeTerrain == nil {
+                        point = try await ray.brushPoint(placing: brushModel.placeBlocks,planeY: brushModel.planeY,inside: bounds) { try await document.column($0) }
+                    } else { point = try await ray.pick { try await document.column($0) } }
                 }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
                 guard point != current.last else { return }

@@ -16,7 +16,8 @@ extension EditingSession {
         updateRotationAxes()
         let proposal = preview ?? placement.hint,document = document,materials = exportMaterials,show = showPreview
         let pivot = blockTransform.pivot
-        previewDetail = proposal == nil ? "" : "Preparing exact preview…"
+        if proposal == nil { previewDetail = "" }
+        else if presentedPreview == nil { previewDetail = "Preparing exact preview…" }
         if proposal == nil { presentedPreview = nil }
         else if materials == nil,let proposal { presentedPreview = PreviewPresentation(proposal: proposal,shape: nil,render: nil,pivot: pivot) }
         previewWork.start(coalescing: proposal?.brush == true) { [self] request in

@@ -20,6 +20,26 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testCompactInspectorAndDirectPaletteFitOffscreen() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let materials = try TestResources.materials(),session = fixture.session
+        session.open(fixture.file,preparedMaterials: materials); await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing,session.details)
+        editing.choose(.init(x: 1,y: 0,z: 1),extending: false)
+        await editing.selectionModel.information.wait(); editing.projections.mode = .model
+        editing.projections.shown = true; await editing.projections.waitUntilIdle()
+        let inspector = try layout(WorkspaceInspector(session: session,editing: editing,height: 650).disclosureGroupStyle(PixelDisclosureStyle()),name: "compact-block-inspector")
+        XCTAssertEqual(inspector,CGSize(width: Appearance.panelWidth,height: 650))
+        let bounds = try layout(SelectionBoundsPanel(editing: editing,compact: true),name: "compact-selection-coordinates")
+        XCTAssertEqual(bounds.height,28)
+        editing.select(.init(.zero,.init(x: 15,y: 7,z: 7)))
+        XCTAssertEqual(try layout(SelectionBoundsPanel(editing: editing,compact: true),name: "compact-selection-two-corners").height,60)
+        XCTAssertLessThan(try layout(BlockRotationPanel(editing: editing),name: "compact-block-rotation").height,120)
+        _ = try await loadedLayout(ScenePalette(session: session),size: CGSize(width: 416,height: 540),name: "direct-scene-palette")
+        let equipment = "{id:'minecraft:zombie',HandItems:[{id:'minecraft:diamond_sword',count:1},{}],ArmorItems:[{},{},{},{id:'minecraft:diamond_helmet',count:1}]}"
+        _ = try await loadedLayout(InventoryGridPanel(text: .constant(equipment),dataVersion: 3955,materials: materials,entityEquipment: true).padding(8).background(Appearance.paper),size: CGSize(width: 320,height: 380),name: "entity-equipment-slots")
+        await session.shutdown()
+    }
     func testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen() async throws {
         let fixture = try QuarantineWorkflowFixture(); defer { fixture.remove() }
         let editing = EditingSession(document: fixture.document()) { _ in }

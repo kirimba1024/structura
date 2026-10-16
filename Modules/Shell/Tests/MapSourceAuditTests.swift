@@ -16,7 +16,14 @@ import XCTest
 final class MapSourceAuditTests: XCTestCase {
     func testMeasureInitialSideMapStages() async throws {
         try ScenarioBenchmark.requireReleaseProfile()
-        let path = ProcessInfo.processInfo.environment["STRUCTURA_LOCAL_MAP_WORLD"]
+        try await initialSideMapStages(path: ProcessInfo.processInfo.environment["STRUCTURA_LOCAL_MAP_WORLD"])
+    }
+
+    func testInitialSideMapsRemainReadOnlyAndMatchUntiledProducts() async throws {
+        try await initialSideMapStages(path: nil)
+    }
+
+    private func initialSideMapStages(path: String?) async throws {
         let world = try path.map { URL(fileURLWithPath: $0) } ?? makeTestWorld()
         defer { if path == nil { try? FileManager.default.removeItem(at: world) } }
         let materials = try path == nil ? MaterialLibrary(textures: [],layers: [:]) : TestResources.materials()
@@ -35,38 +42,15 @@ final class MapSourceAuditTests: XCTestCase {
         await overview.waitUntilIdle()
         XCTAssertGreaterThan(generated,0)
         let readsMS = (ProcessInfo.processInfo.systemUptime-started)*1000
-        let before = await store.statistics(),volumeBefore = await store.cartographyStatistics()
+        let before = await store.statistics()
+        let volumeBefore = await store.cartographyStatistics()
         var samples: [Data] = []
         let worker = WorkPool(name: "Initial map stages",count: 1)
         for direction in [MapProjection.north,.east] {
-            let geometry = LocalMapGeometry.plane(at: position,height: .overworld,projection: direction,projects: true)
-            let start = ProcessInfo.processInfo.systemUptime
-            let columns = try await store.cartographyColumns(geometry.columns)
-            let restoreMS = (ProcessInfo.processInfo.systemUptime-start)*1000
-            let sample = try await worker.runCancellable { check in
-                let start = ProcessInfo.processInfo.systemUptime
-                let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials,check: check)
-                let rasterMS = (ProcessInfo.processInfo.systemUptime-start)*1000
-                let textureStart = ProcessInfo.processInfo.systemUptime
-                let tiles = MapTileCache()
-                let textures = try MapTextureGrid.build(map,geometry: geometry,columns: columns,materials: materials,cache: tiles,check: check)
-                let textureMS = (ProcessInfo.processInfo.systemUptime-textureStart)*1000
-                let textureStats = tiles.statistics
-                let tiledStart = ProcessInfo.processInfo.systemUptime
-                let tiled = try MapRasterCache().build(geometry,columns: columns,view: DocumentView(),materials: materials,tiles: MapTileCache(),check: check)
-                guard tiled.raster.pixels == map.pixels,tiled.raster.depths == map.depths,tiled.raster.known == map.known else {
-                    throw WorldError.invalid("Tiled preparation differs from the full map")
-                }
-                return try JSONSerialization.data(withJSONObject: ["projection":direction.rawValue,"columns":columns.count,
-                    "restore_ms":restoreMS,"raster_ms":rasterMS,"texture_ms":textureMS,
-                    "tiled_raster_and_textures_ms":(ProcessInfo.processInfo.systemUptime-tiledStart)*1000,
-                    "texture_tiles":textures?.tiles.count ?? 0,"texture_block_builds":textureStats.blocks,
-                    "texture_composite_builds":textureStats.composites,"texture_cache_hits":textureStats.hits,
-                    "texture_cache_bytes":textureStats.bytes],options: [.sortedKeys])
-            }
-            samples.append(sample)
+            samples.append(try await initialProjection(direction,position: position,store: store,materials: materials,worker: worker))
         }
-        let after = await store.statistics(),volumeAfter = await store.cartographyStatistics()
+        let after = await store.statistics()
+        let volumeAfter = await store.cartographyStatistics()
         XCTAssertEqual(before.reads,after.reads)
         XCTAssertEqual(volumeBefore.decodes,volumeAfter.decodes)
         #if DEBUG
@@ -82,6 +66,34 @@ final class MapSourceAuditTests: XCTestCase {
         try JSONSerialization.data(withJSONObject: report,options: [.prettyPrinted,.sortedKeys])
             .write(to: URL(fileURLWithPath: "/tmp/structura-initial-map-stages-\(configuration).json"))
         await overview.stop()
+    }
+
+    private func initialProjection(_ direction: MapProjection,position: SIMD3<Double>,store: WorldStore,materials: MaterialLibrary,worker: WorkPool) async throws -> Data {
+        let geometry = LocalMapGeometry.plane(at: position,height: .overworld,projection: direction,projects: true)
+        let start = ProcessInfo.processInfo.systemUptime
+        let columns = try await store.cartographyColumns(geometry.columns)
+        let restoreMS = (ProcessInfo.processInfo.systemUptime-start)*1000
+        return try await worker.runCancellable { check in
+            let start = ProcessInfo.processInfo.systemUptime
+            let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials,check: check)
+            let rasterMS = (ProcessInfo.processInfo.systemUptime-start)*1000
+            let textureStart = ProcessInfo.processInfo.systemUptime
+            let tiles = MapTileCache()
+            let textures = try MapTextureGrid.build(map,geometry: geometry,columns: columns,materials: materials,cache: tiles,check: check)
+            let textureMS = (ProcessInfo.processInfo.systemUptime-textureStart)*1000
+            let textureStats = tiles.statistics
+            let tiledStart = ProcessInfo.processInfo.systemUptime
+            let tiled = try MapRasterCache().build(geometry,columns: columns,view: DocumentView(),materials: materials,tiles: MapTileCache(),check: check)
+            guard tiled.raster.pixels == map.pixels,tiled.raster.depths == map.depths,tiled.raster.known == map.known else {
+                throw WorldError.invalid("Tiled preparation differs from the full map")
+            }
+            return try JSONSerialization.data(withJSONObject: ["projection":direction.rawValue,"columns":columns.count,
+                "restore_ms":restoreMS,"raster_ms":rasterMS,"texture_ms":textureMS,
+                "tiled_raster_and_textures_ms":(ProcessInfo.processInfo.systemUptime-tiledStart)*1000,
+                "texture_tiles":textures?.tiles.count ?? 0,"texture_block_builds":textureStats.blocks,
+                "texture_composite_builds":textureStats.composites,"texture_cache_hits":textureStats.hits,
+                "texture_cache_bytes":textureStats.bytes],options: [.sortedKeys])
+        }
     }
 
     func testMeasureSourceDecodeAndSurfaceSeparately() async throws {

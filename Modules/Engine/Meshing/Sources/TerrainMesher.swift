@@ -30,9 +30,11 @@ package struct TerrainPacket: Sendable {
     package var entityRanges: [EntityMeshRange] = []
     package var overlays: [TerrainQuad] = []
     package var issues: Set<String> = []
+    package var motions: [EntityPartMotion] = []
     package var byteCount: Int {
         (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride
             + entityRanges.reduce(0) { $0+MemoryLayout<EntityMeshRange>.stride+$1.key.count }
+            + motions.count*MemoryLayout<EntityPartMotion>.stride
     }
     package init(address: ColumnAddress, opaque: [TerrainQuad], translucent: [TerrainQuad], minimumY: Int, maximumY: Int, sourceFingerprint: UInt32, approximateStates: Set<String>, objects: [ObjectQuad] = [], entityRanges: [EntityMeshRange] = [], overlays: [TerrainQuad] = [], issues: Set<String> = []) {
         self.address = address
@@ -162,9 +164,15 @@ package enum TerrainMesher {
                     return other.occlusion[face^1].contains(coverage) ||
                         (block.kind == 2 && joins[Int(otherID)] == joins[Int(id)] && other.boundary[face^1].contains(coverage))
                 }
-                func hasOppositeBack(_ face: Int,_ coverage: FaceMask) -> Bool {
+                func appendBack(_ quad: TerrainQuad,face: Int,coverage: FaceMask) {
                     let other = blocks[Int(halo[center+offsets[face]])]
-                    return other.doubleSidedBoundary[face^1].contains(coverage)
+                    let covered = other.doubleSidedBoundary[face^1].union(other.occlusion[face^1])
+                    guard !covered.contains(coverage) else { return }
+                    if quad.shape == 0,coverage == .full,!covered.isEmpty {
+                        for shape in TerrainFaceClip.remaining(covered,face: face) {
+                            opaque.append(TerrainQuad(position: quad.position,surface: quad.surface ^ (1<<22),tint: quad.tint,shape: shape))
+                        }
+                    } else { opaque.append(quad.reversed) }
                 }
                 if fluid != 0 {
                     let material = fluidMaterials[fluid-1],shape = FluidSurface.shape(at: center,kind: fluid,halo: halo,kinds: fluidKinds,heights: fluidHeights,solid: occludes)
@@ -196,9 +204,7 @@ package enum TerrainMesher {
                         if block.kind == 2 { translucent.append(quad) }
                         else {
                             opaque.append(quad)
-                            if block.kind == 1 && !hasOppositeBack(face,.full) {
-                                opaque.append(quad.reversed)
-                            }
+                            if block.kind == 1 { appendBack(quad,face: face,coverage: .full) }
                         }
                     }
                 } else {
@@ -215,8 +221,9 @@ package enum TerrainMesher {
                             else if face.translucent || block.kind == 2 { translucent.append(quad) }
                             else {
                                 opaque.append(quad)
-                                if face.doubleSided && !(face.cull.map { hasOppositeBack($0,face.coverage) } ?? false) {
-                                    opaque.append(quad.reversed)
+                                if face.doubleSided {
+                                    if let side = face.cull { appendBack(quad,face: side,coverage: face.coverage) }
+                                    else { opaque.append(quad.reversed) }
                                 }
                             }
                         }

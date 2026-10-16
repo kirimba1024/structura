@@ -69,7 +69,12 @@ package enum ModelGeometry {
         let y1 = min(16,Int(covering ? ceil(hiV-0.0001) : floor(hiV+0.0001)))
         guard x1 > x0, y1 > y0 else { return FaceMask() }
         var mask = FaceMask()
-        for y in y0..<y1 { for x in x0..<x1 { let bit = y*16+x; mask.bits[bit/64] |= UInt64(1) << (bit%64) } }
+        let row = ((UInt64(1) << (x1-x0))-1) << x0
+        let repeated = row * 0x0001000100010001
+        for word in (y0/4)...((y1-1)/4) {
+            let lower = max(0,y0-word*4)*16,upper = min(4,y1-word*4)*16
+            mask.bits[word] = repeated & (UInt64.max << lower) & (upper == 64 ? UInt64.max : (UInt64(1) << upper)-1)
+        }
         return mask
     }
 }

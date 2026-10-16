@@ -153,6 +153,7 @@ struct MapCanvas: View {
     }
 
     private func drawMarkers(_ region: MapViewRegion,size: CGSize,camera: CameraPresentation,frame: MapFrame?,context: inout GraphicsContext) {
+        let selectedEntity = self.selectedEntity,hovered = self.hovered,images = session.maps.icons
         if session.maps.creatures != .off,let frame,compatible(frame) {
             let icons = usesIcons(region,size: size)
             let markers = MapMarkerLayout.visible(markerEntities(frame),region: region,size: size,icons: icons,selected: selectedEntity)
@@ -165,7 +166,7 @@ struct MapCanvas: View {
                     context.stroke(outline,with: .color(.black),lineWidth: 4)
                     context.stroke(outline,with: .color(selected ? .yellow : .cyan),lineWidth: 2)
                 }
-                if icons,let key = marker.entity.icon,let image = session.maps.icons[key] {
+                if icons,let key = marker.entity.icon,let image = images[key] {
                     let scale = 24/Double(max(image.width,image.height))
                     let width = Double(image.width)*scale,height = Double(image.height)*scale
                     context.draw(Image(decorative: image,scale: 1).interpolation(.none),in: CGRect(x: p.x-width/2,y: p.y-height/2,width: width,height: height))
@@ -175,8 +176,7 @@ struct MapCanvas: View {
                 }
             }
             var occupied = markers.map { CGRect(x: $0.point.x-13,y: $0.point.y-13,width: 26,height: 26) }
-            let named = markers.sorted { MapMarkerLayout.same($0.entity.entity,selectedEntity) && !MapMarkerLayout.same($1.entity.entity,selectedEntity) }
-            for marker in named {
+            for marker in markers {
                 let selected = MapMarkerLayout.same(marker.entity.entity,selectedEntity)
                 let active = MapMarkerLayout.same(marker.entity.entity,hovered)
                 let player = marker.entity.entity?.id == "minecraft:player"
@@ -213,6 +213,7 @@ struct MapCanvas: View {
             context.draw(Text("+").font(.system(size: 18,weight: .bold)).foregroundStyle(.yellow),at: CGPoint(x: p.x*size.width,y: p.y*size.height))
         }
     }
+
 }
 
 enum MapMarkerLayout {

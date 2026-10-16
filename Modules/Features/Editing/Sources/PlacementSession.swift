@@ -12,6 +12,7 @@ import Observation
     package var hint: EditProposal? { didSet { hintChanged?() } }
     package var stamp: StampPlacement? { didSet { if stamp == nil { hint = nil } } }
     package var spacing = 1
+    package var planeY: Int?
     package private(set) var reading = false
     package private(set) var blocks = true
     package private(set) var creatures = true
@@ -42,7 +43,7 @@ import Observation
         guard followsCursor,!confirmation.running,!operations.busy else { return }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
-                let hit = try await ray.hit { try await self.document.column($0) }
+                let hit = try await hit(ray)
                 guard followsCursor,!operations.busy,tracking.accepts(ticket),let hit else { return }
                 move(entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector)
             } catch is CancellationError {
@@ -54,7 +55,7 @@ import Observation
         guard isStamping,!operations.busy else { return }
         tracking.send(ray) { [self] ray,_,ticket in
             do {
-                let hit = try await ray.hit { try await document.column($0) }
+                let hit = try await hit(ray)
                 guard tracking.accepts(ticket),!operations.busy,let stamp,let hit else { return }
                 let target = try stamp.target(on: ray,hit: hit)
                 guard hintPoint != target else { return }
@@ -74,7 +75,7 @@ import Observation
         guard followsCursor,let ray else { accept(); return }
         confirmation.start { [self] ticket in
             do {
-                let hit = try await ray.hit { try await document.column($0) }
+                let hit = try await hit(ray)
                 guard confirmation.accepts(ticket),!operations.busy,followsCursor else { return }
                 guard let hit else { failed(WorldError.invalid("Point at a block to place the preview")); return }
                 let point = entityOnly ? ray.surfacePoint(hit) : (hit.position+hit.normal-anchor).vector
@@ -97,7 +98,7 @@ import Observation
                     lastOrigin = nil
                 }
                 guard let view = gestureView else { return }
-                let hit = try await ray.hit { try await self.document.column($0,view: view) }
+                let hit = try await hit(ray,view: view)
                 guard stamping.accepts(ticket),let hit else { return }
                 let target = try stamp.target(on: ray,hit: hit)
                 if let edit = try stampEdit(at: target,spaced: !ordered) { await apply(edit) }
@@ -129,6 +130,18 @@ import Observation
     }
 
     package func waitForStamping() async { await stamping.waitUntilIdle() }
+
+    private func hit(_ ray: BlockRay,view: DocumentView? = nil) async throws -> BlockRay.Hit? {
+        let bounds = await document.bounds
+        var ray = ray
+        if let bounds { ray.bounds = bounds; ray.stopsAtUnavailable = true }
+        let hit = try await ray.hit { address in
+            if let view { return try await self.document.column(address,view: view) }
+            return try await self.document.column(address)
+        }
+        if let hit { return hit }
+        return bounds.flatMap { ray.planeHit(y: planeY ?? $0.lower.y,inside: $0) }
+    }
 
     package func freezePlacement() {
         confirmation.cancel()

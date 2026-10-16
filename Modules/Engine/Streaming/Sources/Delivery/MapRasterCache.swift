@@ -144,21 +144,28 @@ package final class MapRasterCache: Sendable {
             }
             guard key.sources.allSatisfy({ $0.fingerprint == nil || columns[$0.address] != nil }) else { throw CancellationError() }
             let captured = Dictionary(part.columns.compactMap { address in columns[address].map { (address,$0) } },uniquingKeysWith: { first,_ in first })
-            let previous = state.withLock { state -> (geometry: MapGeometry,product: MapRasterProduct)? in
+            let previous = state.withLock { state -> (geometry: MapGeometry,product: MapRasterProduct,knownPixelsOnly: Bool)? in
                 guard let band = key.band,let previous = state.bands[band],let entry = state.entries[previous],
                       previous.sources.contains(where: { $0.fingerprint != nil }) else { return nil }
                 let sources = Dictionary(uniqueKeysWithValues: previous.sources.map { ($0.address,$0) })
-                guard key.sources.allSatisfy({ current in sources[current.address].map { $0 == current } ?? true }) else { return nil }
-                return (previous.geometry,entry.product)
+                if key.sources.allSatisfy({ current in sources[current.address].map { $0 == current } ?? true }) {
+                    return (previous.geometry,entry.product,false)
+                }
+                guard previous.geometry == part,key.sources.allSatisfy({ current in
+                    guard let old = sources[current.address] else { return false }
+                    return old == current || old.fingerprint == nil && current.fingerprint != nil
+                }) else { return nil }
+                return (previous.geometry,entry.product,true)
             }
-            let seed = previous.map { MapSideProjectionRaster.Seed(geometry: $0.geometry,raster: $0.product.raster) }
+            let seed = previous.map { MapSideProjectionRaster.Seed(geometry: $0.geometry,raster: $0.product.raster,knownPixelsOnly: $0.knownPixelsOnly) }
             let began = ProcessInfo.processInfo.systemUptime
             let raster: ProjectedMap
             if let seed { raster = try MapSideProjectionRaster.build(part,columns: captured,materials: materials,seed: seed,check: check) }
             else { raster = try MapProjectionRaster.build(part,columns: captured,materials: materials,check: check) }
             let rayEnd = ProcessInfo.processInfo.systemUptime
             let textureSeed = previous.flatMap { previous in previous.product.textures.map { (geometry: previous.geometry,map: previous.product.raster,grid: $0) } }
-            let textures = try MapTextureGrid.build(raster,geometry: part,columns: captured,materials: materials,cache: tiles,seed: textureSeed,check: check)
+            let textures = try MapTextureGrid.build(raster,geometry: part,columns: captured,materials: materials,cache: tiles,seed: textureSeed,
+                knownPixelsOnly: previous?.knownPixelsOnly ?? false,check: check)
             let textureEnd = ProcessInfo.processInfo.systemUptime
             let product = MapRasterProduct(raster: raster,textures: textures)
             try check()

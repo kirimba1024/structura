@@ -5,13 +5,14 @@ import Meshing
 import MapsCore
 import WorldModel
 import Formats
+import Assets
 @testable import WorldModel
 import AppKit
 import XCTest
 @testable import Shell
 
 final class NavigationRegressionTests: XCTestCase {
-    @MainActor func testEscapeCancelsPreviewThenSelectionAndReturnsToLookWithoutExitAndTabConsumesTextFocus() async throws {
+    @MainActor func testEscapeCancelsPreviewThenSelectionReturnsToLookAndOffersExitOnlyOnAnotherPress() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -41,7 +42,7 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(session.input.prefersLook)
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try event(ViewportKey.escape,1.6))
-        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.sheet,.exit)
         XCTAssertFalse(session.exit.closed)
         XCTAssertFalse(session.closing)
         await session.shutdown()
@@ -101,7 +102,7 @@ final class NavigationRegressionTests: XCTestCase {
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("draft").path]))
-        session.open(world)
+        session.open(world,preparedMaterials: MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0]))
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing,session.details)
         let viewport = MetalViewport(session: session)
@@ -126,8 +127,13 @@ final class NavigationRegressionTests: XCTestCase {
         await session.shutdown()
     }
 
-    @MainActor func testRepeatedViewportEscapeReturnsToLookWithoutOfferingExit() throws {
-        let session = DocumentSession(options: try LaunchOptions([]))
+    @MainActor func testRepeatedViewportEscapeOffersExitButKeyRepeatAndSlowPressesDoNot() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let session = fixture.session
+        session.open(fixture.file,preparedMaterials: MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0]))
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing,session.details)
+        session.editing?.clear()
         session.exit.terminate = {}
         let viewport = MetalViewport(session: session)
         session.input.prefersLook = false
@@ -139,13 +145,16 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(session.sheet)
         viewport.keyDown(with: try escape(100.1,repeat: true))
         XCTAssertNil(session.sheet)
-        for time in [100.2,100.3,100.4,101.0] { viewport.keyDown(with: try escape(time)) }
-        XCTAssertNil(session.sheet)
+        viewport.keyDown(with: try escape(100.2))
+        XCTAssertEqual(session.sheet,.exit)
+        session.exit.continueEditing()
+        for time in [101.0,102.0,103.0] { viewport.keyDown(with: try escape(time)); XCTAssertNil(session.sheet) }
         XCTAssertFalse(session.exit.closed)
         XCTAssertFalse(session.closing)
         XCTAssertTrue(session.input.prefersLook)
-        session.exit.request()
+        viewport.keyDown(with: try escape(103.2))
         XCTAssertEqual(session.sheet,.exit)
+        await session.shutdown()
     }
 
     @MainActor func testOpeningImmediatelyShowsAStageAndCanBeCancelled() throws {
@@ -165,7 +174,7 @@ final class NavigationRegressionTests: XCTestCase {
         let metadata: NBT = .compound(["Data":.compound(["DataVersion":.int(3955),"SpawnX":.int(8),"SpawnY":.int(30),"SpawnZ":.int(8)])])
         try Deflater.encode(NBTWriter.encode(metadata),gzip: true).write(to: world.appendingPathComponent("level.dat"))
         let session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",world.appendingPathComponent("drafts").path]))
-        session.open(world)
+        session.open(world,preparedMaterials: MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0]))
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
         let editing = try XCTUnwrap(session.editing)
@@ -201,9 +210,8 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.3,repeated: true)))
         XCTAssertNil(session.sheet)
         XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.4)))
-        XCTAssertNil(session.sheet)
-        XCTAssertTrue(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
-        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.sheet,.exit)
+        XCTAssertFalse(viewport.handleWorkspaceKey(with: try event(ViewportKey.escape,at: 10.5)))
         XCTAssertFalse(session.exit.closed)
         XCTAssertEqual(terminations,0)
         XCTAssertTrue(session.exit.hasUnsavedChanges)

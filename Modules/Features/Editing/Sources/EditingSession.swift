@@ -197,7 +197,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     private func selectionChanged() {
         virtualStructure = nil
-        projections.update(selectionRequest)
+        projections.update(selectionRequest,preservingModel: operations.active?.kind == .change || editHistory.running)
         selectionModel.updateInformation(document: document,shapes: entityShapes)
         updateRotationAxes()
     }
@@ -620,9 +620,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.message = text; issues?.report(text,code: error is WorldError ? "operation.rejected" : "operation.failed",operation: operations.diagnosticID)
     }
 
-    package func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,afterChange: Bool = false,work: @escaping @MainActor () async throws -> Void) {
+    package func fileAction(_ text: String,kind: EditingOperations.FileKind = .write,afterChange: Bool = false,updatesStatus: Bool = true,work: @escaping @MainActor () async throws -> Void) {
         guard !fileBusy,!busy || afterChange && canQueueSave else { return }
-        statusModel.fileMessage = text
+        if updatesStatus { statusModel.fileMessage = text }
         let started = issues?.enabled == true ? ProcessInfo.processInfo.systemUptime : 0
         operations.startFile(kind: kind,afterChange: afterChange,diagnostics: issues?.enabled == true,command: text,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: work) { [self] error in
             if let error {
@@ -656,10 +656,6 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             case .success(let change):
                 if let draft { objectModel.drafts.accept(draft) }
                 let shape = presentedPreview?.shape
-                await refreshStatus(searching: change.affected)
-                statusModel.message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
-                await changed(change)
-                preview = retained
                 if let entity,let point = try? EntityTree.block(entity.data) {
                     let identity = change.placedEntityID ?? EntityIdentity(entity.data)
                     let current = identity.flatMap { identity in change.view.entities[point.column]?.first { EntityIdentity($0.data) == identity } } ?? entity
@@ -667,6 +663,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
                     selectionModel.selectedShape = shape
                 }
                 else if let blocks { assignSelection(a: blocks.lower,b: blocks.upper) }
+                await refreshStatus(searching: change.affected)
+                statusModel.message = "\(change.label) · \(change.changedBlocks.formatted()) blocks · \(statusModel.isDirty ? "Unsaved changes" : "No unsaved changes")"
+                await changed(change)
+                preview = retained
                 if change.changedBlocks > 0 {
                     editHistory.recordSelection(before: selectionBefore,after: selectionModel.snapshot) { [weak self] snapshot in
                         self?.selectionModel.restore(snapshot)
@@ -755,10 +755,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         },receive: receive)
     }
 
-    package func prepareAction<Value: Sendable>(_ label: String,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
+    package func prepareAction<Value: Sendable>(_ label: String,updatesStatus: Bool = true,work: @escaping @Sendable (WorldDocument,UUID) async throws -> Value,receive: @escaping @MainActor (Value) throws -> Void) {
         guard !busy else { return }
         selectionModel.picking.cancel()
-        statusModel.message = "\(label)…"
+        if updatesStatus { statusModel.message = "\(label)…" }
         operations.start(kind: .preparation,command: label,screen: structure == nil ? "World" : "Structure",revision: documentRevision,work: work) { [self] result in
             do { try receive(result.get()) }
             catch is CancellationError { statusModel.message = "\(label) cancelled" }

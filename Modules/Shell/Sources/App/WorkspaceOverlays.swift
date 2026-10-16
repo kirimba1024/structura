@@ -21,6 +21,7 @@ struct WorkspaceOverlays: View {
                     ViewportHost(session: session)
                     if session.lookMode { Crosshair().allowsHitTesting(false) }
                     WorkspaceCompass(session: session).frame(width: 128,height: 128).padding(8)
+                    SceneLightingControls(session: session).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading).padding(8)
                     SceneTargetLabels(session: session,editing: editing)
                 }.frame(maxWidth: .infinity,maxHeight: .infinity).clipped()
                 WorkspaceMaps(session: session,height: geometry.size.height)

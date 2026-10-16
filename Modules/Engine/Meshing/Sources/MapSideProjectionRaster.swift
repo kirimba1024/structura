@@ -7,9 +7,11 @@ package enum MapSideProjectionRaster {
     package struct Seed: Sendable {
         package let geometry: MapGeometry
         package let raster: ProjectedMap
-        package init(geometry: MapGeometry, raster: ProjectedMap) {
+        package let knownPixelsOnly: Bool
+        package init(geometry: MapGeometry, raster: ProjectedMap, knownPixelsOnly: Bool = false) {
             self.geometry = geometry
             self.raster = raster
+            self.knownPixelsOnly = knownPixelsOnly
         }
     }
 
@@ -95,7 +97,7 @@ package enum MapSideProjectionRaster {
                     let local = (axis == 0 ? point.x : point.z) & 15
                     let pixel = x+y*geometry.width
                     var end = range.upperBound,empty = 0..<0
-                    if let seed,let previousRange,!previousRange.isEmpty {
+                    if let seed,let previousRange,!previousRange.isEmpty,!seed.knownPixelsOnly || seed.raster.known?[pixel] != 0 {
                         let hit = Int(seed.raster.depths[pixel])
                         let emptyEnd = hit >= 0 ? hit+shift : previousRange.upperBound+shift
                         let previousUnknown = seed.raster.unknownDepths?[pixel] ?? SIMD2<Int32>(repeating: seed.raster.known?[pixel] == 255 ? -1 : -2)

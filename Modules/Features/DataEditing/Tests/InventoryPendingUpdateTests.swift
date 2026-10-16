@@ -5,6 +5,22 @@ import WorldModel
 import XCTest
 
 @MainActor final class InventoryPendingUpdateTests: XCTestCase {
+    func testEquipmentUsesTheSamePendingInputAcceptanceAndKeepsTheDocumentSchema() async throws {
+        for version in [3700,3955,4325] {
+            let inputs = InventoryInputSession(),path: [NBTPath.Component] = [.key("Entities"),.index(0)]
+            let editor = inputs.editor(key: "",path: path,dataVersion: version,equipment: true)
+            var text = "{Entities:[{id:'minecraft:zombie',Custom:42L}]}"
+            editor.choose(0,entries: [:]); editor.item = "minecraft:diamond_sword"; editor.countText = "3"
+            XCTAssertTrue(inputs.hasChanges)
+            try await inputs.acceptAll(current: { text },accept: { text = $0 })
+            let entity = try SNBT.decode(text)["Entities"]!.items[0]
+            let item = version >= 4325 ? entity["equipment"]?["mainhand"] : entity["HandItems"]?.items[0]
+            XCTAssertEqual(item?["id"],.string("minecraft:diamond_sword"))
+            XCTAssertEqual(ItemStackSchema.countTag(in: item),version < 3837 ? .byte(3) : .int(3))
+            XCTAssertEqual(entity["Custom"],.long(42)); XCTAssertNil(item?["Slot"])
+            XCTAssertFalse(inputs.hasChanges)
+        }
+    }
     private let stack: NBT = .compound(["Slot":.byte(0),"id":.string("minecraft:diamond"),"count":.int(7),"Custom":.long(99)])
     private let other: NBT = .compound(["Slot":.byte(1),"id":.string("minecraft:stone"),"count":.int(2)])
 

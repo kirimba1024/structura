@@ -28,15 +28,15 @@ package struct InventoryWorkspace: View {
                     ForEach(targets) { target in Text(target.label).tag(target.id) }
                 }.pickerStyle(.menu)
                 if let target = targets.first(where: { $0.id == chosen }) {
-                    Text("NBT › "+target.id).font(Appearance.note).textSelection(.enabled)
-                    InventoryGridPanel(text: $text,dataVersion: dataVersion,key: target.key,materials: materials,path: target.path,copyBaseline: copyBaseline,copyItem: copyItem,input: input).id(target.id)
+                    Text((target.equipment ? "" : "NBT › ")+target.id).font(Appearance.note).textSelection(.enabled)
+                    InventoryGridPanel(text: $text,dataVersion: dataVersion,key: target.key,materials: materials,path: target.path,copyBaseline: copyBaseline,copyItem: target.equipment ? nil : copyItem,input: input,entityEquipment: target.equipment).id(target.id)
                 }
             } else { PanelNote(message.isEmpty ? "No supported inventory list in this NBT data. Use Fields or Raw NBT to inspect it." : message) }
         }.task(id: text) {
             let source = text
             do {
                 let values = try await worker.runCancellable { check in
-                    try InventoryTargets.read(SNBT.decode(source,check: check),entities: entities,check: check)
+                    try InventoryTargets.read(SNBT.decode(source,check: check),entities: entities,includeEquipment: true,check: check)
                 }
                 guard !Task.isCancelled,text == source else { return }
                 targets = values; message = ""

@@ -10,11 +10,13 @@ import Observation
         package let key: String
         package let path: [NBTPath.Component]
         package let dataVersion: Int
-        package var name: String { NBTOutline.row(.compound([:]),path: path+[.key(key)]).pathText }
-        package init(key: String, path: [NBTPath.Component], dataVersion: Int) {
+        package let equipment: Bool
+        package var name: String { NBTOutline.row(.compound([:]),path: equipment ? path : path+[.key(key)]).pathText+(equipment ? " · Equipment" : "") }
+        package init(key: String, path: [NBTPath.Component], dataVersion: Int,equipment: Bool = false) {
             self.key = key
             self.path = path
             self.dataVersion = dataVersion
+            self.equipment = equipment
         }
     }
     package static let worker = WorkPool.inventory
@@ -25,10 +27,10 @@ import Observation
         editors.filter { $0.value.hasChanges }.mapValues(\.snapshot)
     }
 
-    package func editor(key: String,path: [NBTPath.Component],dataVersion: Int) -> InventorySlotSession {
-        let target = Target(key: key,path: path,dataVersion: dataVersion)
+    package func editor(key: String,path: [NBTPath.Component],dataVersion: Int,equipment: Bool = false) -> InventorySlotSession {
+        let target = Target(key: key,path: path,dataVersion: dataVersion,equipment: equipment)
         if let editor = editors[target] { return editor }
-        let editor = InventorySlotSession(worker: Self.worker)
+        let editor = InventorySlotSession(worker: Self.worker,equipment: equipment)
         editor.changed = { [weak self] in self?.changed?() }
         editors[target] = editor
         return editor

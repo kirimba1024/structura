@@ -9,14 +9,14 @@ import simd
 package struct ObjectMesher {
     package let library: ObjectModels
     package var materials: MaterialLibrary? = nil
-    private var maximumQuads: Int { (16 << 20)/MemoryLayout<ObjectQuad>.stride }
 
-    package func attach(to source: TerrainPacket,column: ChunkColumn,cells: Set<BlockPosition>? = nil) throws -> TerrainPacket {
+    package func attach(to source: TerrainPacket,column: ChunkColumn,cells: Set<BlockPosition>? = nil,animate: Bool = false) throws -> TerrainPacket {
         var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates, creatures = false,entityBudgetReached = false
+        var motions: [EntityPartMotion] = [],motionIndices: [EntityPartMotion: UInt32] = [:]
         let data = Dictionary(column.blockEntities.map { ($0.position,$0.data) },uniquingKeysWith: { _,last in last })
         func append(_ part: [ObjectQuad],offset: SIMD3<Float>) throws {
             if creatures && entityBudgetReached { return }
-            guard quads.count+part.count <= maximumQuads else {
+            guard (quads.count+part.count)*MemoryLayout<ObjectQuad>.stride+motions.count*MemoryLayout<EntityPartMotion>.stride <= 16 << 20 else {
                 if creatures { entityBudgetReached = true; return }
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
@@ -70,19 +70,31 @@ package struct ObjectMesher {
             let baseline: Float = boat ? 0 : cart ? 24 : 24.016
             let yaw = (boat || cart ? entity.yaw+90 : entity.yaw)*Float.pi/180
             let c = cos(yaw), s = sin(yaw), scale = appearance.scale
+            func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
+                let x = -vertex.x/16*scale,z = vertex.z/16*scale
+                return SIMD3(c*x-s*z,(baseline-vertex.y)/16*scale,s*x+c*z)
+            }
+            func motionIndex(_ native: EntityPartMotion?) -> UInt32 {
+                guard animate,let native else { return 0 }
+                let x = -native.axis.x,z = native.axis.z
+                let motion = EntityPartMotion(pivot: point(SIMD3(native.pivot.x,native.pivot.y,native.pivot.z))+position,
+                    axis: SIMD3(c*x-s*z,-native.axis.y,s*x+c*z),amplitude: native.axis.w)
+                if let index = motionIndices[motion] { return index }
+                guard motion.valid,motions.count < 4096 else { return 0 }
+                motions.append(motion); let index = UInt32(motions.count); motionIndices[motion] = index
+                return index
+            }
             func mesh(_ layer: String,_ texture: String,tint: UInt32 = 0xffffffff,only: Set<String>? = nil) -> [ObjectQuad] {
                 let young = appearance.exactBaby ? library.models[layer+"_BABY"] : nil
                 guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
                 let hierarchy = library.parts[layer+(young == nil ? "" : "_BABY")]
-                let needsPose = only != nil || EntityModelParts.isHorse(entity.data) || kind == "armor_stand" || (entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0
-                let posed = needsPose ? hierarchy.map { ArticulatedModel.faces($0,data: entity.data,only: only) } ?? model : model
-                return posed.map { face in
-                    let points = face.map { vertex -> SIMD3<Float> in
-                        let x = -vertex[0]/16*scale, z = vertex[2]/16*scale
-                        return SIMD3(c*x-s*z,(baseline-vertex[1])/16*scale,s*x+c*z)
-                    }
-                    return ObjectQuad(points: points,uv: face.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: kind != "chicken")
+                let needsPose = animate || only != nil || EntityModelParts.requiresPose(entity.data)
+                func quad(_ vertices: [[Float]],motion: EntityPartMotion?) -> ObjectQuad {
+                    let points = vertices.map { point(SIMD3($0[0],$0[1],$0[2])) }
+                    return ObjectQuad(points: points,uv: vertices.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: texture,normalized: true) },tint: tint,singleSided: kind != "chicken").motion(motionIndex(motion))
                 }
+                if needsPose,let hierarchy { return ArticulatedModel.geometry(hierarchy,data: entity.data,only: only,animate: animate).map { quad($0.vertices,motion: $0.motion) } }
+                return model.map { quad($0,motion: nil) }
             }
             let equipment = EntityEquipment(entity.data),visible = (entity.data["Invisible"]?.integer ?? entity.data["invisible"]?.integer ?? 0) == 0
             if visible {
@@ -129,14 +141,17 @@ package struct ObjectMesher {
             }
             if kind != "armor_stand" || entity.data["ShowArms"]?.integer == 1 {
                 for (slot,item) in equipment.hands.prefix(2).enumerated() where item["id"]?.text != nil && item["id"]?.text != "minecraft:air" {
-                    guard let root = library.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],let anchor = ArticulatedModel.anchor(root,name: slot == 0 ? "right_arm" : "left_arm",data: entity.data),
+                    let left = slot == 0 ? entity.data["LeftHanded"]?.integer == 1 : entity.data["LeftHanded"]?.integer != 1
+                    let arm = left ? "left_arm" : "right_arm"
+                    guard let root = library.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],let anchor = ArticulatedModel.anchor(root,name: arm,data: entity.data),
                           let parts = EntityItems(library: library,materials: materials).stack(item) else { approximate.insert("Held item: "+(item["id"]?.text ?? entity.id)); continue }
+                    let motion = animate ? motionIndex(ArticulatedModel.motion(root,name: arm,data: entity.data)) : 0
                     let held = parts.map { quad in
                         ObjectQuad(points: quad.points.map { vertex in
                             let p = anchor*SIMD4(vertex.x*8,10-vertex.y*8,vertex.z*8,1)
                             let x = -p.x/16*scale,z = p.z/16*scale
                             return SIMD3(c*x-s*z,(baseline-p.y)/16*scale,s*x+c*z)
-                        },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x)
+                        },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x).motion(motion)
                     }
                     try append(held,offset: position)
                 }
@@ -146,6 +161,7 @@ package struct ObjectMesher {
             packet.issues.insert("Entity geometry budget: showing \(entityRanges.count) of \(column.entities.count) saved entities in chunk \(column.address.x), \(column.address.z). All records remain available for inspection and editing.")
         }
         packet.objects = quads; packet.entityRanges = entityRanges; packet.approximateStates = approximate
+        packet.motions = motions
         if !quads.isEmpty {
             let ys = quads.flatMap { $0.points.map(\.y) }
             packet.minimumY = min(packet.minimumY,Int(floor(ys.min()!)))

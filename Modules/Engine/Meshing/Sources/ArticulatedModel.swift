@@ -5,6 +5,10 @@ import Foundation
 import simd
 
 package enum ArticulatedModel {
+    package struct Face {
+        package let vertices: [[Float]]
+        package let motion: EntityPartMotion?
+    }
     private static func local(_ part: ModelPart,name: String,data: NBT) -> simd_float4x4 {
         let poseNames = ["head":"Head","body":"Body","left_arm":"LeftArm","right_arm":"RightArm","left_leg":"LeftLeg","right_leg":"RightLeg"]
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
@@ -16,6 +20,13 @@ package enum ArticulatedModel {
             else if name == "right_arm" { t[3] = -15 * .pi/180; t[5] = 10 * .pi/180 }
             else if name == "left_leg" { t[5] = -1 * .pi/180 }
             else if name == "right_leg" { t[5] = 1 * .pi/180 }
+        } else if EntityModelParts.isZombie(data),["left_arm","right_arm","left_sleeve","right_sleeve"].contains(name) {
+            let left = name.hasPrefix("left")
+            t[3] = -.pi/2.25; t[4] = left ? 0.1 : -0.1; t[5] = left ? -0.1 : 0.1
+        } else if name == "left_arm" || name == "right_arm" || name == "left_sleeve" || name == "right_sleeve" {
+            let left = name.hasPrefix("left"),equipment = EntityEquipment(data)
+            let slot = left == (data["LeftHanded"]?.integer != 1) ? 1 : 0
+            if equipment.hands.indices.contains(slot),let id = equipment.hands[slot]["id"]?.text,id != "minecraft:air" { t[3] = t[3]*0.5 - Float.pi/10 }
         } else if name == (EntityModelParts.isHorse(data) ? "head_parts" : "head"),let pitch = data["Rotation"]?.items.dropFirst().first?.number,pitch.isFinite {
             t[3] += Float(max(-90,min(90,pitch))) * .pi/180
         }
@@ -41,24 +52,41 @@ package enum ArticulatedModel {
     }
 
     package static func faces(_ root: ModelPart,data: NBT,only: Set<String>? = nil) -> [[[Float]]] {
+        geometry(root,data: data,only: only,animate: false).map(\.vertices)
+    }
+
+    package static func motion(_ root: ModelPart,name: String,data: NBT) -> EntityPartMotion? {
+        guard data["id"]?.text != "minecraft:armor_stand",let matrix = anchor(root,name: name,data: data) else { return nil }
+        return motion(matrix,name: name)
+    }
+
+    private static func motion(_ matrix: simd_float4x4,name: String) -> EntityPartMotion? {
+        guard ["left_arm","right_arm","left_sleeve","right_sleeve"].contains(name) else { return nil }
+        let pivot = matrix.columns.3,axis = matrix.columns.0
+        return EntityPartMotion(pivot: SIMD3(pivot.x,pivot.y,pivot.z),axis: SIMD3(axis.x,axis.y,axis.z),amplitude: name.hasPrefix("left") ? -0.05 : 0.05)
+    }
+
+    package static func geometry(_ root: ModelPart,data: NBT,only: Set<String>? = nil,animate: Bool) -> [Face] {
         let armorStand = data["id"]?.text == "minecraft:armor_stand"
-        var result: [[[Float]]] = []
-        func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool) {
+        var result: [Face] = []
+        func visit(_ part: ModelPart,name: String,parent: simd_float4x4,depth: Int,included: Bool,inherited: EntityPartMotion?) {
             guard depth <= 32,part.transform.count == 9,part.visible != false,EntityModelParts.visible(name,data: data) else { return }
             let matrix = parent*local(part,name: name,data: data)
+            let motion = animate && !armorStand ? Self.motion(matrix,name: name) ?? inherited : nil
             let selected = only == nil || included || only!.contains(name)
             let hidden = armorStand && ((name == "left_arm" || name == "right_arm") && data["ShowArms"]?.integer != 1 || name == "base_plate" && data["NoBasePlate"]?.integer == 1)
             if selected && !hidden {
                 for cube in part.cubes { for face in cube.quads where face.count == 4 && face.allSatisfy({ $0.count == 5 }) {
-                    result.append(face.map { vertex in
+                    let vertices = face.map { vertex in
                         let p = matrix*SIMD4(vertex[0],vertex[1],vertex[2],1)
                         return [p.x,p.y,p.z,vertex[3],vertex[4]]
-                    })
+                    }
+                    result.append(Face(vertices: vertices,motion: motion))
                 } }
             }
-            for (key,child) in part.children.sorted(by: { $0.key < $1.key }) { visit(child,name: key,parent: matrix,depth: depth+1,included: selected && only != nil) }
+            for (key,child) in part.children.sorted(by: { $0.key < $1.key }) { visit(child,name: key,parent: matrix,depth: depth+1,included: selected && only != nil,inherited: motion) }
         }
-        visit(root,name: "",parent: matrix_identity_float4x4,depth: 0,included: false)
+        visit(root,name: "",parent: matrix_identity_float4x4,depth: 0,included: false,inherited: nil)
         return result
     }
 }

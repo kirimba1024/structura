@@ -13,6 +13,36 @@ import Metal
 @testable import Shell
 
 final class LightingRegressionTests: XCTestCase {
+    func testTimePreviewDimsTerrainAndOldViewPreferencesKeepEditorLighting() throws {
+        let white = [UInt8](repeating: 255,count: 1024)
+        let editor = try render(texture: white,light: 255,ao: 0)
+        let noon = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(dayTime: 6000).shaderFlags)
+        let night = try render(texture: white,light: 255,ao: 0,flags: ViewOptions(dayTime: 18000).shaderFlags)
+        XCTAssertEqual(editor,noon)
+        XCTAssertLessThan(night[(64*128+64)*4],noon[(64*128+64)*4]/2)
+        XCTAssertEqual(DaylightPreview(time: -6000).clock,"00:00")
+        XCTAssertEqual(DaylightPreview(time: 24000).clock,"06:00")
+        XCTAssertEqual(DaylightPreview(time: 6000).brightness,1)
+        let old = Data(#"{"faceShading":true,"ambientOcclusion":true,"animatedTextures":true,"fluidFog":true,"showsCreatures":true,"chunkColumns":false,"sectionGrid":false,"surfaceGrid":false}"#.utf8)
+        let options = try JSONDecoder().decode(ViewOptions.self,from: old)
+        XCTAssertNil(options.dayTime); XCTAssertNil(options.useWorldTime)
+        XCTAssertEqual(options.shaderFlags,ViewOptions().shaderFlags)
+    }
+
+    func testClippedFaceUsesTheSameTexelsInMetalInsteadOfStretchingTheTexture() throws {
+        var pixels: [UInt8] = []
+        for y in 0..<16 { for x in 0..<16 { pixels += [UInt8(x*16),UInt8(y*16),120,255] } }
+        var covered = FaceMask(); covered.bits[0] = .max; covered.bits[1] = .max
+        let shape = try XCTUnwrap(TerrainFaceClip.remaining(covered,face: 5).first)
+        let full = try render(texture: pixels,light: 255,ao: 0)
+        let clipped = try render(texture: pixels,light: 255,ao: 0,shape: shape)
+        let background = Array(full[0..<4])
+        let original = stride(from: 0,to: full.count,by: 4).filter { Array(full[$0..<$0+4]) != background }
+        let retained = stride(from: 0,to: clipped.count,by: 4).filter { Array(clipped[$0..<$0+4]) != background }
+        XCTAssertGreaterThan(retained.count,original.count*4/10)
+        XCTAssertLessThan(retained.count,original.count*6/10)
+        XCTAssertTrue(retained.allSatisfy { Array(clipped[$0..<$0+4]) == Array(full[$0..<$0+4]) })
+    }
     func testSandDirtAndGrassKeepCornerOcclusionUnderWater() throws {
         let materials = try TestResources.java1211Materials()
         for name in ["sand","dirt","grass_block"] { for turn in 0..<4 { for offset in [0,14,-18] {
@@ -123,7 +153,7 @@ final class LightingRegressionTests: XCTestCase {
         XCTAssertEqual(legacy[(64*128+64)*4+3],158,accuracy: 1)
     }
 
-    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3) throws -> [UInt8] {
+    private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3,shape: UInt32 = 0) throws -> [UInt8] {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try device.makeDefaultLibrary(bundle: RenderingResources.bundle)
         let descriptor = MTLRenderPipelineDescriptor()
         descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
@@ -144,7 +174,7 @@ final class LightingRegressionTests: XCTestCase {
         }
         let levels = corners ?? Array(repeating: ao,count: 4)
         let surface = levels.enumerated().reduce(UInt32(5<<16) | kind<<19) { $0 | $1.element << (23+$1.offset*2) }
-        var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: 0)
+        var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: shape)
         var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero]
         var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)
         var maskOffset = SIMD4<Float>.zero,mask = SIMD4<Int32>.zero,maskSize: UInt32 = 0

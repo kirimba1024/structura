@@ -49,9 +49,10 @@ import Observation
 
     package func updateInformation(document: WorldDocument,shapes: EntityShapeCache?) {
         information.cancel()
-        selectionState = nil; selectionObject = nil; selectedShape = nil
-        guard let request = request else { return }
+        selectedShape = nil
+        guard let request = request else { selectionState = nil; selectionObject = nil; return }
         if let entity = request.entity,let shapes = shapes {
+            selectionState = nil; selectionObject = nil
             information.start { [self] ticket in
                 let shape = try? await shapes.shape(entity)
                 guard information.accepts(ticket),self.request == request else { return }
@@ -59,7 +60,7 @@ import Observation
             }
             return
         }
-        guard request.entity == nil,request.selection.volume == 1 else { return }
+        guard request.entity == nil,request.selection.volume == 1 else { selectionState = nil; selectionObject = nil; return }
         let point = request.selection.lower
         information.start { [self] ticket in
             do {
@@ -67,7 +68,7 @@ import Observation
                 guard information.accepts(ticket),self.request == request else { return }
                 selectionObject = column?.blockEntities.first { $0.position == point }?.data
                 selectionState = column?.sections[point.section].map { $0.palette[Int($0.indices[point.index])] }
-            } catch {}
+            } catch { if information.accepts(ticket),self.request == request { selectionState = nil; selectionObject = nil } }
         }
     }
 

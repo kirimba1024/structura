@@ -23,27 +23,38 @@ package struct MapMetalLayer: NSViewRepresentable {
 }
 
 package final class MapMetalView: MTKView,MTKViewDelegate {
-    private let mapRenderer: MapMetalRenderer?
+    private var mapRenderer: MapMetalRenderer?
     private let compute = WorkPool(name: "Map texture changes",count: 1,priority: .interactive)
     private let preparation = LatestTask()
+    private var graphicsSetup: Task<Void,Never>?
     private var requestedID: UUID?
+    private var latestFrame: MapFrame?
     private var frameData: MapFrame?
     private var region: MapViewRegion?
     private var publish: @MainActor (MapFrame) -> Void = { _ in }
 
-    package init() {
+    package init(preparePipeline: @escaping @Sendable (any MTLDevice) throws -> MapMetalRenderer.Pipeline = MapMetalRenderer.preparePipeline) {
         let device = MTLCreateSystemDefaultDevice()
-        mapRenderer = device.flatMap { try? MapMetalRenderer(device: $0) }
         super.init(frame: .zero,device: device)
         colorPixelFormat = .bgra8Unorm_srgb
         let color = NSColor(Appearance.highlight).usingColorSpace(.sRGB)!
         clearColor = MTLClearColorMake(color.redComponent,color.greenComponent,color.blueComponent,1)
         isPaused = true; enableSetNeedsDisplay = true; delegate = self
+        guard let device else { return }
+        let compute = compute
+        graphicsSetup = Task { [weak self] in
+            guard let pipeline = try? await compute.run({ try preparePipeline(device) }),let self else { return }
+            self.mapRenderer = try? MapMetalRenderer(device: device,pipeline: pipeline)
+            if let frame = self.latestFrame,let region = self.region {
+                self.update(frame,region: region,publish: self.publish)
+            }
+        }
     }
 
     package required init(coder: NSCoder) { fatalError("Map views are created programmatically") }
 
     package func update(_ frame: MapFrame,region: MapViewRegion,publish: @escaping @MainActor (MapFrame) -> Void) {
+        latestFrame = frame
         self.region = region
         self.publish = publish
         setNeedsDisplay(bounds)
@@ -69,7 +80,10 @@ package final class MapMetalView: MTKView,MTKViewDelegate {
         }
     }
 
-    package func waitUntilIdle() async { await preparation.wait() }
+    package func waitUntilIdle() async {
+        await graphicsSetup?.value
+        await preparation.wait()
+    }
 
     package func mtkView(_ view: MTKView,drawableSizeWillChange size: CGSize) {}
 

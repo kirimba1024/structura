@@ -3,6 +3,7 @@ enum ViewportKey {
     static let s: UInt16 = 1
     static let d: UInt16 = 2
     static let f: UInt16 = 3
+    static let palette: UInt16 = 11
     static let q: UInt16 = 12
     static let w: UInt16 = 13
     static let e: UInt16 = 14

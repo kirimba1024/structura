@@ -12,6 +12,7 @@ package struct DocumentOpening: Sendable {
     package let dimensionID: String
     package let height: WorldHeight
     package let worldDataVersion: Int?
+    package let dayTime: Int?
     package let openingIssues: [FileReadIssue]
     package let writeNotice: WorldWriteNotice?
 
@@ -33,11 +34,13 @@ package struct DocumentOpening: Sendable {
             dimensionID = ""
             height = WorldHeight(minimum: structure.bounds.lower.y,height: structure.bounds.dimensions.y)
             worldDataVersion = nil
+            dayTime = nil
         } else {
             let directory = try WorldDirectory(file),reader = AnvilReader(world: file)
             profileWorld = directory.profileRoot
             dimensions = try directory.dimensions()
             let start = try WorldStart(world: file)
+            dayTime = start.dayTime
             location = start.location
             openingIssues = start.issues
             dimensionID = directory.dimension.id

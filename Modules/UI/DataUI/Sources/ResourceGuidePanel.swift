@@ -3,6 +3,28 @@ import Meshing
 import Assets
 import SwiftUI
 
+package struct ResourceInfoButton: View {
+    package let entry: ResourceGuide.Entry
+    @State private var shown = false
+    package init(entry: ResourceGuide.Entry) { self.entry = entry }
+    package var body: some View {
+        Button { shown.toggle() } label: { Image(systemName: "info.circle").font(.system(size: 14)) }
+            .buttonStyle(.plain).frame(width: 24,height: Appearance.controlHeight)
+            .help(entry.description.isEmpty ? entry.name+" · "+entry.id : entry.description)
+            .accessibilityLabel("About "+entry.name)
+            .popover(isPresented: $shown) {
+                ScrollView {
+                    VStack(alignment: .leading,spacing: 8) {
+                        Text(entry.name).font(Appearance.body)
+                        Text(entry.id).font(Appearance.note).textSelection(.enabled)
+                        ResourceGuideCard(entry: entry)
+                    }.padding(12)
+                }.frame(width: 320,height: 320).foregroundStyle(Appearance.ink).background(Appearance.paper)
+                    .disclosureGroupStyle(PixelDisclosureStyle())
+            }
+    }
+}
+
 package struct ResourceGuideCard: View {
     package let entry: ResourceGuide.Entry
 

@@ -8,6 +8,38 @@ import Assets
 import XCTest
 
 final class ExactTerrainTopologyTests: XCTestCase {
+    func testBiomeBlendMatchesIndividualSamplesAcrossQuartChunkAndSectionBoundaries() {
+        let colors = BiomeColors(entries: [
+            "cold": .init(grass: 0xff16384a,foliage: 0xff19394b,water: 0xff1a3a4c),
+            "warm": .init(grass: 0xff9b723d,foliage: 0xff9c733e,water: 0xff9d743f),
+            "swamp": .init(grass: 1,foliage: 0xff447711,water: 0xff1188aa,swamp: true)
+        ])
+        let names = ["cold","warm","swamp","unknown"],address = ColumnAddress(x: -1,z: -1)
+        var neighbors: [ColumnAddress: ChunkColumn] = [:]
+        for a in [address]+address.neighbors where a != address.offset(1,1) {
+            let pages = Dictionary(uniqueKeysWithValues: (-1...1).map { sy in
+                (sy,BiomePage(palette: names,indices: (0..<64).map { UInt16(abs($0+a.x+a.z+sy)%4) }))
+            })
+            neighbors[a] = ChunkColumn(address: a,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,biomes: pages)
+        }
+        let column = neighbors.removeValue(forKey: address)!,fallback: UInt32 = 0xff123456
+        for y in [-1,0,15,16] { for z in [-16,-13,-1] { for x in [-16,-14,-1] {
+            let point = BlockPosition(x: x,y: y,z: z),name = column.biomes?[point.section]?.name(x,y,z) ?? "minecraft:plains"
+            for radius in [0,1,2,5] { for kind in 0...2 {
+                var sum = SIMD3<Int>.zero,count = 0
+                for dz in -radius...radius { for dx in -radius...radius {
+                    let p = BlockPosition(x: x+dx,y: y,z: z+dz)
+                    let source = p.column == address ? column : neighbors[p.column]
+                    let biome = source?.biomes?[p.section]?.name(p.x,y,p.z) ?? name
+                    let tint = colors.tint(kind: kind,biome: biome,x: p.x,z: p.z,otherwise: fallback)
+                    sum &+= SIMD3(Int(tint & 255),Int(tint >> 8 & 255),Int(tint >> 16 & 255)); count += 1
+                } }
+                let expected = 0xff000000 | UInt32(sum.x/count) | UInt32(sum.y/count)<<8 | UInt32(sum.z/count)<<16
+                XCTAssertEqual(BiomeBlend.tint(kind: kind,at: point,column: column,neighbors: neighbors,colors: colors,otherwise: fallback,radius: radius),expected)
+            } }
+        } } }
+    }
+
     func testTintCachePreservesBiomeBordersHeightBandsAndBlockKinds() {
         let names = ["grass_block","short_grass","oak_leaves","vine","water","fern"]
         let states = [BlockState.air]+names.map { BlockState(name: "minecraft:"+$0,properties: [:]) }

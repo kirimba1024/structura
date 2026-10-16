@@ -89,7 +89,8 @@ struct IndividualWorkspace: View {
     private var individualActions: some View {
             VStack(spacing: 4) {
                 if individual.isLive(in: session),individual.kind != .player {
-                    Button("Edit a copy") { individual.editCopy(in: session) }
+                    if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) } }
+                    if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) } }
                 } else if individual.draft != nil {
                     Button(editing.structure == nil ? "Place in world" : "Place in structure") { individual.place(in: session) }
                         .disabled(!individual.canPlace(in: session))

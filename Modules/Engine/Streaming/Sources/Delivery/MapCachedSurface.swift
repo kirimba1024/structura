@@ -113,7 +113,7 @@ extension MapOverview {
 
     package func cachedSurfaceStatistics() -> MapSurfaceSourceMetrics {
         var value = surfaceSourceMetrics
-        value.pending = surfaceSources.count+(surfaceSourceActiveBytes > 0 ? 1 : 0)
+        value.pending = surfaceSources.count+surfaceSourceActiveCount
         value.pendingBytes = surfaceSourceBytes+surfaceSourceActiveBytes
         return value
     }
@@ -136,44 +136,64 @@ extension MapOverview {
     }
 
     private func prepareSurfaceSources() async {
-        defer { surfaceSourceTask = nil }
-        let materials = materials
-        while !Task.isCancelled,surfaceRequestsAllowed,let request = nextSurfaceSource() {
-            surfaceSourceActiveBytes = request.byteCount
-            defer { surfaceSourceActiveBytes = 0 }
-            let signature = request.signature
-            do {
-                let result = try await compute.runCancellable { check in
-                    let started = ProcessInfo.processInfo.systemUptime
-                    var column = try request.volume?.column() ?? AnvilReader.decode(request.source,address: request.address)
-                    let volume = request.volume ?? MapColumnVolume(column)
-                    let entities = try request.entities.map { try AnvilReader.entityRecords($0,address: request.address) }
-                    if let entities { column = entities.applying(to: column) }
-                    try check()
-                    let decoded = ProcessInfo.processInfo.systemUptime
-                    var colors: [BlockState: UInt32] = [:]
-                    let tile = MapOverviewColumn.build(request.view.column(column),materials: materials,colors: &colors,includeVolume: false)
-                    try check()
-                    return (tile,(decoded-started)*1000,(ProcessInfo.processInfo.systemUptime-decoded)*1000,column.entities,volume,entities?.quarantined)
-                }
-                guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(request.address),
-                      surfaceSourceSignatures[request.address] == signature else { continue }
-                surfaceSourceMetrics.prepared += 1
-                if request.volume != nil { surfaceSourceMetrics.reusedVolumes += 1 }
-                surfaceSourceMetrics.decodeMilliseconds += result.1
-                surfaceSourceMetrics.surfaceMilliseconds += result.2
-                surfaceSourceMetrics.lastPreparationMilliseconds = result.1+result.2
-                await store.acceptCartographyEntities(result.3,at: request.address,terrain: signature.digest,entities: signature.entities,quarantined: result.5)
-                await store.acceptCartographyVolume(result.4,terrain: signature.digest)
-                guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { continue }
-                record(result.0,signature: signature,entities: result.3)
-            } catch is CancellationError { return }
-            catch {
-                guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { continue }
-                surfaceSourceSignatures[request.address] = nil
-                surfaceSourceMetrics.failed += 1
-                await store.reportMapIssue(MapIssue(error,at: request.address))
+        defer {
+            surfaceSourceTask = nil
+            if !Task.isCancelled,surfaceRequestsAllowed,!surfaceSources.isEmpty {
+                surfaceSourceTask = Task { await prepareSurfaceSources() }
             }
+        }
+        await withTaskGroup(of: Void.self) { group in
+            var active = 0
+            while !Task.isCancelled,surfaceRequestsAllowed {
+                while active < Self.surfacePreparationConcurrency,let request = nextSurfaceSource() {
+                    surfaceSourceActiveBytes += request.byteCount
+                    surfaceSourceActiveCount += 1
+                    group.addTask { await self.prepareSurfaceSource(request) }
+                    active += 1
+                }
+                guard active > 0 else { break }
+                await group.next()
+                active -= 1
+            }
+            group.cancelAll()
+        }
+    }
+
+    private func prepareSurfaceSource(_ request: MapSurfaceSource) async {
+        defer { surfaceSourceActiveBytes -= request.byteCount; surfaceSourceActiveCount -= 1 }
+        let materials = materials
+        let signature = request.signature
+        do {
+            let result = try await compute.runCancellable { check in
+                let started = ProcessInfo.processInfo.systemUptime
+                var column = try request.volume?.column() ?? AnvilReader.decode(request.source,address: request.address)
+                let volume = request.volume ?? MapColumnVolume(column)
+                let entities = try request.entities.map { try AnvilReader.entityRecords($0,address: request.address) }
+                if let entities { column = entities.applying(to: column) }
+                try check()
+                let decoded = ProcessInfo.processInfo.systemUptime
+                var colors: [BlockState: UInt32] = [:]
+                let tile = MapOverviewColumn.build(request.view.column(column),materials: materials,colors: &colors,includeVolume: false)
+                try check()
+                return (tile,(decoded-started)*1000,(ProcessInfo.processInfo.systemUptime-decoded)*1000,column.entities,volume,entities?.quarantined)
+            }
+            guard !Task.isCancelled,surfaceRequestsAllowed,containsLocally(request.address),
+                  surfaceSourceSignatures[request.address] == signature else { return }
+            surfaceSourceMetrics.prepared += 1
+            if request.volume != nil { surfaceSourceMetrics.reusedVolumes += 1 }
+            surfaceSourceMetrics.decodeMilliseconds += result.1
+            surfaceSourceMetrics.surfaceMilliseconds += result.2
+            surfaceSourceMetrics.lastPreparationMilliseconds = result.1+result.2
+            await store.acceptCartographyEntities(result.3,at: request.address,terrain: signature.digest,entities: signature.entities,quarantined: result.5)
+            await store.acceptCartographyVolume(result.4,terrain: signature.digest)
+            guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { return }
+            record(result.0,signature: signature,entities: result.3)
+        } catch is CancellationError { return }
+        catch {
+            guard !Task.isCancelled,surfaceRequestsAllowed,surfaceSourceSignatures[request.address] == signature else { return }
+            surfaceSourceSignatures[request.address] = nil
+            surfaceSourceMetrics.failed += 1
+            await store.reportMapIssue(MapIssue(error,at: request.address))
         }
     }
 }

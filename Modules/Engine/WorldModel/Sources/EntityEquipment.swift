@@ -1,5 +1,12 @@
 import Foundation
 
+package enum EntityEquipmentSlot: Int,CaseIterable,Sendable {
+    case mainhand,offhand,head,chest,legs,feet
+    package var key: String { ["mainhand","offhand","head","chest","legs","feet"][rawValue] }
+    package var label: String { ["Main hand","Offhand","Head","Chest","Legs","Feet"][rawValue] }
+    package var shortLabel: String { ["Main","Offhand","Head","Chest","Legs","Feet"][rawValue] }
+}
+
 package enum PlayerEquipmentSlot: Int,CaseIterable,Sendable {
     case head = 103,chest = 102,legs = 101,feet = 100,offhand = -106
     package var key: String {

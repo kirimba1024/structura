@@ -62,6 +62,7 @@ struct TerrainRequestGate {
     @ObservationIgnored private var currentInput: URL?
     private(set) var dimensions: [WorldDimension] = []
     private(set) var dimensionID = ""
+    private(set) var worldDayTime: Int?
     var coordinates = ""
     var progress = 0.0
     var input = ViewportInput()
@@ -88,6 +89,9 @@ struct TerrainRequestGate {
     var entityShapes: EntityShapeCache? { workspace?.entityShapes }
     var hoverBox: OutlineBox? { inspection.outline }
     var sheet: WorkspaceSheet?
+    var paletteShown = false
+    let palettePlacement = LatestTask()
+    @ObservationIgnored var workspaceEscapeAt: TimeInterval?
     var clipMode = ClipMode.off
     private(set) var heightRange = -64...319
     private(set) var maps: MapSession
@@ -212,12 +216,28 @@ struct TerrainRequestGate {
                 camera.position.y += options.heightOffset ?? 0; camera.pitch = options.cameraPitch ?? camera.pitch
                 documentName = location.name
                 dimensions = source.dimensions; dimensionID = source.dimensionID
+                worldDayTime = source.dayTime
                 players.world = source.profileWorld
                 let height = source.height
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
                 let editing = workspace.editing,document = workspace.document,coordinator = workspace.coordinator
                 self.editing = editing
-                if newStructure { editing.isNewStructure = true }
+                if newStructure {
+                    editing.isNewStructure = true
+                    if let structure,structure.clipboard.palette.allSatisfy(\.isAir),structure.clipboard.entities?.isEmpty != false,structure.clipboard.objects.isEmpty {
+                        editing.clear()
+                        editing.chooseMaterial("minecraft:stone")
+                        editing.choosePointerTool(.paint)
+                        editing.brushModel.planeY = structure.bounds.lower.y
+                        editing.brushModel.placeBlocks = true
+                        camera.yaw = 135; camera.pitch = 35
+                        var center = (structure.bounds.lower.vector+structure.bounds.upper.vector)/2+0.5
+                        center.y = Double(structure.bounds.lower.y)
+                        camera.position = center-SIMD3<Double>(camera.forward)*(simd_length(SIMD3<Double>(structure.bounds.dimensions))*0.9+4)
+                        self.input.prefersLook = false
+                        paletteShown = true
+                    }
+                }
                 editing.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
                 editing.savedStructure = { [weak self,weak editing] source in
                     guard let self,let editing,self.editing === editing,!self.closing else { return }
@@ -274,6 +294,7 @@ struct TerrainRequestGate {
     func waitForOpening() async { await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        palettePlacement.cancel(); paletteShown = false
         destination = .scene
         maps.shown = false
         documentGeneration = nil
@@ -292,6 +313,7 @@ struct TerrainRequestGate {
         scenePlayer.reset()
         entityDrag.cancel()
         dimensions = []; dimensionID = ""
+        worldDayTime = nil
         let task = Task {
             await current?.value
             await previous?.value
@@ -568,13 +590,18 @@ struct TerrainRequestGate {
     }
 
     func hover(_ ray: BlockRay?) {
-        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,entities: editing?.brushModel.pointerTool == .select)
+        let painting = editing?.brushModel.pointerTool == .paint && editing?.usesTerrainBrush == false
+        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,entities: editing?.brushModel.pointerTool == .select,
+            placing: painting ? editing?.brushModel.placeBlocks : nil,planeY: editing?.brushModel.planeY)
     }
 
     func clearHover() { inspection.clear() }
 
     func showWorkspace(_ destination: WorkspaceDestination) {
         guard canNavigateWorkspace else { return }
+        paletteShown = false
+        if case .scene = destination {} else { palettePlacement.cancel() }
+        workspaceEscapeAt = nil
         if toolWorkspace == .individual {
             individual.cancel()
             if let player = scenePlayer.entity,scenePlayer.selected != nil { editing?.projections.showEntity(player) }

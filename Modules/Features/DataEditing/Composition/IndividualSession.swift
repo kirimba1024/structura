@@ -218,8 +218,19 @@ enum IndividualPlacementTarget { case current,world,structure }
         }
     }
 
+    func canEditCopy(in session: DocumentSession) -> Bool {
+        isLive(in: session) && kind != .player && (kind != .block || session.editing?.objectModel.inspectedObject == true)
+    }
+
+    func useSelectedBlock(in session: DocumentSession) {
+        guard isLive(in: session),kind == .block,let editing = session.editing,let state = editing.selectionModel.selectionState else { return }
+        editing.chooseMaterial(state.identifier)
+        editing.brushModel.placeBlocks = true
+        session.choosePointerTool(.paint)
+    }
+
     func editCopy(in session: DocumentSession) {
-        guard isLive(in: session),kind != .player,let editing = session.editing,let request = editing.selectionRequest,
+        guard canEditCopy(in: session),let editing = session.editing,let request = editing.selectionRequest,
               !editing.busy,!editing.fileBusy,editing.preview == nil else { return }
         cancel(); busy = true
         let worker = editing.files

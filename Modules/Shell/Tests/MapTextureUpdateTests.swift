@@ -11,6 +11,29 @@ import Synchronization
 @testable import Shell
 
 final class MapTextureUpdateTests: XCTestCase {
+    @MainActor func testGraphicsPreparationLeavesTheMainActorFreeAndPublishesTheLatestFrame() async {
+        let gate = DispatchSemaphore(value: 0)
+        let entered = expectation(description: "Graphics preparation started")
+        let onMain = Mutex(false)
+        let view = MapMetalView { device in
+            onMain.withLock { $0 = Thread.isMainThread }
+            entered.fulfill()
+            gate.wait()
+            return try MapMetalRenderer.preparePipeline(device: device)
+        }
+        defer { gate.signal() }
+        let first = frame(width: 32,height: 16),latest = frame(width: 19,height: 21)
+        var published: [UUID] = []
+        view.update(first,region: first.region) { published.append($0.renderID) }
+        await fulfillment(of: [entered],timeout: 5)
+        XCTAssertFalse(onMain.withLock { $0 })
+        XCTAssertTrue(published.isEmpty)
+        view.update(latest,region: latest.region) { published.append($0.renderID) }
+        gate.signal()
+        await view.waitUntilIdle()
+        XCTAssertEqual(published,[latest.renderID])
+    }
+
     @MainActor func testViewCanRetryTheSameFrameAfterPreparationFails() async {
         let view = MapMetalView()
         let valid = frame(width: 16,height: 16)

@@ -35,6 +35,7 @@ package struct MaterialLibrary: Sendable {
         let values = Mutex<[BlockState: BlockMaterial]>([:])
     }
     private let materialCache = MaterialCache()
+    private let textureAverages: [SIMD3<Double>]
     package static let grassTint = linearTint(0xff43956a)
     package let textures: [TexturePixels]
     package let biomes: BiomeColors?
@@ -53,6 +54,14 @@ package struct MaterialLibrary: Sendable {
         self.biomes = biomes
         self.animations = animations
         self.textures = textures; self.layers = layers; self.models = models; self.objects = objects
+        textureAverages = textures.map { texture in
+            var rgb = SIMD3<Double>.zero,count = 0.0
+            for i in stride(from: 0,to: texture.rgba.count,by: 4) where texture.rgba[i+3] > 0 {
+                rgb += SIMD3(Double(texture.rgba[i]),Double(texture.rgba[i+1]),Double(texture.rgba[i+2]))
+                count += 1
+            }
+            return rgb/max(1,count)
+        }
         var hash = SHA256()
         hash.update(data: Data("namespace-exact-materials-and-modern-block-models-2".utf8))
         for tile in textures {
@@ -117,14 +126,7 @@ package struct MaterialLibrary: Sendable {
         let modelFace = faces.first { $0.direction == face } ?? faces.first
         let layer = Int(modelFace?.texture ?? material.faces[face])
         guard layer < textures.count else { return SIMD4(255, 0, 255, 255) }
-        let rgba = textures[layer].rgba
-        var rgb = SIMD3<Double>.zero
-        var count = 0.0
-        for i in stride(from: 0, to: rgba.count, by: 4) where rgba[i + 3] > 0 {
-            rgb += SIMD3(Double(rgba[i]), Double(rgba[i + 1]), Double(rgba[i + 2]))
-            count += 1
-        }
-        rgb /= max(1, count)
+        var rgb = textureAverages[layer]
         let tint: UInt32
         if modelFace?.tinted == false {
             tint = 0xffffffff

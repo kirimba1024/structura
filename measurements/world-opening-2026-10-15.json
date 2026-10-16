@@ -1,0 +1,1117 @@
+{
+  "format": 1,
+  "date": "2026-10-15",
+  "kind": "descriptive, not a statistical performance gate",
+  "source_sha256": "43a31061a42c434f9698a4e951f782c9439af13bd7a14373bcd9f83f28ed330f",
+  "scenario": "Existing world read-only; R512, fresh Store; resources measured separately; 1680x1424 offscreen Metal completion, no window or present; OS cache uncontrolled",
+  "limitations": [
+    "Historical baseline: two cold processes and one warm process; core-after: three per cache condition. Final delivery: three cold, three first-reopen, three fully ready cache processes. OS page cache and temperature uncontrolled; descriptive only.",
+    "Warm baseline had stale incomplete side maps; final side coverage matches the correct cold baseline. Warm CPU increased while completing that coverage.",
+    "This is offscreen completion, not a live window, present, input latency or proof that all user-visible spikes are fixed.",
+    "The profiled baseline sample is excluded from timing comparison.",
+    "The older packaged-app session log is a different protocol and is not used for an acceleration ratio.",
+    "Final first-reopen caches missed 28/76/90 optional entries skipped by the bounded cold cache writer. Fully ready cache runs are kept as a distinct cohort; no first-reopen result was discarded.",
+    "Final ready-cache CPU median is 15.08 s versus 12.69 s for the incomplete warm baseline, while final cold CPU is 26.20 s versus 32.10 s. Steady offscreen frame completion remains about 9.2 ms; this is not evidence of a general FPS multiplier."
+  ],
+  "records": {
+    "world-opening-cache-before-1": {
+      "resources_ms": 688.6507500894368,
+      "document_ms": 28.5907918587327,
+      "terrain_ms": 5070.207874989137,
+      "maps_ms": 5503.357500070706,
+      "cpu_ms": 32530.542,
+      "mesh_ms": 9339.905581437051,
+      "heartbeat_p99_ms": 5.127874901518226,
+      "heartbeat_max_ms": 5.3407917730510235,
+      "steady_completion_p50_ms": 9.167291689664125,
+      "steady_completion_p95_ms": 9.375333320349455,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 207866901,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 24,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1113767936
+    },
+    "world-opening-cache-before-3": {
+      "resources_ms": 639.9132502265275,
+      "document_ms": 23.825458250939846,
+      "terrain_ms": 4772.279041586444,
+      "maps_ms": 5200.771291740239,
+      "cpu_ms": 31668.915,
+      "mesh_ms": 9101.290753576905,
+      "heartbeat_p99_ms": 5.188999930396676,
+      "heartbeat_max_ms": 5.596624920144677,
+      "steady_completion_p50_ms": 9.175874991342425,
+      "steady_completion_p95_ms": 9.407583391293883,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 207866901,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 21,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1111097344
+    },
+    "world-opening-warm-before": {
+      "resources_ms": 631.6242916509509,
+      "document_ms": 24.150375043973327,
+      "terrain_ms": 2317.7899583242834,
+      "maps_ms": 6188.180583296344,
+      "cpu_ms": 12689.944,
+      "mesh_ms": 5.100333364680409,
+      "heartbeat_p99_ms": 6.102958461269736,
+      "heartbeat_max_ms": 6.13712496124208,
+      "steady_completion_p50_ms": 9.256833465769887,
+      "steady_completion_p95_ms": 9.357583476230502,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 32548961,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 4397,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 217246,
+        "east": 195588
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1141293056
+    },
+    "world-opening-ready-cold-1": {
+      "resources_ms": 650.0821667723358,
+      "document_ms": 23.397333221510053,
+      "terrain_ms": 4257.998625049368,
+      "maps_ms": 4396.418791729957,
+      "cpu_ms": 26475.172000000002,
+      "mesh_ms": 6740.351209649816,
+      "heartbeat_p99_ms": 6.118166726082563,
+      "heartbeat_max_ms": 6.373708369210362,
+      "steady_completion_p50_ms": 9.32270847260952,
+      "steady_completion_p95_ms": 9.53516666777432,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 207866901,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 0,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1104969728
+    },
+    "world-opening-ready-cold-2": {
+      "resources_ms": 635.0917082745582,
+      "document_ms": 23.272916674613953,
+      "terrain_ms": 4290.5014583375305,
+      "maps_ms": 4439.986708341166,
+      "cpu_ms": 26599.085000000003,
+      "mesh_ms": 6752.41637066938,
+      "heartbeat_p99_ms": 6.1291668098419905,
+      "heartbeat_max_ms": 19.333249889314175,
+      "steady_completion_p50_ms": 9.325166698545218,
+      "steady_completion_p95_ms": 9.69312503002584,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 207866901,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 0,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1110097920
+    },
+    "world-opening-ready-cold-3": {
+      "resources_ms": 646.8222085386515,
+      "document_ms": 24.0019999910146,
+      "terrain_ms": 4333.887791726738,
+      "maps_ms": 4428.007083479315,
+      "cpu_ms": 26502.861,
+      "mesh_ms": 6720.301662106067,
+      "heartbeat_p99_ms": 6.112291710451245,
+      "heartbeat_max_ms": 6.337583297863603,
+      "steady_completion_p50_ms": 9.281333303079009,
+      "steady_completion_p95_ms": 9.431083453819156,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 207866901,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 0,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1104314368
+    },
+    "world-opening-ready-warm-1": {
+      "resources_ms": 642.615708289668,
+      "document_ms": 25.524416705593467,
+      "terrain_ms": 2399.662333307788,
+      "maps_ms": 3671.6409584041685,
+      "cpu_ms": 14986.579000000002,
+      "mesh_ms": 0,
+      "heartbeat_p99_ms": 6.086333421990275,
+      "heartbeat_max_ms": 6.149375112727284,
+      "steady_completion_p50_ms": 9.316999930888414,
+      "steady_completion_p95_ms": 9.477958315983415,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 147710514,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 0,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1107001344
+    },
+    "world-opening-ready-warm-2": {
+      "resources_ms": 616.8425001669675,
+      "document_ms": 23.01424997858703,
+      "terrain_ms": 1802.2342084441334,
+      "maps_ms": 3539.187458343804,
+      "cpu_ms": 14834.695,
+      "mesh_ms": 0,
+      "heartbeat_p99_ms": 6.109958281740546,
+      "heartbeat_max_ms": 6.148208165541291,
+      "steady_completion_p50_ms": 9.281208273023367,
+      "steady_completion_p95_ms": 9.401291608810425,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 128767235,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 0,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1159692288
+    },
+    "world-opening-ready-warm-3": {
+      "resources_ms": 645.0070834252983,
+      "document_ms": 23.947916692122817,
+      "terrain_ms": 1942.7967083174735,
+      "maps_ms": 3530.481458408758,
+      "cpu_ms": 14751.375,
+      "mesh_ms": 0,
+      "heartbeat_p99_ms": 6.107916822656989,
+      "heartbeat_max_ms": 6.173624889925122,
+      "steady_completion_p50_ms": 9.277833392843604,
+      "steady_completion_p95_ms": 9.391541825607419,
+      "loaded": 3357,
+      "missing": 0,
+      "reads": 6974,
+      "cpu_bytes": 134423556,
+      "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+      "volume_decodes": 0,
+      "known_pixels": {
+        "surface": 899840,
+        "north": 262591,
+        "east": 266769
+      },
+      "gpu_device": "Apple M4 Pro",
+      "max_rss_bytes": 1156775936
+    }
+  },
+  "summaries": {
+    "cold_before": {
+      "terrain_ms": {
+        "median": 4921.24345828779,
+        "min": 4772.279041586444,
+        "max": 5070.207874989137
+      },
+      "maps_ms": {
+        "median": 5352.064395905472,
+        "min": 5200.771291740239,
+        "max": 5503.357500070706
+      },
+      "cpu_ms": {
+        "median": 32099.7285,
+        "min": 31668.915,
+        "max": 32530.542
+      },
+      "mesh_ms": {
+        "median": 9220.598167506978,
+        "min": 9101.290753576905,
+        "max": 9339.905581437051
+      }
+    },
+    "cold_after": {
+      "terrain_ms": {
+        "median": 4290.5014583375305,
+        "min": 4257.998625049368,
+        "max": 4333.887791726738
+      },
+      "maps_ms": {
+        "median": 4428.007083479315,
+        "min": 4396.418791729957,
+        "max": 4439.986708341166
+      },
+      "cpu_ms": {
+        "median": 26502.861,
+        "min": 26475.172000000002,
+        "max": 26599.085000000003
+      },
+      "mesh_ms": {
+        "median": 6740.351209649816,
+        "min": 6720.301662106067,
+        "max": 6752.41637066938
+      }
+    },
+    "warm_before": {
+      "terrain_ms": {
+        "median": 2317.7899583242834,
+        "min": 2317.7899583242834,
+        "max": 2317.7899583242834
+      },
+      "maps_ms": {
+        "median": 6188.180583296344,
+        "min": 6188.180583296344,
+        "max": 6188.180583296344
+      },
+      "cpu_ms": {
+        "median": 12689.944,
+        "min": 12689.944,
+        "max": 12689.944
+      },
+      "mesh_ms": {
+        "median": 5.100333364680409,
+        "min": 5.100333364680409,
+        "max": 5.100333364680409
+      }
+    },
+    "warm_after": {
+      "terrain_ms": {
+        "median": 1942.7967083174735,
+        "min": 1802.2342084441334,
+        "max": 2399.662333307788
+      },
+      "maps_ms": {
+        "median": 3539.187458343804,
+        "min": 3530.481458408758,
+        "max": 3671.6409584041685
+      },
+      "cpu_ms": {
+        "median": 14834.695,
+        "min": 14751.375,
+        "max": 14986.579000000002
+      },
+      "mesh_ms": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  "marker_canvas": {
+    "records": {
+      "map-markers-before": {
+        "median_ms": 10.239791590720415,
+        "milliseconds": [
+          19.12399986758828,
+          12.333916733041406,
+          11.3064581528306,
+          10.728624882176518,
+          10.486166691407561,
+          10.391166666522622,
+          10.074750054627657,
+          10.344250127673149,
+          10.19737496972084,
+          10.312708327546716,
+          10.239791590720415,
+          10.333666810765862,
+          10.464749997481704,
+          10.321458335965872,
+          9.595541516318917,
+          10.04958339035511,
+          9.835999924689531,
+          9.225208312273026,
+          9.081624913960695,
+          9.108624886721373,
+          9.246083442121744,
+          8.76016658730805,
+          8.574291598051786,
+          8.798125199973583
+        ],
+        "p95_ms": 12.333916733041406,
+        "scope": "4096 synthetic creature dots, 640x480, 24 pan frames; headless NSHostingView cacheDisplay, no window or present"
+      },
+      "map-markers-final": {
+        "median_ms": 7.423916598781943,
+        "milliseconds": [
+          16.770000103861094,
+          9.120208211243153,
+          8.496708469465375,
+          8.058875100687146,
+          7.766916649416089,
+          7.638958282768726,
+          7.648666622117162,
+          7.663500029593706,
+          7.394083309918642,
+          7.474583340808749,
+          7.454416714608669,
+          7.4640000239014626,
+          7.423916598781943,
+          7.186041679233313,
+          7.172583369538188,
+          7.14474986307323,
+          7.128208409994841,
+          6.993666524067521,
+          6.970791844651103,
+          6.93187490105629,
+          6.8725417368113995,
+          6.750374799594283,
+          6.7552917171269655,
+          6.677041761577129
+        ],
+        "p95_ms": 9.120208211243153,
+        "scope": "4096 synthetic creature dots, 640x480, 24 pan frames; headless NSHostingView cacheDisplay, no window or present"
+      }
+    },
+    "png_sha256": {
+      "map-markers-before": "ed28f9a142e8be248005581fa8b531e4d458527fc845110f3b763105f9fc817b",
+      "map-markers-final": "ed28f9a142e8be248005581fa8b531e4d458527fc845110f3b763105f9fc817b"
+    },
+    "limitations": "One process per implementation, 24 dependent pan frames; descriptive only. No window or present.",
+    "review": "Drawing order for overlapping dots is preserved. The candidate batching change was removed after a headless overlap check found differing pixels."
+  },
+  "verification": {
+    "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+    "full_run": "build/dev/runs/20261015T231529.693261Z-b9ff35/run.json",
+    "full_status": "passed",
+    "sources_unchanged": true,
+    "configurations": {
+      "debug-package": {
+        "status": "passed",
+        "seconds": 137.472,
+        "tests": {
+          "totalTestCount": 387,
+          "passedTests": 387,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      },
+      "debug-world-contracts": {
+        "status": "passed",
+        "seconds": 1.28,
+        "tests": {}
+      },
+      "debug": {
+        "status": "passed",
+        "seconds": 769.313,
+        "tests": {
+          "totalTestCount": 1017,
+          "passedTests": 961,
+          "failedTests": 0,
+          "skippedTests": 56
+        }
+      },
+      "release-package": {
+        "status": "passed",
+        "seconds": 114.797,
+        "tests": {
+          "totalTestCount": 387,
+          "passedTests": 387,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      },
+      "release-world-contracts": {
+        "status": "passed",
+        "seconds": 1.457,
+        "tests": {}
+      },
+      "release": {
+        "status": "passed",
+        "seconds": 324.119,
+        "tests": {
+          "totalTestCount": 1017,
+          "passedTests": 961,
+          "failedTests": 0,
+          "skippedTests": 56
+        }
+      },
+      "asan-package": {
+        "status": "passed",
+        "seconds": 354.523,
+        "tests": {
+          "totalTestCount": 387,
+          "passedTests": 387,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      },
+      "asan-world-contracts": {
+        "status": "passed",
+        "seconds": 2.474,
+        "tests": {}
+      },
+      "asan": {
+        "status": "passed",
+        "seconds": 2679.273,
+        "tests": {
+          "totalTestCount": 1017,
+          "passedTests": 961,
+          "failedTests": 0,
+          "skippedTests": 56
+        }
+      }
+    },
+    "environment": {
+      "TEST_RUNNER_SWIFT_BACKTRACE": "enable=yes,interactive=no,color=no,symbolicate=fast"
+    },
+    "quick_checks": "passed",
+    "historical_targeted_release": "passed",
+    "historical_interrupted_run": {
+      "path": "build/dev/runs/20261015T200253.508872Z-1675f7/run.json",
+      "reason": "Stopped before source correction: review found differing overlap pixels in marker batching; batching removed, final full run started on a new immutable snapshot."
+    },
+    "additional_interrupted_run": {
+      "path": "build/dev/runs/20261015T200850.228610Z-fa9f64/run.json",
+      "reason": "Stopped for the texture-average/source correction and new requested editor behavior; not accepted as final verification."
+    },
+    "diagnostic_failures": {
+      "build/dev/runs/20261015T213733.214618Z-a1be50/run.json": "Five failing scenarios led to corrected target replacement and updated parent/exit expectations.",
+      "build/dev/runs/20261015T215734.151019Z-a004a5/run.json": "xctest crashed in ModernWorldTests after the map-stage test; not counted as passed.",
+      "build/dev/runs/20261015T221653.364145Z-be8be5/run.json": "ASan located an undersized generated async context in MapSourceAuditTests before its skip guard.",
+      "build/dev/runs/20261015T230559.574843Z-02fa89/run.json": "Single-method ASan reproduction before correction.",
+      "build/dev/runs/20261015T230623.190554Z-fab03b/run.json": "Fresh DerivedData reproduction ruled out old build objects.",
+      "build/dev/runs/20261015T230822.866457Z-29c4f8/run.json": "Splitting let declarations alone did not fix the failure."
+    },
+    "corrected_async_stages": [
+      "build/dev/runs/20261015T230957.724563Z-625bf0/run.json",
+      "build/dev/runs/20261015T231130.991220Z-b01e9a/run.json"
+    ],
+    "user_individual_exception": "The compiler-generated test context overflow is not proven to be the cause of the user SIGABRT. Plain blocks no longer offer the empty data-copy path.",
+    "quick_run": "build/dev/runs/20261016T004245.942620Z-910a17/run.json"
+  },
+  "raw_archive": "world-opening-2026-10-15-raw.zip",
+  "run_journals": [
+    "build/dev/runs/20261015T191526.420629Z-af00fd",
+    "build/dev/runs/20261015T191727.933020Z-5d79fb",
+    "build/dev/runs/20261015T191846.105364Z-7f7431",
+    "build/dev/runs/20261015T192048.374656Z-093f11",
+    "build/dev/runs/20261015T192433.544238Z-78a16e",
+    "build/dev/runs/20261015T193125.685926Z-26d2bb",
+    "build/dev/runs/20261015T193506.578570Z-618fb6",
+    "build/dev/runs/20261015T194251.021208Z-255df4",
+    "build/dev/runs/20261015T194709.707947Z-03193b",
+    "build/dev/runs/20261015T195139.767156Z-4b664d",
+    "build/dev/runs/20261015T195756.098993Z-c45c44",
+    "build/dev/runs/20261015T195937.555958Z-6fb8b7",
+    "build/dev/runs/20261015T200016.166975Z-9d44fb",
+    "build/dev/runs/20261015T200121.858390Z-e62a02",
+    "build/dev/runs/20261015T200201.839910Z-34c6c3",
+    "build/dev/runs/20261015T200210.756550Z-e0c0ee",
+    "build/dev/runs/20261015T200220.475299Z-842172",
+    "build/dev/runs/20261015T200229.308970Z-798703",
+    "build/dev/runs/20261015T200730.579396Z-c0daa2",
+    "build/dev/runs/20261015T213442.233588Z-a689ca",
+    "build/dev/runs/20261015T213642.204777Z-9c9683",
+    "build/dev/runs/20261015T213709.524020Z-ab68c3",
+    "build/dev/runs/20261015T213733.214618Z-a1be50",
+    "build/dev/runs/20261015T215734.151019Z-a004a5",
+    "build/dev/runs/20261015T221430.636520Z-9f2c1f",
+    "build/dev/runs/20261015T221653.364145Z-be8be5",
+    "build/dev/runs/20261015T230559.574843Z-02fa89",
+    "build/dev/runs/20261015T230623.190554Z-fab03b",
+    "build/dev/runs/20261015T230822.866457Z-29c4f8",
+    "build/dev/runs/20261015T230957.724563Z-625bf0",
+    "build/dev/runs/20261015T231130.991220Z-b01e9a",
+    "build/dev/runs/20261015T231529.693261Z-b9ff35",
+    "build/dev/runs/20261016T003027.846581Z-1d23d3",
+    "build/dev/runs/20261016T003221.354249Z-be4b97",
+    "build/dev/runs/20261016T003230.223426Z-1ebef4",
+    "build/dev/runs/20261016T003240.009538Z-8c9c92",
+    "build/dev/runs/20261016T003249.035494Z-ff7131",
+    "build/dev/runs/20261016T003258.867022Z-a7807c",
+    "build/dev/runs/20261016T003449.422929Z-db0251",
+    "build/dev/runs/20261016T003458.503668Z-1b8604",
+    "build/dev/runs/20261016T003507.483892Z-40f331",
+    "build/dev/runs/20261016T004245.942620Z-910a17/run.json"
+  ],
+  "cache_directories": {
+    "world-opening-cache-before-1": "/tmp/structura-opening-cache-before-1",
+    "world-opening-cache-before-3": "/tmp/structura-opening-cache-before-3",
+    "world-opening-warm-before": "/tmp/structura-opening-cache-before-3",
+    "world-opening-ready-cold-1": "/tmp/structura-opening-ready-cold-1",
+    "world-opening-ready-cold-2": "/tmp/structura-opening-ready-cold-2",
+    "world-opening-ready-cold-3": "/tmp/structura-opening-ready-cold-3",
+    "world-opening-ready-warm-1": "/tmp/structura-opening-cache-before-3",
+    "world-opening-ready-warm-2": "/tmp/structura-opening-cache-before-3",
+    "world-opening-ready-warm-3": "/tmp/structura-opening-cache-before-3",
+    "delivery-opening-cold-1": "<PROJECT>/build/dev/delivery-opening-cache-1",
+    "delivery-opening-warm-1": "<PROJECT>/build/dev/delivery-opening-cache-1",
+    "delivery-opening-cold-2": "<PROJECT>/build/dev/delivery-opening-cache-2",
+    "delivery-opening-warm-2": "<PROJECT>/build/dev/delivery-opening-cache-2",
+    "delivery-opening-cold-3": "<PROJECT>/build/dev/delivery-opening-cache-3",
+    "delivery-opening-warm-3": "<PROJECT>/build/dev/delivery-opening-cache-3",
+    "delivery-opening-ready-1": "<PROJECT>/build/dev/delivery-opening-cache-1",
+    "delivery-opening-ready-2": "<PROJECT>/build/dev/delivery-opening-cache-2",
+    "delivery-opening-ready-3": "<PROJECT>/build/dev/delivery-opening-cache-3"
+  },
+  "command_template": "STRUCTURA_PERFORMANCE=1 STRUCTURA_PERFORMANCE_OUTPUT=<new output directory> TEST_RUNNER_STRUCTURA_OPENING_WORLD=<existing world path> TEST_RUNNER_STRUCTURA_OPENING_CACHE=<explicit temporary cache directory> ./dev test WorldOpeningMeasurementsTests --configuration Release",
+  "measurement_source_sha256": {
+    "opening": "479fe9276334947e4e2c22d1d93e24c0373fb092e0e6cb98c80f718547644650",
+    "marker_canvas": "43a31061a42c434f9698a4e951f782c9439af13bd7a14373bcd9f83f28ed330f"
+  },
+  "source_scope": "Historical core optimization snapshot. delivery.source_sha256 identifies the final implementation and verification.",
+  "delivery": {
+    "date": "2026-10-16",
+    "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+    "records": {
+      "delivery-opening-cold-1": {
+        "resources_ms": 639.1604167874902,
+        "document_ms": 26.853500166907907,
+        "terrain_ms": 4452.325708465651,
+        "maps_ms": 4601.522458484396,
+        "cpu_ms": 26474.317,
+        "mesh_ms": 6360.127157298848,
+        "first_terrain_observed_ms": 84.04104178771377,
+        "heartbeat_p99_ms": 6.10858341678977,
+        "heartbeat_max_ms": 6.404375191777945,
+        "steady_completion_p50_ms": 9.258625097572803,
+        "steady_completion_p95_ms": 9.700541850179434,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 207866901,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1116667904,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134139936,
+          "memoryHits": 0,
+          "misses": 3357,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 28,
+          "writes": 3329
+        }
+      },
+      "delivery-opening-warm-1": {
+        "resources_ms": 615.5207916162908,
+        "document_ms": 23.451583459973335,
+        "terrain_ms": 2195.9736251737922,
+        "maps_ms": 3540.949833346531,
+        "cpu_ms": 15361.557,
+        "mesh_ms": 48.069000244140625,
+        "first_terrain_observed_ms": 93.43483345583081,
+        "heartbeat_p99_ms": 6.097291829064488,
+        "heartbeat_max_ms": 6.159000098705292,
+        "steady_completion_p50_ms": 9.217458311468363,
+        "steady_completion_p95_ms": 9.318583412095904,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 149141680,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1200996352,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3329,
+          "memoryBytes": 134184032,
+          "memoryHits": 0,
+          "misses": 28,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 28
+        }
+      },
+      "delivery-opening-cold-2": {
+        "resources_ms": 617.5185416359454,
+        "document_ms": 23.50612496957183,
+        "terrain_ms": 4226.948499912396,
+        "maps_ms": 4404.861999908462,
+        "cpu_ms": 26148.96,
+        "mesh_ms": 6377.554499777034,
+        "first_terrain_observed_ms": 78.25295836664736,
+        "heartbeat_p99_ms": 6.118708290159702,
+        "heartbeat_max_ms": 6.650416646152735,
+        "steady_completion_p50_ms": 9.325874969363213,
+        "steady_completion_p95_ms": 9.59633314050734,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 207866901,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1110573056,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134139936,
+          "memoryHits": 0,
+          "misses": 3357,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 76,
+          "writes": 3281
+        }
+      },
+      "delivery-opening-warm-2": {
+        "resources_ms": 628.5169166512787,
+        "document_ms": 23.674833355471492,
+        "terrain_ms": 2187.3113333713263,
+        "maps_ms": 3567.6494168583304,
+        "cpu_ms": 16085.465,
+        "mesh_ms": 130.44933346100152,
+        "first_terrain_observed_ms": 92.80987503007054,
+        "heartbeat_p99_ms": 6.094166776165366,
+        "heartbeat_max_ms": 6.1494584660977125,
+        "steady_completion_p50_ms": 9.147250093519688,
+        "steady_completion_p95_ms": 9.40404157154262,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 158728520,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1178402816,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3281,
+          "memoryBytes": 134184032,
+          "memoryHits": 0,
+          "misses": 76,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 76
+        }
+      },
+      "delivery-opening-cold-3": {
+        "resources_ms": 634.9043750669807,
+        "document_ms": 24.539625039324164,
+        "terrain_ms": 4249.350958270952,
+        "maps_ms": 4393.235374940559,
+        "cpu_ms": 26197.6,
+        "mesh_ms": 6395.335006294772,
+        "first_terrain_observed_ms": 81.29491680301726,
+        "heartbeat_p99_ms": 6.11437507905066,
+        "heartbeat_max_ms": 6.2548331916332245,
+        "steady_completion_p50_ms": 9.24520823173225,
+        "steady_completion_p95_ms": 9.475833270698786,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 207866901,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1108115456,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 0,
+          "memoryBytes": 134139936,
+          "memoryHits": 0,
+          "misses": 3357,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 90,
+          "writes": 3267
+        }
+      },
+      "delivery-opening-warm-3": {
+        "resources_ms": 643.7919582240283,
+        "document_ms": 24.327625054866076,
+        "terrain_ms": 2342.460791580379,
+        "maps_ms": 3488.5945834685117,
+        "cpu_ms": 16110.003,
+        "mesh_ms": 168.65070862695575,
+        "first_terrain_observed_ms": 93.67566672153771,
+        "heartbeat_p99_ms": 6.091250106692314,
+        "heartbeat_max_ms": 6.159000098705292,
+        "steady_completion_p50_ms": 9.221166605129838,
+        "steady_completion_p95_ms": 9.354291716590524,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 162882184,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1163427840,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3267,
+          "memoryBytes": 134184032,
+          "memoryHits": 0,
+          "misses": 90,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 90
+        }
+      },
+      "delivery-opening-ready-1": {
+        "resources_ms": 615.866708336398,
+        "document_ms": 22.995291743427515,
+        "terrain_ms": 1952.7767500840127,
+        "maps_ms": 3566.198250046,
+        "cpu_ms": 15079.485999999999,
+        "mesh_ms": 0,
+        "first_terrain_observed_ms": 91.82404167950153,
+        "heartbeat_p99_ms": 6.589583354070783,
+        "heartbeat_max_ms": 11.09937485307455,
+        "steady_completion_p50_ms": 9.208499919623137,
+        "steady_completion_p95_ms": 9.325999999418855,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 135795457,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1119371264,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134184032,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        }
+      },
+      "delivery-opening-ready-2": {
+        "resources_ms": 620.6719581969082,
+        "document_ms": 23.537624860182405,
+        "terrain_ms": 1898.8237082958221,
+        "maps_ms": 3605.911958264187,
+        "cpu_ms": 15048.086,
+        "mesh_ms": 0,
+        "first_terrain_observed_ms": 90.9651666879654,
+        "heartbeat_p99_ms": 6.203416734933853,
+        "heartbeat_max_ms": 11.078208219259977,
+        "steady_completion_p50_ms": 9.017749922350049,
+        "steady_completion_p95_ms": 9.18929185718298,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 133580223,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1193000960,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134184032,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        }
+      },
+      "delivery-opening-ready-3": {
+        "resources_ms": 635.5781250167638,
+        "document_ms": 24.08262505196035,
+        "terrain_ms": 2207.4925834313035,
+        "maps_ms": 3557.7799167949706,
+        "cpu_ms": 15224.797999999999,
+        "mesh_ms": 0,
+        "first_terrain_observed_ms": 89.98308330774307,
+        "heartbeat_p99_ms": 6.087541813030839,
+        "heartbeat_max_ms": 6.159625016152859,
+        "steady_completion_p50_ms": 9.240541607141495,
+        "steady_completion_p95_ms": 9.639958385378122,
+        "loaded": 3357,
+        "missing": 0,
+        "reads": 6974,
+        "cpu_bytes": 147378989,
+        "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+        "source_sha256": "5119d885f15b1e4663817ee1f22b4547447af5ce1f7d1899289db68211fdf632",
+        "volume_decodes": 0,
+        "known_pixels": {
+          "surface": 899840,
+          "north": 262591,
+          "east": 266769
+        },
+        "gpu_device": "Apple M4 Pro",
+        "max_rss_bytes": 1186004992,
+        "cache": {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134184032,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        }
+      }
+    },
+    "summaries": {
+      "cold": {
+        "resources_ms": {
+          "median": 634.9043750669807,
+          "min": 617.5185416359454,
+          "max": 639.1604167874902
+        },
+        "document_ms": {
+          "median": 24.539625039324164,
+          "min": 23.50612496957183,
+          "max": 26.853500166907907
+        },
+        "terrain_ms": {
+          "median": 4249.350958270952,
+          "min": 4226.948499912396,
+          "max": 4452.325708465651
+        },
+        "maps_ms": {
+          "median": 4404.861999908462,
+          "min": 4393.235374940559,
+          "max": 4601.522458484396
+        },
+        "cpu_ms": {
+          "median": 26197.6,
+          "min": 26148.96,
+          "max": 26474.317
+        },
+        "mesh_ms": {
+          "median": 6377.554499777034,
+          "min": 6360.127157298848,
+          "max": 6395.335006294772
+        },
+        "first_terrain_observed_ms": {
+          "median": 81.29491680301726,
+          "min": 78.25295836664736,
+          "max": 84.04104178771377
+        },
+        "heartbeat_p99_ms": {
+          "median": 6.11437507905066,
+          "min": 6.10858341678977,
+          "max": 6.118708290159702
+        },
+        "heartbeat_max_ms": {
+          "median": 6.404375191777945,
+          "min": 6.2548331916332245,
+          "max": 6.650416646152735
+        },
+        "steady_completion_p50_ms": {
+          "median": 9.258625097572803,
+          "min": 9.24520823173225,
+          "max": 9.325874969363213
+        },
+        "steady_completion_p95_ms": {
+          "median": 9.59633314050734,
+          "min": 9.475833270698786,
+          "max": 9.700541850179434
+        }
+      },
+      "warm": {
+        "resources_ms": {
+          "median": 628.5169166512787,
+          "min": 615.5207916162908,
+          "max": 643.7919582240283
+        },
+        "document_ms": {
+          "median": 23.674833355471492,
+          "min": 23.451583459973335,
+          "max": 24.327625054866076
+        },
+        "terrain_ms": {
+          "median": 2195.9736251737922,
+          "min": 2187.3113333713263,
+          "max": 2342.460791580379
+        },
+        "maps_ms": {
+          "median": 3540.949833346531,
+          "min": 3488.5945834685117,
+          "max": 3567.6494168583304
+        },
+        "cpu_ms": {
+          "median": 16085.465,
+          "min": 15361.557,
+          "max": 16110.003
+        },
+        "mesh_ms": {
+          "median": 130.44933346100152,
+          "min": 48.069000244140625,
+          "max": 168.65070862695575
+        },
+        "first_terrain_observed_ms": {
+          "median": 93.43483345583081,
+          "min": 92.80987503007054,
+          "max": 93.67566672153771
+        },
+        "heartbeat_p99_ms": {
+          "median": 6.094166776165366,
+          "min": 6.091250106692314,
+          "max": 6.097291829064488
+        },
+        "heartbeat_max_ms": {
+          "median": 6.159000098705292,
+          "min": 6.1494584660977125,
+          "max": 6.159000098705292
+        },
+        "steady_completion_p50_ms": {
+          "median": 9.217458311468363,
+          "min": 9.147250093519688,
+          "max": 9.221166605129838
+        },
+        "steady_completion_p95_ms": {
+          "median": 9.354291716590524,
+          "min": 9.318583412095904,
+          "max": 9.40404157154262
+        }
+      },
+      "ready": {
+        "resources_ms": {
+          "median": 620.6719581969082,
+          "min": 615.866708336398,
+          "max": 635.5781250167638
+        },
+        "document_ms": {
+          "median": 23.537624860182405,
+          "min": 22.995291743427515,
+          "max": 24.08262505196035
+        },
+        "terrain_ms": {
+          "median": 1952.7767500840127,
+          "min": 1898.8237082958221,
+          "max": 2207.4925834313035
+        },
+        "maps_ms": {
+          "median": 3566.198250046,
+          "min": 3557.7799167949706,
+          "max": 3605.911958264187
+        },
+        "cpu_ms": {
+          "median": 15079.485999999999,
+          "min": 15048.086,
+          "max": 15224.797999999999
+        },
+        "mesh_ms": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "first_terrain_observed_ms": {
+          "median": 90.9651666879654,
+          "min": 89.98308330774307,
+          "max": 91.82404167950153
+        },
+        "heartbeat_p99_ms": {
+          "median": 6.203416734933853,
+          "min": 6.087541813030839,
+          "max": 6.589583354070783
+        },
+        "heartbeat_max_ms": {
+          "median": 11.078208219259977,
+          "min": 6.159625016152859,
+          "max": 11.09937485307455
+        },
+        "steady_completion_p50_ms": {
+          "median": 9.208499919623137,
+          "min": 9.017749922350049,
+          "max": 9.240541607141495
+        },
+        "steady_completion_p95_ms": {
+          "median": 9.325999999418855,
+          "min": 9.18929185718298,
+          "max": 9.639958385378122
+        }
+      }
+    },
+    "cohorts": {
+      "cold": "Three fresh Store processes with a new disk cache each.",
+      "warm": "First reopening of each cold cache; 28/76/90 misses, recorded separately.",
+      "ready": "Three fresh Store processes after those missing cache entries were filled; 3357 disk hits and zero misses each."
+    },
+    "scope": "Existing world read-only; R512, fresh Store; resources measured separately; 1680x1424 offscreen Metal completion, no window or present; OS cache uncontrolled",
+    "cache_recipe": 23,
+    "pixel_sha256": "1f6a8c7e3e0aba84fd68ec21068474dee3c9e43b5654fb848f1930a288f19e59",
+    "interface_snapshot_scope": "NSHostingView offscreen layout. The embedded display-link Metal preview can be blank without a window; separate GPU tests validate rendered images.",
+    "batch_journal": "build/dev/delivery-opening-batch.json"
+  }
+}

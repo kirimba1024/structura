@@ -18,6 +18,8 @@ struct HoverKey: Equatable {
     let stamping: Bool
     let following: Bool
     let preview: UInt64
+    var placeBlocks: Bool? = nil
+    var planeY: Int? = nil
 }
 
 @MainActor final class MetalViewport: NSView, @preconcurrency CAMetalDisplayLinkDelegate {
@@ -183,8 +185,9 @@ struct HoverKey: Equatable {
     }
 
     func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame {
-        let brush = brushCursor,planes = session.clipPlanes,options = session.viewOptions
-        let guides = options.chunkColumns || options.sectionGrid ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange) : nil
+        let brush = brushCursor,planes = session.clipPlanes,options = session.sceneViewOptions
+        let buildPlane = session.editing?.structure != nil ? session.editing?.documentBounds : nil
+        let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.brushModel.planeY) : nil
         return DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
             hover: !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
             fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
@@ -202,7 +205,8 @@ struct HoverKey: Equatable {
         let pointer = window.map { convert($0.mouseLocationOutsideOfEventStream,from: nil) }
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
             selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
-            stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0)
+            stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
+            placeBlocks: session.editing?.brushModel.placeBlocks,planeY: session.editing?.brushModel.planeY)
         guard key != hoverKey else { return }
         hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
@@ -343,6 +347,7 @@ struct HoverKey: Equatable {
         ray.visible = session.sceneFilter
         if let editing = session.editing,editing.brushModel.pointerTool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
+        ray.bounds = session.editing?.documentBounds
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
         return ray
     }
@@ -361,7 +366,7 @@ struct HoverKey: Equatable {
     }
     override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
     override func keyDown(with event: NSEvent) {
-        if event.modifierFlags.contains(.command) || session.sheet != nil || menuActive { super.keyDown(with: event); return }
+        if event.modifierFlags.contains(.command) || session.sheet != nil || menuActive { return }
         if handleWorkspaceKey(with: event) { return }
         guard session.showsScene else { return }
         switch event.keyCode {
@@ -383,6 +388,7 @@ struct HoverKey: Equatable {
 
     func handleWorkspaceKey(with event: NSEvent,editingText: Bool = false) -> Bool {
         guard session.sheet == nil,!menuActive else { return false }
+        if event.keyCode != ViewportKey.escape { session.workspaceEscapeAt = nil }
         switch event.keyCode {
         case ViewportKey.tab:
             guard session.editing != nil else { return false }
@@ -392,10 +398,13 @@ struct HoverKey: Equatable {
             guard !event.isARepeat else { return true }
             guard !editingText else { return false }
             selectionPress = nil
-            session.escapeWorkspace()
+            session.escapeWorkspace(at: event.timestamp)
         case ViewportKey.map:
             guard !editingText,session.editing != nil else { return false }
             if !event.isARepeat { session.toggleMap() }
+        case ViewportKey.palette:
+            guard !editingText,session.canChoosePalette else { return false }
+            if !event.isARepeat { session.openPalette() }
         case ViewportKey.individual,ViewportKey.structure:
             guard !editingText,session.editing != nil else { return false }
             if !event.isARepeat {

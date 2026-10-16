@@ -25,6 +25,8 @@ import Observation
     private var document: WorldDocument?
     private var pendingRay: BlockRay?
     private var entities = true
+    private var placing: Bool?
+    private var planeY: Int?
     private let work = LatestTask()
     private let waitForUpdate: @Sendable () async throws -> Void
 
@@ -35,15 +37,15 @@ import Observation
         self.materials = materials
     }
 
-    package func update(_ ray: BlockRay?,entities: Bool = true) {
-        if self.entities != entities { clear(); self.entities = entities }
+    package func update(_ ray: BlockRay?,entities: Bool = true,placing: Bool? = nil,planeY: Int? = nil) {
+        if self.entities != entities || self.placing != placing || self.planeY != planeY { clear(); self.entities = entities; self.placing = placing; self.planeY = planeY }
         guard let ray,let document else { clear(); return }
         pendingRay = ray
         guard !work.running else { return }
         work.start { [self] ticket in
             while let ray = pendingRay,work.accepts(ticket) {
                 pendingRay = nil
-                let result = try? await InspectionTarget.read(ray,document: document,entities: entities)
+                let result = try? await InspectionTarget.read(ray,document: document,entities: entities,placing: placing,planeY: planeY)
                 let currentRevision = await document.revision
                 guard work.accepts(ticket) else { return }
                 guard pendingRay == nil else { continue }
@@ -73,10 +75,11 @@ import Observation
         case .block(let hit):
             entity = nil; shape = nil
             let p = hit.position
-            if let state = result.column?.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) {
+            if let column = result.column {
+                let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? .air
                 block = p; outline = OutlineBox(BlockSelection(p,p))
                 name = ObjectNames.display(state.name)
-                if let materials { preview.update(SelectionRequest(selection: BlockSelection(p,p)),revision: revision,document: document,materials: materials) }
+                if entities,let materials { preview.update(SelectionRequest(selection: BlockSelection(p,p)),revision: revision,document: document,materials: materials) }
                 let text = "Pointing at \(ObjectNames.display(state.name)) · \(p.x), \(p.y), \(p.z)"
                 if label != text { label = text }
             } else { clearTarget() }

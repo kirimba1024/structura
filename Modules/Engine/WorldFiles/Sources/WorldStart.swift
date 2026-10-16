@@ -6,6 +6,7 @@ import Foundation
 package struct WorldStart: Sendable {
     package let location: WorldLocation
     package let issues: [FileReadIssue]
+    package let dayTime: Int?
 
     package init(world: URL) throws {
         let directoryInfo = try WorldDirectory(world),regions = world.appendingPathComponent("region")
@@ -16,6 +17,7 @@ package struct WorldStart: Sendable {
         let file = directoryInfo.root.appendingPathComponent("level.dat")
         let root = try WorldMetadata.read(file)
         guard let data = root["Data"], case .compound = data else { throw WorldError.invalid("level.dat has no Data compound") }
+        dayTime = (data["DayTime"]?.integer ?? data["day_time"]?.integer).map { (($0%24000)+24000)%24000 }
         let localID = try WorldMetadata.singleplayerID(root)
         var player: NBT?,readIssues: [FileReadIssue] = []
         do {

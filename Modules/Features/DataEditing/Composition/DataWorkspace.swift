@@ -22,10 +22,10 @@ struct DataEditorContext {
 }
 
 extension DocumentSession {
-    func openDataEditor(entities: Bool = false,focusPath: [NBTPath.Component]? = nil) {
+    func openDataEditor(entities: Bool = false,focusPath: [NBTPath.Component]? = nil,tab: DataEditorTab = .fields) {
         guard WorkspaceCommand.editEntities.enabled(in: self),let editing else { return }
         let creatures = editing.selectedEntity != nil || entities
-        showWorkspace(.data(DataEditorContext(target: creatures ? .entities : .block,title: editing.selectionName,focusPath: focusPath)))
+        showWorkspace(.data(DataEditorContext(target: creatures ? .entities : .block,title: editing.selectionName,focusPath: focusPath,tab: tab)))
         if creatures { editing.inspectEntities(reload: false) }
         else { editing.inspectBlock(reload: false) }
     }

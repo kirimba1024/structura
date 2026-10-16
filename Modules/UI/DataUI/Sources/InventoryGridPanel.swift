@@ -18,10 +18,11 @@ package struct InventoryGridPanel: View {
     package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
     package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
     package var input: InventoryInputSession? = nil
+    package let entityEquipment: Bool
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
-    private var editor: InventorySlotSession { input?.editor(key: key,path: path,dataVersion: dataVersion) ?? localEditor }
+    private var editor: InventorySlotSession { input?.editor(key: key,path: path,dataVersion: dataVersion,equipment: entityEquipment) ?? localEditor }
     @State private var problem = ""
     @State private var icons: [String: CGImage] = [:]
     @State private var iconFingerprint: Data?
@@ -35,6 +36,7 @@ package struct InventoryGridPanel: View {
         let key: String
         let path: [NBTPath.Component]
         let player: Bool
+        let equipment: Bool
         let materials: Data?
     }
     private static let worker = InventoryInputSession.worker
@@ -42,10 +44,10 @@ package struct InventoryGridPanel: View {
     package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
-            if !equipment.isEmpty {
+            if !playerEquipment.isEmpty {
                 Text("Equipment · Inventory slots").font(Appearance.note)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 5),spacing: 4) {
-                    ForEach(equipment,id: \.rawValue) { slot in
+                    ForEach(playerEquipment,id: \.rawValue) { slot in
                         VStack(spacing: 4) {
                             Text(slot.label).font(.system(size: 11)).lineLimit(1)
                             slotButton(slot.rawValue)
@@ -53,16 +55,23 @@ package struct InventoryGridPanel: View {
                     }
                 }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 2),count: 9),spacing: 2) {
-                ForEach(slots.filter { slot in !equipment.contains { $0.rawValue == slot } },id: \.self) { slot in slotButton(slot) }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: entityEquipment ? 4 : 2),count: entityEquipment ? 6 : 9),spacing: 2) {
+                ForEach(slots.filter { slot in !playerEquipment.contains { $0.rawValue == slot } },id: \.self) { slot in
+                    if entityEquipment {
+                        VStack(spacing: 4) {
+                            Text(EntityEquipmentSlot(rawValue: slot)?.shortLabel ?? "").font(.system(size: 11)).lineLimit(1)
+                            slotButton(slot)
+                        }
+                    } else { slotButton(slot) }
+                }
             }
-            DisclosureGroup("Other slot…") {
+            if !entityEquipment { DisclosureGroup("Other slot…") {
                 HStack(spacing: 4) {
                     Text("Slot").font(Appearance.note)
                     TextField("−128…127",text: $slotNumber).modifier(PixelTextFieldAppearance()).frame(width: 88).onSubmit { selectSlotNumber() }
                     Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
                 }
-            }
+            } }
             Text(slotName(editor.selected)+" · "+(entries[editor.selected] == nil ? "Empty" : ObjectNames.display(entries[editor.selected]?["id"]?.text ?? ""))).font(Appearance.note)
             ResourcePicker(identifier: Binding(get: { editor.item },set: { editor.item = $0 }),materials: materials)
             HStack(spacing: 4) {
@@ -84,7 +93,7 @@ package struct InventoryGridPanel: View {
                     NBTTreePanel(text: $text,expanded: true,paths: [path],worker: Self.worker).id(path)
                 } else { PanelNote("Select an occupied slot to inspect its components and NBT.") }
             }
-        }.task(id: Request(text: text,key: key,path: path,player: player,materials: materials?.fingerprint)) { await refresh() }
+        }.task(id: Request(text: text,key: key,path: path,player: player,equipment: entityEquipment,materials: materials?.fingerprint)) { await refresh() }
             .onAppear { slotNumber = String(editor.selected) }
             .onChange(of: editor.selected) { _,slot in slotNumber = String(slot) }
             .onDisappear { editor.cancel() }
@@ -92,17 +101,17 @@ package struct InventoryGridPanel: View {
             .onChange(of: path) { _,_ in input?.cancel(); localEditor.cancel() }
     }
 
-    private var equipment: [PlayerEquipmentSlot] { player && key == "Inventory" && !equipmentIsSeparate ? PlayerEquipmentSlot.allCases : [] }
+    private var playerEquipment: [PlayerEquipmentSlot] { player && key == "Inventory" && !equipmentIsSeparate ? PlayerEquipmentSlot.allCases : [] }
     private var note: String {
         if !problem.isEmpty { return problem }
         if !editor.message.isEmpty { return editor.hasInputChanges ? editor.message+"\nNew ID or Count input is waiting." : editor.message }
         return editor.hasInputChanges ? "New ID or Count input · Set slot, Preview or Edit item copy will check it. Switching sections keeps this input." : ""
     }
     private func slotName(_ slot: Int) -> String {
-        equipment.first { $0.rawValue == slot }?.label ?? "Slot \(slot)"
+        entityEquipment ? EntityEquipmentSlot(rawValue: slot)?.label ?? "Slot \(slot)" : playerEquipment.first { $0.rawValue == slot }?.label ?? "Slot \(slot)"
     }
     private func slotHelp(_ slot: Int) -> String {
-        slotName(slot)+" (Slot \(slot)): "+(entries[slot]?["id"]?.text.map(ObjectNames.display) ?? "Empty")
+        slotName(slot)+(entityEquipment ? ": " : " (Slot \(slot)): ")+(entries[slot]?["id"]?.text.map(ObjectNames.display) ?? "Empty")
     }
 
     private func slotButton(_ slot: Int) -> some View {
@@ -121,7 +130,7 @@ package struct InventoryGridPanel: View {
                         Text(String(amount)).font(.system(size: 10,weight: .bold,design: .monospaced)).padding(1).background(Appearance.paper.opacity(0.85))
                     }
                 } else {
-                    Text(equipment.contains { $0.rawValue == slot } ? "Empty" : String(slot)).font(.system(size: 9)).foregroundStyle(Appearance.muted).padding(2)
+                    Text(entityEquipment || playerEquipment.contains { $0.rawValue == slot } ? "Empty" : String(slot)).font(.system(size: 9)).foregroundStyle(Appearance.muted).padding(2)
                 }
             }.frame(height: 30).frame(maxWidth: .infinity).background(Appearance.input)
                 .border(editor.selected == slot ? Appearance.accent : Appearance.muted,width: editor.selected == slot ? 2 : 1).contentShape(Rectangle())
@@ -152,15 +161,15 @@ package struct InventoryGridPanel: View {
 
     private func refresh() async {
         ready = false
-        let source = text,key = key,player = player,materials = materials,path = NBTPath(components: path)
+        let source = text,key = key,player = player,materials = materials,path = NBTPath(components: path),entityEquipment = entityEquipment,dataVersion = dataVersion
         let cachedNames = iconFingerprint == materials?.fingerprint ? Set(icons.keys) : []
         do {
             let result = try await Self.worker.runCancellable { check in
                 let document = try SNBT.decode(source,check: check)
                 guard let root = path.value(in: document) else { throw WorldError.invalid("This inventory no longer exists") }
-                let values = try InventoryEditing.items(root,key: key)
+                let values = try entityEquipment ? EntityEquipmentEditing.items(root,dataVersion: dataVersion) : InventoryEditing.items(root,key: key)
                 let entries = Dictionary(uniqueKeysWithValues: values.map { ($0["Slot"]!.integer!,$0) })
-                let slots = try InventoryEditing.visibleSlots(root,key: key,player: player)
+                let slots = try entityEquipment ? EntityEquipmentSlot.allCases.map(\.rawValue) : InventoryEditing.visibleSlots(root,key: key,player: player)
                 var images: [String: RasterImage] = [:]
                 if let materials {
                     for name in Set(values.compactMap { $0["id"]?.text }).subtracting(cachedNames) {
@@ -168,7 +177,14 @@ package struct InventoryGridPanel: View {
                         if let image = try? InventoryItemIcon.image(name,materials: materials) { images[name] = image }
                     }
                 }
-                let paths = Dictionary(uniqueKeysWithValues: values.enumerated().map { ($0.element["Slot"]!.integer!,path.components+[.key(key),.index($0.offset)]) })
+                let paths = Dictionary(uniqueKeysWithValues: values.enumerated().compactMap { offset,item -> (Int,[NBTPath.Component])? in
+                    let slot = item["Slot"]!.integer!
+                    if entityEquipment {
+                        guard let value = EntityEquipmentSlot(rawValue: slot),let suffix = EntityEquipmentEditing.path(for: value,in: root,dataVersion: dataVersion) else { return nil }
+                        return (slot,path.components+suffix)
+                    }
+                    return (slot,path.components+[.key(key),.index(offset)])
+                })
                 return (entries,slots,images,root["LootTable"]?.text != nil,paths,root["equipment"] != nil)
             }
             guard !Task.isCancelled,text == source else { return }
@@ -182,7 +198,7 @@ package struct InventoryGridPanel: View {
         } catch is CancellationError {}
         catch { if !Task.isCancelled,text == source { problem = error.localizedDescription } }
     }
-    package init(text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil, acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [], copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil) {
+    package init(text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil, acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [], copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil,entityEquipment: Bool = false) {
         self._text = text
         self.dataVersion = dataVersion
         self.key = key
@@ -193,5 +209,7 @@ package struct InventoryGridPanel: View {
         self.copyBaseline = copyBaseline
         self.copyItem = copyItem
         self.input = input
+        self.entityEquipment = entityEquipment
+        _localEditor = State(initialValue: InventorySlotSession(worker: Self.worker,equipment: entityEquipment))
     }
 }

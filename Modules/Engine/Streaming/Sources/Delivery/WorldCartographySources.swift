@@ -11,13 +11,14 @@ package struct WorldCartographySources {
         package let revision: UInt64
         package var entityValues: [WorldEntity]?
         package var entityQuarantined: [QuarantinedRecord]?
+        package var terrainFingerprint: UInt32?
         package var unavailable = false
 
         package var bytes: Int {
             terrain.payload.count + (entities?.payload.count ?? 0) + 128 +
             (entityValues?.reduce(0) { $0+$1.data.byteCount } ?? 0)+(entityQuarantined?.reduce(0) { $0+$1.byteCount } ?? 0)+RecencyOrder<ColumnAddress>.entryBytes
         }
-        package init(terrain: ChunkSource, entities: ChunkSource?, entitiesLoaded: Bool, revision: UInt64, entityValues: [WorldEntity]? = nil, unavailable: Bool = false,entityQuarantined: [QuarantinedRecord]? = nil) {
+        package init(terrain: ChunkSource, entities: ChunkSource?, entitiesLoaded: Bool, revision: UInt64, entityValues: [WorldEntity]? = nil, unavailable: Bool = false,entityQuarantined: [QuarantinedRecord]? = nil,terrainFingerprint: UInt32? = nil) {
             self.terrain = terrain
             self.entities = entities
             self.entitiesLoaded = entitiesLoaded
@@ -25,6 +26,7 @@ package struct WorldCartographySources {
             self.entityValues = entityValues
             self.entityQuarantined = entityQuarantined
             self.unavailable = unavailable
+            self.terrainFingerprint = terrainFingerprint
         }
     }
 
@@ -51,7 +53,16 @@ package struct WorldCartographySources {
         revision &+= 1
         let values = sameTerrain && sameEntities ? previous?.entityValues : nil
         retain(Source(terrain: terrain,entities: entities,entitiesLoaded: entitiesLoaded,revision: revision,entityValues: values,
-            unavailable: sameTerrain && previous?.unavailable == true,entityQuarantined: sameTerrain && sameEntities ? previous?.entityQuarantined : nil),at: address)
+            unavailable: sameTerrain && previous?.unavailable == true,entityQuarantined: sameTerrain && sameEntities ? previous?.entityQuarantined : nil,
+            terrainFingerprint: sameTerrain ? previous?.terrainFingerprint : nil),at: address)
+    }
+
+    package mutating func acceptFingerprint(_ fingerprint: UInt32,at address: ColumnAddress,terrain: Data) {
+        guard let source = sources[address],source.terrain.digest == terrain,source.terrainFingerprint != fingerprint else { return }
+        revision &+= 1
+        retain(Source(terrain: source.terrain,entities: source.entities,
+            entitiesLoaded: source.entitiesLoaded,revision: revision,entityValues: source.entityValues,unavailable: source.unavailable,
+            entityQuarantined: source.entityQuarantined,terrainFingerprint: fingerprint),at: address)
     }
 
     package mutating func markUnavailable(at address: ColumnAddress,revision: UInt64) {

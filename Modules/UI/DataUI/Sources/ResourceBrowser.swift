@@ -7,6 +7,7 @@ package struct ResourceBrowser: View {
     @Bindable  package var browser: ResourceBrowserSession
     package let selected: String
     package let choose: (ResourceGuide.Entry) -> Void
+    var showsHeader: Bool
     @State private var hovered: String?
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
@@ -14,11 +15,11 @@ package struct ResourceBrowser: View {
 
     package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            HStack {
+            if showsHeader { HStack {
                 Text(browser.title).font(Appearance.body)
                 Spacer()
                 Button("Close") { dismiss() }.buttonStyle(PixelButtonStyle()).keyboardShortcut(.cancelAction)
-            }
+            } }
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
             ScrollView(.horizontal) {
@@ -75,14 +76,15 @@ package struct ResourceBrowser: View {
                 Spacer(minLength: 0)
                 Button("Next") { browser.turnPage(1) }.disabled(!browser.isCurrent || browser.page+1 >= (browser.content?.count ?? 1))
             }.buttonStyle(PixelButtonStyle())
-        }.padding(12).frame(width: 416,height: 496).font(Appearance.note)
+        }.padding(12).frame(width: 416,height: showsHeader ? 496 : 456).font(Appearance.note)
             .foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
             .onAppear { searching = true }
     }
-    package init(browser: ResourceBrowserSession, selected: String, choose: @escaping (ResourceGuide.Entry) -> Void) {
+    package init(browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, choose: @escaping (ResourceGuide.Entry) -> Void) {
         self.browser = browser
         self.selected = selected
         self.choose = choose
+        self.showsHeader = showsHeader
     }
 }

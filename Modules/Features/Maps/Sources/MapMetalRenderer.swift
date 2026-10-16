@@ -4,8 +4,14 @@ import WorldModel
 import Foundation
 import Metal
 import CoreGraphics
+import Synchronization
 
 package final class MapMetalRenderer {
+    package struct Pipeline: @unchecked Sendable {
+        fileprivate let state: any MTLRenderPipelineState
+    }
+    private static let pipelines = Mutex<[UInt64:Pipeline]>([:])
+
     package struct Uniforms {
         package var rect: SIMD4<Float>
         package var atlasSize: SIMD2<Float>
@@ -31,19 +37,32 @@ package final class MapMetalRenderer {
     package private(set) var lastUploadBytes = 0
     package private(set) var textureState = MapTextureState()
 
-    package init(device: any MTLDevice) throws {
+    package init(device: any MTLDevice,pipeline: Pipeline? = nil) throws {
         self.device = device
-        guard let queue = device.makeCommandQueue(),let library = try? device.makeDefaultLibrary(bundle: .module) else { throw WorldError.invalid("Map graphics are unavailable") }
+        guard let queue = device.makeCommandQueue() else { throw WorldError.invalid("Map graphics are unavailable") }
         self.queue = queue
-        let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "mapVertex")
-        descriptor.fragmentFunction = library.makeFunction(name: "mapFragment")
-        let color = descriptor.colorAttachments[0]!
-        color.pixelFormat = .bgra8Unorm_srgb
-        color.isBlendingEnabled = true
-        color.sourceRGBBlendFactor = .sourceAlpha; color.destinationRGBBlendFactor = .oneMinusSourceAlpha
-        color.sourceAlphaBlendFactor = .one; color.destinationAlphaBlendFactor = .oneMinusSourceAlpha
-        pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        let prepared = try pipeline ?? Self.preparePipeline(device: device)
+        guard prepared.state.device.registryID == device.registryID else { throw WorldError.invalid("Map graphics belong to another device") }
+        self.pipeline = prepared.state
+    }
+
+    package static func preparePipeline(device: any MTLDevice) throws -> Pipeline {
+        try pipelines.withLock { cached in
+            if let pipeline = cached[device.registryID] { return pipeline }
+            let library = try device.makeDefaultLibrary(bundle: .module)
+            let descriptor = MTLRenderPipelineDescriptor()
+            descriptor.vertexFunction = library.makeFunction(name: "mapVertex")
+            descriptor.fragmentFunction = library.makeFunction(name: "mapFragment")
+            let color = descriptor.colorAttachments[0]!
+            color.pixelFormat = .bgra8Unorm_srgb
+            color.isBlendingEnabled = true
+            color.sourceRGBBlendFactor = .sourceAlpha; color.destinationRGBBlendFactor = .oneMinusSourceAlpha
+            color.sourceAlphaBlendFactor = .one; color.destinationAlphaBlendFactor = .oneMinusSourceAlpha
+            let pipeline = Pipeline(state: try device.makeRenderPipelineState(descriptor: descriptor))
+            if cached.count >= 2,let key = cached.keys.first { cached.removeValue(forKey: key) }
+            cached[device.registryID] = pipeline
+            return pipeline
+        }
     }
 
     package func prepare(_ frame: MapFrame) throws {

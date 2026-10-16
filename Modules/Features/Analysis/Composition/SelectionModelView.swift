@@ -83,11 +83,12 @@ import SwiftUI
             return
         }
         let size = bounds.size
-        let animation = model.hasAnimatedTextures && session.viewOptions.animatedTextures ? Int(time*20) : 0
+        let animatesEntity = !projections.rotationPaused && session.viewOptions.animatedTextures && !model.motions.isEmpty
+        let animation = (model.hasAnimatedTextures && session.viewOptions.animatedTextures || animatesEntity) ? Int(time*20) : 0
         if !install,let drawn,drawn.orbit == orbit,drawn.size == size,drawn.animation == animation,drawn.mode == projections.mode { return }
         submitting = true
         let aspect = Float(max(1,size.width)/max(1,size.height))
-        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,time: time)
+        let frame = ModelFrame(texture: update.drawable.texture,drawable: update.drawable,eye: orbit.eye(center: model.center,radius: model.radius,aspect: aspect,projectionTangent: CameraSnapshot.tangent),center: model.center,aspect: aspect,animatedTextures: session.viewOptions.animatedTextures,animatedEntities: animatesEntity,time: time)
         let nextDrawn = (revision,orbit,size,animation,projections.mode)
         Task {
             defer { submitting = false }

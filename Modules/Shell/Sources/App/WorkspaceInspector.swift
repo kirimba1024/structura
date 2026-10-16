@@ -1,4 +1,5 @@
 import Editing
+import Document
 import DataUI
 import PixelUI
 import Voxel
@@ -21,17 +22,31 @@ struct WorkspaceInspector: View {
             HStack(spacing: 4) {
                 VStack(alignment: .leading,spacing: 0) {
                     Text(editing.brushModel.pointerTool == .select ? session.scenePlayer.selected?.name ?? (editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName) : editing.brushModel.pointerTool.rawValue).font(Appearance.body).lineLimit(1).help(editing.selectionName)
-                    Text(session.input.prefersLook ? "Free look · Tab: cursor" : "Cursor · Tab: free look").font(Appearance.note)
                 }
                 Spacer(minLength: 0)
+                if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
+                    Button("Gear") { session.openDataEditor(entities: true,tab: .inventory) }
+                        .disabled(!WorkspaceCommand.editEntities.enabled(in: session)).help("Edit held weapons and armor")
+                }
+                if let entry = editing.exportMaterials?.guide?.entry(editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
+                    ResourceInfoButton(entry: entry)
+                }
                 Button { session.clearSelection() } label: { Image(systemName: "xmark") }
                     .frame(width: 28).help("Clear selection").disabled(session.scenePlayer.selected == nil && editing.selection == nil && editing.virtualStructure == nil || editing.busy)
-            }.padding(4).frame(height: 36)
+            }.padding(.horizontal,8).frame(height: 36)
+            HStack(spacing: 4) {
+                ApplyModeToggle(editing: editing).toggleStyle(.checkbox).font(Appearance.note)
+                Spacer(minLength: 0)
+                Button { session.openPalette() } label: {
+                    HStack(spacing: 4) { Image(systemName: "square.grid.3x3"); Text("Palette"); Text("B").font(Appearance.note) }
+                }.disabled(!session.canChoosePalette)
+                    .popover(isPresented: $session.paletteShown,arrowEdge: .trailing) { ScenePalette(session: session) }
+            }.frame(height: 28).padding(.horizontal,8).padding(.bottom,4)
             ScrollView {
                 VStack(spacing: 0) {
-                    PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session).padding(8)
+                    PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).padding(.horizontal,8).padding(.bottom,4)
                     if editing.brushModel.pointerTool == .select,let player = session.scenePlayer.selected {
-                        ProjectionPanel(projections: editing.projections,session: session)
+                        ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
                         VStack(alignment: .leading,spacing: 8) {
                             Text("Saved player").font(Appearance.note)
                             if let position = player.position { PositionCoordinates(position: position) }
@@ -41,36 +56,43 @@ struct WorkspaceInspector: View {
                             }.buttonStyle(PixelButtonStyle(expands: true))
                             EntityTransformPanel(session: session)
                             Button("Edit player data") { session.editSelectedPlayer() }
-                            PanelNote("Inventory and NBT belong to this player's saved profile.")
                         }.padding(8)
                     } else if editing.brushModel.pointerTool == .select,editing.selection != nil || editing.virtualStructure != nil {
-                        selectionCoordinates.padding(.horizontal,8).padding(.bottom,8)
+                        if editing.selectedEntity == nil,editing.virtualStructure == nil {
+                            SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() },compact: true).padding(.horizontal,8).padding(.vertical,4)
+                        } else if editing.virtualStructure != nil { selectionCoordinates.padding(.horizontal,8).padding(.bottom,4) }
+                        SelectionActions(editing: editing,session: session).padding(.horizontal,8).padding(.vertical,4)
                         if editing.preview?.isPlacement == true || editing.isStamping {
                             ActionBar(editing: editing).placement.padding(8)
                         } else {
-                            ProjectionPanel(projections: editing.projections,session: session)
+                            ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
                         }
                         if editing.selectedEntity != nil { EntityTransformPanel(session: session) }
                         else if editing.virtualStructure == nil { BlockRotationPanel(editing: editing) }
-                        SelectionActions(editing: editing,session: session).padding(8)
-                        if editing.virtualStructure == nil { SelectionInformationPanel(editing: editing).padding(8) }
+                        if editing.virtualStructure == nil {
+                            DisclosureGroup("Properties and data") { SelectionInformationPanel(editing: editing) }
+                                .padding(.horizontal,8).padding(.vertical,4)
+                        }
                         if editing.selectedEntity == nil,editing.virtualStructure == nil {
-                            DisclosureGroup("Selection bounds and shape…") {
-                                SelectionEditor(editing: editing,session: session)
-                            }.padding(8)
+                            DisclosureGroup("Selection operations") {
+                                SelectionEditor(editing: editing,session: session,includesBounds: false)
+                            }.padding(.horizontal,8).padding(.vertical,4)
+                            if editing.clipboard != nil { ClipboardPanel(editing: editing,showsActions: false).padding(.horizontal,8).padding(.vertical,4) }
                         }
                     } else if editing.brushModel.pointerTool == .select {
                         Text("Select a block or entity to inspect it").font(Appearance.note).padding(8)
                     }
-                    if editing.brushModel.pointerTool == .select,session.scenePlayer.selected == nil { ClipboardPanel(editing: editing).padding(8) }
-                    if session.cursorMode,!session.inspection.name.isEmpty,session.scenePlayer.selected == nil || !MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity) {
+                    if editing.brushModel.pointerTool == .select,session.scenePlayer.selected == nil,editing.selection == nil && editing.virtualStructure == nil { ClipboardPanel(editing: editing).padding(8) }
+                    if editing.brushModel.pointerTool == .select,editing.selection == nil,editing.virtualStructure == nil,session.cursorMode,!session.inspection.name.isEmpty,session.scenePlayer.selected == nil || !MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity) {
                         CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
                     }
                 }
-            }.frame(height: max(1,height-36)).clipped()
+            }.frame(height: max(1,height-68)).clipped()
         }.frame(width: Appearance.panelWidth).background(Appearance.paper)
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
     }
+
+    private var previewHeight: CGFloat { min(160,max(80,height-540-((editing.selection?.volume ?? 0) > 1 && editing.selectedEntity == nil ? 32 : 0))) }
 
     private var selectionCoordinates: some View {
         VStack(alignment: .leading,spacing: 4) {
@@ -106,19 +128,23 @@ struct SelectionActions: View {
                 Button {
                     if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
                     else { editing.copy(.move) }
-                } label: { ToolLabel("Move",.move) }.disabled(editing.virtualStructure != nil)
-                Button { editing.deleteSelection() } label: { ToolLabel("Delete",.erase) }.disabled(editing.preview != nil)
+                } label: { Text("Move") }.disabled(editing.virtualStructure != nil)
+                Button("Duplicate") { editing.copy(.stamp) }
+                    .frame(width: 118)
+                    .help("Place copies with the cursor. Esc finishes placement.")
+                Button("Delete") { editing.deleteSelection() }.disabled(editing.preview != nil)
             }
-            Button { editing.copy(.stamp) } label: { ToolLabel("Duplicate",.copy) }
-                .help("Place one copy or repeat with clicks and dragging. Esc finishes placement. Copy in Edit transfers content to another document.")
-            Button("Edit in workspace…") { session.workshop.editSelected() }.disabled(session.isWorkshop)
             HStack(spacing: 4) {
-                Menu("Export") {
-                    Button("Structure…") { editing.exportSelection() }
-                    Button("3D model…") { editing.exportModel() }
+                Button { editing.copy(.copy) } label: { ToolLabel("Copy",.copy) }
+                Button { editing.paste(followCursor: true) } label: { ToolLabel("Paste",.paste) }.disabled(editing.clipboard == nil)
+                Menu("More") {
+                    Button("Frame selection") { session.frameSelection() }
+                    Button("Edit in workspace…") { session.workshop.editSelected() }.disabled(session.isWorkshop)
+                    Button("Edit NBT…") { WorkspaceCommand.editData.perform(in: session) }.disabled(!WorkspaceCommand.editData.enabled(in: session))
+                    Divider()
+                    Button("Export structure…") { editing.exportSelection() }
+                    Button("Export 3D model…") { editing.exportModel() }
                 }
-                Button("NBT") { WorkspaceCommand.editData.perform(in: session) }.disabled(!WorkspaceCommand.editData.enabled(in: session))
-                Button("Frame") { session.frameSelection() }.help("Move the camera to see the whole selection · F")
             }
         }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.fileBusy || editing.selection == nil && editing.virtualStructure == nil || editing.preview != nil)
     }

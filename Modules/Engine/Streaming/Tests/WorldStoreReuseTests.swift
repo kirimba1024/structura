@@ -2,6 +2,8 @@ import Foundation
 import XCTest
 import TestSupport
 import Formats
+import MapsCore
+import Meshing
 import Assets
 import Document
 import WorldFiles
@@ -9,6 +11,67 @@ import Streaming
 import WorldModel
 
 final class WorldStoreReuseTests: XCTestCase {
+    @MainActor func testLocalProjectionWaitsForDecodedReadinessAndRefreshesAfterItArrives() async throws {
+        let world = try worldWithEntities()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world),address = ColumnAddress(x: 0,z: 0),materials = MaterialLibrary(textures: [],layers: [:])
+        let history = MapOverview(store: store,materials: materials)
+        await store.configureCartography(materials: materials,history: history,view: DocumentView())
+        _ = try await store.inputs(address)
+        var frame: MapFrame?
+        let map = WorldMap(store: store,materials: materials,localPresentation: true) { frame = $0 }
+        let geometry = MapGeometry(bounds: BlockSelection(.zero,.init(x: 15,y: 15,z: 15)),projection: .north,mode: .projection,plane: 0,startsAtPlane: true)
+        await map.update(geometry: geometry,view: DocumentView(),revision: 1)
+        await map.waitUntilIdle()
+        let waiting = await store.cartographyStatistics()
+        XCTAssertEqual(waiting.decodes,0)
+        XCTAssertTrue(frame?.known?.allSatisfy { $0 == 0 } == true)
+        _ = try await store.read(address)
+        await map.update(geometry: geometry,view: DocumentView(),revision: 2)
+        await map.waitUntilIdle()
+        XCTAssertTrue(frame?.known?.allSatisfy { $0 == 255 } == true)
+        XCTAssertTrue(frame?.depths?.allSatisfy { $0 >= 0 } == true)
+        let ready = await store.cartographyStatistics()
+        XCTAssertEqual(ready.decodes,0)
+        await map.finish(); await history.stop()
+    }
+
+    func testConfiguringCartographyKeepsAlreadyDecodedExternalEntities() async throws {
+        let world = try worldWithEntities()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world),address = ColumnAddress(x: 0,z: 0)
+        let original = try await store.read(address)
+        let history = MapOverview(store: store,materials: MaterialLibrary(textures: [],layers: [:]))
+        await store.configureCartography(materials: MaterialLibrary(textures: [],layers: [:]),history: history,view: DocumentView())
+        let retained = await store.cachedColumns([address])
+        XCTAssertEqual(retained[address]?.entities,original?.entities)
+        XCTAssertEqual(retained[address]?.entities.map(\.id),["minecraft:pig"])
+        await history.stop()
+    }
+
+    func testCartographyReadinessChangesItsSignatureAndSurvivesDecodedVolumeEviction() async throws {
+        let world = try worldWithEntities()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world,byteLimit: 0),materials = MaterialLibrary(textures: [],layers: [:])
+        let history = MapOverview(store: store,materials: materials),address = ColumnAddress(x: 0,z: 0)
+        await store.configureCartography(materials: materials,history: history,view: DocumentView())
+        _ = try await store.inputs(address)
+        let pending = await store.cartographySignature([address]),reads = await store.statistics()
+        let columns = try await store.cartographyColumns([address])
+        let ready = await store.cartographySignature([address]),fingerprints = await store.cartographyFingerprints([address])
+        XCTAssertNotEqual(pending,ready)
+        XCTAssertEqual(fingerprints[address],columns[address]?.fingerprint)
+        let volumes = await store.mapVolumes
+        volumes.invalidate(nil)
+        let evicted = await store.cartographyFingerprints([address]),signature = await store.cartographySignature([address])
+        XCTAssertEqual(evicted,fingerprints)
+        XCTAssertEqual(signature,ready)
+        let restored = try await store.cartographyColumns([address]),after = await store.statistics()
+        XCTAssertEqual(restored[address],columns[address])
+        XCTAssertEqual(after.reads,reads.reads)
+        await history.stop()
+    }
+
     func testTerrainReadsReuseTheColumnWithExternalEntities() async throws {
         let world = try worldWithEntities()
         defer { try? FileManager.default.removeItem(at: world) }

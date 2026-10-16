@@ -34,13 +34,14 @@ package struct ResourceCatalogPage: Sendable {
     package let index: Int
     package var count: Int { max(1,(total+Self.size-1)/Self.size) }
 
-    package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest) {
-        let available = guide.entries.filter { kind == nil || $0.kinds.contains(kind!) }
+    package init(guide: ResourceGuide,kind: String?,request: ResourceBrowserRequest,accepts: @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
+        let available = guide.entries.filter { (kind == nil || $0.kinds.contains(kind!)) && accepts($0) }
         var counts: [String: Int] = [:]
         for entry in available { for group in CreativeResourceGroup.groups(entry) { counts[group.rawValue,default: 0] += 1 } }
         categories = CreativeResourceGroup.allCases.compactMap { group in counts[group.rawValue].map { Category(id: group.rawValue,count: $0) } }
         let matches = guide.search(request.search,kind: kind,limit: guide.entries.count)
             .filter { entry in
+                guard accepts(entry) else { return false }
                 let groups = CreativeResourceGroup.groups(entry)
                 if let category = request.category { return groups.contains { $0.rawValue == category } }
                 return !groups.contains(.technical) || !request.search.isEmpty
@@ -66,6 +67,7 @@ package struct ResourceCatalogPage: Sendable {
     package let kind: String?
     private let worker: WorkPool
     private let waitForSearch: @Sendable () async throws -> Void
+    private let accepts: @Sendable (ResourceGuide.Entry) -> Bool
     private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
     package var request: ResourceBrowserRequest { .init(search: search,category: category,page: page) }
@@ -80,9 +82,11 @@ package struct ResourceCatalogPage: Sendable {
     }
 
     package init(materials: MaterialLibrary?,kind: String?,guide: ResourceGuide? = nil,worker: WorkPool = .inventory,
-                 waitForSearch: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: RequestTiming.resourceSearch) }) {
+                 waitForSearch: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: RequestTiming.resourceSearch) },
+                 accepts: @escaping @Sendable (ResourceGuide.Entry) -> Bool = { _ in true }) {
         self.materials = materials; self.kind = kind; self.guide = guide
         self.worker = worker; self.waitForSearch = waitForSearch
+        self.accepts = accepts
     }
 
     package func turnPage(_ delta: Int) {
@@ -91,7 +95,7 @@ package struct ResourceCatalogPage: Sendable {
     }
 
     package func update() async {
-        let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,id = UUID()
+        let requested = request,materials = materials,kind = kind,guide = guide,worker = worker,accepts = accepts,id = UUID()
         let debounce = searchInput.receive(requested.search)
         updateID = id
         loading = true; error = ""
@@ -100,7 +104,7 @@ package struct ResourceCatalogPage: Sendable {
             if debounce { try await waitForSearch() }
             let ready = try await worker.runCancellable { check in
                 let guide = try guide ?? materials?.guide ?? ResourceGuide.catalog.get()
-                let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested)
+                let content = ResourceCatalogPage(guide: guide,kind: kind,request: requested,accepts: accepts)
                 var pixels: [String: RasterImage] = [:]
                 var groups: [String: RasterImage] = [:]
                 for category in content.categories {

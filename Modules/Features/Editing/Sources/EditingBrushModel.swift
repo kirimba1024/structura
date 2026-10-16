@@ -17,6 +17,7 @@ import Observation
     package var brushAxis = BlockAxis.y
     package var brushHeight = 1
     package var planeY: Int?
+    package var placeBlocks = false
     package var brushOperation = BrushOperation.paint
     package var terrainShape = BrushShape.disk
     package var terrainAmount = 1

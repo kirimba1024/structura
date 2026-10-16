@@ -5,11 +5,12 @@ import WorldModel
 import Foundation
 
 package actor MapOverview {
+    package static let surfacePreparationConcurrency = 2
     package let store: WorldStore
     package let materials: MaterialLibrary
     package let tileCache = MapTileCache()
     package let rasterCache = MapHistoryCache()
-    package let compute = WorkPool(name: "Local surface",count: 1)
+    package let compute = WorkPool(name: "Local surface",count: surfacePreparationConcurrency)
     package let changed: @MainActor @Sendable () -> Void
     package let waitForNotice: @Sendable () async throws -> Void
     private var localCenter = ColumnAddress(x: 0,z: 0)
@@ -25,6 +26,7 @@ package actor MapOverview {
     package var surfaceSourceHead = 0
     package var surfaceSourceBytes = 0
     package var surfaceSourceActiveBytes = 0
+    package var surfaceSourceActiveCount = 0
     package var surfaceSourceSignatures: [ColumnAddress: MapSurfaceSource.Signature] = [:]
     package var surfaceSourceTask: Task<Void,Never>?
     package var surfaceSourceMetrics = MapSurfaceSourceMetrics()
@@ -63,7 +65,7 @@ package actor MapOverview {
 
     package func distanceFromCenter(_ address: ColumnAddress) -> Int { abs(address.x-localCenter.x)+abs(address.z-localCenter.z) }
 
-    package func waitUntilIdle() async { await surfaceSourceTask?.value }
+    package func waitUntilIdle() async { while let task = surfaceSourceTask { await task.value } }
 
     package func stop() {
         stopped = true

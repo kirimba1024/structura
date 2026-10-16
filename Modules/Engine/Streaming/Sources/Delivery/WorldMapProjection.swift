@@ -84,7 +84,8 @@ extension WorldMap {
                 }
                 needed = plan!.neededColumns
             } else { needed = points }
-            prepared = try await store.cartographyColumns(needed).merging(created.filter { needed.contains($0.key) }) { _,new in new }
+            let ready = fingerprints.map { fingerprints in needed.filter { fingerprints[$0] != nil } } ?? needed
+            prepared = try await store.cartographyColumns(ready).merging(created.filter { needed.contains($0.key) }) { _,new in new }
         }
         catch {
             if !Task.isCancelled,ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
