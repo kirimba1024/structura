@@ -21,13 +21,13 @@ struct IndividualTemplatePanel: View {
             NBTDataNavigation(tab: $tab,section: $section,sections: sections.sections)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             Group {
-                if tab == .fields {
+                if tab == .properties || tab == .fields {
                     VStack(spacing: 8) {
                         if draft.value.kind == .item {
                             HStack(spacing: 8) {
-                                Text("Item count").help("NBT › Item › count / Count")
+                                Text("Quantity").help("NBT › Item › count / Count")
                                 TextField("Count",text: countBinding).modifier(PixelTextFieldAppearance()).frame(width: 64).focused($countFocused).onSubmit { individual.refresh(in: session) }
-                                Button("Set count") { individual.refresh(in: session) }
+                                Button("Update quantity") { individual.refresh(in: session) }
                                 Spacer(minLength: 0)
                             }
                         }
@@ -35,6 +35,8 @@ struct IndividualTemplatePanel: View {
                             PanelNote("This block has no stored NBT data. Block states are beside the preview.")
                             Button("Add block data") { individual.addBlockData(in: session) }
                             Spacer(minLength: 0)
+                        } else if tab == .properties {
+                            NBTPropertiesPanel(text: $draft.value.text,input: draft.properties,dataVersion: draft.value.dataVersion)
                         } else { NBTTreePanel(text: $draft.value.text,expanded: true,fillsSpace: true,paths: sections.sections.first { $0.id == section }?.paths,worker: editing.files).id(section) }
                     }
                 } else if tab == .inventory {
@@ -43,7 +45,7 @@ struct IndividualTemplatePanel: View {
                                            copyBaseline: { draft.value.baseline },copyItem: { copy in
                             guard session.editing === editing,session.toolWorkspace == .individual,individual.draft === draft else { return false }
                             return individual.editItemCopy(copy,source: draft.source+" · "+draft.name,in: session)
-                        },input: draft.inventory)
+                        },input: draft.inventory,acceptance: "Update preview checks the template. Place adds a copy to the document.",properties: draft.properties)
                     }
                 } else { TextEditor(text: $draft.value.text).font(.system(size: 14,design: .monospaced)) }
             }.padding(12).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)

@@ -17,9 +17,11 @@ import Observation
         package var baseline: String
         package var text: String
         package let inventory = InventoryInputSession()
+        package let properties = NBTPropertiesInputSession()
         package var inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil
-        package var isDirty: Bool { text != baseline || inventory.hasChanges }
-        package func snapshot() -> Self { var value = self; value.inputSnapshot = inventory.snapshot; return value }
+        package var propertySnapshot: NBTPropertiesInputSession.Snapshot? = nil
+        package var isDirty: Bool { text != baseline || inventory.hasChanges || properties.hasChanges }
+        package func snapshot() -> Self { var value = self; value.inputSnapshot = inventory.snapshot; value.propertySnapshot = properties.snapshot; return value }
         package init(target: Target, revision: UInt64, baseline: String, text: String, inputSnapshot: [InventoryInputSession.Target: InventorySlotSession.Snapshot]? = nil) {
             self.target = target
             self.revision = revision
@@ -59,6 +61,7 @@ import Observation
         }
         let value = drafts.first { $0.target == target }!
         value.inventory.changed = { [weak self] in self?.revision &+= 1 }
+        value.properties.changed = { [weak self] in self?.revision &+= 1 }
         return value.snapshot()
     }
 
@@ -69,8 +72,9 @@ import Observation
 
     @discardableResult  package func discard(_ snapshot: Draft) -> Bool {
         guard let index = drafts.firstIndex(where: { $0.id == snapshot.id }),drafts[index].text == snapshot.text,drafts[index].baseline == snapshot.baseline,
-              drafts[index].inventory.snapshot == snapshot.inputSnapshot else { return false }
+              drafts[index].inventory.snapshot == snapshot.inputSnapshot,drafts[index].properties.snapshot == snapshot.propertySnapshot else { return false }
         drafts[index].inventory.discard()
+        drafts[index].properties.discard()
         drafts[index].text = drafts[index].baseline
         revision &+= 1
         return true

@@ -6,20 +6,25 @@ import Voxel
 import Meshing
 import MapsCore
 import Document
+import WorldFiles
 import SwiftUI
 
 struct PlayersPanel: View {
     @Bindable var session: DocumentSession
     @ObservedObject var players: PlayerSession
     @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+    @State private var inventoryShown = false
+    private var matchingPlayers: [PlayerReference] { players.profiles.filter { search.isEmpty || ($0.name+" "+$0.id).localizedCaseInsensitiveContains(search) } }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             Text("Players").font(Appearance.title)
+            TextField("Find a player by name or UUID",text: $search).modifier(PixelTextFieldAppearance())
             HStack(alignment: .top,spacing: 12) {
                 ScrollView {
                     LazyVStack(spacing: 4) {
-                        ForEach(players.profiles) { player in
+                        ForEach(matchingPlayers) { player in
                             Button { Task { await players.choose(player.id) } } label: {
                                 VStack(alignment: .leading,spacing: 2) {
                                     Text(player.name).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
@@ -34,15 +39,21 @@ struct PlayersPanel: View {
                         VStack(alignment: .leading,spacing: 8) {
                             Text(player.name).font(Appearance.body).textSelection(.enabled)
                             Text(ObjectNames.display(player.dimension)).font(Appearance.note)
-                            Button("Open full editor") { session.openPlayerDataEditor() }
+                            HStack {
+                                Button("Properties") { session.openPlayerDataEditor() }
+                                Button("Inventory") { session.openPlayerDataEditor(tab: .inventory) }
+                            }
                             if let point = player.position {
                                 Text(String(format: "XYZ: %.1f %.1f %.1f",point.x,point.y,point.z)).font(Appearance.note)
                                 Button("Go to player") { session.goToPlayer(player) }
                             }
-                            DisclosureGroup("Inventory…") {
-                                InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",player: true,materials: session.editing?.exportMaterials,acceptance: "Save player to accept.",input: players.inventoryInput(for: player.id))
+                            DisclosureGroup("Inventory",isExpanded: $inventoryShown) {
+                                InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",player: true,materials: session.editing?.exportMaterials,acceptance: "Save player to accept.",input: players.inventoryInput(for: player.id),properties: players.propertyInput(for: player.id))
                             }
-                            NBTTreePanel(text: $players.text,expanded: true,player: true,worker: players.worker)
+                            if !inventoryShown { NBTPropertiesPanel(text: $players.text,input: players.propertyInput(for: player.id),player: true,dataVersion: player.dataVersion).frame(minHeight: 240) }
+                            DisclosureGroup("Advanced fields") {
+                                NBTTreePanel(text: $players.text,expanded: true,player: true,worker: players.worker)
+                            }
                             DisclosureGroup("Raw NBT…") {
                                 TextEditor(text: $players.text).font(.system(size: 11,design: .monospaced)).frame(height: 160)
                             }

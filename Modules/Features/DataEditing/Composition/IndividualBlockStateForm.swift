@@ -1,4 +1,5 @@
 import Editing
+import Document
 import PixelUI
 import Voxel
 import Meshing
@@ -16,7 +17,8 @@ struct IndividualBlockStateForm: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            Text("Block state").font(Appearance.note)
+            Text(state.name.hasPrefix("minecraft:") ? ObjectNames.display(state.name) : state.name).font(Appearance.body)
+            DisclosureGroup("Advanced block ID") {
             HStack(spacing: 4) {
                 TextField("Block state",text: $identifier).modifier(PixelTextFieldAppearance())
                 Button("Set") {
@@ -30,12 +32,13 @@ struct IndividualBlockStateForm: View {
                     }
                 }
             }
+            }
             ForEach(state.properties.keys.sorted(),id: \.self) { key in
                 HStack {
-                    Text(key).font(Appearance.note)
+                    Text(ObjectNames.display(key)).font(Appearance.note)
                     Spacer(minLength: 8)
                     Picker(key,selection: property(key)) {
-                        ForEach(guide?.entry(state.name)?.properties[key] ?? [state.properties[key] ?? ""],id: \.self) { Text($0).tag($0) }
+                        ForEach(guide?.entry(state.name)?.properties[key] ?? [state.properties[key] ?? ""],id: \.self) { Text(ObjectNames.display($0)).tag($0) }
                     }.labelsHidden().frame(width: 120)
                 }.frame(height: Appearance.controlHeight)
             }
@@ -57,12 +60,15 @@ struct IndividualLiveBlockPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
-            IndividualBlockStateForm(state: $state,guide: editing.exportMaterials?.guide)
-            Button("Preview block state") {
-                if let current = editing.selectionModel.selectionState,let point = editing.cornerA { editing.previewIndividualState(state,expected: current,at: point) }
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(state == editing.selectionModel.selectionState || editing.objectModel.drafts.isDirty)
-            if editing.objectModel.drafts.isDirty { PanelNote("Apply or reload NBT before changing the block state.") }
-        }.padding(8).disabled(editing.busy || editing.fileBusy || editing.preview != nil)
+            if editing.selectionModel.selectionState != nil {
+            IndividualBlockStateForm(state: Binding(get: { state },set: { value in
+                state = value
+                if let current = editing.selectionModel.selectionState,let point = editing.cornerA { editing.previewIndividualState(value,expected: current,at: point,immediately: true) }
+            }),guide: editing.exportMaterials?.guide)
+            PanelNote("Changes apply to this block · Undo reverses them · Save writes the document")
+            } else { PanelNote("Reading block settings…") }
+            if editing.objectModel.drafts.isDirty { PanelNote("Apply the pending object changes before changing its block settings.") }
+        }.padding(8).disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.objectModel.drafts.isDirty)
             .onChange(of: editing.selectionModel.selectionState,initial: true) { _,value in if let value { state = value } }
     }
 }

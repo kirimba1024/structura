@@ -64,6 +64,7 @@ import Combine
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        editing.setApplyImmediately(false)
         editing.retainClipboard(BlockClipboard(dataVersion: 3955,size: SIMD3(repeating: 1),palette: [BlockState(name: "minecraft:glass",properties: [:])],indices: [0],objects: []))
         editing.paste(); editing.trackPlacement(fixture.ray(8.5)); await editing.placement.waitForTracking()
         editing.setPlacementCoordinate(.x,to: 11)

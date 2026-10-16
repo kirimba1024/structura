@@ -1,4 +1,5 @@
 import Editing
+import DataEditing
 
 enum EditorCommand: CaseIterable, Hashable {
     case undo,redo,apply,cancel,save,delete
@@ -57,9 +58,22 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
+        if self == .save,session.dataAcceptanceID != nil { return "Wait for the object changes to finish saving" }
         if session.closing { return "This document is closing" }
         if session.openingStage != nil { return "Wait for the document to finish opening" }
         if session.exit.busy || session.sheet == .exit { return "Finish the pending close or save decision first" }
+        if self == .save,let context = session.activeDataContext {
+            if context.target == .player {
+                guard let editing = session.editing else { return "Open a world or structure first" }
+                if editing.retired { return "This document is no longer active" }
+                if editing.busy { return "Wait for the current edit to finish" }
+                if session.players.busy { return "Wait for the current player operation to finish" }
+                if session.players.chosen != context.playerID { return "Return to this player before saving its changes" }
+                if let restriction = playerSaveRestriction(for: session.players.selected) { return restriction }
+                return session.players.selected == nil ? "Choose a saved player first" : nil
+            }
+            if session.editing?.preview != nil { return "Apply or cancel the preview before saving these changes" }
+        }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             if session.players.busy { return "Wait for the current player operation to finish" }
             guard let editing = session.editing else { return "Open a world or structure first" }
@@ -71,6 +85,10 @@ enum EditorCommand: CaseIterable, Hashable {
 
     @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
+        if self == .save,let context = session.activeDataContext {
+            session.acceptDataEditorChanges(context,saving: true)
+            return
+        }
         if self == .cancel,session.cancelGhost() { return }
         if self == .apply,session.entityTransform.hasPlayerPreview {
             Task { await session.entityTransform.applyPlayer(in: session) }

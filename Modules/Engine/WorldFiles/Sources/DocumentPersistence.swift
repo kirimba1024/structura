@@ -103,7 +103,9 @@ package enum DocumentPersistence: DocumentBacking {
                 let p = BlockPosition(x: i%value.size.x,y: i/(value.size.x*value.size.z),z: i/value.size.x%value.size.z)
                 guard saved.state(p) == value.state(p) else { throw WorldError.invalid("Saved structure blocks differ from the accepted edit") }
             }
-            guard saved.objects == value.objects,(saved.entities ?? []) == (value.entities ?? []) else { throw WorldError.invalid("Saved structure NBT differs from the accepted edit") }
+            let savedObjects = Dictionary(uniqueKeysWithValues: saved.objects.map { ($0.position,$0.data) })
+            let acceptedObjects = Dictionary(uniqueKeysWithValues: value.objects.map { ($0.position,$0.data) })
+            guard savedObjects == acceptedObjects,(saved.entities ?? []) == (value.entities ?? []) else { throw WorldError.invalid("Saved structure NBT differs from the accepted edit") }
             return DocumentWrite(backing: self,writes: [FileWrite(file: url,data: data,expected: try DurableFile.digest(url))],lease: lease)
         }
     }

@@ -1,0 +1,114 @@
+import Concurrency
+import Document
+import Formats
+import Foundation
+import Observation
+import WorldModel
+
+@Observable @MainActor package final class NBTPropertiesInputSession {
+    package struct Edit: Equatable, Sendable {
+        package let property: NBTProperty
+        package var text: String
+    }
+    package struct Snapshot: Equatable, Sendable {
+        package let baseline: String?
+        package let edits: [String: Edit]
+    }
+    package private(set) var fields: [NBTProperty] = []
+    package private(set) var message = ""
+    package private(set) var busy = false
+    package var changed: (@MainActor () -> Void)?
+    private var edits: [String: Edit] = [:]
+    private var source: String?
+    private var baseline: String?
+    private var generation: UInt64 = 0
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    private let worker: WorkPool
+    package init(worker: WorkPool = InventoryInputSession.worker) { self.worker = worker }
+    package var hasChanges: Bool { !edits.isEmpty }
+    package var snapshot: Snapshot { Snapshot(baseline: baseline, edits: edits) }
+    package func text(for property: NBTProperty) -> String { edits[property.id]?.text ?? property.text }
+
+    package func edit(_ text: String, property: NBTProperty) {
+        guard source != nil else { return }
+        if text == property.text {
+            edits[property.id] = nil
+        } else {
+            if edits.isEmpty { baseline = source }
+            edits[property.id] = Edit(property: edits[property.id]?.property ?? property, text: text)
+        }
+        if edits.isEmpty { baseline = nil }
+        message = ""
+        changed?()
+    }
+
+    package func refresh(_ text: String, entities: Bool = false, player: Bool = false, dataVersion: Int, focusPath: [NBTPath.Component]? = nil) async {
+        generation &+= 1
+        let ticket = generation
+        do {
+            let fields = try await worker.runCancellable { check in
+                try check()
+                return NBTProperties.read(
+                    try SNBT.decode(text, check: check), entities: entities, player: player, dataVersion: dataVersion, focusPath: focusPath)
+            }
+            guard !Task.isCancelled, generation == ticket else { return }
+            self.fields = fields
+            source = text
+            if !hasChanges { message = "" }
+        } catch is CancellationError {} catch {
+            guard !Task.isCancelled, generation == ticket else { return }
+            fields = []
+            source = nil
+            message = text.isEmpty ? "This object has no stored properties." : "Open Advanced to review the data error: " + error.localizedDescription
+        }
+    }
+
+    package func acceptAll(current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void) async throws {
+        while busy { await withCheckedContinuation { waiters.append($0) } }
+        try Task.checkCancellation()
+        guard hasChanges else { return }
+        let captured = snapshot
+        let text = current()
+        guard text == captured.baseline else {
+            message = "The data changed while these fields were being edited. Reset fields to review the current values; your input is kept."
+            throw WorldError.invalid(message)
+        }
+        busy = true
+        defer {
+            busy = false
+            let waiting = waiters
+            waiters = []
+            for waiter in waiting { waiter.resume() }
+        }
+        do {
+            let updated = try await worker.runCancellable { check in
+                var root = try SNBT.decode(text, check: check)
+                for id in captured.edits.keys.sorted() {
+                    try check()
+                    let edit = captured.edits[id]!
+                    root = try NBTProperties.replacing(root, property: edit.property, text: edit.text)
+                }
+                return try SNBT.encode(root)
+            }
+            try Task.checkCancellation()
+            guard snapshot == captured, current() == text else { throw WorldError.invalid("New input arrived. Review it and try again; your values are kept.") }
+            accept(updated)
+            guard current() == updated else { throw WorldError.invalid("The object changed before the update was accepted; your input is kept.") }
+            edits = [:]
+            baseline = nil
+            source = updated
+            message = "Fields updated"
+            changed?()
+        } catch {
+            message = error.localizedDescription
+            throw error
+        }
+    }
+
+    package func discard() {
+        edits = [:]
+        baseline = nil
+        message = ""
+        changed?()
+    }
+}

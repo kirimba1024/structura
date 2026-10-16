@@ -17,13 +17,15 @@ extension EditingSession {
             }
             return objectModel.drafts.current(target)?.text ?? ""
         }
-        try await draft.inventory.acceptAll(current: current,accept: { [weak self] value in
+        let accept: @MainActor (String) -> Void = { [weak self] value in
             guard let self,current() != "" else { return }
             switch target {
             case .block: objectModel.objectNBT = value
             case .entities: objectModel.entitiesNBT = value
             }
-        })
+        }
+        try await draft.properties.acceptAll(current: current,accept: accept)
+        try await draft.inventory.acceptAll(current: current,accept: accept)
         guard !retired,let accepted = objectModel.drafts.current(target),accepted.id == draft.id,current() == accepted.text else { throw CancellationError() }
         return (accepted.text,accepted.baseline,accepted)
     }

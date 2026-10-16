@@ -1,0 +1,72 @@
+import Document
+import Formats
+import WorldModel
+import XCTest
+
+final class NBTPropertiesTests: XCTestCase {
+    func testEmptyInventoryDefaultsAreOnlyCreatedForKnownContainers() throws {
+        XCTAssertNil(BlockNBTEdit.emptyContainer(for: .init(name: "example:chest", properties: [:]), at: .zero))
+        let point = BlockPosition(x: 3, y: 7, z: 9)
+        let chest = try XCTUnwrap(BlockNBTEdit.emptyContainer(for: .init(name: "minecraft:chest", properties: [:]), at: point))
+        XCTAssertEqual(chest.data["Items"], .list(type: 10, []))
+        XCTAssertEqual(chest.data["x"], .int(3))
+        XCTAssertEqual(chest.data["y"], .int(7))
+        XCTAssertEqual(chest.data["z"], .int(9))
+    }
+
+    func testFriendlyChangesPreserveTypesTextStyleAndUnknownData() throws {
+        let root = try SNBT.decode(
+            "{id:'minecraft:cow',Health:20.0f,Invulnerable:0b,CustomName:'{\"text\":\"Bess\",\"color\":\"gold\",\"mod:style\":3}',Foreign:9007199254740993L,Empty:[]}"
+        )
+        let fields = NBTProperties.read(root)
+        let health = try XCTUnwrap(fields.first { $0.title == "Health" })
+        let flag = try XCTUnwrap(fields.first { $0.title == "Cannot take damage" })
+        let name = try XCTUnwrap(fields.first { $0.title == "Name" })
+        XCTAssertEqual(name.text, "Bess")
+        var updated = try NBTProperties.replacing(root, property: health, text: "9.5")
+        updated = try NBTProperties.replacing(updated, property: flag, text: "1")
+        updated = try NBTProperties.replacing(updated, property: name, text: "Daisy")
+        XCTAssertEqual(updated["Health"], .float(9.5))
+        XCTAssertEqual(updated["Invulnerable"], .byte(1))
+        XCTAssertEqual(updated["Foreign"], root["Foreign"])
+        XCTAssertEqual(updated["Empty"], root["Empty"])
+        let styled = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(updated["CustomName"]!.text!.utf8)) as? [String: Any])
+        XCTAssertEqual(styled["text"] as? String, "Daisy")
+        XCTAssertEqual(styled["color"] as? String, "gold")
+        XCTAssertEqual(styled["mod:style"] as? Int, 3)
+        XCTAssertThrowsError(try NBTProperties.replacing(root, property: health, text: "-1"))
+        XCTAssertThrowsError(try NBTProperties.replacing(root, property: flag, text: "3"))
+        XCTAssertThrowsError(try NBTProperties.replacing(root, property: health, text: "NaN"))
+        XCTAssertThrowsError(try NBTProperties.replacing(updated, property: health, text: "10"))
+    }
+
+    func testItemNamesCreateTheSourceVersionsSchemaAndKeepOtherComponents() throws {
+        for version in [3700, 3955] {
+            let count: NBT = version < 3837 ? .byte(3) : .int(3)
+            let root: NBT = .compound(["Item": .compound(["id": .string("minecraft:apple"), version < 3837 ? "Count" : "count": count, "Custom": .long(99)])])
+            let name = try XCTUnwrap(NBTProperties.read(root, dataVersion: version).first { $0.title == "Item name" })
+            let updated = try NBTProperties.replacing(root, property: name, text: "Lunch")
+            let stack = try XCTUnwrap(updated["Item"])
+            let component = version < 3837 ? stack["tag"]?["display"]?["Name"] : stack["components"]?["minecraft:custom_name"]
+            XCTAssertEqual(NBTProperties.componentText(try XCTUnwrap(component?.text)), "Lunch")
+            XCTAssertEqual(stack[version < 3837 ? "Count" : "count"], count)
+            XCTAssertEqual(stack["Custom"], .long(99))
+        }
+    }
+
+    func testEntityFieldsAddressTheExactOwnerAndKeepUnfamiliarComponentsInAdvanced() throws {
+        let root = try SNBT.decode(
+            "{Entities:[{id:'example:machine',Health:3.0d,CustomName:'{\"translate\":\"example.name\"}',Other:{Health:9f}},{id:'minecraft:cow',Health:20f}]}")
+        let fields = NBTProperties.read(root, entities: true)
+        XCTAssertFalse(fields.contains { $0.path == [.key("Entities"), .index(0), .key("CustomName")] })
+        let health = try XCTUnwrap(fields.first { $0.path == [.key("Entities"), .index(1), .key("Health")] })
+        let updated = try NBTProperties.replacing(root, property: health, text: "7")
+        XCTAssertEqual(updated["Entities"]?.items[0], root["Entities"]?.items[0])
+        XCTAssertEqual(updated["Entities"]?.items[1]["Health"], .float(7))
+        let template = try SNBT.decode("{id:'minecraft:cow',Pos:[0d,0d,0d],Foreign:7L}")
+        let name = try XCTUnwrap(NBTProperties.read(template).first { $0.title == "Name" })
+        let named = try NBTProperties.replacing(template, property: name, text: "Bess")
+        XCTAssertEqual(NBTProperties.componentText(try XCTUnwrap(named["CustomName"]?.text)), "Bess")
+        XCTAssertEqual(named["Foreign"], .long(7))
+    }
+}

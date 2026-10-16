@@ -1,0 +1,270 @@
+import DataEditing
+import Document
+import Editing
+import Formats
+import Meshing
+import TestSupport
+import Voxel
+import WorldFiles
+import WorldModel
+import XCTest
+import simd
+
+@testable import Shell
+
+@MainActor final class DirectEditingExperienceTests: XCTestCase {
+    func testStructureOrbitAndZoomKeepTheModelInViewWithoutEditingIt() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let bounds = try XCTUnwrap(editing.documentBounds)
+        let center = (bounds.lower.vector + bounds.upper.vector) / 2 + 0.5
+        session.frameSelection()
+        let before = simd_length(session.camera.position - center)
+        session.orbitStructure(dx: 300, dy: 20, time: 1)
+        XCTAssertEqual(simd_length(session.camera.position - center), before, accuracy: 0.0001)
+        let toward = simd_normalize(center - session.camera.position)
+        XCTAssertLessThan(simd_length(toward - SIMD3<Double>(session.camera.forward)), 0.0001)
+        session.zoomStructure(factor: 0.5, time: 2)
+        XCTAssertEqual(simd_length(session.camera.position - center), before * 0.5, accuracy: 0.0001)
+        session.zoomStructure(factor: 0.000001, time: 3)
+        XCTAssertEqual(simd_length(session.camera.position - center), 0.5, accuracy: 0.0001)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await session.shutdown()
+    }
+
+    func testNewStructureBuildsTenBlocksWithoutApplyAndKeepsUndoSaveAndReopen() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        fixture.session.workshop.createEmpty()
+        await fixture.session.workshop.waitUntilReady()
+        let session = try XCTUnwrap(fixture.session.workshop.editor)
+        let editing = try XCTUnwrap(session.editing)
+        XCTAssertTrue(session.cursorMode)
+        XCTAssertTrue(editing.brushModel.applyImmediately)
+        XCTAssertTrue(session.paletteShown)
+        session.paletteShown = false
+        for x in 0..<10 { await paint(editing, at: BlockPosition(x: x, y: 0, z: 2)) }
+        XCTAssertNil(editing.preview)
+        XCTAssertEqual(editing.statusModel.history.entries.count, 10)
+        let last = BlockPosition(x: 9, y: 0, z: 2)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(BlockSelection(last, last))
+        XCTAssertTrue(undone.state(.zero)?.isAir == true)
+        editing.redo()
+        await editing.waitForAction()
+        let file = fixture.root.appendingPathComponent("Ten blocks.nbt")
+        try await editing.saveAccepted(destination: file)
+        let saved = try StructureFormat.read(file)
+        for x in 0..<10 { XCTAssertEqual(saved.state(BlockPosition(x: x, y: 0, z: 2))?.name, "minecraft:stone") }
+        session.open(file, preparedMaterials: editing.exportMaterials)
+        await session.waitForOpening()
+        XCTAssertTrue(session.editing?.brushModel.applyImmediately == true)
+        XCTAssertTrue(session.cursorMode)
+        XCTAssertFalse(session.editing?.hasUnsavedChanges == true)
+        await fixture.session.shutdown()
+    }
+
+    func testSaveCommandAcceptsNewChestQuantityAndNameTogetherWithOneUndo() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 3, y: 1, z: 4)
+        let originalFile = try Data(contentsOf: fixture.file)
+        editing.choosePointerTool(.paint)
+        editing.chooseMaterial("minecraft:chest")
+        editing.brushModel.placeBlocks = true
+        await paint(editing, at: point)
+        editing.choosePointerTool(.select)
+        editing.choose(point, extending: false)
+        await editing.waitForSelection()
+        editing.inspectBlock(reload: false)
+        await editing.waitForAction()
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let quantity = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+        quantity.choose(0, entries: [:])
+        quantity.item = "minecraft:apple"
+        quantity.countText = "3"
+        await draft.properties.refresh(draft.text, dataVersion: 3955)
+        let name = try XCTUnwrap(draft.properties.fields.first { $0.title == "Name" })
+        draft.properties.edit("Lunch", property: name)
+        let previousHistory = editing.statusModel.history.entries.count
+        XCTAssertEqual(try Data(contentsOf: fixture.file), originalFile)
+        fixture.session.openDataEditor(tab: .inventory)
+        EditorCommand.save.perform(in: fixture.session)
+        await fixture.session.waitForDataAcceptance()
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.statusModel.isDirty, editing.statusModel.fileMessage)
+        XCTAssertEqual(editing.statusModel.history.entries.count, previousHistory + 1)
+        let changed = try await editing.document.readSelection(BlockSelection(point, point))
+        let chest = try XCTUnwrap(changed.objects.first)
+        XCTAssertEqual(chest.data["Items"]?.items.first?["id"], .string("minecraft:apple"))
+        XCTAssertEqual(chest.data["Items"]?.items.first?["count"], .int(3))
+        XCTAssertEqual(NBTProperties.componentText(try XCTUnwrap(chest.data["CustomName"]?.text)), "Lunch")
+        let saved = try StructureFormat.read(fixture.file)
+        XCTAssertEqual(
+            saved.objects.first { $0.position == point }?.data["Items"]?.items.first?["count"], .int(3), "\(editing.statusModel.fileMessage) · \(saved.objects)"
+        )
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(BlockSelection(point, point))
+        XCTAssertEqual(undone.state(.zero)?.name, "minecraft:chest")
+        XCTAssertTrue(undone.objects.isEmpty)
+        await fixture.session.shutdown()
+    }
+
+    func testPlayerSaveAllIncludesUnacceptedFriendlyFieldsAndPreservesTheRest() async throws {
+        let scenario = try PlayerSaveScenario(nested: false, rich: true)
+        defer { scenario.remove() }
+        let players = PlayerSession()
+        players.world = scenario.world
+        await players.reload()
+        let original = try XCTUnwrap(players.selected)
+        let input = players.propertyInput(for: original.id)
+        await input.refresh(players.text, player: true, dataVersion: original.dataVersion)
+        let health = try XCTUnwrap(input.fields.first { $0.title == "Health" })
+        input.edit("9.25", property: health)
+        XCTAssertTrue(players.hasUnsavedChanges)
+        XCTAssertEqual(players.dirtyCount, 1)
+        try await players.saveAll()
+        XCTAssertFalse(players.hasUnsavedChanges)
+        let saved = try XCTUnwrap(PlayerStorage.catalog(scenario.world).items.first { $0.id == original.id })
+        XCTAssertEqual(saved.player, try NBTProperties.replacing(original.player, property: health, text: "9.25"))
+    }
+
+    func testSaveCommandWritesTheVisiblePlayerAndRefusesAnotherProfile() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let scenario = try PlayerSaveScenario(nested: false, rich: true)
+        defer { scenario.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let originalFile = try Data(contentsOf: fixture.file)
+        session.players.world = scenario.world
+        await session.players.reload()
+        let original = try XCTUnwrap(session.players.selected)
+        let input = session.players.propertyInput(for: original.id)
+        await input.refresh(session.players.text, player: true, dataVersion: original.dataVersion)
+        let health = try XCTUnwrap(input.fields.first { $0.title == "Health" })
+        input.edit("8.75", property: health)
+        session.openPlayerDataEditor()
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
+        EditorCommand.save.perform(in: session)
+        await session.waitForDataAcceptance()
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        let saved = try XCTUnwrap(PlayerStorage.catalog(scenario.world).items.first { $0.id == original.id })
+        XCTAssertEqual(saved.player, try NBTProperties.replacing(original.player, property: health, text: "8.75"))
+        XCTAssertEqual(try Data(contentsOf: fixture.file), originalFile)
+        session.showWorkspace(.data(DataEditorContext(target: .player, title: "Another player", playerID: "another-profile")))
+        XCTAssertFalse(EditorCommand.save.enabled(in: session))
+        session.showWorkspace(.data(DataEditorContext(target: .player, title: original.name, playerID: original.id)))
+        session.editing?.retire()
+        XCTAssertFalse(EditorCommand.save.enabled(in: session))
+        await session.shutdown()
+    }
+
+    func testInvalidInventorySaveKeepsInputAndExplainsTheFailureAfterAPreviousSave() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 5, y: 1, z: 5)
+        editing.choose(point, extending: false)
+        await editing.waitForSelection()
+        session.openDataEditor(tab: .inventory)
+        await editing.waitForAction()
+        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+        input.choose(0, entries: [:])
+        input.item = "minecraft:apple"
+        input.countText = "wrong"
+        editing.statusModel.fileMessage = "Saved"
+        let before = try Data(contentsOf: fixture.file)
+        EditorCommand.save.perform(in: session)
+        await session.waitForDataAcceptance()
+        XCTAssertTrue(editing.objectModel.drafts.isDirty)
+        XCTAssertTrue(input.hasInputChanges)
+        XCTAssertEqual(input.countText, "wrong")
+        XCTAssertTrue(editing.statusModel.fileMessage.localizedCaseInsensitiveContains("count"), editing.statusModel.fileMessage)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), before)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await session.shutdown()
+    }
+
+    func testEntityPropertiesApplyDirectlyWithoutChangingOtherEntitiesOrForeignFields() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        var nodes = try XCTUnwrap(fixture.value.entities)
+        guard case .compound(var fields) = nodes[0] else { return XCTFail("Entity") }
+        fields["Health"] = .float(20)
+        fields["Invulnerable"] = .byte(0)
+        nodes[0] = .compound(fields)
+        let original = fixture.value
+        try StructureFormat.write(
+            BlockClipboard(
+                dataVersion: original.dataVersion, size: original.size, palette: original.palette, indices: original.indices, objects: original.objects,
+                entities: nodes), to: fixture.file)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, nodes)).first)
+        editing.select(entity)
+        session.openDataEditor()
+        await editing.settleCurrentAction()
+        let request = try XCTUnwrap(editing.selectionRequest)
+        let input = try XCTUnwrap(editing.objectModel.drafts.current(.entities(request))?.properties)
+        await input.refresh(editing.objectModel.entitiesNBT, entities: true, dataVersion: 3955)
+        input.edit("9.5", property: try XCTUnwrap(input.fields.first { $0.title == "Health" }))
+        input.edit("Bess", property: try XCTUnwrap(input.fields.first { $0.title == "Name" }))
+        try await editing.acceptObjectData(entities: true)
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertEqual(editing.selectedEntity?.data["Health"], .float(9.5))
+        XCTAssertEqual(editing.selectedEntity?.data["CustomCow"], .long(42))
+        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        try await editing.saveAccepted()
+        let saved = try XCTUnwrap(StructureFormat.read(fixture.file).entities)
+        XCTAssertEqual(saved[1], nodes[1])
+        XCTAssertEqual(saved[0]["Health"], .float(9.5))
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectedEntity?.data["Health"], .float(20))
+        await session.shutdown()
+    }
+
+    func testPlaceStructureStartsPlacementWithBlocksAndEntitiesInTheDestination() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let parent = try XCTUnwrap(fixture.session.editing)
+        parent.selectDocument()
+        await parent.waitForSelection()
+        fixture.session.workshop.editSelected()
+        await fixture.session.workshop.waitUntilReady()
+        try await fixture.session.workshop.placeInDocument()
+        XCTAssertFalse(fixture.session.workshop.active)
+        XCTAssertTrue(parent.preview?.isPlacement == true)
+        XCTAssertTrue(parent.preview?.placement?.blocks == true)
+        XCTAssertTrue(parent.preview?.placement?.creatures == true)
+        parent.cancel()
+        XCTAssertNil(parent.preview)
+        await fixture.session.shutdown()
+    }
+
+    private func paint(_ editing: EditingSession, at point: BlockPosition) async {
+        let ray = BlockRay(origin: SIMD3(Double(point.x) + 0.5, Double(point.y) + 6, Double(point.z) + 0.5), direction: SIMD3(0, -1, 0))
+        editing.beginStroke(ray)
+        editing.releaseStroke(ray)
+        await editing.waitForStroke()
+        await editing.waitForAction()
+        XCTAssertNil(editing.preview, editing.statusModel.message)
+    }
+}

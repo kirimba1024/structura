@@ -19,7 +19,7 @@ extension EditingSession {
             guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
             let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockState.air
             guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
-            let object = column.blockEntities.first { $0.position == p }
+            let object = column.blockEntities.first { $0.position == p } ?? BlockNBTEdit.emptyContainer(for: state,at: p)
             let encoded = try await files.run { try object.map { try SNBT.encode($0.data) } ?? "" }
             guard await document.revision == revision else { throw CancellationError() }
             return (state: state.identifier,nbt: encoded,hasObject: object != nil,version: column.dataVersion,revision: revision)
@@ -34,7 +34,7 @@ extension EditingSession {
     }
 
 
-    package func proposeNBT(remove: Bool = false) {
+    package func proposeNBT(remove: Bool = false,immediately: Bool = false) {
         guard !busy,let inspected = blockInspection,objectModel.inspectedObject else { return }
         let files = files
         prepareAction("Preview NBT") { document,_ in
@@ -46,8 +46,9 @@ extension EditingSession {
             guard await document.revision == captured.revision else { throw WorldError.invalid("The document changed while preparing NBT; preview again") }
             return (prepared,input.draft)
         } receive: { prepared,draft in
-            guard self.submit(prepared.proposal,immediately: false) else { return }
-            self.placement.stopStamping(); self.pendingNBTDraft = draft
+            self.pendingNBTDraft = draft
+            guard self.submit(prepared.proposal,immediately: immediately) else { self.pendingNBTDraft = nil; return }
+            self.placement.stopStamping()
         }
     }
 }

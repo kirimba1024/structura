@@ -35,6 +35,7 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        editing.setApplyImmediately(false)
         editing.brushModel.pointerTool = .paint; editing.brushModel.brushRadius = 0
         let ray = fixture.ray(2.5)
         editing.pick(ray,extending: false)
@@ -175,6 +176,7 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing),address = ColumnAddress(x: 0,z: 0)
+        editing.setApplyImmediately(false)
         editing.createEntity(EntityCreation(kind: .item,identifier: "minecraft:diamond",count: 7),at: SIMD3(2.2,1,2.3))
         await editing.waitForAction()
         XCTAssertNotNil(editing.preview)

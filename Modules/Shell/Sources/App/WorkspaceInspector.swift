@@ -6,6 +6,7 @@ import Voxel
 import Meshing
 import MapsCore
 import SwiftUI
+import Minecraft
 
 struct WorkspaceInspector: View {
     @Bindable var session: DocumentSession
@@ -21,7 +22,7 @@ struct WorkspaceInspector: View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading,spacing: 0) {
-                    Text(editing.brushModel.pointerTool == .select ? session.scenePlayer.selected?.name ?? (editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName) : editing.brushModel.pointerTool.rawValue).font(Appearance.body).lineLimit(1).help(editing.selectionName)
+                    Text(editing.brushModel.pointerTool == .select ? session.scenePlayer.selected?.name ?? (editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName) : editing.brushModel.pointerTool == .paint && editing.structure != nil ? "Build" : editing.brushModel.pointerTool.rawValue).font(Appearance.body).lineLimit(1).help(editing.selectionName)
                 }
                 Spacer(minLength: 0)
                 if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
@@ -42,6 +43,16 @@ struct WorkspaceInspector: View {
                 }.disabled(!session.canChoosePalette)
                     .popover(isPresented: $session.paletteShown,arrowEdge: .trailing) { ScenePalette(session: session) }
             }.frame(height: 28).padding(.horizontal,8).padding(.bottom,4)
+            if editing.structure != nil {
+                VStack(alignment: .leading,spacing: 4) {
+                    HStack(spacing: 4) {
+                        Button("Fit") { session.frameSelection() }.help("Fit the selection or the whole structure in view · F")
+                        Button("−") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
+                        Button("+") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
+                    }.buttonStyle(PixelButtonStyle(expands: true))
+                    PanelNote("Right-drag to orbit · Scroll to zoom")
+                }.padding(.horizontal,8).frame(height: structureControlsHeight)
+            }
             ScrollView {
                 VStack(spacing: 0) {
                     PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).padding(.horizontal,8).padding(.bottom,4)
@@ -87,10 +98,12 @@ struct WorkspaceInspector: View {
                         CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
                     }
                 }
-            }.frame(height: max(1,height-68)).clipped()
+            }.frame(height: max(1,height-68-structureControlsHeight)).clipped()
         }.frame(width: Appearance.panelWidth).background(Appearance.paper)
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
     }
+
+    private var structureControlsHeight: CGFloat { editing.structure == nil ? 0 : 52 }
 
     private var previewHeight: CGFloat { min(160,max(80,height-540-((editing.selection?.volume ?? 0) > 1 && editing.selectedEntity == nil ? 32 : 0))) }
 
@@ -124,6 +137,19 @@ struct SelectionActions: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            if editing.virtualStructure == nil {
+                HStack(spacing: 4) {
+                    Button("Properties") { session.openDataEditor() }
+                        .disabled(!WorkspaceCommand.editData.enabled(in: session))
+                    if let object = editing.selectionModel.selectionObject,InventoryEditing.containsInventory(object) {
+                        Button("Inventory") { session.openDataEditor(tab: .inventory) }
+                            .disabled(!WorkspaceCommand.editData.enabled(in: session))
+                    } else if let state = editing.selectionModel.selectionState,ContainerSchema.isBlock(identifier: state.name) {
+                        Button("Inventory") { session.openDataEditor(tab: .inventory) }
+                            .disabled(!WorkspaceCommand.editData.enabled(in: session))
+                    }
+                }
+            }
             HStack(spacing: 4) {
                 Button {
                     if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }

@@ -273,8 +273,18 @@ struct HoverKey: Equatable {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        if session.acceptsSceneInput,session.cursorMode,session.editing?.structure != nil,event.scrollingDeltaY != 0 {
+            let amount = min(4,max(-4,event.scrollingDeltaY*(event.hasPreciseScrollingDeltas ? 0.015 : 0.12)))
+            session.zoomStructure(factor: exp(-amount))
+            return
+        }
         guard aiming,!event.hasPreciseScrollingDeltas,event.scrollingDeltaY != 0 else { super.scrollWheel(with: event); return }
         session.camera.speed = event.scrollingDeltaY > 0 ? min(1024,session.camera.speed*2) : max(4,session.camera.speed/2)
+    }
+
+    override func magnify(with event: NSEvent) {
+        guard session.acceptsSceneInput,session.cursorMode,session.editing?.structure != nil else { super.magnify(with: event); return }
+        session.zoomStructure(factor: exp(-Double(event.magnification)))
     }
 
     override func updateTrackingAreas() {
@@ -365,7 +375,9 @@ struct HoverKey: Equatable {
     override func mouseMoved(with event: NSEvent) {
         guard session.input.active else { return }
         if aiming,captured,pointerMotion.accept(event.timestamp,dx: event.deltaX,dy: event.deltaY) {
-            session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime())
+            if session.editing?.structure != nil,!session.input.prefersLook {
+                session.orbitStructure(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime())
+            } else { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
         }
         if session.input.canSelect,let ray = ray(at: event.locationInWindow) { session.editing?.trackPlacement(ray) }
     }

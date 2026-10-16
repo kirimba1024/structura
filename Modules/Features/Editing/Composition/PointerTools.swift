@@ -4,6 +4,7 @@ import PixelUI
 import Voxel
 import Meshing
 import WorldModel
+import Document
 import SwiftUI
 
 struct PointerTools: View {
@@ -23,14 +24,21 @@ struct PointerTools: View {
                         if let session { session.choosePointerTool(tool) }
                         else { editing.choosePointerTool(tool) }
                     } label: {
-                        ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
+                        ToolLabel(tool == .paint && editing.structure != nil ? "Build" : tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
                     }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.pointerTool == tool && !editing.isStamping))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
             if includesApplyMode { ApplyModeToggle(editing: editing) }
             if editing.brushModel.pointerTool != .select {
                 if editing.brushModel.pointerTool == .paint,!editing.usesTerrainBrush {
-                    ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                    if editing.structure != nil,let session {
+                        Button { session.openPalette() } label: {
+                            HStack { Text(editing.materialModel.blockIdentifier.hasPrefix("minecraft:") ? ObjectNames.display(editing.materialModel.blockIdentifier) : editing.materialModel.blockIdentifier); Spacer(); Image(systemName: "square.grid.3x3") }
+                        }.help("Choose the block to build with · B").disabled(!session.canChoosePalette)
+                        PanelNote(editing.brushModel.applyImmediately ? "Click to place · Drag to build · ⌘Z to undo" : "Click to preview · Apply to place · Esc to cancel")
+                    } else {
+                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                    }
                     HStack(spacing: 4) {
                         Button("Place") { editing.brushModel.placeBlocks = true }
                             .buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
@@ -47,6 +55,9 @@ struct PointerTools: View {
                     .help("1 affects one block. Each step adds one layer around the center.").disabled(editing.brushModel.strokeActive)
             }
             if editing.brushModel.pointerTool != .select { DisclosureGroup("Brush settings") {
+                if editing.structure != nil,editing.brushModel.pointerTool == .paint {
+                    ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
+                }
                 if editing.brushModel.pointerTool != .select {
                     if editing.brushModel.pointerTool == .paint {
                         PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases).disabled(editing.brushModel.strokeActive)

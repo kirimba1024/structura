@@ -20,6 +20,31 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testFriendlyPropertiesAndDirectBuildingFitTheMinimumWorkspace() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities!)).first)
+        editing.select(entity); session.openDataEditor(); await editing.settleCurrentAction()
+        var root = try SNBT.decode(editing.objectModel.entitiesNBT)
+        guard case .compound(var fields) = root["Entities"]?.items.first else { return XCTFail("Entity") }
+        fields["Health"] = .float(20); fields["Invulnerable"] = .byte(0)
+        root = .compound(["Entities":.list(type: 10,[.compound(fields)])])
+        editing.objectModel.entitiesNBT = try SNBT.encode(root)
+        let context = try XCTUnwrap(session.dataEditor),size = CGSize(width: 1040,height: 480)
+        let actual = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context).frame(width: size.width,height: size.height),size: size,name: "friendly-object-properties")
+        XCTAssertEqual(actual,size)
+        editing.objectModel.drafts.discard()
+        session.closeDataEditor()
+        session.workshop.createEmpty(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.editor),building = try XCTUnwrap(child.editing)
+        child.paletteShown = false
+        let builderSize = CGSize(width: 320,height: 650)
+        let builder = try await loadedLayout(WorkspaceInspector(session: child,editing: building,height: 650).disclosureGroupStyle(PixelDisclosureStyle()),size: builderSize,name: "direct-structure-building")
+        XCTAssertEqual(builder,builderSize)
+        await session.shutdown()
+    }
+
     func testCompactInspectorAndDirectPaletteFitOffscreen() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let materials = try TestResources.materials(),session = fixture.session

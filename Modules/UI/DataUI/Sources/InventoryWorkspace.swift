@@ -17,6 +17,8 @@ package struct InventoryWorkspace: View {
     package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
     package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
     package var input: InventoryInputSession? = nil
+    package var acceptance = "Apply changes or Save changes to finish."
+    package var properties: NBTPropertiesInputSession? = nil
     @State private var targets: [InventoryTarget] = []
     @State private var chosen = ""
     @State private var message = ""
@@ -24,14 +26,14 @@ package struct InventoryWorkspace: View {
     package var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             if !targets.isEmpty {
-                Picker("Owner / NBT list",selection: $chosen) {
-                    ForEach(targets) { target in Text(target.label).tag(target.id) }
+                Picker("Inventory",selection: $chosen) {
+                    ForEach(targets) { target in Text((target.owner.hasPrefix("minecraft:") ? ObjectNames.display(target.owner) : target.owner)+(target.equipment ? " · Equipment" : "")).tag(target.id) }
                 }.pickerStyle(.menu)
                 if let target = targets.first(where: { $0.id == chosen }) {
-                    Text((target.equipment ? "" : "NBT › ")+target.id).font(Appearance.note).textSelection(.enabled)
-                    InventoryGridPanel(text: $text,dataVersion: dataVersion,key: target.key,materials: materials,path: target.path,copyBaseline: copyBaseline,copyItem: target.equipment ? nil : copyItem,input: input,entityEquipment: target.equipment).id(target.id)
+                    DisclosureGroup("Storage details") { Text(target.label).font(Appearance.note).textSelection(.enabled) }
+                    InventoryGridPanel(text: $text,dataVersion: dataVersion,key: target.key,materials: materials,acceptance: acceptance,path: target.path,copyBaseline: copyBaseline,copyItem: target.equipment ? nil : copyItem,input: input,entityEquipment: target.equipment,properties: properties).id(target.id)
                 }
-            } else { PanelNote(message.isEmpty ? "No supported inventory list in this NBT data. Use Fields or Raw NBT to inspect it." : message) }
+            } else { PanelNote(message.isEmpty ? "This object has no supported inventory. Advanced keeps all of its stored data available." : message) }
         }.task(id: text) {
             let source = text
             do {
@@ -45,7 +47,7 @@ package struct InventoryWorkspace: View {
             catch { if !Task.isCancelled { targets = []; message = error.localizedDescription } }
         }
     }
-    package init(text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool, copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil) {
+    package init(text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool, copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil,acceptance: String = "Apply changes or Save changes to finish.",properties: NBTPropertiesInputSession? = nil) {
         self._text = text
         self.entities = entities
         self.dataVersion = dataVersion
@@ -54,5 +56,7 @@ package struct InventoryWorkspace: View {
         self.copyBaseline = copyBaseline
         self.copyItem = copyItem
         self.input = input
+        self.acceptance = acceptance
+        self.properties = properties
     }
 }

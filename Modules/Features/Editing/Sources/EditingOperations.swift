@@ -138,6 +138,11 @@ import Observation
         while let action { await action.value }
     }
 
+    package func waitForDataChange() async {
+        await file?.value
+        await waitForAction()
+    }
+
     package func settle() async {
         if let active { _ = await cancel(active.id) }
         await waitForAction()

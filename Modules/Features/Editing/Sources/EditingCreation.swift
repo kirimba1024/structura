@@ -12,7 +12,7 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    package func previewIndividualState(_ state: BlockState,expected: BlockState,at point: BlockPosition) {
+    package func previewIndividualState(_ state: BlockState,expected: BlockState,at point: BlockPosition,immediately: Bool = false) {
         guard !busy,!fileBusy,preview == nil,!objectModel.drafts.isDirty,selectedEntity == nil,selection?.volume == 1,cornerA == point else { return }
         let files = files
         prepareAction("Preview block state") { document,_ in
@@ -24,14 +24,18 @@ extension EditingSession {
             return EditProposal.edit(RegionEdit(selection: BlockSelection(point,point),state: .air,clipboard: value),label: "Change block state")
         } receive: { proposal in
             guard self.cornerA == point,self.selectedEntity == nil else { return }
-            self.acceptProposal(proposal)
+            _ = self.submit(proposal,immediately: immediately)
         }
     }
 
     package func placeIndividual(_ value: BlockClipboard) throws {
+        try placeCopy(value,blocks: !value.isEntityOnly,creatures: value.isEntityOnly)
+    }
+
+    package func placeCopy(_ value: BlockClipboard,blocks: Bool,creatures: Bool) throws {
         guard !retired,!busy,!fileBusy,preview == nil,!brushModel.strokeActive else { throw WorldError.invalid("Apply or cancel the current action before placing an individual") }
         let origin = cornerA ?? documentBounds?.lower ?? .zero
-        let proposal = EditProposal.placement(PlacementPlan(clipboard: value,origin: origin,blocks: !value.isEntityOnly,creatures: value.isEntityOnly))
+        let proposal = EditProposal.placement(PlacementPlan(clipboard: value,origin: origin,blocks: blocks,creatures: creatures))
         _ = try proposal.validatedEdits()
         retainClipboard(value)
         blockTransform.cancel()

@@ -29,6 +29,7 @@ import Combine
     package private(set) var revision: UInt64 = 0
     private var drafts: [String: PlayerDraft] = [:]
     package var inventoryInputs: [String: InventoryInputSession] = [:]
+    package var propertyInputs: [String: NBTPropertiesInputSession] = [:]
     private var loaded = false
     private var reading: Task<PlayerCatalog,Error>?
     private var profileReading: Task<PlayerDraft,Error>?
@@ -86,9 +87,10 @@ import Combine
     package func waitForSaving() async {
         for task in Array(acceptedSaves.values) { _ = await task.value }
     }
-    package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.count }
+    package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.count }
     package func draftText(for id: String) -> String? { drafts[id]?.text }
     package func draftSource(for id: String) -> PlayerData? { drafts[id]?.source }
+    package func hasPendingInput(for id: String) -> Bool { inventoryInputs[id]?.hasChanges == true || propertyInputs[id]?.hasChanges == true }
     package func inventoryInputChanged() { objectWillChange.send(); revision &+= 1 }
 
     package func replaceDraft(_ id: String,expected: String,text: String) -> Bool {
@@ -102,7 +104,7 @@ import Combine
 
     private func invalidate() {
         for input in inventoryInputs.values { input.cancel() }
-        inventoryInputs = [:]
+        inventoryInputs = [:]; propertyInputs = [:]
         generation &+= 1
         lifetime = UUID(); revision &+= 1
         reading?.cancel(); reading = nil
@@ -147,11 +149,12 @@ import Combine
     private func install(_ catalog: PlayerCatalog,discardingDrafts: Bool = false) {
         var updated = catalog.drafts
         if discardingDrafts {
-            for (id,previous) in drafts where (previous.isDirty || inventoryInputs[id]?.hasChanges == true) && updated[id] == nil { updated[id] = previous }
+            for (id,previous) in drafts where (previous.isDirty || hasPendingInput(for: id)) && updated[id] == nil { updated[id] = previous }
             for (id,input) in inventoryInputs where catalog.drafts[id] != nil { input.discard(); inventoryInputs[id] = nil }
+            for (id,input) in propertyInputs where catalog.drafts[id] != nil { input.discard(); propertyInputs[id] = nil }
         }
         if !discardingDrafts {
-            for (id,previous) in drafts where previous.isDirty || inventoryInputs[id]?.hasChanges == true {
+            for (id,previous) in drafts where previous.isDirty || hasPendingInput(for: id) {
                 updated[id] = previous
             }
         }
@@ -185,8 +188,8 @@ import Combine
         if let id {
             recentProfiles.removeAll { $0 == id }; recentProfiles.append(id)
             let keep = Set(recentProfiles.suffix(16))
-            for key in Array(drafts.keys) where !keep.contains(key) && drafts[key]?.isDirty == false && inventoryInputs[key]?.hasChanges != true {
-                drafts[key] = nil; inventoryInputs[key]?.cancel(); inventoryInputs[key] = nil
+            for key in Array(drafts.keys) where !keep.contains(key) && drafts[key]?.isDirty == false && !hasPendingInput(for: key) {
+                drafts[key] = nil; inventoryInputs[key]?.cancel(); inventoryInputs[key] = nil; propertyInputs[key] = nil
                 players.removeAll { $0.id == key }
             }
             recentProfiles = Array(recentProfiles.suffix(16))
@@ -242,6 +245,7 @@ import Combine
         guard revision == expectedRevision,!busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
         for (id,var value) in drafts { value.text = value.baseline; value.incompleteSave = false; drafts[id] = value }
         for input in inventoryInputs.values { input.discard() }
+        for input in propertyInputs.values { input.discard() }
         revision &+= 1
         selectCached(chosen)
     }
@@ -255,7 +259,7 @@ import Combine
         }
         guard scope == lifetime,!Task.isCancelled else { throw CancellationError() }
         guard !busy else { throw WorldError.invalid("Player data is busy; wait for it to finish") }
-        let ids = drafts.keys.filter { drafts[$0]?.isDirty == true || inventoryInputs[$0]?.hasChanges == true }.sorted()
+        let ids = drafts.keys.filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.sorted()
         for id in ids {
             guard let player = drafts[id]?.source,player.canSave else { throw WorldError.invalid(playerSaveRestriction(for: drafts[id]?.source) ?? "Player saving is unavailable") }
         }

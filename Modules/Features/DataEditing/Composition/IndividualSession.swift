@@ -24,12 +24,13 @@ enum IndividualPlacementTarget { case current,world,structure }
     var message = ""
     var count: IndividualCountInput
     let inventory = InventoryInputSession()
+    let properties = NBTPropertiesInputSession()
     private let initialText: String
     private let initialState: BlockState
     private var previewedText: String?
     private var previewedState: BlockState?
-    var isModified: Bool { value.text != initialText || value.state != initialState || count.hasChanges || inventory.hasChanges }
-    var previewIsCurrent: Bool { previewedText == value.text && previewedState == value.state && !count.hasChanges && !inventory.hasChanges }
+    var isModified: Bool { value.text != initialText || value.state != initialState || count.hasChanges || inventory.hasChanges || properties.hasChanges }
+    var previewIsCurrent: Bool { previewedText == value.text && previewedState == value.state && !count.hasChanges && !inventory.hasChanges && !properties.hasChanges }
     var previewStatus: String { previewIsCurrent ? "Template · Preview up to date" : previewedText == nil ? "Template · No preview yet" : "Template · Preview needs updating" }
     func matches(_ snapshot: IndividualTemplate) -> Bool { value.text == snapshot.text && value.state == snapshot.state }
     func clearPreview() { previewedText = nil; previewedState = nil }
@@ -48,7 +49,7 @@ enum IndividualPlacementTarget { case current,world,structure }
     var entityGroup = IndividualEntityGroup.all
     var search = ""
     var editorShown = false
-    var editorTab = DataEditorTab.fields
+    var editorTab = DataEditorTab.properties
     private(set) var draft: IndividualDraft?
     private(set) var context: DataEditorContext?
     private(set) var source = "Catalog"
@@ -112,7 +113,7 @@ enum IndividualPlacementTarget { case current,world,structure }
         cancel()
         editorShown = false
         owner = editing; draft = nil
-        message = "Editing source NBT · Preview NBT, then Apply."
+        message = "Editing the selected object · Save changes writes its document."
         source = (editing.structure == nil ? "World" : "Structure")+" · "+(session.documentName ?? "Structura")
         if let player = session.scenePlayer.selected {
             selectPlayer(player.id,in: session)
@@ -194,6 +195,7 @@ enum IndividualPlacementTarget { case current,world,structure }
             var expected = value
             do {
                 guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,session.editing === editing,session.toolWorkspace == .individual else { return }
+                try await draft.properties.acceptAll(current: { self.draft === draft && session.editing === editing ? draft.value.text : "" },accept: { draft.value.text = $0 })
                 try await draft.inventory.acceptAll(current: { self.draft === draft && session.editing === editing ? draft.value.text : "" },accept: { draft.value.text = $0 })
                 guard work.accepts(ticket),self.draft === draft,draft.value.state == value.state,draft.count.revision == count.revision,session.editing === editing,session.toolWorkspace == .individual else { return }
                 expected = draft.value
@@ -204,7 +206,7 @@ enum IndividualPlacementTarget { case current,world,structure }
                     try accepted.accept(updated)
                     return (updated,try updated.clipboard(),accepted)
                 }
-                guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,!draft.inventory.hasChanges,session.editing === editing,session.toolWorkspace == .individual else { return }
+                guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,!draft.inventory.hasChanges,!draft.properties.hasChanges,session.editing === editing,session.toolWorkspace == .individual else { return }
                 draft.value = prepared.0
                 draft.count = prepared.2
                 editing.projections.showVirtual(prepared.1)
@@ -355,6 +357,7 @@ enum IndividualPlacementTarget { case current,world,structure }
             var expected = value
             do {
                 guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,session.editing === editing,session.toolWorkspace == .individual else { return }
+                try await draft.properties.acceptAll(current: { self.draft === draft && session.editing === editing ? draft.value.text : "" },accept: { draft.value.text = $0 })
                 try await draft.inventory.acceptAll(current: { self.draft === draft && session.editing === editing ? draft.value.text : "" },accept: { draft.value.text = $0 })
                 guard work.accepts(ticket),self.draft === draft,draft.value.state == value.state,draft.count.revision == count.revision,session.editing === editing,session.toolWorkspace == .individual else { return }
                 expected = draft.value
@@ -365,7 +368,7 @@ enum IndividualPlacementTarget { case current,world,structure }
                     try accepted.accept(updated)
                     return (updated,try updated.clipboard(),accepted)
                 }
-                guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,!draft.inventory.hasChanges,session.editing === editing,target.editing === destination,
+                guard work.accepts(ticket),self.draft === draft,draft.matches(value),draft.count.revision == count.revision,!draft.inventory.hasChanges,!draft.properties.hasChanges,session.editing === editing,target.editing === destination,
                       session.toolWorkspace == .individual,session.canNavigateWorkspace,target.canNavigateWorkspace else { return }
                 guard !destination.busy,!destination.fileBusy,destination.preview == nil,!destination.brushModel.strokeActive,
                       !target.entityTransform.hasPlayerPreview else { throw WorldError.invalid("Apply or cancel the destination preview before placing an individual") }

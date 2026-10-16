@@ -117,6 +117,21 @@ import Observation
         parent?.focusScene?()
     }
 
+    func placeInDocument() async throws {
+        guard !busy,let parent,let source = editor?.editing,let target = parent.editing,
+              !source.busy,!source.fileBusy,!target.busy,!target.fileBusy else { return }
+        guard source.preview == nil,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("Apply the structure's pending changes before placing it") }
+        busy = true
+        defer { busy = false }
+        guard let bounds = await source.document.bounds else { return }
+        let captured = try await source.document.readSelection(SelectionRequest(selection: bounds))
+        guard parent.editing === target,editor?.editing === source else { throw CancellationError() }
+        guard await source.document.revision == captured.revision,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.") }
+        try target.placeCopy(captured.value,blocks: true,creatures: true)
+        returnToDocument()
+        parent.startSelecting()
+    }
+
     func useInDocument() async throws {
         guard !busy,let parent,let source = editor?.editing,let target = parent.editing,source.structure != nil else { return }
         busy = true
@@ -151,16 +166,17 @@ struct WorkshopContainer: View {
         VStack(spacing: 0) {
             if let editor = workshop.editor {
                 HStack(spacing: 8) {
-                    Text(workshop.active ? "Structure" : "Structure available").font(Appearance.note)
+                    Text((workshop.active ? "Structure · " : "Structure available · ")+(editor.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
                     Spacer(minLength: 0)
                     if workshop.active {
-                        Button("Back to document") { workshop.returnToDocument() }
-                        Button("Use in document") {
+                        Button(session.editing?.structure == nil ? "Back to world" : "Back to document") { workshop.returnToDocument() }
+                        Button(session.editing?.structure == nil ? "Place in world" : "Place in document") {
                             Task {
-                                do { try await workshop.useInDocument() }
+                                do { try await workshop.placeInDocument() }
                                 catch { session.issues.report(error.localizedDescription) }
                             }
-                        }.disabled(session.editing == nil || editor.editing == nil)
+                        }.disabled(session.editing == nil || editor.editing == nil || session.editing?.preview != nil || editor.editing?.busy == true || session.editing?.busy == true)
+                            .help("Choose a position in the destination, inspect the copy, then Apply")
                     } else { Button("Resume workspace") { session.releaseInput(); workshop.active = true } }
                     Button("Close workspace") { Task { await workshop.close() } }
                 }.disabled(workshop.busy).padding(.horizontal,8).frame(height: 36).background(Appearance.paper)

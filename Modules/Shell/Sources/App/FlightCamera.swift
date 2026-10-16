@@ -29,6 +29,22 @@ struct FlightCamera {
         yaw += dx*0.16; pitch = min(89,max(-89,pitch+dy*0.16)); inputAt = time
     }
 
+    mutating func orbit(around center: SIMD3<Double>,dx: Double,dy: Double,time: Double) {
+        guard dx.isFinite,dy.isFinite else { return }
+        let offset = position-center,distance = max(0.5,simd_length(offset))
+        yaw = atan2(offset.x,-offset.z)*180 / .pi+dx*0.3
+        pitch = min(89,max(-89,asin(min(1,max(-1,offset.y/distance)))*180 / .pi+dy*0.3))
+        position = center-SIMD3<Double>(forward)*distance
+        inputAt = time
+    }
+
+    mutating func zoom(around center: SIMD3<Double>,factor: Double,time: Double) {
+        guard factor.isFinite,factor > 0 else { return }
+        let distance = min(4096,max(0.5,simd_length(position-center)*factor))
+        orbit(around: center,dx: 0,dy: 0,time: time)
+        position = center-SIMD3<Double>(forward)*distance
+    }
+
     mutating func align(to axis: BlockAxis,positive: Bool = true,time: Double) {
         switch axis {
         case .x: yaw = positive ? 90 : 270; pitch = 0

@@ -121,6 +121,7 @@ import XCTest
         let fixture = try emptyStructureFixture(); defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        editing.setApplyImmediately(false)
         editing.choosePointerTool(.paint); editing.materialModel.blockIdentifier = "minecraft:stone"
         let ray = BlockRay(origin: SIMD3(8.5,30,8.5),direction: SIMD3(0,-1,0))
         editing.beginStroke(ray); editing.releaseStroke(ray)

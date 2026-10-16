@@ -17,8 +17,8 @@ struct IndividualWorkspace: View {
                 Button("Back") { session.closeTools() }.frame(width: 80)
                 Text("Individual").font(Appearance.title)
                 Spacer(minLength: 8)
-                Button("Editor") { individual.editorTab = .fields; individual.editorShown = true }.disabled(!individual.hasContent)
-                Button("Raw NBT") { individual.editorTab = .nbt; individual.editorShown = true }.disabled(!individual.hasContent)
+                Button("Properties") { individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
+                Button("Advanced") { individual.editorTab = .fields; individual.editorShown = true }.disabled(!individual.hasContent)
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
                         .help("Close editor").accessibilityLabel("Close editor")

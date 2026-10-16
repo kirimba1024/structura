@@ -42,7 +42,7 @@ extension EditingSession {
         }
     }
 
-    package func proposeEntities(remove: Bool = false) {
+    package func proposeEntities(remove: Bool = false,immediately: Bool = false) {
         guard let inspection = entityInspection else { return }
         fileAction("Preparing creature changes…",kind: .preparation) {
             guard self.selectionRequest == inspection.request else {
@@ -58,12 +58,13 @@ extension EditingSession {
                 throw WorldError.invalid("The document or selection changed; find creatures again")
             }
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
-            self.acceptEntityNBT(prepared,draft: input.draft)
+            self.acceptEntityNBT(prepared,draft: input.draft,immediately: immediately)
         }
     }
 
-    private func acceptEntityNBT(_ prepared: EntityNBTEdit,draft: NBTDraftSession.Draft?) {
-        guard submit(prepared.proposal,immediately: false) else { return }
-        placement.stopStamping(); pendingNBTDraft = draft
+    private func acceptEntityNBT(_ prepared: EntityNBTEdit,draft: NBTDraftSession.Draft?,immediately: Bool) {
+        pendingNBTDraft = draft
+        guard submit(prepared.proposal,immediately: immediately) else { pendingNBTDraft = nil; return }
+        placement.stopStamping()
     }
 }

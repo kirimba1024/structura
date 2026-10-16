@@ -18,6 +18,7 @@ package struct InventoryGridPanel: View {
     package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
     package var copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil
     package var input: InventoryInputSession? = nil
+    package var properties: NBTPropertiesInputSession? = nil
     package let entityEquipment: Bool
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
@@ -72,13 +73,13 @@ package struct InventoryGridPanel: View {
                     Button("Select slot") { selectSlotNumber() }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editor.busy || !ready)
                 }
             } }
-            Text(slotName(editor.selected)+" · "+(entries[editor.selected] == nil ? "Empty" : ObjectNames.display(entries[editor.selected]?["id"]?.text ?? ""))).font(Appearance.note)
+            Text(slotName(editor.selected)+" · "+selectedItemName).font(Appearance.note)
             ResourcePicker(identifier: Binding(get: { editor.item },set: { editor.item = $0 }),materials: materials)
             HStack(spacing: 4) {
-                Text("Count").font(Appearance.note)
+                Text("Quantity").font(Appearance.note)
                 TextField("Count",text: Binding(get: { editor.countText },set: { editor.countText = $0 })).modifier(PixelTextFieldAppearance()).frame(width: 60).onSubmit { acceptInput() }
-                Button("Set slot") { acceptInput() }.disabled(editor.busy || !ready)
-                Button("Empty") { update(0) }.disabled(editor.busy || !ready)
+                Button("Update") { acceptInput() }.disabled(editor.busy || !ready)
+                Button("Remove") { update(0) }.disabled(editor.busy || !ready)
             }.buttonStyle(PixelButtonStyle(expands: true))
             if copyItem != nil {
                 Button("Edit item copy") { copySelectedItem() }
@@ -88,7 +89,12 @@ package struct InventoryGridPanel: View {
             ScrollView {
                 PanelNote(note).frame(maxWidth: .infinity,alignment: .leading)
             }.frame(height: 44)
-            DisclosureGroup("Item data…") {
+            if let properties,let path = itemPaths[editor.selected] {
+                DisclosureGroup("Item properties") {
+                    NBTPropertiesPanel(text: $text,input: properties,dataVersion: dataVersion,focusPath: path).frame(minHeight: 180,maxHeight: 360)
+                }
+            }
+            DisclosureGroup("Advanced item data") {
                 if let path = itemPaths[editor.selected] {
                     NBTTreePanel(text: $text,expanded: true,paths: [path],worker: Self.worker).id(path)
                 } else { PanelNote("Select an occupied slot to inspect its components and NBT.") }
@@ -104,11 +110,16 @@ package struct InventoryGridPanel: View {
     private var playerEquipment: [PlayerEquipmentSlot] { player && key == "Inventory" && !equipmentIsSeparate ? PlayerEquipmentSlot.allCases : [] }
     private var note: String {
         if !problem.isEmpty { return problem }
-        if !editor.message.isEmpty { return editor.hasInputChanges ? editor.message+"\nNew ID or Count input is waiting." : editor.message }
-        return editor.hasInputChanges ? "New ID or Count input · Set slot, Preview or Edit item copy will check it. Switching sections keeps this input." : ""
+        if !editor.message.isEmpty { return editor.hasInputChanges ? editor.message+"\nA new item or quantity is waiting." : editor.message }
+        return editor.hasInputChanges ? "A new item or quantity is waiting. "+acceptance+" Switching sections keeps your input." : ""
     }
     private func slotName(_ slot: Int) -> String {
         entityEquipment ? EntityEquipmentSlot(rawValue: slot)?.label ?? "Slot \(slot)" : playerEquipment.first { $0.rawValue == slot }?.label ?? "Slot \(slot)"
+    }
+
+    private var selectedItemName: String {
+        guard let id = entries[editor.selected]?["id"]?.text else { return "Empty" }
+        return id.hasPrefix("minecraft:") ? ObjectNames.display(id) : id
     }
     private func slotHelp(_ slot: Int) -> String {
         slotName(slot)+(entityEquipment ? ": " : " (Slot \(slot)): ")+(entries[slot]?["id"]?.text.map(ObjectNames.display) ?? "Empty")
@@ -117,7 +128,7 @@ package struct InventoryGridPanel: View {
     private func slotButton(_ slot: Int) -> some View {
         Button {
             guard ready else { return }
-            editor.select(slot,entries: entries,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+            select(slot)
         } label: {
             ZStack(alignment: .bottomTrailing) {
                 if let name = entries[slot]?["id"]?.text {
@@ -139,24 +150,44 @@ package struct InventoryGridPanel: View {
 
     private func update(_ amount: Int) {
         guard ready else { return }
-        editor.update(amount,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,
-                      current: { text },accept: { text = $0 })
+        acceptingProperties {
+            editor.update(amount,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,
+                          current: { text },accept: { text = $0 })
+        }
     }
 
     private func selectSlotNumber() {
         guard ready else { return }
-        editor.select(Int(slotNumber.trimmingCharacters(in: .whitespacesAndNewlines)),entries: entries,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+        select(Int(slotNumber.trimmingCharacters(in: .whitespacesAndNewlines)))
+    }
+
+    private func select(_ slot: Int?) {
+        acceptingProperties {
+            editor.select(slot,entries: entries,source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+        }
     }
 
     private func acceptInput() {
         guard ready else { return }
-        editor.acceptInput(source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 })
+        acceptingProperties { editor.acceptInput(source: text,key: key,path: path,dataVersion: dataVersion,acceptance: acceptance,current: { text },accept: { text = $0 }) }
     }
 
     private func copySelectedItem() {
         guard ready,let copyItem else { return }
-        editor.copyItem(source: text,key: key,path: path,dataVersion: dataVersion,baseline: copyBaseline,
-                        current: { text },updateSource: { text = $0 },accept: copyItem)
+        acceptingProperties {
+            editor.copyItem(source: text,key: key,path: path,dataVersion: dataVersion,baseline: copyBaseline,
+                            current: { text },updateSource: { text = $0 },accept: copyItem)
+        }
+    }
+
+    private func acceptingProperties(_ action: @escaping @MainActor () -> Void) {
+        guard let properties,properties.hasChanges else { action(); return }
+        Task {
+            do {
+                try await properties.acceptAll(current: { text },accept: { text = $0 })
+                action()
+            } catch { problem = error.localizedDescription }
+        }
     }
 
     private func refresh() async {
@@ -198,7 +229,7 @@ package struct InventoryGridPanel: View {
         } catch is CancellationError {}
         catch { if !Task.isCancelled,text == source { problem = error.localizedDescription } }
     }
-    package init(text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil, acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [], copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil,entityEquipment: Bool = false) {
+    package init(text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil, acceptance: String = "Preview NBT, then Apply to accept.", path: [NBTPath.Component] = [], copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil, input: InventoryInputSession? = nil,entityEquipment: Bool = false,properties: NBTPropertiesInputSession? = nil) {
         self._text = text
         self.dataVersion = dataVersion
         self.key = key
@@ -209,6 +240,7 @@ package struct InventoryGridPanel: View {
         self.copyBaseline = copyBaseline
         self.copyItem = copyItem
         self.input = input
+        self.properties = properties
         self.entityEquipment = entityEquipment
         _localEditor = State(initialValue: InventorySlotSession(worker: Self.worker,equipment: entityEquipment))
     }

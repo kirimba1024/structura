@@ -44,6 +44,8 @@ struct TerrainRequestGate {
     private(set) var documentName: String?
     var title: String { documentName.map { $0+" — Structura" } ?? "Structura" }
     var status = "Open a world or structure"
+    var dataAcceptanceID: UUID?
+    @ObservationIgnored var dataAcceptanceTask: Task<Void,Never>?
     private(set) var openingStage: String?
     private(set) var openingName = ""
     private(set) var terrainLoading: LoadingProgress?
@@ -147,6 +149,7 @@ struct TerrainRequestGate {
 
     func open(_ input: URL,region: String? = nil,paletteIndex: Int = 0,preparedMaterials: MaterialLibrary? = nil,newStructure: Bool = false,preparedStructure: StructureSource? = nil) {
         guard !closing,!exit.busy else { return }
+        dataAcceptanceTask?.cancel(); dataAcceptanceTask = nil; dataAcceptanceID = nil
         let activity = issues.beginActivity(command: "Open",screen: "Open",revision: editing?.documentRevision)
         let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
         clipboard = editing?.clipboard ?? clipboard
@@ -223,6 +226,10 @@ struct TerrainRequestGate {
                 heightRange = structure.map { $0.bounds.lower.y...$0.bounds.upper.y } ?? height.minimum...(height.maximum-1)
                 let editing = workspace.editing,document = workspace.document,coordinator = workspace.coordinator
                 self.editing = editing
+                if structure != nil {
+                    editing.setApplyImmediately(true)
+                    self.input.prefersLook = false
+                }
                 if newStructure {
                     editing.isNewStructure = true
                     if let structure,structure.clipboard.palette.allSatisfy(\.isAir),structure.clipboard.entities?.isEmpty != false,structure.clipboard.objects.isEmpty {
@@ -649,10 +656,25 @@ struct TerrainRequestGate {
     func frameSelection() {
         guard let editing else { return }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
-        guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? editing.structure?.bounds else { return }
+        guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
         let center = (box.lower.vector+box.upper.vector)/2+0.5
         let radius = simd_length(SIMD3<Double>(box.dimensions))/2
         moveCamera(to: center-SIMD3<Double>(camera.forward)*(radius*1.8+3))
+    }
+
+    private var structureViewCenter: SIMD3<Double>? {
+        guard let editing,editing.structure != nil,let bounds = editing.preview?.extent ?? editing.selection ?? editing.documentBounds else { return nil }
+        return (bounds.lower.vector+bounds.upper.vector)/2+0.5
+    }
+
+    func orbitStructure(dx: Double,dy: Double,time: Double) {
+        guard let center = structureViewCenter else { return }
+        camera.orbit(around: center,dx: dx,dy: dy,time: time)
+    }
+
+    func zoomStructure(factor: Double,time: Double = ProcessInfo.processInfo.systemUptime) {
+        guard let center = structureViewCenter else { return }
+        camera.zoom(around: center,factor: factor,time: time)
     }
 
     func look(at block: BlockPosition,from projection: MapProjection) {

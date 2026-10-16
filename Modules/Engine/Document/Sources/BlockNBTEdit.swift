@@ -6,8 +6,14 @@ import Foundation
 package final class BlockNBTEdit: Sendable {
     package let proposal: EditProposal
 
+    package static func emptyContainer(for state: BlockState,at point: BlockPosition) -> BlockEntity? {
+        let id = BlockEntityType.id(for: state)
+        guard InventoryEditing.containsInventory(.compound(["id":.string(id)])) else { return nil }
+        return BlockEntity(position: point,data: .compound(["id":.string(id),"Items":.list(type: 10,[])])).moved(to: point)
+    }
+
     package init(original: BlockClipboard,point: BlockPosition,text: String,baseline: String?,remove: Bool,check: () throws -> Void = {}) throws {
-        guard let object = original.objects.first else { throw WorldError.invalid("The block entity is no longer present") }
+        guard let object = original.objects.first ?? original.state(.zero).flatMap({ Self.emptyContainer(for: $0,at: .zero) }) else { throw WorldError.invalid("The block entity is no longer present") }
         if let baseline {
             let current = object.moved(to: point).data
             let expected = try SNBT.decode(baseline,check: check).preservingEmptyListTypes(from: current)
