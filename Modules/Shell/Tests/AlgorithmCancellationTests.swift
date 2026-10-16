@@ -1,4 +1,5 @@
 import Voxel
+import Assets
 import Meshing
 import WorldModel
 import Concurrency
@@ -71,5 +72,35 @@ final class AlgorithmCancellationTests: XCTestCase {
         await fulfillment(of: [stopped],timeout: 3)
         let next = try await pool.run { 42 }
         XCTAssertEqual(next,42)
+    }
+
+    func testCancellingTerrainInsideTheCellLoopStopsBeforePublishingAndReleasesTheWorker() async throws {
+        let pool = WorkPool(name: "Terrain cancellation",count: 1)
+        let material = BlockState(name: "minecraft:stone",properties: [:])
+        let materials = MaterialLibrary(textures: [],layers: [:])
+        let page = SectionPage(y: 0,palette: [.air,material],indices: (0..<4096).map { UInt16($0 & 1) })
+        let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+        let started = expectation(description: "Terrain reached the cell loop"),stopped = expectation(description: "Terrain worker released")
+        let gate = DispatchSemaphore(value: 0),calls = Mutex(0),completed = Mutex(false)
+        defer { gate.signal() }
+        let task = Task {
+            try await pool.runCancellable { check in
+                defer { stopped.fulfill() }
+                let result = try TerrainMesher.build(column,neighbors: [:],materials: materials,check: {
+                    if calls.withLock({ $0 += 1; return $0 == 14 }) { started.fulfill(); gate.wait() }
+                    try check()
+                })
+                completed.withLock { $0 = true }
+                return result
+            }
+        }
+        await fulfillment(of: [started],timeout: 3)
+        task.cancel(); gate.signal()
+        do { _ = try await task.value; XCTFail("Cancelled terrain returned geometry") }
+        catch is CancellationError {}
+        let next = try await pool.run { 42 }
+        await fulfillment(of: [stopped],timeout: 3)
+        XCTAssertEqual(next,42)
+        XCTAssertFalse(completed.withLock { $0 })
     }
 }

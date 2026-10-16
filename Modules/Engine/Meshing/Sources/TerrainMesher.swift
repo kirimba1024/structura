@@ -71,21 +71,32 @@ package enum TerrainMesher {
         let color: UInt32
     }
 
-    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil,cells selectedCells: Set<BlockPosition>? = nil,merge: Bool = true) -> TerrainPacket {
+    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks: RenderBlockCache? = nil,cells: Set<BlockPosition>? = nil,merge: Bool = true) -> TerrainPacket {
+        build(column,neighbors: neighbors,materials: materials,blocks: blocks,cells: cells,merge: merge,check: {})
+    }
+
+    package static func build(_ column: ChunkColumn,neighbors: [ColumnAddress:ChunkColumn],materials: MaterialLibrary,blocks cachedBlocks: RenderBlockCache? = nil,cells selectedCells: Set<BlockPosition>? = nil,merge: Bool = true,check: @Sendable () throws -> Void) rethrows -> TerrainPacket {
+        try check()
+        let selectedSections = selectedCells.map { Set($0.lazy.filter { $0.column == column.address }.map(\.section)) }
+        let sections = column.sections.keys.filter { selectedSections?.contains($0) != false }.sorted()
+        let requiredSections = selectedSections.map { _ in Set(sections.flatMap { [$0-1,$0,$0+1] }) }
         var opaque: [TerrainQuad] = [], translucent: [TerrainQuad] = [],overlays: [TerrainQuad] = [], approximations = Set<String>()
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0], fluids: [String:UInt32] = [:]
         let grassLayer = materials.layers["grass_block_top"]
         let fluidStates = [BlockState(name: "minecraft:water",properties: ["level":"0"]),BlockState(name: "minecraft:lava",properties: ["level":"0"])]
-        let fluidMaterials = fluidStates.map { materials.material($0) }
         var blockStates = [BlockState.air]
         var blocks = [RenderBlock.air], states: [BlockState:UInt32] = [:]
         var prepared: [ColumnAddress:[Int:[UInt32]]] = [:]
         let columns = [column]+neighbors.keys.sorted().compactMap { neighbors[$0] }
         for input in columns {
+            try check()
             var pages: [Int:[UInt32]] = [:]
-            for (y,page) in input.sections.sorted(by: { $0.key < $1.key }) {
-                pages[y] = page.palette.map { state in
+            for y in input.sections.keys.sorted() where requiredSections?.contains(y) != false {
+                try check()
+                let page = input.sections[y]!
+                pages[y] = try page.palette.enumerated().map { index,state in
+                    if index & 63 == 0 { try check() }
                     let id: UInt32
                     if let ready = states[state] { id = ready }
                     else {
@@ -112,19 +123,25 @@ package enum TerrainMesher {
         }
         let contained = blocks.map(\.contained),air = blocks.map(\.isAir)
         let fluidKinds = blockStates.map(FluidKind.of),fluidHeights = blockStates.map(FluidSurface.levelHeight)
+        let fluidMaterials = try fluidStates.enumerated().map { index,state in
+            try check()
+            return fluidKinds.contains(index+1) ? materials.material(state) : nil
+        }
         let tintKinds = blockStates.map(BiomeColors.kind),fluidTintKinds = fluidStates.map(BiomeColors.kind)
-        let cells = column.sections.mapValues { page in
-            let palette = prepared[column.address]![page.y]!
-            return page.indices.map { palette[Int($0)] }
+        var cells: [Int: [UInt32]] = [:]
+        for sy in sections {
+            try check()
+            let palette = prepared[column.address]![sy]!
+            cells[sy] = column.sections[sy]!.indices.map { palette[Int($0)] }
         }
         let offsets = [-1,1,-324,324,-18,18]
-        let selectedSections = selectedCells.map { Set($0.filter { $0.column == column.address }.map(\.section)) }
-        for sy in column.sections.keys.sorted() {
-            if let selectedSections,!selectedSections.contains(sy) { continue }
+        for sy in sections {
+            try check()
             let palette = prepared[column.address]![sy]!, sectionCells = cells[sy]!
             if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
             var halo = [UInt32](repeating: 0,count: 18*18*18)
             for input in columns {
+                try check()
                 let dx = (input.address.x-column.address.x)*16, dz = (input.address.z-column.address.z)*16
                 let xRange = max(0,-1-dx)..<min(16,17-dx), zRange = max(0,-1-dz)..<min(16,17-dz)
                 for sourceY in (sy-1)...(sy+1) {
@@ -150,6 +167,7 @@ package enum TerrainMesher {
             var tints: [TintKey: UInt32] = [:]
             let savedLight = TerrainLighting.halo(column: column,neighbors: neighbors,section: sy)
             for index in 0..<4096 {
+                if index & 255 == 0 { try check() }
                 let id = sectionCells[index]
                 let fluid = fluidKinds[Int(id)]
                 if air[Int(id)] && fluid == 0 { continue }
@@ -192,7 +210,7 @@ package enum TerrainMesher {
                     } else { opaque.append(quad.reversed) }
                 }
                 if fluid != 0 {
-                    let material = fluidMaterials[fluid-1],shape = FluidSurface.shape(at: center,kind: fluid,halo: halo,kinds: fluidKinds,heights: fluidHeights,solid: occludes)
+                    let material = fluidMaterials[fluid-1]!,shape = FluidSurface.shape(at: center,kind: fluid,halo: halo,kinds: fluidKinds,heights: fluidHeights,solid: occludes)
                     let tint = tinted(material.tint,kind: fluidTintKinds[fluid-1])
                     let pure = block.water || fluid == 2
                     for face in 0..<6 {
@@ -249,11 +267,12 @@ package enum TerrainMesher {
                 }
             }
         }
-        let mergedOpaque = merge ? QuadMerge.merge(opaque) : opaque
-        let mergedTranslucent = merge ? QuadMerge.merge(translucent) : translucent
-        let mergedOverlays = merge ? QuadMerge.merge(overlays) : overlays
+        let mergedOpaque = try merge ? QuadMerge.merge(opaque,check: check) : opaque
+        let mergedTranslucent = try merge ? QuadMerge.merge(translucent,check: check) : translucent
+        let mergedOverlays = try merge ? QuadMerge.merge(overlays,check: check) : overlays
         var minimumY = Int.max, maximumY = Int.min
-        for quads in [mergedOpaque,mergedTranslucent,mergedOverlays] { for quad in quads {
+        for quads in [mergedOpaque,mergedTranslucent,mergedOverlays] { for (index,quad) in quads.enumerated() {
+            if index & 4095 == 0 { try check() }
             let y = Int(quad.position >> 8 & 65535)-2048,face = quad.surface >> 16 & 7
             let height = quad.shape & 0x80000000 != 0 && (face < 2 || face > 3) ? Int(quad.shape >> 4 & 15)+1 : 1
             minimumY = min(minimumY,y); maximumY = max(maximumY,y+height)
@@ -262,7 +281,7 @@ package enum TerrainMesher {
         var packet = TerrainPacket(address: column.address,opaque: mergedOpaque,translucent: mergedTranslucent,
             minimumY: minimumY,maximumY: maximumY,sourceFingerprint: column.fingerprint,approximateStates: approximations)
         packet.overlays = mergedOverlays
-        packet.weather = WeatherColumns.build(column,materials: materials)
+        packet.weather = try WeatherColumns.build(column,materials: materials,check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
         if column.sourceBytes > 0 && (column.light == nil || [mergedOpaque,mergedTranslucent,mergedOverlays].contains(where: { $0.contains { $0.savedLight == nil } })) {
             packet.issues.insert("Saved lighting is unavailable or invalidated in some chunks. These blocks use editor lighting; Structura never calculates light.")

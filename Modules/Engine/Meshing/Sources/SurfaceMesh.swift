@@ -73,8 +73,8 @@ package struct SurfaceMesh: Sendable {
         for address in columns.keys.sorted() {
             try check()
             let column = columns[address]!,neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a,$0) } })
-            var packet = TerrainMesher.build(column,neighbors: neighbors,materials: materials)
-            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,animate: value.isEntityOnly) }
+            var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,check: check)
+            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,animate: value.isEntityOnly,check: check) }
             limitations.formUnion(packet.approximateStates)
             let offset = SIMD3<Float>(Float(address.x*16),-Float(origin.y),Float(address.z*16))
             for quad in packet.opaque+packet.translucent { faces.append(try unpack(quad,offset: offset,models: materials.models?.quads ?? [])) }
@@ -98,7 +98,7 @@ package struct SurfaceMesh: Sendable {
         let column = ChunkColumn(address: address,dataVersion: MinecraftTarget.dataVersion,sections: [:],sourceBytes: 0,fingerprint: 0,
             entities: try WorldEntity.read(.list(type: 10,[entity.data])))
         let empty = TerrainPacket(address: address,opaque: [],translucent: [],minimumY: 0,maximumY: 0,sourceFingerprint: 0,approximateStates: [])
-        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column,animate: true)
+        let packet = try ObjectMesher(library: models,materials: materials).attach(to: empty,column: column,animate: true,check: check)
         let offset = SIMD3<Float>(Float(address.x*16-origin.x),-Float(origin.y),Float(address.z*16-origin.z))
         let faces = try packet.objects.map { object in
             try check()

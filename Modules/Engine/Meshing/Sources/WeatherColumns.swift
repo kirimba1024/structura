@@ -20,12 +20,19 @@ package struct WeatherColumn: Codable, Equatable, Sendable {
 
 package enum WeatherColumns {
     package static func build(_ column: ChunkColumn, materials: MaterialLibrary) -> [WeatherColumn] {
+        build(column, materials: materials, check: {})
+    }
+
+    package static func build(_ column: ChunkColumn, materials: MaterialLibrary, check: @Sendable () throws -> Void) rethrows -> [WeatherColumn] {
+        try check()
         guard column.biomes != nil, !materials.atmosphere.biomes.isEmpty else { return [] }
         var heights = column.motionBlocking ?? [Int](repeating: -2048, count: 256)
         if column.motionBlocking == nil {
             for y in column.sections.keys.sorted(by: >) {
+                try check()
                 let page = column.sections[y]!
-                let blocking = page.palette.map { state in
+                let blocking = try page.palette.enumerated().map { index,state in
+                    if index & 63 == 0 { try check() }
                     let traits = BlockTraits(state, guide: materials.guide)
                     return !state.isAir && !state.isOmitted && !traits.crossPlant && !traits.crop && !(traits.foliage && !traits.leaves)
                         && ![
@@ -34,6 +41,7 @@ package enum WeatherColumns {
                         ].contains(state.name)
                 }
                 for z in 0..<16 {
+                    try check()
                     for x in 0..<16 where heights[x + z * 16] == -2048 {
                         for localY in stride(from: 15, through: 0, by: -1) where blocking[Int(page.indices[x + z * 16 + localY * 256])] {
                             heights[x + z * 16] = y * 16 + localY + 1
@@ -45,6 +53,7 @@ package enum WeatherColumns {
         }
         var result: [WeatherColumn] = []
         for z in 0..<16 {
+            try check()
             for x in 0..<16 {
                 let y = heights[x + z * 16]
                 guard y > -2048 else { continue }

@@ -64,10 +64,10 @@ package actor TerrainProducts {
                 if let source = try await store.read(neighbor) ?? view.created[neighbor] { neighbors[neighbor] = view.column(source) }
             }
             let halo = neighbors
-            let packet = try await cpu.run {
-                let terrain = TerrainMesher.build(column,neighbors: halo,materials: materials,blocks: blocks)
+            let packet = try await cpu.runCancellable { check in
+                let terrain = try TerrainMesher.build(column,neighbors: halo,materials: materials,blocks: blocks,check: check)
                 guard let objects = materials.objects else { return terrain }
-                return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column)
+                return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column,check: check)
             }
             return PreparedTerrain(packet: packet,readMilliseconds: 0,meshMilliseconds: (CACurrentMediaTime()-started)*1000,reused: false,documentRevision: view.revision)
         }
@@ -86,10 +86,10 @@ package actor TerrainProducts {
         try Task.checkCancellation()
         let meshStart = CACurrentMediaTime(), materials = materials,blocks = blocks
         let meshNeighbors = neighbors
-        let packet = try await cpu.run {
-            let terrain = TerrainMesher.build(column,neighbors: meshNeighbors,materials: materials,blocks: blocks)
+        let packet = try await cpu.runCancellable { check in
+            let terrain = try TerrainMesher.build(column,neighbors: meshNeighbors,materials: materials,blocks: blocks,check: check)
             guard  let objects = materials.objects else { return terrain }
-            return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column)
+            return try ObjectMesher(library: objects,materials: materials).attach(to: terrain,column: column,check: check)
         }
         try Task.checkCancellation()
         let meshTime = (CACurrentMediaTime()-meshStart)*1000

@@ -10,11 +10,13 @@ package struct ObjectMesher {
     package let library: ObjectModels
     package var materials: MaterialLibrary? = nil
 
-    package func attach(to source: TerrainPacket,column: ChunkColumn,cells: Set<BlockPosition>? = nil,animate: Bool = false) throws -> TerrainPacket {
+    package func attach(to source: TerrainPacket,column: ChunkColumn,cells: Set<BlockPosition>? = nil,animate: Bool = false,check: @Sendable () throws -> Void = {}) throws -> TerrainPacket {
+        try check()
         var packet = source, quads: [ObjectQuad] = [], approximate = source.approximateStates, creatures = false,entityBudgetReached = false
         var motions: [EntityPartMotion] = [],motionIndices: [EntityPartMotion: UInt32] = [:]
         let data = Dictionary(column.blockEntities.map { ($0.position,$0.data) },uniquingKeysWith: { _,last in last })
         func append(_ part: [ObjectQuad],offset: SIMD3<Float>) throws {
+            try check()
             if creatures && entityBudgetReached { return }
             guard (quads.count+part.count)*MemoryLayout<ObjectQuad>.stride+motions.count*MemoryLayout<EntityPartMotion>.stride <= 16 << 20 else {
                 if creatures { entityBudgetReached = true; return }
@@ -27,10 +29,15 @@ package struct ObjectMesher {
         let selectedSections = cells.map { Set($0.filter { $0.column == column.address }.map(\.section)) }
         for sy in column.sections.keys.sorted() {
             if let selectedSections,!selectedSections.contains(sy) { continue }
+            try check()
             let section = column.sections[sy]!
-            let shapes = section.palette.map { library.block($0) }
+            let shapes = try section.palette.enumerated().map { index,state in
+                if index & 63 == 0 { try check() }
+                return library.block(state)
+            }
             if shapes.allSatisfy({ $0 == nil }) { continue }
             for (index,id) in section.indices.enumerated() {
+                if index & 255 == 0 { try check() }
                 guard let shape = shapes[Int(id)] else { continue }
                 let x = index & 15, z = index>>4 & 15, y = sy*16+(index>>8)
                 let position = BlockPosition(x: column.address.x*16+x,y: y,z: column.address.z*16+z)
@@ -46,6 +53,7 @@ package struct ObjectMesher {
         creatures = true
         var entityRanges: [EntityMeshRange] = []
         for entity in column.entities {
+            try check()
             if entityBudgetReached { break }
             let start = quads.count
             let key = try EntityTree.digest(EntityTree.renderNode(entity.data))

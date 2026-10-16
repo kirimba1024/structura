@@ -46,8 +46,8 @@ package enum PreviewBlocks {
             guard var column = context[address] else { continue }
             column.entities = []
             let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in context[a].map { (a,$0) } })
-            var packet = TerrainMesher.build(column,neighbors: neighbors,materials: materials,cells: selected,merge: false)
-            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,cells: selected) }
+            var packet = try TerrainMesher.build(column,neighbors: neighbors,materials: materials,cells: selected,merge: false,check: check)
+            if let objects = materials.objects { packet = try ObjectMesher(library: objects,materials: materials).attach(to: packet,column: column,cells: selected,check: check) }
             let offset = SIMD3<Float>(Float(address.x*16-origin.x),Float(-origin.y),Float(address.z*16-origin.z))
             func owner(_ packed: UInt32) -> BlockPosition {
                 BlockPosition(x: address.x*16+Int(packed & 255),y: Int(packed >> 8 & 65535)-2048,z: address.z*16+Int(packed >> 24))
