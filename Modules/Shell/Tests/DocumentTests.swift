@@ -33,7 +33,7 @@ final class DocumentTests: XCTestCase {
         let selection = BlockSelection(BlockPosition(x: 4,y: 14,z: 4),BlockPosition(x: 11,y: 18,z: 11))
         let change = try await document.fill(selection,with: glass,id: UUID())
         XCTAssertEqual(change.changedBlocks,320)
-        XCTAssertEqual(change.affected,Set([address]+address.neighbors))
+        XCTAssertEqual(change.affected,Set((-2...2).flatMap { z in (-2...2).map { x in address.offset(x,z) } }))
         let filled = try await document.column(address)
         XCTAssertEqual(filled?.sections[0]?.state(4,14,4),glass)
         XCTAssertEqual(filled?.sections[1]?.state(4,2,4),glass)
@@ -118,7 +118,7 @@ final class DocumentTests: XCTestCase {
         XCTAssertEqual(column?.sections[0]?.state(1,1,1),stone)
     }
 
-    func testDraftChangesInvalidateOnlyTheirMeshNeighborhoodAndUndoReusesBase() async throws {
+    func testDraftChangesInvalidateTheirLightHaloAndUndoReusesBase() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world), cache = TerrainCache(directory: world.appendingPathComponent("cache"))
@@ -130,13 +130,16 @@ final class DocumentTests: XCTestCase {
         let view = await document.snapshot(), key = Data([1,2,3])
         XCTAssertNotEqual(view.key(key,at: address),key)
         XCTAssertNotEqual(view.key(key,at: address.neighbors[0]),key)
-        XCTAssertEqual(view.key(key,at: address.offset(2,0)),key)
+        XCTAssertNotEqual(view.key(key,at: address.offset(2,0)),key)
+        XCTAssertEqual(view.key(key,at: address.offset(3,0)),key)
         let edited = try await products.prepare(address,using: await document.snapshot())
         XCTAssertFalse(try XCTUnwrap(edited).reused)
         XCTAssertGreaterThan(edited?.packet.translucent.count ?? 0,0)
         XCTAssertEqual(original?.packet.translucent.count,0)
         _ = try await document.undo(id: UUID())
-        let reused = try await products.prepare(address,using: await document.snapshot())
+        let restored = await document.snapshot()
+        XCTAssertEqual(restored.key(key,at: address.offset(2,0)),key)
+        let reused = try await products.prepare(address,using: restored)
         XCTAssertTrue(try XCTUnwrap(reused).reused)
         XCTAssertEqual(reused?.packet.opaque.count,original?.packet.opaque.count)
         await products.finish()

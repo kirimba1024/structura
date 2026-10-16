@@ -196,7 +196,7 @@ package struct DocumentView: Sendable {
     package func column(_ input: ChunkColumn) -> ChunkColumn {
         let base = baselines[input.address] ?? input
         let patches = pages[base.address] ?? [:]
-        let lightValid = !([base.address]+base.address.neighbors).contains { pages[$0]?.isEmpty == false }
+        let lightValid = !invalidatesSavedLight(at: base.address)
         var sections = base.sections, removed = Set<BlockPosition>(), added: [BlockEntity] = []
         for (y,patch) in patches {
             sections[y] = patch.page
@@ -212,14 +212,24 @@ package struct DocumentView: Sendable {
 
     package func key(_ original: Data,at address: ColumnAddress) -> Data {
         let points = [address]+address.neighbors
-        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil }) else { return original }
+        let light = pages.isEmpty ? 0 : points.enumerated().reduce(UInt16(0)) { mask,point in
+            invalidatesSavedLight(at: point.element) ? mask | (1 << point.offset) : mask
+        }
+        guard light != 0 || points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil }) else { return original }
         var hash = SHA256(); hash.update(data: original)
+        hash.update(data: Data("document-terrain-light-1\0".utf8))
+        hash.update(data: Data([UInt8(light & 255),UInt8(light >> 8)]))
         for point in points {
             hash.update(data: Data("\(point.x),\(point.z):".utf8))
             hash.update(data: baselineDigests[point] ?? Data())
             hash.update(data: digests[point] ?? Data())
         }
         return Data(hash.finalize())
+    }
+
+    package func invalidatesSavedLight(at address: ColumnAddress) -> Bool {
+        guard !pages.isEmpty else { return false }
+        return ([address]+address.neighbors).contains { pages[$0]?.isEmpty == false }
     }
 
     package mutating func apply(_ changes: [PageChange],forward: Bool) throws {

@@ -98,6 +98,9 @@ package actor TerrainCache {
         while !writers.isEmpty {
             for writer in Array(writers.values) { await writer.value }
         }
+        let disk = disk
+        do { try await writerPool.run { try disk.flush() } }
+        catch { stats.warning = error.localizedDescription }
     }
 
     package func stop() {

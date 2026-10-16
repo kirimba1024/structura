@@ -1,0 +1,617 @@
+{
+  "date": "2026-10-16",
+  "scope": "Batched disk-cache recency and saved-light mesh dependency; targeted tests, native read path and descriptive ready-cache offscreen Open",
+  "reference": {
+    "commit": "272bd482",
+    "source_sha256": "12b19ab04c26ba96ac4d491ec3434850344305b5a17327186dc42ed685bc827d"
+  },
+  "candidate": {
+    "parent_commit": "272bd482",
+    "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c"
+  },
+  "environment": {
+    "['sw_vers']": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0.1\nBuildVersion:\t\t26A434\n",
+    "['xcrun', 'swiftc', '--version']": "swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.0.0\n",
+    "['xcodebuild', '-version']": "Xcode 27.0\nBuild version 27A266a\n",
+    "['sysctl', '-n', 'hw.model', 'hw.logicalcpu', 'hw.memsize']": "Mac16,8\n12\n25769803776\n",
+    "reference_head": "272bd482",
+    "cache_source_sha256": {
+      "reference": "19cf5b294366eea7a2287904b4748a3f11c517a98225ab1a93f830930a49925c",
+      "candidate": "7a8baaf9bdd4a356db9def4279fb5f386ee4ea9a15be810cf5d6fb1b4465aff0",
+      "production_candidate": "7435917e212345395311692ba7ab86e780fe626f67b67c5fb8fde4e9a81e0368"
+    },
+    "binaries_sha256": {
+      "/tmp/structura-cache-optimization/reference/read-cache": "8c336c6aa848a2619196eb4c42f7a046a607b0a71fc557c6ae43410e7353e9bc",
+      "/tmp/structura-cache-optimization/candidate/read-cache": "9ad9b4cd3500d524e690e8a022d5f4ff701938ad801d624743c002c32f62b764",
+      "/tmp/structura-cache-optimization/BaselineTests.xctest/Contents/MacOS/StructuraTests": "b8a2882304918e2dfc30f3c1c8ca48f1c35d95553c972f7a5cb3e9c32dfded66",
+      "<PROJECT>/build/dev/derived/release/Build/Products/Release/StructuraTests.xctest/Contents/MacOS/StructuraTests": "37e4a166dcac552b025f8d53f4100d3083604f5eae790b5921626ff84fa3c26f",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Editing.o": "9be3700d22d786184138df0efd91919b641daa5f19881671e3d348cb79cdfdfa",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/PixelUI.o": "7c7fc76fa0c5ec077078ba3800b3c755e675db9595577baea3ff98c289af626c",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/WorldModel.o": "e1261052fd38e110352a30d47574c43eb15d457845b9be121a92d8533f374f0c",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Streaming.o": "c9b05d0f707f839f545381cd63604f24d832431dd522af0d7cc2a74900c9d2cd",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/MapsCore.o": "df82964fd698480af9ec555691cdd2ac2fd5fcb69659f7352289f8c29ced7011",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/TestSupport.o": "c433f5763ee45b4bdede5754a8ce3869c9badfd7eac3f1e6880988b6f3569d78",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Shell.o": "8fb807c69e57c12533c645cafdd05d2ff05108c73749b5dd55802602adc68610",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Formats.o": "80bd3c1436847055e1ab004ad66c2a6bfcacffacecf93776e23714abacd51d5a",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Batch.o": "c0593bc8d9cc41426877aa909ce8d7ef2531d31032db431e2912edb146fec2ad",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Concurrency.o": "20f64200555fe22b9e03f910393f34543d7e4ed872cd891513e4d9c60acac45f",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Minecraft.o": "67edefe3ffdf598f3fd44afd93305e92c0e0ee561b1d17a81a4982b6614d86c9",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Meshing.o": "b18c4329fefafbe3a4a8297742371f1ca2a2a79b66fc392718729b663b3c8929",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Rendering.o": "1f796f5f6b499b92b07a224ad9ac9660ada0b11b5bbf2d3e1ae67ee0f7929942",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/DataEditing.o": "1c66bcc8dddb403c4d2681c0dab2bd002e88ed28e12fa0fe170c73d6f63dea09",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Voxel.o": "f392cbdfc7eabf1a3d5e8bba6b7f2df60008e357700cd12b6a3f1b6f46e7300f",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Assets.o": "478f70c3f5e058a3c3886c86f8e9b34ef2e7f34b57d3f7d7e0312adeeb9359e0",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/WorldFiles.o": "c485364ecab0b57fad68804581a799cfdb96983f7f0944ae1b7351be6c83c9cc",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Document.o": "d67901df35cc9cee5038405cbd6e56489d16279844295208fbc0c61e9446587a",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/FileIO.o": "da30117dd993f72b4090931ae4b405732198f4a1bb69da85998195ed297ea5ac",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/RenderStyle.o": "be3c81af741eb1c30f615e18a16196ea995dc604b02204765e19bff62ffee3fe",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Diagnostics.o": "db1d3aacb378856fc200e6bcf080c7d0c501a4b85847604356a70b0119443f1e",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Maps.o": "ee0f622f42914ce92701a350ede1f72043d68f499678fdcdad5c28fe2569dcf2",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Inspection.o": "b6229613c8d3ba9c734bb750732a27039fd13f5bc5fb5a1c6d286060a91a5f71",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/DataUI.o": "fad5888a2f30b11613b452763f71efa605a469986a93fdf9f515ea7517cd74a1",
+      "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/Analysis.o": "afde2f1b2a4b8b44aeb4977146ee6575c26c09ae7db458847d9ccf4d89b6875a"
+    },
+    "baseline_matches_commit": true,
+    "candidate_matches_production": true
+  },
+  "native_fixture": {
+    "source": "/tmp/structura-opening-ready-cold-1/terrain-v1.sqlite",
+    "records": 3356,
+    "bytes": 63388610,
+    "digest": "12189d54b6051ecfa4d44a0cef3bc1faee37e5bd00227fc82923d62a0feecc41",
+    "scope": "Opaque production cache records read and final recency flush; no codec, mesh, GPU or present"
+  },
+  "comparison": {
+    "world_unchanged": true,
+    "world_files": 676,
+    "disk": {
+      "milliseconds": {
+        "before_median": 1006.4594582654536,
+        "after_median": 281.811187393032,
+        "relative_change": -0.7199974772171058,
+        "change_interval_95": [
+          -0.7254368325096353,
+          -0.7172666838100203
+        ]
+      },
+      "cpuMilliseconds": {
+        "before_median": 810.8340000000001,
+        "after_median": 236.185,
+        "relative_change": -0.7087134974606393,
+        "change_interval_95": [
+          -0.7158458470865288,
+          -0.7063724793472921
+        ]
+      },
+      "peakRSS": {
+        "before_median": 91144192.0,
+        "after_median": 91045888.0,
+        "relative_change": -0.0010785547366528592,
+        "change_interval_95": [
+          -0.0010785547366528592,
+          -0.0010785547366528592
+        ]
+      },
+      "independent_pairs": 20,
+      "nominal_thermal_state": true
+    },
+    "opening": {
+      "pixel_sha256": "6018d58990a11a5df6dc7e9e8252c849e8b53283f0b1b9d2455fdf2494bfa017",
+      "independent_pairs": 3,
+      "status": "descriptive, fewer than 20 process pairs",
+      "resources_ms": {
+        "before_median": 666.3677499163896,
+        "after_median": 665.132416645065,
+        "relative_change": -0.0018538311187473733
+      },
+      "terrain_ms": {
+        "before_median": 3048.5573331825435,
+        "after_median": 1982.5542499311268,
+        "relative_change": -0.3496746056399609
+      },
+      "maps_ms": {
+        "before_median": 3855.4417500272393,
+        "after_median": 3777.2702500224113,
+        "relative_change": -0.020275627301145405
+      },
+      "cpu_ms": {
+        "before_median": 17365.200999999997,
+        "after_median": 15922.515999999998,
+        "relative_change": -0.08307908442868006
+      },
+      "steady_completion_p50_ms": {
+        "before_median": 11.467208387330174,
+        "after_median": 11.468874989077449,
+        "relative_change": 0.000145336309499422
+      },
+      "steady_completion_p95_ms": {
+        "before_median": 11.575041571632028,
+        "after_median": 11.543583357706666,
+        "relative_change": -0.002717762500521692
+      }
+    },
+    "source_reference": "12b19ab04c26ba96ac4d491ec3434850344305b5a17327186dc42ed685bc827d"
+  },
+  "opening_raw_detail": {
+    "reference": {
+      "max_rss_bytes": [
+        1306214400,
+        1344356352,
+        1344389120
+      ],
+      "gpu_geometry_bytes": [
+        383272040,
+        383272040,
+        383272040
+      ],
+      "gpu_model_bytes": [
+        593376,
+        593376,
+        593376
+      ],
+      "gpu_object_atlas_bytes": [
+        33816576,
+        33816576,
+        33816576
+      ],
+      "encode_p95_ms": [
+        0.9497916325926781,
+        0.9343749843537807,
+        0.9402499999850988
+      ],
+      "gpu_p95_ms": [
+        10.278749978169799,
+        10.255458299070597,
+        10.251375148072839
+      ],
+      "gpu_device": [
+        "Apple M4 Pro",
+        "Apple M4 Pro",
+        "Apple M4 Pro"
+      ],
+      "first_terrain_observed_ms": [
+        90.3195000719279,
+        90.86762485094368,
+        92.23033324815333
+      ],
+      "cpu_bytes": [
+        180395543,
+        177795098,
+        178564421
+      ],
+      "cache": [
+        {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134131888,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        },
+        {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134131888,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        },
+        {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134131888,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        }
+      ]
+    },
+    "candidate": {
+      "max_rss_bytes": [
+        1284374528,
+        1300938752,
+        1275052032
+      ],
+      "gpu_geometry_bytes": [
+        383272040,
+        383272040,
+        383272040
+      ],
+      "gpu_model_bytes": [
+        593376,
+        593376,
+        593376
+      ],
+      "gpu_object_atlas_bytes": [
+        33816576,
+        33816576,
+        33816576
+      ],
+      "encode_p95_ms": [
+        0.9552917908877134,
+        0.9117918089032173,
+        0.939791789278388
+      ],
+      "gpu_p95_ms": [
+        10.263083269819617,
+        10.274000000208616,
+        10.257916757836938
+      ],
+      "gpu_device": [
+        "Apple M4 Pro",
+        "Apple M4 Pro",
+        "Apple M4 Pro"
+      ],
+      "first_terrain_observed_ms": [
+        109.80520839802921,
+        102.84149996004999,
+        104.38183322548866
+      ],
+      "cpu_bytes": [
+        131767653,
+        133408424,
+        134400619
+      ],
+      "cache": [
+        {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134131888,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        },
+        {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134131888,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        },
+        {
+          "corruptRecords": 0,
+          "diskHits": 3357,
+          "memoryBytes": 134131888,
+          "memoryHits": 0,
+          "misses": 0,
+          "pendingBytes": 0,
+          "pendingWrites": 0,
+          "skippedWrites": 0,
+          "writes": 0
+        }
+      ]
+    }
+  },
+  "verification": [
+    {
+      "configuration": "Debug",
+      "run": "build/dev/runs/20261016T100715.484236Z-7d8fda",
+      "command": "test Document Streaming DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests MapCartographyTests MapReuseTests CacheTests SavedLightingMeshTests --configuration Debug",
+      "pid": 71097,
+      "status": "passed",
+      "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests|MeshingTests\\.SavedLightingMeshTests|StreamingTests"
+          ],
+          "pid": 71106,
+          "status": "passed",
+          "seconds": 26.292,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 113,
+            "passedTests": 113,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261016T100715.484236Z-7d8fda/debug.xcresult",
+            "-only-testing:StructuraTests/CacheTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "pid": 71196,
+          "status": "passed",
+          "seconds": 5.98,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "Release",
+      "run": "build/dev/runs/20261016T100804.638696Z-826852",
+      "command": "test Document Streaming DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests MapCartographyTests MapReuseTests CacheTests SavedLightingMeshTests --configuration Release",
+      "pid": 71255,
+      "status": "passed",
+      "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DocumentTests|MeshingTests\\.SavedLightingMeshTests|StreamingTests"
+          ],
+          "pid": 71264,
+          "status": "passed",
+          "seconds": 50.461,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 113,
+            "passedTests": 113,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261016T100804.638696Z-826852/release.xcresult",
+            "-only-testing:StructuraTests/CacheTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/MapCartographyTests",
+            "-only-testing:StructuraTests/MapReuseTests",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "pid": 71746,
+          "status": "passed",
+          "seconds": 215.795,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 53,
+            "passedTests": 53,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "Debug+ASan",
+      "run": "build/dev/runs/20261016T101320.160347Z-c96b0a",
+      "command": "test TerrainDiskRecencyTests DocumentLightingCacheTests DocumentDigestTests SavedLightingMeshTests CacheTests --configuration Debug --asan",
+      "pid": 72530,
+      "status": "passed",
+      "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentDigestTests|MeshingTests\\.SavedLightingMeshTests|StreamingTests\\.DocumentLightingCacheTests|StreamingTests\\.TerrainDiskRecencyTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 72539,
+          "status": "passed",
+          "seconds": 20.536,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261016T101320.160347Z-c96b0a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CacheTests",
+            "test"
+          ],
+          "pid": 73080,
+          "status": "passed",
+          "seconds": 13.134,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "configuration": "quick",
+      "run": "build/dev/runs/20261016T101407.992008Z-9eb8da",
+      "command": "check --quick",
+      "pid": 73310,
+      "status": "passed",
+      "source_sha256": "22945780f256cba4fd2b87da59761ac8870d5ed14267aaa5f873dbfe95400b0c",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 73319,
+          "status": "passed",
+          "seconds": 3.183,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 73321,
+          "status": "passed",
+          "seconds": 0.024,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 73325,
+          "status": "passed",
+          "seconds": 2.514,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "negative_control": {
+    "scope": "Prototype, original Document implementation with the same four light tests",
+    "tests": 4,
+    "assertion_failures": 22,
+    "status": "failed as expected",
+    "pid": "not retained for this prototype; final validation PIDs are recorded in dev runs",
+    "raw_log": "prototypes/lighting-reference-checks.log"
+  },
+  "recency": {
+    "batch_unique_keys": 128,
+    "metadata_transactions_for_native_fixture": {
+      "before": 3356,
+      "after": 27
+    },
+    "physical_ssd_write_bytes": "not measured",
+    "payload_format_and_journal_policy": "unchanged",
+    "pre_eviction_pending_uses": "applied in payload transaction",
+    "failure": "rollback retains pending, next read cannot grow batch"
+  },
+  "limits": [
+    "Native driver excludes codec, mesh, GPU and present; final recency flush is included.",
+    "World Open has only three pairs and is descriptive; no whole-app statistical pass.",
+    "First terrain is observed every eight offscreen frames; no improvement of first response is established.",
+    "OS page cache is uncontrolled; cold Open, input-to-present and live weather rendering are not measured.",
+    "Open cpu_ms excludes resource preparation and includes subsequent verification frames.",
+    "RSS is process peak, not a common application memory budget.",
+    "Original world and client assets are not embedded; exact repeat requires the local fixture.",
+    "Complete full suite was not repeated; final code has targeted Debug, Release and ASan coverage."
+  ],
+  "raw_archive": {
+    "path": "terrain-cache-reuse-2026-10-16-raw.zip",
+    "sha256": "ab6d6e9299543e4122fe3774b8ad517547af2893a257f3ebfc799746c406b235",
+    "bytes": 765611
+  }
+}

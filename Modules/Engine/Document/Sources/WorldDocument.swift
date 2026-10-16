@@ -142,7 +142,9 @@ package actor WorldDocument {
         committing = true
         archive = next; view = replacement
         let columns = commands.reduce(into: Set<ColumnAddress>()) { $0.formUnion($1.columns) }
-        return DocumentChange(view: view,affected: columns.union(columns.flatMap(\.neighbors)),
+        let affected = columns.union(columns.flatMap(\.neighbors))
+        let lightChanged = affected.filter { previous.invalidatesSavedLight(at: $0) != replacement.invalidatesSavedLight(at: $0) }
+        return DocumentChange(view: view,affected: affected.union(lightChanged.flatMap(\.neighbors)),
                               changedBlocks: commands.reduce(0) { $0+$1.changedBlocks },label: label)
     }
 }

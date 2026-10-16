@@ -6,7 +6,11 @@ import SQLite3
 import Synchronization
 
 package final class TerrainDiskCache: Sendable {
-    private let connection = Mutex<OpaquePointer?>(nil)
+    private struct Connection {
+        var database: OpaquePointer?
+        var pendingUses: [Data: Int64] = [:]
+    }
+    private let connection = Mutex(Connection())
     private let directory: URL
     private let pageLimit: Int
     private let payloadLimit: Int
@@ -17,10 +21,10 @@ package final class TerrainDiskCache: Sendable {
         payloadLimit = retainingEntries ? Int.max/2 : pageLimit*4096*3/4
     }
 
-    deinit { connection.withLock { if let db = $0 { sqlite3_close(db) } } }
+    deinit { connection.withLock { if let db = $0.database { sqlite3_close(db) } } }
 
     package func read(_ key: Data) throws -> Data? {
-        try access { db in
+        try access { db,pending in
             let record = try statement(db,"SELECT payload FROM entries WHERE key=?",key: key) { query -> Data? in
                 let step = sqlite3_step(query)
                 guard step != SQLITE_DONE else { return nil }
@@ -31,20 +35,33 @@ package final class TerrainDiskCache: Sendable {
                 }
                 return Data(bytes: bytes,count: count)
             }
-            if record != nil { try touch(db,key: key) }
+            if record != nil {
+                if pending.count >= 128 { try flush(db,pending: &pending) }
+                pending[key] = now()
+                if pending.count >= 128 { try flush(db,pending: &pending) }
+            }
             return record
         }
     }
 
     package func remove(_ key: Data) throws {
-        try access { db in try statement(db,"DELETE FROM entries WHERE key=?",key: key) { try done(db,$0) } }
+        try access { db,pending in
+            try statement(db,"DELETE FROM entries WHERE key=?",key: key) { try done(db,$0) }
+            pending[key] = nil
+        }
+    }
+
+    package func flush() throws {
+        try connection.withLock { value in
+            if let db = value.database { try flush(db,pending: &value.pendingUses) }
+        }
     }
 
     package func write(_ data: Data,key: Data) throws -> Bool {
         guard data.count+key.count+64 <= payloadLimit else { return false }
-        try access { db in
-            try execute(db,"BEGIN IMMEDIATE")
-            do {
+        try access { db,pending in
+            try transaction(db) {
+                try touch(db,uses: pending)
                 try statement(db,"DELETE FROM entries WHERE key=?",key: key) { try done(db,$0) }
                 var bytes = try statement(db,"SELECT bytes FROM budget") { query in
                     guard sqlite3_step(query) == SQLITE_ROW else { throw failure(db) }
@@ -63,18 +80,15 @@ package final class TerrainDiskCache: Sendable {
                     try SQLiteStatement.bind(.integer(now()),to: query,index: 3,failure: { self.failure(db) })
                     try done(db,query)
                 }
-                try execute(db,"COMMIT")
-            } catch {
-                try? execute(db,"ROLLBACK")
-                throw error
             }
+            pending.removeAll(keepingCapacity: true)
         }
         return true
     }
 
-    private func access<T: Sendable>(_ body: @Sendable (OpaquePointer) throws -> T) throws -> T {
-        try connection.withLock { pointer in
-            if pointer == nil {
+    private func access<T: Sendable>(_ body: @Sendable (OpaquePointer,inout [Data: Int64]) throws -> T) throws -> T {
+        try connection.withLock { value in
+            if value.database == nil {
                 try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
                 var db: OpaquePointer?
                 let status = sqlite3_open_v2(directory.appendingPathComponent("terrain-v1.sqlite").path,&db,
@@ -94,10 +108,10 @@ package final class TerrainDiskCache: Sendable {
                         CREATE TRIGGER IF NOT EXISTS added AFTER INSERT ON entries BEGIN UPDATE budget SET bytes=bytes+length(new.payload)+length(new.key)+64; END;
                         CREATE TRIGGER IF NOT EXISTS removed AFTER DELETE ON entries BEGIN UPDATE budget SET bytes=bytes-length(old.payload)-length(old.key)-64; END;
                         """)
-                    pointer = db
+                    value.database = db
                 } catch { sqlite3_close(db); throw error }
             }
-            return try body(pointer!)
+            return try body(value.database!,&value.pendingUses)
         }
     }
 
@@ -107,9 +121,31 @@ package final class TerrainDiskCache: Sendable {
     private func bind(_ data: Data,to query: OpaquePointer,index: Int32,db: OpaquePointer) throws {
         try SQLiteStatement.bind(.blob(data),to: query,index: index,failure: { self.failure(db) })
     }
-    private func touch(_ db: OpaquePointer,key: Data) throws {
-        try statement(db,"UPDATE entries SET used=?2 WHERE key=?1",key: key) { query in
-            try SQLiteStatement.bind(.integer(now()),to: query,index: 2,failure: { self.failure(db) }); try done(db,query)
+    private func touch(_ db: OpaquePointer,uses: [Data: Int64]) throws {
+        guard !uses.isEmpty else { return }
+        try statement(db,"UPDATE entries SET used=max(used,?2) WHERE key=?1") { query in
+            for (key,time) in uses {
+                try bind(key,to: query,index: 1,db: db)
+                try SQLiteStatement.bind(.integer(time),to: query,index: 2,failure: { self.failure(db) })
+                try done(db,query)
+                guard sqlite3_reset(query) == SQLITE_OK else { throw failure(db) }
+            }
+        }
+    }
+    private func flush(_ db: OpaquePointer,pending: inout [Data: Int64]) throws {
+        guard !pending.isEmpty else { return }
+        try transaction(db) { try touch(db,uses: pending) }
+        pending.removeAll(keepingCapacity: true)
+    }
+    private func transaction<T>(_ db: OpaquePointer,_ body: () throws -> T) throws -> T {
+        try execute(db,"BEGIN IMMEDIATE")
+        do {
+            let result = try body()
+            try execute(db,"COMMIT")
+            return result
+        } catch {
+            try? execute(db,"ROLLBACK")
+            throw error
         }
     }
     private func done(_ db: OpaquePointer,_ query: OpaquePointer) throws {
