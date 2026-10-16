@@ -25,7 +25,9 @@ struct PointerTools: View {
                         else { editing.choosePointerTool(tool) }
                     } label: {
                         ToolLabel(tool == .paint && editing.structure != nil ? "Build" : tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
-                    }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.pointerTool == tool && !editing.isStamping))
+                    }.buttonStyle(
+                        PixelButtonStyle(
+                            expands: true, selected: editing.brushModel.pointerTool == tool && !editing.isStamping && session?.input.prefersLook != true))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
             if includesApplyMode { ApplyModeToggle(editing: editing) }

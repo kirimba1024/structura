@@ -9,7 +9,7 @@ import Observation
     package var canUndo = false
     package var canRedo = false
     package var history = DocumentHistory()
-    package var message = "Click a block or entity · Shift-click to extend"
+    package var message = ""
     package var saveProgress: LoadingProgress?
     package var fileMessage = ""
     package var isDirty = false

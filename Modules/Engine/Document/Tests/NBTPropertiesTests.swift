@@ -4,6 +4,58 @@ import WorldModel
 import XCTest
 
 final class NBTPropertiesTests: XCTestCase {
+    func testBooleanPresentationAndEditsKeepTheStoredNumericType() throws {
+        let values: [(NBT, NBT)] = [
+            (.byte(1), .byte(0)), (.short(1), .short(0)), (.int(1), .int(0)), (.long(1), .long(0)), (.float(1), .float(0)), (.double(1), .double(0)),
+        ]
+        for (original, expected) in values {
+            let root: NBT = .compound(["Silent": original])
+            let field = try XCTUnwrap(NBTProperties.read(root).first)
+            XCTAssertEqual(field.text, "1")
+            XCTAssertEqual(try NBTProperties.replacing(root, property: field, text: "0")["Silent"], expected)
+        }
+    }
+
+    func testNewCreaturePropertiesCreateOnlyTheChangedByteAndDetectRawConflicts() throws {
+        let root = try SNBT.decode("{id:'minecraft:cow',Pos:[0d,1d,2d],Foreign:9007199254740993L}")
+        let fields = NBTProperties.read(root, dataVersion: 3955)
+        let invulnerable = try XCTUnwrap(fields.first { $0.path == [.key("Invulnerable")] })
+        let behavior = try XCTUnwrap(fields.first { $0.path == [.key("NoAI")] })
+        XCTAssertNil(invulnerable.original)
+        XCTAssertEqual(invulnerable.text, "0")
+        XCTAssertEqual(try NBTProperties.replacing(root, property: invulnerable, text: "0"), root)
+        let updated = try NBTProperties.replacing(root, property: invulnerable, text: "1")
+        XCTAssertEqual(updated["Invulnerable"], .byte(1))
+        XCTAssertNil(updated["NoAI"])
+        XCTAssertNil(updated["Silent"])
+        XCTAssertNil(updated["Health"])
+        XCTAssertEqual(updated["Foreign"], root["Foreign"])
+        let frozen = try NBTProperties.replacing(updated, property: behavior, text: "1")
+        XCTAssertEqual(frozen["NoAI"], .byte(1))
+        XCTAssertThrowsError(try NBTProperties.replacing(updated, property: invulnerable, text: "0"))
+    }
+
+    func testDefaultPropertiesRequireAKnownEntityAndSupportedSourceSchema() throws {
+        for (id, version) in [("example:cow", 3955), ("minecraft:unknown_creature", 3955), ("minecraft:cow", 4786), ("minecraft:cow", 1343)] {
+            let root: NBT = .compound(["id": .string(id), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)]), "Silent": .byte(1)])
+            let fields = NBTProperties.read(root, dataVersion: version)
+            XCTAssertFalse(fields.contains { $0.control == .toggle && $0.original == nil }, "\(id) / \(version)")
+            XCTAssertEqual(fields.first { $0.path == [.key("Silent")] }?.text, "1")
+            XCTAssertEqual(root["Silent"], .byte(1))
+        }
+        let stack = try SNBT.decode("{id:'minecraft:cow',count:1}")
+        XCTAssertFalse(NBTProperties.read(stack).contains { $0.control == .toggle })
+        let armorStand = try SNBT.decode("{id:'minecraft:armor_stand',Pos:[0d,0d,0d],Invisible:'mod value',ShowArms:0s}")
+        let fields = NBTProperties.read(armorStand)
+        XCTAssertFalse(fields.contains { $0.path == [.key("Invisible")] })
+        XCTAssertFalse(fields.contains { $0.path == [.key("NoAI")] })
+        let arms = try XCTUnwrap(fields.first { $0.path == [.key("ShowArms")] })
+        let updated = try NBTProperties.replacing(armorStand, property: arms, text: "1")
+        XCTAssertEqual(updated["ShowArms"], .short(1))
+        XCTAssertEqual(updated["Invisible"], armorStand["Invisible"])
+        XCTAssertNotNil(fields.first { $0.path == [.key("Small")] })
+    }
+
     func testEmptyInventoryDefaultsAreOnlyCreatedForKnownContainers() throws {
         XCTAssertNil(BlockNBTEdit.emptyContainer(for: .init(name: "example:chest", properties: [:]), at: .zero))
         let point = BlockPosition(x: 3, y: 7, z: 9)

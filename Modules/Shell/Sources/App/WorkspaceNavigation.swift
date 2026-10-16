@@ -71,6 +71,11 @@ extension DocumentSession {
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
     var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && !paletteShown && showsScene }
 
+    func chooseSceneLook(_ looking: Bool) {
+        guard acceptsSceneInput else { return }
+        if looking { startLooking() } else { startSelecting() }
+    }
+
     func escapeWorkspace(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         guard sheet == nil,editing != nil else { return }
         if paletteShown { paletteShown = false; workspaceEscapeAt = nil; return }

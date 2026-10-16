@@ -16,12 +16,14 @@ package struct NBTProperty: Identifiable, Equatable, Sendable {
     package let group: String
     package let control: Control
     package let original: NBT?
+    package var defaultValue: NBT? = nil
     package var minimum: Double? = nil
     package var maximum: Double? = nil
     package var maximumExclusive = false
     package var id: String { NBTOutline.row(.compound([:]), path: path).pathText }
     package var text: String {
-        guard let original else { return "" }
+        guard let original = original ?? defaultValue else { return "" }
+        if control == .toggle { return original.number == 1 ? "1" : "0" }
         if control == .component { return NBTProperties.componentText(original.text ?? "") ?? "" }
         return NBTOutline.editingText(original)
     }
@@ -42,7 +44,7 @@ package enum NBTProperties {
     ]
     private static let flags: [(String, String)] = [
         ("Invulnerable", "Cannot take damage"), ("Invisible", "Invisible"), ("Silent", "Silent"),
-        ("NoAI", "Disable AI"), ("NoGravity", "Ignore gravity"), ("Glowing", "Glowing outline"),
+        ("NoAI", "Freeze behavior"), ("NoGravity", "Ignore gravity"), ("Glowing", "Glowing outline"),
         ("PersistenceRequired", "Prevent despawning"), ("CustomNameVisible", "Always show name"),
         ("Small", "Small size"), ("ShowArms", "Show arms"), ("NoBasePlate", "Hide base plate"),
         ("Sitting", "Sitting"), ("GlowingText", "Glowing text"), ("is_waxed", "Lock sign editing"),
@@ -57,9 +59,9 @@ package enum NBTProperties {
         var result: [NBTProperty] = []
         func append(
             _ node: NBT, _ path: [NBTPath.Component], _ key: String, _ title: String, _ group: String, _ control: NBTProperty.Control, minimum: Double? = nil,
-            maximum: Double? = nil
+            maximum: Double? = nil, defaultValue: NBT? = nil
         ) {
-            guard let value = node[key] else { return }
+            guard let value = node[key] ?? defaultValue else { return }
             switch control {
             case .number, .choice: guard value.number != nil else { return }
             case .toggle: guard value.number == 0 || value.number == 1 else { return }
@@ -74,17 +76,23 @@ package enum NBTProperties {
             let rule = NBTFieldRule.player([.key(key)])
             result.append(
                 NBTProperty(
-                    path: path + [.key(key)], title: title, group: group, control: control, original: value, minimum: minimum ?? rule?.minimum,
+                    path: path + [.key(key)], title: title, group: group, control: control, original: node[key], defaultValue: defaultValue,
+                    minimum: minimum ?? rule?.minimum,
                     maximum: maximum ?? rule?.maximum, maximumExclusive: rule?.maximumExclusive ?? false))
         }
         func visit(_ node: NBT, path: [NBTPath.Component], group: String, depth: Int = 0) {
             guard depth < 8, result.count < 512 else { return }
             for (key, title, minimum, maximum) in numbers { append(node, path, key, title, group, .number, minimum: minimum, maximum: maximum) }
-            for (key, title) in flags { append(node, path, key, title, group, .toggle) }
+            let entityID = node["id"]?.text ?? ""
+            let creature = CreatureFamily.isCreature(entityID)
+            let armorStand = entityID == "minecraft:armor_stand"
+            let knownEntity =
+                depth == 0 && !player && (entities || node["Pos"]?.items.count == 3) && (creature || armorStand)
+                && (1519...MinecraftTarget.dataVersion).contains(dataVersion)
             for key in ["CustomName", "Name", "minecraft:custom_name", "minecraft:item_name"] {
                 append(node, path, key, "Name", group, dataVersion >= 1519 ? .component : .text)
             }
-            if depth == 0, !player, node["CustomName"] == nil, node["id"]?.text?.hasPrefix("minecraft:") == true,
+            if depth == 0, !player, dataVersion <= MinecraftTarget.dataVersion, node["CustomName"] == nil, node["id"]?.text?.hasPrefix("minecraft:") == true,
                 (entities || node["Pos"]?.items.count == 3) && node["Item"] == nil && node["item"] == nil || InventoryEditing.containsInventory(node)
             {
                 result.append(
@@ -98,6 +106,14 @@ package enum NBTProperties {
                     result.append(
                         NBTProperty(path: path + suffix, title: "Item name", group: "Item", control: dataVersion >= 1519 ? .component : .text, original: nil))
                 }
+            }
+            for (key, title) in flags {
+                let defaults =
+                    knownEntity
+                    && (["Invulnerable", "Silent", "NoGravity", "Glowing", "CustomNameVisible"].contains(key)
+                        || creature && ["NoAI", "PersistenceRequired"].contains(key)
+                        || armorStand && ["Invisible", "Small", "ShowArms", "NoBasePlate"].contains(key))
+                append(node, path, key, title, group, .toggle, defaultValue: defaults ? .byte(0) : nil)
             }
             for key in ["Lock", "LootTable", "DeathLootTable", "title", "author"] {
                 let titles = [
@@ -181,7 +197,7 @@ package enum NBTProperties {
         if property.control == .component {
             value = .string(try component(text, replacing: property.original?.text))
         } else {
-            do { value = try NBTOutline.value(text, like: property.original ?? .string("")) } catch {
+            do { value = try NBTOutline.value(text, like: property.original ?? property.defaultValue ?? .string("")) } catch {
                 throw WorldError.invalid("Enter a valid value for \(property.title)")
             }
         }
@@ -196,6 +212,7 @@ package enum NBTProperties {
             }
         }
         if property.original != nil { return try path.replacing(in: root, with: value) }
+        if value == property.defaultValue { return root }
         return try inserting(value, path: property.path, in: root)
     }
 

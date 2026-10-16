@@ -388,14 +388,7 @@ struct TerrainRequestGate {
     }
 
     func toggleLook() {
-        camera.keys.removeAll(); camera.inputAt = nil
-        input.rightButtonHeld = false
-        input.prefersLook.toggle()
-        if input.prefersLook {
-            freezePointerInput()
-            editing?.selectionModel.pickingCorner = nil
-        }
-        focusScene?()
+        if input.prefersLook { startSelecting() } else { startLooking() }
     }
 
     func startSelecting() {
@@ -405,6 +398,7 @@ struct TerrainRequestGate {
     }
 
     func startLooking() {
+        camera.keys.removeAll(); camera.inputAt = nil
         freezePointerInput()
         editing?.selectionModel.pickingCorner = nil
         input.prefersLook = true; input.rightButtonHeld = false

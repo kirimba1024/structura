@@ -29,30 +29,16 @@ package struct NBTPropertiesPanel: View {
                             ? "No common properties are stored for this object. Inventory and Advanced keep the rest of its data available." : input.message)
                 }
                 ForEach(groups, id: \.self) { group in
+                    let fields = input.fields.filter { $0.group == group }
+                    let firstToggle = fields.firstIndex { $0.control == .toggle } ?? fields.count
                     VStack(alignment: .leading, spacing: 8) {
                         Text(group).font(Appearance.body)
-                        ForEach(input.fields.filter { $0.group == group }) { property in
-                            HStack(spacing: 12) {
-                                if property.control == .toggle {
-                                    Toggle(
-                                        property.title,
-                                        isOn: Binding(
-                                            get: { ["1", "true"].contains(input.text(for: property)) }, set: { input.edit($0 ? "1" : "0", property: property) })
-                                    )
-                                    .toggleStyle(.checkbox)
-                                } else {
-                                    Text(property.title).font(Appearance.note).frame(width: 168, alignment: .leading)
-                                    if case .choice(let choices) = property.control {
-                                        Picker(property.title, selection: binding(property)) {
-                                            ForEach(choices, id: \.value) { choice in Text(choice.title).tag(choice.value) }
-                                        }.labelsHidden().frame(maxWidth: 280)
-                                    } else {
-                                        TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance())
-                                            .frame(maxWidth: 320)
-                                    }
-                                }
-                                Spacer(minLength: 0)
-                            }.frame(minHeight: Appearance.controlHeight).help(property.id)
+                        ForEach(fields.prefix(firstToggle)) { property in row(property) }
+                        if firstToggle < fields.count {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], alignment: .leading, spacing: 8) {
+                                ForEach(fields.filter { $0.control == .toggle }) { property in row(property) }
+                            }
+                            ForEach(fields.dropFirst(firstToggle).filter { $0.control != .toggle }) { property in row(property) }
                         }
                     }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Appearance.input).border(Appearance.muted, width: 1)
                 }
@@ -73,6 +59,28 @@ package struct NBTPropertiesPanel: View {
 
     private func binding(_ property: NBTProperty) -> Binding<String> {
         Binding(get: { input.text(for: property) }, set: { input.edit($0, property: property) })
+    }
+
+    private func row(_ property: NBTProperty) -> some View {
+        HStack(spacing: 12) {
+            if property.control == .toggle {
+                Toggle(
+                    property.title,
+                    isOn: Binding(
+                        get: { ["1", "true"].contains(input.text(for: property)) }, set: { input.edit($0 ? "1" : "0", property: property) })
+                ).toggleStyle(.checkbox)
+            } else {
+                Text(property.title).font(Appearance.note).frame(width: 168, alignment: .leading)
+                if case .choice(let choices) = property.control {
+                    Picker(property.title, selection: binding(property)) {
+                        ForEach(choices, id: \.value) { choice in Text(choice.title).tag(choice.value) }
+                    }.labelsHidden().frame(maxWidth: 280)
+                } else {
+                    TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).frame(maxWidth: 320)
+                }
+            }
+            Spacer(minLength: 0)
+        }.frame(minHeight: Appearance.controlHeight).help(property.id)
     }
 
     package init(

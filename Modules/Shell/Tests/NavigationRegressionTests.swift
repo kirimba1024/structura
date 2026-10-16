@@ -12,6 +12,44 @@ import XCTest
 @testable import Shell
 
 final class NavigationRegressionTests: XCTestCase {
+    @MainActor func testVisibleEditAndFlyUseTheSameSafeTransitionsAsTab() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session, editing = try XCTUnwrap(session.editing)
+        var focused = 0
+        session.focusScene = { focused += 1 }
+        session.chooseSceneLook(true)
+        session.camera.keys.insert(ViewportKey.w)
+        session.camera.inputAt = 1
+        session.input.rightButtonHeld = true
+        session.chooseSceneLook(false)
+        XCTAssertFalse(session.input.prefersLook)
+        XCTAssertFalse(session.input.rightButtonHeld)
+        XCTAssertTrue(session.camera.keys.isEmpty)
+        XCTAssertNil(session.camera.inputAt)
+        editing.choosePointerTool(.paint)
+        editing.beginStroke(fixture.ray(1.5))
+        XCTAssertTrue(editing.brushModel.strokeActive)
+        session.camera.keys.insert(ViewportKey.w)
+        session.camera.inputAt = 2
+        session.chooseSceneLook(true)
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertFalse(editing.brushModel.strokeActive)
+        XCTAssertTrue(session.camera.keys.isEmpty)
+        XCTAssertNil(session.camera.inputAt)
+        await editing.waitForStroke()
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        XCTAssertEqual(focused, 3)
+        session.toggleLook()
+        XCTAssertFalse(session.input.prefersLook)
+        session.paletteShown = true
+        session.chooseSceneLook(true)
+        XCTAssertFalse(session.input.prefersLook)
+        await session.shutdown()
+    }
+
     @MainActor func testEscapeCancelsPreviewThenSelectionReturnsToLookAndOffersExitOnlyOnAnotherPress() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

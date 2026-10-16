@@ -28,7 +28,7 @@ import CoreText
         editing.select(entity); session.openDataEditor(); await editing.settleCurrentAction()
         var root = try SNBT.decode(editing.objectModel.entitiesNBT)
         guard case .compound(var fields) = root["Entities"]?.items.first else { return XCTFail("Entity") }
-        fields["Health"] = .float(20); fields["Invulnerable"] = .byte(0)
+        fields["Health"] = .float(20)
         root = .compound(["Entities":.list(type: 10,[.compound(fields)])])
         editing.objectModel.entitiesNBT = try SNBT.encode(root)
         let context = try XCTUnwrap(session.dataEditor),size = CGSize(width: 1040,height: 480)
@@ -42,6 +42,14 @@ import CoreText
         let builderSize = CGSize(width: 320,height: 650)
         let builder = try await loadedLayout(WorkspaceInspector(session: child,editing: building,height: 650).disclosureGroupStyle(PixelDisclosureStyle()),size: builderSize,name: "direct-structure-building")
         XCTAssertEqual(builder,builderSize)
+        let dockSize = CGSize(width: Appearance.minimumWorkspaceWidth, height: Appearance.dockHeight)
+        for looking in [false, true] {
+            child.chooseSceneLook(looking)
+            let dock = try await loadedLayout(
+                WorkspaceDock(session: child, editing: building).frame(width: dockSize.width, height: dockSize.height), size: dockSize,
+                name: looking ? "visible-fly-mode" : "visible-edit-mode")
+            XCTAssertEqual(dock, dockSize)
+        }
         await session.shutdown()
     }
 

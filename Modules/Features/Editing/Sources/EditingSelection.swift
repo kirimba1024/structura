@@ -122,7 +122,7 @@ extension EditingSession {
     package func select(_ entity: WorldEntity) {
         guard let point = try? EntityTree.block(entity.data),setSelection(a: point,b: point,entity: entity) else { return }
         selectionModel.pickingCorner = nil
-        statusModel.message = "Selected \(ObjectNames.label(entity)) · Tab opens the cursor"
+        statusModel.message = "Selected \(ObjectNames.label(entity))"
     }
 
     package func select(_ bounds: BlockSelection) {
@@ -165,6 +165,6 @@ extension EditingSession {
         virtualStructure = nil
         assignSelection(a: nil,b: nil)
         preview = nil; selectionModel.pickingCorner = nil; resetBlockInspection()
-        statusModel.message = "Click a block or entity · Shift-click to extend"
+        statusModel.message = "Selection cleared"
     }
 }

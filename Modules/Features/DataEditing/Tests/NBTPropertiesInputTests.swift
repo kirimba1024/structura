@@ -6,6 +6,35 @@ import WorldModel
 import XCTest
 
 @MainActor final class NBTPropertiesInputTests: XCTestCase {
+    func testViewingDefaultPropertiesAndReturningAToggleToOffKeepTheDraftClean() async throws {
+        let drafts = NBTDraftSession()
+        let source = "{id:'minecraft:cow',Pos:[0d,0d,0d],Foreign:99L}"
+        let draft = drafts.install(.block(.zero), revision: 0, text: source, reload: false)
+        await draft.properties.refresh(draft.text, dataVersion: 3955)
+        let flag = try XCTUnwrap(draft.properties.fields.first { $0.path == [.key("Invulnerable")] })
+        XCTAssertFalse(drafts.isDirty)
+        draft.properties.edit("1", property: flag)
+        XCTAssertTrue(drafts.isDirty)
+        await draft.properties.refresh(draft.text, dataVersion: 3955)
+        XCTAssertEqual(draft.properties.text(for: flag), "1")
+        draft.properties.edit("0", property: flag)
+        XCTAssertFalse(drafts.isDirty)
+        try await draft.properties.acceptAll(current: { drafts.blockText }, accept: { drafts.blockText = $0 })
+        XCTAssertEqual(drafts.blockText, source)
+        draft.properties.edit("1", property: flag)
+        try await draft.properties.acceptAll(current: { drafts.blockText }, accept: { drafts.blockText = $0 })
+        XCTAssertEqual(try SNBT.decode(drafts.blockText)["Invulnerable"], .byte(1))
+        XCTAssertEqual(try SNBT.decode(drafts.blockText)["Foreign"], .long(99))
+        XCTAssertTrue(drafts.isDirty)
+        let input = NBTPropertiesInputSession()
+        await input.refresh("{Silent:1f}", dataVersion: 3955)
+        let silent = try XCTUnwrap(input.fields.first)
+        input.edit("0", property: silent)
+        XCTAssertTrue(input.hasChanges)
+        input.edit("1", property: silent)
+        XCTAssertFalse(input.hasChanges)
+    }
+
     func testFocusedItemFieldsKeepTheirOwnerWhenReturningToObjectProperties() async throws {
         let input = NBTPropertiesInputSession()
         var text = "{id:'minecraft:chest',Items:[{Slot:0b,id:'minecraft:apple',count:3},{Slot:1b,id:'minecraft:stone',count:7}],Foreign:99L}"

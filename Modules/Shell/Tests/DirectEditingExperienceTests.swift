@@ -205,7 +205,6 @@ import simd
         var nodes = try XCTUnwrap(fixture.value.entities)
         guard case .compound(var fields) = nodes[0] else { return XCTFail("Entity") }
         fields["Health"] = .float(20)
-        fields["Invulnerable"] = .byte(0)
         nodes[0] = .compound(fields)
         let original = fixture.value
         try StructureFormat.write(
@@ -224,19 +223,27 @@ import simd
         await input.refresh(editing.objectModel.entitiesNBT, entities: true, dataVersion: 3955)
         input.edit("9.5", property: try XCTUnwrap(input.fields.first { $0.title == "Health" }))
         input.edit("Bess", property: try XCTUnwrap(input.fields.first { $0.title == "Name" }))
+        input.edit("1", property: try XCTUnwrap(input.fields.first { $0.title == "Cannot take damage" }))
+        input.edit("1", property: try XCTUnwrap(input.fields.first { $0.title == "Freeze behavior" }))
         try await editing.acceptObjectData(entities: true)
         XCTAssertNil(editing.preview)
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
         XCTAssertEqual(editing.selectedEntity?.data["Health"], .float(9.5))
+        XCTAssertEqual(editing.selectedEntity?.data["Invulnerable"], .byte(1))
+        XCTAssertEqual(editing.selectedEntity?.data["NoAI"], .byte(1))
         XCTAssertEqual(editing.selectedEntity?.data["CustomCow"], .long(42))
         XCTAssertEqual(editing.statusModel.history.entries.count, 1)
         try await editing.saveAccepted()
         let saved = try XCTUnwrap(StructureFormat.read(fixture.file).entities)
         XCTAssertEqual(saved[1], nodes[1])
         XCTAssertEqual(saved[0]["Health"], .float(9.5))
+        XCTAssertEqual(saved[0]["Invulnerable"], .byte(1))
+        XCTAssertEqual(saved[0]["NoAI"], .byte(1))
         editing.undo()
         await editing.waitForAction()
         XCTAssertEqual(editing.selectedEntity?.data["Health"], .float(20))
+        XCTAssertNil(editing.selectedEntity?.data["Invulnerable"])
+        XCTAssertNil(editing.selectedEntity?.data["NoAI"])
         await session.shutdown()
     }
 

@@ -58,19 +58,40 @@ struct WorkspaceDock: View {
             VStack(alignment: .leading,spacing: 4) {
                 HStack(spacing: 12) {
                     PositionCoordinates(position: session.camera.position)
+                        .help(String(format: "Speed %.0f · WASD: move · E/Q: up/down · Shift: faster", session.camera.speed))
                     Spacer(minLength: 0)
-                }.frame(height: 20).help(String(format: "Speed %.0f · WASD: move · E/Q: up/down · Shift: faster · Tab: cursor",session.camera.speed))
+                    HStack(spacing: 4) {
+                        Button("Edit") { session.chooseSceneLook(false) }
+                            .buttonStyle(PixelButtonStyle(selected: !session.input.prefersLook))
+                            .help("Use the pointer to select objects and build · Tab")
+                            .accessibilityValue(session.input.prefersLook ? "" : "Selected")
+                        Button("Fly") { session.chooseSceneLook(true) }
+                            .buttonStyle(PixelButtonStyle(selected: session.input.prefersLook))
+                            .help("Look around and move with WASD · E/Q: up/down · Tab")
+                            .accessibilityValue(session.input.prefersLook ? "Selected" : "")
+                    }.font(Appearance.note).disabled(!session.acceptsSceneInput)
+                }.frame(height: 28)
                 HStack(spacing: 4) {
                     VStack(alignment: .leading,spacing: 0) {
-                        Text(session.cursorMode ? session.hoverLabel.isEmpty ? "Point at a block or entity" : session.hoverLabel : "Free look · Tab: cursor · Shift: faster")
-                            .lineLimit(1).help(session.hoverLabel)
+                        Text(session.cursorMode && !session.hoverLabel.isEmpty ? session.hoverLabel : inputHint)
+                            .lineLimit(1).help(session.hoverLabel.isEmpty ? inputHint : session.hoverLabel)
                         Text(editing.selectionSummary).lineLimit(1)
                     }.frame(maxWidth: .infinity,alignment: .leading).font(Appearance.note)
                     Button("Clear") { editing.clear() }.disabled(editing.selection == nil && editing.virtualStructure == nil || editing.busy)
-                }.frame(height: 32)
+                }.frame(height: 28)
             }.padding(.horizontal,8).padding(.vertical,4).frame(maxWidth: .infinity,alignment: .leading)
         }.font(Appearance.body).frame(height: Appearance.dockHeight).background(Appearance.paper)
             .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
+    }
+
+    private var inputHint: String {
+        if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }
+        if editing.isStamping { return "Edit · Click to place · Esc to cancel" }
+        switch editing.brushModel.pointerTool {
+        case .select: return "Edit · Click to select · Shift-click to extend"
+        case .paint: return editing.brushModel.applyImmediately ? "Edit · Click or drag to build · ⌘Z: undo" : "Edit · Click to preview · Apply to build"
+        case .erase: return editing.brushModel.applyImmediately ? "Edit · Click or drag to erase · ⌘Z: undo" : "Edit · Click to preview · Apply to erase"
+        }
     }
 }
 
