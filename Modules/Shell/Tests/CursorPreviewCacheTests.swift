@@ -8,6 +8,46 @@ import Combine
 import CoreGraphics
 
 @MainActor final class CursorPreviewCacheTests: XCTestCase {
+    func testCachedBlockChangesDoNotPublishBlankOrIdenticalImages() async throws {
+        let fixture = CursorPreviewFixture(),preview = CursorPreview()
+        let first = try await fixture.show(0,in: preview)
+        var images: [CGImage?] = []
+        let token = preview.$image.dropFirst().sink { images.append($0) }
+        for x in 1..<16 {
+            let image = try await fixture.show(x,in: preview)
+            XCTAssertTrue(image === first)
+        }
+        XCTAssertTrue(images.isEmpty)
+        preview.clear()
+        XCTAssertEqual(images.count,1)
+        XCTAssertNil(images[0])
+        withExtendedLifetime(token) {}
+    }
+
+    func testPendingReplacementKeepsTheReadyImageAndFailureClearsIt() async throws {
+        let started = expectation(description: "Replacement source requested"),gate = CursorPreviewReadGate()
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/cursor-replacement")) { address in
+            if address.x != 0 {
+                started.fulfill()
+                await gate.wait()
+                throw WorldError.invalid("Replacement source unavailable")
+            }
+            return CursorPreviewFixture.source(address,state: CursorPreviewFixture.stone,objects: [])
+        }
+        let preview = CursorPreview(),materials = CursorPreviewFixture.materials()
+        preview.update(CursorPreviewFixture.request(0),revision: 0,document: document,materials: materials)
+        await preview.waitUntilIdle()
+        let first = try XCTUnwrap(preview.image)
+        preview.update(CursorPreviewFixture.request(32),revision: 0,document: document,materials: materials)
+        await fulfillment(of: [started],timeout: 5)
+        XCTAssertTrue(preview.running)
+        XCTAssertTrue(preview.image === first)
+        await gate.release()
+        await preview.waitUntilIdle()
+        XCTAssertNil(preview.image)
+        XCTAssertFalse(preview.running)
+    }
+
     func testOneHundredEqualBlocksShareAnImageAcrossCoordinatesAndUnrelatedEdits() async throws {
         let fixture = CursorPreviewFixture(),preview = CursorPreview()
         let first = try await fixture.show(0,in: preview)

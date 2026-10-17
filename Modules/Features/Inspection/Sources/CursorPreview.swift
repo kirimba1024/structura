@@ -34,14 +34,22 @@ import CoreGraphics
         guard key != self.key else { return }
         work.cancel()
         self.key = key
-        image = nil
-        running = false
-        if let cached = cachedImage(.request(key)) { image = cached; return }
-        running = true
+        if let cached = cachedImage(.request(key)) {
+            if image !== cached { image = cached }
+            if running { running = false }
+            return
+        }
+        if !running { running = true }
         let compute = compute
         work.start { [weak self] ticket in
             guard let self else { return }
-            defer { if work.accepts(ticket) { running = false } }
+            var received = false
+            defer {
+                if work.accepts(ticket) {
+                    if !received,image != nil { image = nil }
+                    if running { running = false }
+                }
+            }
             do {
                 let raster: RasterImage
                 let imageKey: ImageKey
@@ -55,7 +63,11 @@ import CoreGraphics
                     guard work.accepts(ticket) else { return }
                     imageKey = Self.blockKey(content.value,request: key)
                     guard await document.matches(content.dependencies,in: request.selection),work.accepts(ticket) else { return }
-                    if let cached = cachedImage(imageKey) { image = cached; return }
+                    if let cached = cachedImage(imageKey) {
+                        if image !== cached { image = cached }
+                        received = true
+                        return
+                    }
                     raster = try await compute.runCancellable { check in
                         try OrthographicRaster.thumbnail(SurfaceMesh.build(content.value.withoutEntities,materials: materials,check: check),materials: materials)
                     }
@@ -63,6 +75,7 @@ import CoreGraphics
                 }
                 guard work.accepts(ticket),let image = PixelImage.rgba(Data(raster.pixels),width: raster.width,height: raster.height) else { return }
                 self.image = image
+                received = true
                 entries.append(Entry(key: imageKey,image: image))
                 if entries.count > 16 { entries.removeFirst(entries.count-16) }
             } catch {}
