@@ -17,6 +17,7 @@ import simd
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        editing.setApplyImmediately(false)
         let source = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
         editing.select(source)
         let original = editing.selectionModel.snapshot
@@ -150,6 +151,7 @@ import simd
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        editing.setApplyImmediately(false)
         let source = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
         editing.select(source)
         await settle(editing)

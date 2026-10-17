@@ -5,6 +5,7 @@ import WorldModel
 import Concurrency
 import Formats
 import Document
+import TestSupport
 @testable import Concurrency
 @testable import WorldModel
 import XCTest
@@ -253,7 +254,13 @@ import XCTest
         session = DocumentSession(options: try LaunchOptions(["--no-cache","--logs",root.appendingPathComponent("drafts").path,"--diagnostics",mode.rawValue]))
     }
 
-    func open() async { session.open(file); await session.waitForOpening() }
+    func open() async {
+        do {
+            let materials = try await Task.detached { try TestResources.materials() }.value
+            session.open(file,preparedMaterials: materials)
+            await session.waitForOpening()
+        } catch { XCTFail("Unable to prepare test resources: \(error)") }
+    }
     func ray(_ x: Double) -> BlockRay { BlockRay(origin: SIMD3(x,5,2.5),direction: SIMD3(0,-1,0)) }
     func remove() { try? FileManager.default.removeItem(at: root) }
 }

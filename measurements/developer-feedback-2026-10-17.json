@@ -1,0 +1,357 @@
+{
+  "date": "2026-10-17",
+  "scope": "Development feedback: existing prepared materials in editor test fixtures; no production code changes",
+  "measurement": {
+    "method": "One before/after Debug+ASan process, eight unchanged EditorFeedbackTests; sum of XCTest case durations excludes compilation and runner startup",
+    "statistical_status": "descriptive; not an independent-process statistical comparison",
+    "before_seconds": 101.01980710029602,
+    "after_seconds": 17.02543568611145,
+    "before_cases": [
+      {
+        "name": "EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave()",
+        "seconds": 12.067682981491089,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo()",
+        "seconds": 12.111570000648499,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument()",
+        "seconds": 12.270024061203003,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testFoliageCleanupRespectsSelectionAndUndo()",
+        "seconds": 12.41524600982666,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testMapClickChoosesTheExactEntitySharingABlockAndSwitchesToSelect()",
+        "seconds": 12.525370001792908,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost()",
+        "seconds": 12.700276970863342,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testStructureWorkshopRetainsParentAndExportsAllEditedContents()",
+        "seconds": 13.685940027236938,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testTerrainBrushPreviewImmediateAndOneUndoKeepEntitiesAndNBT()",
+        "seconds": 13.243697047233582,
+        "result": "Passed"
+      }
+    ],
+    "after_cases": [
+      {
+        "name": "EditorFeedbackTests/testCreateEntitiesAndItemsKeepsExistingDataWithGhostImmediateUndoAndSave()",
+        "seconds": 11.380403995513916,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo()",
+        "seconds": 0.7209819555282593,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument()",
+        "seconds": 0.6248269081115723,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testFoliageCleanupRespectsSelectionAndUndo()",
+        "seconds": 0.7093980312347412,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testMapClickChoosesTheExactEntitySharingABlockAndSwitchesToSelect()",
+        "seconds": 0.6379289627075195,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testPaintCannotSelectAnEntityAndEscapeCancelsItsGhost()",
+        "seconds": 0.6386449337005615,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testStructureWorkshopRetainsParentAndExportsAllEditedContents()",
+        "seconds": 1.5708669424057007,
+        "result": "Passed"
+      },
+      {
+        "name": "EditorFeedbackTests/testTerrainBrushPreviewImmediateAndOneUndoKeepEntitiesAndNBT()",
+        "seconds": 0.7423839569091797,
+        "result": "Passed"
+      }
+    ],
+    "before_run": {
+      "command": "test EditorFeedbackTests --asan",
+      "status": "passed",
+      "pid": 90071,
+      "source_sha256": "70dd55570940450a5d073c94dcd458ef11701dc51ad00a49720ae0b8b843856e",
+      "sources_unchanged": true,
+      "seconds": 105.595,
+      "directory": "<PROJECT>/build/dev/runs/20261017T140012.679213Z-c940e4",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 90080,
+          "status": "passed",
+          "seconds": 105.34,
+          "log": "<PROJECT>/build/dev/runs/20261017T140012.679213Z-c940e4/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T140012.679213Z-c940e4/run.json"
+    },
+    "after_run": {
+      "command": "test EditorFeedbackTests --asan",
+      "status": "passed",
+      "pid": 90224,
+      "source_sha256": "182f9981665cc4b3bbc13805be140363ac029a23a9e24ae80f350567e92ba429",
+      "sources_unchanged": true,
+      "seconds": 23.107,
+      "directory": "<PROJECT>/build/dev/runs/20261017T140255.196607Z-8d10cd",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 90233,
+          "status": "passed",
+          "seconds": 22.882,
+          "log": "<PROJECT>/build/dev/runs/20261017T140255.196607Z-8d10cd/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T140255.196607Z-8d10cd/run.json"
+    }
+  },
+  "preconditions": {
+    "original_fixture_reproduction": {
+      "command": "test EntityPlacementWorkflowTests InteractionRegressionTests --configuration Debug",
+      "status": "failed",
+      "pid": 90915,
+      "source_sha256": "70dd55570940450a5d073c94dcd458ef11701dc51ad00a49720ae0b8b843856e",
+      "sources_unchanged": true,
+      "seconds": 59.117,
+      "directory": "<PROJECT>/build/dev/runs/20261017T141106.594710Z-aa691f",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 90924,
+          "status": "failed",
+          "seconds": 58.846,
+          "log": "<PROJECT>/build/dev/runs/20261017T141106.594710Z-aa691f/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 13,
+            "passedTests": 10,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "failure_identifiers": [
+              "EntityPlacementWorkflowTests/testAdditionPreviewCancelApplyAndHistoryKeepOneTarget()",
+              "EntityPlacementWorkflowTests/testIsometricFrameShowsTheSelectedShapeAndAdditionPreview()",
+              "InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply()"
+            ]
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T141106.594710Z-aa691f/run.json"
+    },
+    "cause": "Three preview scenarios omitted explicit Preview mode; structures open in direct-apply mode under the existing product contract",
+    "change": "setApplyImmediately(false) before the preview actions; all assertions retained",
+    "targeted_fixed_run": {
+      "command": "test EntityPlacementWorkflowTests InteractionRegressionTests --configuration Debug",
+      "status": "passed",
+      "pid": 91092,
+      "source_sha256": "f3c573094017ef8ffdbeb1d04c6354b8e3d61c1f14c59c1df5e88b568665ca1a",
+      "sources_unchanged": true,
+      "seconds": 17.025,
+      "directory": "<PROJECT>/build/dev/runs/20261017T141314.085436Z-14a6cb",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 91101,
+          "status": "passed",
+          "seconds": 16.868,
+          "log": "<PROJECT>/build/dev/runs/20261017T141314.085436Z-14a6cb/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T141314.085436Z-14a6cb/run.json"
+    }
+  },
+  "verification": [
+    {
+      "command": "test opening editing save NavigationRegressionTests ResourceReuseTests BlockRotationWorkflowTests BrushPreviewWorkflowTests CatalogRotationTests CommandAcknowledgementTests CommandAvailabilityTests CurrentInteractionTests CurrentPlacementTests DirectEditingExperienceTests EditingRefinementTests EditorFeedbackRegressionTests EditorFeedbackTests EntityPlacementWorkflowTests GestureCompletionTests IndividualWorkflowTests InteractionLifetimeTests InteractionPerformanceTests InteractionRegressionTests InteractionWorkflowTests InterfaceTests InventoryChoiceWorkflowTests InventoryItemWorkflowTests NavigationRegressionTests PlayerDisplayTests PointerLifetimeTests QueuedSaveTests RotationGizmoTests UserJourneyTests UserScenarioRepairTests WorkflowQualityTests WorkspaceNavigationTests --configuration Debug",
+      "status": "passed",
+      "pid": 91182,
+      "source_sha256": "f3c573094017ef8ffdbeb1d04c6354b8e3d61c1f14c59c1df5e88b568665ca1a",
+      "sources_unchanged": true,
+      "seconds": 170.772,
+      "directory": "<PROJECT>/build/dev/runs/20261017T141411.900638Z-1bf756",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 91192,
+          "status": "passed",
+          "seconds": 5.979,
+          "log": "<PROJECT>/build/dev/runs/20261017T141411.900638Z-1bf756/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 91289,
+          "status": "passed",
+          "seconds": 164.586,
+          "log": "<PROJECT>/build/dev/runs/20261017T141411.900638Z-1bf756/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 313,
+            "passedTests": 308,
+            "failedTests": 0,
+            "skippedTests": 5
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T141411.900638Z-1bf756/run.json"
+    },
+    {
+      "command": "test opening editing save NavigationRegressionTests ResourceReuseTests BlockRotationWorkflowTests BrushPreviewWorkflowTests CatalogRotationTests CommandAcknowledgementTests CommandAvailabilityTests CurrentInteractionTests CurrentPlacementTests DirectEditingExperienceTests EditingRefinementTests EditorFeedbackRegressionTests EditorFeedbackTests EntityPlacementWorkflowTests GestureCompletionTests IndividualWorkflowTests InteractionLifetimeTests InteractionPerformanceTests InteractionRegressionTests InteractionWorkflowTests InterfaceTests InventoryChoiceWorkflowTests InventoryItemWorkflowTests NavigationRegressionTests PlayerDisplayTests PointerLifetimeTests QueuedSaveTests RotationGizmoTests UserJourneyTests UserScenarioRepairTests WorkflowQualityTests WorkspaceNavigationTests --configuration Release",
+      "status": "passed",
+      "pid": 91612,
+      "source_sha256": "f3c573094017ef8ffdbeb1d04c6354b8e3d61c1f14c59c1df5e88b568665ca1a",
+      "sources_unchanged": true,
+      "seconds": 237.194,
+      "directory": "<PROJECT>/build/dev/runs/20261017T141702.719615Z-6abe42",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 91622,
+          "status": "passed",
+          "seconds": 56.427,
+          "log": "<PROJECT>/build/dev/runs/20261017T141702.719615Z-6abe42/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 92022,
+          "status": "passed",
+          "seconds": 180.476,
+          "log": "<PROJECT>/build/dev/runs/20261017T141702.719615Z-6abe42/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 313,
+            "passedTests": 308,
+            "failedTests": 0,
+            "skippedTests": 5
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T141702.719615Z-6abe42/run.json"
+    },
+    {
+      "command": "test opening editing save NavigationRegressionTests ResourceReuseTests BlockRotationWorkflowTests BrushPreviewWorkflowTests CatalogRotationTests CommandAcknowledgementTests CommandAvailabilityTests CurrentInteractionTests CurrentPlacementTests DirectEditingExperienceTests EditingRefinementTests EditorFeedbackRegressionTests EditorFeedbackTests EntityPlacementWorkflowTests GestureCompletionTests IndividualWorkflowTests InteractionLifetimeTests InteractionPerformanceTests InteractionRegressionTests InteractionWorkflowTests InterfaceTests InventoryChoiceWorkflowTests InventoryItemWorkflowTests NavigationRegressionTests PlayerDisplayTests PointerLifetimeTests QueuedSaveTests RotationGizmoTests UserJourneyTests UserScenarioRepairTests WorkflowQualityTests WorkspaceNavigationTests --configuration Debug --asan",
+      "status": "passed",
+      "pid": 92383,
+      "source_sha256": "f3c573094017ef8ffdbeb1d04c6354b8e3d61c1f14c59c1df5e88b568665ca1a",
+      "sources_unchanged": true,
+      "seconds": 476.176,
+      "directory": "<PROJECT>/build/dev/runs/20261017T142059.967404Z-45f534",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 92394,
+          "status": "passed",
+          "seconds": 10.697,
+          "log": "<PROJECT>/build/dev/runs/20261017T142059.967404Z-45f534/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 92514,
+          "status": "passed",
+          "seconds": 465.251,
+          "log": "<PROJECT>/build/dev/runs/20261017T142059.967404Z-45f534/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 313,
+            "passedTests": 308,
+            "failedTests": 0,
+            "skippedTests": 5
+          }
+        }
+      ],
+      "report": "<PROJECT>/build/dev/runs/20261017T142059.967404Z-45f534/run.json"
+    }
+  ],
+  "limitations": [
+    "No application Open, FPS, input-to-present or whole-full-suite speedup is claimed",
+    "The final matrix covers all 30 direct/transitive fixture-consuming test classes plus existing opening/editing/save/resource groups",
+    "Optional performance-profile skips are recorded in the run summaries",
+    "The original user-reported Individual SIGABRT is not established as fixed by these results"
+  ],
+  "verification_diagnostics": {
+    "scope": "A one-second sample during final ASan correctness validation, separate from the eight-case before/after measurement",
+    "command": {
+      "command": [
+        "sample",
+        "92551",
+        "1",
+        "10",
+        "-file",
+        "build/dev/investigations/developer-feedback-20261017/asan-progress.sample.txt"
+      ],
+      "pid": 92821,
+      "target_pid": 92551,
+      "log": "build/dev/investigations/developer-feedback-20261017/asan-progress.log",
+      "source_sha256": "f3c573094017ef8ffdbeb1d04c6354b8e3d61c1f14c59c1df5e88b568665ca1a",
+      "exit_code": 0
+    },
+    "sample": "build/dev/investigations/developer-feedback-20261017/asan-progress.sample.txt"
+  }
+}

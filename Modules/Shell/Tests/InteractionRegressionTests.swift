@@ -58,6 +58,7 @@ import simd
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(false)
         session.entityDrag.begin(fixture.ray(2.1),editing: editing,session: session)
         for x in [8.5,12.125,20.375] { session.entityDrag.move(fixture.ray(x)) }
         session.entityDrag.release()
