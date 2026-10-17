@@ -1,0 +1,1781 @@
+{
+  "scope": "Synthetic exact BrushStroke sampling, separate native Release processes. All candidates rejected; production brush code restored. No live input-to-present, complete Preview/Apply, GPU or full application speedup claim.",
+  "acceptance": "Zero allowance; 95% paired-bootstrap upper bound no greater than zero for wall, CPU and peak process RSS. Identical sorted cells and counts required.",
+  "reference_head": "3305aaa4",
+  "candidates": [
+    {
+      "name": "volume mask",
+      "outcome": "Rejected: small single/step RSS rose by 32 KiB; some controls inconclusive.",
+      "pairs": 30,
+      "scenarios": [
+        {
+          "scenario": "Sphere-0-single",
+          "cells": 1,
+          "resultDigest": "b4901747896b0c28c723f4074d3bace4a361ffa8b3b9e764ee63d8e6060b82c0",
+          "milliseconds": {
+            "before": 0.00022706249728798866,
+            "after": 0.00022081239148974419,
+            "change95": [
+              -0.04909492680416394,
+              -0.016846568925634853
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0002270000000000001,
+            "after": 0.00022099999999999987,
+            "change95": [
+              -0.04803493449781426,
+              -0.017699115044247815
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6914048.0,
+            "after": 6914048.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-0-step",
+          "cells": 2,
+          "resultDigest": "aef79a36706e01535dc01ce520184c93af6f99575c591a80f22364bfba3f401a",
+          "milliseconds": {
+            "before": 0.0005502498243004084,
+            "after": 0.0005382916424423456,
+            "change95": [
+              -0.04631366658700409,
+              4.2997363403074473e-07
+            ],
+            "gate": "inconclusive"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0005499999999999998,
+            "after": 0.0005399999999999996,
+            "change95": [
+              -0.04448398576512447,
+              8.881784197001252e-16
+            ],
+            "gate": "inconclusive"
+          },
+          "peakRSS": {
+            "before": 6930432.0,
+            "after": 6930432.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-0-stroke",
+          "cells": 65,
+          "resultDigest": "e053ca8aff3d4b1fb4738c72f7555674586ca2046967ff4d187013ad2387d03b",
+          "milliseconds": {
+            "before": 0.07046251557767391,
+            "after": 0.070508336648345,
+            "change95": [
+              -0.01996008898044388,
+              0.01804026534595904
+            ],
+            "gate": "inconclusive"
+          },
+          "cpuMilliseconds": {
+            "before": 0.07049999999999997,
+            "after": 0.07044999999999998,
+            "change95": [
+              -0.019000703729767587,
+              0.017266187050358983
+            ],
+            "gate": "inconclusive"
+          },
+          "peakRSS": {
+            "before": 7077888.0,
+            "after": 7045120.0,
+            "change95": [
+              -0.00462962962962965,
+              -0.00462962962962965
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-1-single",
+          "cells": 7,
+          "resultDigest": "91dd86f386ea01bbf7343c72312a617d86c281b9c77537d81bf3a0e26a65de31",
+          "milliseconds": {
+            "before": 0.0014413542812690139,
+            "after": 0.0013033750001341105,
+            "change95": [
+              -0.10654676058367729,
+              -0.07886565162452941
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0014415,
+            "after": 0.0013024999999999994,
+            "change95": [
+              -0.10631687953054858,
+              -0.07938718662952648
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6995968.0,
+            "after": 7028736.0,
+            "change95": [
+              0.004683840749414525,
+              0.004683840749414525
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-1-step",
+          "cells": 12,
+          "resultDigest": "04dced164622543f777ddd905dcb56ab1f3c69dafe463ea82e987afd4832ecba",
+          "milliseconds": {
+            "before": 0.002671666443347931,
+            "after": 0.0024887914769351482,
+            "change95": [
+              -0.100422193515327,
+              -0.03717371508453782
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0026720000000000008,
+            "after": 0.0024890000000000008,
+            "change95": [
+              -0.10071942446043192,
+              -0.03774289985052315
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6995968.0,
+            "after": 7028736.0,
+            "change95": [
+              0.004683840749414525,
+              0.004683840749414525
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-1-stroke",
+          "cells": 327,
+          "resultDigest": "502aa8fa18cffa59665dd274f72e896da844749ac4b33e609c9e587ad303e2f2",
+          "milliseconds": {
+            "before": 0.3986499970778823,
+            "after": 0.39456665981560946,
+            "change95": [
+              -0.016800808075555063,
+              -0.0016352208116975353
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.39869999999999994,
+            "after": 0.39454999999999996,
+            "change95": [
+              -0.016859587317563873,
+              -0.0015098137896323305
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7225344.0,
+            "after": 7192576.0,
+            "change95": [
+              -0.0045351473922902175,
+              -0.0045351473922902175
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-single",
+          "cells": 17077,
+          "resultDigest": "b0d23010957dafcd4459afb671316997e57cf232bc9c96059cb97754fa265f40",
+          "milliseconds": {
+            "before": 2.6881916681304574,
+            "after": 2.2339083487167954,
+            "change95": [
+              -0.177699933256535,
+              -0.1645917504855684
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 2.6877000000000004,
+            "after": 2.234,
+            "change95": [
+              -0.177379026327401,
+              -0.16443153032334978
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 13402112.0,
+            "after": 13402112.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-step",
+          "cells": 18202,
+          "resultDigest": "4d153ec810508d9a59515447556a2f8132bad7a67feb6d0895480d7c2bbbbb32",
+          "milliseconds": {
+            "before": 5.243104067631066,
+            "after": 4.376937635242939,
+            "change95": [
+              -0.1707952703053961,
+              -0.1598157292052198
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 5.244,
+            "after": 4.3735,
+            "change95": [
+              -0.17078737162419166,
+              -0.15960788046064545
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 13926400.0,
+            "after": 13893632.0,
+            "change95": [
+              -0.0023529411764705577,
+              -0.0023529411764705577
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-long",
+          "cells": 89077,
+          "resultDigest": "151d64346d9b2936c1b8a68baf67e21757ae6ce659ea4dff5111a16ebaf38168",
+          "milliseconds": {
+            "before": 47.45843750424683,
+            "after": 15.383333433419466,
+            "change95": [
+              -0.6774430401422921,
+              -0.6735468953457382
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 47.445000000000014,
+            "after": 15.383000000000003,
+            "change95": [
+              -0.6774173161997051,
+              -0.6734932336257994
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 24969216.0,
+            "after": 24936448.0,
+            "change95": [
+              -0.0016404199475065218,
+              -0.001312335958005284
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-stroke",
+          "cells": 72214,
+          "resultDigest": "b1f4f2b050e41b6fb19afbf861a9a7cfd72e6cd1b9d8c1cbdcbebec17e0e19c3",
+          "milliseconds": {
+            "before": 229.3831667630002,
+            "after": 202.67095835879445,
+            "change95": [
+              -0.12058540172572874,
+              -0.11383617174634053
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 229.3325000000001,
+            "after": 202.615,
+            "change95": [
+              -0.12067159554131801,
+              -0.11396716844187649
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 26566656.0,
+            "after": 26165248.0,
+            "change95": [
+              -0.19949874686716795,
+              0.03099561678146534
+            ],
+            "gate": "inconclusive"
+          }
+        },
+        {
+          "scenario": "Box-16-step",
+          "cells": 38082,
+          "resultDigest": "08ff8d38e6bf1349956f2a49cc1324e530c40183f2528ed61339108e2cfc2a82",
+          "milliseconds": {
+            "before": 12.352395802736282,
+            "after": 9.191375109367073,
+            "change95": [
+              -0.26053144153438923,
+              -0.24934528336923145
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 12.349000000000004,
+            "after": 9.192,
+            "change95": [
+              -0.26033560311284054,
+              -0.24920336628809525
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 23461888.0,
+            "after": 23412736.0,
+            "change95": [
+              -0.0020949720670391248,
+              -0.0020949720670391248
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Cylinder-16-long",
+          "cells": 18385,
+          "resultDigest": "413238b5172bd42f02f62c7757d172547c2fe6d1275ebd6c3181a3ca22a8ce08",
+          "milliseconds": {
+            "before": 10.20747923757881,
+            "after": 3.4853959223255515,
+            "change95": [
+              -0.6599224032194624,
+              -0.6535091370563748
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 10.208000000000002,
+            "after": 3.485999999999999,
+            "change95": [
+              -0.659919820084091,
+              -0.6534716758457908
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 11796480.0,
+            "after": 11747328.0,
+            "change95": [
+              -0.004166666666666652,
+              -0.004166666666666652
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Disk-16-long",
+          "cells": 3677,
+          "resultDigest": "4be69100a69d36c41624535dd7d3377704623b73091d1e3da89b54f24b4ca373",
+          "milliseconds": {
+            "before": 1.8373540369793773,
+            "after": 0.6902916356921196,
+            "change95": [
+              -0.6297784626163598,
+              -0.6202802760791266
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 1.8370000000000006,
+            "after": 0.6894999999999998,
+            "change95": [
+              -0.6298387096774193,
+              -0.6201844818231144
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 8601600.0,
+            "after": 8552448.0,
+            "change95": [
+              -0.005714285714285672,
+              -0.005714285714285672
+            ],
+            "gate": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "frontier plus early membership, isolated source",
+      "outcome": "Isolated source passed; not sufficient for adoption.",
+      "pairs": 30,
+      "scenarios": [
+        {
+          "scenario": "Sphere-0-single",
+          "cells": 1,
+          "resultDigest": "b4901747896b0c28c723f4074d3bace4a361ffa8b3b9e764ee63d8e6060b82c0",
+          "milliseconds": {
+            "before": 0.00022595829796046019,
+            "after": 0.00021785416174679995,
+            "change95": [
+              -0.05482142112007071,
+              -0.0080569164298685
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.00022649999999999992,
+            "after": 0.00021799999999999996,
+            "change95": [
+              -0.05470459518599635,
+              -0.011086474501109445
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6914048.0,
+            "after": 6897664.0,
+            "change95": [
+              -0.0023696682464454666,
+              -0.0023696682464454666
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-0-step",
+          "cells": 2,
+          "resultDigest": "aef79a36706e01535dc01ce520184c93af6f99575c591a80f22364bfba3f401a",
+          "milliseconds": {
+            "before": 0.0005530000198632479,
+            "after": 0.000464125070720911,
+            "change95": [
+              -0.18565359095994005,
+              -0.15118811628480755
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0005519999999999996,
+            "after": 0.000464,
+            "change95": [
+              -0.18491921005385947,
+              -0.15189873417721522
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6930432.0,
+            "after": 6914048.0,
+            "change95": [
+              -0.0023640661938534313,
+              -0.0023640661938534313
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-0-stroke",
+          "cells": 65,
+          "resultDigest": "e053ca8aff3d4b1fb4738c72f7555674586ca2046967ff4d187013ad2387d03b",
+          "milliseconds": {
+            "before": 0.07030623964965343,
+            "after": 0.018747919239103794,
+            "change95": [
+              -0.7389730598731568,
+              -0.72988799650692
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.07029999999999999,
+            "after": 0.018750000000000003,
+            "change95": [
+              -0.7396121883656508,
+              -0.7303851640513551
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7077888.0,
+            "after": 7028736.0,
+            "change95": [
+              -0.00694444444444442,
+              -0.00694444444444442
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-1-single",
+          "cells": 7,
+          "resultDigest": "91dd86f386ea01bbf7343c72312a617d86c281b9c77537d81bf3a0e26a65de31",
+          "milliseconds": {
+            "before": 0.001445604139007628,
+            "after": 0.0013080417411401868,
+            "change95": [
+              -0.10962642893093111,
+              -0.0795255326664075
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.001445,
+            "after": 0.0013080000000000001,
+            "change95": [
+              -0.10958904109589007,
+              -0.07951388888888977
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6995968.0,
+            "after": 6995968.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-1-step",
+          "cells": 12,
+          "resultDigest": "04dced164622543f777ddd905dcb56ab1f3c69dafe463ea82e987afd4832ecba",
+          "milliseconds": {
+            "before": 0.0026860416401177645,
+            "after": 0.002027624985203147,
+            "change95": [
+              -0.25449477097005746,
+              -0.22824382261542076
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0026850000000000008,
+            "after": 0.0020259999999999996,
+            "change95": [
+              -0.2548005908419497,
+              -0.22862523540489654
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 6995968.0,
+            "after": 6995968.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-1-stroke",
+          "cells": 327,
+          "resultDigest": "502aa8fa18cffa59665dd274f72e896da844749ac4b33e609c9e587ad303e2f2",
+          "milliseconds": {
+            "before": 0.3997312509454787,
+            "after": 0.07276457035914063,
+            "change95": [
+              -0.820014490055277,
+              -0.8151149700758149
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.39970000000000006,
+            "after": 0.07275000000000001,
+            "change95": [
+              -0.8199950137122911,
+              -0.8150857719475276
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7225344.0,
+            "after": 7159808.0,
+            "change95": [
+              -0.009070294784580546,
+              -0.009070294784580546
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-single",
+          "cells": 17077,
+          "resultDigest": "b0d23010957dafcd4459afb671316997e57cf232bc9c96059cb97754fa265f40",
+          "milliseconds": {
+            "before": 2.7067749993875623,
+            "after": 2.257495862431824,
+            "change95": [
+              -0.17386580150436481,
+              -0.16157775439704858
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 2.7067999999999994,
+            "after": 2.2575000000000003,
+            "change95": [
+              -0.17487630160254053,
+              -0.16154243161542436
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 13402112.0,
+            "after": 13385728.0,
+            "change95": [
+              -0.0012224938875305957,
+              -0.0012224938875305957
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-step",
+          "cells": 18202,
+          "resultDigest": "4d153ec810508d9a59515447556a2f8132bad7a67feb6d0895480d7c2bbbbb32",
+          "milliseconds": {
+            "before": 5.275833420455456,
+            "after": 2.9064792906865478,
+            "change95": [
+              -0.45337943583284923,
+              -0.4450556101786034
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 5.273999999999999,
+            "after": 2.9059999999999997,
+            "change95": [
+              -0.45378151260504174,
+              -0.4449506454062263
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 13926400.0,
+            "after": 12763136.0,
+            "change95": [
+              -0.08352941176470585,
+              -0.08352941176470585
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-long",
+          "cells": 89077,
+          "resultDigest": "151d64346d9b2936c1b8a68baf67e21757ae6ce659ea4dff5111a16ebaf38168",
+          "milliseconds": {
+            "before": 47.676333342678845,
+            "after": 16.287791542708874,
+            "change95": [
+              -0.6598732873688358,
+              -0.655966550656345
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 47.66499999999999,
+            "after": 16.287,
+            "change95": [
+              -0.6598513011152417,
+              -0.6558935361216729
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 24969216.0,
+            "after": 24936448.0,
+            "change95": [
+              -0.001312335958005284,
+              -0.001312335958005284
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-stroke",
+          "cells": 72214,
+          "resultDigest": "b1f4f2b050e41b6fb19afbf861a9a7cfd72e6cd1b9d8c1cbdcbebec17e0e19c3",
+          "milliseconds": {
+            "before": 230.6735625024885,
+            "after": 51.0716667631641,
+            "change95": [
+              -0.779169105665807,
+              -0.7777154083980891
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 230.5634999999999,
+            "after": 51.06999999999998,
+            "change95": [
+              -0.7792006309667746,
+              -0.77773959568059
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 27779072.0,
+            "after": 25706496.0,
+            "change95": [
+              -0.12493028443948684,
+              -0.039191671769748915
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Box-16-step",
+          "cells": 38082,
+          "resultDigest": "08ff8d38e6bf1349956f2a49cc1324e530c40183f2528ed61339108e2cfc2a82",
+          "milliseconds": {
+            "before": 12.43187498766929,
+            "after": 6.036708247847855,
+            "change95": [
+              -0.519239577775136,
+              -0.5116866913180251
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 12.431499999999998,
+            "after": 6.035500000000001,
+            "change95": [
+              -0.5193690095846647,
+              -0.5117165328792667
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 23461888.0,
+            "after": 19202048.0,
+            "change95": [
+              -0.1815642458100558,
+              -0.1815642458100558
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Cylinder-16-long",
+          "cells": 18385,
+          "resultDigest": "413238b5172bd42f02f62c7757d172547c2fe6d1275ebd6c3181a3ca22a8ce08",
+          "milliseconds": {
+            "before": 10.214145760983229,
+            "after": 4.036833299323916,
+            "change95": [
+              -0.6084343478996003,
+              -0.6016303662573428
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 10.213999999999999,
+            "after": 4.0375000000000005,
+            "change95": [
+              -0.6083195645835361,
+              -0.601611635220126
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 11796480.0,
+            "after": 11763712.0,
+            "change95": [
+              -0.002777777777777768,
+              -0.002777777777777768
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Disk-16-long",
+          "cells": 3677,
+          "resultDigest": "4be69100a69d36c41624535dd7d3377704623b73091d1e3da89b54f24b4ca373",
+          "milliseconds": {
+            "before": 1.8516250420361757,
+            "after": 0.7583333645015955,
+            "change95": [
+              -0.5968796444166912,
+              -0.5849646264820862
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 1.8520000000000003,
+            "after": 0.7584999999999997,
+            "change95": [
+              -0.5969827586206895,
+              -0.5849673202614377
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 8601600.0,
+            "after": 8372224.0,
+            "change95": [
+              -0.026666666666666616,
+              -0.026666666666666616
+            ],
+            "gate": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "frontier plus early membership, production modules",
+      "outcome": "Rejected: production-module small controls grew RSS by 16\u201332 KiB.",
+      "pairs": 30,
+      "scenarios": [
+        {
+          "scenario": "Sphere-0-single",
+          "cells": 1,
+          "resultDigest": "b4901747896b0c28c723f4074d3bace4a361ffa8b3b9e764ee63d8e6060b82c0",
+          "milliseconds": {
+            "before": 0.00023406255058944225,
+            "after": 0.0002246249932795763,
+            "change95": [
+              -0.06231425045953087,
+              -0.026257571190829276
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0002340000000000002,
+            "after": 0.00022450000000000014,
+            "change95": [
+              -0.0627615062761494,
+              -0.025862068965518237
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7028736.0,
+            "after": 7061504.0,
+            "change95": [
+              0.004662004662004726,
+              0.004662004662004726
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-0-step",
+          "cells": 2,
+          "resultDigest": "aef79a36706e01535dc01ce520184c93af6f99575c591a80f22364bfba3f401a",
+          "milliseconds": {
+            "before": 0.0005574584938585758,
+            "after": 0.00047683343291282654,
+            "change95": [
+              -0.15829704930885846,
+              -0.13140930045377286
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0005579999999999998,
+            "after": 0.00047799999999999975,
+            "change95": [
+              -0.1565836298932386,
+              -0.13153153153153074
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7061504.0,
+            "after": 7077888.0,
+            "change95": [
+              0.002320185614849146,
+              0.002320185614849146
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-0-stroke",
+          "cells": 65,
+          "resultDigest": "e053ca8aff3d4b1fb4738c72f7555674586ca2046967ff4d187013ad2387d03b",
+          "milliseconds": {
+            "before": 0.07166876457631588,
+            "after": 0.018883333541452885,
+            "change95": [
+              -0.7382333852125,
+              -0.7303729949772495
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.07169999999999999,
+            "after": 0.018900000000000007,
+            "change95": [
+              -0.7392510402219138,
+              -0.7307142857142854
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7176192.0,
+            "after": 7208960.0,
+            "change95": [
+              0.004566210045662045,
+              0.004566210045662045
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-1-single",
+          "cells": 7,
+          "resultDigest": "91dd86f386ea01bbf7343c72312a617d86c281b9c77537d81bf3a0e26a65de31",
+          "milliseconds": {
+            "before": 0.0014638749416917562,
+            "after": 0.0013165834825485945,
+            "change95": [
+              -0.11624333195379233,
+              -0.08978595122428301
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0014594999999999999,
+            "after": 0.0013164999999999995,
+            "change95": [
+              -0.11497782326850936,
+              -0.0875560151671837
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7110656.0,
+            "after": 7127040.0,
+            "change95": [
+              0.0023041474654377225,
+              0.0023041474654377225
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-1-step",
+          "cells": 12,
+          "resultDigest": "04dced164622543f777ddd905dcb56ab1f3c69dafe463ea82e987afd4832ecba",
+          "milliseconds": {
+            "before": 0.0027135417331010103,
+            "after": 0.0020469583105295897,
+            "change95": [
+              -0.2558232298456853,
+              -0.2359585990307208
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0027140000000000003,
+            "after": 0.002046,
+            "change95": [
+              -0.2561020036429873,
+              -0.2361266294227189
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7127040.0,
+            "after": 7143424.0,
+            "change95": [
+              0.0022988505747125743,
+              0.0022988505747125743
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-1-stroke",
+          "cells": 327,
+          "resultDigest": "502aa8fa18cffa59665dd274f72e896da844749ac4b33e609c9e587ad303e2f2",
+          "milliseconds": {
+            "before": 0.400268763769418,
+            "after": 0.07285625906661153,
+            "change95": [
+              -0.8204573626570227,
+              -0.8155041652336595
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.4003,
+            "after": 0.07285,
+            "change95": [
+              -0.8204457726310547,
+              -0.8155000000000001
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7323648.0,
+            "after": 7323648.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-single",
+          "cells": 17077,
+          "resultDigest": "b0d23010957dafcd4459afb671316997e57cf232bc9c96059cb97754fa265f40",
+          "milliseconds": {
+            "before": 2.689783344976604,
+            "after": 2.22272917162627,
+            "change95": [
+              -0.1844778195744743,
+              -0.16667496543724325
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 2.6897999999999995,
+            "after": 2.2227000000000006,
+            "change95": [
+              -0.18449842388281057,
+              -0.16665422235496152
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 13516800.0,
+            "after": 13500416.0,
+            "change95": [
+              -0.00121212121212122,
+              -0.00121212121212122
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-step",
+          "cells": 18202,
+          "resultDigest": "4d153ec810508d9a59515447556a2f8132bad7a67feb6d0895480d7c2bbbbb32",
+          "milliseconds": {
+            "before": 5.289333290420473,
+            "after": 2.8759166598320007,
+            "change95": [
+              -0.46086182270089393,
+              -0.45030419915449815
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 5.286999999999997,
+            "after": 2.8760000000000012,
+            "change95": [
+              -0.4610688456842301,
+              -0.4503512435921776
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 14041088.0,
+            "after": 12877824.0,
+            "change95": [
+              -0.08284714119019831,
+              -0.08284714119019831
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-long",
+          "cells": 89077,
+          "resultDigest": "151d64346d9b2936c1b8a68baf67e21757ae6ce659ea4dff5111a16ebaf38168",
+          "milliseconds": {
+            "before": 47.5707498844713,
+            "after": 16.14514586981386,
+            "change95": [
+              -0.6633335724409978,
+              -0.6596286300374599
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 47.5685,
+            "after": 16.139000000000003,
+            "change95": [
+              -0.663370261417454,
+              -0.6596044603408376
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 25083904.0,
+            "after": 25051136.0,
+            "change95": [
+              -0.0013063357282822041,
+              -0.0013063357282822041
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-stroke",
+          "cells": 72214,
+          "resultDigest": "b1f4f2b050e41b6fb19afbf861a9a7cfd72e6cd1b9d8c1cbdcbebec17e0e19c3",
+          "milliseconds": {
+            "before": 230.58685415890068,
+            "after": 50.9038541931659,
+            "change95": [
+              -0.7800182001802313,
+              -0.7785825473611698
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 230.5635,
+            "after": 50.8845,
+            "change95": [
+              -0.7800258930836842,
+              -0.7785896634364906
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 27074560.0,
+            "after": 25870336.0,
+            "change95": [
+              -0.0859623733719247,
+              -0.01558603491271815
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Box-16-step",
+          "cells": 38082,
+          "resultDigest": "08ff8d38e6bf1349956f2a49cc1324e530c40183f2528ed61339108e2cfc2a82",
+          "milliseconds": {
+            "before": 12.351562618277967,
+            "after": 5.99785428494215,
+            "change95": [
+              -0.5188081009081773,
+              -0.5124033452481351
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 12.345000000000002,
+            "after": 5.9975000000000005,
+            "change95": [
+              -0.5188961722100836,
+              -0.5122861081826291
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 23609344.0,
+            "after": 19316736.0,
+            "change95": [
+              -0.18181818181818177,
+              -0.18181818181818177
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Cylinder-16-long",
+          "cells": 18385,
+          "resultDigest": "413238b5172bd42f02f62c7757d172547c2fe6d1275ebd6c3181a3ca22a8ce08",
+          "milliseconds": {
+            "before": 10.20358339883387,
+            "after": 4.032375058159232,
+            "change95": [
+              -0.6079577501477635,
+              -0.6003587835014517
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 10.204,
+            "after": 4.031999999999999,
+            "change95": [
+              -0.6079714746251158,
+              -0.6003373517884603
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 11943936.0,
+            "after": 11878400.0,
+            "change95": [
+              -0.005486968449931462,
+              -0.005486968449931462
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Disk-16-long",
+          "cells": 3677,
+          "resultDigest": "4be69100a69d36c41624535dd7d3377704623b73091d1e3da89b54f24b4ca373",
+          "milliseconds": {
+            "before": 1.8451666692271829,
+            "after": 0.7584166014567018,
+            "change95": [
+              -0.5922080526934241,
+              -0.5856947454598183
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 1.8450000000000006,
+            "after": 0.758,
+            "change95": [
+              -0.5921442023136939,
+              -0.5856909684439605
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 8749056.0,
+            "after": 8486912.0,
+            "change95": [
+              -0.029962546816479363,
+              -0.029962546816479363
+            ],
+            "gate": "passed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "minimal adjacent-membership, production modules",
+      "outcome": "Rejected: two small single-stamp controls grew RSS by 16 KiB; cylinder/disk long-path latency and CPU inconclusive.",
+      "pairs": 30,
+      "scenarios": [
+        {
+          "scenario": "Sphere-0-single",
+          "cells": 1,
+          "resultDigest": "b4901747896b0c28c723f4074d3bace4a361ffa8b3b9e764ee63d8e6060b82c0",
+          "milliseconds": {
+            "before": 0.00023891672026365995,
+            "after": 0.00022968754637986422,
+            "change95": [
+              -0.07368297436243665,
+              -0.01286989178296305
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.00023900000000000012,
+            "after": 0.0002290000000000001,
+            "change95": [
+              -0.07377049180327788,
+              -0.012738853503184155
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7028736.0,
+            "after": 7045120.0,
+            "change95": [
+              0.002331002331002363,
+              0.002331002331002363
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-0-step",
+          "cells": 2,
+          "resultDigest": "aef79a36706e01535dc01ce520184c93af6f99575c591a80f22364bfba3f401a",
+          "milliseconds": {
+            "before": 0.000558958388864994,
+            "after": 0.00047666672617197037,
+            "change95": [
+              -0.16833619314796977,
+              -0.13395465004490337
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0005600000000000001,
+            "after": 0.00047599999999999997,
+            "change95": [
+              -0.16548042704626253,
+              -0.13440860215053707
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7061504.0,
+            "after": 7061504.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-0-stroke",
+          "cells": 65,
+          "resultDigest": "e053ca8aff3d4b1fb4738c72f7555674586ca2046967ff4d187013ad2387d03b",
+          "milliseconds": {
+            "before": 0.07089375285431743,
+            "after": 0.019129167776554823,
+            "change95": [
+              -0.7342833851477927,
+              -0.7279004354342224
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.07089999999999994,
+            "after": 0.01914999999999998,
+            "change95": [
+              -0.7342657342657339,
+              -0.7276595744680849
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7176192.0,
+            "after": 7176192.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-1-single",
+          "cells": 7,
+          "resultDigest": "91dd86f386ea01bbf7343c72312a617d86c281b9c77537d81bf3a0e26a65de31",
+          "milliseconds": {
+            "before": 0.0014612500090152025,
+            "after": 0.0013193124905228615,
+            "change95": [
+              -0.10959897963439968,
+              -0.08740934755538421
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0014615000000000001,
+            "after": 0.0013194999999999995,
+            "change95": [
+              -0.10936967632027306,
+              -0.08767123287671241
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7110656.0,
+            "after": 7127040.0,
+            "change95": [
+              0.0023041474654377225,
+              0.0023041474654377225
+            ],
+            "gate": "regression"
+          }
+        },
+        {
+          "scenario": "Sphere-1-step",
+          "cells": 12,
+          "resultDigest": "04dced164622543f777ddd905dcb56ab1f3c69dafe463ea82e987afd4832ecba",
+          "milliseconds": {
+            "before": 0.002693541580811143,
+            "after": 0.00204595853574574,
+            "change95": [
+              -0.25453611816165755,
+              -0.2295780162023624
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.0026929999999999996,
+            "after": 0.002045,
+            "change95": [
+              -0.2545720555961958,
+              -0.22978563369687854
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7127040.0,
+            "after": 7127040.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-1-stroke",
+          "cells": 327,
+          "resultDigest": "502aa8fa18cffa59665dd274f72e896da844749ac4b33e609c9e587ad303e2f2",
+          "milliseconds": {
+            "before": 0.3995145787484944,
+            "after": 0.07344376062974334,
+            "change95": [
+              -0.8179860149554335,
+              -0.8133262365401168
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 0.3995,
+            "after": 0.07345000000000002,
+            "change95": [
+              -0.8178323412698413,
+              -0.8134571930705498
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 7323648.0,
+            "after": 7307264.0,
+            "change95": [
+              -0.0022371364653244186,
+              -0.0022371364653244186
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-single",
+          "cells": 17077,
+          "resultDigest": "b0d23010957dafcd4459afb671316997e57cf232bc9c96059cb97754fa265f40",
+          "milliseconds": {
+            "before": 2.6907666586339474,
+            "after": 2.207920840010047,
+            "change95": [
+              -0.1845188561657245,
+              -0.168586812748711
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 2.690200000000001,
+            "after": 2.2079000000000004,
+            "change95": [
+              -0.18449336594766863,
+              -0.1689300104462017
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 13516800.0,
+            "after": 13516800.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-step",
+          "cells": 18202,
+          "resultDigest": "4d153ec810508d9a59515447556a2f8132bad7a67feb6d0895480d7c2bbbbb32",
+          "milliseconds": {
+            "before": 5.228874972090125,
+            "after": 3.2665833132341504,
+            "change95": [
+              -0.3820014485168618,
+              -0.36867018976945687
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 5.226499999999999,
+            "after": 3.2665000000000015,
+            "change95": [
+              -0.3824400496799466,
+              -0.3687150837988825
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 14041088.0,
+            "after": 12877824.0,
+            "change95": [
+              -0.08284714119019831,
+              -0.08284714119019831
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-long",
+          "cells": 89077,
+          "resultDigest": "151d64346d9b2936c1b8a68baf67e21757ae6ce659ea4dff5111a16ebaf38168",
+          "milliseconds": {
+            "before": 47.652812441810966,
+            "after": 47.18062491156161,
+            "change95": [
+              -0.015003027773964672,
+              -0.005687206457097083
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 47.640000000000015,
+            "after": 47.176500000000004,
+            "change95": [
+              -0.015154361575552944,
+              -0.006116402116401853
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 25083904.0,
+            "after": 25067520.0,
+            "change95": [
+              -0.0006531678641410466,
+              -0.00032669062397905346
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Sphere-16-stroke",
+          "cells": 72214,
+          "resultDigest": "b1f4f2b050e41b6fb19afbf861a9a7cfd72e6cd1b9d8c1cbdcbebec17e0e19c3",
+          "milliseconds": {
+            "before": 230.5181457195431,
+            "after": 79.64820833876729,
+            "change95": [
+              -0.6557956984243637,
+              -0.6526006892643812
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 230.51049999999998,
+            "after": 79.63999999999999,
+            "change95": [
+              -0.6557770921379005,
+              -0.6525457004493698
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 28352512.0,
+            "after": 25853952.0,
+            "change95": [
+              -0.21139430284857574,
+              -0.01651604861327516
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Box-16-step",
+          "cells": 38082,
+          "resultDigest": "08ff8d38e6bf1349956f2a49cc1324e530c40183f2528ed61339108e2cfc2a82",
+          "milliseconds": {
+            "before": 12.306208373047411,
+            "after": 8.04220826830715,
+            "change95": [
+              -0.35190908995033043,
+              -0.33958067138401427
+            ],
+            "gate": "passed"
+          },
+          "cpuMilliseconds": {
+            "before": 12.302,
+            "after": 8.041999999999998,
+            "change95": [
+              -0.3514278780033977,
+              -0.3393023538467772
+            ],
+            "gate": "passed"
+          },
+          "peakRSS": {
+            "before": 23609344.0,
+            "after": 19382272.0,
+            "change95": [
+              -0.17904233171408745,
+              -0.17904233171408745
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Cylinder-16-long",
+          "cells": 18385,
+          "resultDigest": "413238b5172bd42f02f62c7757d172547c2fe6d1275ebd6c3181a3ca22a8ce08",
+          "milliseconds": {
+            "before": 10.208166553638875,
+            "after": 10.162791702896357,
+            "change95": [
+              -0.01353870970155957,
+              0.0007550848117099385
+            ],
+            "gate": "inconclusive"
+          },
+          "cpuMilliseconds": {
+            "before": 10.208500000000004,
+            "after": 10.161500000000002,
+            "change95": [
+              -0.013623444085072989,
+              0.0008343148802509859
+            ],
+            "gate": "inconclusive"
+          },
+          "peakRSS": {
+            "before": 11943936.0,
+            "after": 11943936.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        },
+        {
+          "scenario": "Disk-16-long",
+          "cells": 3677,
+          "resultDigest": "4be69100a69d36c41624535dd7d3377704623b73091d1e3da89b54f24b4ca373",
+          "milliseconds": {
+            "before": 1.850333297625184,
+            "after": 1.8406249582767487,
+            "change95": [
+              -0.011368959825840186,
+              0.003974446391158182
+            ],
+            "gate": "inconclusive"
+          },
+          "cpuMilliseconds": {
+            "before": 1.8505000000000007,
+            "after": 1.8410000000000002,
+            "change95": [
+              -0.01124197002141325,
+              0.0037981551817691805
+            ],
+            "gate": "inconclusive"
+          },
+          "peakRSS": {
+            "before": 8749056.0,
+            "after": 8749056.0,
+            "change95": [
+              0.0,
+              0.0
+            ],
+            "gate": "passed"
+          }
+        }
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "report": "build/dev/runs/20261017T154308.764539Z-210909/run.json",
+      "status": "passed",
+      "source_sha256": "fbdb9903d1e231038e4e29280776f817716148b641dd9de1131b03d4dcfc5c17",
+      "sources_unchanged": true,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 31,
+          "passedTests": 31,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "report": "build/dev/runs/20261017T154447.719404Z-f5561a/run.json",
+      "status": "passed",
+      "source_sha256": "fbdb9903d1e231038e4e29280776f817716148b641dd9de1131b03d4dcfc5c17",
+      "sources_unchanged": true,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 31,
+          "passedTests": 31,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "report": "build/dev/runs/20261017T154608.722013Z-ceabca/run.json",
+      "status": "passed",
+      "source_sha256": "fbdb9903d1e231038e4e29280776f817716148b641dd9de1131b03d4dcfc5c17",
+      "sources_unchanged": true,
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 41,
+          "passedTests": 41,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 31,
+          "passedTests": 31,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    }
+  ],
+  "archive": {
+    "path": "measurements/brush-sampling-candidates-2026-10-17-raw.zip",
+    "sha256": "0fae068806529091e69973bfeebf891a679dc22e7478c6c4e24dfe9918975288",
+    "bytes": 3357668
+  }
+}
