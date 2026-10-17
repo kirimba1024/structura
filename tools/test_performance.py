@@ -67,6 +67,31 @@ class PerformanceComparisonTests(unittest.TestCase):
         self.assertEqual(result["status"], "regression")
         self.assertGreater(result["change_interval_95"][0], 0.05)
 
+    def test_confirmed_small_slowdown_has_no_default_allowance(self):
+        for before, after in [(100, 102), (1, 1.00001)]:
+            with self.subTest(before=before, after=after):
+                result = assess([report(before) for _ in range(20)], [report(after) for _ in range(20)])
+                self.assertEqual(result["status"], "regression")
+                self.assertEqual(result["allowed_change"], 0)
+
+    def test_baseline_compare_uses_zero_allowance_but_diagnostics_keep_their_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            before, after = root / "before", root / "after"
+            for index in range(20):
+                for base, mode, value in [(before, "normal", report()), (after, "normal", report(102, cpu=80.4)),
+                                           (before, "off", report())]:
+                    folder = base / f"{index:03}-{mode}"
+                    folder.mkdir(parents=True)
+                    value["mode"] = mode
+                    (folder / "save.json").write_text(json.dumps(value))
+            result = compare(before, after)
+            self.assertEqual(result["status"], "regression")
+            self.assertEqual(result["scenarios"]["save"]["allowed_change"], 0)
+            overhead = compare(before, after, overhead=True)
+            self.assertEqual(overhead["status"], "passed")
+            self.assertEqual(overhead["scenarios"]["save"]["allowed_change"], 0.01)
+
     def test_noise_is_not_a_pass(self):
         result = assess([report() for _ in range(20)], [report(50 if i % 2 else 170) for i in range(20)])
         self.assertEqual(result["status"], "inconclusive")

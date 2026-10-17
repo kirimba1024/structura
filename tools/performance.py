@@ -57,7 +57,7 @@ def interval(before, after, seed=3955, iterations=4000):
     return estimates[int(iterations * 0.025)], estimates[int(iterations * 0.975)]
 
 
-def assess(before, after, metric="milliseconds", tolerance=0.05, allowance=0.2):
+def assess(before, after, metric="milliseconds", tolerance=0, allowance=0):
     result = {"status": "inconclusive", "metric": metric, "runs": len(after)}
     if len(before) != len(after) or len(before) < 20:
         return result | {"reason": "At least 20 matched independent process runs are required"}
@@ -118,8 +118,7 @@ def compare(reference, candidate, mode="normal", overhead=False):
             continue
         keys = sorted(a)
         outcomes[name] = assess([a[k] for k in keys], [b[k] for k in keys],
-            metric="cpuMilliseconds" if overhead else "milliseconds", tolerance=0.01 if overhead else 0.05,
-            allowance=0 if overhead else 0.2)
+            metric="cpuMilliseconds" if overhead else "milliseconds", tolerance=0.01 if overhead else 0, allowance=0)
     if not outcomes:
         outcomes["suite"] = {"status": "inconclusive", "reason": "No scenario reports found"}
     statuses = {result["status"] for result in outcomes.values()}

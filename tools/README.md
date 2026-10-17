@@ -7,6 +7,8 @@
 Можно указать класс или `StructuraTests/Class/method`, `--configuration Release`, `--asan`.
 `./dev full` последовательно выполняет Debug, Release и Debug+ASan.
 `./dev perf run …` и `./dev perf compare …` передают параметры существующему `performance.py`.
+Сравнение latency до/после использует нулевой допуск замедления; шум даёт inconclusive.
+Отдельный `--overhead` сравнивает CPU диагностики Normal и Off по её бюджету 1%.
 
 `./dev status` читает текущий/последний прогон; `./dev health` выводит текстовые метрики
 и кандидаты для сверки, `./dev map` строит граф текущих владельцев из Package.swift.
