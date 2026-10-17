@@ -2,12 +2,13 @@ import Foundation
 
 package struct SectionIndices: RandomAccessCollection, Equatable, Codable, Sendable {
     package let count: Int
-    private let bits: Int
-    private let uniform: UInt16
-    private let words: [UInt64]
+    @usableFromInline let bits: Int
+    @usableFromInline let uniform: UInt16
+    @usableFromInline let words: [UInt64]
     package var startIndex: Int { 0 }
     package var endIndex: Int { count }
     package var byteCount: Int { words.count*MemoryLayout<UInt64>.stride }
+    package var uniformValue: UInt16? { bits == 0 ? uniform : nil }
     package var packedData: Data {
         var values = [UInt64(count),UInt64(bits),UInt64(uniform)]+words
         for i in values.indices { values[i] = values[i].littleEndian }
@@ -32,7 +33,7 @@ package struct SectionIndices: RandomAccessCollection, Equatable, Codable, Senda
         words = packed
     }
 
-    package subscript(index: Int) -> UInt16 {
+    @inlinable package subscript(index: Int) -> UInt16 {
         precondition(index >= 0 && index < count)
         guard bits > 0 else { return uniform }
         let bit = index*bits,word = bit/64,shift = bit%64

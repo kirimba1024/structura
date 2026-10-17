@@ -66,6 +66,40 @@ final class MeshingWorkTests: XCTestCase {
         }
     }
 
+    func testSparseBlocksAtBatchEdgesRemainVisibleWithEitherPaletteOrder() {
+        let stone = BlockState(name: "minecraft:stone",properties: [:])
+        for palette in [[BlockState.air,stone],[stone,.air]] {
+            for index in [0,255,256,4095] {
+                let airIndex = UInt16(palette.firstIndex(of: .air)!),stoneIndex = UInt16(palette.firstIndex(of: stone)!)
+                var indices = [UInt16](repeating: airIndex,count: 4096)
+                indices[index] = stoneIndex
+                let page = SectionPage(y: -1,palette: palette,indices: indices)
+                let source = ChunkColumn(address: .init(x: -1,z: 2),dataVersion: 3955,sections: [-1: page],sourceBytes: 0,fingerprint: 0)
+                let packet = TerrainMesher.build(source,neighbors: [:],materials: materials,merge: false)
+                let y = -16+(index>>8),position = UInt32(index & 15) | UInt32(y+2048)<<8 | UInt32(index>>4 & 15)<<24
+                XCTAssertEqual(packet.opaque.count,6)
+                XCTAssertEqual(Set(packet.opaque.map(\.position)),[position])
+                XCTAssertTrue(packet.translucent.isEmpty)
+                XCTAssertTrue(packet.overlays.isEmpty)
+                XCTAssertEqual(packet.minimumY,y)
+                XCTAssertEqual(packet.maximumY,y+1)
+            }
+        }
+    }
+
+    func testMergePreservesEncodedPositionAndDistinguishesMissingAndSavedLight() {
+        let heights = [-2048, -17, -16, -1, 0, 15, 16, 2047, 2048, 63487]
+        let input = [TerrainQuad(position: 255<<24, surface: 6<<16, tint: 0xff123456, shape: 0)] + heights.flatMap { y in (0..<6).flatMap { face in
+            [nil, UInt32(0), 0xabababab].map { light in
+                TerrainQuad(position: 5 | UInt32(y+2048)<<8 | 7<<24, surface: UInt32(face)<<16,
+                            tint: 0xff123456, shape: 0, light: light)
+            }
+        } } + [TerrainQuad(position: 0, surface: 7<<16, tint: 0xff123456, shape: 0)]
+        let original = values(input), expected = original.sorted { $0.lexicographicallyPrecedes($1) }
+        XCTAssertEqual(values(QuadMerge.merge(input)).sorted { $0.lexicographicallyPrecedes($1) }, expected)
+        XCTAssertEqual(values(input), original)
+    }
+
     private func verifyCancellation(_ operation: (@Sendable () throws -> Void) throws -> Void) throws {
         let calls = Mutex(0)
         try operation { calls.withLock { $0 += 1 } }

@@ -41,12 +41,12 @@ package final class WorkPool: Sendable {
 
 private final class WorkResult<Value: Sendable>: Sendable {
     private struct State {
-        var cancelled = false
         var continuation: CheckedContinuation<Value,Error>?
         var operation: (@Sendable (@Sendable () throws -> Void) throws -> Value)?
     }
     private let state: Mutex<State>
-    var isCancelled: Bool { state.withLock { $0.cancelled } }
+    private let cancelled = Atomic(false)
+    var isCancelled: Bool { cancelled.load(ordering: .acquiring) }
 
     init(_ operation: @escaping @Sendable (@Sendable () throws -> Void) throws -> Value) {
         state = Mutex(State(operation: operation))
@@ -71,7 +71,7 @@ private final class WorkResult<Value: Sendable>: Sendable {
 
     func attach(_ continuation: CheckedContinuation<Value,Error>) -> Bool {
         state.withLock {
-            guard !$0.cancelled else { return false }
+            guard !isCancelled else { return false }
             $0.continuation = continuation
             return true
         }
@@ -88,7 +88,7 @@ private final class WorkResult<Value: Sendable>: Sendable {
 
     func cancel() {
         let continuation = state.withLock {
-            $0.cancelled = true
+            cancelled.store(true,ordering: .releasing)
             $0.operation = nil
             let continuation = $0.continuation
             $0.continuation = nil
