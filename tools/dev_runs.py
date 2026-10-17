@@ -75,22 +75,38 @@ def test_summary(command, log=None):
     if command[:2] == ["swift", "test"]:
         output = Path(log).read_text()
         matches = re.findall(r"Test Suite '[^'\n]+\.xctest' (?:passed|failed)[^\n]*\n\s*Executed (\d+) tests?, with (\d+) failures?", output)
-        cases = re.findall(r"^Test Case '[^\n]+' (passed|failed|skipped) \(", output, re.MULTILINE)
+        cases = re.findall(r"^Test Case '([^'\n]+)' (passed|failed|skipped) \(", output, re.MULTILINE)
         if not matches:
             raise ValueError("Swift XCTest summary is missing.")
         total = sum(int(count) for count, _ in matches)
         failures = sum(int(count) for _, count in matches)
         if len(cases) != total:
             raise ValueError("Swift XCTest case count differs from its suite summaries.")
+        counts = collections.Counter(status for _, status in cases)
         return {"result": "Passed" if failures == 0 else "Failed", "totalTestCount": total,
-                "passedTests": cases.count("passed"), "failedTests": cases.count("failed"),
-                "skippedTests": cases.count("skipped"), "assertionFailures": failures}
+                "passedTests": counts["passed"], "failedTests": counts["failed"],
+                "skippedTests": counts["skipped"], "assertionFailures": failures,
+                "testFailures": [{"testIdentifierString": name, "failureText": "Test case failed; see full log"}
+                                 for name, status in cases if status == "failed"]}
     if not command or command[0] != "xcodebuild" or command[-1] != "test":
         return None
     bundle = command[command.index("-resultBundlePath") + 1]
     value = json.loads(subprocess.check_output(
         ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", bundle, "--compact"], text=True))
     return {key: value[key] for key in ("result", "totalTestCount", "passedTests", "failedTests", "skippedTests", "testFailures")}
+
+
+def print_test_failures(tests, report):
+    failures = (tests or {}).get("testFailures") or []
+    if not failures:
+        return
+    print(f"Test failures ({len(failures)}; full details in {report}):", file=sys.stderr)
+    for failure in failures[:10]:
+        name = failure.get("testIdentifierString") or failure.get("testName") or "Unknown test"
+        line = " ".join(f"{name}: {failure.get('failureText', '')}".split())
+        print("  " + (line if len(line) <= 600 else line[:600] + "… [full failure in report]"), file=sys.stderr)
+    if len(failures) > 10:
+        print(f"  {len(failures)-10} more failures in {report}", file=sys.stderr)
 
 
 def run_steps(root, label, make_steps):
@@ -150,6 +166,7 @@ def execute(root, folder, label, make_steps):
             print(f"{name}: {step['status']} ({step['seconds']} s)", flush=True)
             if exit_code:
                 metadata["status"] = step["status"]
+                print_test_failures(tests, report)
                 with Path(step["log"]).open() as log:
                     print("".join(line if len(line) <= 600 else line[:600] + "… [full line in log]\n"
                                   for line in collections.deque(log, maxlen=30)), file=sys.stderr)

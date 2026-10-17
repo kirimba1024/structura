@@ -96,6 +96,33 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(report["steps"][0]["summary_error"], "Test summary is missing")
         self.assertNotIn("tests", report["steps"][0])
 
+    def test_failure_names_survive_a_quiet_log_tail_without_truncating_the_saved_report(self):
+        failure = {"testIdentifierString": "MapWorkflowTests/testExactHits()", "failureText": "Crash: xctest\n" + "geometry" * 2000}
+        counts = {"result": "Failed", "passedTests": 2, "failedTests": 1, "testFailures": [failure]}
+        errors = io.StringIO()
+        with patch.object(dev_runs, "test_summary", return_value=counts), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+            result = dev_runs.run_steps(self.root, "failure", lambda folder: [
+                ("tests", [sys.executable, "-c", "print('finished\\n'*50); raise SystemExit(65)"], [])])
+        self.assertEqual(result, 65)
+        output = errors.getvalue()
+        self.assertIn("MapWorkflowTests/testExactHits(): Crash: xctest", output)
+        self.assertIn("full failure in report", output)
+        self.assertIn("run.json", output)
+        self.assertLess(len(output), 2000)
+        report = dev_runs.latest_run(self.root)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["steps"][0]["tests"], counts)
+
+    def test_failure_output_is_bounded_and_keeps_the_total_count(self):
+        failures = [{"testName": f"test{index}", "failureText": "XCTAssertEqual failed"} for index in range(100)]
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            dev_runs.print_test_failures({"testFailures": failures}, self.root / "run.json")
+        self.assertIn("Test failures (100", errors.getvalue())
+        self.assertIn("test9:", errors.getvalue())
+        self.assertNotIn("test10:", errors.getvalue())
+        self.assertIn("90 more failures", errors.getvalue())
+
     def test_successful_exit_does_not_override_incomplete_test_results(self):
         for status in ["Failed", "Cancelled", "Unknown", None]:
             with self.subTest(result=status):
@@ -288,6 +315,7 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(summary["failedTests"], 1)
         self.assertEqual(summary["assertionFailures"], 2)
         self.assertEqual(summary["result"], "Failed")
+        self.assertEqual(summary["testFailures"], [{"testIdentifierString": "Second.one", "failureText": "Test case failed; see full log"}])
 
     def test_swift_footer_cannot_replace_missing_xctest_results(self):
         log = self.root / "tests.log"
