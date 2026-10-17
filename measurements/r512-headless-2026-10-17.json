@@ -1,0 +1,224 @@
+{
+  "scope": "Current Release; three independent fresh terrain-cache cycles, three samples per state. Read-only copy of A, R512, prepared resources timed separately, 1680x1424 offscreen GPU completion. OS page cache uncontrolled. First-terrain observation sampled every eight frames; no real input or presented frame measurement; descriptive medians, not proof of a speed change.",
+  "source_sha256": "fbdb9903d1e231038e4e29280776f817716148b641dd9de1131b03d4dcfc5c17",
+  "opening": {
+    "empty": {
+      "resources_ms": 682.8424166887999,
+      "document_ms": 26.677249930799007,
+      "terrain_ms": 6583.116958383471,
+      "maps_ms": 6712.305041495711,
+      "cpu_ms": 40800.678,
+      "peakRSS": 1352646656,
+      "first_terrain_observed_ms": 81.39458321966231,
+      "heartbeat_p99_ms": 6.095999851822853,
+      "heartbeat_max_ms": 6.438750075176358,
+      "steady_completion_p50_ms": 10.753000155091286,
+      "steady_completion_p95_ms": 10.83575002849102,
+      "gpu_p95_ms": 9.818125050514936,
+      "encode_p95_ms": 0.9842915460467339,
+      "loaded_columns": [
+        3357
+      ],
+      "source_reads": [
+        6974
+      ],
+      "terrain_cache_hits": [
+        0,
+        0,
+        0
+      ],
+      "terrain_cache_misses": [
+        3357,
+        3357,
+        3357
+      ],
+      "terrain_reuse_decodes": [
+        3620,
+        3621,
+        3620
+      ],
+      "presented_frames": [
+        0
+      ],
+      "input_samples": [
+        0
+      ]
+    },
+    "first-repeat": {
+      "resources_ms": 680.1606665831059,
+      "document_ms": 25.994583498686552,
+      "terrain_ms": 2258.5889166221023,
+      "maps_ms": 3793.257750105113,
+      "cpu_ms": 17048.094,
+      "peakRSS": 1303724032,
+      "first_terrain_observed_ms": 103.4567083697766,
+      "heartbeat_p99_ms": 6.065750028938055,
+      "heartbeat_max_ms": 6.115208147093654,
+      "steady_completion_p50_ms": 10.74512512423098,
+      "steady_completion_p95_ms": 10.81262482330203,
+      "gpu_p95_ms": 9.829375194385648,
+      "encode_p95_ms": 0.9492083918303251,
+      "loaded_columns": [
+        3357
+      ],
+      "source_reads": [
+        6974
+      ],
+      "terrain_cache_hits": [
+        3309,
+        3301,
+        3291
+      ],
+      "terrain_cache_misses": [
+        48,
+        56,
+        66
+      ],
+      "terrain_reuse_decodes": [
+        387,
+        437,
+        485
+      ],
+      "presented_frames": [
+        0
+      ],
+      "input_samples": [
+        0
+      ]
+    },
+    "ready": {
+      "resources_ms": 684.0557083487511,
+      "document_ms": 26.013624854385853,
+      "terrain_ms": 1998.7809583544731,
+      "maps_ms": 3807.055125012994,
+      "cpu_ms": 16037.68,
+      "peakRSS": 1286488064,
+      "first_terrain_observed_ms": 104.1739999782294,
+      "heartbeat_p99_ms": 6.060374900698662,
+      "heartbeat_max_ms": 6.076958263292909,
+      "steady_completion_p50_ms": 10.725624859333038,
+      "steady_completion_p95_ms": 10.80216676928103,
+      "gpu_p95_ms": 9.822458494454622,
+      "encode_p95_ms": 0.9394166991114616,
+      "loaded_columns": [
+        3357
+      ],
+      "source_reads": [
+        6974
+      ],
+      "terrain_cache_hits": [
+        3357,
+        3357,
+        3357
+      ],
+      "terrain_cache_misses": [
+        0,
+        0,
+        0
+      ],
+      "terrain_reuse_decodes": [
+        0,
+        0,
+        0
+      ],
+      "presented_frames": [
+        0
+      ],
+      "input_samples": [
+        0
+      ]
+    },
+    "pixelDigests": [
+      "6018d58990a11a5df6dc7e9e8252c849e8b53283f0b1b9d2455fdf2494bfa017"
+    ],
+    "world_unchanged": true
+  },
+  "historical_build_control": {
+    "scope": "Three alternating independent cold processes per build under current conditions. The preserved accepted-meshing build and current build are descriptively similar; this does not explain the difference from older measurements or prove equivalence.",
+    "medians": [
+      {
+        "role": "reference",
+        "processes": 3,
+        "terrain_ms": 6569.372625090182,
+        "maps_ms": 6714.159000199288,
+        "cpu_ms": 40941.476
+      },
+      {
+        "role": "current",
+        "processes": 3,
+        "terrain_ms": 6594.447250012308,
+        "maps_ms": 6719.998541753739,
+        "cpu_ms": 40827.871999999996
+      }
+    ]
+  },
+  "world": {
+    "files": 676,
+    "unchanged": true,
+    "sha256": "98bebb21b3d9fd2f2b6fad568858eb1eb25d403cac53834bbd4dd3ccbb89a3e8"
+  },
+  "map_flight": {
+    "scope": "Full visited R32 circle; 10 seconds of 8 blocks/s diagonal depth motion with 16 ms input ticks; return, diagonal 512-block teleport and return. CPU frames sampled after publication; no GPU present or new world reads",
+    "configuration": "Release",
+    "generated_columns": 3209,
+    "source_ms": 4094.4526251405478,
+    "cold_cpu_ms": 364.6504166536033,
+    "ticks": 407,
+    "new_reads": 0,
+    "new_anvil_decodes": 0,
+    "publications": 113,
+    "transitions": [
+      {
+        "offset_blocks": 0,
+        "milliseconds": 378.43724992126226
+      },
+      {
+        "offset_blocks": 512,
+        "milliseconds": 209.09824990667403
+      },
+      {
+        "offset_blocks": 0,
+        "milliseconds": 317.4287916626781
+      }
+    ]
+  },
+  "terrain_flight": {
+    "scope": "Existing synthetic one-column R512 coverage test: flight, teleport to 2048, return; not a full-world GPU flight timing.",
+    "tests_passed": 2,
+    "log": "flight/process.log"
+  },
+  "individual": {
+    "outcome": "All 17 current headless IndividualWorkflowTests passed in Debug, Release and ASan as part of 72-test runs. The original application SIGABRT is not reproduced or explained; available local crash reports contain XCTest injection.",
+    "reports": [
+      "build/dev/runs/20261017T154308.764539Z-210909/run.json",
+      "build/dev/runs/20261017T154447.719404Z-f5561a/run.json",
+      "build/dev/runs/20261017T154608.722013Z-ceabca/run.json"
+    ]
+  },
+  "archive": {
+    "path": "measurements/r512-headless-2026-10-17-raw.zip",
+    "sha256": "68573bc28d14202771fbdc093ac7a6873e8e949ae4c69ca2beef74e5986972be",
+    "bytes": 544305
+  },
+  "image_aliases": {
+    "world-profile/0-first-repeat-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/0-ready-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/1-empty-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/1-first-repeat-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/1-ready-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/2-empty-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/2-first-repeat-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "world-profile/2-ready-0/surface.png": "world-profile/0-empty-0/surface.png",
+    "opening-control/0-current/surface.png": "world-profile/0-empty-0/surface.png",
+    "opening-control/0-reference/surface.png": "world-profile/0-empty-0/surface.png",
+    "opening-control/1-current/surface.png": "world-profile/0-empty-0/surface.png",
+    "opening-control/1-reference/surface.png": "world-profile/0-empty-0/surface.png",
+    "opening-control/2-current/surface.png": "world-profile/0-empty-0/surface.png",
+    "opening-control/2-reference/surface.png": "world-profile/0-empty-0/surface.png"
+  },
+  "release_build": {
+    "report": "build/dev/runs/20261017T155605.597950Z-421832/run.json",
+    "status": "passed",
+    "windows_opened": false
+  }
+}

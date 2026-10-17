@@ -34,3 +34,9 @@ Release затем воспроизвёл такой же abort в MapFlightFixt
 все операции, assertions и отчёт и прошло Release вместе с MapWorkflowTests
 в `20261016T085410.083423Z-508bc8`, затем ASan — `20261016T085543.937242Z-58580e`.
 Производственный код карт не менялся.
+
+17.10: все 17 IndividualWorkflowTests прошли Debug/Release/ASan на снимке
+`fbdb9903d1e2`, вместе с Voxel и кистью — по 72 проверки без skips.
+[Журналы и границы проверки](../../measurements/r512-headless-2026-10-17.json).
+Исходный SIGABRT приложения не воспроизведён и не объявляется исправленным;
+доступные локальные .ips относятся к процессам с XCTest injection.
