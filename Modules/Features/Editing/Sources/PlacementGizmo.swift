@@ -72,7 +72,12 @@ import simd
         rotation = pose.map { SIMD2($0.yaw,$0.pitch) } ?? .zero
         origin = pose?.position ?? selection?.lower.vector
         bodyBox = box ?? selection.map { OutlineBox($0) }
-        guard let origin else { projection = nil; handles = []; hoveredAxis = nil; needsDisplay = true; return }
+        guard let origin else {
+            if projection != nil || !handles.isEmpty || hoveredAxis != nil {
+                projection = nil; handles = []; hoveredAxis = nil; needsDisplay = true
+            }
+            return
+        }
         let center: SIMD3<Double>
         let extent: Double
         if let pose {
@@ -110,7 +115,7 @@ import simd
         if next != hoveredAxis { hoveredAxis = next; needsDisplay = true }
     }
     package override func mouseExited(with event: NSEvent) {
-        if ringDrag == nil { hoveredAxis = nil; needsDisplay = true }
+        if ringDrag == nil,hoveredAxis != nil { hoveredAxis = nil; needsDisplay = true }
     }
     package override func resetCursorRects() {
         for ring in projection?.rings ?? [] {
@@ -223,6 +228,8 @@ import simd
     }
 
     package func cancelGesture() {
-        dragging = nil; ringDrag = nil; changed = false; hoveredAxis = nil; needsDisplay = true
+        let active = dragging != nil || ringDrag != nil || hoveredAxis != nil
+        dragging = nil; ringDrag = nil; changed = false; hoveredAxis = nil
+        if active { needsDisplay = true }
     }
 }

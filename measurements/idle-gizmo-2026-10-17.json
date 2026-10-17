@@ -1,0 +1,65 @@
+{
+  "scope": "Headless NSView; counts calls to the original needsDisplay setter on the gizmo; same Release dependency objects and compiler flags. One process per version; times descriptive, no GPU present, frame rate or energy claim.",
+  "baseline": {
+    "activeCancellation": 1,
+    "clear": 1,
+    "empty": {
+      "invalidations": 1800,
+      "milliseconds": 0.42262510396540165
+    },
+    "emptyCancellation": 100,
+    "pid": 95303,
+    "pixelSHA256": "b5cf989fa7251fc4983f28949adf9e3eed67ba803d771966b7be78f1c5f28fb3",
+    "selected": {
+      "invalidations": 1800,
+      "milliseconds": 13.276291778311133
+    },
+    "thermal": 0
+  },
+  "candidate": {
+    "activeCancellation": 1,
+    "clear": 1,
+    "empty": {
+      "invalidations": 0,
+      "milliseconds": 0.30333339236676693
+    },
+    "emptyCancellation": 0,
+    "pid": 95305,
+    "pixelSHA256": "b5cf989fa7251fc4983f28949adf9e3eed67ba803d771966b7be78f1c5f28fb3",
+    "selected": {
+      "invalidations": 1800,
+      "milliseconds": 13.297499855980277
+    },
+    "thermal": 0
+  },
+  "verification": [
+    {
+      "report": "build/dev/runs/20261017T144842.906878Z-c2df5c/run.json",
+      "sources_unchanged": true,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 42,
+        "passedTests": 42,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    },
+    {
+      "report": "build/dev/runs/20261017T145034.332275Z-6dbb9f/run.json",
+      "sources_unchanged": true,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 42,
+        "passedTests": 42,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      }
+    }
+  ],
+  "archive": {
+    "path": "measurements/idle-gizmo-2026-10-17-raw.zip",
+    "sha256": "eeb2f556178e9f363c86281cdc1d1b2db377f136df3c5c58216f19d6d5f2345f"
+  }
+}
