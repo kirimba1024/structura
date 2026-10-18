@@ -92,7 +92,7 @@ final class EditingCancellationTests: XCTestCase {
             try await store.documentSource($0)
         }
         let published = Mutex<[Bool]>([])
-        let editing = EditingSession(document: document,showPreview: { geometry,_ in published.withLock { $0.append(geometry != nil) }; return nil }) { _ in }
+        let editing = EditingSession(document: document,showPreview: { geometry in published.withLock { $0.append(geometry != nil) }; return nil }) { _ in }
         editing.choose(BlockPosition(x: 1,y: 1,z: 1),extending: false)
         editing.propose(erase: false)
         await editing.previewWork.task?.value
@@ -114,7 +114,7 @@ final class EditingCancellationTests: XCTestCase {
         }
         let began = expectation(description: "Preview reached the renderer"),gate = DelayedPreview()
         defer { Task { await gate.release() } }
-        let editing = EditingSession(document: document,showPreview: { geometry,_ in
+        let editing = EditingSession(document: document,showPreview: { geometry in
             if geometry != nil { began.fulfill(); await gate.wait() }
             return nil
         }) { _ in }

@@ -76,7 +76,7 @@ package struct ObjectMesher {
                 try append(details,offset: position); continue
             }
             guard let appearance = EntityAppearance(entity,models: library) else {
-                approximate.insert("Entity: "+entity.id)
+                approximate.insert(MeshApproximation.entity(entity.id))
                 try append(marker(),offset: position)
                 continue
             }

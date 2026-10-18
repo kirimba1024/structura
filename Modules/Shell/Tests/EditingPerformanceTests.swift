@@ -76,7 +76,7 @@ import XCTest
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024)),
             TexturePixels(name: "glass",rgba: [UInt8](repeating: 128,count: 1024))],layers: ["stone":0,"glass":1])
         let document = try await fixture.document(),sink = StrokePreviewSink()
-        let editing = EditingSession(document: document,showPreview: { geometry,_ in await sink.install(geometry) }) { _ in }
+        let editing = EditingSession(document: document,showPreview: { geometry in await sink.install(geometry) }) { _ in }
         editing.exportMaterials = materials
         editing.brushModel.pointerTool = .paint; editing.brushModel.brushRadius = 0; editing.brushModel.applyImmediately = false
         editing.materialModel.blockIdentifier = "minecraft:glass"

@@ -195,6 +195,19 @@ final class CacheTests: XCTestCase {
         XCTAssertEqual(restored.weather,value.weather)
     }
 
+    func testSavedLightAndEntityMarkersKeepTheirPersistentRepresentation() throws {
+        var value = packet()
+        value.issues.insert(TerrainPacket.missingSavedLightIssue)
+        value.approximateStates.insert(MeshApproximation.entity("example:creature"))
+        let record = try XCTUnwrap(TerrainPacketCodec.encode(value))
+        let restored = try TerrainPacketCodec.decode(record,address: address,layerCount: 1)
+        XCTAssertTrue(restored.missingSavedLight)
+        XCTAssertEqual(restored.issues,["Saved lighting is unavailable or invalidated in some chunks. These blocks use editor lighting; Structura never calculates light."])
+        XCTAssertTrue(restored.approximateStates.contains("Entity: example:creature"))
+        value.issues = ["Saved lighting is unavailable in an unrelated diagnostic"]
+        XCTAssertFalse(value.missingSavedLight)
+    }
+
     func testDiskBudgetEvictsOldestAndSurvivesReopen() throws {
         let path = directory(), limit = 1 << 20
         defer { try? FileManager.default.removeItem(at: path) }

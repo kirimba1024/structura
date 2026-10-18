@@ -232,6 +232,107 @@ import XCTest
         await fixture.session.shutdown()
     }
 
+    func testEraseHoverRefreshesItsTargetsAndMatchesTheStroke() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 10,y: 0,z: 4)
+        editing.choosePointerTool(.erase)
+        editing.setApplyImmediately(false)
+        editing.brushModel.eraseBlocks = false
+        editing.brushModel.eraseCreatures = true
+        editing.hoverBrush(at: point)
+        await editing.brushHoverWork.wait()
+        guard case .edit(let creatures,_,_) = editing.placement.hint else { return XCTFail("Missing erase hover") }
+        XCTAssertFalse(creatures.changesBlocks)
+        XCTAssertTrue(creatures.removeCreatures)
+        XCTAssertFalse(creatures.removeItems)
+
+        editing.brushModel.eraseCreatures = false
+        editing.brushModel.eraseItems = true
+        editing.hoverBrush(at: point)
+        await editing.brushHoverWork.wait()
+        guard case .edit(let items,_,_) = editing.placement.hint else { return XCTFail("Missing refreshed erase hover") }
+        XCTAssertFalse(items.changesBlocks)
+        XCTAssertFalse(items.removeCreatures)
+        XCTAssertTrue(items.removeItems)
+
+        let ray = BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray)
+        editing.releaseStroke(ray)
+        await editing.waitForStroke()
+        guard case .edit(let stroke,_,_) = editing.preview else { return XCTFail(editing.statusModel.message) }
+        XCTAssertEqual(stroke.changesBlocks,items.changesBlocks)
+        XCTAssertEqual(stroke.removeCreatures,items.removeCreatures)
+        XCTAssertEqual(stroke.removeItems,items.removeItems)
+        XCTAssertEqual(stroke.cells,items.cells)
+        await fixture.session.shutdown()
+    }
+
+    func testPaintHoverTrimsTheMaterialLikeTheStroke() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let point = BlockPosition(x: 10,y: 0,z: 4)
+        editing.choosePointerTool(.paint)
+        editing.setApplyImmediately(false)
+        editing.chooseMaterial("  minecraft:gold_block \n")
+        editing.hoverBrush(at: point)
+        await editing.brushHoverWork.wait()
+        guard case .edit(let hover,_,_) = editing.placement.hint else { return XCTFail("Missing paint hover") }
+        XCTAssertEqual(hover.state.name,"minecraft:gold_block")
+        let ray = BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray)
+        editing.releaseStroke(ray)
+        await editing.waitForStroke()
+        guard case .edit(let stroke,_,_) = editing.preview else { return XCTFail(editing.statusModel.message) }
+        XCTAssertEqual(stroke.state,hover.state)
+        XCTAssertEqual(stroke.cells,hover.cells)
+        await fixture.session.shutdown()
+    }
+
+    func testEraseHoverDoesNotRequireAValidPaintMaterial() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        editing.choosePointerTool(.erase)
+        editing.chooseMaterial("unknown:paint_material")
+        editing.hoverBrush(at: BlockPosition(x: 10,y: 0,z: 4))
+        await editing.brushHoverWork.wait()
+        guard case .edit(let hover,_,_) = editing.placement.hint else { return XCTFail("Missing erase hover") }
+        XCTAssertTrue(hover.state.isAir)
+        XCTAssertTrue(hover.changesBlocks)
+        await fixture.session.shutdown()
+    }
+
+    func testCreatureEraseHoverAndStrokePickTheSameCellAboveTheGround() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.startSelecting()
+        editing.choosePointerTool(.erase)
+        editing.setApplyImmediately(false)
+        editing.brushModel.eraseBlocks = false
+        editing.brushModel.eraseCreatures = true
+        let ray = fixture.ray(2.1)
+        session.hover(ray)
+        await session.inspection.waitUntilIdle()
+        await editing.brushHoverWork.wait()
+        guard case .edit(let hover,_,_) = editing.placement.hint else { return XCTFail("Missing creature hover") }
+        editing.beginStroke(ray)
+        editing.releaseStroke(ray)
+        await editing.waitForStroke()
+        guard case .edit(let stroke,_,_) = editing.preview else { return XCTFail(editing.statusModel.message) }
+        XCTAssertEqual(hover.selection,stroke.selection)
+        XCTAssertEqual(hover.cells,stroke.cells)
+        XCTAssertEqual(hover.selection.lower.y,1)
+        await session.shutdown()
+    }
+
     func testBuildBeyondTheSourceGrowsAndUndoesAsOneCommand() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

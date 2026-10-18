@@ -265,7 +265,11 @@ struct TerrainRequestGate {
                     self.documentName = source.file.lastPathComponent
                 }
                 inspection.connect(document,materials: materials)
-                inspection.pointChanged = { [weak editing] point in editing?.hoverBrush(at: point) }
+                inspection.targetChanged = { [weak editing] target in
+                    guard let editing else { return }
+                    let point = try? editing.brushEditInput(for: editing.brushModel.pointerTool).point(from: target)
+                    editing.hoverBrush(at: point)
+                }
                 environment.connect(document,colors: materials.biomes)
                 openingStage = nil
                 focusScene?()
@@ -621,7 +625,9 @@ struct TerrainRequestGate {
 
     func hover(_ ray: BlockRay?) {
         let painting = editing?.brushModel.pointerTool == .paint && editing?.usesTerrainBrush == false
-        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,entities: editing?.brushModel.pointerTool == .select,
+        let input = editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) }
+        inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,
+            entities: editing?.brushModel.pointerTool == .select || input?.targetsEntities == true,
             placing: painting ? editing?.brushModel.placeBlocks : nil,planeY: editing?.buildPlaneY)
     }
 

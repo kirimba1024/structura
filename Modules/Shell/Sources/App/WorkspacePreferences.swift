@@ -1,5 +1,4 @@
 import DataUI
-import Document
 import Maps
 import Analysis
 import Meshing
@@ -29,9 +28,6 @@ import Foundation
         MapSession(settings: map, persist: { [weak self] in self?.map = $0 })
     }
 
-    func makeProjectionSession(document: WorldDocument) -> ProjectionSession {
-        ProjectionSession(document: document, settings: preview, persist: { [weak self] in self?.preview = $0 })
-    }
     var view = ViewOptions() { didSet { if view != oldValue { store("view",view) } } }
     var resourcePacks: [URL] = [] { didSet { if resourcePacks != oldValue { store("resourcePacks",resourcePacks) } } }
     var client: URL? { didSet { if client != oldValue { store("client",client) } } }

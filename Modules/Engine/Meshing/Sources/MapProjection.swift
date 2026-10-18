@@ -10,13 +10,23 @@ package enum MapProjection: String, CaseIterable, Codable, Sendable {
     case south = "South"
     case east = "East"
     case west = "West"
+    package var title: String {
+        switch self {
+        case .top: "Top"
+        case .bottom: "Bottom"
+        case .north: "North"
+        case .south: "South"
+        case .east: "East"
+        case .west: "West"
+        }
+    }
     package var depthAxis: Int { self == .top || self == .bottom ? 1 : self == .north || self == .south ? 2 : 0 }
     package var horizontalAxis: Int { depthAxis == 0 ? 2 : 0 }
     package var verticalAxis: Int { depthAxis == 1 ? 2 : 1 }
     package var reverseDepth: Bool { self == .top || self == .south || self == .east }
     package var reverseHorizontal: Bool { self == .south || self == .west }
     package var reverseVertical: Bool { depthAxis != 1 }
-    package var viewLabel: String { rawValue+" "+["X","Y","Z"][depthAxis]+(reverseDepth ? "-" : "+") }
+    package var viewLabel: String { title+" "+["X","Y","Z"][depthAxis]+(reverseDepth ? "-" : "+") }
     package var face: Int {
         switch self {
         case .top: 3
@@ -37,6 +47,17 @@ package enum MapMode: String, CaseIterable, Codable, Sendable {
     case cave = "Cave"
     case auto = "Auto"
     case isometric = "Isometric"
+    package var title: String {
+        switch self {
+        case .surface: "Surface"
+        case .projection: "Projection"
+        case .slice: "Slice"
+        case .cutaway: "Cutaway"
+        case .cave: "Cave"
+        case .auto: "Auto"
+        case .isometric: "Isometric"
+        }
+    }
 }
 
 package struct ProjectedMap: Sendable {

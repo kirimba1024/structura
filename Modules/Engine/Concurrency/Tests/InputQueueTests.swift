@@ -26,6 +26,40 @@ import XCTest
         XCTAssertEqual(values.values,[1,100])
     }
 
+    package func testEachAcceptedInputKeepsItsOwnHandler() async {
+        let began = expectation(description: "First input started")
+        let gate = InputGate(began),input = InputQueue<Int>(),values = InputValues()
+        input.send(1) { value,ordered,ticket in
+            await gate.wait()
+            await values.process(value,ordered,ticket)
+        }
+        await fulfillment(of: [began],timeout: 2)
+        input.send(2,ordered: true) { value,ordered,ticket in
+            await values.process(value+10,ordered,ticket)
+        }
+        input.send(3) { value,ordered,ticket in
+            await values.process(value+100,ordered,ticket)
+        }
+        input.send(4) { value,ordered,ticket in
+            await values.process(value+1000,ordered,ticket)
+        }
+        await gate.release()
+        await input.waitUntilIdle()
+        XCTAssertEqual(values.values,[1,12,1004])
+        XCTAssertEqual(values.ordered,[false,true,false])
+    }
+
+    package func testLatestExplicitCompletionRunsOnceAndRejectedClickCannotReplaceIt() async {
+        let input = InputQueue<Int>(orderedCapacity: 2),values = InputValues()
+        input.send(1,ordered: true,process: values.process) { _ in values.finished += 1 }
+        input.send(2,ordered: true,process: values.process) { _ in values.finished += 10 }
+        XCTAssertFalse(input.send(3,ordered: true,process: values.process) { _ in values.finished += 100 })
+        input.send(4,process: values.process)
+        await input.waitUntilIdle()
+        XCTAssertEqual(values.values,[1,2,4])
+        XCTAssertEqual(values.finished,10)
+    }
+
     package func testOrderedCapacityRejectsOverflowWithoutLosingAcceptedClicks() async {
         let input = InputQueue<Int>(),values = InputValues()
         for value in 1...16 { XCTAssertTrue(input.send(value,ordered: true,process: values.process)) }

@@ -56,7 +56,7 @@ import XCTest
         let document = try await fixture.document(),began = expectation(description: "First brush preview reaches publication")
         let gate = PreparedPreviewGate(began: began)
         defer { Task { await gate.release() } }
-        let editing = EditingSession(document: document,showPreview: { geometry,_ in await gate.show(geometry); return nil }) { _ in }
+        let editing = EditingSession(document: document,showPreview: { geometry in await gate.show(geometry); return nil }) { _ in }
         editing.exportMaterials = materials
         editing.preview = .edit(RegionEdit(selection: BlockSelection(point,point),state: glass),label: "Old stroke",brush: true)
         await fulfillment(of: [began],timeout: 5)

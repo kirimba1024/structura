@@ -5,6 +5,15 @@ import WorldModel
 package enum WeatherPreview: String,CaseIterable,Codable,Sendable {
     case world = "World",clear = "Clear",rain = "Rain",thunder = "Thunder"
 
+    package var title: String {
+        switch self {
+        case .world: "World"
+        case .clear: "Clear"
+        case .rain: "Rain"
+        case .thunder: "Thunder"
+        }
+    }
+
     package func environment(_ saved: WorldEnvironment?) -> WorldEnvironment? {
         guard self != .world else { return saved }
         return WorldEnvironment(time: saved?.time,raining: self != .clear,thundering: self == .thunder)

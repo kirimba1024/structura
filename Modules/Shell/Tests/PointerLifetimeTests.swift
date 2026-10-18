@@ -22,6 +22,34 @@ import XCTest
         XCTAssertNotEqual(first,document); XCTAssertNotEqual(first,preview)
     }
 
+    func testBrushTargetsAndExpressionsInvalidateAStationaryViewportHover() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        func key() -> HoverKey {
+            HoverKey(camera: CameraPresentation(FlightCamera()),pointer: .zero,revision: 1,selecting: false,
+                option: false,stamping: false,following: false,preview: 1,
+                brushInput: editing.brushEditInput(for: editing.brushModel.pointerTool))
+        }
+        let changes: [() -> Void] = [
+            { editing.brushModel.pointerTool = .erase },
+            { editing.brushModel.eraseBlocks = false },
+            { editing.brushModel.eraseCreatures = true },
+            { editing.brushModel.eraseItems = true },
+            { editing.materialModel.filterExpression = "solid" },
+            { editing.materialModel.mixture = "stone;gold_block" },
+            { editing.materialModel.mixtureSeed += 1 },
+            { editing.materialModel.gradient = "X" }
+        ]
+        for change in changes {
+            let before = key()
+            change()
+            XCTAssertNotEqual(key(),before)
+        }
+        await fixture.session.shutdown()
+    }
+
     func testFocusLossRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.releaseInput() }) }
     func testLookingRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.startLooking() }) }
     func testTabRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false,transition: { $0.toggleLook() }) }

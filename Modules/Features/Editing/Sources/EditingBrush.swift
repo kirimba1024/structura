@@ -51,13 +51,10 @@ extension EditingSession {
                 let bounds = brushBounds
                 ray.bounds = bounds
                 let point: BlockPosition?
-                if strokeTool == .erase,brushModel.eraseCreatures || brushModel.eraseItems {
+                let input = brushEditInput(for: strokeTool)
+                if input.targetsEntities {
                     let target = try await ray.target { try await document.buildingColumn($0) }
-                    switch target {
-                    case .block(let hit): point = hit.position
-                    case .entity(let entity): point = entity.id == "minecraft:player" ? nil : try EntityTree.block(entity.data)
-                    case nil: point = nil
-                    }
+                    point = try input.point(from: target)
                 } else {
                     if strokeTool == .paint,strokeTerrain == nil {
                         point = try await ray.brushPoint(placing: brushModel.placeBlocks,planeY: buildPlaneY,inside: bounds) { try await document.buildingColumn($0) }
@@ -106,12 +103,10 @@ extension EditingSession {
             return
         }
         do {
-            let chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
-            let state = strokeTool == .erase ? BlockState.air : try BlockCatalog.resolve(chosen)
-            let cells = isolationMask.map { mask in strokeTool == .erase || !brushModel.placeBlocks ? stroke.cells.filter(mask.contains) : stroke.cells } ?? stroke.cells
+            let input = brushEditInput(for: strokeTool)
+            let cells = isolationMask.map { input.clipsToIsolation ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
             guard !cells.isEmpty else { preview = nil; return }
-            preview = try .edit(RegionEdit(selection: selection,state: state,predicate: BlockExpression.predicate(materialModel.filterExpression),
-                pattern: strokeTool == .erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: cells,removeCreatures: strokeTool == .erase && brushModel.eraseCreatures,removeItems: strokeTool == .erase && brushModel.eraseItems,changesBlocks: strokeTool != .erase || brushModel.eraseBlocks,expandsStructure: strokeTool == .paint && brushModel.placeBlocks),
+            preview = try .edit(input.edit(in: selection,cells: cells),
                 label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
             statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }

@@ -21,7 +21,7 @@ package final class EntityShape: Sendable {
         guard materials.objects != nil else { return nil }
         let point = try EntityTree.block(entity.data)
         let mesh = try SurfaceMesh.build(entity: entity,materials: materials)
-        guard !mesh.limitations.contains("Entity: "+entity.id) else { return nil }
+        guard !mesh.limitations.contains(MeshApproximation.entity(entity.id)) else { return nil }
         return build(mesh,origin: point.vector)
     }
 

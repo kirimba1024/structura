@@ -9,7 +9,7 @@ package enum BedrockObjectNBT {
         }
         var fields = source
         fields["StructuraBedrockNBT"] = node
-        fields["id"] = .string(identifier(source["id"]?.text ?? "",state: state))
+        fields["id"] = try .string(identifier(source["id"]?.text ?? "",state: state))
         if let items = source["Items"] {
             fields["Items"] = .list(type: 10,try items.compounds("Items").map { item in
                 guard case .compound(var fields) = item else { throw WorldError.invalid("Invalid Bedrock inventory item") }
@@ -84,10 +84,10 @@ package enum BedrockObjectNBT {
         return .compound(fields)
     }
 
-    private static func identifier(_ id: String,state: BlockState) -> String {
+    private static func identifier(_ id: String,state: BlockState) throws -> String {
         let aliases = ["BrewingStand":"brewing_stand","EnchantTable":"enchanting_table","EndGateway":"end_gateway","EndPortal":"end_portal","MobSpawner":"mob_spawner","ShulkerBox":"shulker_box","Music":"noteblock"]
         if state.name.hasSuffix("_hanging_sign") { return "minecraft:hanging_sign" }
         if state.name.hasSuffix("_sign") { return "minecraft:sign" }
-        return aliases[id].map { "minecraft:"+$0 } ?? LegacyObjectNBT.identifier(id)
+        return try aliases[id].map { "minecraft:"+$0 } ?? LegacyObjectNBT.identifier(id)
     }
 }

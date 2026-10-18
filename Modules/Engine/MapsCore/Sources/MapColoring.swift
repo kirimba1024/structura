@@ -4,6 +4,14 @@ import Foundation
 
 package enum MapColoring: String,CaseIterable,Codable,Sendable {
     case material = "Material",height = "Height",slope = "Slope",relief = "Relief"
+    package var title: String {
+        switch self {
+        case .material: "Material"
+        case .height: "Height"
+        case .slope: "Slope"
+        case .relief: "Relief"
+        }
+    }
 }
 
 package struct MapColorStyle: Equatable,Codable,Sendable {

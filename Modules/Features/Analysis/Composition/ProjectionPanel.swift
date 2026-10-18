@@ -23,7 +23,7 @@ struct ProjectionPanel: View {
             HStack(spacing: 4) {
                 HStack(spacing: 4) {
                     ForEach(SelectionViewMode.allCases,id: \.self) { mode in
-                        Button { projections.mode = mode } label: { Text(mode == .sides ? "6 sides" : mode.rawValue).fixedSize() }
+                        Button { projections.mode = mode } label: { Text(mode == .sides ? "6 sides" : mode.title).fixedSize() }
                             .buttonStyle(PixelButtonStyle(expands: true,selected: projections.mode == mode))
                             .frame(width: mode == .sides ? 84 : 36)
                             .help(mode == .sides ? "Six sides\nInspect orthographic views from above, below and the four sides. Click a face view to expand it." : "3D preview\nInspect the selected object in 3D. Drag to rotate; scroll or pinch to zoom.")
@@ -47,13 +47,13 @@ struct ProjectionPanel: View {
                         .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
                 }
                 if projections.mode == .sides,panelWidth > Self.width {
-                    PixelPicker(title: "",selection: $projections.coloring,values: ProjectionColoring.allCases).frame(width: 108).disabled(projections.isEntity || projections.isSingleBlock)
+                    PixelPicker(title: "",selection: $projections.coloring,values: ProjectionColoring.allCases,label: { $0.title }).frame(width: 108).disabled(projections.isEntity || projections.isSingleBlock)
                 } else if projections.mode == .sides,!projections.isEntity,!projections.isSingleBlock {
                     Menu {
                         ForEach(ProjectionColoring.allCases,id: \.self) { coloring in
-                            Button(coloring.rawValue) { projections.coloring = coloring }
+                            Button(coloring.title) { projections.coloring = coloring }
                         }
-                    } label: { Image(systemName: "paintpalette") }.frame(width: 24).help("Projection colors: "+projections.coloring.rawValue)
+                    } label: { Image(systemName: "paintpalette") }.frame(width: 24).help("Projection colors: "+projections.coloring.title)
                 }
                 if compact { PanelHelp(projections.status+"\n"+(projections.mode == .sides ? "Click a side to expand it; double-click to look from that side." : "Scroll or pinch to zoom. Drag to turn; hold to pause. Reset view restores the camera.")) }
             }.frame(height: Appearance.controlHeight)

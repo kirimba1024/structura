@@ -15,7 +15,7 @@ import XCTest
             defer { fixture.remove() }
             let original = try Data(contentsOf: fixture.file),document = try await fixture.document()
             let sink = PreparedEditPreviewSink()
-            let editing = EditingSession(document: document,showPreview: { geometry,_ in await sink.install(geometry); return nil }) { _ in }
+            let editing = EditingSession(document: document,showPreview: { geometry in await sink.install(geometry); return nil }) { _ in }
             let materials = MaterialLibrary(textures: ["stone","dirt"].map { TexturePixels(name: $0,rgba: Array(repeating: 255,count: 1024)) },
                 layers: ["stone":0,"dirt":1])
             editing.exportMaterials = materials

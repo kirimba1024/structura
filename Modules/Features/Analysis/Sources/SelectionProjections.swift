@@ -18,6 +18,12 @@ package struct ProjectionLayers: OptionSet, Hashable, Codable, Sendable {
 
 package enum ProjectionColoring: String, CaseIterable, Codable, Sendable {
     case blocks = "Blocks",families = "Families"
+    package var title: String {
+        switch self {
+        case .blocks: "Blocks"
+        case .families: "Families"
+        }
+    }
 }
 
 package struct ProjectionView: Sendable {

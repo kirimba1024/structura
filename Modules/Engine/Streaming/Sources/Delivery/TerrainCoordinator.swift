@@ -16,7 +16,6 @@ package struct StreamingStatus: Sendable {
     package let meshMilliseconds: Double
     package let cpuBytes: Int
     package let approximateStates: [String]
-    package var approximateTypes: Int { approximateStates.count }
     package let products: TerrainProductStatistics
     package let completeRadiusMilliseconds: Double?
     package let errors: [String]

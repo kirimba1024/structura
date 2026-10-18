@@ -13,6 +13,14 @@ import simd
 
 package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     case auto = "Auto", icons = "Icons", dots = "Dots", off = "Off"
+    package var title: String {
+        switch self {
+        case .auto: "Auto"
+        case .icons: "Icons"
+        case .dots: "Dots"
+        case .off: "Off"
+        }
+    }
 }
 
 @Observable @MainActor  package final class MapSession {
@@ -204,7 +212,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func status(_ projection: MapProjection) -> String {
         let plane = effectivePlane
-        let view = mode == .surface ? "Surface" : "\(mode == .cave ? "Caves" : mode.rawValue) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
+        let view = mode == .surface ? mode.title : "\(mode == .cave ? "Caves" : mode.title) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
         let title = view
         let frame = contents[projection]?.frame
         if isUpdating(projection) {

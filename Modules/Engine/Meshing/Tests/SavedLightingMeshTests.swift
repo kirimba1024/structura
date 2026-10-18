@@ -4,6 +4,23 @@ import WorldModel
 import XCTest
 
 final class SavedLightingMeshTests: XCTestCase {
+    func testMissingSavedLightMetadataDistinguishesWorldChunksFromStandaloneStructures() {
+        var indices = [UInt16](repeating: 0,count: 4096)
+        indices[8+8*16+8*256] = 1
+        let page = SectionPage(y: 0,palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)
+        var column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [0: page],sourceBytes: 1,fingerprint: 0)
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: 255,count: 1024))],layers: ["stone":0])
+        let missing = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        XCTAssertFalse(missing.opaque.isEmpty)
+        XCTAssertTrue(missing.missingSavedLight)
+        column.light = [0: SavedLightSection(sky: Data(repeating: 0xff,count: 2048),block: Data(repeating: 0,count: 2048))]
+        let saved = TerrainMesher.build(column,neighbors: [:],materials: materials)
+        XCTAssertFalse(saved.missingSavedLight)
+        XCTAssertTrue(saved.opaque.allSatisfy { $0.savedLight != nil })
+        let structure = ChunkColumn(address: column.address,dataVersion: column.dataVersion,sections: column.sections,sourceBytes: 0,fingerprint: 0)
+        XCTAssertFalse(TerrainMesher.build(structure,neighbors: [:],materials: materials).missingSavedLight)
+    }
+
     func testGreedyFacesMergeOnlyWhenAllFourSavedLightValuesMatch() {
         func quad(_ x: UInt32, _ light: UInt32?) -> TerrainQuad {
             TerrainQuad(position: x | 2048 << 8, surface: 3 << 16, tint: .max, shape: 0, light: light)

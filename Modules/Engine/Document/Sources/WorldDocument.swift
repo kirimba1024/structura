@@ -94,11 +94,6 @@ package actor WorldDocument {
         try await edit([RegionEdit(selection: selection,state: state)],label: state.isAir ? "Erase" : "Fill",id: id)
     }
 
-    package func exportState() throws -> (world: URL,view: DocumentView,sources: [ColumnAddress: Data]) {
-        guard operation == nil else { throw WorldError.invalid("Wait for the current edit before saving") }
-        return (URL(fileURLWithPath: archive.world),view,archive.sources)
-    }
-
     package func undo(id: UUID) async throws -> DocumentChange {
         guard archive.cursor > 0 else { throw WorldError.invalid("Nothing to undo") }
         return try await travel(to: archive.cursor-1,id: id)

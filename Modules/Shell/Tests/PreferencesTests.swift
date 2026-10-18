@@ -10,6 +10,44 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PreferencesTests: XCTestCase {
+    func testStoredChoiceValuesRemainCompatibleWhenDisplayTitlesChange() throws {
+        func check<Value: Codable & CaseIterable & Equatable>(_ type: Value.Type,_ stored: [String]) throws {
+            let data = try JSONEncoder().encode(stored)
+            let values = try JSONDecoder().decode([Value].self,from: data)
+            XCTAssertEqual(values,Array(Value.allCases))
+            XCTAssertEqual(try JSONDecoder().decode([String].self,from: JSONEncoder().encode(values)),stored)
+        }
+        try check(MapProjection.self,["Top","Bottom","North","South","East","West"])
+        try check(MapMode.self,["Surface","Projection","Slice","Cutaway","Cave","Auto","Isometric"])
+        try check(MapColoring.self,["Material","Height","Slope","Relief"])
+        try check(CreatureMarkers.self,["Auto","Icons","Dots","Off"])
+        try check(WeatherPreview.self,["World","Clear","Rain","Thunder"])
+        try check(SelectionViewMode.self,["3D","Six sides"])
+        try check(ProjectionColoring.self,["Blocks","Families"])
+    }
+
+    func testExistingMapAndPreviewJSONRestoreAllFields() throws {
+        let suite = "structura-preferences-"+UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let map = #"{"radius":42,"projection":"West","mode":"Projection","creatures":"Dots","colors":{"coloring":"Height","contours":true},"grid":true}"#
+        let preview = #"{"shown":false,"mode":"Six sides","layers":8,"coloring":"Blocks"}"#
+        XCTAssertFalse(try JSONDecoder().decode(PreviewSettings.self,from: Data(preview.utf8)).shown)
+        defaults.set(Data(map.utf8),forKey: WorkspacePreferences.keyPrefix+"map")
+        defaults.set(Data(preview.utf8),forKey: WorkspacePreferences.keyPrefix+"preview")
+        let restored = WorkspacePreferences(defaults: defaults)
+        XCTAssertEqual(restored.map.radius,42)
+        XCTAssertEqual(restored.map.projection,.west)
+        XCTAssertEqual(restored.map.mode,.projection)
+        XCTAssertEqual(restored.map.creatures,.dots)
+        XCTAssertEqual(restored.map.colors,MapColorStyle(coloring: .height,contours: true))
+        XCTAssertTrue(restored.map.grid)
+        XCTAssertFalse(restored.preview.shown)
+        XCTAssertEqual(restored.preview.mode,.sides)
+        XCTAssertEqual(restored.preview.layers,.ground)
+        XCTAssertEqual(restored.preview.coloring,.blocks)
+    }
+
     func testMemoryOnlyPreferencesStayIsolatedWhenStorageIsNotRequested() {
         let first = WorkspacePreferences(),second = WorkspacePreferences()
         first.map = .init(radius: 0,projection: .north,mode: .slice,creatures: .dots,colors: MapColorStyle(coloring: .height,contours: true),grid: true)

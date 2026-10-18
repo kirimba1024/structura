@@ -21,8 +21,7 @@ struct HoverKey: Equatable {
     let stamping: Bool
     let following: Bool
     let preview: UInt64
-    var placeBlocks: Bool? = nil
-    var material: String? = nil
+    var brushInput: BrushEditInput? = nil
     var brush: BrushSettings? = nil
     var planeY: Int? = nil
 }
@@ -237,7 +236,8 @@ struct HoverKey: Equatable {
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
             selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
-            placeBlocks: session.editing?.brushModel.placeBlocks,material: session.editing?.materialModel.blockIdentifier,brush: session.editing?.brushSettings,planeY: session.editing?.buildPlaneY)
+            brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
+            brush: session.editing?.brushSettings,planeY: session.editing?.buildPlaneY)
         guard key != hoverKey else { return }
         hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
@@ -372,7 +372,7 @@ struct HoverKey: Equatable {
 
     private var brushCursor: BrushCursor? {
         guard session.cursorMode,let editing = session.editing,editing.brushModel.pointerTool != .select,!editing.isStamping,
-              editing.preview == nil || editing.brushModel.strokeActive,let center = session.hoverBlock else { return nil }
+              editing.preview == nil || editing.brushModel.strokeActive,let center = editing.brushHoverPoint else { return nil }
         return BrushCursor(center: center,settings: editing.brushSettings,erase: editing.brushModel.pointerTool == .erase || editing.usesTerrainBrush && editing.brushModel.brushOperation == .lower)
     }
 

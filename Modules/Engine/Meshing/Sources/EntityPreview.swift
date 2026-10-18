@@ -26,7 +26,7 @@ package struct EntityPreview: Sendable {
         let nodes = try EntityTree.renderNodes([before.data])+EntityTree.renderNodes([after.data])
         let keys = try Set(nodes.map(EntityTree.digest))
         let geometry = PreviewGeometry(vertices: vertices,origin: origin,changedCells: 2,replacedEntities: keys,effects: try EntityEffect.read(after).map { [$0] } ?? [])
-        let shape = mesh.limitations.contains("Entity: "+after.id) ? nil : EntityShape.build(mesh,origin: origin.vector)
+        let shape = mesh.limitations.contains(MeshApproximation.entity(after.id)) ? nil : EntityShape.build(mesh,origin: origin.vector)
         return Self(geometry: geometry,shape: shape)
     }
     package init(geometry: PreviewGeometry, shape: EntityShape?) {

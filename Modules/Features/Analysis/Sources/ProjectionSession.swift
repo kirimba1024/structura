@@ -12,6 +12,12 @@ import Foundation
 package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     case model = "3D"
     case sides = "Six sides"
+    package var title: String {
+        switch self {
+        case .model: "3D"
+        case .sides: "Six sides"
+        }
+    }
 }
 
 @MainActor  package final class ProjectionSession: ObservableObject {

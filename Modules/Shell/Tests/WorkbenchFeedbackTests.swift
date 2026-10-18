@@ -70,8 +70,12 @@ final class WorkbenchFeedbackTests: XCTestCase {
         XCTAssertEqual(progress.snapshot.stages.count,2)
     }
 
-    @MainActor func testCursorModeFreezesCameraAndClearsHeldMovement() throws {
-        let session = DocumentSession(options: try LaunchOptions([]))
+    @MainActor func testCursorModeFreezesCameraAndClearsHeldMovement() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        session.startLooking()
         session.input.active = true
         session.camera.keys = [13]
         let position = session.camera.position,yaw = session.camera.yaw,pitch = session.camera.pitch
@@ -91,6 +95,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         XCTAssertTrue(motion.accept(10.2,dx: 2,dy: 1))
         motion.begin(at: 20)
         XCTAssertFalse(motion.accept(20.1,dx: 500,dy: 300))
+        await session.shutdown()
     }
 
     @MainActor func testCleanQuitDoesNotWaitForRendering() async throws {
@@ -111,7 +116,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let document = WorldDocument(world: world,persistence: DocumentPersistence.world(world)) {
             try await store.documentSource($0)
         }
-        let editing = EditingSession(document: document,showPreview: { _,_ in await gate.wait(); return nil }) { _ in
+        let editing = EditingSession(document: document,showPreview: { _ in await gate.wait(); return nil }) { _ in
             XCTFail("Save before Quit must not rebuild terrain")
         }
         let point = BlockPosition(x: 1,y: 1,z: 1)

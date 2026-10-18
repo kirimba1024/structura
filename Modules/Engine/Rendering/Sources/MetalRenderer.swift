@@ -365,7 +365,7 @@ package actor MetalRenderer: TerrainDestination {
         return try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
             objects: buffer(packet.objects),entityRanges: packet.entityRanges,
             previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
-            margin: max(margin,packet.effects.isEmpty ? 0 : 16),missingSavedLight: packet.issues.contains { $0.hasPrefix("Saved lighting is unavailable") },bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather),effects: packet.effects)
+            margin: max(margin,packet.effects.isEmpty ? 0 : 16),missingSavedLight: packet.missingSavedLight,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather),effects: packet.effects)
     }
 
     package func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {

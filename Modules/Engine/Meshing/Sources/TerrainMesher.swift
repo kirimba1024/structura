@@ -22,6 +22,8 @@ package struct TerrainQuad: Sendable {
 }
 
 package struct TerrainPacket: Sendable {
+    package static let missingSavedLightIssue = "Saved lighting is unavailable or invalidated in some chunks. "
+        + "These blocks use editor lighting; Structura never calculates light."
     package let address: ColumnAddress
     package let opaque: [TerrainQuad]
     package let translucent: [TerrainQuad]
@@ -33,6 +35,7 @@ package struct TerrainPacket: Sendable {
     package var entityRanges: [EntityMeshRange] = []
     package var overlays: [TerrainQuad] = []
     package var issues: Set<String> = []
+    package var missingSavedLight: Bool { issues.contains(Self.missingSavedLightIssue) }
     package var motions: [EntityPartMotion] = []
     package var weather: [WeatherColumn] = []
     package var effects: [EntityEffect] = []
@@ -306,7 +309,7 @@ package enum TerrainMesher {
         packet.weather = try WeatherColumns.build(column,materials: materials,check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
         if column.sourceBytes > 0 && (column.light == nil || [mergedOpaque,mergedTranslucent,mergedOverlays].contains(where: { $0.contains { $0.savedLight == nil } })) {
-            packet.issues.insert("Saved lighting is unavailable or invalidated in some chunks. These blocks use editor lighting; Structura never calculates light.")
+            packet.issues.insert(TerrainPacket.missingSavedLightIssue)
         }
         if let records = column.quarantined,!records.isEmpty {
             packet.issues.insert("Chunk \(column.address.x), \(column.address.z): \(records.count.formatted()) saved records are quarantined. Healthy terrain remains available; their original NBT is preserved. Review nearby records in Issues.")

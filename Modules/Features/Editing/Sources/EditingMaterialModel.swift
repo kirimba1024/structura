@@ -1,5 +1,25 @@
 import Foundation
 import Observation
+import Formats
+import Voxel
+import WorldModel
+
+struct MaterialEditInput: Equatable, Sendable {
+    let identifier: String
+    let filter: String
+    let mixture: String
+    let seed: Int
+    let gradient: String
+
+    func edit(in selection: BlockSelection,erase: Bool) throws -> RegionEdit {
+        try RegionEdit(
+            selection: selection,
+            state: erase ? .air : BlockCatalog.resolve(identifier),
+            predicate: BlockExpression.predicate(filter),
+            pattern: erase ? nil : BlockExpression.pattern(mixture,seed: UInt64(bitPattern: Int64(seed)),gradient: BlockAxis(rawValue: gradient))
+        )
+    }
+}
 
 @Observable @MainActor  package final class EditingMaterialModel {
     package init() {}
@@ -16,4 +36,9 @@ import Observation
     package var mixtureSeed = 1
     package var gradient = "Random"
     package var includeAir = true
+
+    var editInput: MaterialEditInput {
+        MaterialEditInput(identifier: blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines),
+            filter: filterExpression,mixture: mixture,seed: mixtureSeed,gradient: gradient)
+    }
 }

@@ -119,12 +119,21 @@ import simd
             let column = try await editing.document.column(point.column)
             XCTAssertEqual(column?.sections[point.section]?.state(point.x&15,point.y&15,point.z&15).name,"minecraft:chest")
             let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+            let parent = NSView(frame: view.frame)
+            parent.addSubview(view)
             let center = point.vector+SIMD3(repeating: 0.5)
             let camera = CameraSnapshot(position: center+SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),aspect: 4/3,inputAt: nil)
             view.update(camera: camera,selection: editing.selection)
             XCTAssertEqual(view.projection?.center,center)
             XCTAssertNotEqual(view.handles.first?.start,view.projection?.project(point.vector))
-            XCTAssertTrue(view.handles.allSatisfy { $0.pixelsPerBlock > 0 && hypot($0.end.x-$0.start.x,$0.end.y-$0.start.y) > 40 })
+            XCTAssertEqual(view.handles.count,3)
+            withExtendedLifetime(parent) {
+                for handle in view.handles {
+                    XCTAssertGreaterThan(handle.pixelsPerBlock,0)
+                    let midpoint = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
+                    XCTAssertTrue(view.hitTest(midpoint) === view)
+                }
+            }
         }
         await move(to: first); await move(to: second)
         try await verify(at: second)

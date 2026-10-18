@@ -39,7 +39,7 @@ import Metal
             chooseFile: { [dialogs,preferences] request in await WorkspaceFiles.choose(request,using: dialogs,preferences: preferences) },
             cancelFileChoice: { [dialogs] in dialogs.cancel() },
             chooseFirstSaveFile: { [dialogs] in await WorkspaceSave.firstStructureFile(using: dialogs) },
-            showPreview: { geometry,_ in try await renderer.preparePreview(geometry) },
+            showPreview: { geometry in try await renderer.preparePreview(geometry) },
             showIsolation: { packets in try await renderer.prepareIsolation(packets) }) { [weak self] change in
                 await self?.deliver(change)
             }

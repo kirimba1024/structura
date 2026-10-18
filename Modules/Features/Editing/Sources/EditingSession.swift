@@ -62,7 +62,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var rotationAxes: Set<BlockAxis> = []
     package var previewTicket: UInt64 { previewWork.generation }
     package let previewPool = WorkPool(name: "Selection preview",count: 1,priority: .interactive)
-    package let showPreview: @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview?
+    package let showPreview: @Sendable (PreviewGeometry?) async throws -> RenderPreview?
     package var busy: Bool { operations.busy || historyTask != nil }
     package var fileBusy: Bool { operations.fileBusy }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
@@ -168,7 +168,20 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     private var operation: UUID? { operations.active?.id }
     package var preparing: Bool { operations.preparing }
 
-    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },cancelFileChoice: @escaping @MainActor () -> Void = {},chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
+    package init(
+        document: WorldDocument,
+        structure: StructureSource? = nil,
+        allowedStates: [String: [String: Set<String>]] = [:],
+        preferences: (any ToolPreferences)? = nil,
+        height: WorldHeight = .overworld,
+        worldDataVersion: Int? = nil,
+        chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },
+        cancelFileChoice: @escaping @MainActor () -> Void = {},
+        chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },
+        showPreview: @escaping @Sendable (PreviewGeometry?) async throws -> RenderPreview? = { _ in nil },
+        showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },
+        changed: @escaping @Sendable (DocumentChange) async -> Void
+    ) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         self.height = structure == nil ? height : WorldHeight(minimum: -2048,height: 4096)
         self.showIsolation = showIsolation
@@ -188,7 +201,6 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var canCancel: Bool { !busy || operation != nil || historyTask != nil }
     package var selection: BlockSelection? { cornerA.map { BlockSelection($0,cornerB ?? $0) } }
     package var selectionRequest: SelectionRequest? { selectionModel.request }
-    package var selectedEntityBox: OutlineBox? { selectedEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) } }
     package var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
     package var overlay: SelectionOverlay? {
         let proposal = presentedPreview?.proposal
@@ -276,14 +288,16 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         do {
             try selection.validateEdit()
             selectionModel.picking.cancel()
-            let chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
-            let state = erase ? BlockState.air : try BlockCatalog.resolve(chosen)
+            var edit = try materialModel.editInput.edit(in: selection,erase: erase)
             if !erase {
-                materialModel.recentMaterials = Array(([state.identifier]+materialModel.recentMaterials.filter { $0 != state.identifier }).prefix(12))
+                materialModel.recentMaterials = Array(([edit.state.identifier]+materialModel.recentMaterials.filter { $0 != edit.state.identifier }).prefix(12))
                 preferences?.recentMaterials = materialModel.recentMaterials
             }
-            let proposal = try EditProposal.edit(RegionEdit(selection: selection,state: state,matching: replace ? try BlockCatalog.resolve(materialModel.replaceIdentifier) : nil,shape: selectionModel.shape,
-                predicate: BlockExpression.predicate(materialModel.filterExpression),pattern: erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: selectedCells,thickness: selectionModel.thickness))
+            edit.matching = replace ? try BlockCatalog.resolve(materialModel.replaceIdentifier) : nil
+            edit.shape = selectionModel.shape
+            edit.cells = selectedCells
+            edit.thickness = selectionModel.thickness
+            let proposal = EditProposal.edit(edit)
             _ = try proposal.validatedEdits()
             placement.stopStamping()
             preview = proposal
@@ -751,10 +765,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         projections.cancel()
         previewWork.cancel()
         rotationWork.cancel()
-        if drainRendering { _ = try? await showPreview(nil,previewTicket) }
+        if drainRendering { _ = try? await showPreview(nil) }
         else {
-            let showPreview = showPreview,ticket = previewTicket
-            Task { _ = try? await showPreview(nil,ticket) }
+            let showPreview = showPreview
+            Task { _ = try? await showPreview(nil) }
         }
     }
 

@@ -55,7 +55,7 @@ struct MapWorkspace: View {
 
     @ViewBuilder private var planeControls: some View {
         if session.maps.mode == .slice || session.maps.mode == .projection {
-            PixelPicker(title: "Plane",selection: Binding(get: { session.maps.projection },set: { session.maps.selectProjection($0) }),values: [MapProjection.top,.north,.south,.east,.west]).frame(width: 156)
+            PixelPicker(title: "Plane",selection: Binding(get: { session.maps.projection },set: { session.maps.selectProjection($0) }),values: [MapProjection.top,.north,.south,.east,.west],label: { $0.title }).frame(width: 156)
             Button("−") { session.maps.setPlane(session.maps.effectivePlane-1) }.frame(width: 28)
             TextField("Coordinate",value: Binding(get: { session.maps.effectivePlane },set: { session.maps.setPlane($0) }),format: .number.grouping(.never)).frame(width: 64)
             Button("+") { session.maps.setPlane(session.maps.effectivePlane+1) }.frame(width: 28)
@@ -67,7 +67,7 @@ struct MapWorkspace: View {
     @ViewBuilder private var displayControls: some View {
         if session.maps.mode == .surface && session.maps.projection.depthAxis == 1 {
             PixelPicker(title: "Color",selection: Binding(get: { session.maps.colorStyle.coloring },set: { session.maps.colorStyle.coloring = $0 }),
-                values: MapColoring.allCases)
+                values: MapColoring.allCases,label: { $0.title })
                 .frame(width: 200)
         }
         if session.maps.mode == .surface {
@@ -80,7 +80,7 @@ struct MapWorkspace: View {
         }
         Toggle("Grid",isOn: Binding(get: { session.maps.chunkGrid },set: { session.maps.chunkGrid = $0 })).toggleStyle(.checkbox).font(Appearance.note)
         if session.maps.mode != .isometric {
-                    PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases).frame(width: 180)
+                    PixelPicker(title: "Creatures",selection: Binding(get: { session.maps.creatures },set: { session.maps.creatures = $0 }),values: CreatureMarkers.allCases,label: { $0.title }).frame(width: 180)
         }
     }
 
@@ -114,9 +114,9 @@ struct MapWorkspace: View {
         HStack(spacing: 4) {
             IconActionButton("arrow.left",title: "Back to scene · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }.frame(width: 28)
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
-                Button(mode == .surface ? "Top view" : mode.rawValue) { session.maps.chooseMode(mode) }
+                Button(mode == .surface ? "Top view" : mode.title) { session.maps.chooseMode(mode) }
                     .buttonStyle(PixelButtonStyle(selected: session.maps.mode == mode))
-                    .help((mode == .surface ? "Top view" : mode.rawValue)+"\n"+(mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it."))
+                    .help((mode == .surface ? "Top view" : mode.title)+"\n"+(mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it."))
             }
         }.fixedSize()
     }
