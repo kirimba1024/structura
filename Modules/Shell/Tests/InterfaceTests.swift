@@ -20,6 +20,40 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testThickSelectionShapesKeepCoordinatesAndActionsInsideTheInspector() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: Appearance.panelWidth,height: 650)
+        editing.select(try XCTUnwrap(editing.documentBounds))
+        editing.selectionModel.thickness = 16
+        for shape in SelectionShape.allCases {
+            editing.selectionModel.shape = shape
+            _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),size: size,name: "selection-shape-"+shape.rawValue.lowercased(),inspect: { host in
+                var coordinates = 0,menus = 0,actions = 0
+                @MainActor func inspect(_ view: NSView) {
+                    let coordinate = (view as? NSTextField)?.isEditable == true
+                    let menu = (view as? NSPopUpButton)?.titleOfSelectedItem == shape.rawValue
+                    let action = (view as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Copy trimmed\n") == true
+                    if coordinate || menu || action {
+                        let rect = view.convert(view.bounds,to: host)
+                        XCTAssertGreaterThanOrEqual(rect.minX,7.5,shape.rawValue)
+                        XCTAssertLessThanOrEqual(rect.maxX,size.width-7.5,shape.rawValue)
+                        XCTAssertGreaterThan(rect.width,20,shape.rawValue)
+                        if coordinate { coordinates += 1 }
+                        if menu { menus += 1 }
+                        if action { actions += 1 }
+                    }
+                    for child in view.subviews { inspect(child) }
+                }
+                inspect(host)
+                XCTAssertEqual(coordinates,6,shape.rawValue)
+                XCTAssertEqual(menus,1,shape.rawValue)
+                XCTAssertEqual(actions,1,shape.rawValue)
+            })
+        }
+        await session.shutdown()
+    }
+
     func testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:horse"); defer { fixture.remove() }
         await fixture.open()

@@ -84,7 +84,7 @@ struct WorkspaceInspector: View {
                                 CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
                             }
                         }
-                    }.padding(.horizontal,8).padding(.vertical,4)
+                    }.frame(width: Appearance.panelWidth-16,alignment: .leading).padding(.horizontal,8).padding(.vertical,4)
                 }.frame(maxHeight: .infinity).clipped()
             }
 

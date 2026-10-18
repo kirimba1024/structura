@@ -31,7 +31,7 @@ struct SelectionEditor: View {
     }
 
     private var affectedBlocks: some View {
-            HStack {
+            VStack(alignment: .leading,spacing: 4) {
                 PixelPicker(title: "Affected blocks",selection: $editing[dynamicMember: \.selectionModel.shape],values: SelectionShape.allCases)
                 if editing.selectionModel.shape.usesThickness {
                     Stepper("Layers: \(editing.selectionModel.thickness)",value: $editing[dynamicMember: \.selectionModel.thickness],in: 1...16).fixedSize()
