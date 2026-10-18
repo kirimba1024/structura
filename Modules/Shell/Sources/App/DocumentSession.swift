@@ -65,7 +65,9 @@ struct TerrainRequestGate {
     private(set) var dimensions: [WorldDimension] = []
     private(set) var dimensionID = ""
     private(set) var worldEnvironment: WorldEnvironment?
-    var worldDayTime: Int? { worldEnvironment?.dayTime }
+    var inheritedEnvironment: WorldEnvironment?
+    var inheritedDimension: String?
+    var worldDayTime: Int? { sceneEnvironment?.dayTime }
     var coordinates = ""
     var progress = 0.0
     var input = ViewportInput()
@@ -253,6 +255,7 @@ struct TerrainRequestGate {
                     self.documentName = source.file.lastPathComponent
                 }
                 inspection.connect(document,materials: materials)
+                inspection.pointChanged = { [weak editing] point in editing?.hoverBrush(at: point) }
                 environment.connect(document,colors: materials.biomes)
                 openingStage = nil
                 focusScene?()
@@ -657,7 +660,7 @@ struct TerrainRequestGate {
     }
 
     private var structureViewCenter: SIMD3<Double>? {
-        guard let editing,editing.structure != nil,let bounds = editing.preview?.extent ?? editing.selection ?? editing.documentBounds else { return nil }
+        guard let editing,canOrbitScene,let bounds = editing.isolation ?? editing.preview?.extent ?? editing.selection ?? editing.documentBounds else { return nil }
         return (bounds.lower.vector+bounds.upper.vector)/2+0.5
     }
 
@@ -757,7 +760,8 @@ struct TerrainRequestGate {
     func clearSelection() {
         freezePointerInput()
         entityTransform.cancel(in: self); editing?.blockTransform.cancel()
-        scenePlayer.clear(); editing?.clear()
+        scenePlayer.clear()
+        if editing?.focusRegion() != true { editing?.clear() }
     }
 
     @discardableResult func cancelGhost() -> Bool {

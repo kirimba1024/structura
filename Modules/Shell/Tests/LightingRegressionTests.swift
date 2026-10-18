@@ -195,7 +195,7 @@ final class LightingRegressionTests: XCTestCase {
         let levels = corners ?? Array(repeating: ao,count: 4)
         let surface = levels.enumerated().reduce(UInt32(5<<16) | kind<<19) { $0 | $1.element << (23+$1.offset*2) }
         var quad = TerrainQuad(position: 2048<<8,surface: surface,tint: 0x00ffffff | light<<24,shape: shape,light: savedLight)
-        var camera = [SIMD4<Float>(1,0,0,0),SIMD4<Float>(0,1,0,0),SIMD4<Float>(0,0,-1,0),SIMD4<Float>(1,1,0.05,flags),.zero,.zero,.zero,.zero]
+        var camera = CameraFrame(right: SIMD4(1,0,0,0),up: SIMD4(0,1,0,0),forward: SIMD4(0,0,-1,0),projection: SIMD4(1,1,0.05,flags))
         var lightmap = AtmosphereState(resources: AtmosphereResources(),dimension: "minecraft:overworld",biome: nil,time: 6000,world: nil,weather: false).lightmap()
         var origin = SIMD4<Float>(-0.5,-0.5,-3,0),animation = SIMD4<UInt32>.zero,model = [Float](repeating: 0,count: 24)
         var maskOffset = SIMD4<Float>.zero,mask = SIMD4<Int32>.zero,maskSize: UInt32 = 0
@@ -206,8 +206,8 @@ final class LightingRegressionTests: XCTestCase {
         let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
         encoder.setRenderPipelineState(pipeline); encoder.setCullMode(.none)
         encoder.setVertexBytes(&quad,length: MemoryLayout<TerrainQuad>.stride,index: 0)
-        encoder.setVertexBytes(&camera,length: 128,index: 1)
-        encoder.setFragmentBytes(&camera,length: 128,index: 1)
+        encoder.setVertexBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)
+        encoder.setFragmentBytes(&camera,length: MemoryLayout<CameraFrame>.stride,index: 1)
         encoder.setVertexBytes(&lightmap,length: 4096,index: 5)
         encoder.setVertexBytes(&origin,length: 16,index: 2)
         encoder.setVertexBytes(&model,length: 96,index: 3)

@@ -26,7 +26,7 @@ import SwiftUI
     private var drawn: (revision: Int,orbit: ModelOrbit,size: CGSize,animation: Int,mode: SelectionViewMode)?
     private var submitting = false
     var allowsRotation = true {
-        didSet { toolTip = allowsRotation ? "Pinch or scroll to zoom · drag to turn · release to resume rotation" : "Pinch or scroll to zoom · Reset view restores the camera" }
+        didSet { toolTip = "Pinch or scroll to zoom · drag to turn · Play resumes rotation" }
     }
 
     init(session: DocumentSession,projections: ProjectionSession) {
@@ -108,7 +108,10 @@ import SwiftUI
         }
     }
 
-    override func mouseDown(with event: NSEvent) { if allowsRotation { dragging = true; NSCursor.closedHand.push() } }
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 { orbit = ModelOrbit(); projections.rotationPaused = true; return }
+        if allowsRotation { projections.rotationPaused = true; dragging = true; NSCursor.closedHand.push() }
+    }
     override func mouseDragged(with event: NSEvent) { if allowsRotation,projections.mode == .model { orbit.drag(dx: event.deltaX,dy: event.deltaY) } }
     override func mouseUp(with event: NSEvent) { if dragging { dragging = false; NSCursor.pop() } }
     override func magnify(with event: NSEvent) { orbit.magnify(event.magnification) }

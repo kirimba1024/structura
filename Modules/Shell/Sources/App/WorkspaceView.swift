@@ -27,14 +27,10 @@ struct WorkspaceView: View {
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
                     WorkspaceOverlays(session: session,editing: editing)
-                        .allowsHitTesting(session.dataEditor == nil)
-                        .accessibilityHidden(session.dataEditor != nil)
                     switch session.destination {
                     case .scene: EmptyView()
                     case .map: MapWorkspace(session: session)
-                    case .tools(let section): ToolWorkspace(session: session,editing: editing,section: section)
-                    case .data(let context):
-                        DataWorkspace(session: session,editing: editing,players: session.players,context: context).id(context.id)
+                    case .tools,.data: EmptyView()
                     }
                 } else {
                     ViewportHost(session: session)
@@ -43,7 +39,7 @@ struct WorkspaceView: View {
                 }
 
             }
-            if session.showsScene,let editing = session.editing,session.openingStage == nil {
+            if !session.maps.shown,let editing = session.editing,session.openingStage == nil {
                 WorkspaceDock(session: session,editing: editing)
             }
             LoadingStatusBar(session: session)

@@ -34,6 +34,7 @@ import Observation
     package var shape: SelectionShape = .box { didSet { targetVersion &+= 1; changed() } }
     package var thickness = 1 { didSet { targetVersion &+= 1; changed() } }
     package private(set) var targetVersion: UInt64 = 0
+    package var region: Snapshot?
     package var pickingCorner: Bool?
     package var selectedShape: EntityShape?
     package var selectionState: BlockState?

@@ -157,6 +157,14 @@ package struct AnvilReader: Sendable {
         let name = body["block_entities"] == nil ? "TileEntities" : "block_entities"
         let objects = try WorldRecordRead.blockEntities(body[name],address: address,path: prefix+[name],data: data)
         let records = (entities.quarantined ?? [])+objects.records
+        if lightValid,!lights.isEmpty,lightIssues.isEmpty {
+            for (y,page) in pages where lights[y] == nil && page.palette.contains(where: { !$0.isAir }) {
+                lights[y] = SavedLightSection(sky: nil,block: nil)
+            }
+        }
+        lights = lights.filter { y,light in
+            light.sky != nil || light.block != nil || pages[y]?.palette.contains(where: { !$0.isAir }) == true
+        }
         return ChunkColumn(address: address,dataVersion: Int(version),sections: pages,sourceBytes: sourceBytes,fingerprint: fingerprint,
             entities: entities.values,blockEntities: objects.values,biomes: biomes.isEmpty ? nil : biomes,generationStatus: body["Status"]?.text,
             quarantined: records.isEmpty ? nil : records,light: lights.isEmpty ? nil : lights,

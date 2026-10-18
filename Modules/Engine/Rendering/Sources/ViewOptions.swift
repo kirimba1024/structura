@@ -1,5 +1,15 @@
 import RenderStyle
 import Foundation
+import WorldModel
+
+package enum WeatherPreview: String,CaseIterable,Codable,Sendable {
+    case world = "World",clear = "Clear",rain = "Rain",thunder = "Thunder"
+
+    package func environment(_ saved: WorldEnvironment?) -> WorldEnvironment? {
+        guard self != .world else { return saved }
+        return WorldEnvironment(time: saved?.time,raining: self != .clear,thundering: self == .thunder)
+    }
+}
 
 package struct RenderFlags: OptionSet, Sendable {
     package let rawValue: UInt32
@@ -24,6 +34,8 @@ package struct ViewOptions: Equatable, Codable, Sendable {
     package var dayTime: Int?
     package var useWorldTime: Bool?
     package var weather: Bool?
+    package var weatherMode: WeatherPreview?
+    package var effectiveWeather: WeatherPreview { weatherMode ?? (weather == false ? .clear : .world) }
     package var clouds: Bool?
     package var savedLighting: Bool?
     package var brightness: Float?

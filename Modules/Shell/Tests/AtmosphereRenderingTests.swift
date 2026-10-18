@@ -169,6 +169,23 @@ final class AtmosphereRenderingTests: XCTestCase {
         await renderer.finish()
     }
 
+    func testNightCloudsBlendOverTerrainWhenLookingDownFromAboveThem() async throws {
+        let (renderer,texture) = try setup()
+        let address = ColumnAddress(x: 3,z: 0)
+        _ = await renderer.retain([address],revision: 1)
+        let top = TerrainQuad(position: UInt32(190+2048)<<8,surface: 3<<16,tint: 0xff2020ff,shape: 0x800000ff)
+        let packet = TerrainPacket(address: address,opaque: [top],translucent: [],minimumY: 190,maximumY: 191,sourceFingerprint: 0,approximateStates: [])
+        _ = try await renderer.install(packet)
+        var submission = frame(texture,time: 18000,position: SIMD3(58,197,8),direction: SIMD3(0,-1,0.01))
+        submission.view.clouds = true
+        _ = try await render(submission,using: renderer)
+        let values = pixels(texture)
+        let red = stride(from: 0,to: values.count,by: 4).reduce(0) { $0+Int(values[$1+2]) }
+        let blue = stride(from: 0,to: values.count,by: 4).reduce(0) { $0+Int(values[$1]) }
+        XCTAssertGreaterThan(red,blue*2)
+        await renderer.finish()
+    }
+
     func testOptionalAtmosphereGPUCostAndInstalledClientCaptures() async throws {
         guard ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE"] == "1" else {
             throw XCTSkip("Set STRUCTURA_PERFORMANCE=1 for the atmosphere GPU measurement")

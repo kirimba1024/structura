@@ -7,6 +7,7 @@ import Meshing
 import MapsCore
 import SwiftUI
 import Minecraft
+import WorldModel
 
 struct WorkspaceInspector: View {
     @Bindable var session: DocumentSession
@@ -22,7 +23,7 @@ struct WorkspaceInspector: View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading,spacing: 0) {
-                    Text(editing.brushModel.pointerTool == .select ? session.scenePlayer.selected?.name ?? (editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName) : editing.brushModel.pointerTool == .paint && editing.structure != nil ? "Build" : editing.brushModel.pointerTool.rawValue).font(Appearance.body).lineLimit(1).help(editing.selectionName)
+                    Text(editing.preview?.isPlacement == true ? editing.placementName : editing.brushModel.pointerTool == .select ? session.scenePlayer.selected?.name ?? (editing.selection == nil && editing.virtualStructure == nil ? "Editor" : editing.selectionName) : editing.brushModel.pointerTool == .paint && editing.structure != nil ? "Build" : editing.brushModel.pointerTool.rawValue).font(Appearance.body).lineLimit(1).help(editing.selectionName)
                 }
                 Spacer(minLength: 0)
                 if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
@@ -43,7 +44,7 @@ struct WorkspaceInspector: View {
                 }.disabled(!session.canChoosePalette)
                     .popover(isPresented: $session.paletteShown,arrowEdge: .trailing) { ScenePalette(session: session) }
             }.frame(height: 28).padding(.horizontal,8).padding(.bottom,4)
-            if editing.structure != nil {
+            if session.canOrbitScene {
                 VStack(alignment: .leading,spacing: 4) {
                     HStack(spacing: 4) {
                         Button("Fit") { session.frameSelection() }.help("Fit the selection or the whole structure in view · F")
@@ -55,8 +56,14 @@ struct WorkspaceInspector: View {
             }
             ScrollView {
                 VStack(spacing: 0) {
+                    if let region = editing.selectionModel.region,let a = region.selected.a {
+                        Button("Back to selection · \(BlockSelection(a,region.selected.b ?? a).description)") { _ = editing.focusRegion() }
+                            .font(Appearance.note).padding(.horizontal,8).padding(.bottom,4)
+                    }
                     PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).padding(.horizontal,8).padding(.bottom,4)
-                    if editing.brushModel.pointerTool == .select,let player = session.scenePlayer.selected {
+                    if editing.preview?.isPlacement == true || editing.isStamping {
+                        ActionBar(editing: editing).placement.padding(8)
+                    } else if editing.brushModel.pointerTool == .select,let player = session.scenePlayer.selected {
                         ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
                         VStack(alignment: .leading,spacing: 8) {
                             Text("Saved player").font(Appearance.note)
@@ -103,7 +110,7 @@ struct WorkspaceInspector: View {
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
     }
 
-    private var structureControlsHeight: CGFloat { editing.structure == nil ? 0 : 52 }
+    private var structureControlsHeight: CGFloat { session.canOrbitScene ? 52 : 0 }
 
     private var previewHeight: CGFloat { min(160,max(80,height-540-((editing.selection?.volume ?? 0) > 1 && editing.selectedEntity == nil ? 32 : 0))) }
 
@@ -137,6 +144,12 @@ struct SelectionActions: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            if editing.regionRequest != nil {
+                HStack(spacing: 4) {
+                    Button(editing.isolation == nil ? "Isolate" : "Show world") { session.isolateSelection() }
+                    Button("Edit copy") { session.workshop.editSelected() }.disabled(session.isWorkshop)
+                }
+            }
             if editing.virtualStructure == nil {
                 HStack(spacing: 4) {
                     Button("Properties") { session.openDataEditor() }
@@ -165,7 +178,8 @@ struct SelectionActions: View {
                 Button { editing.paste(followCursor: true) } label: { ToolLabel("Paste",.paste) }.disabled(editing.clipboard == nil)
                 Menu("More") {
                     Button("Frame selection") { session.frameSelection() }
-                    Button("Edit in workspace…") { session.workshop.editSelected() }.disabled(session.isWorkshop)
+                    Button("Inspect all sides…") { session.openTools(.structure) }
+                    Button("Edit copy…") { session.workshop.editSelected() }.disabled(session.isWorkshop || editing.regionRequest == nil && editing.virtualStructure == nil)
                     Button("Edit NBT…") { WorkspaceCommand.editData.perform(in: session) }.disabled(!WorkspaceCommand.editData.enabled(in: session))
                     Divider()
                     Button("Export structure…") { editing.exportSelection() }

@@ -1,4 +1,5 @@
 import Editing
+import Document
 import Maps
 import DataUI
 import PixelUI
@@ -14,7 +15,15 @@ struct WorkspaceOverlays: View {
     var body: some View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
-                if session.dataEditor == nil {
+                if let context = session.dataEditor {
+                    VStack(spacing: 0) {
+                        HStack { Button("Back") { session.closeDataEditor() }; Text(context.title).lineLimit(1); Spacer(minLength: 0) }.padding(8)
+                        DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
+                    }.frame(width: min(640,max(Appearance.panelWidth,geometry.size.width-Appearance.panelWidth-320))).background(Appearance.paper)
+                } else if let section = session.toolWorkspace {
+                    ToolWorkspace(session: session,editing: editing,section: section)
+                        .frame(width: section == .individual && session.individual.editorShown ? min(640,max(Appearance.panelWidth,geometry.size.width-Appearance.panelWidth-320)) : Appearance.panelWidth)
+                } else {
                     WorkspaceInspector(session: session, editing: editing, height: geometry.size.height)
                         .frame(width: Appearance.panelWidth).background(Appearance.paper)
                 }
@@ -26,9 +35,12 @@ struct WorkspaceOverlays: View {
                         WorkspaceCompass(session: session).frame(width: 128, height: 128).padding(8)
                         SceneLightingControls(session: session).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(8)
                         SceneTargetLabels(session: session, editing: editing)
+                        if editing.isolation != nil {
+                            Button("Show world") { session.isolateSelection() }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottomLeading).padding(8)
+                        }
                     }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
-                if session.dataEditor == nil { WorkspaceMaps(session: session, height: geometry.size.height) }
+                WorkspaceMaps(session: session, height: geometry.size.height)
             }
         }
         .onChange(of: editing.selectionRequest, initial: true) { _, request in
@@ -41,10 +53,10 @@ struct WorkspaceOverlays: View {
             editing.projections.shown = editing.selectionRequest != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
         }
         .onChange(of: editing.placement.isStamping,initial: true) { _,stamping in
-            if stamping { session.startSelecting() }
+            if stamping { session.showPlacementInScene() }
         }
         .onChange(of: editing.preview?.isPlacement) { _,placing in
-            if placing == true { session.startSelecting() }
+            if placing == true { session.showPlacementInScene() }
         }
     }
 
@@ -77,7 +89,7 @@ struct WorkspaceDock: View {
                 }.frame(height: 28)
                 HStack(spacing: 4) {
                     VStack(alignment: .leading,spacing: 0) {
-                        Text(session.cursorMode && !session.hoverLabel.isEmpty ? session.hoverLabel : inputHint)
+                        Text(hoverHint)
                             .lineLimit(1).help(session.hoverLabel.isEmpty ? inputHint : session.hoverLabel)
                         Text(editing.selectionSummary).lineLimit(1)
                     }.frame(maxWidth: .infinity,alignment: .leading).font(Appearance.note)
@@ -96,6 +108,13 @@ struct WorkspaceDock: View {
         case .paint: return editing.brushModel.applyImmediately ? "Edit · Click or drag to build · ⌘Z: undo" : "Edit · Click to preview · Apply to build"
         case .erase: return editing.brushModel.applyImmediately ? "Edit · Click or drag to erase · ⌘Z: undo" : "Edit · Click to preview · Apply to erase"
         }
+    }
+
+    private var hoverHint: String {
+        if session.cursorMode,editing.brushModel.pointerTool == .paint,!editing.usesTerrainBrush,let point = session.hoverBlock {
+            return "\(editing.brushModel.placeBlocks ? "Place" : "Replace with") \(ObjectNames.display(editing.materialModel.blockIdentifier)) · \(point.x), \(point.y), \(point.z)"
+        }
+        return session.cursorMode && !session.hoverLabel.isEmpty ? session.hoverLabel : inputHint
     }
 }
 

@@ -13,19 +13,21 @@ extension EditingSession {
     package func choosePointerTool(_ tool: PointerTool) {
         guard !busy,preview == nil else { return }
         selectionModel.picking.cancel(); cancelStroke(); placement.stopStamping()
-        if tool != .select,selectedEntity != nil { clear() }
+        if tool != .select,selectedEntity != nil,!focusRegion() { clear() }
         brushModel.pointerTool = tool
+        hoverBrush(at: brushHoverPoint)
     }
 
     package func beginStroke(_ ray: BlockRay) {
         guard !busy,brushModel.pointerTool != .select,preview == nil else { return }
         selectionModel.picking.cancel()
         cancelStroke()
+        brushHoverWork.cancel(); brushHoverKey = nil; placement.hint = nil
         do {
             strokeTerrain = usesTerrainBrush ? try terrainSettings() : nil
         } catch { fail(error); return }
         stroke = BrushStroke(settings: brushSettings,height: height)
-        if structure != nil { stroke?.limit = documentBounds }
+        stroke?.limit = editingBounds
         strokeTool = brushModel.pointerTool; strokeReleased = false
         brushModel.strokeActive = true
         enqueueStroke(ray,ordered: true)
@@ -42,7 +44,7 @@ extension EditingSession {
                 let document = document
                 var ray = ray
                 ray.stopsAtUnavailable = true
-                let bounds = await document.bounds
+                let bounds = editingBounds
                 ray.bounds = bounds
                 let point: BlockPosition?
                 if strokeTool == .erase,brushModel.eraseCreatures || brushModel.eraseItems {

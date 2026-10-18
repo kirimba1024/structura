@@ -19,6 +19,8 @@ struct HoverKey: Equatable {
     let following: Bool
     let preview: UInt64
     var placeBlocks: Bool? = nil
+    var material: String? = nil
+    var brush: BrushSettings? = nil
     var planeY: Int? = nil
 }
 
@@ -186,13 +188,15 @@ struct HoverKey: Equatable {
 
     func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame {
         let brush = brushCursor,planes = session.clipPlanes,options = session.sceneViewOptions
-        let buildPlane = session.editing?.structure != nil ? session.editing?.documentBounds : nil
+        let buildPlane = session.canOrbitScene ? session.editing?.editingBounds : nil
         let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.brushModel.planeY) : nil
         var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
             hover: !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
             fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
-        frame.worldEnvironment = session.worldEnvironment
-        frame.dimensionID = session.dimensionID
+        frame.worldEnvironment = session.sceneEnvironment
+        frame.dimensionID = session.sceneDimension
+        frame.isolation = session.editing?.isolation
+        frame.isolatedTerrain = session.editing?.isolatedTerrain
         frame.biome = session.environment.biome(at: camera.position)
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { frame.time = 0 }
         return frame
@@ -211,7 +215,7 @@ struct HoverKey: Equatable {
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
             selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
-            placeBlocks: session.editing?.brushModel.placeBlocks,planeY: session.editing?.brushModel.planeY)
+            placeBlocks: session.editing?.brushModel.placeBlocks,material: session.editing?.materialModel.blockIdentifier,brush: session.editing?.brushSettings,planeY: session.editing?.brushModel.planeY)
         guard key != hoverKey else { return }
         hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
@@ -273,7 +277,7 @@ struct HoverKey: Equatable {
     }
 
     override func scrollWheel(with event: NSEvent) {
-        if session.acceptsSceneInput,session.cursorMode,session.editing?.structure != nil,event.scrollingDeltaY != 0 {
+        if session.acceptsSceneInput,session.cursorMode,session.canOrbitScene,event.scrollingDeltaY != 0 {
             let amount = min(4,max(-4,event.scrollingDeltaY*(event.hasPreciseScrollingDeltas ? 0.015 : 0.12)))
             session.zoomStructure(factor: exp(-amount))
             return
@@ -283,7 +287,7 @@ struct HoverKey: Equatable {
     }
 
     override func magnify(with event: NSEvent) {
-        guard session.acceptsSceneInput,session.cursorMode,session.editing?.structure != nil else { super.magnify(with: event); return }
+        guard session.acceptsSceneInput,session.cursorMode,session.canOrbitScene else { super.magnify(with: event); return }
         session.zoomStructure(factor: exp(-Double(event.magnification)))
     }
 
@@ -362,7 +366,7 @@ struct HoverKey: Equatable {
         ray.visible = session.sceneFilter
         if let editing = session.editing,editing.brushModel.pointerTool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
-        ray.bounds = session.editing?.documentBounds
+        ray.bounds = session.editing?.editingBounds
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0) } }
         return ray
     }
@@ -375,7 +379,7 @@ struct HoverKey: Equatable {
     override func mouseMoved(with event: NSEvent) {
         guard session.input.active else { return }
         if aiming,captured,pointerMotion.accept(event.timestamp,dx: event.deltaX,dy: event.deltaY) {
-            if session.editing?.structure != nil,!session.input.prefersLook {
+            if session.canOrbitScene,!session.input.prefersLook {
                 session.orbitStructure(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime())
             } else { session.camera.turn(dx: event.deltaX,dy: event.deltaY,time: CACurrentMediaTime()) }
         }

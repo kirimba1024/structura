@@ -12,6 +12,8 @@ WorldCartographySources и поверхностные источники по 64
 записей, TerrainCache RAM 128. MapVolumeCache в MapsCore — 128. Terrain writer
 ограничен 8 заданиями/16 MiB; disk cache — 2 GiB, учитывает payload и SQLite pages.
 Это отдельные пределы, не доказательство общего потолка RSS приложения.
+Индекс fingerprint локальной карты ограничен 4761 адресом текущей окрестности;
+вытеснённые источники читаются повторно только для ранее известных колонок.
 
 RecencyOrder общий; политика active/inactive и pin остаётся у владельца.
 Универсальные BoundedCache/MemoryBudget пока не вводятся: единого контракта нет.

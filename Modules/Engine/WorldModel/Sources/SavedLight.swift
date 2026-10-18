@@ -21,7 +21,11 @@ package struct SavedLightSection: Equatable, Codable, Sendable {
 
 extension ChunkColumn {
     package func savedLight(x: Int, y: Int, z: Int) -> UInt8? {
-        guard let section = light?[floorDiv(y, 16)] else { return nil }
-        return section.sample((x & 15) + (z & 15) * 16 + (y & 15) * 256)
+        guard let light else { return nil }
+        let sy = floorDiv(y,16),index = (x & 15)+(z & 15)*16
+        if let section = light[sy] { return section.sample(index+(y & 15)*256) }
+        guard lightIssues?.isEmpty != false else { return nil }
+        if let above = light.keys.filter({ $0 > sy }).min(),let section = light[above] { return section.sample(index) & 0xf0 }
+        return light.values.contains(where: { $0.sky != nil }) ? 0xf0 : nil
     }
 }

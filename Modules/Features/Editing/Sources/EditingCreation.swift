@@ -32,12 +32,13 @@ extension EditingSession {
         try placeCopy(value,blocks: !value.isEntityOnly,creatures: value.isEntityOnly)
     }
 
-    package func placeCopy(_ value: BlockClipboard,blocks: Bool,creatures: Bool) throws {
+    package func placeCopy(_ value: BlockClipboard,blocks: Bool,creatures: Bool,anchor: BlockPosition = .zero) throws {
         guard !retired,!busy,!fileBusy,preview == nil,!brushModel.strokeActive else { throw WorldError.invalid("Apply or cancel the current action before placing an individual") }
-        let origin = cornerA ?? documentBounds?.lower ?? .zero
+        let origin = (cornerA ?? documentBounds?.lower ?? .zero)-anchor
         let proposal = EditProposal.placement(PlacementPlan(clipboard: value,origin: origin,blocks: blocks,creatures: creatures))
         _ = try proposal.validatedEdits()
         retainClipboard(value)
+        clipboardAnchor = anchor
         blockTransform.cancel()
         preview = proposal; placement.followsCursor = true
         brushModel.pointerTool = .select

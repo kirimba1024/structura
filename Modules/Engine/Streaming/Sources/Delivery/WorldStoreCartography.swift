@@ -30,7 +30,7 @@ extension WorldStore {
         let volume: MapColumnVolume?
     }
     package func cartographySignature(_ addresses: [ColumnAddress]) -> UInt64 {
-        cartographySources.signature(addresses)
+        addresses.reduce(cartographySources.signature(addresses)) { ($0 ^ UInt64(cartographyKnowledge[$1] ?? 0)) &* 1099511628211 }
     }
 
     package func cartographyFingerprints(_ addresses: [ColumnAddress]) -> [ColumnAddress: UInt32] {
@@ -41,7 +41,7 @@ extension WorldStore {
                 let cached = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0.terrain?.fingerprint : nil }
                 result[address] = source.terrainFingerprint ?? cached ?? mapVolumes.volume(at: address,digest: source.terrain.digest)?.fingerprint
             } else if mapMaterials == nil || cartographySources.contains(address) {
-                result[address] = entries[address]?.column?.fingerprint
+                result[address] = entries[address]?.column?.fingerprint ?? cartographyKnowledge[address]
             }
         }
         return result
@@ -50,10 +50,14 @@ extension WorldStore {
     package func cartographyColumns(_ addresses: [ColumnAddress]) async throws -> [ColumnAddress: ChunkColumn] {
         var result: [ColumnAddress: ChunkColumn] = [:]
         var missing: [CartographyRequest] = []
+        var evicted: [ColumnAddress] = []
         for address in addresses {
             guard let source = cartographySources[address] else {
                 guard mapMaterials == nil || cartographySources.contains(address),
-                      var entry = entries[address],let column = entry.column else { continue }
+                      var entry = entries[address],let column = entry.column else {
+                    if cartographyKnowledge[address] != nil,cartographySources.contains(address) { evicted.append(address) }
+                    continue
+                }
                 clock &+= 1
                 entry.touched = clock
                 entries[address] = entry
@@ -71,6 +75,14 @@ extension WorldStore {
                 missing.append(CartographyRequest(address: address,source: source,cached: entry,
                     volume: mapVolumes.volume(at: address,digest: source.terrain.digest)))
             }
+        }
+        let epoch = epoch
+        for address in evicted {
+            try Task.checkCancellation()
+            do { if let column = try await read(address) { result[address] = column } }
+            catch is CancellationError { throw CancellationError() }
+            catch { cartographyKnowledge[address] = nil; await reportMapIssue(MapIssue(error,at: address)) }
+            guard self.epoch == epoch,cartographySources.contains(address) else { throw CancellationError() }
         }
         guard !missing.isEmpty else { return result }
         let scopes = missing.map { beginRead(at: $0.address) }
@@ -158,6 +170,7 @@ extension WorldStore {
     }
 
     package func acceptCartographyVolume(_ volume: MapColumnVolume,terrain: Data) {
+        if mapMaterials != nil,cartographySources.contains(volume.address) { cartographyKnowledge[volume.address] = volume.fingerprint }
         guard cartographySources.contains(volume.address),let source = cartographySources[volume.address],source.terrain.digest == terrain else { return }
         cartographySources.acceptFingerprint(volume.fingerprint,at: volume.address,terrain: terrain)
         mapVolumes.remember(volume,digest: terrain)

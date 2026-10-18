@@ -10,6 +10,11 @@ import Metal
 import QuartzCore
 import simd
 
+package struct IsolatedTerrain: @unchecked Sendable {
+    fileprivate let geometry: [ColumnAddress: MetalRenderer.Geometry]
+    package let byteCount: Int
+}
+
 package struct DrawableFrame: @unchecked Sendable {
     package let texture: any MTLTexture
     package var drawable: (any CAMetalDrawable)? = nil
@@ -17,6 +22,8 @@ package struct DrawableFrame: @unchecked Sendable {
     package var selection: SelectionOverlay? = nil
     package var preview: RenderPreview? = nil
     package var bounds: BlockSelection? = nil
+    package var isolation: BlockSelection?
+    package var isolatedTerrain: IsolatedTerrain?
     package var hover: OutlineBox? = nil
     package var brush: BrushCursor? = nil
     package var auras: [EntityAura] = []
@@ -70,7 +77,7 @@ package struct ModelFrame: @unchecked Sendable {
     }
 }
 
-private struct CameraFrame {
+package struct CameraFrame {
     var right: SIMD4<Float>
     var up: SIMD4<Float>
     var forward: SIMD4<Float>
@@ -79,11 +86,22 @@ private struct CameraFrame {
     var clip2: SIMD4<Float> = .zero
     var fog: SIMD4<Float> = .zero
     var atmosphere: SIMD4<Float> = .zero
+    var isolationLower: SIMD4<Float> = .zero
+    var isolationUpper: SIMD4<Float> = .zero
+    var viewport: SIMD4<Float> = .zero
+
+    package init(right: SIMD4<Float>,up: SIMD4<Float>,forward: SIMD4<Float>,projection: SIMD4<Float>,clip: SIMD4<Float> = .zero,
+                 clip2: SIMD4<Float> = .zero,fog: SIMD4<Float> = .zero,atmosphere: SIMD4<Float> = .zero,
+                 isolationLower: SIMD4<Float> = .zero,isolationUpper: SIMD4<Float> = .zero,viewport: SIMD4<Float> = .zero) {
+        self.right = right; self.up = up; self.forward = forward; self.projection = projection
+        self.clip = clip; self.clip2 = clip2; self.fog = fog; self.atmosphere = atmosphere
+        self.isolationLower = isolationLower; self.isolationUpper = isolationUpper; self.viewport = viewport
+    }
 }
 
 package actor MetalRenderer: TerrainDestination {
     private var sceneObjects: (buffer: any MTLBuffer,count: Int,origin: BlockPosition)?
-    private struct Geometry {
+    fileprivate struct Geometry {
         let opaque: (buffer: any MTLBuffer, count: Int)?
         let translucent: (buffer: any MTLBuffer, count: Int)?
         let overlays: (buffer: any MTLBuffer, count: Int)?
@@ -101,6 +119,8 @@ package actor MetalRenderer: TerrainDestination {
     private let opaquePipeline: any MTLRenderPipelineState
     private let waterPipeline: any MTLRenderPipelineState
     private let selectionPipeline: any MTLRenderPipelineState
+    private let outlinePipeline: any MTLRenderPipelineState
+    private let brushOutlinePipeline: any MTLRenderPipelineState
     private let previewPipeline: any MTLRenderPipelineState
     private let auraPipeline: any MTLRenderPipelineState
     private let auraBuffers: [any MTLBuffer]
@@ -189,6 +209,10 @@ package actor MetalRenderer: TerrainDestination {
         selectionDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
         selectionDescriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
         selectionPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.vertexFunction = library.makeFunction(name: "outlineVertex")
+        outlinePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
+        selectionDescriptor.vertexFunction = library.makeFunction(name: "brushOutlineVertex")
+        brushOutlinePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "guideVertex")
         guidePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "auraVertex")
@@ -277,20 +301,9 @@ package actor MetalRenderer: TerrainDestination {
         let added = visible.reduce(0) { $0+$1.byteCount }
         let replaced = visible.reduce(0) { $0+(geometry[$1.address]?.bytes ?? 0) }
         guard bytes-replaced+added <= byteLimit else { throw WorldError.invalid("Terrain replacement exceeds the GPU memory budget") }
-        func buffer<T>(_ quads: [T]) throws -> (any MTLBuffer,Int)? {
-            if quads.isEmpty { return nil }
-            guard let buffer = quads.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
-            return (buffer,quads.count)
-        }
         var replacements: [ColumnAddress: Geometry] = [:]
         for packet in visible {
-            let margin = packet.objects.reduce(modelMargin) { margin,quad in
-                quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
-            }
-            replacements[packet.address] = try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
-                objects: buffer(packet.objects),entityRanges: packet.entityRanges,
-                previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
-                margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather))
+            replacements[packet.address] = try upload(packet)
         }
         for (address,replacement) in replacements {
             bytes += replacement.bytes-(geometry[address]?.bytes ?? 0)
@@ -298,6 +311,27 @@ package actor MetalRenderer: TerrainDestination {
         }
         retireCommittedPreview()
         return demandRevision
+    }
+
+    package func prepareIsolation(_ packets: [TerrainPacket]) throws -> IsolatedTerrain {
+        let size = packets.reduce(0) { $0+$1.byteCount }
+        guard size <= min(128 << 20,max(0,byteLimit-bytes)) else { throw WorldError.invalid("Isolate exceeds the available GPU memory; select a smaller volume") }
+        return try IsolatedTerrain(geometry: Dictionary(uniqueKeysWithValues: packets.map { ($0.address,try upload($0)) }),byteCount: size)
+    }
+
+    private func upload(_ packet: TerrainPacket) throws -> Geometry {
+        func buffer<T>(_ values: [T]) throws -> (any MTLBuffer,Int)? {
+            guard !values.isEmpty else { return nil }
+            guard let buffer = values.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
+            return (buffer,values.count)
+        }
+        let margin = packet.objects.reduce(modelMargin) { margin,quad in
+            quad.points.reduce(margin) { value,p in max(value,-p.x,-p.z,p.x-16,p.z-16) }
+        }
+        return try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
+            objects: buffer(packet.objects),entityRanges: packet.entityRanges,
+            previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
+            margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather))
     }
 
     package func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {
@@ -493,6 +527,11 @@ package actor MetalRenderer: TerrainDestination {
         let sy = camera.orthographicSpan.map { 2/$0 } ?? 1/CameraSnapshot.tangent
         let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16)),gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))
         var frame = CameraFrame(right: SIMD4(camera.right,parallel ? 1 : 0),up: SIMD4(camera.up,gridX),forward: SIMD4(camera.forward,gridZ),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,submission.view.shaderFlags),clip: submission.clip,clip2: submission.clip2,fog: submission.fog)
+        frame.viewport = SIMD4(Float(target.width),Float(target.height),0,0)
+        if let bounds = submission.isolation {
+            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector-camera.position),1)
+            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector+1-camera.position),1)
+        }
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
         if let daylight,frame.fog.w > 0 { frame.fog.x *= daylight.brightness; frame.fog.y *= daylight.brightness; frame.fog.z *= daylight.brightness }
         let atmosphereState = atmosphere.prepare(submission,slot: slot,elapsed: CACurrentMediaTime()-animationStart)
@@ -525,6 +564,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setVertexBuffer(models,offset: 0,index: 3)
         let preview = submission.preview ?? committedPreview?.preview
         maskEntities(preview?.entities ?? [])
+        let sceneGeometry = submission.isolatedTerrain?.geometry ?? geometry
         let mask = preview?.mask
         var maskSize = mask?.count ?? 0
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
@@ -533,8 +573,8 @@ package actor MetalRenderer: TerrainDestination {
             let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
             return dx*dx+dz*dz
         }
-        let ordered = geometry.keys.filter { address in
-            let part = geometry[address]!
+        let ordered = sceneGeometry.keys.filter { address in
+            let part = sceneGeometry[address]!
             return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: part.margin)
         }.sorted { distance($0) < distance($1) }
         for stage in 0..<4 {
@@ -545,21 +585,21 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setDepthStencilState(transparent || overlay ? depthRead : depthWrite)
             encoder.setDepthBias(overlay ? 4 : 0,slopeScale: 0,clamp: 0.000001)
             for address in transparent ? Array(ordered.reversed()) : ordered {
-                guard let part = objects ? geometry[address]?.objects : overlay ? geometry[address]?.overlays : transparent ? geometry[address]?.translucent : geometry[address]?.opaque else { continue }
+                guard let part = objects ? sceneGeometry[address]?.objects : overlay ? sceneGeometry[address]?.overlays : transparent ? sceneGeometry[address]?.translucent : sceneGeometry[address]?.opaque else { continue }
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
                 let maskOrigin = mask?.origin ?? .zero
                 var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
                 encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
                 encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
-                if objects,let ranges = geometry[address]?.previewObjectRanges {
+                if objects,let ranges = submission.isolatedTerrain != nil ? sceneGeometry[address].flatMap({ EntityMeshRange.visible($0.entityRanges,count: part.count,excluding: preview?.entities ?? []) }) : sceneGeometry[address]?.previewObjectRanges {
                     for range in ranges { encoder.drawPrimitives(type: .triangle,vertexStart: range.lowerBound*6,vertexCount: range.count*6) }
                 } else {
                     encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count*6)
                 }
             }
         }
-        if let objects = sceneObjects {
+        if let objects = sceneObjects,submission.isolation == nil {
             encoder.setRenderPipelineState(objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
             encoder.setFragmentTexture(objectTexture,index: 0)
             var origin = SIMD4(SIMD3<Float>(objects.origin.vector-camera.position),0)
@@ -585,14 +625,28 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         }
 
+        atmosphere.drawClouds(encoder,depthRead: depthRead,depthWrite: depthWrite)
         if atmosphere.beginWeather(encoder,depth: depthRead) {
             let center = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
             for address in [center]+center.neighbors {
-                guard let weather = geometry[address]?.weather else { continue }
+                guard let weather = sceneGeometry[address]?.weather else { continue }
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),0,Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
                 encoder.setVertexBuffer(weather.buffer,offset: 0,index: 0)
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: weather.count)
+            }
+        }
+
+        func drawOutline(_ box: SelectionUniforms) {
+            encoder.setRenderPipelineState(outlinePipeline)
+            for (color,width,depth) in [(SIMD4<Float>(box.color.x,box.color.y,box.color.z,box.color.w*0.25),Float(2),selectionDepth),
+                                       (SIMD4<Float>(0.02,0.025,0.02,box.color.w),Float(4),depthRead),(box.color,Float(2),depthRead)] {
+                var box = box,width = width
+                box.color = color
+                encoder.setDepthStencilState(depth)
+                encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
+                encoder.setVertexBytes(&width,length: 4,index: 4)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 72)
             }
         }
 
@@ -609,31 +663,31 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 36)
             }
             box.lower.w = 0; box.color.w = 1
-            encoder.setDepthStencilState(selectionDepth)
-            encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
-            encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
+            drawOutline(box)
         }
         encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         let chosen = submission.selection.flatMap { $0.showsBounds ? $0.outline : nil }
         let outlines = [(submission.bounds.map { OutlineBox($0) },SIMD4<Float>(0.3,0.62,0.95,1)),(submission.pending.map { OutlineBox($0) },SIMD4<Float>(1,0.85,0.12,0.6)),
                         (submission.hover,SIMD4<Float>(1,1,1,0.9))]
         for case let (box?,color) in outlines where box != chosen {
-            var outline = SelectionUniforms(box: box,camera: camera.position,color: color)
+            let outline = SelectionUniforms(box: box,camera: camera.position,color: color)
             encoder.setCullMode(.none)
-            encoder.setRenderPipelineState(selectionPipeline)
-            encoder.setDepthStencilState(selectionDepth)
-            encoder.setVertexBytes(&outline,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
-            encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: 24)
+            drawOutline(outline)
         }
         if let brush = submission.brush,let geometry = brushGeometry,geometry.settings == brush.settings {
-            encoder.setRenderPipelineState(auraPipeline)
-            encoder.setDepthStencilState(depthRead)
+            encoder.setRenderPipelineState(brushOutlinePipeline)
             encoder.setVertexBuffer(geometry.buffer,offset: 0,index: 0)
-            var color: SIMD4<Float> = brush.erase ? SIMD4(1,0.25,0.18,1) : SIMD4(0.1,0.8,1,1)
+            let tint: SIMD4<Float> = brush.erase ? SIMD4(1,0.25,0.18,1) : SIMD4(0.1,0.8,1,1)
             var origin = SIMD4(SIMD3<Float>(brush.center.vector-camera.position),0)
-            encoder.setVertexBytes(&color,length: 16,index: 2)
             encoder.setVertexBytes(&origin,length: 16,index: 3)
-            encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: geometry.count)
+            for (color,width,depth) in [(SIMD4(tint.x,tint.y,tint.z,0.25),Float(2),selectionDepth),
+                                       (SIMD4<Float>(0.02,0.025,0.02,1),Float(4),depthRead),(tint,Float(2),depthRead)] {
+                var color = color,width = width
+                encoder.setDepthStencilState(depth)
+                encoder.setVertexBytes(&color,length: 16,index: 2)
+                encoder.setVertexBytes(&width,length: 4,index: 4)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: geometry.count*3)
+            }
         }
         var auraOffset = 0
         for aura in submission.auras {

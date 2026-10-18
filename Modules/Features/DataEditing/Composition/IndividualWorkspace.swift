@@ -13,50 +13,36 @@ struct IndividualWorkspace: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Button("Back") { session.closeTools() }.frame(width: 80)
-                Text("Individual").font(Appearance.title)
-                Spacer(minLength: 8)
+            HStack(spacing: 4) {
+                Button("Back") { session.closeTools() }
+                Spacer(minLength: 0)
                 Button("Properties") { individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
                 Button("Advanced") { individual.editorTab = .fields; individual.editorShown = true }.disabled(!individual.hasContent)
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
                         .help("Close editor").accessibilityLabel("Close editor")
                 }
-                Button("Structure (U)") { session.openStructure() }
-                if session.hasIndividualSelection {
-                    Button("Inspect selection") { individual.inspect(in: session) }
-                        .disabled(editing.busy || editing.fileBusy || editing.preview != nil || individual.busy)
-                }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
-            HStack(spacing: 0) {
-                IndividualCatalog(session: session,individual: individual,players: session.players)
-                Rectangle().fill(Appearance.muted).frame(width: 1)
+            VStack(spacing: 0) {
+                DisclosureGroup("Choose another object") {
+                    IndividualCatalog(session: session,individual: individual,players: session.players).frame(height: 240)
+                }.padding(8)
                 if individual.editorShown {
-                    individualDetail
-                    Rectangle().fill(Appearance.muted).frame(width: 1)
                     if let context = individual.context,individual.isLive(in: session) {
                         DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id).disabled(individual.busy)
                     } else if let draft = individual.draft {
                         IndividualTemplatePanel(draft: draft,individual: individual,session: session,editing: editing,tab: $individual.editorTab).id(draft.id)
                     }
                 } else {
-                    GeometryReader { geometry in
-                        VStack(spacing: 0) {
-                            ScrollView { identity.padding(8) }.frame(height: 92)
-                            ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,
-                                            previewHeight: max(1,geometry.size.height-92-76-(ProjectionPanel.height-200)),allowsExpansion: false)
-                            individualActions
-                        }
-                    }
+                    individualDetail.frame(maxWidth: .infinity,maxHeight: .infinity)
                 }
             }.frame(maxWidth: .infinity,maxHeight: .infinity)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ScrollView {
                 Text(individual.message).font(Appearance.note).fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading)
             }.padding(8).frame(height: 44)
-        }.background(Appearance.paper)
+        }.background(Appearance.paper).onAppear { editing.projections.rotationPaused = true }
     }
 
     private var individualDetail: some View {

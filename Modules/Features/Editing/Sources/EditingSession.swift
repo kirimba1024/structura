@@ -63,7 +63,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
     package func waitForAcceptedWrites() async { await operations.waitForAcceptedWrites() }
     package var retired: Bool { operations.retired }
-    package func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name }
+    package func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name; hoverBrush(at: brushHoverPoint) }
+    package let brushHoverWork = LatestTask()
+    @ObservationIgnored package var brushHoverPoint: BlockPosition?
+    @ObservationIgnored package var brushHoverKey: BrushHoverKey?
     package var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
     package var fragments: [FragmentItem] = []
     package var fragmentName = "Selection"
@@ -75,6 +78,24 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
     package private(set) var documentRevision: UInt64 = 0
     @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
+    package var isolation: BlockSelection? { didSet { if isolation != oldValue { updateIsolationGeometry() } } }
+    package var isolatedTerrain: IsolatedTerrain?
+    package let isolationWork = LatestTask()
+    package let showIsolation: @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain?
+    package var editingBounds: BlockSelection? { isolation ?? documentBounds }
+    package var regionRequest: SelectionRequest? {
+        if let region = selectionModel.region,let a = region.selected.a {
+            return SelectionRequest(selection: BlockSelection(a,region.selected.b ?? a),shape: region.shape,cells: region.selected.cells,thickness: region.thickness)
+        }
+        return selectedEntity == nil ? selectionRequest : nil
+    }
+    package var placementName: String {
+        guard let value = preview?.placement?.clipboard else { return "Duplicate" }
+        if value.isEntityOnly,let id = value.entities?.first?["id"]?.text {
+            return id == "minecraft:item" ? "Dropped item" : ObjectNames.display(id)
+        }
+        return "Structure · \(value.size.x) × \(value.size.y) × \(value.size.z)"
+    }
     package let height: WorldHeight
     package let worldDataVersion: Int?
     package var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
@@ -123,9 +144,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     private var operation: UUID? { operations.active?.id }
     package var preparing: Bool { operations.preparing }
 
-    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },cancelFileChoice: @escaping @MainActor () -> Void = {},chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
+    package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },cancelFileChoice: @escaping @MainActor () -> Void = {},chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
         self.height = height
+        self.showIsolation = showIsolation
         self.worldDataVersion = worldDataVersion
         self.chooseFile = chooseFile
         self.cancelFileChoice = cancelFileChoice
@@ -176,7 +198,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         documentBounds = presentation.bounds
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)
-        if revisionChanged { updateRotationAxes() }
+        if revisionChanged { updateRotationAxes(); updateIsolationGeometry() }
         return state.revision
     }
 
@@ -691,6 +713,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     }
 
     package func finish(drainRendering: Bool = true) async {
+        isolationWork.cancel(); isolatedTerrain = nil; brushHoverWork.cancel()
         placement.stop()
         cancelStroke()
         selectionModel.picking.cancel()
@@ -710,6 +733,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package func waitForAction() async { await operations.waitForAction(); await historyTask?.value }
 
     package func pauseBackgroundWork() {
+        isolationWork.cancel(); brushHoverWork.cancel()
         blockTransform.freeze()
         placement.freezePlacement(); placement.freezeStamping()
         selectionModel.information.cancel()
@@ -736,7 +760,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         await operations.settle()
     }
 
-    package func retire() { objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); fileSelection.cancel(); cancelFileChoice(); cancelBackgroundWork() }
+    package func retire() { brushHoverWork.cancel(); objectModel.drafts.cancelInput(); historyTask?.cancel(); operations.retire(); fileSelection.cancel(); cancelFileChoice(); cancelBackgroundWork() }
 
     package func acceptProposal(_ proposal: EditProposal) {
         if submit(proposal,immediately: false) { placement.stopStamping() }

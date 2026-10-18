@@ -37,6 +37,7 @@ package actor WorldStore {
     package var mapMaterials: MaterialLibrary?
     private var mapView = DocumentView()
     package var cartographySources = WorldCartographySources()
+    package var cartographyKnowledge: [ColumnAddress: UInt32] = [:]
     package let mapVolumes = MapVolumeCache()
     package var volumeDecodes = 0
     private var mapIssueHandler: @MainActor @Sendable (MapIssue) -> Void = { _ in }
@@ -45,12 +46,13 @@ package actor WorldStore {
     private var catalogTask: Task<[ColumnAddress: Data],Error>?
     private var catalogGeneration: UInt64 = 0
 
-    package init(world: URL,byteLimit: Int = 256 << 20,structure: StructureSource? = nil,
+    package init(world: URL,byteLimit: Int = 256 << 20,structure: StructureSource? = nil,cartographyByteLimit: Int = 64 << 20,
          mapIO: WorkPool = WorkPool(name: "Local map decoding",count: 1),
          io: WorkPool = WorkPool(name: "World reading",count: 2)) {
         reader = AnvilReader(world: world)
         self.structure = structure
         self.byteLimit = max(0,byteLimit)
+        self.cartographySources = WorldCartographySources(byteLimit: cartographyByteLimit)
         self.mapIO = mapIO
         self.io = io
     }
@@ -292,12 +294,14 @@ package actor WorldStore {
                 order.remove(address)
             }
             cartographySources.invalidate(affected)
+            for address in affected { cartographyKnowledge[address] = nil }
             mapVolumes.invalidate(affected)
         } else {
             entries.removeAll()
             order.removeAll()
             bytes = 0
             cartographySources.invalidate(nil)
+            cartographyKnowledge.removeAll()
             mapVolumes.invalidate(nil)
             if case .structure(let source)? = persistence as? DocumentPersistence { structure = source }
         }
@@ -306,6 +310,7 @@ package actor WorldStore {
 
     package func setCartographyCenter(_ center: ColumnAddress) async {
         guard cartographySources.setCenter(center) else { return }
+        cartographyKnowledge = cartographyKnowledge.filter { cartographySources.contains($0.key) }
         mapVolumes.setCenter(center)
         for (address,entry) in entries { if let source = entry.source { rememberVolume(source,entities: entry.entities,entitiesLoaded: entry.entitiesLoaded,at: address) } }
         await cartography?.setLocalCenter(center)

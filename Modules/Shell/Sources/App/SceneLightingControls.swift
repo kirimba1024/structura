@@ -24,7 +24,7 @@ struct SceneLightingControls: View {
             HStack {
                 Text("Viewport lighting")
                 Spacer(minLength: 0)
-                PanelHelp("World uses saved time, sky light and block light. Preview changes the time without editing the world. Weather follows the saved world and biome. Missing or edited light uses editor lighting; light is never calculated.")
+                PanelHelp("World uses saved time, sky light and block light. Preview changes time and weather around the camera without editing the world. The biome and altitude choose rain or snow. Missing or edited light uses editor lighting; light is never calculated.")
             }
             HStack(spacing: 4) {
                 Button("Editor") { session.viewOptions.dayTime = nil; session.viewOptions.useWorldTime = nil; session.viewOptions.savedLighting = false }
@@ -57,8 +57,11 @@ struct SceneLightingControls: View {
             }
             Slider(value: Binding(get: { Double(session.viewOptions.brightness ?? 0.5) },set: { session.viewOptions.brightness = Float($0) }),in: 0...1,step: 0.01)
                 .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
-            Toggle("Weather",isOn: Binding(get: { session.viewOptions.weather != false },set: { session.viewOptions.weather = $0 }))
-                .help("Saved rain, snow and storm darkening. Turn off all weather immediately.")
+            PixelPicker(title: "Weather",selection: Binding(get: { session.viewOptions.effectiveWeather },set: { session.viewOptions.weatherMode = $0 }),values: WeatherPreview.allCases)
+                .help("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")
+            if let biome = session.environment.biome(at: session.camera.position) {
+                Text("At camera · "+biome.minecraftPath.replacingOccurrences(of: "_",with: " ")).font(Appearance.note).lineLimit(1)
+            }
             Toggle("Clouds",isOn: Binding(get: { session.viewOptions.clouds != false },set: { session.viewOptions.clouds = $0 }))
         }.padding(12).frame(width: 304).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }

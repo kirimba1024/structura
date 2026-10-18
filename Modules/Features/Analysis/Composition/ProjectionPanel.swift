@@ -31,6 +31,7 @@ struct ProjectionPanel: View {
                 Spacer(minLength: 0)
                 if panelWidth == Self.width,allowsExpansion {
                     Button {
+                        projections.rotationPaused = true
                         if session.hasIndividualSelection { session.openIndividual() }
                         else { WorkspaceCommand.studySelection.perform(in: session) }
                     } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
@@ -40,10 +41,9 @@ struct ProjectionPanel: View {
                 if projections.mode == .model {
                     Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
                         .frame(width: 24).help("Reset view").accessibilityLabel("Reset view")
-                    if allowsRotation { Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
+                    Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
                         .frame(width: 24).help(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
                         .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
-                    }
                 }
                 if projections.mode == .sides,panelWidth > Self.width {
                     PixelPicker(title: "",selection: $projections.coloring,values: ProjectionColoring.allCases).frame(width: 108).disabled(projections.isEntity || projections.isSingleBlock)

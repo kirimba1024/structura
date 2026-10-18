@@ -38,7 +38,7 @@ final class SavedLightingDataTests: XCTestCase {
         XCTAssertEqual(column.savedLight(x: -15, y: -16, z: 32), 0x7e)
         XCTAssertEqual(column.savedLight(x: -1, y: -1, z: 47), 0x7e)
         XCTAssertEqual(column.savedLight(x: -1, y: 0, z: 47), 0)
-        XCTAssertNil(column.savedLight(x: 0, y: 32, z: 0))
+        XCTAssertEqual(column.savedLight(x: 0, y: 32, z: 0),0xf0)
         XCTAssertGreaterThan(column.byteCount, column.sections.values.reduce(100) { $0 + $1.byteCount } + 4096)
         let decoded = try JSONDecoder().decode(ChunkColumn.self, from: JSONEncoder().encode(column))
         XCTAssertEqual(decoded.light, column.light)
@@ -55,6 +55,26 @@ final class SavedLightingDataTests: XCTestCase {
         XCTAssertNil(stale.light)
         let legacy = try AnvilReader.column(root(valid: nil), address: address, sourceBytes: 100, fingerprint: 1)
         XCTAssertEqual(legacy.savedLight(x: 0, y: -1, z: 0), 0x23)
+    }
+
+    func testAbsentAirSectionsInheritTheBottomSkyLayerAboveWithoutChangingDarkBlockSections() throws {
+        let air = NBT.compound(["palette":.list(type: 10,[.compound(["Name":.string("minecraft:air")])])])
+        let stone = NBT.compound(["palette":.list(type: 10,[.compound(["Name":.string("minecraft:stone")])])])
+        let root = NBT.compound(["DataVersion":.int(3955),"xPos":.int(-1),"zPos":.int(2),"isLightOn":.byte(1),
+            "sections":.list(type: 10,[.compound(["Y":.byte(0),"block_states":stone]),
+                .compound(["Y":.byte(1),"block_states":air]),
+                .compound(["Y":.byte(4),"SkyLight":.bytes(Data(repeating: 0x72,count: 2048))])])])
+        let column = try AnvilReader.column(root,address: address,sourceBytes: 0,fingerprint: 0)
+        XCTAssertEqual(column.savedLight(x: 0,y: 15,z: 0),0)
+        XCTAssertEqual(column.savedLight(x: 0,y: 16,z: 0),0x20)
+        XCTAssertEqual(column.savedLight(x: 1,y: 63,z: 0),0x70)
+        XCTAssertEqual(column.savedLight(x: 1,y: 80,z: 0),0xf0)
+        XCTAssertNil(column.light?[1])
+        var dark = column
+        dark.light = [0:SavedLightSection(sky: nil,block: nil),4:SavedLightSection(sky: Data(repeating: 0,count: 2048),block: nil)]
+        XCTAssertEqual(dark.savedLight(x: 1,y: 63,z: 0),0)
+        dark.lightIssues = ["Malformed sky section"]
+        XCTAssertNil(dark.savedLight(x: 1,y: 63,z: 0))
     }
 
     func testSavedMotionBlockingHeightmapHandlesDenseAndPaddedWords() throws {

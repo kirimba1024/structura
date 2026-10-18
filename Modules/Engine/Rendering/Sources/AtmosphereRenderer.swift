@@ -133,7 +133,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
     func prepare(_ submission: DrawableFrame, slot: Int, elapsed: Double) -> AtmosphereState {
         let key = Key(
             dimension: submission.dimensionID, biome: submission.biome, time: submission.view.dayTime ?? submission.worldEnvironment?.dayTime ?? 6000,
-            world: submission.worldEnvironment, weather: submission.view.weather != false, brightness: submission.view.brightness ?? 0.5)
+            world: submission.view.effectiveWeather.environment(submission.worldEnvironment), weather: true, brightness: submission.view.brightness ?? 0.5)
         if self.key != key || state == nil {
             self.key = key
             state = AtmosphereState(resources: resources, dimension: key.dimension, biome: key.biome, time: key.time, world: key.world, weather: key.weather)
@@ -192,6 +192,9 @@ final class AtmosphereRenderer: @unchecked Sendable {
             encoder.setFragmentTexture(textures[SkyTexture(rawValue: Int((key?.world?.moonPhase ?? 0) + 1))!], index: 4)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 2)
         }
+    }
+
+    func drawClouds(_ encoder: any MTLRenderCommandEncoder,depthRead: any MTLDepthStencilState,depthWrite: any MTLDepthStencilState) {
         guard cloudsEnabled else { return }
         encoder.setVertexTexture(cloudCells, index: 0)
         encoder.setVertexTexture(textures[.clouds], index: 1)

@@ -41,7 +41,10 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         case .findObjects: session.openTools(.objects)
         case .players: session.releaseInput(); session.sheet = .players
         case .diagnostics: session.openTools(.diagnostics)
-        case .studySelection: session.openTools(.structure)
+        case .studySelection:
+            if session.editing?.regionRequest != nil { session.isolateSelection() }
+            else if session.hasIndividualSelection { session.openIndividual() }
+            else { session.openTools(.structure) }
         case .individual: session.openIndividual()
         case .structure: session.openStructure()
         case .editEntities: session.openDataEditor(entities: true)
@@ -71,6 +74,13 @@ extension DocumentSession {
     var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
     var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && !paletteShown && showsScene }
 
+    func showPlacementInScene() {
+        guard let editing,editing.preview?.isPlacement == true || editing.isStamping else { return }
+        let follows = editing.placement.followsCursor
+        if !showsScene { showWorkspace(.scene); editing.placement.followsCursor = follows }
+        startSelecting()
+    }
+
     func chooseSceneLook(_ looking: Bool) {
         guard acceptsSceneInput else { return }
         if looking { startLooking() } else { startSelecting() }
@@ -86,6 +96,8 @@ extension DocumentSession {
         case .tools: workspaceEscapeAt = nil; closeTools()
         case .map: workspaceEscapeAt = nil; toggleMap()
         case .scene:
+            if editing?.focusRegion() == true { workspaceEscapeAt = nil; return }
+            if editing?.isolation != nil { editing?.isolation = nil; workspaceEscapeAt = nil; return }
             if hasSelection { workspaceEscapeAt = nil; clearSelection(); return }
             entityDrag.cancel()
             if let previous = workspaceEscapeAt,time >= previous,time-previous <= 0.6 {

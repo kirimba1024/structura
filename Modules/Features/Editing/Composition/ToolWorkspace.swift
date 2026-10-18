@@ -27,20 +27,15 @@ struct ToolWorkspace: View {
     private var tools: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Button("Back") { session.closeTools() }.frame(width: 80)
+                Button("Back") { session.closeTools() }
                 Text(section.rawValue).font(Appearance.title)
                 Spacer()
-                if section == .structure,!session.isWorkshop {
-                    Button("Edit structure") { session.applicationRoot.workshop.editSelected() }
-                        .disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.selectionRequest == nil && editing.virtualStructure == nil)
-                        .help("Open a copy in the structure editor. Select, Paint, Erase and Undo work as they do in the world.")
-                }
                 if section == .blocks || section == .objects { ApplyModeToggle(editing: editing) }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             if section == .structure {
                 GeometryReader { geometry in
-                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)),allowsRotation: false)
+                    ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)),allowsExpansion: false)
                 }
             } else if section == .diagnostics { ScrollView { CrashReportPanel(session: session,editing: editing) } }
             else { ScrollView {
@@ -48,11 +43,7 @@ struct ToolWorkspace: View {
                     .frame(maxWidth: section == .objects || section == .history ? 1100 : 640,alignment: .leading)
                     .frame(maxWidth: .infinity,alignment: .leading)
             } }
-            HStack {
-                ActionBar(editing: editing,session: session).padding(8)
-                Button("Show preview in scene") { session.closeTools() }.disabled(editing.preview == nil)
-                Spacer()
-            }.frame(height: Appearance.dockHeight)
         }.background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
+            .onAppear { if section == .structure { editing.projections.rotationPaused = true } }
     }
 }

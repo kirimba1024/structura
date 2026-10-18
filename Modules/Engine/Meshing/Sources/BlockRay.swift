@@ -114,6 +114,7 @@ package struct BlockRay: Sendable {
     }
 
     private func intersection(_ entity: WorldEntity,shape: EntityShape?,limit: Double) -> EntityIntersection? {
+        if let bounds,!bounds.contains(BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))) { return nil }
         let box = shape.map { (lower: $0.lower,upper: $0.upper) } ?? EntityBounds.box(entity)
         guard let box,let broad = distance(to: box.lower,box.upper),broad <= limit else { return nil }
         let reach = shape?.intersection(origin: origin,direction: direction) ?? (shape == nil ? broad : nil)

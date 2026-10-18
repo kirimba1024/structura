@@ -33,10 +33,8 @@ struct PointerTools: View {
             if includesApplyMode { ApplyModeToggle(editing: editing) }
             if editing.brushModel.pointerTool != .select {
                 if editing.brushModel.pointerTool == .paint,!editing.usesTerrainBrush {
-                    if editing.structure != nil,let session {
-                        Button { session.openPalette() } label: {
-                            HStack { Text(editing.materialModel.blockIdentifier.hasPrefix("minecraft:") ? ObjectNames.display(editing.materialModel.blockIdentifier) : editing.materialModel.blockIdentifier); Spacer(); Image(systemName: "square.grid.3x3") }
-                        }.help("Choose the block to build with · B").disabled(!session.canChoosePalette)
+                    if session != nil {
+                        ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: true)
                         PanelNote(editing.brushModel.applyImmediately ? "Click to place · Drag to build · ⌘Z to undo" : "Click to preview · Apply to place · Esc to cancel")
                     } else {
                         ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block")
@@ -48,7 +46,7 @@ struct PointerTools: View {
                             .buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
                         PanelHelp("Place adds blocks against the face under the pointer. Replace paints the pointed blocks. In an empty structure, both start on the build plane. One completed stroke is one Undo.")
                     }.disabled(editing.brushModel.strokeActive)
-                    if let bounds = editing.documentBounds {
+                    if let bounds = editing.editingBounds {
                         Stepper("Build plane Y: \(editing.brushModel.planeY ?? bounds.lower.y)",value: Binding(get: { editing.brushModel.planeY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),in: bounds.lower.y...bounds.upper.y)
                             .disabled(editing.brushModel.strokeActive).help("A one-block grid supports placement in empty space. It is an editor guide and is not saved as blocks.")
                     }

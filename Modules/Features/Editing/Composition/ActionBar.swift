@@ -25,7 +25,7 @@ struct ActionBar: View {
                     Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile")
                 } else {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
-                commandButton(primary,help: primary == .cancel ? cancelTitle : "Undo the last action")
+                commandButton(primary,help: primary == .cancel ? cancelTitle : "Undo in "+(session?.documentName ?? "this document"))
                     .frame(maxWidth: .infinity)
                 ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
                     commandButton(command,help: command == .save ? "Save accepted edits to the document" : command.title)
@@ -74,6 +74,7 @@ struct ActionBar: View {
 
     var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
+            Text(editing.placementName).font(Appearance.body).lineLimit(1)
             ApplyModeToggle(editing: editing)
             if editing.preview?.isPlacement == true || editing.isStamping {
                 HStack(spacing: 12) {

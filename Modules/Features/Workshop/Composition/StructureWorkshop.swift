@@ -56,15 +56,29 @@ import Observation
         Task {
             defer { choosing = false }
             guard let file = await parent.chooseFile(panel) else { return }
-            do { try await replace(with: file) }
+            do { try await openForPlacement(file) }
             catch { parent.issues.report("Unable to open the structure: "+error.localizedDescription) }
         }
     }
 
+    func openForPlacement(_ file: URL) async throws {
+        let previous = editor
+        try await replace(with: file)
+        guard let child = editor,child !== previous else { return }
+        await child.waitForOpening()
+        guard editor === child else { throw CancellationError() }
+        guard parent?.editing != nil else { return }
+        guard child.editing != nil else {
+            returnToDocument()
+            throw WorldError.invalid(child.details)
+        }
+        try await placeInDocument()
+    }
+
     func editSelected() {
         guard let parent,let editing = parent.editing,!busy,!choosing,!editing.busy,!editing.fileBusy,
-              editing.preview == nil,editing.selectionRequest != nil || editing.virtualStructure != nil else { return }
-        let request = editing.selectionRequest,virtual = editing.virtualStructure?.value
+              editing.preview == nil,editing.regionRequest != nil || editing.virtualStructure != nil else { return }
+        let request = editing.regionRequest,virtual = editing.virtualStructure?.value
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Structura").appendingPathComponent(UUID().uuidString)
         parent.releaseInput()
         choosing = true
@@ -103,6 +117,8 @@ import Observation
         guard !parent.closing,!parent.exit.busy,editor === previous,parent.editing === document,!Task.isCancelled else { return }
         let child = DocumentSession(options: parent.options, application: parent.application)
         child.dialogs.window = parent.dialogs.window
+        child.inheritedEnvironment = parent.sceneEnvironment
+        child.inheritedDimension = parent.sceneDimension
         parent.workshopDocument = child
         parent.individual.cancel()
         parent.releaseInput()
@@ -114,6 +130,7 @@ import Observation
         parent?.individual.cancel()
         editor?.releaseInput()
         active = false
+        parent?.showWorkspace(.scene)
         parent?.focusScene?()
     }
 
@@ -127,8 +144,9 @@ import Observation
         let captured = try await source.document.readSelection(SelectionRequest(selection: bounds))
         guard parent.editing === target,editor?.editing === source else { throw CancellationError() }
         guard await source.document.revision == captured.revision,!source.objectModel.drafts.isDirty else { throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.") }
-        try target.placeCopy(captured.value,blocks: true,creatures: true)
         returnToDocument()
+        let anchor = captured.value.isEntityOnly ? BlockPosition.zero : BlockPosition(x: captured.value.size.x/2,y: 0,z: captured.value.size.z/2)
+        try target.placeCopy(captured.value,blocks: true,creatures: true,anchor: anchor)
         parent.startSelecting()
     }
 
@@ -166,10 +184,10 @@ struct WorkshopContainer: View {
         VStack(spacing: 0) {
             if let editor = workshop.editor {
                 HStack(spacing: 8) {
-                    Text((workshop.active ? "Structure · " : "Structure available · ")+(editor.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
+                    Text((workshop.active ? "Editing copy · " : "Draft · ")+(editor.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
                     Spacer(minLength: 0)
                     if workshop.active {
-                        Button(session.editing?.structure == nil ? "Back to world" : "Back to document") { workshop.returnToDocument() }
+                        Button("Show world") { workshop.returnToDocument() }
                         Button(session.editing?.structure == nil ? "Place in world" : "Place in document") {
                             Task {
                                 do { try await workshop.placeInDocument() }
@@ -177,8 +195,8 @@ struct WorkshopContainer: View {
                             }
                         }.disabled(session.editing == nil || editor.editing == nil || session.editing?.preview != nil || editor.editing?.busy == true || session.editing?.busy == true)
                             .help("Choose a position in the destination, inspect the copy, then Apply")
-                    } else { Button("Resume workspace") { session.releaseInput(); workshop.active = true } }
-                    Button("Close workspace") { Task { await workshop.close() } }
+                    } else { Button("Edit copy") { session.releaseInput(); workshop.active = true } }
+                    Button("Close draft") { Task { await workshop.close() } }
                 }.disabled(workshop.busy).padding(.horizontal,8).frame(height: 36).background(Appearance.paper)
                     .buttonStyle(PixelButtonStyle())
             }

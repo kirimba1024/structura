@@ -21,6 +21,7 @@ import Observation
     package private(set) var block: BlockPosition?
     package private(set) var outline: OutlineBox?
     package let preview = CursorPreview()
+    package var pointChanged: @MainActor (BlockPosition?) -> Void = { _ in }
     private var materials: MaterialLibrary?
     private var document: WorldDocument?
     private var pendingRay: BlockRay?
@@ -82,6 +83,7 @@ import Observation
                 if entities,let materials { preview.update(SelectionRequest(selection: BlockSelection(p,p)),revision: revision,document: document,materials: materials) }
                 let text = "Pointing at \(ObjectNames.display(state.name)) · \(p.x), \(p.y), \(p.z)"
                 if label != text { label = text }
+                pointChanged(p)
             } else { clearTarget() }
         case nil: clearTarget()
         }
@@ -98,6 +100,7 @@ import Observation
     private func clearTarget() {
         preview.clear()
         block = nil; outline = nil; entity = nil; shape = nil; name = ""
+        pointChanged(nil)
         if !label.isEmpty { label = "" }
     }
 }

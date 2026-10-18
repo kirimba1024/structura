@@ -5,7 +5,7 @@ using namespace metal;
 struct Quad { uint position; uint surface; uint tint; uint shape; uint light; };
 struct ModelQuad { float4 positions[4]; float2 uvs[4]; };
 struct PartMotion { float4 pivot; float4 axis; };
-struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; };
+struct CameraFrame { float4 right; float4 up; float4 forward; float4 projection; float4 clip; float4 clip2; float4 fog; float4 atmosphere; float4 isolationLower; float4 isolationUpper; float4 viewport; };
 float4 projectPoint(float3 relative,constant CameraFrame &camera) {
     float depth = dot(relative,camera.forward.xyz);
     float2 screen = float2(dot(relative,camera.right.xyz)*camera.projection.x,dot(relative,camera.up.xyz)*camera.projection.y);
@@ -13,7 +13,7 @@ float4 projectPoint(float3 relative,constant CameraFrame &camera) {
 }
 struct RasterVertex {
     float4 position [[position]];
-    float clipping [[clip_distance]] [2];
+    float clipping [[clip_distance]] [8];
     float2 uv;
     float4 tint;
     float fogDistance;
@@ -93,6 +93,10 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]],
     out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
+    for (uint axis=0;axis<3;axis++) {
+        out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? relative[axis]-camera.isolationLower[axis] : 1;
+        out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
+    }
     out.fogDistance = camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0;
     float3 owner = block;
     if ((quad.shape & 0x80000000) != 0 && (quad.shape & 0xc0000000) != 0x40000000) {
@@ -168,6 +172,10 @@ vertex RasterVertex objectVertex(uint vertexID [[vertex_id]],
     bool hidden = (shading & RenderHideCreatures) != 0 && (quad.material.z & 1) != 0;
     out.clipping[0] = hidden ? -1.0 : dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = hidden ? -1.0 : dot(relative,camera.clip2.xyz)+camera.clip2.w;
+    for (uint axis=0;axis<3;axis++) {
+        out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? relative[axis]-camera.isolationLower[axis] : 1;
+        out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
+    }
     out.fogDistance = camera.fog.w > 0 ? max(0.0,length(relative)-camera.atmosphere.w)*camera.fog.w : 0;
     uint owner = quad.material.w;
     out.maskPoint = (quad.material.z & 1) != 0 ? float3(1e20) : float3(owner & 255,int((owner >> 8) & 65535)-2048,owner >> 24)+maskOffset.xyz;
@@ -212,10 +220,45 @@ fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) {
     return in.color;
 }
 
+SelectionVertex edgeRibbon(float3 a,float3 b,uint corner,float4 color,float dashed,float width,constant CameraFrame &camera) {
+    SelectionVertex out;
+    float da = dot(a,camera.forward.xyz),db = dot(b,camera.forward.xyz);
+    if (camera.right.w == 0) {
+        if (da < 0.101 && db < 0.101) { out.position = float4(0,0,-1,1); out.color = color; out.dashed = dashed; return out; }
+        if (da < 0.101) { a = mix(a,b,(0.101-da)/(db-da)); }
+        else if (db < 0.101) { b = mix(b,a,(0.101-db)/(da-db)); }
+    }
+    float4 p = projectPoint(a,camera),q = projectPoint(b,camera);
+    float2 delta = (q.xy/q.w-p.xy/p.w)*camera.viewport.xy;
+    float length = max(0.001,metal::length(delta));
+    float2 normal = float2(-delta.y,delta.x)/length*width/max(camera.viewport.xy,float2(1));
+    constexpr uint endpoints[6] = {0,1,1,0,1,0};
+    constexpr float sides[6] = {-1,-1,1,-1,1,1};
+    out.position = endpoints[corner] == 0 ? p : q;
+    out.position.xy += normal*sides[corner]*out.position.w;
+    out.color = color; out.dashed = dashed;
+    return out;
+}
+
+vertex SelectionVertex outlineVertex(uint id [[vertex_id]],constant SelectionUniforms &box [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant float &width [[buffer(4)]]) {
+    constexpr uint edges[24] = {0,1,0,2,0,4,1,3,1,5,2,3,2,6,3,7,4,5,4,6,5,7,6,7};
+    uint a = edges[(id/6)*2],b = edges[(id/6)*2+1];
+    float3 lo = box.lower.xyz-0.003,hi = box.upper.xyz+0.003;
+    float3 first = mix(lo,hi,float3(a & 1,(a >> 1) & 1,(a >> 2) & 1));
+    float3 second = mix(lo,hi,float3(b & 1,(b >> 1) & 1,(b >> 2) & 1));
+    return edgeRibbon(first,second,id%6,box.color,box.upper.w,width,camera);
+}
+
+vertex SelectionVertex brushOutlineVertex(uint id [[vertex_id]],const device float4 *vertices [[buffer(0)]],constant CameraFrame &camera [[buffer(1)]],constant float4 &color [[buffer(2)]],constant float4 &origin [[buffer(3)]],constant float &width [[buffer(4)]]) {
+    float3 a = vertices[(id/6)*2].xyz+origin.xyz,b = vertices[(id/6)*2+1].xyz+origin.xyz;
+    float3 lift = -camera.forward.xyz*0.004;
+    return edgeRibbon(a+lift,b+lift,id%6,color,0,width,camera);
+}
+
 struct PreviewInput { float4 position; float4 texture; float4 color; };
 struct PreviewOutput {
     float4 position [[position]];
-    float clipping [[clip_distance]] [2];
+    float clipping [[clip_distance]] [8];
     float2 uv;
     float4 color;
     int layer [[flat]];
@@ -248,6 +291,10 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     out.position = projectPoint(relative,camera);
     out.clipping[0] = dot(relative,camera.clip.xyz)+camera.clip.w;
     out.clipping[1] = dot(relative,camera.clip2.xyz)+camera.clip2.w;
+    for (uint axis=0;axis<3;axis++) {
+        out.clipping[2+axis*2] = camera.isolationLower.w > 0 ? relative[axis]-camera.isolationLower[axis] : 1;
+        out.clipping[3+axis*2] = camera.isolationLower.w > 0 ? camera.isolationUpper[axis]-relative[axis] : 1;
+    }
     out.singleSided = input.position.w > 1 ? 1 : 0;
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & 3; out.color = input.color;
     out.color.rgb *= RenderDaylightScale(uint(camera.projection.w));

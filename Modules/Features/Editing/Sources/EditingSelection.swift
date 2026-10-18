@@ -120,9 +120,23 @@ extension EditingSession {
     package func waitForSelection() async { await selectionModel.picking.wait() }
 
     package func select(_ entity: WorldEntity) {
-        guard let point = try? EntityTree.block(entity.data),setSelection(a: point,b: point,entity: entity) else { return }
+        guard let point = try? EntityTree.block(entity.data) else { return }
+        let region = selectionModel.region ?? (selectedEntity == nil && (selection?.volume ?? 0) > 1 ? selectionModel.snapshot : nil)
+        let preservesRegion = region?.selected.a.map { BlockSelection($0,region?.selected.b ?? $0).contains(point) } == true
+        guard setSelection(a: point,b: point,entity: entity,preservingRegion: preservesRegion) else { return }
+        if preservesRegion { selectionModel.region = region }
         selectionModel.pickingCorner = nil
         statusModel.message = "Selected \(ObjectNames.label(entity))"
+    }
+
+    @discardableResult package func focusRegion() -> Bool {
+        guard !busy,preview == nil,let region = selectionModel.region else { return false }
+        selectionModel.picking.cancel(); blockTransform.cancel(); placement.stopStamping(); placement.freezePlacement()
+        selectionModel.region = nil
+        selectionModel.restore(region)
+        resetBlockInspection()
+        statusModel.message = "Selection restored"
+        return true
     }
 
     package func select(_ bounds: BlockSelection) {
@@ -143,7 +157,7 @@ extension EditingSession {
         }
     }
 
-    private func setSelection(a: BlockPosition?,b: BlockPosition?,entity: WorldEntity? = nil) -> Bool {
+    private func setSelection(a: BlockPosition?,b: BlockPosition?,entity: WorldEntity? = nil,preservingRegion: Bool = false) -> Bool {
         guard !busy else { return false }
         do {
             for point in [a,b].compactMap({ $0 }) { try BlockSelection(point,point).validateRange() }
@@ -152,6 +166,7 @@ extension EditingSession {
             return false
         }
         selectionModel.picking.cancel(); blockTransform.cancel(); placement.stopStamping(); placement.freezePlacement(); preview = nil; resetBlockInspection()
+        if !preservingRegion { selectionModel.region = nil }
         assignSelection(a: a,b: b,entity: entity)
         return true
     }
@@ -163,6 +178,7 @@ extension EditingSession {
         placement.stopStamping(); placement.freezePlacement()
         if selectionRequest == nil { projections.update(nil) }
         virtualStructure = nil
+        selectionModel.region = nil
         assignSelection(a: nil,b: nil)
         preview = nil; selectionModel.pickingCorner = nil; resetBlockInspection()
         statusModel.message = "Selection cleared"

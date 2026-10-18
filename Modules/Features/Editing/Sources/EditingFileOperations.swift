@@ -26,7 +26,9 @@ extension EditingSession {
             guard !self.retired,!Task.isCancelled else { throw CancellationError() }
             guard ticket == self.clipboardTicket else { throw WorldError.invalid("The clipboard changed while importing. Its newer contents were kept; import the structure again if needed.") }
             self.showVirtual(value,name: file.deletingPathExtension().lastPathComponent)
-            self.statusModel.fileMessage = "Imported virtual structure · choose a destination and Paste"
+            self.clipboardAnchor = value.isEntityOnly ? .zero : BlockPosition(x: value.size.x/2,y: 0,z: value.size.z/2)
+            self.paste()
+            self.statusModel.fileMessage = "Imported \(file.lastPathComponent) · choose a position in the scene"
         }
     }
 
