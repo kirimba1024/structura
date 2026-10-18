@@ -26,6 +26,7 @@ struct EditingPanel: View {
                 VStack(alignment: .leading,spacing: 8) {
                     ForEach([WorkspaceCommand.players,.editData,.editEntities],id: \.self) { command in
                         Button(command.title) { command.perform(in: session) }.disabled(!command.enabled(in: session))
+                            .help(command.hint+(command.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     }
                     EntityCreationPanel(editing: editing,session: session)
                     ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,fillsSpace: true)

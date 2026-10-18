@@ -20,6 +20,56 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testUnavailableDataDoesNotRestartInspectionAfterEveryFailure() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 480)
+        editing.choose(.init(x: 1000,y: 1,z: 1000),extending: false); await editing.waitForSelection()
+        session.openDataEditor(); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.dataEditor)
+        var changes = 0
+        let result = try await loadedLayout(
+            DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true)
+                .frame(width: size.width,height: size.height).onChange(of: editing.busy) { _, _ in changes += 1 },
+            size: size,name: "unavailable-data-stable",afterLayout: {
+                editing.inspectBlock(reload: false); await editing.waitForAction()
+                try await Task.sleep(for: .milliseconds(200))
+                XCTAssertFalse(editing.busy)
+                XCTAssertLessThanOrEqual(changes,2)
+            })
+        XCTAssertEqual(result,size)
+        XCTAssertEqual(context.identity(in: session).title,"Unavailable block")
+        XCTAssertNil(editing.blockInspection)
+        await session.shutdown()
+    }
+
+    func testNarrowDataEditorKeepsObjectIdentityAndPreviewAcceptanceVisible() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),size = CGSize(width: 320,height: 600)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        session.openDataEditor(); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.dataEditor)
+        for tab in DataEditorTab.allCases {
+            var value = context; value.tab = tab
+            let result = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: value,embedded: true).frame(width: size.width,height: size.height),size: size,name: "narrow-data-"+tab.rawValue)
+            XCTAssertEqual(result,size)
+        }
+        let original = try SNBT.decode(editing.objectModel.objectNBT)
+        editing.objectModel.objectNBT = try SNBT.encode(NBTPath(components: [.key("CustomChest")]).replacing(in: original,with: .long(100)))
+        editing.proposeNBT(); await editing.waitForAction()
+        XCTAssertNotNil(editing.preview,editing.statusModel.message)
+        let preview = try await loadedLayout(DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).frame(width: size.width,height: size.height),size: size,name: "narrow-data-preview")
+        XCTAssertEqual(preview,size)
+        editing.cancel(); await editing.settleCurrentAction()
+        session.closeDataEditor(); session.openIndividual(useSelection: false)
+        session.individual.choose("minecraft:diamond",kind: .item,in: session); await session.individual.waitUntilIdle()
+        session.individual.editorShown = true; session.individual.editorTab = .inventory
+        let template = try await loadedLayout(IndividualWorkspace(session: session,editing: editing,individual: session.individual).frame(width: size.width,height: size.height),size: size,name: "narrow-template-inventory")
+        XCTAssertEqual(template,size)
+        await session.shutdown()
+    }
+
     func testDraftContextNeverAddsABannerOrChangesTheCanvasHeight() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

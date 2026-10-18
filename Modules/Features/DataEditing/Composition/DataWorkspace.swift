@@ -8,7 +8,7 @@ import Minecraft
 import WorldModel
 import SwiftUI
 
-enum DataEditorTab: String,CaseIterable { case properties = "Properties",fields = "Fields",inventory = "Inventory",nbt = "NBT" }
+enum DataEditorTab: String,CaseIterable { case properties = "Properties",inventory = "Inventory",fields = "Fields",nbt = "NBT" }
 
 struct DataEditorContext {
     let id = UUID()
@@ -19,13 +19,38 @@ struct DataEditorContext {
     var focusPath: [NBTPath.Component]? = nil
     var tab: DataEditorTab = .properties
     var inventoryKey = "Inventory"
+
+    @MainActor func identity(in session: DocumentSession) -> SelectionIdentity {
+        if target == .player {
+            let name = session.players.selected.flatMap { $0.id == playerID ? $0.name : nil } ?? title
+            return SelectionIdentity(title: name,kind: "Player",detail: "A saved player profile. Save player writes this profile, including its inventory and equipment.")
+        }
+        guard let editing = session.editing else { return SelectionIdentity(title: title,kind: "Object",detail: "This object's saved data.") }
+        if target == .entities {
+            if editing.selectedEntity != nil,let identity = editing.selectionIdentity { return identity }
+            return SelectionIdentity(title: "Entities in selection",kind: "Entity group",detail: "Edit the entities inside the selected region, including items and effects. Terrain blocks stay unchanged.")
+        }
+        guard let point = editing.cornerA else { return SelectionIdentity(title: title,kind: "Block",detail: "The block's saved properties and NBT data.") }
+        let inspected = editing.blockInspection?.point == point && editing.blockInspection?.revision == editing.documentRevision
+        let state = inspected ? try? BlockState(identifier: editing.objectModel.inspectedState) : editing.selectionModel.selectionState
+        let identity = editing.blockIdentity(state: state,at: point,unavailable: editing.selectionModel.informationUnavailable || !inspected && !editing.busy)
+        if (editing.selection?.volume ?? 0) > 1 {
+            return SelectionIdentity(title: identity.title,kind: "Corner A block",detail: "Only the block at X \(point.x), Y \(point.y), Z \(point.z) is edited here. Other blocks in the region stay unchanged.")
+        }
+        return identity
+    }
+
+    @MainActor func source(in session: DocumentSession) -> String {
+        if target == .player { return "World · "+(session.players.world?.lastPathComponent ?? "Untitled")+" · Profile "+(playerID ?? title) }
+        return (session.editing?.structure == nil ? "World · " : "Structure · ")+(session.documentName ?? "Untitled")
+    }
 }
 
 extension DocumentSession {
     func openDataEditor(entities: Bool = false,focusPath: [NBTPath.Component]? = nil,tab: DataEditorTab = .properties) {
         guard WorkspaceCommand.editEntities.enabled(in: self),let editing else { return }
         let creatures = editing.selectedEntity != nil || entities
-        showWorkspace(.data(DataEditorContext(target: creatures ? .entities : .block,title: editing.selectionName,focusPath: focusPath,tab: tab)))
+        showWorkspace(.data(DataEditorContext(target: creatures ? .entities : .block,title: editing.selectionIdentity?.title ?? editing.selectionName,focusPath: focusPath,tab: tab)))
         if creatures { editing.inspectEntities(reload: false) }
         else { editing.inspectBlock(reload: false) }
     }
@@ -89,6 +114,7 @@ struct DataWorkspace: View {
     @State private var inventoryKey = InventoryTab.inventory
     @State private var expanded = false
     @State private var headerHeight: CGFloat = 88
+    @State private var refreshedRevision: UInt64
     private enum InventoryTab: String,CaseIterable { case inventory = "Inventory",ender = "EnderItems" }
     init(session: DocumentSession,editing: EditingSession,players: PlayerSession,context: DataEditorContext,embedded: Bool = false,tab: Binding<DataEditorTab>? = nil) {
         self.session = session; self.editing = editing; self.players = players; self.context = context
@@ -96,6 +122,7 @@ struct DataWorkspace: View {
         _localTab = State(initialValue: context.focusPath == nil ? context.tab : .fields)
         sharedTab = tab
         _inventoryKey = State(initialValue: context.inventoryKey == "EnderItems" ? .ender : .inventory)
+        _refreshedRevision = State(initialValue: editing.documentRevision)
     }
 
     var body: some View {
@@ -106,7 +133,7 @@ struct DataWorkspace: View {
                 GeometryReader { geometry in
                     let large = expanded && (tab.wrappedValue == .fields || tab.wrappedValue == .nbt)
                     let width = min(max(1, geometry.size.width - 24), large ? geometry.size.width : tab.wrappedValue == .properties ? 512 : 640)
-                    let availableHeight = max(1, geometry.size.height - 24 - headerHeight - 62)
+                    let availableHeight = max(1, geometry.size.height - 24 - headerHeight - 82)
                     let maximumHeight = !large && (tab.wrappedValue == .fields || tab.wrappedValue == .nbt) ? min(360, availableHeight) : availableHeight
                     panel(maximumHeight: maximumHeight)
                         .frame(width: width)
@@ -121,12 +148,9 @@ struct DataWorkspace: View {
         }.task(id: text.wrappedValue) {
             await sections.refresh(text.wrappedValue, entities: context.target == .entities, worker: context.target == .player ? players.worker : editing.files)
         }
-        .onChange(of: editing.documentRevision) { _, _ in
-            if context.target != .player, editing.preview == nil { reload(discard: false) }
-        }
-        .onChange(of: editing.busy) { _, busy in
-            if !busy, context.target != .player, editing.preview == nil { reload(discard: false) }
-        }
+        .onChange(of: editing.documentRevision) { _, _ in refreshAcceptedValues() }
+        .onChange(of: editing.busy) { _, _ in refreshAcceptedValues() }
+        .onChange(of: editing.fileBusy) { _, _ in refreshAcceptedValues() }
     }
 
     private func panel(maximumHeight: CGFloat?) -> some View {
@@ -142,7 +166,7 @@ struct DataWorkspace: View {
                 case .properties:
                     ContentSizedScrollView(maximumHeight: maximumHeight) {
                         VStack(spacing: 8) {
-                            if context.target == .block, !embedded { IndividualLiveBlockPanel(editing: editing) }
+                            if context.target == .block, !embedded,editing.selection?.volume == 1 { IndividualLiveBlockPanel(editing: editing) }
                             if let input = propertyInput {
                                 NBTPropertiesPanel(
                                     text: text, input: input, entities: context.target == .entities, player: context.target == .player,
@@ -150,7 +174,7 @@ struct DataWorkspace: View {
                                 )
                                 .id(ObjectIdentifier(input))
                             } else {
-                                PanelNote("Reading object properties…")
+                                PanelNote(busy ? "Reading object properties…" : "Object properties are unavailable. Check Issues for the reason; unavailable data has not been treated as empty.")
                             }
                         }
                     }
@@ -170,37 +194,29 @@ struct DataWorkspace: View {
             }.padding(8).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil, alignment: .topLeading)
                 .disabled(busy || editing.preview != nil)
             Rectangle().fill(Appearance.muted).frame(height: 1)
-            HStack(spacing: 8) {
-                actions.fixedSize(); feedbackView
-            }.padding(8).frame(height: 44)
+            actions.padding(8).frame(height: 44)
+            feedbackView.padding(.horizontal,8).frame(height: 20,alignment: .topLeading)
         }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: embedded ? .infinity : nil)
     }
 
     private var header: some View {
         VStack(spacing: 0) {
-            if !embedded {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(context.title).font(Appearance.body).lineLimit(1).textSelection(.enabled)
-                        Text((editing.structure == nil ? "World · " : "Structure · ") + (session.documentName ?? "Untitled"))
-                            .font(Appearance.note).lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                    if tab.wrappedValue == .fields || tab.wrappedValue == .nbt {
-                        Button {
-                            expanded.toggle()
-                        } label: {
-                            Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                        }.frame(width: 28).help(expanded ? "Compact editor" : "Expand editor")
-                            .accessibilityLabel(expanded ? "Compact editor" : "Expand editor")
-                    }
-                    Button {
-                        session.closeDataEditor()
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .frame(width: 28).help("Close editor · Esc").accessibilityLabel("Close editor")
-                }.padding(.horizontal, 8).frame(height: 44)
+            HStack(alignment: .top,spacing: 0) {
+                if !embedded || session.toolWorkspace != .individual {
+                    ObjectIdentityHeader(identity: context.identity(in: session),source: context.source(in: session))
+                }
+                if !embedded {
+                    VStack(spacing: 4) {
+                        Button { session.closeDataEditor() } label: { Image(systemName: "xmark") }
+                            .frame(width: 28).help("Back to scene · Esc\nClose this editor and keep its pending input. Save changes accepts and writes it.").accessibilityLabel("Back to scene")
+                        if tab.wrappedValue == .fields || tab.wrappedValue == .nbt {
+                            Button { expanded.toggle() } label: {
+                                Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                            }.frame(width: 28).help(expanded ? "Compact editor\nReturn the fields to a smaller panel. Your input is kept." : "Expand editor\nUse more space for long fields and Raw NBT. Your input is kept.")
+                                .accessibilityLabel(expanded ? "Compact editor" : "Expand editor")
+                        }
+                    }.padding(8)
+                }
             }
             NBTDataNavigation(tab: tab, section: $section, sections: sections.sections, details: context.target == .entities ? coordinateNote : "")
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -212,8 +228,11 @@ struct DataWorkspace: View {
         VStack(alignment: .leading, spacing: 8) {
             if context.target == .player {
                 HStack(spacing: 8) {
-                    PixelPicker(title: "", selection: $inventoryKey, values: InventoryTab.allCases, label: { $0 == .ender ? "Ender chest" : "Inventory" })
-                        .frame(width: 200)
+                    ForEach(InventoryTab.allCases,id: \.self) { key in
+                        Button(key == .ender ? "Ender chest" : "Inventory") { inventoryKey = key }
+                            .buttonStyle(PixelButtonStyle(selected: inventoryKey == key))
+                            .help(key == .ender ? "Ender chest\nEdit the items saved in this player's personal Ender chest." : "Inventory\nEdit this player's carried items, hotbar and legacy equipment slots.")
+                    }
                     if inventoryKey == .inventory,
                         let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
                     {
@@ -222,7 +241,7 @@ struct DataWorkspace: View {
                         }.help("Edit armor and held items")
                     }
                     Spacer(minLength: 0)
-                }.frame(height: 28)
+                }.font(Appearance.note).frame(height: 28)
                 InventoryGridPanel(
                     text: text, dataVersion: dataVersion, key: inventoryKey.rawValue, player: true, materials: editing.exportMaterials,
                     acceptance: "Save player saves these items.", copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
@@ -240,23 +259,26 @@ struct DataWorkspace: View {
         HStack(spacing: 4) {
             if context.target == .player {
                 if embedded, session.individual.context?.id == context.id {
-                    Button("Update preview") { session.individual.refreshPlayer(in: session) }.disabled(busy || session.individual.busy)
+                    IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
                 }
                 Button("Save player",action: savePlayer).disabled(busy || players.chosen != context.playerID || players.selected?.canSave != true)
+                    .help("Save player · ⌘S\nValidate the fields and inventory, then write this saved profile."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
             } else {
-                Button("Save changes") { acceptChanges(saving: true) }.disabled(busy || editing.preview != nil || !editing.canSaveToSource)
                 if editing.preview == nil {
-                    Menu("More") {
-                        Button("Apply changes") { acceptChanges(saving: false) }.disabled(text.wrappedValue.isEmpty)
-                        Button("Preview changes") { preview() }
-                        Button("Reload saved values") { reload() }
-                    }.disabled(busy)
+                    Button("Save changes") { acceptChanges(saving: true) }.disabled(busy || !editing.canSaveToSource)
+                        .help("Save changes · ⌘S\nValidate the current fields and inventory, accept them as one undoable edit, and write the document."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
+                    IconActionButton("checkmark",title: "Apply changes in memory",detail: "Validate and accept this input as one undoable edit. Save writes the document later.",disabledReason: inputUnavailable) { acceptChanges(saving: false) }.frame(width: 28)
+                    IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: inputUnavailable) { preview() }.frame(width: 28)
+                    IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : nil) { reload() }.frame(width: 28)
                 } else {
-                    Button("Apply preview") { EditorCommand.apply.perform(in: session) }.disabled(busy || !EditorCommand.apply.enabled(in: session))
-                    Button("Cancel preview") { EditorCommand.cancel.perform(in: session) }.disabled(busy || !EditorCommand.cancel.enabled(in: session))
+                    Button("Apply") { EditorCommand.apply.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true,selected: true))
+                        .disabled(busy || !EditorCommand.apply.enabled(in: session)).help(EditorCommand.apply.hint)
+                    Button("Cancel") { EditorCommand.cancel.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true))
+                        .disabled(busy || !EditorCommand.cancel.enabled(in: session)).help(EditorCommand.cancel.hint)
                 }
             }
-        }
+            Spacer(minLength: 0)
+        }.font(Appearance.note)
     }
 
     private var feedbackView: some View {
@@ -266,6 +288,10 @@ struct DataWorkspace: View {
     }
 
     private var busy: Bool { session.dataAcceptanceID != nil || editing.busy || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy) }
+    private var inputUnavailable: String? {
+        if busy { return "Wait for the current edit or file operation to finish" }
+        return text.wrappedValue.isEmpty ? "This object has no stored NBT data to accept" : nil
+    }
     private var dataVersion: Int { context.target == .player ? players.selected?.dataVersion ?? MinecraftTarget.dataVersion : editing.objectModel.inspectedDataVersion }
     private var propertyInput: NBTPropertiesInputSession? {
         switch context.target {
@@ -316,6 +342,11 @@ struct DataWorkspace: View {
     private func reload(discard: Bool = true) {
         if context.target == .entities { editing.inspectEntities(reload: discard) }
         else { editing.inspectBlock(reload: discard) }
+    }
+    private func refreshAcceptedValues() {
+        guard context.target != .player,!editing.busy,!editing.fileBusy,editing.preview == nil,refreshedRevision != editing.documentRevision else { return }
+        refreshedRevision = editing.documentRevision
+        reload(discard: false)
     }
     private func preview() {
         if context.target == .entities { editing.proposeEntities() }

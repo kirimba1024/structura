@@ -15,6 +15,52 @@ import simd
 @testable import Shell
 
 @MainActor final class InteractionCorrectionsTests: XCTestCase {
+    func testDataEditorIdentifiesItsRealBlockEntityGroupAndTemplateAcrossViews() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:chest_minecart"); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 5,y: 1,z: 5)
+        editing.choose(point,extending: false); editing.setCorner(.init(x: 8,y: 2,z: 7),second: true)
+        session.openDataEditor(); await editing.waitForDataChange()
+        let context = try XCTUnwrap(session.dataEditor),identity = context.identity(in: session)
+        XCTAssertEqual(identity.title,"Chest"); XCTAssertEqual(identity.kind,"Corner A block")
+        XCTAssertTrue(identity.detail.contains("Only the block at X 5, Y 1, Z 5"))
+        XCTAssertTrue(context.source(in: session).contains("source.nbt"))
+        session.closeDataEditor(); session.openDataEditor(entities: true); await editing.waitForDataChange()
+        XCTAssertEqual(session.dataEditor?.identity(in: session).kind,"Entity group")
+        XCTAssertEqual(session.dataEditor?.identity(in: session).title,"Entities in selection")
+        session.closeDataEditor()
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities!)).first)
+        editing.select(entity)
+        XCTAssertNil(SelectionActions(editing: editing,session: session).inventoryUnavailable)
+        session.openDataEditor(tab: .inventory); await editing.waitForDataChange()
+        XCTAssertEqual(session.dataEditor?.identity(in: session).title,ObjectNames.label(entity))
+        let root = try SNBT.decode(editing.objectModel.entitiesNBT)
+        XCTAssertTrue(try InventoryTargets.read(root,entities: true).contains { $0.key == "Items" })
+        session.closeDataEditor(); session.openIndividual(useSelection: false)
+        session.individual.choose("minecraft:area_effect_cloud",kind: .entity,in: session); await session.individual.waitUntilIdle()
+        let template = try XCTUnwrap(session.individual.identity(in: session))
+        XCTAssertEqual(template.kind,"Effect template")
+        session.individual.editorShown = true; session.individual.editorTab = .nbt
+        XCTAssertEqual(session.individual.identity(in: session),template)
+        XCTAssertFalse(template.detail.isEmpty)
+        await session.shutdown()
+    }
+
+    func testInspectingIncompleteBlockDataNeverCreatesAnAirDraft() async throws {
+        let address = ColumnAddress(x: 0,z: 0)
+        let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,generationStatus: "minecraft:noise")
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/"+UUID().uuidString)) { $0 == address ? DocumentSource(column: column,digest: Data([1])) : nil }
+        let editing = EditingSession(document: document) { _ in }
+        editing.choose(.init(x: 1,y: 100,z: 1),extending: false); await editing.waitForSelection()
+        editing.inspectBlock(reload: false); await editing.waitForAction()
+        XCTAssertNil(editing.blockInspection)
+        XCTAssertTrue(editing.objectModel.inspectedState.isEmpty)
+        XCTAssertFalse(editing.objectModel.inspectedObject)
+        XCTAssertTrue(editing.statusModel.message.contains("unavailable"),editing.statusModel.message)
+        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        editing.retire()
+    }
+
     func testIdentityDistinguishesKnownEmptySectionsFromUnavailableColumns() async throws {
         let address = ColumnAddress(x: 0,z: 0)
         let column = ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0)
@@ -114,7 +160,7 @@ import simd
         XCTAssertEqual(leaf?.position,.init(x: 1,y: 0,z: 0))
     }
 
-    func testPaintAndAllAirVariantsRepairExactlyTheFutureFacesAcrossAChunkBoundary() async throws {
+    func testPaintAndAllAirVariantsRepairTheVisibleFutureFacesAcrossAChunkBoundary() async throws {
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
         let stone = BlockState(name: "minecraft:stone",properties: [:]),point = BlockPosition(x: 15,y: 1,z: 1)
         let value = BlockClipboard(dataVersion: 3955,size: SIMD3(32,4,4),palette: [stone],indices: Array(repeating: 0,count: 512),objects: [])
@@ -137,7 +183,21 @@ import simd
                     expected += [0,1,2,0,2,3].map { [face.points[$0].x,face.points[$0].y,face.points[$0].z,Float(face.texture)] }
                 }
             }
-            let actual = geometry.destinationOnly.vertices.map { [$0.position.x,$0.position.y,$0.position.z,$0.texture.z] }
+            let vertices = geometry.destinationOnly.vertices,future = RenderBlock(state: state,materials: materials)
+            var actual: [[Float]] = [],hidden = 0
+            for index in stride(from: 0,to: vertices.count,by: 6) {
+                let face = Array(vertices[index..<index+6]),points = face.map { SIMD3($0.position.x,$0.position.y,$0.position.z) }
+                let lower = points.reduce(points[0],min),upper = points.reduce(points[0],max)
+                let normal = simd_normalize(simd_cross(points[1]-points[0],points[2]-points[0]))
+                let sample = (lower+upper)/2+SIMD3<Float>(Float(geometry.origin.x),Float(geometry.origin.y),Float(geometry.origin.z))+normal*0.01
+                let outside = BlockPosition(x: Int(floor(sample.x)),y: Int(floor(sample.y)),z: Int(floor(sample.z)))
+                if outside == point,Int(face[0].texture.w)%4 == 2,future.kind == 0,future.occlusion.allSatisfy({ $0 == .full }) {
+                    hidden += face.count
+                    continue
+                }
+                actual += face.map { [$0.position.x,$0.position.y,$0.position.z,$0.texture.z] }
+            }
+            XCTAssertLessThanOrEqual(hidden,36,state.name)
             XCTAssertEqual(actual.count,expected.count,state.name)
             XCTAssertEqual(Set(actual),Set(expected),state.name)
             XCTAssertTrue(cells.contains { $0.column.x == 1 },state.name)

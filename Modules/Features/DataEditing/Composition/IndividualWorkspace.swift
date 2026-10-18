@@ -15,16 +15,21 @@ struct IndividualWorkspace: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                Button("Back") { session.closeTools() }
-                Button("Browse") { catalogShown.toggle() }
+                IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
+                Button("Browse") { catalogShown.toggle() }.buttonStyle(PixelButtonStyle(selected: catalogShown))
+                    .help("Browse individuals\nChoose a block, entity, item or saved player. Pending input stays with its original object.")
                 Spacer(minLength: 0)
                 Button("Edit") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
+                    .help("Edit properties\nOpen this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.")
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
-                        .help("Close editor").accessibilityLabel("Close editor")
+                        .help("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
                 }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
+            if !catalogShown,let identity = individual.identity(in: session) {
+                ObjectIdentityHeader(identity: identity,source: individual.context?.source(in: session) ?? individual.source)
+            }
             VStack(spacing: 0) {
                 if catalogShown || !individual.hasContent {
                     IndividualCatalog(session: session,individual: individual,players: session.players)
@@ -50,9 +55,9 @@ struct IndividualWorkspace: View {
 
     private var individualDetail: some View {
         VStack(spacing: 0) {
-            ScrollView { identity.padding(8) }.frame(height: 112)
             ScrollView {
                 VStack(alignment: .leading,spacing: 8) {
+                    identityDetails.padding(.horizontal,8)
                     if individual.kind == .player,individual.isLive(in: session) {
                         PanelNote(individual.playerPreviewStatus(in: session)).padding(.horizontal,8).frame(height: 28)
                     }
@@ -64,10 +69,7 @@ struct IndividualWorkspace: View {
                             IndividualBlockStateForm(state: Binding(get: { draft.value.state },set: { draft.value.state = $0 }),guide: editing.exportMaterials?.guide)
                         }.padding(8).disabled(individual.busy || editing.preview != nil)
                     }
-                    if let entry = editing.exportMaterials?.guide?.entry(individual.identifier) { ResourceGuideCard(entry: entry).padding(8) }
-                    if let draft = individual.draft {
-                        PanelNote(draft.value.kind == .item ? "Places a dropped item stack. Components and custom data travel with the copy." : "Places a copy with a cursor preview. Click to choose a position, then Apply. Undo reverses placement.").padding(8)
-                    }
+                    if let entry = editing.exportMaterials?.guide?.entry(individual.identifier) { ResourceGuideCard(entry: entry,showsSummary: false).padding(8) }
                 }
             }.frame(maxHeight: .infinity)
             Rectangle().fill(Appearance.muted).frame(height: 1)
@@ -78,33 +80,35 @@ struct IndividualWorkspace: View {
     private var individualActions: some View {
             VStack(spacing: 4) {
                 if individual.isLive(in: session),individual.kind != .player {
-                    if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) } }
-                    if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) } }
+                    if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) }.help("Use this block for painting\nChoose this block and its states as the paint material. This does not change the selected block.") }
+                    if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) }.help("Edit a copy\nCreate an independent template with this object's current data. Placing the template adds a copy to the destination document.") }
                 } else if individual.draft != nil {
                     Button(editing.structure == nil ? "Place in world" : "Place in structure") { individual.place(in: session) }
                         .disabled(!individual.canPlace(in: session))
+                        .help("Place a copy\nValidate the template and its pending fields, return to the scene and choose a position with the cursor. Undo reverses placement.")
                     if editing.structure == nil {
                         if session.applicationRoot.workshop.editor == nil {
                             Button("New structure") { session.applicationRoot.workshop.createEmpty() }
                                 .disabled(session.applicationRoot.workshop.busy)
+                                .help("New structure\nOpen an empty structure for direct building. This template stays available in Individual.")
                         } else {
                             Button("Place in structure") { individual.place(in: session,target: .structure) }
                                 .disabled(!individual.canPlace(in: session,target: .structure))
+                                .help("Place in structure\nSwitch to the open structure and place a copy of this template there.")
                         }
                     } else if session !== session.applicationRoot,let parent = session.applicationRoot.editing,parent.structure == nil {
                         Button("Place in world") { individual.place(in: session,target: .world) }
                             .disabled(!individual.canPlace(in: session,target: .world))
+                            .help("Place in world\nReturn to the parent world and place a copy of this template there. The structure keeps its own history.")
                     }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).padding(8).frame(height: 76,alignment: .top)
                 .disabled(individual.busy || editing.busy || editing.fileBusy || editing.preview != nil)
     }
 
-    private var identity: some View {
+    private var identityDetails: some View {
         VStack(alignment: .leading,spacing: 8) {
-            Text(individual.name).font(Appearance.body).fixedSize(horizontal: false,vertical: true)
             Text(individual.identifier).font(Appearance.note).textSelection(.enabled)
-            Text("Source: "+individual.source).font(Appearance.note).fixedSize(horizontal: false,vertical: true).textSelection(.enabled)
             if individual.isLive(in: session) {
                 if individual.kind == .player,let player = session.players.selected,let position = player.position {
                     Text(player.dimension).font(Appearance.note)

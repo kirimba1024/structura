@@ -64,6 +64,20 @@ enum IndividualPlacementTarget { case current,world,structure }
     private var playerPreviewText: String?
 
     var hasContent: Bool { draft != nil || context != nil }
+    func identity(in session: DocumentSession) -> SelectionIdentity? {
+        if let context,isLive(in: session) { return context.identity(in: session) }
+        guard let draft else { return nil }
+        let kind: String
+        switch draft.value.kind {
+        case .block: kind = "Block template"
+        case .entity: kind = EntityEffect.supports(identifier) ? "Effect template" : "Entity template"
+        case .item: kind = "Item template"
+        case .player: kind = "Player"
+        }
+        let entry = session.editing?.exportMaterials?.guide?.entry(identifier)
+        let description = entry.flatMap { $0.description.isEmpty ? $0.groupDescription : $0.description } ?? "A separate object template. Placing it creates a copy; the source stays unchanged."
+        return SelectionIdentity(title: identifier.hasPrefix("minecraft:") ? name : identifier,kind: kind,detail: description)
+    }
     func isLive(in session: DocumentSession) -> Bool { context != nil && owner === session.editing }
     func waitUntilIdle() async { while let task = work.task { await task.value } }
     func cancel() { work.cancel(); draft?.inventory.cancel(); busy = false }

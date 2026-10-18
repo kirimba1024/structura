@@ -30,12 +30,14 @@ struct IndividualTemplatePanel: View {
                                     individual.refresh(in: session)
                                 }
                                 Button("Update quantity") { individual.refresh(in: session) }
+                                    .help("Update quantity\nValidate this amount and refresh the template preview. Place adds the stack to the destination document.")
                                 Spacer(minLength: 0)
                             }
                         }
                         if draft.value.text.isEmpty {
                             PanelNote("This block has no stored NBT data. Block states are beside the preview.")
                             Button("Add block data") { individual.addBlockData(in: session) }
+                                .help("Add block data\nCreate an NBT draft for this block template. It stays in the template until a copy is placed.")
                             Spacer(minLength: 0)
                         } else if tab == .properties {
                             NBTPropertiesPanel(text: $draft.value.text, input: draft.properties, dataVersion: draft.value.dataVersion)
@@ -66,6 +68,7 @@ struct IndividualTemplatePanel: View {
             Rectangle().fill(Appearance.muted).frame(height: 1)
             HStack(spacing: 8) {
                 Button("Update preview") { individual.refresh(in: session) }.disabled(individual.busy || editing.preview != nil)
+                    .help("Update template preview\nValidate the properties, inventory and quantity, then refresh the model. The source document stays unchanged; Place creates a copy.")
                 PanelHelp("Updates this template. Place creates a copy in the document.")
                 Spacer(minLength: 0)
             }.padding(8).frame(height: 44)

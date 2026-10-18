@@ -44,7 +44,7 @@ package struct InventoryWorkspace: View {
                         properties: properties
                     ).id(target.id)
                 }
-            } else { PanelNote(message.isEmpty ? "This object has no supported inventory. Advanced keeps all of its stored data available." : message) }
+            } else { PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message) }
         }.task(id: text) {
             let source = text
             do {

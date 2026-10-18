@@ -27,12 +27,15 @@ struct ToolWorkspace: View {
     private var tools: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Button("Back") { session.closeTools() }
-                Text(section.rawValue).font(Appearance.title)
+                IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }.frame(width: 28)
+                Text(section.rawValue).font(Appearance.body)
                 Spacer()
                 if section == .blocks || section == .objects { ApplyModeToggle(editing: editing) }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
+            if section == .blocks || section == .objects || section == .structure,let identity = session.selectionIdentity {
+                ObjectIdentityHeader(identity: identity)
+            }
             if section == .structure {
                 GeometryReader { geometry in
                     ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)),allowsExpansion: false)

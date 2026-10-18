@@ -19,19 +19,37 @@ enum WorkspaceCommand: CaseIterable,Hashable {
         }
     }
 
-    @MainActor func enabled(in session: DocumentSession) -> Bool {
-        guard session.canNavigateWorkspace,let editing = session.editing else { return false }
+    var hint: String {
         switch self {
-        case .findObjects,.diagnostics,.structure: return true
-        case .individual: return !editing.busy && !editing.fileBusy && editing.preview == nil && !editing.brushModel.strokeActive && !session.entityTransform.hasPlayerPreview
-        case .players: return session.players.world != nil
+        case .findObjects: "Find objects\nSearch the document for entities and block data, then select a result in the scene."
+        case .players: "Saved players\nChoose a saved player profile to inspect its position, inventory and equipment. Players are separate from placeable entities."
+        case .diagnostics: "Inspect crash report\nRead a Minecraft crash report to locate and inspect the affected world data."
+        case .editData: "Edit selected data\nEdit the selected entity or player. For blocks, this opens the block at corner A; it does not edit every block in a region."
+        case .editEntities: "Edit entities in selection\nEdit all saved entities inside the selected region, including dropped items and effects. Terrain blocks stay unchanged."
+        case .studySelection: "Study selection\nInspect the selected object or region without changing its saved contents."
+        case .individual: "Individual · I\nInspect or prepare one block, entity, item or saved player. Templates can be placed as independent copies."
+        case .structure: "Structure · U\nBuild a separate structure, open a structure file or edit a copy of the current selection."
+        }
+    }
+
+    @MainActor func enabled(in session: DocumentSession) -> Bool { disabledReason(in: session) == nil }
+
+    @MainActor func disabledReason(in session: DocumentSession) -> String? {
+        guard session.canNavigateWorkspace,let editing = session.editing else { return "Open an active world or structure first" }
+        switch self {
+        case .findObjects,.diagnostics,.structure: return nil
+        case .players: return session.players.world == nil ? "Saved player profiles are available in world documents" : nil
         case .studySelection:
-            return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
-        case .editData,.editEntities:
-            guard !editing.busy,!editing.fileBusy,editing.preview == nil,editing.virtualStructure == nil,
-                  !editing.brushModel.strokeActive,!session.entityTransform.hasPlayerPreview else { return false }
-            if editing.selection != nil { return true }
-            return self == .editData && session.scenePlayer.selected != nil && !session.players.busy
+            return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil ? nil : "Select an object or region first"
+        case .individual,.editData,.editEntities:
+            if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
+            if editing.preview != nil || session.entityTransform.hasPlayerPreview { return "Apply or cancel the current preview first" }
+            if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }
+            if self == .individual { return nil }
+            if editing.virtualStructure != nil { return "Place the virtual structure before editing its saved data" }
+            if editing.selection != nil { return nil }
+            if self == .editData,session.scenePlayer.selected != nil { return session.players.busy ? "Wait for the player profile to finish loading" : nil }
+            return "Select an object or region first"
         }
     }
 

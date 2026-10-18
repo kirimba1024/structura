@@ -1,5 +1,6 @@
 import DataUI
 import Document
+import Voxel
 import Meshing
 import WorldModel
 import Foundation
@@ -39,8 +40,12 @@ extension EditingSession {
             let count = selectedCells.map { "\($0.count.formatted()) selected cells" } ?? "\(selection.volume.formatted()) cells in bounds"
             return SelectionIdentity(title: "Selected region",kind: structure == nil ? "World region" : "Structure region",detail: "\(size.x) × \(size.y) × \(size.z) · \(count). Blocks, air and entities inside this area are included.")
         }
-        guard let state = selectionModel.selectionState else {
-            return SelectionIdentity(title: selectionModel.informationUnavailable ? "Unavailable block" : "Reading block…",kind: "Block",detail: "X \(selection.lower.x), Y \(selection.lower.y), Z \(selection.lower.z). "+(selectionModel.informationUnavailable ? "The block data is unavailable; it has not been treated as empty space." : "The block's name appears when its data is ready."))
+        return blockIdentity(state: selectionModel.selectionState,at: selection.lower,unavailable: selectionModel.informationUnavailable)
+    }
+
+    package func blockIdentity(state: BlockState?,at point: BlockPosition,unavailable: Bool = false) -> SelectionIdentity {
+        guard let state else {
+            return SelectionIdentity(title: unavailable ? "Unavailable block" : "Reading block…",kind: "Block",detail: "X \(point.x), Y \(point.y), Z \(point.z). "+(unavailable ? "The block data is unavailable; it has not been treated as empty space." : "The block's name appears when its data is ready."))
         }
         let entry = exportMaterials?.guide?.entry(state.name)
         let name = state.name.hasPrefix("minecraft:") ? entry?.name ?? ObjectNames.display(state.name) : state.name

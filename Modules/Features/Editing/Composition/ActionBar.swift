@@ -28,10 +28,10 @@ struct ActionBar: View {
                     }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: compact ? 28 : 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile").accessibilityLabel("Save player")
                 } else {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
-                commandButton(primary,help: primary == .cancel ? cancelTitle : "Undo in "+(session?.documentName ?? "this document"))
+                commandButton(primary)
                     .frame(maxWidth: .infinity)
                 ForEach([EditorCommand.redo,.apply,.save],id: \.self) { command in
-                    commandButton(command,help: command == .save ? "Save accepted edits to the document" : command.title)
+                    commandButton(command)
                         .frame(maxWidth: .infinity)
                 }
                 }
@@ -50,7 +50,7 @@ struct ActionBar: View {
         }.font(compact ? Appearance.note : Appearance.body).frame(width: compact ? 124 : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
     }
 
-    private func commandButton(_ command: EditorCommand,help: String? = nil) -> some View {
+    private func commandButton(_ command: EditorCommand) -> some View {
         let reason: String?
         if let session { reason = command.disabledReason(in: session) }
         else { reason = command.disabledReason(in: editing) }
@@ -59,7 +59,7 @@ struct ActionBar: View {
             else { command.perform(in: editing) }
         } label: {
             if compact { Image(systemName: command.symbol) } else { Text(command.title) }
-        }.disabled(reason != nil).help(command.hint+(reason.map { "\nUnavailable: "+$0 } ?? "")).accessibilityLabel(command.title)
+        }.disabled(reason != nil).help((session.map { command.hint(in: $0) } ?? command.hint)+(reason.map { "\nUnavailable: "+$0 } ?? "")).accessibilityLabel(command.title)
     }
 
     private var status: String {
@@ -71,12 +71,6 @@ struct ActionBar: View {
             .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private var cancelTitle: String {
-        if editing.brushModel.strokeActive { return "Cancel stroke" }
-        if editing.preview?.isPlacement == true { return "Cancel placement" }
-        return editing.preview == nil ? "Cancel" : "Cancel preview"
-    }
-
     var placement: some View {
         VStack(alignment: .leading,spacing: 4) {
             Text(editing.placementName).font(Appearance.body).lineLimit(1)
@@ -86,8 +80,8 @@ struct ActionBar: View {
                     Text("Place")
                     Toggle("Blocks",isOn: Binding(get: { editing.preview?.placement?.blocks ?? editing.placement.blocks },set: { editing.setPlacement(blocks: $0) }))
                         .disabled(editing.busy || !editing.placement.creatures).help("Blocks, including chests and other block data")
-                    Toggle("Creatures",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
-                        .disabled(editing.busy || !editing.placement.blocks).help("Creatures with their riders")
+                    Toggle("Entities",isOn: Binding(get: { editing.preview?.placement?.creatures ?? editing.placement.creatures },set: { editing.setPlacement(creatures: $0) }))
+                        .disabled(editing.busy || !editing.placement.blocks).help("Place entities\nInclude mobs, vehicles, dropped items, effects and their passengers in this copy.")
                 }
             }
             if editing.isStamping {
@@ -95,11 +89,14 @@ struct ActionBar: View {
                     Text("Duplicate").font(Appearance.body)
                     Spacer()
                     Button("Done") { editing.placement.stopStamping(); editing.statusModel.message = "Duplication stopped" }
+                        .help("Finish duplication · Esc\nStop placing copies. Previously accepted copies stay in the document and can be undone.")
                 }
                 Stepper("Spacing: \(placing.spacing)",value: $placing.spacing,in: 1...512)
+                    .help("Copy spacing\nSet the distance in blocks between repeated copies while dragging.")
                 PanelNote(editing.brushModel.applyImmediately ? "Click or drag to place copies. Undo reverses each copy." : "Click to preview a copy, then Apply or Cancel.")
             } else {
                 Toggle("Follow cursor",isOn: $placing.followsCursor)
+                    .help("Follow cursor\nMove the placement preview with the pointed surface. Turn off to keep a fixed destination while inspecting it.")
                 PanelNote(editing.brushModel.applyImmediately ? "Click to apply the placement. Undo reverses it." : "Click to fix the preview, then Apply. Esc or Cancel discards it.")
                 HStack {
                     Text("To")

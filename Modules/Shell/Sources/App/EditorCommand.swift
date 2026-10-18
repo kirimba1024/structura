@@ -40,6 +40,18 @@ enum EditorCommand: CaseIterable, Hashable {
         editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
     }
 
+    @MainActor func hint(in session: DocumentSession) -> String {
+        if self == .save,let context = session.activeDataContext {
+            return context.target == .player
+                ? "Save player · ⌘S\nValidate this profile's current fields and inventory, then write the saved profile."
+                : "Save changes · ⌘S\nValidate this object's current fields and inventory, accept one undoable edit, then write the document."
+        }
+        if self == .apply,session.entityTransform.hasPlayerPreview {
+            return "Apply player preview · Return\nAccept the displayed position and rotation in the player draft. Save player writes the profile."
+        }
+        return hint
+    }
+
     @MainActor static func primary(in session: DocumentSession) -> Self {
         session.entityTransform.hasPlayerPreview ? .cancel : session.editing.map { primary(in: $0) } ?? .undo
     }

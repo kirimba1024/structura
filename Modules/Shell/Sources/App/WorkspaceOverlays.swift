@@ -62,7 +62,10 @@ struct WorkspaceOverlays: View {
     @ViewBuilder private func leftPanel(height: CGFloat) -> some View {
         if let context = session.dataEditor {
             VStack(spacing: 0) {
-                HStack { Button("Back") { session.closeDataEditor() }; Text(context.title).lineLimit(1); Spacer(minLength: 0) }.padding(8)
+                HStack {
+                    IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Close the data editor. Pending input stays with its object; accepted edits stay in the document.") { session.closeDataEditor() }.frame(width: 28)
+                    Spacer(minLength: 0)
+                }.padding(.horizontal,8).frame(height: 36)
                 DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
             }
         } else if let section = session.toolWorkspace {
@@ -93,7 +96,7 @@ struct WorkspaceDock: View {
                     }
                 Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).help("Selection details\n"+editing.selectionSummary+". Show its coordinates and the controls for the current mode.")
                     .accessibilityLabel("Selection details").popover(isPresented: $selectionShown,arrowEdge: .top) {
-                        VStack(alignment: .leading,spacing: 8) { Text(editing.selectionName); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
+                        VStack(alignment: .leading,spacing: 8) { Text(session.selectionIdentity?.help ?? "No selected object"); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
                             .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                     }
                 LoadingStatusBar(session: session)

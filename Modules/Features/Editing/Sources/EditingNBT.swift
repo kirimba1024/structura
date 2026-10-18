@@ -17,7 +17,9 @@ extension EditingSession {
         prepareAction("Inspect block",updatesStatus: reload) { document,_ in
             let revision = await document.revision
             guard let column = try await document.column(p.column) else { throw WorldError.invalid("Selected column is unavailable") }
-            let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? BlockState.air
+            guard let state = column.sections[p.section]?.state(p.x & 15,p.y & 15,p.z & 15) ?? (column.isFullyGenerated ? .air : nil) else {
+                throw WorldError.invalid("Block data is unavailable at X \(p.x), Y \(p.y), Z \(p.z)")
+            }
             guard !state.isOmitted else { throw WorldError.invalid("This cell is omitted from the structure") }
             let object = column.blockEntities.first { $0.position == p } ?? BlockNBTEdit.emptyContainer(for: state,at: p)
             let encoded = try await files.run { try object.map { try SNBT.encode($0.data) } ?? "" }
