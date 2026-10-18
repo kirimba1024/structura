@@ -119,3 +119,4 @@
 | 0110 | [Вход правки и устойчивые значения](0110-edit-input-and-stable-storage-values.md) | — |
 | 0111 | [Живая карта кода и поиск решений](0111-live-code-map-and-decision-index.md) | реализовано 18.10.2026. |
 | 0112 | [Общие навыки Codex и Claude с явным вызовом](0112-shared-explicit-project-skills.md) | реализовано 18.10.2026. |
+| 0113 | [Геометрия предметов в каталоге](0113-catalog-item-preview-geometry.md) | реализовано 19.10.2026. |

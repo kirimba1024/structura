@@ -1,3 +1,5 @@
+import AppKit
+import Assets
 import DataUI
 import Meshing
 import TestSupport
@@ -24,5 +26,73 @@ import XCTest
         await preview.load(nil,kind: nil,materials: materials)
         await old.value
         XCTAssertNil(preview.identifier); XCTAssertTrue(preview.frames.isEmpty)
+    }
+
+    func testBlockItemsUseTheirBlockGeometryInsteadOfDroppedItemMarkers() throws {
+        let materials = try TestResources.materials()
+        for name in ["acacia_stairs","bamboo_pressure_plate","oak_fence","redstone_lamp","piston","chest","white_bed","oak_sign"] {
+            let id = "minecraft:"+name
+            let item = try XCTUnwrap(InventoryItemIcon.mesh(id,kind: "item",materials: materials))
+            let block = try XCTUnwrap(InventoryItemIcon.mesh(id,kind: "block",materials: materials))
+            XCTAssertFalse(item.faces.isEmpty,id)
+            XCTAssertEqual(item.limitations,block.limitations,id)
+            let expected = try OrthographicRaster.thumbnail(block,materials: materials,side: 64,yaw: 0.64)
+            let actual = try XCTUnwrap(InventoryItemIcon.catalog(id,kind: "item",materials: materials,models: true))
+            XCTAssertTrue(actual.pixels == expected.pixels,id)
+            try snapshot(actual,name: name)
+        }
+    }
+
+    func testFlatItemsStartWithAReadableFaceInsteadOfAnEdge() throws {
+        let materials = try TestResources.materials()
+        for name in ["diamond_sword","apple","egg","redstone"] {
+            let id = "minecraft:"+name
+            let image = try XCTUnwrap(InventoryItemIcon.catalog(id,kind: "item",materials: materials,models: true))
+            let visible = (0..<image.width*image.height).filter { image.pixels[$0*4+3] > 0 }
+            let xs = visible.map { $0%image.width },ys = visible.map { $0/image.width }
+            let width = try XCTUnwrap(xs.max())-XCTUnwrap(xs.min())+1
+            let height = try XCTUnwrap(ys.max())-XCTUnwrap(ys.min())+1
+            XCTAssertGreaterThan(width,height/2,id)
+            try snapshot(image,name: name)
+        }
+    }
+
+    func testEntireItemCatalogAvoidsDroppedItemMarkers() throws {
+        let materials = try TestResources.materials(),guide = try materials.guide ?? ResourceGuide.catalog.get()
+        let items = guide.entries.filter { $0.kinds.contains("item") }
+        XCTAssertFalse(items.isEmpty)
+        var markers: [String] = []
+        for entry in items {
+            if let mesh = try InventoryItemIcon.mesh(entry.id,kind: "item",materials: materials),
+               mesh.limitations.contains(MeshApproximation.entity("minecraft:item")) { markers.append(entry.id) }
+        }
+        XCTAssertTrue(markers.isEmpty,markers.joined(separator: ", "))
+    }
+
+    func testUnavailableItemModelsDoNotBecomeWorldEntityMarkers() throws {
+        let materials = try TestResources.materials()
+        for id in ["example:diamond_sword","minecraft:no_such_item"] {
+            XCTAssertNil(try InventoryItemIcon.mesh(id,kind: "item",materials: materials),id)
+            XCTAssertNil(try InventoryItemIcon.catalog(id,kind: "item",materials: materials,models: true),id)
+        }
+    }
+
+    func testHoveredFirstFrameMatchesTheCatalogForBlocksAndFlatItems() async throws {
+        let materials = try TestResources.materials(),preview = CatalogPreview()
+        for id in ["minecraft:acacia_stairs","minecraft:diamond_sword"] {
+            let image = try XCTUnwrap(InventoryItemIcon.catalog(id,kind: "item",materials: materials,models: true))
+            await preview.load(id,kind: "item",materials: materials,motion: false)
+            let first = try XCTUnwrap(preview.frames.first?.dataProvider?.data)
+            XCTAssertEqual(first as Data,Data(image.pixels),id)
+        }
+        await preview.load("example:diamond_sword",kind: "item",materials: materials,motion: false)
+        XCTAssertTrue(preview.frames.isEmpty)
+    }
+
+    private func snapshot(_ image: RasterImage,name: String) throws {
+        let pixels = try XCTUnwrap(PixelImage.rgba(Data(image.pixels),width: image.width,height: image.height))
+        let png = try XCTUnwrap(NSBitmapImageRep(cgImage: pixels).representation(using: .png,properties: [:]))
+        let attachment = XCTAttachment(data: png,uniformTypeIdentifier: "public.png")
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
 }

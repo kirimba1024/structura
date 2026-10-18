@@ -13,13 +13,17 @@ package enum InventoryItemIcon {
             return EffectThumbnail.image(effect)
         }
         guard models else { return try image(id,materials: materials) }
-        let mesh = try mesh(id,kind: kind,materials: materials)
-        guard !mesh.faces.isEmpty else { return try image(id,materials: materials) }
+        guard let mesh = try mesh(id,kind: kind,materials: materials),!mesh.faces.isEmpty else { return try image(id,materials: materials) }
         return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 64,yaw: 0.64)
     }
 
-    package static func mesh(_ id: String,kind: String?,materials: MaterialLibrary) throws -> SurfaceMesh {
-        let kind: IndividualKind = kind == "entity" ? .entity : kind == "item" ? .item : .block
+    package static func mesh(_ id: String,kind: String?,materials: MaterialLibrary) throws -> SurfaceMesh? {
+        if kind == "item",try BlockCatalog.shared.get().blocks[id] == nil {
+            guard let models = materials.objects,
+                  let quads = EntityItems(library: models,materials: materials).stack(.compound(["id":.string(id)])),!quads.isEmpty else { return nil }
+            return SurfaceMesh(faces: quads.map { SurfaceMesh.unpack($0,offset: .zero) },limitations: [])
+        }
+        let kind: IndividualKind = kind == "entity" ? .entity : .block
         let value = try IndividualTemplate.create(kind: kind,identifier: id,dataVersion: MinecraftTarget.dataVersion).clipboard()
         return try SurfaceMesh.build(value,materials: materials)
     }
