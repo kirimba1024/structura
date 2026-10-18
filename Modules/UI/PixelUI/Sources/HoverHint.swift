@@ -1,0 +1,164 @@
+import AppKit
+import SwiftUI
+
+@MainActor @Observable package final class HoverHintPresenter {
+    package init() {}
+    package struct Hint: Equatable {
+        package let text: String
+        package let rect: CGRect
+    }
+    package private(set) var hint: Hint?
+    private weak var target: HoverHintTarget?
+    fileprivate weak var host: NSView?
+    private var pending: Task<Void,Never>?
+
+    fileprivate func enter(_ view: HoverHintTarget) {
+        guard let host,view.window === host.window else { return }
+        guard target !== view else { return }
+        pending?.cancel(); hint = nil; target = view
+        let deadline = ContinuousClock.now+Duration.milliseconds(300)
+        pending = Task { [weak self,weak view] in
+            do { try await Task.sleep(until: deadline,clock: .continuous) } catch { return }
+            guard let self,let view,target === view else { return }
+            refresh(view)
+        }
+    }
+
+    fileprivate func refresh(_ view: HoverHintTarget) {
+        guard target === view,let host,view.window === host.window else { return }
+        hint = Hint(text: view.text,rect: view.convert(view.bounds,to: host))
+    }
+
+    fileprivate func leave(_ view: HoverHintTarget) {
+        guard target === view else { return }
+        dismiss()
+    }
+
+    fileprivate func dismiss() {
+        pending?.cancel(); pending = nil; target = nil; hint = nil
+    }
+}
+
+private struct HoverHintKey: EnvironmentKey {
+    static let defaultValue: HoverHintPresenter? = nil
+}
+
+extension EnvironmentValues {
+    fileprivate var hoverHintPresenter: HoverHintPresenter? {
+        get { self[HoverHintKey.self] }
+        set { self[HoverHintKey.self] = newValue }
+    }
+}
+
+@MainActor package final class HoverHintTarget: NSView {
+    fileprivate var text = ""
+    fileprivate weak var presenter: HoverHintPresenter?
+    private var tracking: NSTrackingArea?
+    package override var isFlipped: Bool { true }
+    package override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    package override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: .zero,options: [.mouseMoved,.mouseEnteredAndExited,.activeInActiveApp,.inVisibleRect],owner: self)
+        addTrackingArea(area); tracking = area
+    }
+    fileprivate func updateFallback() {
+        let fallback = presenter?.host.map { $0.window === window } == true ? nil : text
+        if toolTip != fallback { toolTip = fallback }
+    }
+    package override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); updateFallback() }
+    package override func mouseEntered(with event: NSEvent) { updateFallback(); presenter?.enter(self) }
+    package override func mouseMoved(with event: NSEvent) { updateFallback(); presenter?.enter(self) }
+    package override func mouseExited(with event: NSEvent) { presenter?.leave(self) }
+    package override func mouseDown(with event: NSEvent) { presenter?.leave(self); super.mouseDown(with: event) }
+}
+
+private struct HoverHintArea: NSViewRepresentable {
+    let text: String
+    @Environment(\.hoverHintPresenter) private var presenter
+    func makeNSView(context: Context) -> HoverHintTarget { HoverHintTarget() }
+    func updateNSView(_ view: HoverHintTarget,context: Context) {
+        view.presenter = presenter
+        if view.text != text {
+            view.text = text
+            view.setAccessibilityHelp(text)
+            if presenter?.hint != nil { presenter?.refresh(view) }
+        }
+        view.updateFallback()
+    }
+    static func dismantleNSView(_ view: HoverHintTarget,coordinator: ()) { view.presenter?.leave(view) }
+}
+
+private struct HoverHintHost: NSViewRepresentable {
+    let presenter: HoverHintPresenter
+    final class Coordinator { var monitor: Any?; var notifications: [Any] = [] }
+    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeNSView(context: Context) -> NSView {
+        let view = HoverHintTarget(); presenter.host = view
+        context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown,.rightMouseDown,.keyDown,.scrollWheel]) { [weak presenter,weak view] event in
+            if event.window === view?.window { presenter?.dismiss() }
+            return event
+        }
+        for name in [NSWindow.didResignKeyNotification,NSApplication.willResignActiveNotification] {
+            context.coordinator.notifications.append(NotificationCenter.default.addObserver(forName: name,object: nil,queue: .main) { [weak presenter] _ in
+                Task { @MainActor in presenter?.dismiss() }
+            })
+        }
+        return view
+    }
+    func updateNSView(_ view: NSView,context: Context) {}
+    static func dismantleNSView(_ view: NSView,coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
+        for token in coordinator.notifications { NotificationCenter.default.removeObserver(token) }
+    }
+}
+
+private struct HoverHintScope: ViewModifier {
+    @State private var presenter = HoverHintPresenter()
+    @State private var cardHeight: CGFloat = 100
+    init(presenter: HoverHintPresenter? = nil) {
+        if let presenter { _presenter = State(initialValue: presenter) }
+    }
+    func body(content: Content) -> some View {
+        content.environment(\.hoverHintPresenter,presenter)
+            .background(HoverHintHost(presenter: presenter))
+            .overlay(alignment: .topLeading) {
+                GeometryReader { geometry in
+                    if let hint = presenter.hint {
+                        let parts = hint.text.split(separator: "\n",maxSplits: 1).map(String.init)
+                        let width = min(300,max(1,geometry.size.width-16))
+                        VStack(alignment: .leading,spacing: 6) {
+                            Text(parts.first ?? "").font(Appearance.body)
+                            if parts.count > 1 { Text(parts[1]).font(Appearance.note) }
+                        }.foregroundStyle(Appearance.ink).padding(10).frame(width: width,alignment: .leading)
+                            .fixedSize(horizontal: false,vertical: true).background(Appearance.input)
+                            .border(Appearance.muted).shadow(color: .black.opacity(0.2),radius: 4,y: 2)
+                            .onGeometryChange(for: CGFloat.self,of: { $0.size.height },action: { cardHeight = $0 })
+                            .offset(x: max(8,min(geometry.size.width-width-8,hint.rect.midX-width/2)),
+                                y: hint.rect.maxY+cardHeight+8 <= geometry.size.height ? hint.rect.maxY+8 : max(8,hint.rect.minY-cardHeight-8))
+                            .accessibilityElement(children: .combine)
+                    }
+                }.allowsHitTesting(false)
+            }
+    }
+}
+
+private struct HintPopoverModifier<PopoverContent: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let attachmentAnchor: PopoverAttachmentAnchor
+    let arrowEdge: Edge
+    let popoverContent: () -> PopoverContent
+
+    func body(content: Content) -> some View {
+        content.popover(isPresented: $isPresented,attachmentAnchor: attachmentAnchor,arrowEdge: arrowEdge) { popoverContent().hoverHints() }
+    }
+}
+
+extension View {
+    package func hoverHint(_ text: String) -> some View { background(HoverHintArea(text: text)).accessibilityHint(text) }
+    package func hoverHints() -> some View { modifier(HoverHintScope()) }
+    package func hoverHints(using presenter: HoverHintPresenter) -> some View { modifier(HoverHintScope(presenter: presenter)) }
+    package func hintPopover<Content: View>(isPresented: Binding<Bool>,attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),arrowEdge: Edge = .top,@ViewBuilder content: @escaping () -> Content) -> some View {
+        modifier(HintPopoverModifier(isPresented: isPresented,attachmentAnchor: attachmentAnchor,arrowEdge: arrowEdge,popoverContent: content))
+    }
+}

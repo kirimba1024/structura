@@ -125,7 +125,7 @@ package struct InventoryGridPanel: View {
                     width: 60
                 ).onSubmit { acceptInput() }
                 ForEach([1, 16, 64], id: \.self) { amount in
-                    Button(String(amount)) { editor.count = amount }.help("Set quantity to \(amount)")
+                    Button(String(amount)) { editor.count = amount }.hoverHint("Set quantity to \(amount)")
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(!ready)
             HStack(spacing: 4) {
@@ -217,7 +217,7 @@ package struct InventoryGridPanel: View {
                 .overlay(alignment: .topLeading) {
                     if slot == editor.selected, editor.hasInputChanges { Text("•").foregroundStyle(Appearance.accent).font(.system(size: 10)).padding(1) }
                 }
-        }.buttonStyle(.plain).help(slotHelp(slot)).accessibilityLabel(slotHelp(slot)).disabled(editor.busy || !ready)
+        }.buttonStyle(.plain).hoverHint(slotHelp(slot)).accessibilityLabel(slotHelp(slot)).disabled(editor.busy || !ready)
     }
 
     private func update(_ amount: Int) {

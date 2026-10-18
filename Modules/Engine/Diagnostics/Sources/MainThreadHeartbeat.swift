@@ -113,6 +113,13 @@ package final class MainThreadHeartbeat: Sendable {
         if let event { record(event) }
     }
 
+    package func update(_ id: UUID,activity: MainThreadActivity) {
+        state.withLock { value in
+            guard let index = value.activities.firstIndex(where: { $0.0 == id }) else { return }
+            value.activities[index].1 = activity
+        }
+    }
+
     package func sample() {
         let time = now()
         let pulse = state.withLock { value -> Pulse? in

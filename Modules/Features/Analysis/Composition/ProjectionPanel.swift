@@ -15,48 +15,24 @@ struct ProjectionPanel: View {
     var allowsExpansion = true
     var allowsRotation = true
     var compact = false
+    var showsHeader = true
     @Environment(\.displayScale) private var displayScale
     @State private var focused: Int?
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
-            HStack(spacing: 4) {
+            if showsHeader { HStack(spacing: 4) {
                 HStack(spacing: 4) {
                     ForEach(SelectionViewMode.allCases,id: \.self) { mode in
-                        Button { projections.mode = mode } label: { Text(mode == .sides ? "6 sides" : mode.title).fixedSize() }
+                        Button { projections.mode = mode } label: { Image(systemName: mode == .sides ? "square.stack.3d.up" : "cube") }
                             .buttonStyle(PixelButtonStyle(expands: true,selected: projections.mode == mode))
-                            .frame(width: mode == .sides ? 84 : 36)
-                            .help(mode == .sides ? "Six sides\nInspect orthographic views from above, below and the four sides. Click a face view to expand it." : "3D preview\nInspect the selected object in 3D. Drag to rotate; scroll or pinch to zoom.")
+                            .frame(width: 28)
+                            .hoverHint(mode == .sides ? "Six sides\nInspect orthographic views from above, below and the four sides. Click a face view to expand it." : "3D preview\nInspect the selected object in 3D. Drag to rotate; scroll or pinch to zoom.")
                     }
-                }.buttonStyle(PixelButtonStyle(expands: true)).frame(width: 124)
+                }.buttonStyle(PixelButtonStyle(expands: true)).frame(width: 60)
                 Spacer(minLength: 0)
-                if panelWidth <= Self.width,allowsExpansion {
-                    Button {
-                        projections.rotationPaused = true
-                        session.isolateSelection()
-                    } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .frame(width: 24).disabled(!session.canIsolateSelection)
-                        .help("Inspect in Isolate\nShow this object in the main scene with the world hidden. Orbit, zoom and inspect it there; Show world returns to the document.")
-                        .accessibilityLabel("Inspect in Isolate")
-                }
-                if projections.mode == .model {
-                    Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
-                        .frame(width: 24).help("Reset view\nRestore the preview camera and zoom without changing the object.").accessibilityLabel("Reset view")
-                    Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
-                        .frame(width: 24).help(projections.rotationPaused ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged." : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand.")
-                        .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
-                }
-                if projections.mode == .sides,panelWidth > Self.width {
-                    PixelPicker(title: "",selection: $projections.coloring,values: ProjectionColoring.allCases,label: { $0.title }).frame(width: 108).disabled(projections.isEntity || projections.isSingleBlock)
-                } else if projections.mode == .sides,!projections.isEntity,!projections.isSingleBlock {
-                    Menu {
-                        ForEach(ProjectionColoring.allCases,id: \.self) { coloring in
-                            Button(coloring.title) { projections.coloring = coloring }
-                        }
-                    } label: { Image(systemName: "paintpalette") }.frame(width: 24).help("Projection colors: "+projections.coloring.title)
-                }
-                if compact { PanelHelp(projections.status+"\n"+(projections.mode == .sides ? "Click a side to expand it; double-click to look from that side." : "Scroll or pinch to zoom. Drag to turn; hold to pause. Reset view restores the camera.")) }
-            }.frame(height: Appearance.controlHeight)
+                controls
+            }.frame(height: Appearance.controlHeight) }
             ZStack {
                 if projections.mode != .sides {
                     if projections.model != nil { SelectionModelView(session: session,projections: projections,allowsRotation: allowsRotation) }
@@ -91,8 +67,39 @@ struct ProjectionPanel: View {
             .onChange(of: projections.images.count) { _,_ in focused = nil }
     }
 
+    var controls: some View {
+        HStack(spacing: 4) {
+                if panelWidth <= Self.width,allowsExpansion {
+                    Button {
+                        projections.rotationPaused = true
+                        session.isolateSelection(toggle: false)
+                    } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                        .frame(width: 24).disabled(!session.canIsolateSelection)
+                        .hoverHint("Inspect in Isolate\nShow this object in the main scene with the world hidden. Orbit, zoom and inspect it there; Show world returns to the document.")
+                        .accessibilityLabel("Inspect in Isolate")
+                }
+                if projections.mode == .model {
+                    Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
+                        .frame(width: 24).hoverHint("Reset view\nRestore the preview camera and zoom without changing the object.").accessibilityLabel("Reset view")
+                    Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
+                        .frame(width: 24).hoverHint(projections.rotationPaused ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged." : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand.")
+                        .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
+                }
+                if projections.mode == .sides,panelWidth > Self.width {
+                    PixelPicker(title: "",selection: $projections.coloring,values: ProjectionColoring.allCases,label: { $0.title }).frame(width: 108).disabled(projections.isEntity || projections.isSingleBlock)
+                } else if projections.mode == .sides,!projections.isEntity,!projections.isSingleBlock {
+                    Menu {
+                        ForEach(ProjectionColoring.allCases,id: \.self) { coloring in
+                            Button(coloring.title) { projections.coloring = coloring }
+                        }
+                    } label: { Image(systemName: "paintpalette") }.frame(width: 24).hoverHint("Projection colors: "+projections.coloring.title)
+                }
+                if compact { PanelHelp(projections.status+"\n"+(projections.mode == .sides ? "Click a side to expand it; double-click to look from that side." : "Scroll or pinch to zoom. Drag to turn; hold to pause. Reset view restores the camera.")) }
+        }.frame(height: Appearance.controlHeight)
+    }
+
     private var showsLayers: Bool { !projections.isEntity && (!compact || projections.mode == .sides && !projections.isSingleBlock) }
-    private var panelHeight: CGFloat { Appearance.controlHeight+previewHeight+(compact ? 20 : 60)+(showsLayers ? Appearance.controlHeight+4 : 0) }
+    private var panelHeight: CGFloat { (showsHeader ? Appearance.controlHeight : 0)+previewHeight+(compact ? 20 : 60)+(showsLayers ? Appearance.controlHeight+4 : 0) }
 
     private func views(_ sheet: ProjectionSheet) -> some View {
         GeometryReader { geometry in

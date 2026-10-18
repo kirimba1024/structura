@@ -343,6 +343,7 @@ final class AtmosphereRenderingTests: XCTestCase {
         let environment = ProcessInfo.processInfo.environment
         let radius = min(512,max(32,Int(environment["STRUCTURA_ATMOSPHERE_RADIUS"] ?? "192") ?? 192))
         let width = Int(environment["STRUCTURA_ATMOSPHERE_WIDTH"] ?? "1920") ?? 1920,height = Int(environment["STRUCTURA_ATMOSPHERE_HEIGHT"] ?? "1080") ?? 1080
+        let inset = min((width-1)/2,max(0,Int(environment["STRUCTURA_ATMOSPHERE_INSET"] ?? "") ?? Int(Double(width)*320/1512)))
         let mode = DiagnosticMode(rawValue: environment["STRUCTURA_DIAGNOSTICS"] ?? "normal") ?? .normal
         let (renderer,texture) = try setup(installed: true,fullWorld: true,width: width,height: height,diagnostics: mode)
         let center = SIMD3<Double>(-148,85,204)
@@ -375,7 +376,7 @@ final class AtmosphereRenderingTests: XCTestCase {
                 submission.view.savedLighting = !editor
                 submission.view.clouds = name == "clouds" || name == "rain"
                 submission.referenceTerrain = name.contains("reference")
-                if name.hasPrefix("cropped") { let inset = Int(Double(width)*320/1512); submission.visibleArea = SIMD4(inset,0,width-inset*2,height) }
+                if name.hasPrefix("cropped") { submission.visibleArea = SIMD4(inset,0,width-inset*2,height) }
                 let started = CACurrentMediaTime()
                 let time = try await render(submission,using: renderer)
                 let elapsed = (CACurrentMediaTime()-started)*1000
@@ -388,7 +389,7 @@ final class AtmosphereRenderingTests: XCTestCase {
             return ["p50_ms":ordered[ordered.count/2],"p95_ms":ordered[Int(Double(ordered.count-1)*0.95)],"samples":Double(ordered.count)]
         } }
         let data = try JSONSerialization.data(withJSONObject: ["scope":"Offscreen GPU; no display FPS claim","world":path,
-            "radius":radius,"resolution":[width,height],"diagnostics":mode.rawValue,
+            "radius":radius,"resolution":[width,height],"visible_width":width-inset*2,"diagnostics":mode.rawValue,
             "preparation":try JSONSerialization.jsonObject(with: JSONEncoder().encode(preparation)),"gpu":summary(samples),"draw_to_complete":summary(wall),
             "renderer":try JSONSerialization.jsonObject(with: report)],options: [.prettyPrinted,.sortedKeys])
         try data.write(to: directory.appendingPathComponent("gpu.json"))

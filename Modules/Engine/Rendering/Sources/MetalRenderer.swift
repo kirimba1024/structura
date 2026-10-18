@@ -9,6 +9,7 @@ import Foundation
 import Metal
 import QuartzCore
 import simd
+import Darwin
 
 package struct IsolatedTerrain: @unchecked Sendable {
     fileprivate let geometry: [ColumnAddress: MetalRenderer.Geometry]
@@ -44,6 +45,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var requestedAt: Double?
     package var viewportStages = SIMD4<Double>(repeating: 0)
     package var referenceTerrain = false
+    package var presentationState = "Offscreen"
     package var encoded: (@Sendable () -> Void)?
     package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot, selection: SelectionOverlay? = nil, preview: RenderPreview? = nil, bounds: BlockSelection? = nil, hover: OutlineBox? = nil, brush: BrushCursor? = nil, auras: [EntityAura] = [], pending: BlockSelection? = nil, guides: GuideLines? = nil, view: ViewOptions = ViewOptions(), clip: SIMD4<Float> = .zero, clip2: SIMD4<Float> = .zero, fog: SIMD4<Float> = .zero) {
         self.texture = texture
@@ -550,10 +552,11 @@ package actor MetalRenderer: TerrainDestination {
         let target = submission.texture,camera = submission.camera
         guard !stopped,let slot = freeSlots.popLast() else { if metrics.mode != .off { runtime.missed(gpu: true) }; completion?(0,"Renderer unavailable"); return }
         let start = metrics.mode == .off ? nil : CACurrentMediaTime()
+        let cpuStart = start.map { _ in clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
         let width = target.width, height = target.height
         let weather = submission.view.effectiveWeather.environment(submission.worldEnvironment)
         let context = FrameContext(lighting: submission.view.isWorldLighting ? "World" : "Editor",savedLight: submission.view.savedLighting == true,
-            weather: submission.view.isWorldLighting && weather?.raining == true ? weather?.thundering == true ? "Thunder" : "Rain" : "Clear",clouds: submission.view.isWorldLighting && submission.view.clouds != false,width: width,height: height,dayTime: submission.view.dayTime,visibleWidth: submission.visibleArea?.z ?? width,terrainPath: submission.referenceTerrain ? "reference" : "optimized")
+            weather: submission.view.isWorldLighting && weather?.raining == true ? weather?.thundering == true ? "Thunder" : "Rain" : "Clear",clouds: submission.view.isWorldLighting && submission.view.clouds != false,width: width,height: height,dayTime: submission.view.dayTime,visibleWidth: submission.visibleArea?.z ?? width,terrainPath: submission.referenceTerrain ? "reference" : "optimized",scene: submission.isolation != nil ? "Isolate" : submission.bounds != nil ? "Structure" : "World",isolationReady: submission.isolation == nil ? nil : submission.isolatedTerrain != nil,presentation: submission.presentationState)
         var sample = RuntimeFrame(at: start ?? 0,context: context)
         sample.camera = camera.position
         sample[.input] = submission.viewportStages.x; sample[.simulation] = submission.viewportStages.y
@@ -605,11 +608,11 @@ package actor MetalRenderer: TerrainDestination {
             let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
             return dx*dx+dz*dz
         }
-        let ordered = sceneGeometry.keys.filter { address in
-            let part = sceneGeometry[address]!
-            return part.bytes > 0 && culling.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: part.margin)
-        }.sorted { distance($0) < distance($1) }
-        sample.missingLightColumns = ordered.filter { sceneGeometry[$0]?.missingSavedLight == true }.count
+        let ordered = sceneGeometry.compactMap { address,part -> (address: ColumnAddress,part: Geometry,distance: Double)? in
+            guard part.bytes > 0,culling.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: part.margin) else { return nil }
+            return (address,part,distance(address))
+        }.sorted { $0.distance < $1.distance }
+        sample.missingLightColumns = ordered.filter { $0.part.missingSavedLight }.count
         if sample.missingLightColumns > 0 { frame.projection.w = Float(UInt32(frame.projection.w) & ~UInt32(RenderSavedLighting)) }
         stage(.cull)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
@@ -641,10 +644,12 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setVertexBuffer(models,offset: 0,index: 3)
         let mask = preview?.mask
         var maskSize = mask?.count ?? 0
-        let compact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && submission.isolation == nil
+        let compact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && (submission.isolation == nil || submission.isolatedTerrain != nil)
             && maskSize == 0 && !submission.view.surfaceGrid && submission.view.showsCreatures
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
         encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
+        var emptyMaskOffset = SIMD4<Float>.zero
+        encoder.setVertexBytes(&emptyMaskOffset,length: 16,index: 4)
         sample.visibleColumns = ordered.count
         encoder.pushDebugGroup("Terrain and objects")
         func drawQuads(_ buffer: any MTLBuffer,count: Int,first: Int = 0,stride: Int) -> Int {
@@ -664,19 +669,22 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setRenderPipelineState(objects ? compact ? compactObjectPipeline : objectPipeline : transparent ? compact ? compactWaterPipeline : waterPipeline : compact ? compactOpaquePipeline : opaquePipeline)
             encoder.setDepthStencilState(transparent || overlay ? depthRead : depthWrite)
             encoder.setDepthBias(overlay ? 4 : 0,slopeScale: 0,clamp: 0.000001)
-            for address in transparent ? Array(ordered.reversed()) : ordered {
-                guard let part = objects ? sceneGeometry[address]?.objects : overlay ? sceneGeometry[address]?.overlays : transparent ? sceneGeometry[address]?.translucent : sceneGeometry[address]?.opaque else { continue }
+            for column in transparent ? Array(ordered.reversed()) : ordered {
+                let address = column.address,geometry = column.part
+                guard let part = objects ? geometry.objects : overlay ? geometry.overlays : transparent ? geometry.translucent : geometry.opaque else { continue }
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),Float(-camera.position.y),Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
-                let maskOrigin = mask?.origin ?? .zero
-                var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
-                encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
+                if mask != nil || submission.referenceTerrain {
+                    let maskOrigin = mask?.origin ?? .zero
+                    var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
+                    encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
+                }
                 let ranges: [Range<Int>]?
-                if objects,let partGeometry = sceneGeometry[address],let keys = submission.visibleEntityKeys {
-                    let excluded = Set(partGeometry.entityRanges.filter { !keys.contains($0.key) }.map(\.key)).union(preview?.entities ?? [])
-                    ranges = EntityMeshRange.visible(partGeometry.entityRanges,count: part.count,excluding: excluded)
+                if objects,let keys = submission.visibleEntityKeys {
+                    let excluded = Set(geometry.entityRanges.filter { !keys.contains($0.key) }.map(\.key)).union(preview?.entities ?? [])
+                    ranges = EntityMeshRange.visible(geometry.entityRanges,count: part.count,excluding: excluded)
                 } else {
-                    ranges = objects ? submission.isolatedTerrain != nil ? sceneGeometry[address].flatMap({ EntityMeshRange.visible($0.entityRanges,count: part.count,excluding: preview?.entities ?? []) }) : sceneGeometry[address]?.previewObjectRanges : nil
+                    ranges = objects ? submission.isolatedTerrain != nil ? EntityMeshRange.visible(geometry.entityRanges,count: part.count,excluding: preview?.entities ?? []) : geometry.previewObjectRanges : nil
                 }
                 if let ranges {
                     for range in ranges { sample.drawCalls += drawQuads(part.buffer,count: range.count,first: range.lowerBound,stride: MemoryLayout<ObjectQuad>.stride); sample.quads += range.count }
@@ -737,7 +745,8 @@ package actor MetalRenderer: TerrainDestination {
         stage(.weather)
         if submission.view.effectPreviews != false {
             var active = Array((preview?.effects ?? []).prefix(EntityEffect.frameLimit))
-            for address in ordered where active.count < EntityEffect.frameLimit {
+            for column in ordered where active.count < EntityEffect.frameLimit {
+                let address = column.address
                 for effect in sceneGeometry[address]?.effects ?? [] where preview?.entities.contains(effect.key) != true && active.count < EntityEffect.frameLimit {
                     active.append(effect)
                 }
@@ -851,6 +860,7 @@ package actor MetalRenderer: TerrainDestination {
                 captureURL = nil
             }
         }
+        if let cpuStart { sample.encodingCPU = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-cpuStart)/1_000_000 }
         let terrain = !ordered.isEmpty, inputAt = camera.inputAt, captured = capture
         if metrics.mode != .off {
             submission.drawable?.addPresentedHandler { [weak self] shown in
@@ -907,6 +917,7 @@ package actor MetalRenderer: TerrainDestination {
         return (try? await diagnostics.run {
             var report = snapshot
             report.runtime = frames.profiles(at: time)
+            report.hitches = frames.recentHitches(at: time)
             return try report.encode()
         }) ?? Data()
     }

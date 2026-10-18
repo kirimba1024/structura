@@ -207,11 +207,11 @@ struct WorkshopDraftMenu: View {
                                 catch { session.issues.report(error.localizedDescription) }
                             }
                         }.disabled(session.editing == nil || editor.editing == nil || session.editing?.preview != nil || editor.editing?.busy == true || session.editing?.busy == true)
-                            .help("Choose a position in the destination, inspect the copy, then Apply")
+                            .hoverHint("Choose a position in the destination, inspect the copy, then Apply")
                     } else { Button("Edit copy") { session.releaseInput(); workshop.active = true } }
                     Button("Close draft") { Task { await workshop.close() } }
             }
         } label: { Image(systemName: "cube.box").foregroundStyle(workshop.active ? Appearance.accent : Appearance.ink) }
-            .menuStyle(.borderlessButton).frame(width: 28).disabled(workshop.editor == nil || workshop.busy).help("Structure draft · Show world, edit copy or place it").accessibilityLabel("Structure draft")
+            .menuStyle(.borderlessButton).frame(width: 28).disabled(workshop.editor == nil || workshop.busy).hoverHint("Structure draft · Show world, edit copy or place it").accessibilityLabel("Structure draft")
     }
 }

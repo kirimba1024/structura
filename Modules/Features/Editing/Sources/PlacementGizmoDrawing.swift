@@ -7,7 +7,7 @@ extension PlacementGizmo {
     package func drawGizmo() {
         guard let projection else { return }
         for ring in projection.rings where ringDrag == nil || ringDrag?.ring.axis == ring.axis {
-            let active = ringDrag?.ring.axis == ring.axis || hoveredAxis == ring.axis
+            let active = ringDrag?.ring.axis == ring.axis || hoveredAxis == ring.axis && !hoveredHandle
             let color = NSColor(Appearance.sceneAxes[ring.axis])
             let dimmed = hoveredAxis != nil && !active
             drawRing(ring,color: color,active: active,dimmed: dimmed)
@@ -17,7 +17,7 @@ extension PlacementGizmo {
         if let drag = ringDrag { drawAngle(drag,projection: projection) }
         else {
             drawHandles()
-            if let ring = projection.rings.first(where: { $0.axis == hoveredAxis }) {
+            if !hoveredHandle,let ring = projection.rings.first(where: { $0.axis == hoveredAxis }) {
                 let value = ring.continuous ? ring.label+"  "+String(format: "%.1f°",ring.grabberAngle*180/Double.pi) : ring.label+" · 90° snap"
                 let point = CGPoint(x: ring.grabber.x,y: (ring.points.map(\.y).max() ?? ring.grabber.y)+8)
                 drawReadout(value,at: point,color: NSColor(Appearance.sceneAxes[ring.axis]))

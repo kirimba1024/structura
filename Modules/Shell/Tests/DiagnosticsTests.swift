@@ -14,7 +14,21 @@ import XCTest
 @testable import Shell
 
 final class DiagnosticsTests: XCTestCase {
-    @MainActor func testHeartbeatIsAbsentInOffAndNormalModesAndStopsAfterProfileActions() {
+    @MainActor func testNormalFlightMonitoringIsBoundedAndDoesNotAddIssueBadges() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("structura-flight-heartbeat-"+UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let log = IssueLog(directory: directory,mode: .normal)
+        for revision in 0..<100 { log.observeWorkspace(screen: revision.isMultiple(of: 2) ? "World" : "Isolate",revision: UInt64(revision)) }
+        XCTAssertEqual(log.heartbeat?.statistics.active,1)
+        log.recordHeartbeat(MainThreadStall(milliseconds: 1200,activity: MainThreadActivity(command: "Viewport",screen: "Isolate",revision: 99)))
+        XCTAssertTrue(log.issues.isEmpty)
+        log.stopObservingWorkspace()
+        XCTAssertEqual(log.heartbeat?.statistics.active,0)
+        await log.journal?.waitUntilIdle()
+        let text = try String(contentsOf: directory.appendingPathComponent("actions.jsonl"),encoding: .utf8)
+        XCTAssertTrue(text.contains("main_thread_stall")); XCTAssertTrue(text.contains("Isolate"))
+    }
+    @MainActor func testCommandHeartbeatIsLimitedToProfileModeAndStopsAfterTheAction() {
         for mode in [DiagnosticMode.off,.normal] {
             let log = IssueLog(directory: nil,mode: mode)
             XCTAssertNil(log.beginActivity(command: "Open",screen: "Open",revision: nil))

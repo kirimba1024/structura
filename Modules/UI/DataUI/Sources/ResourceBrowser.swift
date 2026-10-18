@@ -35,12 +35,12 @@ package struct ResourceBrowser: View {
                 HStack {
                 Text(browser.title).font(Appearance.body)
                 Spacer()
-                Button { dismiss() } label: { Image(systemName: "xmark") }.frame(width: 28).buttonStyle(PixelButtonStyle()).keyboardShortcut(.cancelAction).help("Close").accessibilityLabel("Close")
+                Button { dismiss() } label: { Image(systemName: "xmark") }.frame(width: 28).buttonStyle(PixelButtonStyle()).keyboardShortcut(.cancelAction).hoverHint("Close").accessibilityLabel("Close")
             } }
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
             HStack {
-                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).help("Show 3D models; hover over one to rotate it")
+                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
                 if models { Text("Hover to rotate").foregroundStyle(Appearance.muted) }
             }.font(Appearance.note).frame(height: 20)
@@ -53,7 +53,7 @@ package struct ResourceBrowser: View {
                                 Image(decorative: image,scale: 1).resizable().interpolation(.none).frame(width: 24,height: 24)
                             } else { Text(category.name).font(.system(size: 9)) }
                         }.buttonStyle(PixelButtonStyle(selected: browser.category == category.id))
-                            .help(category.name+" · \(category.count)").accessibilityLabel(category.name)
+                            .hoverHint(category.name+" · \(category.count)").accessibilityLabel(category.name)
                     }
                 }
             }.scrollIndicators(.hidden).frame(height: 28)
@@ -72,7 +72,7 @@ package struct ResourceBrowser: View {
                                 .border(entry.id == selected ? Appearance.accent : Appearance.muted,width: 1)
                                 .contentShape(Rectangle())
                         }.buttonStyle(.plain).disabled(!browser.isCurrent || !canChoose)
-                            .help(entry.name+"\n"+entry.id).accessibilityLabel(entry.name+", "+entry.id)
+                            .hoverHint(entry.name+"\n"+entry.id).accessibilityLabel(entry.name+", "+entry.id)
                             .onHover { hovered = $0 ? entry.id : nil }
                     }
                 }
@@ -93,14 +93,14 @@ package struct ResourceBrowser: View {
                     } label: {
                         Image(systemName: "chevron.left")
                     }
-                    .disabled(!browser.isCurrent || browser.page == 0).help("Previous page").accessibilityLabel("Previous page")
+                    .disabled(!browser.isCurrent || browser.page == 0).hoverHint("Previous page").accessibilityLabel("Previous page")
                     Text("\(browser.content?.total ?? 0) · \((browser.content?.index ?? 0)+1)/\(browser.content?.count ?? 1)").lineLimit(1)
                     Button {
                         browser.turnPage(1)
                     } label: {
                         Image(systemName: "chevron.right")
                     }
-                    .disabled(!browser.isCurrent || browser.page + 1 >= (browser.content?.count ?? 1)).help("Next page").accessibilityLabel("Next page")
+                    .disabled(!browser.isCurrent || browser.page + 1 >= (browser.content?.count ?? 1)).hoverHint("Next page").accessibilityLabel("Next page")
                 }.buttonStyle(PixelButtonStyle())
             }.frame(height: 34)
         }.padding(embedded ? 8 : 12)

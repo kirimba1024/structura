@@ -25,7 +25,7 @@ struct SelectionBoundsPanel: View {
             ForEach(editing.cornerA == editing.cornerB || editing.cornerB == nil ? [false] : [false,true],id: \.self) { corner in
                 HStack(spacing: 4) {
                     Button(corner ? "B" : "A") { editing.selectionModel.pickingCorner = corner; pick?() }
-                        .frame(width: 28).help("Pick corner \(corner ? "B" : "A") in the scene")
+                        .frame(width: 28).hoverHint("Pick corner \(corner ? "B" : "A") in the scene")
                     ForEach(BlockAxis.allCases,id: \.self) { axis in
                         Text(axis.rawValue).foregroundStyle(Appearance.axes[axis.index]).font(Appearance.note)
                         TextField(axis.rawValue,value: coordinate(axis,corner: corner),formatter: Formatter.blockCoordinate)
@@ -43,7 +43,7 @@ struct SelectionBoundsPanel: View {
                 ForEach([false,true],id: \.self) { corner in
                     Button(corner ? "B" : "A") { second = corner }
                         .buttonStyle(PixelButtonStyle(selected: second == corner)).frame(width: 36)
-                        .help(corner ? "Adjust the second corner" : "Adjust the first corner")
+                        .hoverHint(corner ? "Adjust the second corner" : "Adjust the first corner")
                 }
                 Spacer(minLength: 4)
                 Text("Step").font(Appearance.note)

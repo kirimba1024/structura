@@ -2,6 +2,39 @@ import Diagnostics
 import XCTest
 
 final class RuntimeMetricsTests: XCTestCase {
+    func testAFlightHitchSurvivesTheFiveSecondWindowWithoutMixingIsolateAndWorld() throws {
+        var metrics = RuntimeMetrics()
+        var world = context("World"),isolate = world
+        world.scene = "World"; isolate.scene = "Isolate"; isolate.isolationReady = true
+        var frame = RuntimeFrame(at: 10,context: isolate)
+        frame[.terrain] = 1; frame[.queue] = 2; frame.gpu = 3
+        metrics.record(frame); metrics.presented(at: 10,context: isolate)
+        metrics.presented(at: 10.08,context: isolate)
+        metrics.record(RuntimeFrame(at: 11,context: world)); metrics.presented(at: 11,context: world)
+        let current = metrics.profiles(at: 11)
+        XCTAssertEqual(current.first?.context.scene,"World")
+        XCTAssertNil(current.first?.fps)
+        XCTAssertEqual(try XCTUnwrap(current.first { $0.context == isolate }?.fps),12.5,accuracy: 0.001)
+        XCTAssertTrue(metrics.profiles(at: 30).isEmpty)
+        let hitch = try XCTUnwrap(metrics.recentHitches(at: 30).first)
+        XCTAssertEqual(hitch.context,isolate)
+        XCTAssertEqual(try XCTUnwrap(hitch.presentationGap),80,accuracy: 0.001)
+        XCTAssertEqual(hitch.frame?[.terrain],1)
+        XCTAssertNoThrow(try JSONEncoder().encode(metrics.recentHitches(at: 30)))
+        XCTAssertTrue(metrics.recentHitches(at: 140).isEmpty)
+    }
+
+    func testRepeatedSlowFramesKeepOnlyTheWorstSecondAndStayBounded() throws {
+        var metrics = RuntimeMetrics()
+        for index in 0..<20_000 {
+            var frame = RuntimeFrame(at: 10+Double(index)/120,context: context("World"))
+            frame[.terrain] = index.isMultiple(of: 120) ? 40 : 20
+            metrics.record(frame)
+        }
+        let hitches = metrics.recentHitches(at: 177)
+        XCTAssertLessThanOrEqual(hitches.count,32)
+        XCTAssertTrue(hitches.allSatisfy { $0.frame?[.terrain] == 40 })
+    }
     private func context(_ name: String) -> FrameContext {
         FrameContext(lighting: name,savedLight: name == "World",weather: "Clear",clouds: false,width: 1920,height: 1080)
     }
@@ -60,6 +93,17 @@ final class RuntimeMetricsTests: XCTestCase {
         XCTAssertEqual(profile.cpuP95,0)
         XCTAssertNil(profile.gpuP95)
         XCTAssertNoThrow(try JSONEncoder().encode(profile))
+    }
+
+    func testEncodingCPUIsSeparateFromElapsedFrameWorkAndQueueWait() throws {
+        var metrics = RuntimeMetrics()
+        var frame = RuntimeFrame(at: 10,context: context("World"))
+        frame[.terrain] = 40; frame[.queue] = 100; frame.encodingCPU = 2
+        metrics.record(frame)
+        let report = try XCTUnwrap(metrics.profiles(at: 10).first)
+        XCTAssertEqual(report.cpuP95,40)
+        XCTAssertEqual(report.encodingCPUP95,2)
+        XCTAssertEqual(report.stages["queue"],100)
     }
 
     func testLatePresentationCannotSwitchTheLiveContextBackwards() throws {

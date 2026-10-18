@@ -12,7 +12,7 @@ struct BlockRotationPanel: View {
             HStack(spacing: 4) {
                 Spacer(minLength: 0)
                 Button { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) } label: { Image(systemName: "arrow.counterclockwise") }
-                    .buttonStyle(.plain).frame(width: 24,height: 28).help("Reset rotation").accessibilityLabel("Reset rotation")
+                    .buttonStyle(.plain).frame(width: 24,height: 28).hoverHint("Reset rotation").accessibilityLabel("Reset rotation")
                 PanelHelp("Rotation is relative to the selection, around world axes. Drag a ring or use the 90° buttons. An axis is unavailable when some selected blocks cannot turn around it.")
             }
             HStack(spacing: 4) {
@@ -24,11 +24,11 @@ struct BlockRotationPanel: View {
                                 .modifier(PixelTextFieldAppearance()).onSubmit { editing.blockTransform.finish(in: editing) }
                         }
                         HStack(spacing: 2) {
-                            Button(axis.rawValue+"−") { turn(axis,-1) }.help("Rotate −90° around the world "+axis.rawValue+" axis")
-                            Button(axis.rawValue+"+") { turn(axis,1) }.help("Rotate +90° around the world "+axis.rawValue+" axis")
+                            Button(axis.rawValue+"−") { turn(axis,-1) }.hoverHint("Rotate −90° around the world "+axis.rawValue+" axis")
+                            Button(axis.rawValue+"+") { turn(axis,1) }.hoverHint("Rotate +90° around the world "+axis.rawValue+" axis")
                         }.buttonStyle(PixelButtonStyle(expands: true))
                     }.disabled(!editing.rotationAxes.contains(axis))
-                        .help(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")
+                        .hoverHint(editing.rotationAxes.contains(axis) ? "Rotate around the world "+axis.rawValue+" axis" : "This selection cannot rotate around the world "+axis.rawValue+" axis")
                 }
             }
         }.padding(8).disabled(editing.busy || editing.fileBusy || editing.isStamping || editing.virtualStructure != nil || editing.preview != nil && editing.preview?.isPlacement != true)

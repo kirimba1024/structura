@@ -21,12 +21,10 @@ import simd
         package let axis: Int
         package let start: CGPoint
         package let end: CGPoint
-        package let pixelsPerBlock: CGFloat
-        package init(axis: Int, start: CGPoint, end: CGPoint, pixelsPerBlock: CGFloat) {
+        package init(axis: Int, start: CGPoint, end: CGPoint) {
             self.axis = axis
             self.start = start
             self.end = end
-            self.pixelsPerBlock = pixelsPerBlock
         }
     }
     package struct RingDrag {
@@ -52,6 +50,7 @@ import simd
     package private(set) var projection: GizmoProjection?
     package private(set) var handles: [Handle] = []
     package private(set) var hoveredAxis: Int?
+    package private(set) var hoveredHandle = false
     package private(set) var ringDrag: RingDrag?
     private var rotation = SIMD2<Double>.zero
     private var snapping = true
@@ -62,12 +61,32 @@ import simd
     private var tracking: NSTrackingArea?
     private var target: Target?
     private var bodyBox: OutlineBox?
+    private struct LayoutKey: Equatable {
+        let position: SIMD3<Double>
+        let forward: SIMD3<Float>
+        let aspect: Float
+        let span: Float?
+        let bounds: CGRect
+        let selection: BlockSelection?
+        let pose: EntityPose?
+        let pitch: Bool
+        let snap: Bool
+        let pivot: SIMD3<Double>?
+        let box: OutlineBox?
+        let axes: Set<BlockAxis>
+        let controls: CGRect?
+    }
+    private var layoutKey: LayoutKey?
     package var isDragging: Bool { dragging != nil || ringDrag != nil }
     package override var isOpaque: Bool { false }
 
     package func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = Set(BlockAxis.allCases),controlBounds: CGRect? = nil) {
-        if self.target != target { cancelGesture(); self.target = target }
+        if self.target != target { cancelGesture(); self.target = target; layoutKey = nil }
         guard dragging == nil,ringDrag == nil else { return }
+        let key = LayoutKey(position: camera.position,forward: camera.forward,aspect: camera.aspect,span: camera.orthographicSpan,bounds: bounds,
+            selection: selection,pose: pose,pitch: pitch,snap: snap,pivot: pivot,box: box,axes: rotationAxes,controls: controlBounds)
+        guard layoutKey != key else { return }
+        layoutKey = key
         snapping = snap; isEntity = pose != nil
         rotation = pose.map { SIMD2($0.yaw,$0.pitch) } ?? .zero
         origin = pose?.position ?? selection?.lower.vector
@@ -90,28 +109,28 @@ import simd
         projection = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: pose,pitch: pitch,axes: rotationAxes)
         guard let projection else { handles = []; needsDisplay = true; return }
         if !projection.rings.contains(where: { $0.axis == hoveredAxis }) { hoveredAxis = nil }
-        let unit = camera.orthographicSpan.map { Double($0)/bounds.height }
-            ?? Double(simd_dot(SIMD3<Float>(origin-camera.position),camera.forward))*Double(CameraSnapshot.tangent)*2/bounds.height
         let movement = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: nil,pitch: true)
         let area = (controlBounds ?? bounds).insetBy(dx: 12,dy: 12)
         var placed: [Handle] = []
         for axis in 0..<3 {
-            guard let ring = projection.rings.first(where: { $0.axis == axis }) ?? movement?.rings.first(where: { $0.axis == axis }),
-                  let projectedCenter = projection.project(center) else { continue }
-            let candidates = (0..<24).compactMap { index -> (CGPoint,CGPoint,Double)? in
-                let angle = Double(index)*Double.pi/12
-                guard let a = projection.project(ring.plane.point(at: angle)) else { return nil }
-                let radial = hypot(a.x-projectedCenter.x,a.y-projectedCenter.y)
-                guard radial > 12,let b = projection.project(ring.plane.point(at: angle,radius: 1+22/radial)) else { return nil }
-                let separation = placed.map { hypot($0.end.x-b.x,$0.end.y-b.y) }.min() ?? 100
-                let grabberDistance = hypot(a.x-ring.grabber.x,a.y-ring.grabber.y)
-                let score = Double(radial)+min(60,separation)*2+(area.contains(b) ? 400 : 0)+(grabberDistance > 28 ? 200 : 0)
-                return (a,b,score)
+            var vector = SIMD3<Double>.zero; vector[axis] = 1
+            guard let ring = projection.rings.first(where: { $0.axis == axis }) ?? projection.rings.first ?? movement?.rings.first(where: { $0.axis == axis }),
+                  let a = projection.project(origin),let b = projection.project(origin+vector*0.01) else { continue }
+            let dx = b.x-a.x,dy = b.y-a.y,length = hypot(dx,dy)
+            guard length > 0.01 else { continue }
+            let candidates = [1.0,-1.0].compactMap { sign -> (CGPoint,CGPoint,Double)? in
+                let direction = CGPoint(x: dx/length*sign,y: dy/length*sign)
+                guard let tab = projection.tab(on: ring,direction: direction) else { return nil }
+                let separation = placed.map { hypot($0.end.x-tab.end.x,$0.end.y-tab.end.y) }.min() ?? 100
+                let grabberDistance = hypot(tab.start.x-ring.grabber.x,tab.start.y-ring.grabber.y)
+                let score = min(60,separation)+(area.contains(tab.end) ? 400.0 : 0)+(grabberDistance > 28 ? 200 : 0)+(sign > 0 ? 80 : 0)
+                return (tab.start,tab.end,score)
             }
             guard let best = candidates.max(by: { $0.2 < $1.2 }) else { continue }
-            placed.append(Handle(axis: axis,start: best.0,end: best.1,pixelsPerBlock: 1/unit))
+            placed.append(Handle(axis: axis,start: best.0,end: best.1))
         }
         handles = placed
+        window?.invalidateCursorRects(for: self)
         needsDisplay = true
     }
 
@@ -126,14 +145,15 @@ import simd
         let point = convert(event.locationInWindow,from: nil)
         let next = handle(at: point)?.axis ?? ring(at: point)?.ring.axis
         let tip = next.map { axis in
-            handle(at: point) != nil ? "Move along "+["X","Y","Z"][axis]+"\nDrag the tab outward to increase this coordinate, or inward to decrease it. Finish the gesture for one undoable move." : "Rotate around "+["X","Y","Z"][axis]+"\nDrag the ring to turn the selection. Blocks snap to quarter turns; Shift gives entities finer angular steps."
+            handle(at: point) != nil ? "Move along "+["X","Y","Z"][axis]+"\nDrag along this tab. The object follows the same direction on screen, along its world axis. Release for one undoable move." : "Rotate around "+["X","Y","Z"][axis]+"\nDrag the ring to turn the selection. Blocks snap to quarter turns; Shift gives entities finer angular steps."
         }
         if toolTip != tip { toolTip = tip }
-        if next != hoveredAxis { hoveredAxis = next; needsDisplay = true }
+        let handle = handle(at: point) != nil
+        if next != hoveredAxis || handle != hoveredHandle { hoveredAxis = next; hoveredHandle = handle; needsDisplay = true }
     }
     package override func mouseExited(with event: NSEvent) {
         toolTip = nil
-        if ringDrag == nil,hoveredAxis != nil { hoveredAxis = nil; needsDisplay = true }
+        if ringDrag == nil,hoveredAxis != nil { hoveredAxis = nil; hoveredHandle = false; needsDisplay = true }
     }
     package override func resetCursorRects() {
         for handle in handles { addCursorRect(CGRect(x: min(handle.start.x,handle.end.x)-8,y: min(handle.start.y,handle.end.y)-8,width: abs(handle.end.x-handle.start.x)+16,height: abs(handle.end.y-handle.start.y)+16),cursor: .openHand) }
@@ -152,7 +172,7 @@ import simd
     }
     package override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point,from: superview)
-        if grabber(at: local) != nil { return self }
+        if handle(at: local) != nil || grabber(at: local) != nil { return self }
         if let projection,let bodyBox {
             let ray = projection.ray(at: local)
             if ray.distance(to: bodyBox.lower,bodyBox.upper) != nil { return nil }
@@ -195,7 +215,7 @@ import simd
         guard acceptsTarget?(target) ?? true else { cancelGesture(); return }
         let point = convert(event.locationInWindow,from: nil)
         changed = false
-        if grabber(at: point) != nil || handle(at: point) == nil,let hit = ring(at: point),let projection {
+        if handle(at: point) == nil,let hit = ring(at: point),let projection {
             let gesture = RotationGesture(plane: hit.ring.plane,ray: projection.ray(at: point),point: SIMD2(Double(point.x),Double(point.y)),
                 tangent: projection.tangent(of: hit.ring,at: hit.angle),fallbackScale: 80)
             ringDrag = RingDrag(ring: hit.ring,rotation: rotation,startAngle: hit.angle,gesture: gesture)
@@ -231,11 +251,10 @@ import simd
             ringDrag = drag; needsDisplay = true
             return
         }
-        guard let drag = dragging else { return }
-        let h = drag.handle,dx = h.end.x-h.start.x,dy = h.end.y-h.start.y
-        let offset = ((point.x-drag.start.x)*dx+(point.y-drag.start.y)*dy)/hypot(dx,dy)/h.pixelsPerBlock
+        guard let drag = dragging,let projection,
+              let offset = projection.translation(axis: drag.handle.axis,origin: drag.origin,displacement: CGPoint(x: point.x-drag.start.x,y: point.y-drag.start.y)) else { return }
         guard offset.isFinite,abs(offset) < CGFloat(WorldLimits.horizontal.upperBound) else { return }
-        var position = drag.origin; position[h.axis] += snapping ? offset.rounded() : offset
+        var position = drag.origin; position[drag.handle.axis] += snapping ? offset.rounded() : offset
         if position != drag.origin || changed { changed = true; move?(position) }
     }
     package override func mouseUp(with event: NSEvent) {
@@ -248,7 +267,7 @@ import simd
 
     package func cancelGesture() {
         let active = dragging != nil || ringDrag != nil || hoveredAxis != nil
-        dragging = nil; ringDrag = nil; changed = false; hoveredAxis = nil
+        dragging = nil; ringDrag = nil; changed = false; hoveredAxis = nil; hoveredHandle = false; toolTip = nil
         if active { needsDisplay = true }
     }
 }

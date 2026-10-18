@@ -208,11 +208,11 @@ struct DataWorkspace: View {
                 if !embedded {
                     VStack(spacing: 4) {
                         Button { session.closeDataEditor() } label: { Image(systemName: "xmark") }
-                            .frame(width: 28).help("Back to scene · Esc\nClose this editor and keep its pending input. Save changes accepts and writes it.").accessibilityLabel("Back to scene")
+                            .frame(width: 28).hoverHint("Back to scene · Esc\nClose this editor and keep its pending input. Save changes accepts and writes it.").accessibilityLabel("Back to scene")
                         if tab.wrappedValue == .fields || tab.wrappedValue == .nbt {
                             Button { expanded.toggle() } label: {
                                 Image(systemName: expanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                            }.frame(width: 28).help(expanded ? "Compact editor\nReturn the fields to a smaller panel. Your input is kept." : "Expand editor\nUse more space for long fields and Raw NBT. Your input is kept.")
+                            }.frame(width: 28).hoverHint(expanded ? "Compact editor\nReturn the fields to a smaller panel. Your input is kept." : "Expand editor\nUse more space for long fields and Raw NBT. Your input is kept.")
                                 .accessibilityLabel(expanded ? "Compact editor" : "Expand editor")
                         }
                     }.padding(8)
@@ -231,14 +231,14 @@ struct DataWorkspace: View {
                     ForEach(InventoryTab.allCases,id: \.self) { key in
                         Button(key == .ender ? "Ender chest" : "Inventory") { inventoryKey = key }
                             .buttonStyle(PixelButtonStyle(selected: inventoryKey == key))
-                            .help(key == .ender ? "Ender chest\nEdit the items saved in this player's personal Ender chest." : "Inventory\nEdit this player's carried items, hotbar and legacy equipment slots.")
+                            .hoverHint(key == .ender ? "Ender chest\nEdit the items saved in this player's personal Ender chest." : "Inventory\nEdit this player's carried items, hotbar and legacy equipment slots.")
                     }
                     if inventoryKey == .inventory,
                         let equipment = sections.sections.first(where: { $0.kind == .equipment && $0.paths.contains([.key("equipment")]) })
                     {
                         Button("Equipment") {
                             section = equipment.id; tab.wrappedValue = .fields
-                        }.help("Edit armor and held items")
+                        }.hoverHint("Edit armor and held items")
                     }
                     Spacer(minLength: 0)
                 }.font(Appearance.note).frame(height: 28)
@@ -262,19 +262,19 @@ struct DataWorkspace: View {
                     IconActionButton("arrow.trianglehead.2.clockwise",title: "Update player preview",detail: "Show the current profile draft in the model. This does not save the profile.",enabled: !busy && !session.individual.busy) { session.individual.refreshPlayer(in: session) }.frame(width: 28)
                 }
                 Button("Save player",action: savePlayer).disabled(busy || players.chosen != context.playerID || players.selected?.canSave != true)
-                    .help("Save player · ⌘S\nValidate the fields and inventory, then write this saved profile."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
+                    .hoverHint("Save player · ⌘S\nValidate the fields and inventory, then write this saved profile."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
             } else {
                 if editing.preview == nil {
                     Button("Save changes") { acceptChanges(saving: true) }.disabled(busy || !editing.canSaveToSource)
-                        .help("Save changes · ⌘S\nValidate the current fields and inventory, accept them as one undoable edit, and write the document."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
+                        .hoverHint("Save changes · ⌘S\nValidate the current fields and inventory, accept them as one undoable edit, and write the document."+(EditorCommand.save.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     IconActionButton("checkmark",title: "Apply changes in memory",detail: "Validate and accept this input as one undoable edit. Save writes the document later.",disabledReason: inputUnavailable) { acceptChanges(saving: false) }.frame(width: 28)
                     IconActionButton("eye",title: "Preview changes",detail: "Show how the current fields and inventory change the object. Apply accepts the preview; Cancel discards it.",disabledReason: inputUnavailable) { preview() }.frame(width: 28)
                     IconActionButton("arrow.counterclockwise",title: "Reload document values",detail: "Replace this object's pending input with its current accepted values in memory. This does not read the original file again.",disabledReason: busy ? "Wait for the current edit or file operation to finish" : nil) { reload() }.frame(width: 28)
                 } else {
                     Button("Apply") { EditorCommand.apply.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true,selected: true))
-                        .disabled(busy || !EditorCommand.apply.enabled(in: session)).help(EditorCommand.apply.hint)
+                        .disabled(busy || !EditorCommand.apply.enabled(in: session)).hoverHint(EditorCommand.apply.hint)
                     Button("Cancel") { EditorCommand.cancel.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true))
-                        .disabled(busy || !EditorCommand.cancel.enabled(in: session)).help(EditorCommand.cancel.hint)
+                        .disabled(busy || !EditorCommand.cancel.enabled(in: session)).hoverHint(EditorCommand.cancel.hint)
                 }
             }
             Spacer(minLength: 0)
@@ -283,7 +283,7 @@ struct DataWorkspace: View {
 
     private var feedbackView: some View {
         let message = context.target == .player ? players.status : feedback
-        return Text(message).font(Appearance.note).lineLimit(1).truncationMode(.tail).help(message)
+        return Text(message).font(Appearance.note).lineLimit(1).truncationMode(.tail).hoverHint(message)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

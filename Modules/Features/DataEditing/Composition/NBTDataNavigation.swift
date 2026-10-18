@@ -40,7 +40,7 @@ struct NBTDataNavigation: View {
     private func button(_ value: DataEditorTab) -> some View {
         Button { tab = value } label: { Text(value == .nbt ? "Raw NBT" : value.rawValue).fixedSize() }
             .buttonStyle(PixelButtonStyle(expands: true,selected: tab == value))
-            .help(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
+            .hoverHint(hint(value)).accessibilityAddTraits(tab == value ? .isSelected : [])
     }
 
     private func hint(_ value: DataEditorTab) -> String {

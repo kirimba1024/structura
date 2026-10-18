@@ -85,13 +85,20 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
     @ObservationIgnored package private(set) var currentView = DocumentView()
     @ObservationIgnored package var isolationBaseline: DocumentView?
-    package var isolationEntity: WorldEntity?
+    package var isolationEntity: WorldEntity? {
+        didSet {
+            guard let isolation,isolationEntity != oldValue else { return }
+            isolationMask = IsolationMask(source: isolation,entity: isolationEntity)
+            updateIsolationGeometry()
+        }
+    }
     package var isolation: BlockSelection? {
         didSet {
             if isolation != oldValue {
                 if isolation == nil { isolationEntity = nil }
                 isolationBaseline = isolation == nil ? nil : currentView
                 isolationMask = isolation.map { IsolationMask(source: $0,entity: isolationEntity) }
+                isolationChanged?()
                 updateIsolationGeometry()
             }
         }
@@ -99,6 +106,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var isolationMask: IsolationMask?
     package var isolatedTerrain: IsolatedTerrain?
     package let isolationWork = LatestTask()
+    @ObservationIgnored package var isolationChanged: (() -> Void)?
     package let showIsolation: @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain?
     package var buildPlaneY: Int? { brushModel.planeY ?? isolation?.lower.y ?? documentBounds?.lower.y }
     package var brushBounds: BlockSelection? { brushModel.pointerTool == .erase || !brushModel.placeBlocks ? documentBounds ?? editingBounds : editingBounds }

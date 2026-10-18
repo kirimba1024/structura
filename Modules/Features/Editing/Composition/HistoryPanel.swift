@@ -42,7 +42,7 @@ struct HistoryPanel: View {
                 }
                 Button("Clear history…") { clearing = history }
                     .disabled(!editing.canClearHistory)
-                    .help(editing.historyClearRestriction ?? "Clear undo and redo history while keeping current changes")
+                    .hoverHint(editing.historyClearRestriction ?? "Clear undo and redo history while keeping current changes")
             }
         }.confirmationDialog("Clear undo and redo history?",isPresented: Binding(get: { clearing != nil },set: { if !$0 { clearing = nil } }),titleVisibility: .visible) {
             Button("Clear history",role: .destructive) {

@@ -39,8 +39,8 @@ package struct PanelHelp: View {
     package var body: some View {
         Button { shown.toggle() } label: { Image(systemName: "questionmark.circle").font(.system(size: 14)) }
             .buttonStyle(.plain).frame(width: 24,height: Appearance.controlHeight)
-            .help(text).accessibilityLabel("Help").accessibilityHint(text)
-            .popover(isPresented: $shown) {
+            .hoverHint("Help\n"+text).accessibilityLabel("Help").accessibilityHint(text)
+            .hintPopover(isPresented: $shown) {
                 Text(text).font(Appearance.note).foregroundStyle(Appearance.ink)
                     .fixedSize(horizontal: false,vertical: true).padding(12).frame(width: 280).background(Appearance.paper)
             }

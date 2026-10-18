@@ -102,7 +102,7 @@ package struct NBTTreePanel: View {
             .background(chosen?.path == row.path ? Appearance.highlight : .clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).help(row.pathText+" · "+NBTOutline.typeName(row.tag))
+        .buttonStyle(.plain).hoverHint(row.pathText+" · "+NBTOutline.typeName(row.tag))
         .simultaneousGesture(TapGesture(count: 2).onEnded {
             guard row.editable else { return }
             choose(row); inlinePath = row.path; valueFocused = true

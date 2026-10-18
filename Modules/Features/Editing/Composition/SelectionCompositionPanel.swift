@@ -27,7 +27,7 @@ struct SelectionCompositionPanel: View {
                         Spacer(minLength: 4)
                         Text(part.count.formatted()).monospacedDigit()
                         if let entry = materials?.guide?.entry(part.id),let wiki = entry.wiki {
-                            Link(destination: wiki) { Image(systemName: "book") }.help("Read about "+entry.name).accessibilityLabel("Wiki: "+entry.name)
+                            Link(destination: wiki) { Image(systemName: "book") }.hoverHint("Read about "+entry.name).accessibilityLabel("Wiki: "+entry.name)
                         }
                     }
                 }
@@ -41,8 +41,8 @@ struct SelectionCompositionButton: View {
     let editing: EditingSession
     @State private var shown = false
     var body: some View {
-        Button { shown.toggle() } label: { Image(systemName: "info.circle") }.frame(width: 28).help("About this selection").accessibilityLabel("About this selection")
-            .popover(isPresented: $shown) {
+        Button { shown.toggle() } label: { Image(systemName: "info.circle") }.frame(width: 28).hoverHint("About this selection").accessibilityLabel("About this selection")
+            .hintPopover(isPresented: $shown) {
                 ScrollView { VStack(alignment: .leading,spacing: 8) {
                     Text(editing.selectionSummary).font(Appearance.body)
                     SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials,expanded: true)

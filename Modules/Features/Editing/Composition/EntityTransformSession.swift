@@ -81,14 +81,6 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         } catch { editing.statusModel.message = error.localizedDescription }
     }
 
-    func referencePose(in session: DocumentSession) -> EntityPose? {
-        if enabled,let original,
-           player != nil && player?.id == session.scenePlayer.selected?.id || player == nil && session.editing?.selectedEntity == original {
-            return EntityPose(original)
-        }
-        return pose(in: session)
-    }
-
     func finishGesture(in session: DocumentSession,immediately: Bool? = nil) {
         guard finishing == nil,candidate != original,let editing = session.editing,immediately ?? editing.brushModel.applyImmediately else { return }
         if hasPlayerPreview {

@@ -20,6 +20,55 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:horse"); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
+        editing.select(entity)
+        let size = CGSize(width: 320,height: 650)
+        for page in [InspectorPage.model,.info,.position] {
+            let result = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: page).hoverHints(),size: size,name: "horse-inspector-"+page.title)
+            XCTAssertEqual(result,size)
+        }
+        editing.select(try XCTUnwrap(editing.documentBounds)); editing.projections.mode = .sides
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: size.height,initialPage: .shape).hoverHints(),size: size,name: "inspector-page-fallback",afterLayout: {
+            editing.select(entity)
+            try await Task.sleep(for: .milliseconds(200))
+            XCTAssertEqual(editing.projections.mode,.model)
+        })
+        await session.shutdown()
+    }
+    func testQuickHoverHintsCoverDisabledIconsAndCancelWhenThePointerLeaves() async throws {
+        let presenter = HoverHintPresenter()
+        let host = NSHostingView(rootView: HStack(spacing: 4) {
+            IconActionButton("viewfinder",title: "Frame selection",detail: "Move the camera to see this object.") {}
+            IconActionButton("shippingbox",title: "Inventory",detail: "Open stored items.",disabledReason: "This block has no inventory") {}
+        }.padding(8).frame(width: 320,height: 240,alignment: .top).hoverHints(using: presenter))
+        host.frame.size = CGSize(width: 320,height: 240); host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded()
+        func targets(_ view: NSView) -> [HoverHintTarget] {
+            (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
+        }
+        let inventory = try XCTUnwrap(targets(host).first { $0.accessibilityHelp()?.hasPrefix("Inventory\n") == true })
+        let event = try XCTUnwrap(NSEvent.mouseEvent(with: .mouseMoved,location: .zero,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 0,pressure: 0))
+        XCTAssertNil(inventory.hitTest(.zero))
+        XCTAssertGreaterThan(inventory.bounds.width,20)
+        inventory.mouseEntered(with: event)
+        XCTAssertNil(presenter.hint)
+        try await Task.sleep(for: .milliseconds(380))
+        XCTAssertTrue(presenter.hint?.text.contains("Unavailable: This block has no inventory") == true)
+        XCTAssertGreaterThan(presenter.hint?.rect.height ?? 0,20)
+        inventory.mouseExited(with: event)
+        XCTAssertNil(presenter.hint)
+        inventory.mouseMoved(with: event)
+        try await Task.sleep(for: .milliseconds(380))
+        XCTAssertNotNil(presenter.hint)
+        inventory.mouseExited(with: event)
+        inventory.mouseEntered(with: event); inventory.mouseExited(with: event)
+        try await Task.sleep(for: .milliseconds(380))
+        XCTAssertNil(presenter.hint)
+    }
     func testUnavailableDataDoesNotRestartInspectionAfterEveryFailure() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

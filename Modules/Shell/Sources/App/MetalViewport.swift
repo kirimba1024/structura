@@ -58,6 +58,7 @@ struct HoverKey: Equatable {
         metalLayer.device = session.device; metalLayer.pixelFormat = .bgra8Unorm_srgb
         metalLayer.framebufferOnly = false; metalLayer.displaySyncEnabled = true
         metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
+        metalLayer.actions = ["bounds":NSNull(),"position":NSNull(),"contentsScale":NSNull()]
         gizmo.wantsLayer = true; addSubview(gizmo)
         gizmo.acceptsTarget = { [weak self] target in
             guard let self,let current = gizmoTarget else { return false }
@@ -144,12 +145,11 @@ struct HoverKey: Equatable {
     override func viewDidChangeBackingProperties() { super.viewDidChangeBackingProperties(); resizeDrawable() }
     private func resizeDrawable() {
         let scale = window?.backingScaleFactor ?? 1
-        CATransaction.begin(); CATransaction.setDisableActions(true)
         if session.sceneViewportSize != bounds.size { session.sceneViewportSize = bounds.size }
-        metalLayer.frame = bounds
-        metalLayer.contentsScale = scale
-        metalLayer.drawableSize = CGSize(width: max(1,bounds.width*scale),height: max(1,bounds.height*scale))
-        CATransaction.commit()
+        if metalLayer.frame != bounds { metalLayer.frame = bounds }
+        if metalLayer.contentsScale != scale { metalLayer.contentsScale = scale }
+        let size = CGSize(width: max(1,bounds.width*scale),height: max(1,bounds.height*scale))
+        if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
         if gizmo.frame != bounds { gizmo.frame = bounds }
     }
 
@@ -215,6 +215,7 @@ struct HoverKey: Equatable {
         frame.worldEnvironment = session.sceneEnvironment
         frame.dimensionID = session.sceneDimension
         frame.isolation = session.editing?.isolationMask?.extent ?? session.editing?.isolation
+        frame.presentationState = window?.occlusionState.contains(.visible) != true ? "Occluded" : NSApp.isActive ? "Foreground" : "Background"
         frame.isolatesSceneObjects = session.editing?.isolationEntity?.id == "minecraft:player"
         frame.isolatedTerrain = session.editing?.isolatedTerrain
         frame.biome = session.environment.biome(at: camera.position)

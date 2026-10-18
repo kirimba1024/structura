@@ -20,8 +20,8 @@ struct SceneLightingControls: View {
                 Image(systemName: isEditor || DaylightPreview(time: time).brightness > 0.4 ? "sun.max" : "moon")
                 Text(isEditor ? "Lighting" : DaylightPreview(time: time).clock).font(Appearance.note).monospacedDigit()
             }
-        }.help("Viewport lighting and time of day")
-            .popover(isPresented: $session.lightingShown,arrowEdge: .bottom) { controls }
+        }.hoverHint("Viewport lighting and time of day")
+            .hintPopover(isPresented: $session.lightingShown,arrowEdge: .bottom) { controls }
     }
 
     private var controls: some View {
@@ -58,8 +58,8 @@ struct SceneLightingControls: View {
                 Toggle("Saved world light",isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 })).disabled(isEditor)
                 Spacer(minLength: 0)
                 Button { savedLightInfoShown.toggle() } label: { Image(systemName: incompleteLight ? "exclamationmark.triangle" : "info.circle") }
-                    .frame(width: 28).help(savedLightInfo).accessibilityLabel(incompleteLight ? "Incomplete saved light" : "About saved world light")
-                    .popover(isPresented: $savedLightInfoShown) { Text(savedLightInfo).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper) }
+                    .frame(width: 28).hoverHint(savedLightInfo).accessibilityLabel(incompleteLight ? "Incomplete saved light" : "About saved world light")
+                    .hintPopover(isPresented: $savedLightInfoShown) { Text(savedLightInfo).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper) }
             }
             HStack {
                 Text("Brightness").font(Appearance.note)
@@ -69,7 +69,7 @@ struct SceneLightingControls: View {
             Slider(value: Binding(get: { Double(session.viewOptions.brightness ?? 0.5) },set: { session.viewOptions.brightness = Float($0) }),in: 0...1,step: 0.01)
                 .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
             PixelPicker(title: "Weather",selection: Binding(get: { session.viewOptions.effectiveWeather },set: { session.viewOptions.weatherMode = $0 }),values: WeatherPreview.allCases,label: { $0.title })
-                .help("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")
+                .hoverHint("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")
                 .disabled(isEditor)
             Text("At camera · "+(session.environment.biome(at: session.camera.position)?.minecraftPath.replacingOccurrences(of: "_",with: " ") ?? "biome unavailable"))
                 .font(Appearance.note).lineLimit(1)
@@ -86,7 +86,7 @@ struct SceneLightingControls: View {
 
     private func preset(_ title: String,_ symbol: String,_ time: Int) -> some View {
         Button { setTime(time) } label: { Image(systemName: symbol).frame(maxWidth: .infinity) }
-            .buttonStyle(PixelButtonStyle(expands: true)).help(title+" · "+DaylightPreview(time: time).clock).accessibilityLabel(title)
+            .buttonStyle(PixelButtonStyle(expands: true)).hoverHint(title+" · "+DaylightPreview(time: time).clock).accessibilityLabel(title)
     }
 
     private func setTime(_ time: Int) { session.viewOptions.useWorldTime = nil; session.viewOptions.dayTime = time; session.viewOptions.savedLighting = true }

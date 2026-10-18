@@ -18,16 +18,16 @@ struct ClipboardPanel: View {
             if showsActions { HStack(spacing: 4) {
                 Button { editing.copy() } label: { ToolLabel("Copy",.copy) }
                     .disabled(editing.selection == nil && editing.virtualStructure == nil)
-                    .help("Copy the current selection (⌘C)")
+                    .hoverHint("Copy the current selection (⌘C)")
                 Button { editing.paste(followCursor: true) } label: { ToolLabel("Paste",.paste) }
                     .disabled(editing.clipboard == nil)
-                    .help("Place the clipboard contents (⌘V)")
+                    .hoverHint("Place the clipboard contents (⌘V)")
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil) }
             if let clipboard = editing.clipboard {
                 DisclosureGroup("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
                     Button("Restore selection") { editing.restoreCopiedSelection() }
                         .disabled(!editing.canRestoreCopiedSelection)
-                        .help("Select the original copied area again. This does not paste or change blocks.")
+                        .hoverHint("Select the original copied area again. This does not paste or change blocks.")
                     if clipboard.dataVersion < MinecraftTarget.dataVersion {
                         let restriction = JavaTranslation.upgradeRestriction(clipboard)
                         Button("Upgrade to Java \(MinecraftTarget.name)") { editing.upgradeClipboard() }
@@ -40,7 +40,7 @@ struct ClipboardPanel: View {
                         }.frame(width: 104)
                         Button("Rotate 90°") { editing.transform(mirror: false) }
                         Button("Mirror") { editing.transform(mirror: true) }
-                            .help("Reflect across the selected axis. Y flips top and bottom; X or Z flips horizontally.")
+                            .hoverHint("Reflect across the selected axis. Y flips top and bottom; X or Z flips horizontally.")
                     }
                     Toggle("Include air",isOn: $editing[dynamicMember: \.materialModel.includeAir]).disabled(editing.preview != nil || editing.isStamping)
                     Toggle("Keep placing after Apply",isOn: $editing.keepPlacing).disabled(editing.isStamping)

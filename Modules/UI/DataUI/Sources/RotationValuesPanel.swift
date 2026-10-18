@@ -1,47 +1,26 @@
 import PixelUI
-import Meshing
 import SwiftUI
 
 package struct RotationValuesPanel: View {
-    package let labels: [String]
     package let axes: [Int]
-    package let relative: (Int) -> Binding<Double>
-    package let absolute: (Int) -> Binding<Double>
-    package let resetRelative: () -> Void
-    package let resetAbsolute: () -> Void
+    package let values: (Int) -> Binding<Double>
+    package let reset: () -> Void
     package let finish: () -> Void
 
-    package var body: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                Color.clear.frame(width: 58,height: 1)
-                ForEach(axes, id: \.self) { axis in Text(labels[axis]).foregroundStyle(Appearance.axes[axis]).frame(maxWidth: .infinity) }
-                Color.clear.frame(width: 20,height: 1)
-            }
-            row("Relative",values: relative,reset: resetRelative)
-            row("Absolute",values: absolute,reset: resetAbsolute)
-        }.font(Appearance.note).monospacedDigit()
+    package init(axes: [Int],values: @escaping (Int) -> Binding<Double>,reset: @escaping () -> Void,finish: @escaping () -> Void) {
+        self.axes = axes; self.values = values; self.reset = reset; self.finish = finish
     }
 
-    private func row(_ label: String,values: @escaping (Int) -> Binding<Double>,reset: @escaping () -> Void) -> some View {
-        HStack(spacing: 4) {
-            Text(label).frame(width: 58,alignment: .leading)
+    package var body: some View {
+        HStack(alignment: .bottom,spacing: 4) {
             ForEach(axes,id: \.self) { axis in
-                TextField(label+" "+labels[axis],value: values(axis),format: .number.precision(.fractionLength(0...2)))
-                    .modifier(PixelTextFieldAppearance()).onSubmit(finish)
-                    .help(label+" "+labels[axis]+" rotation in degrees")
+                VStack(alignment: .leading,spacing: 4) {
+                    Text(axis == 1 ? "Facing · °" : "Tilt · °").foregroundStyle(Appearance.axes[axis])
+                    TextField(axis == 1 ? "Facing in degrees" : "Tilt in degrees",value: values(axis),format: .number.precision(.fractionLength(0...2)))
+                        .modifier(PixelTextFieldAppearance()).onSubmit(finish)
+                }.hoverHint(axis == 1 ? "Facing · Yaw\nTurn left or right around world Y. 0° faces south, 90° west, 180° north and −90° east. Press Return to finish the rotation." : "Tilt · Pitch\nLook up or down around the object's local X axis. 0° is level, −90° looks straight up and 90° straight down.")
             }
-            Button(action: reset) { Image(systemName: "arrow.counterclockwise").frame(width: 16,height: 16) }
-                .buttonStyle(.plain).help("Reset "+label.lowercased()+" rotation").accessibilityLabel("Reset "+label.lowercased()+" rotation")
-        }
-    }
-    package init(labels: [String], axes: [Int], relative: @escaping (Int) -> Binding<Double>, absolute: @escaping (Int) -> Binding<Double>, resetRelative: @escaping () -> Void, resetAbsolute: @escaping () -> Void, finish: @escaping () -> Void) {
-        self.labels = labels
-        self.axes = axes
-        self.relative = relative
-        self.absolute = absolute
-        self.resetRelative = resetRelative
-        self.resetAbsolute = resetAbsolute
-        self.finish = finish
+            IconActionButton("arrow.counterclockwise",title: "Reset rotation",detail: "Set facing and tilt to 0°. The object faces south and stays at its current position. Undo restores the previous rotation.",action: reset).frame(width: 28)
+        }.font(Appearance.note).monospacedDigit()
     }
 }

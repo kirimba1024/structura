@@ -14,7 +14,7 @@ struct MapPanel: View {
                 .frame(height: height)
                 .overlay(alignment: .topTrailing) {
                     Button { session.toggleMap() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .accessibilityLabel("Expand map").help("Expand map · M").padding(4)
+                        .accessibilityLabel("Expand map").hoverHint("Expand map · M").padding(4)
                 }
         }.frame(width: Appearance.mapWidth).background(Appearance.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted).frame(height: 1) }
@@ -60,7 +60,7 @@ struct MapWorkspace: View {
             TextField("Coordinate",value: Binding(get: { session.maps.effectivePlane },set: { session.maps.setPlane($0) }),format: .number.grouping(.never)).frame(width: 64)
             Button("+") { session.maps.setPlane(session.maps.effectivePlane+1) }.frame(width: 28)
             Button("Follow") { session.maps.setPlane(nil) }.disabled(session.maps.slice == nil)
-                .help("Follow the camera coordinate. Side projections start there; Slice shows only that plane.")
+                .hoverHint("Follow the camera coordinate. Side projections start there; Slice shows only that plane.")
         }
     }
 
@@ -72,7 +72,7 @@ struct MapWorkspace: View {
         }
         if session.maps.mode == .surface {
             Toggle("Contours",isOn: Binding(get: { session.maps.colorStyle.contours },set: { session.maps.colorStyle.contours = $0 })).toggleStyle(.checkbox).font(Appearance.note)
-                .disabled(session.maps.projection.depthAxis != 1).help("Height contours every 8 blocks")
+                .disabled(session.maps.projection.depthAxis != 1).hoverHint("Height contours every 8 blocks")
         }
         if session.maps.mode == .isometric {
             Button("Rotate left") { session.maps.isometricTurn = (session.maps.isometricTurn+3)%4 }
@@ -116,7 +116,7 @@ struct MapWorkspace: View {
             ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
                 Button(mode == .surface ? "Top view" : mode.title) { session.maps.chooseMode(mode) }
                     .buttonStyle(PixelButtonStyle(selected: session.maps.mode == mode))
-                    .help((mode == .surface ? "Top view" : mode.title)+"\n"+(mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it."))
+                    .hoverHint((mode == .surface ? "Top view" : mode.title)+"\n"+(mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it."))
             }
         }.fixedSize()
     }
@@ -126,9 +126,9 @@ struct MapWorkspace: View {
             Button("−") { session.maps.zoom(0.5) }.frame(width: 28)
             Button("+") { session.maps.zoom(2) }.frame(width: 28)
             Button("Go to camera") { session.maps.centerOnCamera() }.frame(width: 132)
-                .help("Move the map to the camera without changing zoom")
+                .hoverHint("Move the map to the camera without changing zoom")
             Button("Fit local") { session.maps.fitWorld() }.frame(width: 104)
-                .disabled(session.maps.contents[session.maps.projection]?.frame == nil).help("Show the current 32-chunk radius")
+                .disabled(session.maps.contents[session.maps.projection]?.frame == nil).hoverHint("Show the current 32-chunk radius")
         }.fixedSize()
     }
 

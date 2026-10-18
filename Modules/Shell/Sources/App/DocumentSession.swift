@@ -38,7 +38,12 @@ struct TerrainRequestGate {
 }
 
 @Observable @MainActor final class DocumentSession {
-    private(set) var editing: EditingSession?
+    private(set) var editing: EditingSession? {
+        didSet {
+            oldValue?.isolationChanged = nil
+            editing?.isolationChanged = { [weak self] in self?.updateIsolationDemand() }
+        }
+    }
     let application: AppSession
     var issues: IssueLog { application.issues }
     var catalog: DocumentCatalog { application.catalog }
@@ -139,6 +144,7 @@ struct TerrainRequestGate {
     @ObservationIgnored private var openedAt = 0.0
     @ObservationIgnored private var lastHUD = 0.0
     @ObservationIgnored private var terrainRequests = TerrainRequestGate()
+    @ObservationIgnored let isolationDemand = LatestTask()
     @ObservationIgnored private var clipboard: BlockClipboard?
 
     init(options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
@@ -325,6 +331,7 @@ struct TerrainRequestGate {
     func waitForOpening() async { await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
+        isolationDemand.cancel()
         palettePlacement.cancel(); paletteShown = false; paintCatalogShown = false; lightingShown = false; framingMessage = nil
         destination = .scene
         maps.shown = false
@@ -533,7 +540,7 @@ struct TerrainRequestGate {
         if !lookMode { camera.keys.removeAll(); camera.inputAt = nil }
         let moved = lookMode && camera.advance(seconds: delta,time: time,fast: fast)
         if moved { maps.cancelPicking(); updateMap() }
-        if moved,let coordinator {
+        if moved,editing?.isolation == nil,let coordinator {
             let position = camera.position
             if terrainRequests.accept(TerrainCoordinator.center(at: position),generation: generation) {
                 Task { await coordinator.update(position: position) }
@@ -541,10 +548,22 @@ struct TerrainRequestGate {
         }
         if time-lastHUD > 0.2 {
             lastHUD = time
+            issues.observeWorkspace(screen: editing?.isolation != nil ? "Isolate" : maps.shown ? "Map" : isWorkshop ? "Structure" : "World",revision: editing?.documentRevision)
             let text = String(format: "XYZ: %.1f %.1f %.1f · %.0f blocks/s",camera.position.x,camera.position.y,camera.position.z,camera.speed)
             if coordinates != text { coordinates = text }
         }
         if workspace != nil { recordPerformance(at: time) }
+    }
+
+    private func updateIsolationDemand() {
+        guard !closing,let editing,let coordinator else { return }
+        let paused = editing.isolation != nil,position = camera.position
+        isolationDemand.start { [weak self] ticket in
+            guard let self,isolationDemand.accepts(ticket),self.editing === editing else { return }
+            await coordinator.setSuspended(paused)
+            guard isolationDemand.accepts(ticket),self.editing === editing else { return }
+            if !paused { await coordinator.update(position: position) }
+        }
     }
 
     func performanceReport(details: Bool = false) async throws -> Data {
@@ -679,7 +698,7 @@ struct TerrainRequestGate {
         guard let editing else { return }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
-        let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter
+        let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter,isolation = editing.isolationMask
         let aspect = max(1,sceneViewportSize.width-Appearance.panelWidth*2)/max(1,sceneViewportSize.height)
         let candidates = SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),visibleAspect: Double(aspect),tangent: Double(CameraSnapshot.tangent))
         framingMessage = "Finding a clear view…"
@@ -687,10 +706,14 @@ struct TerrainRequestGate {
             guard let self,let editing else { return }
             do {
                 let revision = await document.revision
-                let search = try await editing.previewPool.runCancellable { check in try check(); return SelectionFraming.search(candidates,bounds: box) }
-                let addresses = search.columns.sorted()
-                let captured = try await Self.framingColumns(addresses,document: document)
-                let result = try await editing.previewPool.runCancellable { check in try SelectionFraming.best(search.candidates,bounds: box,columns: captured,visibility: visibility,check: check) }
+                let search = try await editing.previewPool.runCancellable { check in
+                    try check()
+                    let search = SelectionFraming.search(candidates,bounds: box)
+                    let allowed = isolation.map { Set($0.entity == nil ? $0.source.columns : []).union($0.additions.map(\.column)) }
+                    return (search.candidates,search.columns.filter { allowed?.contains($0) != false }.sorted())
+                }
+                let captured = try await Self.framingColumns(search.1,document: document)
+                let result = try await editing.previewPool.runCancellable { check in try SelectionFraming.best(search.0,bounds: box,columns: captured,visibility: visibility,check: check) }
                 guard framing.accepts(ticket),self.editing === editing,editing.selectionRequest == request,cameraPresentation == initialCamera,
                       await document.revision == revision,let result else { if framing.accepts(ticket) { framingMessage = nil }; return }
                 let forward = result.camera.forward
@@ -856,7 +879,7 @@ struct TerrainRequestGate {
         maps.cancelPicking()
         camera.position = position
         let coordinator = coordinator
-        Task { await coordinator?.update(position: position) }
+        if editing?.isolation == nil { Task { await coordinator?.update(position: position) } }
         updateMap(force: true)
     }
 
@@ -927,6 +950,8 @@ struct TerrainRequestGate {
     }
 
     func shutdown(drainRendering: Bool = true) async {
+        isolationDemand.cancel()
+        issues.stopObservingWorkspace()
         destination = .scene
         maps.shown = false
         stop()

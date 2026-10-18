@@ -38,11 +38,11 @@ struct PointerTools: View {
                     }.disabled(editing.brushModel.strokeActive)
                     if let bounds = editing.editingBounds {
                         Stepper("Build plane Y: \(editing.buildPlaneY ?? bounds.lower.y)",value: Binding(get: { editing.buildPlaneY ?? bounds.lower.y },set: { editing.brushModel.planeY = $0 }),in: bounds.lower.y...bounds.upper.y)
-                            .disabled(editing.brushModel.strokeActive).help("A one-block grid supports placement in empty space. It is an editor guide and is not saved as blocks.")
+                            .disabled(editing.brushModel.strokeActive).hoverHint("A one-block grid supports placement in empty space. It is an editor guide and is not saved as blocks.")
                     }
                 }
                 Stepper("Brush size: \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17)
-                    .help("1 affects one block. Each step adds one layer around the center.").disabled(editing.brushModel.strokeActive)
+                    .hoverHint("1 affects one block. Each step adds one layer around the center.").disabled(editing.brushModel.strokeActive)
             }
             if settingsTool != .select { VStack(alignment: .leading,spacing: 8) {
                 if settingsTool != .select {
@@ -100,7 +100,7 @@ struct PointerTools: View {
                         else { editing.choosePointerTool(tool) }
                     } label: {
                         ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
-                    }.help(tool.rawValue+"\n"+(tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.")).buttonStyle(
+                    }.hoverHint(tool.rawValue+"\n"+(tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.")).buttonStyle(
                         PixelButtonStyle(
                             expands: true, selected: editing.brushModel.pointerTool == tool && !editing.isStamping && session?.input.prefersLook != true))
                 }

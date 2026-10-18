@@ -63,7 +63,7 @@ package struct NBTPropertiesPanel: View {
                             ForEach(positions) { property in
                                 if case .index(let axis)? = property.path.last {
                                     Text(["X", "Y", "Z"][axis]).font(Appearance.note)
-                                    TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).help(property.id)
+                                    TextField(property.title, text: binding(property)).modifier(PixelTextFieldAppearance()).hoverHint(property.id)
                                 }
                             }
                             }
@@ -72,7 +72,7 @@ package struct NBTPropertiesPanel: View {
                 }
             if input.hasChanges {
                 HStack {
-                    Spacer(minLength: 0); Button("Reset fields") { input.discard() }.help("Discard unaccepted property input")
+                    Spacer(minLength: 0); Button("Reset fields") { input.discard() }.hoverHint("Discard unaccepted property input")
                 }
             }
                 if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }
@@ -111,7 +111,7 @@ package struct NBTPropertiesPanel: View {
                 }
             }
             if property.control == .toggle { Spacer(minLength: 0) }
-        }.frame(minHeight: Appearance.controlHeight).help(property.id)
+        }.frame(minHeight: Appearance.controlHeight).hoverHint(property.id)
     }
 
     package init(

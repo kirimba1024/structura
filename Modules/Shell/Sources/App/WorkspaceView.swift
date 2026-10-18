@@ -47,12 +47,13 @@ struct WorkspaceView: View {
                         .padding(.horizontal,Appearance.panelWidth).padding(.bottom,Appearance.dockHeight+8)
                 }
             }
+            .hoverHints()
             .onExitCommand { session.escapeWorkspace() }
             .sheet(item: Binding(get: { session.sheet },set: { value in
                 if session.sheet == .exit && value == nil { session.exit.continueEditing() }
                 else { session.sheet = value }
             })) { sheet in
-                switch sheet {
+                Group { switch sheet {
                 case .goTo: GoToSheet(session: session)
                 case .controls: ControlsSheet()
                 case .issues: IssuesSheet(log: session.issues,editing: session.editing,center: TerrainCoordinator.center(at: session.camera.position))
@@ -64,9 +65,9 @@ struct WorkspaceView: View {
                     if let editing = session.editing { NearbyObjectsPanel(session: session,editing: editing,search: editing.search) }
                 case .reference:
                     if let guide = session.editing?.exportMaterials?.guide {
-                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name)
+                        ResourceGuidePanel(guide: guide,selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,materials: session.editing?.exportMaterials)
                     }
-                }
+                } }.hoverHints()
             }
     }
 

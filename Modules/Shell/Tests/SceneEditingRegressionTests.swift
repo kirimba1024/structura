@@ -9,6 +9,79 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SceneEditingRegressionTests: XCTestCase {
+    func testExpandingAnEntityKeepsItsIdentityAndRetargetsAnExistingIsolate() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entities = try WorldEntity.read(.list(type: 10,fixture.value.entities ?? []))
+        editing.select(entities[0]); await editing.waitForSelection()
+        session.isolateSelection(toggle: false)
+        await editing.isolationWork.wait()
+        XCTAssertEqual(editing.selectedEntity,entities[0]); XCTAssertEqual(editing.isolationEntity,entities[0])
+        let bounds = editing.isolation
+        session.isolateSelection(toggle: false)
+        XCTAssertEqual(editing.isolation,bounds)
+        editing.select(entities[1]); await editing.waitForSelection()
+        session.isolateSelection(toggle: false)
+        await editing.isolationWork.wait()
+        XCTAssertEqual(editing.selectedEntity,entities[1]); XCTAssertEqual(editing.isolationEntity,entities[1])
+        XCTAssertNotNil(editing.isolation)
+        await session.shutdown()
+    }
+
+    func testChangingTheEntityInsideTheSameIsolatedBoundsRefreshesTheTargetMask() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        let entities = try WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])),bounds = try XCTUnwrap(editing.documentBounds)
+        editing.isolationEntity = entities[0]; editing.isolation = bounds
+        await editing.isolationWork.wait()
+        editing.isolationEntity = entities[1]
+        await editing.isolationWork.wait()
+        let mask = try XCTUnwrap(editing.isolationMask),column = try await editing.document.column(bounds.lower.column)
+        let visible = try mask.column(try XCTUnwrap(column))
+        XCTAssertEqual(visible.entities.map(\.data),[entities[1].data])
+        await session.shutdown()
+    }
+    func testIsolateCameraMovementDoesNotStreamTheWorldAndEscapeResumesAtTheCurrentCamera() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),coordinator = try XCTUnwrap(session.coordinator)
+        editing.select(try XCTUnwrap(editing.documentBounds)); session.isolateSelection()
+        await session.isolationDemand.wait(); await editing.isolationWork.wait()
+        let paused = try await waitForTerrain(coordinator)
+        session.moveCamera(to: SIMD3(10000,30,10000))
+        for _ in 0..<20 { await Task.yield() }
+        let moved = await coordinator.statistics()
+        XCTAssertEqual(moved.requested,paused.requested)
+        XCTAssertEqual(moved.loaded,paused.loaded)
+        XCTAssertEqual(moved.products.meshBuilds,paused.products.meshBuilds)
+        XCTAssertEqual(moved.active,0)
+        session.escapeWorkspace(at: 1)
+        await session.isolationDemand.wait()
+        let resumed = try await waitForTerrain(coordinator)
+        XCTAssertNil(editing.isolation)
+        XCTAssertEqual(resumed.loaded,0)
+        XCTAssertEqual(resumed.missing,resumed.requested)
+        await session.shutdown()
+    }
+    func testEscapeLeavesIsolateWhilePreparingAMoveAndRejectsItsLateGhost() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.select(try XCTUnwrap(editing.documentBounds)); session.isolateSelection()
+        await editing.isolationWork.wait()
+        editing.copy(.move)
+        session.escapeWorkspace(at: 1)
+        XCTAssertNil(editing.isolation)
+        XCTAssertNil(session.sheet)
+        await editing.waitForAction()
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.isStamping)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await session.shutdown()
+    }
     func testEdgeEraseClipsItsStrokeWithoutGrowingTheSavedStructure() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -183,7 +256,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testIsolateKeepsTheDocumentAndEscapeReturnsToTheRegionBeforeShowingTheWorld() async throws {
+    func testEscapeLeavesIsolateInOnePressEvenWithAnEntityFocusedInsideTheRegion() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -199,10 +272,12 @@ import XCTest
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
         editing.select(entity)
         session.escapeWorkspace(at: 1)
+        XCTAssertNil(editing.isolation)
+        XCTAssertTrue(session.showsScene)
+        XCTAssertNil(session.sheet)
+        session.escapeWorkspace(at: 2)
         XCTAssertNil(editing.selectedEntity)
         XCTAssertEqual(editing.selection,bounds)
-        XCTAssertEqual(editing.isolation,bounds)
-        session.escapeWorkspace(at: 2)
         XCTAssertNil(editing.isolation)
         XCTAssertEqual(editing.selection,bounds)
         await session.shutdown()
@@ -384,7 +459,11 @@ import XCTest
         try editing.placeIndividual(BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [.air],indices: [0],objects: []))
         session.showWorld()
         XCTAssertNil(editing.isolation)
-        XCTAssertNotNil(editing.preview)
+        XCTAssertNil(editing.preview)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count,1)
+        let accepted = try await editing.document.column(target.column)
+        XCTAssertEqual(accepted?.sections[0]?.state(target.x,target.y,target.z).name,"minecraft:gold_block")
         XCTAssertTrue(session.showsScene)
         await session.shutdown()
     }

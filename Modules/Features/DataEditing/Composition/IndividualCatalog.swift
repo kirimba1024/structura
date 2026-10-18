@@ -55,7 +55,7 @@ struct IndividualCatalog: View {
                     .onChange(of: individual.entityGroup) { _,_ in limit = 80 }
             }
             HStack(spacing: 4) {
-                TextField("Name or ID",text: $individual.search).modifier(PixelTextFieldAppearance()).help("Search by name, ID, description or category")
+                TextField("Name or ID",text: $individual.search).modifier(PixelTextFieldAppearance()).hoverHint("Search by name, ID, description or category")
                 .onChange(of: individual.search) { _,_ in limit = 80 }
                 .onSubmit {
                     if individual.catalogKind == .player {
@@ -73,7 +73,7 @@ struct IndividualCatalog: View {
                 }
             }
             HStack {
-                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).help("Show 3D models; hover over one to rotate it")
+                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
                 if models { Text("Hover to rotate").foregroundStyle(Appearance.muted) }
             }.font(Appearance.note).frame(height: 20)
@@ -92,7 +92,7 @@ struct IndividualCatalog: View {
                                 }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
                                     .background(individual.identifier == entry.id && individual.context == nil && individual.draft?.value.kind == individual.catalogKind ? Appearance.highlight : Appearance.paper)
                                     .contentShape(Rectangle())
-                            }.buttonStyle(.plain).help(entry.description).onHover { hovered = $0 ? entry.id : nil }
+                            }.buttonStyle(.plain).hoverHint(entry.description).onHover { hovered = $0 ? entry.id : nil }
                         } }
                         if total > matches.count,!loading { Button("Show more · \(total.formatted()) results") { limit += 80 }.font(Appearance.note) }
                         if matches.isEmpty,!loading { PanelNote("No matching resources. Enter a full ID to use custom data.") }
@@ -102,7 +102,7 @@ struct IndividualCatalog: View {
             if individual.catalogKind != .player {
                 Button("Use custom ID") { individual.choose(individual.search,kind: individual.catalogKind,in: session) }
                     .disabled(!individual.search.contains(":"))
-                    .help("Create a template for an ID absent from the catalog. Add required mod fields in NBT.")
+                    .hoverHint("Create a template for an ID absent from the catalog. Add required mod fields in NBT.")
             }
             Text(loading ? "Searching…" : individual.catalogKind == .player ? "Saved profiles in this world" : "\(total.formatted()) resources · offline catalog").font(Appearance.note)
         }.padding(8).frame(maxWidth: .infinity,maxHeight: .infinity)

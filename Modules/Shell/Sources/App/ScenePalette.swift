@@ -36,12 +36,12 @@ struct ScenePalette: View {
             if !embedded { HStack {
                 Text(session.isWorkshop ? "Build structure" : "Add to world")
                 Spacer(minLength: 0)
-                Button { session.paletteShown = false } label: { Image(systemName: "xmark") }.frame(width: 28).help("Close palette · Esc")
+                Button { session.paletteShown = false } label: { Image(systemName: "xmark") }.frame(width: 28).hoverHint("Close palette · Esc")
             }.padding(.horizontal,12).padding(.top,8) }
             LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
                     Button(value.rawValue) { session.paletteTab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
-                        .help(value.rawValue+"\n"+(value == .blocks ? "Choose a block to paint the terrain." : value == .entities ? "Choose an entity to place in the scene." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview."))
+                        .hoverHint(value.rawValue+"\n"+(value == .blocks ? "Choose a block to paint the terrain." : value == .entities ? "Choose an entity to place in the scene." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview."))
                 }
             }.padding(.horizontal,12).padding(.top,8)
             if tab == .effects {
@@ -49,7 +49,7 @@ struct ScenePalette: View {
                     Text("Visual previews").font(Appearance.note)
                     Spacer(minLength: 0)
                     Button(session.effectPlayback.paused ? "Play" : "Pause") { session.effectPlayback.toggle() }
-                    Button { session.effectPlayback.restart() } label: { Image(systemName: "arrow.counterclockwise") }.help("Restart effect previews")
+                    Button { session.effectPlayback.restart() } label: { Image(systemName: "arrow.counterclockwise") }.hoverHint("Restart effect previews")
                 }.padding(.horizontal,8).padding(.top,4)
                 Text("Approximate animation · no game simulation").font(Appearance.note).lineLimit(2).padding(.horizontal,8)
             }

@@ -13,6 +13,51 @@ import simd
 @testable import Shell
 
 @MainActor final class RotationGizmoTests: XCTestCase {
+    func testClickingAnAxisTabWithoutDraggingDoesNotCreateAnEdit() throws {
+        let view = gizmo(try EntityPose(entity())),handles = view.handles
+        var moves = 0,finishes = 0
+        view.move = { _ in moves += 1 }; view.finished = { finishes += 1 }
+        for handle in handles {
+            let point = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
+            view.mouseDown(with: try event(.leftMouseDown,point))
+            view.mouseUp(with: try event(.leftMouseUp,point))
+        }
+        XCTAssertEqual(moves,0); XCTAssertEqual(finishes,0)
+    }
+    func testTabsArePerpendicularToTheirProjectedRingsAndDraggingFollowsTheWorldAxis() throws {
+        for orthographic in [false,true] {
+            let view = gizmo(try EntityPose(entity()),orthographic: orthographic)
+            let projection = try XCTUnwrap(view.projection)
+            var positions: [SIMD3<Double>] = []
+            view.move = { positions.append($0) }
+            for handle in view.handles {
+                let point = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
+                let d = SIMD2(Double(handle.end.x-handle.start.x),Double(handle.end.y-handle.start.y))
+                let ring = try XCTUnwrap(projection.rings.first { $0.axis == handle.axis } ?? projection.rings.first)
+                let hit = try XCTUnwrap(PlacementGizmo.ringPosition(handle.start,points: ring.points))
+                let tangent = projection.tangent(of: ring,at: hit.angle)
+                XCTAssertLessThan(abs(simd_dot(simd_normalize(tangent),simd_normalize(d))),0.04)
+                view.mouseMoved(with: try event(.mouseMoved,point))
+                XCTAssertTrue(view.hoveredHandle)
+                view.mouseDown(with: try event(.leftMouseDown,point))
+                XCTAssertNil(view.ringDrag)
+                view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: point.x+d.x*2,y: point.y+d.y*2)))
+                let position = try XCTUnwrap(positions.last)
+                let start = try XCTUnwrap(projection.project(.zero)),end = try XCTUnwrap(projection.project(position))
+                let actual = SIMD2(Double(end.x-start.x),Double(end.y-start.y))
+                XCTAssertGreaterThan(simd_dot(simd_normalize(actual),simd_normalize(d)),0.999)
+                for axis in 0..<3 where axis != handle.axis { XCTAssertEqual(position[axis],0) }
+            }
+            XCTAssertEqual(view.handles.count,3)
+        }
+    }
+
+    func testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame() throws {
+        let view = gizmo(),projection = try XCTUnwrap(view.projection)
+        view.needsDisplay = false
+        view.update(camera: projection.camera,selection: BlockSelection(.zero,.init(x: 2,y: 3,z: 1)))
+        XCTAssertFalse(view.needsDisplay)
+    }
     func testRotationGrabbersStayAccessibleWhenALargeSelectionIsBehindThem() throws {
         let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600)),parent = NSView(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
         parent.addSubview(view)
@@ -57,7 +102,7 @@ import simd
         XCTAssertEqual(view.projection?.rings.map(\.axis),[1])
     }
 
-    func testAttachedTabsLeaveTheModelGrabbableAndMoveOnlyTheirAxis() throws {
+    func testAttachedTabsKeepTheModelCenterGrabbableAndMoveOnlyTheirAxis() throws {
         let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
         let parent = NSView(frame: view.frame); parent.addSubview(view)
         let selection = BlockSelection(.zero,.init(x: 15,y: 15,z: 15))
@@ -66,12 +111,10 @@ import simd
         view.update(camera: camera,selection: selection,rotationAxes: [])
         let projection = try XCTUnwrap(view.projection)
         XCTAssertTrue(projection.rings.isEmpty)
-        var values: [SIMD3<Double>] = [],finishes = 0,overlaps = 0
+        var values: [SIMD3<Double>] = [],finishes = 0
         view.move = { values.append($0) }; view.finished = { finishes += 1 }
         for handle in view.handles {
             let start = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
-            let ray = projection.ray(at: start)
-            if ray.distance(to: .zero,SIMD3(repeating: 16)) != nil { overlaps += 1 }
             XCTAssertTrue(view.hitTest(start) === view)
             view.mouseDown(with: try event(.leftMouseDown,start))
             XCTAssertTrue(view.isDragging)
@@ -84,7 +127,6 @@ import simd
             XCTAssertFalse(view.isDragging)
         }
         XCTAssertEqual(finishes,3)
-        XCTAssertEqual(overlaps,0)
         let projected = try XCTUnwrap(projection.project(center))
         XCTAssertNil(view.hitTest(projected),"Dragging the model must reach the viewport instead of an axis")
     }

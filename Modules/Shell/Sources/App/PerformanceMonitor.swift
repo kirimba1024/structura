@@ -16,8 +16,8 @@ struct PerformanceMonitor: View {
     var body: some View {
         Button { shown.toggle() } label: {
             Text(profiles.first?.fps.map { String(format: "%.0f FPS",$0) } ?? "— FPS").monospacedDigit()
-        }.font(Appearance.note).frame(width: 64).help("Live performance · recent 5 seconds")
-            .popover(isPresented: $shown,arrowEdge: .top) { details }
+        }.font(Appearance.note).frame(width: 80).hoverHint("Frame rate · FPS\nFrames shown per second over the last five seconds. Click to inspect CPU and GPU time, memory, queues and the performance report.")
+            .hintPopover(isPresented: $shown,arrowEdge: .top) { details }
             .task {
                 while !Task.isCancelled {
                     if let renderer = session.renderer {
@@ -41,10 +41,11 @@ struct PerformanceMonitor: View {
         VStack(alignment: .leading,spacing: 8) {
             HStack { Text("Performance"); Spacer(); Text("5 s window").font(Appearance.note) }
             if let profile = profiles.first {
-                HStack { Text(profile.context.lighting); Spacer(); Text("\(profile.context.width) × \(profile.context.height)") }.font(Appearance.note)
+                HStack { Text((profile.context.scene ?? "Scene")+" · "+profile.context.lighting); Spacer(); Text("\(profile.context.width) × \(profile.context.height)") }.font(Appearance.note)
                 row("Presented FPS",profile.fps.map { String(format: "%.1f",$0) } ?? "Waiting for display")
                 row("Frame interval · p95",milliseconds(profile.frameP95))
                 row("CPU frame work · p95",milliseconds(profile.cpuP95))
+                row("Encoding CPU · p95",milliseconds(profile.encodingCPUP95))
                 row("GPU frame · p95",milliseconds(profile.gpuP95))
                 row("Render queue wait · p95",milliseconds(profile.stages[FrameStage.queue.rawValue]))
                 Divider()
@@ -54,14 +55,14 @@ struct PerformanceMonitor: View {
                 row("Visible columns / draw calls","\(profile.visibleColumns) / \(profile.drawCalls)")
                 row("Quads / cloud cells","\(profile.quads.formatted()) / \(profile.cloudCells.formatted())")
                 row("Effect emitters / particles","\(profile.effectEmitters) / \(profile.effectEmitters*64)")
-                row("Skipped requests / GPU busy","\(profile.missedRequests) / \(profile.busyGPU)")
+                row("Skipped / GPU busy · total","\(profile.missedRequests) / \(profile.busyGPU)")
             } else { Text("Move through the scene to collect frames.").font(Appearance.note) }
             Divider()
             if let memory { row("Process footprint",ByteCountFormatter.string(fromByteCount: Int64(memory.footprintBytes),countStyle: .memory)) }
             row("GPU geometry",ByteCountFormatter.string(fromByteCount: Int64(geometryBytes),countStyle: .memory))
             if let terrain { row("Terrain loaded / active","\(terrain.loaded) / \(terrain.active)"); row("Reads / reused","\(terrain.readCount) / \(terrain.reuseCount)") }
             if let execution { row("Work running / queued","\(execution.running) / \(execution.waiting)") }
-            Text("CPU rows are elapsed times; queue wait is separate. GPU is the whole frame. The report also includes maps, caches, worker queues, input latency and camera position.")
+            Text("Frame and stage rows show elapsed time. Encoding CPU shows processor time on the render thread, helping distinguish computation from waiting. Queue wait is separate. GPU covers the whole frame; the report includes maps, caches, input latency and camera position.")
                 .font(Appearance.note).foregroundStyle(Appearance.muted).fixedSize(horizontal: false,vertical: true)
             Button("Copy performance report") { session.copyPerformanceReport() }
         }.padding(12)

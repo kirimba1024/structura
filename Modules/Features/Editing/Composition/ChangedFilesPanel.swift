@@ -53,7 +53,7 @@ struct ChangedFilesPanel: View {
             }
             if let root = list.root {
                 PanelNote("Saved in this document session. Paths below are relative to this folder:")
-                Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).help(root.path)
+                Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(root.path)
                 ScrollView {
                     VStack(alignment: .leading,spacing: 8) {
                         if !list.written.isEmpty { group("Written",paths: list.written) }
@@ -70,7 +70,7 @@ struct ChangedFilesPanel: View {
             HStack(spacing: 4) {
                 Text("\(title) · \(paths.count)")
                 Spacer(minLength: 4)
-                Button("Copy paths") { copy(list.paths(paths)) }.help("Copy paths relative to the folder above")
+                Button("Copy paths") { copy(list.paths(paths)) }.hoverHint("Copy paths relative to the folder above")
             }
             LazyVStack(alignment: .leading,spacing: 0) {
                 ForEach(paths,id: \.self) { path in
@@ -96,7 +96,7 @@ struct ChangedFilesButton: View {
         let count = editing.statusModel.savedFiles.count+players.savedFiles.count
         if count > 0 {
             Button("Files \(count)") { session.openTools(.files) }.buttonStyle(PixelButtonStyle())
-                .help("Show and copy the files changed by Save in this document session")
+                .hoverHint("Show and copy the files changed by Save in this document session")
         }
     }
 }

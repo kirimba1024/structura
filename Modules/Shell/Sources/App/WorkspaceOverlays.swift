@@ -27,18 +27,21 @@ struct WorkspaceOverlays: View {
                 WorkspaceCompass(session: session).frame(width: 112,height: 112)
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
                     .padding(.trailing,Appearance.mapWidth+8).padding(.top,8)
-                SceneLightingControls(session: session)
+                HStack(spacing: 4) {
+                    if editing.isolation != nil {
+                        Button { session.showWorld() } label: { Label("Back to world",systemImage: "arrow.uturn.backward") }
+                            .font(Appearance.note)
+                            .hoverHint("Back to world · Esc\nLeave Isolate and show the surrounding world. Accepted edits are kept; an unfinished preview is cancelled.")
+                    }
+                    SceneLightingControls(session: session)
+                    SceneModeControls(session: session)
+                }
                     .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
                     .padding(.leading,Appearance.panelWidth+8).padding(.top,8)
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
                         .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottom)
                         .padding(.horizontal,Appearance.panelWidth+8).padding(.bottom,44).allowsHitTesting(false)
-                }
-                if editing.isolation != nil {
-                    Button("Show world") { session.showWorld() }
-                        .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottomLeading)
-                        .padding(.leading,Appearance.panelWidth+8).padding(.bottom,8)
                 }
             }.clipped()
 
@@ -90,25 +93,19 @@ struct WorkspaceDock: View {
             HStack(spacing: 6) {
                 ActionBar(editing: editing,session: session,compact: true)
                 Divider().frame(height: 18)
-                Button { coordinatesShown.toggle() } label: { Image(systemName: "location") }.frame(width: 28).help("Camera coordinates\nShow the camera's X, Y and Z position. Moving the camera does not move the selection.")
-                    .accessibilityLabel("Camera coordinates").popover(isPresented: $coordinatesShown,arrowEdge: .top) {
+                Button { coordinatesShown.toggle() } label: { Image(systemName: "location") }.frame(width: 28).hoverHint("Camera coordinates\nShow the camera's X, Y and Z position. Moving the camera does not move the selection.")
+                    .accessibilityLabel("Camera coordinates").hintPopover(isPresented: $coordinatesShown,arrowEdge: .top) {
                         PositionCoordinates(position: session.camera.position).font(Appearance.note).padding(12).background(Appearance.paper)
                     }
-                Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).help("Selection details\n"+editing.selectionSummary+". Show its coordinates and the controls for the current mode.")
-                    .accessibilityLabel("Selection details").popover(isPresented: $selectionShown,arrowEdge: .top) {
+                Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).hoverHint("Selection details\n"+editing.selectionSummary+". Show its coordinates and the controls for the current mode.")
+                    .accessibilityLabel("Selection details").hintPopover(isPresented: $selectionShown,arrowEdge: .top) {
                         VStack(alignment: .leading,spacing: 8) { Text(session.selectionIdentity?.help ?? "No selected object"); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
                             .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                     }
-                LoadingStatusBar(session: session)
                 WorkshopDraftMenu(session: session)
-                PerformanceMonitor(session: session)
                 Spacer(minLength: 0)
-                Button { session.chooseSceneLook(false) } label: { Image(systemName: "cursorarrow") }.frame(width: 28)
-                    .buttonStyle(PixelButtonStyle(selected: !session.input.prefersLook)).help("Edit · Tab\nRelease the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.").accessibilityLabel("Edit")
-                Button { session.chooseSceneLook(true) } label: { Image(systemName: "airplane") }.frame(width: 28)
-                    .buttonStyle(PixelButtonStyle(selected: session.input.prefersLook)).help("Fly · Tab\nCapture the pointer to look around. WASD moves, E/Q moves up and down. Tab releases the pointer for editing.").accessibilityLabel("Fly")
-                Menu { Button("Clear selection") { editing.clear() }; Text(editing.selectionSummary); Text(inputHint) } label: { Image(systemName: "ellipsis") }
-                    .menuStyle(.borderlessButton).frame(width: 24).help("Workspace controls\nShow the current selection and keyboard controls, or clear the selection without deleting anything.")
+                LoadingStatusBar(session: session)
+                PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
             }.font(Appearance.note).padding(.horizontal,6).frame(width: geometry.size.width,height: Appearance.dockHeight)
         }.frame(height: Appearance.dockHeight).background(Appearance.paper)
@@ -133,6 +130,16 @@ struct WorkspaceDock: View {
     }
 }
 
+struct SceneModeControls: View {
+    @Bindable var session: DocumentSession
+    var body: some View {
+        HStack(spacing: 4) {
+            IconActionButton("cursorarrow",title: "Cursor · Tab",detail: "Release the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.",selected: !session.input.prefersLook) { session.chooseSceneLook(false) }.frame(width: 28)
+            IconActionButton("airplane",title: "Fly · Tab",detail: "Look around with the mouse. WASD moves; E and Q move up and down. Tab releases the pointer for editing.",selected: session.input.prefersLook) { session.chooseSceneLook(true) }.frame(width: 28)
+        }
+    }
+}
+
 struct MapCrossSection: View {
     static let headerHeight: CGFloat = 32
     static let imageHeight = Appearance.mapWidth/2
@@ -149,13 +156,13 @@ struct MapCrossSection: View {
                 let coordinate = plane.frame?.geometry?.plane ?? current
                 Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)").monospacedDigit()
                 Toggle("Projection",isOn: Binding(get: { plane.projects },set: { session.maps.projectCrossSection(direction,enabled: $0) }))
-                    .toggleStyle(.checkbox).help("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
+                    .toggleStyle(.checkbox).hoverHint("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
                 Spacer(minLength: 0)
                 Text("Zoom").foregroundStyle(Appearance.muted)
                 Button("−") { session.maps.zoomCrossSection(direction,factor: 0.5) }.frame(width: 24)
-                    .help("Zoom out").accessibilityLabel("Zoom out")
+                    .hoverHint("Zoom out").accessibilityLabel("Zoom out")
                 Button("+") { session.maps.zoomCrossSection(direction,factor: 2) }.frame(width: 24)
-                    .help("Zoom in").accessibilityLabel("Zoom in")
+                    .hoverHint("Zoom in").accessibilityLabel("Zoom in")
             }.font(Appearance.note).padding(.horizontal,4).frame(height: Self.headerHeight)
             MapCanvas(session: session,frame: plane.frame,image: plane.image,projection: plane.projection)
                 .frame(height: imageHeight)

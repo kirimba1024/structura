@@ -22,8 +22,8 @@ struct SelectionEditor: View {
             HStack {
                 Text("Bounds").font(Appearance.note)
                 Spacer()
-                if editing.structure != nil { Button("All") { editing.selectDocument() }.disabled(editing.busy).help("Select the whole structure") }
-                Button("Clear") { editing.clear() }.disabled(editing.busy).help("Clear selection\nRemove the selection outline. The blocks and accepted edits stay unchanged.")
+                if editing.structure != nil { Button("All") { editing.selectDocument() }.disabled(editing.busy).hoverHint("Select the whole structure") }
+                Button("Clear") { editing.clear() }.disabled(editing.busy).hoverHint("Clear selection\nRemove the selection outline. The blocks and accepted edits stay unchanged.")
             }
             SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() })
             affectedBlocks
@@ -35,10 +35,10 @@ struct SelectionEditor: View {
                 PixelPicker(title: "Affected blocks",selection: $editing[dynamicMember: \.selectionModel.shape],values: SelectionShape.allCases)
                 if editing.selectionModel.shape.usesThickness {
                     Stepper("Layers: \(editing.selectionModel.thickness)",value: $editing[dynamicMember: \.selectionModel.thickness],in: 1...16).fixedSize()
-                        .help(editing.selectionModel.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
+                        .hoverHint(editing.selectionModel.shape == .interior ? "Outer layers left out of the inside" : "Layers counted from the selection’s edge")
                 }
             }.disabled(editing.busy || editing.preview != nil)
-                .help("Filters blocks inside the A/B bounds for edits and copying. Box uses every block; Floor, Shell and the other options use part of that box. The outer bounds stay rectangular.")
+                .hoverHint("Filters blocks inside the A/B bounds for edits and copying. Box uses every block; Floor, Shell and the other options use part of that box. The outer bounds stay rectangular.")
     }
 
     private var analysisSection: some View {
@@ -55,9 +55,9 @@ struct SelectionEditor: View {
             Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
             HStack {
                 Button("Expand…") { editing.proposeMorphology(dilate: true) }
-                    .help("Expand shape\nPreview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
+                    .hoverHint("Expand shape\nPreview growing the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
                 Button("Shrink…") { editing.proposeMorphology(dilate: false) }
-                    .help("Shrink shape\nPreview eroding the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
+                    .hoverHint("Shrink shape\nPreview eroding the non-air shape by the chosen radius inside the selection. Six face neighbours connect. Apply accepts the result.")
             }
             PanelNote("Shapes use six face neighbors inside the selection.")
         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil)

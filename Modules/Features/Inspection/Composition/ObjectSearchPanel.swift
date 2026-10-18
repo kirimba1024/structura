@@ -90,7 +90,7 @@ struct ObjectSearchPanel: View {
             search.chosen = match
             go(match)
         })
-        .help("Double-click to go to \(match.name) · \(match.identity)")
+        .hoverHint("Double-click to go to \(match.name) · \(match.identity)")
     }
 
     private func find() {

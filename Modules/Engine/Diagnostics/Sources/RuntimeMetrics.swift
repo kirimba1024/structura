@@ -34,19 +34,25 @@ package struct FrameContext: Equatable,Codable,Sendable {
     package var dayTime: Int?
     package var visibleWidth: Int?
     package var terrainPath: String?
-    package init(lighting: String,savedLight: Bool,weather: String,clouds: Bool,width: Int,height: Int,dayTime: Int? = nil,visibleWidth: Int? = nil,terrainPath: String? = nil) {
+    package var scene: String?
+    package var isolationReady: Bool?
+    package var presentation: String?
+    package init(lighting: String,savedLight: Bool,weather: String,clouds: Bool,width: Int,height: Int,dayTime: Int? = nil,visibleWidth: Int? = nil,terrainPath: String? = nil,scene: String? = nil,isolationReady: Bool? = nil,presentation: String? = nil) {
         self.lighting = lighting; self.savedLight = savedLight; self.weather = weather; self.clouds = clouds; self.width = width; self.height = height
         self.dayTime = dayTime
         self.visibleWidth = visibleWidth
         self.terrainPath = terrainPath
+        self.scene = scene; self.isolationReady = isolationReady
+        self.presentation = presentation
     }
 }
 
-package struct RuntimeFrame: Sendable {
+package struct RuntimeFrame: Codable,Sendable {
     package var at: Double
     package let context: FrameContext
     package var stages = SIMD16<Double>(repeating: 0)
     package var gpu: Double?
+    package var encodingCPU: Double?
     package var visibleColumns = 0
     package var drawCalls = 0
     package var quads = 0
@@ -62,6 +68,14 @@ package struct RuntimeFrame: Sendable {
     }
 }
 
+package struct FrameHitch: Codable,Sendable {
+    package let at: Double
+    package let context: FrameContext
+    package let presentationGap: Double?
+    package let frame: RuntimeFrame?
+    fileprivate var cost: Double { max(presentationGap ?? 0,frame.map { $0.stages.max() } ?? 0,frame?.gpu ?? 0) }
+}
+
 package struct RuntimeProfile: Codable,Sendable {
     package let context: FrameContext
     package let samples: Int
@@ -69,6 +83,7 @@ package struct RuntimeProfile: Codable,Sendable {
     package let frameP95: Double?
     package let gpuP95: Double?
     package let cpuP95: Double?
+    package let encodingCPUP95: Double?
     package let stages: [String: Double]
     package let visibleColumns: Int
     package let drawCalls: Int
@@ -93,6 +108,7 @@ package struct RuntimeMetrics: Sendable {
     private var segment = 0
     private var lastContext: FrameContext?
     private var lastPresentation = 0.0
+    private var hitches: [FrameHitch] = []
     package private(set) var missedRequests = 0
     package private(set) var busyGPU = 0
     package var count: Int { frames.count }
@@ -104,15 +120,25 @@ package struct RuntimeMetrics: Sendable {
         if gpu { busyGPU += 1 }
     }
 
-    package mutating func record(_ frame: RuntimeFrame) {
+    package mutating func record(_ value: RuntimeFrame) {
+        var frame = value
+        if let gpu = frame.gpu,!gpu.isFinite || gpu < 0 { frame.gpu = nil }
         guard frame.at.isFinite,frame.at > 0 else { return }
         if frames.count < Self.capacity { frames.append(frame) }
         else { frames[frameIndex] = frame }
         frameIndex = (frameIndex+1)%Self.capacity
+        let cpu = frame.stages.sum()-frame[.queue]
+        if cpu >= 16.67 || frame[.queue] >= 16.67 || (frame.gpu ?? 0) >= 16.67 {
+            keep(FrameHitch(at: frame.at,context: frame.context,presentationGap: nil,frame: frame))
+        }
     }
 
     package mutating func presented(at time: Double,context: FrameContext) {
         guard time.isFinite,time > lastPresentation else { return }
+        if lastContext == context,lastPresentation > 0,time-lastPresentation >= 0.025 {
+            let latest = frames.filter { $0.context == context && $0.at <= time && $0.at >= time-0.5 }.max { $0.at < $1.at }
+            keep(FrameHitch(at: time,context: context,presentationGap: (time-lastPresentation)*1000,frame: latest))
+        }
         lastPresentation = time
         if context != lastContext { segment += 1; lastContext = context }
         let sample = (time,context,segment)
@@ -120,6 +146,17 @@ package struct RuntimeMetrics: Sendable {
         else { presentations[presentationIndex] = sample }
         presentationIndex = (presentationIndex+1)%Self.capacity
     }
+
+    private mutating func keep(_ hitch: FrameHitch) {
+        if let index = hitches.lastIndex(where: { $0.context == hitch.context && floor($0.at) == floor(hitch.at) }) {
+            if hitch.cost > hitches[index].cost { hitches[index] = hitch }
+        } else {
+            hitches.append(hitch)
+            if hitches.count > 32 { hitches.removeFirst(hitches.count-32) }
+        }
+    }
+
+    package func recentHitches(at time: Double) -> [FrameHitch] { hitches.filter { $0.at >= time-120 && $0.at <= time }.sorted { $0.at < $1.at } }
 
     package func profiles(at time: Double) -> [RuntimeProfile] {
         let recent = frames.filter { $0.at >= time-Self.window && $0.at <= time }
@@ -137,6 +174,7 @@ package struct RuntimeMetrics: Sendable {
             return RuntimeProfile(context: context,samples: samples.count,fps: times.count > 1 && span > 0 ? Double(times.count-1)/span : nil,
                 frameP95: Self.p95(intervals),gpuP95: Self.p95(samples.compactMap(\.gpu)),
                 cpuP95: Self.p95(samples.map { frame in FrameStage.allCases.filter { $0 != .queue }.reduce(0) { $0+frame[$1] } }),
+                encodingCPUP95: Self.p95(samples.compactMap(\.encodingCPU)),
                 stages: stages,visibleColumns: latest.visibleColumns,drawCalls: latest.drawCalls,quads: latest.quads,cloudCells: latest.cloudCells,
                 weatherColumns: latest.weatherColumns,missingLightColumns: latest.missingLightColumns,effectEmitters: latest.effectEmitters,camera: [latest.camera.x,latest.camera.y,latest.camera.z],missedRequests: missedRequests,busyGPU: busyGPU,
                 seconds: min(Self.window,max(0,time-(samples.map(\.at).min() ?? time))))

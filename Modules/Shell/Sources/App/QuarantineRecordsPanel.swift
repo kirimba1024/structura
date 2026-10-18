@@ -20,10 +20,10 @@ struct QuarantineRecordsPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 8) {
             Text(summary).font(Appearance.note)
-            HStack {
+            if review.canGoBack || review.canGoForward { HStack {
                 Button("Previous records") { review.previousPage() }.disabled(!review.canGoBack)
                 Button("Next records") { review.nextPage() }.disabled(!review.canGoForward)
-            }
+            } }
             HStack(alignment: .top,spacing: 8) {
                 ScrollView {
                     LazyVStack(alignment: .leading,spacing: 4) {
@@ -34,7 +34,7 @@ struct QuarantineRecordsPanel: View {
                                 Text(entry.id).font(Appearance.note).lineLimit(1).truncationMode(.middle)
                                     .frame(maxWidth: .infinity,alignment: .leading).padding(4)
                             }.buttonStyle(PixelButtonStyle(selected: review.chosen?.id == entry.id))
-                                .help(entry.id+" · "+entry.record.reason)
+                                .hoverHint(entry.id+" · "+entry.record.reason)
                         }
                     }
                 }.frame(width: 224)
@@ -54,9 +54,9 @@ struct QuarantineRecordsPanel: View {
                                         }
                                         Text(row.label).lineLimit(1)
                                         Spacer(minLength: 4)
-                                        Text(row.summary).lineLimit(1).help(row.summary)
+                                        Text(row.summary).lineLimit(1).hoverHint(row.summary)
                                     }.font(Appearance.note).padding(.leading,CGFloat(max(0,row.depth-1))*12)
-                                        .help(row.pathText+" · "+NBTOutline.typeName(row.tag))
+                                        .hoverHint(row.pathText+" · "+NBTOutline.typeName(row.tag))
                                 }
                             }.textSelection(.enabled)
                         }.frame(maxHeight: .infinity)
@@ -80,10 +80,10 @@ struct QuarantineRecordsPanel: View {
                         }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.playerPreview || editing.brushModel.strokeActive)
                     }.frame(maxWidth: .infinity,alignment: .leading)
                 } else {
-                    Text(review.loading ? "Reading nearby records…" : "No quarantined records in these columns.").frame(maxWidth: .infinity,alignment: .leading)
+                    Text(review.loading ? "Reading nearby records…" : "No unreadable records nearby.").frame(maxWidth: .infinity,alignment: .leading)
                 }
             }.frame(height: 320)
-            if !review.problem.isEmpty { Text(review.problem).font(Appearance.note).lineLimit(2).help(review.problem) }
+            if !review.problem.isEmpty { Text(review.problem).font(Appearance.note).lineLimit(2).hoverHint(review.problem) }
         }
         .task(id: review.offset) { await review.load(document: editing.document,center: center) }
         .task(id: InspectionRequest(record: review.chosen?.record,expanded: review.expanded)) { await review.inspect() }

@@ -26,7 +26,7 @@ struct EditingPanel: View {
                 VStack(alignment: .leading,spacing: 8) {
                     ForEach([WorkspaceCommand.players,.editData,.editEntities],id: \.self) { command in
                         Button(command.title) { command.perform(in: session) }.disabled(!command.enabled(in: session))
-                            .help(command.hint+(command.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
+                            .hoverHint(command.hint+(command.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     }
                     EntityCreationPanel(editing: editing,session: session)
                     ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,fillsSpace: true)
@@ -60,12 +60,12 @@ struct EditingPanel: View {
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy)
             HStack(alignment: .top,spacing: 4) {
                 ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier],materials: editing.exportMaterials,kind: "block")
-                    .help("Exact block state to replace with the Block selected above; omitted properties use Minecraft defaults")
+                    .hoverHint("Exact block state to replace with the Block selected above; omitted properties use Minecraft defaults")
                 Button { editing.propose(erase: false,replace: true) } label: { ToolLabel("Replace…",.replace) }
                     .buttonStyle(PixelButtonStyle()).frame(width: 128)
             }.disabled(editing.busy || editing.preview != nil)
             DisclosureGroup("Block state…") {
-                Button("Pick selected block") { editing.sampleBlock() }.help("Use the block at corner A; the middle button picks the block under the pointer")
+                Button("Pick selected block") { editing.sampleBlock() }.hoverHint("Use the block at corner A; the middle button picks the block under the pointer")
                 HStack {
                     if !editing.materialModel.recentMaterials.isEmpty {
                         Menu("Recent") {
@@ -75,7 +75,7 @@ struct EditingPanel: View {
                     if !editing.materialModel.usedMaterials.isEmpty {
                         Menu("Used here") {
                             ForEach(editing.materialModel.usedMaterials,id: \.self) { name in Button(name.minecraftPath) { editing.chooseMaterial(name) } }
-                        }.help("Blocks found by the last Analyze selection, most used first")
+                        }.hoverHint("Blocks found by the last Analyze selection, most used first")
                     }
                 }
             }.disabled(editing.busy || editing.preview != nil)
@@ -94,9 +94,9 @@ struct EditingPanel: View {
                     }.labelsHidden().frame(width: 64)
                 }
                 HStack {
-                    Button("Surface") { editing.selectSurface() }.help("The highest block of each column")
-                    Button("Above") { editing.selectSurface(above: true) }.help("The empty cell above the highest block of each column")
-                    Button("Exposed") { editing.selectExposed() }.help("Blocks with at least one side next to air")
+                    Button("Surface") { editing.selectSurface() }.hoverHint("The highest block of each column")
+                    Button("Above") { editing.selectSurface(above: true) }.hoverHint("The empty cell above the highest block of each column")
+                    Button("Exposed") { editing.selectExposed() }.hoverHint("Blocks with at least one side next to air")
                 }
                 if let count = editing.selectedCells?.count { Text("\(count.formatted()) selected cells") }
                 HStack {

@@ -16,7 +16,7 @@ package struct IconActionButton: View {
     package var body: some View {
         Button(action: action) { Image(systemName: symbol).frame(maxWidth: .infinity) }
             .buttonStyle(PixelButtonStyle(expands: true,selected: selected)).frame(height: Appearance.controlHeight)
-            .disabled(!enabled || disabledReason != nil).help(title+"\n"+explanation).accessibilityLabel(title).accessibilityHint(explanation)
+            .disabled(!enabled || disabledReason != nil).hoverHint(title+"\n"+explanation).accessibilityLabel(title).accessibilityHint(explanation)
     }
 
     private var explanation: String {

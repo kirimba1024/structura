@@ -14,11 +14,12 @@ struct WorkspaceInspector: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     let height: CGFloat
-    @State private var tab = "Info"
+    @State private var page = InspectorPage.model
     @State private var brushSettingsShown = false
 
-    init(session: DocumentSession,editing: EditingSession,height: CGFloat) {
+    init(session: DocumentSession,editing: EditingSession,height: CGFloat,initialPage: InspectorPage = .model) {
         self.session = session; self.editing = editing; placing = editing.placement; self.height = height
+        _page = State(initialValue: initialPage)
     }
 
     var body: some View {
@@ -29,17 +30,17 @@ struct WorkspaceInspector: View {
                 ApplyModeToggle(editing: editing)
                 Spacer(minLength: 0)
                 if session.canOrbitScene {
-                    Button("Fit") { session.frameSelection() }.help("Frame selection · F\nFind a clear view of the selected object without moving it.")
-                    Button("−") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out").help("Zoom out\nMove the camera farther from the object; its size stays unchanged.")
-                    Button("+") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in").help("Zoom in\nMove the camera closer to inspect the object.")
+                    Button("Fit") { session.frameSelection() }.hoverHint("Frame selection · F\nFind a clear view of the selected object without moving it.")
+                    Button("−") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out").hoverHint("Zoom out\nMove the camera farther from the object; its size stays unchanged.")
+                    Button("+") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in").hoverHint("Zoom in\nMove the camera closer to inspect the object.")
                 }
                 if let entity = editing.selectedEntity,EntityEquipmentEditing.supports(entity.data) {
                     Button { session.openDataEditor(entities: true,tab: .inventory) } label: { Image(systemName: "tshirt") }
                         .frame(width: 28).disabled(!WorkspaceCommand.editEntities.enabled(in: session))
-                        .accessibilityLabel("Equipment").help("Equipment\nInspect and change this entity's held items and armor.")
+                        .accessibilityLabel("Equipment").hoverHint("Equipment\nInspect and change this entity's held items and armor.")
                 }
                 if let entry = editing.exportMaterials?.guide?.entry(editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
-                    ResourceInfoButton(entry: entry)
+                    ResourceInfoButton(entry: entry,materials: editing.exportMaterials)
                 } else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 {
                     SelectionCompositionButton(editing: editing)
                 }
@@ -49,7 +50,7 @@ struct WorkspaceInspector: View {
                     else { session.clearSelection() }
                 } label: { Image(systemName: "xmark") }
                     .frame(width: 28).accessibilityLabel("Clear selection or close tool")
-                    .help("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
+                    .hoverHint("Clear selection or close tool · Esc\nCancel the preview first, then close the active tool or clear the selected object. Accepted edits stay in the document.")
                     .disabled(editing.busy)
             }.frame(height: 28).padding(.horizontal,8).padding(.bottom,4)
             if let identity = session.selectionIdentity { ObjectIdentityHeader(identity: identity) }
@@ -67,39 +68,14 @@ struct WorkspaceInspector: View {
                         } else if editing.brushModel.pointerTool == .erase {
                             PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false)
                         } else if session.scenePlayer.selected != nil {
-                            ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelWidth-16,previewHeight: previewHeight,compact: true)
-                            Button("Inventory") { session.editSelectedPlayer(tab: .inventory) }
-                            EntityTransformPanel(session: session)
-                            Button("Edit player data") { session.editSelectedPlayer() }
+                            playerActions
+                            inspectorContent
                         } else if editing.selection != nil || editing.virtualStructure != nil {
                             if editing.selectedEntity == nil,editing.virtualStructure == nil {
                                 SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() },compact: true)
                             } else { selectionCoordinates }
                             SelectionActions(editing: editing,session: session)
-                            HStack(spacing: 4) {
-                                ForEach(["Info","Transform","Operations"],id: \.self) { value in
-                                    Button(value) { tab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: tab == value))
-                                        .help(value == "Info" ? "Object information\nInspect the model, block states and reference information." : value == "Transform" ? "Transform\nMove or rotate this object. A completed gesture is one undoable edit." : "Selection operations\nChoose affected blocks, analyze the selection and preview shape changes.")
-                                }
-                            }.font(Appearance.note)
-                            if tab == "Info",editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 {
-                                SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
-                            }
-                            if tab != "Operations" {
-                                ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelWidth-16,previewHeight: previewHeight,compact: true)
-                            }
-                            if tab == "Info" {
-                                if let entry = editing.exportMaterials?.guide?.entry(editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
-                                    ResourceGuideCard(entry: entry,showsSummary: false)
-                                }
-                                SelectionInformationPanel(editing: editing)
-                            } else if tab == "Transform" {
-                                if editing.selectedEntity != nil { EntityTransformPanel(session: session) }
-                                else if editing.virtualStructure == nil { BlockRotationPanel(editing: editing) }
-                            } else if editing.selectedEntity == nil,editing.virtualStructure == nil {
-                                SelectionEditor(editing: editing,session: session,includesBounds: false)
-                                ClipboardPanel(editing: editing,showsActions: false)
-                            }
+                            inspectorContent
                         } else {
                             Text("Select a block or entity to inspect it").font(Appearance.note)
                             if editing.structure != nil { Button("Select whole structure") { editing.selectDocument() } }
@@ -116,6 +92,58 @@ struct WorkspaceInspector: View {
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
     }
 
+    private var availablePages: [InspectorPage] {
+        var pages: [InspectorPage] = [.model,.sides,.info]
+        if editing.virtualStructure == nil { pages.append(.position) }
+        if editing.selectedEntity == nil,session.scenePlayer.selected == nil,editing.virtualStructure == nil { pages.append(.shape) }
+        return pages
+    }
+
+    private var activePage: InspectorPage { availablePages.contains(page) ? page : .model }
+
+    private var inspectorContent: some View {
+        let preview = ProjectionPanel(projections: editing.projections,session: session,panelWidth: Appearance.panelWidth-16,previewHeight: previewHeight,compact: true,showsHeader: false)
+        return VStack(alignment: .leading,spacing: 8) {
+            HStack(spacing: 4) {
+                ForEach(availablePages,id: \.self) { value in
+                    IconActionButton(value.symbol,title: value.title,detail: value.detail,selected: activePage == value) {
+                        page = value
+                    }.frame(width: 28)
+                }
+                Spacer(minLength: 0)
+                if activePage == .model || activePage == .sides { preview.controls }
+            }
+            switch activePage {
+            case .model,.sides: preview
+            case .info:
+                if editing.selectedEntity == nil,session.scenePlayer.selected == nil,(editing.selection?.volume ?? 0) > 1 {
+                    SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
+                } else if let entry = editing.exportMaterials?.guide?.entry(session.scenePlayer.entity?.referenceIdentifier ?? editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
+                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true)
+                }
+                SelectionInformationPanel(editing: editing)
+            case .position:
+                if editing.selectedEntity != nil || session.scenePlayer.selected != nil { EntityTransformPanel(session: session) }
+                else { BlockRotationPanel(editing: editing) }
+            case .shape:
+                SelectionEditor(editing: editing,session: session,includesBounds: false)
+                ClipboardPanel(editing: editing,showsActions: false)
+            }
+        }.onChange(of: activePage,initial: true) { _,value in
+            if value == .model { editing.projections.mode = .model }
+            if value == .sides { editing.projections.mode = .sides }
+        }
+    }
+
+    private var playerActions: some View {
+        HStack(spacing: 4) {
+            IconActionButton("viewfinder",title: "Frame player · F",detail: "Move the camera to inspect this player without changing the saved position.") { session.frameSelection() }
+            IconActionButton("cube.transparent",title: "Isolate player",detail: "Show this player with the surrounding world hidden. Esc returns to the world.",enabled: session.canIsolateSelection,selected: editing.isolation != nil) { session.isolateSelection() }
+            IconActionButton("slider.horizontal.3",title: "Player properties",detail: "Open this player's saved properties and data.") { session.editSelectedPlayer() }
+            IconActionButton("shippingbox",title: "Player inventory",detail: "Inspect and change this player's held and stored items.") { session.editSelectedPlayer(tab: .inventory) }
+        }
+    }
+
     private var paintPanel: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
@@ -125,9 +153,9 @@ struct WorkspaceInspector: View {
                 Button {
                     if editing.preview == nil,!editing.isStamping,session.paletteTab == .blocks { session.choosePointerTool(.paint) }
                     brushSettingsShown.toggle()
-                } label: { Image(systemName: "slider.horizontal.3") }.help("Placement settings\nChange the brush shape, size or placement coordinates. These settings affect the next edit.")
+                } label: { Image(systemName: "slider.horizontal.3") }.hoverHint("Placement settings\nChange the brush shape, size or placement coordinates. These settings affect the next edit.")
                     .accessibilityLabel("Placement settings")
-                    .popover(isPresented: $brushSettingsShown) {
+                    .hintPopover(isPresented: $brushSettingsShown) {
                         ScrollView {
                             if editing.preview?.isPlacement == true || editing.isStamping { ActionBar(editing: editing).placement.padding(8) }
                             else { PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false).padding(8) }
@@ -140,11 +168,11 @@ struct WorkspaceInspector: View {
                     previewActions
                 } else if session.paletteTab == .blocks,!editing.isStamping {
                     Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
-                        .help("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
+                        .hoverHint("Place blocks\nAdd blocks against the pointed face. This builds outward from the existing surface.")
                     Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
-                        .help("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
+                        .hoverHint("Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface.")
                     Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
-                        .help("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
+                        .hoverHint("Brush size\n1 changes one block. Larger values extend the brush around the pointed block.")
                 }
             }.frame(height: 28).padding(.horizontal,8).disabled(editing.busy || editing.brushModel.strokeActive)
             if session.canOrbitScene,session.paletteTab == .blocks {
@@ -161,13 +189,13 @@ struct WorkspaceInspector: View {
         HStack(spacing: 4) {
             Button("Apply") { EditorCommand.apply.perform(in: session) }
                 .buttonStyle(PixelButtonStyle(expands: true,selected: true)).disabled(!EditorCommand.apply.enabled(in: session))
-                .help(EditorCommand.apply.hint+(EditorCommand.apply.disabledReason(in: session).map { "\n"+$0 } ?? ""))
+                .hoverHint(EditorCommand.apply.hint+(EditorCommand.apply.disabledReason(in: session).map { "\n"+$0 } ?? ""))
             Button("Cancel") { EditorCommand.cancel.perform(in: session) }.buttonStyle(PixelButtonStyle(expands: true))
-                .disabled(!EditorCommand.cancel.enabled(in: session)).help(EditorCommand.cancel.hint)
+                .disabled(!EditorCommand.cancel.enabled(in: session)).hoverHint(EditorCommand.cancel.hint)
         }.frame(height: 28)
     }
 
-    private var previewHeight: CGFloat { min(160,max(80,height-540-((editing.selection?.volume ?? 0) > 1 && editing.selectedEntity == nil ? 32 : 0))) }
+    private var previewHeight: CGFloat { min(280,max(120,height-380)) }
 
     private var selectionCoordinates: some View {
         VStack(alignment: .leading,spacing: 4) {

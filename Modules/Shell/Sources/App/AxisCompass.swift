@@ -88,12 +88,12 @@ struct AxisCompass: View {
             Button { align(BlockAxis.allCases[axis.index],true) } label: { Color.clear.frame(width: 24,height: 24).contentShape(Circle()) }
                 .buttonStyle(.plain).offset(x: axis.point.x,y: axis.point.y)
                 .accessibilityLabel("Look from +\(["X","Y","Z"][axis.index])")
-                .help("Align camera to +\(["X","Y","Z"][axis.index])")
+                .hoverHint("Align camera to +\(["X","Y","Z"][axis.index])")
             if axis.mark == .letter {
                 Button { align(BlockAxis.allCases[axis.index],false) } label: { Color.clear.frame(width: 16,height: 16).contentShape(Circle()) }
                     .buttonStyle(.plain).offset(x: -axis.direction.x*28,y: -axis.direction.y*28)
                     .accessibilityLabel("Look from −\(["X","Y","Z"][axis.index])")
-                    .help("Align camera to −\(["X","Y","Z"][axis.index])")
+                    .hoverHint("Align camera to −\(["X","Y","Z"][axis.index])")
             }
         }
         }.accessibilityElement(children: .contain)

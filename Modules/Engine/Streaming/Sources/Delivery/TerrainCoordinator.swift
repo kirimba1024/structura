@@ -60,6 +60,7 @@ package actor TerrainCoordinator {
     private var approximations = Set<String>()
     private var sourceIssues: [ColumnAddress:Set<String>] = [:]
     private var stopped = false
+    private var suspended = false
     private var dirty: [ColumnAddress: UInt64] = [:]
     private var required: [ColumnAddress: UInt64] = [:]
     private var rebuilding: Task<Void,Never>?
@@ -92,7 +93,7 @@ package actor TerrainCoordinator {
     }
 
     package func update(position: SIMD3<Double>) async {
-        guard !stopped else { return }
+        guard !stopped,!suspended else { return }
         let newCenter = Self.center(at: position)
         guard newCenter != center else { return }
         center = newCenter
@@ -118,6 +119,19 @@ package actor TerrainCoordinator {
         stopped = true
         for task in active.values { task.cancel() }
         rebuilding?.cancel()
+    }
+
+    package func setSuspended(_ value: Bool) async {
+        guard !stopped,!Task.isCancelled,suspended != value else { return }
+        suspended = value
+        if value {
+            for task in active.values { task.cancel() }
+            rebuilding?.cancel()
+        } else {
+            pending = requested.reversed()
+            pump()
+        }
+        await report(force: true)
     }
 
     package func finish(flushCache: Bool = true) async {
@@ -175,7 +189,7 @@ package actor TerrainCoordinator {
                 return result
             }
             try Task.checkCancellation()
-            guard !stopped else { return }
+            guard !stopped,!suspended else { return }
             let accepted = try await renderer.install(packets.map(\.packet),documentRevision: view.revision)
             guard !stopped, accepted != nil else { return }
             let present = Set(packets.map(\.packet.address))
@@ -190,7 +204,7 @@ package actor TerrainCoordinator {
             await report(force: true)
         } catch is CancellationError {
         } catch {
-            guard !stopped else { return }
+            guard !stopped,!suspended,!Task.isCancelled else { return }
             rebuildFailed = true
             if let address = addresses.sorted().first { failures[address] = error.localizedDescription }
             await report(force: true)
@@ -198,11 +212,11 @@ package actor TerrainCoordinator {
     }
 
     private func wants(_ address: ColumnAddress) -> Bool {
-        !stopped && !Task.isCancelled && desired.contains(address)
+        !stopped && !suspended && !Task.isCancelled && desired.contains(address)
     }
 
     private func pump() {
-        guard !stopped, settledRevision == revision, documentView.revision == editRevision else { return }
+        guard !stopped,!suspended,settledRevision == revision,documentView.revision == editRevision else { return }
         if rebuilding == nil, !rebuildFailed {
             let group = Set(dirty.keys).intersection(retained)
             if !group.isEmpty { rebuilding = Task { await rebuild(group) } }

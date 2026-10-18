@@ -107,6 +107,7 @@ extension DocumentSession {
 
     func escapeWorkspace(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         guard sheet == nil,editing != nil else { return }
+        if editing?.isolation != nil { showWorld(); workspaceEscapeAt = nil; return }
         if paletteShown { paletteShown = false; workspaceEscapeAt = nil; return }
         if palettePlacement.running { palettePlacement.cancel(); workspaceEscapeAt = nil; return }
         if cancelGhost() { workspaceEscapeAt = nil; return }
@@ -119,7 +120,6 @@ extension DocumentSession {
         case .map: workspaceEscapeAt = nil; toggleMap()
         case .scene:
             if editing?.focusRegion() == true { workspaceEscapeAt = nil; return }
-            if editing?.isolation != nil { editing?.isolation = nil; workspaceEscapeAt = nil; return }
             if hasSelection { workspaceEscapeAt = nil; clearSelection(); return }
             entityDrag.cancel()
             if let previous = workspaceEscapeAt,time >= previous,time-previous <= 0.6 {

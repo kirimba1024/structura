@@ -31,9 +31,9 @@ struct ProjectionDetail: View {
                 Text(view.geometry.projection.viewLabel).font(Appearance.note)
                 Spacer(minLength: 0)
                 Button("−") { span = min(4_194_304,span*2) }
-                    .help("Zoom out\nShow more of this side view. The selected object's size stays unchanged.").accessibilityLabel("Zoom out")
+                    .hoverHint("Zoom out\nShow more of this side view. The selected object's size stays unchanged.").accessibilityLabel("Zoom out")
                 Button("+") { span = max(0.25,span/2) }
-                    .help("Zoom in\nEnlarge this side view to inspect individual blocks.").accessibilityLabel("Zoom in")
+                    .hoverHint("Zoom in\nEnlarge this side view to inspect individual blocks.").accessibilityLabel("Zoom in")
             }.buttonStyle(PixelButtonStyle())
             GeometryReader { geometry in
                 let region = region(geometry.size)

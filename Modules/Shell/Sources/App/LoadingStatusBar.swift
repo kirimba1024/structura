@@ -10,20 +10,30 @@ struct LoadingStatusBar: View {
         TimelineView(.periodic(from: .now,by: 0.2)) { _ in
             let savingProgress = session.editing?.statusModel.saveProgress?.snapshot
             let saving = savingProgress?.outcome == nil && savingProgress != nil
-            let terrain = session.terrainLoading?.snapshot
-            let progress = saving ? savingProgress : session.openingStage != nil ? session.loading?.snapshot : terrain
-            let active = saving || session.openingStage != nil || terrain?.outcome == nil && terrain != nil
+            let terrain = session.editing?.isolation == nil ? session.terrainLoading?.snapshot : nil
+            let isolating = session.editing?.isolationWork.running == true
+            let progress = saving ? savingProgress : session.openingStage != nil ? session.loading?.snapshot : isolating ? nil : terrain
+            let active = saving || session.openingStage != nil || isolating || terrain?.outcome == nil && terrain != nil
+            let title = isolating && !saving ? "Preparing Isolate" : progress?.step.title ?? "Working"
             let now = ProcessInfo.processInfo.systemUptime
             Button { detailsShown.toggle() } label: {
-                Group {
-                    if active,let fraction = progress?.step.fraction {
-                        ZStack { Circle().stroke(Appearance.muted.opacity(0.3),lineWidth: 2); Circle().trim(from: 0,to: min(1,max(0,fraction))).stroke(Appearance.accent,lineWidth: 2).rotationEffect(.degrees(-90)) }.frame(width: 16,height: 16)
-                    } else if active { ProgressView().controlSize(.mini).frame(width: 16) }
-                    else { Image(systemName: session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle").foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink) }
-                }.frame(width: 28,height: 28)
-            }.buttonStyle(.plain).help((active ? progress?.step.title ?? "Working" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : session.status)+" · Click for details")
+                if active {
+                    VStack(spacing: 3) {
+                        HStack(spacing: 4) {
+                            Text(title).lineLimit(1).truncationMode(.middle)
+                            Spacer(minLength: 0)
+                            if let fraction = progress?.step.fraction { Text("\(Int(min(1,max(0,fraction))*100))%").monospacedDigit() }
+                            else { ProgressView().controlSize(.mini).frame(width: 12,height: 12) }
+                        }.font(.system(size: 10))
+                        PixelProgressBar(value: progress?.step.fraction,height: 5)
+                    }.frame(width: 152,height: 28)
+                } else {
+                    Image(systemName: session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle")
+                        .foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink).frame(width: 28,height: 28)
+                }
+            }.buttonStyle(.plain).hoverHint("Loading and document status\n"+(active ? title : session.editing?.hasUnsavedChanges == true ? "Accepted edits are in memory. Save writes them to the document." : session.status)+" Click for progress, elapsed time and details.")
                 .accessibilityLabel("Document and loading details")
-                .popover(isPresented: $detailsShown,arrowEdge: .top) {
+                .hintPopover(isPresented: $detailsShown,arrowEdge: .top) {
                     ScrollView {
                     VStack(alignment: .leading,spacing: 8) {
                         Text(saving ? "Saving" : session.status).font(Appearance.body)
@@ -44,7 +54,7 @@ struct LoadingStatusBar: View {
                     }.padding(12)
                     }.frame(width: 344,height: 360).foregroundStyle(Appearance.ink).background(Appearance.paper)
                 }
-        }.frame(width: 28,height: Appearance.controlHeight).background(Appearance.paper)
+        }.fixedSize(horizontal: true,vertical: false).frame(height: Appearance.controlHeight).background(Appearance.paper)
 
     }
 
@@ -78,13 +88,14 @@ struct LoadingProgressCell: View {
 
 struct PixelProgressBar: View {
     let value: Double?
+    var height: CGFloat = Appearance.controlHeight
     var body: some View {
         Canvas { context,size in
             context.fill(Path(CGRect(origin: .zero,size: size)),with: .color(Appearance.pressed.opacity(0.5)))
             guard let value else { return }
             let fill = CGRect(x: 0,y: 0,width: size.width*min(1,max(0,value)),height: size.height)
             context.fill(Path(fill),with: .color(Appearance.accent.opacity(0.28)))
-        }.frame(height: Appearance.controlHeight).border(Appearance.muted,width: 1).accessibilityLabel("Loading progress")
+        }.frame(height: height).border(Appearance.muted,width: 1).accessibilityLabel("Loading progress")
             .accessibilityValue(value.map { "\(Int($0*100)) percent" } ?? "In progress")
     }
 }

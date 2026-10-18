@@ -60,12 +60,12 @@ package struct ResourcePicker: View {
                         Spacer(minLength: 0)
                         if !identifier.isEmpty { Text("Change").foregroundStyle(Appearance.muted) }
                     }
-                }.buttonStyle(PixelButtonStyle(expands: true)).help(kind == "block" ? "Choose a block by name, category or icon" : "Choose an item by name, category or icon")
+                }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(kind == "block" ? "Choose a block by name, category or icon" : "Choose an item by name, category or icon")
             } else {
                 Button(action: openBrowser) { icon(identifier).background(Appearance.input).border(Appearance.muted, width: 1) }
-                    .buttonStyle(.plain).help("Browse resources").accessibilityLabel("Browse resources")
+                    .buttonStyle(.plain).hoverHint("Browse resources").accessibilityLabel("Browse resources")
             }
-        }.popover(
+        }.hintPopover(
             isPresented: Binding(
                 get: { browser != nil },
                 set: {
@@ -100,7 +100,7 @@ package struct ResourcePicker: View {
                         }
                         Spacer(minLength: 0)
                     }.padding(3).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                }.buttonStyle(.plain).help(entry.description)
+                }.buttonStyle(.plain).hoverHint(entry.description)
             }
         }
     }

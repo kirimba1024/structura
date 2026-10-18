@@ -129,7 +129,7 @@ import simd
             XCTAssertEqual(view.handles.count,3)
             withExtendedLifetime(parent) {
                 for handle in view.handles {
-                    XCTAssertGreaterThan(handle.pixelsPerBlock,0)
+                    XCTAssertGreaterThan(hypot(handle.end.x-handle.start.x,handle.end.y-handle.start.y),20)
                     let midpoint = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
                     XCTAssertTrue(view.hitTest(midpoint) === view)
                 }

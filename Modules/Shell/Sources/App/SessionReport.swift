@@ -33,8 +33,10 @@ struct SessionReport: Sendable {
         let info = Bundle.main.infoDictionary ?? [:]
         report["environment"] = ["version": info["CFBundleShortVersionString"] as? String ?? "unknown",
             "build": info["CFBundleVersion"] as? String ?? "unknown","os": ProcessInfo.processInfo.operatingSystemVersionString,
-            "processors": ProcessInfo.processInfo.processorCount,"configuration": configuration]
+            "processors": ProcessInfo.processInfo.processorCount,"active_processors": ProcessInfo.processInfo.activeProcessorCount,
+            "thermal_state": ProcessInfo.processInfo.thermalState.rawValue,"configuration": configuration]
         report["execution"] = try execution.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
+        report["metal_diagnostics"] = ProcessInfo.processInfo.environment.filter { ["MTL_DEBUG_LAYER","MTL_SHADER_VALIDATION","MTL_CAPTURE_ENABLED"].contains($0.key) }
         report["journal"] = try journal.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()
         report["issue_occurrences"] = issueOccurrences
         report["main_thread"] = try mainThread.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) } ?? NSNull()

@@ -14,13 +14,17 @@ extension DocumentSession {
     }
 
     func showWorld() {
+        framing.cancel(); framingMessage = nil
+        _ = cancelGhost()
+        palettePlacement.cancel()
         editing?.isolation = nil
+        workspaceEscapeAt = nil
         if isWorkshop,workshop.activeEditor === self { workshop.returnToDocument(); return }
         if !showsScene { showWorkspace(.scene) } else { focusScene?() }
     }
 
-    func isolateSelection() {
-        if editing?.isolation != nil { showWorld(); return }
+    func isolateSelection(toggle: Bool = true) {
+        if toggle,editing?.isolation != nil { showWorld(); return }
         guard let editing,!editing.busy,editing.preview == nil else { return }
         let entity = scenePlayer.selected == nil ? editing.selectedEntity : scenePlayer.entity
         let bounds: BlockSelection
@@ -29,7 +33,7 @@ extension DocumentSession {
             bounds = BlockSelection(lower,upper).union(BlockSelection(origin,origin))
         } else if let request = editing.regionRequest { bounds = request.selection }
         else { return }
-        _ = editing.focusRegion()
+        if entity == nil { _ = editing.focusRegion() }
         showWorkspace(.scene)
         editing.isolationEntity = entity
         editing.isolation = bounds

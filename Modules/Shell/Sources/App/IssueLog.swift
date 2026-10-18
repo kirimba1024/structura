@@ -23,6 +23,7 @@ struct Issue: Identifiable, Sendable {
     private(set) var occurrenceCount = 0
     private var repetitions: [String: (count: Int,last: Double)] = [:]
     private(set) var heartbeat: MainThreadHeartbeat?
+    private var workspaceActivity: UUID?
     var enabled: Bool { mode != .off }
 
     init(directory: URL?,mode: DiagnosticMode = .normal) {
@@ -67,23 +68,37 @@ struct Issue: Identifiable, Sendable {
 
     func beginActivity(command: String,screen: String,revision: UInt64?) -> UUID? {
         guard mode == .profile else { return nil }
+        prepareHeartbeat()
+        return heartbeat?.begin(MainThreadActivity(command: command,screen: screen,revision: revision))
+    }
+
+    private func prepareHeartbeat() {
         if heartbeat == nil {
             heartbeat = MainThreadHeartbeat(record: { [weak self] event in
                 Task { @MainActor in self?.recordHeartbeat(event) }
             })
         }
-        return heartbeat?.begin(MainThreadActivity(command: command,screen: screen,revision: revision))
     }
+
+    func observeWorkspace(screen: String,revision: UInt64?) {
+        guard mode != .off,journal != nil else { return }
+        prepareHeartbeat()
+        let activity = MainThreadActivity(command: "Viewport",screen: screen,revision: revision)
+        if let workspaceActivity { heartbeat?.update(workspaceActivity,activity: activity) }
+        else { workspaceActivity = heartbeat?.begin(activity) }
+    }
+
+    func stopObservingWorkspace() { heartbeat?.end(workspaceActivity); workspaceActivity = nil }
 
     func endActivity(_ id: UUID?) { heartbeat?.end(id) }
 
     func recordHeartbeat(_ event: MainThreadStall) {
-        guard mode == .profile,event.milliseconds.isFinite,event.milliseconds >= 100 else { return }
+        guard mode != .off,event.milliseconds.isFinite,event.milliseconds >= 100 else { return }
         var fields = ["kind":"main_thread_stall","milliseconds":String(format: "%.3f",event.milliseconds),
             "command":event.activity.command,"screen":event.activity.screen]
         fields["revision"] = event.activity.revision.map(String.init)
         record(fields)
-        if event.isIssue {
+        if event.isIssue,mode == .profile {
             report("Main thread stalled for \(Int(event.milliseconds)) ms during \(event.activity.command) (\(event.activity.screen))",code: "main_thread.stall")
         }
     }
@@ -122,7 +137,7 @@ struct IssuesButton: View {
                 HStack(spacing: 2) { Image(systemName: "exclamationmark.triangle"); if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(Appearance.note) } }
             } else { Text("Issues \(log.issues.count)") }
         }.disabled(log.issues.isEmpty).frame(width: compact ? 48 : 104)
-            .help("Issues · \(log.issues.count) · Read or copy recent problems").accessibilityLabel("Issues, \(log.issues.count)")
+            .hoverHint("Issues · \(log.issues.count) · Read or copy recent problems").accessibilityLabel("Issues, \(log.issues.count)")
     }
 }
 
@@ -131,16 +146,17 @@ struct IssuesSheet: View {
     var editing: EditingSession? = nil
     var center: ColumnAddress = ColumnAddress(x: 0,z: 0)
     @State private var recordsShown = false
+    @State private var recordCount = 0
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Issues").font(Appearance.title)
-            HStack {
+            if recordCount > 0 { HStack {
                 Button("Recent issues") { recordsShown = false }.buttonStyle(PixelButtonStyle(selected: !recordsShown))
-                Button("Quarantined records") { recordsShown = true }.buttonStyle(PixelButtonStyle(selected: recordsShown))
-                    .disabled(editing == nil || editing?.structure != nil).help("Open a Java world to inspect its saved records")
-            }
+                Button("Unreadable records · \(recordCount)") { recordsShown = true }.buttonStyle(PixelButtonStyle(selected: recordsShown))
+                    .hoverHint("Unreadable saved records\nThese records are kept unchanged because their contents could not be interpreted safely. Inspect them only when you need to diagnose that area; normal editing can continue.")
+            } }
             if recordsShown,let editing {
                 QuarantineRecordsPanel(editing: editing,center: center,preview: { dismiss() })
             } else {
@@ -149,15 +165,26 @@ struct IssuesSheet: View {
                     .font(.system(size: 11,design: .monospaced)).textSelection(.enabled)
                     .frame(maxWidth: .infinity,alignment: .leading).padding(8)
             }
-            .frame(height: editing == nil ? 280 : 380).background(Color.white.opacity(0.6)).border(Appearance.muted,width: 1)
+            .frame(height: 220).background(Color.white.opacity(0.6)).border(Appearance.muted,width: 1)
             }
             HStack {
                 Button("Copy details") { log.copyDetails() }.disabled(log.issues.isEmpty)
                 Spacer()
-                Button("Clear reviewed issues") { log.clear(); dismiss() }.disabled(log.issues.isEmpty)
+                Button("Clear list") { log.clear(); dismiss() }.disabled(log.issues.isEmpty)
+                    .hoverHint("Clear issue list\nDismiss the listed messages. Saved data and unreadable records are kept unchanged.")
                 Button("Close") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
-        .padding(20).frame(width: editing == nil ? 560 : 760).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+        .padding(20).frame(width: recordsShown ? 760 : 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+            .task {
+                guard let editing,editing.structure == nil else { return }
+                do {
+                    let query = try await editing.document.quarantined(around: center)
+                    guard !Task.isCancelled else { return }
+                    recordCount = query.total
+                    if !query.errors.isEmpty { log.report("Some nearby saved records could not be checked: "+query.errors.joined(separator: "; "),code: "world.record_review") }
+                } catch is CancellationError {}
+                catch { log.report(error.localizedDescription,code: "world.record_review") }
+            }
     }
 }

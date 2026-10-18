@@ -17,13 +17,13 @@ struct IndividualWorkspace: View {
             HStack(spacing: 4) {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the main scene. The current template and pending input are kept.") { session.closeTools() }.frame(width: 28)
                 Button("Browse") { catalogShown.toggle() }.buttonStyle(PixelButtonStyle(selected: catalogShown))
-                    .help("Browse individuals\nChoose a block, entity, item or saved player. Pending input stays with its original object.")
+                    .hoverHint("Browse individuals\nChoose a block, entity, item or saved player. Pending input stays with its original object.")
                 Spacer(minLength: 0)
                 Button("Edit") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
-                    .help("Edit properties\nOpen this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.")
+                    .hoverHint("Edit properties\nOpen this object's properties, inventory and complete NBT data. Accepting changes uses the actions at the bottom of the form.")
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
-                        .help("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
+                        .hoverHint("Back to preview\nClose the fields and show the model. Pending input stays with this object.").accessibilityLabel("Back to preview")
                 }
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
@@ -80,26 +80,26 @@ struct IndividualWorkspace: View {
     private var individualActions: some View {
             VStack(spacing: 4) {
                 if individual.isLive(in: session),individual.kind != .player {
-                    if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) }.help("Use this block for painting\nChoose this block and its states as the paint material. This does not change the selected block.") }
-                    if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) }.help("Edit a copy\nCreate an independent template with this object's current data. Placing the template adds a copy to the destination document.") }
+                    if individual.kind == .block { Button("Use block") { individual.useSelectedBlock(in: session) }.hoverHint("Use this block for painting\nChoose this block and its states as the paint material. This does not change the selected block.") }
+                    if individual.canEditCopy(in: session) { Button("Edit a copy") { individual.editCopy(in: session) }.hoverHint("Edit a copy\nCreate an independent template with this object's current data. Placing the template adds a copy to the destination document.") }
                 } else if individual.draft != nil {
                     Button(editing.structure == nil ? "Place in world" : "Place in structure") { individual.place(in: session) }
                         .disabled(!individual.canPlace(in: session))
-                        .help("Place a copy\nValidate the template and its pending fields, return to the scene and choose a position with the cursor. Undo reverses placement.")
+                        .hoverHint("Place a copy\nValidate the template and its pending fields, return to the scene and choose a position with the cursor. Undo reverses placement.")
                     if editing.structure == nil {
                         if session.applicationRoot.workshop.editor == nil {
                             Button("New structure") { session.applicationRoot.workshop.createEmpty() }
                                 .disabled(session.applicationRoot.workshop.busy)
-                                .help("New structure\nOpen an empty structure for direct building. This template stays available in Individual.")
+                                .hoverHint("New structure\nOpen an empty structure for direct building. This template stays available in Individual.")
                         } else {
                             Button("Place in structure") { individual.place(in: session,target: .structure) }
                                 .disabled(!individual.canPlace(in: session,target: .structure))
-                                .help("Place in structure\nSwitch to the open structure and place a copy of this template there.")
+                                .hoverHint("Place in structure\nSwitch to the open structure and place a copy of this template there.")
                         }
                     } else if session !== session.applicationRoot,let parent = session.applicationRoot.editing,parent.structure == nil {
                         Button("Place in world") { individual.place(in: session,target: .world) }
                             .disabled(!individual.canPlace(in: session,target: .world))
-                            .help("Place in world\nReturn to the parent world and place a copy of this template there. The structure keeps its own history.")
+                            .hoverHint("Place in world\nReturn to the parent world and place a copy of this template there. The structure keeps its own history.")
                     }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).padding(8).frame(height: 76,alignment: .top)
@@ -115,7 +115,7 @@ struct IndividualWorkspace: View {
                     PositionCoordinates(position: position)
                 } else if let entity = editing.selectedEntity { PositionCoordinates(position: entity.position) }
                 else if let point = editing.cornerA { PositionCoordinates(position: point.vector,integral: true) }
-            } else if let draft = individual.draft { Text(draft.previewStatus).font(Appearance.note).help("Changes stay in this copy. Update preview shows the edited data; Place creates a copy in the scene.") }
+            } else if let draft = individual.draft { Text(draft.previewStatus).font(Appearance.note).hoverHint("Changes stay in this copy. Update preview shows the edited data; Place creates a copy in the scene.") }
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
 }

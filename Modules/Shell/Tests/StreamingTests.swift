@@ -15,6 +15,47 @@ import XCTest
 @testable import Shell
 
 final class StreamingTests: XCTestCase {
+    func testPausedWorldKeepsItsMeshesAndDefersDirtyRebuildsUntilResume() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world),scene = RecordingTerrainDestination(),address = ColumnAddress(x: 0,z: 0)
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene,radius: 16,store: store) { _ in }
+        await coordinator.update(position: SIMD3(8,30,8))
+        let before = try await waitForTerrain(coordinator),packet = await scene.packet(address)
+        XCTAssertEqual(before.loaded,1)
+        await coordinator.setSuspended(true)
+        let change = try await document.fill(BlockSelection(.init(x: 1,y: 1,z: 1),.init(x: 1,y: 1,z: 1)),with: .air,id: UUID())
+        await coordinator.invalidate(change)
+        await coordinator.update(position: SIMD3(10000,30,10000))
+        let paused = try await waitForTerrain(coordinator),unchanged = await scene.packet(address)
+        XCTAssertEqual(paused.products.meshBuilds,before.products.meshBuilds)
+        XCTAssertEqual(unchanged?.opaque,packet?.opaque)
+        XCTAssertEqual(unchanged?.revision,0)
+        await coordinator.setSuspended(false)
+        let resumed = try await waitForTerrain(coordinator),updated = await scene.packet(address)
+        XCTAssertEqual(resumed.loaded,1)
+        XCTAssertEqual(updated?.revision,change.revision)
+        XCTAssertNotEqual(updated?.opaque,packet?.opaque)
+        await coordinator.finish()
+    }
+
+    func testPauseRejectsALateDeliveryAndResumeCanFinishIt() async throws {
+        let world = try makeTestWorld(); defer { try? FileManager.default.removeItem(at: world) }
+        let installed = expectation(description: "Installation started")
+        let scene = DelayedTerrainDestination(installed: installed,retaining: XCTestExpectation(description: "Unused retention"))
+        let coordinator = TerrainCoordinator(world: world,materials: MaterialLibrary(textures: [],layers: ["stone":1]),renderer: scene,radius: 16) { _ in }
+        defer { Task { await coordinator.stop(); await scene.releaseAll() } }
+        await coordinator.update(position: SIMD3(8,30,8))
+        await fulfillment(of: [installed],timeout: 5)
+        await coordinator.setSuspended(true)
+        await scene.firstInstall.open()
+        let paused = try await waitForTerrain(coordinator)
+        XCTAssertEqual(paused.loaded,0); XCTAssertEqual(paused.meshMilliseconds,0)
+        await scene.releaseAll()
+        await coordinator.setSuspended(false)
+        let resumed = try await waitForTerrain(coordinator)
+        XCTAssertEqual(resumed.loaded,1); XCTAssertTrue(resumed.errors.isEmpty)
+    }
     @MainActor func testFinalPublicationHasNoActiveWork() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
