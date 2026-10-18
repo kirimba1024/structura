@@ -15,7 +15,7 @@ import uuid
 
 def source_snapshot(root):
     paths = {root / name for name in ("dev", "AGENTS.md", ".swift-format")}
-    for directory in (root / "Modules", root / "App", root / "tools", root / "Structura.xcodeproj", root / ".claude"):
+    for directory in (root / "Modules", root / "App", root / "tools", root / "Structura.xcodeproj", root / ".claude", root / ".agents"):
         paths.update(path for path in directory.rglob("*")
                      if path.is_file() and not {".build", "__pycache__", "xcuserdata", ".swiftpm"}.intersection(path.parts))
     files = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()

@@ -78,6 +78,19 @@ class DevelopmentCommandsTests(unittest.TestCase):
         module.write_text("struct Changed {}")
         self.assertNotEqual(before["sha256"], dev_runs.source_snapshot(self.root)["sha256"])
 
+    def test_project_skill_instructions_and_invocation_policy_are_part_of_the_snapshot(self):
+        folder = self.root / ".agents/skills/example"
+        folder.mkdir(parents=True)
+        skill = folder / "SKILL.md"
+        skill.write_text("---\nname: example\ndescription: Example\n---\nOriginal\n")
+        before = dev_runs.source_snapshot(self.root)
+        skill.write_text(skill.read_text().replace("Original", "Updated"))
+        changed = dev_runs.source_snapshot(self.root)
+        self.assertNotEqual(before["sha256"], changed["sha256"])
+        (folder / "agents").mkdir()
+        (folder / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
+        self.assertNotEqual(changed["sha256"], dev_runs.source_snapshot(self.root)["sha256"])
+
     def test_failed_process_preserves_available_test_counts_and_exit_code(self):
         counts = {"passedTests": 2, "failedTests": 1}
         with patch.object(dev_runs, "test_summary", return_value=counts):

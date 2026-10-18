@@ -1,7 +1,6 @@
 ---
 name: new-feature
 description: Добавить или расширить возможность Structura без лишних уровней.
-disable-model-invocation: true
 ---
 
 Определить конечный сценарий, результат и проверку. Прочитать AGENTS.md и карточку владельца.

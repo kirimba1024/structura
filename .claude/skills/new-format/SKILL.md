@@ -1,7 +1,6 @@
 ---
 name: new-format
 description: Добавить формат с проверкой typed round-trip и неизвестных данных.
-disable-model-invocation: true
 ---
 
 Прочитать AGENTS.md, Formats/AGENTS.md и контракт записи docs/product/save-and-export.md.

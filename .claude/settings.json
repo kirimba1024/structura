@@ -1,5 +1,11 @@
 {
   "enabledPlugins": {
     "swift-lsp@claude-plugins-official": true
+  },
+  "skillOverrides": {
+    "slop-review": "user-invocable-only",
+    "gc-sweep": "user-invocable-only",
+    "new-feature": "user-invocable-only",
+    "new-format": "user-invocable-only"
   }
 }

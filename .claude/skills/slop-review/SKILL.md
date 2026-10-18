@@ -1,7 +1,6 @@
 ---
 name: slop-review
 description: Проверить текущий diff Structura на ошибки поведения и лишнюю сложность.
-disable-model-invocation: true
 ---
 
 Прочитать AGENTS.md. Ограничиться текущим diff и владельцами его зависимостей.

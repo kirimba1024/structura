@@ -1,7 +1,6 @@
 ---
 name: gc-sweep
 description: Проверить необходимость небольшой уборки Structura по запросу.
-disable-model-invocation: true
 ---
 
 Прочитать AGENTS.md. Выполнить ./dev health и посмотреть текущий diff/изменённых владельцев.
