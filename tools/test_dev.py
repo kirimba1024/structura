@@ -91,6 +91,26 @@ class DevelopmentCommandsTests(unittest.TestCase):
         (folder / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
         self.assertNotEqual(changed["sha256"], dev_runs.source_snapshot(self.root)["sha256"])
 
+    def test_repointing_a_skill_directory_link_changes_the_snapshot(self):
+        first = self.root / ".agents/skills/first"
+        second = self.root / ".agents/skills/second"
+        first.mkdir(parents=True)
+        second.mkdir()
+        (first / "SKILL.md").write_text("Same instructions\n")
+        (second / "SKILL.md").write_text("Same instructions\n")
+        link = self.root / ".claude/skills/example"
+        link.parent.mkdir(parents=True)
+        link.symlink_to("../../.agents/skills/first", target_is_directory=True)
+        before = dev_runs.source_snapshot(self.root)
+        link.unlink()
+        link.symlink_to("../../.agents/skills/second", target_is_directory=True)
+        after = dev_runs.source_snapshot(self.root)
+        self.assertNotEqual(before["sha256"], after["sha256"])
+        self.assertIn(str(link.relative_to(self.root)), after["files"])
+        link.unlink()
+        link.symlink_to("../../.agents/skills/missing", target_is_directory=True)
+        self.assertIn(str(link.relative_to(self.root)), dev_runs.source_snapshot(self.root)["files"])
+
     def test_failed_process_preserves_available_test_counts_and_exit_code(self):
         counts = {"passedTests": 2, "failedTests": 1}
         with patch.object(dev_runs, "test_summary", return_value=counts):

@@ -17,9 +17,19 @@ def source_snapshot(root):
     paths = {root / name for name in ("dev", "AGENTS.md", ".swift-format")}
     for directory in (root / "Modules", root / "App", root / "tools", root / "Structura.xcodeproj", root / ".claude", root / ".agents"):
         paths.update(path for path in directory.rglob("*")
-                     if path.is_file() and not {".build", "__pycache__", "xcuserdata", ".swiftpm"}.intersection(path.parts))
-    files = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
-             for path in sorted(paths) if path.exists()}
+                     if (path.is_file() or path.is_symlink())
+                     and not {".build", "__pycache__", "xcuserdata", ".swiftpm"}.intersection(path.parts))
+    files = {}
+    for path in sorted(paths):
+        if path.is_symlink():
+            data = b"symlink\0" + os.readlink(path).encode()
+            if path.is_file():
+                data += b"\0" + path.read_bytes()
+        elif path.is_file():
+            data = path.read_bytes()
+        else:
+            continue
+        files[str(path.relative_to(root))] = hashlib.sha256(data).hexdigest()
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {"sha256": digest, "files": files}
 
