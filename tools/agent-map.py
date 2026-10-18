@@ -1,31 +1,75 @@
 import argparse
+import importlib.util
 from pathlib import Path
 import re
 import sys
 
-from package_targets import ROOT, card_path, map_table, read_targets
+from decisions import INDEX, decision_index
+from package_targets import ROOT, card_path, map_table, read_targets, source_files
 
 
-def check_map():
-    targets = read_targets()
+spec = importlib.util.spec_from_file_location("architecture", Path(__file__).with_name("check-architecture.py"))
+architecture = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(architecture)
+TYPE = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*"
+                  r"(?:(?:final|private|fileprivate|public|internal|package|open|nonisolated|indirect|distributed)\s+)*"
+                  r"(struct|class|enum|actor|protocol|typealias|extension)\s+(\w+(?:\.\w+)*)", re.M)
+
+
+def code_inventory(target, root=ROOT, limit=3000):
+    files = []
+    for path in source_files(target, root):
+        text = path.read_text()
+        code = architecture.code_only(text)
+        symbols = []
+        for match in TYPE.finditer(code):
+            kind, name = match.groups()
+            line = code[:match.start()].count("\n") + 1
+            symbols.append(("extension " if kind == "extension" else "") + f"{name}:{line}")
+        files.append((len(text.splitlines()), str(path.relative_to(root)), symbols))
+    files.sort(key=lambda value: (-value[0], value[1]))
+    header = f"Files compiled by {target['name']}: {len(files)} files, {sum(value[0] for value in files)} lines (largest first)"
+    lines = [header]
+    for count, path, symbols in files:
+        names = ", ".join(symbols[:4]) or "no top-level types"
+        if len(symbols) > 4:
+            names += f", +{len(symbols) - 4} declarations"
+        row = f"{path} ({count} lines): {names}"
+        if len(("\n".join(lines + [row]) + "\n").encode()) > limit - 100:
+            break
+        lines.append(row)
+    omitted = len(files) - len(lines) + 1
+    if omitted:
+        lines.append(f"… {omitted} more files; inventory capped at {limit} bytes.")
+    return "\n".join(lines)
+
+
+def check_map(root=ROOT):
+    targets = read_targets(root)
     problems = []
-    agents = (ROOT / "AGENTS.md").read_text()
-    expected = map_table(targets)
+    agents = (root / "AGENTS.md").read_text()
+    expected = map_table(targets, root)
     actual = re.search(r"<!-- generated -->\n(.*?)\n<!-- /generated -->", agents, re.S)
     if not actual or actual[1] != expected:
         problems.append("Root map differs from Package.swift; run python3 tools/agent-map.py --write")
     if len(agents.splitlines()) > 120:
         problems.append("Root AGENTS.md exceeds 120 lines")
-    if len((ROOT / "docs/plan.md").read_text().splitlines()) > 60:
+    if len((root / "docs/plan.md").read_text().splitlines()) > 60:
         problems.append("docs/plan.md exceeds 60 lines; keep results in commits and dev run reports")
     for target in targets.values():
         if target["test"]:
             continue
-        card = card_path(target)
+        card = card_path(target, root)
         if not card.exists():
-            problems.append(f"Missing card: {card.relative_to(ROOT)}")
+            problems.append(f"Missing card: {card.relative_to(root)}")
         elif len(card.read_text().splitlines()) > 40:
-            problems.append(f"Module card exceeds 40 lines: {card.relative_to(ROOT)}")
+            problems.append(f"Module card exceeds 40 lines: {card.relative_to(root)}")
+    try:
+        index = root / INDEX
+        if not index.exists() or index.read_text() != decision_index(root):
+            problems.append("Decision index is missing or stale; run python3 tools/agent-map.py --write")
+    except ValueError as error:
+        problems.append(str(error))
     return problems
 
 
@@ -39,6 +83,7 @@ def show_map(name=None):
     target = targets[name]
     print(card_path(target).read_text())
     print("Dependencies: " + (", ".join(target["dependencies"]) or "none"))
+    print(code_inventory(target))
 
 
 def main():
@@ -53,6 +98,7 @@ def main():
         text = re.sub(r"(<!-- generated -->\n).*?(\n<!-- /generated -->)",
                       lambda match: match[1] + value + match[2], path.read_text(), flags=re.S)
         path.write_text(text)
+        (ROOT / INDEX).write_text(decision_index())
     if args.check:
         problems = check_map()
         for problem in problems:

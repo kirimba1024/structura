@@ -202,6 +202,8 @@ def main():
     test.add_argument("--asan", action="store_true")
     test.add_argument("--dry-run", action="store_true")
     sub.add_parser("health")
+    decisions = sub.add_parser("decisions")
+    decisions.add_argument("words", nargs="*")
     sub.add_parser("status")
     perf = sub.add_parser("perf")
     perf.add_argument("arguments", nargs=argparse.REMAINDER)
@@ -209,6 +211,10 @@ def main():
     try:
         if args.command == "health":
             return health()
+        if args.command == "decisions":
+            from decisions import show_decisions
+            show_decisions(args.words)
+            return 0
         if args.command == "map":
             import importlib.util
             spec = importlib.util.spec_from_file_location("agent_map", TOOLS / "agent-map.py")

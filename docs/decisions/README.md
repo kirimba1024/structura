@@ -1,0 +1,120 @@
+# Решения
+
+Индекс генерируется из файлов: `python3 tools/agent-map.py --write` из корня.
+Свежесть проверяет `./dev check --quick`. Поиск по всему тексту: `./dev decisions <слова>`.
+Статус берётся из строки «Статус:» сразу после заголовка; «—» означает, что поля нет.
+Условия, исключения и замены нужно читать в самом решении.
+
+| № | Решение | Явный статус |
+|---|---|---|
+| 0001 | [Внутренние модули в локальном Swift-пакете](0001-local-swift-package.md) | принято пользователем 11.10.2026. |
+| 0002 | [Правки и история только в памяти](0002-session-storage.md) | принято пользователем 11.10.2026; заменяет прежние требования восстановления. |
+| 0003 | [Сеансы приложения и документов](0003-session-ownership.md) | — |
+| 0004 | [Формы рядом с возможностями](0004-feature-composition.md) | — |
+| 0005 | [Выделение и доступные оси жеста](0005-editing-gesture-state.md) | — |
+| 0006 | [Цена подготовки точных страниц](0006-edit-preparation-work.md) | — |
+| 0007 | [принятые записи перед выходом](0007-accepted-writes-on-exit.md) | — |
+| 0008 | [очистка файлов принятого Save](0008-save-file-cleanup.md) | — |
+| 0009 | [локальное обновление источников](0009-local-source-invalidation.md) | — |
+| 0010 | [отклонённый кандидат независимой доставки карты](0010-independent-map-delivery.md) | — |
+| 0011 | [точный ghost кисти без общего кубоида](0011-brush-ghost-and-bounded-preview.md) | — |
+| 0012 | [одна цель после размещения сущности](0012-entity-placement-target.md) | — |
+| 0013 | [биом новой секции при Save](0013-new-section-biomes.md) | — |
+| 0014 | [разворачиваемая миникарта](0014-expandable-minimap.md) | — |
+| 0015 | [целевая форма, переход по одному шву](0015-target-shape.md) | — |
+| 0016 | [дайджест колонки из готовых дайджестов секций](0016-composed-column-digests.md) | — |
+| 0017 | [условия по состоянию блока — один раз на индекс палитры](0017-palette-predicate-results.md) | — |
+| 0018 | [одинаковые блоки переиспользуют миниатюру](0018-cursor-content-images.md) | — |
+| 0019 | [сложность оптимизации должна оправдываться пользой](0019-optimization-complexity.md) | — |
+| 0020 | [Дешёвая свежесть и общие слои объёма](0020-cheap-freshness-and-volume-layers.md) | — |
+| 0021 | [одна подготовка Preview/Apply и локальная цена проверки](0021-prepared-edits-and-local-freshness.md) | — |
+| 0022 | [Esc отменяет, закрытие окна предлагает сохранение](0022-safe-workspace-exit.md) | — |
+| 0023 | [одна готовая библиотека ресурсов у приложения](0023-session-resource-reuse.md) | — |
+| 0024 | [измерение из Affected level](0024-crash-report-level-dimension.md) | — |
+| 0025 | [сохранность тиков и завершение POI при повторе Save](0025-save-preservation-and-retry.md) | — |
+| 0026 | [короткий контур контрактов](0026-fast-contract-tests.md) | — |
+| 0027 | [CPU Open и цена Undo/Save](0027-open-and-durability-profile.md) | — |
+| 0028 | [Глубокие NBT без рекурсивного стека](0028-bounded-deep-nbt.md) | — |
+| 0029 | [Версия каждого записываемого источника](0029-world-write-versions.md) | — |
+| 0030 | [Повреждённая колонка остаётся ошибкой](0030-malformed-world-contracts.md) | — |
+| 0031 | [Серверные измерения и готовые чанки 1.13](0031-server-world-layouts-and-legacy-status.md) | — |
+| 0032 | [Профили игроков читаются по выбору](0032-lazy-player-catalog.md) | — |
+| 0033 | [Отклик команды и диагностика главного потока](0033-scoped-main-thread-diagnostics.md) | — |
+| 0034 | [Архитектурная проверка по Package.swift](0034-package-target-architecture-check.md) | — |
+| 0035 | [Задержка только для поискового ввода каталога](0035-resource-browser-input-delay.md) | — |
+| 0036 | [Представление камеры без опроса интерфейса](0036-camera-presentation-events.md) | — |
+| 0037 | [Ключ наведения с исходными типами](0037-typed-hover-key.md) | — |
+| 0038 | [Запрос terrain при смене колонки](0038-terrain-column-requests.md) | — |
+| 0039 | [Имена новых блоков в версии мирового чанка](0039-world-block-name-registry.md) | — |
+| 0040 | [Причины блокировки основных команд](0040-primary-command-restrictions.md) | — |
+| 0041 | [Общая политика паузы поискового ввода](0041-resource-search-input-policy.md) | — |
+| 0042 | [Инвентарь без фиксированной паузы](0042-inventory-read-without-click-delay.md) | — |
+| 0043 | [Предупреждение и явная очистка истории](0043-explicit-history-clear.md) | — |
+| 0044 | [Границы ожидания наведения и карты](0044-hover-and-map-notice-boundaries.md) | — |
+| 0045 | [Save all, пустая история и профиль игрока](0045-save-all-with-cleared-history-and-player.md) | — |
+| 0046 | [Причина отказа в нативном меню](0046-native-menu-command-reasons.md) | — |
+| 0047 | [Changed files после Save](0047-session-changed-files.md) | — |
+| 0048 | [Недавняя запись мира при Open](0048-recent-world-write-notice.md) | — |
+| 0049 | [Предпочтения между запусками](0049-persistent-workspace-preferences.md) | — |
+| 0050 | [Сырые записи NBT-списков](0050-raw-nbt-list-records.md) | — |
+| 0051 | [Карантин записей мира](0051-world-record-quarantine.md) | — |
+| 0052 | [Биом новых колонок пользовательского измерения](0052-explicit-biome-for-new-custom-columns.md) | — |
+| 0053 | [Отказы Save all и перенос UUID](0053-save-all-failures-and-entity-transfer-publication.md) | — |
+| 0054 | [Локальный харнесс игрового oracle](0054-local-server-oracle-harness.md) | — |
+| 0055 | [Новые свойства блоков проверяются до мировой правки](0055-world-block-property-validation.md) | — |
+| 0056 | [Native-модели не подменяют чужой namespace](0056-native-entity-and-trim-identities.md) | — |
+| 0057 | [Точные схемы 1.20.4/1.20.5 из установленной игры](0057-verified-historical-block-schemas.md) | — |
+| 0058 | [Одно правило для основных команд](0058-shared-command-rules.md) | — |
+| 0059 | [Один выбранный экран](0059-one-workspace-destination.md) | — |
+| 0060 | [Модели отдельно от форм и камеры рендера](0060-data-models-without-ui-rendering.md) | — |
+| 0061 | [Законченная перестройка не является второй картой](0061-archive-migration-inventory.md) | — |
+| 0062 | [Убрать неиспользуемые связи модулей](0062-remove-unused-module-dependencies.md) | — |
+| 0063 | [Готовые ресурсы для проверок отклика команд](0063-prepared-assets-for-command-tests.md) | — |
+| 0064 | [Изолировать Git-окружение тестовых репозиториев](0064-isolated-git-test-fixtures.md) | — |
+| 0065 | [Рабочие документы отдельно от истории аудита](0065-working-documents-and-audit-history.md) | — |
+| 0066 | [Один путь подготовки Preview в приложении и тестах](0066-one-preparation-path-for-preview-tests.md) | — |
+| 0067 | [Согласованные обещания текущего продукта](0067-current-product-promises.md) | — |
+| 0068 | [Выбор пути первого Save принадлежит Shell](0068-first-save-destination-boundary.md) | — |
+| 0069 | [Дайджест пересчитывается при изменении своих данных](0069-component-digests-at-change.md) | — |
+| 0070 | [Прототип чтения чисел не принят](0070-binary-number-reading-candidate.md) | — |
+| 0071 | [Запуск тестов по карте владельцев](0071-test-routing-by-package-owner.md) | — |
+| 0072 | [Короткий вход в условия работ](0072-short-work-condition-index.md) | — |
+| 0073 | [Явные входы Import и Export](0073-explicit-import-export-boundary.md) | — |
+| 0074 | [Данные до подготовки сцены](0074-data-before-scene-preparation.md) | — |
+| 0075 | [Ошибки подготовки карты](0075-map-preparation-issues.md) | — |
+| 0076 | [Обезличенный текстовый экспорт доказательств](0076-evidence-text-export.md) | — |
+| 0077 | [Fill/Replace полной секции через палитру](0077-whole-section-palette-replacement.md) | — |
+| 0078 | [хеш страницы без JSON-массива индексов](0078-packed-page-digests.md) | — |
+| 0079 | [один Save после текущего Apply](0079-save-after-current-apply.md) | — |
+| 0080 | [Неопределённое измерение объекта в crash report](0080-explicit-crash-report-dimensions.md) | — |
+| 0081 | [Замена только файлов текстур OBJ](0081-owned-obj-texture-files.md) | — |
+| 0082 | [Принятые правки инвентаря до Save](0082-pending-inventory-updates.md) | — |
+| 0083 | [Статус тестового отчёта обязателен](0083-test-report-status.md) | — |
+| 0084 | [Чужое поле Id в данных сущности Sponge v3](0084-sponge-entity-foreign-id.md) | — |
+| 0085 | [Общий обратный индекс legacy-экспорта](0085-reused-legacy-export-index.md) | — |
+| 0086 | [Проверка одного блока на копии игрового мира](0086-block-only-world-oracle.md) | — |
+| 0087 | [Тип пустого списка записей Anvil](0087-empty-chunk-record-list-types.md) | — |
+| 0088 | [Происхождение локального пакета](0088-local-package-provenance.md) | — |
+| 0089 | [Известность Surface при повторном показе](0089-surface-history-known-coverage.md) | — |
+| 0090 | [Короткий набор контрактов результата](0090-behavior-contract-suite.md) | — |
+| 0091 | [Готовность источников и цена открытия мира](0091-world-opening-map-preparation.md) | — |
+| 0092 | [Построение из сцены и устойчивый инспектор](0092-direct-building-and-stable-inspector.md) | — |
+| 0093 | [Короткие async-этапы измерительного сценария](0093-bounded-async-measurement-stages.md) | — |
+| 0094 | [Готовый свет и атмосфера мира](0094-saved-light-and-atmosphere.md) | — |
+| 0095 | [Пачки меток использования terrain-кэша](0095-batched-terrain-cache-use.md) | — |
+| 0096 | [Доступность света — зависимость меша](0096-saved-light-halo-dependency.md) | — |
+| 0097 | [Прямое строительство и понятные свойства объектов](0097-direct-building-and-object-properties.md) | — |
+| 0098 | [переиспользовать готовые хеши содержимого](0098-reuse-derived-content-work.md) | — |
+| 0099 | [Видимый режим сцены и свойства нового объекта](0099-visible-edit-mode-and-default-properties.md) | — |
+| 0100 | [Предметы в инвентаре без знания ID](0100-choose-inventory-items-without-ids.md) | — |
+| 0101 | [Место редактора занимает работа](0101-use-editor-space-for-editing.md) | — |
+| 0102 | [Компактный редактор поверх сцены](0102-compact-object-editor-over-the-scene.md) | — |
+| 0103 | [считать геометрию для текущего запроса](0103-limit-meshing-to-current-work.md) | — |
+| 0104 | [кандидат обхода света по секциям отклонён](0104-saved-light-halo-candidate.md) | — |
+| 0105 | [Пустой манипулятор не просит перерисовку каждого кадра](0105-idle-gizmo-redraws.md) | — |
+| 0106 | [Одна сцена и явная цель правки](0106-one-scene-editing.md) | — |
+| 0107 | [Предсказуемая мастерская](0107-predictable-workspace.md) | — |
+| 0108 | [Компактный выход обычного кадра](0108-compact-terrain-shaders.md) | — |
+| 0109 | [Видимые действия и понятный выбранный объект](0109-workspace-actions-and-object-identity.md) | — |
+| 0110 | [Вход правки и устойчивые значения](0110-edit-input-and-stable-storage-values.md) | — |
+| 0111 | [Живая карта кода и поиск решений](0111-live-code-map-and-decision-index.md) | реализовано 18.10.2026. |
