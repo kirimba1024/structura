@@ -9,10 +9,12 @@ package struct ResourceBrowserRequest: Equatable,Sendable {
     package let search: String
     package let category: String?
     package let page: Int
-    package init(search: String, category: String?, page: Int) {
+    package let models: Bool
+    package init(search: String, category: String?, page: Int,models: Bool = false) {
         self.search = search
         self.category = category
         self.page = page
+        self.models = models
     }
 }
 
@@ -55,6 +57,7 @@ package struct ResourceCatalogPage: Sendable {
 @MainActor @Observable  package final class ResourceBrowserSession {
     package var search = "" { didSet { page = 0 } }
     package var category: String? { didSet { page = 0 } }
+    package var models = false
     package private(set) var page = 0
     package private(set) var content: ResourceCatalogPage?
     package private(set) var images: [String: CGImage] = [:]
@@ -63,14 +66,14 @@ package struct ResourceCatalogPage: Sendable {
     package private(set) var error = ""
     package private(set) var shownRequest: ResourceBrowserRequest?
     private var guide: ResourceGuide?
-    private let materials: MaterialLibrary?
+    package let materials: MaterialLibrary?
     package let kind: String?
     private let worker: WorkPool
     private let waitForSearch: @Sendable () async throws -> Void
     private let accepts: @Sendable (ResourceGuide.Entry) -> Bool
     private var searchInput = ResourceSearchInput()
     private var updateID = UUID()
-    package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page) }
+    package var request: ResourceBrowserRequest { .init(search: search, category: category, page: page,models: models) }
     package var isCurrent: Bool { shownRequest == request && !loading }
     package var title: String {
         switch kind {
@@ -113,7 +116,7 @@ package struct ResourceCatalogPage: Sendable {
                 }
                 for entry in content.entries {
                     try check()
-                    if let materials,let image = try? InventoryItemIcon.image(entry.id,materials: materials) { pixels[entry.id] = image }
+                    if let materials,let image = try? InventoryItemIcon.catalog(entry.id,kind: kind,materials: materials,models: requested.models) { pixels[entry.id] = image }
                 }
                 return (guide,content,pixels,groups)
             }

@@ -21,9 +21,6 @@ struct WorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let editing = session.editing,session.openingStage == nil,let message = editing.saveRestriction {
-                SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy)
-            }
             ZStack(alignment: .topLeading) {
                 if let editing = session.editing,session.openingStage == nil {
                     WorkspaceOverlays(session: session,editing: editing)
@@ -42,8 +39,14 @@ struct WorkspaceView: View {
             if !session.maps.shown,let editing = session.editing,session.openingStage == nil {
                 WorkspaceDock(session: session,editing: editing)
             }
-            LoadingStatusBar(session: session)
+            if session.editing == nil || session.openingStage != nil { LoadingStatusBar(session: session).frame(height: Appearance.statusHeight) }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).disclosureGroupStyle(PixelDisclosureStyle())
+            .overlay(alignment: .bottom) {
+                if let editing = session.editing,session.openingStage == nil,let message = editing.saveRestriction {
+                    SaveRestrictionNotice(message: message,export: { editing.exportSelection() },canExport: editing.selection != nil && !editing.busy && !editing.fileBusy)
+                        .padding(.horizontal,Appearance.panelWidth).padding(.bottom,Appearance.dockHeight+8)
+                }
+            }
             .onExitCommand { session.escapeWorkspace() }
             .sheet(item: Binding(get: { session.sheet },set: { value in
                 if session.sheet == .exit && value == nil { session.exit.continueEditing() }

@@ -62,11 +62,16 @@ package struct ObjectMesher {
                 else if start < quads.count { entityRanges.append(EntityMeshRange(key: key,quads: start..<quads.count)) }
             }
             let kind = entity.id.minecraftPath
+            if let effect = try EntityEffect.read(entity),packet.effects.count < EntityEffect.columnLimit {
+                packet.effects.append(effect)
+                packet.minimumY = min(packet.minimumY,Int(floor(effect.position.y)))
+                packet.maximumY = max(packet.maximumY,Int(ceil(effect.position.y))+33)
+            }
             let position = SIMD3<Float>(Float(entity.position.x-Double(column.address.x*16)),Float(entity.position.y),Float(entity.position.z-Double(column.address.z*16)))
             guard abs(position.x) < 64, abs(position.z) < 64, abs(position.y) < 2048 else {
                 approximate.insert("Entity outside its stored column: "+entity.id); continue
             }
-            if ["area_effect_cloud","marker","interaction"].contains(kind) { continue }
+            if ["area_effect_cloud","lightning_bolt","marker","interaction"].contains(kind) { continue }
             if let details = EntityItems(library: library,materials: materials).quads(entity) {
                 try append(details,offset: position); continue
             }

@@ -16,8 +16,9 @@ package final class InspectionTarget: Sendable {
     package static func read(_ ray: BlockRay,document: WorldDocument,entities: Bool,placing: Bool? = nil,planeY: Int? = nil) async throws -> InspectionTarget {
         let revision = await document.revision
         if let placing {
-            let bounds = await document.bounds
-            let point = try await ray.brushPoint(placing: placing,planeY: planeY,inside: bounds) { try await document.column($0) }
+            let documentBounds = await document.bounds
+            let bounds = ray.bounds ?? documentBounds
+            let point = try await ray.brushPoint(placing: placing,planeY: planeY,inside: bounds) { try await document.buildingColumn($0) }
             return try await resolve(point.map { .block(BlockRay.Hit(position: $0,normal: .zero)) },ray: ray,document: document,revision: revision)
         }
         let target = entities ? try await ray.target { try await document.column($0) }

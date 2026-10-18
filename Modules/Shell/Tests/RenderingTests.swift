@@ -26,10 +26,53 @@ final class RenderingTests: XCTestCase {
         XCTAssertEqual(report["gpu_in_flight"] as? Int,0)
         XCTAssertEqual(report["capture_pending"] as? Bool,false)
         XCTAssertEqual(report["capture_or_gpu_error"] as? String,"Requested frame capture was not submitted")
+        let target = try XCTUnwrap(device.makeTexture(descriptor: .texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 1,height: 1,mipmapped: false)))
+        let encoded = DispatchSemaphore(value: 0)
+        var rejected = DrawableFrame(texture: target,camera: CameraSnapshot(position: .zero,forward: SIMD3(0,0,1),aspect: 1,inputAt: nil))
+        rejected.encoded = { _ = encoded.signal() }
+        await renderer.draw(rejected)
+        XCTAssertEqual(encoded.wait(timeout: .now()),.success,"Rejected frames must release the viewport submission slot too")
+        XCTAssertEqual(encoded.wait(timeout: .now()),.timedOut)
     }
 }
 
 extension RenderingTests {
+    func testIndexedTerrainCrossesTheSixteenBitChunkBoundaryWithoutChangingPixels() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])
+        let renderer = try MetalRenderer(device: device,materials: materials,openedAt: 0),address = ColumnAddress(x: 0,z: 0)
+        func quads(_ x: Int) -> [TerrainQuad] {
+            var indices = [UInt16](repeating: 0,count: 4096); indices[x+2*16+2*256] = 1
+            let page = SectionPage(y: 0,palette: [.air,BlockState(name: "minecraft:stone",properties: [:])],indices: indices)
+            let column = ChunkColumn(address: address,dataVersion: 3955,sections: [0:page],sourceBytes: 0,fingerprint: 0)
+            return TerrainMesher.build(column,neighbors: [:],materials: materials).opaque
+        }
+        let first = quads(2),last = quads(10)
+        XCTAssertFalse(first.isEmpty); XCTAssertFalse(last.isEmpty)
+        func packet(_ faces: [TerrainQuad]) -> TerrainPacket { TerrainPacket(address: address,opaque: faces,translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: []) }
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 192,height: 128,mipmapped: false)
+        descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: SIMD3(7,9,-16),forward: simd_normalize(SIMD3<Float>(0,-6,19)),aspect: 1.5,inputAt: nil)
+        var frame = DrawableFrame(texture: texture,camera: camera)
+        _ = await renderer.retain([address],revision: 1)
+        _ = try await renderer.install(packet(first+last))
+        frame.referenceTerrain = true
+        let expected = try await image(renderer,frame: frame)
+        frame.referenceTerrain = false
+        let compact = try await image(renderer,frame: frame)
+        XCTAssertEqual(compact,expected)
+        let repeats = (16_384+first.count-1)/first.count
+        let large = (0..<repeats).flatMap { _ in first }+last
+        _ = try await renderer.install(packet(large))
+        let actual = try await image(renderer,frame: frame)
+        XCTAssertEqual(actual,expected)
+        _ = try await renderer.install(packet(first))
+        let missingLast = try await image(renderer,frame: frame)
+        XCTAssertNotEqual(missingLast,expected)
+        await renderer.finish()
+    }
+
     func testAtomicReplacementRejectsStaleNeighborWithoutDiscardingCoverage() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: [UInt8](repeating: 255,count: 1024))],layers: ["stone":0])

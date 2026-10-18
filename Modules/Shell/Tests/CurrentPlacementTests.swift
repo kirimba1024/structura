@@ -123,7 +123,8 @@ import simd
             let camera = CameraSnapshot(position: center+SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),aspect: 4/3,inputAt: nil)
             view.update(camera: camera,selection: editing.selection)
             XCTAssertEqual(view.projection?.center,center)
-            XCTAssertEqual(view.handles.first?.start,view.projection?.project(point.vector))
+            XCTAssertNotEqual(view.handles.first?.start,view.projection?.project(point.vector))
+            XCTAssertTrue(view.handles.allSatisfy { $0.pixelsPerBlock > 0 && hypot($0.end.x-$0.start.x,$0.end.y-$0.start.y) > 40 })
         }
         await move(to: first); await move(to: second)
         try await verify(at: second)

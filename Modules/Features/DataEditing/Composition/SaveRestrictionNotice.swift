@@ -6,13 +6,17 @@ struct SaveRestrictionNotice: View {
     let message: String
     var export: (() -> Void)? = nil
     var canExport = false
+    @State private var detailsShown = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text(message).font(Appearance.note).fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading)
+        HStack(spacing: 6) {
+            Image(systemName: "exclamationmark.triangle")
+            Text("Saving unavailable").font(Appearance.note).lineLimit(1)
+            Button { detailsShown.toggle() } label: { Image(systemName: "info.circle") }.frame(width: 28).help(message).accessibilityLabel("Why saving is unavailable")
+                .popover(isPresented: $detailsShown) { ScrollView { Text(message).font(Appearance.note).padding(12) }.frame(width: 320,height: 160).background(Appearance.paper) }
             if let export {
-                Button("Export selection…",action: export).disabled(!canExport)
+                Button(action: export) { Image(systemName: "square.and.arrow.up") }.frame(width: 28).disabled(!canExport).help("Export selection…").accessibilityLabel("Export selection")
             }
-        }.padding(.horizontal,12).frame(height: 48).foregroundStyle(Appearance.ink).background(Appearance.highlight)
+        }.padding(.horizontal,8).frame(height: Appearance.controlHeight).fixedSize(horizontal: true,vertical: false).foregroundStyle(Appearance.ink).background(Appearance.highlight)
     }
 }

@@ -38,17 +38,18 @@ package enum OrthographicRaster {
         }
     }
 
-    package static func thumbnail(_ mesh: SurfaceMesh,materials: MaterialLibrary,side: Int = 128) throws -> RasterImage {
+    package static func thumbnail(_ mesh: SurfaceMesh,materials: MaterialLibrary,side: Int = 128,yaw: Float? = nil) throws -> RasterImage {
         guard (16...256).contains(side) else { throw WorldError.invalid("Invalid thumbnail size") }
-        let forward = simd_normalize(SIMD3<Float>(-0.6,-0.55,-0.8))
+        let forward = yaw.map { simd_normalize(SIMD3<Float>(-sin($0),-0.55,-cos($0))) } ?? simd_normalize(SIMD3<Float>(-0.6,-0.55,-0.8))
         let right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0)))
         let up = simd_cross(right,forward)
         func rotate(_ p: SIMD3<Float>) -> SIMD3<Float> { SIMD3(simd_dot(p,right),-simd_dot(p,up),simd_dot(p,forward)) }
         let points = mesh.faces.flatMap { $0.points.map(rotate) }
         var lower = points.first ?? .zero,upper = lower
         for point in points { lower = min(lower,point); upper = max(upper,point) }
-        let center = (lower+upper)/2
-        let scale = Float(side-12)/max(0.01,max(upper.x-lower.x,upper.y-lower.y))
+        let center = yaw != nil ? mesh.bounds.map { rotate(($0.lower+$0.upper)/2) } ?? .zero : (lower+upper)/2
+        let diameter = yaw != nil ? mesh.bounds.map { simd_length($0.upper-$0.lower) } ?? 1 : max(upper.x-lower.x,upper.y-lower.y)
+        let scale = Float(side-12)/max(0.01,diameter)
         return try raster(mesh,materials: materials,width: side,height: side,cullBackfaces: true) { p in
             let point = rotate(p)-center
             return SIMD3(point.x*scale+Float(side)/2,point.y*scale+Float(side)/2,point.z)

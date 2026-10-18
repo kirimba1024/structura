@@ -34,3 +34,44 @@ static inline float RenderFaceShade(unsigned int face) {
 static inline float RenderNormalShade(float x,float y,float z) {
     return x*x*RenderShadeX+z*z*RenderShadeZ+y*y*(y >= 0 ? 1.0f : RenderShadeDown);
 }
+
+#ifdef __METAL_VERSION__
+#define STRUCTURA_SIN metal::sin
+#define STRUCTURA_COS metal::cos
+#define STRUCTURA_SQRT metal::sqrt
+#define STRUCTURA_FLOOR metal::floor
+#else
+#include <math.h>
+#define STRUCTURA_SIN sinf
+#define STRUCTURA_COS cosf
+#define STRUCTURA_SQRT sqrtf
+#define STRUCTURA_FLOOR floorf
+#endif
+
+typedef struct { float x; float y; float z; } RenderPoint;
+
+static inline RenderPoint RenderEffectPosition(unsigned int kind,unsigned int particle,float radius,float time) {
+    float seed = (float)particle*0.61803399f;
+    seed -= STRUCTURA_FLOOR(seed);
+    float angle = (float)particle*2.39996323f,phase = seed+time*0.35f;
+    phase -= STRUCTURA_FLOOR(phase);
+    RenderPoint point;
+    if (kind == 1) {
+        float segment = (float)particle,pulse = STRUCTURA_FLOOR(time*3.0f);
+        point.x = STRUCTURA_SIN(segment*2.7f+pulse)*0.45f;
+        point.y = segment*1.5f;
+        point.z = STRUCTURA_COS(segment*1.7f+pulse)*0.25f;
+    } else {
+        float distance = kind == 0 ? STRUCTURA_SQRT(seed)*radius : phase*0.35f;
+        float turn = angle+(kind == 0 ? time*0.08f : 0);
+        point.x = STRUCTURA_COS(turn)*distance;
+        point.y = kind == 0 ? 0.15f+phase*0.65f : phase*2.0f;
+        point.z = STRUCTURA_SIN(turn)*distance;
+    }
+    return point;
+}
+
+#undef STRUCTURA_SIN
+#undef STRUCTURA_COS
+#undef STRUCTURA_SQRT
+#undef STRUCTURA_FLOOR

@@ -130,8 +130,8 @@ import Observation
         parent?.individual.cancel()
         editor?.releaseInput()
         active = false
+        parent?.editing?.isolation = nil
         parent?.showWorkspace(.scene)
-        parent?.focusScene?()
     }
 
     func placeInDocument() async throws {
@@ -181,11 +181,24 @@ struct WorkshopContainer: View {
     init(session: DocumentSession) { self.session = session; workshop = session.workshop }
 
     var body: some View {
-        VStack(spacing: 0) {
+        WorkspaceView(session: workshop.activeEditor ?? session)
+            .onChange(of: workshop.active) { _,_ in updateTitle() }
+            .onChange(of: (workshop.activeEditor ?? session).title,initial: true) { _,_ in updateTitle() }
+    }
+
+    private func updateTitle() {
+        session.dialogs.window?.title = (workshop.activeEditor ?? session).title
+    }
+}
+
+struct WorkshopDraftMenu: View {
+    let session: DocumentSession
+    @Bindable var workshop: StructureWorkshop
+    init(session: DocumentSession) { self.session = session.applicationRoot; workshop = session.workshop }
+    var body: some View {
+        Menu {
             if let editor = workshop.editor {
-                HStack(spacing: 8) {
                     Text((workshop.active ? "Editing copy · " : "Draft · ")+(editor.documentName ?? "Untitled")).font(Appearance.note).lineLimit(1)
-                    Spacer(minLength: 0)
                     if workshop.active {
                         Button("Show world") { workshop.returnToDocument() }
                         Button(session.editing?.structure == nil ? "Place in world" : "Place in document") {
@@ -197,15 +210,8 @@ struct WorkshopContainer: View {
                             .help("Choose a position in the destination, inspect the copy, then Apply")
                     } else { Button("Edit copy") { session.releaseInput(); workshop.active = true } }
                     Button("Close draft") { Task { await workshop.close() } }
-                }.disabled(workshop.busy).padding(.horizontal,8).frame(height: 36).background(Appearance.paper)
-                    .buttonStyle(PixelButtonStyle())
             }
-            WorkspaceView(session: workshop.activeEditor ?? session)
-        }.onChange(of: workshop.active) { _,_ in updateTitle() }
-            .onChange(of: (workshop.activeEditor ?? session).title,initial: true) { _,_ in updateTitle() }
-    }
-
-    private func updateTitle() {
-        session.dialogs.window?.title = (workshop.activeEditor ?? session).title
+        } label: { Image(systemName: "cube.box").foregroundStyle(workshop.active ? Appearance.accent : Appearance.ink) }
+            .menuStyle(.borderlessButton).frame(width: 28).disabled(workshop.editor == nil || workshop.busy).help("Structure draft · Show world, edit copy or place it").accessibilityLabel("Structure draft")
     }
 }

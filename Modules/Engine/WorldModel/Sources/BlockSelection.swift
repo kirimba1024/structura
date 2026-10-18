@@ -42,6 +42,10 @@ package struct BlockSelection: Equatable, Codable, Sendable {
     package func contains(_ p: BlockPosition) -> Bool {
         p.x >= lower.x && p.x <= upper.x && p.y >= lower.y && p.y <= upper.y && p.z >= lower.z && p.z <= upper.z
     }
+    package func union(_ other: Self) -> Self {
+        Self(BlockPosition(x: min(lower.x,other.lower.x),y: min(lower.y,other.lower.y),z: min(lower.z,other.lower.z)),
+             BlockPosition(x: max(upper.x,other.upper.x),y: max(upper.y,other.upper.y),z: max(upper.z,other.upper.z)))
+    }
     package func validateRange() throws {
         guard CoordinateLimits.contains(lower),CoordinateLimits.contains(upper),lower.x <= upper.x,lower.y <= upper.y,lower.z <= upper.z else {
             throw WorldError.invalid("Select blocks within X/Z −30,000,000…30,000,000 and Y −2048…2047 (both selected corners are included)")

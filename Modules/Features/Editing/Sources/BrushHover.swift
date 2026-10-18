@@ -16,6 +16,8 @@ package struct BrushHoverKey: Equatable {
     let seed: Int
     let gradient: String
     let erase: Bool
+    let place: Bool
+    let revision: UInt64
 }
 
 extension EditingSession {
@@ -29,11 +31,11 @@ extension EditingSession {
             return
         }
         let erase = brushModel.pointerTool == .erase
-        let key = BrushHoverKey(point: point,state: state,settings: brushSettings,bounds: editingBounds,filter: materialModel.filterExpression,
-            mixture: materialModel.mixture,seed: materialModel.mixtureSeed,gradient: materialModel.gradient,erase: erase)
+        let key = BrushHoverKey(point: point,state: state,settings: brushSettings,bounds: brushBounds,filter: materialModel.filterExpression,
+            mixture: materialModel.mixture,seed: materialModel.mixtureSeed,gradient: materialModel.gradient,erase: erase,place: brushModel.placeBlocks,revision: currentView.revision)
         guard key != brushHoverKey else { return }
         brushHoverKey = key
-        let height = height,pool = previewPool
+        let height = height,pool = previewPool,mask = isolationMask
         brushHoverWork.start(coalescing: true) { [self] ticket in
             do {
                 let edit = try await pool.runCancellable { check in
@@ -41,9 +43,11 @@ extension EditingSession {
                     stroke.limit = key.bounds
                     try stroke.append(key.point,check: check)
                     guard let bounds = stroke.bounds else { return nil as RegionEdit? }
+                    let cells = mask.map { erase || !key.place ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
+                    guard !cells.isEmpty else { return nil }
                     return try RegionEdit(selection: bounds,state: erase ? .air : key.state,predicate: BlockExpression.predicate(key.filter),
                         pattern: erase ? nil : BlockExpression.pattern(key.mixture,seed: UInt64(bitPattern: Int64(key.seed)),gradient: BlockAxis(rawValue: key.gradient)),
-                        cells: stroke.cells)
+                        cells: cells,expandsStructure: !erase && key.place)
                 }
                 guard brushHoverWork.accepts(ticket),brushHoverKey == key,preview == nil,!brushModel.strokeActive,!isStamping else { return }
                 placement.hint = edit.map { .edit($0,label: erase ? "Erase preview" : "Paint preview",brush: true) }

@@ -27,7 +27,7 @@ extension EditingSession {
             strokeTerrain = usesTerrainBrush ? try terrainSettings() : nil
         } catch { fail(error); return }
         stroke = BrushStroke(settings: brushSettings,height: height)
-        stroke?.limit = editingBounds
+        stroke?.limit = brushBounds
         strokeTool = brushModel.pointerTool; strokeReleased = false
         brushModel.strokeActive = true
         enqueueStroke(ray,ordered: true)
@@ -44,11 +44,15 @@ extension EditingSession {
                 let document = document
                 var ray = ray
                 ray.stopsAtUnavailable = true
-                let bounds = editingBounds
+                if let mask = isolationMask {
+                    let visible = ray.visible
+                    ray.visible = { mask.contains($0) && (visible?($0) ?? true) }
+                }
+                let bounds = brushBounds
                 ray.bounds = bounds
                 let point: BlockPosition?
                 if strokeTool == .erase,brushModel.eraseCreatures || brushModel.eraseItems {
-                    let target = try await ray.target { try await document.column($0) }
+                    let target = try await ray.target { try await document.buildingColumn($0) }
                     switch target {
                     case .block(let hit): point = hit.position
                     case .entity(let entity): point = entity.id == "minecraft:player" ? nil : try EntityTree.block(entity.data)
@@ -56,8 +60,8 @@ extension EditingSession {
                     }
                 } else {
                     if strokeTool == .paint,strokeTerrain == nil {
-                        point = try await ray.brushPoint(placing: brushModel.placeBlocks,planeY: brushModel.planeY,inside: bounds) { try await document.column($0) }
-                    } else { point = try await ray.pick { try await document.column($0) } }
+                        point = try await ray.brushPoint(placing: brushModel.placeBlocks,planeY: buildPlaneY,inside: bounds) { try await document.buildingColumn($0) }
+                    } else { point = try await ray.pick { try await document.buildingColumn($0) } }
                 }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
                 guard point != current.last else { return }
@@ -104,8 +108,10 @@ extension EditingSession {
         do {
             let chosen = materialModel.blockIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
             let state = strokeTool == .erase ? BlockState.air : try BlockCatalog.resolve(chosen)
+            let cells = isolationMask.map { mask in strokeTool == .erase || !brushModel.placeBlocks ? stroke.cells.filter(mask.contains) : stroke.cells } ?? stroke.cells
+            guard !cells.isEmpty else { preview = nil; return }
             preview = try .edit(RegionEdit(selection: selection,state: state,predicate: BlockExpression.predicate(materialModel.filterExpression),
-                pattern: strokeTool == .erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: stroke.cells,removeCreatures: strokeTool == .erase && brushModel.eraseCreatures,removeItems: strokeTool == .erase && brushModel.eraseItems,changesBlocks: strokeTool != .erase || brushModel.eraseBlocks),
+                pattern: strokeTool == .erase ? nil : BlockExpression.pattern(materialModel.mixture,seed: UInt64(bitPattern: Int64(materialModel.mixtureSeed)),gradient: BlockAxis(rawValue: materialModel.gradient)),cells: cells,removeCreatures: strokeTool == .erase && brushModel.eraseCreatures,removeItems: strokeTool == .erase && brushModel.eraseItems,changesBlocks: strokeTool != .erase || brushModel.eraseBlocks,expandsStructure: strokeTool == .paint && brushModel.placeBlocks),
                 label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
             statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }

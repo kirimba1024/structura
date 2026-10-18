@@ -1,0 +1,52 @@
+import Analysis
+import Assets
+import DataUI
+import Document
+import Editing
+import PixelUI
+import SwiftUI
+
+struct SelectionCompositionPanel: View {
+    @ObservedObject var projections: ProjectionSession
+    let materials: MaterialLibrary?
+    var expanded = false
+    var body: some View {
+        VStack(alignment: .leading,spacing: 6) {
+            if let value = projections.composition {
+                LazyVGrid(columns: [GridItem(.flexible(),alignment: .leading),GridItem(.flexible(),alignment: .leading)],alignment: .leading,spacing: 4) {
+                    Text("\(value.blocks.formatted()) blocks")
+                    Text("\(value.entities.formatted()) entities")
+                    Text("\(value.materials.count.formatted()) materials")
+                    Text("\(value.blockData.formatted()) blocks with data")
+                }.monospacedDigit()
+                if expanded { Text("\(value.air.formatted()) air cells") }
+                if value.excluded > 0 { Text("\(value.excluded.formatted()) cells excluded by shape") }
+                ForEach(value.materials.prefix(expanded ? 16 : 3)) { part in
+                    HStack {
+                        Text(ObjectNames.display(part.id)).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(part.count.formatted()).monospacedDigit()
+                        if let entry = materials?.guide?.entry(part.id),let wiki = entry.wiki {
+                            Link(destination: wiki) { Image(systemName: "book") }.help("Read about "+entry.name).accessibilityLabel("Wiki: "+entry.name)
+                        }
+                    }
+                }
+                if expanded { Text("DataVersion \(value.dataVersion)").foregroundStyle(Appearance.muted) }
+            } else { Text(projections.running ? "Reading selection…" : "Select an area to inspect its contents") }
+        }.font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading)
+    }
+}
+
+struct SelectionCompositionButton: View {
+    let editing: EditingSession
+    @State private var shown = false
+    var body: some View {
+        Button { shown.toggle() } label: { Image(systemName: "info.circle") }.frame(width: 28).help("About this selection").accessibilityLabel("About this selection")
+            .popover(isPresented: $shown) {
+                ScrollView { VStack(alignment: .leading,spacing: 8) {
+                    Text(editing.selectionSummary).font(Appearance.body)
+                    SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials,expanded: true)
+                }.padding(12) }.frame(width: 320,height: 360).background(Appearance.paper)
+            }
+    }
+}

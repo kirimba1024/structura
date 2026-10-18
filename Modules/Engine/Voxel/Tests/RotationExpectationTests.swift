@@ -5,6 +5,22 @@ import WorldModel
 import XCTest
 
 final class RotationExpectationTests: XCTestCase {
+    func testAmethystTurnsMapAllSixFacingsAndPreserveWaterlogging() throws {
+        let catalog = try BlockCatalog.shared.get(),definition = try XCTUnwrap(catalog.blocks["minecraft:amethyst_cluster"])
+        for axis in BlockAxis.allCases {
+            for facing in ["up","down","north","south","east","west"] {
+                let initial = BlockState(name: "minecraft:amethyst_cluster",properties: ["facing":facing,"waterlogged":"true"])
+                var state = initial
+                for _ in 0..<4 {
+                    state = try BlockTransform(axis: axis,mirror: false).state(state,allowed: definition.properties.mapValues(Set.init))
+                    XCTAssertEqual(state.properties["waterlogged"],"true")
+                    XCTAssertTrue(definition.properties["facing"]?.contains(state.properties["facing"] ?? "") == true)
+                }
+                XCTAssertEqual(state,initial)
+            }
+        }
+    }
+
     func testHorizontalFacingBlocksNeverOfferTiltEvenWhenTheirFacingIsParallelToTheAxis() throws {
         let catalog = try BlockCatalog.shared.get(),allowed = catalog.blocks.mapValues { $0.properties.mapValues(Set.init) }
         for facing in ["north","south","east","west"] {

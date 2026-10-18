@@ -133,7 +133,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
     func prepare(_ submission: DrawableFrame, slot: Int, elapsed: Double) -> AtmosphereState {
         let key = Key(
             dimension: submission.dimensionID, biome: submission.biome, time: submission.view.dayTime ?? submission.worldEnvironment?.dayTime ?? 6000,
-            world: submission.view.effectiveWeather.environment(submission.worldEnvironment), weather: true, brightness: submission.view.brightness ?? 0.5)
+            world: submission.view.effectiveWeather.environment(submission.worldEnvironment), weather: submission.view.isWorldLighting, brightness: submission.view.brightness ?? 0.5)
         if self.key != key || state == nil {
             self.key = key
             state = AtmosphereState(resources: resources, dimension: key.dimension, biome: key.biome, time: key.time, world: key.world, weather: key.weather)
@@ -145,7 +145,7 @@ final class AtmosphereRenderer: @unchecked Sendable {
         if updatedSlots.insert(slot).inserted {
             lightmap.withUnsafeBytes { lightmaps[slot].contents().copyMemory(from: $0.baseAddress!, byteCount: $0.count) }
         }
-        skyEnabled = !submission.dimensionID.isEmpty && camera.orthographicSpan == nil && submission.fog.w <= 0
+        skyEnabled = submission.view.isWorldLighting && !submission.dimensionID.isEmpty && camera.orthographicSpan == nil && submission.fog.w <= 0
         cloudsEnabled = skyEnabled && state.dimension.cloudHeight != nil && submission.view.clouds != false && resources.textures[.clouds] != nil
         weatherEnabled = skyEnabled && state.rain > 0 && (resources.textures[.rain] != nil || resources.textures[.snow] != nil)
         let elapsed = submission.time ?? elapsed
@@ -193,6 +193,8 @@ final class AtmosphereRenderer: @unchecked Sendable {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 2)
         }
     }
+
+    var cloudCellCount: Int { cloudsEnabled ? 129*129 : 0 }
 
     func drawClouds(_ encoder: any MTLRenderCommandEncoder,depthRead: any MTLDepthStencilState,depthWrite: any MTLDepthStencilState) {
         guard cloudsEnabled else { return }

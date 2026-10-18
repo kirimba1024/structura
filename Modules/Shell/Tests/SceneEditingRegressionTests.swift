@@ -1,6 +1,7 @@
 import Assets
 import Document
 import Editing
+import Formats
 import Meshing
 import Rendering
 import WorldModel
@@ -8,6 +9,137 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SceneEditingRegressionTests: XCTestCase {
+    func testEdgeEraseClipsItsStrokeWithoutGrowingTheSavedStructure() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),bounds = try XCTUnwrap(editing.documentBounds)
+        XCTAssertEqual(editing.buildPlaneY,0)
+        XCTAssertEqual(editing.editingBounds?.lower.y,-16)
+        editing.choosePointerTool(.erase); editing.brushModel.brushRadius = 2; editing.setApplyImmediately(false)
+        let point = BlockPosition(x: bounds.upper.x,y: 0,z: 4),ray = BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray); editing.releaseStroke(ray); await editing.waitForStroke(); await editing.waitForAction()
+        guard case .edit(let edit,_,_) = editing.preview else { return XCTFail(editing.statusModel.message) }
+        XCTAssertFalse(edit.expandsStructure)
+        XCTAssertTrue(bounds.contains(edit.selection.lower)); XCTAssertTrue(bounds.contains(edit.selection.upper))
+        editing.apply(); await editing.waitForAction()
+        XCTAssertEqual(editing.documentBounds,bounds)
+        try await editing.saveAccepted()
+        XCTAssertEqual(try StructureFormat.read(fixture.file).size,fixture.value.size)
+        await fixture.session.shutdown()
+    }
+
+    func testDuplicateBeyondTheEdgeGrowsAndUndoRestoresTheOriginalBounds() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),bounds = try XCTUnwrap(editing.documentBounds)
+        let source = BlockPosition(x: 5,y: 1,z: 5),target = BlockPosition(x: 36,y: 1,z: 5)
+        editing.choose(source,extending: false); await editing.waitForSelection()
+        editing.copy(.stamp); await editing.waitForAction(); editing.setApplyImmediately(true)
+        try editing.stamp(at: target); await editing.waitForAction()
+        XCTAssertTrue(editing.documentBounds?.contains(target) == true,editing.statusModel.message)
+        let value = try await editing.document.readSelection(BlockSelection(target,target))
+        XCTAssertEqual(value.state(.zero)?.name,"minecraft:chest")
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        XCTAssertEqual(editing.documentBounds,bounds)
+        await fixture.session.shutdown()
+    }
+
+    func testCatalogKeepsThePlacementModeAndOpeningResetsItsPanel() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint); editing.brushModel.placeBlocks = false
+        session.choosePalette("minecraft:copper_block",kind: .block); await session.palettePlacement.wait()
+        XCTAssertFalse(editing.brushModel.placeBlocks)
+        editing.brushModel.placeBlocks = true
+        session.choosePalette("minecraft:gold_block",kind: .block); await session.palettePlacement.wait()
+        XCTAssertTrue(editing.brushModel.placeBlocks)
+        XCTAssertTrue(session.paintCatalogShown)
+        session.open(fixture.file,preparedMaterials: editing.exportMaterials); await session.waitForOpening()
+        XCTAssertFalse(session.paintCatalogShown)
+        await session.shutdown()
+    }
+
+    func testShowWorldFocusesTheParentInsteadOfTheDepartingDraft() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        session.workshop.createEmpty(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.activeEditor)
+        var parentFocus = 0,childFocus = 0
+        session.focusScene = { parentFocus += 1 }; child.focusScene = { childFocus += 1 }
+        child.showWorld()
+        XCTAssertEqual(parentFocus,1); XCTAssertEqual(childFocus,0)
+        XCTAssertNil(session.workshop.activeEditor)
+        await session.shutdown()
+    }
+
+    func testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 10,y: 0,z: 4)
+        editing.select(BlockSelection(point,point)); session.isolateSelection(); await editing.isolationWork.wait()
+        editing.choosePointerTool(.erase); editing.brushModel.brushRadius = 2; editing.setApplyImmediately(true)
+        editing.hoverBrush(at: point); await editing.brushHoverWork.wait(); await editing.previewWork.wait()
+        guard case .edit(let hint,_,_) = editing.placement.hint else { return XCTFail("Missing erase preview") }
+        XCTAssertEqual(hint.cells,Set([point]))
+        let ray = BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray); editing.releaseStroke(ray)
+        await editing.waitForStroke(); await editing.waitForAction()
+        let contents = try await editing.document.readSelection(BlockSelection(point,point+SIMD3(1,0,0)))
+        XCTAssertTrue(contents.state(.zero)?.isAir == true)
+        XCTAssertEqual(contents.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:stone")
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        editing.undo(); await editing.waitForAction()
+        let restored = try await editing.document.readSelection(BlockSelection(point,point))
+        XCTAssertEqual(restored.state(.zero)?.name,"minecraft:stone")
+        await session.shutdown()
+    }
+
+    func testSelectionInformationCountsTheCurrentCuboidAndClearsWithSelection() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),bounds = try XCTUnwrap(editing.documentBounds)
+        editing.select(bounds); await editing.waitForSelection(); await editing.projections.waitUntilIdle()
+        let summary = try XCTUnwrap(editing.projections.composition)
+        XCTAssertEqual(summary.blocks,257); XCTAssertEqual(summary.entities,2); XCTAssertEqual(summary.blockData,1)
+        XCTAssertEqual(summary.air,bounds.volume-257)
+        editing.clear(); await editing.projections.waitUntilIdle()
+        XCTAssertNil(editing.projections.composition)
+        await fixture.session.shutdown()
+    }
+
+    func testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument() {
+        let playback = EffectPlayback(at: 100)
+        XCTAssertEqual(playback.time(at: 102),2)
+        playback.toggle(at: 102)
+        XCTAssertEqual(playback.time(at: 200),2)
+        playback.toggle(at: 200)
+        XCTAssertEqual(playback.time(at: 201),3)
+        playback.restart(at: 201)
+        XCTAssertEqual(playback.time(at: 202),1)
+    }
+
+    func testPlacementNeverCombinesThePreviousSelectionWithTheNewGhost() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,fixture.value.entities ?? [])).first)
+        editing.select(entity); await editing.waitForSelection()
+        let block = BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [BlockState(name: "minecraft:stone",properties: [:])],indices: [0],objects: [])
+        try editing.placeIndividual(block)
+        XCTAssertNil(editing.overlay)
+        XCTAssertNil(editing.sceneEntity)
+        XCTAssertNil(editing.sceneEntityShape)
+        await editing.previewWork.wait()
+        let ready = try XCTUnwrap(editing.presentedPreview)
+        XCTAssertEqual(editing.overlay?.selection,ready.proposal.extent)
+        XCTAssertNil(editing.sceneEntity)
+        XCTAssertNil(editing.sceneEntityShape)
+        await fixture.session.shutdown()
+    }
+
     func testEntityFocusKeepsTheRegionAndEditCopyCapturesThatRegion() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -98,6 +230,62 @@ import XCTest
         XCTAssertNil(editing.placement.hint)
         XCTAssertNil(editing.presentedPreview)
         await fixture.session.shutdown()
+    }
+
+    func testBuildBeyondTheSourceGrowsAndUndoesAsOneCommand() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),before = try XCTUnwrap(editing.documentBounds)
+        let point = BlockPosition(x: 36,y: 10,z: 4)
+        editing.chooseMaterial("minecraft:stone"); editing.choosePointerTool(.paint)
+        editing.brushModel.planeY = point.y; editing.brushModel.placeBlocks = true; editing.setApplyImmediately(true)
+        let ray = BlockRay(origin: point.vector+SIMD3(0.5,8,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray); editing.releaseStroke(ray)
+        await editing.waitForStroke(); await editing.waitForAction()
+        XCTAssertNil(editing.preview,editing.statusModel.message)
+        XCTAssertEqual(editing.statusModel.history.entries.count,1)
+        XCTAssertTrue(editing.documentBounds?.contains(point) == true)
+        let built = try await editing.document.readSelection(BlockSelection(point,point))
+        XCTAssertEqual(built.state(.zero)?.name,"minecraft:stone")
+        editing.undo(); await editing.waitForAction()
+        XCTAssertEqual(editing.documentBounds,before)
+        let undone = try await editing.document.column(point.column)
+        XCTAssertNil(undone)
+        editing.redo(); await editing.waitForAction()
+        try await editing.saveAccepted()
+        let saved = try StructureFormat.read(fixture.file)
+        XCTAssertEqual(saved.size,editing.documentBounds?.dimensions)
+        XCTAssertEqual(saved.state(point)?.name,"minecraft:stone")
+        XCTAssertEqual(saved.objects.first?.data["CustomChest"],.long(99))
+        await fixture.session.shutdown()
+    }
+
+    func testIsolatedBuildingAddsCellsWithoutRevealingSurroundingTerrainAndAlwaysExits() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),point = BlockPosition(x: 10,y: 0,z: 4)
+        editing.select(BlockSelection(point,point)); session.isolateSelection()
+        await editing.isolationWork.wait()
+        editing.chooseMaterial("minecraft:gold_block"); editing.choosePointerTool(.paint); editing.setApplyImmediately(true)
+        editing.brushModel.planeY = 1; editing.brushModel.placeBlocks = true
+        let target = point+SIMD3(1,1,0),ray = BlockRay(origin: target.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
+        editing.beginStroke(ray); editing.releaseStroke(ray)
+        await editing.waitForStroke(); await editing.waitForAction(); await editing.isolationWork.wait()
+        let mask = try XCTUnwrap(editing.isolationMask)
+        XCTAssertTrue(mask.contains(point)); XCTAssertTrue(mask.contains(target))
+        XCTAssertFalse(mask.contains(point+SIMD3(2,0,0)))
+        let column = try await editing.document.column(point.column)
+        let source = try XCTUnwrap(column)
+        let visible = try mask.column(source)
+        XCTAssertEqual(visible.sections[0]?.state(target.x,target.y,target.z).name,"minecraft:gold_block")
+        XCTAssertTrue(visible.sections[0]?.state(point.x+2,0,point.z).isAir == true)
+        editing.choosePointerTool(.select)
+        try editing.placeIndividual(BlockClipboard(dataVersion: 3955,size: SIMD3(1,1,1),palette: [.air],indices: [0],objects: []))
+        session.showWorld()
+        XCTAssertNil(editing.isolation)
+        XCTAssertNotNil(editing.preview)
+        XCTAssertTrue(session.showsScene)
+        await session.shutdown()
     }
 
     func testWeatherPreviewPreservesClockAndLegacyWeatherOff() throws {

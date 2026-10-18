@@ -176,8 +176,11 @@ final class LightingRegressionTests: XCTestCase {
     private func render(texture pixels: [UInt8],light: UInt32,ao: UInt32,corners: [UInt32]? = nil,flags: Float = 0,kind: UInt32 = 3,shape: UInt32 = 0,savedLight: UInt32? = nil) throws -> [UInt8] {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice()),library = try device.makeDefaultLibrary(bundle: RenderingResources.bundle)
         let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "terrainVertex")
-        descriptor.fragmentFunction = library.makeFunction(name: "terrainFragment")
+        let constants = MTLFunctionConstantValues()
+        var enabled = true
+        for index in 0..<3 { constants.setConstantValue(&enabled,type: .bool,index: index) }
+        descriptor.vertexFunction = try library.makeFunction(name: "terrainVertex",constantValues: constants)
+        descriptor.fragmentFunction = try library.makeFunction(name: "terrainFragment",constantValues: constants)
         descriptor.colorAttachments[0].pixelFormat = .rgba8Unorm_srgb
         let pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
         let targetDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb,width: 128,height: 128,mipmapped: false)
@@ -215,7 +218,9 @@ final class LightingRegressionTests: XCTestCase {
         encoder.setFragmentBytes(&mask,length: 16,index: 2)
         encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
         encoder.setFragmentTexture(texture,index: 0); encoder.setFragmentBytes(&animation,length: 16,index: 0)
-        encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6); encoder.endEncoding()
+        let indices: [UInt16] = [0,1,2,0,2,3]
+        let indexBuffer = try XCTUnwrap(indices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
+        encoder.drawIndexedPrimitives(type: .triangle,indexCount: 6,indexType: .uint16,indexBuffer: indexBuffer,indexBufferOffset: 0); encoder.endEncoding()
         command.commit(); command.waitUntilCompleted()
         XCTAssertNil(command.error)
         var result = [UInt8](repeating: 0,count: 128*128*4)

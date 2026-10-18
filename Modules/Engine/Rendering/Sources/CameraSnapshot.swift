@@ -13,14 +13,16 @@ package struct CameraSnapshot: Sendable {
     package let right: SIMD3<Float>
     package let up: SIMD3<Float>
     private let planes: [SIMD3<Float>]
+    private let horizontal: SIMD2<Float>
 
-    package init(position: SIMD3<Double>,forward: SIMD3<Float>,aspect: Float,inputAt: Double?,orthographicSpan: Float? = nil) {
+    package init(position: SIMD3<Double>,forward: SIMD3<Float>,aspect: Float,inputAt: Double?,orthographicSpan: Float? = nil,visibleHorizontal: SIMD2<Float> = SIMD2(-1,1)) {
         self.position = position; self.forward = forward; self.aspect = aspect; self.inputAt = inputAt
         self.orthographicSpan = orthographicSpan
+        horizontal = visibleHorizontal
         right = simd_normalize(simd_cross(forward,SIMD3<Float>(0,1,0)))
         up = simd_cross(right,forward)
         let tangent = Self.tangent
-        planes = [forward*tangent*aspect+right, forward*tangent*aspect-right, forward*tangent+up, forward*tangent-up]
+        planes = [right-forward*tangent*aspect*visibleHorizontal.x,forward*tangent*aspect*visibleHorizontal.y-right,forward*tangent+up,forward*tangent-up]
     }
 
     package func ray(x: Double,y: Double) -> BlockRay {
@@ -46,7 +48,8 @@ package struct CameraSnapshot: Sendable {
         let extent = SIMD3<Float>(8+margin,Float(maximumY-minimumY)/2+margin,8+margin)
         if simd_dot(center,forward)+simd_dot(extent,abs(forward)) < 0.1 { return false }
         if let span = orthographicSpan {
-            return abs(simd_dot(center,right))-simd_dot(extent,abs(right)) <= span*aspect/2
+            let midpoint = (horizontal.x+horizontal.y)*span*aspect/4,half = (horizontal.y-horizontal.x)*span*aspect/4
+            return abs(simd_dot(center,right)-midpoint)-simd_dot(extent,abs(right)) <= half
                 && abs(simd_dot(center,up))-simd_dot(extent,abs(up)) <= span/2
         }
         for plane in planes {

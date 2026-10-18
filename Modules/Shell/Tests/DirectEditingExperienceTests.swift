@@ -22,6 +22,7 @@ import simd
         let bounds = try XCTUnwrap(editing.documentBounds)
         let center = (bounds.lower.vector + bounds.upper.vector) / 2 + 0.5
         session.frameSelection()
+        await session.waitForFraming()
         let before = simd_length(session.camera.position - center)
         session.orbitStructure(dx: 300, dy: 20, time: 1)
         XCTAssertEqual(simd_length(session.camera.position - center), before, accuracy: 0.0001)
@@ -46,7 +47,8 @@ import simd
         let editing = try XCTUnwrap(session.editing)
         XCTAssertTrue(session.cursorMode)
         XCTAssertTrue(editing.brushModel.applyImmediately)
-        XCTAssertTrue(session.paletteShown)
+        XCTAssertFalse(session.paletteShown)
+        XCTAssertEqual(editing.brushModel.pointerTool,.paint)
         session.paletteShown = false
         for x in 0..<10 { await paint(editing, at: BlockPosition(x: x, y: 0, z: 2)) }
         XCTAssertNil(editing.preview)

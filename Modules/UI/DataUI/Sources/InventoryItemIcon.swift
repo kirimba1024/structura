@@ -3,9 +3,27 @@ import Minecraft
 import Formats
 import Assets
 import WorldModel
+import Document
 import Foundation
 
 package enum InventoryItemIcon {
+    package static func catalog(_ id: String,kind: String?,materials: MaterialLibrary,models: Bool = false) throws -> RasterImage? {
+        if kind == "entity",EntityEffect.supports(id),let entity = try? IndividualTemplate.create(kind: .entity,identifier: id,dataVersion: MinecraftTarget.dataVersion).clipboard().entities?.first,
+           let world = try WorldEntity.read(.list(type: 10,[entity])).first,let effect = try EntityEffect.read(world) {
+            return EffectThumbnail.image(effect)
+        }
+        guard models else { return try image(id,materials: materials) }
+        let mesh = try mesh(id,kind: kind,materials: materials)
+        guard !mesh.faces.isEmpty else { return try image(id,materials: materials) }
+        return try OrthographicRaster.thumbnail(mesh,materials: materials,side: 64,yaw: 0.64)
+    }
+
+    package static func mesh(_ id: String,kind: String?,materials: MaterialLibrary) throws -> SurfaceMesh {
+        let kind: IndividualKind = kind == "entity" ? .entity : kind == "item" ? .item : .block
+        let value = try IndividualTemplate.create(kind: kind,identifier: id,dataVersion: MinecraftTarget.dataVersion).clipboard()
+        return try SurfaceMesh.build(value,materials: materials)
+    }
+
     package static func image(_ id: String,materials: MaterialLibrary) throws -> RasterImage? {
         if let models = materials.objects,models.creatures[id.minecraftPath] != nil {
             let node: NBT = .compound(["id":.string(id),"Pos":.list(type: 6,[.double(0),.double(0),.double(0)])])

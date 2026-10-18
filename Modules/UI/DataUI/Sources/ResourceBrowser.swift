@@ -8,15 +8,24 @@ package struct ResourceBrowser: View {
     package let selected: String
     package let choose: (ResourceGuide.Entry) -> Void
     var showsHeader: Bool
+    var embedded: Bool
+    var canChoose: Bool
     @State private var hovered: String?
+    @State private var preview = CatalogPreview()
+    @AppStorage("catalog3dPreviews") private var models = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
     @Environment(\.dismiss) private var dismiss
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(),spacing: 4),count: embedded ? 4 : 6) }
 
     package var body: some View {
-        content.frame(width: 416, height: showsHeader ? 496 : 456)
+        content.frame(width: embedded ? nil : 416,height: embedded ? nil : showsHeader ? 496 : 456)
+            .frame(maxWidth: embedded ? .infinity : nil,minHeight: embedded ? 0 : nil,maxHeight: embedded ? .infinity : nil)
             .font(Appearance.note).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task(id: browser.request) { await browser.update() }
+            .task(id: models ? hovered : nil) { await preview.load(models ? hovered : nil,kind: browser.kind,materials: browser.materials,motion: !reduceMotion) }
+            .onChange(of: models,initial: true) { _,value in browser.models = value }
+            .onChange(of: browser.request) { _,_ in hovered = nil }
             .onAppear { searching = true }
     }
 
@@ -26,10 +35,15 @@ package struct ResourceBrowser: View {
                 HStack {
                 Text(browser.title).font(Appearance.body)
                 Spacer()
-                Button("Close") { dismiss() }.buttonStyle(PixelButtonStyle()).keyboardShortcut(.cancelAction)
+                Button { dismiss() } label: { Image(systemName: "xmark") }.frame(width: 28).buttonStyle(PixelButtonStyle()).keyboardShortcut(.cancelAction).help("Close").accessibilityLabel("Close")
             } }
             TextField("Search names, IDs or categories",text: $browser.search)
                 .modifier(PixelTextFieldAppearance()).focused($searching)
+            HStack {
+                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).help("Show 3D models; hover over one to rotate it")
+                Spacer(minLength: 0)
+                if models { Text("Hover to rotate").foregroundStyle(Appearance.muted) }
+            }.font(Appearance.note).frame(height: 20)
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
                     Button("All") { browser.category = nil }.buttonStyle(PixelButtonStyle(selected: browser.category == nil))
@@ -49,25 +63,21 @@ package struct ResourceBrowser: View {
                         Button {
                             guard browser.isCurrent else { return }
                             choose(entry)
-                            dismiss()
+                            if !embedded { dismiss() }
                         } label: {
-                            Group {
-                                if let image = browser.images[entry.id],!["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) {
-                                    Image(decorative: image,scale: 1).resizable().interpolation(.none).scaledToFit()
-                                } else {
-                                    Text(entry.name).font(.system(size: 9)).lineLimit(2).multilineTextAlignment(.center)
-                                }
-                            }.frame(width: 32,height: 32).padding(6).frame(maxWidth: .infinity)
+                            CatalogThumbnail(image: ["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:structure_void"].contains(entry.id) ? nil : browser.images[entry.id],name: entry.name,
+                                frames: preview.identifier == entry.id ? preview.frames : [])
+                                .frame(width: models ? 44 : 32,height: models ? 44 : 32).padding(6).frame(maxWidth: .infinity)
                                 .background(entry.id == selected ? Appearance.highlight : Appearance.input)
                                 .border(entry.id == selected ? Appearance.accent : Appearance.muted,width: 1)
                                 .contentShape(Rectangle())
-                        }.buttonStyle(.plain).disabled(!browser.isCurrent)
+                        }.buttonStyle(.plain).disabled(!browser.isCurrent || !canChoose)
                             .help(entry.name+"\n"+entry.id).accessibilityLabel(entry.name+", "+entry.id)
                             .onHover { hovered = $0 ? entry.id : nil }
                     }
                 }
                 if browser.content?.total == 0 && !browser.loading { Text("No matching resources").padding(.top,12) }
-            }.frame(maxWidth: .infinity,maxHeight: .infinity)
+            }.frame(maxWidth: .infinity,minHeight: 0,maxHeight: .infinity)
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {
                     if let entry = browser.content?.entries.first(where: { $0.id == (hovered ?? selected) }) {
@@ -93,7 +103,7 @@ package struct ResourceBrowser: View {
                     .disabled(!browser.isCurrent || browser.page + 1 >= (browser.content?.count ?? 1)).help("Next page").accessibilityLabel("Next page")
                 }.buttonStyle(PixelButtonStyle())
             }.frame(height: 34)
-        }.padding(12)
+        }.padding(embedded ? 8 : 12)
     }
 
     private var categoryName: String {
@@ -102,11 +112,12 @@ package struct ResourceBrowser: View {
     }
 
     package init(
-        browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, choose: @escaping (ResourceGuide.Entry) -> Void
+        browser: ResourceBrowserSession, selected: String, showsHeader: Bool = true, embedded: Bool = false, canChoose: Bool = true, choose: @escaping (ResourceGuide.Entry) -> Void
     ) {
         self.browser = browser
         self.selected = selected
         self.choose = choose
-        self.showsHeader = showsHeader
+        self.showsHeader = showsHeader; self.embedded = embedded
+        self.canChoose = canChoose
     }
 }

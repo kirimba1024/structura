@@ -66,6 +66,7 @@ extension DocumentSession {
 
     func choosePointerTool(_ tool: PointerTool) {
         guard canNavigateWorkspace,let editing,!editing.busy,!editing.fileBusy,editing.preview == nil,!editing.brushModel.strokeActive else { return }
+        paintCatalogShown = tool == .paint
         editing.choosePointerTool(tool)
         showWorkspace(.scene)
         startSelecting()

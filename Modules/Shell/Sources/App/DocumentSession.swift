@@ -1,4 +1,5 @@
 import DataEditing
+import Document
 import Editing
 import Maps
 import Inspection
@@ -11,6 +12,7 @@ import Assets
 import WorldFiles
 import Streaming
 import Rendering
+import PixelUI
 import Concurrency
 import WorldModel
 import AppKit
@@ -94,6 +96,13 @@ struct TerrainRequestGate {
     var entityShapes: EntityShapeCache? { workspace?.entityShapes }
     var hoverBox: OutlineBox? { inspection.outline }
     var sheet: WorkspaceSheet?
+    @ObservationIgnored var sceneViewportSize = CGSize(width: 1040,height: 650)
+    let framing = LatestTask()
+    var framingMessage: String?
+    var lightingShown = false
+    var missingLightColumns = 0
+    var paintCatalogShown = false
+    let effectPlayback = EffectPlayback()
     var paletteShown = false
     let palettePlacement = LatestTask()
     @ObservationIgnored var workspaceEscapeAt: TimeInterval?
@@ -245,7 +254,7 @@ struct TerrainRequestGate {
                         center.y = Double(structure.bounds.lower.y)
                         camera.position = center-SIMD3<Double>(camera.forward)*(simd_length(SIMD3<Double>(structure.bounds.dimensions))*0.9+4)
                         self.input.prefersLook = false
-                        paletteShown = true
+                        paletteShown = false
                     }
                 }
                 editing.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
@@ -311,7 +320,7 @@ struct TerrainRequestGate {
     func waitForOpening() async { await opening?.value }
 
     private func retireDocument() -> Task<Void,Never> {
-        palettePlacement.cancel(); paletteShown = false
+        palettePlacement.cancel(); paletteShown = false; paintCatalogShown = false; lightingShown = false; framingMessage = nil
         destination = .scene
         maps.shown = false
         documentGeneration = nil
@@ -319,6 +328,7 @@ struct TerrainRequestGate {
         releaseInput()
         maps.cancelPicking()
         let previous = retirement,current = workspace?.retire()
+        framing.cancel()
         diagnostics.cancel()
         playerGeometry.cancel()
         playerData.cancel()
@@ -368,9 +378,13 @@ struct TerrainRequestGate {
     }
 
     var sceneFilter: (@Sendable (BlockPosition) -> Bool)? {
-        guard clipMode != .off,let plane = maps.slice else { return nil }
+        let isolation = editing?.isolationMask
+        let plane = clipMode == .off ? nil : maps.slice
+        guard isolation != nil || plane != nil else { return nil }
         let axis = BlockAxis.allCases[maps.projection.depthAxis],reverse = maps.projection.reverseDepth,layer = clipMode == .layer
         return { p in
+            guard isolation?.contains(p) != false else { return false }
+            guard let plane else { return true }
             let value = p[axis]
             return layer ? value == plane : reverse ? value <= plane : value >= plane
         }
@@ -603,7 +617,7 @@ struct TerrainRequestGate {
     func hover(_ ray: BlockRay?) {
         let painting = editing?.brushModel.pointerTool == .paint && editing?.usesTerrainBrush == false
         inspection.update(cursorMode && editing?.placement.followsCursor == false ? ray : nil,entities: editing?.brushModel.pointerTool == .select,
-            placing: painting ? editing?.brushModel.placeBlocks : nil,planeY: editing?.brushModel.planeY)
+            placing: painting ? editing?.brushModel.placeBlocks : nil,planeY: editing?.buildPlaneY)
     }
 
     func clearHover() { inspection.clear() }
@@ -654,9 +668,46 @@ struct TerrainRequestGate {
         guard let editing else { return }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
         guard let box = editing.preview?.extent ?? virtual ?? editing.selection ?? (editing.structure == nil ? nil : editing.documentBounds) ?? editing.structure?.bounds else { return }
-        let center = (box.lower.vector+box.upper.vector)/2+0.5
-        let radius = simd_length(SIMD3<Double>(box.dimensions))/2
-        moveCamera(to: center-SIMD3<Double>(camera.forward)*(radius*1.8+3))
+        let initialCamera = cameraPresentation,document = editing.document,request = editing.selectionRequest,visibility = sceneFilter
+        let aspect = max(1,sceneViewportSize.width-Appearance.panelWidth*2)/max(1,sceneViewportSize.height)
+        let candidates = SelectionFraming.candidates(for: box,forward: SIMD3(camera.forward),visibleAspect: Double(aspect),tangent: Double(CameraSnapshot.tangent))
+        framingMessage = "Finding a clear view…"
+        framing.start { [weak self,weak editing] ticket in
+            guard let self,let editing else { return }
+            do {
+                let revision = await document.revision
+                let search = try await editing.previewPool.runCancellable { check in try check(); return SelectionFraming.search(candidates,bounds: box) }
+                let addresses = search.columns.sorted()
+                let captured = try await Self.framingColumns(addresses,document: document)
+                let result = try await editing.previewPool.runCancellable { check in try SelectionFraming.best(search.candidates,bounds: box,columns: captured,visibility: visibility,check: check) }
+                guard framing.accepts(ticket),self.editing === editing,editing.selectionRequest == request,cameraPresentation == initialCamera,
+                      await document.revision == revision,let result else { if framing.accepts(ticket) { framingMessage = nil }; return }
+                let forward = result.camera.forward
+                camera.yaw = atan2(-forward.x,forward.z)*180/Double.pi
+                camera.pitch = asin(-forward.y)*180/Double.pi
+                moveCamera(to: result.camera.position)
+                framingMessage = !result.cameraClear || result.visibleProbes < 5 ? "Selection is enclosed · Isolate to inspect it clearly" : nil
+            } catch is CancellationError { if framing.accepts(ticket) { framingMessage = nil } }
+            catch { if framing.accepts(ticket) { framingMessage = error.localizedDescription; editing.fail(error) } }
+        }
+    }
+
+    func waitForFraming() async { await framing.wait() }
+
+    nonisolated private static func framingColumns(_ addresses: [ColumnAddress],document: WorldDocument) async throws -> [ColumnAddress:ChunkColumn] {
+        try await withThrowingTaskGroup(of: (ColumnAddress,ChunkColumn?).self) { group in
+            var next = min(6,addresses.count),columns: [ColumnAddress:ChunkColumn] = [:]
+            for address in addresses.prefix(next) { group.addTask { (address,try await document.buildingColumn(address)) } }
+            while let (address,column) = try await group.next() {
+                try Task.checkCancellation()
+                columns[address] = column
+                if next < addresses.count {
+                    let address = addresses[next]; next += 1
+                    group.addTask { (address,try await document.buildingColumn(address)) }
+                }
+            }
+            return columns
+        }
     }
 
     private var structureViewCenter: SIMD3<Double>? {
@@ -812,6 +863,7 @@ struct TerrainRequestGate {
         maps.cancelPicking()
         inspection.connect(nil)
         environment.connect(nil)
+        framing.cancel()
         diagnostics.cancel()
         catalog.stop()
     }

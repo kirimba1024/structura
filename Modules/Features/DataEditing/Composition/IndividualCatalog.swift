@@ -25,6 +25,10 @@ struct IndividualCatalog: View {
     @State private var resultsGroup = IndividualEntityGroup.all
     @State private var submitted: String?
     @State private var searchInput = ResourceSearchInput()
+    @State private var preview = CatalogPreview()
+    @State private var hovered: String?
+    @AppStorage("catalog3dPreviews") private var models = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var requestedKind: IndividualKind?
     @State private var requestedGroup: IndividualEntityGroup?
     private struct Request: Hashable {
@@ -33,6 +37,7 @@ struct IndividualCatalog: View {
         let query: String
         let limit: Int
         let materials: Data?
+        let models: Bool
     }
     private var matches: [ResourceGuide.Entry] { resultsQuery == individual.search && resultsKind == individual.catalogKind && (individual.catalogKind != .entity || resultsGroup == individual.entityGroup) ? entries : [] }
     private var searchKey: String { individual.catalogKind.rawValue+":"+individual.entityGroup.rawValue+":"+individual.search }
@@ -41,7 +46,7 @@ struct IndividualCatalog: View {
         VStack(alignment: .leading,spacing: 8) {
             LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
                 ForEach(IndividualKind.allCases,id: \.self) { kind in
-                    Button(kind.rawValue) { individual.catalogKind = kind; limit = 80 }
+                    Button(kind.rawValue) { individual.catalogKind = kind; individual.search = ""; limit = 80 }
                         .buttonStyle(PixelButtonStyle(expands: true,selected: individual.catalogKind == kind))
                 }
             }
@@ -67,27 +72,28 @@ struct IndividualCatalog: View {
                     }
                 }
             }
+            HStack {
+                Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).help("Show 3D models; hover over one to rotate it")
+                Spacer(minLength: 0)
+                if models { Text("Hover to rotate").foregroundStyle(Appearance.muted) }
+            }.font(Appearance.note).frame(height: 20)
             ScrollView {
                 LazyVStack(alignment: .leading,spacing: 4) {
                     if individual.catalogKind == .player { playerRows }
                     else {
-                        ForEach(matches) { entry in
+                        LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) { ForEach(matches) { entry in
                             Button { individual.choose(entry.id,kind: individual.catalogKind,in: session) } label: {
-                                HStack(spacing: 8) {
-                                    Group {
-                                        if let icon = icons[entry.id] { Image(decorative: icon,scale: 1).resizable().interpolation(.none).scaledToFit() }
-                                        else { Text(String(entry.name.prefix(1))).foregroundStyle(Appearance.muted) }
-                                    }.frame(width: 28,height: 28)
+                                VStack(spacing: 4) {
+                                    CatalogThumbnail(image: icons[entry.id],name: entry.name,frames: preview.identifier == entry.id ? preview.frames : []).frame(width: 56,height: 48)
                                     VStack(alignment: .leading,spacing: 2) {
                                         Text(entry.name).font(Appearance.note).lineLimit(2)
                                         Text(entry.id).font(.system(size: 10)).lineLimit(1).foregroundStyle(Appearance.muted)
                                     }
-                                    Spacer(minLength: 0)
                                 }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
                                     .background(individual.identifier == entry.id && individual.context == nil && individual.draft?.value.kind == individual.catalogKind ? Appearance.highlight : Appearance.paper)
                                     .contentShape(Rectangle())
-                            }.buttonStyle(.plain).help(entry.description)
-                        }
+                            }.buttonStyle(.plain).help(entry.description).onHover { hovered = $0 ? entry.id : nil }
+                        } }
                         if total > matches.count,!loading { Button("Show more · \(total.formatted()) results") { limit += 80 }.font(Appearance.note) }
                         if matches.isEmpty,!loading { PanelNote("No matching resources. Enter a full ID to use custom data.") }
                     }
@@ -99,9 +105,11 @@ struct IndividualCatalog: View {
                     .help("Create a template for an ID absent from the catalog. Add required mod fields in NBT.")
             }
             Text(loading ? "Searching…" : individual.catalogKind == .player ? "Saved profiles in this world" : "\(total.formatted()) resources · offline catalog").font(Appearance.note)
-        }.padding(8).frame(width: 240).frame(maxHeight: .infinity)
+        }.padding(8).frame(maxWidth: .infinity,maxHeight: .infinity)
             .disabled(session.editing?.busy == true || session.editing?.fileBusy == true || session.editing?.preview != nil)
-            .task(id: Request(kind: individual.catalogKind,group: individual.entityGroup,query: individual.search,limit: limit,materials: session.editing?.exportMaterials?.fingerprint)) { await search() }
+            .task(id: Request(kind: individual.catalogKind,group: individual.entityGroup,query: individual.search,limit: limit,materials: session.editing?.exportMaterials?.fingerprint,models: models)) { await search() }
+            .task(id: models ? hovered : nil) { await preview.load(models ? hovered : nil,kind: individual.catalogKind.resourceKind,materials: session.editing?.exportMaterials,motion: !reduceMotion) }
+            .onChange(of: searchKey) { _,_ in hovered = nil }
     }
 
     private var matchingPlayers: [PlayerReference] {
@@ -133,7 +141,7 @@ struct IndividualCatalog: View {
             await players.loadIfNeeded(); return
         }
         guard let worker = session.editing?.files else { return }
-        let kind = individual.catalogKind,group = individual.entityGroup,query = individual.search,limit = limit,materials = session.editing?.exportMaterials
+        let kind = individual.catalogKind,group = individual.entityGroup,query = individual.search,limit = limit,materials = session.editing?.exportMaterials,models = models
         let debounce = searchInput.receive(query,typing: requestedKind == kind && requestedGroup == group)
         requestedKind = kind; requestedGroup = group
         loading = true
@@ -149,12 +157,12 @@ struct IndividualCatalog: View {
                 if let materials {
                     for entry in entries {
                         try check()
-                        if let image = try? InventoryItemIcon.image(entry.id,materials: materials) { icons[entry.id] = image }
+                        if let image = try? InventoryItemIcon.catalog(entry.id,kind: kind.resourceKind,materials: materials,models: models) { icons[entry.id] = image }
                     }
                 }
                 return (entries,matches.count,icons)
             }
-            guard !Task.isCancelled,individual.catalogKind == kind,individual.search == query,individual.entityGroup == group else { return }
+            guard !Task.isCancelled,individual.catalogKind == kind,individual.search == query,individual.entityGroup == group,self.models == models else { return }
             entries = result.0; total = result.1
             resultsQuery = query; resultsKind = kind; resultsGroup = group
             icons = result.2.compactMapValues { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }

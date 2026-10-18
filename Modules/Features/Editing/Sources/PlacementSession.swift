@@ -132,12 +132,13 @@ import Observation
     package func waitForStamping() async { await stamping.waitUntilIdle() }
 
     private func hit(_ ray: BlockRay,view: DocumentView? = nil) async throws -> BlockRay.Hit? {
-        let bounds = await document.bounds
+        let documentBounds = await document.bounds
+        let bounds = ray.bounds ?? documentBounds
         var ray = ray
         if let bounds { ray.bounds = bounds; ray.stopsAtUnavailable = true }
         let hit = try await ray.hit { address in
-            if let view { return try await self.document.column(address,view: view) }
-            return try await self.document.column(address)
+            if let view { return try await self.document.buildingColumn(address,view: view) }
+            return try await self.document.buildingColumn(address)
         }
         if let hit { return hit }
         return bounds.flatMap { ray.planeHit(y: planeY ?? $0.lower.y,inside: $0) }

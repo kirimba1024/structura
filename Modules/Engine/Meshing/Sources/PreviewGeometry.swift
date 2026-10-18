@@ -22,9 +22,10 @@ package struct PreviewGeometry: Sendable {
     package let changedCells: Int
     package var replacedBlocks: [BlockPosition] = []
     package var replacedEntities: Set<Data> = []
+    package var effects: [EntityEffect] = []
     package var destinationOnly: Self {
         Self(vertices: vertices.filter { Int($0.texture.w) & 3 != 1 },origin: origin,changedCells: changedCells,
-             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities)
+             replacedBlocks: replacedBlocks,replacedEntities: replacedEntities,effects: effects)
     }
     package static let faceLimit = 131_072
     package static let vertexLimit = faceLimit*6
@@ -35,6 +36,7 @@ package struct PreviewGeometry: Sendable {
         private var changedCells = 0
         package private(set) var replacedBlocks: [BlockPosition] = []
         private var replacedEntities = Set<Data>()
+        private var effects: [EntityEffect] = []
 
         package init(origin: BlockPosition) { self.origin = origin }
 
@@ -49,11 +51,12 @@ package struct PreviewGeometry: Sendable {
             replacedBlocks += part.replacedBlocks
             changedCells += part.changedCells
             replacedEntities.formUnion(part.replacedEntities)
+            effects += part.effects.prefix(max(0,EntityEffect.frameLimit-effects.count))
         }
 
         package var geometry: PreviewGeometry {
             PreviewGeometry(vertices: vertices,origin: origin,changedCells: changedCells,
-                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities)
+                            replacedBlocks: Set(replacedBlocks).sorted { ($0.x,$0.y,$0.z) < ($1.x,$1.y,$1.z) },replacedEntities: replacedEntities,effects: effects)
         }
     }
 
@@ -98,18 +101,21 @@ package struct PreviewGeometry: Sendable {
                 }
             }
         }
-        let geometry = Self(vertices: vertices,origin: origin,changedCells: count,replacedBlocks: replaced)
+        let effects = try WorldEntity.read(.list(type: 10,Array(difference.added.prefix(EntityEffect.frameLimit))))
+            .compactMap { try EntityEffect.read($0)?.translated(origin.vector) }
+        let geometry = Self(vertices: vertices,origin: origin,changedCells: count,replacedBlocks: replaced,effects: effects)
         guard repairNeighbors,let context,!replaced.isEmpty else { return geometry }
         var builder = Builder(origin: origin)
         try builder.append(geometry)
         try builder.append(PreviewBlocks.build(changed: replaced,columns: context,origin: origin,materials: materials,check: check))
         return builder.geometry
     }
-    package init(vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = []) {
+    package init(vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],effects: [EntityEffect] = []) {
         self.vertices = vertices
         self.origin = origin
         self.changedCells = changedCells
         self.replacedBlocks = replacedBlocks
         self.replacedEntities = replacedEntities
+        self.effects = effects
     }
 }

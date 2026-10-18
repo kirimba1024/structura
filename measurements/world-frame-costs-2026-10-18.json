@@ -1,0 +1,331 @@
+{
+  "scope": "Descriptive offscreen Release measurements, 20 post-warmup samples per mode. Indexed variants use separate processes; compact/reference shader variants alternate in one process with identical geometry. No display FPS or live input claim.",
+  "conditions": {
+    "device": "Apple M4 Pro",
+    "radius": 512,
+    "resolution": [
+      3024,
+      1760
+    ],
+    "resident_columns": 3352,
+    "geometry_bytes": 387660960,
+    "index_bytes": 196608,
+    "world": "A, read only",
+    "source_write": false
+  },
+  "gpu_ms": {
+    "clouds": {
+      "before_indices": {
+        "p50_ms": 27.504249941557646,
+        "p95_ms": 27.677500154823065,
+        "samples": 20
+      },
+      "after_indices": {
+        "p50_ms": 19.426750019192696,
+        "p95_ms": 19.51441657729447,
+        "samples": 20
+      },
+      "diagnostics_off": {
+        "p50_ms": 19.33925016783178,
+        "p95_ms": 19.52170836739242,
+        "samples": 20
+      }
+    },
+    "cropped_editor": {
+      "before_indices": {
+        "p50_ms": 20.53629164583981,
+        "p95_ms": 20.670749945566058,
+        "samples": 20
+      },
+      "after_indices": {
+        "p50_ms": 14.657750027254224,
+        "p95_ms": 14.728625072166324,
+        "samples": 20
+      },
+      "diagnostics_off": {
+        "p50_ms": 14.531875029206276,
+        "p95_ms": 14.673541532829404,
+        "samples": 20
+      }
+    },
+    "cropped_world": {
+      "before_indices": {
+        "p50_ms": 20.460333209484816,
+        "p95_ms": 20.621499978005886,
+        "samples": 20
+      },
+      "after_indices": {
+        "p50_ms": 14.66070837341249,
+        "p95_ms": 14.729583403095603,
+        "samples": 20
+      },
+      "diagnostics_off": {
+        "p50_ms": 14.547874918207526,
+        "p95_ms": 14.62758332490921,
+        "samples": 20
+      }
+    },
+    "editor": {
+      "before_indices": {
+        "p50_ms": 27.25174999795854,
+        "p95_ms": 27.456124778836966,
+        "samples": 20
+      },
+      "after_indices": {
+        "p50_ms": 19.241166533902287,
+        "p95_ms": 19.29791667498648,
+        "samples": 20
+      },
+      "diagnostics_off": {
+        "p50_ms": 19.13791662082076,
+        "p95_ms": 19.281499786302447,
+        "samples": 20
+      }
+    },
+    "rain": {
+      "before_indices": {
+        "p50_ms": 28.10425008647144,
+        "p95_ms": 28.318624943494797,
+        "samples": 20
+      },
+      "after_indices": {
+        "p50_ms": 19.969250075519085,
+        "p95_ms": 20.050749881193042,
+        "samples": 20
+      },
+      "diagnostics_off": {
+        "p50_ms": 19.913541618734598,
+        "p95_ms": 20.01137495972216,
+        "samples": 20
+      }
+    },
+    "world": {
+      "before_indices": {
+        "p50_ms": 27.27800002321601,
+        "p95_ms": 27.410708367824554,
+        "samples": 20
+      },
+      "after_indices": {
+        "p50_ms": 19.226124975830317,
+        "p95_ms": 19.32212500832975,
+        "samples": 20
+      },
+      "diagnostics_off": {
+        "p50_ms": 19.146416569128633,
+        "p95_ms": 19.27849999628961,
+        "samples": 20
+      }
+    }
+  },
+  "image_comparison": {
+    "size": [
+      3024,
+      1760
+    ],
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0,
+    "before_rgba_sha256": "bd8323f002e4e3ac375be1da68ed5a6d0e7ac807f7e83175c6a01ea53b1f8a4d",
+    "after_rgba_sha256": "bd8323f002e4e3ac375be1da68ed5a6d0e7ac807f7e83175c6a01ea53b1f8a4d"
+  },
+  "cpu_frame_encode_p95_ms": 0.8087500464171171,
+  "lighting": "Four of 40 inspected river chunks have isLightOn=0 and no saved light arrays. The renderer uses uniform fallback across the visible frame; the audit cannot attribute historical source changes.",
+  "runs": [
+    {
+      "report": "build/dev/runs/20261018T121502.023767Z-6ff046/run.json",
+      "command": "test AtmosphereRenderingTests/testOptionalRiverLightingAndWorldFrameCosts --configuration Release",
+      "pid": 47056,
+      "source_sha256": "ac69c018c758143d3d1ccd1ab6d2243ec3108692bf38adab7bcb56d630b15453",
+      "status": "passed",
+      "sources_unchanged": true
+    },
+    {
+      "report": "build/dev/runs/20261018T125244.724999Z-e642ff/run.json",
+      "command": "test AtmosphereRenderingTests/testOptionalRiverLightingAndWorldFrameCosts --configuration Release",
+      "pid": 49789,
+      "source_sha256": "108e168b5086112998fa7882b3dc0354a075a72aa91df886fac38ab708385b7c",
+      "status": "passed",
+      "sources_unchanged": true
+    },
+    {
+      "report": "build/dev/runs/20261018T125706.328309Z-0c5c77/run.json",
+      "command": "test AtmosphereRenderingTests/testOptionalRiverLightingAndWorldFrameCosts --configuration Release",
+      "pid": 50155,
+      "source_sha256": "1da4d88f05798dc750ea1ff000d3a30d36844c63676073fc647edf5538895a86",
+      "status": "passed",
+      "sources_unchanged": true
+    },
+    {
+      "report": "<PROJECT>/build/dev/runs/20261018T152432.575822Z-023047/run.json",
+      "command": "test RenderingTests LightingRegressionTests AtmosphereRenderingTests/testOptionalRiverLightingAndWorldFrameCosts --configuration Release",
+      "pid": 61900,
+      "source_sha256": "15791e99b7d5833d3cbcfa137388704e4703f3df810fc0f7160bb7103d0795c8",
+      "status": "failed",
+      "sources_unchanged": true,
+      "benchmark_status": "passed",
+      "failure_scope": "seven direct lighting test pipelines omitted required function constants; later corrected"
+    }
+  ],
+  "archive": {
+    "path": "measurements/world-frame-costs-2026-10-18-raw.zip",
+    "sha256": "2194d403db89c920f5686419c05d16d8efe34c7c937eabc827318c502217ca55"
+  },
+  "compact_shader_comparison": {
+    "run": "20261018T152432.575822Z-023047",
+    "test_result": "passed; seven other lighting-harness tests failed to specialize Metal functions in this run and were corrected and passed in 20261018T153724.886324Z-b6a1ce",
+    "gpu_ms": {
+      "clouds": {
+        "p50_ms": 7.53037491813302,
+        "p95_ms": 7.562875049188733,
+        "samples": 20
+      },
+      "cropped_editor": {
+        "p50_ms": 5.604750011116266,
+        "p95_ms": 5.675708409398794,
+        "samples": 20
+      },
+      "cropped_reference_world": {
+        "p50_ms": 14.5367500372231,
+        "p95_ms": 14.60375008173287,
+        "samples": 20
+      },
+      "cropped_world": {
+        "p50_ms": 5.6213748175650835,
+        "p95_ms": 5.7107501197606325,
+        "samples": 20
+      },
+      "editor": {
+        "p50_ms": 7.302208337932825,
+        "p95_ms": 7.332291686907411,
+        "samples": 20
+      },
+      "rain": {
+        "p50_ms": 8.060625055804849,
+        "p95_ms": 8.0934998113662,
+        "samples": 20
+      },
+      "reference_world": {
+        "p50_ms": 19.171625142917037,
+        "p95_ms": 19.208416575565934,
+        "samples": 20
+      },
+      "world": {
+        "p50_ms": 7.33883329667151,
+        "p95_ms": 7.366958307102323,
+        "samples": 20
+      }
+    },
+    "draw_to_complete_ms": {
+      "clouds": {
+        "p50_ms": 8.856166852638125,
+        "p95_ms": 8.939458290114999,
+        "samples": 20
+      },
+      "cropped_editor": {
+        "p50_ms": 6.666750181466341,
+        "p95_ms": 6.804333301261067,
+        "samples": 20
+      },
+      "cropped_reference_world": {
+        "p50_ms": 15.654874965548515,
+        "p95_ms": 15.744833275675774,
+        "samples": 20
+      },
+      "cropped_world": {
+        "p50_ms": 6.726041669026017,
+        "p95_ms": 6.806749850511551,
+        "samples": 20
+      },
+      "editor": {
+        "p50_ms": 8.652791613712907,
+        "p95_ms": 8.790166582912207,
+        "samples": 20
+      },
+      "rain": {
+        "p50_ms": 9.398166788741946,
+        "p95_ms": 9.525999892503023,
+        "samples": 20
+      },
+      "reference_world": {
+        "p50_ms": 20.46562498435378,
+        "p95_ms": 20.63399995677173,
+        "samples": 20
+      },
+      "world": {
+        "p50_ms": 8.653291733935475,
+        "p95_ms": 8.753583300858736,
+        "samples": 20
+      }
+    },
+    "encode_p95_ms": 0.7845833897590637,
+    "quad_counts": {
+      "full": 6665084,
+      "between_panels": 5027726
+    },
+    "same_process_interleaved": true,
+    "image_comparison": {
+      "size": [
+        3024,
+        1760
+      ],
+      "changed_pixels": 0,
+      "maximum_channel_difference": 0,
+      "before_rgba_sha256": "bd8323f002e4e3ac375be1da68ed5a6d0e7ac807f7e83175c6a01ea53b1f8a4d",
+      "compact_rgba_sha256": "bd8323f002e4e3ac375be1da68ed5a6d0e7ac807f7e83175c6a01ea53b1f8a4d"
+    }
+  },
+  "verification": {
+    "full_debug": {
+      "run": "20261018T140600.839169Z-6b37f1",
+      "snapshot": "8db14cac9500c796cacc63fbbb56001f4d4a0bd0077a90f70fb7a8c6ca4619eb",
+      "package_passed": 468,
+      "hosted_passed": 1010,
+      "hosted_skipped": 57
+    },
+    "earlier_failures": [
+      {
+        "run": "20261018T140600.839169Z-6b37f1",
+        "scope": "one Release malloc crash in InterfaceTests; not proof of framework fault"
+      },
+      {
+        "run": "20261018T142538.083074Z-940c76",
+        "scope": "four ASan heap-buffer-overflows in frameSelection task-group async context; replaced capturing nested enqueue with a nonisolated helper"
+      }
+    ],
+    "targeted_after_fix": [
+      {
+        "command": "test DirectEditingExperienceTests/testStructureOrbitAndZoomKeepTheModelInViewWithoutEditingIt SceneEditingRegressionTests/testIsolatedBuildingAddsCellsWithoutRevealingSurroundingTerrainAndAlwaysExits SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched SceneEditingRegressionTests/testOpeningASchematicStartsItsGhostInTheWorldAndKeepsItsDraftAvailable InterfaceTests/testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector --asan",
+        "pid": 60884,
+        "status": "passed",
+        "source_sha256": "166622ed589ce5883c941bceaef084e25408f65e6ff9f4e2844b8272a3e31082",
+        "sources_unchanged": true,
+        "run": "20261018T151222.404176Z-1cb0f2",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 5,
+          "passedTests": 5,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      },
+      {
+        "command": "test RenderingTests LightingRegressionTests InterfaceTests/testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector InterfaceTests/testSaveRestrictionAndProfileWarningsFitAtMinimumWidths --configuration Release",
+        "pid": 62398,
+        "status": "passed",
+        "source_sha256": "48eeb5bc03dc8baf8c92630e7d0be8d55d084c6d09ed041e42ee9c2f370fdf83",
+        "sources_unchanged": true,
+        "run": "20261018T153724.886324Z-b6a1ce",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 13,
+          "passedTests": 13,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "full_repeated": false,
+    "reason": "User requested prioritizing changes over repeated long verification; final validation is targeted."
+  }
+}

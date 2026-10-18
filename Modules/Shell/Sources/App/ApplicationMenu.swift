@@ -194,7 +194,11 @@ import AppKit
         add("Frame selection (F)",to: menu,enabled: ready) { self.session.frameSelection() }
         add("Go to coordinates…",to: menu,enabled: ready) { self.session.sheet = .goTo }
         menu.addItem(.separator())
-        for (title,path) in [("Face shading",\ViewOptions.faceShading),("Ambient occlusion",\.ambientOcclusion),("Animate textures",\.animatedTextures),("Water and lava fog",\.fluidFog),("Show creatures",\.showsCreatures),("Chunk columns",\.chunkColumns),("Section grid",\.sectionGrid)] {
+        add("Lighting…",to: menu,enabled: ready) { self.session.showWorkspace(.scene); self.session.lightingShown = true }
+        add("Water and lava fog",to: menu,checked: session.viewOptions.waterFogEnabled || session.viewOptions.lavaFogEnabled) {
+            self.session.viewOptions.setFluidFog(!(self.session.viewOptions.waterFogEnabled || self.session.viewOptions.lavaFogEnabled))
+        }
+        for (title,path) in [("Face shading",\ViewOptions.faceShading),("Ambient occlusion",\.ambientOcclusion),("Animate textures",\.animatedTextures),("Show creatures",\.showsCreatures),("Chunk columns",\.chunkColumns),("Section grid",\.sectionGrid)] {
             add(title,to: menu,checked: session.viewOptions[keyPath: path]) { self.session.viewOptions[keyPath: path].toggle() }
         }
         if session.editing?.structure != nil { add("Structure bounds",to: menu,checked: session.showsBounds) { self.session.showsBounds.toggle() } }

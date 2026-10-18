@@ -42,14 +42,15 @@ struct SelectionEditor: View {
     }
 
     private var analysisSection: some View {
-        DisclosureGroup("Analyze and clean up…") {
+        VStack(alignment: .leading,spacing: 8) {
+            Menu("Analyze and clean up") {
             Button("Analyze selection") { editing.analyzeSelection() }
             Button("Largest part…") { editing.proposePreparation(largest: true) }
             Button("Remove small parts…") { editing.filterSmallParts() }.help("Remove parts smaller than 8 blocks; diagonal neighbors connect")
             Button("Prepare placement…") { editing.proposePreparation(largest: false) }
             Button("Copy placement-ready") { editing.preparePlacementClipboard(trimOnly: false) }
             Button("Copy trimmed") { editing.preparePlacementClipboard(trimOnly: true) }
-            PanelNote("Placement preparation replaces bedrock with cobblestone and includes air at door approaches. Copy trimmed only removes empty outer margins. Review the clipboard with Paste before Apply.")
+            }.help("Placement preparation replaces bedrock and includes air at door approaches. Copy trimmed removes empty margins. Review Paste before Apply.")
             if !editing.materialModel.analysisSummary.isEmpty { Text(editing.materialModel.analysisSummary).fixedSize(horizontal: false,vertical: true) }
             Stepper("Shape radius: \(editing.materialModel.morphologyRadius)",value: $editing[dynamicMember: \.materialModel.morphologyRadius],in: 1...32)
             HStack {

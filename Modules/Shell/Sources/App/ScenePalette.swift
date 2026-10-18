@@ -6,24 +6,26 @@ import Editing
 import Minecraft
 import PixelUI
 import WorldModel
+import Meshing
 import SwiftUI
 
 enum ScenePaletteTab: String,CaseIterable,Sendable {
     case blocks = "Blocks",entities = "Entities",items = "Items",effects = "Effects"
     var kind: IndividualKind { self == .blocks ? .block : self == .items ? .item : .entity }
     func accepts(_ entry: ResourceGuide.Entry) -> Bool {
-        if self == .effects { return IndividualEntityGroup.technical.matches(entry.id) }
+        if self == .effects { return EntityEffect.supports(entry.id) }
         return entry.id != "minecraft:player" && (self != .entities || entry.id != "minecraft:item")
     }
 }
 
 struct ScenePalette: View {
     let session: DocumentSession
+    var embedded = false
     @State private var tab = ScenePaletteTab.blocks
     @State private var browsers: [ScenePaletteTab: ResourceBrowserSession]
 
-    init(session: DocumentSession) {
-        self.session = session
+    init(session: DocumentSession,embedded: Bool = false) {
+        self.session = session; self.embedded = embedded
         _browsers = State(initialValue: Dictionary(uniqueKeysWithValues: ScenePaletteTab.allCases.map { tab in
             (tab,ResourceBrowserSession(materials: session.editing?.exportMaterials,kind: tab.kind.resourceKind,accepts: { tab.accepts($0) }))
         }))
@@ -31,18 +33,27 @@ struct ScenePalette: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            if !embedded { HStack {
                 Text(session.isWorkshop ? "Build structure" : "Add to world")
                 Spacer(minLength: 0)
                 Button { session.paletteShown = false } label: { Image(systemName: "xmark") }.frame(width: 28).help("Close palette · Esc")
-            }.padding(.horizontal,12).padding(.top,8)
-            HStack(spacing: 4) {
+            }.padding(.horizontal,12).padding(.top,8) }
+            LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
                     Button(value.rawValue) { tab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
                 }
             }.padding(.horizontal,12).padding(.top,8)
+            if tab == .effects {
+                HStack(spacing: 4) {
+                    Text("Visual previews").font(Appearance.note)
+                    Spacer(minLength: 0)
+                    Button(session.effectPlayback.paused ? "Play" : "Pause") { session.effectPlayback.toggle() }
+                    Button { session.effectPlayback.restart() } label: { Image(systemName: "arrow.counterclockwise") }.help("Restart effect previews")
+                }.padding(.horizontal,8).padding(.top,4)
+                Text("Approximate animation · no game simulation").font(Appearance.note).lineLimit(2).padding(.horizontal,8)
+            }
             if let browser = browsers[tab] {
-                ResourceBrowser(browser: browser,selected: tab == .blocks ? session.editing?.materialModel.blockIdentifier ?? "" : "",showsHeader: false) { entry in
+                ResourceBrowser(browser: browser,selected: tab == .blocks ? (session.editing?.materialModel.blockIdentifier ?? "").components(separatedBy: "[")[0] : "",showsHeader: false,embedded: embedded,canChoose: session.canChoosePalette) { entry in
                     session.choosePalette(entry.id,kind: tab.kind)
                 }.id(tab)
             }
@@ -57,7 +68,7 @@ extension DocumentSession {
 
     func openPalette() {
         guard canChoosePalette else { return }
-        showWorkspace(.scene); startSelecting(); paletteShown = true
+        showWorkspace(.scene); choosePointerTool(.paint); startSelecting(); paletteShown = false
     }
 
     func choosePalette(_ identifier: String,kind: IndividualKind) {
@@ -70,7 +81,6 @@ extension DocumentSession {
                 guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,showsScene else { return }
                 if kind == .block {
                     editing.chooseMaterial(template.state.identifier)
-                    editing.brushModel.placeBlocks = true
                     choosePointerTool(.paint)
                 } else {
                     let value = try await editing.files.run { try template.clipboard() }

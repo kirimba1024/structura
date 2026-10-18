@@ -45,8 +45,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         }
     }
     package var previewShape: EntityShape? { presentedPreview?.shape }
-    package var sceneEntity: WorldEntity? { presentedPreview?.proposal.displayedEntity ?? selectedEntity }
-    package var sceneEntityShape: EntityShape? { presentedPreview?.shape ?? (presentedPreview == nil ? selectionModel.selectedShape : nil) }
+    package var sceneEntity: WorldEntity? {
+        if let presentedPreview { return presentedPreview.proposal.displayedEntity }
+        return isStamping || preview?.isPlacement == true ? nil : selectedEntity
+    }
+    package var sceneEntityShape: EntityShape? {
+        presentedPreview?.shape ?? (presentedPreview == nil && !isStamping && preview?.isPlacement != true ? selectionModel.selectedShape : nil)
+    }
     package var sceneEntityBox: OutlineBox? {
         if let shape = sceneEntityShape { return OutlineBox(lower: shape.lower,upper: shape.upper) }
         return sceneEntity.flatMap(EntityBounds.box).map { OutlineBox(lower: $0.lower,upper: $0.upper) }
@@ -78,11 +83,28 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var hasUnsavedChanges: Bool { statusModel.isDirty || objectModel.drafts.isDirty || isNewStructure }
     package private(set) var documentRevision: UInt64 = 0
     @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
-    package var isolation: BlockSelection? { didSet { if isolation != oldValue { updateIsolationGeometry() } } }
+    @ObservationIgnored package private(set) var currentView = DocumentView()
+    @ObservationIgnored package var isolationBaseline: DocumentView?
+    package var isolation: BlockSelection? {
+        didSet {
+            if isolation != oldValue {
+                isolationBaseline = isolation == nil ? nil : currentView
+                isolationMask = isolation.map { IsolationMask(source: $0) }
+                updateIsolationGeometry()
+            }
+        }
+    }
+    package var isolationMask: IsolationMask?
     package var isolatedTerrain: IsolatedTerrain?
     package let isolationWork = LatestTask()
     package let showIsolation: @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain?
-    package var editingBounds: BlockSelection? { isolation ?? documentBounds }
+    package var buildPlaneY: Int? { brushModel.planeY ?? isolation?.lower.y ?? documentBounds?.lower.y }
+    package var brushBounds: BlockSelection? { brushModel.pointerTool == .erase || !brushModel.placeBlocks ? documentBounds ?? editingBounds : editingBounds }
+    package var editingBounds: BlockSelection? {
+        guard let bounds = isolationMask?.extent ?? isolation ?? documentBounds else { return nil }
+        return BlockSelection(BlockPosition(x: max(CoordinateLimits.horizontal.lowerBound,bounds.lower.x-16),y: max(height.minimum,bounds.lower.y-16),z: max(CoordinateLimits.horizontal.lowerBound,bounds.lower.z-16)),
+            BlockPosition(x: min(CoordinateLimits.horizontal.upperBound,bounds.upper.x+16),y: min(height.maximum-1,max(bounds.upper.y+16,brushModel.planeY ?? bounds.upper.y)),z: min(CoordinateLimits.horizontal.upperBound,bounds.upper.z+16)))
+    }
     package var regionRequest: SelectionRequest? {
         if let region = selectionModel.region,let a = region.selected.a {
             return SelectionRequest(selection: BlockSelection(a,region.selected.b ?? a),shape: region.shape,cells: region.selected.cells,thickness: region.thickness)
@@ -146,7 +168,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
 
     package init(document: WorldDocument,structure: StructureSource? = nil,allowedStates: [String: [String: Set<String>]] = [:],preferences: (any ToolPreferences)? = nil,height: WorldHeight = .overworld,worldDataVersion: Int? = nil,chooseFile: @escaping @MainActor (EditingFileRequest) async -> URL? = { _ in nil },cancelFileChoice: @escaping @MainActor () -> Void = {},chooseFirstSaveFile: @escaping @MainActor () async -> URL? = { nil },showPreview: @escaping @Sendable (PreviewGeometry?,UInt64) async throws -> RenderPreview? = { _,_ in nil },showIsolation: @escaping @Sendable ([TerrainPacket]) async throws -> IsolatedTerrain? = { _ in nil },changed: @escaping @Sendable (DocumentChange) async -> Void) {
         self.document = document; self.changed = changed; self.structure = structure; self.allowedStates = allowedStates; self.showPreview = showPreview
-        self.height = height
+        self.height = structure == nil ? height : WorldHeight(minimum: -2048,height: 4096)
         self.showIsolation = showIsolation
         self.worldDataVersion = worldDataVersion
         self.chooseFile = chooseFile
@@ -168,10 +190,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var selectionSummary: String { selectedEntity.map { "Selected \(ObjectNames.label($0))" } ?? selection?.description ?? "No selection" }
     package var overlay: SelectionOverlay? {
         let proposal = presentedPreview?.proposal
+        if (isStamping || preview?.isPlacement == true),proposal == nil { return nil }
         guard brushModel.pointerTool == .select,proposal?.brush != true else { return nil }
         guard let selection = proposal?.extent ?? selection else { return nil }
+        let box = sceneEntityBox
+        let fallback = sceneEntity != nil && sceneEntityShape == nil && box != nil
         return SelectionOverlay(selection: selection,preview: proposal != nil,erase: proposal?.erase == true,
-                                brush: proposal?.brush == true,showsBounds: proposal?.showsBlockBounds ?? (selectedEntity == nil),box: proposal == nil ? selectedEntityBox : nil)
+                                brush: proposal?.brush == true,showsBounds: fallback || (proposal?.showsBlockBounds ?? (selectedEntity == nil)),box: box)
     }
 
     package func refreshStatus(searching addresses: Set<ColumnAddress> = []) async {
@@ -196,6 +221,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
         statusModel.isDirty = state.isDirty
         statusModel.savedFiles = presentation.savedFiles
         documentBounds = presentation.bounds
+        currentView = presentation.view
         search.documentChanged(revision: state.revision)
         projections.documentChanged(presentation.view)
         if revisionChanged { updateRotationAxes(); updateIsolationGeometry() }

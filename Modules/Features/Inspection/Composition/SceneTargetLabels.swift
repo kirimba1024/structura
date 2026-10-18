@@ -27,7 +27,7 @@ struct SceneTargetLabels: View {
             if session.cursorMode,let entity = editing.sceneEntity,let box = editing.sceneEntityBox {
                 label(ObjectNames.label(entity),box: box,color: .yellow,size: geometry.size)
             }
-            if session.cursorMode,!session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
+            if session.cursorMode,!editing.isStamping,editing.brushModel.pointerTool == .select,!session.entityDrag.isDragging,editing.preview == nil,!editing.busy,let box = session.hoverBox,!MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity),session.inspection.entity != editing.selectedEntity || editing.selectedEntity == nil {
                 label(session.inspection.name,box: box,color: .white,size: geometry.size)
             }
         }.allowsHitTesting(false)

@@ -34,11 +34,17 @@ package enum EntityBounds {
         "skeleton_horse","sniffer","squid","glow_squid","strider","trader_llama","turtle","villager","wolf","zoglin","zombie",
         "zombie_horse","zombie_villager","zombified_piglin"]
     private static let hanging: Set<String> = ["painting","item_frame","glow_item_frame"]
-    private static let hidden: Set<String> = ["marker","area_effect_cloud"]
+    private static let hidden: Set<String> = ["marker"]
 
     package static func box(_ entity: WorldEntity) -> (lower: SIMD3<Double>,upper: SIMD3<Double>)? {
         let kind = entity.id.minecraftPath,data = entity.data,p = entity.position
         guard !hidden.contains(kind) else { return nil }
+        if entity.id == "minecraft:area_effect_cloud" {
+            let value = data["Radius"]?.number ?? data["radius"]?.number ?? 3
+            let radius = value.isFinite ? min(16,max(0.1,value)) : 3
+            return (p-SIMD3(radius,0,radius),p+SIMD3(radius,0.9,radius))
+        }
+        if entity.id == "minecraft:lightning_bolt" { return (p-SIMD3(0.6,0,0.6),p+SIMD3(0.6,24,0.6)) }
         if kind == "item" { return (p-SIMD3(0.25,0,0.25),p+SIMD3(0.25,0.5,0.25)) }
         if hanging.contains(kind) { return (p-SIMD3(repeating: 0.5),p+SIMD3(repeating: 0.5)) }
         var size = sizes[kind] ?? SIMD2(0.6,1.8)

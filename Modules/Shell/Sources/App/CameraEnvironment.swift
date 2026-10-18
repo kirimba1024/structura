@@ -23,7 +23,7 @@ import Foundation
         columns = [:]; sample = nil; requested = nil; retryAt = 0
     }
 
-    func fog(at position: SIMD3<Double>,revision: UInt64,enabled: Bool) -> SIMD4<Float> {
+    func fog(at position: SIMD3<Double>,revision: UInt64,enabled: Bool,water: Bool = true,lava: Bool = true) -> SIMD4<Float> {
         guard let document else {
             if work.running { work.cancel(); requested = nil }
             return .zero
@@ -53,7 +53,7 @@ import Foundation
                 }
             }
         }
-        return enabled && sample?.contains(position) == true ? sample!.fog : .zero
+        return enabled && (sample?.kind == 2 ? lava : water) && sample?.contains(position) == true ? sample!.fog : .zero
     }
 
     func biome(at position: SIMD3<Double>) -> String? {

@@ -111,7 +111,7 @@ import XCTest
         let parent = fixture.session,disk = try Data(contentsOf: fixture.file)
         parent.workshop.createEmpty(); await parent.workshop.waitUntilReady()
         let child = try XCTUnwrap(parent.workshop.activeEditor),editing = try XCTUnwrap(child.editing,child.details)
-        XCTAssertTrue(child.paletteShown); XCTAssertNil(editing.selection)
+        XCTAssertFalse(child.paletteShown); XCTAssertNil(editing.selection)
         XCTAssertEqual(editing.brushModel.pointerTool,.paint)
         XCTAssertTrue(editing.brushModel.placeBlocks)
         XCTAssertFalse(child.input.prefersLook)

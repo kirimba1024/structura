@@ -75,7 +75,7 @@ package enum EditProposal: Sendable {
         let edits: [RegionEdit]
         switch self {
         case .edit(let edit,_,_): edits = [edit]
-        case .placement(let plan): edits = try plan.edits()
+        case .placement(let plan): edits = try plan.edits().map { edit in var edit = edit; edit.expandsStructure = true; return edit }
         case .entity(let plan): edits = try plan.edits()
         case .growStructure(let selection):
             try selection.validateDocument()

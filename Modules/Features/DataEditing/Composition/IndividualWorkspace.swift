@@ -10,14 +10,15 @@ struct IndividualWorkspace: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @Bindable var individual: IndividualSession
+    @State private var catalogShown = false
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 Button("Back") { session.closeTools() }
+                Button("Browse") { catalogShown.toggle() }
                 Spacer(minLength: 0)
-                Button("Properties") { individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
-                Button("Advanced") { individual.editorTab = .fields; individual.editorShown = true }.disabled(!individual.hasContent)
+                Button("Edit") { catalogShown = false; individual.editorTab = .properties; individual.editorShown = true }.disabled(!individual.hasContent)
                 if individual.editorShown {
                     Button { individual.editorShown = false } label: { Image(systemName: "xmark") }
                         .help("Close editor").accessibilityLabel("Close editor")
@@ -25,10 +26,9 @@ struct IndividualWorkspace: View {
             }.padding(8).frame(height: 48)
             Rectangle().fill(Appearance.muted).frame(height: 1)
             VStack(spacing: 0) {
-                DisclosureGroup("Choose another object") {
-                    IndividualCatalog(session: session,individual: individual,players: session.players).frame(height: 240)
-                }.padding(8)
-                if individual.editorShown {
+                if catalogShown || !individual.hasContent {
+                    IndividualCatalog(session: session,individual: individual,players: session.players)
+                } else if individual.editorShown {
                     if let context = individual.context,individual.isLive(in: session) {
                         DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true,tab: $individual.editorTab).id(context.id).disabled(individual.busy)
                     } else if let draft = individual.draft {
@@ -43,6 +43,9 @@ struct IndividualWorkspace: View {
                 Text(individual.message).font(Appearance.note).fixedSize(horizontal: false,vertical: true).frame(maxWidth: .infinity,alignment: .leading)
             }.padding(8).frame(height: 44)
         }.background(Appearance.paper).onAppear { editing.projections.rotationPaused = true }
+            .onChange(of: individual.identifier) { _,_ in catalogShown = false }
+            .onChange(of: individual.context?.id) { _,_ in catalogShown = false }
+            .onChange(of: individual.draft?.id) { _,_ in catalogShown = false }
     }
 
     private var individualDetail: some View {

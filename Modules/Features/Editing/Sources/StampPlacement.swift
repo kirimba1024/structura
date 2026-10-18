@@ -30,7 +30,7 @@ package struct StampPlacement: Sendable {
 
     private func edit(_ clipboard: BlockClipboard,at origin: BlockPosition,blocks: Bool,creatures: Bool) throws -> RegionEdit {
         let edit = RegionEdit(selection: clipboard.selection(at: origin),state: BlockState.air,
-            clipboard: creatures ? clipboard : clipboard.withoutEntities,predicate: predicate,includeAir: includeAir,changesBlocks: blocks)
+            clipboard: creatures ? clipboard : clipboard.withoutEntities,predicate: predicate,includeAir: includeAir,changesBlocks: blocks,expandsStructure: true)
         _ = try EditLimits.validate([edit])
         return edit
     }

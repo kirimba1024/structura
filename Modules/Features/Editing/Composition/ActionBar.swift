@@ -11,8 +11,9 @@ struct ActionBar: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     var session: DocumentSession?
+    var compact = false
 
-    init(editing: EditingSession,session: DocumentSession? = nil) { self.editing = editing; placing = editing.placement; self.session = session }
+    init(editing: EditingSession,session: DocumentSession? = nil,compact: Bool = false) { self.editing = editing; placing = editing.placement; self.session = session; self.compact = compact }
 
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
@@ -22,7 +23,9 @@ struct ActionBar: View {
                     let secondary: EditorCommand = session.entityTransform.hasPlayerPreview ? .apply : .redo
                     commandButton(primary).frame(maxWidth: .infinity)
                     commandButton(secondary).frame(maxWidth: .infinity)
-                    Button("Save player") { Task { await session.entityTransform.savePlayer(in: session) } }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile")
+                    Button { Task { await session.entityTransform.savePlayer(in: session) } } label: {
+                        if compact { Image(systemName: "square.and.arrow.down") } else { Text("Save player") }
+                    }.disabled(session.players.busy || editing.busy || session.scenePlayer.selected?.canSave != true).frame(width: compact ? 28 : 120).help(playerSaveRestriction(for: session.scenePlayer.selected) ?? "Save this player's profile").accessibilityLabel("Save player")
                 } else {
                 let primary = session.map { EditorCommand.primary(in: $0) } ?? EditorCommand.primary(in: editing)
                 commandButton(primary,help: primary == .cancel ? cancelTitle : "Undo in "+(session?.documentName ?? "this document"))
@@ -33,7 +36,7 @@ struct ActionBar: View {
                 }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).frame(height: Appearance.controlHeight)
-            HStack(alignment: .top,spacing: 4) {
+            if !compact { HStack(alignment: .top,spacing: 4) {
                 Text(status).font(Appearance.note).lineLimit(2).truncationMode(.tail)
                 .fixedSize(horizontal: false,vertical: true)
                 .frame(maxWidth: .infinity,alignment: .topLeading).help(status)
@@ -43,18 +46,20 @@ struct ActionBar: View {
                 } else if let session {
                     ChangedFilesButton(session: session,editing: editing,players: session.players)
                 }
-            }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading)
-        }.font(Appearance.body).frame(width: Appearance.panelWidth-16,height: Appearance.actionHeight)
+            }.frame(minHeight: 28,maxHeight: 28,alignment: .topLeading) }
+        }.font(compact ? Appearance.note : Appearance.body).frame(width: compact ? 124 : Appearance.panelWidth-16,height: compact ? Appearance.controlHeight : Appearance.actionHeight)
     }
 
     private func commandButton(_ command: EditorCommand,help: String? = nil) -> some View {
         let reason: String?
         if let session { reason = command.disabledReason(in: session) }
         else { reason = command.disabledReason(in: editing) }
-        return Button(command.title) {
+        return Button {
             if let session { command.perform(in: session) }
             else { command.perform(in: editing) }
-        }.disabled(reason != nil).help(reason ?? help ?? command.title)
+        } label: {
+            if compact { Image(systemName: command.symbol) } else { Text(command.title) }
+        }.disabled(reason != nil).help(reason ?? help ?? command.title).accessibilityLabel(command.title)
     }
 
     private var status: String {

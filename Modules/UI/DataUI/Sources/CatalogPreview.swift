@@ -1,0 +1,63 @@
+import Assets
+import Concurrency
+import Document
+import Formats
+import Meshing
+import Minecraft
+import PixelUI
+import WorldModel
+import CoreGraphics
+import Observation
+import SwiftUI
+
+@MainActor @Observable package final class CatalogPreview {
+    package private(set) var identifier: String?
+    package private(set) var frames: [CGImage] = []
+    private let worker = WorkPool.inventory
+    private var request = UUID()
+    package init() {}
+
+    package func load(_ identifier: String?,kind: String?,materials: MaterialLibrary?,motion: Bool = true) async {
+        let ticket = UUID(); request = ticket
+        self.identifier = identifier; frames = []
+        guard let identifier,let materials else { return }
+        do {
+            try await Task.sleep(for: .milliseconds(120))
+            let images = try await worker.runCancellable { check in
+                let effect: EntityEffect?
+                if EntityEffect.supports(identifier) {
+                    let value = try IndividualTemplate.create(kind: .entity,identifier: identifier,dataVersion: MinecraftTarget.dataVersion).clipboard()
+                    effect = try WorldEntity.read(.list(type: 10,value.entities ?? [])).first.flatMap { try EntityEffect.read($0) }
+                } else { effect = nil }
+                let mesh = effect == nil ? try InventoryItemIcon.mesh(identifier,kind: kind,materials: materials) : nil
+                guard (mesh?.faces.count ?? 0) <= 4096,effect != nil || mesh?.faces.isEmpty == false else { return [] as [RasterImage] }
+                return try (0..<(motion ? 72 : 1)).map { frame in
+                    try check()
+                    let yaw = Float(0.64)+Float(frame)*2*Float.pi/72
+                    if let effect { return EffectThumbnail.image(effect,yaw: yaw) }
+                    return try OrthographicRaster.thumbnail(mesh!,materials: materials,side: 64,yaw: yaw)
+                }
+            }
+            guard request == ticket,!Task.isCancelled,self.identifier == identifier else { return }
+            frames = images.compactMap { PixelImage.rgba(Data($0.pixels),width: $0.width,height: $0.height) }
+        } catch {}
+    }
+}
+
+package struct CatalogThumbnail: View {
+    package let image: CGImage?
+    package let name: String
+    package let frames: [CGImage]
+    @State private var started = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    package init(image: CGImage?,name: String,frames: [CGImage] = []) { self.image = image; self.name = name; self.frames = frames }
+    package var body: some View {
+        if !frames.isEmpty {
+            TimelineView(.animation(minimumInterval: 1/15,paused: frames.count < 2 || reduceMotion)) { context in
+                picture(frames[reduceMotion ? 0 : max(0,Int(context.date.timeIntervalSince(started)*15))%frames.count])
+            }
+        } else if let image { picture(image) }
+        else { Text(name).font(.system(size: 9)).lineLimit(2).multilineTextAlignment(.center) }
+    }
+    private func picture(_ value: CGImage) -> some View { Image(decorative: value,scale: 1).resizable().interpolation(.none).scaledToFit() }
+}

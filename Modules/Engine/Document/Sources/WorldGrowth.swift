@@ -14,6 +14,12 @@ extension DocumentSource {
 }
 
 extension WorldDocument {
+    package func buildingColumn(_ address: ColumnAddress,view snapshot: DocumentView? = nil) async throws -> ChunkColumn? {
+        if let column = try await column(address,view: snapshot) { return column }
+        guard bounds != nil,let version = persistence?.structureVersion else { return nil }
+        return DocumentSource.vacant(address,version: version).column
+    }
+
     package func source(_ address: ColumnAddress) async throws -> DocumentSource? {
         if let source = try await read(address) { return source }
         if let column = view.created[address] { return .vacant(address,version: column.dataVersion) }

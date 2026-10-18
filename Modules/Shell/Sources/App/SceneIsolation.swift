@@ -7,9 +7,15 @@ extension DocumentSession {
     var sceneDimension: String { dimensionID.isEmpty ? inheritedDimension ?? "" : dimensionID }
     var canOrbitScene: Bool { editing?.structure != nil || editing?.isolation != nil }
 
+    func showWorld() {
+        editing?.isolation = nil
+        if isWorkshop,workshop.activeEditor === self { workshop.returnToDocument(); return }
+        if !showsScene { showWorkspace(.scene) } else { focusScene?() }
+    }
+
     func isolateSelection() {
+        if editing?.isolation != nil { showWorld(); return }
         guard let editing,!editing.busy,editing.preview == nil else { return }
-        if editing.isolation != nil { editing.isolation = nil; return }
         guard let request = editing.regionRequest else { return }
         _ = editing.focusRegion()
         showWorkspace(.scene)

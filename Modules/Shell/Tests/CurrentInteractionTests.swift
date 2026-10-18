@@ -55,7 +55,9 @@ import XCTest
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         let column = try await editing.document.column(.init(x: 0,z: 0))
         let cow = try XCTUnwrap(column?.entities.first)
-        editing.select(cow)
+        editing.select(cow); await editing.waitForSelection()
+        await editing.selectionModel.information.wait()
+        XCTAssertNotNil(editing.selectionModel.selectedShape)
         XCTAssertNotNil(session.entityTransform.pose(in: session))
         XCTAssertTrue(session.entityTransform.supportsPitch(in: session))
         editing.brushModel.applyImmediately = true

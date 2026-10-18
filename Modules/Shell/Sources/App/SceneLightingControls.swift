@@ -4,52 +4,63 @@ import SwiftUI
 
 struct SceneLightingControls: View {
     @Bindable var session: DocumentSession
-    @State private var shown = false
+    @State private var savedLightInfoShown = false
     private var time: Int { session.sceneViewOptions.dayTime ?? session.worldDayTime ?? 6000 }
-    private var isWorld: Bool { session.viewOptions.useWorldTime == true && session.worldDayTime != nil }
-    private var isEditor: Bool { session.sceneViewOptions.dayTime == nil }
+    private var isWorld: Bool { session.sceneViewOptions.isWorldLighting }
+    private var isEditor: Bool { !isWorld }
+    private var incompleteLight: Bool { isWorld && session.missingLightColumns > 0 && session.sceneViewOptions.savedLighting == true }
+    private var savedLightInfo: String {
+        incompleteLight ? "Saved light is incomplete in \(session.missingLightColumns) visible columns. Uniform lighting keeps the view consistent; the source data is unchanged."
+            : "Read saved sky and block light. Light is never calculated or propagated. These settings only change the view."
+    }
 
     var body: some View {
-        Button { shown.toggle() } label: {
+        Button { session.lightingShown.toggle() } label: {
             HStack(spacing: 6) {
                 Image(systemName: isEditor || DaylightPreview(time: time).brightness > 0.4 ? "sun.max" : "moon")
                 Text(isEditor ? "Lighting" : DaylightPreview(time: time).clock).font(Appearance.note).monospacedDigit()
             }
         }.help("Viewport lighting and time of day")
-            .popover(isPresented: $shown,arrowEdge: .bottom) { controls }
+            .popover(isPresented: $session.lightingShown,arrowEdge: .bottom) { controls }
     }
 
     private var controls: some View {
+        ScrollView {
         VStack(alignment: .leading,spacing: 12) {
             HStack {
                 Text("Viewport lighting")
                 Spacer(minLength: 0)
-                PanelHelp("World uses saved time, sky light and block light. Preview changes time and weather around the camera without editing the world. The biome and altitude choose rain or snow. Missing or edited light uses editor lighting; light is never calculated.")
+                PanelHelp("Editor provides clear working light without weather. World shows the sky and saved lighting, with optional time and weather overrides. These settings only change the view. The biome and altitude choose rain or snow. Light is never calculated.")
             }
             HStack(spacing: 4) {
                 Button("Editor") { session.viewOptions.dayTime = nil; session.viewOptions.useWorldTime = nil; session.viewOptions.savedLighting = false }
                     .buttonStyle(PixelButtonStyle(expands: true,selected: isEditor))
-                Button("World") { session.viewOptions.useWorldTime = true; session.viewOptions.savedLighting = true }
-                    .buttonStyle(PixelButtonStyle(expands: true,selected: isWorld)).disabled(session.worldDayTime == nil)
-                    .help(session.worldDayTime == nil ? "This document has no saved world time" : "Use the saved time of this world")
-                Button("Preview") { setTime(time) }
-                    .buttonStyle(PixelButtonStyle(expands: true,selected: !isEditor && !isWorld))
+                Button("World") { session.viewOptions.dayTime = time; session.viewOptions.useWorldTime = session.worldDayTime != nil; session.viewOptions.savedLighting = true }
+                    .buttonStyle(PixelButtonStyle(expands: true,selected: isWorld))
             }
+            Toggle("Use saved time",isOn: Binding(get: { session.viewOptions.useWorldTime == true },set: { session.viewOptions.useWorldTime = $0; session.viewOptions.dayTime = time }))
+                .disabled(isEditor || session.worldDayTime == nil)
             HStack {
-                Text(isWorld ? "Saved time" : "Time of day").font(Appearance.note)
+                Text(session.viewOptions.useWorldTime == true ? "Saved time" : "Time of day").font(Appearance.note)
                 Spacer(minLength: 0)
                 Text(DaylightPreview(time: time).clock).monospacedDigit()
             }
             Slider(value: Binding(get: { Double(time) },set: { setTime(Int($0)) }),in: 0...23999,step: 1)
                 .tint(Appearance.accent).accessibilityLabel("Time of day").accessibilityValue(DaylightPreview(time: time).clock)
+                .disabled(isEditor)
             HStack(spacing: 4) {
                 preset("Dawn","sunrise",0)
                 preset("Noon","sun.max",6000)
                 preset("Dusk","sunset",12000)
                 preset("Night","moon.stars",18000)
+            }.disabled(isEditor)
+            HStack(spacing: 4) {
+                Toggle("Saved world light",isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 })).disabled(isEditor)
+                Spacer(minLength: 0)
+                Button { savedLightInfoShown.toggle() } label: { Image(systemName: incompleteLight ? "exclamationmark.triangle" : "info.circle") }
+                    .frame(width: 28).help(savedLightInfo).accessibilityLabel(incompleteLight ? "Incomplete saved light" : "About saved world light")
+                    .popover(isPresented: $savedLightInfoShown) { Text(savedLightInfo).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper) }
             }
-            Toggle("Saved world light",isOn: Binding(get: { session.sceneViewOptions.savedLighting == true },set: { session.viewOptions.savedLighting = $0 }))
-                .help("Read saved sky and block light. Light is never calculated or propagated.")
             HStack {
                 Text("Brightness").font(Appearance.note)
                 Spacer(minLength: 0)
@@ -59,11 +70,18 @@ struct SceneLightingControls: View {
                 .tint(Appearance.accent).accessibilityLabel("World light brightness").disabled(session.sceneViewOptions.savedLighting != true)
             PixelPicker(title: "Weather",selection: Binding(get: { session.viewOptions.effectiveWeather },set: { session.viewOptions.weatherMode = $0 }),values: WeatherPreview.allCases)
                 .help("Preview around the camera. Rain becomes snow in cold biomes; dry biomes have no precipitation. World restores saved weather.")
-            if let biome = session.environment.biome(at: session.camera.position) {
-                Text("At camera · "+biome.minecraftPath.replacingOccurrences(of: "_",with: " ")).font(Appearance.note).lineLimit(1)
-            }
+                .disabled(isEditor)
+            Text("At camera · "+(session.environment.biome(at: session.camera.position)?.minecraftPath.replacingOccurrences(of: "_",with: " ") ?? "biome unavailable"))
+                .font(Appearance.note).lineLimit(1)
             Toggle("Clouds",isOn: Binding(get: { session.viewOptions.clouds != false },set: { session.viewOptions.clouds = $0 }))
-        }.padding(12).frame(width: 304).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
+                .disabled(isEditor)
+            Toggle("Distance fog",isOn: Binding(get: { session.viewOptions.distanceFog != false },set: { session.viewOptions.distanceFog = $0 }))
+                .disabled(isEditor)
+            Toggle("Underwater fog",isOn: Binding(get: { session.viewOptions.waterFogEnabled },set: { session.viewOptions.setWaterFog($0) }))
+            Toggle("Lava fog",isOn: Binding(get: { session.viewOptions.lavaFogEnabled },set: { session.viewOptions.setLavaFog($0) }))
+            Toggle("Effect previews",isOn: Binding(get: { session.viewOptions.effectPreviews != false },set: { session.viewOptions.effectPreviews = $0 }))
+        }.padding(12)
+        }.frame(width: 328,height: 540).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
     }
 
     private func preset(_ title: String,_ symbol: String,_ time: Int) -> some View {

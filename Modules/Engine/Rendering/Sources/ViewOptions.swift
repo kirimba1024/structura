@@ -27,6 +27,20 @@ package struct ViewOptions: Equatable, Codable, Sendable {
     package var ambientOcclusion = true
     package var animatedTextures = true
     package var fluidFog = true
+    package var distanceFog: Bool?
+    package var waterFog: Bool?
+    package var lavaFog: Bool?
+    package var waterFogEnabled: Bool { fluidFog && waterFog != false }
+    package var lavaFogEnabled: Bool { fluidFog && lavaFog != false }
+    package mutating func setFluidFog(_ enabled: Bool) { fluidFog = enabled; waterFog = enabled; lavaFog = enabled }
+    package mutating func setWaterFog(_ enabled: Bool) {
+        lavaFog = lavaFogEnabled; waterFog = enabled; fluidFog = enabled || lavaFog == true
+    }
+    package mutating func setLavaFog(_ enabled: Bool) {
+        waterFog = waterFogEnabled; lavaFog = enabled; fluidFog = enabled || waterFog == true
+    }
+    package var effectPreviews: Bool?
+    package var isWorldLighting: Bool { dayTime != nil || useWorldTime == true }
     package var showsCreatures = true
     package var chunkColumns = false
     package var sectionGrid = false

@@ -20,6 +20,62 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testDraftContextNeverAddsABannerOrChangesTheCanvasHeight() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,size = CGSize(width: 1040,height: 684)
+        func viewport(_ view: NSView) -> MetalViewport? {
+            if let value = view as? MetalViewport { return value }
+            return view.subviews.lazy.compactMap(viewport).first
+        }
+        for state in ["world","draft","return"] {
+            if state == "draft" { session.workshop.createEmpty(); await session.workshop.waitUntilReady() }
+            if state == "return" { session.workshop.returnToDocument() }
+            let result = try await loadedLayout(WorkshopContainer(session: session).frame(width: size.width,height: size.height),size: size,name: "stable-context-"+state) { host in
+                let canvas = try XCTUnwrap(viewport(host))
+                XCTAssertEqual(canvas.bounds.size,CGSize(width: size.width,height: size.height-Appearance.dockHeight))
+            }
+            XCTAssertEqual(result,size)
+        }
+        await session.shutdown()
+    }
+
+    func testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        let camera = session.camera.position
+        func viewport(_ view: NSView) -> MetalViewport? {
+            if let value = view as? MetalViewport { return value }
+            return view.subviews.lazy.compactMap(viewport).first
+        }
+        for width in [1040.0,1440.0] {
+            let size = CGSize(width: width,height: 650)
+            for mode in ["Info","Properties","NBT","Paint"] {
+                session.closeDataEditor(); session.choosePointerTool(.select)
+                if mode == "Properties" { session.openDataEditor() }
+                if mode == "NBT" { session.openDataEditor(tab: .nbt) }
+                if mode == "Paint" { session.choosePointerTool(.paint) }
+                let result = try await loadedLayout(WorkspaceOverlays(session: session,editing: editing).frame(width: size.width,height: size.height),size: size,name: "fixed-canvas-\(Int(width))-\(mode)") { host in
+                    let canvas = try XCTUnwrap(viewport(host))
+                    XCTAssertEqual(canvas.convert(canvas.bounds,to: host),CGRect(origin: .zero,size: size))
+                    XCTAssertEqual(canvas.bounds.size,size)
+                }
+                XCTAssertEqual(result,size)
+                XCTAssertEqual(session.camera.position,camera)
+            }
+        }
+        let browser = ResourceBrowserSession(materials: editing.exportMaterials,kind: "entity")
+        browser.search = "pig"; await browser.update()
+        XCTAssertTrue(browser.content?.entries.contains { $0.id == "minecraft:pig" } == true)
+        XCTAssertNotNil(browser.images["minecraft:pig"])
+        let size = CGSize(width: 320,height: 360)
+        let results = try await loadedLayout(ResourceBrowser(browser: browser,selected: "",embedded: true,choose: { _ in }).frame(width: size.width,height: size.height),size: size,name: "visible-pig-results")
+        XCTAssertEqual(results,size)
+        await session.shutdown()
+    }
+
     func testInventoryChoicesShowEmptyAndPendingItemsInWideAndNarrowLayouts() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -183,13 +239,13 @@ import CoreText
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         let document = WorldDocument(world: fixture.file) { _ in nil }
         let editing = EditingSession(document: document,worldDataVersion: 4786) { _ in }
-        let message = try XCTUnwrap(editing.saveRestriction),size = CGSize(width: 1040,height: 48)
+        let message = try XCTUnwrap(editing.saveRestriction),size = CGSize(width: 1040-Appearance.panelWidth*2,height: Appearance.controlHeight)
         let actual = try await loadedLayout(SaveRestrictionNotice(message: message,export: {},canExport: true).frame(width: size.width),size: size,name: "world-save-restriction-minimum")
         XCTAssertEqual(actual,size)
         let profile = try PlayerSaveScenario(nested: false); defer { profile.remove() }
         let source = profile.player
         let future = PlayerData(id: source.id,name: source.name,file: source.file,world: source.world,nested: source.nested,root: source.root,player: source.player,digest: source.digest,dataVersion: 4786)
-        let profileSize = CGSize(width: 476,height: 48)
+        let profileSize = CGSize(width: 476,height: Appearance.controlHeight)
         let profileActual = try await loadedLayout(SaveRestrictionNotice(message: try XCTUnwrap(playerSaveRestriction(for: future))).frame(width: profileSize.width),size: profileSize,name: "profile-save-restriction-minimum")
         XCTAssertEqual(profileActual,profileSize)
         await editing.finish()
@@ -619,7 +675,7 @@ import CoreText
             session.maps.shown = false
         }
         for width in [680.0,1200.0] {
-            XCTAssertEqual(try layout(LoadingStatusBar(session: session).frame(width: width),name: "loading-\(Int(width))"),CGSize(width: width,height: Appearance.statusHeight))
+            XCTAssertEqual(try layout(LoadingStatusBar(session: session).frame(width: width),name: "loading-\(Int(width))"),CGSize(width: width,height: 28))
             XCTAssertGreaterThan(try layout(ExitSheet(session: session).frame(width: width),name: "exit-\(Int(width))").height,100)
             _ = try layout(LoadingProgressCell(title: "Loading terrain 1900 / 3357",value: 0.56,elapsed: "1m 11s",remaining: "56s")
                 .frame(width: width-260).padding(2).background(Appearance.paper),name: "loading-progress-\(Int(width))")

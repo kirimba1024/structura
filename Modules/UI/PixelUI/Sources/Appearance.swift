@@ -7,7 +7,7 @@ package enum Appearance {
     package static let controlHeight: CGFloat = 28
     package static let mapWidth = panelWidth
     package static let actionHeight: CGFloat = 60
-    package static let dockHeight: CGFloat = 68
+    package static let dockHeight: CGFloat = 34
     package static let statusHeight: CGFloat = 32
     package static let paper = Color(red: 241/255,green: 238/255,blue: 220/255)
     package static let ink = Color(red: 38/255,green: 59/255,blue: 48/255)
@@ -37,7 +37,7 @@ package struct PanelHelp: View {
     @State private var shown = false
     package init(_ text: String) { self.text = text }
     package var body: some View {
-        Button { shown.toggle() } label: { Image(systemName: "info.circle").font(.system(size: 14)) }
+        Button { shown.toggle() } label: { Image(systemName: "questionmark.circle").font(.system(size: 14)) }
             .buttonStyle(.plain).frame(width: 24,height: Appearance.controlHeight)
             .help(text).accessibilityLabel("Help").accessibilityHint(text)
             .popover(isPresented: $shown) {

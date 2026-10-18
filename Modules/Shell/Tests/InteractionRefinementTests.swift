@@ -6,12 +6,27 @@ import MapsCore
 import WorldModel
 import Concurrency
 import Document
+import Rendering
 @testable import Concurrency
 @testable import WorldModel
 import XCTest
 @testable import Shell
 
 final class InteractionRefinementTests: XCTestCase {
+    func testIndependentFluidFogSwitchesKeepTheCombinedMenuConsistent() {
+        var value = ViewOptions()
+        value.setWaterFog(false)
+        XCTAssertFalse(value.waterFogEnabled); XCTAssertTrue(value.lavaFogEnabled); XCTAssertTrue(value.fluidFog)
+        value.setLavaFog(false)
+        XCTAssertFalse(value.waterFogEnabled); XCTAssertFalse(value.lavaFogEnabled); XCTAssertFalse(value.fluidFog)
+        value.setWaterFog(true)
+        XCTAssertTrue(value.waterFogEnabled); XCTAssertFalse(value.lavaFogEnabled); XCTAssertTrue(value.fluidFog)
+        value.setFluidFog(false)
+        XCTAssertFalse(value.waterFogEnabled); XCTAssertFalse(value.lavaFogEnabled)
+        value.setFluidFog(true)
+        XCTAssertTrue(value.waterFogEnabled); XCTAssertTrue(value.lavaFogEnabled)
+    }
+
     func testTimeEstimateRestartsWhenTheWorkChanges() throws {
         let progress = LoadingProgress(name: "Terrain",step: LoadingStep(title: "Chunks",total: 100),at: 0)
         XCTAssertNil(progress.snapshot.remaining)
@@ -88,6 +103,8 @@ final class InteractionRefinementTests: XCTestCase {
         XCTAssertEqual(environment.fog(at: eye,revision: 0,enabled: true),.zero)
         await environment.waitUntilIdle()
         XCTAssertGreaterThan(environment.fog(at: eye,revision: 0,enabled: true).w,0)
+        XCTAssertEqual(environment.fog(at: eye,revision: 0,enabled: true,water: false,lava: true),.zero)
+        XCTAssertGreaterThan(environment.fog(at: eye,revision: 0,enabled: true,water: true,lava: false).w,0)
         XCTAssertEqual(environment.fog(at: SIMD3(1.5,15.99,1.5),revision: 0,enabled: true),.zero)
         XCTAssertEqual(environment.fog(at: eye,revision: 0,enabled: false),.zero)
         XCTAssertEqual(environment.fog(at: SIMD3(32,15.5,1),revision: 0,enabled: true),.zero)

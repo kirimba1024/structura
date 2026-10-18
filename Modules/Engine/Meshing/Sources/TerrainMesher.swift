@@ -35,17 +35,19 @@ package struct TerrainPacket: Sendable {
     package var issues: Set<String> = []
     package var motions: [EntityPartMotion] = []
     package var weather: [WeatherColumn] = []
+    package var effects: [EntityEffect] = []
     package var byteCount: Int {
         (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count*MemoryLayout<ObjectQuad>.stride
             + entityRanges.reduce(0) { $0+MemoryLayout<EntityMeshRange>.stride+$1.key.count }
             + motions.count*MemoryLayout<EntityPartMotion>.stride
             + weather.count*MemoryLayout<WeatherColumn>.stride
+            + effects.count*(MemoryLayout<EntityEffect>.stride+32)
     }
     package var residentByteCount: Int {
         let quads = (opaque.capacity+translucent.capacity+overlays.capacity)*MemoryLayout<TerrainQuad>.stride
         let objectBytes = objects.capacity*MemoryLayout<ObjectQuad>.stride+entityRanges.capacity*MemoryLayout<EntityMeshRange>.stride
             + entityRanges.reduce(0) { $0+$1.key.count }
-        let auxiliary = motions.capacity*MemoryLayout<EntityPartMotion>.stride+weather.capacity*MemoryLayout<WeatherColumn>.stride
+        let auxiliary = motions.capacity*MemoryLayout<EntityPartMotion>.stride+weather.capacity*MemoryLayout<WeatherColumn>.stride+effects.capacity*(MemoryLayout<EntityEffect>.stride+32)
         let names = approximateStates.reduce(0) { $0+$1.utf8.count+32 }+issues.reduce(0) { $0+$1.utf8.count+32 }
         return quads+objectBytes+auxiliary+names+256
     }

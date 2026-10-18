@@ -37,6 +37,12 @@ package struct DrawableFrame: @unchecked Sendable {
     package var dimensionID = ""
     package var biome: String?
     package var time: Double?
+    package var effectTime: Double?
+    package var visibleArea: SIMD4<Int>?
+    package var requestedAt: Double?
+    package var viewportStages = SIMD4<Double>(repeating: 0)
+    package var referenceTerrain = false
+    package var encoded: (@Sendable () -> Void)?
     package init(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot, selection: SelectionOverlay? = nil, preview: RenderPreview? = nil, bounds: BlockSelection? = nil, hover: OutlineBox? = nil, brush: BrushCursor? = nil, auras: [EntityAura] = [], pending: BlockSelection? = nil, guides: GuideLines? = nil, view: ViewOptions = ViewOptions(), clip: SIMD4<Float> = .zero, clip2: SIMD4<Float> = .zero, fog: SIMD4<Float> = .zero) {
         self.texture = texture
         self.drawable = drawable
@@ -100,6 +106,17 @@ package struct CameraFrame {
 }
 
 package actor MetalRenderer: TerrainDestination {
+    private static let quadsPerDraw = 16_384
+    private static let quadIndexData: Data = {
+        let corners: [UInt16] = [0,1,2,0,2,3]
+        var indices = [UInt16](repeating: 0,count: quadsPerDraw*6)
+        for quad in 0..<quadsPerDraw {
+            let base = UInt16(quad*4)
+            for index in 0..<6 { indices[quad*6+index] = base+corners[index] }
+        }
+        return indices.withUnsafeBytes { Data($0) }
+    }()
+    private let quadIndices: any MTLBuffer
     private var sceneObjects: (buffer: any MTLBuffer,count: Int,origin: BlockPosition)?
     fileprivate struct Geometry {
         let opaque: (buffer: any MTLBuffer, count: Int)?
@@ -109,20 +126,24 @@ package actor MetalRenderer: TerrainDestination {
         let entityRanges: [EntityMeshRange]
         var previewObjectRanges: [Range<Int>]?
         let margin: Float
+        let missingSavedLight: Bool
         let bytes: Int
         let minimumY: Int
         let maximumY: Int
         let weather: (buffer: any MTLBuffer,count: Int)?
+        let effects: [EntityEffect]
     }
     package nonisolated let device: any MTLDevice
     private let queue: any MTLCommandQueue
     private let opaquePipeline: any MTLRenderPipelineState
     private let waterPipeline: any MTLRenderPipelineState
+    private let compactOpaquePipeline: any MTLRenderPipelineState
+    private let compactWaterPipeline: any MTLRenderPipelineState
+    private let compactObjectPipeline: any MTLRenderPipelineState
     private let selectionPipeline: any MTLRenderPipelineState
     private let outlinePipeline: any MTLRenderPipelineState
     private let brushOutlinePipeline: any MTLRenderPipelineState
     private let previewPipeline: any MTLRenderPipelineState
-    private let auraPipeline: any MTLRenderPipelineState
     private let auraBuffers: [any MTLBuffer]
     private let guidePipeline: any MTLRenderPipelineState
     private let modelPipeline: any MTLRenderPipelineState
@@ -147,6 +168,7 @@ package actor MetalRenderer: TerrainDestination {
     private let depthWrite: any MTLDepthStencilState
     private let depthRead: any MTLDepthStencilState
     private let atmosphere: AtmosphereRenderer
+    private let effects: EffectRenderer
     private let uniforms: [any MTLBuffer]
     private let animationBuffers: [any MTLBuffer]
     private let animations: [TextureAnimation]
@@ -164,6 +186,7 @@ package actor MetalRenderer: TerrainDestination {
     private var freeSlots = [0,1,2]
     private var stopped = false
     private var finishWaiters: [CheckedContinuation<Void,Never>] = []
+    private var runtime = RuntimeMetrics()
     private var metrics: FrameMetrics
     private let diagnostics = WorkPool(name: "Frame diagnostics",count: 1,priority: .maintenance)
     private var viewportPixels = [Int]()
@@ -182,11 +205,19 @@ package actor MetalRenderer: TerrainDestination {
         }
         guard let queue = device.makeCommandQueue(), let library = try? device.makeDefaultLibrary(bundle: RenderingResources.bundle) else { throw WorldError.invalid("Metal library is unavailable") }
         self.queue = queue
+        guard let indices = Self.quadIndexData.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else {
+            throw WorldError.invalid("Metal quad index allocation failed")
+        }
+        quadIndices = indices
         atmosphere = try AtmosphereRenderer(device: device,library: library,resources: materials.atmosphere)
-        func pipeline(blend: Bool,objects: Bool = false) throws -> any MTLRenderPipelineState {
+        effects = try EffectRenderer(device: device,library: library)
+        func pipeline(blend: Bool,objects: Bool = false,compact: Bool = false) throws -> any MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
-            descriptor.vertexFunction = library.makeFunction(name: objects ? "objectVertex" : "terrainVertex")
-            descriptor.fragmentFunction = library.makeFunction(name: objects ? "objectFragment" : "terrainFragment")
+            let constants = MTLFunctionConstantValues()
+            var features = !compact
+            for index in 0..<3 { constants.setConstantValue(&features,type: .bool,index: index) }
+            descriptor.vertexFunction = try library.makeFunction(name: objects ? "objectVertex" : "terrainVertex",constantValues: constants)
+            descriptor.fragmentFunction = try library.makeFunction(name: objects ? "objectFragment" : "terrainFragment",constantValues: constants)
             descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
             descriptor.depthAttachmentPixelFormat = .depth32Float
             if blend {
@@ -200,6 +231,8 @@ package actor MetalRenderer: TerrainDestination {
         }
         opaquePipeline = try pipeline(blend: false); waterPipeline = try pipeline(blend: true)
         objectPipeline = try pipeline(blend: false,objects: true)
+        compactOpaquePipeline = try pipeline(blend: false,compact: true); compactWaterPipeline = try pipeline(blend: true,compact: true)
+        compactObjectPipeline = try pipeline(blend: false,objects: true,compact: true)
         let selectionDescriptor = MTLRenderPipelineDescriptor()
         selectionDescriptor.vertexFunction = library.makeFunction(name: "selectionVertex")
         selectionDescriptor.fragmentFunction = library.makeFunction(name: "selectionFragment")
@@ -215,8 +248,6 @@ package actor MetalRenderer: TerrainDestination {
         brushOutlinePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         selectionDescriptor.vertexFunction = library.makeFunction(name: "guideVertex")
         guidePipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
-        selectionDescriptor.vertexFunction = library.makeFunction(name: "auraVertex")
-        auraPipeline = try device.makeRenderPipelineState(descriptor: selectionDescriptor)
         auraBuffers = try (0..<3).map { _ in
             guard let buffer = device.makeBuffer(length: 512 << 10,options: .storageModeShared) else { throw WorldError.invalid("Metal entity highlight allocation failed") }
             return buffer
@@ -320,6 +351,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func upload(_ packet: TerrainPacket) throws -> Geometry {
+        guard packet.effects.count <= EntityEffect.columnLimit,packet.effects.allSatisfy(\.valid) else { throw WorldError.invalid("Invalid effect previews") }
         func buffer<T>(_ values: [T]) throws -> (any MTLBuffer,Int)? {
             guard !values.isEmpty else { return nil }
             guard let buffer = values.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) }) else { throw WorldError.invalid("Metal geometry allocation failed") }
@@ -331,7 +363,7 @@ package actor MetalRenderer: TerrainDestination {
         return try Geometry(opaque: buffer(packet.opaque),translucent: buffer(packet.translucent),overlays: buffer(packet.overlays),
             objects: buffer(packet.objects),entityRanges: packet.entityRanges,
             previewObjectRanges: EntityMeshRange.visible(packet.entityRanges,count: packet.objects.count,excluding: maskedEntities),
-            margin: margin,bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather))
+            margin: max(margin,packet.effects.isEmpty ? 0 : 16),missingSavedLight: packet.issues.contains { $0.hasPrefix("Saved lighting is unavailable") },bytes: packet.byteCount,minimumY: packet.minimumY,maximumY: packet.maximumY,weather: buffer(packet.weather),effects: packet.effects)
     }
 
     package func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {
@@ -456,7 +488,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func preparePreview(_ geometry: PreviewGeometry?) throws -> RenderPreview? {
-        guard let geometry,!geometry.vertices.isEmpty else { return nil }
+        guard let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty else { return nil }
         guard geometry.vertices.count <= PreviewGeometry.vertexLimit else { throw WorldError.invalid("Detailed preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
         let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
@@ -472,7 +504,7 @@ package actor MetalRenderer: TerrainDestination {
             throw WorldError.invalid("Metal preview mask allocation failed")
         }
         return try RenderPreview(geometry: buffer(vertices),overlays: buffer(overlays),origin: geometry.origin,entities: geometry.replacedEntities,
-            mask: (maskBuffer,UInt32(mask.slots.count),mask.origin))
+            mask: (maskBuffer,UInt32(mask.slots.count),mask.origin),effects: geometry.effects)
     }
 
     package func commitPreview(_ preview: RenderPreview,revision: UInt64,addresses: Set<ColumnAddress>) {
@@ -512,10 +544,25 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func draw(_ submission: DrawableFrame,completion: (@Sendable (Double,String?) -> Void)? = nil) {
+        defer { submission.encoded?() }
         let target = submission.texture,camera = submission.camera
-        guard !stopped,let slot = freeSlots.popLast() else { completion?(0,"Renderer unavailable"); return }
+        guard !stopped,let slot = freeSlots.popLast() else { if metrics.mode != .off { runtime.missed(gpu: true) }; completion?(0,"Renderer unavailable"); return }
         let start = metrics.mode == .off ? nil : CACurrentMediaTime()
         let width = target.width, height = target.height
+        let weather = submission.view.effectiveWeather.environment(submission.worldEnvironment)
+        let context = FrameContext(lighting: submission.view.isWorldLighting ? "World" : "Editor",savedLight: submission.view.savedLighting == true,
+            weather: submission.view.isWorldLighting && weather?.raining == true ? weather?.thundering == true ? "Thunder" : "Rain" : "Clear",clouds: submission.view.isWorldLighting && submission.view.clouds != false,width: width,height: height,dayTime: submission.view.dayTime,visibleWidth: submission.visibleArea?.z ?? width,terrainPath: submission.referenceTerrain ? "reference" : "optimized")
+        var sample = RuntimeFrame(at: start ?? 0,context: context)
+        sample.camera = camera.position
+        sample[.input] = submission.viewportStages.x; sample[.simulation] = submission.viewportStages.y
+        sample[.gizmo] = submission.viewportStages.z; sample[.hover] = submission.viewportStages.w
+        if let start,let requested = submission.requestedAt { sample[.queue] = (start-requested)*1000 }
+        var stageStart = start ?? 0
+        func stage(_ name: FrameStage) {
+            guard start != nil else { return }
+            let now = CACurrentMediaTime()
+            sample[name] += (now-stageStart)*1000; stageStart = now
+        }
         viewportPixels = [width,height]
         if depth?.width != width || depth?.height != height {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,width: width,height: height,mipmapped: false)
@@ -538,11 +585,30 @@ package actor MetalRenderer: TerrainDestination {
         if !submission.dimensionID.isEmpty,atmosphereState.dimension.sky == .unknown {
             frame.projection.w = Float(UInt32(frame.projection.w) & ~UInt32(RenderSavedLighting))
         }
-        if !submission.dimensionID.isEmpty,!parallel,frame.fog.w <= 0 {
+        if submission.view.isWorldLighting,submission.view.distanceFog != false,!submission.dimensionID.isEmpty,!parallel,frame.fog.w <= 0 {
             let color = atmosphereState.fog
             frame.fog = SIMD4(pow(color.x,2.2),pow(color.y,2.2),pow(color.z,2.2),1/(atmosphereState.fogEnd-atmosphereState.fogStart))
             frame.atmosphere.w = atmosphereState.fogStart
         }
+        stage(.prepare)
+        let preview = submission.preview ?? committedPreview?.preview
+        maskEntities(preview?.entities ?? [])
+        let sceneGeometry = submission.isolatedTerrain?.geometry ?? geometry
+        let culling = submission.visibleArea.map { area in
+            CameraSnapshot(position: camera.position,forward: camera.forward,aspect: camera.aspect,inputAt: nil,orthographicSpan: camera.orthographicSpan,
+                visibleHorizontal: SIMD2(Float(area.x)/Float(width)*2-1,Float(area.x+area.z)/Float(width)*2-1))
+        } ?? camera
+        func distance(_ address: ColumnAddress) -> Double {
+            let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
+            return dx*dx+dz*dz
+        }
+        let ordered = sceneGeometry.keys.filter { address in
+            let part = sceneGeometry[address]!
+            return part.bytes > 0 && culling.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: part.margin)
+        }.sorted { distance($0) < distance($1) }
+        sample.missingLightColumns = ordered.filter { sceneGeometry[$0]?.missingSavedLight == true }.count
+        if sample.missingLightColumns > 0 { frame.projection.w = Float(UInt32(frame.projection.w) & ~UInt32(RenderSavedLighting)) }
+        stage(.cull)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         updateAnimation(animationBuffers[slot],at: start ?? CACurrentMediaTime(),enabled: submission.view.animatedTextures)
         let pass = MTLRenderPassDescriptor()
@@ -555,33 +621,44 @@ package actor MetalRenderer: TerrainDestination {
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { freeSlots.append(slot); completion?(0,"Unable to encode frame"); return }
         encoder.setCullMode(.none)
         encoder.setFrontFacing(.counterClockwise)
+        if let area = submission.visibleArea {
+            let x = max(0,min(width-1,area.x)),y = max(0,min(height-1,area.y))
+            encoder.setScissorRect(MTLScissorRect(x: x,y: y,width: max(1,min(width-x,area.z)),height: max(1,min(height-y,area.w))))
+        }
         encoder.setVertexBuffer(uniforms[slot],offset: 0,index: 1)
         encoder.setFragmentBuffer(uniforms[slot],offset: 0,index: 1)
         atmosphere.bind(encoder,slot: slot)
+        stage(.prepare)
+        encoder.pushDebugGroup("Sky")
         atmosphere.drawSky(encoder,slot: slot,depthRead: depthRead,depthWrite: depthWrite)
+        encoder.popDebugGroup()
+        stage(.sky)
         encoder.setFragmentTexture(texture,index: 0)
         encoder.setFragmentBuffer(animationBuffers[slot],offset: 0,index: 0)
         encoder.setVertexBuffer(models,offset: 0,index: 3)
-        let preview = submission.preview ?? committedPreview?.preview
-        maskEntities(preview?.entities ?? [])
-        let sceneGeometry = submission.isolatedTerrain?.geometry ?? geometry
         let mask = preview?.mask
         var maskSize = mask?.count ?? 0
+        let compact = !submission.referenceTerrain && submission.clip == .zero && submission.clip2 == .zero && submission.isolation == nil
+            && maskSize == 0 && !submission.view.surfaceGrid && submission.view.showsCreatures
         encoder.setFragmentBuffer(mask?.buffer ?? uniforms[slot],offset: 0,index: 2)
         encoder.setFragmentBytes(&maskSize,length: 4,index: 3)
-        func distance(_ address: ColumnAddress) -> Double {
-            let dx = Double(address.x*16+8)-camera.position.x, dz = Double(address.z*16+8)-camera.position.z
-            return dx*dx+dz*dz
+        sample.visibleColumns = ordered.count
+        encoder.pushDebugGroup("Terrain and objects")
+        func drawQuads(_ buffer: any MTLBuffer,count: Int,first: Int = 0,stride: Int) -> Int {
+            var drawn = 0,calls = 0
+            while drawn < count {
+                let number = min(Self.quadsPerDraw,count-drawn)
+                encoder.setVertexBuffer(buffer,offset: (first+drawn)*stride,index: 0)
+                encoder.drawIndexedPrimitives(type: .triangle,indexCount: number*6,indexType: .uint16,indexBuffer: quadIndices,indexBufferOffset: 0)
+                drawn += number; calls += 1
+            }
+            return calls
         }
-        let ordered = sceneGeometry.keys.filter { address in
-            let part = sceneGeometry[address]!
-            return part.bytes > 0 && camera.intersects(address,minimumY: part.minimumY,maximumY: part.maximumY,margin: part.margin)
-        }.sorted { distance($0) < distance($1) }
-        for stage in 0..<4 {
-            let transparent = stage == 3,overlay = stage == 1,objects = stage == 2
-            encoder.setCullMode(stage <= 1 ? .back : .none)
+        for passIndex in 0..<4 {
+            let transparent = passIndex == 3,overlay = passIndex == 1,objects = passIndex == 2
+            encoder.setCullMode(passIndex <= 1 ? .back : .none)
             encoder.setFragmentTexture(objects ? objectTexture : texture,index: 0)
-            encoder.setRenderPipelineState(objects ? objectPipeline : transparent ? waterPipeline : opaquePipeline)
+            encoder.setRenderPipelineState(objects ? compact ? compactObjectPipeline : objectPipeline : transparent ? compact ? compactWaterPipeline : waterPipeline : compact ? compactOpaquePipeline : opaquePipeline)
             encoder.setDepthStencilState(transparent || overlay ? depthRead : depthWrite)
             encoder.setDepthBias(overlay ? 4 : 0,slopeScale: 0,clamp: 0.000001)
             for address in transparent ? Array(ordered.reversed()) : ordered {
@@ -591,16 +668,18 @@ package actor MetalRenderer: TerrainDestination {
                 let maskOrigin = mask?.origin ?? .zero
                 var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
                 encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
-                encoder.setVertexBuffer(part.buffer,offset: 0,index: 0)
                 if objects,let ranges = submission.isolatedTerrain != nil ? sceneGeometry[address].flatMap({ EntityMeshRange.visible($0.entityRanges,count: part.count,excluding: preview?.entities ?? []) }) : sceneGeometry[address]?.previewObjectRanges {
-                    for range in ranges { encoder.drawPrimitives(type: .triangle,vertexStart: range.lowerBound*6,vertexCount: range.count*6) }
+                    for range in ranges { sample.drawCalls += drawQuads(part.buffer,count: range.count,first: range.lowerBound,stride: MemoryLayout<ObjectQuad>.stride); sample.quads += range.count }
                 } else {
-                    encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: part.count*6)
+                    sample.drawCalls += drawQuads(part.buffer,count: part.count,stride: objects ? MemoryLayout<ObjectQuad>.stride : MemoryLayout<TerrainQuad>.stride)
+                    sample.quads += part.count
                 }
             }
+            stage(objects ? .objects : .terrain)
         }
+        encoder.popDebugGroup()
         if let objects = sceneObjects,submission.isolation == nil {
-            encoder.setRenderPipelineState(objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
+            encoder.setRenderPipelineState(compact ? compactObjectPipeline : objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
             encoder.setFragmentTexture(objectTexture,index: 0)
             var origin = SIMD4(SIMD3<Float>(objects.origin.vector-camera.position),0)
             encoder.setVertexBytes(&origin,length: 16,index: 2)
@@ -608,8 +687,8 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setFragmentBytes(&emptyMaskSize,length: 4,index: 3)
             var maskOffset = SIMD4<Float>.zero
             encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
-            encoder.setVertexBuffer(objects.buffer,offset: 0,index: 0)
-            encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: objects.count*6)
+            sample.drawCalls += drawQuads(objects.buffer,count: objects.count,stride: MemoryLayout<ObjectQuad>.stride)
+            sample.quads += objects.count
         }
         if let previewGeometry = preview {
             encoder.setRenderPipelineState(previewPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
@@ -625,11 +704,18 @@ package actor MetalRenderer: TerrainDestination {
             encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
         }
 
+        stage(.preview)
+        encoder.pushDebugGroup("Clouds")
         atmosphere.drawClouds(encoder,depthRead: depthRead,depthWrite: depthWrite)
+        encoder.popDebugGroup()
+        sample.cloudCells = atmosphere.cloudCellCount
+        stage(.clouds)
+        encoder.pushDebugGroup("Weather")
         if atmosphere.beginWeather(encoder,depth: depthRead) {
             let center = ColumnAddress(x: Int(floor(camera.position.x/16)),z: Int(floor(camera.position.z/16)))
             for address in [center]+center.neighbors {
                 guard let weather = sceneGeometry[address]?.weather else { continue }
+                sample.weatherColumns += weather.count
                 var origin = SIMD4<Float>(Float(Double(address.x*16)-camera.position.x),0,Float(Double(address.z*16)-camera.position.z),0)
                 encoder.setVertexBytes(&origin,length: 16,index: 2)
                 encoder.setVertexBuffer(weather.buffer,offset: 0,index: 0)
@@ -637,12 +723,29 @@ package actor MetalRenderer: TerrainDestination {
             }
         }
 
+        encoder.popDebugGroup()
+        stage(.weather)
+        if submission.view.effectPreviews != false {
+            var active = Array((preview?.effects ?? []).prefix(EntityEffect.frameLimit))
+            for address in ordered where active.count < EntityEffect.frameLimit {
+                for effect in sceneGeometry[address]?.effects ?? [] where preview?.entities.contains(effect.key) != true && active.count < EntityEffect.frameLimit {
+                    active.append(effect)
+                }
+            }
+            encoder.pushDebugGroup("Effect previews")
+            effects.draw(active,encoder: encoder,camera: camera,slot: slot,time: submission.effectTime ?? submission.time ?? CACurrentMediaTime()-animationStart,depth: depthRead)
+            encoder.popDebugGroup()
+            sample.effectEmitters = active.count
+        }
+        stage(.effects)
+        encoder.pushDebugGroup("Selection and guides")
         func drawOutline(_ box: SelectionUniforms) {
             encoder.setRenderPipelineState(outlinePipeline)
-            for (color,width,depth) in [(SIMD4<Float>(box.color.x,box.color.y,box.color.z,box.color.w*0.25),Float(2),selectionDepth),
-                                       (SIMD4<Float>(0.02,0.025,0.02,box.color.w),Float(4),depthRead),(box.color,Float(2),depthRead)] {
+            for (color,width,depth,dashed) in [(SIMD4<Float>(0.02,0.025,0.02,0.7),Float(5),selectionDepth,Float(1)),
+                (SIMD4<Float>(box.color.x,box.color.y,box.color.z,box.color.w*0.7),Float(3),selectionDepth,Float(1)),
+                (SIMD4<Float>(0.02,0.025,0.02,box.color.w),Float(5),depthRead,Float(0)),(box.color,Float(3),depthRead,Float(0))] {
                 var box = box,width = width
-                box.color = color
+                box.color = color; box.upper.w = dashed
                 encoder.setDepthStencilState(depth)
                 encoder.setVertexBytes(&box,length: MemoryLayout<SelectionUniforms>.stride,index: 0)
                 encoder.setVertexBytes(&width,length: 4,index: 4)
@@ -695,15 +798,19 @@ package actor MetalRenderer: TerrainDestination {
             guard bytes+auraOffset <= auraBuffers[slot].length else { continue }
             points.withUnsafeBytes { auraBuffers[slot].contents().advanced(by: auraOffset).copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
             encoder.setCullMode(.none)
-            encoder.setRenderPipelineState(auraPipeline)
-            encoder.setDepthStencilState(depthRead)
-            encoder.setDepthBias(1,slopeScale: 1,clamp: 0.0001)
+            encoder.setRenderPipelineState(brushOutlinePipeline)
             encoder.setVertexBuffer(auraBuffers[slot],offset: auraOffset,index: 0)
-            var color: SIMD4<Float> = aura.selected ? SIMD4(1,0.85,0.12,1) : SIMD4(1,1,1,0.9)
+            let tint: SIMD4<Float> = aura.selected ? SIMD4(1,0.85,0.12,1) : SIMD4(1,1,1,0.9)
             var origin = SIMD4(SIMD3<Float>(aura.shape.origin-camera.position),0)
-            encoder.setVertexBytes(&color,length: 16,index: 2)
             encoder.setVertexBytes(&origin,length: 16,index: 3)
-            encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: points.count)
+            for (color,width,depth) in [(SIMD4(tint.x,tint.y,tint.z,0.3),Float(3),selectionDepth),
+                (SIMD4<Float>(0.02,0.025,0.02,1),Float(5),depthRead),(tint,Float(3),depthRead)] {
+                var color = color,width = width
+                encoder.setDepthStencilState(depth)
+                encoder.setVertexBytes(&color,length: 16,index: 2)
+                encoder.setVertexBytes(&width,length: 4,index: 4)
+                encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: points.count*3)
+            }
             auraOffset += bytes
         }
         encoder.setDepthBias(0,slopeScale: 0,clamp: 0)
@@ -718,7 +825,9 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.drawPrimitives(type: .line,vertexStart: 0,vertexCount: points.count)
             }
         }
+        encoder.popDebugGroup()
         encoder.endEncoding()
+        stage(.overlays)
         var capture: FrameCapture?
         if let path = captureURL, !captureInFlight, !ordered.isEmpty {
             let stride = ((width*4+255)/256)*256
@@ -736,14 +845,16 @@ package actor MetalRenderer: TerrainDestination {
         if metrics.mode != .off {
             submission.drawable?.addPresentedHandler { [weak self] shown in
                 let time = shown.presentedTime
-                Task { await self?.presented(at: time,terrain: terrain,inputAt: inputAt) }
+                Task { await self?.presented(at: time,terrain: terrain,inputAt: inputAt,context: context) }
             }
         }
+        stage(.submit)
+        let recorded = start == nil ? nil : sample
         command.addCompletedHandler { [weak self] completed in
             let gpu = completed.gpuEndTime-completed.gpuStartTime
             let error = completed.error?.localizedDescription
             Task {
-                await self?.completed(slot: slot,gpu: gpu,capture: captured,error: error)
+                await self?.completed(slot: slot,gpu: gpu,capture: captured,error: error,profile: recorded)
                 completion?(gpu*1000,error)
             }
         }
@@ -752,8 +863,17 @@ package actor MetalRenderer: TerrainDestination {
         if let start { metrics.cpu.append((CACurrentMediaTime()-start)*1000) }
     }
 
-    private func presented(at time: Double, terrain: Bool, inputAt: Double?) { metrics.presented(at: time,terrain: terrain,inputAt: inputAt) }
-    private func completed(slot: Int, gpu: Double, capture: FrameCapture?, error: String?) async {
+    private func presented(at time: Double, terrain: Bool, inputAt: Double?,context: FrameContext) {
+        metrics.presented(at: time,terrain: terrain,inputAt: inputAt)
+        runtime.presented(at: time,context: context)
+    }
+    package func missedFrameRequest() { if metrics.mode != .off { runtime.missed() } }
+    package func liveMetrics(at time: Double = CACurrentMediaTime()) async -> [RuntimeProfile] {
+        let snapshot = runtime
+        return (try? await diagnostics.run { snapshot.profiles(at: time) }) ?? []
+    }
+    private func completed(slot: Int, gpu: Double, capture: FrameCapture?, error: String?,profile: RuntimeFrame? = nil) async {
+        if var profile { profile.at = CACurrentMediaTime(); profile.gpu = gpu > 0 ? gpu*1000 : nil; runtime.record(profile) }
         freeSlots.append(slot)
         if metrics.mode != .off,gpu > 0 { metrics.gpu.append(gpu*1000) }
         if let error { captureError = error }
@@ -766,12 +886,18 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func report() async -> Data {
-        let report = RendererReport(metrics: metrics,documentRevision: installedRevision.values.max() ?? 0,
+        var report = RendererReport(metrics: metrics,documentRevision: installedRevision.values.max() ?? 0,
             pendingReplacements: geometry.keys.filter { installedRevision[$0,default: 0] < requiredRevision[$0,default: 0] }.count,
             objectAtlasBytes: objectTexture.allocatedSize,objectQuads: geometry.values.reduce(0) { $0+($1.objects?.count ?? 0) },
             modelBytes: models.length,geometryBytes: bytes,residentColumns: geometry.count,physicalMemory: ProcessInfo.processInfo.physicalMemory,
             workingSet: device.recommendedMaxWorkingSetSize,viewport: viewportPixels,inFlight: uniforms.count-freeSlots.count,
             capturePending: captureInFlight || captureURL != nil,device: device.name,error: captureError)
-        return (try? await diagnostics.run { try report.encode() }) ?? Data()
+        report.indexBytes = quadIndices.length
+        let snapshot = report,frames = runtime,time = CACurrentMediaTime()
+        return (try? await diagnostics.run {
+            var report = snapshot
+            report.runtime = frames.profiles(at: time)
+            return try report.encode()
+        }) ?? Data()
     }
 }

@@ -1,4 +1,6 @@
 import Editing
+import Diagnostics
+import PixelUI
 import Voxel
 import Meshing
 import MapsCore
@@ -29,7 +31,7 @@ struct HoverKey: Equatable {
     private let metalLayer = CAMetalLayer()
     private var displayLink: CAMetalDisplayLink?
     private var lastFrame = 0.0
-    private var submitting = false
+    private let submitting = DispatchSemaphore(value: 1)
     private var tracking: NSTrackingArea?
     let gizmo = PlacementGizmo()
     private var gizmoRotation = GridRotation.identity
@@ -140,6 +142,7 @@ struct HoverKey: Equatable {
     private func resizeDrawable() {
         let scale = window?.backingScaleFactor ?? 1
         CATransaction.begin(); CATransaction.setDisableActions(true)
+        if session.sceneViewportSize != bounds.size { session.sceneViewportSize = bounds.size }
         metalLayer.frame = bounds
         metalLayer.contentsScale = scale
         metalLayer.drawableSize = CGSize(width: max(1,bounds.width*scale),height: max(1,bounds.height*scale))
@@ -152,22 +155,30 @@ struct HoverKey: Equatable {
         let time = CACurrentMediaTime(), delta = lastFrame == 0 ? 0 : time-lastFrame
         lastFrame = time
         updateInput()
+        let inputEnd = CACurrentMediaTime()
         session.tick(at: time,delta: delta,fast: NSEvent.modifierFlags.contains(.shift))
+        let tickEnd = CACurrentMediaTime()
         guard session.showsScene else { return }
-        guard !submitting, let renderer = session.renderer else { return }
-        submitting = true
+        guard let renderer = session.renderer else { return }
+        guard submitting.wait(timeout: .now()) == .success else { Task { await renderer.missedFrameRequest() }; return }
         let camera = CameraSnapshot(position: session.camera.position,forward: session.camera.forward,aspect: Float(max(1,bounds.width)/max(1,bounds.height)),inputAt: session.camera.inputAt)
         session.camera.inputAt = nil
         updateGizmo(camera: camera)
+        let gizmoEnd = CACurrentMediaTime()
         updateHover()
+        let hoverEnd = CACurrentMediaTime()
         let brush = brushCursor
         if preparedRenderer != ObjectIdentifier(renderer) { preparedRenderer = ObjectIdentifier(renderer); preparedBrush = nil }
         if let brush,preparedBrush != brush.settings {
             preparedBrush = brush.settings
             Task { await renderer.prepareBrush(brush.settings) }
         }
-        let submission = sceneFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera)
-        Task { await renderer.draw(submission); submitting = false }
+        var submission = sceneFrame(texture: update.drawable.texture,drawable: update.drawable,camera: camera)
+        submission.requestedAt = CACurrentMediaTime()
+        submission.viewportStages = SIMD4((inputEnd-time)*1000,(tickEnd-inputEnd)*1000,(gizmoEnd-tickEnd)*1000,(hoverEnd-gizmoEnd)*1000)
+        let submitting = submitting
+        submission.encoded = { _ = submitting.signal() }
+        Task { await renderer.draw(submission) }
     }
 
     func updateGizmo(camera: CameraSnapshot) {
@@ -178,7 +189,7 @@ struct HoverKey: Equatable {
         let box = session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
         gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
             pose: pose,pitch: session.entityTransform.supportsPitch(in: session),snap: pose == nil || session.entityTransform.snap,
-            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: editing?.rotationAxes ?? [])
+            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: editing?.rotationAxes ?? [],controlBounds: bounds.insetBy(dx: Appearance.panelWidth+8,dy: 8))
     }
 
     private var transforming: Bool {
@@ -187,18 +198,24 @@ struct HoverKey: Equatable {
     }
 
     func sceneFrame(texture: any MTLTexture,drawable: (any CAMetalDrawable)? = nil,camera: CameraSnapshot) -> DrawableFrame {
-        let brush = brushCursor,planes = session.clipPlanes,options = session.sceneViewOptions
+        let painting = session.editing?.brushModel.pointerTool == .paint && session.editing?.usesTerrainBrush != true
+        let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
+        let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
+        let planes = session.clipPlanes,options = session.sceneViewOptions
         let buildPlane = session.canOrbitScene ? session.editing?.editingBounds : nil
-        let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.brushModel.planeY) : nil
-        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds ? session.editing?.documentBounds : nil,
-            hover: !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
-            fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog))
+        let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.buildPlaneY) : nil
+        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
+            hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
+            fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog,water: options.waterFog != false,lava: options.lavaFog != false))
+        let scale = Double(texture.width)/max(1,bounds.width),side = Int((Appearance.panelWidth*scale).rounded())
+        if texture.width > side*2 { frame.visibleArea = SIMD4(side,0,texture.width-side*2,texture.height) }
         frame.worldEnvironment = session.sceneEnvironment
         frame.dimensionID = session.sceneDimension
-        frame.isolation = session.editing?.isolation
+        frame.isolation = session.editing?.isolationMask?.extent ?? session.editing?.isolation
         frame.isolatedTerrain = session.editing?.isolatedTerrain
         frame.biome = session.environment.biome(at: camera.position)
-        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { frame.time = 0 }
+        frame.effectTime = session.effectPlayback.time()
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { frame.time = 0; frame.effectTime = 0 }
         return frame
     }
 
@@ -215,7 +232,7 @@ struct HoverKey: Equatable {
         let key = HoverKey(camera: session.cameraPresentation,pointer: pointer,revision: session.editing?.documentRevision ?? 0,
             selecting: session.editing?.brushModel.pointerTool == .select,option: session.input.optionHeld,
             stamping: session.editing?.isStamping == true,following: session.editing?.placement.followsCursor == true,preview: session.editing?.previewTicket ?? 0,
-            placeBlocks: session.editing?.brushModel.placeBlocks,material: session.editing?.materialModel.blockIdentifier,brush: session.editing?.brushSettings,planeY: session.editing?.brushModel.planeY)
+            placeBlocks: session.editing?.brushModel.placeBlocks,material: session.editing?.materialModel.blockIdentifier,brush: session.editing?.brushSettings,planeY: session.editing?.buildPlaneY)
         guard key != hoverKey else { return }
         hoverKey = key
         guard let window,window.isKeyWindow,let pointer,bounds.contains(pointer),pointsAtScene(window.mouseLocationOutsideOfEventStream) else {
@@ -342,7 +359,7 @@ struct HoverKey: Equatable {
         var result: [EntityAura] = []
         if let shape = session.editing?.sceneEntityShape { result.append(EntityAura(shape: shape,selected: true)) }
         if let shape = session.scenePlayer.selectedShape { result.append(EntityAura(shape: shape,selected: true)) }
-        if !transforming,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
+        if !transforming,session.editing?.isStamping != true,session.editing?.brushModel.pointerTool == .select,session.cursorMode,let shape = session.inspection.shape,session.inspection.entity != session.editing?.selectedEntity {
             result.append(EntityAura(shape: shape,selected: false))
         }
         return result

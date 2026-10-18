@@ -13,6 +13,21 @@ import simd
 @testable import Shell
 
 @MainActor final class RotationGizmoTests: XCTestCase {
+    func testRotationGrabbersStayAccessibleWhenALargeSelectionIsBehindThem() throws {
+        let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600)),parent = NSView(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+        parent.addSubview(view)
+        let selection = BlockSelection(.zero,.init(x: 63,y: 63,z: 63)),center = SIMD3<Double>(repeating: 32)
+        let camera = CameraSnapshot(position: center+SIMD3(30,10,-100),forward: simd_normalize(SIMD3<Float>(-30,-10,100)),aspect: 4/3,inputAt: nil)
+        view.update(camera: camera,selection: selection)
+        let projection = try XCTUnwrap(view.projection)
+        let ring = try XCTUnwrap(projection.rings.first { projection.ray(at: $0.grabber).distance(to: .zero,SIMD3(repeating: 64)) != nil })
+        XCTAssertTrue(view.hitTest(ring.grabber) === view)
+        view.mouseDown(with: try event(.leftMouseDown,ring.grabber))
+        XCTAssertEqual(view.ringDrag?.ring.axis,ring.axis)
+        view.cancelGesture()
+        XCTAssertNil(view.hitTest(try XCTUnwrap(projection.project(center))))
+    }
+
     private func entity(yaw: Double = 37.125,pitch: Double = 0) throws -> WorldEntity {
         try XCTUnwrap(WorldEntity.read(.list(type: 10,[.compound(["id":.string("minecraft:cow"),"UUID":.ints([1,2,3,4]),
             "Pos":.list(type: 6,[.double(0),.double(0),.double(0)]),"Rotation":.list(type: 6,[.double(yaw),.double(pitch)])])])).first)
@@ -42,7 +57,7 @@ import simd
         XCTAssertEqual(view.projection?.rings.map(\.axis),[1])
     }
 
-    func testArrowShaftInsideTheSelectionCapturesTheGestureAndMovesOnlyItsAxis() throws {
+    func testDetachedArrowsLeaveTheModelGrabbableAndMoveOnlyTheirAxis() throws {
         let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
         let parent = NSView(frame: view.frame); parent.addSubview(view)
         let selection = BlockSelection(.zero,.init(x: 15,y: 15,z: 15))
@@ -69,7 +84,9 @@ import simd
             XCTAssertFalse(view.isDragging)
         }
         XCTAssertEqual(finishes,3)
-        XCTAssertGreaterThan(overlaps,0)
+        XCTAssertEqual(overlaps,0)
+        let projected = try XCTUnwrap(projection.project(center))
+        XCTAssertNil(view.hitTest(projected),"Dragging the model must reach the viewport instead of an axis")
     }
 
     func testAnUnavailableRingCannotRemainHighlightedOrStartRotation() throws {

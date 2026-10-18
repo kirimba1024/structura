@@ -16,9 +16,9 @@ struct NBTDataNavigation: View {
                 Menu("Advanced") {
                     Button("All fields") { tab = .fields }
                     Button("Raw NBT") { tab = .nbt }
-                }.frame(width: 112).help("All stored fields and their original NBT representation")
+                }.frame(maxWidth: .infinity).help("All stored fields and their original NBT representation")
                 PanelHelp([guidance, details].filter { !$0.isEmpty }.joined(separator: "\n\n"))
-            }.frame(height: 28)
+            }.font(Appearance.note).frame(height: 28)
             if tab == .fields {
                 HStack(spacing: 8) {
                     Picker("Section",selection: $section) {

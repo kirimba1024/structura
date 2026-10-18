@@ -14,37 +14,38 @@ struct LoadingStatusBar: View {
             let progress = saving ? savingProgress : session.openingStage != nil ? session.loading?.snapshot : terrain
             let active = saving || session.openingStage != nil || terrain?.outcome == nil && terrain != nil
             let now = ProcessInfo.processInfo.systemUptime
-            VStack(alignment: .leading,spacing: 0) {
-                HStack(spacing: 4) {
-                    LoadingProgressCell(
-                        title: saving ? "Saving · \(progress?.step.title ?? "Preparing")" : session.openingStage == nil ? session.status : "Opening · \(progress?.step.title ?? "Preparing")",
-                        value: session.openingStage != nil || saving ? progress?.step.fraction : session.progress,
-                        active: active,
-                        elapsed: active ? progress.map { OperationTime.format($0.elapsed(at: now)) } ?? "" : "",
-                        remaining: active ? progress?.remaining.map { OperationTime.format($0,roundUp: true) } : nil,
-                        visible: active)
-                        .help(session.openingName.isEmpty ? session.details : session.openingName)
-                    Button("Cancel") { session.cancelOpening() }.disabled(session.openingStage == nil).frame(width: 76)
-                    Button("Retry") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0).frame(width: 68)
-                    IssuesButton(log: session.issues) { session.sheet = .issues }
-                    Button { detailsShown.toggle() } label: { Image(systemName: detailsShown ? "chevron.down" : "chevron.up") }
-                        .frame(width: 28).help("Show loading stages and timings")
-                }.frame(height: Appearance.controlHeight)
-                if detailsShown {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 12) {
-                            if let progress {
-                                if let total = progress.step.total { Text("\(progress.step.completed) / \(total)") }
-                                if progress.outcome == nil { Text("\(progress.step.title) \(OperationTime.format(progress.stageElapsed(at: now)))") }
-                                ForEach(Array(progress.stages.enumerated()),id: \.offset) { _,stage in Text("\(stage.title) \(OperationTime.format(stage.seconds))") }
+            Button { detailsShown.toggle() } label: {
+                Group {
+                    if active,let fraction = progress?.step.fraction {
+                        ZStack { Circle().stroke(Appearance.muted.opacity(0.3),lineWidth: 2); Circle().trim(from: 0,to: min(1,max(0,fraction))).stroke(Appearance.accent,lineWidth: 2).rotationEffect(.degrees(-90)) }.frame(width: 16,height: 16)
+                    } else if active { ProgressView().controlSize(.mini).frame(width: 16) }
+                    else { Image(systemName: session.editing?.hasUnsavedChanges == true ? "circle.fill" : "checkmark.circle").foregroundStyle(session.editing?.hasUnsavedChanges == true ? Appearance.accent : Appearance.ink) }
+                }.frame(width: 28,height: 28)
+            }.buttonStyle(.plain).help((active ? progress?.step.title ?? "Working" : session.editing?.hasUnsavedChanges == true ? "Unsaved changes" : session.status)+" · Click for details")
+                .accessibilityLabel("Document and loading details")
+                .popover(isPresented: $detailsShown,arrowEdge: .top) {
+                    ScrollView {
+                    VStack(alignment: .leading,spacing: 8) {
+                        Text(saving ? "Saving" : session.status).font(Appearance.body)
+                        Text(session.editing?.statusModel.message ?? "").font(Appearance.note)
+                        Text(session.details).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                        if let progress {
+                            Text(progress.step.title).font(Appearance.note)
+                            if let total = progress.step.total { Text("\(progress.step.completed) / \(total)").font(Appearance.note) }
+                            Text("Elapsed "+OperationTime.format(progress.elapsed(at: now))).font(Appearance.note)
+                            ForEach(Array(progress.stages.enumerated()),id: \.offset) { _,stage in
+                                HStack { Text(stage.title); Spacer(); Text(OperationTime.format(stage.seconds)) }.font(Appearance.note)
                             }
-                            Text(session.details)
-                        }.font(Appearance.note).monospacedDigit().fixedSize()
-                    }.scrollIndicators(.hidden).frame(height: 24)
+                        }
+                        HStack {
+                            Button("Cancel opening") { session.cancelOpening() }.disabled(session.openingStage == nil)
+                            Button("Retry terrain") { Task { await session.coordinator?.retry() } }.disabled(session.terrainErrors == 0)
+                        }
+                    }.padding(12)
+                    }.frame(width: 344,height: 360).foregroundStyle(Appearance.ink).background(Appearance.paper)
                 }
-            }.padding(.horizontal,4).padding(.vertical,2)
-        }.frame(height: Appearance.statusHeight+(detailsShown ? 24 : 0)).background(Appearance.paper)
-            .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
+        }.frame(width: 28,height: Appearance.controlHeight).background(Appearance.paper)
+
     }
 
 }

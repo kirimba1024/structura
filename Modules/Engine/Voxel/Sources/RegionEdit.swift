@@ -16,10 +16,11 @@ package struct RegionEdit: Sendable {
     package var removeItems = false
     package var preserveEntityIDs = false
     package var changesBlocks = true
+    package var expandsStructure = false
     package var thickness = 1
     package var entityPatch: EntityPatch? = nil
     package var entityPatches: [ColumnAddress: EntityPatch] = [:]
-    package init(selection: BlockSelection, state: BlockState, matching: BlockState? = nil, shape: SelectionShape = .box, clipboard: BlockClipboard? = nil, predicate: BlockPredicate = .any, pattern: BlockPattern? = nil, includeAir: Bool = true, cells: Set<BlockPosition>? = nil, removeEntities: Bool = false, removeCreatures: Bool = false, removeItems: Bool = false, preserveEntityIDs: Bool = false, changesBlocks: Bool = true, thickness: Int = 1, entityPatch: EntityPatch? = nil, entityPatches: [ColumnAddress: EntityPatch] = [:]) {
+    package init(selection: BlockSelection, state: BlockState, matching: BlockState? = nil, shape: SelectionShape = .box, clipboard: BlockClipboard? = nil, predicate: BlockPredicate = .any, pattern: BlockPattern? = nil, includeAir: Bool = true, cells: Set<BlockPosition>? = nil, removeEntities: Bool = false, removeCreatures: Bool = false, removeItems: Bool = false, preserveEntityIDs: Bool = false, changesBlocks: Bool = true, expandsStructure: Bool = false, thickness: Int = 1, entityPatch: EntityPatch? = nil, entityPatches: [ColumnAddress: EntityPatch] = [:]) {
         self.selection = selection
         self.state = state
         self.matching = matching
@@ -34,6 +35,7 @@ package struct RegionEdit: Sendable {
         self.removeItems = removeItems
         self.preserveEntityIDs = preserveEntityIDs
         self.changesBlocks = changesBlocks
+        self.expandsStructure = expandsStructure
         self.thickness = thickness
         self.entityPatch = entityPatch
         self.entityPatches = entityPatches

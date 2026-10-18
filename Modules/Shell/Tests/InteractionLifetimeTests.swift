@@ -55,22 +55,25 @@ import XCTest
     }
 
     func testCancelledGizmoCannotMoveOrAcceptOnALateMouseUp() throws {
-        let gizmo = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 200,height: 200))
+        let gizmo = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
         let camera = CameraSnapshot(position: SIMD3(0,0,-10),forward: SIMD3(0,0,1),aspect: 1,inputAt: nil)
         gizmo.update(camera: camera,selection: BlockSelection(.zero,.zero))
         var moves = 0,finishes = 0,starts = 0
         gizmo.move = { _ in moves += 1 }; gizmo.finished = { finishes += 1 }; gizmo.started = { starts += 1 }
-        func event(_ type: NSEvent.EventType,_ x: Double) throws -> NSEvent {
-            try XCTUnwrap(NSEvent.mouseEvent(with: type,location: CGPoint(x: x,y: 100),modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+        let handle = try XCTUnwrap(gizmo.handles.first)
+        let start = CGPoint(x: (handle.start.x+handle.end.x)/2,y: (handle.start.y+handle.end.y)/2)
+        func event(_ type: NSEvent.EventType,_ distance: Double) throws -> NSEvent {
+            let point = CGPoint(x: start.x+(handle.end.x-handle.start.x)*distance,y: start.y+(handle.end.y-handle.start.y)*distance)
+            return try XCTUnwrap(NSEvent.mouseEvent(with: type,location: point,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
         }
-        gizmo.mouseDown(with: try event(.leftMouseDown,50))
-        gizmo.mouseDragged(with: try event(.leftMouseDragged,30))
+        gizmo.mouseDown(with: try event(.leftMouseDown,0))
+        gizmo.mouseDragged(with: try event(.leftMouseDragged,1))
         XCTAssertEqual(moves,1)
         gizmo.cancelGesture()
-        gizmo.mouseUp(with: try event(.leftMouseUp,20))
+        gizmo.mouseUp(with: try event(.leftMouseUp,2))
         XCTAssertEqual(moves,1); XCTAssertEqual(finishes,0)
-        gizmo.mouseDown(with: try event(.leftMouseDown,50))
-        gizmo.mouseUp(with: try event(.leftMouseUp,30))
+        gizmo.mouseDown(with: try event(.leftMouseDown,0))
+        gizmo.mouseUp(with: try event(.leftMouseUp,1))
         XCTAssertEqual(moves,2); XCTAssertEqual(finishes,1); XCTAssertEqual(starts,2)
     }
 

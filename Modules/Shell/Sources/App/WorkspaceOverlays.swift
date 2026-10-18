@@ -14,34 +14,34 @@ struct WorkspaceOverlays: View {
 
     var body: some View {
         GeometryReader { geometry in
-            HStack(spacing: 0) {
-                if let context = session.dataEditor {
-                    VStack(spacing: 0) {
-                        HStack { Button("Back") { session.closeDataEditor() }; Text(context.title).lineLimit(1); Spacer(minLength: 0) }.padding(8)
-                        DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
-                    }.frame(width: min(640,max(Appearance.panelWidth,geometry.size.width-Appearance.panelWidth-320))).background(Appearance.paper)
-                } else if let section = session.toolWorkspace {
-                    ToolWorkspace(session: session,editing: editing,section: section)
-                        .frame(width: section == .individual && session.individual.editorShown ? min(640,max(Appearance.panelWidth,geometry.size.width-Appearance.panelWidth-320)) : Appearance.panelWidth)
-                } else {
-                    WorkspaceInspector(session: session, editing: editing, height: geometry.size.height)
-                        .frame(width: Appearance.panelWidth).background(Appearance.paper)
+            ZStack {
+                ViewportHost(session: session)
+                if session.lookMode { Crosshair().allowsHitTesting(false) }
+                SceneTargetLabels(session: session,editing: editing)
+                HStack(spacing: 0) {
+                    leftPanel(height: geometry.size.height)
+                        .frame(width: Appearance.panelWidth,height: geometry.size.height).clipped().background(Appearance.paper)
+                    Spacer(minLength: 0)
+                    WorkspaceMaps(session: session,height: geometry.size.height)
                 }
+                WorkspaceCompass(session: session).frame(width: 112,height: 112)
+                    .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topTrailing)
+                    .padding(.trailing,Appearance.mapWidth+8).padding(.top,8)
+                SceneLightingControls(session: session)
+                    .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .topLeading)
+                    .padding(.leading,Appearance.panelWidth+8).padding(.top,8)
+                if let message = session.framingMessage {
+                    Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
+                        .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottom)
+                        .padding(.horizontal,Appearance.panelWidth+8).padding(.bottom,44).allowsHitTesting(false)
+                }
+                if editing.isolation != nil {
+                    Button("Show world") { session.showWorld() }
+                        .frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottomLeading)
+                        .padding(.leading,Appearance.panelWidth+8).padding(.bottom,8)
+                }
+            }.clipped()
 
-                ZStack(alignment: .topTrailing) {
-                    ViewportHost(session: session)
-                    if session.dataEditor == nil {
-                        if session.lookMode { Crosshair().allowsHitTesting(false) }
-                        WorkspaceCompass(session: session).frame(width: 128, height: 128).padding(8)
-                        SceneLightingControls(session: session).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(8)
-                        SceneTargetLabels(session: session, editing: editing)
-                        if editing.isolation != nil {
-                            Button("Show world") { session.isolateSelection() }.frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .bottomLeading).padding(8)
-                        }
-                    }
-                }.frame(maxWidth: .infinity, maxHeight: .infinity).clipped()
-                WorkspaceMaps(session: session, height: geometry.size.height)
-            }
         }
         .onChange(of: editing.selectionRequest, initial: true) { _, request in
             editing.projections.shown = request != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil
@@ -59,6 +59,19 @@ struct WorkspaceOverlays: View {
             if placing == true { session.showPlacementInScene() }
         }
     }
+    @ViewBuilder private func leftPanel(height: CGFloat) -> some View {
+        if let context = session.dataEditor {
+            VStack(spacing: 0) {
+                HStack { Button("Back") { session.closeDataEditor() }; Text(context.title).lineLimit(1); Spacer(minLength: 0) }.padding(8)
+                DataWorkspace(session: session,editing: editing,players: session.players,context: context,embedded: true).id(context.id)
+            }
+        } else if let section = session.toolWorkspace {
+            ToolWorkspace(session: session,editing: editing,section: section)
+        } else {
+            WorkspaceInspector(session: session,editing: editing,height: height)
+        }
+    }
+
 
 
 }
@@ -66,37 +79,36 @@ struct WorkspaceOverlays: View {
 struct WorkspaceDock: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
+    @State private var coordinatesShown = false
+    @State private var selectionShown = false
 
     var body: some View {
-        HStack(alignment: .top,spacing: 0) {
-            ActionBar(editing: editing,session: session).padding(.horizontal,8).padding(.vertical,4).frame(width: Appearance.panelWidth)
-                .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
-            VStack(alignment: .leading,spacing: 4) {
-                HStack(spacing: 12) {
-                    PositionCoordinates(position: session.camera.position)
-                        .help(String(format: "Speed %.0f · WASD: move · E/Q: up/down · Shift: faster", session.camera.speed))
-                    Spacer(minLength: 0)
-                    HStack(spacing: 4) {
-                        Button("Edit") { session.chooseSceneLook(false) }
-                            .buttonStyle(PixelButtonStyle(selected: !session.input.prefersLook))
-                            .help("Use the pointer to select objects and build · Tab")
-                            .accessibilityValue(session.input.prefersLook ? "" : "Selected")
-                        Button("Fly") { session.chooseSceneLook(true) }
-                            .buttonStyle(PixelButtonStyle(selected: session.input.prefersLook))
-                            .help("Look around and move with WASD · E/Q: up/down · Tab")
-                            .accessibilityValue(session.input.prefersLook ? "Selected" : "")
-                    }.font(Appearance.note).disabled(!session.acceptsSceneInput)
-                }.frame(height: 28)
-                HStack(spacing: 4) {
-                    VStack(alignment: .leading,spacing: 0) {
-                        Text(hoverHint)
-                            .lineLimit(1).help(session.hoverLabel.isEmpty ? inputHint : session.hoverLabel)
-                        Text(editing.selectionSummary).lineLimit(1)
-                    }.frame(maxWidth: .infinity,alignment: .leading).font(Appearance.note)
-                    Button("Clear") { editing.clear() }.disabled(editing.selection == nil && editing.virtualStructure == nil || editing.busy)
-                }.frame(height: 28)
-            }.padding(.horizontal,8).padding(.vertical,4).frame(maxWidth: .infinity,alignment: .leading)
-        }.font(Appearance.body).frame(height: Appearance.dockHeight).background(Appearance.paper)
+        GeometryReader { geometry in
+            HStack(spacing: 6) {
+                ActionBar(editing: editing,session: session,compact: true)
+                Divider().frame(height: 18)
+                Button { coordinatesShown.toggle() } label: { Image(systemName: "location") }.frame(width: 28).help("Camera coordinates")
+                    .accessibilityLabel("Camera coordinates").popover(isPresented: $coordinatesShown,arrowEdge: .top) {
+                        PositionCoordinates(position: session.camera.position).font(Appearance.note).padding(12).background(Appearance.paper)
+                    }
+                Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).help(editing.selectionSummary)
+                    .accessibilityLabel("Selection details").popover(isPresented: $selectionShown,arrowEdge: .top) {
+                        VStack(alignment: .leading,spacing: 8) { Text(editing.selectionName); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
+                            .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
+                    }
+                LoadingStatusBar(session: session)
+                WorkshopDraftMenu(session: session)
+                PerformanceMonitor(session: session)
+                Spacer(minLength: 0)
+                Button { session.chooseSceneLook(false) } label: { Image(systemName: "cursorarrow") }.frame(width: 28)
+                    .buttonStyle(PixelButtonStyle(selected: !session.input.prefersLook)).help("Edit · Tab").accessibilityLabel("Edit")
+                Button { session.chooseSceneLook(true) } label: { Image(systemName: "airplane") }.frame(width: 28)
+                    .buttonStyle(PixelButtonStyle(selected: session.input.prefersLook)).help("Fly · Tab").accessibilityLabel("Fly")
+                Menu { Button("Clear selection") { editing.clear() }; Text(editing.selectionSummary); Text(inputHint) } label: { Image(systemName: "ellipsis") }
+                    .menuStyle(.borderlessButton).frame(width: 24)
+                IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
+            }.font(Appearance.note).padding(.horizontal,6).frame(width: geometry.size.width,height: Appearance.dockHeight)
+        }.frame(height: Appearance.dockHeight).background(Appearance.paper)
             .overlay(alignment: .top) { Rectangle().fill(Appearance.muted).frame(height: 1) }
     }
 

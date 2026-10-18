@@ -65,7 +65,7 @@ import simd
     package var isDragging: Bool { dragging != nil || ringDrag != nil }
     package override var isOpaque: Bool { false }
 
-    package func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = Set(BlockAxis.allCases)) {
+    package func update(camera: CameraSnapshot,selection: BlockSelection?,pose: EntityPose? = nil,pitch: Bool = true,snap: Bool = true,pivot: SIMD3<Double>? = nil,box: OutlineBox? = nil,target: Target? = nil,rotationAxes: Set<BlockAxis> = Set(BlockAxis.allCases),controlBounds: CGRect? = nil) {
         if self.target != target { cancelGesture(); self.target = target }
         guard dragging == nil,ringDrag == nil else { return }
         snapping = snap; isEntity = pose != nil
@@ -92,12 +92,28 @@ import simd
         if !projection.rings.contains(where: { $0.axis == hoveredAxis }) { hoveredAxis = nil }
         let unit = camera.orthographicSpan.map { Double($0)/bounds.height }
             ?? Double(simd_dot(SIMD3<Float>(origin-camera.position),camera.forward))*Double(CameraSnapshot.tangent)*2/bounds.height
-        handles = (0..<3).compactMap { axis in
+        var corners: [CGPoint] = []
+        if let box = bodyBox {
+            for index in 0..<8 {
+                let point = SIMD3<Double>(index & 1 == 0 ? box.lower.x : box.upper.x,
+                    index & 2 == 0 ? box.lower.y : box.upper.y,index & 4 == 0 ? box.lower.z : box.upper.z)
+                if let projected = projection.project(point) { corners.append(projected) }
+            }
+        }
+        if corners.isEmpty { corners = [start] }
+        let left = corners.map(\.x).min() ?? start.x,right = corners.map(\.x).max() ?? start.x
+        let bottom = corners.map(\.y).min() ?? start.y,top = corners.map(\.y).max() ?? start.y
+        let area = controlBounds ?? bounds
+        let safe = area.insetBy(dx: min(72,area.width/4),dy: min(72,area.height/4))
+        let anchors = [CGPoint(x: right+84,y: (top+bottom)/2),CGPoint(x: left-84,y: (top+bottom)/2),
+            CGPoint(x: (left+right)/2,y: bottom-84),CGPoint(x: (left+right)/2,y: top+84)]
+        let anchor = anchors.first { safe.contains($0) } ?? CGPoint(x: min(safe.maxX,max(safe.minX,right+84)),y: min(safe.maxY,max(safe.minY,(top+bottom)/2)))
+        handles = (0..<3).compactMap { axis -> Handle? in
             var target = origin; target[axis] += max(0.01,unit)
             guard let projected = projection.project(target) else { return nil }
             let dx = projected.x-start.x,dy = projected.y-start.y,length = hypot(dx,dy)
             guard length > 0.05 else { return nil }
-            return Handle(axis: axis,start: start,end: CGPoint(x: start.x+dx/length*64,y: start.y+dy/length*64),pixelsPerBlock: length/max(0.01,unit))
+            return Handle(axis: axis,start: anchor,end: CGPoint(x: anchor.x+dx/length*56,y: anchor.y+dy/length*56),pixelsPerBlock: length/max(0.01,unit))
         }
         needsDisplay = true
     }
@@ -133,12 +149,12 @@ import simd
     }
     package override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point,from: superview)
-        if handle(at: local) != nil || grabber(at: local) != nil { return self }
+        if grabber(at: local) != nil { return self }
         if let projection,let bodyBox {
             let ray = projection.ray(at: local)
             if ray.distance(to: bodyBox.lower,bodyBox.upper) != nil { return nil }
         }
-        return ring(at: local) == nil ? nil : self
+        return handle(at: local) != nil || grabber(at: local) != nil || ring(at: local) != nil ? self : nil
     }
     private func grabber(at point: CGPoint) -> GizmoProjection.Ring? {
         let nearest = projection?.rings.min { hypot($0.grabber.x-point.x,$0.grabber.y-point.y) < hypot($1.grabber.x-point.x,$1.grabber.y-point.y) }

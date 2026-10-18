@@ -113,11 +113,16 @@ struct Issue: Identifiable, Sendable {
 
 struct IssuesButton: View {
     @ObservedObject var log: IssueLog
+    var compact = false
     let open: () -> Void
 
     var body: some View {
-        Button("Issues \(log.issues.count)",action: open).disabled(log.issues.isEmpty)
-            .frame(width: 104).help("Read or copy the full details of recent problems")
+        Button(action: open) {
+            if compact {
+                HStack(spacing: 2) { Image(systemName: "exclamationmark.triangle"); if !log.issues.isEmpty { Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(Appearance.note) } }
+            } else { Text("Issues \(log.issues.count)") }
+        }.disabled(log.issues.isEmpty).frame(width: compact ? 48 : 104)
+            .help("Issues · \(log.issues.count) · Read or copy recent problems").accessibilityLabel("Issues, \(log.issues.count)")
     }
 }
 

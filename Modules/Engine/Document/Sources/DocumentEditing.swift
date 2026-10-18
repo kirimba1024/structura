@@ -31,7 +31,7 @@ extension WorldDocument {
         }
         for address in prepared.sources.keys.sorted() {
             try check(id)
-            guard let source = try await source(address),source.digest == prepared.sources[address] else {
+            guard let source = try await source(address) ?? prepared.command.created?[address].map({ DocumentSource.vacant($0.address,version: $0.dataVersion) }),source.digest == prepared.sources[address] else {
                 throw WorldError.invalid("The source world changed after the preview; no blocks were changed")
             }
             try checkWriteVersion(source.column)
@@ -77,11 +77,27 @@ extension WorldDocument {
             worldHeight = try await files.run { try backing.editingHeight() }
         }
         try checkPreparation(id,revision: snapshot.revision)
+        var grownBounds = bounds
+        let originalBounds = bounds
+        if let originalBounds,edits.contains(where: \.expandsStructure) {
+            for edit in edits where edit.expandsStructure {
+                grownBounds = grownBounds!.union(edit.selection)
+            }
+            if grownBounds != originalBounds { try grownBounds!.validateDocument() }
+        }
+        var created: [ColumnAddress: ChunkColumn] = [:]
+        if let grownBounds,grownBounds != originalBounds {
+            guard let version = persistence?.structureVersion else { throw WorldError.invalid("This document cannot grow while building") }
+            for address in grownBounds.columns {
+                try checkPreparation(id,revision: snapshot.revision)
+                if try await source(address) == nil { created[address] = DocumentSource.vacant(address,version: version).column }
+            }
+        }
         for edit in edits {
             if let worldHeight {
                 guard edit.selection.lower.y >= worldHeight.minimum,edit.selection.upper.y < worldHeight.maximum else { throw WorldError.invalid("The edit is outside this dimension’s height range") }
             }
-            if let bounds {
+            if let bounds = edit.expandsStructure ? grownBounds : originalBounds {
                 guard bounds.contains(edit.selection.lower),bounds.contains(edit.selection.upper) else { throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds") }
             }
             if let clipboard = edit.clipboard {
@@ -103,7 +119,7 @@ extension WorldDocument {
         let validatesBlocks = persistence?.isWorld == true && edits.contains { $0.changesBlocks }
         for address in columns {
             try checkPreparation(id,revision: snapshot.revision)
-            guard let source = try await source(address) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
+            guard let source = try await source(address) ?? created[address].map({ DocumentSource.vacant($0.address,version: $0.dataVersion) }) else { throw WorldError.invalid("Column \(address.x), \(address.z) is unavailable; no blocks were changed") }
             try checkPreparation(id,revision: snapshot.revision)
             guard source.column.isFullyGenerated else { throw WorldError.invalid("Chunk \(address.x), \(address.z) is still being generated. Its terrain is available for viewing; no edits were applied") }
             try checkWriteVersion(source.column)
@@ -122,20 +138,27 @@ extension WorldDocument {
             captured[address] = try await source(address)?.column
         }
         try checkPreparation(id,revision: snapshot.revision)
-        let command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages,entities: entityChanges.isEmpty ? nil : entityChanges)
+        var command = DocumentCommand(label: label,selection: selection,changedBlocks: count,pages: pages,entities: entityChanges.isEmpty ? nil : entityChanges)
+        if grownBounds != originalBounds,let originalBounds,let grownBounds {
+            command.extent = StructureExtentChange(before: originalBounds,after: grownBounds)
+            if !created.isEmpty { command.created = created }
+            for (address,column) in created { sources[address] = DocumentSource.vacant(address,version: column.dataVersion).digest }
+        }
         let prepared = PreparedDocumentEdit(document: preparationIdentity,revision: snapshot.revision,command: command,sources: sources,
             placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init))
         guard context != nil else { return DocumentEditPreparation(edit: prepared,before: [:],after: [:]) }
-        let originals = captured
+        let originals = captured,previewCommand = command
         let result = try await compute.runCancellable { check in
             var preview = snapshot
+            preview.created.merge(previewCommand.created ?? [:]) { _,new in new }
+            preview.extent = previewCommand.extent?.after ?? snapshot.extent
             preview.pages = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.pages[$1] }
             preview.entities = originals.keys.reduce(into: [:]) { $0[$1] = snapshot.entities[$1] }
-            for change in command.pages {
+            for change in previewCommand.pages {
                 try check()
                 preview.pages[change.address.column,default: [:]][change.address.y] = change.after
             }
-            for change in command.entities ?? [] { try check(); preview.entities[change.column] = change.after }
+            for change in previewCommand.entities ?? [] { try check(); preview.entities[change.column] = change.after }
             let before = try originals.mapValues { try check(); return snapshot.column($0) }
             let after = try originals.mapValues { try check(); return preview.column($0) }
             return DocumentEditPreparation(edit: prepared,before: before,after: after)

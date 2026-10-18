@@ -13,7 +13,7 @@ struct SelectionInformationPanel: View {
 
     var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            if let entity = editing.selectedEntity { savedValues(entity.data) }
+            if let entity = editing.selectedEntity { Text(entity.referenceIdentifier).font(Appearance.note).textSelection(.enabled); savedValues(entity.data) }
             if let state = editing.selectionModel.selectionState {
                 Text(state.name).font(Appearance.note).textSelection(.enabled)
                 ForEach(state.properties.keys.sorted(),id: \.self) { key in

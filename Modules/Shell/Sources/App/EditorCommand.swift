@@ -14,6 +14,16 @@ enum EditorCommand: CaseIterable, Hashable {
         case .delete: "Delete selection"
         }
     }
+    var symbol: String {
+        switch self {
+        case .undo: "arrow.uturn.backward"
+        case .redo: "arrow.uturn.forward"
+        case .apply: "checkmark"
+        case .cancel: "xmark"
+        case .save: "square.and.arrow.down"
+        case .delete: "trash"
+        }
+    }
 
     @MainActor static func primary(in editing: EditingSession) -> Self {
         editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo

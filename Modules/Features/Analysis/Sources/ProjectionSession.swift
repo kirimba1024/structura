@@ -63,6 +63,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     @Published  package private(set) var sheet: ProjectionSheet?
     @Published  package private(set) var images: [CGImage] = []
     @Published  package private(set) var model: SelectionModel?
+    @Published  package private(set) var composition: SelectionComposition?
     @Published  package private(set) var modelRevision = 0
     @Published  package private(set) var status = "Select an area to see it from six sides."
 
@@ -168,7 +169,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
     }
 
     private func clearReadyContent() {
-        sheet = nil; images = []
+        sheet = nil; images = []; composition = nil
         if model != nil { publish(model: nil) }
         modelKey = nil; captured = nil; sheets = []
     }
@@ -281,6 +282,9 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                     request: request, dependencies: content.dependencies, materials: key.materials,virtualRevision: key.virtualRevision, layers: key.layers,
                     coloring: key.coloring)
                 let value = virtualValue == nil && request.entity == nil && request.selection.volume == 1 ? content.value.withoutEntities : content.value
+                let composition = try await pool.runCancellable { check in try SelectionComposition(value,check: check) }
+                guard work.accepts(ticket) else { return }
+                self.composition = composition
                 if mode != .sides {
                     guard let materials else { return }
                     let blockContent = !entityOnly && value.size == SIMD3(1,1,1) ? value.state(.zero).map { BlockContent(state: $0,object: value.objects.first?.data,materials: materials.fingerprint) } : nil

@@ -1,0 +1,46 @@
+import Meshing
+import Metal
+import WorldModel
+
+private struct EffectUniforms {
+    let position: SIMD4<Float>
+    let color: SIMD4<Float>
+}
+
+final class EffectRenderer: @unchecked Sendable {
+    private let pipeline: any MTLRenderPipelineState
+    private let buffers: [any MTLBuffer]
+
+    init(device: any MTLDevice,library: any MTLLibrary) throws {
+        let descriptor = MTLRenderPipelineDescriptor()
+        descriptor.vertexFunction = library.makeFunction(name: "effectVertex")
+        descriptor.fragmentFunction = library.makeFunction(name: "effectFragment")
+        descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
+        descriptor.depthAttachmentPixelFormat = .depth32Float
+        descriptor.colorAttachments[0].isBlendingEnabled = true
+        descriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+        descriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+        pipeline = try device.makeRenderPipelineState(descriptor: descriptor)
+        buffers = try (0..<3).map { _ in
+            guard let buffer = device.makeBuffer(length: EntityEffect.frameLimit*MemoryLayout<EffectUniforms>.stride,options: .storageModeShared) else {
+                throw WorldError.invalid("Metal effect preview allocation failed")
+            }
+            return buffer
+        }
+    }
+
+    func draw(_ effects: [EntityEffect],encoder: any MTLRenderCommandEncoder,camera: CameraSnapshot,slot: Int,time: Double,depth: any MTLDepthStencilState) {
+        guard !effects.isEmpty else { return }
+        let values = effects.prefix(EntityEffect.frameLimit).map {
+            EffectUniforms(position: SIMD4(SIMD3<Float>($0.position-camera.position),$0.radius),color: SIMD4($0.color,Float($0.kind.rawValue)))
+        }
+        values.withUnsafeBytes { buffers[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
+        var time = Float(time.isFinite ? time.truncatingRemainder(dividingBy: 4096) : 0)
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setDepthStencilState(depth)
+        encoder.setCullMode(.none)
+        encoder.setVertexBuffer(buffers[slot],offset: 0,index: 0)
+        encoder.setVertexBytes(&time,length: 4,index: 2)
+        encoder.drawPrimitives(type: .triangle,vertexStart: 0,vertexCount: 6,instanceCount: values.count*64)
+    }
+}

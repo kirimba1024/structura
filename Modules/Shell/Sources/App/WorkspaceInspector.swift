@@ -14,6 +14,8 @@ struct WorkspaceInspector: View {
     @Bindable var editing: EditingSession
     @Bindable var placing: PlacementSession
     let height: CGFloat
+    @State private var tab = "Info"
+    @State private var brushSettingsShown = false
 
     init(session: DocumentSession,editing: EditingSession,height: CGFloat) {
         self.session = session; self.editing = editing; placing = editing.placement; self.height = height
@@ -32,6 +34,8 @@ struct WorkspaceInspector: View {
                 }
                 if let entry = editing.exportMaterials?.guide?.entry(editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
                     ResourceInfoButton(entry: entry)
+                } else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 {
+                    SelectionCompositionButton(editing: editing)
                 }
                 Button { session.clearSelection() } label: { Image(systemName: "xmark") }
                     .frame(width: 28).help("Clear selection").disabled(session.scenePlayer.selected == nil && editing.selection == nil && editing.virtualStructure == nil || editing.busy)
@@ -39,78 +43,103 @@ struct WorkspaceInspector: View {
             HStack(spacing: 4) {
                 ApplyModeToggle(editing: editing).toggleStyle(.checkbox).font(Appearance.note)
                 Spacer(minLength: 0)
-                Button { session.openPalette() } label: {
-                    HStack(spacing: 4) { Image(systemName: "square.grid.3x3"); Text("Palette"); Text("B").font(Appearance.note) }
-                }.disabled(!session.canChoosePalette)
-                    .popover(isPresented: $session.paletteShown,arrowEdge: .trailing) { ScenePalette(session: session) }
+                if session.canOrbitScene {
+                    Button("Fit") { session.frameSelection() }.help("Find a clear view of the selection · F")
+                    Button("−") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
+                    Button("+") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
+                }
             }.frame(height: 28).padding(.horizontal,8).padding(.bottom,4)
-            if session.canOrbitScene {
-                VStack(alignment: .leading,spacing: 4) {
-                    HStack(spacing: 4) {
-                        Button("Fit") { session.frameSelection() }.help("Fit the selection or the whole structure in view · F")
-                        Button("−") { session.zoomStructure(factor: 1.25) }.accessibilityLabel("Zoom out")
-                        Button("+") { session.zoomStructure(factor: 0.8) }.accessibilityLabel("Zoom in")
-                    }.buttonStyle(PixelButtonStyle(expands: true))
-                    PanelNote("Right-drag to orbit · Scroll to zoom")
-                }.padding(.horizontal,8).frame(height: structureControlsHeight)
-            }
-            ScrollView {
-                VStack(spacing: 0) {
-                    if let region = editing.selectionModel.region,let a = region.selected.a {
-                        Button("Back to selection · \(BlockSelection(a,region.selected.b ?? a).description)") { _ = editing.focusRegion() }
-                            .font(Appearance.note).padding(.horizontal,8).padding(.bottom,4)
-                    }
-                    PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).padding(.horizontal,8).padding(.bottom,4)
-                    if editing.preview?.isPlacement == true || editing.isStamping {
-                        ActionBar(editing: editing).placement.padding(8)
-                    } else if editing.brushModel.pointerTool == .select,let player = session.scenePlayer.selected {
-                        ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
-                        VStack(alignment: .leading,spacing: 8) {
-                            Text("Saved player").font(Appearance.note)
-                            if let position = player.position { PositionCoordinates(position: position) }
-                            HStack(spacing: 4) {
-                                Button("Inventory") { session.editSelectedPlayer(tab: .inventory) }
-                                Button("Ender chest") { session.editSelectedPlayer(tab: .inventory,inventoryKey: "EnderItems") }
-                            }.buttonStyle(PixelButtonStyle(expands: true))
+            PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).buttons
+                .padding(.horizontal,8).padding(.bottom,4)
+            if session.paintCatalogShown || editing.brushModel.pointerTool == .paint {
+                paintPanel
+            } else {
+                ScrollView {
+                    VStack(spacing: 8) {
+                        if let region = editing.selectionModel.region,let a = region.selected.a {
+                            Button("Back to selection · \(BlockSelection(a,region.selected.b ?? a).description)") { _ = editing.focusRegion() }.font(Appearance.note)
+                        }
+                        if editing.preview?.isPlacement == true || editing.isStamping {
+                            ActionBar(editing: editing).placement
+                        } else if editing.brushModel.pointerTool == .erase {
+                            PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false)
+                        } else if let player = session.scenePlayer.selected {
+                            ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
+                            Text(player.name).font(Appearance.body)
+                            Button("Inventory") { session.editSelectedPlayer(tab: .inventory) }
                             EntityTransformPanel(session: session)
                             Button("Edit player data") { session.editSelectedPlayer() }
-                        }.padding(8)
-                    } else if editing.brushModel.pointerTool == .select,editing.selection != nil || editing.virtualStructure != nil {
-                        if editing.selectedEntity == nil,editing.virtualStructure == nil {
-                            SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() },compact: true).padding(.horizontal,8).padding(.vertical,4)
-                        } else if editing.virtualStructure != nil { selectionCoordinates.padding(.horizontal,8).padding(.bottom,4) }
-                        SelectionActions(editing: editing,session: session).padding(.horizontal,8).padding(.vertical,4)
-                        if editing.preview?.isPlacement == true || editing.isStamping {
-                            ActionBar(editing: editing).placement.padding(8)
-                        } else {
-                            ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
-                        }
-                        if editing.selectedEntity != nil { EntityTransformPanel(session: session) }
-                        else if editing.virtualStructure == nil { BlockRotationPanel(editing: editing) }
-                        if editing.virtualStructure == nil {
-                            DisclosureGroup("Properties and data") { SelectionInformationPanel(editing: editing) }
-                                .padding(.horizontal,8).padding(.vertical,4)
-                        }
-                        if editing.selectedEntity == nil,editing.virtualStructure == nil {
-                            DisclosureGroup("Selection operations") {
+                        } else if editing.selection != nil || editing.virtualStructure != nil {
+                            if editing.selectedEntity == nil,editing.virtualStructure == nil {
+                                SelectionBoundsPanel(editing: editing,pick: { session.startSelecting() },compact: true)
+                            } else { selectionCoordinates }
+                            SelectionActions(editing: editing,session: session)
+                            HStack(spacing: 4) {
+                                ForEach(["Info","Transform","Operations"],id: \.self) { value in
+                                    Button(value) { tab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: tab == value))
+                                }
+                            }.font(Appearance.note)
+                            if tab == "Info",editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 {
+                                SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
+                            }
+                            if tab != "Operations" {
+                                ProjectionPanel(projections: editing.projections,session: session,previewHeight: previewHeight,compact: true)
+                            }
+                            if tab == "Info" {
+                                if let entry = editing.exportMaterials?.guide?.entry(editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
+                                    ResourceGuideCard(entry: entry)
+                                }
+                                SelectionInformationPanel(editing: editing)
+                            } else if tab == "Transform" {
+                                if editing.selectedEntity != nil { EntityTransformPanel(session: session) }
+                                else if editing.virtualStructure == nil { BlockRotationPanel(editing: editing) }
+                            } else if editing.selectedEntity == nil,editing.virtualStructure == nil {
                                 SelectionEditor(editing: editing,session: session,includesBounds: false)
-                            }.padding(.horizontal,8).padding(.vertical,4)
-                            if editing.clipboard != nil { ClipboardPanel(editing: editing,showsActions: false).padding(.horizontal,8).padding(.vertical,4) }
+                                ClipboardPanel(editing: editing,showsActions: false)
+                            }
+                        } else {
+                            Text("Select a block or entity to inspect it").font(Appearance.note)
+                            if editing.structure != nil { Button("Select whole structure") { editing.selectDocument() } }
+                            ClipboardPanel(editing: editing)
+                            if session.cursorMode,!session.inspection.name.isEmpty {
+                                CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
+                            }
                         }
-                    } else if editing.brushModel.pointerTool == .select {
-                        Text("Select a block or entity to inspect it").font(Appearance.note).padding(8)
-                    }
-                    if editing.brushModel.pointerTool == .select,session.scenePlayer.selected == nil,editing.selection == nil && editing.virtualStructure == nil { ClipboardPanel(editing: editing).padding(8) }
-                    if editing.brushModel.pointerTool == .select,editing.selection == nil,editing.virtualStructure == nil,session.cursorMode,!session.inspection.name.isEmpty,session.scenePlayer.selected == nil || !MapMarkerLayout.same(session.inspection.entity,session.scenePlayer.entity) {
-                        CursorInspectionPanel(session: session,inspection: session.inspection,preview: session.inspection.preview)
-                    }
-                }
-            }.frame(height: max(1,height-68-structureControlsHeight)).clipped()
-        }.frame(width: Appearance.panelWidth).background(Appearance.paper)
+                    }.padding(.horizontal,8).padding(.vertical,4)
+                }.frame(maxHeight: .infinity).clipped()
+            }
+
+        }.frame(width: Appearance.panelWidth,height: height).clipped().background(Appearance.paper)
             .overlay(alignment: .trailing) { Rectangle().fill(Appearance.muted).frame(width: 1) }
     }
 
-    private var structureControlsHeight: CGFloat { session.canOrbitScene ? 52 : 0 }
+    private var paintPanel: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                Text(editing.preview?.isPlacement == true || editing.isStamping ? editing.placementName : ObjectNames.display(editing.materialModel.blockIdentifier))
+                    .font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity,alignment: .leading)
+                Button { brushSettingsShown.toggle() } label: { Image(systemName: "slider.horizontal.3") }.help("Brush and placement settings")
+                    .popover(isPresented: $brushSettingsShown) {
+                        ScrollView {
+                            if editing.preview?.isPlacement == true || editing.isStamping { ActionBar(editing: editing).placement.padding(8) }
+                            else { PointerTools(editing: editing,session: session,includesApplyMode: false,showsToolButtons: false).padding(8) }
+                        }.frame(width: 320,height: 400).background(Appearance.paper)
+                    }
+            }.padding(.horizontal,8)
+            HStack(spacing: 4) {
+                Button("Place") { editing.brushModel.placeBlocks = true }.buttonStyle(PixelButtonStyle(expands: true,selected: editing.brushModel.placeBlocks))
+                Button("Replace") { editing.brushModel.placeBlocks = false }.buttonStyle(PixelButtonStyle(expands: true,selected: !editing.brushModel.placeBlocks))
+                Stepper("Size \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17).font(Appearance.note)
+            }.padding(.horizontal,8).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
+            if session.canOrbitScene {
+                Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
+                    .font(Appearance.note).padding(.horizontal,8).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
+            }
+            Text(editing.preview != nil ? "Apply to place · Esc cancels" : editing.isStamping || editing.brushModel.applyImmediately ? "Click to place · Undo reverses" : "Click to preview · Apply to place")
+                .font(Appearance.note).lineLimit(1).padding(.horizontal,8).frame(maxWidth: .infinity,alignment: .leading)
+            ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
+        }
+    }
 
     private var previewHeight: CGFloat { min(160,max(80,height-540-((editing.selection?.volume ?? 0) > 1 && editing.selectedEntity == nil ? 32 : 0))) }
 
