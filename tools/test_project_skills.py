@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 import unittest
 
 from package_targets import ROOT
@@ -14,6 +15,10 @@ class SharedProjectSkillsTests(unittest.TestCase):
                 claude = ROOT / ".claude/skills" / name
                 self.assertTrue(claude.is_symlink())
                 self.assertEqual(claude.resolve(), folder.resolve())
+                relative = str(claude.relative_to(ROOT))
+                tracked = subprocess.check_output(["git", "ls-files", "--stage", "--", relative], cwd=ROOT, text=True)
+                entries = [(line.split()[0], line.split("\t", 1)[1]) for line in tracked.splitlines()]
+                self.assertEqual(entries, [("120000", relative)], "Track the shared skill folder as a symlink")
                 text = (folder / "SKILL.md").read_text()
                 frontmatter = re.match(r"^---\n(.*?)\n---\n", text, re.S)
                 self.assertIsNotNone(frontmatter)
