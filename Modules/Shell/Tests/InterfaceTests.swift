@@ -442,7 +442,6 @@ import CoreText
         session.maps.setPlane(path == nil ? 4 : 80)
         await session.maps.waitUntilIdle()
         _ = try layout(MapWorkspace(session: session).frame(width: 1200,height: 680),name: "world-map-cutaway")
-        session.maps.setBlockFilter(.init(family: .ores))
         session.maps.creatureFamily = .hostile
         await session.maps.waitUntilIdle()
         XCTAssertEqual(try layout(MapWorkspace(session: session,usesMetal: false).frame(width: 680,height: 452),name: "world-map-find-ores"),CGSize(width: 680,height: 452))

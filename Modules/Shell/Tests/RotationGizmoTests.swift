@@ -57,7 +57,7 @@ import simd
         XCTAssertEqual(view.projection?.rings.map(\.axis),[1])
     }
 
-    func testDetachedArrowsLeaveTheModelGrabbableAndMoveOnlyTheirAxis() throws {
+    func testAttachedTabsLeaveTheModelGrabbableAndMoveOnlyTheirAxis() throws {
         let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
         let parent = NSView(frame: view.frame); parent.addSubview(view)
         let selection = BlockSelection(.zero,.init(x: 15,y: 15,z: 15))

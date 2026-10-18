@@ -21,8 +21,8 @@ struct PointerTools: View {
         VStack(alignment: .leading,spacing: 4) {
             if showsToolButtons { buttons }
             if includesApplyMode { ApplyModeToggle(editing: editing) }
-            if editing.brushModel.pointerTool != .select {
-                if editing.brushModel.pointerTool == .paint,!editing.usesTerrainBrush {
+            if settingsTool != .select {
+                if settingsTool == .paint,!editing.usesTerrainBrush {
                     if session != nil {
                         ResourcePicker(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier],materials: editing.exportMaterials,kind: "block",catalogFirst: showsToolButtons)
                         PanelNote(editing.brushModel.applyImmediately ? "Click to place · Drag to build · ⌘Z to undo" : "Click to preview · Apply to place · Esc to cancel")
@@ -44,12 +44,12 @@ struct PointerTools: View {
                 Stepper("Brush size: \(editing.brushModel.brushSize)",value: $editing[dynamicMember: \.brushModel.brushSize],in: 1...17)
                     .help("1 affects one block. Each step adds one layer around the center.").disabled(editing.brushModel.strokeActive)
             }
-            if editing.brushModel.pointerTool != .select { VStack(alignment: .leading,spacing: 8) {
-                if editing.brushModel.pointerTool != .select {
-                    if editing.brushModel.pointerTool == .paint {
+            if settingsTool != .select { VStack(alignment: .leading,spacing: 8) {
+                if settingsTool != .select {
+                    if settingsTool == .paint {
                         PixelPicker(title: "Operation",selection: $editing[dynamicMember: \.brushModel.brushOperation],values: BrushOperation.allCases).disabled(editing.brushModel.strokeActive)
                     }
-                    if editing.brushModel.pointerTool == .erase {
+                    if settingsTool == .erase {
                         HStack {
                             Toggle("Blocks",isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
                             Toggle("Creatures",isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
@@ -84,11 +84,13 @@ struct PointerTools: View {
                     PanelNote(editing.brushModel.applyImmediately ? "Click again to repeat, or drag and release. One Undo reverses each stroke." : "Click or drag to preview, then Apply. Apply immediately lets you repeat clicks. Esc or Cancel discards the preview.")
                 }
             }.disabled(editing.busy || editing.preview != nil) }
-            if includesWholeStructure,editing.brushModel.pointerTool == .select,editing.selection == nil && editing.structure != nil {
+            if includesWholeStructure,settingsTool == .select,editing.selection == nil && editing.structure != nil {
                 Button("Select whole structure") { editing.selectDocument() }.disabled(editing.busy)
             }
         }
     }
+
+    private var settingsTool: PointerTool { editing.brushModel.pointerTool }
 
     var buttons: some View {
         HStack(spacing: 4) {
@@ -98,7 +100,7 @@ struct PointerTools: View {
                         else { editing.choosePointerTool(tool) }
                     } label: {
                         ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
-                    }.buttonStyle(
+                    }.help(tool.rawValue+"\n"+(tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.")).buttonStyle(
                         PixelButtonStyle(
                             expands: true, selected: editing.brushModel.pointerTool == tool && !editing.isStamping && session?.input.prefersLook != true))
                 }

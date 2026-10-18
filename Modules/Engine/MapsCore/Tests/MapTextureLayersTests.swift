@@ -46,7 +46,7 @@ final class MapTextureLayersTests: XCTestCase {
         XCTAssertEqual(grid.tiles[Int(grid.indices[0])-1].pixels,expected.pixels)
     }
 
-    func testAllDirectionsAndFiltersMatchPrefixCompositingAcrossChunksWithNBTAndUnknown() throws {
+    func testAllDirectionsMatchPrefixCompositingAcrossChunksWithNBTAndUnknown() throws {
         let materials = try TestResources.materials()
         let states = try ["stone","oak_fence","glass","water[level=0]","oak_leaves","white_banner[rotation=0]","red_banner[rotation=0]"].map(BlockCatalog.resolve)
         let size = SIMD3(20,20,20),origin = BlockPosition(x: -17,y: -2,z: -17)
@@ -68,9 +68,8 @@ final class MapTextureLayersTests: XCTestCase {
         columns[ColumnAddress(x: -2,z: -2)] = nil
         for direction in MapProjection.allCases {
             for mode in [MapMode.projection,.slice] {
-                for filter in [BlockFilter(),BlockFilter(family: .fluids)] {
                     let geometry = MapGeometry(bounds: value.selection(at: origin),projection: direction,mode: mode,
-                        plane: Int(origin.vector[direction.depthAxis])+10,filter: filter,startsAtPlane: direction.depthAxis != 1)
+                        plane: Int(origin.vector[direction.depthAxis])+10,startsAtPlane: direction.depthAxis != 1)
                     let map = try MapProjectionRaster.build(geometry,columns: columns,materials: materials)
                     let grid = try XCTUnwrap(MapTextureGrid.build(map,geometry: geometry,columns: columns,materials: materials,cache: MapTileCache(),check: {}))
                     let cache = MapTileCache()
@@ -79,10 +78,9 @@ final class MapTextureLayersTests: XCTestCase {
                         guard map.depths[i] >= 0 else { XCTAssertEqual(grid.indices[i],0); continue }
                         let expected = try reference(at: SIMD2(x,y),start: Int(map.depths[i]),geometry: geometry,columns: columns,materials: materials,cache: cache)
                         let id = try XCTUnwrap(grid.indices[i] > 0 ? grid.indices[i] : nil)
-                        XCTAssertEqual(grid.tiles[Int(id)-1].pixels,expected.image.pixels,"\(direction) / \(mode) / \(filter.family) / \(x),\(y)")
+                        XCTAssertEqual(grid.tiles[Int(id)-1].pixels,expected.image.pixels,"\(direction) / \(mode) / \(x),\(y)")
                         if let ends = grid.ends { XCTAssertEqual(ends[i],expected.end) }
                     } }
-                }
             }
         }
     }
@@ -96,14 +94,14 @@ final class MapTextureLayersTests: XCTestCase {
             guard let column = columns[point.column] else { break }
             let state = column.sections[point.section]?.state(point.x & 15,point.y & 15,point.z & 15) ?? .air
             if state.isOmitted { break }
-            if !geometry.filter.matches(state,guide: materials.guide) { continue }
+            if state.isAir { continue }
             let above = BlockPosition(x: point.x,y: point.y+1,z: point.z)
             let aboveState = column.sections[above.section]?.state(above.x & 15,above.y & 15,above.z & 15) ?? .air
             blocks.append(MapTileKey(state: state,biome: column.biomes?[point.section]?.name(point.x,point.y,point.z) ?? "minecraft:plains",
                 coveredFluid: geometry.projection.depthAxis != 1 && FluidKind.of(state) > 0 && FluidKind.of(state) == FluidKind.of(aboveState),
                 object: column.blockEntities.first { $0.position == point }?.moved(to: .zero)))
             let texture = try cache.texture(blocks,projection: geometry.projection,materials: materials)
-            if texture.opaque || geometry.mode == .slice || geometry.filter.isActive { end = Int32(depth); break }
+            if texture.opaque || geometry.mode == .slice { end = Int32(depth); break }
         }
         return (try cache.tile(blocks,projection: geometry.projection,materials: materials),end)
     }

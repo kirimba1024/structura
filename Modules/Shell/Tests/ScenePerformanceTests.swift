@@ -17,14 +17,14 @@ import simd
 @testable import Shell
 
 @MainActor final class ScenePerformanceTests: XCTestCase {
-    func testFourMapModesFiltersAndLocalInvalidationWithoutWorldIO() async throws {
+    func testFourMapModesSlicesAndLocalInvalidationWithoutWorldIO() async throws {
         let benchmark = try ScenarioBenchmark(test: self),scenario = try await MapWorkflowScenario()
         let fixture = scenario.fixture.data+Data("diamond_ore at 8,5,8; stone elsewhere".utf8)
         do {
             try await benchmark.measure("map-modes",fixture: fixture,units: 4096,budget: 1000,
                 operation: { try await scenario.modes() },verify: { try await scenario.verifyModes($0) },counters: { await scenario.counters() })
-            try await benchmark.measure("map-filter-edit",fixture: fixture,units: 4096,budget: 1000,
-                operation: { try await scenario.filterAndEdit() },verify: { try await scenario.verifyFilterAndEdit($0) },counters: { await scenario.counters() })
+            try await benchmark.measure("map-slice-edit",fixture: fixture,units: 4096,budget: 1000,
+                operation: { try await scenario.sliceAndEdit() },verify: { try await scenario.verifySliceAndEdit($0) },counters: { await scenario.counters() })
         } catch { await scenario.finish(); throw error }
         await scenario.finish()
     }

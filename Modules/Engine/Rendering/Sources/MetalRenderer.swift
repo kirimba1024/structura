@@ -24,6 +24,8 @@ package struct DrawableFrame: @unchecked Sendable {
     package var bounds: BlockSelection? = nil
     package var isolation: BlockSelection?
     package var isolatedTerrain: IsolatedTerrain?
+    package var isolatesSceneObjects = false
+    package var visibleEntityKeys: Set<Data>?
     package var hover: OutlineBox? = nil
     package var brush: BrushCursor? = nil
     package var auras: [EntityAura] = []
@@ -488,7 +490,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func preparePreview(_ geometry: PreviewGeometry?) throws -> RenderPreview? {
-        guard let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty else { return nil }
+        guard let geometry,!geometry.vertices.isEmpty || !geometry.effects.isEmpty || !geometry.replacedBlocks.isEmpty || !geometry.replacedEntities.isEmpty else { return nil }
         guard geometry.vertices.count <= PreviewGeometry.vertexLimit else { throw WorldError.invalid("Detailed preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces") }
         let mask = PreviewCellMask(geometry.replacedBlocks,origin: geometry.origin)
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer,count: Int)? {
@@ -575,9 +577,9 @@ package actor MetalRenderer: TerrainDestination {
         let gridX = Float(camera.position.x.truncatingRemainder(dividingBy: 16)),gridZ = Float(camera.position.z.truncatingRemainder(dividingBy: 16))
         var frame = CameraFrame(right: SIMD4(camera.right,parallel ? 1 : 0),up: SIMD4(camera.up,gridX),forward: SIMD4(camera.forward,gridZ),projection: SIMD4(sy/camera.aspect,sy,parallel ? 1/4096 : 0.1,submission.view.shaderFlags),clip: submission.clip,clip2: submission.clip2,fog: submission.fog)
         frame.viewport = SIMD4(Float(target.width),Float(target.height),0,0)
-        if let bounds = submission.isolation {
-            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector-camera.position),1)
-            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector+1-camera.position),1)
+        if let bounds = submission.isolation,submission.isolatedTerrain == nil {
+            frame.isolationLower = SIMD4(SIMD3<Float>(bounds.lower.vector-camera.position)-0.001,1)
+            frame.isolationUpper = SIMD4(SIMD3<Float>(bounds.upper.vector+1-camera.position)+0.001,1)
         }
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
         if let daylight,frame.fog.w > 0 { frame.fog.x *= daylight.brightness; frame.fog.y *= daylight.brightness; frame.fog.z *= daylight.brightness }
@@ -592,6 +594,7 @@ package actor MetalRenderer: TerrainDestination {
         }
         stage(.prepare)
         let preview = submission.preview ?? committedPreview?.preview
+        frame.viewport.z = submission.preview == nil && committedPreview != nil ? 1 : 0
         maskEntities(preview?.entities ?? [])
         let sceneGeometry = submission.isolatedTerrain?.geometry ?? geometry
         let culling = submission.visibleArea.map { area in
@@ -668,7 +671,14 @@ package actor MetalRenderer: TerrainDestination {
                 let maskOrigin = mask?.origin ?? .zero
                 var maskOffset = SIMD4<Float>(Float(address.x*16-maskOrigin.x),Float(-maskOrigin.y),Float(address.z*16-maskOrigin.z),0)
                 encoder.setVertexBytes(&maskOffset,length: 16,index: 4)
-                if objects,let ranges = submission.isolatedTerrain != nil ? sceneGeometry[address].flatMap({ EntityMeshRange.visible($0.entityRanges,count: part.count,excluding: preview?.entities ?? []) }) : sceneGeometry[address]?.previewObjectRanges {
+                let ranges: [Range<Int>]?
+                if objects,let partGeometry = sceneGeometry[address],let keys = submission.visibleEntityKeys {
+                    let excluded = Set(partGeometry.entityRanges.filter { !keys.contains($0.key) }.map(\.key)).union(preview?.entities ?? [])
+                    ranges = EntityMeshRange.visible(partGeometry.entityRanges,count: part.count,excluding: excluded)
+                } else {
+                    ranges = objects ? submission.isolatedTerrain != nil ? sceneGeometry[address].flatMap({ EntityMeshRange.visible($0.entityRanges,count: part.count,excluding: preview?.entities ?? []) }) : sceneGeometry[address]?.previewObjectRanges : nil
+                }
+                if let ranges {
                     for range in ranges { sample.drawCalls += drawQuads(part.buffer,count: range.count,first: range.lowerBound,stride: MemoryLayout<ObjectQuad>.stride); sample.quads += range.count }
                 } else {
                     sample.drawCalls += drawQuads(part.buffer,count: part.count,stride: objects ? MemoryLayout<ObjectQuad>.stride : MemoryLayout<TerrainQuad>.stride)
@@ -678,7 +688,7 @@ package actor MetalRenderer: TerrainDestination {
             stage(objects ? .objects : .terrain)
         }
         encoder.popDebugGroup()
-        if let objects = sceneObjects,submission.isolation == nil {
+        if let objects = sceneObjects,submission.isolation == nil || submission.isolatesSceneObjects {
             encoder.setRenderPipelineState(compact ? compactObjectPipeline : objectPipeline); encoder.setDepthStencilState(depthWrite); encoder.setCullMode(.none)
             encoder.setFragmentTexture(objectTexture,index: 0)
             var origin = SIMD4(SIMD3<Float>(objects.origin.vector-camera.position),0)

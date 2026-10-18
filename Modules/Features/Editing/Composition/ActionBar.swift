@@ -59,7 +59,7 @@ struct ActionBar: View {
             else { command.perform(in: editing) }
         } label: {
             if compact { Image(systemName: command.symbol) } else { Text(command.title) }
-        }.disabled(reason != nil).help(reason ?? help ?? command.title).accessibilityLabel(command.title)
+        }.disabled(reason != nil).help(command.hint+(reason.map { "\nUnavailable: "+$0 } ?? "")).accessibilityLabel(command.title)
     }
 
     private var status: String {

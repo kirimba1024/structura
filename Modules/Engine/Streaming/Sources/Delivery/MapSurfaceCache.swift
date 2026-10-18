@@ -13,7 +13,6 @@ package final class MapSurfaceCache: Sendable {
         let maximum: Int
         let projection: MapProjection
         let mode: MapMode
-        let filter: BlockFilter
         let plane: Int
         let startsAtPlane: Bool
         let source: UInt32
@@ -57,7 +56,6 @@ package final class MapSurfaceCache: Sendable {
             let key = Key(
                 address: address, minimum: geometry.low.y, maximum: geometry.high.y,
                 projection: geometry.projection, mode: geometry.mode,
-                filter: geometry.filter,
                 plane: geometry.mode == .surface ? 0 : geometry.plane,
                 startsAtPlane: geometry.startsAtPlane,
                 source: column.fingerprint,
@@ -78,7 +76,7 @@ package final class MapSurfaceCache: Sendable {
                 BlockPosition(x: address.x * 16, y: geometry.low.y, z: address.z * 16),
                 BlockPosition(x: address.x * 16 + 15, y: geometry.high.y, z: address.z * 16 + 15))
             let tile = MapGeometry(
-                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane,filter: geometry.filter,startsAtPlane: geometry.startsAtPlane)
+                bounds: bounds, projection: geometry.projection, mode: geometry.mode, plane: geometry.plane,startsAtPlane: geometry.startsAtPlane)
             let raster = try MapSurfaceRaster.build(
                 tile, columns: [address: column], materials: materials, check: check)
             state.withLock { state in

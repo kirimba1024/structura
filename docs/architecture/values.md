@@ -15,7 +15,7 @@ IndividualDraft хранит снимок показанного текста/с
 hotbar сохранённого игрока. Inventory показывает именованные legacy-слоты только
 без equipment; переход к современной экипировке сохраняет путь раздела Editor.
 ContainerSchema в Formats хранит общие вместимости block/entity-контейнеров;
-InventoryEditing и MapBlockFilter используют её для сетки и фильтра Containers.
+InventoryEditing использует её для сетки и форм контейнеров.
 BlockEntityType нормализует ID цветных shulker boxes; чужой namespace не становится
 ванильной схемой. Неизвестный Inventory/Items читается по сохранённым слотам.
 DocumentSession хранит documentName отдельно от вычисляемого title; Individual и

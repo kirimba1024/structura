@@ -10,7 +10,6 @@ struct SelectionBoundsPanel: View {
     @Bindable var editing: EditingSession
     @State private var second = false
     @State private var step = 1
-    @State private var adjusting = false
     var pick: (() -> Void)?
     var compact = false
 
@@ -33,12 +32,6 @@ struct SelectionBoundsPanel: View {
                             .modifier(PixelTextFieldAppearance()).font(Appearance.note.monospaced())
                             .accessibilityLabel("Corner \(corner ? "B" : "A") \(axis.rawValue)")
                     }
-                    if !corner {
-                        Button { adjusting = true } label: { Image(systemName: "slider.horizontal.3") }
-                            .buttonStyle(.plain).frame(width: 24,height: 28).help("Adjust corners and step")
-                            .accessibilityLabel("Adjust corners and step")
-                            .popover(isPresented: $adjusting) { SelectionBoundsPanel(editing: editing,pick: pick).padding(12).frame(width: 320).background(Appearance.paper) }
-                    } else { Color.clear.frame(width: 24,height: 28) }
                 }
             }
         }
@@ -57,10 +50,6 @@ struct SelectionBoundsPanel: View {
                 TextField("Step",value: $step,formatter: Formatter.blockCoordinate)
                     .modifier(PixelTextFieldAppearance()).frame(width: 64)
                     .onChange(of: step) { _,value in step = min(1_000_000,max(1,value)) }
-                if let pick {
-                    Button("Pick") { editing.selectionModel.pickingCorner = second; pick() }
-                        .help("Set this corner by clicking a block")
-                }
             }
             ForEach(BlockAxis.allCases,id: \.self) { axis in
                 HStack(spacing: 4) {

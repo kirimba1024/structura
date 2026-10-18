@@ -37,10 +37,13 @@ package struct EntityItems {
     }
 
     package func quads(_ entity: WorldEntity) -> [ObjectQuad]? {
+        guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
+        if let special = special(entity) { return special }
         let kind = entity.id.minecraftPath
-        if kind == "falling_block" || kind == "tnt" {
+        if kind == "falling_block" || kind == "tnt" || kind == "block_display" {
             let data = entity.data["BlockState"] ?? entity.data["block_state"]
-            guard let name = data?["Name"]?.text ?? (kind == "tnt" ? "minecraft:tnt" : nil), let materials else { return nil }
+            if kind == "block_display",data == nil { return [] }
+            guard let name = data?["Name"]?.text ?? (kind == "tnt" ? "minecraft:tnt" : kind == "falling_block" ? "minecraft:sand" : nil), let materials else { return nil }
             var properties: [String:String] = [:]
             if case .compound(let fields)? = data?["Properties"] { properties = fields.compactMapValues(\.text) }
             let state = BlockState(name: name,properties: properties), block = RenderBlock(state: state,materials: materials)

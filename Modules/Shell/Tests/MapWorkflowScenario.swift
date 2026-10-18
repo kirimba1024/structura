@@ -73,23 +73,22 @@ import XCTest
         try await verifyNoIO()
     }
 
-    func filterAndEdit() async throws -> [MapFrame] {
+    func sliceAndEdit() async throws -> [MapFrame] {
         maps.shown = true
-        maps.chooseMode(.projection)
+        maps.chooseMode(.slice)
         maps.selectProjection(.top)
-        maps.setBlockFilter(.init(family: .ores))
+        maps.setPlane(point.y)
         await maps.waitUntilIdle()
         let before = try XCTUnwrap(maps.frame)
         try await replaceBlock()
         let removed = try XCTUnwrap(maps.frame)
-        maps.setBlockFilter(.init(family: .specific,value: glass.name))
         await maps.waitUntilIdle()
         let replaced = try XCTUnwrap(maps.frame)
         try await restoreBlock()
         return [before,removed,replaced,try XCTUnwrap(maps.frame)]
     }
 
-    func verifyFilterAndEdit(_ frames: [MapFrame]) async throws {
+    func verifySliceAndEdit(_ frames: [MapFrame]) async throws {
         try verifyEditedFrames(frames)
         try await verifyRestoredBlock()
         try await verifyNoIO()
@@ -105,17 +104,16 @@ import XCTest
     private func restoreBlock() async throws {
         let change = try await document.undo(id: UUID())
         await maps.documentChanged(change)
-        maps.setBlockFilter(.init(family: .ores))
         maps.update(position: SIMD3(8,8,8),sideVisible: true,force: true)
         await maps.waitUntilIdle()
     }
 
     private func verifyEditedFrames(_ frames: [MapFrame]) throws {
         XCTAssertEqual(frames.count,4)
-        for (index,frame) in frames.enumerated() {
+        for frame in frames {
             XCTAssertTrue(frame.isComplete)
-            XCTAssertEqual(frame.depths?.filter { $0 >= 0 }.count,index == 1 ? 0 : 1)
-            if index != 1 { try verifyHit(frame,geometry: XCTUnwrap(frame.geometry),expected: point) }
+            XCTAssertEqual(frame.depths?.filter { $0 >= 0 }.count,256)
+            try verifyHit(frame,geometry: XCTUnwrap(frame.geometry),expected: point)
         }
         XCTAssertEqual(frames.first?.pixels,frames.last?.pixels)
         XCTAssertEqual(frames.first?.depths,frames.last?.depths)

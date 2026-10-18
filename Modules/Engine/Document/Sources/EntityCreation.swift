@@ -19,6 +19,21 @@ package struct EntityCreation: Sendable {
         guard case .compound(var fields) = root else { throw WorldError.invalid("Entity NBT must be a compound") }
         fields["id"] = .string(kind == .item ? "minecraft:item" : name.name)
         fields["Pos"] = .list(type: 6,[.double(position.x),.double(position.y),.double(position.z)])
+        if kind == .entity,template.isEmpty {
+            switch name.name {
+            case "minecraft:falling_block": fields["BlockState"] = .compound(["Name":.string("minecraft:sand")])
+            case "minecraft:block_display": fields["block_state"] = .compound(["Name":.string("minecraft:stone")])
+            case "minecraft:text_display": fields["text"] = .string("\"Text\"")
+            case "minecraft:painting": fields["variant"] = .string("minecraft:kebab")
+            case "minecraft:item_display","minecraft:ominous_item_spawner":
+                let item = name.name == "minecraft:item_display" ? "minecraft:apple" : "minecraft:ominous_bottle"
+                let inventory = try InventoryEditing.update(.compound([:]),slot: 0,item: item,count: 1,dataVersion: dataVersion)
+                if case .compound(var stack)? = inventory["Items"]?.items.first {
+                    stack["Slot"] = nil; fields["item"] = .compound(stack)
+                }
+            default: break
+            }
+        }
         if kind == .item {
             guard (1...127).contains(count) else { throw WorldError.invalid("Item count must be 1…127") }
             let inventory = try InventoryEditing.update(.compound([:]),slot: 0,item: name.name,count: count,dataVersion: dataVersion)

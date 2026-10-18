@@ -12,15 +12,7 @@ extension PlacementGizmo {
             let dimmed = hoveredAxis != nil && !active
             drawRing(ring,color: color,active: active,dimmed: dimmed)
             if active { drawScale(ring,color: color,projection: projection) }
-            let angle = ringDrag.map { $0.startAngle+$0.amount*Double.pi/180 } ?? ring.grabberAngle
-            if let grabber = projection.project(ring.plane.point(at: angle,radius: 1.1)) {
-                let size: CGFloat = active ? 12 : 9
-                let rect = CGRect(x: grabber.x-size/2,y: grabber.y-size/2,width: size,height: size)
-                let square = NSBezierPath(rect: rect)
-                NSColor.black.withAlphaComponent(0.85).setStroke(); square.lineWidth = 4; square.stroke()
-                color.withAlphaComponent(dimmed ? 0.4 : 1).setFill(); square.fill()
-                if active { NSColor.white.setStroke(); square.lineWidth = 1; square.stroke() }
-            }
+
         }
         if let drag = ringDrag { drawAngle(drag,projection: projection) }
         else {
@@ -123,13 +115,7 @@ extension PlacementGizmo {
             let path = NSBezierPath(); path.move(to: handle.start); path.line(to: handle.end)
             NSColor.black.withAlphaComponent(0.75).setStroke(); path.lineWidth = 6; path.stroke()
             color.setStroke(); path.lineWidth = 3; path.stroke()
-            let dx = handle.end.x-handle.start.x,dy = handle.end.y-handle.start.y,length = max(1,hypot(dx,dy))
-            let ux = dx/length,uy = dy/length
-            let tip = NSBezierPath(); tip.move(to: handle.end)
-            tip.line(to: CGPoint(x: handle.end.x-ux*10-uy*5,y: handle.end.y-uy*10+ux*5))
-            tip.line(to: CGPoint(x: handle.end.x-ux*10+uy*5,y: handle.end.y-uy*10-ux*5)); tip.close()
-            color.setFill(); tip.fill()
-            drawLabel(["X","Y","Z"][handle.axis],at: CGPoint(x: handle.end.x,y: handle.end.y-16),color: color)
+
         }
     }
 }

@@ -72,7 +72,7 @@ final class MapSlidingProjectionTests: XCTestCase {
         }
     }
 
-    func testChangedSourcesEditsFilterAndMaterialsRejectStaleFirstHit() throws {
+    func testChangedSourcesEditsPlaneAndMaterialsRejectStaleFirstHit() throws {
         var columns = columns(),view = DocumentView()
         let cache = MapRasterCache(),tiles = MapTileCache(),materials = MaterialLibrary(textures: [],layers: [:])
         var geometry = geometry(.north,plane: 0)
@@ -88,7 +88,7 @@ final class MapSlidingProjectionTests: XCTestCase {
         geometry = self.geometry(.north,plane: 2)
         product = try cache.build(geometry,columns: columns,view: view,materials: materials,tiles: tiles,check: {})
         try equivalent(product,geometry,columns,materials)
-        geometry.filter = BlockFilter(family: .foliage)
+        geometry = MapGeometry(bounds: geometry.bounds,projection: geometry.projection,mode: .slice,plane: geometry.plane,startsAtPlane: false)
         product = try cache.build(geometry,columns: columns,view: view,materials: materials,tiles: tiles,check: {})
         try equivalent(product,geometry,columns,materials)
         let textured = MaterialLibrary(textures: [TexturePixels(name: "stone",rgba: Array(repeating: UInt8(120),count: 1024))],layers: ["stone":0])

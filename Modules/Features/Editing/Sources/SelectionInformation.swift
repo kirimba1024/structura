@@ -1,8 +1,52 @@
 import DataUI
 import Document
+import Meshing
+import WorldModel
 import Foundation
 
+package struct SelectionIdentity: Equatable,Sendable {
+    package let title: String
+    package let kind: String
+    package let detail: String
+    package var help: String { title+" · "+kind+"\n"+detail }
+    package init(title: String,kind: String,detail: String) {
+        self.title = title; self.kind = kind; self.detail = detail
+    }
+}
+
 extension EditingSession {
+    package var selectionIdentity: SelectionIdentity? {
+        if let entity = preview?.displayedEntity ?? selectedEntity {
+            let kind = entity.id == "minecraft:item" ? "Dropped item" : EntityEffect.supports(entity.id) ? "Effect" : "Entity"
+            let fallback = kind == "Dropped item" ? "An item stack placed in the scene, separate from the terrain." : kind == "Effect" ? "A saved effect with an approximate visual preview. The editor does not simulate gameplay." : "A saved entity in the scene. Inspect its properties, position and equipment."
+            let entry = exportMaterials?.guide?.entry(entity.referenceIdentifier)
+            let name = ObjectNames.label(entity)+(entity.referenceIdentifier.hasPrefix("minecraft:") ? "" : " · "+entity.referenceIdentifier)
+            return SelectionIdentity(title: name,kind: kind,detail: entry.flatMap { $0.description.isEmpty ? $0.groupDescription : $0.description } ?? fallback)
+        }
+        if let virtualStructure {
+            let size = virtualStructure.value.size
+            return SelectionIdentity(title: virtualStructure.name,kind: "Structure",detail: "\(size.x) × \(size.y) × \(size.z) blocks. A separate structure ready to copy or place in the document.")
+        }
+        if let value = preview?.placement?.clipboard {
+            return SelectionIdentity(title: placementName,kind: "Placement preview",detail: "\(value.size.x) × \(value.size.y) × \(value.size.z) blocks. Apply accepts this placement; Esc discards it.")
+        }
+        guard let selection else { return nil }
+        if let source = structure,selection == documentBounds {
+            return SelectionIdentity(title: source.file.lastPathComponent,kind: "Structure",detail: selection.description+". The whole loaded structure is selected, including its saved block and entity data.")
+        }
+        if selection.volume > 1 {
+            let size = selection.dimensions
+            let count = selectedCells.map { "\($0.count.formatted()) selected cells" } ?? "\(selection.volume.formatted()) cells in bounds"
+            return SelectionIdentity(title: "Selected region",kind: structure == nil ? "World region" : "Structure region",detail: "\(size.x) × \(size.y) × \(size.z) · \(count). Blocks, air and entities inside this area are included.")
+        }
+        guard let state = selectionModel.selectionState else {
+            return SelectionIdentity(title: selectionModel.informationUnavailable ? "Unavailable block" : "Reading block…",kind: "Block",detail: "X \(selection.lower.x), Y \(selection.lower.y), Z \(selection.lower.z). "+(selectionModel.informationUnavailable ? "The block data is unavailable; it has not been treated as empty space." : "The block's name appears when its data is ready."))
+        }
+        let entry = exportMaterials?.guide?.entry(state.name)
+        let name = state.name.hasPrefix("minecraft:") ? entry?.name ?? ObjectNames.display(state.name) : state.name
+        return SelectionIdentity(title: name,kind: "Block",detail: entry.flatMap { $0.description.isEmpty ? $0.groupDescription : $0.description } ?? (state.isAir ? "An empty terrain cell. Painting with air removes solid blocks and reveals their neighbours." : "One terrain block. Inspect its states and saved data, or move, duplicate and replace it."))
+    }
+
     package var selectionName: String {
         if let virtualStructure { return virtualStructure.name }
         if let entity = selectedEntity { return ObjectNames.label(entity) }

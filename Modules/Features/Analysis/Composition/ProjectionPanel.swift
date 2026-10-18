@@ -26,23 +26,24 @@ struct ProjectionPanel: View {
                         Button { projections.mode = mode } label: { Text(mode == .sides ? "6 sides" : mode.rawValue).fixedSize() }
                             .buttonStyle(PixelButtonStyle(expands: true,selected: projections.mode == mode))
                             .frame(width: mode == .sides ? 84 : 36)
+                            .help(mode == .sides ? "Six sides\nInspect orthographic views from above, below and the four sides. Click a face view to expand it." : "3D preview\nInspect the selected object in 3D. Drag to rotate; scroll or pinch to zoom.")
                     }
                 }.buttonStyle(PixelButtonStyle(expands: true)).frame(width: 124)
                 Spacer(minLength: 0)
-                if panelWidth == Self.width,allowsExpansion {
+                if panelWidth <= Self.width,allowsExpansion {
                     Button {
                         projections.rotationPaused = true
-                        if session.hasIndividualSelection { session.openIndividual() }
-                        else { WorkspaceCommand.studySelection.perform(in: session) }
+                        session.isolateSelection()
                     } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .frame(width: 24).help(session.hasIndividualSelection ? "Open Individual (I)" : "Study the selection in the full workspace")
-                        .accessibilityLabel(session.hasIndividualSelection ? "Open Individual" : "Expand selection")
+                        .frame(width: 24).disabled(!session.canIsolateSelection)
+                        .help("Inspect in Isolate\nShow this object in the main scene with the world hidden. Orbit, zoom and inspect it there; Show world returns to the document.")
+                        .accessibilityLabel("Inspect in Isolate")
                 }
                 if projections.mode == .model {
                     Button { projections.orbit = ModelOrbit() } label: { Image(systemName: "arrow.counterclockwise") }
-                        .frame(width: 24).help("Reset view").accessibilityLabel("Reset view")
+                        .frame(width: 24).help("Reset view\nRestore the preview camera and zoom without changing the object.").accessibilityLabel("Reset view")
                     Button { projections.rotationPaused.toggle() } label: { Image(systemName: projections.rotationPaused ? "play.fill" : "pause.fill") }
-                        .frame(width: 24).help(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
+                        .frame(width: 24).help(projections.rotationPaused ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged." : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand.")
                         .accessibilityLabel(projections.rotationPaused ? "Resume rotation" : "Pause rotation")
                 }
                 if projections.mode == .sides,panelWidth > Self.width {

@@ -10,8 +10,7 @@ package struct FoliageCleanup: Sendable {
     package static func build(_ source: BlockClipboard,guide: ResourceGuide?,keepCrops: Bool = true,
                       check: @Sendable () throws -> Void = {}) throws -> Self {
         try source.validate()
-        let filter = BlockFilter(family: .foliage)
-        let matches = source.palette.map { filter.matches($0,guide: guide) }
+        let matches = source.palette.map { !$0.isAir && !$0.isOmitted && BlockTraits($0,guide: guide).foliage }
         let crops = source.palette.map { BlockTraits($0,guide: guide).crop }
         let protectedCells = Set(source.objects.map { $0.position.x+$0.position.z*source.size.x+$0.position.y*source.size.x*source.size.z })
         var palette = source.palette

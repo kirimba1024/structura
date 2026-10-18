@@ -10,7 +10,6 @@ package enum MapSurfaceRaster {
         let colors: [SIMD4<UInt8>]
         let air: [Bool]
         let solid: [Bool]
-        let matches: [Bool]
         let omitted: [Bool]
     }
 
@@ -26,7 +25,7 @@ package enum MapSurfaceRaster {
             }.sorted(by: geometry.projection.reverseDepth ? (>) : (<)).map { sy in
                 let page = column.sections[sy]!
                 let colors = page.palette.map { state in
-                    if !geometry.filter.matches(state,guide: materials.guide) { return SIMD4<UInt8>.zero }
+                    if state.isAir || state.isOmitted { return SIMD4<UInt8>.zero }
                     if let packed = colors[state] {
                         return SIMD4(UInt8(packed & 255),UInt8(packed >> 8 & 255),UInt8(packed >> 16 & 255),255)
                     }
@@ -38,7 +37,6 @@ package enum MapSurfaceRaster {
                 return Section(
                     page: page, colors: colors, air: page.palette.map(\.isAir),
                     solid: page.palette.map { !$0.isAir && !$0.isOmitted },
-                    matches: page.palette.map { geometry.filter.matches($0,guide: materials.guide) },
                     omitted: page.palette.map(\.isOmitted))
             }
         }
@@ -76,7 +74,7 @@ package enum MapSurfaceRaster {
                     let upper = min(range.upperBound, first + 16)
                     guard lower < upper else { continue }
                     if lower > cursor { foundAir = true }
-                    if !section.matches.contains(true),!section.omitted.contains(true) {
+                    if !section.solid.contains(true),!section.omitted.contains(true) {
                         if section.air.contains(true) { foundAir = true }
                         cursor = upper
                         continue
@@ -89,7 +87,7 @@ package enum MapSurfaceRaster {
                             foundAir = true
                             continue
                         }
-                        guard section.matches[id], foundAir else { continue }
+                        guard section.solid[id], foundAir else { continue }
                         let state = section.page.palette[id]
                         var color = section.colors[id]
                         if let biomes = materials.biomes {

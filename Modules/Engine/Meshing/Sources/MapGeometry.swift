@@ -9,7 +9,6 @@ package struct MapGeometry: Equatable, Sendable {
     package let mode: MapMode
     package let plane: Int
     package var step: Int = 1
-    package var filter = BlockFilter()
     package var startsAtPlane = false
 
     package var width: Int { (bounds.dimensions[projection.horizontalAxis] + step - 1) / step }
@@ -102,13 +101,12 @@ package struct MapGeometry: Equatable, Sendable {
         point[projection.depthAxis] += projection.reverseDepth ? self.depth - 1 - depth : depth
         return BlockPosition(x: point.x, y: point.y, z: point.z)
     }
-    package init(bounds: BlockSelection, projection: MapProjection, mode: MapMode, plane: Int, step: Int = 1, filter: BlockFilter = BlockFilter(), startsAtPlane: Bool = false) {
+    package init(bounds: BlockSelection, projection: MapProjection, mode: MapMode, plane: Int, step: Int = 1, startsAtPlane: Bool = false) {
         self.bounds = bounds
         self.projection = projection
         self.mode = mode
         self.plane = plane
         self.step = step
-        self.filter = filter
         self.startsAtPlane = startsAtPlane
     }
 }

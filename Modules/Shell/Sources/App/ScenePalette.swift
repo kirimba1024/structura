@@ -21,7 +21,7 @@ enum ScenePaletteTab: String,CaseIterable,Sendable {
 struct ScenePalette: View {
     let session: DocumentSession
     var embedded = false
-    @State private var tab = ScenePaletteTab.blocks
+    private var tab: ScenePaletteTab { session.paletteTab }
     @State private var browsers: [ScenePaletteTab: ResourceBrowserSession]
 
     init(session: DocumentSession,embedded: Bool = false) {
@@ -40,7 +40,8 @@ struct ScenePalette: View {
             }.padding(.horizontal,12).padding(.top,8) }
             LazyVGrid(columns: [GridItem(.flexible(),spacing: 4),GridItem(.flexible(),spacing: 4)],spacing: 4) {
                 ForEach(ScenePaletteTab.allCases,id: \.self) { value in
-                    Button(value.rawValue) { tab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
+                    Button(value.rawValue) { session.paletteTab = value }.buttonStyle(PixelButtonStyle(expands: true,selected: value == tab))
+                        .help(value.rawValue+"\n"+(value == .blocks ? "Choose a block to paint the terrain." : value == .entities ? "Choose an entity to place in the scene." : value == .items ? "Choose an item stack to drop in the scene." : "Choose an effect with an approximate animated preview."))
                 }
             }.padding(.horizontal,12).padding(.top,8)
             if tab == .effects {

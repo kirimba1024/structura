@@ -25,6 +25,17 @@ enum EditorCommand: CaseIterable, Hashable {
         }
     }
 
+    var hint: String {
+        switch self {
+        case .undo: "Undo · ⌘Z\nReverse the last accepted edit in this document. A completed gesture is one history step."
+        case .redo: "Redo · ⇧⌘Z\nRestore the last edit you undid. Creating a new edit starts a new history branch."
+        case .apply: "Apply preview · Return\nAccept the displayed change as an undoable edit. Save writes it to the file."
+        case .cancel: "Cancel preview · Esc\nDiscard the current preview, placement or brush stroke. Previously accepted edits stay in the document."
+        case .save: "Save · ⌘S\nWrite accepted edits to this document's source file. A preview must be applied first."
+        case .delete: "Delete selection\nRemove the selected blocks or entity. Undo restores the removed contents."
+        }
+    }
+
     @MainActor static func primary(in editing: EditingSession) -> Self {
         editing.preview != nil || editing.playerPreview || editing.isStamping || editing.brushModel.strokeActive || editing.busy ? .cancel : .undo
     }

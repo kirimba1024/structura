@@ -1,4 +1,5 @@
 import Editing
+import Assets
 import Diagnostics
 import PixelUI
 import Voxel
@@ -104,10 +105,13 @@ struct HoverKey: Equatable {
             self.updateInput()
         }
         eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown,.flagsChanged]) { [weak self] event in
-            guard let self,event.window === self.window else { return event }
+            guard let self,let window = self.window else { return event }
+            let workspaceKey = event.keyCode == ViewportKey.tab || event.keyCode == ViewportKey.escape
+            let belongs = event.window === window || workspaceKey && window.isMainWindow && window.attachedSheet == nil && event.window?.canBecomeMain == false && !(event.window is NSSavePanel)
+            guard belongs else { return event }
             if event.type == .flagsChanged { self.updateInput(); return event }
             guard !event.modifierFlags.contains(.command) else { return event }
-            let editingText = self.window?.firstResponder is NSTextView
+            let editingText = event.window?.firstResponder is NSTextView
             return self.handleWorkspaceKey(with: event,editingText: editingText) ? nil : event
         }
         for name in [NSWindow.didResignKeyNotification,NSApplication.willResignActiveNotification,NSApplication.willTerminateNotification] {
@@ -212,6 +216,7 @@ struct HoverKey: Equatable {
         frame.worldEnvironment = session.sceneEnvironment
         frame.dimensionID = session.sceneDimension
         frame.isolation = session.editing?.isolationMask?.extent ?? session.editing?.isolation
+        frame.isolatesSceneObjects = session.editing?.isolationEntity?.id == "minecraft:player"
         frame.isolatedTerrain = session.editing?.isolatedTerrain
         frame.biome = session.environment.biome(at: camera.position)
         frame.effectTime = session.effectPlayback.time()
@@ -381,6 +386,14 @@ struct HoverKey: Equatable {
         ray.terrain = session.editing?.usesTerrainBrush == true
         ray.terrainGuide = session.editing?.exportMaterials?.guide
         ray.visible = session.sceneFilter
+        ray.skipsContainingSolid = true
+        if let materials = session.editing?.exportMaterials {
+            ray.isOpaqueVolume = { state in
+                let block = RenderBlock(state: state,materials: materials)
+                return block.kind == 0 && block.occlusion.allSatisfy { $0 == .full }
+            }
+        }
+        if let mask = session.editing?.isolationMask,mask.entity != nil { ray.entityVisible = { mask.containsEntity($0) } }
         if let editing = session.editing,editing.brushModel.pointerTool != .select { ray.maximumDistance = Double(TerrainRange.blocks*2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
         ray.bounds = session.editing?.editingBounds
@@ -425,16 +438,26 @@ struct HoverKey: Equatable {
     override func keyUp(with event: NSEvent) { session.camera.keys.remove(event.keyCode) }
 
     func handleWorkspaceKey(with event: NSEvent,editingText: Bool = false) -> Bool {
-        guard session.sheet == nil,!menuActive else { return false }
+        guard session.sheet == nil,!menuActive || event.keyCode == ViewportKey.tab else { return false }
         if event.keyCode != ViewportKey.escape { session.workspaceEscapeAt = nil }
         switch event.keyCode {
         case ViewportKey.tab:
             guard session.editing != nil else { return false }
-            if !event.isARepeat { session.toggleLook(); updateInput() }
+            if !event.isARepeat {
+                if menuActive { NSApp.mainMenu?.cancelTrackingWithoutAnimation(); menuActive = false }
+                event.window?.endEditing(for: nil)
+                session.toggleLook(); updateInput()
+            }
             return true
         case ViewportKey.escape:
             guard !event.isARepeat else { return true }
-            guard !editingText else { return false }
+            if editingText {
+                event.window?.endEditing(for: nil)
+                window?.makeFirstResponder(self)
+                session.workspaceEscapeAt = nil
+                session.freezePointerInput()
+                return true
+            }
             selectionPress = nil
             session.escapeWorkspace(at: event.timestamp)
         case ViewportKey.map:

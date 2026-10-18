@@ -13,17 +13,7 @@ import XCTest
 @testable import Shell
 
 final class MapFilterTests: XCTestCase {
-    func testContainerFilterUsesBlockSchemasAndKeepsNamespacesDistinct() throws {
-        let filter = BlockFilter(family: .containers)
-        for id in ["minecraft:crafter","minecraft:hopper","minecraft:trapped_chest","minecraft:red_shulker_box"] {
-            XCTAssertTrue(filter.matches(BlockState(name: id,properties: [:]),guide: nil),id)
-        }
-        for id in ["minecraft:stone","minecraft:chest_minecart","mod:chest","mod:red_shulker_box"] {
-            XCTAssertFalse(filter.matches(BlockState(name: id,properties: [:]),guide: nil),id)
-        }
-    }
-
-    func testBuriedOreIsVisibleAndPickableInAllSixProjectionsAndSlices() throws {
+    func testProjectionKeepsOccludingTerrainAndSlicePicksBuriedBlock() throws {
         let stone = BlockState(name: "minecraft:stone",properties: [:])
         let ore = BlockState(name: "minecraft:deepslate_diamond_ore",properties: [:])
         let point = BlockPosition(x: 8,y: 5,z: 9)
@@ -35,32 +25,19 @@ final class MapFilterTests: XCTestCase {
         let bounds = BlockSelection(.init(x: 0,y: 0,z: 0),.init(x: 15,y: 15,z: 15))
         for direction in MapProjection.allCases { for mode in [MapMode.projection,.slice] {
             let geometry = MapGeometry(bounds: bounds,projection: direction,mode: mode,
-                plane: Int(point.vector[direction.depthAxis]),filter: .init(family: .ores))
+                plane: Int(point.vector[direction.depthAxis]))
             let map = try MapProjectionRaster.build(geometry,columns: [column.address: column],materials: materials)
             let coordinate = geometry.coordinate(point),pixel = coordinate.x+coordinate.y*geometry.width
-            XCTAssertEqual(map.depths[pixel],Int32(coordinate.z),direction.rawValue)
-            XCTAssertEqual(map.depths.filter { $0 >= 0 }.count,1)
+            XCTAssertEqual(map.depths[pixel],mode == .slice ? Int32(coordinate.z) : 0,direction.rawValue)
+            XCTAssertEqual(map.depths.filter { $0 >= 0 }.count,256)
             let frame = MapFrame(origin: column.address,width: geometry.width,pixels: map.pixels,loaded: 1,total: 1,
                 geometry: geometry,depths: map.depths,known: map.known)
             XCTAssertEqual(frame.exactPosition(x: (Double(coordinate.x)+0.5)/Double(geometry.width),
-                z: (Double(coordinate.y)+0.5)/Double(geometry.height)),point)
+                z: (Double(coordinate.y)+0.5)/Double(geometry.height)),mode == .slice ? point : geometry.position(x: coordinate.x,y: coordinate.y,depth: 0))
         } }
     }
 
-    func testFamiliesUseTagsAndExactIDsWithoutMatchingGroundAsFoliage() throws {
-        let guide = ResourceGuide(entries: [.init(id: "mod:cluster",name: "Cluster",kinds: ["block"],description: "",
-            tags: ["c:ores/custom","minecraft:logs"],properties: [:])])
-        let cluster = BlockState(name: "mod:cluster",properties: [:])
-        XCTAssertTrue(BlockFilter(family: .ores).matches(cluster,guide: guide))
-        XCTAssertTrue(BlockFilter(family: .tag,value: "#minecraft:logs").matches(cluster,guide: guide))
-        XCTAssertFalse(BlockFilter(family: .foliage).matches(.init(name: "minecraft:grass_block",properties: [:]),guide: guide))
-        XCTAssertTrue(BlockFilter(family: .foliage).matches(.init(name: "minecraft:oak_leaves",properties: [:]),guide: guide))
-        let axis = BlockState(name: "mod:cluster",properties: ["axis":"x"])
-        XCTAssertTrue(BlockFilter(family: .specific,value: "mod:cluster[axis=x]").matches(axis,guide: guide))
-        XCTAssertFalse(BlockFilter(family: .specific,value: "mod:cluster[axis=y]").matches(axis,guide: guide))
-    }
-
-    @MainActor func testFilteringReusesLoadedDataAndKeepsMiniMapIndependent() async throws {
+    @MainActor func testEntityFilteringReusesTerrainAndKeepsMiniMapIndependent() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let store = WorldStore(world: world)
@@ -76,17 +53,6 @@ final class MapFilterTests: XCTestCase {
         await maps.waitUntilIdle()
         let mini = try XCTUnwrap(maps.frame),reads = await store.statistics().reads
         maps.shown = true
-        maps.setBlockFilter(.init(family: .ores))
-        await maps.waitUntilIdle()
-        let filtered = try XCTUnwrap(maps.frame)
-        XCTAssertEqual(maps.mode,.projection); XCTAssertEqual(maps.projection,.top)
-        XCTAssertEqual(filtered.depths?.filter { $0 >= 0 }.count,1)
-        maps.selectProjection(.east)
-        await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frame?.depths?.filter { $0 >= 0 }.count,1)
-        maps.selectProjection(.top)
-        await maps.waitUntilIdle()
-        XCTAssertEqual(maps.frame?.renderID,filtered.renderID)
         maps.creatureFamily = .hostile
         let revision = maps.frame?.renderID
         await maps.waitUntilIdle()

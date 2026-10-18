@@ -11,7 +11,7 @@ extension EditingSession {
         guard !retired,let bounds = isolation,let materials = exportMaterials else {
             isolationWork.cancel(); isolatedTerrain = nil; return
         }
-        let document = document,pool = previewPool,show = showIsolation,baseline = isolationBaseline ?? currentView
+        let document = document,pool = previewPool,show = showIsolation,baseline = isolationBaseline ?? currentView,entity = isolationEntity
         isolationWork.start { [self] ticket in
             do {
                 let view = await document.snapshot()
@@ -44,7 +44,7 @@ extension EditingSession {
                             if let point = try? BlockPosition.containing(entity.position),!bounds.contains(point) { additions.insert(point) }
                         }
                     }
-                    let mask = IsolationMask(source: bounds,additions: additions)
+                    let mask = IsolationMask(source: bounds,additions: additions,entity: entity)
                     let visible = try columns.mapValues { try mask.column($0,check: check) }
                     var packets: [TerrainPacket] = [],faces = 0
                     for address in visible.keys.sorted() {

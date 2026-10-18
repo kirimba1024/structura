@@ -82,7 +82,7 @@ package struct ObjectMesher {
             }
             if appearance.baby && !appearance.exactBaby { approximate.insert("Baby proportions: "+entity.id) }
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
-            let baseline: Float = boat ? 0 : cart ? 24 : 24.016
+            let baseline = appearance.baseline
             let yaw = (boat || cart ? entity.yaw+90 : entity.yaw)*Float.pi/180
             let c = cos(yaw), s = sin(yaw), scale = appearance.scale
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {

@@ -38,6 +38,7 @@ import Observation
     package var pickingCorner: Bool?
     package var selectedShape: EntityShape?
     package var selectionState: BlockState?
+    package private(set) var informationUnavailable = false
     package var selectionObject: NBT?
     @ObservationIgnored  package var changed: @MainActor () -> Void = {}
     @ObservationIgnored  package let picking = LatestTask()
@@ -50,6 +51,7 @@ import Observation
 
     package func updateInformation(document: WorldDocument,shapes: EntityShapeCache?) {
         information.cancel()
+        informationUnavailable = false
         selectedShape = nil
         guard let request = request else { selectionState = nil; selectionObject = nil; return }
         if let entity = request.entity,let shapes = shapes {
@@ -68,20 +70,23 @@ import Observation
                 let column = try await document.column(point.column)
                 guard information.accepts(ticket),self.request == request else { return }
                 selectionObject = column?.blockEntities.first { $0.position == point }?.data
-                selectionState = column?.sections[point.section].map { $0.palette[Int($0.indices[point.index])] }
-            } catch { if information.accepts(ticket),self.request == request { selectionState = nil; selectionObject = nil } }
+                selectionState = column.flatMap { $0.sections[point.section].map { $0.palette[Int($0.indices[point.index])] } ?? ($0.isFullyGenerated ? .air : nil) }
+                informationUnavailable = selectionState == nil
+            } catch { if information.accepts(ticket),self.request == request { informationUnavailable = true; selectionState = nil; selectionObject = nil } }
         }
     }
 
     package func stop() {
         picking.cancel()
         information.cancel()
+        informationUnavailable = false
     }
 
     package func showInformation(_ column: ChunkColumn,at point: BlockPosition) {
         guard let request,request.entity == nil,request.selection.volume == 1,request.selection.lower == point else { return }
         information.cancel()
         selectionObject = column.blockEntities.first { $0.position == point }?.data
-        selectionState = column.sections[point.section].map { $0.palette[Int($0.indices[point.index])] }
+        selectionState = column.sections[point.section].map { $0.palette[Int($0.indices[point.index])] } ?? (column.isFullyGenerated ? .air : nil)
+        informationUnavailable = selectionState == nil
     }
 }

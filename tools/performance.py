@@ -27,7 +27,7 @@ REQUIRED = {"edit-16384", "edit-32768", "edit-65536", "analysis-preview-4096", "
     "format-nbt", "format-snbt", "format-schem", "format-litematic", "format-mcstructure", "format-schematic",
     "geometry-4096", "geometry-8192", "geometry-16384", "tagged-analysis-10976", "tagged-analysis-21952", "tagged-analysis-43904",
     "entity-move", "scheduler-batch", "model-glb", "model-stl", "model-vox", "save-recover", "open-reopen", "map-flight", "render-32",
-    "player-save-local", "player-save-profile", "player-conflict-local", "player-conflict-profile", "map-modes", "map-filter-edit", "map-cold-column"}
+    "player-save-local", "player-save-profile", "player-conflict-local", "player-conflict-profile", "map-modes", "map-slice-edit", "map-cold-column"}
 ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "viewport", "page_cache"]
 
 

@@ -34,17 +34,14 @@ package enum LocalMapGeometry {
             projection: projection,mode: projects ? .projection : .slice,plane: plane,step: max(1,(height.height*2+32+1023)/1024),startsAtPlane: projects)
     }
 
-    package static func expanded(at position: SIMD3<Double>,height: WorldHeight,bounds: BlockSelection?,projection: MapProjection,mode: MapMode,plane: Int?,fixedPlane: Int?,filter: BlockFilter) -> MapGeometry? {
+    package static func expanded(at position: SIMD3<Double>,height: WorldHeight,bounds: BlockSelection?,projection: MapProjection,mode: MapMode,plane: Int?,fixedPlane: Int?) -> MapGeometry? {
         var geometry: MapGeometry
         if projection.depthAxis != 1,mode == .slice || mode == .projection {
             geometry = Self.plane(at: position,height: height,projection: projection,projects: mode == .projection,plane: fixedPlane)
-        } else if mode == .surface || filter.isActive {
+        } else if mode == .surface {
             geometry = Self.surface(at: position,height: height,bounds: bounds)
-            if filter.isActive {
-                geometry = MapGeometry(bounds: geometry.bounds,projection: projection,mode: mode,plane: plane ?? Int(floor(position[projection.depthAxis])))
-            }
+
         } else { return nil }
-        geometry.filter = filter
         return geometry
     }
 }

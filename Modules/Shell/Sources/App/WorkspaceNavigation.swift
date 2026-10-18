@@ -92,6 +92,9 @@ extension DocumentSession {
         if paletteShown { paletteShown = false; workspaceEscapeAt = nil; return }
         if palettePlacement.running { palettePlacement.cancel(); workspaceEscapeAt = nil; return }
         if cancelGhost() { workspaceEscapeAt = nil; return }
+        if paintCatalogShown || editing?.brushModel.pointerTool != .select {
+            choosePointerTool(.select); paintCatalogShown = false; workspaceEscapeAt = nil; return
+        }
         switch destination {
         case .data: workspaceEscapeAt = nil; closeDataEditor()
         case .tools: workspaceEscapeAt = nil; closeTools()

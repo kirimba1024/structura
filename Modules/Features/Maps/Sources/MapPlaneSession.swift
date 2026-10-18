@@ -109,7 +109,7 @@ import CoreGraphics
         guard frame.revision == ticket,frame.geometry == requested,
               let geometry = frame.geometry,let desired else { return false }
         return geometry.projection == desired.projection && geometry.mode == desired.mode
-            && geometry.filter == desired.filter && geometry.step == desired.step
+            && geometry.step == desired.step
             && geometry.startsAtPlane == desired.startsAtPlane
     }
 

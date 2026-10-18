@@ -102,6 +102,7 @@ struct TerrainRequestGate {
     var lightingShown = false
     var missingLightColumns = 0
     var paintCatalogShown = false
+    var paletteTab = ScenePaletteTab.blocks
     let effectPlayback = EffectPlayback()
     var paletteShown = false
     let palettePlacement = LatestTask()
@@ -405,7 +406,11 @@ struct TerrainRequestGate {
     }
 
     func toggleLook() {
-        if input.prefersLook { startSelecting() } else { startLooking() }
+        guard canNavigateWorkspace,sheet == nil else { return }
+        let looking = !input.prefersLook
+        palettePlacement.cancel()
+        if !showsScene || paletteShown { showWorkspace(.scene) }
+        if looking { startLooking() } else { startSelecting() }
     }
 
     func startSelecting() {
@@ -800,6 +805,7 @@ struct TerrainRequestGate {
 
     func pickTarget(_ ray: BlockRay,extending: Bool) {
         guard let editing,!editing.busy,editing.brushModel.pointerTool == .select,editing.preview == nil else { return }
+        paintCatalogShown = false
         if ray.additionalEntities.isEmpty { scenePlayer.clear(); editing.pick(ray,extending: extending) }
         else { scenePlayer.pick(ray,editing: editing,extending: extending) }
     }

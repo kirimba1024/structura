@@ -71,7 +71,7 @@ struct MapCanvas: View {
     }
 
     private func compatible(_ frame: MapFrame) -> Bool {
-        !session.maps.shown || (frame.geometry?.mode ?? .surface) == session.maps.mode && (frame.geometry?.filter ?? BlockFilter()) == session.maps.blockFilter
+        !session.maps.shown || (frame.geometry?.mode ?? .surface) == session.maps.mode
     }
 
     private func visibleRegion(_ size: CGSize,camera: CameraPresentation) -> MapViewRegion {
@@ -116,7 +116,6 @@ struct MapCanvas: View {
                 exact = true
             }
         }
-        if session.maps.shown,session.maps.blockFilter.isActive,!exact { return }
         session.mapClick(position,teleport: teleport,exact: exact,projection: projection)
     }
 
@@ -209,7 +208,7 @@ struct MapCanvas: View {
         arrow.addLine(to: CGPoint(x: 0,y: 2)); arrow.addLine(to: CGPoint(x: -5,y: 5)); arrow.closeSubpath()
         pointer.fill(arrow,with: .color(.red))
         if let marker = session.maps.marker {
-            let p = region.coordinates(marker.vector)
+            let p = region.coordinates(marker.vector+0.5)
             context.draw(Text("+").font(.system(size: 18,weight: .bold)).foregroundStyle(.yellow),at: CGPoint(x: p.x*size.width,y: p.y*size.height))
         }
     }

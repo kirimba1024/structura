@@ -87,11 +87,11 @@ struct WorkspaceDock: View {
             HStack(spacing: 6) {
                 ActionBar(editing: editing,session: session,compact: true)
                 Divider().frame(height: 18)
-                Button { coordinatesShown.toggle() } label: { Image(systemName: "location") }.frame(width: 28).help("Camera coordinates")
+                Button { coordinatesShown.toggle() } label: { Image(systemName: "location") }.frame(width: 28).help("Camera coordinates\nShow the camera's X, Y and Z position. Moving the camera does not move the selection.")
                     .accessibilityLabel("Camera coordinates").popover(isPresented: $coordinatesShown,arrowEdge: .top) {
                         PositionCoordinates(position: session.camera.position).font(Appearance.note).padding(12).background(Appearance.paper)
                     }
-                Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).help(editing.selectionSummary)
+                Button { selectionShown.toggle() } label: { Image(systemName: "cube.transparent") }.frame(width: 28).help("Selection details\n"+editing.selectionSummary+". Show its coordinates and the controls for the current mode.")
                     .accessibilityLabel("Selection details").popover(isPresented: $selectionShown,arrowEdge: .top) {
                         VStack(alignment: .leading,spacing: 8) { Text(editing.selectionName); Text(editing.selectionSummary); Text(hoverHint); Text(inputHint) }
                             .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
@@ -101,11 +101,11 @@ struct WorkspaceDock: View {
                 PerformanceMonitor(session: session)
                 Spacer(minLength: 0)
                 Button { session.chooseSceneLook(false) } label: { Image(systemName: "cursorarrow") }.frame(width: 28)
-                    .buttonStyle(PixelButtonStyle(selected: !session.input.prefersLook)).help("Edit · Tab").accessibilityLabel("Edit")
+                    .buttonStyle(PixelButtonStyle(selected: !session.input.prefersLook)).help("Edit · Tab\nRelease the pointer to select objects and use the interface. Right-drag looks around; Tab returns to flight.").accessibilityLabel("Edit")
                 Button { session.chooseSceneLook(true) } label: { Image(systemName: "airplane") }.frame(width: 28)
-                    .buttonStyle(PixelButtonStyle(selected: session.input.prefersLook)).help("Fly · Tab").accessibilityLabel("Fly")
+                    .buttonStyle(PixelButtonStyle(selected: session.input.prefersLook)).help("Fly · Tab\nCapture the pointer to look around. WASD moves, E/Q moves up and down. Tab releases the pointer for editing.").accessibilityLabel("Fly")
                 Menu { Button("Clear selection") { editing.clear() }; Text(editing.selectionSummary); Text(inputHint) } label: { Image(systemName: "ellipsis") }
-                    .menuStyle(.borderlessButton).frame(width: 24)
+                    .menuStyle(.borderlessButton).frame(width: 24).help("Workspace controls\nShow the current selection and keyboard controls, or clear the selection without deleting anything.")
                 IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
             }.font(Appearance.note).padding(.horizontal,6).frame(width: geometry.size.width,height: Appearance.dockHeight)
         }.frame(height: Appearance.dockHeight).background(Appearance.paper)

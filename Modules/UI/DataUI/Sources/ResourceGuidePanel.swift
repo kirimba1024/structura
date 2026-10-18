@@ -27,16 +27,14 @@ package struct ResourceInfoButton: View {
 
 package struct ResourceGuideCard: View {
     package let entry: ResourceGuide.Entry
+    package let showsSummary: Bool
 
     package var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            if entry.description.isEmpty {
-                Text("No individual description available").font(Appearance.note).foregroundStyle(Appearance.muted)
-            } else {
-                Text("Description").font(Appearance.note)
+            if showsSummary,!entry.description.isEmpty {
                 Text(entry.description).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
             }
-            if let group = entry.groupDescription {
+            if showsSummary,let group = entry.groupDescription {
                 Text("About this group").font(Appearance.note)
                 Text(group).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
             }
@@ -57,8 +55,8 @@ package struct ResourceGuideCard: View {
             if let url = entry.wiki { Link("Read on Minecraft Wiki ↗",destination: url).font(Appearance.note) }
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
-    package init(entry: ResourceGuide.Entry) {
-        self.entry = entry
+    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true) {
+        self.entry = entry; self.showsSummary = showsSummary
     }
 }
 

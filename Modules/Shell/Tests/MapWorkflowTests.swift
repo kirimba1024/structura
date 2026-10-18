@@ -14,8 +14,8 @@ import XCTest
     func testFilteredLocalEditAndUndoKeepExactHitsWithoutReadingAgain() async throws {
         let scenario = try await MapWorkflowScenario()
         do {
-            let frames = try await scenario.filterAndEdit()
-            try await scenario.verifyFilterAndEdit(frames)
+            let frames = try await scenario.sliceAndEdit()
+            try await scenario.verifySliceAndEdit(frames)
         } catch { await scenario.finish(); throw error }
         await scenario.finish()
     }

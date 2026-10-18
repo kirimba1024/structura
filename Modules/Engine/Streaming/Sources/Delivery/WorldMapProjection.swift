@@ -19,11 +19,11 @@ extension WorldMap {
         let records = await store.recordsCartography
         let visitedOnly = localPresentation || records
         let storeRevision = visitedOnly
-            ? geometry.mode == .surface && !geometry.filter.isActive ? 0 : await store.cartographySignature(geometry.columns)
+            ? geometry.mode == .surface ? 0 : await store.cartographySignature(geometry.columns)
             : await store.cachedRevision
         cachedRevision = storeRevision
         historyRevision = 0
-        if geometry.mode == .surface,!geometry.filter.isActive,let overview {
+        if geometry.mode == .surface,let overview {
             let revision = await overview.historyRevision
             historyRevision = revision
         }
@@ -44,7 +44,7 @@ extension WorldMap {
             await deliver(frame)
             return
         }
-        if (visitedOnly || geometry.step > 1 && span > 528),geometry.mode == .surface,!geometry.filter.isActive,geometry.projection == .top,let overview {
+        if (visitedOnly || geometry.step > 1 && span > 528),geometry.mode == .surface,geometry.projection == .top,let overview {
             let resolutions = [geometry.width]
             for resolution in resolutions {
                 var request = geometry

@@ -3,6 +3,7 @@ import PixelUI
 import Voxel
 import Meshing
 import MapsCore
+import Formats
 import Rendering
 import WorldModel
 import SwiftUI
@@ -23,8 +24,17 @@ struct MapIsometricCanvas: View {
             let region = IsometricMapRegion(center: zoomed.panned(SIMD2(translation.width/max(1,size.width),translation.height/max(1,size.height))),
                 span: zoomed.span,turn: zoomed.turn,aspect: zoomed.aspect)
             IsometricMetalLayer(renderer: session.renderer,region: region,selection: session.editing?.overlay,preview: session.editing?.presentedPreview?.render,
-                entityShapes: [session.editing?.sceneEntityShape,session.scenePlayer.selectedShape].compactMap { $0 },marker: session.maps.marker,grid: session.maps.chunkGrid,height: session.maps.mapHeightRange)
+                entityShapes: [session.editing?.sceneEntityShape,session.scenePlayer.selectedShape].compactMap { $0 },hover: picking.hoverBox,entityKeys: visibleEntityKeys,marker: session.maps.marker,grid: session.maps.chunkGrid,height: session.maps.mapHeightRange)
                 .contentShape(Rectangle())
+                .onContinuousHover { phase in
+                    switch phase {
+                    case .active(let point):
+                        var ray = IsometricMetalView.camera(region).ray(x: point.x/size.width*2-1,y: 1-point.y/size.height*2)
+                        ray.includesFluids = NSEvent.modifierFlags.contains(.option)
+                        picking.hover(ray,in: session)
+                    case .ended: picking.clearHover()
+                    }
+                }
                 .background(MapScrollInput(enabled: true,zoomOnly: false,click: { point,size,count,flags in
                     click(point,size: size,region: region,teleport: count > 1,extending: flags.contains(.shift),fluids: flags.contains(.option))
                 }) { motion,point,size in
@@ -41,16 +51,23 @@ struct MapIsometricCanvas: View {
                 .onChange(of: region) { picking.cancel() }
                 .onDisappear { picking.cancel() }
                 .overlay(alignment: .topLeading) {
-                    Text(selectionLabel).font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
+                    VStack(alignment: .leading,spacing: 4) {
+                        if !picking.hoverLabel.isEmpty { Text(picking.hoverLabel) }
+                        Text(selectionLabel)
+                    }.font(Appearance.note).padding(8).background(Appearance.paper).allowsHitTesting(false)
                 }
         }.clipped()
     }
 
     private var selectionLabel: String {
         if let player = session.scenePlayer.selected { return player.name }
-        guard let editing = session.editing,let selection = editing.selection else { return "Isometric · Loaded terrain" }
-        let point = selection.lower
-        return "\(editing.selectionName) · X \(point.x)  Y \(point.y)  Z \(point.z)"
+        guard let editing = session.editing,let identity = editing.selectionIdentity else { return "Isometric · Loaded terrain" }
+        return "Selected: "+identity.title+" · "+identity.kind
+    }
+
+    private var visibleEntityKeys: Set<Data>? {
+        guard session.maps.creatureFamily != .all,let frame = session.maps.contents[.top]?.frame else { return nil }
+        return Set(session.maps.visibleEntities(frame).compactMap { $0.entity }.compactMap { try? EntityTree.digest(EntityTree.renderNode($0.data)) })
     }
 
     private func click(_ point: CGPoint,size: CGSize,region: IsometricMapRegion,teleport: Bool,extending: Bool,fluids: Bool) {
@@ -68,6 +85,8 @@ private struct IsometricMetalLayer: NSViewRepresentable {
     let selection: SelectionOverlay?
     let preview: RenderPreview?
     let entityShapes: [EntityShape]
+    let hover: OutlineBox?
+    let entityKeys: Set<Data>?
     let marker: BlockPosition?
     let grid: Bool
     let height: WorldHeight
@@ -75,7 +94,7 @@ private struct IsometricMetalLayer: NSViewRepresentable {
     func makeNSView(context: Context) -> IsometricMetalView { IsometricMetalView() }
     func updateNSView(_ view: IsometricMetalView,context: Context) {
         view.renderer = renderer; view.region = region; view.selection = selection; view.marker = marker
-        view.preview = preview; view.entityShapes = entityShapes
+        view.preview = preview; view.entityShapes = entityShapes; view.hover = hover; view.entityKeys = entityKeys
         view.guides = nil
         view.grid = grid
         view.refresh()
@@ -88,6 +107,8 @@ final class IsometricMetalView: MTKView,MTKViewDelegate {
     var selection: SelectionOverlay?
     var preview: RenderPreview?
     var entityShapes: [EntityShape] = []
+    var hover: OutlineBox?
+    var entityKeys: Set<Data>?
     var marker: BlockPosition?
     var guides: GuideLines?
     var grid = false
@@ -129,7 +150,8 @@ final class IsometricMetalView: MTKView,MTKViewDelegate {
             auras: entityShapes.map { EntityAura(shape: $0,selected: true) },guides: guides)
         frame.view.animatedTextures = false
         frame.view.surfaceGrid = grid
-        frame.hover = marker.map { OutlineBox(BlockSelection($0,$0)) }
+        frame.visibleEntityKeys = entityKeys
+        frame.hover = hover ?? marker.map { OutlineBox(BlockSelection($0,$0)) }
         return frame
     }
 }

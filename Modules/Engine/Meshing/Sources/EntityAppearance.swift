@@ -10,12 +10,24 @@ package struct EntityAppearance {
     package let scale: Float
     package let baby: Bool
     package let exactBaby: Bool
+    package let baseline: Float
 
     package init?(_ entity: WorldEntity,models: ObjectModels) {
         guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
         let kind = entity.id.minecraftPath, data = entity.data
         var layer: String, texture: String, scale: Float = 1
-        if kind == "boat" || kind == "chest_boat" {
+        let details: [String:(String,String,Float)] = [
+            "end_crystal":("END_CRYSTAL","entity/end_crystal/end_crystal",4),
+            "evoker_fangs":("EVOKER_FANGS","entity/illager/evoker_fangs",38),
+            "leash_knot":("LEASH_KNOT","entity/lead_knot",0),
+            "llama_spit":("LLAMA_SPIT","entity/llama/spit",0),
+            "shulker_bullet":("SHULKER_BULLET","entity/shulker/spark",0),
+            "trident":("TRIDENT","entity/trident",0),
+            "wind_charge":("WIND_CHARGE","entity/projectiles/wind_charge",0),
+            "breeze_wind_charge":("WIND_CHARGE","entity/projectiles/wind_charge",0),
+            "wither_skull":("WITHER_SKULL","entity/wither/wither",0)]
+        if let detail = details[kind] { layer = detail.0; texture = detail.1 }
+        else if kind == "boat" || kind == "chest_boat" {
             let wood = data["Type"]?.text ?? "oak"
             layer = "minecraft:\(kind)/\(wood)#main"; texture = "entity/\(kind)/\(wood)"
         } else if kind.hasSuffix("minecart") {
@@ -64,5 +76,6 @@ package struct EntityAppearance {
             texture = fallback
         }
         self.layer = layer; self.texture = texture
+        baseline = details[kind]?.2 ?? (kind == "boat" || kind == "chest_boat" ? 0 : kind.hasSuffix("minecart") ? 24 : 24.016)
     }
 }

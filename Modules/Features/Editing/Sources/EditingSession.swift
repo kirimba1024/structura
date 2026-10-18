@@ -85,11 +85,13 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     @ObservationIgnored  package private(set) var documentBounds: BlockSelection?
     @ObservationIgnored package private(set) var currentView = DocumentView()
     @ObservationIgnored package var isolationBaseline: DocumentView?
+    package var isolationEntity: WorldEntity?
     package var isolation: BlockSelection? {
         didSet {
             if isolation != oldValue {
+                if isolation == nil { isolationEntity = nil }
                 isolationBaseline = isolation == nil ? nil : currentView
-                isolationMask = isolation.map { IsolationMask(source: $0) }
+                isolationMask = isolation.map { IsolationMask(source: $0,entity: isolationEntity) }
                 updateIsolationGeometry()
             }
         }

@@ -88,33 +88,30 @@ import simd
             extent = simd_length(SIMD3<Double>(selection.dimensions))/2
         } else { center = origin; extent = 0 }
         projection = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: pose,pitch: pitch,axes: rotationAxes)
-        guard let projection,let start = projection.project(origin) else { handles = []; needsDisplay = true; return }
+        guard let projection else { handles = []; needsDisplay = true; return }
         if !projection.rings.contains(where: { $0.axis == hoveredAxis }) { hoveredAxis = nil }
         let unit = camera.orthographicSpan.map { Double($0)/bounds.height }
             ?? Double(simd_dot(SIMD3<Float>(origin-camera.position),camera.forward))*Double(CameraSnapshot.tangent)*2/bounds.height
-        var corners: [CGPoint] = []
-        if let box = bodyBox {
-            for index in 0..<8 {
-                let point = SIMD3<Double>(index & 1 == 0 ? box.lower.x : box.upper.x,
-                    index & 2 == 0 ? box.lower.y : box.upper.y,index & 4 == 0 ? box.lower.z : box.upper.z)
-                if let projected = projection.project(point) { corners.append(projected) }
+        let movement = GizmoProjection(camera: camera,bounds: bounds,center: center,extent: extent,pose: nil,pitch: true)
+        let area = (controlBounds ?? bounds).insetBy(dx: 12,dy: 12)
+        var placed: [Handle] = []
+        for axis in 0..<3 {
+            guard let ring = projection.rings.first(where: { $0.axis == axis }) ?? movement?.rings.first(where: { $0.axis == axis }),
+                  let projectedCenter = projection.project(center) else { continue }
+            let candidates = (0..<24).compactMap { index -> (CGPoint,CGPoint,Double)? in
+                let angle = Double(index)*Double.pi/12
+                guard let a = projection.project(ring.plane.point(at: angle)) else { return nil }
+                let radial = hypot(a.x-projectedCenter.x,a.y-projectedCenter.y)
+                guard radial > 12,let b = projection.project(ring.plane.point(at: angle,radius: 1+22/radial)) else { return nil }
+                let separation = placed.map { hypot($0.end.x-b.x,$0.end.y-b.y) }.min() ?? 100
+                let grabberDistance = hypot(a.x-ring.grabber.x,a.y-ring.grabber.y)
+                let score = Double(radial)+min(60,separation)*2+(area.contains(b) ? 400 : 0)+(grabberDistance > 28 ? 200 : 0)
+                return (a,b,score)
             }
+            guard let best = candidates.max(by: { $0.2 < $1.2 }) else { continue }
+            placed.append(Handle(axis: axis,start: best.0,end: best.1,pixelsPerBlock: 1/unit))
         }
-        if corners.isEmpty { corners = [start] }
-        let left = corners.map(\.x).min() ?? start.x,right = corners.map(\.x).max() ?? start.x
-        let bottom = corners.map(\.y).min() ?? start.y,top = corners.map(\.y).max() ?? start.y
-        let area = controlBounds ?? bounds
-        let safe = area.insetBy(dx: min(72,area.width/4),dy: min(72,area.height/4))
-        let anchors = [CGPoint(x: right+84,y: (top+bottom)/2),CGPoint(x: left-84,y: (top+bottom)/2),
-            CGPoint(x: (left+right)/2,y: bottom-84),CGPoint(x: (left+right)/2,y: top+84)]
-        let anchor = anchors.first { safe.contains($0) } ?? CGPoint(x: min(safe.maxX,max(safe.minX,right+84)),y: min(safe.maxY,max(safe.minY,(top+bottom)/2)))
-        handles = (0..<3).compactMap { axis -> Handle? in
-            var target = origin; target[axis] += max(0.01,unit)
-            guard let projected = projection.project(target) else { return nil }
-            let dx = projected.x-start.x,dy = projected.y-start.y,length = hypot(dx,dy)
-            guard length > 0.05 else { return nil }
-            return Handle(axis: axis,start: anchor,end: CGPoint(x: anchor.x+dx/length*56,y: anchor.y+dy/length*56),pixelsPerBlock: length/max(0.01,unit))
-        }
+        handles = placed
         needsDisplay = true
     }
 
@@ -127,13 +124,19 @@ import simd
     package override func mouseMoved(with event: NSEvent) {
         guard ringDrag == nil,dragging == nil else { return }
         let point = convert(event.locationInWindow,from: nil)
-        let next = ring(at: point)?.ring.axis
+        let next = handle(at: point)?.axis ?? ring(at: point)?.ring.axis
+        let tip = next.map { axis in
+            handle(at: point) != nil ? "Move along "+["X","Y","Z"][axis]+"\nDrag the tab outward to increase this coordinate, or inward to decrease it. Finish the gesture for one undoable move." : "Rotate around "+["X","Y","Z"][axis]+"\nDrag the ring to turn the selection. Blocks snap to quarter turns; Shift gives entities finer angular steps."
+        }
+        if toolTip != tip { toolTip = tip }
         if next != hoveredAxis { hoveredAxis = next; needsDisplay = true }
     }
     package override func mouseExited(with event: NSEvent) {
+        toolTip = nil
         if ringDrag == nil,hoveredAxis != nil { hoveredAxis = nil; needsDisplay = true }
     }
     package override func resetCursorRects() {
+        for handle in handles { addCursorRect(CGRect(x: min(handle.start.x,handle.end.x)-8,y: min(handle.start.y,handle.end.y)-8,width: abs(handle.end.x-handle.start.x)+16,height: abs(handle.end.y-handle.start.y)+16),cursor: .openHand) }
         for ring in projection?.rings ?? [] {
             addCursorRect(CGRect(x: ring.grabber.x-10,y: ring.grabber.y-10,width: 20,height: 20),cursor: .openHand)
         }

@@ -34,7 +34,7 @@ struct MapWorkspace: View {
                     HStack { Spacer(minLength: 0); navigation }
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).padding(8)
-            if session.maps.mode != .isometric { MapSearchPanel(session: session) }
+            MapEntityFilterPanel(session: session)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { planeControls; Spacer(minLength: 0); displayControls }
                     .fixedSize(horizontal: true,vertical: false)
@@ -112,9 +112,12 @@ struct MapWorkspace: View {
 
     private var modes: some View {
         HStack(spacing: 4) {
-            Button("Collapse · M") { session.toggleMap() }.frame(width: 132)
-            PixelPicker(title: "View",selection: Binding(get: { session.maps.mode },set: { session.maps.chooseMode($0) }),
-                values: [MapMode.surface,.slice,.projection,.isometric],label: { $0 == .surface ? "Top view" : $0.rawValue }).frame(width: 184)
+            IconActionButton("arrow.left",title: "Back to scene · M / Esc",detail: "Return to the 3D editor. The map keeps its position and zoom.") { session.toggleMap() }.frame(width: 28)
+            ForEach([MapMode.surface,.slice,.projection,.isometric],id: \.self) { mode in
+                Button(mode == .surface ? "Top view" : mode.rawValue) { session.maps.chooseMode(mode) }
+                    .buttonStyle(PixelButtonStyle(selected: session.maps.mode == mode))
+                    .help((mode == .surface ? "Top view" : mode.rawValue)+"\n"+(mode == .surface ? "Look down at the terrain surface." : mode == .slice ? "Show one block layer at the chosen coordinate." : mode == .projection ? "Look through the loaded terrain from the chosen plane." : "Inspect the loaded terrain in an angled 3D map. Hover to identify an object; click to select it."))
+            }
         }.fixedSize()
     }
 

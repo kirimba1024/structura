@@ -117,7 +117,7 @@ extension EditingSession {
         }
     }
 
-    package func waitForSelection() async { await selectionModel.picking.wait() }
+    package func waitForSelection() async { await selectionModel.picking.wait(); await selectionModel.information.wait() }
 
     package func select(_ entity: WorldEntity) {
         guard let point = try? EntityTree.block(entity.data) else { return }

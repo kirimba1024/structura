@@ -17,6 +17,9 @@ package struct BlockRay: Sendable {
     package var bounds: BlockSelection?
     package var maximumDistance = 512.0
     package var stopsAtUnavailable = false
+    package var skipsContainingSolid = false
+    package var isOpaqueVolume: (@Sendable (BlockState) -> Bool)?
+    package var entityVisible: (@Sendable (WorldEntity) -> Bool)?
 
     package func planePoint(y: Int,inside bounds: BlockSelection) -> BlockPosition? {
         guard origin.x.isFinite,origin.y.isFinite,origin.z.isFinite,direction.x.isFinite,direction.y.isFinite,direction.z.isFinite,
@@ -119,7 +122,9 @@ package struct BlockRay: Sendable {
         guard let box,let broad = distance(to: box.lower,box.upper),broad <= limit else { return nil }
         let reach = shape?.intersection(origin: origin,direction: direction) ?? (shape == nil ? broad : nil)
         guard let reach,reach <= limit else { return nil }
-        if let visible,!visible(BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))) { return nil }
+        if let entityVisible {
+            if !entityVisible(entity) { return nil }
+        } else if let visible,!visible(BlockPosition(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))) { return nil }
         return EntityIntersection(distance: reach,entity: entity)
     }
 
@@ -163,6 +168,8 @@ package struct BlockRay: Sendable {
             next[axis] = d[axis] == 0 ? .infinity : (Double(cell[axis]+(step[axis] > 0 ? 1 : 0))-origin[axis])/d[axis]
         }
         var fluid: Hit?
+        var leavingSolid = false
+        var opaqueVolumes: [BlockState:Bool] = [:]
         var enteredBounds = false
         var columns: [ColumnAddress: ChunkColumn] = [:],normal = SIMD3<Int>.zero,entered = 0.0
         for _ in 0..<(Int(maximumDistance*3)+3) {
@@ -180,13 +187,20 @@ package struct BlockRay: Sendable {
             }
             if inside,let page = columns[p.column]?.sections[p.section],visible?(p) ?? true {
                 let state = page.palette[Int(page.indices[p.index])]
+                var solid = !state.isAir && !state.isOmitted && state.name != "minecraft:water" && state.name != "minecraft:lava"
+                if solid,skipsContainingSolid,entered == 0 || leavingSolid,let isOpaqueVolume {
+                    if let known = opaqueVolumes[state] { solid = known }
+                    else { solid = isOpaqueVolume(state); opaqueVolumes[state] = solid }
+                }
+                if entered == 0,skipsContainingSolid { leavingSolid = solid }
+                if !solid { leavingSolid = false }
                 if !state.isAir && !state.isOmitted {
                     let hit = Hit(position: p,normal: normal)
                     if !includesFluids && ["minecraft:water","minecraft:lava"].contains(state.name) {
                         if fluid == nil { fluid = hit }
-                    } else { return Trace(hit,columns,entered) }
+                    } else if !leavingSolid { return Trace(hit,columns,entered) }
                 }
-            }
+            } else { leavingSolid = false }
             let distance = min(next.x,next.y,next.z)
             guard distance <= maximumDistance else { return Trace(fluid,columns,maximumDistance) }
             entered = distance; normal = .zero

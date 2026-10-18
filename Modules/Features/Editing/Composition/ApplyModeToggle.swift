@@ -1,11 +1,15 @@
 import Editing
+import PixelUI
 import SwiftUI
 
 struct ApplyModeToggle: View {
     @Bindable var editing: EditingSession
     var body: some View {
-        Toggle(editing.structure == nil ? "Apply immediately" : "Preview each edit",isOn: Binding(get: { editing.structure == nil ? editing.brushModel.applyImmediately : !editing.brushModel.applyImmediately },set: { editing.setApplyImmediately(editing.structure == nil ? $0 : !$0) }))
+        Button { editing.setApplyImmediately(!editing.brushModel.applyImmediately) } label: {
+            Image(systemName: editing.brushModel.applyImmediately ? "bolt.fill" : "bolt.slash")
+        }.buttonStyle(PixelButtonStyle(selected: editing.brushModel.applyImmediately)).frame(width: 28,height: 28)
             .disabled(!editing.canChangeApplyMode)
-            .help(editing.structure == nil ? "Accept brush strokes, moves, rotations and placement when the gesture finishes. Explicit Preview actions still wait for Apply. This does not save files." : "Show a preview before each edit. Turn off to build directly; one completed gesture is one Undo. Save writes the file.")
+            .help(editing.brushModel.applyImmediately ? "Apply immediately · On\nBrush strokes, moves and rotations are accepted when you finish the gesture. Click to require a preview and Apply first. Each edit can be undone; Save writes the file." : "Apply immediately · Off\nEdits wait for Apply so you can inspect the preview. Click to accept edits as soon as the gesture finishes. Each edit can be undone; Save writes the file.")
+            .accessibilityLabel("Apply immediately").accessibilityValue(editing.brushModel.applyImmediately ? "On" : "Off")
     }
 }

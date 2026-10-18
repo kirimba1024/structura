@@ -84,6 +84,7 @@ package struct ResourceGuide: Sendable {
             guard parts.count == 3,["block","item","entity"].contains(String(parts[0])) else { continue }
             let id = String(parts[1])+":"+String(parts[2])
             let kind = String(parts[0]),priority = ["entity":1,"item":2,"block":3][kind]!
+            if kind == "entity",["minecraft:falling_block_type","minecraft:killer_bunny"].contains(id) { continue }
             kinds[id,default: []].insert(kind)
             if priority > (namePriority[id] ?? 0) { names[id] = name; namePriority[id] = priority }
         }

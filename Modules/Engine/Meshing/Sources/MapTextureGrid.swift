@@ -91,7 +91,7 @@ extension MapTextureGrid {
                     let page = column.sections[point.section]
                     let state = page?.state(point.x & 15,point.y & 15,point.z & 15) ?? BlockState.air
                     if state.isOmitted { break }
-                    if !geometry.filter.matches(state,guide: materials.guide) {
+                    if state.isAir {
                         let axis = geometry.projection.depthAxis,local = [point.x,point.y,point.z][axis] & 15
                         depth += page == nil || page?.palette.count == 1 ? (geometry.projection.reverseDepth ? local+1 : 16-local) : 1
                         continue
@@ -114,7 +114,7 @@ extension MapTextureGrid {
                         id = try builder.index([block])
                     }
                     let complete = layers.append(id,builder: builder)
-                    if geometry.filter.isActive || geometry.mode == .slice || complete {
+                    if geometry.mode == .slice || complete {
                         ends?[index] = Int32(depth)
                         break
                     }

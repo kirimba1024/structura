@@ -29,27 +29,25 @@ package final class MapRasterCache: Sendable {
         let mode: MapMode
         let plane: Int
         let startsAtPlane: Bool
-        let filter: BlockFilter
         let sources: [Source]
         let textured: Bool
         let materials: Data
 
         var geometry: MapGeometry {
-            MapGeometry(bounds: BlockSelection(lower,upper),projection: projection,mode: mode,plane: plane,filter: filter,startsAtPlane: startsAtPlane)
+            MapGeometry(bounds: BlockSelection(lower,upper),projection: projection,mode: mode,plane: plane,startsAtPlane: startsAtPlane)
         }
 
         var band: Band? {
             guard projection.depthAxis != 1,mode == .projection,startsAtPlane else { return nil }
             var low = geometry.low,high = geometry.high
             low[projection.depthAxis] = 0; high[projection.depthAxis] = 0
-            return Band(lower: low,upper: high,projection: projection,filter: filter,textured: textured,materials: materials)
+            return Band(lower: low,upper: high,projection: projection,textured: textured,materials: materials)
         }
     }
     fileprivate struct Band: Hashable, Sendable {
         let lower: SIMD3<Int>
         let upper: SIMD3<Int>
         let projection: MapProjection
-        let filter: BlockFilter
         let textured: Bool
         let materials: Data
     }
@@ -94,14 +92,14 @@ package final class MapRasterCache: Sendable {
             low[axis] = column*16; high[axis] = column*16+15
             if vertical != 1 { low[vertical] = row*16; high[vertical] = row*16+15 }
             let bounds = BlockSelection(BlockPosition(x: low.x,y: low.y,z: low.z),BlockPosition(x: high.x,y: high.y,z: high.z))
-            let part = MapGeometry(bounds: bounds,projection: geometry.projection,mode: geometry.mode,plane: geometry.plane,filter: geometry.filter,startsAtPlane: geometry.startsAtPlane)
+            let part = MapGeometry(bounds: bounds,projection: geometry.projection,mode: geometry.mode,plane: geometry.plane,startsAtPlane: geometry.startsAtPlane)
             let sources = part.columns.sorted().map {
                 let topSection = bounds.upper.section+(textured && part.projection.depthAxis != 1 ? 1 : 0)
                 return Source(address: $0,fingerprint: fingerprints[$0],version: view.version(at: $0,sections: bounds.lower.section...topSection,entities: false))
             }
             return (part,Key(lower: bounds.lower,upper: bounds.upper,projection: geometry.projection,mode: geometry.mode,
                 plane: geometry.mode == .surface || geometry.mode == .projection && (!geometry.startsAtPlane || sources.allSatisfy { $0.fingerprint == nil }) ? 0 : geometry.plane,startsAtPlane: geometry.startsAtPlane,
-                filter: geometry.filter,sources: sources,textured: textured,materials: materials))
+                sources: sources,textured: textured,materials: materials))
         } }
     }
 

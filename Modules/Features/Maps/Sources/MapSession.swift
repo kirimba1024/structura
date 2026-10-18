@@ -32,7 +32,6 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package var miniCenters: [MapProjection: SIMD3<Double>] = [:]
     package var miniSpans: [MapProjection: Double] = [:]
     package var isometricTurn = 0
-    package private(set) var blockFilter = BlockFilter()
     package var creatureFamily = CreatureFamily.all
     package var creatureIdentifier = ""
     package var colorStyle = MapColorStyle() {
@@ -94,7 +93,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         self.document = document
         self.store = store
         mode = .surface; projection = .top; slice = nil
-        blockFilter = BlockFilter(); creatureFamily = .all; creatureIdentifier = ""
+        creatureFamily = .all; creatureIdentifier = ""
         worldHeight = height
         structureBounds = bounds
         pinnedCenter = bounds.map { ($0.lower.vector+$0.upper.vector)/2 }
@@ -200,13 +199,13 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     }
     package func isUpdating(_ projection: MapProjection) -> Bool {
         guard let frame = contents[projection]?.frame else { return true }
-        return !frame.isComplete || frame.geometry?.filter != blockFilter || (mode != .surface && frame.revision != mapTicket)
+        return !frame.isComplete || (mode != .surface && frame.revision != mapTicket)
     }
 
     package func status(_ projection: MapProjection) -> String {
         let plane = effectivePlane
         let view = mode == .surface ? "Surface" : "\(mode == .cave ? "Caves" : mode.rawValue) · \(["X","Y","Z"][projection.depthAxis]) \(plane)"
-        let title = blockFilter.isActive ? "\(blockFilter.title) · \(view)" : view
+        let title = view
         let frame = contents[projection]?.frame
         if isUpdating(projection) {
             let count = frame.map { " · \($0.loaded) / \($0.total) chunks" } ?? ""
@@ -217,7 +216,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
             return "Loading \(title)\(count)\(previous)"
         }
         if mode != .surface,let frame,frame.depths?.contains(where: { $0 >= 0 }) == false {
-            return "\(title) · \(blockFilter.isActive ? "No matches in loaded chunks" : mode == .slice ? "No blocks on this plane" : "No blocks in this area")"
+            return "\(title) · \(mode == .slice ? "No blocks on this plane" : "No blocks in this area")"
         }
         return title
     }
@@ -284,17 +283,16 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         let fixedPlane = self.slice
         let projection = projection,mode = surface ? .surface : mode
         storeSettings()
-        let epoch = epoch,filter = blockFilter
+        let epoch = epoch
         let worldHeight = mapHeightRange,bounds = structureBounds,resolution = detailResolution
         requests.start { [self] request in
             let view = await document.snapshot()
             guard requests.accepts(request),self.epoch == epoch else { return }
             documentRevision = max(documentRevision,view.revision)
-            if let geometry = LocalMapGeometry.expanded(at: position,height: worldHeight,bounds: view.extent ?? view.initialExtent ?? bounds,projection: projection,mode: mode,plane: slice,fixedPlane: fixedPlane,filter: filter) {
-                await worldMap.update(geometry: geometry,view: view,revision: ticket,includeMarkers: true)
-            } else {
-                await worldMap.update(center: center,radius: radius,slice: slice,view: view,revision: ticket,projection: projection,mode: mode,verticalCenter: Int(position.y),documentBounds: view.extent ?? view.initialExtent ?? bounds,position: position,detailed: true,resolution: resolution)
-            }
+            let extent = view.extent ?? view.initialExtent ?? bounds
+            let geometry = LocalMapGeometry.expanded(at: position,height: worldHeight,bounds: extent,projection: projection,mode: mode,plane: slice,fixedPlane: fixedPlane)
+                ?? MapGeometry.viewport(center: position,radius: max(-0.375,radius),projection: projection,mode: mode,plane: slice,worldHeight: worldHeight,documentBounds: extent,resolution: min(1536,max(512,resolution)))
+            await worldMap.update(geometry: geometry,view: view,revision: ticket,includeMarkers: true)
         }
     }
 
@@ -447,7 +445,6 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func chooseMode(_ mode: MapMode) {
         picking.cancel()
-        if blockFilter.isActive,mode == .surface || mode == .isometric { blockFilter = BlockFilter() }
         let previous = self.mode
         self.mode = mode
         if mode != .surface { pinnedCenter = cameraPosition }
@@ -464,28 +461,14 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         request(force: true)
     }
 
-    package func setBlockFilter(_ filter: BlockFilter) {
-        guard filter != blockFilter else { return }
-        blockFilter = filter
-        picking.cancel()
-        if filter.isActive,mode != .projection && mode != .slice {
-            mode = .projection
-            projection = .top
-            focused = .top
-            slice = nil
-        }
-        request(force: true)
-    }
-
     package func visibleEntities(_ frame: MapFrame) -> [MapEntity] {
         guard shown,creatureFamily != .all else { return frame.entities }
         return frame.entities.filter { creatureFamily.matches($0.entity?.id,value: creatureIdentifier) }
     }
 
-    package func clearFilters() {
+    package func clearEntityFilter() {
         creatureFamily = .all
         creatureIdentifier = ""
-        setBlockFilter(BlockFilter())
     }
 
     package func setDetailResolution(_ value: Int) {

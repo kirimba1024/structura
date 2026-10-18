@@ -63,7 +63,7 @@ package struct ObjectModels: Sendable {
         let loadedIcons = try ObjectIcons.load(archive,progress: progress)
         let icons = loadedIcons.icons
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("articulated-living-poses-and-transparent-creature-models-5".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("native-entity-models-projectiles-and-displays-6".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!

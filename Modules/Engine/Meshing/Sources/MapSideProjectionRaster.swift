@@ -138,7 +138,7 @@ package enum MapSideProjectionRaster {
                     else {
                         palette = page.palette.map { state in
                             if state.isOmitted { return 1 }
-                            if !geometry.filter.matches(state,guide: materials.guide) { return 0 }
+                            if state.isAir { return 0 }
                             if let color = colors[state] { return color }
                             let color = materials.averageColor(for: state,face: direction.face)
                             let packed = UInt32(color.x) | UInt32(color.y)<<8 | UInt32(color.z)<<16 | 0xff000000

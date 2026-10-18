@@ -301,6 +301,7 @@ vertex PreviewOutput previewVertex(uint id [[vertex_id]],const device PreviewInp
     }
     out.singleSided = input.position.w > 1 ? 1 : 0;
     out.uv = input.texture.xy; out.layer = int(input.texture.z); out.erase = uint(input.texture.w) & 3; out.color = input.color;
+    if (camera.viewport.z > 0) { out.erase = out.erase == 1 ? 3 : 2; }
     out.color.rgb *= RenderDaylightScale(uint(camera.projection.w));
     return out;
 }
@@ -345,13 +346,14 @@ vertex SelectionVertex auraVertex(uint id [[vertex_id]],const device float4 *poi
 fragment float4 previewFragment(PreviewFragment in [[stage_in]],bool frontFacing [[front_facing]],texture2d_array<float> tiles [[texture(0)]],
     texture2d<float> objects [[texture(1)]],const device uint4 *animation [[buffer(0)]]) {
     constexpr sampler pixelSampler(coord::normalized,address::repeat,filter::nearest);
+    if (in.erase == 3) { discard_fragment(); }
     if (in.singleSided != 0 && !frontFacing) { discard_fragment(); }
     float4 color = in.layer < 0 ? objects.sample(pixelSampler,in.uv) : tiles.sample(pixelSampler,in.uv,animation[in.layer].x);
     if (color.a < 0.1) { discard_fragment(); }
     color *= in.color;
     if (in.erase != 2) {
         color.rgb = mix(color.rgb,in.erase == 1 ? float3(1,0.05,0.02) : float3(0.75,1,0.8),in.erase == 1 ? 0.7 : 0.1);
-        color.a *= in.erase == 1 ? 0.65 : 0.85;
+        if (in.erase == 1) { color.a *= 0.65; }
     }
     return color;
 }

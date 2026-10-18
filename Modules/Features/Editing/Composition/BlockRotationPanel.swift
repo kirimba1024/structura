@@ -10,7 +10,6 @@ struct BlockRotationPanel: View {
     var body: some View {
         VStack(alignment: .leading,spacing: 4) {
             HStack(spacing: 4) {
-                Text("Rotation · 90°").font(Appearance.note)
                 Spacer(minLength: 0)
                 Button { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) } label: { Image(systemName: "arrow.counterclockwise") }
                     .buttonStyle(.plain).frame(width: 24,height: 28).help("Reset rotation").accessibilityLabel("Reset rotation")
