@@ -47,6 +47,7 @@ struct PlayersPanel: View {
                                 Text(String(format: "XYZ: %.1f %.1f %.1f",point.x,point.y,point.z)).font(Appearance.note)
                                 Button("Go to player") { session.goToPlayer(player) }
                             }
+                            PlayerSupportPanel(session: session, players: players, id: player.id)
                             DisclosureGroup("Inventory",isExpanded: $inventoryShown) {
                                 InventoryGridPanel(text: $players.text,dataVersion: player.dataVersion,key: "Inventory",player: true,materials: session.editing?.exportMaterials,acceptance: "Save player to accept.",input: players.inventoryInput(for: player.id),properties: players.propertyInput(for: player.id))
                             }

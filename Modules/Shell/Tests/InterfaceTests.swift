@@ -20,6 +20,27 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testSearchAndPlayerSupportFitTheSameNarrowInspector() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session, editing = try XCTUnwrap(session.editing), size = CGSize(width: 320, height: 650)
+        session.openSearch()
+        editing.search.text = "chest"; editing.search.kind = .blocks
+        editing.search.find(selection: nil, cells: nil, center: session.camera.position)
+        await editing.search.waitUntilIdle()
+        _ = try await loadedLayout(ToolWorkspace(session: session, editing: editing, section: .search).frame(width: size.width, height: size.height), size: size, name: "search-workspace")
+        let scenario = try PlayerSaveScenario(nested: false, rich: true); defer { scenario.remove() }
+        session.players.world = scenario.world
+        await session.players.loadIfNeeded()
+        let chosen = await session.players.choose(scenario.player.id)
+        XCTAssertTrue(chosen)
+        session.openPlayerDataEditor()
+        let context = try XCTUnwrap(session.dataEditor)
+        _ = try await loadedLayout(DataWorkspace(session: session, editing: editing, players: session.players, context: context, embedded: true).frame(width: size.width, height: size.height), size: size, name: "player-support-workspace")
+        _ = try await loadedLayout(PlayerSupportPanel(session: session, players: session.players, id: scenario.player.id, initiallyExpanded: true).padding(8).frame(width: size.width, height: size.height, alignment: .topLeading).background(Appearance.paper), size: size, name: "player-move-expanded")
+        await session.shutdown()
+    }
+
     func testThickSelectionShapesKeepCoordinatesAndActionsInsideTheInspector() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

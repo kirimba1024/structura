@@ -4,7 +4,6 @@ import Voxel
 import Meshing
 import MapsCore
 import Formats
-import Concurrency
 import WorldModel
 import Foundation
 import Observation
@@ -19,7 +18,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     private(set) var candidate: WorldEntity?
     private var player: PlayerData?
     private weak var editing: EditingSession?
-    private let updates = InputQueue<EntityPose>()
+    private weak var previewSession: DocumentSession?
     private var finishing: Task<Void,Never>?
     private var generation: UInt64 = 0
     var hasPlayerPreview: Bool { player != nil && candidate != original }
@@ -33,6 +32,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         freeze()
         self.mode = mode; enabled = true
         self.editing = editing
+        previewSession = session
         original = source; candidate = source
         player = source == session.scenePlayer.entity ? session.scenePlayer.displayed : nil
         editing.placement.freezePlacement()
@@ -63,14 +63,9 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
             candidate = changed
             if let player {
                 editing.playerPreview = changed != original
-                updates.send(pose) { [weak self,weak session] pose,_,ticket in
-                    guard let self,let session,updates.accepts(ticket),session.scenePlayer.selected?.id == player.id else { return }
-                    let entity = try? EntityTransform.applying(pose,to: original)
-                    guard let entity,case .compound(var fields) = player.player else { return }
-                    fields["Pos"] = entity.data["Pos"]; fields["Rotation"] = entity.data["Rotation"]
-                    session.showPlayer(player.replacing(.compound(fields)))
-                    await session.waitForPlayerGeometry()
-                }
+                guard case .compound(var fields) = player.player else { return }
+                fields["Pos"] = changed.data["Pos"]; fields["Rotation"] = changed.data["Rotation"]
+                session.showPlayer(player.replacing(.compound(fields)),coalescing: true)
             } else {
                 if changed == original { editing.preview = nil; return }
                 let plan = EntityTransformPlan(before: original,after: changed,label: "Transform entity")
@@ -103,7 +98,6 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
 
     func applyPlayer(in session: DocumentSession) async {
         let ticket = generation
-        await updates.waitUntilIdle()
         guard generation == ticket,!Task.isCancelled,let player,let candidate,let editing = session.editing,
               session.scenePlayer.selected?.id == player.id else { return }
         await session.players.loadIfNeeded()
@@ -142,16 +136,19 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     func reset() {
         freeze()
         editing?.playerPreview = false; editing = nil
+        previewSession = nil
         player = nil; original = nil; candidate = nil; enabled = false
     }
 
     func freeze() {
         generation &+= 1
         finishing?.cancel(); finishing = nil
-        updates.cancel()
     }
 
-    func waitUntilIdle() async { await updates.waitUntilIdle(); await finishing?.value }
+    func waitUntilIdle() async {
+        let session = previewSession
+        await session?.waitForPlayerGeometry(); await finishing?.value
+    }
 
     func savePlayer(in session: DocumentSession) async {
         let ticket = generation

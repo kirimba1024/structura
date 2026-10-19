@@ -12,6 +12,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Конкретный сценарий | `./dev test opening` / `./dev test ClassName` |
 | Карты / запись / правка | `./dev test maps` / `./dev test save` / `./dev test editing` |
 | Профили, черновики и lifetime | `./dev test players` |
+| Вкладка Search, объекты и инвентари | `./dev test search` |
 | Немедленная реакция команд и диагностика | `./dev test responsiveness` |
 | Короткий контур данных и Save | `./dev test fast` |
 | Контракты правок, Save и поздних ответов | `./dev test contracts` |

@@ -16,6 +16,7 @@ import Combine
         didSet {
             guard let chosen,var value = drafts[chosen],value.text != text else { return }
             value.text = text; drafts[chosen] = value
+            if text == value.baseline { drafts[chosen]?.typeSource = value.source.player; drafts[chosen]?.typeChanged = false }
             revision &+= 1
         }
     }
@@ -89,15 +90,49 @@ import Combine
     }
     package var dirtyCount: Int { drafts.keys.filter { drafts[$0]?.isDirty == true || hasPendingInput(for: $0) }.count }
     package func draftText(for id: String) -> String? { drafts[id]?.text }
-    package func draftSource(for id: String) -> PlayerData? { drafts[id]?.source }
+    package func draftSource(for id: String) -> PlayerData? {
+        guard let draft = drafts[id] else { return nil }
+        return draft.source.replacing(draft.typeSource)
+    }
     package func hasPendingInput(for id: String) -> Bool { inventoryInputs[id]?.hasChanges == true || propertyInputs[id]?.hasChanges == true }
     package func inventoryInputChanged() { objectWillChange.send(); revision &+= 1 }
 
-    package func replaceDraft(_ id: String,expected: String,text: String) -> Bool {
+    package func replaceDraft(_ id: String,expected: String,text: String,typeSource: NBT? = nil) -> Bool {
         guard !busy,var value = drafts[id],value.text == expected else { return false }
+        if let typeSource { value.typeSource = typeSource; value.typeChanged = text == value.baseline && typeSource != value.source.player }
+        else if text == value.baseline { value.typeSource = value.source.player; value.typeChanged = false }
         value.text = text; drafts[id] = value; revision &+= 1
         if chosen == id { self.text = text }
         return true
+    }
+
+    package func applySupport(_ action: PlayerSupportAction, for id: String) async throws -> PlayerDraftChange {
+        guard !busy, chosen == id, let player = draftSource(for: id), player.canSave else {
+            throw WorldError.invalid("Choose an editable player profile and wait for the current operation to finish")
+        }
+        let scope = lifetime
+        try await acceptInventoryInput(for: id)
+        guard scope == lifetime, chosen == id, !busy, !hasPendingInput(for: id), let before = draftText(for: id) else { throw CancellationError() }
+        let revision = revision
+        let activity = issues?.beginActivity(command: action.title, screen: "Players", revision: revision)
+        defer { issues?.endActivity(activity) }
+        let (original, updated, after) = try await worker.runCancellable { check in
+            let root = try SNBT.decode(before, check: check).preservingEmptyListTypes(from: player.player)
+            let updated: NBT
+            switch action {
+            case .move(let destination): updated = try PlayerSupport.move(root, to: destination)
+            case .restoreInventory(let file, let ender):
+                updated = try PlayerSupport.restoreInventory(root, from: PlayerBackup.read(file, for: player, check: check), enderChest: ender)
+            }
+            try check()
+            return (root, updated, try SNBT.encode(updated))
+        }
+        guard !Task.isCancelled, scope == lifetime else { throw CancellationError() }
+        guard chosen == id, self.revision == revision, !hasPendingInput(for: id), replaceDraft(id, expected: before, text: after, typeSource: updated) else {
+            throw WorldError.invalid("The player or its draft changed during this action. Review the current values and try again; your input was kept.")
+        }
+        status = action.title + " applied · Undo is available · Save player writes the profile"
+        return PlayerDraftChange(player: player.replacing(updated), before: before, after: after, beforeValue: original)
     }
 
     package func reset() { world = nil }
@@ -177,6 +212,7 @@ import Combine
     private func acceptSave(_ player: PlayerData,text: String) {
         guard var draft = drafts[player.id] else { return }
         draft.source = player; draft.baseline = text; draft.incompleteSave = false
+        draft.typeSource = player.player; draft.typeChanged = false
         drafts[player.id] = draft
         if let index = players.firstIndex(where: { $0.id == player.id }) { players[index] = player }
         revision &+= 1
@@ -243,7 +279,7 @@ import Combine
 
     package func discardChanges(expectedRevision: UInt64) throws {
         guard revision == expectedRevision,!busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
-        for (id,var value) in drafts { value.text = value.baseline; value.incompleteSave = false; drafts[id] = value }
+        for (id,var value) in drafts { value.text = value.baseline; value.typeSource = value.source.player; value.typeChanged = false; value.incompleteSave = false; drafts[id] = value }
         for input in inventoryInputs.values { input.discard() }
         for input in propertyInputs.values { input.discard() }
         revision &+= 1

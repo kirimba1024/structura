@@ -166,6 +166,9 @@ struct DataWorkspace: View {
                 case .properties:
                     ContentSizedScrollView(maximumHeight: maximumHeight) {
                         VStack(spacing: 8) {
+                            if context.target == .player, let id = context.playerID {
+                                PlayerSupportPanel(session: session, players: players, id: id).id(id)
+                            }
                             if context.target == .block, !embedded,editing.selection?.volume == 1 { IndividualLiveBlockPanel(editing: editing) }
                             if let input = propertyInput {
                                 NBTPropertiesPanel(
@@ -246,6 +249,9 @@ struct DataWorkspace: View {
                     text: text, dataVersion: dataVersion, key: inventoryKey.rawValue, player: true, materials: editing.exportMaterials,
                     acceptance: "Save player saves these items.", copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
                     properties: propertyInput)
+                Button(inventoryKey == .ender ? "Restore Ender chest from backup…" : "Restore inventory from backup…") {
+                    if let id = context.playerID { session.restorePlayerInventory(id: id, enderChest: inventoryKey == .ender) }
+                }.disabled(players.selected?.canSave != true)
             } else {
                 InventoryWorkspace(
                     text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,

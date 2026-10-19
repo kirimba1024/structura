@@ -786,29 +786,44 @@ struct TerrainRequestGate {
 
     func goToPlayer(_ player: PlayerData) {
         guard let position = player.position else { return }
-        sheet = nil
-        if player.dimension == dimensionID {
-            showPlayer(player)
-            look(at: position+SIMD3(0,0.9,0)); startLooking()
-        } else if let dimension = dimensions.first(where: { $0.id == player.dimension }) {
-            Task {
-                guard await confirmClose() else { return }
-                open(dimension.storage)
-                await opening?.value
-                guard dimensionID == player.dimension else { return }
-                showPlayer(player)
-                look(at: position+SIMD3(0,0.9,0)); startLooking()
-            }
-        } else { issues.report("The player's dimension has no saved terrain: "+player.dimension) }
+        goToPlayerLocation(PlayerDestination(position: position, dimension: player.dimension), player: player)
     }
 
-    func showPlayer(_ player: PlayerData) {
+    @discardableResult func goToPlayerLocation(_ location: PlayerDestination, player: PlayerData? = nil) -> Task<Void, Never>? {
+        guard canNavigateWorkspace else { return nil }
+        sheet = nil
+        if location.dimension == dimensionID {
+            if let player { showPlayer(player) }
+            closeDataEditor()
+            look(at: location.position+SIMD3(0,0.9,0)); startLooking()
+        } else if let dimension = dimensions.first(where: { $0.id == location.dimension }) {
+            let editing = editing
+            return Task {
+                guard await confirmClose(), self.editing === editing, !closing else { return }
+                open(dimension.storage, preparedMaterials: editing?.exportMaterials)
+                let ticket = generation
+                await opening?.value
+                guard generation == ticket, dimensionID == location.dimension, !closing else { return }
+                if let player { showPlayer(player) }
+                look(at: location.position+SIMD3(0,0.9,0)); startLooking()
+            }
+        } else { issues.report("This dimension has no saved terrain: "+location.dimension) }
+        return nil
+    }
+
+    func hidePlayer() async {
+        if scenePlayer.selected != nil { editing?.projections.update(nil) }
+        playerGeometry.cancel(); scenePlayer.reset()
+        try? await renderer?.setSceneObjects(nil)
+    }
+
+    func showPlayer(_ player: PlayerData,coalescing: Bool = false) {
         guard let materials = editing?.exportMaterials,let renderer,case .compound(var data) = player.player else { return }
         data["id"] = .string("minecraft:player")
         data["CustomName"] = .string(player.name)
         guard let entity = try? WorldEntity.read(.list(type: 10,[.compound(data)])).first else { return }
         let worker = playerWorker
-        playerGeometry.start { [self] ticket in
+        playerGeometry.start(coalescing: coalescing) { [self] ticket in
             do {
                 guard let built = try await worker.run({ try SceneObjects.build([entity],materials: materials) }) else {
                     throw WorldError.invalid("Player model resources are unavailable")

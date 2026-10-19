@@ -121,4 +121,5 @@
 | 0112 | [Общие навыки Codex и Claude с явным вызовом](0112-shared-explicit-project-skills.md) | реализовано 18.10.2026. |
 | 0113 | [Геометрия предметов в каталоге](0113-catalog-item-preview-geometry.md) | реализовано 19.10.2026. |
 | 0114 | [Одна область инспектора и быстрые подсказки](0114-inspector-pages-hints-and-flight-hitches.md) | — |
+| 0115 | [Поддержка игрока и вкладка Search](0115-player-support-and-search.md) | — |
 | 0116 | [Геометрия предметов и отсутствие модели](0116-missing-model-geometry.md) | реализовано 19.10.2026. |

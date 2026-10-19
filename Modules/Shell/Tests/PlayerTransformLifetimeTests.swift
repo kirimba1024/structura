@@ -13,6 +13,35 @@ import AppKit
 @testable import Shell
 
 @MainActor final class PlayerTransformLifetimeTests: XCTestCase {
+    func testRapidPlayerMovesFinishAtTheLatestPoseAndCancelRestoresTheSavedProfile() async throws {
+        let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
+        try await fixture.open()
+        let session = fixture.session
+        var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
+        for index in 1...30 {
+            pose.position.x = Double(index) + 0.125
+            session.entityTransform.update(pose, in: session)
+            if index.isMultiple(of: 3) { await Task.yield() }
+        }
+        await session.entityTransform.waitUntilIdle()
+        XCTAssertEqual(session.scenePlayer.entity?.position, pose.position)
+        XCTAssertTrue(session.entityTransform.hasPlayerPreview)
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.cancelGhost())
+        await session.waitForPlayerGeometry()
+        try verifyCancelledPlayerMove(fixture)
+        await session.shutdown()
+    }
+
+    private func verifyCancelledPlayerMove(_ fixture: PlayerTransformFixture) throws {
+        let position = fixture.session.scenePlayer.entity?.position
+        let preview = fixture.session.entityTransform.hasPlayerPreview
+        let bytes = try Data(contentsOf: fixture.scenario.file)
+        XCTAssertEqual(position, fixture.scenario.player.position)
+        XCTAssertFalse(preview)
+        XCTAssertEqual(bytes, fixture.scenario.original)
+    }
+
     func testCancelDuringReloadCannotApplyTheOldPlayerPose() async throws {
         let fixture = try PlayerTransformFixture(); defer { fixture.remove() }
         try await fixture.open()

@@ -3,11 +3,18 @@ import PixelUI
 import Meshing
 import SwiftUI
 
-enum ToolSection: String,CaseIterable { case blocks = "Blocks",objects = "Objects",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics" }
+enum ToolSection: String,CaseIterable { case blocks = "Blocks",objects = "Objects",search = "Search",history = "History",files = "Files",structure = "Selection",individual = "Individual",structures = "Structure",diagnostics = "World diagnostics" }
 
 extension DocumentSession {
     func openTools(_ section: ToolSection) {
         showWorkspace(.tools(section))
+    }
+
+    func openSearch() {
+        guard WorkspaceCommand.findObjects.enabled(in: self), let editing else { return }
+        paintCatalogShown = false
+        editing.choosePointerTool(.select)
+        openTools(.search)
     }
 
     func closeTools() { showWorkspace(.scene) }
@@ -26,6 +33,7 @@ struct ToolWorkspace: View {
 
     private var tools: some View {
         VStack(spacing: 0) {
+            if section == .search { PointerTools(editing: editing, session: session, includesApplyMode: false).buttons.padding(8) }
             HStack(spacing: 8) {
                 IconActionButton("arrow.left",title: "Back to scene · Esc",detail: "Return to the scene. Pending input and accepted edits are kept.") { session.closeTools() }.frame(width: 28)
                 Text(section.rawValue).font(Appearance.body)
@@ -39,6 +47,13 @@ struct ToolWorkspace: View {
             if section == .structure {
                 GeometryReader { geometry in
                     ProjectionPanel(projections: editing.projections,session: session,panelWidth: geometry.size.width,previewHeight: max(1,geometry.size.height-(ProjectionPanel.height-200)),allowsExpansion: false)
+                }
+            } else if section == .search {
+                GeometryReader { geometry in
+                    ScrollView {
+                        ObjectSearchPanel(search: editing.search, editing: editing, session: session, expanded: true, fillsSpace: true,
+                            standalone: true, resultHeight: max(100, geometry.size.height - 250)).padding(8)
+                    }
                 }
             } else if section == .diagnostics { ScrollView { CrashReportPanel(session: session,editing: editing) } }
             else { ScrollView {

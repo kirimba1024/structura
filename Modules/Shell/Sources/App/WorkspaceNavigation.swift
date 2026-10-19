@@ -21,7 +21,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
 
     var hint: String {
         switch self {
-        case .findObjects: "Find objects\nSearch the document for entities and block data, then select a result in the scene."
+        case .findObjects: "Search\nFind blocks, entities and saved players by name, ID or UUID, then go to a result."
         case .players: "Saved players\nChoose a saved player profile to inspect its position, inventory and equipment. Players are separate from placeable entities."
         case .diagnostics: "Inspect crash report\nRead a Minecraft crash report to locate and inspect the affected world data."
         case .editData: "Edit selected data\nEdit the selected entity or player. For blocks, this opens the block at corner A; it does not edit every block in a region."
@@ -37,7 +37,11 @@ enum WorkspaceCommand: CaseIterable,Hashable {
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
         guard session.canNavigateWorkspace,let editing = session.editing else { return "Open an active world or structure first" }
         switch self {
-        case .findObjects,.diagnostics,.structure: return nil
+        case .diagnostics,.structure: return nil
+        case .findObjects:
+            if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
+            if editing.preview != nil || editing.playerPreview { return "Apply or cancel the current preview first" }
+            return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
         case .players: return session.players.world == nil ? "Saved player profiles are available in world documents" : nil
         case .studySelection:
             return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil ? nil : "Select an object or region first"
@@ -56,7 +60,7 @@ enum WorkspaceCommand: CaseIterable,Hashable {
     @MainActor func perform(in session: DocumentSession) {
         guard enabled(in: session) else { return }
         switch self {
-        case .findObjects: session.openTools(.objects)
+        case .findObjects: session.openSearch()
         case .players: session.releaseInput(); session.sheet = .players
         case .diagnostics: session.openTools(.diagnostics)
         case .studySelection:

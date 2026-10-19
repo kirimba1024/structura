@@ -11,6 +11,7 @@ package enum ObjectSearchKind: String, CaseIterable, Sendable {
     case blocks = "Blocks"
     case blockData = "Block data"
     case inventory = "Inventory items"
+    case players = "Players"
 }
 
 package struct ObjectMatch: Identifiable, Equatable, Sendable {
@@ -23,9 +24,10 @@ package struct ObjectMatch: Identifiable, Equatable, Sendable {
     package var entity: WorldEntity? = nil
     package var item: InventoryMatch? = nil
     package var playerID: String? = nil
+    package var dimension: String? = nil
 
     package var name: String { label ?? ObjectNames.display(identity) }
-    package init(id: Int, isCreature: Bool, identity: String, block: BlockPosition, position: SIMD3<Double>, label: String? = nil, entity: WorldEntity? = nil, item: InventoryMatch? = nil, playerID: String? = nil) {
+    package init(id: Int, isCreature: Bool, identity: String, block: BlockPosition, position: SIMD3<Double>, label: String? = nil, entity: WorldEntity? = nil, item: InventoryMatch? = nil, playerID: String? = nil, dimension: String? = nil) {
         self.id = id
         self.isCreature = isCreature
         self.identity = identity
@@ -35,6 +37,7 @@ package struct ObjectMatch: Identifiable, Equatable, Sendable {
         self.entity = entity
         self.item = item
         self.playerID = playerID
+        self.dimension = dimension
     }
 }
 
@@ -64,6 +67,13 @@ package enum ObjectSearch {
         return words.allSatisfy { text.contains($0) }
     }
 
+    package static func nearer(_ a: ObjectMatch, _ b: ObjectMatch, center: SIMD3<Double>) -> Bool {
+        let first = a.position - center, second = b.position - center
+        let da = first.x*first.x + first.y*first.y + first.z*first.z
+        let db = second.x*second.x + second.y*second.y + second.z*second.z
+        return da == db ? a.id < b.id : da < db
+    }
+
     package static func search(_ columns: [ChunkColumn],text: String,kind: ObjectSearchKind,region: BlockSelection? = nil,
                        cells: Set<BlockPosition>? = nil,limit: Int = limit,center: SIMD3<Double>? = nil,
                        check: () throws -> Void = { try Task.checkCancellation() }) throws -> ObjectSearchResult {
@@ -74,10 +84,7 @@ package enum ObjectSearch {
         var result = ObjectSearchResult(searchedColumns: columns.count)
         func nearer(_ a: ObjectMatch,_ b: ObjectMatch) -> Bool {
             guard let center else { return a.id < b.id }
-            let first = a.position-center,second = b.position-center
-            let da = first.x*first.x+first.y*first.y+first.z*first.z
-            let db = second.x*second.x+second.y*second.y+second.z*second.z
-            return da == db ? a.id < b.id : da < db
+            return Self.nearer(a, b, center: center)
         }
         func included(_ p: BlockPosition) -> Bool { (region?.contains(p) ?? true) && (cells?.contains(p) ?? true) }
         func record(creature: Bool,identity: String,block: BlockPosition,position: SIMD3<Double>,label: String? = nil,entity: WorldEntity? = nil) {

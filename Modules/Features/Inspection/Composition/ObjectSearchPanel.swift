@@ -5,6 +5,8 @@ import PixelUI
 import Voxel
 import Meshing
 import MapsCore
+import WorldModel
+import Document
 import SwiftUI
 
 struct ObjectSearchPanel: View {
@@ -13,21 +15,30 @@ struct ObjectSearchPanel: View {
     let session: DocumentSession
     let usesPicker: Bool
     let fillsSpace: Bool
+    let standalone: Bool
+    let resultHeight: CGFloat?
     @State private var expanded: Bool
 
-    init(search: ObjectSearchSession,editing: EditingSession,session: DocumentSession,expanded: Bool = false,usesPicker: Bool = false,fillsSpace: Bool = false) {
+    init(search: ObjectSearchSession,editing: EditingSession,session: DocumentSession,expanded: Bool = false,usesPicker: Bool = false,fillsSpace: Bool = false,standalone: Bool = false,resultHeight: CGFloat? = nil) {
         self.search = search; self.editing = editing; self.session = session
         self.usesPicker = usesPicker
         self.fillsSpace = fillsSpace
+        self.standalone = standalone; self.resultHeight = resultHeight
         _expanded = State(initialValue: expanded)
     }
 
     var body: some View {
-        DisclosureGroup("Find objects…",isExpanded: $expanded) {
+        Group {
+            if standalone { content }
+            else { DisclosureGroup("Search",isExpanded: $expanded) { content } }
+        }
+    }
+
+    private var content: some View {
             VStack(alignment: .leading,spacing: 6) {
                 HStack {
                     if usesPicker { ResourcePicker(identifier: $search.text,materials: editing.exportMaterials,kind: nil) }
-                    else { TextField("Name or ID, e.g. chest",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
+                    else { TextField("Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
                     Button(search.running ? "Stop" : "Find") { search.running ? search.cancel() : find() }
                 }
                 HStack {
@@ -46,7 +57,6 @@ struct ObjectSearchPanel: View {
                     results(result)
                 }
             }
-        }
     }
 
     private func results(_ result: ObjectSearchResult) -> some View {
@@ -55,7 +65,7 @@ struct ObjectSearchPanel: View {
                 LazyVStack(alignment: .leading,spacing: 0) {
                     ForEach(search.rows) { match in row(match) }
                 }
-            }.frame(height: fillsSpace ? 420 : 160)
+            }.frame(height: resultHeight ?? (fillsSpace ? 420 : 160))
             HStack {
                 Button("‹") { search.turnPage(-1) }.disabled(search.page == 0)
                 let first = search.page*ObjectSearchSession.pageSize
@@ -64,9 +74,10 @@ struct ObjectSearchPanel: View {
             }
             if let match = search.chosen {
                 Text(match.identity).font(Appearance.note).lineLimit(3).textSelection(.enabled)
+                if let dimension = match.dimension { Text(dimension).font(Appearance.note) }
                 if let item = match.item { Text(item.pathText+(item.slot.map { " · Slot \($0)" } ?? "")).font(Appearance.note).textSelection(.enabled) }
                 HStack {
-                    Button("Go to") { go(match) }
+                    Button("Go to") { go(match) }.disabled(search.stale || search.running)
                     Button("Select") { select(match) }.disabled(editing.busy || editing.preview != nil || search.stale || search.running || match.playerID != nil)
                     Button("Inspect") { inspect(match) }.disabled(editing.busy || editing.fileBusy || editing.preview != nil || search.stale || search.running)
                 }
@@ -94,7 +105,7 @@ struct ObjectSearchPanel: View {
     }
 
     private func find() {
-        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world,documentRevision: editing.documentRevision)
+        search.find(selection: editing.selection,cells: editing.selectedCells,center: session.camera.position,playersWorld: session.players.world,dimension: session.dimensionID,documentRevision: editing.documentRevision)
     }
 
     private func select(_ match: ObjectMatch) {
@@ -107,11 +118,11 @@ struct ObjectSearchPanel: View {
         Task {
             guard session.editing === editing,await search.validate() else { return }
             if let playerID = match.playerID {
-                await session.players.reload()
+                await session.players.loadIfNeeded()
                 guard session.editing === editing else { return }
                 let loaded = await session.players.choose(playerID)
                 guard loaded,session.editing === editing,await search.validate() else { return }
-                session.openPlayerDataEditor(focusPath: match.item.map { $0.path+[.key($0.countKey)] })
+                session.openPlayerDataEditor(focusPath: match.item.map { $0.path+[.key($0.countKey)] },tab: match.item == nil ? .properties : .fields)
                 return
             }
             select(match)
@@ -123,11 +134,16 @@ struct ObjectSearchPanel: View {
     }
 
     private func go(_ match: ObjectMatch) {
-        guard let playerID = match.playerID else { session.goToObject(match.position); return }
         Task {
-            await session.players.reload()
+            guard session.editing === editing, await search.validate() else { return }
+            guard let playerID = match.playerID else {
+                session.closeTools(); session.goToObject(match.position); return
+            }
+            await session.players.loadIfNeeded()
             guard session.editing === editing else { return }
-            if let player = session.players.players.first(where: { $0.id == playerID }) { session.goToPlayer(player) }
+            let chosen = await session.players.choose(playerID)
+            guard chosen, session.editing === editing, await search.validate(), let player = session.players.selected else { return }
+            session.closeTools(); session.goToPlayer(player)
         }
     }
 }

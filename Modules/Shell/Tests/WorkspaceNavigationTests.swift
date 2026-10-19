@@ -93,7 +93,7 @@ import XCTest
         for item in [first,second] {
             XCTAssertTrue(try available(item))
             try invoke(item)
-            XCTAssertEqual(session.toolWorkspace,.objects)
+            XCTAssertEqual(session.toolWorkspace,.search)
             session.closeTools()
         }
         let data = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.editData.title))
@@ -197,7 +197,7 @@ import XCTest
         let refreshed = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.findObjects.title))
         XCTAssertTrue(try available(refreshed))
         try invoke(refreshed)
-        XCTAssertEqual(session.toolWorkspace,.objects)
+        XCTAssertEqual(session.toolWorkspace,.search)
         await session.shutdown()
     }
 

@@ -99,10 +99,16 @@ struct PointerTools: View {
                         if let session { session.choosePointerTool(tool) }
                         else { editing.choosePointerTool(tool) }
                     } label: {
-                        ToolLabel(tool.rawValue,tool == .select ? .select : tool == .paint ? .fill : .erase)
+                        Text(tool.rawValue).font(Appearance.note).lineLimit(1)
                     }.hoverHint(tool.rawValue+"\n"+(tool == .select ? "Choose blocks, regions or entities to inspect and edit. Shift-click extends a block selection." : tool == .paint ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone." : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.")).buttonStyle(
                         PixelButtonStyle(
-                            expands: true, selected: editing.brushModel.pointerTool == tool && !editing.isStamping && session?.input.prefersLook != true))
+                            expands: true, selected: editing.brushModel.pointerTool == tool && !editing.isStamping && session?.input.prefersLook != true && session?.toolWorkspace != .search))
+                }
+                if let session {
+                    Button("Search") { session.openSearch() }.font(Appearance.note).lineLimit(1)
+                        .buttonStyle(PixelButtonStyle(expands: true, selected: session.toolWorkspace == .search))
+                        .disabled(!WorkspaceCommand.findObjects.enabled(in: session))
+                        .hoverHint(WorkspaceCommand.findObjects.hint + (WorkspaceCommand.findObjects.disabledReason(in: session).map { "\nUnavailable: " + $0 } ?? ""))
                 }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(editing.busy || editing.preview != nil)
     }

@@ -29,7 +29,6 @@ struct EditingPanel: View {
                             .hoverHint(command.hint+(command.disabledReason(in: session).map { "\nUnavailable: "+$0 } ?? ""))
                     }
                     EntityCreationPanel(editing: editing,session: session)
-                    ObjectSearchPanel(search: editing.search,editing: editing,session: session,expanded: true,fillsSpace: true)
                     if editing.selection != nil { objectSection }
                 }
             } else if section == .history { HistoryPanel(editing: editing,expanded: true) }

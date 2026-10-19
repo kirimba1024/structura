@@ -7,13 +7,16 @@ package struct PlayerDraft: Sendable {
     package var source: PlayerData
     package var baseline: String
     package var text: String
+    package var typeSource: NBT
+    package var typeChanged = false
     package var incompleteSave = false
-    package var isDirty: Bool { text != baseline || incompleteSave }
+    package var isDirty: Bool { text != baseline || typeChanged || incompleteSave }
 
     package init(_ player: PlayerData) throws {
         source = player
         baseline = try SNBT.encode(player.player)
         text = baseline
+        typeSource = player.player
     }
 }
 

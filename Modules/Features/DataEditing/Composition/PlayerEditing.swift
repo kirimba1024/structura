@@ -1,10 +1,60 @@
 import Editing
+import DataEditing
+import Document
 import Formats
 import WorldModel
 import Foundation
 import AppKit
 
 extension DocumentSession {
+    func applyPlayerSupport(_ action: PlayerSupportAction, id: String) async -> Bool {
+        guard canNavigateWorkspace, let editing, !editing.busy, !editing.fileBusy, editing.preview == nil,
+            !editing.playerPreview, players.chosen == id else { return false }
+        let scope = players.scopeID
+        do {
+            let change = try await players.applySupport(action, for: id)
+            guard self.editing === editing, !closing, players.scopeID == scope else { return false }
+            if change.before != change.after || change.beforeValue != change.player.player {
+                recordPlayerChange(player: change.player, before: change.before, after: change.after, editing: editing, title: action.title, beforeValue: change.beforeValue)
+            }
+            await updatePlayerDisplay(change.player)
+            return true
+        } catch is CancellationError { return false }
+        catch {
+            guard self.editing === editing, !closing, players.scopeID == scope else { return false }
+            players.status = error.localizedDescription
+            issues.report(action.title + ": " + error.localizedDescription)
+            return false
+        }
+    }
+
+    func restorePlayerInventory(id: String, enderChest: Bool = false) {
+        guard canNavigateWorkspace, let editing, players.chosen == id, !players.busy else { return }
+        let scope = players.scopeID, revision = players.revision
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true; panel.canChooseDirectories = true; panel.allowsMultipleSelection = false
+        panel.message = "Choose this player's backup profile (.dat or .dat_old), level.dat, a world backup folder, or a ZIP."
+        panel.prompt = "Restore items"
+        Task {
+            guard let file = await chooseFile(panel), self.editing === editing, !closing,
+                players.scopeID == scope, players.revision == revision, players.chosen == id else { return }
+            _ = await applyPlayerSupport(.restoreInventory(file, enderChest: enderChest), id: id)
+        }
+    }
+
+    func goToLastDeath(id: String) async {
+        guard canNavigateWorkspace, let editing, players.chosen == id, let text = players.draftText(for: id) else { return }
+        let scope = players.scopeID
+        do {
+            let location = try await players.worker.run { try PlayerSupport.deathLocation(SNBT.decode(text)) }
+            guard self.editing === editing, !closing, players.scopeID == scope, players.chosen == id, players.draftText(for: id) == text else { return }
+            await goToPlayerLocation(location)?.value
+        } catch {
+            guard self.editing === editing, !closing, players.scopeID == scope else { return }
+            players.status = error.localizedDescription; issues.report(error.localizedDescription)
+        }
+    }
+
     @discardableResult func requestPlayerSaveData() -> Task<Void,Never>? {
         guard !closing,!exit.busy,let editing,let id = players.chosen,!players.busy,players.selected?.canSave == true else { return nil }
         let scope = players.scopeID
@@ -16,26 +66,31 @@ extension DocumentSession {
         }
     }
 
-    func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession) {
-        editing.editHistory.recordPlayer("Move player · \(player.name)",identity: player.id,before: before,after: after,snapshot: { [weak self,weak editing] in
-            guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy else { return nil }
+    func recordPlayerChange(player: PlayerData,before: String,after: String,editing: EditingSession,title: String = "Move player",beforeValue: NBT? = nil) {
+        let displayed = scenePlayer.displayed?.id == player.id
+        let previous = beforeValue ?? player.player
+        editing.editHistory.recordPlayer(title+" · \(player.name)",identity: player.id,before: before,after: after,snapshot: { [weak self,weak editing] in
+            guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy,!players.hasPendingInput(for: player.id) else { return nil }
             return players.draftText(for: player.id)
         }) { [weak self,weak editing] forward in
-            guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy else {
+            guard let self,let editing,self.editing === editing,!closing,players.world == player.world,!players.busy,!players.hasPendingInput(for: player.id) else {
                 throw WorldError.invalid("This player's document is no longer active")
             }
             let expected = forward ? before : after,updated = forward ? after : before
-            let value = try await players.worker.run { try SNBT.decode(updated) }
+            let value = try await players.worker.run { try SNBT.decode(updated).preservingEmptyListTypes(from: forward ? player.player : previous) }
             guard self.editing === editing,!closing,players.world == player.world,!Task.isCancelled else { throw CancellationError() }
-            guard players.replaceDraft(player.id,expected: expected,text: updated) else {
-                throw WorldError.invalid("The player draft changed after this move; keep or reload those changes before using Undo")
+            guard players.replaceDraft(player.id,expected: expected,text: updated,typeSource: value) else {
+                throw WorldError.invalid("The player draft changed after this action; keep or reload those changes before using Undo")
             }
-            if scenePlayer.displayed?.id == player.id {
-                showPlayer(player.replacing(value))
-                await waitForPlayerGeometry()
-            }
+            await updatePlayerDisplay(player.replacing(value), previouslyDisplayed: displayed)
         }
         editing.updateHistoryStatus()
+    }
+
+    func updatePlayerDisplay(_ player: PlayerData, previouslyDisplayed: Bool = false) async {
+        guard previouslyDisplayed || scenePlayer.displayed?.id == player.id || scenePlayer.selected?.id == player.id else { return }
+        if player.dimension == dimensionID { showPlayer(player); await waitForPlayerGeometry() }
+        else { await hidePlayer() }
     }
 
     func savePlayerData() async {
@@ -45,7 +100,7 @@ extension DocumentSession {
               let current = players.players.first(where: { $0.id == player.id }) else { return }
         if scenePlayer.displayed?.id == current.id || scenePlayer.selected?.id == current.id {
             if current.dimension == dimensionID { showPlayer(current); await waitForPlayerGeometry() }
-            else { scenePlayer.reset(); try? await renderer?.setSceneObjects(nil) }
+            else { await hidePlayer() }
         }
     }
 
