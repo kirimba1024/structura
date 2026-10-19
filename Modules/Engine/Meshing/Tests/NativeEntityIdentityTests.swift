@@ -27,9 +27,9 @@ final class NativeEntityIdentityTests: XCTestCase {
         return try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
     }
 
-    func testForeignAndUnknownMinecartsAreVisibleMarkersWithTheirOriginalID() throws {
+    func testForeignAndUnknownEntitiesKeepVisibleBoundsAndTheirOriginalData() throws {
         let library = models()
-        for id in ["example:minecart","example:chest_minecart","minecraft:unknown_minecart","example:chicken"] {
+        for id in ["example:minecart","example:chest_minecart","minecraft:unknown_minecart","example:chicken","minecraft:cow"] {
             let entity = try entity(id)
             XCTAssertNil(EntityAppearance(entity,models: library),id)
             let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
@@ -37,8 +37,43 @@ final class NativeEntityIdentityTests: XCTestCase {
             let packet = try ObjectMesher(library: library).attach(to: empty,column: column)
             XCTAssertTrue(packet.approximateStates.contains("Entity: "+id),id)
             XCTAssertFalse(packet.objects.isEmpty,id)
+            XCTAssertEqual(packet.objects.count,24,id)
+            XCTAssertTrue(packet.objects.allSatisfy(\.valid),id)
+            let points = packet.objects.flatMap { $0.points }
+            XCTAssertGreaterThan(points.map(\.x).max()!-points.map(\.x).min()!,0.5,id)
+            XCTAssertGreaterThan(points.map(\.z).max()!-points.map(\.z).min()!,0.5,id)
+            XCTAssertTrue(packet.issues.contains { $0.contains(id) && $0.contains("outline") },id)
             XCTAssertEqual(entity.data["id"],.string(id))
             XCTAssertEqual(packet.entityRanges.count,1,id)
+        }
+    }
+
+    func testFireworkWithoutAnItemTextureUsesItsEffectWithoutAnUnknownModel() throws {
+        let entity = try entity("minecraft:firework_rocket",fields: ["Foreign":.long(9_007_199_254_740_993)])
+        let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
+        let empty = TerrainPacket(address: column.address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [])
+        let packet = try ObjectMesher(library: models()).attach(to: empty,column: column)
+        XCTAssertTrue(packet.objects.isEmpty)
+        XCTAssertTrue(packet.approximateStates.isEmpty)
+        XCTAssertEqual(packet.effects.count,1)
+        XCTAssertEqual(packet.effects.first?.kind,.firework)
+        XCTAssertTrue(packet.issues.contains { $0.contains("minecraft:firework_rocket") && $0.contains("effect preview") })
+        XCTAssertEqual(column.entities.first?.data,entity.data)
+    }
+
+    func testMissingItemsAndBlockModelsStayVisibleWithoutChangingTheirNBT() throws {
+        for (id,key,data) in [("minecraft:item","Item",NBT.compound(["id":.string("example:unavailable"),"count":.int(12)])),
+                             ("minecraft:falling_block","BlockState",.compound(["Name":.string("example:unavailable")])),
+                             ("minecraft:block_display","block_state",.compound(["Name":.string("example:unavailable")]))] {
+            let entity = try entity(id,fields: [key:data,"Foreign":.long(9_007_199_254_740_993)])
+            let column = ChunkColumn(address: .init(x: 0,z: 0),dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0,entities: [entity])
+            let empty = TerrainPacket(address: column.address,opaque: [],translucent: [],minimumY: 0,maximumY: 16,sourceFingerprint: 0,approximateStates: [])
+            let packet = try ObjectMesher(library: models()).attach(to: empty,column: column)
+            XCTAssertEqual(packet.objects.count,24,id)
+            XCTAssertTrue(packet.objects.allSatisfy(\.valid),id)
+            XCTAssertTrue(packet.approximateStates.contains("Entity: "+id),id)
+            XCTAssertTrue(packet.issues.contains { $0.contains(id) },id)
+            XCTAssertEqual(column.entities.first?.data,entity.data)
         }
     }
 

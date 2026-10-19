@@ -25,7 +25,8 @@ package enum InventoryItemIcon {
         }
         let kind: IndividualKind = kind == "entity" ? .entity : .block
         let value = try IndividualTemplate.create(kind: kind,identifier: id,dataVersion: MinecraftTarget.dataVersion).clipboard()
-        return try SurfaceMesh.build(value,materials: materials)
+        let mesh = try SurfaceMesh.build(value,materials: materials)
+        return kind == .entity && mesh.limitations.contains(MeshApproximation.entity(id)) ? nil : mesh
     }
 
     package static func image(_ id: String,materials: MaterialLibrary) throws -> RasterImage? {

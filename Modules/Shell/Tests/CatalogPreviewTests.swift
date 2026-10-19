@@ -1,8 +1,11 @@
 import AppKit
 import Assets
 import DataUI
+import Document
+import Formats
 import Meshing
 import TestSupport
+import WorldModel
 import XCTest
 
 @MainActor final class CatalogPreviewTests: XCTestCase {
@@ -74,6 +77,29 @@ import XCTest
         for id in ["example:diamond_sword","minecraft:no_such_item"] {
             XCTAssertNil(try InventoryItemIcon.mesh(id,kind: "item",materials: materials),id)
             XCTAssertNil(try InventoryItemIcon.catalog(id,kind: "item",materials: materials,models: true),id)
+        }
+    }
+
+    func testUnavailableEntityModelsDoNotShowSceneBoundsInTheCatalog() async throws {
+        let materials = try TestResources.materials(),preview = CatalogPreview()
+        for id in ["example:chicken","minecraft:no_such_entity"] {
+            XCTAssertNil(try InventoryItemIcon.mesh(id,kind: "entity",materials: materials),id)
+            XCTAssertNil(try InventoryItemIcon.catalog(id,kind: "entity",materials: materials,models: true),id)
+            await preview.load(id,kind: "entity",materials: materials,motion: false)
+            XCTAssertTrue(preview.frames.isEmpty,id)
+        }
+    }
+
+    func testWorldItemModelsAndMissingBoundsHaveReadableOffscreenImages() throws {
+        let materials = try TestResources.java1211Materials()
+        for id in ["minecraft:acacia_stairs","minecraft:shield","minecraft:clock","example:unavailable"] {
+            let data = try EntityCreation(kind: .item,identifier: id).build(at: .zero,dataVersion: 3955)
+            let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10,[data])).first)
+            let mesh = try SurfaceMesh.build(entity: entity,materials: materials)
+            let image = try OrthographicRaster.thumbnail(mesh,materials: materials,side: 96,yaw: 0.64)
+            XCTAssertGreaterThan(image.pixels.enumerated().filter { $0.offset%4 == 3 && $0.element > 0 }.count,50,id)
+            try snapshot(image,name: "world-"+id.replacingOccurrences(of: ":",with: "-"))
+            XCTAssertEqual(entity.data,data)
         }
     }
 

@@ -1,5 +1,6 @@
 import Voxel
 import Minecraft
+import Formats
 import Assets
 import WorldModel
 import Foundation
@@ -10,8 +11,35 @@ package struct EntityItems {
 
     package func stack(_ item: NBT) -> [ObjectQuad]? {
         guard let id = item["id"]?.text,id != "minecraft:air" else { return [] }
+        guard ResourceIdentifier(id).namespace == "minecraft" else { return nil }
         let name = id.minecraftPath
-        guard let texture = ["item/"+name,"block/"+name,"block/"+name+"_side"].first(where: { library.atlas.tiles[$0] != nil }),let tile = library.atlas.tiles[texture] else { return nil }
+        if let definition = try? BlockCatalog.shared.get().blocks[id],materials != nil,library.itemTextures[id] == nil {
+            var properties = definition.defaults
+            if case .compound(let fields)? = item["components"]?["minecraft:block_state"] ?? item["tag"]?["BlockStateTag"] {
+                for (key,value) in fields {
+                    if let text = value.text,definition.properties[key]?.contains(text) == true { properties[key] = text }
+                }
+            }
+            if let quads = block(BlockState(name: id,properties: properties)) { return quads }
+        }
+        if name == "shield",let model = library.models["SHIELD"],library.atlas.tiles["entity/shield_base_nopattern"] != nil {
+            return model.map { face in
+                ObjectQuad(points: face.map { SIMD3(-$0[0]/16,(11-$0[1])/16,$0[2]/16) },
+                    uv: face.map { library.atlas.uv(SIMD2($0[3],$0[4]),texture: "entity/shield_base_nopattern",normalized: true) })
+            }
+        }
+        let textures = library.itemTextures[id] ?? ["item/"+name,"block/"+name,"block/"+name+"_side"].first(where: { library.atlas.tiles[$0] != nil }).map { [$0] } ?? []
+        guard !textures.isEmpty else { return nil }
+        var result: [ObjectQuad] = []
+        for (index,texture) in textures.enumerated() {
+            guard let layer = sprite(texture,depth: Float(index)/1024) else { return nil }
+            result += layer
+        }
+        return result
+    }
+
+    private func sprite(_ texture: String,depth: Float) -> [ObjectQuad]? {
+        guard let tile = library.atlas.tiles[texture] else { return nil }
         let width = Int(tile.size.x),height = Int(tile.size.y)
         guard width <= 128,height <= 128 else { return nil }
         func opaque(_ x: Int,_ y: Int) -> Bool {
@@ -21,14 +49,15 @@ package struct EntityItems {
         func quad(_ points: [SIMD3<Float>],_ uv: [SIMD2<Float>]) -> ObjectQuad {
             ObjectQuad(points: points,uv: uv.map { library.atlas.uv($0,texture: texture,normalized: true) })
         }
-        let front = [SIMD3<Float>(-0.5,0,0.03125),SIMD3(0.5,0,0.03125),SIMD3(0.5,1,0.03125),SIMD3(-0.5,1,0.03125)]
+        let thickness: Float = 0.03125+depth
+        let front = [SIMD3<Float>(-0.5,0,thickness),SIMD3(0.5,0,thickness),SIMD3(0.5,1,thickness),SIMD3(-0.5,1,thickness)]
         let uv: [SIMD2<Float>] = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
         var result = [quad(front,uv),quad(front.reversed().map { SIMD3($0.x,$0.y,-$0.z) },Array(uv.reversed()))]
         for y in 0..<height { for x in 0..<width where opaque(x,y) {
             let left = Float(x)/Float(width)-0.5,right = Float(x+1)/Float(width)-0.5,top = 1-Float(y)/Float(height),bottom = 1-Float(y+1)/Float(height)
             let edges = [(x-1,y,SIMD2(left,bottom),SIMD2(left,top)),(x+1,y,SIMD2(right,top),SIMD2(right,bottom)),(x,y-1,SIMD2(left,top),SIMD2(right,top)),(x,y+1,SIMD2(right,bottom),SIMD2(left,bottom))]
             for (nx,ny,a,b) in edges where !opaque(nx,ny) {
-                let points = [SIMD3(a.x,a.y,-0.03125),SIMD3(b.x,b.y,-0.03125),SIMD3(b.x,b.y,0.03125),SIMD3(a.x,a.y,0.03125)]
+                let points = [SIMD3(a.x,a.y,-thickness),SIMD3(b.x,b.y,-thickness),SIMD3(b.x,b.y,thickness),SIMD3(a.x,a.y,thickness)]
                 let texel = SIMD2((Float(x)+0.5)/Float(width),(Float(y)+0.5)/Float(height))
                 result.append(quad(points,[texel,texel,texel,texel]))
             }
@@ -43,27 +72,11 @@ package struct EntityItems {
         if kind == "falling_block" || kind == "tnt" || kind == "block_display" {
             let data = entity.data["BlockState"] ?? entity.data["block_state"]
             if kind == "block_display",data == nil { return [] }
-            guard let name = data?["Name"]?.text ?? (kind == "tnt" ? "minecraft:tnt" : kind == "falling_block" ? "minecraft:sand" : nil), let materials else { return nil }
+            guard let name = data?["Name"]?.text ?? (kind == "tnt" ? "minecraft:tnt" : kind == "falling_block" ? "minecraft:sand" : nil),materials != nil else { return nil }
             var properties: [String:String] = [:]
             if case .compound(let fields)? = data?["Properties"] { properties = fields.compactMapValues(\.text) }
-            let state = BlockState(name: name,properties: properties), block = RenderBlock(state: state,materials: materials)
-            guard let shapes = materials.models?.quads, !block.groups.isEmpty else { return nil }
             let seed = TerrainMesher.seed(x: Int(floor(entity.position.x)),y: Int(floor(entity.position.y)),z: Int(floor(entity.position.z)))
-            return block.groups.flatMap { group in group.choose(seed).faces.map { face in
-                let texture = "block/"+materials.textures[Int(face.texture)].name
-                let points: [SIMD3<Float>], uv: [SIMD2<Float>]
-                if face.shape >= 2 {
-                    let shape = shapes[Int(face.shape)-2]
-                    points = [shape.p0,shape.p1,shape.p2,shape.p3].map { SIMD3($0.x,$0.y,$0.z) }
-                    uv = [shape.uv0,shape.uv1,shape.uv2,shape.uv3]
-                } else {
-                    points = ModelGeometry.points(face.direction,lo: .zero,hi: SIMD3(repeating: 1))
-                    uv = [SIMD2(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)]
-                }
-                return ObjectQuad(points: points.map { $0-SIMD3(0.5,0,0.5) },
-                    uv: uv.map { library.atlas.uv($0,texture: texture,normalized: true) },
-                    tint: face.tinted ? block.tint : 0xffffffff)
-            } }
+            return block(BlockState(name: name,properties: properties),seed: seed)
         }
         if kind == "item" {
             guard let item = entity.data["Item"] ?? entity.data["item"] else { return [] }

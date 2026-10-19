@@ -44,10 +44,7 @@ package struct ObjectMesher {
                 if let cells,!cells.contains(position) { continue }
                 let state = section.palette[Int(id)]
                 let parts = BlockObjectDetails(library: library).apply(shape,state: state,data: data[position],approximate: &approximate)
-                let angle: Float = state.name.hasSuffix("shulker_box") ? Float(0) :
-                    Float(state.properties["rotation"] ?? "").map { $0*22.5 } ??
-                    ["north":Float(0),"east":90,"south":180,"west":270][state.properties["facing"] ?? "north"] ?? 0
-                try append(parts.map { $0.rotated(degrees: angle) },offset: SIMD3(Float(x),Float(y),Float(z)))
+                try append(BlockObjectDetails.orient(parts,state: state),offset: SIMD3(Float(x),Float(y),Float(z)))
             }
         }
         creatures = true
@@ -62,7 +59,9 @@ package struct ObjectMesher {
                 else if start < quads.count { entityRanges.append(EntityMeshRange(key: key,quads: start..<quads.count)) }
             }
             let kind = entity.id.minecraftPath
-            if let effect = try EntityEffect.read(entity),packet.effects.count < EntityEffect.columnLimit {
+            let effect = try EntityEffect.read(entity)
+            let showsEffect = effect != nil && packet.effects.count < EntityEffect.columnLimit
+            if let effect,showsEffect {
                 packet.effects.append(effect)
                 packet.minimumY = min(packet.minimumY,Int(floor(effect.position.y)))
                 packet.maximumY = max(packet.maximumY,Int(ceil(effect.position.y))+33)
@@ -76,8 +75,16 @@ package struct ObjectMesher {
                 try append(details,offset: position); continue
             }
             guard let appearance = EntityAppearance(entity,models: library) else {
+                let resource = (entity.data["Item"] ?? entity.data["item"])?["id"]?.text ??
+                    (entity.data["BlockState"] ?? entity.data["block_state"])?["Name"]?.text ?? entity.id
+                let description = resource == entity.id ? entity.id : "\(resource) (\(entity.id))"
+                if showsEffect {
+                    packet.issues.insert("Entity model unavailable: \(description). Showing its effect preview.")
+                    continue
+                }
                 approximate.insert(MeshApproximation.entity(entity.id))
-                try append(marker(),offset: position)
+                packet.issues.insert("Entity model unavailable: \(description). Showing an outline of its bounds.")
+                try append(unavailableGeometry(entity),offset: position)
                 continue
             }
             if appearance.baby && !appearance.exactBaby { approximate.insert("Baby proportions: "+entity.id) }
@@ -190,13 +197,19 @@ package struct ObjectMesher {
         return ((n >> 16) & 255) | (n & 0xff00) | ((n & 255) << 16) | 0xff000000
     }
 
-    private func marker() -> [ObjectQuad] {
-        let texture = "block/red_wool"
-        return (0..<2).map { axis in
-            let a: Float = -0.25, b: Float = 0.25
-            let points: [SIMD3<Float>] = axis == 0 ? [SIMD3(a,0,0),SIMD3(b,0,0),SIMD3(b,0.5,0),SIMD3(a,0.5,0)] :
-                [SIMD3(0,0,a),SIMD3(0,0,b),SIMD3(0,0.5,b),SIMD3(0,0.5,a)]
-            return ObjectQuad(points: points,uv: [SIMD2<Float>(0,1),SIMD2(1,1),SIMD2(1,0),SIMD2(0,0)].map { library.atlas.uv($0,texture: texture,normalized: true) })
+    private func unavailableGeometry(_ entity: WorldEntity) -> [ObjectQuad] {
+        guard let bounds = EntityBounds.box(entity) else { return [] }
+        let lower = SIMD3<Float>(bounds.lower-entity.position),upper = SIMD3<Float>(bounds.upper-entity.position)
+        let width = min(0.025,(upper-lower).min()/8)
+        let uv = library.atlas.uv(SIMD2(repeating: 0.5),texture: ObjectAtlas.placeholderTexture,normalized: true)
+        return (0..<6).flatMap { side in
+            let corners = ModelGeometry.points(side,lo: lower,hi: upper),a = corners[0],u = corners[1]-a,v = corners[3]-a
+            let du = width/simd_length(u),dv = width/simd_length(v)
+            let strips: [(Float,Float,Float,Float)] = [(0,0,1,dv),(0,1-dv,1,1),(0,dv,du,1-dv),(1-du,dv,1,1-dv)]
+            return strips.map { x0,y0,x1,y1 in
+                ObjectQuad(points: [a+u*x0+v*y0,a+u*x1+v*y0,a+u*x1+v*y1,a+u*x0+v*y1],
+                    uv: Array(repeating: uv,count: 4),tint: MaterialLibrary.linearTint(0xff40bfff))
+            }
         }
     }
     package init(library: ObjectModels, materials: MaterialLibrary? = nil) {

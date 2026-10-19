@@ -52,6 +52,7 @@ final class ResourceMeaningTests: XCTestCase {
     func testGuideKeepsIndividualNotesSeparateFromGroupInformation() throws {
         let archive = try TestResources.archive([
             ("assets/minecraft/lang/en_us.json",Data(#"{"item.minecraft.unknown_test_item":"Unknown Test Item"}"#.utf8)),
+            ("assets/minecraft/models/item/unknown_test_item.json",Data("{}".utf8)),
             ("data/minecraft/tags/block/logs.json",Data(#"{"values":["minecraft:acacia_log"]}"#.utf8))
         ])
         let guide = try ResourceGuide.load(archive)
@@ -61,5 +62,16 @@ final class ResourceMeaningTests: XCTestCase {
         let unknown = try XCTUnwrap(guide.entry("unknown_test_item"))
         XCTAssertTrue(unknown.description.isEmpty); XCTAssertNil(unknown.groupDescription)
         XCTAssertTrue(guide.entries.contains { !$0.description.isEmpty })
+    }
+
+    func testGuideDoesNotTurnObsoleteNamesOrTooltipTranslationKeysIntoItems() throws {
+        let archive = try TestResources.archive([
+            ("assets/minecraft/lang/en_us.json",Data(#"{"item.minecraft.clock":"Clock","item.minecraft.compass":"Compass","item.minecraft.scute":"Scute","item.modifiers.hand":"When in Hand","item.canUse.unknown":"Unknown"}"#.utf8)),
+            ("assets/minecraft/models/item/clock.json",Data("{}".utf8)),
+            ("assets/minecraft/items/compass.json",Data("{}".utf8))])
+        let guide = try ResourceGuide.load(archive)
+        XCTAssertTrue(guide.entry("clock")?.kinds.contains("item") == true)
+        XCTAssertTrue(guide.entry("compass")?.kinds.contains("item") == true)
+        for id in ["minecraft:scute","modifiers:hand","canUse:unknown"] { XCTAssertNil(guide.entry(id),id) }
     }
 }

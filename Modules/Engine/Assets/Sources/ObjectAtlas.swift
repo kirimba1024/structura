@@ -15,6 +15,7 @@ package struct AtlasTile: Sendable {
 }
 
 package struct ObjectAtlas: Sendable {
+    package static let placeholderTexture = "structura/missing_model"
     package let width: Int
     package let height: Int
     package let pixels: [UInt8]
@@ -78,6 +79,9 @@ package struct ObjectAtlas: Sendable {
             tiles[item.name] = AtlasTile(origin: SIMD2(Float(x),Float(y)),size: SIMD2(Float(item.image.width),Float(item.image.height)))
             x += item.image.width+2; row = max(row,item.image.height)
         }
+        if x+2 > width { x = 1; y += row+2; row = 0 }
+        tiles[Self.placeholderTexture] = AtlasTile(origin: SIMD2(Float(x),Float(y)),size: SIMD2(repeating: 1))
+        row = max(row,1)
         var height = 1
         while height < y+row+1 { height *= 2 }
         guard height <= 8192 else { throw WorldError.invalid("Object atlas exceeds its memory budget") }
@@ -102,6 +106,10 @@ package struct ObjectAtlas: Sendable {
                 for c in 0..<4 { pixels[target+c] = rgba[source+c] }
             } }
         }
+        for dy in -1...1 { for dx in -1...1 {
+            let offset = ((y+dy)*width+x+dx)*4
+            for channel in 0..<4 { pixels[offset+channel] = 255 }
+        } }
         try progress(LoadingStep(title: "Texture atlas",completed: images.count,total: images.count))
         return Self(width: width,height: height,pixels: pixels,tiles: tiles)
     }

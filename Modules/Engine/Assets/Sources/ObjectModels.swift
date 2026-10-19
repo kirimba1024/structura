@@ -48,6 +48,7 @@ package struct ObjectModels: Sendable {
     package let properties: [String:Set<String>]
     package var icons: [String:ObjectIcon] = [:]
     package var iconIssues: [String] = []
+    package var itemTextures: [String:[String]] = [:]
 
     package static func load(_ archive: ZipArchive,progress: @Sendable (LoadingStep) throws -> Void = { _ in }) throws -> Self {
         try progress(LoadingStep(title: "Creature models"))
@@ -62,21 +63,25 @@ package struct ObjectModels: Sendable {
         let glyphs = try BitmapFont.load(archive,atlas: &atlas)
         let loadedIcons = try ObjectIcons.load(archive,progress: progress)
         let icons = loadedIcons.icons
+        let items = try ItemTextureModels.load(archive,atlas: atlas,progress: progress)
         try progress(LoadingStep(title: "Preparing object models"))
-        var hash = SHA256(); hash.update(data: Data("native-entity-models-projectiles-and-displays-6".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
+        var hash = SHA256(); hash.update(data: Data("native-entity-block-items-and-bounds-7".utf8)); hash.update(data: data); hash.update(data: Data(atlas.pixels))
         hash.update(data: Data(version.utf8))
         for key in atlas.tiles.keys.sorted() {
             let tile = atlas.tiles[key]!
             hash.update(data: Data("\(key):\(tile.origin):\(tile.size)\0".utf8))
         }
         for code in glyphs.keys.sorted() { hash.update(data: Data("\(code):\(glyphs[code]!)".utf8)) }
+        for key in items.textures.keys.sorted() { hash.update(data: Data("\(key):\(items.textures[key]!)\0".utf8)) }
         for key in icons.keys.sorted() {
             let icon = icons[key]!
             hash.update(data: Data("\(key):\(icon.width):\(icon.height):\(icon.outlined)\0".utf8))
             hash.update(data: Data(icon.pixels))
         }
+        var blocks = exactModels ? catalog.blocks : [:]
+        if let single = blocks["ender_chest"]?["type=single"] { blocks["ender_chest"] = ["":single] }
         var baked: [String:[String:[ObjectQuad]]] = [:], properties: [String:Set<String>] = [:]
-        for (name,variants) in exactModels ? catalog.blocks : [:] {
+        for (name,variants) in blocks {
             properties[name] = Set(variants.keys.flatMap { $0.split(separator: ",").map { String($0.split(separator: "=")[0]) } })
             baked[name] = try variants.mapValues { faces in try faces.map { face in
                 guard atlas.tiles[face.texture] != nil else { throw WorldError.invalid("Object texture is missing: \(face.texture)") }
@@ -86,7 +91,7 @@ package struct ObjectModels: Sendable {
         let limitations = exactModels ? [] : ["Minecraft \(version) block textures and models are loaded. Creature and block-entity models require \(catalog.version); their data is preserved."]
         return Self(glyphs: glyphs,atlas: atlas,fingerprint: Data(hash.finalize()),version: version,creatures: exactModels ? catalog.creatures : [:],
                     models: exactModels ? catalog.models : [:],parts: exactModels ? (catalog.parts ?? [:]).mapValues(ModelPart.attachedHead) : [:],
-                    blocks: exactModels ? catalog.blocks : [:],bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+limitations)
+                    blocks: blocks,bakedBlocks: baked,properties: properties,icons: icons,iconIssues: loadedIcons.issues+items.issues+limitations,itemTextures: items.textures)
     }
 
     package static func bake(_ face: ObjectFace,atlas: ObjectAtlas,texture: String? = nil,tint: UInt32? = nil) -> ObjectQuad {
@@ -104,7 +109,7 @@ package struct ObjectModels: Sendable {
         let name = state.name.minecraftPath
         return bakedBlocks[name]?[key(state)]
     }
-    package init(glyphs: [UInt32: BitmapGlyph], atlas: ObjectAtlas, fingerprint: Data, version: String, creatures: [String:CreatureModel], models: [String:[[[Float]]]], parts: [String:ModelPart] = [:], blocks: [String:[String:[ObjectFace]]], bakedBlocks: [String:[String:[ObjectQuad]]], properties: [String:Set<String>], icons: [String:ObjectIcon] = [:], iconIssues: [String] = []) {
+    package init(glyphs: [UInt32: BitmapGlyph], atlas: ObjectAtlas, fingerprint: Data, version: String, creatures: [String:CreatureModel], models: [String:[[[Float]]]], parts: [String:ModelPart] = [:], blocks: [String:[String:[ObjectFace]]], bakedBlocks: [String:[String:[ObjectQuad]]], properties: [String:Set<String>], icons: [String:ObjectIcon] = [:], iconIssues: [String] = [],itemTextures: [String:[String]] = [:]) {
         self.glyphs = glyphs
         self.atlas = atlas
         self.fingerprint = fingerprint
@@ -117,5 +122,6 @@ package struct ObjectModels: Sendable {
         self.properties = properties
         self.icons = icons
         self.iconIssues = iconIssues
+        self.itemTextures = itemTextures
     }
 }

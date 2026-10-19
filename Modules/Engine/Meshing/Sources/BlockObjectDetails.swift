@@ -10,6 +10,13 @@ package struct BlockObjectDetails {
     package static let dyes: [UInt32] = [0xfff0f0f0,0xff2680f9,0xffbd4cc7,0xffd8b23a,0xff2ed8fe,0xff19c780,0xffaa8df3,0xff393847,
         0xff979d9d,0xff8b9c16,0xffb02e89,0xffaa3c3c,0xff284d83,0xff1d5e5e,0xff262eb0,0xff1d1b1d].map(MaterialLibrary.linearTint)
 
+    package static func orient(_ parts: [ObjectQuad],state: BlockState) -> [ObjectQuad] {
+        let angle: Float = state.name.hasSuffix("shulker_box") ? 0 :
+            Float(state.properties["rotation"] ?? "").map { $0*22.5 } ??
+            ["north":Float(0),"east":90,"south":180,"west":270][state.properties["facing"] ?? "north"] ?? 0
+        return parts.map { $0.rotated(degrees: angle) }
+    }
+
     package func apply(_ original: [ObjectQuad],state: BlockState,data: NBT?,approximate: inout Set<String>) -> [ObjectQuad] {
         guard let data else { return original }
         let name = state.name.minecraftPath
