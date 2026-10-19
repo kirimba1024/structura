@@ -282,7 +282,9 @@ package actor MetalRenderer: TerrainDestination {
             guard let buffer = device.makeBuffer(length: MemoryLayout<CameraFrame>.stride, options: .storageModeShared) else { throw WorldError.invalid("Metal uniform allocation failed") }; return buffer
         }
         animations = materials.animations; animationStart = openedAt
-        animationBase = materials.textures.indices.map { SIMD4(UInt32($0),UInt32($0),0,0) }
+        animationBase = materials.textures.enumerated().map { index,texture in
+            SIMD4(UInt32(index),UInt32(index),0,["lava_still","lava_flow"].contains(texture.name) ? 1 : 0)
+        }
         animationBuffers = try (0..<3).map { _ in
             guard let buffer = device.makeBuffer(length: max(1,materials.textures.count)*16,options: .storageModeShared) else { throw WorldError.invalid("Metal animation allocation failed") }
             return buffer
@@ -422,7 +424,10 @@ package actor MetalRenderer: TerrainDestination {
     private func updateAnimation(_ buffer: any MTLBuffer,at time: Double,enabled: Bool) {
         var frames = animationBase
         if enabled {
-            for animation in animations { frames[animation.base] = animation.sample(at: time-animationStart) }
+            for animation in animations {
+                frames[animation.base] = animation.sample(at: time-animationStart)
+                frames[animation.base].w = animationBase[animation.base].w
+            }
         }
         frames.withUnsafeBytes { buffer.contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
     }
@@ -613,7 +618,6 @@ package actor MetalRenderer: TerrainDestination {
             return (address,part,distance(address))
         }.sorted { $0.distance < $1.distance }
         sample.missingLightColumns = ordered.filter { $0.part.missingSavedLight }.count
-        if sample.missingLightColumns > 0 { frame.projection.w = Float(UInt32(frame.projection.w) & ~UInt32(RenderSavedLighting)) }
         stage(.cull)
         withUnsafeBytes(of: &frame) { uniforms[slot].contents().copyMemory(from: $0.baseAddress!,byteCount: $0.count) }
         updateAnimation(animationBuffers[slot],at: start ?? CACurrentMediaTime(),enabled: submission.view.animatedTextures)

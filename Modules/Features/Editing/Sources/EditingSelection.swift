@@ -78,6 +78,14 @@ extension EditingSession {
         }
     }
 
+    package func resizeSelection(a: BlockPosition,b: BlockPosition) {
+        guard preview == nil,selectedEntity == nil,selectedCells == nil else { return }
+        if setSelection(a: a,b: b) {
+            if isolation != nil { isolation = BlockSelection(a,b) }
+            statusModel.message = "Selection resized · Blocks are unchanged"
+        }
+    }
+
     package func pick(_ ray: BlockRay,extending: Bool) {
         guard !busy,brushModel.pointerTool == .select,preview == nil,!brushModel.strokeActive else { return }
         let document = document

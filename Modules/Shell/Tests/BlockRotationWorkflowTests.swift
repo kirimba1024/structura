@@ -238,14 +238,10 @@ import simd
     func dragRing(_ axis: BlockAxis) async throws {
         await editing.rotationWork.wait()
         viewport.updateGizmo(camera: camera)
-        let projection = try XCTUnwrap(ringView.projection)
-        let ring = try XCTUnwrap(projection.rings.first { $0.axis == axis.index })
-        ringView.mouseDown(with: try event(.leftMouseDown,ring.grabber))
-        XCTAssertEqual(ringView.ringDrag?.ring.axis,axis.index,"Grabber: \(ring.grabber); handles: \(ringView.handles)")
-        let end = try XCTUnwrap(projection.project(ring.plane.point(at: ring.grabberAngle+Double.pi/2,radius: 1.1)))
-        ringView.mouseDragged(with: try event(.leftMouseDragged,end))
-        await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
-        ringView.mouseUp(with: try event(.leftMouseUp,end))
+        let turn = try XCTUnwrap(ringView.quarterTurns.first { $0.axis == axis && $0.quarters == 1 })
+        ringView.mouseDown(with: try event(.leftMouseDown,turn.point))
+        XCTAssertTrue(ringView.isDragging)
+        ringView.mouseUp(with: try event(.leftMouseUp,turn.point))
         await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
     }
 
@@ -285,7 +281,7 @@ import simd
             projection.project(selection.lower.vector+SIMD3<Double>(selection.dimensions)*SIMD3(x,y,z))
         } } }
         XCTAssertTrue(bodyPoints.contains { ringView.hitTest($0) == nil },"The body outside the axis handles must remain available for free dragging")
-        for ring in projection.rings { XCTAssertTrue(ringView.hitTest(ring.grabber) === ringView) }
+        for turn in ringView.quarterTurns { XCTAssertTrue(ringView.hitTest(turn.point) === ringView) }
         for handle in ringView.handles { XCTAssertTrue(ringView.hitTest(handle.end) === ringView) }
     }
 

@@ -10,7 +10,7 @@ struct SceneLightingControls: View {
     private var isEditor: Bool { !isWorld }
     private var incompleteLight: Bool { isWorld && session.missingLightColumns > 0 && session.sceneViewOptions.savedLighting == true }
     private var savedLightInfo: String {
-        incompleteLight ? "Saved light is incomplete in \(session.missingLightColumns) visible columns. Uniform lighting keeps the view consistent; the source data is unchanged."
+        incompleteLight ? "Saved light is incomplete in \(session.missingLightColumns) visible columns. Only unavailable blocks use working light; other chunks keep their saved lighting."
             : "Read saved sky and block light. Light is never calculated or propagated. These settings only change the view."
     }
 

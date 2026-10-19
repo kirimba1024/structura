@@ -7,6 +7,7 @@ enum ViewportKey {
     static let q: UInt16 = 12
     static let w: UInt16 = 13
     static let e: UInt16 = 14
+    static let rotate: UInt16 = 15
     static let cornerA: UInt16 = 18
     static let cornerB: UInt16 = 19
     static let faster: UInt16 = 24
@@ -21,7 +22,9 @@ enum ViewportKey {
     static let backspace: UInt16 = 51
     static let escape: UInt16 = 53
     static let keypadEnter: UInt16 = 76
+    static let pageUp: UInt16 = 116
     static let delete: UInt16 = 117
+    static let pageDown: UInt16 = 121
     static let left: UInt16 = 123
     static let right: UInt16 = 124
     static let down: UInt16 = 125

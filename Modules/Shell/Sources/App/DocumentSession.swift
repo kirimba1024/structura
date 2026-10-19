@@ -274,7 +274,9 @@ struct TerrainRequestGate {
                 inspection.targetChanged = { [weak editing] target in
                     guard let editing else { return }
                     let point = try? editing.brushEditInput(for: editing.brushModel.pointerTool).point(from: target)
-                    editing.hoverBrush(at: point)
+                    let surface: SurfacePlacement.Surface?
+                    if case .block(let hit) = target { surface = hit.placement } else { surface = nil }
+                    editing.hoverBrush(at: point,surface: surface)
                 }
                 environment.connect(document,colors: materials.biomes)
                 openingStage = nil

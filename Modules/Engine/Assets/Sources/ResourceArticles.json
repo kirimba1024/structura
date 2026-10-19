@@ -1,0 +1,36 @@
+{
+  "minecraft:dirt": {
+    "summary": "The familiar soil beneath grass is useful for landscaping, growing plants and filling gaps. Nearby grass can spread onto illuminated dirt, so a bare patch may become green after you return to Minecraft.",
+    "facts": [
+      {"title":"Building tip","text":"Fill low terrain instead of digging away an entire hill when levelling a site."},
+      {"title":"Gardening","text":"Useful for planting trees and preparing a farm."},
+      {"title":"Keep it bare","text":"Use coarse dirt when you do not want grass to spread."}
+    ],
+    "source":"https://www.minecraft.net/en-us/article/block-week-dirt"
+  },
+  "minecraft:coarse_dirt": {
+    "summary":"A rough soil that stays bare instead of receiving spreading grass. It is useful for paths, worn ground and natural patches under trees.",
+    "facts":[{"title":"Crafting","text":"Made by combining dirt and gravel; check the installed-client recipe below."}],
+    "source":"https://www.minecraft.net/en-us/article/block-week-dirt"
+  },
+  "minecraft:axolotl": {
+    "summary":"An aquatic ally found in lush caves. Axolotls attack many other water creatures and can help you in underwater fights. They sometimes play dead and recover when injured.",
+    "facts":[
+      {"title":"Keep it safe","text":"Provide access to water: an axolotl cannot survive indefinitely on dry land."},
+      {"title":"Transport","text":"Carry it in a water bucket rather than moving it across a long stretch of dry terrain."},
+      {"title":"Breeding food","text":"Use buckets of tropical fish."},
+      {"title":"Five colours","text":"Pink, brown, gold, cyan and blue. Breeding has a small chance of producing the rare blue variant."},
+      {"title":"Underwater help","text":"Helping an axolotl defeat its enemies can grant Regeneration and remove Mining Fatigue."}
+    ],
+    "source":"https://www.minecraft.net/en-us/article/axolotl"
+  },
+  "minecraft:torch": {
+    "summary":"A dependable early light source, crafted from a stick and coal or charcoal. Torches stand on floors or attach to walls; Paint chooses the appropriate saved block variant for the surface.",
+    "facts":[
+      {"title":"Mining trick","text":"Falling sand and gravel break into collectible items when they land on a torch."},
+      {"title":"Cold builds","text":"Nearby ice or snow can melt, so consider another light source when preserving frozen scenery."},
+      {"title":"Placement","text":"A torch does not hang from a ceiling. Lanterns can."}
+    ],
+    "source":"https://www.minecraft.net/en-us/article/taking-inventory-torch"
+  }
+}

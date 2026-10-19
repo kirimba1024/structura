@@ -10,8 +10,11 @@ package struct BlockPattern: Sendable {
     package let entries: [Entry]
     package let seed: UInt64
     package var gradient: BlockAxis? = nil
+    package var overrides: [BlockPosition:BlockState]?
 
     package func state(at p: BlockPosition,in selection: BlockSelection) -> BlockState {
+        if let state = overrides?[p] { return state }
+        if entries.count == 1 { return entries[0].state }
         let total = entries.reduce(UInt64(0)) { $0+$1.weight }
         var value: UInt64
         if let axis = gradient {

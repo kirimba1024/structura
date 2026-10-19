@@ -38,12 +38,25 @@ package struct BlockRay: Sendable {
     }
 
     package func brushPoint(placing: Bool,planeY: Int?,inside bounds: BlockSelection?,read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {
+        try await brushHit(placing: placing,planeY: planeY,inside: bounds,read: read)?.position
+    }
+
+    package func brushHit(placing: Bool,planeY: Int?,inside bounds: BlockSelection?,read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Hit? {
         var ray = self
         if let bounds { ray.bounds = bounds; ray.stopsAtUnavailable = true }
-        if let hit = try await ray.hit(read: read) { return placing ? hit.position+hit.normal : hit.position }
+        if let hit = try await ray.hit(read: read) {
+            return Hit(position: placing ? hit.position+hit.normal : hit.position,normal: hit.normal,
+                       placement: placementSurface(normal: hit.normal,upper: surfacePoint(hit).y-Double(hit.position.y) > 0.5))
+        }
         guard let bounds,let point = planePoint(y: planeY ?? bounds.lower.y,inside: bounds) else { return nil }
         guard try await read(point.column) != nil else { throw WorldError.invalid("The build plane reaches an unavailable column") }
-        return point
+        return Hit(position: point,normal: SIMD3(0,1,0),placement: placementSurface(normal: SIMD3(0,1,0),upper: false))
+    }
+
+    private func placementSurface(normal: SIMD3<Int>,upper: Bool) -> SurfacePlacement.Surface? {
+        guard let face = BlockDirection.allCases.first(where: { $0.vector == normal }) else { return nil }
+        let heading: BlockDirection = abs(direction.x) > abs(direction.z) ? direction.x > 0 ? .east : .west : direction.z > 0 ? .south : .north
+        return SurfacePlacement.Surface(normal: face,heading: heading,upper: upper)
     }
 
     package func pick(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> BlockPosition? {
@@ -53,9 +66,11 @@ package struct BlockRay: Sendable {
     package struct Hit: Sendable {
         package let position: BlockPosition
         package let normal: SIMD3<Int>
-        package init(position: BlockPosition, normal: SIMD3<Int>) {
+        package let placement: SurfacePlacement.Surface?
+        package init(position: BlockPosition, normal: SIMD3<Int>,placement: SurfacePlacement.Surface? = nil) {
             self.position = position
             self.normal = normal
+            self.placement = placement
         }
     }
 

@@ -22,12 +22,21 @@ struct EntityTransformPanel: View {
                 }
                 RotationValuesPanel(axes: transform.supportsPitch(in: session) ? [1,0] : [1],values: angle,
                     reset: reset,finish: { transform.finishGesture(in: session) })
+                if transform.supportsPitch(in: session) {
+                    HStack(spacing: 4) {
+                        Button("Look at camera",systemImage: "camera") { transform.look(at: session.camera.position,in: session) }
+                        Button("Look at point",systemImage: "scope") {
+                            transform.pickingLookTarget = true; session.startSelecting()
+                            session.editing?.statusModel.message = "Click a block or creature to look at it · Esc cancels"
+                        }
+                    }.buttonStyle(PixelButtonStyle())
+                }
                 HStack {
                     Toggle("Snap to grid",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
                         .hoverHint("Move in whole blocks and rotate in 15° steps. Hold Shift for 5° rotation.")
                     Spacer(minLength: 0)
                     Text("Shift: 5°").font(Appearance.note)
-                    PanelHelp(transform.supportsPitch(in: session) ? "Facing turns around world Y; tilt turns around the object's local X. The rings rotate; the attached tabs move along world axes. Snap moves in whole blocks and rotates in 15° steps; Shift uses 5° steps." : "Facing turns around world Y. This model has no supported tilt control. Snap moves in whole blocks and rotates in 15° steps; Shift uses 5° steps.")
+                    PanelHelp(transform.supportsPitch(in: session) ? "The disc at the feet changes facing. Drag the look handle to aim: facing turns the whole creature and tilt changes its head angle. Snap uses 15° steps; Shift uses 5° steps." : "The disc at the feet changes facing. This model has no supported head tilt. Snap uses 15° steps; Shift uses 5° steps.")
                 }
             }
         }.padding(8).disabled(session.editing?.busy == true)

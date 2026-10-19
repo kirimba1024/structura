@@ -5,6 +5,20 @@ import WorldModel
 import Foundation
 
 package struct EntityAppearance {
+    package struct Placement {
+        let c: Float
+        let s: Float
+        let scale: Float
+        let baseline: Float
+        package func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
+            let x = -vertex.x/16*scale,z = vertex.z/16*scale
+            return SIMD3(c*x-s*z,(baseline-vertex.y)/16*scale,s*x+c*z)
+        }
+    }
+    package func placement(yaw: Float) -> Placement {
+        let angle = yaw*Float.pi/180
+        return Placement(c: cos(angle),s: sin(angle),scale: scale,baseline: baseline)
+    }
     package let layer: String
     package let texture: String
     package let scale: Float

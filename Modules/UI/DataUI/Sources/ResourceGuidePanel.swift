@@ -1,6 +1,8 @@
 import PixelUI
 import Meshing
 import Assets
+import Concurrency
+import WorldModel
 import SwiftUI
 
 package struct ResourceInfoButton: View {
@@ -26,42 +28,94 @@ package struct ResourceReference: View {
     package let entry: ResourceGuide.Entry
     package let materials: MaterialLibrary?
     package let embedded: Bool
+    package let entity: WorldEntity?
+    package let failed: ((Error) -> Void)?
     @State private var preview = CatalogPreview()
-    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false) { self.entry = entry; self.materials = materials; self.embedded = embedded }
+    @State private var gallery = false
+    @State private var recipes: [ResourceRecipes.Recipe] = []
+    @State private var drops: [String] = []
+    @State private var recipeError = ""
+    private struct Request: Equatable {
+        let id: String
+        let entity: WorldEntity?
+        let gallery: Bool
+        let materials: Data?
+    }
+    package init(entry: ResourceGuide.Entry,materials: MaterialLibrary?,embedded: Bool = false,entity: WorldEntity? = nil,failed: ((Error) -> Void)? = nil) {
+        self.entry = entry; self.materials = materials; self.embedded = embedded; self.entity = entity; self.failed = failed
+    }
     package var body: some View {
         VStack(alignment: .leading,spacing: 10) {
             HStack(spacing: 12) {
                 if let image = preview.frames.first {
-                    CatalogThumbnail(image: image,name: entry.name).frame(width: 72,height: 72).padding(4).background(Appearance.highlight)
+                    CatalogThumbnail(image: image,name: entry.name).frame(width: embedded ? 128 : 96,height: embedded ? 128 : 96).padding(4).background(Appearance.highlight)
                 }
                 if !embedded { VStack(alignment: .leading,spacing: 4) {
                     Text(entry.name).font(Appearance.body)
                     Text(entry.kinds.contains("block") ? "Block" : entry.kinds.contains("entity") ? "Entity" : "Item").font(Appearance.note).foregroundStyle(Appearance.muted)
                 } }
             }.frame(maxWidth: .infinity,alignment: embedded ? .center : .leading)
-            ResourceGuideCard(entry: entry)
+            if !preview.frames.isEmpty {
+                Button { gallery.toggle() } label: { Label(gallery ? "Hide other sides" : "Other sides",systemImage: "square.stack.3d.up") }.font(Appearance.note)
+                if gallery {
+                    HStack(spacing: 8) { ForEach(Array(preview.frames.dropFirst().enumerated()),id: \.offset) { _,image in
+                        CatalogThumbnail(image: image,name: entry.name).frame(width: 56,height: 56).background(Appearance.highlight)
+                    } }
+                }
+            }
+            if let entity { ResourceEntityFacts(entity: entity) }
+            ResourceGuideCard(entry: entry,recipes: recipes,drops: drops,materials: materials)
+            if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.muted) }
             if !embedded { Text(entry.id).font(.system(size: 10,design: .monospaced)).foregroundStyle(Appearance.muted).textSelection(.enabled)
                 .hoverHint("Resource ID\nUse this exact identifier in commands, resource packs and saved data.")
             }
         }.frame(maxWidth: .infinity,alignment: .leading)
-            .task(id: entry.id) { await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false) }
+            .task(id: Request(id: entry.id,entity: entity,gallery: gallery,materials: materials?.fingerprint)) {
+                recipes = []; drops = []; recipeError = ""
+                await preview.load(entry.id,kind: entry.kinds.contains("block") ? "block" : entry.kinds.contains("entity") ? "entity" : "item",materials: materials,motion: false,views: gallery ? 4 : 1,entity: entity)
+                guard !Task.isCancelled,let source = materials?.guide?.recipes else { return }
+                do {
+                    let id = entry.id
+                    let ready = try await WorkPool.inventory.runCancellable { check in try source.recipes(for: id,check: check) }
+                    guard !Task.isCancelled else { return }
+                    recipes = ready
+                    if entry.kinds.contains("entity") || entry.kinds.contains("block") {
+                        let entity = entry.kinds.contains("entity")
+                        let ready = try await WorkPool.inventory.runCancellable { check in try source.drops(for: id,entity: entity,check: check) }
+                        guard !Task.isCancelled else { return }
+                        drops = ready
+                    }
+                } catch is CancellationError {} catch { recipeError = "Resource details unavailable: "+error.localizedDescription; failed?(error) }
+            }
     }
 }
 
 package struct ResourceGuideCard: View {
     package let entry: ResourceGuide.Entry
     package let showsSummary: Bool
+    package let recipes: [ResourceRecipes.Recipe]
+    package let drops: [String]
+    package let materials: MaterialLibrary?
 
     package var body: some View {
         VStack(alignment: .leading,spacing: 6) {
-            if showsSummary,!entry.description.isEmpty {
-                Text(entry.description).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            if showsSummary {
+                Text(entry.summary).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
             }
-            if showsSummary,entry.description.isEmpty,let group = entry.groupDescription {
-                Text(group).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            ForEach(Array(entry.facts.enumerated()),id: \.offset) { _,fact in
+                VStack(alignment: .leading,spacing: 2) {
+                    Text(fact.title).font(Appearance.note).foregroundStyle(Appearance.muted)
+                    Text(fact.text).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                }
+            }
+            if let first = recipes.first {
+                ResourceRecipeCard(recipe: first,materials: materials)
+                if recipes.count > 1 { DisclosureGroup("More recipes (\(recipes.count-1))") {
+                    ForEach(recipes.dropFirst()) { ResourceRecipeCard(recipe: $0,materials: materials) }
+                }.font(Appearance.note) }
             }
             if !entry.properties.isEmpty {
-                Text("Appearance settings").font(Appearance.note)
+                DisclosureGroup("Block states") {
                 ForEach(entry.properties.keys.sorted(),id: \.self) { key in
                     HStack(alignment: .top,spacing: 8) {
                         Text(propertyTitle(key)).frame(maxWidth: .infinity,alignment: .leading)
@@ -69,12 +123,15 @@ package struct ResourceGuideCard: View {
                     }.font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         .hoverHint("Saved appearance · "+key+"\nThese are the values supported by the Minecraft "+(entry.stateCatalogVersion ?? "block-state")+" catalog. Properties changes the selected block; this reference does not edit it.")
                 }
+                }.font(Appearance.note)
             }
+            if !drops.isEmpty { ResourceDropsCard(identifiers: drops,materials: materials) }
+            if let source = entry.source { Link("Source: Minecraft.net ↗",destination: source).font(Appearance.note) }
             if let url = entry.wiki { Link("Read on Minecraft Wiki ↗",destination: url).font(Appearance.note) }
         }.frame(maxWidth: .infinity,alignment: .leading)
     }
-    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true) {
-        self.entry = entry; self.showsSummary = showsSummary
+    package init(entry: ResourceGuide.Entry,showsSummary: Bool = true,recipes: [ResourceRecipes.Recipe] = [],drops: [String] = [],materials: MaterialLibrary? = nil) {
+        self.entry = entry; self.showsSummary = showsSummary; self.recipes = recipes; self.drops = drops; self.materials = materials
     }
     private func propertyTitle(_ key: String) -> String {
         ["snowy":"Snow-covered sides","waterlogged":"Contains water","facing":"Facing direction","axis":"Grain direction","half":"Upper or lower part","age":"Growth stage","type":"Shape variant"][key]

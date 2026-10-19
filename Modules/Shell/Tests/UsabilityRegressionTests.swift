@@ -1,0 +1,119 @@
+import Editing
+import Voxel
+import Rendering
+import WorldModel
+import Meshing
+import PixelUI
+import AppKit
+import SwiftUI
+import XCTest
+@testable import Shell
+
+@MainActor final class UsabilityRegressionTests: XCTestCase {
+    func testEscapeCancelsAnActiveGizmoPreviewWithoutLeavingIsolateOrAcceptingLateMouseUp() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.select(BlockSelection(.init(x: 1,y: 0,z: 1),.init(x: 4,y: 3,z: 4)))
+        session.isolateSelection(toggle: false)
+        session.input.active = true; session.input.prefersLook = false
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0,y: 0,width: 1000,height: 700); viewport.layout()
+        let camera = CameraSnapshot(position: SIMD3(10,12,-12),forward: SIMD3(-0.4,-0.5,0.7681146),aspect: 10/7,inputAt: nil)
+        viewport.updateGizmo(camera: camera)
+        let handle = try XCTUnwrap(viewport.gizmo.handles.first),start = handle.end,end = CGPoint(x: start.x+(handle.end.x-handle.start.x)*2,y: start.y+(handle.end.y-handle.start.y)*2)
+        let down = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDown,location: start,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+        let move = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDragged,location: end,modifierFlags: [],timestamp: 2,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+        let up = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseUp,location: end,modifierFlags: [],timestamp: 4,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+        viewport.gizmo.mouseDown(with: down); viewport.gizmo.mouseDragged(with: move)
+        await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview)
+        viewport.updateGizmo(camera: camera)
+        XCTAssertEqual(viewport.gizmo.projection?.center,editing.presentedPreview?.pivot)
+        let escape = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown,location: .zero,modifierFlags: [],timestamp: 3,windowNumber: 0,context: nil,characters: "\u{1b}",charactersIgnoringModifiers: "\u{1b}",isARepeat: false,keyCode: ViewportKey.escape))
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: escape))
+        viewport.gizmo.mouseUp(with: up)
+        XCTAssertNil(editing.preview); XCTAssertNotNil(editing.isolation)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await session.shutdown()
+    }
+    func testSaveIsEnabledOnlyUntilTheCurrentHistoryStateIsSaved() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        XCTAssertFalse(EditorCommand.save.enabled(in: editing))
+        let source = try Data(contentsOf: fixture.file)
+        let change = try await editing.document.fill(BlockSelection(.zero,.zero),with: BlockState(name: "minecraft:gold_block",properties: [:]),id: UUID())
+        await editing.changed(change); await editing.refreshStatus()
+        XCTAssertTrue(EditorCommand.save.enabled(in: editing)); XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        try await editing.saveAccepted()
+        XCTAssertFalse(EditorCommand.save.enabled(in: editing)); XCTAssertEqual(EditorCommand.save.disabledReason(in: editing),"All changes are saved")
+        editing.undo(); await editing.waitForAction()
+        XCTAssertTrue(EditorCommand.save.enabled(in: editing))
+        editing.redo(); await editing.waitForAction()
+        XCTAssertFalse(EditorCommand.save.enabled(in: editing))
+        await fixture.session.shutdown()
+    }
+
+    func testEscapeClosesLightingBeforeChangingSelectionOrLeavingIsolate() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing)
+        editing.select(BlockSelection(.zero,.init(x: 7,y: 7,z: 7)))
+        session.startSelecting(); session.isolateSelection(toggle: false)
+        let selection = editing.selection,isolation = editing.isolation
+        session.lightingShown = true
+        session.escapeWorkspace(at: 1)
+        XCTAssertFalse(session.lightingShown); XCTAssertEqual(editing.selection,selection); XCTAssertEqual(editing.isolation,isolation)
+        session.escapeWorkspace(at: 2)
+        XCTAssertNil(editing.isolation)
+        await session.shutdown()
+    }
+
+    func testResizingDoesNotWriteBlocksOrAddUndoAndPlainSelectionStillWorks() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing),source = try Data(contentsOf: fixture.file)
+        editing.choose(.init(x: 1,y: 1,z: 1),extending: false)
+        editing.choose(.init(x: 4,y: 3,z: 5),extending: true)
+        fixture.session.isolateSelection(toggle: false)
+        XCTAssertNotNil(editing.isolation)
+        let resized = SelectionResize(a: try XCTUnwrap(editing.cornerA),b: try XCTUnwrap(editing.cornerB),grip: .init(1,0,-1)).resized(by: SIMD3(3,0,-2))
+        editing.resizeSelection(a: resized.a,b: resized.b)
+        XCTAssertEqual(editing.selection,BlockSelection(.init(x: 1,y: 1,z: -1),.init(x: 7,y: 3,z: 5)))
+        XCTAssertEqual(editing.isolation,editing.selection)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty); XCTAssertFalse(editing.hasUnsavedChanges); XCTAssertEqual(try Data(contentsOf: fixture.file),source)
+        editing.choose(.init(x: 2,y: 2,z: 2),extending: false)
+        XCTAssertEqual(editing.selection,BlockSelection(.init(x: 2,y: 2,z: 2),.init(x: 2,y: 2,z: 2)))
+        await fixture.session.shutdown()
+    }
+
+    func testPauseIconUpdatesInTheExistingInspectorFragmentWithoutRecreatingIt() async throws {
+        let session = DocumentSession(options: try LaunchOptions([]))
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let projections = try XCTUnwrap(fixture.session.editing).projections
+        projections.mode = .model; projections.rotationPaused = false
+        let host = NSHostingView(rootView: ProjectionPanel(projections: projections,session: session,allowsExpansion: false).controls
+            .buttonStyle(PixelButtonStyle()).font(Appearance.body).foregroundStyle(Appearance.ink).frame(width: 100,height: 40).background(Appearance.paper))
+        host.frame = CGRect(x: 0,y: 0,width: 100,height: 40)
+        let playing = try pixels(host)
+        projections.rotationPaused = true
+        try await Task.sleep(for: .milliseconds(30))
+        let paused = try pixels(host)
+        XCTAssertNotEqual(paused,playing)
+        projections.rotationPaused = false
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertEqual(try pixels(host),playing)
+        await session.shutdown(); await fixture.session.shutdown()
+    }
+
+    private func pixels<V: View>(_ host: NSHostingView<V>) throws -> Data {
+        host.layoutSubtreeIfNeeded()
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds,to: bitmap)
+        return try XCTUnwrap(bitmap.representation(using: .png,properties: [:]))
+    }
+}

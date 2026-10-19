@@ -67,6 +67,7 @@ enum EditorCommand: CaseIterable, Hashable {
         if self == .save {
             if let restriction = editing.saveRestriction { return restriction }
             if editing.fileBusy { return "Wait for the current file operation to finish" }
+            if !editing.hasUnsavedChanges && !editing.isNewStructure && !editing.busy { return "All changes are saved" }
             if editing.canQueueSave { return nil }
         }
         if editing.busy { return "Wait for the current edit to finish" }

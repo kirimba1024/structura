@@ -5,6 +5,7 @@ import Formats
 import Meshing
 import Minecraft
 import PixelUI
+import Voxel
 import WorldModel
 import CoreGraphics
 import Observation
@@ -17,7 +18,7 @@ import SwiftUI
     private var request = UUID()
     package init() {}
 
-    package func load(_ identifier: String?,kind: String?,materials: MaterialLibrary?,motion: Bool = true) async {
+    package func load(_ identifier: String?,kind: String?,materials: MaterialLibrary?,motion: Bool = true,views: Int = 1,entity: WorldEntity? = nil) async {
         let ticket = UUID(); request = ticket
         self.identifier = identifier; frames = []
         guard let identifier,let materials else { return }
@@ -25,15 +26,18 @@ import SwiftUI
             try await Task.sleep(for: .milliseconds(120))
             let images = try await worker.runCancellable { check in
                 let effect: EntityEffect?
-                if EntityEffect.supports(identifier) {
+                if let entity { effect = try EntityEffect.read(entity) }
+                else if EntityEffect.supports(identifier) {
                     let value = try IndividualTemplate.create(kind: .entity,identifier: identifier,dataVersion: MinecraftTarget.dataVersion).clipboard()
                     effect = try WorldEntity.read(.list(type: 10,value.entities ?? [])).first.flatMap { try EntityEffect.read($0) }
                 } else { effect = nil }
-                let mesh = effect == nil ? try InventoryItemIcon.mesh(identifier,kind: kind,materials: materials) : nil
+                let mesh = effect == nil ? try entity.map { try SurfaceMesh.build(entity: EntityTransform.aligned($0),materials: materials,check: check) }
+                    ?? InventoryItemIcon.mesh(identifier,kind: kind,materials: materials) : nil
                 guard (mesh?.faces.count ?? 0) <= 4096,effect != nil || mesh?.faces.isEmpty == false else { return [] as [RasterImage] }
-                return try (0..<(motion ? 72 : 1)).map { frame in
+                let count = motion ? 72 : max(1,min(8,views))
+                return try (0..<count).map { frame in
                     try check()
-                    let yaw = Float(0.64)+Float(frame)*2*Float.pi/72
+                    let yaw = Float(0.64)+Float(frame)*2*Float.pi/Float(count)
                     if let effect { return EffectThumbnail.image(effect,yaw: yaw) }
                     return try OrthographicRaster.thumbnail(mesh!,materials: materials,side: 64,yaw: yaw)
                 }

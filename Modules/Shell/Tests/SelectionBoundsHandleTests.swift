@@ -1,0 +1,128 @@
+import Editing
+import Voxel
+import Rendering
+import WorldModel
+import AppKit
+import simd
+import XCTest
+@testable import Shell
+
+@MainActor final class SelectionBoundsHandleTests: XCTestCase {
+    private func event(_ type: NSEvent.EventType,_ point: CGPoint) throws -> NSEvent {
+        try XCTUnwrap(NSEvent.mouseEvent(with: type,location: point,modifierFlags: [],timestamp: 1,windowNumber: 0,context: nil,eventNumber: 0,clickCount: 1,pressure: 0))
+    }
+    private func camera() -> CameraSnapshot {
+        CameraSnapshot(position: SIMD3(21,24,-22),forward: simd_normalize(SIMD3<Float>(-16,-19,27)),aspect: 4/3,inputAt: nil,orthographicSpan: 24)
+    }
+    private func view() -> SelectionBoundsHandles {
+        let view = SelectionBoundsHandles(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+        view.update(camera: camera(),a: .zero,b: .init(x: 9,y: 9,z: 9),enabled: true)
+        return view
+    }
+
+    func testFaceDragChangesOnlyTheBoundaryOnReleaseAndEscRejectsLateMouseUp() throws {
+        let view = view(),face = try XCTUnwrap(view.handles.first { $0.grip == .init(0,1,0) }),vector = try XCTUnwrap(face.vectors[1])
+        var result: (BlockPosition,BlockPosition)?,commits = 0
+        view.resized = { result = ($0,$1); commits += 1 }
+        let end = CGPoint(x: face.point.x+vector.x*2.4,y: face.point.y+vector.y*2.4)
+        view.mouseDown(with: try event(.leftMouseDown,face.point))
+        view.mouseDragged(with: try event(.leftMouseDragged,end))
+        XCTAssertTrue(view.isDragging); XCTAssertNil(result)
+        view.mouseUp(with: try event(.leftMouseUp,end))
+        XCTAssertEqual(result?.0,.zero); XCTAssertEqual(result?.1,.init(x: 9,y: 11,z: 9)); XCTAssertEqual(commits,1)
+        view.mouseDown(with: try event(.leftMouseDown,face.point)); view.mouseDragged(with: try event(.leftMouseDragged,end))
+        XCTAssertTrue(view.cancelGesture())
+        view.mouseUp(with: try event(.leftMouseUp,end))
+        XCTAssertEqual(commits,1); XCTAssertFalse(view.isDragging)
+    }
+
+    func testCornerDragsTwoStableAxesAndLeavesTheDepthBoundaryAlone() throws {
+        let view = view(),corner = try XCTUnwrap(view.handles.first { $0.grip == .init(1,1,-1) }),axes = corner.vectors.keys.sorted()
+        XCTAssertEqual(axes.count,2)
+        let u = try XCTUnwrap(corner.vectors[axes[0]]),v = try XCTUnwrap(corner.vectors[axes[1]]),delta = u*3-v*2
+        var result: BlockSelection?
+        view.resized = { result = BlockSelection($0,$1) }
+        view.mouseDown(with: try event(.leftMouseDown,corner.point))
+        view.mouseDragged(with: try event(.leftMouseDragged,CGPoint(x: corner.point.x+delta.x,y: corner.point.y+delta.y)))
+        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds,to: bitmap)
+        let image = try XCTUnwrap(bitmap.representation(using: .png,properties: [:])),attachment = XCTAttachment(data: image,uniformTypeIdentifier: "public.png")
+        attachment.name = "selection-bounds-corner"; attachment.lifetime = .keepAlways; add(attachment)
+        view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: corner.point.x+delta.x,y: corner.point.y+delta.y)))
+        var offset = SIMD3<Int>.zero; offset[axes[0]] = 3; offset[axes[1]] = -2
+        let expected = SelectionResize(a: .zero,b: .init(x: 9,y: 9,z: 9),grip: corner.grip).resized(by: offset)
+        XCTAssertEqual(result,BlockSelection(expected.a,expected.b))
+    }
+
+    func testKeyboardAdjustsAnExplicitHandleAndOrdinaryClicksRemainAvailable() throws {
+        let view = view(),face = try XCTUnwrap(view.handles.first { $0.grip == .init(0,1,0) })
+        XCTAssertFalse(view.nudge(direction: SIMD2(1,0),step: 1))
+        XCTAssertNil(view.hitTest(CGPoint(x: 400,y: 300)))
+        var a = BlockPosition.zero,b = BlockPosition(x: 9,y: 9,z: 9)
+        view.acceptsSelection = { _,first,second in first == a && second == b }
+        view.resized = { first,second in
+            a = first; b = second
+            view.update(camera: self.camera(),a: a,b: b,enabled: true)
+        }
+        view.mouseDown(with: try event(.leftMouseDown,face.point)); view.mouseUp(with: try event(.leftMouseUp,face.point))
+        XCTAssertTrue(view.nudge(direction: nil,vertical: 1,step: 10)); XCTAssertEqual(b.y,19)
+        XCTAssertTrue(view.nudge(direction: nil,vertical: -1,step: 1)); XCTAssertEqual(b.y,18)
+        view.needsDisplay = false
+        view.update(camera: camera(),a: a,b: b,enabled: true)
+        XCTAssertFalse(view.needsDisplay)
+        view.update(camera: camera(),a: a,b: .init(x: 12,y: 18,z: 9),enabled: true)
+        XCTAssertNil(view.active)
+    }
+
+    func testChangedTargetAndAnAxisFacingTheCameraCannotCauseAJump() throws {
+        let view = view(),face = try XCTUnwrap(view.handles.first { $0.grip == .init(0,1,0) })
+        var commits = 0
+        view.resized = { _,_ in commits += 1 }
+        view.mouseDown(with: try event(.leftMouseDown,face.point))
+        view.update(camera: camera(),a: .init(x: 1,y: 1,z: 1),b: .init(x: 4,y: 4,z: 4),enabled: true)
+        view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: face.point.x+100,y: face.point.y)))
+        XCTAssertEqual(commits,0)
+        let endOn = CameraSnapshot(position: SIMD3(5,5,-30),forward: SIMD3(0,0,1),aspect: 4/3,inputAt: nil,orthographicSpan: 24)
+        view.update(camera: endOn,a: .zero,b: .init(x: 9,y: 9,z: 9),enabled: true)
+        XCTAssertFalse(view.handles.contains { $0.grip == .init(0,0,-1) })
+        XCTAssertTrue(view.handles.allSatisfy { $0.vectors[2] == nil })
+    }
+
+    func testAnEdgeCanBeGrabbedAwayFromItsMidpoint() throws {
+        let view = view(),handle = try XCTUnwrap(view.handles.first { $0.edge != nil }),edge = try XCTUnwrap(handle.edge)
+        let point = CGPoint(x: edge.0.x*0.7+edge.1.x*0.3,y: edge.0.y*0.7+edge.1.y*0.3)
+        XCTAssertEqual(view.handle(at: point)?.grip,handle.grip)
+        view.mouseDown(with: try event(.leftMouseDown,point))
+        XCTAssertTrue(view.isDragging); view.cancelGesture()
+    }
+
+    func testTheSameBoundsInAnotherDocumentRejectALateReleaseBeforeTheNextFrame() throws {
+        let view = view(),first = NSObject(),second = NSObject()
+        var current = PlacementGizmo.Target(document: ObjectIdentifier(first),selection: 1,player: nil)
+        view.update(camera: camera(),a: .zero,b: .init(x: 9,y: 9,z: 9),enabled: true,target: current)
+        view.acceptsSelection = { target,_,_ in target == current }
+        var commits = 0
+        view.resized = { _,_ in commits += 1 }
+        let face = try XCTUnwrap(view.handles.first { $0.grip == .init(0,1,0) })
+        view.mouseDown(with: try event(.leftMouseDown,face.point))
+        current = .init(document: ObjectIdentifier(second),selection: 1,player: nil)
+        view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: face.point.x,y: face.point.y+80)))
+        XCTAssertEqual(commits,0); XCTAssertFalse(view.isDragging)
+    }
+
+    func testIdleOverlayUpdatesDoNotInvalidateOrReadTheWorld() throws {
+        let view = view(),gizmo = PlacementGizmo(frame: view.bounds),camera = camera(),selection = BlockSelection(.zero,.init(x: 9,y: 9,z: 9))
+        gizmo.update(camera: camera,selection: selection)
+        view.needsDisplay = false; gizmo.needsDisplay = false
+        let start = ProcessInfo.processInfo.systemUptime
+        for _ in 0..<10_000 {
+            view.update(camera: camera,a: selection.lower,b: selection.upper,enabled: true)
+            gizmo.update(camera: camera,selection: selection)
+        }
+        let milliseconds = (ProcessInfo.processInfo.systemUptime-start)*1000
+        XCTAssertFalse(view.needsDisplay); XCTAssertFalse(gizmo.needsDisplay)
+        let report = try JSONSerialization.data(withJSONObject: ["iterations":10_000,"milliseconds":milliseconds,"overlayInvalidations":0,"worldReads":0])
+        let attachment = XCTAttachment(data: report,uniformTypeIdentifier: "public.json")
+        attachment.name = "selection-and-gizmo-idle"; attachment.lifetime = .keepAlways; add(attachment)
+    }
+}

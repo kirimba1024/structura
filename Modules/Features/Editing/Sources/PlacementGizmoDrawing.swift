@@ -2,11 +2,12 @@ import PixelUI
 import Voxel
 import Meshing
 import AppKit
+import simd
 
 extension PlacementGizmo {
     package func drawGizmo() {
         guard let projection else { return }
-        for ring in projection.rings where ringDrag == nil || ringDrag?.ring.axis == ring.axis {
+        for ring in projection.rings where ring.continuous && (ringDrag == nil || ringDrag?.ring.axis == ring.axis) {
             let active = ringDrag?.ring.axis == ring.axis || hoveredAxis == ring.axis && !hoveredHandle
             let color = NSColor(Appearance.sceneAxes[ring.axis])
             let dimmed = hoveredAxis != nil && !active
@@ -14,20 +15,97 @@ extension PlacementGizmo {
             if active { drawScale(ring,color: color,projection: projection) }
 
         }
+        if let ring = projection.rings.first(where: \.continuous) {
+            for (label,angle) in [("E",0.0),("S",Double.pi/2),("W",Double.pi),("N",Double.pi*1.5)] {
+                if let point = projection.project(ring.plane.point(at: angle,radius: 1.15)) { drawLabel(label,at: point,color: .white) }
+            }
+            if let center = projection.project(ring.plane.center) {
+                let direction = NSBezierPath(); direction.move(to: center); direction.line(to: ring.grabber)
+                NSColor.white.setStroke(); direction.lineWidth = 2; direction.stroke()
+                drawArrow(at: ring.grabber,from: center,color: .white)
+            }
+        }
         if let drag = ringDrag { drawAngle(drag,projection: projection) }
         else {
             drawHandles()
-            if !hoveredHandle,let ring = projection.rings.first(where: { $0.axis == hoveredAxis }) {
+            if !hoveredHandle,let ring = projection.rings.first(where: { $0.continuous && $0.axis == hoveredAxis }) {
                 let value = ring.continuous ? ring.label+"  "+String(format: "%.1f°",ring.grabberAngle*180/Double.pi) : ring.label+" · 90° snap"
                 let point = CGPoint(x: ring.grabber.x,y: (ring.points.map(\.y).max() ?? ring.grabber.y)+8)
                 drawReadout(value,at: point,color: NSColor(Appearance.sceneAxes[ring.axis]))
             }
         }
+        drawQuarterTurns(projection)
+        drawLook(projection)
+        if let translationDelta { drawReadout(String(format: "%+.0f blocks",translationDelta),at: projection.project(projection.center) ?? .zero,color: .white) }
         if let center = projection.project(projection.center) {
             let rect = CGRect(x: center.x-3,y: center.y-3,width: 6,height: 6)
             NSColor.black.setFill(); NSBezierPath(rect: rect.insetBy(dx: -1,dy: -1)).fill()
             NSColor.white.withAlphaComponent(0.9).setStroke(); NSBezierPath(rect: rect).stroke()
         }
+    }
+
+    private func drawQuarterTurns(_ projection: GizmoProjection) {
+        for turn in quarterTurns {
+            let selected = hoveredTurn == turn,color = NSColor(Appearance.sceneAxes[turn.axis.index])
+            NSColor.black.withAlphaComponent(selected ? 0.95 : 0.75).setFill()
+            let background = NSBezierPath(roundedRect: turn.rect,xRadius: 4,yRadius: 4); background.fill()
+            color.setStroke(); background.lineWidth = selected ? 2 : 1; background.stroke()
+            let center = turn.point,radius: CGFloat = 7,path = NSBezierPath()
+            let sign = Double(turn.quarters)
+            var points: [CGPoint] = []
+            for i in 0...20 {
+                let angle = (Double.pi*0.2+Double(i)/20*Double.pi*1.5)*sign
+                points.append(CGPoint(x: center.x+cos(angle)*radius,y: center.y+sin(angle)*radius))
+            }
+            path.move(to: points[0]); for point in points.dropFirst() { path.line(to: point) }
+            color.setStroke(); path.lineWidth = 2; path.stroke()
+            drawArrow(at: points[20],from: points[17],color: color)
+            if turn.quarters < 0 { drawLabel(turn.axis.rawValue.uppercased(),at: CGPoint(x: turn.rect.minX-7,y: center.y),color: color) }
+        }
+        guard let turn = hoveredTurn,let box = bodyBox else { return }
+        let pivot = projection.center,path = NSBezierPath()
+        func rotated(_ p: SIMD3<Double>) -> SIMD3<Double> {
+            let d = p-pivot
+            let result: SIMD3<Double>
+            switch turn.axis {
+            case .x: result = turn.quarters > 0 ? SIMD3(d.x,-d.z,d.y) : SIMD3(d.x,d.z,-d.y)
+            case .y: result = turn.quarters > 0 ? SIMD3(-d.z,d.y,d.x) : SIMD3(d.z,d.y,-d.x)
+            case .z: result = turn.quarters > 0 ? SIMD3(-d.y,d.x,d.z) : SIMD3(d.y,-d.x,d.z)
+            }
+            return result+pivot
+        }
+        for axis in 0..<3 { for s in [0,1] { for t in [0,1] {
+            let other = (0..<3).filter { $0 != axis }; var a = box.lower,b = box.lower
+            a[other[0]] = s == 0 ? box.lower[other[0]] : box.upper[other[0]]; a[other[1]] = t == 0 ? box.lower[other[1]] : box.upper[other[1]]
+            b = a; b[axis] = box.upper[axis]
+            if let a = projection.project(rotated(a)),let b = projection.project(rotated(b)) { path.move(to: a); path.line(to: b) }
+        } } }
+        NSColor.white.withAlphaComponent(0.9).setStroke(); path.lineWidth = 1.5; path.setLineDash([5,3],count: 2,phase: 0); path.stroke()
+        drawReadout(turn.axis.rawValue.uppercased()+(turn.quarters < 0 ? " −90°" : " +90°"),at: turn.point,color: NSColor(Appearance.sceneAxes[turn.axis.index]))
+    }
+
+    private func drawLook(_ projection: GizmoProjection) {
+        guard let look = projection.look else { return }
+        let end: CGPoint
+        if let drag = lookDrag {
+            end = projection.project(look.origin+EntityLook.direction(yaw: drag.angles.x,pitch: drag.angles.y)*simd_length(look.end-look.origin)) ?? look.point
+        } else { end = look.point }
+        let path = NSBezierPath(); path.move(to: look.anchor); path.line(to: end)
+        NSColor.black.withAlphaComponent(0.8).setStroke(); path.lineWidth = 5; path.stroke()
+        NSColor.white.setStroke(); path.lineWidth = 2; path.stroke()
+        let rect = CGRect(x: end.x-6,y: end.y-6,width: 12,height: 12)
+        NSColor.black.setFill(); NSBezierPath(ovalIn: rect.insetBy(dx: -2,dy: -2)).fill()
+        (lookHovered || lookDrag != nil ? NSColor.systemYellow : NSColor.white).setStroke(); NSBezierPath(ovalIn: rect).stroke()
+        if lookHovered || lookDrag != nil { drawReadout(lookDrag.map { String(format: "Facing %.1f° · Tilt %.1f°",$0.angles.x,$0.angles.y) } ?? "Look direction",at: end,color: .white) }
+    }
+
+    private func drawArrow(at end: CGPoint,from start: CGPoint,color: NSColor) {
+        let dx = end.x-start.x,dy = end.y-start.y,length = hypot(dx,dy)
+        guard length > 0.001 else { return }
+        let ux = dx/length,uy = dy/length,path = NSBezierPath()
+        path.move(to: end); path.line(to: CGPoint(x: end.x-ux*7-uy*4,y: end.y-uy*7+ux*4))
+        path.line(to: CGPoint(x: end.x-ux*7+uy*4,y: end.y-uy*7-ux*4)); path.close()
+        color.setFill(); path.fill()
     }
 
     private func drawRing(_ ring: GizmoProjection.Ring,color: NSColor,active: Bool,dimmed: Bool) {
@@ -115,7 +193,7 @@ extension PlacementGizmo {
             let path = NSBezierPath(); path.move(to: handle.start); path.line(to: handle.end)
             NSColor.black.withAlphaComponent(0.75).setStroke(); path.lineWidth = 6; path.stroke()
             color.setStroke(); path.lineWidth = 3; path.stroke()
-
+            drawArrow(at: handle.end,from: handle.start,color: color)
         }
     }
 }

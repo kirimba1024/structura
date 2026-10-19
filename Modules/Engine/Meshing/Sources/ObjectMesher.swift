@@ -89,12 +89,10 @@ package struct ObjectMesher {
             }
             if appearance.baby && !appearance.exactBaby { approximate.insert("Baby proportions: "+entity.id) }
             let boat = kind == "boat" || kind == "chest_boat", cart = kind.hasSuffix("minecart")
-            let baseline = appearance.baseline
-            let yaw = (boat || cart ? entity.yaw+90 : entity.yaw)*Float.pi/180
-            let c = cos(yaw), s = sin(yaw), scale = appearance.scale
+            let coordinates = appearance.placement(yaw: boat || cart ? entity.yaw+90 : entity.yaw)
+            let c = coordinates.c,s = coordinates.s
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
-                let x = -vertex.x/16*scale,z = vertex.z/16*scale
-                return SIMD3(c*x-s*z,(baseline-vertex.y)/16*scale,s*x+c*z)
+                coordinates.point(vertex)
             }
             func motionIndex(_ native: EntityPartMotion?) -> UInt32 {
                 guard animate,let native else { return 0 }
@@ -171,8 +169,7 @@ package struct ObjectMesher {
                     let held = parts.map { quad in
                         ObjectQuad(points: quad.points.map { vertex in
                             let p = anchor*SIMD4(vertex.x*8,10-vertex.y*8,vertex.z*8,1)
-                            let x = -p.x/16*scale,z = p.z/16*scale
-                            return SIMD3(c*x-s*z,(baseline-p.y)/16*scale,s*x+c*z)
+                            return point(SIMD3(p.x,p.y,p.z))
                         },uv: [quad.geometry.uv0,quad.geometry.uv1,quad.geometry.uv2,quad.geometry.uv3],tint: quad.material.x).motion(motion)
                     }
                     try append(held,offset: position)

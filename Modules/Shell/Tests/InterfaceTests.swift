@@ -199,7 +199,7 @@ import CoreText
         await fixture.open()
         let session = fixture.session,editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
-        let camera = session.camera.position
+        let camera = InterfaceCameraPosition(session.camera.position)
         func viewport(_ view: NSView) -> MetalViewport? {
             if let value = view as? MetalViewport { return value }
             return view.subviews.lazy.compactMap(viewport).first
@@ -217,7 +217,7 @@ import CoreText
                     XCTAssertEqual(canvas.bounds.size,size)
                 }
                 XCTAssertEqual(result,size)
-                XCTAssertEqual(session.camera.position,camera)
+                XCTAssertEqual(session.camera.position,camera.value)
             }
         }
         let browser = ResourceBrowserSession(materials: editing.exportMaterials,kind: "entity")
@@ -583,9 +583,9 @@ import CoreText
         session.maps.mode = .slice
         await session.maps.connect(store: store,materials: materials,height: .overworld,document: document,bounds: nil)
         _ = try await store.read(ColumnAddress(x: 0,z: 0))
-        let position = path == nil ? SIMD3<Double>(8,124,8) : SIMD3<Double>(-188,124,190)
-        session.camera.position = position
-        session.maps.update(position: position,sideVisible: true)
+        let position = InterfaceCameraPosition(path == nil ? SIMD3<Double>(8,124,8) : SIMD3<Double>(-188,124,190))
+        session.camera.position = position.value
+        session.maps.update(position: position.value,sideVisible: true)
         await session.maps.waitUntilIdle()
         _ = try layout(VStack(spacing: 0) {
             MapPanel(session: session)
@@ -597,7 +597,7 @@ import CoreText
         _ = try layout(WorkspaceOverlays(session: session,editing: editing).frame(width: 1200,height: 704),name: "map-sidebar-loaded")
         let started = Date()
         session.maps.shown = true
-        session.maps.update(position: position,sideVisible: false,force: true)
+        session.maps.update(position: position.value,sideVisible: false,force: true)
         await session.maps.waitUntilIdle()
         XCTAssertEqual(session.maps.mode,.surface)
         XCTAssertFalse(session.maps.isUpdating(.top))
@@ -907,4 +907,9 @@ private struct NBTFocusView: View {
     var body: some View {
         NBTTreePanel(text: $values.text,expanded: true,fillsSpace: true,focusPath: [.key("Items"),.index(0),.key("Count")],worker: values.worker)
     }
+}
+
+private final class InterfaceCameraPosition {
+    let value: SIMD3<Double>
+    init(_ value: SIMD3<Double>) { self.value = value }
 }

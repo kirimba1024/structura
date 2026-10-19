@@ -119,7 +119,7 @@ struct WorkspaceInspector: View {
                 if editing.selectedEntity == nil,session.scenePlayer.selected == nil,(editing.selection?.volume ?? 0) > 1 {
                     SelectionCompositionPanel(projections: editing.projections,materials: editing.exportMaterials)
                 } else if let entry = editing.exportMaterials?.guide?.entry(session.scenePlayer.entity?.referenceIdentifier ?? editing.selectedEntity?.referenceIdentifier ?? editing.selectionModel.selectionState?.name ?? "") {
-                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true)
+                    ResourceReference(entry: entry,materials: editing.exportMaterials,embedded: true,entity: session.scenePlayer.entity ?? editing.selectedEntity,failed: { editing.fail($0) })
                 }
                 SelectionInformationPanel(editing: editing)
             case .position:

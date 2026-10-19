@@ -111,6 +111,7 @@ extension DocumentSession {
 
     func escapeWorkspace(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         guard sheet == nil,editing != nil else { return }
+        if lightingShown { lightingShown = false; workspaceEscapeAt = nil; return }
         if editing?.isolation != nil { showWorld(); workspaceEscapeAt = nil; return }
         if paletteShown { paletteShown = false; workspaceEscapeAt = nil; return }
         if palettePlacement.running { palettePlacement.cancel(); workspaceEscapeAt = nil; return }

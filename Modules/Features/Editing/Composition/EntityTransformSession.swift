@@ -21,6 +21,9 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     private weak var previewSession: DocumentSession?
     private var finishing: Task<Void,Never>?
     private var generation: UInt64 = 0
+    var pickingLookTarget = false
+    private var lookTask: Task<Void,Never>?
+    private var lookTicket: UInt64 = 0
     var hasPlayerPreview: Bool { player != nil && candidate != original }
 
     func activate(_ mode: EntityTransformMode,in session: DocumentSession,entity: WorldEntity? = nil) {
@@ -38,7 +41,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
         editing.placement.freezePlacement()
         if player != nil { session.scenePlayer.selectDisplayed(editing: editing) }
         else { session.scenePlayer.clear(); editing.select(source) }
-        editing.statusModel.message = "Drag the object, an axis or a rotation ring"
+        editing.statusModel.message = "Drag the object, a move arrow, the facing disc or the look handle"
     }
 
     func pose(in session: DocumentSession) -> EntityPose? {
@@ -90,10 +93,63 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func supportsPitch(in session: DocumentSession) -> Bool {
+        lookOrigin(in: session) != nil
+    }
+
+    func lookOrigin(in session: DocumentSession) -> SIMD3<Double>? {
         let selected = session.scenePlayer.entity.flatMap { session.scenePlayer.selected == nil ? nil : $0 } ?? session.editing?.selectedEntity
-        guard let entity = enabled && selected == original ? candidate ?? selected : selected,
-              let objects = session.editing?.exportMaterials?.objects,let appearance = EntityAppearance(entity,models: objects),let root = objects.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")] else { return false }
-        return ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) != nil
+        guard let entity = enabled && selected == original ? candidate ?? selected : selected,entity.id != "minecraft:armor_stand",
+              let objects = session.editing?.exportMaterials?.objects,let appearance = EntityAppearance(entity,models: objects),let root = objects.parts[appearance.layer+(appearance.exactBaby ? "_BABY" : "")],
+              let anchor = ArticulatedModel.anchor(root,name: EntityModelParts.isHorse(entity.data) ? "head_parts" : "head",data: entity.data) else { return nil }
+        let point = anchor.columns.3
+        return entity.position+SIMD3<Double>(appearance.placement(yaw: entity.yaw).point(SIMD3(point.x,point.y,point.z)))
+    }
+
+    func look(at point: SIMD3<Double>,in session: DocumentSession) {
+        guard var pose = pose(in: session),let origin = lookOrigin(in: session),let angles = EntityLook.angles(from: origin,to: point,yaw: pose.yaw) else { return }
+        pose.yaw = angles.x; pose.pitch = angles.y
+        update(pose,in: session); finishGesture(in: session)
+    }
+
+    func pickLookTarget(_ ray: BlockRay,in session: DocumentSession) -> Bool {
+        guard pickingLookTarget,let editing = session.editing else { return false }
+        pickingLookTarget = false
+        let selection = editing.selectionModel.targetVersion
+        lookTask?.cancel()
+        lookTicket &+= 1
+        let ticket = lookTicket
+        lookTask = Task { [weak self,weak session,weak editing] in
+            guard let self,let session,let editing else { return }
+            defer { if ticket == lookTicket { lookTask = nil } }
+            do {
+                let target = try await ray.target { try await editing.document.column($0) }
+                guard !Task.isCancelled,ticket == lookTicket,session.editing === editing,editing.selectionModel.targetVersion == selection else { return }
+                switch target {
+                case .block(let hit): look(at: hit.position.vector+0.5,in: session)
+                case .entity(let entity): look(at: entity.position+SIMD3(0,0.5,0),in: session)
+                case nil: editing.statusModel.message = "No target within 512 blocks; move closer"
+                }
+            } catch { if !Task.isCancelled { editing.statusModel.message = error.localizedDescription } }
+        }
+        return true
+    }
+
+    @discardableResult func cancelLookTarget() -> Bool {
+        let active = pickingLookTarget || lookTask != nil
+        lookTicket &+= 1
+        pickingLookTarget = false; lookTask?.cancel(); lookTask = nil
+        return active
+    }
+
+    func checkpoint(in session: DocumentSession) -> () -> Void {
+        let original = original,candidate = candidate,player = player,enabled = enabled,mode = mode,displayed = session.scenePlayer.displayed,playerPreview = session.editing?.playerPreview ?? false
+        return { [weak self,weak session] in
+            guard let self,let session else { return }
+            freeze(); self.original = original; self.candidate = candidate; self.player = player; self.enabled = enabled; self.mode = mode
+            editing = session.editing; previewSession = session
+            editing?.playerPreview = playerPreview
+            if let displayed,player != nil { session.showPlayer(displayed) }
+        }
     }
 
     func applyPlayer(in session: DocumentSession) async {
@@ -134,6 +190,7 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     }
 
     func reset() {
+        cancelLookTarget()
         freeze()
         editing?.playerPreview = false; editing = nil
         previewSession = nil

@@ -81,7 +81,7 @@ extension DocumentSession {
                 let template = try await editing.files.run { try IndividualTemplate.create(kind: kind,identifier: identifier,dataVersion: version) }
                 guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,showsScene else { return }
                 if kind == .block {
-                    editing.chooseMaterial(template.state.identifier)
+                    editing.chooseMaterial(identifier)
                     choosePointerTool(.paint)
                 } else {
                     let value = try await editing.files.run { try template.clipboard() }

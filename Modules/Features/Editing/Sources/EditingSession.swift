@@ -68,9 +68,10 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var hasAcceptedWrites: Bool { operations.hasAcceptedWrites }
     package func waitForAcceptedWrites() async { await operations.waitForAcceptedWrites() }
     package var retired: Bool { operations.retired }
-    package func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name; hoverBrush(at: brushHoverPoint) }
+    package func chooseMaterial(_ name: String) { materialModel.blockIdentifier = name; hoverBrush(at: brushHoverPoint,surface: brushHoverSurface) }
     package let brushHoverWork = LatestTask()
     @ObservationIgnored package var brushHoverPoint: BlockPosition?
+    @ObservationIgnored package var brushHoverSurface: SurfacePlacement.Surface?
     @ObservationIgnored package var brushHoverKey: BrushHoverKey?
     package var exportMaterials: MaterialLibrary? { didSet { projections.materials = exportMaterials } }
     package var fragments: [FragmentItem] = []
@@ -136,6 +137,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             : BrushSettings(radius: brushModel.brushRadius,shape: brushModel.brushShape,axis: brushModel.brushAxis,height: brushModel.brushHeight)
     }
     @ObservationIgnored  package var stroke: BrushStroke?
+    @ObservationIgnored  package var strokeStates: [BlockPosition:BlockState] = [:]
+    @ObservationIgnored  package var strokeSurface: SurfacePlacement.Surface?
     @ObservationIgnored  package var strokeTool: PointerTool = .paint
     @ObservationIgnored  package var strokeTerrain: TerrainBrushSettings?
     @ObservationIgnored  package var strokeReleased = false

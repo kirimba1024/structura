@@ -15,7 +15,7 @@ extension EditingSession {
         selectionModel.picking.cancel(); cancelStroke(); placement.stopStamping()
         if tool != .select,selectedEntity != nil,!focusRegion() { clear() }
         brushModel.pointerTool = tool
-        hoverBrush(at: brushHoverPoint)
+        hoverBrush(at: brushHoverPoint,surface: brushHoverSurface)
     }
 
     package func beginStroke(_ ray: BlockRay) {
@@ -27,6 +27,7 @@ extension EditingSession {
             strokeTerrain = usesTerrainBrush ? try terrainSettings() : nil
         } catch { fail(error); return }
         stroke = BrushStroke(settings: brushSettings,height: height)
+        strokeStates = [:]; strokeSurface = nil
         stroke?.limit = brushBounds
         strokeTool = brushModel.pointerTool; strokeReleased = false
         brushModel.strokeActive = true
@@ -51,25 +52,40 @@ extension EditingSession {
                 let bounds = brushBounds
                 ray.bounds = bounds
                 let point: BlockPosition?
+                var surface: SurfacePlacement.Surface?
                 let input = brushEditInput(for: strokeTool)
                 if input.targetsEntities {
                     let target = try await ray.target { try await document.buildingColumn($0) }
                     point = try input.point(from: target)
                 } else {
                     if strokeTool == .paint,strokeTerrain == nil {
-                        point = try await ray.brushPoint(placing: brushModel.placeBlocks,planeY: buildPlaneY,inside: bounds) { try await document.buildingColumn($0) }
+                        let hit = try await ray.brushHit(placing: brushModel.placeBlocks,planeY: buildPlaneY,inside: bounds) { try await document.buildingColumn($0) }
+                        point = hit?.position; surface = hit?.placement
                     } else { point = try await ray.pick { try await document.buildingColumn($0) } }
                 }
                 guard strokeInput.accepts(ticket),let point,let current = stroke else { return }
-                guard point != current.last else { return }
+                guard point != current.last || surface != strokeSurface else { return }
                 let sampled = try await previewPool.runCancellable { check in var next = current; try next.append(point,check: check); return next }
                 guard strokeInput.accepts(ticket) else { return }
                 if let bounds,let painted = sampled.bounds,
                    !bounds.contains(painted.lower) || !bounds.contains(painted.upper) {
                     throw WorldError.invalid("Keep the brush inside the structure")
                 }
-                stroke = sampled
-                if sampled.cells.count != current.cells.count { updateStrokePreview() }
+                var statesChanged = false
+                if input.place,!input.erase,input.material.mixture.isEmpty,let surface {
+                    let base = try BlockCatalog.resolve(input.material.identifier)
+                    let state = try SurfacePlacement.state(input.material.identifier,on: surface)
+                    if state != base || !strokeStates.isEmpty {
+                        let touched = point == current.last
+                            ? Set(current.settings.offsets.map { point+$0 }).intersection(sampled.cells)
+                            : sampled.cells.subtracting(current.cells)
+                        for cell in touched where strokeStates[cell] != (state == base ? nil : state) {
+                            strokeStates[cell] = state == base ? nil : state; statesChanged = true
+                        }
+                    }
+                }
+                stroke = sampled; strokeSurface = surface
+                if sampled.cells.count != current.cells.count || statesChanged { updateStrokePreview() }
             } catch is CancellationError {
             } catch {
                 guard strokeInput.accepts(ticket) else { return }
@@ -90,7 +106,7 @@ extension EditingSession {
     package func cancelStroke() {
         guard brushModel.strokeActive || strokeInput.running else { return }
         strokeInput.cancel()
-        stroke = nil; strokeTerrain = nil; brushModel.strokeActive = false; preview = nil
+        stroke = nil; strokeStates = [:]; strokeSurface = nil; strokeTerrain = nil; brushModel.strokeActive = false; preview = nil
         statusModel.message = "Stroke cancelled"
     }
 
@@ -106,8 +122,12 @@ extension EditingSession {
             let input = brushEditInput(for: strokeTool)
             let cells = isolationMask.map { input.clipsToIsolation ? stroke.cells.filter($0.contains) : stroke.cells } ?? stroke.cells
             guard !cells.isEmpty else { preview = nil; return }
-            preview = try .edit(input.edit(in: selection,cells: cells),
-                label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
+            var edit = try input.edit(in: selection,cells: cells)
+            if !strokeStates.isEmpty {
+                var pattern = BlockPattern(entries: [.init(state: edit.state,weight: 1)],seed: 0)
+                pattern.overrides = strokeStates; edit.pattern = pattern
+            }
+            preview = .edit(edit,label: strokeTool == .erase ? "Erase stroke" : "Paint stroke",brush: true)
             statusModel.message = "\(strokeTool == .erase ? "Erase" : "Paint") preview · \(stroke.cells.count.formatted()) blocks · Release to finish"
         } catch { cancelStroke(); fail(error) }
     }
@@ -118,7 +138,7 @@ extension EditingSession {
             prepareTerrainStroke(stroke,settings: settings)
             return
         }
-        brushModel.strokeActive = false; stroke = nil
+        brushModel.strokeActive = false; stroke = nil; strokeStates = [:]; strokeSurface = nil
         statusModel.message = preview == nil ? "No blocks under the brush" : "\(strokeTool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
         submitPreview(immediately: brushModel.applyImmediately)
     }

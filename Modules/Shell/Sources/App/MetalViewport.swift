@@ -1,4 +1,5 @@
 import Editing
+import Document
 import Assets
 import Diagnostics
 import PixelUI
@@ -34,7 +35,11 @@ struct HoverKey: Equatable {
     private let submitting = DispatchSemaphore(value: 1)
     private var tracking: NSTrackingArea?
     let gizmo = PlacementGizmo()
+    let selectionHandles = SelectionBoundsHandles()
     private var gizmoRotation = GridRotation.identity
+    private var restoreGizmo: (() -> Void)?
+    private var trackpadRotation = 0.0
+    private var gizmoCamera: CameraSnapshot?
     private var hoverKey: HoverKey?
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
@@ -60,14 +65,34 @@ struct HoverKey: Equatable {
         metalLayer.maximumDrawableCount = 3; metalLayer.isOpaque = true
         metalLayer.actions = ["bounds":NSNull(),"position":NSNull(),"contentsScale":NSNull()]
         gizmo.wantsLayer = true; addSubview(gizmo)
+        selectionHandles.wantsLayer = true; addSubview(selectionHandles)
+        selectionHandles.acceptsSelection = { [weak self,weak session] target,a,b in
+            guard let self,let session,session.cursorMode,let editing = session.editing,target == gizmoTarget else { return false }
+            return editing.cornerA == a && editing.cornerB == b && !editing.busy && editing.preview == nil && editing.brushModel.pointerTool == .select
+        }
+        selectionHandles.blocksHit = { [weak gizmo,weak session] point in session?.input.extending == true || gizmo?.hitTest(point) != nil }
+        selectionHandles.started = { [weak session] in session?.startSelecting() }
+        selectionHandles.resized = { [weak self,weak session] a,b in
+            guard let self,let editing = session?.editing else { return }
+            editing.resizeSelection(a: a,b: b)
+            if let camera = gizmoCamera { updateGizmo(camera: camera) }
+        }
         gizmo.acceptsTarget = { [weak self] target in
             guard let self,let current = gizmoTarget else { return false }
             return target == current
         }
         gizmo.started = { [weak self,weak session] in
-            self?.gizmoRotation = session?.editing?.blockTransform.rotation ?? .identity
-            session?.startSelecting()
+            guard let self,let session,let editing = session.editing else { return }
+            selectionHandles.cancelGesture()
+            gizmoRotation = editing.blockTransform.rotation
+            let preview = editing.preview,restoreEntity = session.entityTransform.checkpoint(in: session)
+            restoreGizmo = { [weak editing] in
+                guard let editing else { return }
+                editing.blockTransform.cancel(); restoreEntity(); editing.preview = preview
+            }
+            session.startSelecting()
         }
+        gizmo.cancelled = { [weak self] in self?.restoreGizmo?(); self?.restoreGizmo = nil }
         gizmo.move = { [weak session] position in
             guard let session,session.input.canSelect,session.sheet == nil else { return }
             if var pose = session.entityTransform.pose(in: session) {
@@ -77,7 +102,8 @@ struct HoverKey: Equatable {
                 editing.blockTransform.move(BlockPosition(x: Int(position.x.rounded()),y: Int(position.y.rounded()),z: Int(position.z.rounded())),in: editing)
             }
         }
-        gizmo.finished = { [weak session] in
+        gizmo.finished = { [weak self,weak session] in
+            self?.restoreGizmo = nil
             guard let session,session.input.canSelect,session.sheet == nil else { return }
             if session.entityTransform.pose(in: session) != nil { session.entityTransform.finishGesture(in: session) }
             else if let editing = session.editing { editing.blockTransform.finish(in: editing) }
@@ -116,7 +142,7 @@ struct HoverKey: Equatable {
         }
         for name in [NSWindow.didResignKeyNotification,NSApplication.willResignActiveNotification,NSApplication.willTerminateNotification] {
             notifications.append(NotificationCenter.default.addObserver(forName: name,object: nil,queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.session.releaseInput(); self?.gizmo.cancelGesture(); self?.capturePointer(false) }
+                Task { @MainActor in self?.session.releaseInput(); self?.gizmo.cancelGesture(); self?.selectionHandles.cancelGesture(); self?.capturePointer(false) }
             })
         }
         for name in [NSMenu.didBeginTrackingNotification,NSMenu.didEndTrackingNotification] {
@@ -151,6 +177,7 @@ struct HoverKey: Equatable {
         let size = CGSize(width: max(1,bounds.width*scale),height: max(1,bounds.height*scale))
         if metalLayer.drawableSize != size { metalLayer.drawableSize = size }
         if gizmo.frame != bounds { gizmo.frame = bounds }
+        if selectionHandles.frame != bounds { selectionHandles.frame = bounds }
     }
 
     func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update) {
@@ -185,18 +212,23 @@ struct HoverKey: Equatable {
     }
 
     func updateGizmo(camera: CameraSnapshot) {
+        gizmoCamera = camera
         let editing = session.editing
         let enabled = session.cursorMode && editing?.brushModel.pointerTool == .select && editing?.isStamping == false
         let pose = enabled ? session.scenePlayer.entity.flatMap { EntityPose($0) } ?? editing?.sceneEntity.flatMap { EntityPose($0) } : nil
+        let lookOrigin = pose == nil ? nil : session.entityTransform.lookOrigin(in: session)
         let blocks = enabled && editing?.selectedEntity == nil && pose == nil
         let box = session.scenePlayer.selectedShape.map { OutlineBox(lower: $0.lower,upper: $0.upper) } ?? editing?.sceneEntityBox
         gizmo.update(camera: camera,selection: blocks ? editing?.presentedPreview?.proposal.placement?.selection ?? editing?.selection : nil,
-            pose: pose,pitch: session.entityTransform.supportsPitch(in: session),snap: pose == nil || session.entityTransform.snap,
-            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: editing?.rotationAxes ?? [],controlBounds: bounds.insetBy(dx: Appearance.panelWidth+8,dy: 8))
+            pose: pose,pitch: lookOrigin != nil,snap: pose == nil || session.entityTransform.snap,
+            pivot: editing?.presentedPreview?.pivot,box: box,target: gizmoTarget,rotationAxes: editing?.rotationAxes ?? [],controlBounds: bounds.insetBy(dx: Appearance.panelWidth+8,dy: 8),lookOrigin: lookOrigin)
+        selectionHandles.update(camera: camera,a: editing?.cornerA,b: editing?.cornerB,
+            enabled: blocks && editing?.preview == nil && editing?.busy == false && editing?.selectedCells == nil && (editing?.selection?.volume ?? 0) > 1,
+            controlBounds: bounds.insetBy(dx: Appearance.panelWidth+8,dy: 8),target: gizmoTarget)
     }
 
     private var transforming: Bool {
-        session.entityDrag.isDragging || gizmo.isDragging ||
+        session.entityDrag.isDragging || gizmo.isDragging || selectionHandles.isDragging ||
             session.editing?.preview != nil && session.editing?.brushModel.strokeActive != true || session.editing?.busy == true
     }
 
@@ -207,7 +239,7 @@ struct HoverKey: Equatable {
         let planes = session.clipPlanes,options = session.sceneViewOptions
         let buildPlane = session.canOrbitScene ? session.editing?.editingBounds : nil
         let guides = options.chunkColumns || options.sectionGrid || buildPlane != nil ? GuideLines(chunks: options.chunkColumns,sections: options.sectionGrid,height: session.heightRange,buildPlane: buildPlane,planeY: session.editing?.buildPlaneY) : nil
-        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
+        var frame = DrawableFrame(texture: texture,drawable: drawable,camera: camera,selection: brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,preview: session.editing?.presentedPreview?.render,bounds: session.showsBounds && !ghost && !painting ? session.editing?.documentBounds : nil,
             hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil ? session.hoverBox : nil,brush: brush,auras: brush == nil ? entityAuras : [],pending: pendingSelection,guides: guides,view: options,clip: planes.0,clip2: planes.1,
             fog: session.environment.fog(at: camera.position,revision: session.editing?.documentRevision ?? 0,enabled: options.fluidFog,water: options.waterFog != false,lava: options.lavaFog != false))
         let scale = Double(texture.width)/max(1,bounds.width),side = Int((Appearance.panelWidth*scale).rounded())
@@ -280,6 +312,7 @@ struct HoverKey: Equatable {
         if !input.looking { session.camera.keys.removeAll(); session.camera.inputAt = nil }
         if !input.canSelect {
             gizmo.cancelGesture()
+            selectionHandles.cancelGesture()
             if session.input.canSelect { session.freezePointerInput() }
             selectionPress = nil; session.editing?.cancelStroke(); session.editing?.placement.freezePlacement()
         }
@@ -290,6 +323,7 @@ struct HoverKey: Equatable {
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         if newWindow !== window {
             gizmo.cancelGesture()
+            selectionHandles.cancelGesture()
             capturePointer(false); session.focusScene = nil
             scheduleInputUpdate()
             if let eventMonitor { NSEvent.removeMonitor(eventMonitor); self.eventMonitor = nil }
@@ -314,6 +348,24 @@ struct HoverKey: Equatable {
         session.zoomStructure(factor: exp(-Double(event.magnification)))
     }
 
+    override func rotate(with event: NSEvent) {
+        guard session.acceptsSceneInput,session.cursorMode,session.editing?.selectedEntity == nil else { return }
+        if event.phase == .began { trackpadRotation = 0 }
+        if event.phase == .cancelled { trackpadRotation = 0; return }
+        trackpadRotation += Double(event.rotation)
+        if event.phase == .ended || event.phase.isEmpty && abs(trackpadRotation) >= 45 {
+            let turns = Int((trackpadRotation/90).rounded()); trackpadRotation = 0
+            if turns != 0 { rotateSelection(quarters: turns) }
+        }
+    }
+
+    private func rotateSelection(quarters: Int) {
+        guard session.input.canSelect,!gizmo.isDragging,!selectionHandles.isDragging,let editing = session.editing,
+              !editing.busy,!editing.blockTransform.isRunning,editing.selectedEntity == nil,editing.rotationAxes.contains(.y) else { return }
+        editing.blockTransform.rotate(around: .y,quarters: quarters,from: editing.blockTransform.rotation,in: editing)
+        editing.blockTransform.finish(in: editing)
+    }
+
     override func updateTrackingAreas() {
         if let tracking { removeTrackingArea(tracking) }
         let tracking = NSTrackingArea(rect: .zero,options: [.activeInKeyWindow,.mouseMoved,.inVisibleRect],owner: self)
@@ -325,6 +377,8 @@ struct HoverKey: Equatable {
         guard session.input.canSelect else { return }
         guard let ray = ray(at: event.locationInWindow) else { return }
         selectionPress = nil
+        selectionHandles.cancelGesture()
+        if session.entityTransform.pickLookTarget(ray,in: session) { return }
         if session.editing?.isStamping == true { session.editing?.stamp(ray); return }
         if session.editing?.preview?.isPlacement == true {
             selectionPress = (event.locationInWindow,ray,false,true)
@@ -402,6 +456,8 @@ struct HoverKey: Equatable {
         return ray
     }
     override func rightMouseDown(with event: NSEvent) {
+        if gizmo.cancelGesture() || session.entityTransform.cancelLookTarget() { return }
+        if selectionHandles.cancelGesture() { return }
         session.freezePointerInput()
         selectionPress = nil
         window?.makeFirstResponder(self); session.input.rightButtonHeld = true; updateInput()
@@ -421,12 +477,25 @@ struct HoverKey: Equatable {
         if event.modifierFlags.contains(.command) || session.sheet != nil || menuActive { return }
         if handleWorkspaceKey(with: event) { return }
         guard session.showsScene else { return }
+        if session.cursorMode {
+            let direction: SIMD2<Double>?
+            switch event.keyCode {
+            case ViewportKey.left: direction = SIMD2(-1,0)
+            case ViewportKey.right: direction = SIMD2(1,0)
+            case ViewportKey.down: direction = SIMD2(0,-1)
+            case ViewportKey.up: direction = SIMD2(0,1)
+            default: direction = nil
+            }
+            let vertical = event.keyCode == ViewportKey.pageUp ? 1 : event.keyCode == ViewportKey.pageDown ? -1 : 0
+            if (direction != nil || vertical != 0),selectionHandles.nudge(direction: direction,vertical: vertical,step: event.modifierFlags.contains(.shift) ? 10 : 1) { return }
+        }
         switch event.keyCode {
         case ViewportKey.faster: session.camera.speed = min(1024,session.camera.speed*2)
         case ViewportKey.slower: session.camera.speed = max(4,session.camera.speed/2)
         case ViewportKey.enter,ViewportKey.keypadEnter: if session.input.canSelect { EditorCommand.apply.perform(in: session) }
         case ViewportKey.backspace,ViewportKey.delete: if session.input.canSelect,!event.isARepeat { EditorCommand.delete.perform(in: session) }
         case ViewportKey.f: if !event.isARepeat { session.frameSelection() }
+        case ViewportKey.rotate: if !event.isARepeat { rotateSelection(quarters: event.modifierFlags.contains(.shift) ? -1 : 1) }
         case ViewportKey.cornerA,ViewportKey.cornerB:
             if session.input.canSelect,!event.isARepeat {
                 let p = session.camera.position
@@ -460,6 +529,9 @@ struct HoverKey: Equatable {
                 return true
             }
             selectionPress = nil
+            if session.lightingShown { session.escapeWorkspace(at: event.timestamp); return true }
+            if gizmo.cancelGesture() || session.entityTransform.cancelLookTarget() { return true }
+            if selectionHandles.cancelGesture() { return true }
             session.escapeWorkspace(at: event.timestamp)
         case ViewportKey.map:
             guard !editingText,session.editing != nil else { return false }

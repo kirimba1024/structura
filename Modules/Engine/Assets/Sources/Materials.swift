@@ -123,7 +123,7 @@ package struct MaterialLibrary: Sendable {
         try progress(LoadingStep(title: "Biome colors"))
         let biomes = try BiomeColors.load(archive)
         try progress(LoadingStep(title: "Finalizing resources"))
-        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive))
+        return Self(textures: textures,layers: layers,models: models,objects: objects,animations: animations,biomes: biomes,guide: try ResourceGuide.load(archive,recipeArchives: [jar]+packs),resourceIssues: resourceIssues,atmosphere: try AtmosphereResources.load(archive))
     }
 
     package func averageColor(for state: BlockState, face: Int = 3,tint override: UInt32? = nil) -> SIMD4<UInt8> {

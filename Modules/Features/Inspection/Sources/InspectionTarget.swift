@@ -18,8 +18,8 @@ package final class InspectionTarget: Sendable {
         if let placing {
             let documentBounds = await document.bounds
             let bounds = ray.bounds ?? documentBounds
-            let point = try await ray.brushPoint(placing: placing,planeY: planeY,inside: bounds) { try await document.buildingColumn($0) }
-            return try await resolve(point.map { .block(BlockRay.Hit(position: $0,normal: .zero)) },ray: ray,document: document,revision: revision)
+            let hit = try await ray.brushHit(placing: placing,planeY: planeY,inside: bounds) { try await document.buildingColumn($0) }
+            return try await resolve(hit.map(BlockRay.Target.block),ray: ray,document: document,revision: revision)
         }
         let target = entities ? try await ray.target { try await document.column($0) }
             : try await ray.hit { try await document.column($0) }.map(BlockRay.Target.block)

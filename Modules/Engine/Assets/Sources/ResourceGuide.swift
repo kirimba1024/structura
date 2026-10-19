@@ -12,11 +12,18 @@ package struct ResourceGuide: Sendable {
         package let properties: [String: [String]]
         package let groupDescription: String?
         package let stateCatalogVersion: String?
+        package let facts: [ResourceKnowledge.Fact]
+        package let source: URL?
 
-        package init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil) {
+        package init(id: String,name: String,kinds: Set<String>,description: String,tags: [String],properties: [String:[String]],groupDescription: String? = nil,stateCatalogVersion: String? = nil,facts: [ResourceKnowledge.Fact] = [],source: URL? = nil) {
             self.id = id; self.name = name; self.kinds = kinds; self.description = description
             self.tags = tags; self.properties = properties; self.groupDescription = groupDescription
+            self.facts = facts+ResourceKnowledge.facts(tags: tags,properties: properties); self.source = source
             self.stateCatalogVersion = stateCatalogVersion
+        }
+
+        package var summary: String {
+            description.isEmpty ? groupDescription ?? ResourceKnowledge.summary(name: name,kinds: kinds,properties: properties) : description
         }
 
         package var wiki: URL? {
@@ -26,6 +33,7 @@ package struct ResourceGuide: Sendable {
         }
     }
     package let entries: [Entry]
+    package let recipes: ResourceRecipes?
     private let indices: [String: Int]
     private struct SearchEntry: Sendable {
         let index: Int
@@ -44,13 +52,14 @@ package struct ResourceGuide: Sendable {
         })
     }
 
-    package init(entries: [Entry]) {
+    package init(entries: [Entry],recipes: ResourceRecipes? = nil) {
+        self.recipes = recipes
         self.entries = entries.sorted { ($0.name,$0.id) < ($1.name,$1.id) }
         indices = Dictionary(uniqueKeysWithValues: self.entries.enumerated().map { ($0.element.id,$0.offset) })
         searchEntries = self.entries.enumerated().map { index,entry in
             let name = Self.normalized(entry.name),id = Self.normalized(entry.id)
             return SearchEntry(index: index,name: name,id: id,path: Self.normalized(entry.id.minecraftPath),
-                primary: name+" "+id,information: Self.normalized(([entry.description,entry.groupDescription ?? ""]+entry.tags+entry.properties.keys.sorted().map {
+                primary: name+" "+id,information: Self.normalized(([entry.summary,entry.groupDescription ?? ""]+entry.facts.map { $0.title+" "+$0.text }+entry.tags+entry.properties.keys.sorted().map {
                     $0+" "+entry.properties[$0]!.joined(separator: " ")
                 }).joined(separator: " ")))
         }
@@ -73,7 +82,7 @@ package struct ResourceGuide: Sendable {
         value.lowercased().replacingOccurrences(of: "_",with: " ").split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
-    package static func load(_ archive: ZipArchive) throws -> Self {
+    package static func load(_ archive: ZipArchive,recipeArchives: [URL] = []) throws -> Self {
         let catalog = try BlockCatalog.shared.get()
         let language = try archive.read("assets/minecraft/lang/en_us.json").map {
             try JSONDecoder().decode([String: String].self,from: $0)
@@ -98,6 +107,7 @@ package struct ResourceGuide: Sendable {
             if names[id] == nil { names[id] = id.minecraftPath.split(separator: "_").map { $0.capitalized }.joined(separator: " ") }
         }
         var memberships: [String: Set<String>] = [:]
+        var food: [String:[ResourceKnowledge.Fact]] = [:]
         for kind in ["block","item","entity_type"] {
             let prefix = "data/minecraft/tags/"+kind+"/"
             let paths = archive.entries.keys.filter { $0.hasPrefix(prefix) && $0.hasSuffix(".json") }
@@ -117,18 +127,33 @@ package struct ResourceGuide: Sendable {
                 }
             }
             for tag in tags.keys {
-                for id in members(tag,seen: []) { memberships[id,default: []].insert(tag) }
+                let values = members(tag,seen: [])
+                for id in values { memberships[id,default: []].insert(tag) }
+                if kind == "item",tag.hasSuffix("_food") {
+                    let creature = String(tag.dropLast(5))
+                    if kinds[creature]?.contains("entity") == true {
+                        let ingredients = values.sorted().map { names[$0] ?? ResourceIdentifier($0).path.replacingOccurrences(of: "_",with: " ").capitalized }
+                        let text = ingredients.prefix(8).joined(separator: ", ")+(ingredients.count > 8 ? " and \(ingredients.count-8) more" : "")
+                        if !text.isEmpty { food[creature] = [.init(title: "Food",text: text+". From this Minecraft version's food tag.")] }
+                    }
+                }
             }
         }
         let notes = try AssetsResources.bundle.url(forResource: "ResourceNotes",withExtension: "json").map {
             try JSONDecoder().decode([String: String].self,from: Data(contentsOf: $0))
         } ?? [:]
+        let articles = try AssetsResources.bundle.url(forResource: "ResourceArticles",withExtension: "json").map {
+            try JSONDecoder().decode([String:ResourceKnowledge.Article].self,from: Data(contentsOf: $0))
+        } ?? [:]
+        let recipes = recipeArchives.isEmpty ? nil : ResourceRecipes(archives: recipeArchives,paths: archive.entries.keys.filter {
+            ($0.hasPrefix("data/minecraft/recipe/") || $0.hasPrefix("data/minecraft/recipes/")) && $0.hasSuffix(".json")
+        })
         return Self(entries: kinds.map { id,types in
             let tags = (memberships[id] ?? []).sorted()
-            return Entry(id: id,name: names[id] ?? id,kinds: types,description: notes[id] ?? "",tags: tags,
+            return Entry(id: id,name: names[id] ?? id,kinds: types,description: articles[id]?.summary ?? notes[id] ?? "",tags: tags,
                          properties: catalog.blocks[id]?.properties ?? [:],groupDescription: categoryDescription(tags: tags),
-                         stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version)
-        })
+                         stateCatalogVersion: catalog.blocks[id] == nil ? nil : catalog.version,facts: (articles[id]?.facts ?? [])+(food[id] ?? []),source: articles[id]?.source)
+        },recipes: recipes)
     }
 
     private static func categoryDescription(tags: [String]) -> String? {

@@ -157,16 +157,16 @@ import XCTest
         editing.hoverBrush(at: point); await editing.brushHoverWork.wait(); await editing.previewWork.wait()
         guard case .edit(let hint,_,_) = editing.placement.hint else { return XCTFail("Missing erase preview") }
         XCTAssertEqual(hint.cells,Set([point]))
-        let ray = BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0))
-        editing.beginStroke(ray); editing.releaseStroke(ray)
+        func ray() -> BlockRay { BlockRay(origin: point.vector+SIMD3(0.5,6,0.5),direction: SIMD3(0,-1,0)) }
+        editing.beginStroke(ray()); editing.releaseStroke(ray())
         await editing.waitForStroke(); await editing.waitForAction()
-        let contents = try await editing.document.readSelection(BlockSelection(point,point+SIMD3(1,0,0)))
-        XCTAssertTrue(contents.state(.zero)?.isAir == true)
-        XCTAssertEqual(contents.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:stone")
+        let contents = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point,point+SIMD3(1,0,0))))
+        XCTAssertTrue(contents.value.state(.zero)?.isAir == true)
+        XCTAssertEqual(contents.value.state(BlockPosition(x: 1,y: 0,z: 0))?.name,"minecraft:stone")
         XCTAssertEqual(editing.statusModel.history.entries.count,1)
         editing.undo(); await editing.waitForAction()
-        let restored = try await editing.document.readSelection(BlockSelection(point,point))
-        XCTAssertEqual(restored.state(.zero)?.name,"minecraft:stone")
+        let restored = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point,point)))
+        XCTAssertEqual(restored.value.state(.zero)?.name,"minecraft:stone")
         await session.shutdown()
     }
 

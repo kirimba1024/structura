@@ -13,6 +13,33 @@ import simd
 @testable import Shell
 
 @MainActor final class RotationGizmoTests: XCTestCase {
+    func testLookHandleAimsYawAndPitchAndCancellationRejectsLateRelease() throws {
+        let view = gizmo(try EntityPose(entity())),look = try XCTUnwrap(view.projection?.look)
+        var values: [SIMD2<Double>] = [],finishes = 0
+        view.rotate = { values.append($0) }; view.finished = { finishes += 1 }
+        view.mouseDown(with: try event(.leftMouseDown,look.point))
+        XCTAssertNotNil(view.lookDrag); XCTAssertNil(view.ringDrag)
+        let end = CGPoint(x: look.point.x+26,y: look.point.y+45)
+        view.mouseUp(with: try event(.leftMouseUp,end))
+        let angles = try XCTUnwrap(values.last)
+        XCTAssertLessThan(angles.y,0); XCTAssertNotEqual(angles.x,37.125); XCTAssertEqual(finishes,1)
+        view.mouseDown(with: try event(.leftMouseDown,look.point)); view.cancelGesture()
+        view.mouseUp(with: try event(.leftMouseUp,end)); XCTAssertEqual(finishes,1)
+    }
+
+    func testEndOnAxesAreHiddenAndExtremeMouseMovementCannotFlingTheObject() throws {
+        let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+        let camera = CameraSnapshot(position: SIMD3(0,0,-20),forward: SIMD3(0,0,1),aspect: 4/3,inputAt: nil)
+        view.update(camera: camera,selection: BlockSelection(.zero,.zero))
+        XCTAssertFalse(view.handles.contains { $0.axis == 2 })
+        XCTAssertNil(view.projection?.translation(axis: 2,origin: .zero,displacement: CGPoint(x: 1,y: 1)))
+        let handle = try XCTUnwrap(view.handles.first),point = handle.end
+        var moves = 0
+        view.move = { _ in moves += 1 }
+        view.mouseDown(with: try event(.leftMouseDown,point))
+        view.mouseUp(with: try event(.leftMouseUp,CGPoint(x: point.x+1_000_000,y: point.y+1_000_000)))
+        XCTAssertEqual(moves,0)
+    }
     func testClickingAnAxisTabWithoutDraggingDoesNotCreateAnEdit() throws {
         let view = gizmo(try EntityPose(entity())),handles = view.handles
         var moves = 0,finishes = 0
@@ -59,20 +86,21 @@ import simd
         XCTAssertFalse(view.needsDisplay)
     }
 
-    func testSingleBlockRingGrabbersAndMovementTabsRemainDistinct() throws {
+    func testSingleBlockQuarterTurnsAndMovementArrowsRemainDistinct() throws {
         let selection = BlockSelection(.zero,.zero),center = SIMD3<Double>(repeating: 0.5)
         for orthographic in [false,true] {
             let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
             let camera = CameraSnapshot(position: center+SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),
                 aspect: 1.6,inputAt: nil,orthographicSpan: orthographic ? 12 : nil)
             view.update(camera: camera,selection: selection)
-            let projection = try XCTUnwrap(view.projection)
-            for ring in projection.rings {
-                view.mouseMoved(with: try event(.mouseMoved,ring.grabber))
-                XCTAssertEqual(view.hoveredAxis,ring.axis)
+            XCTAssertEqual(view.quarterTurns.count,6)
+            for turn in view.quarterTurns {
+                view.mouseMoved(with: try event(.mouseMoved,turn.point))
+                XCTAssertEqual(view.hoveredTurn,turn)
                 XCTAssertFalse(view.hoveredHandle)
-                view.mouseDown(with: try event(.leftMouseDown,ring.grabber))
-                XCTAssertEqual(view.ringDrag?.ring.axis,ring.axis)
+                view.mouseDown(with: try event(.leftMouseDown,turn.point))
+                XCTAssertTrue(view.isDragging)
+                XCTAssertNil(view.ringDrag)
                 view.cancelGesture()
             }
             for handle in view.handles {
@@ -93,10 +121,10 @@ import simd
         let camera = CameraSnapshot(position: center+SIMD3(30,10,-100),forward: simd_normalize(SIMD3<Float>(-30,-10,100)),aspect: 4/3,inputAt: nil)
         view.update(camera: camera,selection: selection)
         let projection = try XCTUnwrap(view.projection)
-        let ring = try XCTUnwrap(projection.rings.first { projection.ray(at: $0.grabber).distance(to: .zero,SIMD3(repeating: 64)) != nil })
-        XCTAssertTrue(view.hitTest(ring.grabber) === view)
-        view.mouseDown(with: try event(.leftMouseDown,ring.grabber))
-        XCTAssertEqual(view.ringDrag?.ring.axis,ring.axis)
+        let turn = try XCTUnwrap(view.quarterTurns.first)
+        XCTAssertTrue(view.hitTest(turn.point) === view)
+        view.mouseDown(with: try event(.leftMouseDown,turn.point))
+        XCTAssertTrue(view.isDragging)
         view.cancelGesture()
         XCTAssertNil(view.hitTest(try XCTUnwrap(projection.project(center))))
     }
@@ -115,19 +143,19 @@ import simd
         return view
     }
 
-    func testPitchUsesTheLocalRightAxisAndOnlySupportedEntityRingsAreShown() throws {
+    func testFacingDiscIsAtTheFeetAndLookHandleReplacesThePitchRing() throws {
         let pose = EntityPose(try entity(yaw: 123.456789123,pitch: 17.25))
         XCTAssertEqual(pose.yaw,123.456789123,accuracy: 1e-12)
         let view = gizmo(pose),projection = try XCTUnwrap(view.projection)
-        let pitch = try XCTUnwrap(projection.rings.first { $0.axis == 0 })
-        let yaw = pose.yaw*Double.pi/180
-        XCTAssertEqual(pitch.plane.normal.x,cos(yaw),accuracy: 1e-12)
-        XCTAssertEqual(pitch.plane.normal.z,sin(yaw),accuracy: 1e-12)
-        XCTAssertEqual(pitch.plane.point(at: Double.pi/2).y,pitch.plane.center.y-pitch.plane.radius,accuracy: 1e-12)
-        XCTAssertEqual(projection.rings.map(\.axis),[1,0])
+        XCTAssertEqual(projection.rings.first?.plane.center,pose.position)
+        let look = try XCTUnwrap(projection.look),angles = try XCTUnwrap(EntityLook.angles(from: look.origin,to: look.end,yaw: 0))
+        XCTAssertEqual(angles.x,pose.yaw,accuracy: 1e-10)
+        XCTAssertEqual(angles.y,pose.pitch,accuracy: 1e-10)
+        XCTAssertEqual(projection.rings.map(\.axis),[1])
         XCTAssertTrue(projection.rings.allSatisfy(\.continuous))
         view.update(camera: projection.camera,selection: nil,pose: pose,pitch: false)
         XCTAssertEqual(view.projection?.rings.map(\.axis),[1])
+        XCTAssertNil(view.projection?.look)
     }
 
     func testAttachedTabsKeepTheModelCenterGrabbableAndMoveOnlyTheirAxis() throws {
@@ -161,15 +189,16 @@ import simd
 
     func testAnUnavailableRingCannotRemainHighlightedOrStartRotation() throws {
         let view = gizmo(),projection = try XCTUnwrap(view.projection)
-        let unavailable = try XCTUnwrap(projection.rings.first { $0.axis == 0 })
-        view.mouseMoved(with: try event(.mouseMoved,unavailable.grabber))
-        XCTAssertEqual(view.hoveredAxis,0)
+        let unavailable = try XCTUnwrap(view.quarterTurns.first { $0.axis == .x })
+        view.mouseMoved(with: try event(.mouseMoved,unavailable.point))
+        XCTAssertEqual(view.hoveredTurn,unavailable)
         view.update(camera: projection.camera,selection: BlockSelection(.zero,.init(x: 2,y: 3,z: 1)),rotationAxes: [.y])
         XCTAssertNil(view.hoveredAxis)
+        XCTAssertNil(view.hoveredTurn)
         XCTAssertEqual(view.projection?.rings.map(\.axis),[1])
-        view.mouseMoved(with: try event(.mouseMoved,unavailable.grabber))
+        view.mouseMoved(with: try event(.mouseMoved,unavailable.point))
         XCTAssertNotEqual(view.hoveredAxis,0)
-        view.mouseDown(with: try event(.leftMouseDown,unavailable.grabber))
+        view.mouseDown(with: try event(.leftMouseDown,unavailable.point))
         XCTAssertNil(view.ringDrag)
         XCTAssertFalse(view.isDragging)
     }

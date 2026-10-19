@@ -40,15 +40,24 @@ struct ObjectSearchPanel: View {
                     if usesPicker { ResourcePicker(identifier: $search.text,materials: editing.exportMaterials,kind: nil) }
                     else { TextField("Name, ID or player UUID",text: $search.text).modifier(PixelTextFieldAppearance()).onSubmit(find) }
                     Button(search.running ? "Stop" : "Find") { search.running ? search.cancel() : find() }
+                        .disabled(!search.running && search.kinds.isEmpty)
                 }
-                HStack {
-                    Picker("Kind",selection: $search.kind) {
-                        ForEach(ObjectSearchKind.allCases,id: \.self) { Text($0.rawValue).tag($0) }
-                    }.labelsHidden()
-                    Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil)
+                HStack(spacing: 4) {
+                    ForEach(ObjectSearchKind.allCases,id: \.self) { kind in
+                        let selected = kind == .all ? search.kinds.count == ObjectSearchKind.selectable.count : search.kinds.contains(kind)
+                        Button {
+                            if kind == .all { search.kinds = selected ? [] : Set(ObjectSearchKind.selectable) }
+                            else if selected { search.kinds.remove(kind) }
+                            else { search.kinds.insert(kind) }
+                        } label: { Image(systemName: symbol(kind)) }
+                            .buttonStyle(PixelButtonStyle(expands: true,selected: selected)).frame(width: 28)
+                            .accessibilityLabel(kind.rawValue).accessibilityAddTraits(selected ? .isSelected : [])
+                            .hoverHint(kind.rawValue+"\nToggle this category. Other search categories stay selected.")
+                    }
                 }
+                Toggle("In selection",isOn: $search.inSelection).disabled(editing.selection == nil)
                 PanelNote(search.status)
-                if search.kind == .inventory {
+                if search.kinds.contains(.inventory) {
                     Toggle("Include saved player profiles",isOn: $search.includesPlayers).disabled(session.players.world == nil)
                     PanelNote("Searches stored item stacks, including nested containers, equipment and EnderItems. Results show the owner and exact NBT path.")
                 }
@@ -57,6 +66,18 @@ struct ObjectSearchPanel: View {
                     results(result)
                 }
             }
+    }
+
+    private func symbol(_ kind: ObjectSearchKind) -> String {
+        switch kind {
+        case .all: "square.grid.2x2"
+        case .creatures: "pawprint"
+        case .items: "leaf"
+        case .blocks: "cube"
+        case .blockData: "shippingbox"
+        case .inventory: "archivebox"
+        case .players: "person"
+        }
     }
 
     private func results(_ result: ObjectSearchResult) -> some View {

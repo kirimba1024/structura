@@ -127,3 +127,8 @@
 | 0118 | [Улететь от правки и видеть режим применения](0118-edit-flight-cancellation-and-visible-apply-mode.md) | — |
 | 0119 | [Палитры предметов и доступные кольца вращения](0119-item-palettes-and-rotation-hit-zones.md) | реализовано 19.10.2026. |
 | 0120 | [Снимок превью через async-границы](0120-preview-snapshot-across-await.md) | — |
+| 0121 | [Локальный fallback света и яркость лавы](0121-local-light-fallback-and-lava.md) | — |
+| 0122 | [Paint учитывает поверхность](0122-surface-aware-paint.md) | — |
+| 0123 | [Подгонка рамки и дискретные повороты](0123-selection-handles-and-discrete-turns.md) | — |
+| 0124 | [Полезная локальная справка](0124-useful-resource-reference.md) | — |
+| 0125 | [Малые контролы отражают состояние](0125-small-controls-follow-state.md) | — |

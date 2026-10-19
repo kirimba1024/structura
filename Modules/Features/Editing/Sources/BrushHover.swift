@@ -12,6 +12,7 @@ package struct BrushEditInput: Equatable, Sendable {
     let eraseBlocks: Bool
     let eraseCreatures: Bool
     let eraseItems: Bool
+    var surface: SurfacePlacement.Surface?
 
     var clipsToIsolation: Bool { erase || !place }
     package var targetsEntities: Bool { erase && (eraseCreatures || eraseItems) }
@@ -27,7 +28,7 @@ package struct BrushEditInput: Equatable, Sendable {
     }
 
     func edit(in bounds: BlockSelection,cells: Set<BlockPosition>) throws -> RegionEdit {
-        var edit = try material.edit(in: bounds,erase: erase)
+        var edit = try material.edit(in: bounds,erase: erase,surface: place && material.mixture.isEmpty ? surface : nil)
         edit.cells = cells
         edit.changesBlocks = !erase || eraseBlocks
         edit.removeCreatures = erase && eraseCreatures
@@ -51,16 +52,18 @@ extension EditingSession {
             eraseBlocks: brushModel.eraseBlocks,eraseCreatures: brushModel.eraseCreatures,eraseItems: brushModel.eraseItems)
     }
 
-    package func hoverBrush(at point: BlockPosition?) {
+    package func hoverBrush(at point: BlockPosition?,surface: SurfacePlacement.Surface? = nil) {
         brushHoverPoint = point
+        brushHoverSurface = surface
         guard !retired,!busy,preview == nil,!brushModel.strokeActive,!isStamping,!usesTerrainBrush,
               brushModel.pointerTool != .select,let point else {
             brushHoverWork.cancel()
             if brushHoverKey != nil { brushHoverKey = nil; if !isStamping { placement.hint = nil } }
             return
         }
-        let key = BrushHoverKey(point: point,settings: brushSettings,bounds: brushBounds,
-            input: brushEditInput(for: brushModel.pointerTool),revision: currentView.revision)
+        var input = brushEditInput(for: brushModel.pointerTool)
+        input.surface = surface
+        let key = BrushHoverKey(point: point,settings: brushSettings,bounds: brushBounds,input: input,revision: currentView.revision)
         guard key != brushHoverKey else { return }
         brushHoverKey = key
         let height = height,pool = previewPool,mask = isolationMask

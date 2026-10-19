@@ -362,7 +362,9 @@ final class AtmosphereRenderingTests: XCTestCase {
         if mode != .off { XCTAssertGreaterThan(profile?.missingLightColumns ?? 0,0) }
         top.view.savedLighting = false
         _ = try await render(top,using: renderer)
-        XCTAssertEqual(zip(saved,pixels(texture)).filter { $0 != $1 }.count,0,"Incomplete saved light uses one consistent lighting model across the view")
+        top.view.savedLighting = true
+        _ = try await render(top,using: renderer)
+        XCTAssertEqual(saved,pixels(texture),"Restoring saved lighting must restore the same mixed-availability frame")
         let buffer = try XCTUnwrap(saved.withUnsafeBytes { texture.device.makeBuffer(bytes: $0.baseAddress!,length: $0.count,options: .storageModeShared) })
         try FrameCapture(buffer: buffer,width: texture.width,height: texture.height,stride: texture.width*4,path: directory.appendingPathComponent("river.png")).save()
         var samples: [String:[Double]] = [:],wall: [String:[Double]] = [:]

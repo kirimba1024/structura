@@ -1,0 +1,1659 @@
+{
+  "format": 1,
+  "date": "2026-10-20",
+  "timezone": "Europe/Moscow",
+  "base_commit": "acd770613abf3f11589ae8e981a072069e5f667e",
+  "frozen_source_sha256": "d36e25c1573b3a310fe87b3d4a5b235f9c4d5c61fb5419d19914b4ad9d3ec392",
+  "scope": "Temporary fixture worlds and offscreen UI/Metal. No app windows opened and no user worlds written.",
+  "changes": [
+    "Local saved-light fallback and emissive animated lava",
+    "Surface-aware Paint, including the real palette path and multi-wall strokes",
+    "Selection face/edge/corner handles and keyboard adjustments without world edits during drag",
+    "Discrete block turns, entity facing/look handles, gesture cancellation and stale-target guards",
+    "Useful local resource reference, recipes, loot, food, appearance gallery",
+    "Independent search category toggles and accurate Save/Pause/Escape controls"
+  ],
+  "final_verification": {
+    "engine_debug": "20261019T205033.842446Z-a2019f/package-tests",
+    "debug_ui_after_repairs": "20261019T210453.378622Z-d50f0d",
+    "release_full": "20261019T210832.583466Z-38c6e8",
+    "release_isolate_resize": "20261019T211800.843135Z-941034",
+    "asan_engine": "20261019T212122.000285Z-30e3a5/package-tests",
+    "asan_full_hosted_after_repairs": "20261019T214323.586431Z-06715c",
+    "release_final_ui": "20261019T215326.011141Z-458c60",
+    "architecture": "20261019T215853.861371Z-44473c"
+  },
+  "idle_measurement": {
+    "overlayInvalidations": 0,
+    "iterations": 10000,
+    "worldReads": 0,
+    "milliseconds": 2.424208214506507
+  },
+  "idle_measurement_scope": "10,000 repeated unchanged updates of two headless overlays in Release; no world interface. Descriptive time, no FPS, GPU, memory-peak or energy conclusion.",
+  "failures_retained": {
+    "prototypes": "Every compile and assertion failure is preserved below with its run, PID, command, logs and source snapshot.",
+    "debug_inventory": "One whole-suite xctest crash had no detailed crash log because CrashReporter was rate limited. Isolated and full InterfaceTests reruns passed.",
+    "asan": "Three previously unchanged test methods wrote past their generated async contexts: two stored SIMD camera positions, one held a ray and inline clipboards. Immutable references/synchronous ray construction retain every assertion. Targeted and whole hosted ASan reruns pass. Exact Swift compiler defect is not established."
+  },
+  "limitations": [
+    "Offscreen checks do not replace manual interaction acceptance.",
+    "No live application FPS or whole-world refresh benchmark was performed.",
+    "Detailed editorial articles are selective; remaining references use resource notes, family information and installed client metadata.",
+    "Loot is possible item types, not guaranteed quantities; world data packs can override client tables.",
+    "Manual disk Refresh and armor-stand joint manipulators remain separate work.",
+    "Known separate AtmosphereRenderingTests effect-preview ASan debt was outside the selected suite."
+  ],
+  "runs": [
+    {
+      "command": "test WorldLightingStabilityTests LightingRegressionTests --configuration Debug",
+      "status": "failed",
+      "pid": 61491,
+      "seconds": 25.014,
+      "source_sha256": "a8aa875cf6611c7c452436e07d189c8df79868b4c548358e2937d79a6cd64c80",
+      "run": "20261019T172958.702009Z-c3c986",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T172958.702009Z-c3c986/debug.xcresult",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T172958.702009Z-c3c986/tests.log",
+          "pid": 61500,
+          "seconds": 24.615,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 11,
+            "passedTests": 10,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertGreaterThan failed: (\"13\") is not greater than (\"53\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight",
+                "testName": "testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldLightingStabilityTests LightingRegressionTests --configuration Debug",
+      "status": "passed",
+      "pid": 61894,
+      "seconds": 9.511,
+      "source_sha256": "e76d795c1f067ee00b0b58beb8f2a5c7dd16f0ac59c9a2bdabf8214ce0931b55",
+      "run": "20261019T174033.265586Z-af6b68",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T174033.265586Z-af6b68/debug.xcresult",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T174033.265586Z-af6b68/tests.log",
+          "pid": 61903,
+          "seconds": 9.34,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SurfacePlacementTests --configuration Debug",
+      "status": "passed",
+      "pid": 62109,
+      "seconds": 23.997,
+      "source_sha256": "d99e4997fe5c6ebf280ae1315c7a010eb65bd5562c3cb11ff26365f6c5d9bb95",
+      "run": "20261019T175115.455079Z-683bd7",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.SurfacePlacementTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T175115.455079Z-683bd7/package-tests.log",
+          "pid": 62121,
+          "seconds": 23.79,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SurfacePlacementWorkflowTests --configuration Debug",
+      "status": "failed",
+      "pid": 62894,
+      "seconds": 13.402,
+      "source_sha256": "2cc911c71c769d7739d551f33078d2bdb74ea6cf3726d9612befb17d5e190b02",
+      "run": "20261019T175501.601735Z-8eae65",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T175501.601735Z-8eae65/debug.xcresult",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T175501.601735Z-8eae65/tests.log",
+          "pid": 62906,
+          "seconds": 13.192,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SurfacePlacementWorkflowTests --configuration Debug",
+      "status": "passed",
+      "pid": 63359,
+      "seconds": 14.062,
+      "source_sha256": "e3e3b7deaac63c4bd34fe5143ed45aedff1f9dd7a2793a8aa87225111e40150d",
+      "run": "20261019T175740.148748Z-36c565",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T175740.148748Z-36c565/debug.xcresult",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T175740.148748Z-36c565/tests.log",
+          "pid": 63369,
+          "seconds": 13.885,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test search --configuration Debug",
+      "status": "passed",
+      "pid": 63540,
+      "seconds": 16.906,
+      "source_sha256": "ac5c0cf7664d559c44d2b32c48f5ceecd841794cefd451b9efed9c0e6f1f1881",
+      "run": "20261019T180325.553311Z-84c078",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T180325.553311Z-84c078/debug.xcresult",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T180325.553311Z-84c078/tests.log",
+          "pid": 63550,
+          "seconds": 16.737,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Assets --configuration Debug",
+      "status": "failed",
+      "pid": 63996,
+      "seconds": 7.161,
+      "source_sha256": "07787449ce0440a131f373f6c99827d8c83337b9f5a189b379fd590532486047",
+      "run": "20261019T181746.672729Z-5bc9df",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T181746.672729Z-5bc9df/package-tests.log",
+          "pid": 64013,
+          "seconds": 7.026,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ]
+    },
+    {
+      "command": "test Assets ResourceSearchTests --configuration Debug",
+      "status": "failed",
+      "pid": 64274,
+      "seconds": 85.957,
+      "source_sha256": "d1d12000bb724d0471fc07ed2eb301ed2689354536a00b12826ab8205aa56f9f",
+      "run": "20261019T182549.368317Z-ccad35",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T182549.368317Z-ccad35/package-tests.log",
+          "pid": 64283,
+          "seconds": 85.767,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 21,
+            "passedTests": 20,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[AssetsTests.ResourceMeaningTests testGuideKeepsIndividualNotesSeparateFromGroupInformation]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ResourceRecipesTests ResourceMeaningTests ResourceSearchTests --configuration Debug",
+      "status": "passed",
+      "pid": 65073,
+      "seconds": 33.698,
+      "source_sha256": "5c12494d799d3a7cf9957498fc3a38a5d7af54b6256919650ee397a884f7ab3f",
+      "run": "20261019T183444.865571Z-ef9364",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.ResourceMeaningTests|AssetsTests\\.ResourceRecipesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T183444.865571Z-ef9364/package-tests.log",
+          "pid": 65083,
+          "seconds": 15.272,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T183444.865571Z-ef9364/debug.xcresult",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T183444.865571Z-ef9364/tests.log",
+          "pid": 65553,
+          "seconds": 18.193,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SelectionResizeTests RotationGizmoTests --configuration Debug",
+      "status": "passed",
+      "pid": 66237,
+      "seconds": 43.262,
+      "source_sha256": "8a3e060c08790d89baefd76b782c0d65dfefd7d53004d08dda214dc4e975720a",
+      "run": "20261019T190138.999498Z-5412cf",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.SelectionResizeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T190138.999498Z-5412cf/package-tests.log",
+          "pid": 66246,
+          "seconds": 20.884,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T190138.999498Z-5412cf/debug.xcresult",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T190138.999498Z-5412cf/tests.log",
+          "pid": 66896,
+          "seconds": 22.164,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SelectionResizeTests RotationGizmoTests BlockRotationWorkflowTests --configuration Debug",
+      "status": "failed",
+      "pid": 67483,
+      "seconds": 13.817,
+      "source_sha256": "ac52d0f44a32a912b420b40010e06317cb044dad414bebd2fc148954c7b12bbb",
+      "run": "20261019T192832.416902Z-860069",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.SelectionResizeTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T192832.416902Z-860069/package-tests.log",
+          "pid": 67492,
+          "seconds": 13.637,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ]
+    },
+    {
+      "command": "test SelectionResizeTests EntityLookTests SelectionBoundsHandleTests RotationGizmoTests BlockRotationWorkflowTests --configuration Debug",
+      "status": "failed",
+      "pid": 68088,
+      "seconds": 54.663,
+      "source_sha256": "e71bd0c071371ef78a35a12bed0ce6659a102a5b0914f91344fc71be41a57f31",
+      "run": "20261019T193401.912736Z-8feb60",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "VoxelTests\\.EntityLookTests|VoxelTests\\.SelectionResizeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T193401.912736Z-8feb60/package-tests.log",
+          "pid": 68097,
+          "seconds": 10.569,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T193401.912736Z-8feb60/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T193401.912736Z-8feb60/tests.log",
+          "pid": 68312,
+          "seconds": 43.82,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 27,
+            "passedTests": 25,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 27,
+                "testIdentifierString": "SelectionBoundsHandleTests/testKeyboardAdjustsAnExplicitHandleAndOrdinaryClicksRemainAvailable()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionBoundsHandleTests/testKeyboardAdjustsAnExplicitHandleAndOrdinaryClicksRemainAvailable",
+                "testName": "testKeyboardAdjustsAnExplicitHandleAndOrdinaryClicksRemainAvailable()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo",
+                "testName": "testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SelectionBoundsHandleTests RotationGizmoTests BlockRotationWorkflowTests UsabilityRegressionTests CommandAvailabilityTests ObjectSearchTests --configuration Debug",
+      "status": "passed",
+      "pid": 68793,
+      "seconds": 33.17,
+      "source_sha256": "bb4581733c1e787330f6bd270f1e8127c80aeb6560817b5e8faff8e250e32f3a",
+      "run": "20261019T195637.953159Z-243b36",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T195637.953159Z-243b36/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T195637.953159Z-243b36/tests.log",
+          "pid": 68802,
+          "seconds": 32.998,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 44,
+            "passedTests": 44,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Assets ResourceSearchTests UsabilityRegressionTests --configuration Debug",
+      "status": "failed",
+      "pid": 69014,
+      "seconds": 83.516,
+      "source_sha256": "7100555c965dee88c8517b46f963f14aaaf0cd854792ea1f3d603608c7b3b300",
+      "run": "20261019T200522.494289Z-fbf964",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T200522.494289Z-fbf964/package-tests.log",
+          "pid": 69023,
+          "seconds": 83.325,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 25,
+            "passedTests": 24,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[AssetsTests.ResourceRecipesTests testInstalledClientProvidesRealTorchRecipesAndConditionalStoneDrops]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ResourceRecipesTests SurfacePlacementTests SurfacePlacementWorkflowTests SelectionBoundsHandleTests RotationGizmoTests ResourceSearchTests UsabilityRegressionTests --configuration Debug",
+      "status": "passed",
+      "pid": 69678,
+      "seconds": 35.867,
+      "source_sha256": "0cebe390a071e403ecb0feb0b54d2c8cd791bb2254f0fd1ab5fcf3276784b820",
+      "run": "20261019T201952.171617Z-42a535",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.ResourceRecipesTests|VoxelTests\\.SurfacePlacementTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T201952.171617Z-42a535/package-tests.log",
+          "pid": 69686,
+          "seconds": 14.388,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T201952.171617Z-42a535/debug.xcresult",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T201952.171617Z-42a535/tests.log",
+          "pid": 70070,
+          "seconds": 21.263,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "failed",
+      "pid": 70458,
+      "seconds": 3.401,
+      "source_sha256": "0bcba0c3b0e6f2e90d7c9dcda5aa1192b6de03bbb0a44a0e9371643c91e9fd67",
+      "run": "20261019T204154.874196Z-901c14",
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T204154.874196Z-901c14/architecture.log",
+          "pid": 70467,
+          "seconds": 3.284,
+          "exit_code": 1,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 70496,
+      "seconds": 6.639,
+      "source_sha256": "f951171d453b3a41c3f1e496f8e1aa8f4301d98d13af37ef2f752f4e28531e25",
+      "run": "20261019T204618.028426Z-f7a090",
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T204618.028426Z-f7a090/architecture.log",
+          "pid": 70505,
+          "seconds": 3.355,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T204618.028426Z-f7a090/module-map.log",
+          "pid": 70527,
+          "seconds": 0.056,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T204618.028426Z-f7a090/tool-tests.log",
+          "pid": 70531,
+          "seconds": 3.108,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "test Assets Voxel Meshing DataEditing editing search ModelInspectionTests EntityPreviewTests InspectionWorkflowTests HoverCadenceTests ResourceBrowserWorkflowTests ResourceSearchTests InterfaceTests UsabilityRegressionTests SurfacePlacementWorkflowTests WorldLightingStabilityTests LightingRegressionTests RotationGizmoTests SelectionBoundsHandleTests CommandAvailabilityTests GestureCompletionTests InteractionLifetimeTests EditorFeedbackRegressionTests SceneEditingRegressionTests TerrainEditResponsivenessTests --configuration Debug",
+      "status": "failed",
+      "pid": 70794,
+      "seconds": 235.76,
+      "source_sha256": "33bcd4d16e9fb3836a16df3f407f01aeb62b19c1e27c028d3f7812dc4cdb464f",
+      "run": "20261019T205033.842446Z-a2019f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|DataEditingTests|MeshingTests|VoxelTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T205033.842446Z-a2019f/package-tests.log",
+          "pid": 70804,
+          "seconds": 84.319,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 155,
+            "passedTests": 155,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T205033.842446Z-a2019f/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/InspectionWorkflowTests",
+            "-only-testing:StructuraTests/InteractionLifetimeTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/TerrainEditResponsivenessTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T205033.842446Z-a2019f/tests.log",
+          "pid": 70974,
+          "seconds": 151.092,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 219,
+            "passedTests": 216,
+            "failedTests": 2,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 88,
+                "testIdentifierString": "InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel",
+                "testName": "testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel()"
+              },
+              {
+                "failureText": "XCTAssertFalse failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 153,
+                "testIdentifierString": "RotationGizmoTests/testSingleBlockQuarterTurnsAndMovementArrowsRemainDistinct()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RotationGizmoTests/testSingleBlockQuarterTurnsAndMovementArrowsRemainDistinct",
+                "testName": "testSingleBlockQuarterTurnsAndMovementArrowsRemainDistinct()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel RotationGizmoTests SelectionBoundsHandleTests UsabilityRegressionTests WorldLightingStabilityTests --configuration Debug",
+      "status": "passed",
+      "pid": 71313,
+      "seconds": 16.753,
+      "source_sha256": "575452f365648020e5cb93169d321de5d8bc8fa5fb80ca670636fc305e94ee73",
+      "run": "20261019T210022.270643Z-b99c1c",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T210022.270643Z-b99c1c/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testNumberedInventorySlotKeepsInvalidInputInTheCompactPanel",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T210022.270643Z-b99c1c/tests.log",
+          "pid": 71324,
+          "seconds": 16.567,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test InterfaceTests ResourceBrowserWorkflowTests PlayerTransformLifetimeTests RotationGizmoTests SelectionBoundsHandleTests UsabilityRegressionTests --configuration Debug",
+      "status": "passed",
+      "pid": 71451,
+      "seconds": 76.099,
+      "source_sha256": "7bd24862345b81c7712d62149048ddab89cb1269428446dc51132e1bef9a8e4c",
+      "run": "20261019T210453.378622Z-d50f0d",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T210453.378622Z-d50f0d/debug.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T210453.378622Z-d50f0d/tests.log",
+          "pid": 71460,
+          "seconds": 75.917,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 68,
+            "passedTests": 68,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Assets Voxel Meshing DataEditing editing search ModelInspectionTests EntityPreviewTests InspectionWorkflowTests HoverCadenceTests ResourceBrowserWorkflowTests ResourceSearchTests InterfaceTests UsabilityRegressionTests SurfacePlacementWorkflowTests WorldLightingStabilityTests LightingRegressionTests RotationGizmoTests SelectionBoundsHandleTests CommandAvailabilityTests GestureCompletionTests InteractionLifetimeTests EditorFeedbackRegressionTests SceneEditingRegressionTests TerrainEditResponsivenessTests PlayerTransformLifetimeTests --configuration Release",
+      "status": "passed",
+      "pid": 71672,
+      "seconds": 324.34,
+      "source_sha256": "5baee620af1660cef6aa998720fd5bc0ce292a3b3b54bcf8a10a0af69ab81aa2",
+      "run": "20261019T210832.583466Z-38c6e8",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AssetsTests|DataEditingTests|MeshingTests|VoxelTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T210832.583466Z-38c6e8/package-tests.log",
+          "pid": 71680,
+          "seconds": 96.788,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 155,
+            "passedTests": 155,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T210832.583466Z-38c6e8/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/InspectionWorkflowTests",
+            "-only-testing:StructuraTests/InteractionLifetimeTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/TerrainEditResponsivenessTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T210832.583466Z-38c6e8/tests.log",
+          "pid": 72242,
+          "seconds": 227.249,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 226,
+            "passedTests": 225,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test UsabilityRegressionTests SelectionBoundsHandleTests BlockRotationWorkflowTests --configuration Release",
+      "status": "passed",
+      "pid": 72750,
+      "seconds": 91.989,
+      "source_sha256": "74fa37e4990ba2407fba879a9ca072c074bbb51d5b990ef3ad74da44aecb972c",
+      "run": "20261019T211800.843135Z-941034",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T211800.843135Z-941034/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T211800.843135Z-941034/tests.log",
+          "pid": 72759,
+          "seconds": 91.718,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test Assets Voxel Meshing DataEditing editing search ModelInspectionTests EntityPreviewTests InspectionWorkflowTests HoverCadenceTests ResourceBrowserWorkflowTests ResourceSearchTests InterfaceTests UsabilityRegressionTests SurfacePlacementWorkflowTests WorldLightingStabilityTests LightingRegressionTests RotationGizmoTests SelectionBoundsHandleTests CommandAvailabilityTests GestureCompletionTests InteractionLifetimeTests EditorFeedbackRegressionTests SceneEditingRegressionTests TerrainEditResponsivenessTests PlayerTransformLifetimeTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 72881,
+      "seconds": 571.849,
+      "source_sha256": "74fa37e4990ba2407fba879a9ca072c074bbb51d5b990ef3ad74da44aecb972c",
+      "run": "20261019T212122.000285Z-30e3a5",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests|DataEditingTests|MeshingTests|VoxelTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T212122.000285Z-30e3a5/package-tests.log",
+          "pid": 72890,
+          "seconds": 244.572,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 155,
+            "passedTests": 155,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T212122.000285Z-30e3a5/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/InspectionWorkflowTests",
+            "-only-testing:StructuraTests/InteractionLifetimeTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/TerrainEditResponsivenessTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T212122.000285Z-30e3a5/tests.log",
+          "pid": 73693,
+          "seconds": 327.061,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 226,
+            "passedTests": 222,
+            "failedTests": 3,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 180,
+                "testIdentifierString": "SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched",
+                "testName": "testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 87,
+                "testIdentifierString": "InterfaceTests/testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector",
+                "testName": "testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector()"
+              },
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 99,
+                "testIdentifierString": "InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain",
+                "testName": "testWorldMapRendersAfterOpeningAboveTheTerrain()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test InterfaceTests/testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched UsabilityRegressionTests RotationGizmoTests --configuration Debug --asan",
+      "status": "passed",
+      "pid": 74413,
+      "seconds": 43.316,
+      "source_sha256": "d36e25c1573b3a310fe87b3d4a5b235f9c4d5c61fb5419d19914b4ad9d3ec392",
+      "run": "20261019T213953.411770Z-6207a9",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T213953.411770Z-6207a9/debug-asan.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testNativeCanvasKeepsItsFrameWhileDataAndPaintReplaceTheFixedInspector",
+            "-only-testing:StructuraTests/InterfaceTests/testWorldMapRendersAfterOpeningAboveTheTerrain",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testIsolatedErasePreviewAndStrokeLeaveHiddenNeighborsUntouched",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T213953.411770Z-6207a9/tests.log",
+          "pid": 74422,
+          "seconds": 43.071,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test editing search ModelInspectionTests EntityPreviewTests InspectionWorkflowTests HoverCadenceTests ResourceBrowserWorkflowTests ResourceSearchTests InterfaceTests UsabilityRegressionTests SurfacePlacementWorkflowTests WorldLightingStabilityTests LightingRegressionTests RotationGizmoTests SelectionBoundsHandleTests CommandAvailabilityTests GestureCompletionTests InteractionLifetimeTests EditorFeedbackRegressionTests SceneEditingRegressionTests TerrainEditResponsivenessTests PlayerTransformLifetimeTests --configuration Debug --asan",
+      "status": "passed",
+      "pid": 74529,
+      "seconds": 278.034,
+      "source_sha256": "d36e25c1573b3a310fe87b3d4a5b235f9c4d5c61fb5419d19914b4ad9d3ec392",
+      "run": "20261019T214323.586431Z-06715c",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T214323.586431Z-06715c/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/EntityPreviewTests",
+            "-only-testing:StructuraTests/GestureCompletionTests",
+            "-only-testing:StructuraTests/HoverCadenceTests",
+            "-only-testing:StructuraTests/InspectionWorkflowTests",
+            "-only-testing:StructuraTests/InteractionLifetimeTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/LightingRegressionTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceSearchTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/SurfacePlacementWorkflowTests",
+            "-only-testing:StructuraTests/TerrainEditResponsivenessTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T214323.586431Z-06715c/tests.log",
+          "pid": 74538,
+          "seconds": 277.697,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 226,
+            "passedTests": 225,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test InterfaceTests SceneEditingRegressionTests UsabilityRegressionTests RotationGizmoTests SelectionBoundsHandleTests PlayerTransformLifetimeTests --configuration Release",
+      "status": "passed",
+      "pid": 74804,
+      "seconds": 122.606,
+      "source_sha256": "d36e25c1573b3a310fe87b3d4a5b235f9c4d5c61fb5419d19914b4ad9d3ec392",
+      "run": "20261019T215326.011141Z-458c60",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T215326.011141Z-458c60/release.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/PlayerTransformLifetimeTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/UsabilityRegressionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T215326.011141Z-458c60/tests.log",
+          "pid": 74813,
+          "seconds": 122.327,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 87,
+            "passedTests": 87,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 74966,
+      "seconds": 6.387,
+      "source_sha256": "d36e25c1573b3a310fe87b3d4a5b235f9c4d5c61fb5419d19914b4ad9d3ec392",
+      "run": "20261019T215853.861371Z-44473c",
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T215853.861371Z-44473c/architecture.log",
+          "pid": 74975,
+          "seconds": 3.38,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T215853.861371Z-44473c/module-map.log",
+          "pid": 74984,
+          "seconds": 0.054,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T215853.861371Z-44473c/tool-tests.log",
+          "pid": 74986,
+          "seconds": 2.826,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "raw_archive": "usability-stability-2026-10-20-raw.zip",
+  "raw_archive_sha256": "51b13bbcfd9a1a9a6251129b731008ab2598ab8ca438377622669afd768d259f"
+}

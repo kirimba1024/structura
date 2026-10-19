@@ -18,7 +18,7 @@ import AppKit
         XCTAssertEqual(EditorCommand.redo.disabledReason(in: editing),"There is nothing to redo")
         XCTAssertEqual(EditorCommand.apply.disabledReason(in: editing),"Prepare a preview first")
         XCTAssertEqual(EditorCommand.delete.disabledReason(in: editing),"Select blocks first")
-        XCTAssertTrue(EditorCommand.save.enabled(in: editing)); XCTAssertNil(EditorCommand.save.disabledReason(in: editing))
+        XCTAssertFalse(EditorCommand.save.enabled(in: editing)); XCTAssertEqual(EditorCommand.save.disabledReason(in: editing),"All changes are saved")
         await editing.finish()
     }
 
@@ -79,11 +79,11 @@ import AppKit
         let session = fixture.session,editing = try XCTUnwrap(session.editing),menu = ApplicationMenu(session: session),gate = CommandAvailabilityGate()
         let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save"))
         let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
-        XCTAssertTrue(validator.validateMenuItem(item)); XCTAssertNil(item.toolTip)
+        XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"All changes are saved")
         editing.fileAction("Testing menu availability") { await gate.wait() }
         XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"Wait for the current file operation to finish")
         await gate.release(); await editing.waitForAcceptedWrites()
-        XCTAssertTrue(validator.validateMenuItem(item)); XCTAssertNil(item.toolTip)
+        XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"All changes are saved")
         session.open(fixture.file)
         XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"Wait for the document to finish opening")
         await session.waitForOpening()
@@ -97,7 +97,7 @@ import AppKit
         let session = fixture.session,editing = try XCTUnwrap(session.editing),menu = ApplicationMenu(session: session)
         let item = try XCTUnwrap(menu.root.item(withTitle: "File")?.submenu?.item(withTitle: "Save"))
         let validator = try XCTUnwrap(item.target as? NSMenuItemValidation)
-        XCTAssertTrue(validator.validateMenuItem(item))
+        XCTAssertFalse(validator.validateMenuItem(item))
         session.exit.request()
         XCTAssertEqual(session.sheet,.exit)
         XCTAssertFalse(validator.validateMenuItem(item))
@@ -105,7 +105,7 @@ import AppKit
         if let action = item.action { _ = item.target?.perform(action,with: item) }
         XCTAssertFalse(editing.fileBusy)
         session.exit.continueEditing()
-        XCTAssertTrue(validator.validateMenuItem(item)); XCTAssertNil(item.toolTip)
+        XCTAssertFalse(validator.validateMenuItem(item)); XCTAssertEqual(item.toolTip,"All changes are saved")
         await session.shutdown()
     }
 }

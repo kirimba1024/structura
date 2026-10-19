@@ -145,7 +145,7 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], texture2d_array<
     }
     uint kind = (in.material >> 16) & RenderMaterialKindMask;
     if (color.a < 0.5 && kind != 2) { discard_fragment(); }
-    color.rgb *= in.tintFog.rgb;
+    if (frames.w == 0) { color.rgb *= in.tintFog.rgb; }
     if (usesGrid && (uint(camera.projection.w) & RenderShowSurfaceGrid) != 0) {
         float2 cell = fract(in.gridCoordinate/16.0)*16.0;
         float2 edge = min(cell,16.0-cell)/max(fwidth(in.gridCoordinate),float2(0.0001));

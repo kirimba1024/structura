@@ -8,6 +8,16 @@ import XCTest
 @testable import Shell
 
 final class ObjectSearchTests: XCTestCase {
+    func testIndependentCategoryUnionReadsEachColumnOnceAndDoesNotDuplicateBlockData() throws {
+        let value = try column(.init(x: 0,z: 0),chests: [.init(x: 3,y: 2,z: 4)],creatures: [("minecraft:pig",SIMD3(2.5,1,1.5)),("minecraft:item",SIMD3(3.5,1,1.5))])
+        let blocks = try ObjectSearch.search([value],text: "chest",kinds: [.blocks,.blockData])
+        XCTAssertEqual(blocks.total,1); XCTAssertEqual(blocks.searchedColumns,1)
+        let entities = try ObjectSearch.search([value],text: "",kinds: [.creatures,.items])
+        XCTAssertEqual(Set(entities.matches.map(\.identity)),["minecraft:pig","minecraft:item"])
+        XCTAssertEqual(entities.searchedColumns,1)
+        let none = try ObjectSearch.search([value],text: "",kinds: [])
+        XCTAssertTrue(none.matches.isEmpty)
+    }
     func testCreaturesAndDroppedItemsHaveSeparateSearchKinds() throws {
         let value = try column(ColumnAddress(x: 0,z: 0),chests: [],creatures: [
             ("minecraft:item",SIMD3(1.5,1,1.5)),("minecraft:pig",SIMD3(2.5,1,1.5))])

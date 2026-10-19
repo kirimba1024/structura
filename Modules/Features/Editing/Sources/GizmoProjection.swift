@@ -31,8 +31,15 @@ package struct GizmoProjection {
     package let center: SIMD3<Double>
     package let radius: Double
     package let rings: [Ring]
+    package struct Look {
+        package let origin: SIMD3<Double>
+        package let end: SIMD3<Double>
+        package let anchor: CGPoint
+        package let point: CGPoint
+    }
+    package let look: Look?
 
-    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = Set(BlockAxis.allCases)) {
+    package init?(camera: CameraSnapshot,bounds: CGRect,center: SIMD3<Double>,extent: Double,pose: EntityPose?,pitch: Bool,axes: Set<BlockAxis> = Set(BlockAxis.allCases),lookOrigin: SIMD3<Double>? = nil) {
         self.camera = camera; self.bounds = bounds; self.center = center
         guard bounds.width > 1,bounds.height > 1,let projected = Self.project(center,camera: camera,bounds: bounds),
               bounds.insetBy(dx: -120,dy: -120).contains(projected) else { return nil }
@@ -41,11 +48,9 @@ package struct GizmoProjection {
             ?? depth*Double(CameraSnapshot.tangent)*2/bounds.height
         guard units.isFinite,units > 0 else { return nil }
         radius = max(80,min(150,extent/units+24))*units
-        let yaw = (pose?.yaw ?? 0)*Double.pi/180
         var planes: [(Int,String,SIMD3<Double>,SIMD3<Double>,Double)] = []
         if let pose {
-            planes.append((1,"Y · Yaw",SIMD3(1,0,0),SIMD3(0,0,1),pose.yaw*Double.pi/180))
-            if pitch { planes.append((0,"X · Pitch",SIMD3(-sin(yaw),0,cos(yaw)),SIMD3(0,-1,0),pose.pitch*Double.pi/180)) }
+            planes.append((1,"Facing",SIMD3(1,0,0),SIMD3(0,0,1),pose.yaw*Double.pi/180+Double.pi/2))
         } else {
             planes = [(0,"X",SIMD3(0,1,0),SIMD3(0,0,1),Double.pi/4),
                       (1,"Y",SIMD3(1,0,0),SIMD3(0,0,1),-Double.pi/6),
@@ -54,13 +59,21 @@ package struct GizmoProjection {
         }
         let radius = radius
         rings = planes.compactMap { axis,label,u,v,angle in
-            let plane = RotationPlane(center: center,u: u,v: v,radius: radius)
+            let ringCenter = pose?.position ?? center
+            let plane = RotationPlane(center: ringCenter,u: u,v: v,radius: radius)
             let vertices = (0...120).map { plane.point(at: Double($0)*Double.pi/60) }
             let points = vertices.compactMap { Self.project($0,camera: camera,bounds: bounds) }
             guard points.count == vertices.count,let grabber = Self.project(plane.point(at: angle),camera: camera,bounds: bounds) else { return nil }
-            let rear = vertices.map { simd_dot($0-center,SIMD3<Double>(camera.forward)) > 0 }
+            let rear = vertices.map { simd_dot($0-ringCenter,SIMD3<Double>(camera.forward)) > 0 }
             return Ring(axis: axis,label: label,continuous: pose != nil,plane: plane,points: points,rear: rear,grabberAngle: angle,grabber: grabber)
         }
+        if let pose,pitch {
+            let origin = lookOrigin ?? pose.position+SIMD3(0,0.6,0)
+            let end = origin+EntityLook.direction(yaw: pose.yaw,pitch: pose.pitch)*max(units*70,extent*0.8)
+            if let anchor = Self.project(origin,camera: camera,bounds: bounds),let point = Self.project(end,camera: camera,bounds: bounds) {
+                look = Look(origin: origin,end: end,anchor: anchor,point: point)
+            } else { look = nil }
+        } else { look = nil }
     }
 
     package func project(_ point: SIMD3<Double>) -> CGPoint? { Self.project(point,camera: camera,bounds: bounds) }
@@ -94,7 +107,7 @@ package struct GizmoProjection {
         func parameter(_ point: CGPoint) -> Double? {
             let ray = ray(at: point)
             let parallel = simd_dot(direction,ray.direction),denominator = 1-parallel*parallel
-            guard denominator > 0.0001 else { return nil }
+            guard denominator > 0.0199 else { return nil }
             let offset = origin-ray.origin
             return (parallel*simd_dot(ray.direction,offset)-simd_dot(direction,offset))/denominator
         }
