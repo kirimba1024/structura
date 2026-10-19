@@ -246,7 +246,7 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
         let coloring = coloring
         let materials = materials
         let mode = mode
-        let virtualValue = virtualValue
+        let virtualContent = virtualValue.map { CapturedSelection(revision: 0,value: $0,dependencies: dependencies) }
         let entityOnly = isEntity
         let standaloneEntity = standaloneEntity
         if mode == .model ? model == nil : sheet == nil { status = "Updating selection…" }
@@ -272,8 +272,8 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                     return
                 }
                 let content: CapturedSelection
-                if let virtualValue {
-                    content = CapturedSelection(revision: 0,value: virtualValue,dependencies: dependencies)
+                if let virtualContent {
+                    content = virtualContent
                 } else if let captured, captured.request == request, captured.content.dependencies == key.dependencies,
                     await document.matches(captured.content.dependencies, in: request.selection)
                 {
@@ -287,23 +287,23 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 let readyKey = ContentKey(
                     request: request, dependencies: content.dependencies, materials: key.materials,virtualRevision: key.virtualRevision, layers: key.layers,
                     coloring: key.coloring)
-                let value = virtualValue == nil && request.entity == nil && request.selection.volume == 1 ? content.value.withoutEntities : content.value
-                let composition = try await pool.runCancellable { check in try SelectionComposition(value,check: check) }
+                let preview = Self.preview(content,excludingEntities: virtualContent == nil && request.entity == nil && request.selection.volume == 1)
+                let composition = try await pool.runCancellable { check in try SelectionComposition(preview.value,check: check) }
                 guard work.accepts(ticket) else { return }
                 self.composition = composition
                 if mode != .sides {
                     guard let materials else { return }
-                    let blockContent = !entityOnly && value.size == SIMD3(1,1,1) ? value.state(.zero).map { BlockContent(state: $0,object: value.objects.first?.data,materials: materials.fingerprint) } : nil
+                    let blockContent = entityOnly ? nil : Self.blockContent(preview,materials: materials.fingerprint)
                     if let blockContent,blockContent == modelBlockContent,let model {
-                        let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                        let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
                         guard current,work.accepts(ticket) else { return }
                         modelKey = readyKey; status = Self.summary(model)
                         return
                     }
                     let built = try await pool.runCancellable { check in
-                        try SelectionModel.build(entityOnly ? try EntityTransform.aligned(value) : value, materials: materials, check: check)
+                        try SelectionModel.build(entityOnly ? try EntityTransform.aligned(preview.value) : preview.value, materials: materials, check: check)
                     }
-                    let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                    let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
                     guard current, work.accepts(ticket)
                     else { return }
                     publish(model: built,entityContent: entityContent,blockContent: blockContent)
@@ -314,12 +314,12 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 let sheet = try await pool.runCancellable { check in
                     if entityOnly {
                         guard let materials else { throw WorldError.invalid("Entity textures are still loading") }
-                        return try EntityProjections.render(value,origin: request.selection.lower,materials: materials,check: check)
+                        return try EntityProjections.render(preview.value,origin: request.selection.lower,materials: materials,check: check)
                     }
-                    return try SelectionProjections.render(value, origin: request.selection.lower, materials: materials, coloring: coloring,
+                    return try SelectionProjections.render(preview.value, origin: request.selection.lower, materials: materials, coloring: coloring,
                         layers: layers, check: check)
                 }
-                let current = virtualValue != nil ? true : await document.matches(content.dependencies,in: request.selection)
+                let current = virtualContent != nil ? true : await document.matches(content.dependencies,in: request.selection)
                 guard current, work.accepts(ticket) else {
                     return
                 }
@@ -333,6 +333,17 @@ package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
                 status = error.localizedDescription
             }
         }
+    }
+
+    private static func preview(_ content: CapturedSelection,excludingEntities: Bool) -> CapturedSelection {
+        guard excludingEntities,content.value.entities != nil else { return content }
+        return CapturedSelection(revision: content.revision,value: content.value.withoutEntities,dependencies: content.dependencies)
+    }
+
+    private static func blockContent(_ content: CapturedSelection,materials: Data?) -> BlockContent? {
+        let value = content.value
+        guard value.size == SIMD3(1,1,1),let state = value.state(.zero) else { return nil }
+        return BlockContent(state: state,object: value.objects.first?.data,materials: materials)
     }
 
     private static func previewContent(_ entity: WorldEntity) -> NBT? {

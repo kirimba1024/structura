@@ -215,6 +215,7 @@ final class ModelInspectionTests: XCTestCase {
 @MainActor private final class GrassOverlayFixture {
     private let renderer: MetalRenderer
     private let texture: any MTLTexture
+    private let frames: [DrawableFrame]
     private let packet: TerrainPacket
     private let cached: TerrainPacket
     private let base: TerrainPacket
@@ -230,14 +231,13 @@ final class ModelInspectionTests: XCTestCase {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb,width: 128,height: 128,mipmapped: false)
         descriptor.storageMode = .shared; descriptor.usage = [.renderTarget,.shaderRead]
         texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        frames = Self.frames(texture: texture)
     }
 
     func verify() async throws {
         _ = await renderer.retain([packet.address],revision: 1)
         do {
-            for direction in [SIMD3<Double>(0,0,-1),SIMD3(0,0,1),SIMD3(-1,0,0),SIMD3(1,0,0)] {
-                try await compare(eye: SIMD3<Double>(0.5,1,0.5)+direction*2)
-            }
+            for direction in frames.indices { try await compare(direction: direction) }
         } catch {
             await renderer.finish()
             throw error
@@ -245,22 +245,31 @@ final class ModelInspectionTests: XCTestCase {
         await renderer.finish()
     }
 
-    private func compare(eye: SIMD3<Double>) async throws {
-        let original = try await render(packet,eye: eye)
-        let restored = try await render(cached,eye: eye)
-        let without = try await render(base,eye: eye)
+    private func compare(direction: Int) async throws {
+        let original = try await render(packet,direction: direction)
+        let restored = try await render(cached,direction: direction)
+        let without = try await render(base,direction: direction)
         XCTAssertEqual(original,restored)
         XCTAssertNotEqual(original,without)
     }
 
-    private func render(_ packet: TerrainPacket,eye: SIMD3<Double>) async throws -> [UInt8] {
+    private func render(_ packet: TerrainPacket,direction: Int) async throws -> [UInt8] {
         _ = try await renderer.install([packet],documentRevision: 0)
-        let camera = CameraSnapshot(position: eye,forward: simd_normalize(SIMD3<Float>(SIMD3<Double>(0.5,0.5,0.5)-eye)),aspect: 1,inputAt: nil)
-        var frame = DrawableFrame(texture: texture,camera: camera)
-        frame.view.animatedTextures = false
-        await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in Task { await renderer.draw(frame) { _,error in XCTAssertNil(error); done.resume() } } }
+        await withCheckedContinuation { (done: CheckedContinuation<Void,Never>) in
+            Task { await renderer.draw(frames[direction]) { _,error in XCTAssertNil(error); done.resume() } }
+        }
         var pixels = [UInt8](repeating: 0,count: 128*128*4)
         texture.getBytes(&pixels,bytesPerRow: 128*4,from: MTLRegionMake2D(0,0,128,128),mipmapLevel: 0)
         return pixels
+    }
+
+    private static func frames(texture: any MTLTexture) -> [DrawableFrame] {
+        [SIMD3<Double>(0,0,-1),SIMD3(0,0,1),SIMD3(-1,0,0),SIMD3(1,0,0)].map { direction in
+            let eye = SIMD3<Double>(0.5,1,0.5)+direction*2
+            let camera = CameraSnapshot(position: eye,forward: simd_normalize(SIMD3<Float>(SIMD3<Double>(0.5,0.5,0.5)-eye)),aspect: 1,inputAt: nil)
+            var frame = DrawableFrame(texture: texture,camera: camera)
+            frame.view.animatedTextures = false
+            return frame
+        }
     }
 }

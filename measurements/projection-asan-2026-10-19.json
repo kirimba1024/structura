@@ -1,0 +1,1462 @@
+{
+  "format": 1,
+  "date": "2026-10-19",
+  "base_commit": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+  "frozen_source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+  "production_file": "Modules/Features/Analysis/Sources/ProjectionSession.swift",
+  "changes": [
+    "Keep immutable CapturedSelection references across await instead of inline BlockClipboard values with SIMD3<Int>.",
+    "Compute the single-block model cache key synchronously without changing its contents.",
+    "Prepare the same four GrassOverlayFixture frames synchronously; asynchronous render stages take a direction index and retain every original assertion."
+  ],
+  "compiler_context": {
+    "method": "Swift frontend ASan IR plus a standalone LLVM sizeof/offsetof probe; same toolchain, target and imported modules.",
+    "baseline": {
+      "ir": "<PROJECT>/build/dev/measurements/projection-asan-2026-10-19/original.ll",
+      "command": [
+        "xcrun",
+        "clang",
+        "-target",
+        "arm64-apple-macosx15.0",
+        "-S",
+        "-x",
+        "ir",
+        "<PROJECT>/build/dev/measurements/projection-asan-2026-10-19/original-layout.ll",
+        "-o",
+        "<PROJECT>/build/dev/measurements/projection-asan-2026-10-19/original-layout.s"
+      ],
+      "async_context_metadata": 14160,
+      "context_header": 16,
+      "frame_size": 14176,
+      "slots": [
+        {
+          "name": "%ticket.debug",
+          "index": 193,
+          "offset": 13520
+        },
+        {
+          "name": "%self.debug",
+          "index": 194,
+          "offset": 13528
+        },
+        {
+          "name": "%standaloneEntity.debug",
+          "index": 195,
+          "offset": 13536
+        },
+        {
+          "name": "%materials.debug",
+          "index": 196,
+          "offset": 13544
+        },
+        {
+          "name": "%pool.debug",
+          "index": 197,
+          "offset": 13552
+        },
+        {
+          "name": "%mode.debug",
+          "index": 266,
+          "offset": 14104
+        },
+        {
+          "name": "%entityContent.debug",
+          "index": 198,
+          "offset": 13560
+        },
+        {
+          "name": "%virtualValue.debug",
+          "index": 199,
+          "offset": 13568
+        },
+        {
+          "name": "%dependencies.debug",
+          "index": 200,
+          "offset": 13576
+        },
+        {
+          "name": "%document.debug",
+          "index": 201,
+          "offset": 13584
+        },
+        {
+          "name": "%entityOnly.debug",
+          "index": 268,
+          "offset": 14112
+        },
+        {
+          "name": "%coloring.debug",
+          "index": 270,
+          "offset": 14120
+        },
+        {
+          "name": "%layers.debug",
+          "index": 202,
+          "offset": 13592
+        },
+        {
+          "name": "%error.debug",
+          "index": 204,
+          "offset": 13608
+        },
+        {
+          "name": "%composition.debug",
+          "index": 145,
+          "offset": 12096
+        },
+        {
+          "name": "%current.debug",
+          "index": 272,
+          "offset": 14128
+        },
+        {
+          "name": "%current.debug47",
+          "index": 274,
+          "offset": 14136
+        },
+        {
+          "name": "%blockContent.debug",
+          "index": 155,
+          "offset": 12584
+        },
+        {
+          "name": "%current.debug60",
+          "index": 276,
+          "offset": 14144
+        },
+        {
+          "name": "%captured.debug",
+          "index": 208,
+          "offset": 13640
+        },
+        {
+          "name": "%mesh.debug",
+          "index": 189,
+          "offset": 13480
+        }
+      ],
+      "required_bytes": 14192,
+      "size_difference": 32
+    },
+    "candidate": {
+      "ir": "<PROJECT>/build/dev/measurements/projection-asan-2026-10-19/captured-reference.ll",
+      "command": [
+        "xcrun",
+        "clang",
+        "-target",
+        "arm64-apple-macosx15.0",
+        "-S",
+        "-x",
+        "ir",
+        "<PROJECT>/build/dev/measurements/projection-asan-2026-10-19/captured-reference-layout.ll",
+        "-o",
+        "<PROJECT>/build/dev/measurements/projection-asan-2026-10-19/captured-reference-layout.s"
+      ],
+      "async_context_metadata": 12672,
+      "context_header": 16,
+      "frame_size": 12656,
+      "slots": [
+        {
+          "name": "%ticket.debug",
+          "index": 178,
+          "offset": 12056
+        },
+        {
+          "name": "%self.debug",
+          "index": 179,
+          "offset": 12064
+        },
+        {
+          "name": "%standaloneEntity.debug",
+          "index": 180,
+          "offset": 12072
+        },
+        {
+          "name": "%materials.debug",
+          "index": 181,
+          "offset": 12080
+        },
+        {
+          "name": "%pool.debug",
+          "index": 182,
+          "offset": 12088
+        },
+        {
+          "name": "%mode.debug",
+          "index": 247,
+          "offset": 12608
+        },
+        {
+          "name": "%entityContent.debug",
+          "index": 183,
+          "offset": 12096
+        },
+        {
+          "name": "%virtualContent.debug",
+          "index": 184,
+          "offset": 12104
+        },
+        {
+          "name": "%document.debug",
+          "index": 185,
+          "offset": 12112
+        },
+        {
+          "name": "%entityOnly.debug",
+          "index": 249,
+          "offset": 12616
+        },
+        {
+          "name": "%coloring.debug",
+          "index": 251,
+          "offset": 12624
+        },
+        {
+          "name": "%layers.debug",
+          "index": 186,
+          "offset": 12120
+        },
+        {
+          "name": "%error.debug",
+          "index": 188,
+          "offset": 12136
+        },
+        {
+          "name": "%preview.debug",
+          "index": 191,
+          "offset": 12160
+        },
+        {
+          "name": "%composition.debug",
+          "index": 131,
+          "offset": 10656
+        },
+        {
+          "name": "%current.debug",
+          "index": 253,
+          "offset": 12632
+        },
+        {
+          "name": "%current.debug38",
+          "index": 255,
+          "offset": 12640
+        },
+        {
+          "name": "%blockContent.debug",
+          "index": 142,
+          "offset": 11192
+        },
+        {
+          "name": "%current.debug51",
+          "index": 257,
+          "offset": 12648
+        },
+        {
+          "name": "%captured.debug",
+          "index": 193,
+          "offset": 12176
+        },
+        {
+          "name": "%virtualContent.debug75",
+          "index": 194,
+          "offset": 12184
+        },
+        {
+          "name": "%mesh.debug",
+          "index": 174,
+          "offset": 12016
+        }
+      ],
+      "required_bytes": 12672,
+      "size_difference": 0
+    },
+    "conclusion": "The baseline context metadata is 32 bytes short of the generated frame plus its header; the candidate sizes agree. The precise Swift compiler defect has not been established."
+  },
+  "benchmark_protocol": {
+    "command": "./dev test PreviewReuseTests --configuration Release",
+    "processes_per_variant": 3,
+    "samples_per_process": 1,
+    "fixture": "Existing temporary single-chunk world, 27-cell selection, synthetic empty MaterialLibrary; same PreviewReuseTests source.",
+    "cache": "OS page cache uncontrolled; test order fixed and unchanged. Three baseline processes followed by three candidate processes.",
+    "measurement": "Elapsed time from projection request through first sheet publication in testOtherFloorsAndLayerSwitchesReuseTheSelection.",
+    "interpretation": "Descriptive timing only, insufficient for a statistical zero-regression claim. The deterministic cache assertions separately check 200 switches without restarting work."
+  },
+  "limits": [
+    "No live input, presented frame, FPS, macOS 15 or TSan measurement.",
+    "No Refresh or disk-world synchronization behavior was changed.",
+    "The targeted suites do not constitute a full repository ASan pass.",
+    "The known AtmosphereRenderingTests ASan debt is outside this targeted block and is not declared resolved."
+  ],
+  "verification_repeats": [
+    {
+      "reason": "Standalone entity extraction still overflowed; then selected-content extraction still overflowed; then conditional validation changes still overflowed. All three variants were discarded."
+    },
+    {
+      "reason": "The first complete ASan matrix found an independent overflow in the pre-existing GrassOverlayFixture.render test helper; synchronous frame preparation passed the isolated failing test. The full matrix is repeated on the final production and test snapshot."
+    }
+  ],
+  "verification": [
+    {
+      "label": "original-minimal-asan",
+      "run": "20261019T135232.955329Z-eb9ffe",
+      "command": "test PreviewReuseTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 53638,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "seconds": 7.56,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 53647,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T135232.955329Z-eb9ffe/package-tests.log",
+          "seconds": 7.323,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "discarded-entity-extraction-asan",
+      "run": "20261019T135723.828543Z-c87095",
+      "command": "test PreviewReuseTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 54245,
+      "source_sha256": "96afd8a6aff189b0009aa1baa63e852a17f074b634fa6381770fdbfb40857fb1",
+      "sources_unchanged": true,
+      "seconds": 13.747,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 54254,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T135723.828543Z-c87095/package-tests.log",
+          "seconds": 13.632,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "discarded-selection-extraction-asan",
+      "run": "20261019T140053.411279Z-922f85",
+      "command": "test PreviewReuseTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 54535,
+      "source_sha256": "c84944afbae449f1f66c12af4ba744e77d16ea552b2c09a5bcff8a731f2e8050",
+      "sources_unchanged": true,
+      "seconds": 12.503,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 54545,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T140053.411279Z-922f85/package-tests.log",
+          "seconds": 12.386,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "discarded-guard-validation-asan",
+      "run": "20261019T140502.678461Z-0f3092",
+      "command": "test PreviewReuseTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 54977,
+      "source_sha256": "2d2f93c83d5ee939abb8b1e9b92218080ebc2aba1fc22cbc322dd1d74ca0e279",
+      "sources_unchanged": true,
+      "seconds": 12.898,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 54988,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T140502.678461Z-0f3092/package-tests.log",
+          "seconds": 12.777,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-minimal-asan",
+      "run": "20261019T141116.027404Z-8d6fa9",
+      "command": "test PreviewReuseTests --configuration Debug --asan",
+      "status": "passed",
+      "pid": 55468,
+      "source_sha256": "ce7d869eb1376012202c8fee9fa26dd70d376a5b8940ceb3a674b9f696560a0c",
+      "sources_unchanged": true,
+      "seconds": 11.805,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 55477,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141116.027404Z-8d6fa9/package-tests.log",
+          "seconds": 11.686,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-three-original-crashes-asan",
+      "run": "20261019T141142.769923Z-0fafe8",
+      "command": "test RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame RotationGizmoTests/testBlockWorldAxesComposeAroundOnePivotAndApplyAsOneUndo RotationGizmoTests/testUnsupportedTiltKeepsThePriorPreviewAndCannotApplyItOnRelease --configuration Debug --asan",
+      "status": "passed",
+      "pid": 55703,
+      "source_sha256": "ce7d869eb1376012202c8fee9fa26dd70d376a5b8940ceb3a674b9f696560a0c",
+      "sources_unchanged": true,
+      "seconds": 24.468,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T141142.769923Z-0fafe8/debug-asan.xcresult",
+            "-only-testing:StructuraTests/RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+            "-only-testing:StructuraTests/RotationGizmoTests/testBlockWorldAxesComposeAroundOnePivotAndApplyAsOneUndo",
+            "-only-testing:StructuraTests/RotationGizmoTests/testUnsupportedTiltKeepsThePriorPreviewAndCannotApplyItOnRelease",
+            "test"
+          ],
+          "pid": 55712,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141142.769923Z-0fafe8/tests.log",
+          "seconds": 24.301,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "before-test-fixture-repair-debug",
+      "run": "20261019T141304.232287Z-d97f32",
+      "command": "test Analysis ProjectionTests ModelInspectionTests RotationGizmoTests BlockRotationWorkflowTests InteractionWorkflowTests InteractionRegressionTests EditorFeedbackRegressionTests --configuration Debug",
+      "status": "passed",
+      "pid": 55942,
+      "source_sha256": "ce7d869eb1376012202c8fee9fa26dd70d376a5b8940ceb3a674b9f696560a0c",
+      "sources_unchanged": true,
+      "seconds": 53.228,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests"
+          ],
+          "pid": 55951,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141304.232287Z-d97f32/package-tests.log",
+          "seconds": 11.426,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T141304.232287Z-d97f32/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "pid": 56175,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141304.232287Z-d97f32/tests.log",
+          "seconds": 41.573,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "before-test-fixture-repair-release",
+      "run": "20261019T141420.592252Z-55c576",
+      "command": "test Analysis ProjectionTests ModelInspectionTests RotationGizmoTests BlockRotationWorkflowTests InteractionWorkflowTests InteractionRegressionTests EditorFeedbackRegressionTests --configuration Release",
+      "status": "passed",
+      "pid": 56423,
+      "source_sha256": "ce7d869eb1376012202c8fee9fa26dd70d376a5b8940ceb3a674b9f696560a0c",
+      "sources_unchanged": true,
+      "seconds": 153.62,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests"
+          ],
+          "pid": 56432,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141420.592252Z-55c576/package-tests.log",
+          "seconds": 35.863,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T141420.592252Z-55c576/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "pid": 56587,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141420.592252Z-55c576/tests.log",
+          "seconds": 117.477,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "additional-test-only-overflow-asan",
+      "run": "20261019T141701.392816Z-671bb3",
+      "command": "test Analysis ProjectionTests ModelInspectionTests RotationGizmoTests BlockRotationWorkflowTests InteractionWorkflowTests InteractionRegressionTests EditorFeedbackRegressionTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 56761,
+      "source_sha256": "ce7d869eb1376012202c8fee9fa26dd70d376a5b8940ceb3a674b9f696560a0c",
+      "sources_unchanged": true,
+      "seconds": 113.97,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 56770,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141701.392816Z-671bb3/package-tests.log",
+          "seconds": 6.754,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T141701.392816Z-671bb3/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "pid": 56856,
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261019T141701.392816Z-671bb3/tests.log",
+          "seconds": 106.93,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 59,
+            "passedTests": 58,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "Crash: xctest",
+                "targetName": "StructuraTests",
+                "testIdentifier": 33,
+                "testIdentifierString": "ModelInspectionTests/testGrassOverlayIsVisibleAndCacheStableFromAllFourWorldDirections()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ModelInspectionTests/testGrassOverlayIsVisibleAndCacheStableFromAllFourWorldDirections",
+                "testName": "testGrassOverlayIsVisibleAndCacheStableFromAllFourWorldDirections()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "label": "repaired-test-fixture-isolated-asan",
+      "run": "20261019T142033.084751Z-59f01a",
+      "command": "test ModelInspectionTests/testGrassOverlayIsVisibleAndCacheStableFromAllFourWorldDirections --configuration Debug --asan",
+      "status": "passed",
+      "pid": 57070,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 17.316,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T142033.084751Z-59f01a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ModelInspectionTests/testGrassOverlayIsVisibleAndCacheStableFromAllFourWorldDirections",
+            "test"
+          ],
+          "pid": 57079,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142033.084751Z-59f01a/tests.log",
+          "seconds": 17.084,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "final-quick",
+      "run": "20261019T142516.329132Z-c1445b",
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 58000,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 6.714,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "pid": 58009,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142516.329132Z-c1445b/architecture.log",
+          "seconds": 3.628,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "pid": 58011,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142516.329132Z-c1445b/module-map.log",
+          "seconds": 0.073,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "pid": 58013,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142516.329132Z-c1445b/tool-tests.log",
+          "seconds": 2.897,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "label": "baseline-1",
+      "run": "20261019T135617.945958Z-8e643d",
+      "command": "test PreviewReuseTests --configuration Release",
+      "status": "passed",
+      "pid": 53930,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "seconds": 23.149,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests"
+          ],
+          "pid": 53939,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T135617.945958Z-8e643d/package-tests.log",
+          "seconds": 22.933,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-2",
+      "run": "20261019T135641.227380Z-520b28",
+      "command": "test PreviewReuseTests --configuration Release",
+      "status": "passed",
+      "pid": 54046,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "seconds": 4.331,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests"
+          ],
+          "pid": 54056,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T135641.227380Z-520b28/package-tests.log",
+          "seconds": 4.208,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-3",
+      "run": "20261019T135645.609304Z-196f1e",
+      "command": "test PreviewReuseTests --configuration Release",
+      "status": "passed",
+      "pid": 54142,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "seconds": 4.328,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests"
+          ],
+          "pid": 54152,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T135645.609304Z-196f1e/package-tests.log",
+          "seconds": 4.207,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "debug",
+      "run": "20261019T142111.408534Z-1c039f",
+      "command": "test Analysis ProjectionTests ModelInspectionTests RotationGizmoTests BlockRotationWorkflowTests InteractionWorkflowTests InteractionRegressionTests EditorFeedbackRegressionTests --configuration Debug",
+      "status": "passed",
+      "pid": 57131,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 40.926,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests"
+          ],
+          "pid": 57141,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142111.408534Z-1c039f/package-tests.log",
+          "seconds": 4.917,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T142111.408534Z-1c039f/debug.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "pid": 57231,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142111.408534Z-1c039f/tests.log",
+          "seconds": 35.832,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "release",
+      "run": "20261019T142152.381056Z-8dd4a7",
+      "command": "test Analysis ProjectionTests ModelInspectionTests RotationGizmoTests BlockRotationWorkflowTests InteractionWorkflowTests InteractionRegressionTests EditorFeedbackRegressionTests --configuration Release",
+      "status": "passed",
+      "pid": 57324,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 63.587,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests"
+          ],
+          "pid": 57334,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142152.381056Z-8dd4a7/package-tests.log",
+          "seconds": 4.788,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T142152.381056Z-8dd4a7/release.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "pid": 57418,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142152.381056Z-8dd4a7/tests.log",
+          "seconds": 58.527,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "asan",
+      "run": "20261019T142256.021315Z-497058",
+      "command": "test Analysis ProjectionTests ModelInspectionTests RotationGizmoTests BlockRotationWorkflowTests InteractionWorkflowTests InteractionRegressionTests EditorFeedbackRegressionTests --configuration Debug --asan",
+      "status": "passed",
+      "pid": 57495,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 89.238,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 57505,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142256.021315Z-497058/package-tests.log",
+          "seconds": 6.766,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261019T142256.021315Z-497058/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/EditorFeedbackRegressionTests",
+            "-only-testing:StructuraTests/InteractionRegressionTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/ModelInspectionTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/RotationGizmoTests",
+            "test"
+          ],
+          "pid": 57594,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142256.021315Z-497058/tests.log",
+          "seconds": 82.191,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 59,
+            "passedTests": 59,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-1",
+      "run": "20261019T142433.481827Z-20e0dc",
+      "command": "test PreviewReuseTests --configuration Release",
+      "status": "passed",
+      "pid": 57702,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 4.654,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests"
+          ],
+          "pid": 57712,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142433.481827Z-20e0dc/package-tests.log",
+          "seconds": 4.528,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-2",
+      "run": "20261019T142438.184207Z-d04989",
+      "command": "test PreviewReuseTests --configuration Release",
+      "status": "passed",
+      "pid": 57799,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 4.486,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests"
+          ],
+          "pid": 57808,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142438.184207Z-d04989/package-tests.log",
+          "seconds": 4.365,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-3",
+      "run": "20261019T142442.717960Z-8c453e",
+      "command": "test PreviewReuseTests --configuration Release",
+      "status": "passed",
+      "pid": 57895,
+      "source_sha256": "0b93ce41c23d2fdd6152614c87b368f38156e8772084d1825231f695e475c3ef",
+      "sources_unchanged": true,
+      "seconds": 4.489,
+      "head": "af7db9e621a960a1bdedcf8575dadd2b276fab27",
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests"
+          ],
+          "pid": 57904,
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261019T142442.717960Z-8c453e/package-tests.log",
+          "seconds": 4.369,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "files": {
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": {
+      "baseline_sha256": "60a70d1fc416dc32089bed3354ee2351bab0056eb98631503d44a6674fb25575",
+      "candidate_sha256": "ea56cebfaa5d39330a48465a1d3fe6996c8a35f3a570ee4883720fa4cebcc091"
+    },
+    "Modules/Shell/Tests/ModelInspectionTests.swift": {
+      "baseline_sha256": "62244402ff514577352eb1d93d2d691b641d2a9103f89d7a6aca381028fb3370",
+      "candidate_sha256": "4d4af610943cf2ce3e8ae6920593d09f8fd7ff844b77e9835c1f86a627dc2e0b"
+    }
+  },
+  "benchmark": {
+    "baseline": {
+      "first_ready_ms": [
+        0.3526248037815094,
+        0.3993334248661995,
+        0.33366656862199306
+      ],
+      "median_ms": 0.3526248037815094,
+      "runs": [
+        "20261019T135617.945958Z-8e643d",
+        "20261019T135641.227380Z-520b28",
+        "20261019T135645.609304Z-196f1e"
+      ]
+    },
+    "candidate": {
+      "first_ready_ms": [
+        0.33466657623648643,
+        0.377333490177989,
+        0.3608749248087406
+      ],
+      "median_ms": 0.3608749248087406,
+      "runs": [
+        "20261019T142433.481827Z-20e0dc",
+        "20261019T142438.184207Z-d04989",
+        "20261019T142442.717960Z-8c453e"
+      ]
+    },
+    "delta_ms": 0.008250121027231216
+  },
+  "raw_archive": "projection-asan-2026-10-19-raw.zip"
+}
