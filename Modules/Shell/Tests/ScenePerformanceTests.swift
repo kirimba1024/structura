@@ -250,7 +250,7 @@ import simd
         await coordinator.finish(); await renderer.finish()
     }
 
-    private nonisolated static func waitForTerrain(_ coordinator: TerrainCoordinator,updates: AsyncStream<StreamingStatus>) async throws -> StreamingStatus {
+    nonisolated static func waitForTerrain(_ coordinator: TerrainCoordinator,updates: AsyncStream<StreamingStatus>) async throws -> StreamingStatus {
         try await withThrowingTaskGroup(of: StreamingStatus.self) { group in
             group.addTask {
                 var status = await coordinator.statistics()

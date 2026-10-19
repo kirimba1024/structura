@@ -336,16 +336,33 @@ import CoreText
         let child = try XCTUnwrap(session.workshop.editor),building = try XCTUnwrap(child.editing)
         child.paletteShown = false
         let builderSize = CGSize(width: 320,height: 650)
-        let builder = try await loadedLayout(WorkspaceInspector(session: child,editing: building,height: 650).disclosureGroupStyle(PixelDisclosureStyle()),size: builderSize,name: "direct-structure-building")
-        XCTAssertEqual(builder,builderSize)
         let dockSize = CGSize(width: Appearance.minimumWorkspaceWidth, height: Appearance.dockHeight)
-        for looking in [false, true] {
-            child.chooseSceneLook(looking)
-            let dock = try await loadedLayout(
-                WorkspaceDock(session: child, editing: building).frame(width: dockSize.width, height: dockSize.height), size: dockSize,
-                name: looking ? "visible-fly-mode" : "visible-edit-mode")
-            XCTAssertEqual(dock, dockSize)
+        var modeFrames: [CGRect] = []
+        for immediate in [true,false] {
+            building.setApplyImmediately(immediate)
+            let suffix = immediate ? "immediate" : "preview"
+            let builder = try await loadedLayout(WorkspaceInspector(session: child,editing: building,height: 650).disclosureGroupStyle(PixelDisclosureStyle()).hoverHints(),
+                size: builderSize,name: "direct-structure-building-"+suffix,inspect: { host in
+                    @MainActor func find(_ view: NSView) -> HoverHintTarget? {
+                        if let target = view as? HoverHintTarget,target.accessibilityHelp()?.hasPrefix("Apply immediately ·") == true { return target }
+                        return view.subviews.lazy.compactMap { find($0) }.first
+                    }
+                    let target = try XCTUnwrap(find(host)),rect = target.convert(target.bounds,to: host)
+                    XCTAssertGreaterThan(rect.width,80)
+                    XCTAssertGreaterThanOrEqual(rect.minX,8)
+                    XCTAssertLessThanOrEqual(rect.maxX,builderSize.width-8)
+                    modeFrames.append(rect)
+                })
+            XCTAssertEqual(builder,builderSize)
+            for looking in [false,true] {
+                child.chooseSceneLook(looking)
+                let dock = try await loadedLayout(
+                    WorkspaceDock(session: child,editing: building).frame(width: dockSize.width,height: dockSize.height),size: dockSize,
+                    name: (looking ? "visible-fly-mode-" : "visible-edit-mode-")+suffix)
+                XCTAssertEqual(dock,dockSize)
+            }
         }
+        XCTAssertEqual(modeFrames.first,modeFrames.last)
         await session.shutdown()
     }
 

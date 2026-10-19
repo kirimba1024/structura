@@ -124,3 +124,4 @@
 | 0115 | [Поддержка игрока и вкладка Search](0115-player-support-and-search.md) | — |
 | 0116 | [Геометрия предметов и отсутствие модели](0116-missing-model-geometry.md) | реализовано 19.10.2026. |
 | 0117 | [Остановка поиска и частичный результат](0117-search-stop-and-partial-results.md) | — |
+| 0118 | [Улететь от правки и видеть режим применения](0118-edit-flight-cancellation-and-visible-apply-mode.md) | — |

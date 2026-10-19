@@ -103,7 +103,8 @@ struct WorkspaceDock: View {
                             .font(Appearance.note).padding(12).frame(width: 304).background(Appearance.paper)
                     }
                 WorkshopDraftMenu(session: session)
-                Spacer(minLength: 0)
+                Text(inputHint).lineLimit(1).truncationMode(.tail)
+                    .frame(minWidth: 0,maxWidth: .infinity,alignment: .leading).layoutPriority(-1).hoverHint(inputHint)
                 LoadingStatusBar(session: session)
                 PerformanceMonitor(session: session)
                 IssuesButton(log: session.issues,compact: true) { session.sheet = .issues }
@@ -114,10 +115,20 @@ struct WorkspaceDock: View {
 
     private var inputHint: String {
         if session.input.prefersLook { return "Fly · WASD: move · E/Q: up/down · Tab: edit" }
-        if editing.isStamping { return "Edit · Click to place · Esc to cancel" }
+        if editing.isStamping {
+            return editing.brushModel.applyImmediately ? "Click to place a copy · ⌘Z: undo" : "Click to preview a copy · Apply to place"
+        }
+        if let preview = editing.preview {
+            if preview.isPlacement,editing.placement.followsCursor {
+                return editing.brushModel.applyImmediately ? "Click to place · Esc: cancel" : "Click to fix placement · Apply to accept"
+            }
+            return "Preview · Apply to accept · Esc: cancel"
+        }
         switch editing.brushModel.pointerTool {
         case .select: return "Edit · Click to select · Shift-click to extend"
-        case .paint: return editing.brushModel.applyImmediately ? "Edit · Click or drag to build · ⌘Z: undo" : "Edit · Click to preview · Apply to build"
+        case .paint:
+            let action = editing.usesTerrainBrush ? editing.brushModel.brushOperation.rawValue.lowercased() : editing.brushModel.placeBlocks ? "place" : "replace"
+            return editing.brushModel.applyImmediately ? "Click or drag to \(action) · ⌘Z: undo" : "Click or drag to preview · Apply to \(action)"
         case .erase: return editing.brushModel.applyImmediately ? "Edit · Click or drag to erase · ⌘Z: undo" : "Edit · Click to preview · Apply to erase"
         }
     }

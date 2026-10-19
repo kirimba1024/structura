@@ -107,6 +107,7 @@ package actor TerrainCoordinator {
         failures = failures.filter { retained.contains($0.key) }
         sourceIssues = sourceIssues.filter { retained.contains($0.key) }
         for (address,task) in active where !desired.contains(address) { task.cancel() }
+        if rebuilding != nil,dirty.keys.allSatisfy({ !retained.contains($0) }) { rebuilding?.cancel() }
         let resident = await renderer.retain(retained,revision: request)
         guard request == revision, !stopped else { return }
         complete.formUnion(resident.subtracting(dirty.keys))

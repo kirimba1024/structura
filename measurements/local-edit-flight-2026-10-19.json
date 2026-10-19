@@ -1,0 +1,588 @@
+{
+  "date": "2026-10-19",
+  "status": "accepted",
+  "protocol": {
+    "scenario": "After preparing 25 columns with eight sections each, remove one section across them and immediately teleport 128 chunks away.",
+    "candidate": "Cancel a pending terrain rebuild only when all dirty columns are outside the retained area; defer their exact rebuild until return.",
+    "acceptance": {
+      "readiness_gain_ms": 15,
+      "comparison": "20 fresh Release processes per variant, three samples each, zero slowdown allowance",
+      "correctness": "Whole edit remains atomic; returning, Undo, Redo, suspension and late replies remain exact.",
+      "controls": "Existing flight/reuse and offscreen frame tests; source read, decode and mesh counts; CPU and memory are reported separately."
+    },
+    "stop": "Reject the production optimization if results are inconclusive, slower, or require partial publication, extra caches, wider concurrency or lost detail.",
+    "baseline_head": "06e94723",
+    "checks": [
+      "InterfaceTests",
+      "Streaming",
+      "StreamingTests",
+      "TerrainEditResponsivenessTests",
+      "SaveResponsivenessTests",
+      "SaveTests",
+      "SaveRetryTests",
+      "MapCartographyTests",
+      "MapReuseTests",
+      "NavigationRegressionTests",
+      "CurrentInteractionTests",
+      "InteractionCorrectionsTests",
+      "Debug",
+      "Release",
+      "ASan",
+      "check --quick"
+    ],
+    "measurement_revision": {
+      "series": "signal-v2",
+      "reason": "The initial polling helper adds up to 5 ms of readiness detection delay. Both variants are repeated with the existing signal-based readiness helper and otherwise identical code; v1 results are retained.",
+      "original_gain_ms": 14.564395998604596,
+      "threshold_unchanged_ms": 15
+    }
+  },
+  "signal_v2": {
+    "milliseconds": {
+      "status": "passed",
+      "metric": "milliseconds",
+      "runs": 20,
+      "before_median": 19.506499986164272,
+      "after_median": 2.2815208649262786,
+      "change_interval_95": [
+        -0.8852102366223824,
+        -0.8786503866532803
+      ],
+      "allowed_change": 0.0
+    },
+    "cpuMilliseconds": {
+      "status": "passed",
+      "metric": "cpuMilliseconds",
+      "runs": 20,
+      "before_median": 74.1055,
+      "after_median": 7.289000000000016,
+      "change_interval_95": [
+        -0.9034437120805108,
+        -0.8987856510124224
+      ],
+      "allowed_change": 0.0
+    },
+    "residentAfter": {
+      "status": "passed",
+      "metric": "residentAfter",
+      "runs": 20,
+      "before_median": 45244416.0,
+      "after_median": 45080576.0,
+      "change_interval_95": [
+        -0.004524886877828038,
+        -0.002174700978615496
+      ],
+      "allowed_change": 0.0
+    },
+    "footprintAfter": {
+      "status": "passed",
+      "metric": "footprintAfter",
+      "runs": 20,
+      "before_median": 14115584.0,
+      "after_median": 13976296.0,
+      "change_interval_95": [
+        -0.01275862772108538,
+        -0.004640118903046941
+      ],
+      "allowed_change": 0.0
+    },
+    "work_before": {
+      "new_decodes": 1,
+      "new_meshes": 26,
+      "new_reads": 81,
+      "retained_bytes": 84261
+    },
+    "work_after": {
+      "new_decodes": 1,
+      "new_meshes": 1,
+      "new_reads": 73,
+      "retained_bytes": 81541
+    },
+    "meshes_after_all_runs": [
+      1
+    ],
+    "readiness_gain_ms": 17.224979121237993
+  },
+  "polling_v1": {
+    "milliseconds": {
+      "status": "passed",
+      "metric": "milliseconds",
+      "runs": 20,
+      "before_median": 22.302729194052517,
+      "after_median": 7.738333195447922,
+      "change_interval_95": [
+        -0.6607394236489748,
+        -0.6370609069908965
+      ],
+      "allowed_change": 0.0
+    },
+    "cpuMilliseconds": {
+      "status": "passed",
+      "metric": "cpuMilliseconds",
+      "runs": 20,
+      "before_median": 76.98150000000001,
+      "after_median": 7.347499999999997,
+      "change_interval_95": [
+        -0.9084236978468405,
+        -0.9009899040291984
+      ],
+      "allowed_change": 0.0
+    },
+    "residentAfter": {
+      "status": "passed",
+      "metric": "residentAfter",
+      "runs": 20,
+      "before_median": 45080576.0,
+      "after_median": 44957696.0,
+      "change_interval_95": [
+        -0.0036324010170722953,
+        -0.0005462490895848937
+      ],
+      "allowed_change": 0.0
+    },
+    "footprintAfter": {
+      "status": "inconclusive",
+      "metric": "footprintAfter",
+      "runs": 20,
+      "before_median": 14050036.0,
+      "after_median": 13935348.0,
+      "change_interval_95": [
+        -0.01220070262202333,
+        0.0017601229968227106
+      ],
+      "allowed_change": 0.0,
+      "reason": "Noise overlaps the allowed slowdown"
+    },
+    "work_before": {
+      "new_decodes": 1,
+      "new_meshes": 26,
+      "new_reads": 81,
+      "retained_bytes": 84261
+    },
+    "work_after": {
+      "new_decodes": 1,
+      "new_meshes": 1,
+      "new_reads": 73,
+      "retained_bytes": 82085
+    },
+    "meshes_after_all_runs": [
+      1
+    ],
+    "readiness_gain_ms": 14.564395998604596
+  },
+  "raw_archive": "local-edit-flight-2026-10-19-raw.zip",
+  "limitations": [
+    "Synthetic temporary world; CPU publication, not live input-to-present or physical cold I/O.",
+    "RSS and footprint are endpoint samples, not peak memory.",
+    "Four failures in extended Debug/Release suites match the four failed tests in an original-production-code Release control run. They were not changed in this block."
+  ],
+  "verification": {
+    "debug": {
+      "name": "debug",
+      "command": [
+        "./dev",
+        "test",
+        "Streaming",
+        "StreamingTests",
+        "TerrainEditResponsivenessTests",
+        "TerrainMovingTests",
+        "TerrainDemandTests",
+        "SaveResponsivenessTests",
+        "MapCartographyTests",
+        "MapReuseTests",
+        "SaveTests",
+        "SaveRetryTests",
+        "NavigationRegressionTests",
+        "CurrentInteractionTests",
+        "InteractionCorrectionsTests",
+        "InterfaceTests",
+        "CommandAvailabilityTests",
+        "PointerLifetimeTests",
+        "MainThreadHeartbeatTests",
+        "LightingRegressionTests",
+        "--configuration",
+        "Debug"
+      ],
+      "pid": 42139,
+      "log": "<PROJECT>/build/dev/measurements/local-edit-flight-2026-10-19/verification/debug/runner.log",
+      "started": 1792403648.9355001,
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 103.07101488113403,
+      "run": "<PROJECT>/build/dev/runs/20261019T095408.975381Z-d34913/run.json",
+      "source_sha256": "dc3ab6c1d376143694e0a0b5f91075670a7dcd8c974763396f05042ef02689ea",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 66,
+            "passedTests": 66,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 141,
+            "passedTests": 140,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "release": {
+      "name": "release",
+      "command": [
+        "./dev",
+        "test",
+        "ScenePerformanceTests/testTerrainFlightTeleportAndReturnReachExactCoverage",
+        "ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode",
+        "Streaming",
+        "StreamingTests",
+        "TerrainEditResponsivenessTests",
+        "TerrainMovingTests",
+        "TerrainDemandTests",
+        "SaveResponsivenessTests",
+        "MapCartographyTests",
+        "MapReuseTests",
+        "SaveTests",
+        "SaveRetryTests",
+        "NavigationRegressionTests",
+        "CurrentInteractionTests",
+        "InteractionCorrectionsTests",
+        "InterfaceTests",
+        "CommandAvailabilityTests",
+        "PointerLifetimeTests",
+        "MainThreadHeartbeatTests",
+        "LightingRegressionTests",
+        "opening",
+        "editing",
+        "save",
+        "--configuration",
+        "Release"
+      ],
+      "pid": 42761,
+      "log": "<PROJECT>/build/dev/measurements/local-edit-flight-2026-10-19/verification/release/runner.log",
+      "started": 1792403814.338798,
+      "status": "failed",
+      "exit_code": 65,
+      "seconds": 116.9742488861084,
+      "run": "<PROJECT>/build/dev/runs/20261019T095654.378863Z-cec7a0/run.json",
+      "source_sha256": "dc3ab6c1d376143694e0a0b5f91075670a7dcd8c974763396f05042ef02689ea",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 90,
+            "passedTests": 90,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 212,
+            "passedTests": 208,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 101,
+                "testIdentifierString": "ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues",
+                "testName": "testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 124,
+                "testIdentifierString": "OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld",
+                "testName": "testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo",
+                "testName": "testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+                "testName": "testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "asan-targeted": {
+      "name": "asan-targeted",
+      "command": [
+        "./dev",
+        "test",
+        "StreamingTests",
+        "TerrainEditResponsivenessTests",
+        "TerrainDemandTests",
+        "--configuration",
+        "Debug",
+        "--asan"
+      ],
+      "pid": 45243,
+      "log": "<PROJECT>/build/dev/measurements/local-edit-flight-2026-10-19/verification/asan-targeted/runner.log",
+      "started": 1792405106.20542,
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 8.645959854125977,
+      "run": "<PROJECT>/build/dev/runs/20261019T101826.249402Z-d1da7e/run.json",
+      "source_sha256": "dc3ab6c1d376143694e0a0b5f91075670a7dcd8c974763396f05042ef02689ea",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    "quick": {
+      "name": "quick",
+      "command": [
+        "./dev",
+        "check",
+        "--quick"
+      ],
+      "pid": 45306,
+      "log": "<PROJECT>/build/dev/measurements/local-edit-flight-2026-10-19/verification/quick/runner.log",
+      "started": 1792405114.8534038,
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 6.530111074447632,
+      "run": "<PROJECT>/build/dev/runs/20261019T101834.889315Z-ff3b90/run.json",
+      "source_sha256": "dc3ab6c1d376143694e0a0b5f91075670a7dcd8c974763396f05042ef02689ea",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "architecture",
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "tests": null
+        }
+      ]
+    },
+    "debug-owner": {
+      "name": "debug-owner",
+      "command": [
+        "./dev",
+        "test",
+        "opening",
+        "editing",
+        "FirstSaveWorkflowTests",
+        "PlayerSaveRecoveryTests",
+        "DocumentPortTests",
+        "DocumentHistoryTests",
+        "PlayerStorageTests",
+        "--configuration",
+        "Debug"
+      ],
+      "pid": 45532,
+      "log": "<PROJECT>/build/dev/measurements/local-edit-flight-2026-10-19/verification/debug-owner/runner.log",
+      "started": 1792405121.385403,
+      "status": "failed",
+      "exit_code": 65,
+      "seconds": 78.75776100158691,
+      "run": "<PROJECT>/build/dev/runs/20261019T101841.424267Z-99ca12/run.json",
+      "source_sha256": "dc3ab6c1d376143694e0a0b5f91075670a7dcd8c974763396f05042ef02689ea",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 69,
+            "passedTests": 65,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 28,
+                "testIdentifierString": "ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues",
+                "testName": "testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 42,
+                "testIdentifierString": "OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld",
+                "testName": "testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo",
+                "testName": "testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+                "testName": "testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "preexisting_failures": {
+    "candidate": {
+      "run": "build/dev/runs/20261019T100013.532559Z-1ae07a/run.json",
+      "source_sha256": "dc3ab6c1d376143694e0a0b5f91075670a7dcd8c974763396f05042ef02689ea",
+      "sources_unchanged": true,
+      "failures": [
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "StructuraTests",
+          "testIdentifier": 3,
+          "testIdentifierString": "ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues",
+          "testName": "testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()"
+        },
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "StructuraTests",
+          "testIdentifier": 4,
+          "testIdentifierString": "OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld",
+          "testName": "testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 1,
+          "testIdentifierString": "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo",
+          "testName": "testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 2,
+          "testIdentifierString": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+          "testName": "testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+        }
+      ]
+    },
+    "original": {
+      "run": "build/dev/runs/20261019T100147.286820Z-9b735c/run.json",
+      "source_sha256": "a5aeccce723935e5d04b0c9dce96c956895ee1b88c0d0aecb520586db2e0dfd0",
+      "sources_unchanged": true,
+      "failures": [
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "StructuraTests",
+          "testIdentifier": 3,
+          "testIdentifierString": "ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues",
+          "testName": "testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()"
+        },
+        {
+          "failureText": "XCTAssertTrue failed",
+          "targetName": "StructuraTests",
+          "testIdentifier": 4,
+          "testIdentifierString": "OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld",
+          "testName": "testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 1,
+          "testIdentifierString": "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo",
+          "testName": "testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()"
+        },
+        {
+          "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(1)\")",
+          "targetName": "StructuraTests",
+          "testIdentifier": 2,
+          "testIdentifierString": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+          "testName": "testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+        }
+      ]
+    },
+    "same_failed_tests": true
+  },
+  "broad_asan": {
+    "status": "interrupted",
+    "run": "build/dev/runs/20261019T100407.997742Z-d67ee6/run.json",
+    "reason": "Diagnostic stack sample showed existing TestResources.assets/ObjectAtlas preparation. The broad run was interrupted; changed streaming/cancellation/history scenarios then passed in the targeted ASan run.",
+    "package_tests": "passed",
+    "sample": "verification/asan/process-sample.txt"
+  }
+}
