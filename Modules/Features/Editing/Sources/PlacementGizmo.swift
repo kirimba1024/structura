@@ -7,6 +7,7 @@ import AppKit
 import simd
 
 @MainActor  package final class PlacementGizmo: NSView {
+    private static let handleHitRadius: CGFloat = 9
     package struct Target: Equatable {
         package let document: ObjectIdentifier
         package let selection: UInt64
@@ -122,8 +123,9 @@ import simd
                 let direction = CGPoint(x: dx/length*sign,y: dy/length*sign)
                 guard let tab = projection.tab(on: ring,direction: direction) else { return nil }
                 let separation = placed.map { hypot($0.end.x-tab.end.x,$0.end.y-tab.end.y) }.min() ?? 100
-                let grabberDistance = hypot(tab.start.x-ring.grabber.x,tab.start.y-ring.grabber.y)
-                let score = min(60,separation)+(area.contains(tab.end) ? 400.0 : 0)+(grabberDistance > 28 ? 200 : 0)+(sign > 0 ? 80 : 0)
+                let candidate = Handle(axis: axis,start: tab.start,end: tab.end)
+                let grabberDistance = projection.rings.map { distance($0.grabber,candidate) }.min() ?? 100
+                let score = min(60,separation)+(area.contains(tab.end) ? 400.0 : 0)+(grabberDistance > Self.handleHitRadius ? 200 : 0)+(sign > 0 ? 80 : 0)
                 return (tab.start,tab.end,score)
             }
             guard let best = candidates.max(by: { $0.2 < $1.2 }) else { continue }
@@ -163,7 +165,7 @@ import simd
     }
 
     private func handle(at point: CGPoint) -> Handle? {
-        handles.min { distance(point,$0) < distance(point,$1) }.flatMap { distance(point,$0) <= 9 ? $0 : nil }
+        handles.min { distance(point,$0) < distance(point,$1) }.flatMap { distance(point,$0) <= Self.handleHitRadius ? $0 : nil }
     }
     private func distance(_ p: CGPoint,_ handle: Handle) -> CGFloat {
         let a = handle.start,b = handle.end,dx = b.x-a.x,dy = b.y-a.y

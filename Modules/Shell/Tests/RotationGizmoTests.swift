@@ -58,6 +58,34 @@ import simd
         view.update(camera: projection.camera,selection: BlockSelection(.zero,.init(x: 2,y: 3,z: 1)))
         XCTAssertFalse(view.needsDisplay)
     }
+
+    func testSingleBlockRingGrabbersAndMovementTabsRemainDistinct() throws {
+        let selection = BlockSelection(.zero,.zero),center = SIMD3<Double>(repeating: 0.5)
+        for orthographic in [false,true] {
+            let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
+            let camera = CameraSnapshot(position: center+SIMD3(5,7,-8),forward: simd_normalize(SIMD3<Float>(-5,-7,8)),
+                aspect: 1.6,inputAt: nil,orthographicSpan: orthographic ? 12 : nil)
+            view.update(camera: camera,selection: selection)
+            let projection = try XCTUnwrap(view.projection)
+            for ring in projection.rings {
+                view.mouseMoved(with: try event(.mouseMoved,ring.grabber))
+                XCTAssertEqual(view.hoveredAxis,ring.axis)
+                XCTAssertFalse(view.hoveredHandle)
+                view.mouseDown(with: try event(.leftMouseDown,ring.grabber))
+                XCTAssertEqual(view.ringDrag?.ring.axis,ring.axis)
+                view.cancelGesture()
+            }
+            for handle in view.handles {
+                view.mouseMoved(with: try event(.mouseMoved,handle.end))
+                XCTAssertEqual(view.hoveredAxis,handle.axis)
+                XCTAssertTrue(view.hoveredHandle)
+                view.mouseDown(with: try event(.leftMouseDown,handle.end))
+                XCTAssertNil(view.ringDrag)
+                XCTAssertTrue(view.isDragging)
+                view.cancelGesture()
+            }
+        }
+    }
     func testRotationGrabbersStayAccessibleWhenALargeSelectionIsBehindThem() throws {
         let view = PlacementGizmo(frame: CGRect(x: 0,y: 0,width: 800,height: 600)),parent = NSView(frame: CGRect(x: 0,y: 0,width: 800,height: 600))
         parent.addSubview(view)

@@ -6,9 +6,14 @@ import ImageIO
 
 package enum PaletteTextures {
     package static func images(_ archive: ZipArchive) throws -> [(String,CGImage)] {
-        guard let bytes = try archive.read("assets/minecraft/atlases/armor_trims.json"),let root = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],let sources = root["sources"] as? [[String: Any]] else { return [] }
-        func image(_ id: String) throws -> (Int,Int,[UInt8]) {
-            guard let data = try archive.read(FontRaster.resource(id+".png",directory: "textures")),let source = CGImageSourceCreateWithData(data as CFData,nil),let image = CGImageSourceCreateImageAtIndex(source,0,nil),image.width <= 2048,image.height <= 2048 else { throw WorldError.invalid("Invalid palette texture: "+id) }
+        let sources = try ["armor_trims","blocks","items"].flatMap { name -> [[String: Any]] in
+            guard let bytes = try archive.read("assets/minecraft/atlases/"+name+".json"),let root = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],let sources = root["sources"] as? [[String: Any]] else { return [] }
+            return sources
+        }
+        func image(_ id: String,palette: Bool = false) throws -> (Int,Int,[UInt8]) {
+            let palettePath = FontRaster.resource(id+".png",directory: "textures/palettes")
+            let path = palette && archive.entries[palettePath] != nil ? palettePath : FontRaster.resource(id+".png",directory: "textures")
+            guard let data = try archive.read(path),let source = CGImageSourceCreateWithData(data as CFData,nil),let image = CGImageSourceCreateImageAtIndex(source,0,nil),image.width <= 2048,image.height <= 2048 else { throw WorldError.invalid("Invalid palette texture: "+id) }
             var pixels = [UInt8](repeating: 0,count: image.width*image.height*4)
             let valid = pixels.withUnsafeMutableBytes { data -> Bool in
                 guard let context = CGContext(data: data.baseAddress,width: image.width,height: image.height,bitsPerComponent: 8,bytesPerRow: image.width*4,space: CGColorSpaceCreateDeviceRGB(),bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
@@ -21,9 +26,9 @@ package enum PaletteTextures {
         var result: [(String,CGImage)] = []
         for source in sources where (source["type"] as? String)?.hasSuffix("paletted_permutations") == true {
             guard let names = source["textures"] as? [String],let key = source["palette_key"] as? String,let variants = source["permutations"] as? [String: String] else { throw WorldError.invalid("Invalid palette permutations") }
-            let (_,_,base) = try image(key)
+            let (_,_,base) = try image(key,palette: true)
             for (suffix,palette) in variants.sorted(by: { $0.key < $1.key }) {
-                let (_,_,replacement) = try image(palette)
+                let (_,_,replacement) = try image(palette,palette: true)
                 guard replacement.count == base.count else { throw WorldError.invalid("Texture palettes have different sizes") }
                 let mapping = Dictionary(stride(from: 0,to: base.count,by: 4).filter { base[$0+3] > 0 }.map { (color(base,$0),$0) },uniquingKeysWith: { _,last in last })
                 for name in names {

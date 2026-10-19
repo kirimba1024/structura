@@ -241,7 +241,7 @@ import simd
         let projection = try XCTUnwrap(ringView.projection)
         let ring = try XCTUnwrap(projection.rings.first { $0.axis == axis.index })
         ringView.mouseDown(with: try event(.leftMouseDown,ring.grabber))
-        XCTAssertEqual(ringView.ringDrag?.ring.axis,axis.index)
+        XCTAssertEqual(ringView.ringDrag?.ring.axis,axis.index,"Grabber: \(ring.grabber); handles: \(ringView.handles)")
         let end = try XCTUnwrap(projection.project(ring.plane.point(at: ring.grabberAngle+Double.pi/2,radius: 1.1)))
         ringView.mouseDragged(with: try event(.leftMouseDragged,end))
         await editing.blockTransform.waitUntilIdle(); await editing.previewWork.wait()

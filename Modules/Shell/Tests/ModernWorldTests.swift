@@ -288,7 +288,7 @@ final class ModernWorldTests: XCTestCase {
         await session.waitForOpening()
         XCTAssertNotNil(session.editing,session.details)
         XCTAssertEqual(session.camera.position,SIMD3(12,78,99))
-        XCTAssertTrue(session.issues.issues.contains { $0.text.contains("Unable to read local player") && $0.text.contains(world.playerFile.lastPathComponent) })
+        XCTAssertTrue(session.issues.issues.contains { $0.text.contains("Unable to read local player") && $0.text.contains(world.playerFile.lastPathComponent) },session.issues.details)
         await session.players.reload()
         XCTAssertEqual(session.players.players.map(\.id),["healthy"])
         XCTAssertEqual(session.players.selected?.player,healthyData)

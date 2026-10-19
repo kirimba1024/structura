@@ -1,0 +1,716 @@
+{
+  "format": 1,
+  "date": "2026-10-19",
+  "base_commit": "42aec6c7286e28cca2c14c88afd7ef620b3a0335",
+  "frozen_source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+  "changes": [
+    "Read item trim palettes from armor_trims, blocks and items atlas definitions, supporting textures/palettes.",
+    "Place movement tabs clear of the actual hit zones of all rotation grabbers."
+  ],
+  "production": {
+    "Modules/Engine/Assets/Sources/PaletteTextures.swift": {
+      "base_commit": "42aec6c7286e28cca2c14c88afd7ef620b3a0335",
+      "baseline_sha256": "20473bc195468ea210b9bb9126da234206d9acbfa03a8a3e657b9f781852eb6e",
+      "candidate_sha256": "4ecf48eadb3359821e5c1956ad376f66f2cf5ffd14ac06c881ad9878887e6c3f"
+    },
+    "Modules/Features/Editing/Sources/PlacementGizmo.swift": {
+      "base_commit": "42aec6c7286e28cca2c14c88afd7ef620b3a0335",
+      "baseline_sha256": "f5918e3d1c34520d17cf399025275de23193d57d5a6a3fe884ea6cf2593859e0",
+      "candidate_sha256": "4b639741e45d4f3588f4d9c5c430ca2894be29bd646cd64d93caed8cab5bebfd"
+    }
+  },
+  "benchmark_protocol": {
+    "fixture": "Temporary single-chunk Anvil 3955 world and the same locally installed Java client.",
+    "processes_per_variant": 3,
+    "measured_samples_per_process": 3,
+    "warmup": "One unrecorded operation per scenario and process.",
+    "cache": "Fresh application resource library versus same-session resource reuse; OS page cache uncontrolled.",
+    "timing": "CPU Open ready; no GPU draw or present.",
+    "interpretation": "First Open costs about 5.3 ms more (0.78%); repeated Open is about 3.3 ms faster. No claim of zero slowdown. The retained object atlas remains exactly 32 MiB.",
+    "order": "Three baseline processes followed by three candidate processes; all thermal states nominal."
+  },
+  "benchmarks": {
+    "resource-open-first": {
+      "baseline": {
+        "process_medians_ms": [
+          683.694583363831,
+          673.4737916849554,
+          683.2601251080632
+        ],
+        "median_ms": 683.2601251080632,
+        "process_cpu_medians_ms": [
+          686.8500000000001,
+          676.8620000000001,
+          686.7750000000001
+        ],
+        "cpu_median_ms": 686.7750000000001,
+        "work": {
+          "item_models": 762,
+          "object_atlas_bytes": 33554432,
+          "object_atlas_height": 4096,
+          "object_atlas_tiles": 2717,
+          "object_atlas_width": 2048,
+          "resource_issues": 250
+        },
+        "thermal_states": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "candidate": {
+        "process_medians_ms": [
+          688.5560418013483,
+          687.5747498124838,
+          689.0058750286698
+        ],
+        "median_ms": 688.5560418013483,
+        "process_cpu_medians_ms": [
+          692.1640000000002,
+          691.9569999999999,
+          692.6020000000003
+        ],
+        "cpu_median_ms": 692.1640000000002,
+        "work": {
+          "item_models": 1012,
+          "object_atlas_bytes": 33554432,
+          "object_atlas_height": 4096,
+          "object_atlas_tiles": 2773,
+          "object_atlas_width": 2048,
+          "resource_issues": 0
+        },
+        "thermal_states": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "fixture_digest": "adab1f3d3ceffd61d79397572f267fce970e9c054e5da2af74b7e3ecc0e7135d",
+      "delta_ms": 5.295916693285108,
+      "delta_percent": 0.7750952380614295
+    },
+    "resource-open-warm": {
+      "baseline": {
+        "process_medians_ms": [
+          29.648374998942018,
+          30.178666580468416,
+          29.72216671332717
+        ],
+        "median_ms": 29.72216671332717,
+        "process_cpu_medians_ms": [
+          170.17399999999998,
+          172.52300000000014,
+          171.44500000000062
+        ],
+        "cpu_median_ms": 171.44500000000062,
+        "work": {
+          "item_models": 762,
+          "object_atlas_bytes": 33554432,
+          "object_atlas_height": 4096,
+          "object_atlas_tiles": 2717,
+          "object_atlas_width": 2048,
+          "resource_issues": 250
+        },
+        "thermal_states": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "candidate": {
+        "process_medians_ms": [
+          26.444749906659126,
+          26.573749957606196,
+          26.291124988347292
+        ],
+        "median_ms": 26.444749906659126,
+        "process_cpu_medians_ms": [
+          156.42199999999957,
+          156.86699999999928,
+          157.09699999999975
+        ],
+        "cpu_median_ms": 156.86699999999928,
+        "work": {
+          "item_models": 1012,
+          "object_atlas_bytes": 33554432,
+          "object_atlas_height": 4096,
+          "object_atlas_tiles": 2773,
+          "object_atlas_width": 2048,
+          "resource_issues": 0
+        },
+        "thermal_states": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "fixture_digest": "adab1f3d3ceffd61d79397572f267fce970e9c054e5da2af74b7e3ecc0e7135d",
+      "delta_ms": -3.277416806668043,
+      "delta_percent": -11.026843494550743
+    }
+  },
+  "verification": [
+    {
+      "run": "20261019T112746.403207Z-2cde75",
+      "command": "test OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible RotationGizmoTests --configuration Debug",
+      "status": "failed",
+      "pid": 46935,
+      "source_sha256": "e9f5d4bc39850f5a79ceca33d4df361da32a6558dba62e666f6f4dbaabcc92e6",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 36.58,
+          "pid": 46944,
+          "log": "<PROJECT>/build/dev/runs/20261019T112746.403207Z-2cde75/tests.log",
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 18,
+            "passedTests": 14,
+            "failedTests": 4,
+            "skippedTests": 0
+          },
+          "failed_cases": [
+            "ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues()",
+            "OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld()",
+            "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+            "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261019T113116.692743Z-e7cba4",
+      "command": "test OpenReusePerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 47295,
+      "source_sha256": "ab91fab2327cb432d2f5e5ea1fd391cad173bcb6b3e7eb3b337cb3c757f230ad",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 85.885,
+          "pid": 47304,
+          "log": "<PROJECT>/build/dev/runs/20261019T113116.692743Z-e7cba4/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T113325.190077Z-ba4fef",
+      "command": "test OpenReusePerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 47668,
+      "source_sha256": "ab91fab2327cb432d2f5e5ea1fd391cad173bcb6b3e7eb3b337cb3c757f230ad",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 9.041,
+          "pid": 47678,
+          "log": "<PROJECT>/build/dev/runs/20261019T113325.190077Z-ba4fef/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T113334.446629Z-3205fe",
+      "command": "test OpenReusePerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 47724,
+      "source_sha256": "ab91fab2327cb432d2f5e5ea1fd391cad173bcb6b3e7eb3b337cb3c757f230ad",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 8.599,
+          "pid": 47734,
+          "log": "<PROJECT>/build/dev/runs/20261019T113334.446629Z-3205fe/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T113404.031287Z-58d893",
+      "command": "test ItemTextureModelsTests RotationGizmoTests OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible --configuration Debug",
+      "status": "failed",
+      "pid": 47833,
+      "source_sha256": "649852aed9339d351e9cb9ef5c0fe19562506d1a7a265ca0f44f394968c4bbe9",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "seconds": 4.15,
+          "pid": 47842,
+          "log": "<PROJECT>/build/dev/runs/20261019T113404.031287Z-58d893/package-tests.log",
+          "exit_code": 1
+        }
+      ]
+    },
+    {
+      "run": "20261019T113436.552303Z-b49a79",
+      "command": "test ItemTextureModelsTests RotationGizmoTests OpeningTests/testInvalidIconAndTextureMetadataDoNotPreventOpeningTheWorld ModernWorldTests/testBrokenLocalPlayerDoesNotBlockTheWorldOrHealthyProfilesAndIsVisibleInIssues BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible --configuration Debug",
+      "status": "failed",
+      "pid": 48064,
+      "source_sha256": "e300f318274adb43ff2de355a933186b8b1f1d355ffc42d63f1ceeb882f27213",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 7.747,
+          "pid": 48073,
+          "log": "<PROJECT>/build/dev/runs/20261019T113436.552303Z-b49a79/package-tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "failed_cases": []
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 34.238,
+          "pid": 48411,
+          "log": "<PROJECT>/build/dev/runs/20261019T113436.552303Z-b49a79/tests.log",
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 19,
+            "passedTests": 16,
+            "failedTests": 3,
+            "skippedTests": 0
+          },
+          "failed_cases": [
+            "BlockRotationWorkflowTests/testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo()",
+            "RotationGizmoTests/testSingleBlockRingGrabbersAndMovementTabsRemainDistinct()",
+            "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible()"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261019T113638.035887Z-4caf72",
+      "command": "test RotationGizmoTests BlockRotationWorkflowTests --configuration Debug",
+      "status": "passed",
+      "pid": 48616,
+      "source_sha256": "81e0a08fc6b8e82e3168e34918414a6fa161b1d9b67f70e86d72dffb195cfb53",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 27.797,
+          "pid": 48630,
+          "log": "<PROJECT>/build/dev/runs/20261019T113638.035887Z-4caf72/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T113742.887927Z-51ae0a",
+      "command": "test Assets EntityItemGeometryTests opening editing save NavigationRegressionTests RotationGizmoTests ResourceReuseTests CatalogPreviewTests WorkbenchParityTests/testIssuesKeepTheLatestUniqueDetails --configuration Debug",
+      "status": "failed",
+      "pid": 48814,
+      "source_sha256": "81e0a08fc6b8e82e3168e34918414a6fa161b1d9b67f70e86d72dffb195cfb53",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "seconds": 17.331,
+          "pid": 48823,
+          "log": "<PROJECT>/build/dev/runs/20261019T113742.887927Z-51ae0a/package-tests.log",
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 49,
+            "passedTests": 48,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1
+          },
+          "failed_cases": [
+            "-[AssetsTests.MinecraftClientTests testInstalledModernClientsLoadTheirOwnBlockModelsAndNameTheirLimitations]"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261019T113936.165756Z-b77a2b",
+      "command": "test Assets EntityItemGeometryTests opening editing save NavigationRegressionTests RotationGizmoTests ResourceReuseTests CatalogPreviewTests WorkbenchParityTests/testIssuesKeepTheLatestUniqueDetails --configuration Debug",
+      "status": "passed",
+      "pid": 48966,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 79.764,
+          "pid": 48978,
+          "log": "<PROJECT>/build/dev/runs/20261019T113936.165756Z-b77a2b/package-tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 49,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "failed_cases": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 68.599,
+          "pid": 49438,
+          "log": "<PROJECT>/build/dev/runs/20261019T113936.165756Z-b77a2b/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 127,
+            "passedTests": 127,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T114259.443919Z-7cb08b",
+      "command": "test Assets EntityItemGeometryTests opening editing save NavigationRegressionTests RotationGizmoTests ResourceReuseTests CatalogPreviewTests WorkbenchParityTests/testIssuesKeepTheLatestUniqueDetails --configuration Release",
+      "status": "passed",
+      "pid": 49710,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 61.903,
+          "pid": 49719,
+          "log": "<PROJECT>/build/dev/runs/20261019T114259.443919Z-7cb08b/package-tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 49,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "failed_cases": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 122.09,
+          "pid": 50182,
+          "log": "<PROJECT>/build/dev/runs/20261019T114259.443919Z-7cb08b/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 127,
+            "passedTests": 127,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T114603.777104Z-b24ab8",
+      "command": "test ItemTextureModelsTests RotationGizmoTests --configuration Debug --asan",
+      "status": "failed",
+      "pid": 50419,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 13.842,
+          "pid": 50430,
+          "log": "<PROJECT>/build/dev/runs/20261019T114603.777104Z-b24ab8/package-tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "failed_cases": []
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 63.911,
+          "pid": 50799,
+          "log": "<PROJECT>/build/dev/runs/20261019T114603.777104Z-b24ab8/tests.log",
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 15,
+            "passedTests": 12,
+            "failedTests": 3,
+            "skippedTests": 0
+          },
+          "failed_cases": [
+            "RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame()",
+            "RotationGizmoTests/testBlockWorldAxesComposeAroundOnePivotAndApplyAsOneUndo()",
+            "RotationGizmoTests/testUnsupportedTiltKeepsThePriorPreviewAndCannotApplyItOnRelease()"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261019T114949.978210Z-bd0dcd",
+      "command": "test RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame --configuration Debug --asan",
+      "status": "failed",
+      "pid": 51083,
+      "source_sha256": "1413283ba326249ba009fefb27306bfbc27dd0d20a41e6c960fe06d81c879a34",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 33.124,
+          "pid": 51094,
+          "log": "<PROJECT>/build/dev/runs/20261019T114949.978210Z-bd0dcd/tests.log",
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "failed_cases": [
+            "RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame()"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "20261019T115114.819522Z-88382b",
+      "command": "test ItemTextureModelsTests RotationGizmoTests/testSingleBlockRingGrabbersAndMovementTabsRemainDistinct RotationGizmoTests/testTabsArePerpendicularToTheirProjectedRingsAndDraggingFollowsTheWorldAxis RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame RotationGizmoTests/testRotationGrabbersStayAccessibleWhenALargeSelectionIsBehindThem --configuration Debug --asan",
+      "status": "passed",
+      "pid": 51259,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 7.793,
+          "pid": 51270,
+          "log": "<PROJECT>/build/dev/runs/20261019T115114.819522Z-88382b/package-tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0
+          },
+          "failed_cases": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 8.725,
+          "pid": 51371,
+          "log": "<PROJECT>/build/dev/runs/20261019T115114.819522Z-88382b/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T115131.564692Z-c1ecce",
+      "command": "test OpenReusePerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 51478,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 29.245,
+          "pid": 51488,
+          "log": "<PROJECT>/build/dev/runs/20261019T115131.564692Z-c1ecce/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T115201.026287Z-783f43",
+      "command": "test OpenReusePerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 51555,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 8.836,
+          "pid": 51565,
+          "log": "<PROJECT>/build/dev/runs/20261019T115201.026287Z-783f43/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T115210.080361Z-5f4350",
+      "command": "test OpenReusePerformanceTests --configuration Release",
+      "status": "passed",
+      "pid": 51605,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 8.844,
+          "pid": 51615,
+          "log": "<PROJECT>/build/dev/runs/20261019T115210.080361Z-5f4350/tests.log",
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "run": "20261019T115219.138501Z-9172e6",
+      "command": "check --quick",
+      "status": "passed",
+      "pid": 51658,
+      "source_sha256": "7d430cf1d33b152a4d8564035b0dd8cb28ab0e279a79b0523591f814c9b9f8c7",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 3.643,
+          "pid": 51668,
+          "log": "<PROJECT>/build/dev/runs/20261019T115219.138501Z-9172e6/architecture.log",
+          "exit_code": 0
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.074,
+          "pid": 51671,
+          "log": "<PROJECT>/build/dev/runs/20261019T115219.138501Z-9172e6/module-map.log",
+          "exit_code": 0
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 2.858,
+          "pid": 51673,
+          "log": "<PROJECT>/build/dev/runs/20261019T115219.138501Z-9172e6/tool-tests.log",
+          "exit_code": 0
+        }
+      ]
+    }
+  ],
+  "asan_limitation": {
+    "status": "Broad RotationGizmoTests ASan failed; not a passing gate.",
+    "candidate": "Five package cases and 12 hosted cases passed; three fixture-based hosted cases crashed with the same heap-buffer-overflow in the async closure inside Analysis.ProjectionSession.refresh.",
+    "counterfactual": "With both production files replaced by exact base-commit contents, testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame reproduces the same ASan overflow in that closure at offset +0x700.",
+    "changed_logic": "A separate ASan run passes five item texture cases and four synthetic rotation/layout cases. Sanitizer checks and assertions remain enabled.",
+    "candidate_files_restored": true
+  },
+  "limits": [
+    "No windows or Computer Use. World writes use temporary fixtures.",
+    "The full-world disk-refresh feature is not implemented here.",
+    "Whole-world, GPU, peak-memory and live-input performance are not established."
+  ],
+  "raw_archive": {
+    "path": "opening-gizmo-2026-10-19-raw.zip",
+    "sha256": "cfe47b28b12045e63337afbf7052cbbbedc05756ed69a9edf3859745f186da31",
+    "bytes": 892317
+  }
+}
