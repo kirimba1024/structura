@@ -19,7 +19,7 @@ GROUPS = {
     "players": ["PlayerSupportTests", "PlayerBackupTests", "PlayerSupportWorkflowTests", "PlayerStorageTests", "LazyPlayerProfileTests", "PlayerDraftTests", "PlayerLifetimeTests", "PlayerSaveRecoveryTests",
                 "PlayerProfileWorkflowTests", "PlayerCloseTests", "PlayerTransformLifetimeTests", "PlayerDisplayTests", "IndividualWorkflowTests",
                 "InventoryItemWorkflowTests", "WorkflowQualityTests", "UserScenarioRepairTests", "ApplicationExitTests", "InventorySearchTests"],
-    "search": ["SearchWorkspaceTests", "ObjectSearchTests", "InventorySearchTests", "WorkspaceNavigationTests"],
+    "search": ["SearchCancellationTests", "SearchWorkspaceTests", "ObjectSearchTests", "InventorySearchTests", "WorkspaceNavigationTests"],
     "responsiveness": ["Diagnostics", "DiagnosticsTests", "CommandAcknowledgementTests", "SaveResponsivenessTests", "OpeningTests", "PlayerLifetimeTests",
                        "CompassLayoutTests", "PointerLifetimeTests", "TerrainDemandTests", "MapPresentationTests", "CommandAvailabilityTests"],
     "maps": ["MapSessionTests", "MapLocalTests", "MapTileCacheTests", "MapSurfaceRasterTests", "MapCachedTerrainTests"],

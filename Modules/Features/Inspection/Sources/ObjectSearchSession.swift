@@ -22,6 +22,10 @@ import Combine
     @Published  package private(set) var status = "Find blocks, entities or players by name, ID or UUID. World blocks and entities are searched within 8 chunks of the camera."
     @Published  package private(set) var running = false
     @Published  package private(set) var stale = false
+    @Published  package private(set) var resultQuery = ""
+    private var unavailableProfiles = 0
+    private var partial = ObjectSearchResult()
+    private var nextProgress = ContinuousClock.now
     private var revision: UInt64 = 0
     private let document: WorldDocument
     package weak var issues: (any IssueSink)?
@@ -46,7 +50,11 @@ import Combine
     package func find(selection: BlockSelection?,cells: Set<BlockPosition>?,center: SIMD3<Double>,playersWorld: URL? = nil,dimension: String? = nil,documentRevision: UInt64? = nil) {
         let playersWorld = kind == .players || kind == .all || kind == .inventory && includesPlayers ? playersWorld : nil
         let request = Request(text: text,kind: kind,region: inSelection ? selection : nil,cells: cells,center: center,playersWorld: playersWorld,dimension: dimension)
-        running = true; status = "Searching…"
+        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        resultQuery = kind.rawValue + " · " + (query.isEmpty ? "all names" : "“"+query+"”")
+        result = ObjectSearchResult(); page = 0; chosen = nil; stale = false; unavailableProfiles = 0
+        partial = ObjectSearchResult(); nextProgress = .now
+        running = true; status = "Searching · "+resultQuery
         let activity = issues?.beginActivity(command: "Find",screen: "Objects",revision: documentRevision)
         let issues = issues
         work.start { [self] ticket in
@@ -67,89 +75,107 @@ import Combine
     private func performFind(_ request: Request,ticket: LatestTask.Ticket,activity: UUID?,issues: (any IssueSink)?) async {
         defer { issues?.endActivity(activity); if work.accepts(ticket) { running = false } }
         do {
-            let loaded = try await loadColumns(request)
-            let (matches,playerIssues) = try await pool.runCancellable { check in
-                try Self.search(loaded.columns,request: request,check: check)
-            }
-            var found = matches
-            found.unavailableColumns = loaded.missing
+            guard request.text.count <= 256 else { throw WorldError.invalid("Search text must contain at most 256 characters") }
+            let bounds = await document.bounds
+            let (columns,scope) = request.kind == .players ? ([], "in saved player profiles") : try Self.scope(region: request.region,bounds: bounds,center: request.center)
+            let revision = await document.revision
+            guard work.accepts(ticket) else { return }
+            self.revision = revision
+            try await findColumns(columns,request: request,ticket: ticket,issues: issues)
+            try await findProfiles(request,ticket: ticket,issues: issues)
             let currentRevision = await document.revision
             guard work.accepts(ticket) else { return }
-            guard currentRevision == loaded.revision else {
+            guard currentRevision == revision else {
                 stale = true
                 status = "The document changed; search again for current results"
                 return
             }
-            self.revision = loaded.revision; stale = false
-            result = found; page = 0; chosen = found.matches.first
-            status = summary(found,scope: loaded.scope+(request.playersWorld == nil || request.kind == .players ? "" : " and saved player profiles"))
-            if !playerIssues.isEmpty {
-                status += "\n"+playerIssues.map(\.description).joined(separator: "\n")
-                for issue in playerIssues { issues?.report("Player search: " + issue.description) }
-            }
+            stale = false
+            publish(force: true)
+            status = resultQuery+"\n"+summary(result ?? ObjectSearchResult(),scope: scope+(request.playersWorld == nil || request.kind == .players ? "" : " and saved player profiles"))
         } catch is CancellationError {
-        } catch { if work.accepts(ticket) { status = error.localizedDescription } }
+        } catch {
+            if work.accepts(ticket) {
+                publish(force: true)
+                status = resultQuery+"\n"+error.localizedDescription
+                issues?.report("Find: "+error.localizedDescription)
+            }
+        }
     }
 
-    private struct LoadedColumns: Sendable {
-        let columns: [ChunkColumn]
-        let scope: String
-        let revision: UInt64
-        let missing: Int
-    }
-
-    private func loadColumns(_ request: Request) async throws -> LoadedColumns {
-        let bounds = await document.bounds
-        let (columns,scope) = request.kind == .players ? ([], "in saved player profiles") : try Self.scope(region: request.region,bounds: bounds,center: request.center)
-        let revision = await document.revision
-        var loaded: [ChunkColumn] = [],missing = 0
-        for address in columns {
+    private func findColumns(_ columns: [ColumnAddress],request: Request,ticket: LatestTask.Ticket,issues: (any IssueSink)?) async throws {
+        for (index,address) in columns.enumerated() {
             try Task.checkCancellation()
             do {
-                if let column = try await document.column(address) { loaded.append(column) } else { missing += 1 }
-            } catch is CancellationError { throw CancellationError() } catch { missing += 1 }
+                if let column = try await document.column(address) {
+                    let part = try await pool.runCancellable { check in
+                        try ObjectSearch.search([column],text: request.text,kind: request.kind,region: request.region,
+                            cells: request.region == nil ? nil : request.cells,center: request.center,check: check)
+                    }
+                    try accept(part,request: request,ticket: ticket)
+                }
+            } catch is CancellationError { throw CancellationError() }
+            catch {
+                guard work.accepts(ticket) else { throw CancellationError() }
+                partial.unavailableColumns += 1
+                issues?.report("Find · chunk \(address.x), \(address.z): "+error.localizedDescription)
+            }
+            guard work.accepts(ticket) else { throw CancellationError() }
+            if publish() { status = "Searching · "+resultQuery+"\n\((index+1).formatted()) / \(columns.count.formatted()) chunks checked" }
         }
-        return LoadedColumns(columns: loaded,scope: scope,revision: revision,missing: missing)
     }
 
-    nonisolated private static func search(_ captured: [ChunkColumn],request: Request,check: @Sendable () throws -> Void) throws -> (ObjectSearchResult,[FileReadIssue]) {
-        let text = request.text,kind = request.kind,region = request.region,cells = request.cells,center = request.center
-        let playersWorld = request.playersWorld,dimension = request.dimension
-        if kind == .inventory {
-            let catalog = try playersWorld.map { try PlayerStorage.catalog($0,check: check) } ?? FileCatalog<PlayerData>()
-            return (try InventorySearch.search(captured,text: text,region: region,cells: region == nil ? nil : cells,players: catalog.items,center: center,check: check),catalog.issues)
-        }
-        var result = try ObjectSearch.search(captured,text: text,kind: kind,region: region,cells: region == nil ? nil : cells,center: center,check: check)
-        var readIssues: [FileReadIssue] = []
-        if let playersWorld, kind == .all || kind == .players {
-            let catalog = try PlayerStorage.index(playersWorld, check: check)
-            readIssues = catalog.issues
-            let words = ObjectSearch.words(text)
-            for profile in catalog.items {
-                try check()
-                if profile.cachedName != nil, !ObjectSearch.matches(profile.name + " " + profile.id + " minecraft:player", words: words) { continue }
-                do {
-                    let player = try PlayerStorage.load(profile, check: check)
-                    guard ObjectSearch.matches(player.name + " " + player.id + " minecraft:player", words: words) else { continue }
-                    guard let point = player.position else { throw WorldError.invalid("This player has no valid saved position") }
-                    let block = BlockPosition(x: Int(floor(point.x)), y: Int(floor(point.y)), z: Int(floor(point.z)))
-                    if let region {
-                        guard player.dimension == dimension, region.contains(block), cells?.contains(block) ?? true else { continue }
-                    }
-                    result.matches.append(ObjectMatch(id: result.total, isCreature: false, identity: player.id, block: block, position: point,
-                        label: player.name, playerID: player.id, dimension: player.dimension))
-                    if result.matches.count >= ObjectSearch.limit*2 {
-                        result.matches.sort { ObjectSearch.nearer($0, $1, center: center) }
-                        result.matches = Array(result.matches.prefix(ObjectSearch.limit))
-                    }
-                    result.total += 1
-                } catch is CancellationError { throw CancellationError() }
-                catch { readIssues.append(FileReadIssue(file: profile.file, message: error.localizedDescription)) }
+    private func findProfiles(_ request: Request,ticket: LatestTask.Ticket,issues: (any IssueSink)?) async throws {
+        guard let world = request.playersWorld else { return }
+        let catalog = try await pool.runCancellable { check in try PlayerStorage.index(world,check: check) }
+        guard work.accepts(ticket) else { throw CancellationError() }
+        unavailableProfiles += catalog.issues.count
+        for issue in catalog.issues { issues?.report("Player search: "+issue.description) }
+        for (index,profile) in catalog.items.enumerated() {
+            try Task.checkCancellation()
+            do {
+                let part = try await pool.runCancellable { check in try Self.searchPlayer(profile,request: request,check: check) }
+                try accept(part,request: request,ticket: ticket)
+            } catch is CancellationError { throw CancellationError() }
+            catch {
+                guard work.accepts(ticket) else { throw CancellationError() }
+                unavailableProfiles += 1
+                issues?.report("Player search: "+FileReadIssue(file: profile.file,message: error.localizedDescription).description)
             }
-            result.matches.sort { ObjectSearch.nearer($0, $1, center: center) }
-            result.matches = Array(result.matches.prefix(ObjectSearch.limit))
+            if publish() { status = "Searching · "+resultQuery+"\n\((index+1).formatted()) / \(catalog.items.count.formatted()) player profiles checked" }
         }
-        return (result,readIssues)
+    }
+
+    private func accept(_ part: ObjectSearchResult,request: Request,ticket: LatestTask.Ticket) throws {
+        guard work.accepts(ticket) else { throw CancellationError() }
+        partial.append(part,center: request.center)
+    }
+
+    @discardableResult private func publish(force: Bool = false) -> Bool {
+        guard force || ContinuousClock.now >= nextProgress else { return false }
+        nextProgress = .now + .milliseconds(100)
+        result = partial
+        if chosen == nil || !partial.matches.contains(where: { $0.id == chosen?.id }) { chosen = partial.matches.first }
+        return true
+    }
+
+    nonisolated private static func searchPlayer(_ profile: PlayerReference,request: Request,check: @Sendable () throws -> Void) throws -> ObjectSearchResult {
+        let words = ObjectSearch.words(request.text)
+        if request.kind != .inventory,profile.cachedName != nil,
+            !ObjectSearch.matches(profile.name+" "+profile.id+" minecraft:player",words: words) { return ObjectSearchResult() }
+        let player = try PlayerStorage.load(profile,check: check)
+        if request.kind == .inventory {
+            return try InventorySearch.search([],text: request.text,region: request.region,cells: request.region == nil ? nil : request.cells,
+                players: [player],center: request.center,check: check)
+        }
+        guard ObjectSearch.matches(player.name+" "+player.id+" minecraft:player",words: words) else { return ObjectSearchResult() }
+        guard let point = player.position else { throw WorldError.invalid("This player has no valid saved position") }
+        let block = BlockPosition(x: Int(floor(point.x)),y: Int(floor(point.y)),z: Int(floor(point.z)))
+        if let region = request.region {
+            guard player.dimension == request.dimension,region.contains(block),request.cells?.contains(block) ?? true else { return ObjectSearchResult() }
+        }
+        return ObjectSearchResult(matches: [ObjectMatch(id: 0,isCreature: false,identity: player.id,block: block,position: point,
+            label: player.name,playerID: player.id,dimension: player.dimension)],total: 1)
     }
 
     private static func scope(region: BlockSelection?,bounds: BlockSelection?,center: SIMD3<Double>) throws -> ([ColumnAddress],String) {
@@ -177,8 +203,13 @@ import Combine
     }
 
     package func cancel() {
+        let stopped = running
         work.cancel()
         running = false
+        if stopped {
+            publish(force: true)
+            status = "Stopped · partial · "+resultQuery+"\n"+summary(result ?? ObjectSearchResult(),scope: "in the chunks and profiles checked so far")
+        }
     }
 
     package func documentChanged(revision: UInt64) {
@@ -186,10 +217,11 @@ import Combine
     }
 
     private func summary(_ found: ObjectSearchResult,scope: String) -> String {
-        var text = found.total == 0 ? "No matches \(scope)" : "\(found.total.formatted()) matches \(scope)"
+        var text = found.total == 0 ? "No matches \(scope)" : "\(found.total.formatted()) \(found.total == 1 ? "match" : "matches") \(scope)"
         if !found.isComplete { text += "; showing the nearest \(found.matches.count.formatted()), narrow the search to see the rest" }
         if found.total > 0 { text += " · double-click to go there" }
-        if found.unavailableColumns > 0 { text += " · \(found.unavailableColumns.formatted()) chunks unavailable" }
+        if found.unavailableColumns > 0 { text += " · \(found.unavailableColumns.formatted()) \(found.unavailableColumns == 1 ? "chunk" : "chunks") unreadable · see Issues" }
+        if unavailableProfiles > 0 { text += " · \(unavailableProfiles.formatted()) player \(unavailableProfiles == 1 ? "profile" : "profiles") unreadable · see Issues" }
         return text
     }
 }

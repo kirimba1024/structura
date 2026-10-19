@@ -53,6 +53,20 @@ package struct ObjectSearchResult: Sendable {
         self.searchedColumns = searchedColumns
         self.unavailableColumns = unavailableColumns
     }
+
+    package mutating func append(_ other: ObjectSearchResult,center: SIMD3<Double>) {
+        matches += other.matches.map {
+            ObjectMatch(id: total+$0.id,isCreature: $0.isCreature,identity: $0.identity,block: $0.block,position: $0.position,
+                label: $0.label,entity: $0.entity,item: $0.item,playerID: $0.playerID,dimension: $0.dimension)
+        }
+        total += other.total
+        searchedColumns += other.searchedColumns
+        unavailableColumns += other.unavailableColumns
+        if !other.matches.isEmpty {
+            matches.sort { ObjectSearch.nearer($0,$1,center: center) }
+            matches = Array(matches.prefix(ObjectSearch.limit))
+        }
+    }
 }
 
 package enum ObjectSearch {
