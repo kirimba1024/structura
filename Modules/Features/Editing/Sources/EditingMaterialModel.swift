@@ -20,7 +20,7 @@ struct MaterialEditInput: Equatable, Sendable {
         return try RegionEdit(
             selection: selection,
             state: choice.state,
-            predicate: BlockExpression.predicate(filter),
+            predicate: erase ? .any : BlockExpression.predicate(filter),
             pattern: pattern ?? (manual ? BlockPattern(entries: [choice],seed: 0) : nil)
         )
     }

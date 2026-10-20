@@ -1,0 +1,371 @@
+{
+  "scenario": "Palette after selection, Items → Effects → Entities, repeated Stamp placement, Immediate/Preview/Undo, Erase after Paint, block-center Snap, separate body/head controls, complete bed items and illager arms/equipment, isolated cut boundaries and unfinished Find coverage",
+  "final_source_sha256": "0d805187b41bbf3693442352f102ec16d5edcbdffe910df24fdc42648e762d69",
+  "limits": [
+    "Headless and offscreen validation; live pointer timing and Minecraft ticks remain acceptance work.",
+    "Independent horizontal head yaw is not added. Body facing and head tilt controls describe the supported saved pose.",
+    "Unsupported armor models produce an explicit Issue; equipment NBT is kept.",
+    "The previously transient pig selection lag was not reproduced. Repeated picking and canceled-old-click regression cases pass.",
+    "The screenshot region in world A was all air in the disk snapshot, unlike the user’s unsaved scene. World A was only read, never saved. Seven-direction cut geometry is validated with a deterministic solid fixture.",
+    "The user’s running application was not restarted. The built application is separate from that process."
+  ],
+  "observations": [
+    "191535: new isolation test lacked a Voxel import; compilation failed before app tests. Fixed before final verification.",
+    "191703 and 191811: disk-world audit expected a nonempty cut but the 7×9×14 screenshot bounds were all air. These failures are preserved as a test-input mismatch, not claimed as renderer reproduction.",
+    "192430 and 192803: focused checks after correcting the fixture and early review. These are not the final source snapshot.",
+    "Final Debug and Release: each 77 package + 140 application tests, no skips. Final ASan: 8 package + 55 application tests, no skips. Each final run and the Release build retained the same source snapshot.",
+    "Isolation uses the existing work ticket and meshing pool, retries external cancellation once, rejects unknown/incomplete block sources, and never substitutes clipped world terrain while isolated mesh is pending.",
+    "Palette uses the existing Stamp and input queue; each accepted copy retains its normal Undo. No additional tool mode or queue was introduced.",
+    "Bed item geometry covers all 16 colors with both parts. Illagers draw one arm set; held flowers are present. Unsupported helmet geometry has an Issue rather than silent disappearance."
+  ],
+  "artifacts": {
+    "raw": "editor-state-2026-10-20-raw.zip",
+    "application": "build/dev/derived/release/Build/Products/Release/Structura.app",
+    "offscreen": "In raw archive; captured in focused run 192803 before the final tooltip change, same layout. Not a live-window capture."
+  },
+  "runs": [
+    {
+      "command": "test EntityPoseTests EntityItemGeometryTests PalettePlacementTests IsolationBoundaryTests",
+      "pid": 76109,
+      "source_sha256": "8ac8c9b0151ad99d8f7212699a97d0b34b1cd0f34120408f378ba098a5379e3f",
+      "sources_unchanged": true,
+      "status": "failed",
+      "started_utc": "20261020T191535.751444Z",
+      "seconds": 41.614,
+      "exit_code": 65,
+      "directory": "build/dev/runs/20261020T191535.751444Z-fd4185",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 76118,
+          "status": "passed",
+          "seconds": 27.708,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 76900,
+          "status": "failed",
+          "seconds": 13.589,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PalettePlacementTests IsolationBoundaryTests",
+      "pid": 77230,
+      "source_sha256": "14358d4eb4ac3311d39361b05a1923769d369ba53632fc8f1376b5feeb7c5d94",
+      "sources_unchanged": true,
+      "status": "failed",
+      "started_utc": "20261020T191703.671916Z",
+      "seconds": 25.52,
+      "exit_code": 65,
+      "directory": "build/dev/runs/20261020T191703.671916Z-d55a96",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 77240,
+          "status": "failed",
+          "seconds": 25.207,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 4,
+            "passedTests": 3,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide",
+                "testName": "testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test IsolationBoundaryTests",
+      "pid": 77433,
+      "source_sha256": "cfb3dd3345ac4beb1d54d23f9a82d6be5241380a86d8851f71974578faf05114",
+      "sources_unchanged": true,
+      "status": "failed",
+      "started_utc": "20261020T191811.977273Z",
+      "seconds": 22.126,
+      "exit_code": 65,
+      "directory": "build/dev/runs/20261020T191811.977273Z-85b344",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 77442,
+          "status": "failed",
+          "seconds": 21.681,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed - Empty view from SIMD3<Double>(1.0, 0.0, 0.0)",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolationBoundaryTests/testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide",
+                "testName": "testWorldCutMatchesASeparateStructureFromAboveBelowAndEverySide()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EntityPoseTests EntityItemGeometryTests IllagerGeometryTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SearchWorkspaceTests",
+      "pid": 77951,
+      "source_sha256": "2e127c14935c00bcfd60631e99e9361093a29f345934a9f216ffab9d369f704c",
+      "sources_unchanged": true,
+      "status": "passed",
+      "started_utc": "20261020T192430.808832Z",
+      "seconds": 40.867,
+      "exit_code": 0,
+      "directory": "build/dev/runs/20261020T192430.808832Z-6f13a2",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 77963,
+          "status": "passed",
+          "seconds": 20.668,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 78498,
+          "status": "passed",
+          "seconds": 19.941,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PalettePlacementTests EditingToolStateTests IsolationBoundaryTests SearchWorkspaceTests",
+      "pid": 78831,
+      "source_sha256": "b4d6ead6e407cc5765c87cbf6933800f332a8c05c2ab3c8b54233a2cd99d3975",
+      "sources_unchanged": true,
+      "status": "passed",
+      "started_utc": "20261020T192803.933379Z",
+      "seconds": 15.198,
+      "exit_code": 0,
+      "directory": "build/dev/runs/20261020T192803.933379Z-4a8ffc",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 78843,
+          "status": "passed",
+          "seconds": 15.022,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldModel Meshing PairedPlacementTests WaterPlacementTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests EntitySelectionTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests EntityIdlePreviewTests EntityEditingTests ModelInspectionTests InteractionCorrectionsTests SceneEditingRegressionTests CurrentPlacementTests StampPlacementTests HoverCadenceTests SearchWorkspaceTests WholeWorldSearchTests SearchCancellationTests ObjectSearchTests PreparedEditWorkflowTests save",
+      "pid": 79529,
+      "source_sha256": "0d805187b41bbf3693442352f102ec16d5edcbdffe910df24fdc42648e762d69",
+      "sources_unchanged": true,
+      "status": "passed",
+      "started_utc": "20261020T200948.773102Z",
+      "seconds": 64.103,
+      "exit_code": 0,
+      "directory": "build/dev/runs/20261020T200948.773102Z-85df7d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 79538,
+          "status": "passed",
+          "seconds": 18.794,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 77,
+            "passedTests": 77,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 79761,
+          "status": "passed",
+          "seconds": 44.886,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 140,
+            "passedTests": 140,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test WorldModel Meshing PairedPlacementTests WaterPlacementTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests EntitySelectionTests EntityPlacementWorkflowTests EntityAttachmentWorkflowTests EntityIdlePreviewTests EntityEditingTests ModelInspectionTests InteractionCorrectionsTests SceneEditingRegressionTests CurrentPlacementTests StampPlacementTests HoverCadenceTests SearchWorkspaceTests WholeWorldSearchTests SearchCancellationTests ObjectSearchTests PreparedEditWorkflowTests save --configuration Release",
+      "pid": 80254,
+      "source_sha256": "0d805187b41bbf3693442352f102ec16d5edcbdffe910df24fdc42648e762d69",
+      "sources_unchanged": true,
+      "status": "passed",
+      "started_utc": "20261020T201655.670744Z",
+      "seconds": 315.298,
+      "exit_code": 0,
+      "directory": "build/dev/runs/20261020T201655.670744Z-091130",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 80263,
+          "status": "passed",
+          "seconds": 107.533,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 77,
+            "passedTests": 77,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 80987,
+          "status": "passed",
+          "seconds": 207.336,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 140,
+            "passedTests": 140,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EntityPoseTests EntityItemGeometryTests IllagerGeometryTests PalettePlacementTests EditingToolStateTests IsolationBoundaryTests EntitySelectionTests SceneEditingRegressionTests StampPlacementTests PreparedEditWorkflowTests --asan",
+      "pid": 81707,
+      "source_sha256": "0d805187b41bbf3693442352f102ec16d5edcbdffe910df24fdc42648e762d69",
+      "sources_unchanged": true,
+      "status": "passed",
+      "started_utc": "20261020T202849.465776Z",
+      "seconds": 107.289,
+      "exit_code": 0,
+      "directory": "build/dev/runs/20261020T202849.465776Z-d38f07",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 81716,
+          "status": "passed",
+          "seconds": 37.082,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 82432,
+          "status": "passed",
+          "seconds": 69.803,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 55,
+            "passedTests": 55,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "release",
+      "pid": 83052,
+      "source_sha256": "0d805187b41bbf3693442352f102ec16d5edcbdffe910df24fdc42648e762d69",
+      "sources_unchanged": true,
+      "status": "passed",
+      "started_utc": "20261020T204536.286307Z",
+      "seconds": 208.79,
+      "exit_code": 0,
+      "directory": "build/dev/runs/20261020T204536.286307Z-be2b87",
+      "steps": [
+        {
+          "name": "release",
+          "pid": 83061,
+          "status": "passed",
+          "seconds": 208.449,
+          "exit_code": 0,
+          "tests": null
+        }
+      ]
+    }
+  ]
+}

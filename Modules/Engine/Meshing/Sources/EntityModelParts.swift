@@ -4,12 +4,16 @@ import WorldModel
 import Foundation
 
 package enum EntityModelParts {
+    package static func isIllager(_ data: NBT) -> Bool {
+        ["minecraft:evoker","minecraft:vindicator","minecraft:pillager","minecraft:illusioner"].contains(data["id"]?.text ?? "")
+    }
+
     package static func isZombie(_ data: NBT) -> Bool {
         ["minecraft:zombie","minecraft:husk","minecraft:drowned","minecraft:zombie_villager","minecraft:giant"].contains(data["id"]?.text ?? "")
     }
 
     package static func requiresPose(_ data: NBT) -> Bool {
-        isHorse(data) || isZombie(data) || data["id"]?.text == "minecraft:armor_stand" ||
+        isHorse(data) || isZombie(data) || isIllager(data) || data["id"]?.text == "minecraft:armor_stand" ||
             (data["Rotation"]?.items.dropFirst().first?.number ?? 0) != 0 ||
             EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
     }
@@ -18,6 +22,10 @@ package enum EntityModelParts {
     }
 
     package static func visible(_ name: String,data: NBT) -> Bool {
+        if isIllager(data),["arms","left_arm","right_arm"].contains(name) {
+            let holding = EntityEquipment(data).hands.contains { $0["id"]?.text.map { $0 != "minecraft:air" } == true }
+            return name == "arms" ? !holding : holding
+        }
         guard isHorse(data) else { return true }
         let baby = (data["Age"]?.number ?? 0) < 0 || data["IsBaby"]?.integer == 1
         if name.hasSuffix("_baby_leg") { return baby }

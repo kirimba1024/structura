@@ -159,6 +159,10 @@ import Combine
                     try accept(part,request: request,ticket: ticket)
                 }
             } catch is CancellationError { throw CancellationError() }
+            catch WorldError.notGenerated {
+                guard work.accepts(ticket) else { throw CancellationError() }
+                partial.unfinishedColumns += 1
+            }
             catch {
                 guard work.accepts(ticket) else { throw CancellationError() }
                 partial.unavailableColumns += 1
@@ -272,6 +276,7 @@ import Combine
         if !found.isComplete { text += "; showing the nearest \(found.matches.count.formatted()), narrow the search to see the rest" }
         if found.total > 0 { text += " · double-click to go there" }
         if found.unavailableColumns > 0 { text += " · \(found.unavailableColumns.formatted()) \(found.unavailableColumns == 1 ? "chunk" : "chunks") unreadable · see Issues" }
+        if found.unfinishedColumns > 0 { text += " · \(found.unfinishedColumns.formatted()) unfinished \(found.unfinishedColumns == 1 ? "chunk" : "chunks") skipped · partial coverage" }
         if unavailableProfiles > 0 { text += " · \(unavailableProfiles.formatted()) player \(unavailableProfiles == 1 ? "profile" : "profiles") unreadable · see Issues" }
         if unavailableRegions > 0 { text += " · \(unavailableRegions.formatted()) \(unavailableRegions == 1 ? "region" : "regions") unreadable · see Issues" }
         return text

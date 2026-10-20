@@ -89,6 +89,8 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var isolationEntity: WorldEntity? {
         didSet {
             guard let isolation,isolationEntity != oldValue else { return }
+            isolatedTerrain = nil
+            isolationBaseline = nil
             isolationMask = IsolationMask(source: isolation,entity: isolationEntity)
             updateIsolationGeometry()
         }
@@ -96,8 +98,9 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
     package var isolation: BlockSelection? {
         didSet {
             if isolation != oldValue {
+                isolatedTerrain = nil
                 if isolation == nil { isolationEntity = nil }
-                isolationBaseline = isolation == nil ? nil : currentView
+                isolationBaseline = nil
                 isolationMask = isolation.map { IsolationMask(source: $0,entity: isolationEntity) }
                 isolationChanged?()
                 updateIsolationGeometry()
@@ -580,7 +583,7 @@ package enum CopyIntent { case copy,move,duplicate,stamp }
             preview = proposal
             placement.followsCursor = followCursor
             blockTransform.cancel()
-            statusModel.message = "Move the preview, click to fix its position, then Apply"
+            statusModel.message = brushModel.applyImmediately ? "Move the preview, then click to place · Undo reverses the placement" : "Move the preview, click to fix its position, then Apply"
         }
         pasteOptions = options
         _ = placement.setContents(blocks: blocks,creatures: creatures)

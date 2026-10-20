@@ -12,4 +12,5 @@ EditPreview получает готовые колонки до/после от 
 Из корня: `./dev map Meshing`; тесты — `./dev test Meshing ModelInspectionTests EntityPreviewTests`.
 NativeEntityIdentityTests не требует клиента: чужие minecart/trim остаются unknown,
 исходный ID/NBT и броня сохраняются. ObjectModels fingerprint версионирует алгоритм.
+Предмет кровати содержит обе части; illager выбирает один набор рук по экипировке. Отсутствующая модель брони явно попадает в Issues, исходный NBT сохраняется.
 Подробности и открытые находки: [долг](../../../docs/debt.md).

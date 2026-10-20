@@ -52,6 +52,7 @@ package struct ObjectSearchResult: Sendable {
     package var total = 0
     package var searchedColumns = 0
     package var unavailableColumns = 0
+    package var unfinishedColumns = 0
     package var isComplete: Bool { total == matches.count }
     package init(matches: [ObjectMatch] = [], total: Int = 0, searchedColumns: Int = 0, unavailableColumns: Int = 0) {
         self.matches = matches
@@ -68,6 +69,7 @@ package struct ObjectSearchResult: Sendable {
         total += other.total
         searchedColumns += other.searchedColumns
         unavailableColumns += other.unavailableColumns
+        unfinishedColumns += other.unfinishedColumns
         if !other.matches.isEmpty {
             if let center { matches.sort { ObjectSearch.nearer($0,$1,center: center) } }
             matches = Array(matches.prefix(ObjectSearch.limit))

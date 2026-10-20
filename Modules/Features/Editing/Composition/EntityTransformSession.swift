@@ -61,6 +61,8 @@ enum EntityTransformMode: String, CaseIterable { case move = "Move",rotate = "Ro
     func update(_ pose: EntityPose,in session: DocumentSession) {
         if !enabled || self.pose(in: session) == nil || (player == nil && session.editing?.selectedEntity != original) { activate(.move,in: session) }
         guard finishing == nil,enabled,let original,let editing = session.editing,!editing.busy else { return }
+        var pose = pose
+        if snap,attachment(in: session) == nil,pose.position != self.pose(in: session)?.position { pose = pose.snappingPosition() }
         do {
             let source = candidate ?? original
             let changed = try EntityTransform.applying(pose,to: source,attachmentPixels: paintingPixels(source,in: session))

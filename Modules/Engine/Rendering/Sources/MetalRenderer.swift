@@ -606,7 +606,7 @@ package actor MetalRenderer: TerrainDestination {
         let preview = submission.preview ?? committedPreview?.preview
         frame.viewport.z = submission.preview == nil && committedPreview != nil ? 1 : 0
         maskEntities(preview?.entities ?? [])
-        let sceneGeometry = submission.isolatedTerrain?.geometry ?? geometry
+        let sceneGeometry = submission.isolation == nil ? geometry : submission.isolatedTerrain?.geometry ?? [:]
         let culling = submission.visibleArea.map { area in
             CameraSnapshot(position: camera.position,forward: camera.forward,aspect: camera.aspect,inputAt: nil,orthographicSpan: camera.orthographicSpan,
                 visibleHorizontal: SIMD2(Float(area.x)/Float(width)*2-1,Float(area.x+area.z)/Float(width)*2-1))

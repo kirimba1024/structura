@@ -28,11 +28,11 @@ extension EditingSession {
         }
     }
 
-    package func placeIndividual(_ value: BlockClipboard) throws {
-        try placeCopy(value,blocks: !value.isEntityOnly,creatures: value.isEntityOnly)
+    package func placeIndividual(_ value: BlockClipboard,stamping: Bool = false) throws {
+        try placeCopy(value,blocks: !value.isEntityOnly,creatures: value.isEntityOnly,stamping: stamping)
     }
 
-    package func placeCopy(_ value: BlockClipboard,blocks: Bool,creatures: Bool,anchor: BlockPosition = .zero) throws {
+    package func placeCopy(_ value: BlockClipboard,blocks: Bool,creatures: Bool,anchor: BlockPosition = .zero,stamping: Bool = false) throws {
         guard !retired,!busy,!fileBusy,preview == nil,!brushModel.strokeActive else { throw WorldError.invalid("Apply or cancel the current action before placing an individual") }
         let origin = (cornerA ?? documentBounds?.lower ?? .zero)-anchor
         let proposal = EditProposal.placement(PlacementPlan(clipboard: value,origin: origin,blocks: blocks,creatures: creatures))
@@ -40,9 +40,13 @@ extension EditingSession {
         retainClipboard(value)
         clipboardAnchor = anchor
         blockTransform.cancel()
+        if stamping {
+            try preparePlacement(stamping: true,followCursor: true)
+            return
+        }
         preview = proposal; placement.followsCursor = true
         brushModel.pointerTool = .select
-        statusModel.message = "Move the copy, click to choose its position, then Apply"
+        statusModel.message = brushModel.applyImmediately ? "Move the copy, then click to place · Undo reverses the placement" : "Move the copy, click to choose its position, then Apply"
     }
 
     package func createEntity(_ creation: EntityCreation,at position: SIMD3<Double>) {

@@ -75,6 +75,9 @@ extension DocumentSession {
     func choosePalette(_ identifier: String,kind: IndividualKind) {
         guard canChoosePalette,kind != .player,let editing else { return }
         paletteShown = false
+        freezePointerInput()
+        editing.placement.stopStamping()
+        entityTransform.reset()
         let version = editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? MinecraftTarget.dataVersion
         palettePlacement.start { [self] ticket in
             do {
@@ -87,7 +90,7 @@ extension DocumentSession {
                     let value = try await editing.files.run { try template.clipboard() }
                     guard palettePlacement.accepts(ticket),self.editing === editing,canChoosePalette,showsScene else { return }
                     showWorkspace(.scene)
-                    try editing.placeIndividual(value)
+                    try editing.placeIndividual(value,stamping: true)
                     startSelecting()
                 }
             } catch is CancellationError {}

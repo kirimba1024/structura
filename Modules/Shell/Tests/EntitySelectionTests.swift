@@ -25,6 +25,38 @@ import simd
         return try TestResources.java1211Materials()
     }
 
+    func testThreeRotatedPigsKeepTheSameHoverAndClickTargetAndLateClicksCannotReplaceIt() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let pigs = try [0,90,180].enumerated().map { index,yaw in
+            try entity("pig",Int32(100+index),at: SIMD3(4.5,2,4.5+Double(index)*2),extra: ["Rotation":.list(type: 5,[.float(Float(yaw)),.float(0)])])
+        }
+        let document = try await document(root,entities: pigs),shapes = EntityShapeCache()
+        await shapes.connect(try Self.resources.get())
+        let editing = EditingSession(document: document) { _ in },inspection = SceneInspection()
+        inspection.connect(document)
+        var rays: [BlockRay] = []
+        for pig in pigs {
+            let prepared = try await shapes.shape(pig)
+            let shape = try XCTUnwrap(prepared)
+            var ray = BlockRay(origin: SIMD3((shape.lower.x+shape.upper.x)/2,8,(shape.lower.z+shape.upper.z)/2),direction: SIMD3(0,-1,0))
+            ray.entityShape = { try await shapes.shape($0) }
+            rays.append(ray)
+        }
+        for _ in 0..<4 { for (pig,ray) in zip(pigs,rays) {
+            inspection.update(ray); editing.pick(ray,extending: false)
+            await editing.waitForSelection(); await inspection.waitUntilIdle()
+            XCTAssertEqual(editing.selectedEntity,pig)
+            XCTAssertEqual(inspection.entity,pig)
+        } }
+        editing.pick(rays[0],extending: false); editing.pick(rays[2],extending: false)
+        await editing.waitForSelection()
+        XCTAssertEqual(editing.selectedEntity,pigs[2])
+        let status = await document.status()
+        XCTAssertFalse(status.isDirty); XCTAssertFalse(status.canUndo)
+        inspection.clear(); await editing.finish()
+    }
+
     private func entity(_ id: String,_ uuid: Int32,at point: SIMD3<Double>,extra: [String:NBT] = [:]) throws -> WorldEntity {
         let fields: [String:NBT] = ["id":.string("minecraft:"+id),"UUID":.ints([0,0,0,uuid]),
             "Pos":.list(type: 6,[.double(point.x),.double(point.y),.double(point.z)]),"Rotation":.list(type: 5,[.float(0),.float(0)])]

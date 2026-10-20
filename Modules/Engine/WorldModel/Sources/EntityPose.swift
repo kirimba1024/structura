@@ -23,4 +23,11 @@ package struct EntityPose: Equatable, Sendable {
         result.pitch = max(-90,min(90,pitch))
         return result
     }
+
+    package func snappingPosition() -> Self {
+        var result = self
+        result.position.x = floor(position.x)+0.5
+        result.position.z = floor(position.z)+0.5
+        return result
+    }
 }

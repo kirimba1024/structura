@@ -7,21 +7,34 @@ import WorldModel
 import Foundation
 
 extension EditingSession {
-    package func updateIsolationGeometry() {
+    package func updateIsolationGeometry(retry: Bool = true) {
         guard !retired,let bounds = isolation,let materials = exportMaterials else {
             isolationWork.cancel(); isolatedTerrain = nil; return
         }
-        let document = document,pool = previewPool,show = showIsolation,baseline = isolationBaseline ?? currentView,entity = isolationEntity
+        let document = document,pool = previewPool,show = showIsolation,entity = isolationEntity
         isolationWork.start { [self] ticket in
             do {
                 let view = await document.snapshot()
+                guard isolationWork.accepts(ticket),isolation == bounds else { return }
+                let baseline = isolationBaseline ?? view
+                isolationBaseline = baseline
                 let changes = Set(view.pages.keys).union(baseline.pages.keys).union(view.entities.keys).union(baseline.entities.keys)
                 let addresses = Set(bounds.columns).union(changes)
                 var current: [ColumnAddress: ChunkColumn] = [:],previous: [ColumnAddress: ChunkColumn] = [:]
                 for address in addresses.sorted() {
                     try Task.checkCancellation()
-                    current[address] = try await document.column(address,view: view)
-                    if changes.contains(address) { previous[address] = try await document.column(address,view: baseline) }
+                    let column = try await document.column(address,view: view)
+                    if entity == nil {
+                        guard let column,column.isFullyGenerated else {
+                            throw WorldError.invalid("Isolate needs a fully available chunk at \(address.x), \(address.z). Select a smaller region or reopen the world")
+                        }
+                    }
+                    current[address] = column
+                    if changes.contains(address) {
+                        let before = try await document.column(address,view: baseline)
+                        guard entity != nil || before != nil else { throw WorldError.invalid("The isolated region's original chunk is unavailable") }
+                        previous[address] = before
+                    }
                 }
                 let columns = current,old = previous
                 let prepared = try await pool.runCancellable { check in
@@ -62,7 +75,11 @@ extension EditingSession {
                 let ready = try await show(prepared.0)
                 guard isolationWork.accepts(ticket),isolation == bounds,await document.revision == view.revision else { return }
                 isolationMask = prepared.1; isolatedTerrain = ready
-            } catch is CancellationError {}
+            } catch is CancellationError {
+                guard isolationWork.accepts(ticket),isolation == bounds else { return }
+                if retry { updateIsolationGeometry(retry: false) }
+                else { fail(WorldError.invalid("The isolated view could not read a stable source. Return to the world and isolate again")) }
+            }
             catch { if isolationWork.accepts(ticket) { isolatedTerrain = nil; fail(error) } }
         }
     }

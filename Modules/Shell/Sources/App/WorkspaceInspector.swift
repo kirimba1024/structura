@@ -180,7 +180,7 @@ struct WorkspaceInspector: View {
                 Stepper("Build plane Y: \(editing.buildPlaneY ?? 0)",value: Binding(get: { editing.buildPlaneY ?? 0 },set: { editing.brushModel.planeY = $0 }),in: editing.height.minimum...editing.height.maximum-1)
                     .font(Appearance.note).padding(.horizontal,8).disabled(editing.preview != nil || editing.isStamping || editing.brushModel.strokeActive || editing.busy)
             }
-            Text(editing.preview != nil ? "Apply to place · Esc cancels" : editing.isStamping || editing.brushModel.applyImmediately ? "Click to place · Undo reverses" : "Click to preview · Apply to place")
+            Text(editing.preview != nil ? "Apply to place · Esc cancels" : editing.brushModel.applyImmediately ? editing.isStamping ? "Click or drag · Undo per copy" : "Click or drag · Undo per stroke" : "Click to preview · Apply to place")
                 .font(Appearance.note).lineLimit(1).padding(.horizontal,8).frame(maxWidth: .infinity,alignment: .leading)
             ScenePalette(session: session,embedded: true).frame(maxWidth: .infinity,maxHeight: .infinity)
         }

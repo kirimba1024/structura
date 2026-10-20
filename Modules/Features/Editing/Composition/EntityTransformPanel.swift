@@ -33,8 +33,13 @@ struct EntityTransformPanel: View {
                     }.buttonStyle(PixelButtonStyle(expands: true))
                     Text("Attached objects move in whole blocks.").font(Appearance.note)
                 } else {
-                    RotationValuesPanel(axes: transform.supportsPitch(in: session) ? [1,0] : [1],values: angle,
-                        reset: reset,finish: { transform.finishGesture(in: session) })
+                    Text("Body facing").font(Appearance.note)
+                    RotationValuesPanel(axes: [1],values: angle,reset: { reset(1) },finish: { transform.finishGesture(in: session) })
+                    if transform.supportsPitch(in: session) {
+                        Text("Head tilt").font(Appearance.note)
+                        RotationValuesPanel(axes: [0],values: angle,reset: { reset(0) },finish: { transform.finishGesture(in: session) })
+                        Text("Up / down only. Horizontal facing turns the body.").font(Appearance.note)
+                    }
                 }
                 if transform.supportsPitch(in: session) {
                     HStack(spacing: 4) {
@@ -47,7 +52,7 @@ struct EntityTransformPanel: View {
                 }
                 if transform.attachment(in: session) == nil { HStack {
                     Toggle("Snap to grid",isOn: Binding(get: { transform.snap },set: { transform.snap = $0 })).toggleStyle(.checkbox)
-                        .hoverHint("Move in whole blocks and rotate in 15° steps. Hold Shift for 5° rotation.")
+                        .hoverHint("Place the object's feet at the center of a block in X/Z, keeping its height. Rotate in 15° steps; hold Shift for 5°.")
                     Spacer(minLength: 0)
                     Text("Shift: 5°").font(Appearance.note)
                     PanelHelp(transform.supportsPitch(in: session) ? "The disc at the feet changes facing. Drag the look handle to aim: facing turns the whole creature and tilt changes its head angle. Snap uses 15° steps; Shift uses 5° steps." : "The disc at the feet changes facing. This model has no supported head tilt. Snap uses 15° steps; Shift uses 5° steps.")
@@ -74,9 +79,9 @@ struct EntityTransformPanel: View {
         })
     }
 
-    private func reset() {
+    private func reset(_ axis: Int) {
         guard var pose = session.entityTransform.pose(in: session) else { return }
-        pose.yaw = 0; pose.pitch = 0
+        if axis == 1 { pose.yaw = 0 } else { pose.pitch = 0 }
         session.entityTransform.update(pose,in: session); session.entityTransform.finishGesture(in: session)
     }
 }

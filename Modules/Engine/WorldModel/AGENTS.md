@@ -8,6 +8,7 @@ clipboard, сущности/игроки и версии. Вход — знач�
 memberwise-конструкторы и их defaults; алгоритмы и Codable-схемы не менялись.
 Подробности — Sources/WorldData.swift, WorldObjects.swift, NBT.swift,
 CoordinateLimits.swift, SectionIndices.swift. История/Save принадлежат Document/WorldFiles.
+EntityPose.snappingPosition центрирует X/Z внутри клетки без изменения высоты и углов; разрешение привязки остаётся у вызывающего владельца жеста.
 
 `./dev test WorldModel` — SectionIndicesTests, включая packed-байты для хеша, без Launcher;
 распаковка/сохранение и геометрия дополнительно покрываются интеграционными тестами.

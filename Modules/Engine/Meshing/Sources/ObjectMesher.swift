@@ -131,7 +131,11 @@ package struct ObjectMesher {
                 let material = id.minecraftPath.split(separator: "_").first.map(String.init) ?? ""
                 let texture = "models/armor/"+(material == "golden" ? "gold" : material)+"_layer_"+(slot == 1 ? "2" : "1")
                 let layer = appearance.layer+(slot == 1 ? "_INNER_ARMOR" : "_OUTER_ARMOR")
-                guard library.parts[layer] != nil,library.atlas.tiles[texture] != nil else { approximate.insert("Equipment: "+id); continue }
+                guard library.parts[layer] != nil,library.atlas.tiles[texture] != nil else {
+                    approximate.insert("Equipment: "+id)
+                    packet.issues.insert("Equipment preview unavailable: "+id+" on "+entity.id+". Saved equipment is kept.")
+                    continue
+                }
                 let color = item["components"]?["minecraft:dyed_color"]?["rgb"]?.integer ?? item["tag"]?["display"]?["color"]?.integer
                 let tint = material == "leather" ? MaterialLibrary.linearTint(Self.rgb(color ?? 10511680)) : 0xffffffff
                 try append(mesh(layer,texture,tint: tint,only: armorParts[slot]),offset: position)

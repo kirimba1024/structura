@@ -20,6 +20,14 @@ package struct EntityItems {
                     if let text = value.text,definition.properties[key]?.contains(text) == true { properties[key] = text }
                 }
             }
+            if definition.type == "minecraft:bed",let facing = properties["facing"].flatMap(BlockDirection.init(rawValue:)) {
+                properties["part"] = "foot"
+                guard let foot = block(BlockState(name: id,properties: properties)) else { return nil }
+                properties["part"] = "head"
+                guard let head = block(BlockState(name: id,properties: properties)) else { return nil }
+                let offset = SIMD3<Float>(facing.vector)
+                return foot.map { $0.translated(-offset/2) }+head.map { $0.translated(offset/2) }
+            }
             if let quads = block(BlockState(name: id,properties: properties)) { return quads }
         }
         if name == "shield",let model = library.models["SHIELD"],library.atlas.tiles["entity/shield_base_nopattern"] != nil {

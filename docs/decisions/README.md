@@ -150,3 +150,4 @@
 | 0141 | [Вода при ручной правке](0141-retain-water-in-paint.md) | — |
 | 0142 | [Сохранение нового моба](0142-new-creature-persistence.md) | — |
 | 0143 | [Высокие наземные растения в Paint](0143-paired-plant-paint.md) | — |
+| 0144 | [Переходы инструментов и цельные модели](0144-editor-state-and-complete-previews.md) | — |

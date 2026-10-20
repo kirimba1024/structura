@@ -1,4 +1,5 @@
 import Formats
+import Document
 import Inspection
 import TestSupport
 import WorldModel
@@ -7,6 +8,24 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SearchWorkspaceTests: XCTestCase {
+    func testUnfinishedChunksAreCountedAsSkippedAndCorruptionStillAppearsInIssues() async throws {
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/search-coverage")) { address in
+            if address == ColumnAddress(x: 1,z: 0) { throw WorldError.notGenerated }
+            if address == ColumnAddress(x: 2,z: 0) { throw WorldError.invalid("Bad NBT") }
+            return DocumentSource(column: ChunkColumn(address: address,dataVersion: 3955,sections: [:],sourceBytes: 0,fingerprint: 0),digest: Data([1]))
+        }
+        let issues = IssueLog(directory: nil),search = ObjectSearchSession(document: document)
+        search.issues = issues; search.inSelection = true; search.kind = .blocks
+        search.find(selection: BlockSelection(.zero,.init(x: 47,y: 15,z: 15)),cells: nil,center: .zero)
+        await search.waitUntilIdle()
+        XCTAssertEqual(search.result?.searchedColumns,1)
+        XCTAssertEqual(search.result?.unfinishedColumns,1)
+        XCTAssertEqual(search.result?.unavailableColumns,1)
+        XCTAssertTrue(search.status.contains("1 unfinished chunk skipped · partial coverage"),search.status)
+        XCTAssertEqual(issues.issues.count,1)
+        XCTAssertTrue(issues.issues.first?.text.contains("Bad NBT") == true)
+    }
+
     func testSearchNavigationRejectsAnOldResultBeforeMovingTheCamera() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

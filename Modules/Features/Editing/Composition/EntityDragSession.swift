@@ -121,7 +121,6 @@ import simd
                 let point = ray.surfacePoint(hit)
                 let normal = SIMD3<Double>(hit.normal)
                 pose.position = point+SIMD3(normal.x*0.5,normal.y < 0 ? -1.8 : 0,normal.z*0.5)
-                if session.entityTransform.snap { pose.position = SIMD3(pose.position.x.rounded(),pose.position.y.rounded(),pose.position.z.rounded()) }
                 session.entityTransform.update(pose,in: session)
                 await session.entityTransform.waitUntilIdle()
                 return
