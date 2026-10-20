@@ -138,7 +138,7 @@ import AppKit
     private func world(_ menu: NSMenu) {
         command(.diagnostics,to: menu)
         command(.players,to: menu)
-        command(.findObjects,to: menu,title: "Find nearby object…")
+        command(.findObjects,to: menu)
         menu.addItem(.separator())
         for world in session.catalog.worldShortcuts { add(world.name,to: menu) { self.session.chooseShortcut(world.url) } }
         if !session.dimensions.isEmpty {

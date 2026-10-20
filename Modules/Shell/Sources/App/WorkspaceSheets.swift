@@ -75,6 +75,15 @@ struct ControlsSheet: View {
         ("Click a creature","Select it and show its data; the outline shows what the pointer is on"),
         ("I / U","Open Individual / Structure"),
         ("Middle button","Use the block under the pointer as the material"),
+        ("B","Open Paint and the material catalogue"),
+        ("R / Shift-R","Rotate blocks or a placement preview around Y; Shift reverses the direction"),
+        ("Trackpad rotate","Turn a block selection or placement preview in quarter turns"),
+        ("Delete / Backspace","Delete the selection; dismiss a virtual structure"),
+        ("⌘C / ⌘X / ⌘V","Copy / Move / Paste the selection"),
+        ("⇧⌘A","Deselect"),
+        ("Arrows with a selected handle","Adjust a selection boundary by one block; hold Shift for ten"),
+        ("Page Up / Page Down with a handle","Adjust the selected boundary vertically"),
+        ("⌘\\","Hide or show the inspector and maps"),
         ("Return","Apply the ready preview"),
         ("Escape","Cancel the current gesture or preview, close a panel, then return to look"),
         ("⌘Q / close window","Review unsaved changes and quit"),
@@ -83,20 +92,23 @@ struct ControlsSheet: View {
         ("M","Open or close the full workspace map"),
         ("F","Frame the selection or structure; center the open map"),
         ("Map click / double-click","Select a block / go there and close the map"),
-        ("Drag in the 3D view","Turn the selection; hold to pause the rotation")
+        ("Drag in the small object preview","Turn the preview; manual dragging pauses its rotation"),
+        ("Right-drag in a structure or Isolate","Orbit the scene; wheel or pinch zooms")
     ]
 
     var body: some View {
         VStack(alignment: .leading,spacing: 12) {
             Text("Controls and keys").font(Appearance.title)
-            Grid(alignment: .leading,horizontalSpacing: 16,verticalSpacing: 6) {
-                ForEach(Self.rows,id: \.key) { row in
-                    GridRow {
-                        Text(row.key)
-                        Text(row.action).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+            ScrollView {
+                Grid(alignment: .leading,horizontalSpacing: 16,verticalSpacing: 8) {
+                    ForEach(Self.rows,id: \.key) { row in
+                        GridRow(alignment: .top) {
+                            Text(row.key).font(Appearance.note).frame(width: 180,alignment: .leading)
+                            Text(row.action).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
+                        }
                     }
-                }
-            }
+                }.frame(maxWidth: .infinity,alignment: .leading)
+            }.frame(height: 300)
             PanelNote("Keys follow their position on the keyboard, so they also work with other input languages.")
             HStack {
                 Spacer()

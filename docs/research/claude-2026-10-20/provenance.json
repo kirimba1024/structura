@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-20",
+  "scope": "Original reports supplied by the user; retained byte-for-byte, findings not implicitly accepted",
+  "files": [
+    {
+      "file": "structura-bugs-2026-10-20.md",
+      "original": "<LOCAL>/local-id-3ca2e9bc2603/scratchpad/structura-bugs-2026-10-20.md",
+      "sha256": "99422935c160ef433c6e301618d3448f9b02db03eebd57dc24064bfef973044e",
+      "bytes": 25984
+    },
+    {
+      "file": "structura-ux-gaps-2026-10-20.md",
+      "original": "<LOCAL>/local-id-3ca2e9bc2603/scratchpad/structura-ux-gaps-2026-10-20.md",
+      "sha256": "f7b4ad8f468cd324d94ae222f4849b9e3b45d8e7e730d8db7c553f51659314a7",
+      "bytes": 13220
+    },
+    {
+      "file": "structura-ux-deep-2026-10-20.md",
+      "original": "<LOCAL>/local-id-3ca2e9bc2603/scratchpad/structura-ux-deep-2026-10-20.md",
+      "sha256": "965eaa198d869e5faeb4afef8386fa132fb8fa4b0d09dd35fd32fb21906fe82b",
+      "bytes": 13931
+    },
+    {
+      "file": "structura-pixel-style-2026-10-20.md",
+      "original": "<LOCAL>/local-id-3ca2e9bc2603/scratchpad/structura-pixel-style-2026-10-20.md",
+      "sha256": "96dcf88003bef3ed87833e7fc8478653b091c90de3c42054c0cf3da22aee2612",
+      "bytes": 13609
+    },
+    {
+      "file": "structura-in-game-2026-10-20.md",
+      "original": "<LOCAL>/local-id-3ca2e9bc2603/scratchpad/structura-in-game-2026-10-20.md",
+      "sha256": "8831b5999891fa37a7ac516942a14cd366999b2aa6783808264ce0d0bc9b49fc",
+      "bytes": 20138
+    }
+  ]
+}

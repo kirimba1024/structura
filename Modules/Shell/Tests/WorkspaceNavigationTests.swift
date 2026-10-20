@@ -88,7 +88,7 @@ import XCTest
         let menus = ApplicationMenu(session: session)
         let world = try XCTUnwrap(menus.root.item(withTitle: "World")?.submenu)
         let objects = try XCTUnwrap(menus.root.item(withTitle: "Objects")?.submenu)
-        let first = try XCTUnwrap(world.item(withTitle: "Find nearby object…"))
+        let first = try XCTUnwrap(world.item(withTitle: "Find objects…"))
         let second = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.findObjects.title))
         for item in [first,second] {
             XCTAssertTrue(try available(item))

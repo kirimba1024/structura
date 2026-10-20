@@ -76,21 +76,33 @@ struct WorkspaceView: View {
             }
     }
 
-    private var welcome: some View {
+    var welcome: some View {
+        GeometryReader { geometry in
+            ScrollView {
+                welcomeContents.frame(maxWidth: .infinity,minHeight: geometry.size.height)
+            }
+        }
+    }
+
+    private var welcomeContents: some View {
         VStack(alignment: .leading,spacing: 12) {
             if let failure = session.openingFailure {
                 OpeningFailureNotice(session: session,failure: failure)
             } else {
-                Text("Your Minecraft worlds").font(Appearance.title)
-                Text("Open starts in Minecraft’s saves folder.").fixedSize(horizontal: false,vertical: true)
+                Text("Build something").font(Appearance.title)
+                PanelNote("Create a structure or open a Minecraft world. Accepted edits stay in memory until you save.")
+                Button("New structure…") { session.workshop.createEmpty() }
+                Button("Browse worlds and structures…") { session.chooseWorld() }
+                PanelNote("B: Paint · ⌘Z: Undo · ⌘S: Save")
+                if session.client == nil {
+                    Button("Choose Minecraft client…") { session.chooseClient() }
+                    PanelNote("Choose an installed Java client for textures and models.")
+                }
                 ForEach(Array(session.catalog.worldShortcuts.prefix(6))) { world in
                     Button("Open \(world.name)") { session.chooseShortcut(world.url) }
                 }
-                Button("Browse worlds and structures…") { session.chooseWorld() }
-                Button("New structure…") { session.workshop.createEmpty() }
             }
-        }.padding(20).frame(maxWidth: 440,alignment: .leading)
-            .background(Appearance.paper).frame(maxWidth: .infinity,maxHeight: .infinity)
+        }.padding(20).frame(maxWidth: 440,alignment: .leading).background(Appearance.paper)
     }
 
 }

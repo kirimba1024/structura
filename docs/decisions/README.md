@@ -139,3 +139,8 @@
 | 0130 | [Очевидные действия в текущем контексте](0130-direct-workspace-actions.md) | — |
 | 0131 | [Читаемые действия и вторичный текст](0131-readable-selection-actions.md) | — |
 | 0132 | [Чужие поля палитры при правке Java-структуры](0132-native-edited-palette-metadata.md) | — |
+| 0133 | [Локальный Save после принятой записи](0133-local-save-checkpoint.md) | — |
+| 0134 | [Обычная вставка и явные параметры](0134-predictable-paste-options.md) | — |
+| 0135 | [Новая структура готовится до закрытия текущей мастерской](0135-workshop-replacement.md) | — |
+| 0136 | [Контекст документа и обратная связь контролов](0136-document-context-and-control-feedback.md) | — |
+| 0137 | [Безопасный критерий Replace до переноса свойств](0137-safe-replacement-default.md) | — |

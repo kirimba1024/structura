@@ -1,0 +1,572 @@
+{
+  "date": "2026-10-20",
+  "scope": "Document context, first screen, current Controls, opaque button states; coordinated UX acceptance",
+  "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+  "owned_files": [
+    "Modules/Features/Editing/Composition/BlockRotationPanel.swift",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift",
+    "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+    "Modules/Shell/Sources/App/WorkspaceSheets.swift",
+    "Modules/Shell/Sources/App/WorkspaceView.swift",
+    "Modules/Shell/Tests/InterfaceTests.swift",
+    "Modules/Shell/Tests/WorkspaceNavigationTests.swift",
+    "Modules/UI/PixelUI/Sources/Appearance.swift"
+  ],
+  "checks": {
+    "Debug": {
+      "run": "20261020T142500.409777Z-3a2c48",
+      "delta_from_final_source": [
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Shell/Tests/PasteWorkflowTests.swift"
+      ],
+      "command": "test ApplicationExitTests BlockRotationWorkflowTests ClipboardLifetimeTests CommandAvailabilityTests CurrentPlacementTests DocumentHistoryTests DocumentTests EditProposalTests EditorFeedbackTests FirstSaveWorkflowTests IndividualWorkflowTests InteractionWorkflowTests InterfaceTests OpeningTests PasteWorkflowTests PendingInventorySaveTests QueuedSaveTests SaveResponsivenessTests SaveRetryTests SaveTests SceneEditingRegressionTests StampPlacementTests UserConvenienceTests UserJourneyTests WindowDialogsTests WorkshopReplacementTests WorkspaceNavigationTests",
+      "status": "passed",
+      "pid": 37092,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T142500.409777Z-3a2c48/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/ClipboardLifetimeTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/EditorFeedbackTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/QueuedSaveTests",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WindowDialogsTests",
+            "-only-testing:StructuraTests/WorkshopReplacementTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142500.409777Z-3a2c48/tests.log",
+          "pid": 37101,
+          "seconds": 173.7,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 233,
+            "passedTests": 233,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261020T142500.409777Z",
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "directory": "<PROJECT>/build/dev/runs/20261020T142500.409777Z-3a2c48",
+      "head": "fc7e164cdbf6078ce910820e86972e0e7cc72b24",
+      "git_status": " M Modules/Engine/Document/Sources/DocumentSave.swift\n M Modules/Engine/Document/Sources/DocumentState.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift\n M Modules/Engine/WorldFiles/Sources/DocumentWrite.swift\n M Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Sources/EditingFragments.swift\n M Modules/Features/Editing/Sources/EditingMaterialModel.swift\n M Modules/Features/Editing/Sources/EditingPlacement.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/VirtualStructure.swift\n M Modules/Features/Workshop/Composition/StructureWorkshop.swift\n M Modules/Shell/Sources/App/ApplicationMenu.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/EditProposalTests.swift\n M Modules/Shell/Tests/IndividualWorkflowTests.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Shell/Tests/UserConvenienceTests.swift\n M Modules/Shell/Tests/WorkspaceNavigationTests.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M docs/codex-plan-2026-10-11.md\n M docs/decisions/README.md\n M docs/guide/launch.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/selection-and-inspection.md\n M docs/research/structura-product-ux-audit-2026-10-20.md\n M docs/ui.md\n?? Modules/Engine/WorldFiles/Tests/LocalSaveTests.swift\n?? Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n?? Modules/Shell/Tests/PasteWorkflowTests.swift\n?? Modules/Shell/Tests/WorkshopReplacementTests.swift\n?? docs/decisions/0133-local-save-checkpoint.md\n?? docs/decisions/0134-predictable-paste-options.md\n?? docs/decisions/0135-workshop-replacement.md\n?? docs/decisions/0136-document-context-and-control-feedback.md\n?? docs/decisions/0137-safe-replacement-default.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? docs/research/structura-ux-followup-2026-10-20.md\n",
+      "sources_unchanged": true,
+      "seconds": 173.895,
+      "exit_code": 0
+    },
+    "Release": {
+      "run": "20261020T142852.158003Z-dadbb0",
+      "delta_from_final_source": [
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Shell/Tests/PasteWorkflowTests.swift"
+      ],
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests --configuration Release",
+      "status": "passed",
+      "pid": 37681,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--filter",
+            "DataEditingTests\\.LatestProfileContractTests|DocumentTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests|WorldFilesTests\\.EditSequenceContractTests|WorldOracleTests\\.WorldOracleTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/package-tests.log",
+          "pid": 37690,
+          "seconds": 76.092,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 193,
+            "passedTests": 193,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/world-contracts"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/world-contracts.log",
+          "pid": 38189,
+          "seconds": 1.434,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/release.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/ClipboardLifetimeTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/EditorFeedbackTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/QueuedSaveTests",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WindowDialogsTests",
+            "-only-testing:StructuraTests/WorkshopReplacementTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0/tests.log",
+          "pid": 38219,
+          "seconds": 203.607,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 233,
+            "passedTests": 233,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261020T142852.158003Z",
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "directory": "<PROJECT>/build/dev/runs/20261020T142852.158003Z-dadbb0",
+      "head": "fc7e164cdbf6078ce910820e86972e0e7cc72b24",
+      "git_status": " M Modules/Engine/Document/Sources/DocumentSave.swift\n M Modules/Engine/Document/Sources/DocumentState.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift\n M Modules/Engine/WorldFiles/Sources/DocumentWrite.swift\n M Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Sources/EditingFragments.swift\n M Modules/Features/Editing/Sources/EditingMaterialModel.swift\n M Modules/Features/Editing/Sources/EditingPlacement.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/VirtualStructure.swift\n M Modules/Features/Workshop/Composition/StructureWorkshop.swift\n M Modules/Shell/Sources/App/ApplicationMenu.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/EditProposalTests.swift\n M Modules/Shell/Tests/IndividualWorkflowTests.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Shell/Tests/UserConvenienceTests.swift\n M Modules/Shell/Tests/WorkspaceNavigationTests.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M docs/codex-plan-2026-10-11.md\n M docs/decisions/README.md\n M docs/guide/launch.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/selection-and-inspection.md\n M docs/research/structura-product-ux-audit-2026-10-20.md\n M docs/ui.md\n?? Modules/Engine/WorldFiles/Tests/LocalSaveTests.swift\n?? Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n?? Modules/Shell/Tests/PasteWorkflowTests.swift\n?? Modules/Shell/Tests/WorkshopReplacementTests.swift\n?? docs/decisions/0133-local-save-checkpoint.md\n?? docs/decisions/0134-predictable-paste-options.md\n?? docs/decisions/0135-workshop-replacement.md\n?? docs/decisions/0136-document-context-and-control-feedback.md\n?? docs/decisions/0137-safe-replacement-default.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? docs/research/structura-ux-followup-2026-10-20.md\n",
+      "sources_unchanged": true,
+      "seconds": 281.41,
+      "exit_code": 0
+    },
+    "ASan": {
+      "run": "20261020T143752.005577Z-6b57fa",
+      "delta_from_final_source": [],
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests --asan",
+      "status": "passed",
+      "pid": 38992,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.LatestProfileContractTests|DocumentTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests|WorldFilesTests\\.EditSequenceContractTests|WorldOracleTests\\.WorldOracleTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/package-tests.log",
+          "pid": 39001,
+          "seconds": 162.976,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 193,
+            "passedTests": 193,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "<PROJECT>/tools/world_contracts.py",
+            "--oracle",
+            "<PROJECT>/build/dev/derived/swift-debug-asan/debug/structura-world-oracle",
+            "--output",
+            "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/world-contracts"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/world-contracts.log",
+          "pid": 39787,
+          "seconds": 2.978,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests",
+            "-only-testing:StructuraTests/BlockRotationWorkflowTests",
+            "-only-testing:StructuraTests/ClipboardLifetimeTests",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/DocumentTests",
+            "-only-testing:StructuraTests/EditProposalTests",
+            "-only-testing:StructuraTests/EditorFeedbackTests",
+            "-only-testing:StructuraTests/FirstSaveWorkflowTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests",
+            "-only-testing:StructuraTests/InteractionWorkflowTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/OpeningTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/PendingInventorySaveTests",
+            "-only-testing:StructuraTests/QueuedSaveTests",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/UserJourneyTests",
+            "-only-testing:StructuraTests/WindowDialogsTests",
+            "-only-testing:StructuraTests/WorkshopReplacementTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa/tests.log",
+          "pid": 39820,
+          "seconds": 427.976,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 234,
+            "passedTests": 234,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261020T143752.005577Z",
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "directory": "<PROJECT>/build/dev/runs/20261020T143752.005577Z-6b57fa",
+      "head": "fc7e164cdbf6078ce910820e86972e0e7cc72b24",
+      "git_status": " M Modules/Engine/Document/Sources/DocumentSave.swift\n M Modules/Engine/Document/Sources/DocumentState.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift\n M Modules/Engine/WorldFiles/Sources/DocumentWrite.swift\n M Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Sources/EditingFragments.swift\n M Modules/Features/Editing/Sources/EditingMaterialModel.swift\n M Modules/Features/Editing/Sources/EditingPlacement.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/VirtualStructure.swift\n M Modules/Features/Workshop/Composition/StructureWorkshop.swift\n M Modules/Shell/Sources/App/ApplicationMenu.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/EditProposalTests.swift\n M Modules/Shell/Tests/IndividualWorkflowTests.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Shell/Tests/UserConvenienceTests.swift\n M Modules/Shell/Tests/WorkspaceNavigationTests.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M docs/codex-plan-2026-10-11.md\n M docs/decisions/README.md\n M docs/guide/launch.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/selection-and-inspection.md\n M docs/research/structura-product-ux-audit-2026-10-20.md\n M docs/ui.md\n?? Modules/Engine/WorldFiles/Tests/LocalSaveTests.swift\n?? Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n?? Modules/Shell/Tests/PasteWorkflowTests.swift\n?? Modules/Shell/Tests/WorkshopReplacementTests.swift\n?? docs/decisions/0133-local-save-checkpoint.md\n?? docs/decisions/0134-predictable-paste-options.md\n?? docs/decisions/0135-workshop-replacement.md\n?? docs/decisions/0136-document-context-and-control-feedback.md\n?? docs/decisions/0137-safe-replacement-default.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? docs/research/structura-ux-followup-2026-10-20.md\n",
+      "sources_unchanged": true,
+      "seconds": 594.26,
+      "exit_code": 0
+    }
+  },
+  "final_virtual_stamp_checks": {
+    "Debug": {
+      "run": "20261020T143544.992541Z-86e9d6",
+      "command": "test PasteWorkflowTests StampPlacementTests ClipboardLifetimeTests CurrentPlacementTests",
+      "status": "passed",
+      "pid": 38771,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T143544.992541Z-86e9d6/debug.xcresult",
+            "-only-testing:StructuraTests/ClipboardLifetimeTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143544.992541Z-86e9d6/tests.log",
+          "pid": 38780,
+          "seconds": 12.935,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261020T143544.992541Z",
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "directory": "<PROJECT>/build/dev/runs/20261020T143544.992541Z-86e9d6",
+      "head": "fc7e164cdbf6078ce910820e86972e0e7cc72b24",
+      "git_status": " M Modules/Engine/Document/Sources/DocumentSave.swift\n M Modules/Engine/Document/Sources/DocumentState.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift\n M Modules/Engine/WorldFiles/Sources/DocumentWrite.swift\n M Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Sources/EditingFragments.swift\n M Modules/Features/Editing/Sources/EditingMaterialModel.swift\n M Modules/Features/Editing/Sources/EditingPlacement.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/VirtualStructure.swift\n M Modules/Features/Workshop/Composition/StructureWorkshop.swift\n M Modules/Shell/Sources/App/ApplicationMenu.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/EditProposalTests.swift\n M Modules/Shell/Tests/IndividualWorkflowTests.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Shell/Tests/UserConvenienceTests.swift\n M Modules/Shell/Tests/WorkspaceNavigationTests.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M docs/codex-plan-2026-10-11.md\n M docs/decisions/README.md\n M docs/guide/launch.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/selection-and-inspection.md\n M docs/research/structura-product-ux-audit-2026-10-20.md\n M docs/ui.md\n?? Modules/Engine/WorldFiles/Tests/LocalSaveTests.swift\n?? Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n?? Modules/Shell/Tests/PasteWorkflowTests.swift\n?? Modules/Shell/Tests/WorkshopReplacementTests.swift\n?? docs/decisions/0133-local-save-checkpoint.md\n?? docs/decisions/0134-predictable-paste-options.md\n?? docs/decisions/0135-workshop-replacement.md\n?? docs/decisions/0136-document-context-and-control-feedback.md\n?? docs/decisions/0137-safe-replacement-default.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? docs/research/structura-ux-followup-2026-10-20.md\n",
+      "sources_unchanged": true,
+      "seconds": 13.104,
+      "exit_code": 0
+    },
+    "Release": {
+      "run": "20261020T143614.793378Z-cefa92",
+      "command": "test PasteWorkflowTests StampPlacementTests ClipboardLifetimeTests CurrentPlacementTests --configuration Release",
+      "status": "passed",
+      "pid": 38860,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T143614.793378Z-cefa92/release.xcresult",
+            "-only-testing:StructuraTests/ClipboardLifetimeTests",
+            "-only-testing:StructuraTests/CurrentPlacementTests",
+            "-only-testing:StructuraTests/PasteWorkflowTests",
+            "-only-testing:StructuraTests/StampPlacementTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T143614.793378Z-cefa92/tests.log",
+          "pid": 38869,
+          "seconds": 62.255,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "started_utc": "20261020T143614.793378Z",
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "directory": "<PROJECT>/build/dev/runs/20261020T143614.793378Z-cefa92",
+      "head": "fc7e164cdbf6078ce910820e86972e0e7cc72b24",
+      "git_status": " M Modules/Engine/Document/Sources/DocumentSave.swift\n M Modules/Engine/Document/Sources/DocumentState.swift\n M Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift\n M Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift\n M Modules/Engine/WorldFiles/Sources/DocumentWrite.swift\n M Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift\n M Modules/Features/Editing/Composition/ActionBar.swift\n M Modules/Features/Editing/Composition/BlockRotationPanel.swift\n M Modules/Features/Editing/Composition/ClipboardPanel.swift\n M Modules/Features/Editing/Composition/EditingPanel.swift\n M Modules/Features/Editing/Sources/EditingFragments.swift\n M Modules/Features/Editing/Sources/EditingMaterialModel.swift\n M Modules/Features/Editing/Sources/EditingPlacement.swift\n M Modules/Features/Editing/Sources/EditingSession.swift\n M Modules/Features/Editing/Sources/VirtualStructure.swift\n M Modules/Features/Workshop/Composition/StructureWorkshop.swift\n M Modules/Shell/Sources/App/ApplicationMenu.swift\n M Modules/Shell/Sources/App/DocumentSession.swift\n M Modules/Shell/Sources/App/LoadingStatusBar.swift\n M Modules/Shell/Sources/App/WorkspaceInspector.swift\n M Modules/Shell/Sources/App/WorkspaceSheets.swift\n M Modules/Shell/Sources/App/WorkspaceView.swift\n M Modules/Shell/Tests/EditProposalTests.swift\n M Modules/Shell/Tests/IndividualWorkflowTests.swift\n M Modules/Shell/Tests/InterfaceTests.swift\n M Modules/Shell/Tests/UserConvenienceTests.swift\n M Modules/Shell/Tests/WorkspaceNavigationTests.swift\n M Modules/UI/PixelUI/Sources/Appearance.swift\n M docs/codex-plan-2026-10-11.md\n M docs/decisions/README.md\n M docs/guide/launch.md\n M docs/plan.md\n M docs/product/editing.md\n M docs/product/selection-and-inspection.md\n M docs/research/structura-product-ux-audit-2026-10-20.md\n M docs/ui.md\n?? Modules/Engine/WorldFiles/Tests/LocalSaveTests.swift\n?? Modules/Shell/Sources/App/WorkspaceDocumentContext.swift\n?? Modules/Shell/Tests/PasteWorkflowTests.swift\n?? Modules/Shell/Tests/WorkshopReplacementTests.swift\n?? docs/decisions/0133-local-save-checkpoint.md\n?? docs/decisions/0134-predictable-paste-options.md\n?? docs/decisions/0135-workshop-replacement.md\n?? docs/decisions/0136-document-context-and-control-feedback.md\n?? docs/decisions/0137-safe-replacement-default.md\n?? docs/research/structura-code-quality-2026-10-18.md\n?? docs/research/structura-codex-harness-2026-10-18.md\n?? docs/research/structura-fps-plan-2026-10-18.md\n?? docs/research/structura-improvement-plan-2026-10-14.md\n?? docs/research/structura-speed-plan-2026-10-17.md\n?? docs/research/structura-usability-audit-2026-10-17.md\n?? docs/research/structura-ux-followup-2026-10-20.md\n",
+      "sources_unchanged": true,
+      "seconds": 62.521,
+      "exit_code": 0
+    }
+  },
+  "phased_acceptance": "Broad Debug and Release preceded the final two-file virtual Duplicate repair. All affected Paste/Stamp/Clipboard/Placement cases were repeated in Debug and Release; the complete ASan matrix uses the final source. Owned UI source hashes did not change during this repair.",
+  "visual_review": {
+    "method": "Read-only inspection of generated offscreen PNGs",
+    "broad_debug_run": "20261020T142500.409777Z-3a2c48",
+    "source_scope": "The output folder contains broad and targeted Debug captures. UI source files are unchanged across the final virtual-stamp repair; its delta is limited to EditingSession and PasteWorkflowTests.",
+    "findings": [
+      "Six recent worlds and primary actions fit the 1040 by 448 pt welcome fixture",
+      "Controls is 560 by 443 pt; Done remains outside the scrollable key list",
+      "Original, new draft, isolated and unsupported contexts are legible at 320 pt",
+      "DataVersion is not formatted with thousands separators",
+      "Paste uses the reviewed 28 pt summary slot and a mounted owner for popover state"
+    ],
+    "images": [
+      {
+        "file": "snapshots/welcome-six-recents-minimum.png",
+        "sha256": "031773c2ca54f04b43b12cf37694f0eae2048202804a8451a6a051fdcd389f04",
+        "pixels": [
+          2080,
+          896
+        ]
+      },
+      {
+        "file": "snapshots/controls.png",
+        "sha256": "1bc93ddddfe09a9f8c946b4ee037d6a21655be68618214271ae407bee2038ffd",
+        "pixels": [
+          1120,
+          886
+        ]
+      },
+      {
+        "file": "snapshots/document-context-original.png",
+        "sha256": "f1ffd9655c7566003da4456aae5618ff20aecf5221c4ea0a6eda37fd65f38b65",
+        "pixels": [
+          640,
+          680
+        ]
+      },
+      {
+        "file": "snapshots/document-context-draft.png",
+        "sha256": "700923d0cf91a2d61178d328b90553e3aae257ca4c942c600bb275c0e917095e",
+        "pixels": [
+          640,
+          760
+        ]
+      },
+      {
+        "file": "snapshots/document-context-unsupported.png",
+        "sha256": "3d3984525c4c1694e4b70b250c284f00dc351626d6dc34ac6c51a1d0e95f5944",
+        "pixels": [
+          640,
+          760
+        ]
+      },
+      {
+        "file": "snapshots/document-context-isolated-inspector.png",
+        "sha256": "7b97b68d9920cb3925946b2180cc791f334db12954941c16c54662aacd0f3cb8",
+        "pixels": [
+          640,
+          960
+        ]
+      },
+      {
+        "file": "snapshots/paste-defaults.png",
+        "sha256": "d003f05ec79980dd0fccf0f0927ec3e88d518b21bcf658cae2b2ca1ea267792c",
+        "pixels": [
+          640,
+          1300
+        ]
+      },
+      {
+        "file": "snapshots/paste-explicit-options.png",
+        "sha256": "1cf0ebd6ac084b4d1aacaf7ad31103e7769ead86a232a2ee14222b76686b54b3",
+        "pixels": [
+          640,
+          1300
+        ]
+      },
+      {
+        "file": "snapshots/paste-options-editor.png",
+        "sha256": "af3a52a8f23ce3777e5e7866e6c742b165a193500d992027e6b3a74e2e261cb4",
+        "pixels": [
+          640,
+          1300
+        ]
+      }
+    ]
+  },
+  "verification_history": {
+    "rejected": [
+      "9d0168 changed sources during coordination; cancelled and excluded",
+      "e5e5ef hosted snapshot writes failed because the output directory was absent",
+      "7de1bf passed all six Paste cases; one invalid NSScrollView proxy assertion failed"
+    ],
+    "fixture_correction": "Removed the invalid native scroll-document size assertion after inspecting the actual correctly rendered SwiftUI content. Kept the catalog and document-context behavior assertions and welcome snapshot."
+  },
+  "limits": [
+    "No app windows or computer use; no live pointer, keyboard, VoiceOver or display-scale acceptance",
+    "Offscreen snapshots do not prove novice or child usability",
+    "Exact replacement default does not preserve source block properties",
+    "No universal UI scaling scheme, icon replacement or pixel rasterizer was introduced",
+    "User worlds were not modified"
+  ],
+  "raw_archive": "product-context-2026-10-20-raw.zip",
+  "raw_archive_sha256": "2513245a362700d51661128e8dcb415678bac6b751b8f9bfa1bdcdd300c9aa03"
+}

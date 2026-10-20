@@ -20,6 +20,54 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        let before = try Data(contentsOf: fixture.file)
+        let session = fixture.session
+        let recent = try (1...6).map { index in
+            let world = fixture.root.appendingPathComponent("Recent world \(index)")
+            try FileManager.default.createDirectory(at: world,withIntermediateDirectories: true)
+            try Data().write(to: world.appendingPathComponent("level.dat"))
+            return world.path
+        }
+        session.preferences.recentWorlds = recent; session.catalog.refreshWorlds()
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while session.catalog.worldShortcuts.prefix(6).map(\.url.path) != recent,Date() < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(session.catalog.worldShortcuts.prefix(6).map(\.url.path),recent)
+        let welcomeSize = CGSize(width: 1040,height: 480-Appearance.statusHeight)
+        _ = try await loadedLayout(
+            WorkspaceView(session: session).welcome.frame(width: welcomeSize.width,height: welcomeSize.height),
+            size: welcomeSize,name: "welcome-six-recents-minimum"
+        )
+        await fixture.open()
+        let editing = try XCTUnwrap(session.editing)
+        let original = WorkspaceDocumentContext(session: session,editing: editing)
+        XCTAssertEqual(original.title,"Structure · Editing file")
+        _ = try await loadedLayout(original.details,size: CGSize(width: 320,height: 340),name: "document-context-original")
+        editing.isolation = editing.documentBounds
+        XCTAssertEqual(WorkspaceDocumentContext(session: session,editing: editing).title,"Structure · Isolated original")
+        _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: 480).hoverHints(),size: CGSize(width: 320,height: 480),name: "document-context-isolated-inspector")
+        editing.isolation = nil
+        session.workshop.createEmpty(); await session.workshop.waitUntilReady()
+        let child = try XCTUnwrap(session.workshop.editor),draft = try XCTUnwrap(child.editing)
+        let copy = WorkspaceDocumentContext(session: child,editing: draft)
+        XCTAssertTrue(copy.title.contains("New draft"))
+        XCTAssertTrue(copy.explanation.contains("separate structure"))
+        _ = try await loadedLayout(copy.details,size: CGSize(width: 320,height: 380),name: "document-context-draft")
+        session.workshop.returnToDocument()
+        XCTAssertTrue(session.editing === editing)
+        let document = WorldDocument(world: fixture.file) { _ in nil }
+        let readonly = EditingSession(document: document,worldDataVersion: 4786) { _ in }
+        let restricted = WorkspaceDocumentContext(session: session,editing: readonly)
+        XCTAssertEqual(restricted.title,"World · View only")
+        XCTAssertEqual(restricted.explanation,readonly.saveRestriction)
+        _ = try await loadedLayout(restricted.details,size: CGSize(width: 320,height: 380),name: "document-context-unsupported")
+        XCTAssertEqual(try Data(contentsOf: fixture.file),before)
+        await readonly.finish(); await session.shutdown()
+    }
+
     func testLabeledSelectionActionsKeepInventoryVisibleAndAllCommandsReachable() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()
@@ -983,6 +1031,7 @@ import CoreText
         let goTo = try layout(GoToSheet(session: session),name: "go-to"),controls = try layout(ControlsSheet(),name: "controls")
         XCTAssertEqual(goTo.width,400); XCTAssertEqual(controls.width,560)
         XCTAssertGreaterThan(controls.height,300)
+        XCTAssertLessThanOrEqual(controls.height,480)
     }
 }
 

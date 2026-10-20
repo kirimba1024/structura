@@ -24,6 +24,7 @@ struct WorkspaceInspector: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            WorkspaceDocumentContext(session: session,editing: editing)
             PointerTools(editing: editing,includesWholeStructure: session.scenePlayer.selected == nil,session: session,includesApplyMode: false).buttons
                 .padding(.horizontal,8).padding(.top,8).padding(.bottom,4)
             HStack(spacing: 4) {

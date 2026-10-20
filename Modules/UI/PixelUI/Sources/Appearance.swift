@@ -52,15 +52,17 @@ package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false
     @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
 
     package func makeBody(configuration: Configuration) -> some View {
-        configuration.label.foregroundStyle(Appearance.ink).textRenderer(PixelTextRenderer())
-            .opacity(enabled ? 1 : 0.45).padding(.horizontal,8)
+        configuration.label.foregroundStyle(enabled ? Appearance.ink : Appearance.muted).textRenderer(PixelTextRenderer())
+            .offset(y: enabled && configuration.isPressed ? 1 : 0).padding(.horizontal,8)
             .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
-            .background(selected ? Appearance.highlight : configuration.isPressed ? Appearance.pressed : Appearance.paper)
-            .overlay(alignment: .top) { Rectangle().fill(.white.opacity(enabled ? 0.75 : 0.25)).frame(height: 1).padding(.horizontal,1) }
-            .overlay(alignment: .bottom) { Rectangle().fill(Appearance.muted.opacity(enabled ? 0.55 : 0.2)).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) }
-            .border(selected ? Appearance.accent : Appearance.muted.opacity(enabled ? 1 : 0.4),width: 1)
+            .background(enabled && configuration.isPressed ? Appearance.pressed : selected ? Appearance.highlight : enabled && hovered ? Appearance.hover : Appearance.paper)
+            .overlay(alignment: .top) { Rectangle().fill(enabled ? Appearance.input : Appearance.paper).frame(height: 1).padding(.horizontal,1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(enabled ? Appearance.muted : Appearance.paper).frame(height: configuration.isPressed ? 1 : 2).padding(.horizontal,1) }
+            .border(selected ? Appearance.accent : enabled ? Appearance.muted : Appearance.pressed,width: 1)
+            .onHover { hovered = $0 }
     }
     package init(expands: Bool = false, selected: Bool = false) {
         self.expands = expands

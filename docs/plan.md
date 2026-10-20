@@ -1,30 +1,34 @@
 # Рабочая очередь Structura
 
 Единственная очередь — этот файл; [подробные условия](codex-plan-2026-10-11.md) читаются по пункту.
-Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md), [перестройка](archive/2026-10-11/restructure-completed.md), [Search Nearby / Whole world](decisions/0126-whole-world-search.md).
+Глобальные приоритеты — [целостный план](research/structura-improvement-plan-2026-10-14.md) и [полный UX/UI-аудит 20.10](research/structura-product-ux-audit-2026-10-20.md), [сверка Клода и следующий порядок](research/structura-ux-followup-2026-10-20.md); новые возможности остаются предложениями.
+Завершённое — [админские блоки](archive/2026-10-14/admin-completed.md), [перестройка](archive/2026-10-11/restructure-completed.md), [Search Nearby / Whole world](decisions/0126-whole-world-search.md), [Save/NBT audit:F1–F4](decisions/0128-save-receipts-and-palette-preservation.md), [native palette F5](decisions/0132-native-edited-palette-metadata.md), [подписи действий, контраст и руководство](decisions/0131-readable-selection-actions.md), [согласованные Save/Paste/Workshop/контекст 0133–0137](research/structura-ux-followup-2026-10-20.md).
 Доказательства — коммиты, build/dev/runs и [замеры](../measurements/README.md).
 ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — [исследование](research/structura-performance-2026-10-11.md).
 
 ## Ближайшие блоки
 
-1. Ресурсы: физически cold чтение, первый GPU-кадр и пик памяти при Open;
+1. UX/целостность: Material Replace сохраняет все совместимые свойства, включая листву, и typed NBT — [U8](codex-plan-2026-10-11.md#uxu8-заменить-материал-сохранив-форму-постройки), [сверка с игрой и проверки](research/structura-game-semantics-2026-10-20.md); Exact по умолчанию этого не решает.
+   Далее пары блоков → вода → свет → соединения → мобы; навигация/камера/координаты — [следующий UX-порядок](research/structura-ux-followup-2026-10-20.md). Один конечный блок за раз; 0094 действует.
+2. Document/Voxel/Preview: маску кисти разложить по колонкам/секциям один раз — [A2](codex-plan-2026-10-11.md#a2-маска-кисти); палитровая замена без перепаковки,
+   статус документа, Copy/Paste и отмена Copy — [A7–A9](codex-plan-2026-10-11.md#a7-статус-документа-без-повторного-обхода); остаточная JSON-кодировка/цена Apply — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов), [0021](decisions/0021-prepared-edits-and-local-freshness.md).
+3. Ресурсы: физически cold чтение, первый GPU-кадр и пик памяти при Open;
    content reuse специальных NBT-моделей — [условия](codex-plan-2026-10-11.md#82-аудит-1210-добавления-и-уточнения).
-2. Document/Voxel/Preview: палитровая замена без перепаковки, остаточная JSON-кодировка
-   и локальная цена Apply — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов), [0021](decisions/0021-prepared-edits-and-local-freshness.md).
-3. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS по [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
-   посчитать ремеш секций, прототип локальных замен без умножения draws; adoption мешей после совместимого формата.
-4. Сущности: аудит каталога (sprites, ноги/слои/UV, невидимые типы);
+4. Кисть/геометрия: M3/M1 большой сферой издалека, input-to-present/RSS по [0011](decisions/0011-brush-ghost-and-bounded-preview.md);
+   точные изменения и зависимости вместо общего affected, ремеш секций без умножения draws — [A3](codex-plan-2026-10-11.md#a3-точные-изменения-и-ремеш); adoption мешей после совместимого формата.
+5. Сущности: аудит каталога (sprites, ноги/слои/UV, невидимые типы);
    живая приёмка размещения/preview/6 sides/Isometric по [0012](decisions/0012-entity-placement-target.md).
-5. admin:R7/карты: общий материал/проекции отдельно от точного voxel Slice,
-   сохранение depth/known/точного клика — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
-6. admin:R4–R7/M1: насыщенный R512 cold/warm, отклик, CPU/GPU, память, Save и latest-only камера;
+6. admin:R7/карты: общий материал/проекции отдельно от точного voxel Slice; изменения плиток до GPU без полной пересборки/сравнения — [A4](codex-plan-2026-10-11.md#a4-локальное-обновление-карты),
+   сохранить depth/known/точный клик — [границы](codex-plan-2026-10-11.md#85-разбор-алгоритмических-советов).
+7. admin:R4–R7/M1: насыщенный R512 cold/warm, отклик, CPU/GPU, память, Save и latest-only камера;
    первая доставка плиток/живой простой, остальные busy-гейты/очередь Save — [условия](codex-plan-2026-10-11.md#отклик-и-прогрузка-r1-r4r7).
-   Замерить каталог после Save, encode/install/submitted quads; opaque/cutout первым, arenas/ICB только по профилю.
-7. admin:T1/T2/T6/T8/T9: настоящие игровые миры/отчёты и серверная перезапись — [0054](decisions/0054-local-server-oracle-harness.md), [условия](codex-plan-2026-10-11.md#настоящие-входы-и-независимая-проверка-t1t2t6t7t8t9).
+   Каталог после Save, encode/install/submitted quads; подготовка GPU-буферов вне актора кадра — [A5](codex-plan-2026-10-11.md#a5-подготовка-gpu-ресурсов-и-кадр), бюджет пика — [A6](codex-plan-2026-10-11.md#a6-пик-памяти-при-замене); opaque/cutout первым, arenas/ICB только по профилю.
+8. admin:T1/T2/T6/T8/T9: настоящие игровые миры/отчёты и серверная перезапись — [0054](decisions/0054-local-server-oracle-harness.md), [условия](codex-plan-2026-10-11.md#настоящие-входы-и-независимая-проверка-t1t2t6t7t8t9).
    Нужны пути/версии серверов; скачивания только с явным разрешением, EULA — решение пользователя.
-8. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
+9. admin:B8/T7: реестр 1.20.1, свойства остальных версий/experimental flags; точные схемы — [0055](decisions/0055-world-block-property-validation.md)/[0057](decisions/0057-verified-historical-block-schemas.md);
    admin:B16: сравнение сжатия на настоящих чанках — [условия](codex-plan-2026-10-11.md#данные-и-удобство-оставшиеся-условия).
-9. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20.
+10. Алгоритмы данных: batch без лишнего Copy, фильтр компонентов без промежуточных списков клеток, typed NBT без повторного разбора — [A10–A12](codex-plan-2026-10-11.md#a10-подготовка-batch-по-потребности-операции).
+11. admin:T11: добавить T1 в fast и разобрать оставшиеся медленные сценарии по top-20.
 
 ## Приёмка M1–M5
 
@@ -37,7 +41,7 @@ ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — 
 
 ## После стабилизации
 
-- [«Сказочно удобно», С1–С18](proposals/fairy-convenience.md): кандидаты по выбору пользователя; свет и сетевой помощник требуют отдельного решения.
+- UX: остаток [U4/U6–U8/U10 и живой приёмки](codex-plan-2026-10-11.md#88-удобство-по-сценариям); [порядок после текущих исправлений](research/structura-product-ux-audit-2026-10-20.md#ux20-order): понятность/контраст → повторные операции → данные/контекст → [С1–С18](proposals/fairy-convenience.md). Кандидаты по выбору пользователя; свет и сетевой помощник требуют отдельного решения.
 - admin:F1/F4/F6: диагностика мира, поиск проблем и остаток серверного цикла; F2/F3/F5 по выбранному сценарию.
 - admin:F9/F10/V9/F11: экипировка, общий skin, сохранённые позы, клипы типа и эффекты в 3D.
 - admin:F8: явное перечитывание сущностей с защитой несохранённых правок.
@@ -50,4 +54,4 @@ ID: admin:R7 — условия; debt:B4 — [долг](debt.md); perf:П24 — 
 Отклик, готовый результат, CPU/GPU, RSS и цена Save измеряются отдельно; шум/inconclusive не закрывает проверку.
 Новый сложный механизм требует заметной пользы по [0019](decisions/0019-optimization-complexity.md).
 Off не добавляет работы в Open/terrain; запись только на временных мирах/копиях.
-Дополнительный Metal pass обосновывается ценой attachments. [Правила исполнения](dev/verification.md).
+Дополнительный Metal pass обосновывается ценой attachments. [Правила исполнения](dev/verification.md). [Веб-основания аудита](codex-plan-2026-10-11.md#веб-основания-аудита).

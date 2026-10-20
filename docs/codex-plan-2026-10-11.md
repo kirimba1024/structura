@@ -1,7 +1,7 @@
 # Условия работ по сценарию
 
 Очередь и приоритеты — [plan.md](plan.md). Выбрать нужный раздел; подробные
-условия и ID сохранены в снимке 14.10.2026. Перенос текста не закрывает проверку.
+условия и ID прежних блоков сохранены в снимке 14.10.2026; аудиты 20.10 добавлены в §8.6–8.8. Перенос текста не закрывает проверку.
 Текущее поведение — [product](product/README.md), принятые изменения — в decisions.
 
 ## Данные и удобство: оставшиеся условия
@@ -93,6 +93,552 @@ Fast до трёх минут, цена setup, ASan/TSan и независимы
 
 Палитры, Preview, секции, GPU, чтение/карты и запись: исходный профиль, заметная польза и условие остановки по 0019.
 [Подробные условия](archive/2026-10-14/open-work-conditions.md#85-разбор-алгоритмических-советов).
+
+## 8.6 Архитектура, алгоритмы и объём работы — аудит 20.10
+
+Проверен код снимка `db7b9e0169648554d8aa3cc7d465b074ccb0d1a1`. Ниже подтверждённые
+механизмы лишней работы и кандидаты исправления; ускорение во времени ещё не измерено.
+[Веб-основания](#веб-основания-аудита) связывают пункты с первичными источниками;
+семантика API, аналогия алгоритма и замер Structura различаются явно.
+Очередь остаётся в [plan.md](plan.md). После исправлений целостности из §8.7:
+локальный Save и маска кисти, затем точные зависимости, локальное обновление карты и подготовка GPU с учётом пика.
+Каждый блок: исходные счётчики → ограниченный прототип → ревью → неизменный снимок
+и нужные наборы один раз. Данные/NBT, качество, R512, Cancel и Undo сохраняются;
+новые решения после выбора механизма — коротко в decisions по [0019](decisions/0019-optimization-complexity.md).
+
+### A1. Локальный Save
+
+Владельцы: Document, WorldFiles, Streaming. [WorldSavePlan](../Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift)
+перебирает накопленные pages/baselines/entities; чтение и разбор предшествуют отсеву
+неизменившихся результатов. [DocumentSave](../Modules/Engine/Document/Sources/DocumentSave.swift)
+после записи инвалидирует весь `savedSources`, включая ранее сохранённые колонки.
+
+Сценарий: сохранить 100 колонок, изменить одну новую и снова Save. Отдельно учитывать
+проверки конфликтов, reads/decodes, подготовленные колонки, фактические записи и обновления сцены.
+Разделить основания Undo, зависимости источников и изменения после последнего Save;
+подготовку и инвалидизацию ограничить фактическими изменениями без ослабления проверок источника.
+Проверки: A → Save → B → Save → Undo → Save, частичный отказ/повтор, новый ввод во время Save,
+точный NBT независимым читателем; группы `save`/`contracts`, SaveRetryTests,
+SaveResponsivenessTests и WorldStoreInvalidationTests. Измерять latency, CPU, RSS и цену записи отдельно.
+
+Реализация [0133](decisions/0133-local-save-checkpoint.md) отделяет контрольную точку
+Save от Undo: на сценарии 100+1 подготовка и refresh сокращены со 101 колонки до одной,
+проверки всех 101 источников сохранены. Частичный отказ и новый ввод во время записи
+имеют отдельные регрессии. [Итоговые проверки и измерения](../measurements/local-save-2026-10-20.json) приняты;
+это не утверждение об ускорении всех миров или сокращении размера записи.
+
+### A2. Маска кисти
+
+Владельцы: Voxel, Document, Editing. [BlockFill](../Modules/Engine/Voxel/Sources/BlockFill.swift)
+для каждой колонки фильтрует общий `Set<BlockPosition>`: 524 288 клеток × 64 колонки
+дают 33 554 432 проверки только для выбора секций. Это подсчёт по коду, не замер latency.
+
+Один раз сгруппировать клетки по колонкам/секциям в существующем
+[EditPreparation.Inputs](../Modules/Engine/Document/Sources/EditPreparation.swift), передавать локальные индексы;
+выбор списка или битовой маски 512 байт на секцию подтвердить по плотности и RSS.
+Сценарии: разреженный длинный мазок, плотная большая кисть, отрицательные координаты,
+лимит клеток, Preview → Apply → Undo/Redo и Cancel. Проверки: BrushMaskTests,
+BrushStrokeTests, BlockEditKernelTests и BrushPreviewWorkflowTests. Считать обходы маски,
+готовность Preview/Apply, освобождение worker и пик памяти. Отклонённые кандидаты накопления
+мазка из замеров 17.10 не возвращать без отдельного доказательства.
+
+### A3. Точные изменения и ремеш
+
+Владельцы: Document, Meshing, Streaming, Rendering. [WorldDocument.commit](../Modules/Engine/Document/Sources/WorldDocument.swift)
+расширяет одну колонку до девяти, при смене доступности света — до 25;
+изменение только сущности также получает соседство. При промахе кэша
+[TerrainProducts](../Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift) строит целую колонку terrain и объектов.
+
+Передавать точные изменения страниц, сущностей и метаданных; зависимости соседства
+определять у потребителя по алгоритму. Прототип: секция — единица вычисления,
+колонка — единица атомарной публикации; число draws не увеличивать без измеренной пользы.
+Сценарии: клетка в центре/на грани/в углу, entity-only, первый edit и последний Undo,
+24/64 секции, hit/miss кэша. Считать пересчитанные секции, quads и загруженные байты;
+сверять с полным пересчётом, AO/жидкостями/biome blend и saved light.
+Проверки включают DocumentLightingCacheTests и соседние Meshing/Streaming-сценарии в Debug/Release;
+halo не сокращать без эквивалентного результата. Отклик, точная готовность, CPU/GPU и RSS — отдельно.
+
+### A4. Локальное обновление карты
+
+Владельцы: Streaming, MapsCore, Maps. [MapRasterAssembly](../Modules/Engine/Streaming/Sources/Delivery/MapRasterCache.swift)
+после reuse плиток собирает полные pixels/depths/known/indices: для 1024² это 11 MiB
+массивов без атласа. Затем [MapTextureState](../Modules/Engine/MapsCore/Sources/MapTextureUpdate.swift)
+сравнивает полные изображения ради частичного GPU-upload. Общая historyRevision
+также сбрасывает reuse кадра при изменении Surface вне его видимой области.
+
+Довести изменённые плитки и региональные зависимости до существующего частичного upload;
+сохранить согласованность атласа, depth/known и точного клика. Сценарии: одна плитка
+на неподвижной карте 1024², поступление чанков при Open, изменение вне viewport,
+pan/zoom/смена плоскости и возврат. Считать сборки, сравнения и скопированные/загруженные
+байты; измерять готовность, CPU и RSS. Проверки: группа `maps`, MapTextureUpdateTests,
+MapReuseTests и MapSourceAuditTests в Debug/Release. Полный путь оставить эталоном сравнения.
+
+### A5. Подготовка GPU-ресурсов и кадр
+
+Владельцы: Rendering, Streaming. [MetalRenderer.install/upload](../Modules/Engine/Rendering/Sources/MetalRenderer.swift)
+синхронно выделяет и копирует буферы всей пачки в акторе, который кодирует `draw`.
+Кандидат: ограниченная подготовка ресурсов вне актора кадра, затем короткая проверка
+ревизии и атомарная установка. Использовать существующее ограниченное исполнение;
+резерв памяти согласовать с A6 до переноса работы.
+
+Сценарии: R512 cold/warm/flight и Apply при продолжающихся кадрах. Измерять очередь
+кадра, CPU encode/install и p95/p99 времени кадра, готовность terrain, GPU и RSS отдельно.
+Проверить позднюю подготовку после новой правки/смены спроса, Cancel, ошибку аллокации,
+атомарную замену, совпадение изображения и Metal lifetime; Debug/Release, целевой ASan.
+Offscreen completion не закрывает живой input-to-present.
+
+### A6. Пик памяти при замене
+
+Владелец: Rendering, совместно с A5. Проверка `bytes - replaced + added` в
+[MetalRenderer.install](../Modules/Engine/Rendering/Sources/MetalRenderer.swift) ограничивает итог,
+но новые буферы готовятся при удержании старых. Замена около 600 MiB на 600 MiB
+проходит лимит 768 MiB при возможном одновременном удержании около 1200 MiB геометрии;
+это иллюстрация расчёта, не измеренный footprint приложения.
+
+Учитывать установленную, подготавливаемую и удерживаемую незавершёнными кадрами память;
+резервировать объём до подготовки. CPU-входы, preview и текстуры измерять отдельно,
+учитывая совместное владение. Сценарии: крупная замена у лимита, повторные Apply,
+несколько незавершённых кадров, Cancel и отказ подготовки. Сохранять прежнюю сцену
+при отказе, освобождать резерв и ресурсы после завершения владельцев; проверять
+реальные размеры буферов и пик процесса. Универсальный allocator/cache не обязателен.
+
+### A7. Статус документа без повторного обхода
+
+Владелец: Document. [WorldDocument.status](../Modules/Engine/Document/Sources/WorldDocument.swift)
+при каждом чтении вызывает [DocumentView.stateDigest](../Modules/Engine/Document/Sources/DocumentState.swift):
+сбор/сортировку адресов, строковые ключи и SHA-256 по всем изменённым колонкам.
+`presentation()` дополнительно строит полный список истории. Эти чтения выполняются
+в акторе документа, хотя содержимое между запросами может оставаться прежним.
+
+Сценарий: 1/64/1024/4096 изменённых колонок, 1000 чтений status/presentation без правок,
+затем одна локальная правка. Считать сборки digest/истории, latency запроса и CPU актора.
+Переиспользовать итоговый digest и неизменившуюся историю при публикации снимка;
+busy/saving/cursor обновлять независимо. Сохранить канонический digest и определение dirty
+после Undo/Redo, ветвления/Clear history, частичного Save и ввода во время записи.
+Проверки: DocumentDigestTests, HistoryCapacityTests, EditingCancellationTests,
+SaveTests/SaveRetryTests. Не заменять сравнение содержимого простым сравнением cursor
+и не вводить дерево хешей без отдельного обоснования.
+
+### A8. Copy/Paste через индексы палитр
+
+Владельцы: Voxel, WorldModel. [ClipboardCapture](../Modules/Engine/Voxel/Sources/ClipboardCapture.swift)
+и [ClipboardColumns](../Modules/Engine/Voxel/Sources/ClipboardColumns.swift) разворачивают
+индекс в `BlockState`, затем дважды обращаются к словарю состояний на обычную клетку.
+Для 4 194 304 обычных клеток без omitted каждый проход содержит не менее 8 388 608
+обращений к lookup в исходном коде; фактические вызовы хеширования и их цену проверить
+профилем Release. Состояние содержит имя и словарь свойств.
+
+Подготовить ограниченные таблицы соответствия исходной и целевой палитр, оставив
+клеточному циклу чтение/запись числовых индексов. Сначала локальный remap существующих
+палитр; глобальный реестр StateID не является предпосылкой. Измерить Copy, построение
+колонок и полный Copy → Paste отдельно: кубы со стороной 1/64/128 и предельный допустимый объём,
+палитры 1/64/4096 состояний, воздух, omitted, разреженный выбор и отрицательные координаты.
+Сохранить значения клеток, порядок палитры там, где от него зависят packedData/digest,
+DataVersion, block entities и entity roots. Проверки: PlacementPreparationTests,
+ClipboardVersionTests, ClipboardLifetimeTests, MigrationParityTests и группа `editing`;
+latency, CPU и RSS, включая таблицы соответствия, сравнивать отдельно.
+
+### A9. Отмена Copy освобождает исполнителя
+
+Владельцы: Document, Voxel, Editing. [WorldDocument.capture](../Modules/Engine/Document/Sources/WorldDocument.swift)
+запускает `compute.run { ClipboardCapture.read(...) }` без передачи `check`, хотя
+[ClipboardCapture.read](../Modules/Engine/Voxel/Sources/ClipboardCapture.swift) проверяет
+его каждые 4096 клеток. По умолчанию это пустое замыкание. WorkPool отзывает ожидание,
+но уже начавшийся проход продолжает занимать единственного исполнителя подготовки правок.
+
+Провести отмену через существующий `runCancellable` до клеточного цикла; отдельно
+проверить составной `readSelection(SelectionRequest)` и фильтрацию после захвата.
+Сценарий: начать Copy большого объёма, отменить внутри прохода, сразу поставить
+малую задачу на тот же pool. Измерять отдельно отклик Cancel, освобождение worker,
+готовность следующей задачи и RSS; отменённый результат не публикуется и не меняет clipboard.
+Проверки: AlgorithmCancellationTests, EditingCancellationTests и ClipboardLifetimeTests
+с gate внутри настоящего маршрута Copy; прямого вызова алгоритма с throwing-check недостаточно.
+Атомарное принятие правки и завершение уже принятого Save сохраняют свои контракты.
+
+### A10. Подготовка batch по потребности операции
+
+Владельцы: Batch, Document. [NativeBatch.run](../Modules/Features/Batch/Sources/NativeBatch.swift)
+создаёт `value` через `document.readSelection` до выбора команды. Для Fill/Replace
+этот clipboard не используется: ветка строит RegionEdit по selection/state, а после
+правки снова копирует результат для экспорта. В мире и при заданном подвыделении
+структуры первый клеточный обход, палитра и массив UInt32 оказываются лишними.
+
+Готовить clipboard только для команд, которым нужен исходный объём; Fill/Replace
+передавать в те же операции Document, что использует GUI. Сохранить проверки границ,
+версий, неизвестных данных, источников и единственный согласованный результат экспорта.
+Сценарии: мир и структура с подвыделением 1/128³/предельного допустимого объёма,
+Fill и Replace, успешная операция и ошибка. Считать захваты до/после edit, посещённые
+клетки, reads/decodes и выделенные байты; измерять готовый файл, CPU и RSS.
+Проверки: NativeOperationsTests, ComputationPerformanceTests, InputBoundaryTests и
+независимое чтение выходного NBT. Исходный мир/файл остаётся неизменным; запись только в новый output.
+
+### A11. Компоненты без нескольких представлений каждой клетки
+
+Владельцы: Voxel, Batch, Editing. [ComponentFilter.keeping](../Modules/Engine/Voxel/Sources/ComponentFilter.swift)
+получает все компоненты как `[[Int]]`, сортирует, соединяет выбранные списки в массив,
+строит `Set<Int>` и полный `[BlockState?]` для `PlacementAnalysis.replacing`.
+Для 4 194 304 клеток один сплошной буфер Int занимает 32 MiB на 64-битной платформе,
+ещё до множества, массива состояний, входа и результата. Это оценка размеров, не пик RSS.
+
+В модуле уже есть [VoxelComponents.label](../Modules/Engine/Voxel/Sources/VoxelComponents.swift),
+возвращающий labels/sizes. Проверить его reuse для largest/minimum/maximumParts:
+выбирать метки по размерам и менять числовые индексы, не материализуя все списки,
+множество клеток и полные состояния. Сравнить пик с памятью labels и BFS-очереди;
+само объединение двух реализаций не доказывает экономию.
+Присваивание Swift Array само по себе не означает копирования буфера: учитывать
+copy-on-write, фактические аллокации и время совместного удержания представлений.
+Сценарии: один большой компонент, множество одиночных/равных компонентов, разреженный
+omitted, связность 6/26, фильтр minimum/maximumParts и Cancel. Сохранить порядок
+разрешения равных размеров, неизвестность клеток, block entities и entity roots.
+Проверки: MigrationParityTests, AlgorithmCancellationTests, NativeOperationsTests и
+ComputationPerformanceTests; результат сверять с нынешним алгоритмом, CPU/RSS — отдельно.
+
+### A12. Typed NBT без повторного разбора собственного результата
+
+Владельцы: DataEditing, DataUI, Document. [NBTFieldSession.replacing](../Modules/UI/DataUI/Sources/NBTFieldSession.swift)
+меняет typed root, затем кодирует весь SNBT и возвращает только строку.
+[NBTTreePanel](../Modules/UI/DataUI/Sources/NBTTreePanel.swift) по новому text запускает
+refresh; старый source не совпадает, и root снова разбирается из только что созданного текста.
+Properties и NBTSectionSession также независимо декодируют текст своего представления.
+В Properties ввод уже накапливается до acceptAll; предмет блока — принятые правки и смена представления.
+
+Сначала сохранить готовый updated root в существующем сеансе с проверкой текущего
+source/поколения. Затем измерить пользу общего неизменяемого typed-снимка у владельца
+черновика; Raw NBT остаётся редактируемым, изменения его текста проходят обычный разбор.
+Сценарий: 10 принятых изменений поля в NBT 1 MiB с чужими вложенными данными,
+переключение Fields/Properties/Inventory, ошибочный Raw NBT и поздний ответ после смены объекта.
+Считать encode/decode и объём обработанного текста, измерять готовность полей, CPU и RSS.
+Сохранить типы тегов, пустые списки, чужие поля, конфликты черновиков и непринятый ввод.
+Проверки: NBTFieldSessionTests, NBTOutlineTests, NBTPropertiesInputTests,
+PlayerDraftTests и InventoryItemWorkflowTests. Новый парсер и новая модель NBT не нужны.
+
+### Веб-основания аудита
+
+Источники проверены 20.10.2026. Находки A1–A12 опираются на код указанного снимка;
+публикации ниже обосновывают свойства API и выбор прототипов. Чужие коэффициенты
+ускорения, пороги и ограничения устройств не переносятся на Structura.
+
+| Пункты | Первичный источник | Основание и границы применения |
+|---|---|---|
+| A1, A3, A4, A7, A10, A12 | Mokhov, Mitchell, Peyton Jones, [Build Systems à la Carte](https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf), ICFP 2018, §2.1, §2.3, §4.2 | Работа по изменившимся зависимостям и прекращение распространения при неизменном результате. Для редактора это архитектурная аналогия: точные зависимости и reuse, без нового универсального графа. Проверки источников Save остаются отдельной обязанностью. |
+| A2 | Lemire, Ssi-Yan-Kai, Kaser, [Consistently faster and smaller compressed bitmaps with Roaring](https://arxiv.org/abs/1603.06549), 2016/2018 | Выбор массива, битовой маски или серий зависит от плотности и распределения значений. Сравнить локальные представления маски; контейнеры и пороги статьи не соответствуют автоматически секции 16³. Внешняя библиотека не нужна. |
+| A3 | Lysenko, [Meshing in a Minecraft Game](https://0fps.net/2012/06/30/meshing-in-a-minecraft-game/), 2012 | Время построения и размер итогового меша — разные критерии. Поэтому ремеш секций оценивается вместе с quads/draws; кубические примеры статьи не подтверждают эквивалентность AO, жидкостей, моделей и света Structura. |
+| A4 | Apple, [MTLBlitCommandEncoder](https://developer.apple.com/documentation/metal/mtlblitcommandencoder) | API копирования buffer → texture задаёт размер и начало региона. Это поддерживает существующий частичный upload; передачу dirty-плиток через CPU-стадии нужно обосновать отдельно. Синхронизацию и обновление mipmaps учитывать в цене. |
+| A5, A7 | Swift, [SE-0306 Actors](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0306-actors.md#actor-isolation) | Actor-isolated участки выполняются по одному: синхронная тяжёлая работа задерживает другие операции этого актора. После await состояние может измениться, поэтому подготовленный результат требует проверки ревизии. Порядок FIFO не гарантируется. |
+| A9 | Swift, [SE-0304 Cancellation](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0304-structured-concurrency.md#cancellation) | Отмена кооперативна: вычисляющий цикл должен её проверять. Отзыв ожидания сам по себе не прерывает уже начатую работу; тестировать передачу проверки в настоящий маршрут Copy и готовность следующей задачи. |
+| A5 | Apple, [Metal Best Practices: Persistent Objects](https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/PersistentObjects.html), архивный guide | Рекомендация переиспользовать дорогие Metal-объекты и избегать постоянных аллокаций в цикле кадра. В сочетании с семантикой актора это основание проверить подготовку вне install/draw; новый pool, heap или ICB из этого не следует. |
+| A6 | Apple, [MTLCommandBuffer.retainedReferences](https://developer.apple.com/documentation/metal/mtlcommandbuffer/retainedreferences) и [Profile and optimize your game’s memory](https://developer.apple.com/videos/play/wwdc2022/10106/), WWDC22 | Обычный command buffer удерживает ресурсы до завершения; установленные ресурсы не охватывают всю память незавершённых кадров. Сверять логический бюджет с физическим footprint, учитывать совместное владение CPU/GPU без двойного счёта. Отключение retainedReferences не является исправлением бюджета. |
+| A8, A10, A11, A12 | Apple, [Explore Swift performance](https://developer.apple.com/videos/play/wwdc2024/10217/), WWDC24 | Array, Dictionary и String используют copy-on-write; копия значения не равна новой копии всего буфера. Число обращений в исходном коде не доказывает цену после оптимизации. Проверять горячие участки Release-профилем и фактические аллокации, затем готовый результат. |
+| A11 | Wu, Otoo, Shoshani, [Optimizing Connected Component Labeling Algorithms](https://sdm.lbl.gov/~kewu/ps/LBNL-56864.html), 2005 | Работа показывает пользу компактных меток и табличного представления эквивалентности. Это ориентир для reuse имеющихся labels/sizes; статья о 2D не доказывает выигрыш текущего BFS или корректность 3D-связности 6/26. Замена BFS на union-find не является условием блока. |
+
+## 8.7 Ошибки сохранения и лимитов
+
+Аудит 20.10.2026: F1–F5 исправлены и проверены. Связанный native-случай F5
+подтверждён после общего коммита и закрыт отдельным конечным блоком.
+ID этого раздела — `audit:F1`–`audit:F5`; решение — [0128](decisions/0128-save-receipts-and-palette-preservation.md).
+Локальные доказательства: [находки](../build/dev/reviews/bug-audit-20261020/findings.json),
+воспроизведения (локально),
+[команда, PID и снимок](../build/dev/reviews/bug-audit-20261020/run.json).
+На исходном снимке [175 тестов Document/WorldFiles/Concurrency прошли](../build/dev/runs/20261020T071353.415208Z-f7ea5c/run.json);
+новые воспроизведения показали пробелы покрытия. Исправления приняты отдельными
+регрессиями, независимым Python-контрактом и согласованными наборами Debug/Release/ASan;
+[команды, PID, снимки и результаты](../build/dev/reviews/save-fixes-20261020/verification.json).
+После полного Release и ASan менялись только два тестовых файла и общий checkpoint:
+устранены три переполнения сгенерированных async-кадров тестов, без отключения ASan
+или удаления проверок. Оба затронутых класса прошли 32/32 в каждой конфигурации.
+Общий критерий для NBT: сравнивать исходные и записанные typed-поля вне нормализованной
+модели блоков/сущностей. Записи и проверки отказов — только на временных файлах/мирах.
+
+### audit:F1. P1 — поздний отказ Save структуры
+
+Владельцы: WorldFiles, Document; статус — исправлен.
+[DocumentWrite.install](../Modules/Engine/WorldFiles/Sources/DocumentWrite.swift)
+до исправления учитывал частичную запись только для мира. У структуры ошибка синхронизации после
+замены файла теряла факт записи: повтор Save конфликтовал с собственным результатом.
+Воспроизведение: stone → glass → Save с отказом после замены → Undo; в памяти stone,
+на диске glass, `isDirty == false`, Changed files пуст.
+
+Теперь установка возвращает факт записанного файла и проверенный источник даже
+после позднего отказа. Незавершённый Save видим и повторяем; Undo оставляет документ
+dirty. Проверены отказ до/после замены в пяти форматах, Changed files, повтор Save,
+Undo → Save, первый Save и внешний конфликт; файл перечитывается независимо от документа.
+
+### audit:F2. P1 — потеря неизвестных полей при Save мира
+
+Владельцы: WorldFiles, Formats; статус — исправлен.
+[AnvilWriter.patch](../Modules/Engine/WorldFiles/Sources/AnvilWriter.swift)
+до исправления при правке одного блока заменял весь `block_states`. Исчезали неизвестные поля
+контейнера и дополнительные поля неизменённых элементов палитры; Save был успешен.
+Воспроизведено с точным int64 `9_007_199_254_740_993` в контейнере и пустым long-list
+у неизменённого stone; соседнее поле секции сохраняется.
+
+Anvil теперь сохраняет чужие поля контейнера и неизменённых записей с их NBT-типами;
+неоднозначные записи палитры отклоняются до установки файлов. Регрессии проверяют
+Save → Undo → Save → Redo → Save, неизменённые палитры, секции и соседние колонки.
+Независимый Python-читатель сравнивает typed-поля до нормализации индексов палитры.
+Этот пункт относится к Save мира; edited Save native-структур проверяется отдельно.
+
+### audit:F3. P2 — потеря полей палитры при strict-конвертации
+
+Владельцы: Formats, WorldFiles; статус — исправлен.
+[StructureConversionLoss](../Modules/Engine/Formats/Sources/StructureConversionLoss.swift)
+до исправления не учитывал дополнительные поля элементов палитры. `.nbt → .schem` без
+`--allow-loss` записывал результат без этих полей и возвращал `warnings: []`.
+
+Strict теперь выявляет потерю до записи: исходник и существующий выход сохраняются,
+новый выход не появляется. `--allow-loss` разрешает преобразование с перечислением
+потерь; обратимый native round-trip сохраняет поля и типы. Проверены обычная и
+альтернативные палитры вместе с полями записей блоков/сущностей.
+
+### audit:F4. P2 — лимит региона после полного чтения
+
+Владельцы: WorldFiles, FileIO; статус — исправлен.
+[AnvilWriter.prepare](../Modules/Engine/WorldFiles/Sources/AnvilWriter.swift)
+до исправления читал и хешировал весь `.mca` до проверки 512 MiB. Sparse-файл 513 MiB увеличил
+пик RSS на 537 952 256 байт и только затем получил `Invalid region export size`.
+Более крупный вход мог исчерпать память до отказа Save.
+
+BoundedFile теперь проверяет размер открытого файла и ограничивает само чтение
+до полной аллокации/хеширования, включая рост файла во время чтения. Усечённый и
+превышающий лимит регион отклоняются без изменения источника; допустимые записи сохранены.
+[Отдельный процесс с sparse-файлом 513 MiB](../build/dev/reviews/save-fixes-20261020/region-probe.json)
+отказал при приросте peak RSS 1 409 024 байта. Это узкий замер отказа, не ускорение
+всего Save; исходный и новый RSS получены разными harness и не образуют общий benchmark.
+
+### audit:F5. P1 — потеря полей одиночной native-палитры
+
+Владельцы: Formats, WorldFiles; статус — исправлен по [0132](decisions/0132-native-edited-palette-metadata.md).
+При Save Java `.nbt` без alternate palettes `StructureSource.updatedRoot` заменял
+палитру сгенерированной, а `JavaPaletteWrite.preservingVariants` сразу возвращал
+результат. Неизменённый stone терял неизвестные поля long `9_007_199_254_740_993`,
+пустой long-list и short `300`; соседний dirt успешно становился glass, документ
+показывал сохранённое состояние. Это отдельный путь от исправленного Anvil/F2.
+[Headless-воспроизведение](../build/dev/reviews/native-palette-20261020/before/run.json)
+использует объекты общего проверенного core из `6ddf689a`, только временный файл.
+
+Одиночная палитра теперь использует существующее сопоставление записей по BlockState;
+неизвестные поля и NBT-типы неизменённой записи сохраняются. Неоднозначность отклоняет
+подготовку до установки файла. Регрессии Save → Undo → Save → Redo → Save и отказ
+неоднозначной палитры проверяют типы, неизменённые клетки, dirty/Undo и исходные bytes.
+Formats/WorldFiles: по 142 пакетных теста в Debug/Release/ASan; Save/Undo: по 31
+сценарию в Debug/Release; независимые контракты проходят во всех трёх конфигурациях.
+[Доказательства до/после и команды](../measurements/native-palette-2026-10-20.json).
+
+## 8.8 Удобство по сценариям
+
+Аудит 20.10.2026: после запроса «Исправляй» принят блок U1/U2/U9 по
+[0129](decisions/0129-workspace-keyboard-and-command-feedback.md); остальные пункты
+сверяются с параллельными работами, а не считаются выполненными автоматически.
+Текущее поведение сверено с кодом, старым [аудитом 17.10](research/structura-usability-audit-2026-10-17.md)
+и [С1–С18](proposals/fairy-convenience.md). Поиск Nearby / Whole world, автоматическое
+расширение структуры при Place/Paste и единая левая панель уже есть; их не добавляем повторно.
+Источники ниже поддерживают принцип или показывают рабочий аналог; эффект для Structura
+нужно проверить на людях. Окно не запускалось, живая приёмка этими выводами не закрыта.
+Предлагаемый порядок после исправлений §8.7: U1–U4 → U5/U6/U9 → U7/U8/U10.
+Пересмотр клавиш и состава основной панели меняет текущие каноны, а не исправляет
+расхождение кода с ними. Принятый вариант записать коротким решением перед реализацией.
+
+### ux:U1. Клавиатура формы принадлежит форме
+
+Владелец: Shell. В [MetalViewport](../Modules/Shell/Sources/App/MetalViewport.swift)
+Tab перехватывается при `editingText == true`; Shift-Tab тоже переключает Cursor/Fly.
+В [WorkspaceNavigation](../Modules/Shell/Sources/App/WorkspaceNavigation.swift)
+два Esc за 0,6 s могут открыть выход после возвращения к сцене.
+Человеку, вводящему имя и XYZ, приходится переключаться на мышь и следить за режимом.
+Предложение: Tab/Shift-Tab обходят поля; переключение полёта действует при фокусе сцены
+и через видимый Cursor/Fly. Повтор Esc отменяет/закрывает текущий контекст; выход — через ⌘Q/окно.
+Основание: [Apple — Keyboards](https://developer.apple.com/design/human-interface-guidelines/keyboards/)
+сохраняет привычные сочетания, Esc означает отмену; [Focus and selection](https://developer.apple.com/design/human-interface-guidelines/focus-and-selection/) описывает навигацию фокуса.
+Приёмка: заполнить Name и три XYZ только клавиатурой, пройти поля назад, исправить
+ошибку и вернуться к сцене; фокус не захватывает мышь, камера не меняется при обходе полей.
+Реализация: Tab/Shift-Tab не перехватываются в форме/панели/меню; в сцене Tab
+без модификаторов переключает Cursor/Fly. Удалён таймер двойного Esc и выход по нему.
+Регрессии и живая приёмка отмечаются отдельно; последнее окно не запускалось.
+
+### ux:U2. Сразу видно, что сохранится и что осталось
+
+Владельцы: Shell, Editing, DataEditing. [EditorCommand](../Modules/Shell/Sources/App/EditorCommand.swift)
+различает Save документа и Save текущего объекта/профиля. [ActionBar](../Modules/Features/Editing/Composition/ActionBar.swift)
+учитывает несохранённые профили в общем статусе, но его Save может писать только документ.
+[Review drafts](../Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift)
+предлагает обходить каждый черновик; инструкция всё ещё ведёт через Preview NBT → Apply.
+Предложение: рядом с Save явно показывать World/Structure/Player; общий список изменений
+содержит объекты, профили, ошибки и действия Review/Save reviewed. Совместимый ввод проверяется
+до записи; preview остаётся отдельным неподтверждённым действием. Существующий ввод сохраняется.
+Основание: [Apple — Design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles/)
+о прозрачности и обратной связи; [NN/G — ошибки форм](https://www.nngroup.com/articles/errors-forms-design-guidelines/) о понятной причине и исправлении рядом с полем.
+Приёмка: три сундука, один профиль и один preview; до Save человек может назвать его охват,
+после — найти каждый оставшийся ввод. Ошибка одного поля не требует повторять верный ввод.
+Реализация: Save world / Save structure / Save player видны и в основной строке,
+меню и подсказках; общий Review changes содержит объектные черновики, профили и
+preview, доступен во время preview без его отмены. Каждый ввод принимается явно
+у своей цели; массовое принятие непроверенного ввода не добавлено. Ошибки остаются
+в редакторе цели, а запись принятого документа доступна из общего списка.
+
+### ux:U3. Обычный Paste имеет предсказуемый результат
+
+Владелец: Editing. [preparePlacement](../Modules/Features/Editing/Sources/EditingSession.swift)
+наследует общий `filterExpression`, Include air, Copies, Step и состав размещения.
+Часть настроек скрыта в [Clipboard](../Modules/Features/Editing/Composition/ClipboardPanel.swift),
+а при готовом preview Copies/Include air недоступны для изменения.
+Предложение: обычный Paste — одна копия без фильтра прежней кисти; рядом с ghost видны
+Include air и Blocks/Entities. Repeat и Filter доступны явно для этой вставки.
+Добавить Paste at original position для известного источника и измерения; при неизвестном origin
+дать причину недоступности. Restore selection остаётся возвратом выделения.
+Основание: [WorldEdit — Clipboard](https://worldedit.enginehub.org/en/latest/usage/clipboard/)
+различает вставку в исходную точку и вставку без воздуха; [Masks](https://worldedit.enginehub.org/en/latest/usage/general/masks/) предупреждает о взаимодействии масок.
+Приёмка: после фильтра stone и серии из пяти копий обычный Paste дома не режет материалы
+и не размножает его. Варианты воздуха проверяются во дворе и внутри заполненного объёма; один Undo возвращает исходник.
+
+Реализация [0134](decisions/0134-predictable-paste-options.md): отдельный PasteOptions,
+явные Paste with options / Update preview / Reset options, известный origin из Copy
+и виртуальной структуры. Reset сохраняет положение и поворот ghost; ошибочные
+параметры не заменяют прежний план. Обычный Paste включает всё содержимое одной копии.
+Виртуальный Stamp сохраняет явные настройки после повторного выбора clipboard;
+[Debug/Release/ASan и снимки панелей](../measurements/predictable-paste-2026-10-20.json) приняты.
+
+### ux:U4. Первый отказ помогает продолжить работу
+
+Владельцы: Shell, Assets. [Welcome](../Modules/Shell/Sources/App/WorkspaceView.swift)
+предлагает Open/New structure, но [DocumentSession.open](../Modules/Shell/Sources/App/DocumentSession.swift)
+требует клиентские ресурсы; общий отказ — Unable to open world, подробности спрятаны
+в [статусе](../Modules/Shell/Sources/App/LoadingStatusBar.swift). Действия исправления причины рядом нет.
+Предложение: показать конкретную причину и Choose Minecraft client / Choose another file / Retry
+на том же экране, сохранив выбранный путь. Обучение — необязательные подсказки по текущему
+действию Select → Change → Undo → Find → Save, с возможностью пропустить; это развитие С17.
+Основание: [NN/G — Error-message guidelines](https://www.nngroup.com/articles/error-message-guidelines/)
+о заметной причине, решении и сохранении усилий; [Apple — Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding/) об интерактивных и необязательных подсказках.
+Приёмка: запуск без подходящего JAR → New structure → локальный выбор клиента → повтор
+первоначального действия без повторного поиска файла. Ошибка не требует догадаться о меню Resources.
+
+В [0136](decisions/0136-document-context-and-control-feedback.md) первый экран называет
+основные действия и предлагает Choose Minecraft client при отсутствии ресурсов;
+список недавних миров прокручивается в малом окне. Это не закрывает интерактивное
+обучение и проверку первого запуска на новом пользователе.
+
+### ux:U5. Основные действия узнаются без охоты за подсказками
+
+Владельцы: Shell, Editing, PixelUI. [SelectionActions](../Modules/Shell/Sources/App/WorkspaceInspector.swift)
+показывает 14 равнозначных иконок в сетке из семи колонок; Properties и Edit NBT ведут
+к разным разделам одних данных. [Dock](../Modules/Shell/Sources/App/WorkspaceOverlays.swift)
+постоянно выделяет 80 pt под FPS, подсказка текущего действия при нехватке места обрезается.
+Предложение: подписанные Move, Duplicate, Edit data и Apply/Cancel в текущем контексте;
+экспорт и редкие варианты — в явно названных дополнительных действиях. FPS включается через View.
+Raw NBT, точные координаты и диагностика сохраняются; компактный набор опытного пользователя доступен явно.
+Основание: [NN/G — Icon usability](https://www.nngroup.com/articles/icon-usability/)
+об неоднозначности иконок; [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) о разделении частых и редких действий;
+[Apple — Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars/) об отборе и группировке команд.
+Приёмка: новый пользователь на 1040×480 находит Move, Inventory и Export без перебора
+всех tooltip; на каждом шаге видны цель, действие клика и способ отмены. Проверить с живым вводом.
+
+Подписанные частые действия, More actions и контраст выполнены в
+[0131](decisions/0131-readable-selection-actions.md); контекст документа,
+текущая справка и явные состояния кнопок — в [0136](decisions/0136-document-context-and-control-feedback.md).
+Живое узнавание действий новичком остаётся отдельной приёмкой.
+
+### ux:U6. Другие текстуры не закрывают текущую работу
+
+Владельцы: Shell, Assets, Rendering. В [DocumentSession](../Modules/Shell/Sources/App/DocumentSession.swift)
+смена клиента/паков вызывает confirmClose → reloadInput → open, сбрасывая историю и стартовую камеру.
+В [меню Resources](../Modules/Shell/Sources/App/ApplicationMenu.swift) паки можно добавить или убрать все;
+индивидуальное выключение и изменение порядка не представлены.
+Предложение: обновлять показ существующего документа в фоне, сохраняя прежний при ошибке;
+дать список паков с выключением и перестановкой, явно указать приоритет.
+Основание: [Apple — Design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles/)
+о восстановлении без потери времени/работы и предсказуемом поведении; это вывод для Structura.
+Приёмка: камера 1200,80,−300, выделение 32×16×32, три действия Undo и NBT-черновик → смена пака;
+всё перечисленное сохраняется. Повреждённый пак оставляет прежний готовый показ и действие исправления.
+
+### ux:U7. Файл из Finder сразу становится понятным действием
+
+Владельцы: Shell, Editing. В текущих WorkspaceView/MetalViewport нет маршрута drop
+структуры; доступны диалоги Open/Import. [StructureWorkshop.replace](../Modules/Features/Workshop/Composition/StructureWorkshop.swift)
+завершает старый редактор до успешного открытия нового — этот отказ надо закрыть до расширения входов.
+Предложение: на пустом экране drop открывает документ; в открытой сцене drop структуры
+готовит обычный ghost Place с Apply/Cancel и подписью источника. Выделение → Finder создаёт
+файл структуры через существующий экспорт. Это С2, отдельный дубль функции не нужен.
+Основание: [Apple — Drag and drop](https://developer.apple.com/design/human-interface-guidelines/drag-and-drop/)
+о переносе между приложениями, альтернативных командах и возможности отмены.
+Приёмка: один поддержанный файл → ghost → Cancel/Apply → Undo; исходник не меняется.
+Нечитаемый файл сохраняет прежний документ, камеру и черновики; меню Open/Import остаются доступны.
+
+Предварительное исправление [0135](decisions/0135-workshop-replacement.md)
+сохраняет прежнюю мастерскую при отказе, отмене и позднем результате. Выход из
+мастерской отзывает подготовку преемника. Все девять сценариев прошли
+[Debug/Release/ASan](../measurements/workshop-replacement-2026-10-20.json).
+Drag and drop этим не добавлен.
+
+### ux:U8. Заменить материал, сохранив форму постройки
+
+Владельцы: Editing, Voxel, Formats. В [EditingPanel](../Modules/Features/Editing/Composition/EditingPanel.swift)
+Replace прямо обозначен как точное состояние с defaults; [BlockFill](../Modules/Engine/Voxel/Sources/BlockFill.swift)
+сравнивает его с полным старым состоянием и ставит одно выбранное новое.
+Для дубовой лестницы с четырьмя направлениями нужна операция уровня материала.
+Предложение: режим Material сохраняет все совместимые свойства по схеме целевого
+DataVersion, включая persistent/distance у листвы и facing/axis/half/shape/waterlogged.
+Это примеры, не закрытый список. Совместимые typed block entity и чужие поля сохраняются;
+явные свойства назначения имеют приоритет. Режим Exact state остаётся явным,
+несовместимость видна до Apply. Это ранее предложенный Ф1.
+Основание: [WorldEdit — Type or state applying pattern](https://worldedit.enginehub.org/en/latest/usage/general/patterns/#type-or-state-applying-pattern)
+документирует замену дубовой лестницы на акациевую с сохранением направления.
+Приёмка: stairs четырёх направлений, верхние/нижние slabs и брёвна трёх осей; меняется
+материал, сохраняется совместимая геометрия и чужой NBT. Preview → один Apply → Undo возвращает всё.
+
+В [0130](decisions/0130-direct-workspace-actions.md) добавлен критерий
+All states. Временное ограничение [0137](decisions/0137-safe-replacement-default.md)
+возвращает Exact state по умолчанию и поясняет отсутствие переноса исходных свойств.
+Это не закрывает Material Replace: нужны схемы фактической версии назначения,
+приоритет явно введённых свойств и проверки обоих алгоритмических путей.
+[Сверка нового игрового аудита](research/structura-game-semantics-2026-10-20.md)
+добавляет приёмку листвы, табличек, шалкеров, флагов и безопасный отказ
+при несовместимом NBT; одна строка BlockEntityType не доказывает совместимость.
+
+### ux:U9. Перед Undo видно, что он отменит
+
+Владельцы: Shell, Editing. [EditorCommand](../Modules/Shell/Sources/App/EditorCommand.swift)
+и Edit menu показывают общее Undo/Redo. Название и число блоков уже есть в
+[History](../Modules/Features/Editing/Composition/HistoryPanel.swift), но их приходится открывать отдельно.
+Предложение: Undo Move / Undo Fill с количеством затронутых блоков; для правки вне кадра
+показать область результата и доступное Show changed area без принудительного телепорта камеры.
+Основание: [Apple — Undo and redo](https://developer.apple.com/design/human-interface-guidelines/undo-and-redo/)
+рекомендует предсказуемые названия и показ результата отмены, в том числе вне текущего вида.
+Приёмка: две правки в местах на расстоянии 1000 блоков, уход камеры и два Undo;
+человек понимает, какое действие отменилось и как посмотреть результат, без лишних повторов Undo.
+Реализация: название следующего действия берётся из общей истории в меню/подсказках;
+результат Undo/Redo называет действие и число блоков. Камера не перемещается,
+восстановленное выделение доступно через Frame selection. Самостоятельный Show
+changed area для правки без выделения остаётся открытым предложением.
+
+### ux:U10. Читаемость панели на разных экранах
+
+Владельцы: PixelUI, Shell, DataUI. [Appearance](../Modules/UI/PixelUI/Sources/Appearance.swift)
+фиксирует body 13,5 pt, note 12 pt, контролы 28 pt и панель 320 pt. Отдельного масштаба интерфейса нет.
+Предложение для проверки: View → Interface size 100/125/150%, согласованно увеличивающий
+текст, контролы и панель; сохранить пиксельный стиль. Это гипотеза, не доказанный дефект читаемости.
+Аналог: [Blender — Interface, Resolution scale](https://docs.blender.org/manual/en/latest/editors/preferences/interface.html)
+масштабирует шрифты и кнопки относительно DPI; применимость проверить на своей аудитории.
+Приёмка: длинный block ID, Name, Inventory и Raw NBT на двух размерах окна;
+текст/действия не обрезаются, поле прокручивается, фокус виден и сцена остаётся доступной.
+
+Шкала 100/125/150% остаётся гипотезой; предложенные в стороннем разборе
+67/100/133% также не универсальны. Физическая пиксельная сетка зависит от backing
+scale экрана; читаемость и размеры попадания проверяются вместе.
+[Сверка и следующий прототип](research/structura-ux-followup-2026-10-20.md).
+
+### Что свернуть и что отложить
+
+С первого плана предлагается убрать равнозначность 14 значков, постоянный FPS,
+повторяющиеся входы в одни данные и скрытое наследование редких настроек Paste.
+Полные данные, точные режимы и диагностика доступны по явному действию; спорное удаление
+полезной возможности требует отдельного выбора пользователя.
+AR, текст из блоков, map art и сетевой помощник остаются кандидатами С1–С18;
+рекомендуется сначала завершить обычные маршруты Open/Edit/Undo/Save. Это оценка приоритета,
+а не вывод веб-источника о ненужности этих функций. Автобэкапы и автосохранение исходного
+мира не вводятся: действует [0002](decisions/0002-session-storage.md).
+При принятии каждого UX-блока измерять время до результата, ошибки и возвраты между
+панелями на одинаковом задании; сначала исходный вариант, затем изменённый с новыми пользователями.
+UI-проверки без окна покрывают компоновку и состояние; удобство мыши/трекпада и фокуса
+подтверждается отдельным живым сценарием.
 
 ## Нерешённые вопросы
 

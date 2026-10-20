@@ -13,7 +13,7 @@ struct BlockRotationPanel: View {
                 Spacer(minLength: 0)
                 Button { editing.blockTransform.rotate(to: .identity,in: editing); editing.blockTransform.finish(in: editing) } label: { Image(systemName: "arrow.counterclockwise") }
                     .buttonStyle(.plain).frame(width: 24,height: 28).hoverHint("Reset rotation").accessibilityLabel("Reset rotation")
-                PanelHelp("Rotation is relative to the selection, around world axes. Drag a ring or use the 90° buttons. An axis is unavailable when some selected blocks cannot turn around it.")
+                PanelHelp("Rotation is relative to the selection, around world axes. Use the curved ±90° buttons in the scene, the controls below, or R / Shift-R around Y. An axis is unavailable when some selected blocks cannot turn around it.")
             }
             HStack(spacing: 4) {
                 ForEach(BlockAxis.allCases,id: \.self) { axis in
