@@ -57,7 +57,7 @@ package struct ResourceReference: View {
                 }
                 if !embedded { VStack(alignment: .leading,spacing: 4) {
                     Text(entry.name).font(Appearance.body)
-                    Text(entry.kinds.contains("block") ? "Block" : entry.kinds.contains("entity") ? "Entity" : "Item").font(Appearance.note).foregroundStyle(Appearance.muted)
+                    Text(entry.kinds.contains("block") ? "Block" : entry.kinds.contains("entity") ? "Entity" : "Item").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                 } }
             }.frame(maxWidth: .infinity,alignment: embedded ? .center : .leading)
             if !preview.frames.isEmpty {
@@ -70,8 +70,8 @@ package struct ResourceReference: View {
             }
             if let entity { ResourceEntityFacts(entity: entity) }
             ResourceGuideCard(entry: entry,recipes: recipes,drops: drops,materials: materials)
-            if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.muted) }
-            if !embedded { Text(entry.id).font(.system(size: 10,design: .monospaced)).foregroundStyle(Appearance.muted).textSelection(.enabled)
+            if !recipeError.isEmpty { Text(recipeError).font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
+            if !embedded { Text(entry.id).font(.system(size: 10,design: .monospaced)).foregroundStyle(Appearance.secondaryInk).textSelection(.enabled)
                 .hoverHint("Resource ID\nUse this exact identifier in commands, resource packs and saved data.")
             }
         }.frame(maxWidth: .infinity,alignment: .leading)
@@ -113,7 +113,7 @@ package struct ResourceGuideCard: View {
             }
             ForEach(Array(entry.facts.enumerated()),id: \.offset) { _,fact in
                 VStack(alignment: .leading,spacing: 2) {
-                    Text(fact.title).font(Appearance.note).foregroundStyle(Appearance.muted)
+                    Text(fact.title).font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                     Text(fact.text).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                 }
             }
@@ -128,7 +128,7 @@ package struct ResourceGuideCard: View {
                 ForEach(entry.properties.keys.sorted(),id: \.self) { key in
                     HStack(alignment: .top,spacing: 8) {
                         Text(propertyTitle(key)).frame(maxWidth: .infinity,alignment: .leading)
-                        Text(entry.properties[key]!.map { $0 == "true" ? "Yes" : $0 == "false" ? "No" : $0 }.joined(separator: " · ")).foregroundStyle(Appearance.muted).frame(maxWidth: .infinity,alignment: .trailing)
+                        Text(entry.properties[key]!.map { $0 == "true" ? "Yes" : $0 == "false" ? "No" : $0 }.joined(separator: " · ")).foregroundStyle(Appearance.secondaryInk).frame(maxWidth: .infinity,alignment: .trailing)
                     }.font(Appearance.note).fixedSize(horizontal: false,vertical: true)
                         .hoverHint("Saved appearance · "+key+"\nThese are the values supported by the Minecraft "+(entry.stateCatalogVersion ?? "block-state")+" catalog. Properties changes the selected block; this reference does not edit it.")
                 }
@@ -178,7 +178,7 @@ package struct ResourceGuidePanel: View {
                                 Button { selected = entry.id } label: {
                                     VStack(alignment: .leading,spacing: 2) {
                                         Text(entry.name).font(Appearance.note)
-                                        Text(entry.kinds.sorted().joined(separator: " · ")).font(.system(size: 10)).foregroundStyle(Appearance.muted)
+                                        Text(entry.kinds.sorted().joined(separator: " · ")).font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
                                     }.frame(maxWidth: .infinity,alignment: .leading).padding(6)
                                         .background(selected == entry.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
                                 }.buttonStyle(.plain).id(entry.id)

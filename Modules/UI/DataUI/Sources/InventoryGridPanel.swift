@@ -208,7 +208,7 @@ package struct InventoryGridPanel: View {
                         Appearance.paper.opacity(0.85))
                 } else {
                     Text(entityEquipment || playerEquipment.contains { $0.rawValue == slot } ? "Empty" : "+").font(.system(size: 11)).foregroundStyle(
-                        Appearance.muted
+                        Appearance.secondaryInk
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 }

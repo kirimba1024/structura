@@ -1,0 +1,198 @@
+{
+  "date": "2026-10-20",
+  "scope": "Labeled selection actions, stable preview layout, readable secondary text, current first-use guide",
+  "base_commit": "6ddf689ab859fa0ff0f2a06154b4643f69a6d68a",
+  "source_sha256": "c306103534ca9c2cc6dc1d47fa58f212bcac149bd0382c9fcfb0748205bede1b",
+  "checks": [
+    {
+      "command": "test InterfaceTests CommandAvailabilityTests InteractionCorrectionsTests WorkspaceNavigationTests UserConvenienceTests",
+      "status": "passed",
+      "pid": 23140,
+      "source_sha256": "c306103534ca9c2cc6dc1d47fa58f212bcac149bd0382c9fcfb0748205bede1b",
+      "sources_unchanged": true,
+      "seconds": 90.594,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T112558.421977Z-333e18/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/InteractionCorrectionsTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T112558.421977Z-333e18/tests.log",
+          "pid": 23149,
+          "seconds": 90.416,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "run": "20261020T112558.421977Z-333e18"
+    },
+    {
+      "command": "test InterfaceTests CommandAvailabilityTests InteractionCorrectionsTests WorkspaceNavigationTests UserConvenienceTests --configuration Release",
+      "status": "passed",
+      "pid": 23834,
+      "source_sha256": "c306103534ca9c2cc6dc1d47fa58f212bcac149bd0382c9fcfb0748205bede1b",
+      "sources_unchanged": true,
+      "seconds": 160.763,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Release",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/release",
+            "CODE_SIGNING_ALLOWED=NO",
+            "ENABLE_TESTABILITY=YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261020T112852.945896Z-714d15/release.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/InteractionCorrectionsTests",
+            "-only-testing:StructuraTests/InterfaceTests",
+            "-only-testing:StructuraTests/UserConvenienceTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261020T112852.945896Z-714d15/tests.log",
+          "pid": 23844,
+          "seconds": 160.487,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 61,
+            "passedTests": 61,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "run": "20261020T112852.945896Z-714d15"
+    }
+  ],
+  "snapshot_environment": {
+    "Release": "TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS=$PWD/build/audits/ux-clarity-2026-10-20/snapshots/release",
+    "Debug": "STRUCTURA_INTERFACE_SNAPSHOTS was not forwarded by xcodebuild; assertions ran, no PNGs were produced"
+  },
+  "contrast": {
+    "scope": "Opaque sRGB design-token contrast; not a complete accessibility audit",
+    "reference": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+    "source_sha256": "b1440a5fce969d3dd0bf085301688d2ba183002606a0db157469c5fbb7713dbc",
+    "secondary_ink": [
+      86,
+      102,
+      78
+    ],
+    "previous_text_on_paper": 3.0641950778628124,
+    "secondary_text_contrast": {
+      "paper": 5.285415528405592,
+      "input": 6.036076292282411,
+      "highlight": 4.7296743212863825,
+      "pressed": 4.540843237746131,
+      "hover": 5.832758480528285
+    },
+    "minimum_active_text_target": 4.5,
+    "all_pass": true,
+    "border_token_unchanged": true
+  },
+  "visual_review": {
+    "method": "Manual inspection of generated NSHostingView offscreen PNGs",
+    "inspector_sizes_pt": [
+      [
+        320,
+        480
+      ],
+      [
+        320,
+        650
+      ]
+    ],
+    "findings": [
+      "All selection action labels fit the 304 pt content width",
+      "Collapsed and expanded actions preserve all 14 original commands; Fill / Replace opens existing options",
+      "Preview keeps container action frames unchanged and provides unavailable reasons",
+      "Show world remains a primary action while isolated",
+      "Inventory and player context secondary labels remain readable"
+    ],
+    "reviewed_images": [
+      {
+        "file": "snapshots/selection-actions-common.png",
+        "sha256": "b16a8360c2c9a35e12aaaebccead1def67a9ff307ec377d8a9aa2eb755b89f26"
+      },
+      {
+        "file": "snapshots/selection-actions-expanded.png",
+        "sha256": "5ee5bb2951484fc364c780ba177c2c130ba2aaf1832d09278a0878cb8d83733c"
+      },
+      {
+        "file": "snapshots/selection-actions-preview.png",
+        "sha256": "23dd7a37cb2c61bd2c6f369cb85dfd651f6f0659f1e1b599ed10acc977c651f8"
+      },
+      {
+        "file": "snapshots/selection-actions-isolated.png",
+        "sha256": "4246b59e95130bb2a5596f5d172cebc693959c544fb3c0947f5875fc1e515782"
+      },
+      {
+        "file": "snapshots/readable-inspector-480.png",
+        "sha256": "b8f95bef3314801c0a8cc022e2f3e9867c6b79a8a7435f361982cf04e05b52f2"
+      },
+      {
+        "file": "snapshots/readable-inspector-650.png",
+        "sha256": "a06a29567b4ba88918f3611ffa03bd0a62be8ede853da7d235dd7468e789e0ed"
+      },
+      {
+        "file": "snapshots/inventory-choose-item-narrow.png",
+        "sha256": "dbad2e374ace3b7119ed1b2b0fed2f92a5183daedea47c81ce47e09294fed341"
+      },
+      {
+        "file": "snapshots/player-support-workspace.png",
+        "sha256": "65f5e21e335e4fff5167b753182fa1318b103e6b1fbf9392ab5484e01dc4f050"
+      }
+    ],
+    "generated_release_png_count": 161
+  },
+  "limits": [
+    "No app windows or computer use",
+    "No live focus, mouse, VoiceOver, text scaling or novice usability acceptance",
+    "No full accessibility conformance or performance claim",
+    "Layout snapshots do not validate rendered 3D geometry",
+    "User worlds and source files were not edited by test scenarios"
+  ],
+  "raw_archive": "ux-clarity-2026-10-20-raw.zip",
+  "raw_archive_sha256": "8083535b884dd4406cd0289bb9d3fb09f9ab1e65f7a1dfb2506b2c120b1d14e3"
+}

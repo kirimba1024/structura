@@ -20,6 +20,55 @@ import CoreText
 @testable import Shell
 
 @MainActor final class InterfaceTests: XCTestCase {
+    func testLabeledSelectionActionsKeepInventoryVisibleAndAllCommandsReachable() async throws {
+        let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session,editing = try XCTUnwrap(session.editing),width = Appearance.panelWidth-16
+        editing.choose(.init(x: 5,y: 1,z: 5),extending: false); await editing.waitForSelection()
+        let common: Set<String> = ["Move","Copy · ⌘C","Inventory","Properties","Fill or replace blocks"]
+        var initialFrames: [String:CGRect] = [:]
+        @MainActor func inspect(_ host: NSView,expanded: Bool,preview: Bool,isolated: Bool = false) {
+            var frames: [String:CGRect] = [:]
+            func visit(_ view: NSView) {
+                if let hint = view as? HoverHintTarget,let help = hint.accessibilityHelp(),let title = help.split(separator: "\n").first {
+                    let frame = view.convert(view.bounds,to: host),key = String(title)
+                    XCTAssertNil(frames[key],key)
+                    frames[key] = frame
+                    XCTAssertGreaterThanOrEqual(frame.minX,-0.5,key)
+                    XCTAssertLessThanOrEqual(frame.maxX,width+0.5,key)
+                    XCTAssertGreaterThanOrEqual(frame.width,28,key)
+                    if preview { XCTAssertTrue(help.contains("Unavailable: Finish or cancel the current preview or stroke first"),key) }
+                }
+                for child in view.subviews { visit(child) }
+            }
+            visit(host)
+            let expected = isolated ? common.subtracting(["Properties"]).union(["Show world"]) : common
+            XCTAssertTrue(expected.isSubset(of: Set(frames.keys)))
+            if expanded {
+                XCTAssertEqual(frames.count,15)
+                for title in ["Edit NBT","Export structure","Export 3D model","Delete selection","Paste · ⌘V","Edit copy"] { XCTAssertNotNil(frames[title],title) }
+            } else {
+                XCTAssertEqual(Set(frames.keys),expected)
+                if preview { XCTAssertEqual(frames,initialFrames) }
+                else if !isolated { initialFrames = frames }
+            }
+        }
+        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 132),name: "selection-actions-common",inspect: { inspect($0,expanded: false,preview: false) })
+        _ = try await loadedLayout(SelectionActions(editing: editing,session: session,moreActionsShown: true).hoverHints(),size: CGSize(width: width,height: 320),name: "selection-actions-expanded",inspect: { inspect($0,expanded: true,preview: false) })
+        editing.materialModel.blockIdentifier = "minecraft:stone"
+        editing.propose(erase: false); await editing.waitForAction()
+        XCTAssertNotNil(editing.preview,editing.statusModel.message)
+        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 132),name: "selection-actions-preview",inspect: { inspect($0,expanded: false,preview: true) })
+        editing.cancel(); await editing.settleCurrentAction()
+        editing.isolation = editing.selection
+        _ = try await loadedLayout(SelectionActions(editing: editing,session: session).hoverHints(),size: CGSize(width: width,height: 132),name: "selection-actions-isolated",inspect: { inspect($0,expanded: false,preview: false,isolated: true) })
+        editing.isolation = nil
+        for height in [480.0,650.0] {
+            _ = try await loadedLayout(WorkspaceInspector(session: session,editing: editing,height: height).hoverHints(),size: CGSize(width: Appearance.panelWidth,height: height),name: "readable-inspector-\(Int(height))")
+        }
+        await session.shutdown()
+    }
+
     func testScopedSaveAndCombinedDraftReviewFitWithoutAWindow() async throws {
         let fixture = try EditorFeedbackFixture(); defer { fixture.remove() }
         await fixture.open()

@@ -53,12 +53,12 @@ package struct ResourcePicker: View {
             if catalogFirst {
                 Button(action: openBrowser) {
                     HStack(spacing: 8) {
-                        if !labelPrefix.isEmpty { Text(labelPrefix).foregroundStyle(Appearance.muted) }
+                        if !labelPrefix.isEmpty { Text(labelPrefix).foregroundStyle(Appearance.secondaryInk) }
                         icon(identifier)
                         Text(identifier.isEmpty ? "Choose item…" : identifier.hasPrefix("minecraft:") ? ObjectNames.display(identifier) : identifier).lineLimit(
                             1)
                         Spacer(minLength: 0)
-                        if !identifier.isEmpty { Text("Change").foregroundStyle(Appearance.muted) }
+                        if !identifier.isEmpty { Text("Change").foregroundStyle(Appearance.secondaryInk) }
                     }
                 }.buttonStyle(PixelButtonStyle(expands: true)).hoverHint(kind == "block" ? "Choose a block by name, category or icon" : "Choose an item by name, category or icon")
             } else {
@@ -96,7 +96,7 @@ package struct ResourcePicker: View {
                         icon(entry.id)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(entry.name).lineLimit(1)
-                            Text(entry.id).font(.system(size: 10)).foregroundStyle(Appearance.muted).lineLimit(1)
+                            Text(entry.id).font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }.padding(3).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
@@ -116,7 +116,7 @@ package struct ResourcePicker: View {
             if let image = images[id] {
                 Image(decorative: image, scale: 1).resizable().interpolation(.none).scaledToFit()
             } else {
-                Text(id.isEmpty ? "+" : "?").foregroundStyle(Appearance.muted)
+                Text(id.isEmpty ? "+" : "?").foregroundStyle(Appearance.secondaryInk)
             }
         }.frame(width: 26, height: 26)
     }

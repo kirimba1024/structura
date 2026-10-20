@@ -1,0 +1,105 @@
+{
+  "recorded_at": "2026-10-20T10:32:11.610587+00:00",
+  "head": "4aa1482170f910a74cbdb0e6db803f16a3056132",
+  "scope": "Read-only product/code inspection and historical image review; shared working tree changed in other chats. This is not an application verification run. No visible windows or downloads.",
+  "images": [
+    {
+      "source": "build/dev/measurements/local-edit-flight-2026-10-19/verification/release/images/workspace-1040.png",
+      "file": "workspace-1040-2026-10-19.png",
+      "sha256": "78d982d25620e339580d99349bb3c5e3277a5cf34d23f7d59320f2450d3ac8fb",
+      "bytes": 140207,
+      "note": "Historical offscreen layout at logical width 1040; empty test scene, not a missing-terrain bug."
+    },
+    {
+      "source": "build/dev/measurements/local-edit-flight-2026-10-19/verification/release/images/player-support-workspace.png",
+      "file": "player-support-2026-10-19.png",
+      "sha256": "411e9030a02a01f3e38b2dae7f43bedb246a906c50b9fcc18a6e454c19b70fc2",
+      "bytes": 144636,
+      "note": "Historical offscreen player data form."
+    },
+    {
+      "source": "build/audits/ux-2026-10-20-user-friction/snapshots/imported-structure-placement.png",
+      "file": "placement-before-fixes-2026-10-20.png",
+      "sha256": "95379df851d4de620803f9560852570024db18c376e1aecdbc4bccf942721e4d",
+      "bytes": 116857,
+      "note": "Offscreen placement before the current parallel UX implementation; not evidence of final behavior."
+    }
+  ],
+  "srgb_tokens": {
+    "paper": [
+      241,
+      238,
+      220
+    ],
+    "ink": [
+      38,
+      59,
+      48
+    ],
+    "muted": [
+      125,
+      140,
+      116
+    ],
+    "accent": [
+      25,
+      126,
+      102
+    ],
+    "highlight": [
+      216,
+      230,
+      204
+    ],
+    "input": [
+      255,
+      253,
+      240
+    ]
+  },
+  "contrast_method": "WCAG relative luminance; opaque sRGB tokens, no image-pixel sampling or compositing. Ratios are design-token calculations, not a full accessibility audit.",
+  "contrast_reference": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+  "contrast": [
+    {
+      "foreground": "ink",
+      "background": "paper",
+      "contrast": 10.283680014901748
+    },
+    {
+      "foreground": "muted",
+      "background": "paper",
+      "contrast": 3.0641950778628124
+    },
+    {
+      "foreground": "muted",
+      "background": "input",
+      "contrast": 3.4993871654960746
+    },
+    {
+      "foreground": "accent",
+      "background": "paper",
+      "contrast": 4.268705816177356
+    },
+    {
+      "foreground": "highlight",
+      "background": "paper",
+      "contrast": 1.1175009460203293
+    }
+  ],
+  "reviewed_source_sha256": {
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "73497f37a4fe4860baccac1b0e859a7385609cf6d369015a4014ce7567747a6d",
+    "Modules/UI/PixelUI/Sources/IconActionButton.swift": "88bb5ab2a886231697c33f4187a878063ba5a9cb596851c55e4b3a18bcf4aa6d",
+    "Modules/Shell/Sources/App/ObjectIdentityHeader.swift": "60ba65316655f5d87ef7575910a563e07e38c4c31a32578925eb041b5644b0b8",
+    "Modules/Shell/Sources/App/IssueLog.swift": "4d7582b3f35bef22bb0b7ab164b4dd294bc6036680f08b3b01929cffd96751fc",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "5e286db0e65190c55bc368603d32b27025ebe44c5b1c0ca4058fd5894abd731b",
+    "Modules/Shell/Sources/App/WorkspacePreferences.swift": "be89dce3f1ec0030b06899dc730231bd95122cac6a3eee77a959a0177f866116",
+    "Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift": "58e35e1f44d828322b3d666174ce53008fa66fd3e95e8d92a97038f5d7d45cf8",
+    "Modules/Engine/Document/Sources/PlayerSupport.swift": "1e35770f51cfe31d18d0600297ec5b5b88a2ffb036bb8cb283615827187e98d9",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "284e1d5d200e77a3c851056a976af8953da7aadaa61dcb00bdcf818011fabe42",
+    "Modules/UI/DataUI/Sources/FormatSavePanel.swift": "55642e138a4080891a72e193b842463e05c59fb0957cea3423cbb55ae7b9bec8",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "50190b0691fd12a358e4611fb0b654f71fc7291dae128606edae289b8119b2eb",
+    "docs/guide/launch.md": "feed3e45c10ba7f4c1c2dac8b5b3e4c9d814878ff031eca37aa682d1e4358e5a",
+    "docs/decisions/0002-session-storage.md": "61e91359a88ef19d522c6d9d59b9793ccd3548bccabfc4c0d19d0c9bbd18425d",
+    "Modules/Package.swift": "4af9c88dbbd33c9c8b3abdc34893bf62cb3c57b1420430c7453416d4cbc82312"
+  }
+}

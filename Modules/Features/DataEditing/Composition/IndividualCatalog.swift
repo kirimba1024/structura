@@ -75,7 +75,7 @@ struct IndividualCatalog: View {
             HStack {
                 Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
-                if models { Text("Hover to rotate").foregroundStyle(Appearance.muted) }
+                if models { Text("Hover to rotate").foregroundStyle(Appearance.secondaryInk) }
             }.font(Appearance.note).frame(height: 20)
             ScrollView {
                 LazyVStack(alignment: .leading,spacing: 4) {
@@ -87,7 +87,7 @@ struct IndividualCatalog: View {
                                     CatalogThumbnail(image: icons[entry.id],name: entry.name,frames: preview.identifier == entry.id ? preview.frames : []).frame(width: 56,height: 48)
                                     VStack(alignment: .leading,spacing: 2) {
                                         Text(entry.name).font(Appearance.note).lineLimit(2)
-                                        Text(entry.id).font(.system(size: 10)).lineLimit(1).foregroundStyle(Appearance.muted)
+                                        Text(entry.id).font(.system(size: 10)).lineLimit(1).foregroundStyle(Appearance.secondaryInk)
                                     }
                                 }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
                                     .background(individual.identifier == entry.id && individual.context == nil && individual.draft?.value.kind == individual.catalogKind ? Appearance.highlight : Appearance.paper)
@@ -123,7 +123,7 @@ struct IndividualCatalog: View {
                 Button { individual.selectPlayer(player.id,in: session) } label: {
                     VStack(alignment: .leading,spacing: 2) {
                         Text(player.name).font(Appearance.note)
-                        Text(player.id).font(.system(size: 10)).foregroundStyle(Appearance.muted).lineLimit(1)
+                        Text(player.id).font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                     }.padding(4).frame(maxWidth: .infinity,alignment: .leading)
                         .background(individual.context?.playerID == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
                 }.buttonStyle(.plain)

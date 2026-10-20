@@ -224,34 +224,83 @@ struct WorkspaceInspector: View {
 struct SelectionActions: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
+    @State var moreActionsShown = false
+
+    private enum Action: CaseIterable,Hashable {
+        case frame,isolate,properties,inventory,move,copy,duplicate,paste,sides,editCopy,nbt,exportStructure,exportModel,delete
+    }
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 7),spacing: 4) {
-            action("viewfinder",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
-            action("cube.transparent",title: editing.isolation == nil ? "Isolate selection" : "Show world",detail: "Inspect the selected object in the main scene with the surrounding world hidden. Click again to return.",reason: session.canIsolateSelection ? nil : "Place this virtual structure in the document before isolating it",selected: editing.isolation != nil) { session.isolateSelection() }
-            action("slider.horizontal.3",title: "Properties",detail: "Edit the selected object's properties. For a block region, this opens only corner A. Fields and Raw NBT provide the complete saved data.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor() }
-            action("shippingbox",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
-            action("move.3d",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? nil : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
-                if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
-                else { editing.copy(.move) }
+        let primary = primaryActions
+        return VStack(spacing: 4) {
+            actionGrid(primary)
+            if editing.selectedEntity == nil,editing.virtualStructure == nil,editing.selection != nil {
+                button("paintbrush.pointed",label: "Fill / Replace…",title: "Fill or replace blocks",detail: "Choose a material and prepare a fill or replacement for this selection. No blocks change when you open these options.") { session.openTools(.blocks) }
             }
-            action("plus.square.on.square",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { editing.copy(.stamp) }
-            action("trash",title: editing.virtualStructure == nil ? "Delete selection" : "Dismiss virtual structure",detail: editing.virtualStructure == nil ? "Remove the selected blocks or entity from the document. Undo restores them." : "Clear this prepared virtual structure from the inspector. No document blocks are removed.",reason: editing.virtualStructure == nil ? EditorCommand.delete.disabledReason(in: session) : nil) { editing.deleteSelection() }
-            action("doc.on.doc",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { editing.copy(.copy) }
-            action("doc.on.clipboard",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { editing.paste(followCursor: true) }
-            action("square.stack.3d.up",title: "Inspect all sides",detail: "Open the six orthographic views to inspect the selected object's shape and hidden sides.") { session.openTools(.structure) }
-            action("square.and.pencil",title: "Edit copy",detail: "Open a separate editable draft of this structure. The source changes only when you place the edited copy back.",reason: session.isWorkshop ? "You are already editing a separate structure" : editing.regionRequest == nil && editing.virtualStructure == nil ? "Select a block region to edit as a separate structure" : nil) { session.workshop.editSelected() }
-            action("curlybraces",title: "Edit NBT",detail: "Open the complete saved data, including fields without a dedicated form. Changes wait for acceptance. For a block region, this edits only corner A.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor(tab: .nbt) }
-            action("square.and.arrow.up",title: "Export structure",detail: "Write this selection to a new Minecraft structure file. The source world stays in memory until Save.") { editing.exportSelection() }
-            action("shippingbox.and.arrow.backward",title: "Export 3D model",detail: "Export the visible geometry and textures of this selection for use in another 3D application.") { editing.exportModel() }
+            DisclosureGroup("More actions",isExpanded: $moreActionsShown) {
+                actionGrid(Action.allCases.filter { !primary.contains($0) })
+            }
         }
     }
 
-    private func action(_ symbol: String,title: String,detail: String,reason: String? = nil,selected: Bool = false,perform: @escaping () -> Void) -> some View {
-        IconActionButton(symbol,title: title,detail: detail,selected: selected,disabledReason: commonUnavailable ?? reason,action: perform)
+    private var primaryActions: [Action] {
+        var actions: [Action]
+        if editing.virtualStructure != nil { actions = [.copy,.duplicate,.editCopy,.exportStructure] }
+        else if hasInventory { actions = [.move,.copy,.inventory,.properties] }
+        else if editing.selectedEntity == nil,(editing.selection?.volume ?? 0) > 1 { actions = [.move,.copy,.duplicate,.isolate] }
+        else { actions = [.move,.copy,.duplicate,.properties] }
+        if editing.isolation != nil { actions[3] = .isolate }
+        return actions
+    }
+
+    private func actionGrid(_ actions: [Action]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(),spacing: 4),count: 2),spacing: 4) {
+            ForEach(actions,id: \.self) { action($0) }
+        }
+    }
+
+    private func action(_ action: Action) -> IconActionButton {
+        switch action {
+        case .frame:
+            button("viewfinder",label: "Frame",title: "Frame selection · F",detail: "Find a clear camera view of this object without changing its position.") { session.frameSelection() }
+        case .isolate:
+            button("cube.transparent",label: editing.isolation == nil ? "Isolate" : "Show world",title: editing.isolation == nil ? "Isolate selection" : "Show world",detail: "Edit this selection in the same document with its surroundings hidden. Show world returns to the full scene.",reason: session.canIsolateSelection ? nil : "Place this virtual structure in the document before isolating it",selected: editing.isolation != nil) { session.isolateSelection() }
+        case .properties:
+            button("slider.horizontal.3",label: "Properties",title: "Properties",detail: "Edit the selected object's properties. For a block region, this opens only corner A. Fields and Raw NBT provide the complete saved data.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor() }
+        case .inventory:
+            button("shippingbox",label: "Inventory",title: "Inventory",detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",reason: inventoryUnavailable) { session.openDataEditor(tab: .inventory) }
+        case .move:
+            button("move.3d",label: "Move",title: "Move",detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",reason: editing.virtualStructure == nil ? nil : "A virtual structure has no source blocks to move; use Duplicate to place copies") {
+                if editing.selectedEntity != nil { session.entityTransform.activate(.move,in: session) }
+                else { editing.copy(.move) }
+            }
+        case .copy:
+            button("doc.on.doc",label: "Copy",title: "Copy · ⌘C",detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.") { editing.copy(.copy) }
+        case .duplicate:
+            button("plus.square.on.square",label: "Duplicate",title: "Duplicate",detail: "Place repeated copies with the cursor. Each accepted copy can be undone. Esc finishes duplication.") { editing.copy(.stamp) }
+        case .paste:
+            button("doc.on.clipboard",label: "Paste",title: "Paste · ⌘V",detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",reason: editing.clipboard == nil ? "Copy a selection or import a structure first" : nil) { editing.paste(followCursor: true) }
+        case .sides:
+            button("square.stack.3d.up",label: "All sides",title: "Inspect all sides",detail: "Open the six orthographic views to inspect the selected object's shape and hidden sides.") { session.openTools(.structure) }
+        case .editCopy:
+            button("square.and.pencil",label: "Edit copy",title: "Edit copy",detail: "Open a separate editable draft of this structure. The source changes only when you place the edited copy back.",reason: session.isWorkshop ? "You are already editing a separate structure" : editing.regionRequest == nil && editing.virtualStructure == nil ? "Select a block region to edit as a separate structure" : nil) { session.workshop.editSelected() }
+        case .nbt:
+            button("curlybraces",label: "Edit NBT",title: "Edit NBT",detail: "Open the complete saved data, including fields without a dedicated form. Changes wait for acceptance. For a block region, this edits only corner A.",reason: WorkspaceCommand.editData.disabledReason(in: session)) { session.openDataEditor(tab: .nbt) }
+        case .exportStructure:
+            button("square.and.arrow.up",label: "Export…",title: "Export structure",detail: "Write this selection to a new Minecraft structure file. The source world stays in memory until Save.") { editing.exportSelection() }
+        case .exportModel:
+            button("shippingbox.and.arrow.backward",label: "3D model…",title: "Export 3D model",detail: "Export the visible geometry and textures of this selection for use in another 3D application.") { editing.exportModel() }
+        case .delete:
+            button("trash",label: editing.virtualStructure == nil ? "Delete" : "Dismiss",title: editing.virtualStructure == nil ? "Delete selection" : "Dismiss virtual structure",detail: editing.virtualStructure == nil ? "Remove the selected blocks or entity from the document. Undo restores them." : "Clear this prepared virtual structure from the inspector. No document blocks are removed.",reason: editing.virtualStructure == nil ? EditorCommand.delete.disabledReason(in: session) : nil) { editing.deleteSelection() }
+        }
+    }
+
+    private func button(_ symbol: String,label: String,title: String,detail: String,reason: String? = nil,selected: Bool = false,perform: @escaping () -> Void) -> IconActionButton {
+        IconActionButton(symbol,label: label,title: title,detail: detail,selected: selected,disabledReason: commonUnavailable ?? reason,action: perform)
     }
 
     private var commonUnavailable: String? {
+        if !session.canNavigateWorkspace { return "Open an active world or structure first" }
         if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
         if editing.preview != nil || editing.brushModel.strokeActive || session.entityTransform.hasPlayerPreview { return "Finish or cancel the current preview or stroke first" }
         return editing.selection == nil && editing.virtualStructure == nil ? "Select an object or region first" : nil
@@ -259,9 +308,12 @@ struct SelectionActions: View {
 
     var inventoryUnavailable: String? {
         if let reason = WorkspaceCommand.editData.disabledReason(in: session) { return reason }
-        if let entity = editing.selectedEntity,InventoryEditing.containsInventory(entity.data) { return nil }
-        if let object = editing.selectionModel.selectionObject,InventoryEditing.containsInventory(object) { return nil }
-        if editing.selectionModel.selectionState.map({ ContainerSchema.isBlock(identifier: $0.name) }) == true { return nil }
-        return "This selection has no supported container inventory. Equipment is available through the armor icon."
+        return hasInventory ? nil : "This selection has no supported container inventory. Equipment is available through the armor icon."
+    }
+
+    private var hasInventory: Bool {
+        if let entity = editing.selectedEntity { return InventoryEditing.containsInventory(entity.data) }
+        if let object = editing.selectionModel.selectionObject,InventoryEditing.containsInventory(object) { return true }
+        return editing.selectionModel.selectionState.map { ContainerSchema.isBlock(identifier: $0.name) } == true
     }
 }

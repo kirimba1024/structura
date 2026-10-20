@@ -27,8 +27,8 @@ struct ResourceRecipeCard: View {
                     Text("×\(recipe.count)").font(Appearance.note)
                 }
             }
-            if let ticks = recipe.ticks { Text("Cooking time: \(ticks) game ticks").font(Appearance.note).foregroundStyle(Appearance.muted) }
-            Text("Recipe from installed Minecraft resources").font(.system(size: 10)).foregroundStyle(Appearance.muted)
+            if let ticks = recipe.ticks { Text("Cooking time: \(ticks) game ticks").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
+            Text("Recipe from installed Minecraft resources").font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
         }.padding(8).frame(maxWidth: .infinity,alignment: .leading).background(Appearance.highlight.opacity(0.35))
     }
 }
@@ -45,7 +45,7 @@ struct ResourceDropsCard: View {
                         .hoverHint(materials?.guide?.entry(id)?.name ?? id)
                 }
             }
-            Text("From installed Minecraft loot tables. Tools, enchantments and conditions affect drops; world data packs may change them.").font(.system(size: 10)).foregroundStyle(Appearance.muted)
+            Text("From installed Minecraft loot tables. Tools, enchantments and conditions affect drops; world data packs may change them.").font(.system(size: 10)).foregroundStyle(Appearance.secondaryInk)
         }.padding(8).background(Appearance.highlight.opacity(0.35))
     }
 }
@@ -80,7 +80,7 @@ struct ResourceEntityFacts: View {
             }
             ForEach(Array(information.facts.enumerated()),id: \.offset) { _,fact in
                 HStack(alignment: .top,spacing: 6) {
-                    Text(fact.title).foregroundStyle(Appearance.muted)
+                    Text(fact.title).foregroundStyle(Appearance.secondaryInk)
                     Spacer(minLength: 0)
                     Text(fact.text).multilineTextAlignment(.trailing)
                 }.font(Appearance.note).fixedSize(horizontal: false,vertical: true)

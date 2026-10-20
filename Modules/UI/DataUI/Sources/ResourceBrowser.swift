@@ -42,7 +42,7 @@ package struct ResourceBrowser: View {
             HStack {
                 Toggle("3D previews",isOn: $models).toggleStyle(.checkbox).hoverHint("Show 3D models; hover over one to rotate it")
                 Spacer(minLength: 0)
-                if models { Text("Hover to rotate").foregroundStyle(Appearance.muted) }
+                if models { Text("Hover to rotate").foregroundStyle(Appearance.secondaryInk) }
             }.font(Appearance.note).frame(height: 20)
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
@@ -82,7 +82,7 @@ package struct ResourceBrowser: View {
                 VStack(alignment: .leading, spacing: 2) {
                     if let entry = browser.content?.entries.first(where: { $0.id == (hovered ?? selected) }) {
                         Text(entry.name).lineLimit(1)
-                        Text(entry.id).foregroundStyle(Appearance.muted).lineLimit(1)
+                        Text(entry.id).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                     } else {
                         Text(browser.loading ? "Loading resources…" : browser.error.isEmpty ? categoryName : browser.error).lineLimit(2)
                     }

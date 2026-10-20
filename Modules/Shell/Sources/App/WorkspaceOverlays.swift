@@ -171,7 +171,7 @@ struct MapCrossSection: View {
                 Toggle("Projection",isOn: Binding(get: { plane.projects },set: { session.maps.projectCrossSection(direction,enabled: $0) }))
                     .toggleStyle(.checkbox).hoverHint("Show the first surface from this coordinate toward \(direction == .north ? "+Z" : "−X"). Turn off for a one-block slice.")
                 Spacer(minLength: 0)
-                Text("Zoom").foregroundStyle(Appearance.muted)
+                Text("Zoom").foregroundStyle(Appearance.secondaryInk)
                 Button("−") { session.maps.zoomCrossSection(direction,factor: 0.5) }.frame(width: 24)
                     .hoverHint("Zoom out").accessibilityLabel("Zoom out")
                 Button("+") { session.maps.zoomCrossSection(direction,factor: 2) }.frame(width: 24)

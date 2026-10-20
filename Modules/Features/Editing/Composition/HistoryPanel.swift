@@ -64,7 +64,7 @@ struct HistoryPanel: View {
                 if history.cursor == index { Text("Now").font(Appearance.note) }
             }
             .padding(.vertical,2).padding(.trailing,4)
-            .foregroundStyle(index > history.cursor ? Appearance.muted : Appearance.ink)
+            .foregroundStyle(index > history.cursor ? Appearance.secondaryInk : Appearance.ink)
             .background(chosen == index || history.cursor == index ? Appearance.highlight : .clear)
             .contentShape(Rectangle())
         }

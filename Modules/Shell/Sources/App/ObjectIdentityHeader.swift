@@ -11,11 +11,11 @@ struct ObjectIdentityHeader: View {
             HStack(alignment: .firstTextBaseline,spacing: 4) {
                 Text(identity.title).font(Appearance.body).lineLimit(1)
                 Spacer(minLength: 0)
-                Text(identity.kind).font(Appearance.note).foregroundStyle(Appearance.muted).lineLimit(1)
+                Text(identity.kind).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
             }
             Text(identity.detail).font(Appearance.note).lineLimit(2).frame(maxWidth: .infinity,alignment: .topLeading)
             if let source {
-                Text("Source: "+source).font(Appearance.note).foregroundStyle(Appearance.muted).lineLimit(1).hoverHint(source)
+                Text("Source: "+source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).hoverHint(source)
             }
         }
         .frame(height: source == nil ? 56 : 76,alignment: .top).padding(.horizontal,8).padding(.top,4)

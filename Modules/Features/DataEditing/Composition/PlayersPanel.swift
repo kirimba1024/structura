@@ -28,7 +28,7 @@ struct PlayersPanel: View {
                             Button { Task { await players.choose(player.id) } } label: {
                                 VStack(alignment: .leading,spacing: 2) {
                                     Text(player.name).font(Appearance.note).fixedSize(horizontal: false,vertical: true)
-                                    Text(player.id).font(Appearance.note).foregroundStyle(Appearance.muted).lineLimit(1)
+                                    Text(player.id).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
                                 }.frame(maxWidth: .infinity,alignment: .leading).padding(4).background(players.chosen == player.id ? Appearance.highlight : Appearance.paper).contentShape(Rectangle())
                             }.buttonStyle(.plain)
                         }

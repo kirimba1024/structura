@@ -31,7 +31,7 @@ struct SelectionCompositionPanel: View {
                         }
                     }
                 }
-                if expanded { Text("DataVersion \(value.dataVersion)").foregroundStyle(Appearance.muted) }
+                if expanded { Text("DataVersion \(value.dataVersion)").foregroundStyle(Appearance.secondaryInk) }
             } else { Text(projections.running ? "Reading selection…" : "Select an area to inspect its contents") }
         }.font(Appearance.note).frame(maxWidth: .infinity,alignment: .leading)
     }

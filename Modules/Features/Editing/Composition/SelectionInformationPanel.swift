@@ -43,7 +43,7 @@ struct SelectionInformationPanel: View {
         return VStack(alignment: .leading,spacing: 4) {
             ForEach(fields.filter { root[$0] != nil },id: \.self) { key in
                 HStack(alignment: .top) {
-                    Text(key).foregroundStyle(Appearance.muted)
+                    Text(key).foregroundStyle(Appearance.secondaryInk)
                     Spacer(minLength: 6)
                     Text((try? SNBT.encode(root[key]!)) ?? "").textSelection(.enabled).fixedSize(horizontal: false,vertical: true)
                 }.font(Appearance.note)

@@ -11,6 +11,7 @@ package enum Appearance {
     package static let statusHeight: CGFloat = 32
     package static let paper = Color(red: 241/255,green: 238/255,blue: 220/255)
     package static let ink = Color(red: 38/255,green: 59/255,blue: 48/255)
+    package static let secondaryInk = Color(red: 86/255,green: 102/255,blue: 78/255)
     package static let muted = Color(red: 125/255,green: 140/255,blue: 116/255)
     package static let accent = Color(red: 25/255,green: 126/255,blue: 102/255)
     package static let highlight = Color(red: 216/255,green: 230/255,blue: 204/255)

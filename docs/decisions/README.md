@@ -137,3 +137,4 @@
 | 0128 | [Поздний отказ Save и чужие поля палитры](0128-save-receipts-and-palette-preservation.md) | — |
 | 0129 | [Клавиши формы и понятные команды](0129-workspace-keyboard-and-command-feedback.md) | — |
 | 0130 | [Очевидные действия в текущем контексте](0130-direct-workspace-actions.md) | — |
+| 0131 | [Читаемые действия и вторичный текст](0131-readable-selection-actions.md) | — |
