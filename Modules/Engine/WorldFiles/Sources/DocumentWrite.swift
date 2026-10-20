@@ -87,6 +87,9 @@ package final class DocumentWrite: PreparedDocumentSave {
             }
             if let plan { try plan.verify(at: backing.url) }
             try entityStage?.discard()
+            if let receipts,plan != nil {
+                return SaveInstallation(backing: backing,sources: receipts.sources(after: installed),files: installed.map(\.savedChange))
+            }
             return try installation(sources: sources,absentVersions: absentVersions,files: installed.map(\.savedChange))
         } catch {
             if exchanging,entityWrites.allSatisfy({ (try? $0.wasInstalled()) == true }) { installed += entityWrites }

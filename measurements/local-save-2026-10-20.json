@@ -1,0 +1,260 @@
+{
+  "scope": "audit:A1",
+  "status": "passed",
+  "implementation_base": "fc7e164cdbf6078ce910820e86972e0e7cc72b24",
+  "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+  "owned_file_sha256": {
+    "Modules/Engine/Document/Sources/DocumentState.swift": "5de255701bdb8564f5599011ec72f4f27cf800bb4fb63822eb3904329559ecad",
+    "Modules/Engine/Document/Sources/DocumentSave.swift": "ee8af06daa1b297b7a95fced7cae790139304df96b7c2c10d6e42d319324b1b7",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "9e82fe8a348e84522a057e808be6b4835dd8fecf475fd4a9e80806b42cd865d3",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "07d325d5d4293457c7eb51fe5b6a3f0754d579aad0abc759faab3e9a3f794997",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "8d3c294e99edfefe5fe14bb26625891abb27ebc25891af4149a73aa4df1aeb52",
+    "Modules/Engine/WorldFiles/Tests/LocalSaveTests.swift": "ebbab303ab9be1c91faaedb828f4bac210e83141b48c9bc7dffa799e9f19f6be",
+    "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift": "cca2b40246730482f0e04b0bb82b5defc0525e9765b0e351f20ccc2e62fdaf23",
+    "docs/decisions/0133-local-save-checkpoint.md": "cc22dc66820092f937f9fb8be33bec52ab3ae9d99202cedc36ab368e13088b03"
+  },
+  "scenario": "100 columns edited and saved, then one new column edited and saved; synthetic101-column warm filesystem fixture",
+  "before": {
+    "report": "build/dev/runs/20261020T134150.389213Z-15eab9/run.json",
+    "affected_columns": 309,
+    "conflict_sources": 101,
+    "cpu_ms": 36.958,
+    "elapsed_ms": 40.610000025480986,
+    "files_prepared": 1,
+    "peak_rss_bytes": 34603008,
+    "peak_rss_growth_bytes": 81920,
+    "prepared_bytes": 28672,
+    "prepared_columns": 101,
+    "refreshed_columns": 101,
+    "scenario": "100 saved columns, then one new column",
+    "source_reader_calls": 1
+  },
+  "after": {
+    "report": "build/dev/runs/20261020T144931.825208Z-ac8518/run.json",
+    "affected_columns": 9,
+    "conflict_sources": 101,
+    "cpu_ms": 14.242,
+    "elapsed_ms": 18.590499879792333,
+    "files_prepared": 1,
+    "peak_rss_bytes": 34750464,
+    "peak_rss_growth_bytes": 81920,
+    "prepared_bytes": 28672,
+    "prepared_columns": 1,
+    "refreshed_columns": 1,
+    "scenario": "100 saved columns, then one new column",
+    "source_reader_calls": 1
+  },
+  "verification": {
+    "debug": {
+      "engine_report": "build/dev/runs/20261020T141326.631513Z-e5e5ef/run.json",
+      "engine_tests": 193,
+      "independent_world_contracts": "passed",
+      "hosted_report": "build/dev/runs/20261020T142500.409777Z-3a2c48/run.json",
+      "hosted_tests": 233,
+      "engine_source_equivalence_proof": "build/dev/reviews/coordinated-r1-20261020/debug-engine-scope-proof.json"
+    },
+    "release": {
+      "report": "build/dev/runs/20261020T142852.158003Z-dadbb0/run.json",
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "sources_unchanged": true,
+      "package_tests": 193,
+      "hosted_tests": 233,
+      "independent_world_contracts": "passed"
+    },
+    "latest_source_recovery": {
+      "baseline_source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "final_source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "delta": [
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Shell/Tests/PasteWorkflowTests.swift"
+      ],
+      "proof_policy": "Earlier broadDebug/Release accepted for unchanged source scopes; changedEditingSession covered by targetedDebug+Release and fullnewASan",
+      "debug": {
+        "report": "build/dev/runs/20261020T143544.992541Z-86e9d6/run.json",
+        "tests": 20,
+        "sources_unchanged": true
+      },
+      "release": {
+        "report": "build/dev/runs/20261020T143614.793378Z-cefa92/run.json",
+        "tests": 20,
+        "sources_unchanged": true
+      }
+    },
+    "asan": "build/dev/runs/20261020T143752.005577Z-6b57fa/run.json"
+  },
+  "checks": [
+    "Preparation101to1; refreshed columns101to1; affected309to9; all101 source dependencies remain protected",
+    "A->Save->B->Save->Undo->Save->Redo->Save retains data and Undo",
+    "External change to an already saved column rejects the next Save without replacing files",
+    "Partial Save followed by Undo to the previous checkpoint still restores the installed column",
+    "Edits accepted during Save remain pending and are saved locally next",
+    "Previously saved decoded columns remain ready without new reads or decodes",
+    "Independent Python NBT contracts verify data outside the normalized block model"
+  ],
+  "limits": [
+    "One independent Release process per before/after sample; descriptive timings, no general speedup or latency guarantee",
+    "PeakRSS is the isolated process high-water mark, not a live application memory budget",
+    "source_reader_calls counts WorldDocument.Reader only; internal raw I/O and decode counts are not separately instrumented",
+    "conflict_sources counts the complete expected source set, not the total number of repeated checks",
+    "Scene callbacks and dependency columns are measured; no live input-to-present, screen FPS, or GPU speed claim",
+    "Only temporary worlds and files were written; WorldA and user inputs were unchanged"
+  ],
+  "history": [
+    {
+      "run": "20261020T133837.706048Z-4d0371",
+      "status": "failed",
+      "command": "test LocalSaveTests --configuration Release",
+      "pid": 30281,
+      "source_sha256": "b2c6f552bad4b6448de77c89113b31461ace2b302270c9288eb67820f98a41e3",
+      "sources_unchanged": true,
+      "seconds": 3.776
+    },
+    {
+      "run": "20261020T133949.823610Z-27c022",
+      "status": "failed",
+      "command": "test LocalSaveTests --configuration Release",
+      "pid": 30472,
+      "source_sha256": "de3fd3d8ceee8d1a21510fd2991fe60aaa3e0c6cc1c6b6c2a080db88978de386",
+      "sources_unchanged": true,
+      "seconds": 12.173
+    },
+    {
+      "run": "20261020T134100.563652Z-b28eed",
+      "status": "failed",
+      "command": "test LocalSaveTests --configuration Release",
+      "pid": 30817,
+      "source_sha256": "5f5bf85d4adf29c64792fb19c8b2ae7401b989792258d7d5eba80e0d103930ce",
+      "sources_unchanged": true,
+      "seconds": 12.206
+    },
+    {
+      "run": "20261020T134150.389213Z-15eab9",
+      "status": "failed",
+      "command": "test LocalSaveTests --configuration Release",
+      "pid": 31046,
+      "source_sha256": "62248cc08d36a9e50fc9a068fd48ffe368ef13c9657a6c27ca5023b9ebcc88cf",
+      "sources_unchanged": true,
+      "seconds": 11.849
+    },
+    {
+      "run": "20261020T135743.911693Z-2b727d",
+      "status": "failed",
+      "command": "test LocalSaveTests DocumentBaselineTests DocumentBaselineSaveTests WorldStoreInvalidationTests WorkshopReplacementTests PasteWorkflowTests InterfaceTests WorkspaceNavigationTests",
+      "pid": 32778,
+      "source_sha256": "481950ae2630d3b1d5e11a278610f587860f78d7c690567ea2277ba0b058aec9",
+      "sources_unchanged": true,
+      "seconds": 37.08
+    },
+    {
+      "run": "20261020T135949.453883Z-fd1062",
+      "status": "failed",
+      "command": "test WorkshopReplacementTests PasteWorkflowTests InterfaceTests WorkspaceNavigationTests",
+      "pid": 34108,
+      "source_sha256": "cca69881c4924807be90d6122697492d4e5d69a36f25c990da6884fb1d722267",
+      "sources_unchanged": true,
+      "seconds": 5.756
+    },
+    {
+      "run": "20261020T140142.466278Z-de77f7",
+      "status": "passed",
+      "command": "test WorkshopReplacementTests PasteWorkflowTests InterfaceTests WorkspaceNavigationTests",
+      "pid": 34324,
+      "source_sha256": "c6ed8bc7f8beef299de3e13fe735a568653c72d8a256ae2304fc80efda766c38",
+      "sources_unchanged": true,
+      "seconds": 97.936
+    },
+    {
+      "run": "20261020T140749.012351Z-9d0168",
+      "status": "interrupted",
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests",
+      "pid": 35092,
+      "source_sha256": "327633e05b9d16f025632a00a42ffcfc2cc86e31996fccc8bb6d5b3530ed3319",
+      "sources_unchanged": false,
+      "seconds": 157.065
+    },
+    {
+      "run": "20261020T141326.631513Z-e5e5ef",
+      "status": "failed",
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests",
+      "pid": 35978,
+      "source_sha256": "7b22d8852156de242a4d94df916822cbb7c75ff6c693a040444f84eeada10b4a",
+      "sources_unchanged": true,
+      "seconds": 199.822
+    },
+    {
+      "run": "20261020T142136.925887Z-7de1bf",
+      "status": "failed",
+      "command": "test InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting PasteWorkflowTests",
+      "pid": 36860,
+      "source_sha256": "05b060612a4f49ddb3852b6edee620ecd777e4880b02e098cb853b346c58975c",
+      "sources_unchanged": true,
+      "seconds": 27.451
+    },
+    {
+      "run": "20261020T142500.409777Z-3a2c48",
+      "status": "passed",
+      "command": "test ApplicationExitTests BlockRotationWorkflowTests ClipboardLifetimeTests CommandAvailabilityTests CurrentPlacementTests DocumentHistoryTests DocumentTests EditProposalTests EditorFeedbackTests FirstSaveWorkflowTests IndividualWorkflowTests InteractionWorkflowTests InterfaceTests OpeningTests PasteWorkflowTests PendingInventorySaveTests QueuedSaveTests SaveResponsivenessTests SaveRetryTests SaveTests SceneEditingRegressionTests StampPlacementTests UserConvenienceTests UserJourneyTests WindowDialogsTests WorkshopReplacementTests WorkspaceNavigationTests",
+      "pid": 37092,
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "sources_unchanged": true,
+      "seconds": 173.895
+    },
+    {
+      "run": "20261020T142852.158003Z-dadbb0",
+      "status": "passed",
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests --configuration Release",
+      "pid": 37681,
+      "source_sha256": "dff99f2976dce0b67c3b54856f3b7b07bc82bb1092ebac53120b76156a6c3731",
+      "sources_unchanged": true,
+      "seconds": 281.41
+    },
+    {
+      "run": "20261020T143544.992541Z-86e9d6",
+      "status": "passed",
+      "command": "test PasteWorkflowTests StampPlacementTests ClipboardLifetimeTests CurrentPlacementTests",
+      "pid": 38771,
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "sources_unchanged": true,
+      "seconds": 13.104
+    },
+    {
+      "run": "20261020T143614.793378Z-cefa92",
+      "status": "passed",
+      "command": "test PasteWorkflowTests StampPlacementTests ClipboardLifetimeTests CurrentPlacementTests --configuration Release",
+      "pid": 38860,
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "sources_unchanged": true,
+      "seconds": 62.521
+    },
+    {
+      "run": "20261020T143752.005577Z-6b57fa",
+      "status": "passed",
+      "command": "test Document WorldFiles WorldStoreInvalidationTests DocumentTests DocumentHistoryTests SaveTests SaveRetryTests SaveResponsivenessTests FirstSaveWorkflowTests QueuedSaveTests PendingInventorySaveTests contracts WorkshopReplacementTests OpeningTests EditorFeedbackTests WindowDialogsTests ApplicationExitTests SceneEditingRegressionTests PasteWorkflowTests CurrentPlacementTests ClipboardLifetimeTests StampPlacementTests IndividualWorkflowTests EditProposalTests UserConvenienceTests editing InterfaceTests WorkspaceNavigationTests CommandAvailabilityTests --asan",
+      "pid": 38992,
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "sources_unchanged": true,
+      "seconds": 594.26
+    },
+    {
+      "run": "20261020T144931.825208Z-ac8518",
+      "status": "passed",
+      "command": "test LocalSaveTests/testOneNewColumnAfterOneHundredSavedColumnsPreparesAndRefreshesOnlyThatColumn --configuration Release",
+      "pid": 40640,
+      "source_sha256": "7915966f37b48355567a893f58d9a817dfc707a6882c960f7b6d3ca73cf9b290",
+      "sources_unchanged": true,
+      "seconds": 14.035
+    }
+  ],
+  "history_notes": {
+    "4d0371": "Missing Synchronization import, no runtime baseline",
+    "27c022": "Fixture exceeded65parts per action, no save measurement",
+    "b28eed": "Refresh101 confirmed, prepare counters invalid because installed backing replaced observer"
+  },
+  "invalidated_run": {
+    "run": "20261020T140749.012351Z-9d0168",
+    "accepted": false,
+    "reason": "Cancelled after a source coordination race; sources_unchanged=false"
+  },
+  "early_hosted_failures": "Missing test imports/escaping annotation; missing PNG output directory; invalid headless scroll proxy. Retained with diagnostics, not accepted as production regressions.",
+  "raw_archive": "measurements/local-save-2026-10-20-raw.zip"
+}

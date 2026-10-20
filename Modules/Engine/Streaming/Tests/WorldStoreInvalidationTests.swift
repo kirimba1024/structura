@@ -40,6 +40,29 @@ final class WorldStoreInvalidationTests: XCTestCase {
         XCTAssertEqual(statistics.reads,2)
     }
 
+    func testTheNextSaveKeepsAPreviouslySavedColumnDecodedAndReady() async throws {
+        let world = try fourColumnWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world),backing = DocumentPersistence.world(world)
+        let document = WorldDocument(world: world,persistence: backing,
+            sourcesChanged: { await store.refresh($0,affected: $1) }) { try await store.documentSource($0) }
+        let first = BlockPosition(x: 1,y: 1,z: 1),second = BlockPosition(x: 49,y: 1,z: 1)
+        _ = try await document.fill(BlockSelection(first,first),with: .air,id: UUID()); _ = try await document.save()
+        _ = try await store.read(first.column)
+        _ = try await document.fill(BlockSelection(second,second),with: .air,id: UUID()); _ = try await document.save()
+        let before = await store.statistics()
+        let retained = try await store.read(first.column)
+        let after = await store.statistics()
+        XCTAssertEqual(retained?.sections[0]?.state(1,1,1),.air)
+        XCTAssertEqual(after.reads,before.reads)
+        XCTAssertEqual(after.decodes,before.decodes)
+        let change = try await document.undo(id: UUID())
+        XCTAssertFalse(change.affected.contains(first.column))
+        _ = try await document.save()
+        XCTAssertEqual(try AnvilReader(world: world).read(first.column)?.sections[0]?.state(1,1,1),.air)
+        XCTAssertEqual(try AnvilReader(world: world).read(second.column)?.sections[0]?.state(1,1,1).name,"minecraft:stone")
+    }
+
     func testSavePreservesUnrelatedPendingSources() async throws {
         let world = try fourColumnWorld()
         defer { try? FileManager.default.removeItem(at: world) }

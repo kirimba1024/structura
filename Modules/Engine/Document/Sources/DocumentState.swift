@@ -139,6 +139,8 @@ package struct DocumentState: Sendable {
     package var initialBounds: BlockSelection? = nil
     package var savedCursor: Int? = nil
     package var incompleteSave = false
+    package var savedColumns: [ColumnAddress: DocumentColumnVersion] = [:]
+    package var incompleteColumns: Set<ColumnAddress> = []
 
     package mutating func append(_ command: DocumentCommand) {
         if let savedCursor,savedCursor > cursor { self.savedCursor = nil }

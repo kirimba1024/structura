@@ -51,9 +51,11 @@ package enum DocumentPersistence: DocumentBacking {
         let worldVersion = current.isWorld && expected.values.contains(where: { DocumentSource.vacantVersion($0) != nil })
             ? try current.growthInfo().version : nil
         for (address,digest) in expected {
-            let source = try current.source(address)
+            let digestOnDisk: Data?
+            if case .world(let world) = current { digestOnDisk = try AnvilReader(world: world).documentDigest(address) }
+            else { digestOnDisk = try current.source(address)?.digest }
             let absentVersion = DocumentSource.vacantVersion(digest)
-            let matches = source?.digest == digest || source == nil && absentVersion != nil && absentVersion == worldVersion
+            let matches = digestOnDisk == digest || digestOnDisk == nil && absentVersion != nil && absentVersion == worldVersion
             guard matches else {
                 throw WorldError.invalid("Chunk \(address.x), \(address.z) changed on disk after this document was opened. Reopen the document before saving")
             }
@@ -113,11 +115,20 @@ package enum DocumentPersistence: DocumentBacking {
 }
 
 extension AnvilReader {
+    package func documentDigest(_ address: ColumnAddress) throws -> Data? {
+        guard let terrain = try source(address) else { return nil }
+        return try Self.documentDigest(terrain: terrain,entities: source(address,folder: "entities"))
+    }
+
     package func documentSource(_ address: ColumnAddress) throws -> DocumentSource? {
         guard let terrain = try source(address) else { return nil }
         let entities = try source(address,folder: "entities")
         var column = try Self.decode(terrain,address: address)
         if let entities { column = try Self.entityRecords(entities,address: address).applying(to: column) }
-        return DocumentSource(column: column,digest: Data(SHA256.hash(data: terrain.digest+(entities?.digest ?? Data()))))
+        return DocumentSource(column: column,digest: Self.documentDigest(terrain: terrain,entities: entities))
+    }
+
+    private static func documentDigest(terrain: ChunkSource,entities: ChunkSource?) -> Data {
+        Data(SHA256.hash(data: terrain.digest+(entities?.digest ?? Data())))
     }
 }

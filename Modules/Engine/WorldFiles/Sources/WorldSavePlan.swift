@@ -179,8 +179,8 @@ package struct WorldSavePlan: Sendable {
     package func checkSources(_ world: URL) throws {
         let reader = AnvilReader(world: world)
         for (address,digest) in sources {
-            let source = try reader.documentSource(address)
-            guard source?.digest == digest || source == nil && DocumentSource.vacantVersion(digest) != nil else { throw WorldError.invalid("The source changed during save preparation") }
+            let source = try reader.documentDigest(address)
+            guard source == digest || source == nil && DocumentSource.vacantVersion(digest) != nil else { throw WorldError.invalid("The source changed during save preparation") }
         }
     }
 
