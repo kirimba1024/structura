@@ -1,0 +1,145 @@
+{
+  "scope": "audit:F5",
+  "status": "passed",
+  "implementation_base": "e1d570684b696e91f9f464b00a902f932ba9be6c",
+  "source_sha256": "2b45ca306d91996af52fce48b990ae74fd8fd249f9dbc2bc7b0cce21f1c365af",
+  "owned_file_sha256": {
+    "Modules/Engine/Formats/Sources/JavaPaletteWrite.swift": "161fb5b8f32e99851d559acfec77a4821c1e0315a474b46c762873a72c385b8c",
+    "Modules/Engine/WorldFiles/Tests/StructurePreservationTests.swift": "b799ff44bf9f7e0345ce800f60b7f39edc2a0109c0f84cada92e149c64618e57",
+    "docs/decisions/0132-native-edited-palette-metadata.md": "5ab621020ff37a20ed073e748760cdd925cf1293a647c6c0d15f3be24a0b1874"
+  },
+  "probe": {
+    "before": {
+      "actual_exact": "missing",
+      "case": "native_single_palette_metadata",
+      "document_dirty": false,
+      "edited_block": "minecraft:glass",
+      "expected_exact": "9007199254740993",
+      "metadata_preserved": false,
+      "unchanged_block": "minecraft:stone"
+    },
+    "after": {
+      "actual_exact": "9007199254740993",
+      "case": "native_single_palette_metadata",
+      "document_dirty": false,
+      "edited_block": "minecraft:glass",
+      "expected_exact": "9007199254740993",
+      "metadata_preserved": true,
+      "unchanged_block": "minecraft:stone"
+    }
+  },
+  "verification": [
+    {
+      "run": "20261020T113701.306896Z-4ae7e4",
+      "command": "test Formats WorldFiles DocumentTests DocumentHistoryTests SaveTests SaveRetryTests contracts",
+      "pid": 25305,
+      "status": "passed",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 142,
+            "passedTests": 142,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "20261020T113842.085555Z-f71d0d",
+      "command": "test Formats WorldFiles DocumentTests DocumentHistoryTests SaveTests SaveRetryTests contracts --configuration Release",
+      "pid": 26102,
+      "status": "passed",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 142,
+            "passedTests": 142,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "status": "passed",
+          "tests": null
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "20261020T114118.631424Z-68247f",
+      "command": "test Formats WorldFiles contracts --asan",
+      "pid": 26614,
+      "status": "passed",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 142,
+            "passedTests": 142,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "world-contracts",
+          "status": "passed",
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "Native Save/Undo/Redo retains exact int64, empty long-list and short on unchanged stone",
+    "Ambiguous palette metadata refuses Save with unchanged file bytes, retained Undo and empty Changed files",
+    "Independent world contracts remain valid"
+  ],
+  "limits": "Temporary fixtures only; no application window, downloads, user-world write or live Minecraft acceptance.",
+  "raw_archive": "native-palette-2026-10-20-raw.zip"
+}

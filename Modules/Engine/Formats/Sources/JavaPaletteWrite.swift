@@ -17,7 +17,11 @@ package enum JavaPaletteWrite {
     }
 
     package static func preservingVariants(_ output: NBT,original: NBT,originalBlocks: [String: NBT],paletteIndex: Int = 0) throws -> NBT {
-        guard let variants = original["palettes"]?.items else { return output }
+        guard let variants = original["palettes"]?.items else {
+            guard case .compound(var fields) = output,case .list(10,let entries)? = fields["palette"] else { return output }
+            fields["palette"] = .list(type: 10,try preservingEntries(entries,original: original["palette"]?.items ?? []))
+            return .compound(fields)
+        }
         guard case .compound(var fields) = output,!variants.isEmpty else { throw WorldError.invalid("Invalid alternate palettes") }
         var palettes = variants.map(\.items)
         guard palettes.indices.contains(paletteIndex),let count = palettes.first?.count,count > 0,

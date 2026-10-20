@@ -138,3 +138,4 @@
 | 0129 | [Клавиши формы и понятные команды](0129-workspace-keyboard-and-command-feedback.md) | — |
 | 0130 | [Очевидные действия в текущем контексте](0130-direct-workspace-actions.md) | — |
 | 0131 | [Читаемые действия и вторичный текст](0131-readable-selection-actions.md) | — |
+| 0132 | [Чужие поля палитры при правке Java-структуры](0132-native-edited-palette-metadata.md) | — |
