@@ -4,6 +4,27 @@ import Voxel
 import XCTest
 
 final class SurfacePlacementTests: XCTestCase {
+    func testPaintLeavesArePersistentUnlessExplicitlyOverridden() throws {
+        let catalog = try BlockCatalog.shared.get()
+        let leaves = catalog.blocks.filter { $0.value.properties["persistent"] != nil }.keys.sorted()
+        XCTAssertEqual(leaves.count,10)
+        for name in leaves {
+            let defaults = try catalog.state(name)
+            XCTAssertEqual(defaults.properties["persistent"],"false")
+            var expected = defaults.properties
+            expected["persistent"] = "true"
+            XCTAssertEqual(try SurfacePlacement.state(name),BlockState(name: name,properties: expected))
+            for direction in BlockDirection.allCases {
+                XCTAssertEqual(try SurfacePlacement.state(name,on: .init(normal: direction)),BlockState(name: name,properties: expected))
+            }
+            let explicit = name+"[persistent=false,distance=2,waterlogged=true]"
+            XCTAssertEqual(try SurfacePlacement.state(explicit),try catalog.state(explicit))
+            XCTAssertEqual(try SurfacePlacement.state(explicit,on: .init(normal: .west)),try catalog.state(explicit))
+        }
+        XCTAssertEqual(try SurfacePlacement.state("minecraft:stone"),try catalog.state("minecraft:stone"))
+        XCTAssertThrowsError(try SurfacePlacement.state("minecraft:oak_leaves[persistent=maybe]"))
+    }
+
     func testMinecraftPlacementFamiliesAgreeAcrossAllFacesAndPlayerHeadings() throws {
         let opposite: [BlockDirection:BlockDirection] = [.up:.down,.down:.up,.north:.south,.south:.north,.east:.west,.west:.east]
         let clockwise: [BlockDirection:BlockDirection] = [.north:.east,.east:.south,.south:.west,.west:.north]

@@ -11,12 +11,13 @@ struct MaterialEditInput: Equatable, Sendable {
     let seed: Int
     let gradient: String
 
-    func edit(in selection: BlockSelection,erase: Bool,surface: SurfacePlacement.Surface? = nil) throws -> RegionEdit {
+    func edit(in selection: BlockSelection,erase: Bool,paint: Bool = false,surface: SurfacePlacement.Surface? = nil) throws -> RegionEdit {
         try RegionEdit(
             selection: selection,
-            state: erase ? .air : surface.map { try SurfacePlacement.state(identifier,on: $0) } ?? BlockCatalog.resolve(identifier),
+            state: erase ? .air : paint ? SurfacePlacement.state(identifier,on: surface) : BlockCatalog.resolve(identifier),
             predicate: BlockExpression.predicate(filter),
-            pattern: erase ? nil : BlockExpression.pattern(mixture,seed: UInt64(bitPattern: Int64(seed)),gradient: BlockAxis(rawValue: gradient))
+            pattern: erase ? nil : BlockExpression.pattern(mixture,seed: UInt64(bitPattern: Int64(seed)),gradient: BlockAxis(rawValue: gradient),
+                resolve: { paint ? try SurfacePlacement.state($0) : try BlockCatalog.resolve($0) })
         )
     }
 }

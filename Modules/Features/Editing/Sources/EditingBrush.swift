@@ -73,7 +73,7 @@ extension EditingSession {
                 }
                 var statesChanged = false
                 if input.place,!input.erase,input.material.mixture.isEmpty,let surface {
-                    let base = try BlockCatalog.resolve(input.material.identifier)
+                    let base = try SurfacePlacement.state(input.material.identifier)
                     let state = try SurfacePlacement.state(input.material.identifier,on: surface)
                     if state != base || !strokeStates.isEmpty {
                         let touched = point == current.last

@@ -28,7 +28,7 @@ package struct BrushEditInput: Equatable, Sendable {
     }
 
     func edit(in bounds: BlockSelection,cells: Set<BlockPosition>) throws -> RegionEdit {
-        var edit = try material.edit(in: bounds,erase: erase,surface: place && material.mixture.isEmpty ? surface : nil)
+        var edit = try material.edit(in: bounds,erase: erase,paint: !erase,surface: place && material.mixture.isEmpty ? surface : nil)
         edit.cells = cells
         edit.changesBlocks = !erase || eraseBlocks
         edit.removeCreatures = erase && eraseCreatures

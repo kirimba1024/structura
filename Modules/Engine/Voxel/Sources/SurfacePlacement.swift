@@ -40,10 +40,18 @@ package enum SurfacePlacement {
         return Dictionary(uniqueKeysWithValues: groups.flatMap { rule,types in types.map { ("minecraft:"+$0,rule) } })
     }()
 
-    package static func state(_ identifier: String,on surface: Surface) throws -> BlockState {
-        guard surface.look.x.isFinite,surface.look.y.isFinite,surface.look.z.isFinite else { throw WorldError.invalid("Placement needs a valid look direction") }
+    package static func state(_ identifier: String,on surface: Surface? = nil) throws -> BlockState {
         let catalog = try BlockCatalog.shared.get(),explicit = try BlockState(identifier: identifier)
-        let original = try catalog.state(identifier),normal = surface.normal
+        var original = try catalog.state(identifier)
+        if ["minecraft:leaves","minecraft:cherry_leaves","minecraft:mangrove_leaves"].contains(catalog.blocks[original.name]?.type ?? ""),
+           explicit.properties["persistent"] == nil {
+            var properties = original.properties
+            properties["persistent"] = "true"
+            original = BlockState(name: original.name,properties: properties)
+        }
+        guard let surface else { return original }
+        guard surface.look.x.isFinite,surface.look.y.isFinite,surface.look.z.isFinite else { throw WorldError.invalid("Placement needs a valid look direction") }
+        let normal = surface.normal
         let horizontal = normal != .up && normal != .down
         var name = original.name
         let mount = horizontal ? "wall" : normal == .up ? "floor" : "ceiling"

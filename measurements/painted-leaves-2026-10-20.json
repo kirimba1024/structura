@@ -1,0 +1,60 @@
+{
+  "scenario": "Paint leaves: ten species, explicit states, mixtures, exact preview, Apply, one Undo/Redo",
+  "scope": "Headless correctness; Minecraft 1.21.1 tick acceptance remains open",
+  "runs": [
+    {
+      "command": "test Voxel SurfacePlacementWorkflowTests BrushPreviewWorkflowTests MaterialStateReplacementTests",
+      "pid": 55958,
+      "started_utc": "20261020T175000.370707Z",
+      "source_sha256": "48768e2b2f2fb2104cdc58c4b4ecbf41a701e93f17c742606c4b85e7e5bc1cd7",
+      "sources_unchanged": true,
+      "status": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 68,
+          "passedTests": 68,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    },
+    {
+      "command": "test Voxel SurfacePlacementWorkflowTests BrushPreviewWorkflowTests MaterialStateReplacementTests --configuration Release",
+      "pid": 56953,
+      "started_utc": "20261020T175105.096032Z",
+      "source_sha256": "bbad4e03ca5435d310d51b59d152ae093bd1c8e06c3acfe442ae5e0a42018288",
+      "sources_unchanged": true,
+      "status": "passed",
+      "tests": [
+        {
+          "result": "Passed",
+          "totalTestCount": 68,
+          "passedTests": 68,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        {
+          "result": "Passed",
+          "totalTestCount": 10,
+          "passedTests": 10,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      ]
+    }
+  ]
+}

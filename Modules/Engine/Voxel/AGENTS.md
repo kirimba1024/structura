@@ -7,6 +7,7 @@
 Контракты: [значения и вычисления](../../../docs/architecture/values.md).
 Временные Map* в Meshing остаются до отдельной перестройки карты из очереди.
 Material Replace в обоих путях BlockFill сохраняет совместимые свойства и поддержанный NBT; неизвестная схема/содержимое/карантин дают отказ.
+SurfacePlacement задаёт новым листьям Paint persistent=true до defaults, сохраняя явные значения; Fill/Replace/Paste не меняются.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Voxel`; тесты — `./dev test Voxel`.
